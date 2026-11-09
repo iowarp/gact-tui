@@ -1,15 +1,6 @@
 import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { useState, type FormEvent } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -129,22 +120,17 @@ export function KnownServiceActions({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog onOpenChange={setForgetting} open={forgetting}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Forget {name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              It is removed from this device’s list. The service itself keeps running.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={onForget} variant="destructive">
-              Forget
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep service"
+        confirmLabel="Forget"
+        description="It is removed from this device’s list. The service itself keeps running."
+        icon={<DeleteIcon aria-hidden="true" />}
+        onConfirm={() => onForget()}
+        onOpenChange={setForgetting}
+        open={forgetting}
+        title={`Forget ${name}?`}
+        tone="destructive"
+      />
     </>
   );
 }

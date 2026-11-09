@@ -5,16 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useWorkTaskFocus } from './work-task-focus';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { isSettledTaskActivity, taskActivity, type TaskActivity } from './task-activity';
 import { TaskActivityRow } from './task-activity-row';
 import {
@@ -314,72 +305,48 @@ export function AsyncTaskList({
           {error}
         </p>
       ) : null}
-      <AlertDialog
-        open={Boolean(selected)}
+      <ConfirmDialog
+        cancelLabel="Keep running"
+        confirmLabel="Cancel task"
+        description={
+          selected?.task_kind === 'Subagent' ||
+          selected?.task_kind === 'Session' ||
+          selected?.kind === 'agent'
+            ? 'This also cancels all descendant agents, downloads and shell processes.'
+            : 'Cancellation is requested from its owner and may take time to finish.'
+        }
+        layer="task-confirmation"
+        onConfirm={() => {
+          void confirm();
+        }}
         onOpenChange={(open) => {
           if (!open) setSelected(undefined);
         }}
+        open={Boolean(selected)}
+        title="Cancel this task?"
+        tone="destructive"
       >
-        <AlertDialogContent layer="task-confirmation" className="flex flex-col overflow-hidden">
-          <AlertDialogHeader className="shrink-0">
-            <AlertDialogTitle>Cancel this task?</AlertDialogTitle>
-            <p className="text-sm font-medium [overflow-wrap:anywhere]">{selected?.title}</p>
-            <AlertDialogDescription>
-              {selected?.task_kind === 'Subagent' ||
-              selected?.task_kind === 'Session' ||
-              selected?.kind === 'agent'
-                ? 'This also cancels all descendant agents, downloads and shell processes.'
-                : 'Cancellation is requested from its owner and may take time to finish.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <TaskAssignmentDisclosure assignment={selected?.description || selected?.title} />
-          <AlertDialogFooter className="shrink-0">
-            <AlertDialogCancel>Keep running</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void confirm()}>Cancel task</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
-      <AlertDialog
-        open={Boolean(restart)}
+        <p className="font-medium [overflow-wrap:anywhere]">{selected?.title}</p>
+        <TaskAssignmentDisclosure assignment={selected?.description || selected?.title} />
+      </ConfirmDialog>
+      <ConfirmDialog
+        cancelLabel="Keep this run"
+        confirmLabel={`Restart ${restart?.flow ? 'flow' : restart?.task_kind === 'Session' ? 'assignment' : 'subagent'}`}
+        description="An active assignment is cancelled and settled first. Check uncertain effects before retrying operations."
+        help="The linked assignment keeps its context."
+        layer="task-confirmation"
+        onConfirm={() => {
+          if (restart) void control(restart, 'restart');
+        }}
         onOpenChange={(open) => {
           if (!open) setRestart(undefined);
         }}
+        open={Boolean(restart)}
+        title={`Restart this ${restart?.flow ? 'flow' : restart?.task_kind === 'Session' ? 'assignment' : 'subagent'}?`}
       >
-        <AlertDialogContent layer="task-confirmation" className="flex flex-col overflow-hidden">
-          <AlertDialogHeader className="shrink-0">
-            <AlertDialogTitle>
-              Restart this{' '}
-              {restart?.flow
-                ? 'flow'
-                : restart?.task_kind === 'Session'
-                  ? 'assignment'
-                  : 'subagent'}
-              ?
-            </AlertDialogTitle>
-            <p className="text-sm font-medium [overflow-wrap:anywhere]">{restart?.title}</p>
-            <AlertDialogDescription>
-              An active assignment is cancelled and settled first. The linked assignment keeps its
-              context. Check uncertain effects before retrying operations.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <TaskAssignmentDisclosure assignment={restart?.description || restart?.title} />
-          <AlertDialogFooter className="shrink-0">
-            <AlertDialogCancel>Keep this run</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (restart) void control(restart, 'restart');
-              }}
-            >
-              Restart{' '}
-              {restart?.flow
-                ? 'flow'
-                : restart?.task_kind === 'Session'
-                  ? 'assignment'
-                  : 'subagent'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <p className="font-medium [overflow-wrap:anywhere]">{restart?.title}</p>
+        <TaskAssignmentDisclosure assignment={restart?.description || restart?.title} />
+      </ConfirmDialog>
     </div>
   );
 }

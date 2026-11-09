@@ -5,16 +5,7 @@ import { HelpIcon } from '@/lib/icon-vocabulary';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { cn } from '@/lib/utils';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -326,26 +317,18 @@ export function ClioComposerBehaviorControls({
           </DropdownMenuRadioGroup>
         </DropdownMenuContent>
       </DropdownMenu>
-      <AlertDialog onOpenChange={setConfirmBypass} open={confirmBypass}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Bypass protected-action checks?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The agent may perform supported actions without asking first. Workspace boundaries and
-              unavailable capabilities still apply, but individual changes will not wait for review.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep asking</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => onChange({ ...behavior, confirmation_policy: 'bypass' })}
-              variant="destructive"
-            >
-              Bypass checks
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep asking"
+        confirmLabel="Bypass checks"
+        description="The agent may perform supported actions without asking first."
+        help="Workspace boundaries and unavailable capabilities still apply, but individual changes will not wait for review."
+        onConfirm={() => {
+          onChange({ ...behavior, confirmation_policy: 'bypass' });
+        }}
+        onOpenChange={setConfirmBypass}
+        open={confirmBypass}
+        title="Bypass protected-action checks?"
+      />
     </>
   );
 }

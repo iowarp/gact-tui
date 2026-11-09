@@ -21,16 +21,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from './primitives/state-view';
@@ -301,39 +292,27 @@ export function ModelInventoryRow({
           </div>
         </DialogContent>
       </Dialog>
-      <AlertDialog
+      <ConfirmDialog
+        cancelLabel="Keep model"
+        confirmLabel="Delete model files"
+        description={`Removes this download from ${hostLabel}. You can download it again.`}
+        error={
+          remove.error ? <StateView kind="error" size="row" title={remove.error.message} /> : null
+        }
+        help="This frees its model files. The operation receipt is retained."
+        icon={<DeleteIcon aria-hidden="true" />}
+        onConfirm={() => remove.mutateAsync()}
+        onOpenChange={setRemoveOpen}
         open={removeOpen}
-        onOpenChange={(open) => {
-          if (!remove.isPending) setRemoveOpen(open);
-        }}
+        pending={remove.isPending}
+        pendingLabel="Deleting files..."
+        title={`Delete ${model.repository} files?`}
+        tone="destructive"
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {model.repository} files?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This removes this download from {hostLabel} and frees its model files. You can
-              download it again. The operation receipt is retained.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <p className="truncate font-mono text-xs text-muted-foreground" title={model.destination}>
-            {model.destination}
-          </p>
-          {remove.error ? <StateView kind="error" size="row" title={remove.error.message} /> : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={remove.isPending}>Keep model</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={(event) => {
-                event.preventDefault();
-                remove.mutate();
-              }}
-            >
-              {remove.isPending ? 'Deleting files...' : 'Delete model files'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <p className="truncate font-mono text-xs text-muted-foreground" title={model.destination}>
+          {model.destination}
+        </p>
+      </ConfirmDialog>
     </>
   );
 }

@@ -10,15 +10,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { useRepository } from '@/hooks/use-repository';
 
 /** Source management removes the connection, never the user's files or evidence. */
@@ -96,34 +88,25 @@ export function ConnectedSourceActions({
           </DropdownMenuContent>
         </DropdownMenu>
       )}
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove {source.label}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Disconnect this source and remove it from your list. Original files, downloaded
-              copies, and retained evidence stay in place.
-              {['google_drive', 'globus'].includes(source.provider) &&
-                ' Your account stays signed in for other sources.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {remove.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {remove.error.message}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={remove.isPending}>Cancel</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              disabled={remove.isPending}
-              onClick={() => remove.mutate()}
-            >
-              {remove.isPending ? 'Removing…' : 'Remove source'}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep source"
+        confirmLabel="Remove source"
+        description="Disconnects it. Original files, downloaded copies and retained evidence stay."
+        error={remove.error?.message}
+        help={
+          ['google_drive', 'globus'].includes(source.provider)
+            ? 'Your account stays signed in for other sources.'
+            : undefined
+        }
+        icon={<DeleteIcon aria-hidden="true" />}
+        onConfirm={() => remove.mutateAsync()}
+        onOpenChange={setConfirm}
+        open={confirm}
+        pending={remove.isPending}
+        pendingLabel="Removing…"
+        title={`Remove ${source.label}?`}
+        tone="destructive"
+      />
     </>
   );
 }

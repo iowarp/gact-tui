@@ -41,16 +41,7 @@ import {
   runStateLabel,
   type RunGroup,
 } from '@/components/clio/run-presentation';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from '@/components/clio/primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
@@ -587,35 +578,28 @@ export function RunsPage() {
       workbenchRevealKey={selectedRow ? `${selectedRow.handleId}:${revealCount}` : undefined}
     >
       {list}
-      <AlertDialog
+      <ConfirmDialog
+        cancelLabel="Keep run"
+        confirmLabel="Cancel task"
+        description={
+          confirmedAction?.row.source === 'agent_task'
+            ? 'This also cancels all descendant agents, downloads and shell processes.'
+            : 'The owner will settle cancellation after required cleanup.'
+        }
+        onConfirm={() => (confirmedAction ? cancel.mutateAsync(confirmedAction.row) : false)}
         onOpenChange={(open) => !open && setConfirmedAction(undefined)}
         open={Boolean(confirmedAction)}
+        pending={cancel.isPending}
+        pendingLabel="Requesting cancellation…"
+        title="Cancel this task?"
+        tone="destructive"
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel this task?</AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmedAction
-                ? `${truncate(confirmedAction.row.assignment || confirmedAction.row.label, 240)}. ${confirmedAction.row.source === 'agent_task' ? 'This also cancels all descendant agents, downloads and shell processes.' : 'The owner will settle cancellation after required cleanup.'}`
-                : ''}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep run</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={cancel.isPending}
-              onClick={(event) => {
-                event.preventDefault();
-                if (!confirmedAction) return;
-                cancel.mutate(confirmedAction.row);
-              }}
-              variant="destructive"
-            >
-              {cancel.isPending ? 'Requesting cancellation…' : 'Cancel task'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {confirmedAction ? (
+          <p className="line-clamp-3 [overflow-wrap:anywhere]">
+            {truncate(confirmedAction.row.assignment || confirmedAction.row.label, 240)}
+          </p>
+        ) : null}
+      </ConfirmDialog>
     </ClioAppShell>
   );
 }

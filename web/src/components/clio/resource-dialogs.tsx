@@ -3,16 +3,8 @@ import type { AgentEntry, SessionDefaults, Workspace } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronDownIcon } from 'lucide-react';
 import { useState } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
+import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
@@ -581,35 +573,27 @@ export function DeleteResourceDialog({
     }
   };
   return (
-    <AlertDialog onOpenChange={(open) => !open && onClose()} open>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove {target.label}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            {target.kind === 'workspace'
-              ? 'This unregisters the workspace and removes its sessions from this service. Files on disk are not deleted.'
-              : 'This permanently removes the session and its recorded conversation from this service.'}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-          <AlertDialogAction
-            disabled={pending}
-            onClick={(event) => {
-              event.preventDefault();
-              void remove();
-            }}
-            variant="destructive"
-          >
-            {pending ? 'Removing…' : `Remove ${target.kind}`}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      cancelLabel={`Keep ${target.kind}`}
+      confirmLabel={target.kind === 'session' ? 'Delete permanently' : `Remove ${target.kind}`}
+      description={
+        target.kind === 'workspace'
+          ? 'This unregisters the workspace and removes its sessions from this service.'
+          : 'This permanently removes the session and its recorded conversation. This can’t be undone.'
+      }
+      error={error}
+      help={target.kind === 'workspace' ? 'Files on disk are not deleted.' : undefined}
+      icon={<DeleteIcon aria-hidden="true" />}
+      onConfirm={() => {
+        void remove();
+        return false;
+      }}
+      onOpenChange={(open) => !open && onClose()}
+      open
+      pending={pending}
+      pendingLabel={target.kind === 'session' ? 'Deleting…' : 'Removing…'}
+      title={`${target.kind === 'session' ? 'Delete' : 'Remove'} ${target.label}?`}
+      tone="destructive"
+    />
   );
 }

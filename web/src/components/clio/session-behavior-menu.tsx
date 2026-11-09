@@ -1,16 +1,7 @@
 import type { Session } from '@clio/core/v3';
 import { useState } from 'react';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -130,32 +121,17 @@ export function ClioSessionBehaviorMenu({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      <AlertDialog onOpenChange={setConfirmBypass} open={confirmBypass}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Bypass protected-action checks?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The agent may perform supported actions without asking first. Workspace boundaries and
-              unavailable capabilities still apply, but individual changes will not wait for review.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Keep asking</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={pending}
-              onClick={(event) => {
-                event.preventDefault();
-                void change({ approval_mode: 'bypass' }).then((changed) => {
-                  if (changed) setConfirmBypass(false);
-                });
-              }}
-              variant="destructive"
-            >
-              Bypass checks
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep asking"
+        confirmLabel="Bypass checks"
+        description="The agent may perform supported actions without asking first."
+        help="Workspace boundaries and unavailable capabilities still apply, but individual changes will not wait for review."
+        onConfirm={() => change({ approval_mode: 'bypass' })}
+        onOpenChange={setConfirmBypass}
+        open={confirmBypass}
+        pending={pending}
+        title="Bypass protected-action checks?"
+      />
     </>
   );
 }

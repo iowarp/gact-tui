@@ -3,16 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -250,30 +241,17 @@ function RunSettingRows({
   return (
     <>
       <KeyValueGrid aria-label="Runs with" items={items} variant="rows" />
-      <AlertDialog onOpenChange={setConfirmBypass} open={confirmBypass}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Bypass protected-action checks?</AlertDialogTitle>
-            <AlertDialogDescription>
-              The agent may perform supported actions without asking first. Workspace boundaries and
-              unavailable capabilities still apply, but individual changes will not wait for review.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={update.isPending}>Keep asking</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={update.isPending}
-              onClick={(event) => {
-                event.preventDefault();
-                update.mutate({ approval_mode: 'bypass' });
-              }}
-              variant="destructive"
-            >
-              Bypass checks
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep asking"
+        confirmLabel="Bypass checks"
+        description="The agent may perform supported actions without asking first."
+        help="Workspace boundaries and unavailable capabilities still apply, but individual changes will not wait for review."
+        onConfirm={() => update.mutateAsync({ approval_mode: 'bypass' })}
+        onOpenChange={setConfirmBypass}
+        open={confirmBypass}
+        pending={update.isPending}
+        title="Bypass protected-action checks?"
+      />
     </>
   );
 }

@@ -20,16 +20,7 @@ import {
 } from '@/lib/icon-vocabulary';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -349,37 +340,21 @@ export function DesktopTitleBar() {
           </>
         )}
       </div>
-      <AlertDialog onOpenChange={setClosePromptOpen} open={closePromptOpen}>
-        <AlertDialogContent
-          onBackdropClick={() => setClosePromptOpen(false)}
-          onEscapeKeyDown={() => setClosePromptOpen(false)}
-        >
-          <AlertDialogCancel
-            aria-label="Dismiss close prompt"
-            className="absolute right-2 top-2 text-muted-foreground"
-            size="icon-sm"
-            variant="ghost"
-          >
-            <CloseIcon aria-hidden="true" className="size-4" />
-          </AlertDialogCancel>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Keep {vocab.product} running?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Keep {vocab.product} available in{' '}
-              {macOS ? 'the menu bar' : 'the system tray (Windows hidden icons)'}, or quit and stop
-              its local services. Ongoing work can continue only while {vocab.product} is running.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => void runWindowAction('hide')}>
-              Keep running
-            </AlertDialogCancel>
-            <AlertDialogAction onClick={() => void runWindowAction('quit')} variant="destructive">
-              Quit {vocab.product}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep running"
+        confirmLabel={`Quit ${vocab.product}`}
+        description={`Keep it in ${macOS ? 'the menu bar' : 'the system tray'}, or quit and stop its local services.`}
+        dismissOnBackdrop
+        help={`Ongoing work can continue only while ${vocab.product} is running.${macOS ? '' : ' The system tray is under the Windows hidden icons.'}`}
+        onCancel={() => void runWindowAction('hide')}
+        onConfirm={() => {
+          void runWindowAction('quit');
+        }}
+        onOpenChange={setClosePromptOpen}
+        open={closePromptOpen}
+        title={`Keep ${vocab.product} running?`}
+        tone="destructive"
+      />
     </header>
   );
 }

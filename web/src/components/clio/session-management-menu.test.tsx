@@ -108,10 +108,10 @@ it('requires the existing permanent deletion confirmation and keeps failures vis
   await user.click(screen.getByRole('menuitem', { name: 'Delete session' }));
   expect(actions.deleteSession).not.toHaveBeenCalled();
   expect(screen.getByRole('alertdialog')).toHaveTextContent('permanently removes the session');
-  await user.click(screen.getByRole('button', { name: 'Remove session' }));
+  await user.click(screen.getByRole('button', { name: 'Delete permanently' }));
   expect(screen.getByRole('alert')).toHaveTextContent('Service unavailable');
   expect(screen.getByRole('alertdialog')).toBeVisible();
-  await user.click(screen.getByRole('button', { name: 'Remove session' }));
+  await user.click(screen.getByRole('button', { name: 'Delete permanently' }));
   expect(actions.deleteSession).toHaveBeenCalledTimes(2);
   await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
 });

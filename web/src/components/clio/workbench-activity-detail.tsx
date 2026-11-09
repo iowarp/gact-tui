@@ -1,16 +1,7 @@
 import type { AsyncProcess, PendingInteraction, SubagentRun, ToolInvocation } from '@clio/core/v3';
 import { BookOpenIcon, CheckIcon, CircleStopIcon, CircleXIcon, CopyIcon } from 'lucide-react';
 import { memo, useState, type ReactNode } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { useNow } from '@/hooks/use-now';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -250,36 +241,26 @@ function StopDialog({
 }) {
   const [error, setError] = useState('');
   return (
-    <AlertDialog onOpenChange={onOpenChange} open={open}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Stop {process.title}?</AlertDialogTitle>
-          <AlertDialogDescription>
-            {process.kind === 'agent'
-              ? 'This also stops all descendant agents, downloads and shell processes.'
-              : 'Cancellation is requested from its owner and may take time to finish.'}
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        {error ? (
-          <p className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep running</AlertDialogCancel>
-          <AlertDialogAction
-            onClick={() => {
-              setError('');
-              void onConfirm()?.catch((reason: unknown) =>
-                setError(reason instanceof Error ? reason.message : String(reason)),
-              );
-            }}
-          >
-            Stop
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      cancelLabel="Keep running"
+      confirmLabel="Stop"
+      description={
+        process.kind === 'agent'
+          ? 'This also stops all descendant agents, downloads and shell processes.'
+          : 'Cancellation is requested from its owner and may take time to finish.'
+      }
+      error={error}
+      onConfirm={() => {
+        setError('');
+        void onConfirm()?.catch((reason: unknown) =>
+          setError(reason instanceof Error ? reason.message : String(reason)),
+        );
+      }}
+      onOpenChange={onOpenChange}
+      open={open}
+      title={`Stop ${process.title}?`}
+      tone="destructive"
+    />
   );
 }
 

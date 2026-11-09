@@ -70,7 +70,7 @@ for (const theme of ['light', 'dark']) {
       await page.screenshot({
         path: testInfo.outputPath(`${theme}-${width}-delete-confirmation.png`),
       });
-      await confirmation.getByRole('button', { name: 'Cancel', exact: true }).click();
+      await confirmation.getByRole('button', { name: 'Keep session', exact: true }).click();
       await expect(
         page.getByRole('button', { name: `Actions for ${title}`, exact: true }),
       ).toBeEnabled();

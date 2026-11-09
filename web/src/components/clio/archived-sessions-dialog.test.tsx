@@ -54,7 +54,7 @@ describe('ClioArchivedSessionsDialog', () => {
     await waitFor(() => expect(onRestore).toHaveBeenCalledWith(session.id));
 
     await user.click(screen.getByRole('button', { name: 'Delete Older station review' }));
-    expect(screen.getByRole('alertdialog')).toHaveTextContent('This cannot be undone.');
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('This can’t be undone.');
     await user.click(screen.getByRole('button', { name: 'Delete permanently' }));
     await waitFor(() => expect(onDelete).toHaveBeenCalledWith(session.id));
   });

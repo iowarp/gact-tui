@@ -2,16 +2,7 @@ import type { WorkspaceResource } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
@@ -92,22 +83,20 @@ export function WorkspaceResourceRemoveDialog({
   if (!REMOVABLE_STATES.includes(resource.state)) return null;
 
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Remove {resource.name} from this workspace?</AlertDialogTitle>
-          <AlertDialogDescription>
-            The original bytes and every derivative made from them are deleted from the connected
-            agent. Messages that already used this resource keep their record of it.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep resource</AlertDialogCancel>
-          <AlertDialogAction disabled={remove.isPending} onClick={() => remove.mutate()}>
-            Remove resource
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      cancelLabel="Keep resource"
+      confirmLabel="Remove resource"
+      description="The original bytes and every derivative made from them are deleted from the connected agent."
+      disabled={remove.isPending}
+      help="Messages that already used this resource keep their record of it."
+      icon={<DeleteIcon aria-hidden="true" />}
+      onConfirm={() => {
+        remove.mutate();
+      }}
+      onOpenChange={onOpenChange}
+      open={open}
+      title={`Remove ${resource.name} from this workspace?`}
+      tone="destructive"
+    />
   );
 }

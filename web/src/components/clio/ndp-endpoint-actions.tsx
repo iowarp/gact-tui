@@ -8,15 +8,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogHeader,
-  AlertDialogFooter,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 
 /** Visibility is reversible; removing a saved connection requires an explicit decision. */
 export function NDPEndpointActions({
@@ -58,41 +50,27 @@ export function NDPEndpointActions({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-      <AlertDialog open={removing} onOpenChange={setRemoving}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Remove {endpoint.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Remove this workspace’s saved API connection. Captured files stay in Sources. The
-              remote service and its running streams are not stopped.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          ) : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-            <Button
-              variant="destructive"
-              disabled={pending}
-              onClick={async () => {
-                try {
-                  await onRemove();
-                  setRemoving(false);
-                } catch (failure) {
-                  setError(
-                    failure instanceof Error ? failure.message : 'Could not remove endpoint',
-                  );
-                }
-              }}
-            >
-              Remove endpoint
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep endpoint"
+        confirmLabel="Remove endpoint"
+        description="Remove this workspace’s saved API connection. Captured files stay in Sources."
+        error={error}
+        help="The remote service and its running streams are not stopped."
+        onConfirm={async () => {
+          try {
+            await onRemove();
+            return true;
+          } catch (failure) {
+            setError(failure instanceof Error ? failure.message : 'Could not remove endpoint');
+            return false;
+          }
+        }}
+        onOpenChange={setRemoving}
+        open={removing}
+        pending={pending}
+        title={`Remove ${endpoint.name}?`}
+        tone="destructive"
+      />
     </>
   );
 }

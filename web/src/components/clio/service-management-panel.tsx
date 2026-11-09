@@ -9,16 +9,7 @@ import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-  AlertDialogAction,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { InfoTip } from './info-tip';
 import { InstallExpectation } from './install-expectation';
 import { ServiceAccessLine } from './managed-service-access';
@@ -498,63 +489,62 @@ export function ManagedServiceCard({
           {result.text}
         </p>
       ) : null}
-      <AlertDialog
-        open={Boolean(confirmation)}
+      <ConfirmDialog
+        cancelLabel={confirmation === 'delete_data' ? 'Keep data' : 'Cancel'}
+        confirmLabel={
+          fromScratch ? 'Reinstall from scratch' : confirmation ? labels[confirmation] : 'Continue'
+        }
+        description={
+          fromScratch
+            ? 'Nothing already on the host is reused, so it can take much longer.'
+            : confirmation === 'delete_data'
+              ? 'This permanently deletes this deployment’s databases, environment cache, logs and captured evidence.'
+              : confirmation === 'reinstall'
+                ? 'This stops and reinstalls the runtime on the selected host.'
+                : retainsData
+                  ? 'Stop and remove the runtime, retaining its databases, models, logs and evidence.'
+                  : 'Stop and remove this deployment and the resources listed under Storage.'
+        }
+        help={
+          fromScratch
+            ? 'This installs again without reusing anything already on the host: images are pulled, environments rebuilt and models downloaded again.'
+            : confirmation === 'delete_data'
+              ? 'Separately downloaded models are retained.'
+              : confirmation === 'reinstall'
+                ? 'Existing verification expires; run Verify setup again afterward.'
+                : undefined
+        }
+        onConfirm={() => {
+          if (confirmation) {
+            onAction(confirmation, fromScratch ? { fromScratch: true } : undefined);
+          }
+          setConfirmation(undefined);
+          setFromScratch(false);
+        }}
         onOpenChange={(open) => {
           if (!open) setConfirmation(undefined);
         }}
+        open={Boolean(confirmation)}
+        title={
+          fromScratch
+            ? `Reinstall ${service.label} from scratch?`
+            : confirmation === 'delete_data'
+              ? `Delete retained ${service.label} data?`
+              : confirmation === 'reinstall'
+                ? `Apply ${service.label} configuration?`
+                : `Remove ${service.label} runtime?`
+        }
+        tone={
+          confirmation === 'delete_data' || confirmation === 'uninstall' ? 'destructive' : 'default'
+        }
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {fromScratch
-                ? `Reinstall ${service.label} from scratch?`
-                : confirmation === 'delete_data'
-                  ? `Delete retained ${service.label} data?`
-                  : confirmation === 'reinstall'
-                    ? `Apply ${service.label} configuration?`
-                    : `Remove ${service.label} runtime?`}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {fromScratch
-                ? 'This installs again without reusing anything already on the host: images are pulled, environments rebuilt and models downloaded again. It can take much longer.'
-                : confirmation === 'delete_data'
-                  ? 'This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained.'
-                  : confirmation === 'reinstall'
-                    ? 'This stops and reinstalls the runtime on the selected host. Existing verification expires; run Verify setup again afterward.'
-                    : retainsData
-                      ? 'Stop and remove the runtime, retaining its databases, models, logs and evidence.'
-                      : 'Stop and remove this deployment and the resources listed under Storage.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {fromScratch || confirmation === 'reinstall' ? (
-            <InstallExpectation {...expectation} />
-          ) : null}
-          <p className="break-all font-mono text-xs">
-            {hostLabel} {service.configuration['storage.service_directory']}
-          </p>
-          <AlertDialogFooter>
-            <AlertDialogCancel>
-              {confirmation === 'delete_data' ? 'Keep data' : 'Cancel'}
-            </AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (confirmation) {
-                  onAction(confirmation, fromScratch ? { fromScratch: true } : undefined);
-                }
-                setConfirmation(undefined);
-                setFromScratch(false);
-              }}
-            >
-              {fromScratch
-                ? 'Reinstall from scratch'
-                : confirmation
-                  ? labels[confirmation]
-                  : 'Continue'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        {fromScratch || confirmation === 'reinstall' ? (
+          <InstallExpectation {...expectation} />
+        ) : null}
+        <p className="font-mono text-xs break-all">
+          {hostLabel} {service.configuration['storage.service_directory']}
+        </p>
+      </ConfirmDialog>
     </article>
   );
 }

@@ -283,7 +283,7 @@ it('does not remove an endpoint until its confirmation is accepted', async () =>
   fireEvent.click(screen.getByRole('menuitem', { name: 'Remove endpoint…' }));
   expect(screen.getByRole('alertdialog')).toHaveTextContent('Captured files stay in Sources');
   expect(fixture.repository.disconnectNdpEndpoint).not.toHaveBeenCalled();
-  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Keep endpoint' }));
   expect(fixture.repository.disconnectNdpEndpoint).not.toHaveBeenCalled();
   await userEvent.click(screen.getByRole('button', { name: 'Endpoint actions' }));
   fireEvent.click(screen.getByRole('menuitem', { name: 'Remove endpoint…' }));

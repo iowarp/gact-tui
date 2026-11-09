@@ -9,16 +9,6 @@ import { MoreIcon } from '@/lib/icon-vocabulary';
 import { useState } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -27,6 +17,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { ClioShareSessionDialog } from './share-session-dialog';
 import {
   DeleteResourceDialog,
@@ -77,12 +68,6 @@ export function ClioSessionActions({
       return false;
     } finally {
       setPending(false);
-    }
-  };
-  const confirm = async () => {
-    const succeeded = await run(confirmation === 'compact' ? onCompact : onUndo);
-    if (succeeded) {
-      setConfirmation(undefined);
     }
   };
   const runManagementAction = (action: () => Promise<void>, success: string) => {
@@ -185,42 +170,31 @@ export function ClioSessionActions({
           ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
-      <AlertDialog
+      <ConfirmDialog
+        cancelLabel={confirmation === 'undo' ? 'Keep message' : 'Cancel'}
+        confirmLabel={confirmation === 'undo' ? 'Remove message' : 'Compact conversation'}
+        description={
+          confirmation === 'undo'
+            ? 'The service permanently removes the last stored message.'
+            : 'Adds a summary checkpoint. Earlier messages stay; export for a portable copy.'
+        }
+        icon={
+          confirmation === 'undo' ? (
+            <Undo2Icon aria-hidden="true" />
+          ) : (
+            <PackageOpenIcon aria-hidden="true" />
+          )
+        }
+        onConfirm={() => run(confirmation === 'undo' ? onUndo : onCompact)}
         onOpenChange={(open) => {
-          if (!open && !pending) setConfirmation(undefined);
+          if (!open) setConfirmation(undefined);
         }}
         open={confirmation !== undefined}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              {confirmation === 'compact' ? 'Compact this conversation?' : 'Remove last message?'}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirmation === 'compact'
-                ? 'The service appends a checkpoint; earlier messages stay in the transcript. Export the session first if you need a portable copy of every message.'
-                : 'The service will permanently remove the last stored message from this session. This action follows the connected permission policy.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={pending}
-              onClick={(event) => {
-                event.preventDefault();
-                void confirm();
-              }}
-              variant={confirmation === 'undo' ? 'destructive' : 'default'}
-            >
-              {pending
-                ? 'Working…'
-                : confirmation === 'compact'
-                  ? 'Compact conversation'
-                  : 'Remove message'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        pending={pending}
+        pendingLabel="Working…"
+        title={confirmation === 'undo' ? 'Remove last message?' : 'Compact this conversation?'}
+        tone={confirmation === 'undo' ? 'destructive' : 'default'}
+      />
       {management && renameTarget ? (
         <RenameResourceDialog
           actions={management.actions}

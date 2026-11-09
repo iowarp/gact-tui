@@ -1,15 +1,6 @@
 import { useContext, useState } from 'react';
 import { ShieldAlertIcon } from 'lucide-react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { Tag } from './primitives/tag';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -153,49 +144,38 @@ export function SandboxBoundaryNotice({
             ),
           )
         : null}
-      <AlertDialog open={Boolean(asking)} onOpenChange={(open) => !open && setAsking(undefined)}>
-        <AlertDialogContent data-dialog="allow-folder">
-          <AlertDialogHeader>
-            <AlertDialogTitle>{`Allow writing to ${folderName(asking ?? '')}?`}</AlertDialogTitle>
-            <AlertDialogDescription>
-              The sandbox stopped a command from writing outside the folders this workspace may
-              change.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <dl className="grid gap-2 text-sm">
-            <div className="grid gap-0.5">
-              <dt className="text-xs text-muted-foreground">Folder</dt>
-              <dd className="font-mono text-xs [overflow-wrap:anywhere]">{asking}</dd>
-            </div>
-            <div className="grid gap-0.5">
-              <dt className="text-xs text-muted-foreground">What you allow</dt>
-              <dd>
-                Commands and scripts in every conversation of this workspace may create, change and
-                delete files in this folder and its subfolders.
-              </dd>
-            </div>
-            <div className="grid gap-0.5">
-              <dt className="text-xs text-muted-foreground">How long</dt>
-              <dd>Until you remove it in Settings, Permissions.</dd>
-            </div>
-            <div className="grid gap-0.5">
-              <dt className="text-xs text-muted-foreground">What happens next</dt>
-              <dd>The blocked command is not run again. Ask the agent to try again.</dd>
-            </div>
-          </dl>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (asking) void grant(asking);
-                setAsking(undefined);
-              }}
-            >
-              Allow folder
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        confirmLabel="Allow folder"
+        description="The sandbox stopped a command from writing outside the folders this workspace may change."
+        onConfirm={() => {
+          if (asking) void grant(asking);
+        }}
+        onOpenChange={(open) => !open && setAsking(undefined)}
+        open={Boolean(asking)}
+        title={`Allow writing to ${folderName(asking ?? '')}?`}
+      >
+        <dl className="grid gap-2">
+          <div className="grid gap-0.5">
+            <dt className="text-xs text-muted-foreground">Folder</dt>
+            <dd className="font-mono text-xs [overflow-wrap:anywhere]">{asking}</dd>
+          </div>
+          <div className="grid gap-0.5">
+            <dt className="text-xs text-muted-foreground">What you allow</dt>
+            <dd>
+              Commands and scripts in every conversation of this workspace may create, change and
+              delete files in this folder and its subfolders.
+            </dd>
+          </div>
+          <div className="grid gap-0.5">
+            <dt className="text-xs text-muted-foreground">How long</dt>
+            <dd>Until you remove it in Settings, Permissions.</dd>
+          </div>
+          <div className="grid gap-0.5">
+            <dt className="text-xs text-muted-foreground">What happens next</dt>
+            <dd>The blocked command is not run again. Ask the agent to try again.</dd>
+          </div>
+        </dl>
+      </ConfirmDialog>
     </div>
   );
 }

@@ -7,15 +7,7 @@ import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useRepository } from '@/hooks/use-repository';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 
 /** Account sign-out applies to every workspace on this CLIO, not just one folder. */
 export function ConnectedAccountActions({ provider }: { provider: SourceProvider }) {
@@ -49,28 +41,18 @@ export function ConnectedAccountActions({ provider }: { provider: SourceProvider
       >
         Sign out
       </Button>
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Sign out of {provider.name}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This signs you out across all workspaces on this {vocab.agent}. Downloaded files stay
-              available. Linked folders will need you to sign in again.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          {signOut.error && (
-            <p role="alert" className="text-sm text-destructive">
-              {signOut.error.message}
-            </p>
-          )}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={signOut.isPending}>Cancel</AlertDialogCancel>
-            <Button disabled={signOut.isPending} onClick={() => signOut.mutate()}>
-              {signOut.isPending ? 'Signing out…' : 'Sign out'}
-            </Button>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        confirmLabel="Sign out"
+        description={`This signs you out across all workspaces on this ${vocab.agent}.`}
+        error={signOut.error?.message}
+        help="Downloaded files stay available. Linked folders will need you to sign in again."
+        onConfirm={() => signOut.mutateAsync()}
+        onOpenChange={setConfirm}
+        open={confirm}
+        pending={signOut.isPending}
+        pendingLabel="Signing out…"
+        title={`Sign out of ${provider.name}?`}
+      />
     </>
   );
 }

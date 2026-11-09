@@ -162,11 +162,11 @@ describe('DesktopTitleBar', () => {
     const { container } = renderTitleBar();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss close prompt' }));
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Close' }));
-    const backdrop = container.ownerDocument.querySelector('[data-slot="alert-dialog-overlay"]');
+    const backdrop = container.ownerDocument.querySelector('[data-slot="dialog-overlay"]');
     expect(backdrop).not.toBeNull();
     fireEvent.click(backdrop as Element);
 

@@ -3,17 +3,8 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Slider } from '@/components/ui/slider';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
+import { PackageOpenIcon } from 'lucide-react';
 import { ContextDisclosure } from './context-disclosure';
 
 export function ContextCompactionControls({
@@ -67,8 +58,15 @@ export function ContextCompactionControls({
           />
           <span className="tabular-nums">{draft ?? threshold}%</span>
         </div>
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
+        <ConfirmDialog
+          confirmLabel="Compact now"
+          description="Older context becomes a summary. The conversation and snapshots stay."
+          icon={<PackageOpenIcon aria-hidden="true" />}
+          onConfirm={() => {
+            void onCompact?.();
+          }}
+          title="Compact this agent’s working context?"
+          trigger={
             <Button
               size="sm"
               variant="outline"
@@ -77,21 +75,8 @@ export function ContextCompactionControls({
             >
               {compactPending ? 'Compacting…' : 'Compact now'}
             </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Compact this agent&apos;s working context?</AlertDialogTitle>
-              <AlertDialogDescription>
-                Replace older context with a summary. The conversation and saved snapshots remain
-                available.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction onClick={() => void onCompact?.()}>Compact now</AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+          }
+        />
       </div>
     </ContextDisclosure>
   );

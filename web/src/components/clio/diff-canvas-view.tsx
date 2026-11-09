@@ -1,16 +1,7 @@
 import type { SessionDiff } from '@clio/core/v3';
 import { FileDiffIcon, Undo2Icon } from 'lucide-react';
 import { useRef, useState } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
@@ -176,30 +167,25 @@ function UndoChange({
   onConfirm: () => Promise<unknown>;
 }) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>Undo this file change?</AlertDialogTitle>
-          <AlertDialogDescription>
-            {diff.created
-              ? `The service will delete ${diff.path}, which the agent created.`
-              : `The service will put ${diff.path} back as it was before this change.`}{' '}
-            It refuses if the file changed after the agent wrote it.
-          </AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Keep the change</AlertDialogCancel>
-          <AlertDialogAction
-            // A refusal is shown in the "The change was not undone" alert, from the
-            // undo mutation's error state; the rejected promise needs no second report.
-            onClick={() => void onConfirm().catch(() => undefined)}
-            variant="destructive"
-          >
-            Undo
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      cancelLabel="Keep the change"
+      confirmLabel="Undo"
+      description={
+        diff.created
+          ? `The service will delete ${diff.path}, which the agent created.`
+          : `The service will put ${diff.path} back as it was before this change.`
+      }
+      help="It refuses if the file changed after the agent wrote it."
+      onConfirm={() => {
+        // A refusal is shown in the "The change was not undone" alert, from the
+        // undo mutation's error state; the rejected promise needs no second report.
+        void onConfirm().catch(() => undefined);
+      }}
+      onOpenChange={onOpenChange}
+      open={open}
+      title="Undo this file change?"
+      tone="destructive"
+    />
   );
 }
 const UNDO_UNAVAILABLE_NOTES: Record<string, string> = {

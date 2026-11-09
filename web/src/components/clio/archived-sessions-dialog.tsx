@@ -3,16 +3,7 @@ import { ArchiveRestoreIcon } from 'lucide-react';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -160,33 +151,18 @@ export function ClioArchivedSessionsDialog({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog
+      <ConfirmDialog
+        cancelLabel="Keep session"
+        confirmLabel="Delete permanently"
+        description="Removes it and its record from the service. This can’t be undone."
+        icon={<DeleteIcon aria-hidden="true" />}
+        onConfirm={remove}
         onOpenChange={(nextOpen) => !nextOpen && setDeleteTarget(undefined)}
         open={Boolean(deleteTarget)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete {deleteTarget?.title}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This permanently removes the archived session and its recorded conversation from the
-              service. This cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={Boolean(pendingId)}>Keep session</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={Boolean(pendingId)}
-              onClick={(event) => {
-                event.preventDefault();
-                void remove();
-              }}
-              variant="destructive"
-            >
-              Delete permanently
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        pending={Boolean(pendingId)}
+        title={`Delete ${deleteTarget?.title ?? 'this session'}?`}
+        tone="destructive"
+      />
     </>
   );
 }

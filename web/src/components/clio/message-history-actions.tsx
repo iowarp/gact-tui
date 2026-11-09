@@ -1,15 +1,6 @@
 import { GitForkIcon, LoaderCircleIcon, RewindIcon } from 'lucide-react';
 import { useState } from 'react';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { IconButton } from './primitives/icon-button';
 
 export interface ClioMessageHistoryActionsProps {
@@ -73,32 +64,18 @@ export function ClioMessageHistoryActions({
         size="sm"
         type="button"
       />
-      <AlertDialog onOpenChange={setConfirmingRewind} open={confirmingRewind}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Rewind this conversation?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Remove every later message from this conversation. The selected message remains as the
-              new end. Files and artifacts already created or edited are kept.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={rewindPending}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              disabled={rewindPending}
-              onClick={(event) => {
-                event.preventDefault();
-                void run('rewind', onRewind).then((succeeded) => {
-                  if (succeeded) setConfirmingRewind(false);
-                });
-              }}
-              variant="destructive"
-            >
-              {rewindPending ? 'Rewinding…' : 'Remove later messages'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        confirmLabel="Remove later messages"
+        description="Later messages are removed. Files and artifacts already created or edited are kept."
+        help="The selected message remains as the new end of the conversation."
+        onConfirm={() => run('rewind', onRewind)}
+        onOpenChange={setConfirmingRewind}
+        open={confirmingRewind}
+        pending={rewindPending}
+        pendingLabel="Rewinding…"
+        title="Rewind this conversation?"
+        tone="destructive"
+      />
     </>
   );
 }

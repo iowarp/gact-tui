@@ -1,16 +1,7 @@
 import type { SourceOperation } from '@clio/core/v3';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { sourceBytes } from './connected-source-labels';
 
 /** Storage controls confirm cancellation and retain pending ownership until settlement. */
@@ -71,30 +62,21 @@ export function SourceOperationStatus({
           Globus task {operation.native_job_id}
         </p>
       )}
-      <AlertDialog open={confirm} onOpenChange={setConfirm}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Cancel {indexing ? 'indexing' : 'download'}?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Cancel {indexing ? 'indexing' : 'downloading'} “{label}”? Cleanup must finish before
-              this task settles.
-              {indexing ? ' The previous folder index will remain available.' : ''}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Keep running</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={() => {
-                if (cancelling) return;
-                setRequestedId(operation.id);
-                Promise.resolve(onCancel()).catch(() => setRequestedId(undefined));
-              }}
-            >
-              Cancel task
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        cancelLabel="Keep running"
+        confirmLabel="Cancel task"
+        description={`Cancel ${indexing ? 'indexing' : 'downloading'} “${label}”? Cleanup must finish before this task settles.`}
+        help={indexing ? 'The previous folder index will remain available.' : undefined}
+        onConfirm={() => {
+          if (cancelling) return;
+          setRequestedId(operation.id);
+          Promise.resolve(onCancel()).catch(() => setRequestedId(undefined));
+        }}
+        onOpenChange={setConfirm}
+        open={confirm}
+        title={`Cancel ${indexing ? 'indexing' : 'download'}?`}
+        tone="destructive"
+      />
     </div>
   );
 }

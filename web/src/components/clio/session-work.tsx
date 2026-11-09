@@ -14,17 +14,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';
 import { RefreshButton } from './refresh-button';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -537,8 +527,17 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
                       <p role="alert">{toggleSchedule.error.message}</p>
                     ) : null}
                   </div>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
+                  <ConfirmDialog
+                    cancelLabel="Keep schedule"
+                    confirmLabel="Cancel schedule"
+                    description="Future runs will stop. Completed work remains in this session history."
+                    disabled={removeSchedule.isPending}
+                    onConfirm={() => {
+                      removeSchedule.mutate(schedule.id);
+                    }}
+                    title="Cancel this schedule?"
+                    tone="destructive"
+                    trigger={
                       <Button
                         aria-label={`Cancel schedule: ${schedule.question}`}
                         className="size-7 shrink-0"
@@ -548,26 +547,8 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
                       >
                         <DeleteIcon aria-hidden="true" className="size-4" />
                       </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Cancel this schedule?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Future runs will stop. Completed work remains in this session history.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Keep schedule</AlertDialogCancel>
-                        <AlertDialogAction
-                          disabled={removeSchedule.isPending}
-                          onClick={() => removeSchedule.mutate(schedule.id)}
-                          variant="destructive"
-                        >
-                          Cancel schedule
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                    }
+                  />
                 </li>
               ))}
             </ul>

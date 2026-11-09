@@ -3,16 +3,7 @@ import { EyeIcon, EyeOffIcon } from 'lucide-react';
 import { ConfigureIcon, DeleteIcon } from '@/lib/icon-vocabulary';
 import { useRef, useState } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog';
+import { ConfirmDialog } from './primitives/confirm-dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import {
@@ -262,47 +253,35 @@ export function SshHostsManagerDialog({
         </DialogContent>
       </Dialog>
 
-      <AlertDialog
-        open={Boolean(removeTarget)}
-        onOpenChange={(next) => {
-          if (!next && !deleting) setRemoveTarget(undefined);
+      <ConfirmDialog
+        cancelLabel="Keep host"
+        confirmLabel="Remove host"
+        description={
+          removeTarget?.managed
+            ? 'This removes the saved SSH profile and any pasted key used only by this profile.'
+            : 'This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer.'
+        }
+        error={removeError}
+        help={removeTarget?.managed ? 'Existing deployments and remote files are kept.' : undefined}
+        icon={<DeleteIcon aria-hidden="true" />}
+        onConfirm={() => {
+          if (removeTarget && !deleting) void remove(removeTarget);
+          return false;
         }}
+        onOpenChange={(next) => {
+          if (!next) setRemoveTarget(undefined);
+        }}
+        open={Boolean(removeTarget)}
+        pending={Boolean(deleting)}
+        pendingLabel="Removing…"
+        title={`Remove ${removeTarget?.label} from ${vocab.product}?`}
+        tone="destructive"
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>
-              Remove {removeTarget?.label} from {vocab.product}?
-            </AlertDialogTitle>
-            <AlertDialogDescription>
-              {removeTarget?.managed
-                ? 'This removes the saved SSH profile and any pasted key used only by this profile. Existing deployments and remote files are kept.'
-                : 'This forgets the imported host in this app. Your OpenSSH configuration and SSH keys remain on this computer.'}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <p className="break-all rounded-md bg-muted p-3 font-mono text-sm">
-            {removeTarget?.user ? `${removeTarget.user}@` : ''}
-            {removeTarget?.host || removeTarget?.profile}:{removeTarget?.port}
-          </p>
-          {removeError ? (
-            <p role="alert" className="text-sm text-destructive">
-              {removeError}
-            </p>
-          ) : null}
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={Boolean(deleting)}>Keep host</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              disabled={Boolean(deleting)}
-              onClick={(event) => {
-                event.preventDefault();
-                if (removeTarget && !deleting) void remove(removeTarget);
-              }}
-            >
-              {deleting ? 'Removing…' : 'Remove host'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+        <p className="rounded-md bg-muted p-3 font-mono text-sm break-all">
+          {removeTarget?.user ? `${removeTarget.user}@` : ''}
+          {removeTarget?.host || removeTarget?.profile}:{removeTarget?.port}
+        </p>
+      </ConfirmDialog>
 
       <SshHostDialog
         initial={configuring}
