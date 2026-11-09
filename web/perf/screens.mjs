@@ -192,10 +192,53 @@ function seededSettingsShots() {
   ];
 }
 
+// The shared Loading, Empty, Error and Unavailable states on Settings, Agents:
+// `prepare` routes the agents list (or the capability that offers it) before
+// the page loads.
+function stateShots() {
+  const AGENTS = (url) => url.pathname === '/v1/agents';
+  const shot = (state, prepare, extra = {}) => ({
+    surface: 'states',
+    state,
+    url: '/settings/agents',
+    prepare,
+    ready: 'main',
+    settleMs: 1500,
+    ...extra,
+  });
+  return [
+    shot('loading', (page) => page.route(AGENTS, () => undefined), { allowLoading: true }),
+    shot('empty', (page) => page.route(AGENTS, (route) => route.fulfill({ json: { agents: [] } }))),
+    // One retry with backoff runs before the failure shows.
+    shot(
+      'error',
+      (page) =>
+        page.route(AGENTS, (route) =>
+          route.fulfill({
+            status: 500,
+            contentType: 'application/json',
+            body: JSON.stringify({
+              error: { code: 'internal', message: 'The agent registry did not answer.' },
+            }),
+          }),
+        ),
+      { settleMs: 5000 },
+    ),
+    shot('unavailable', (page) =>
+      page.route('**/v1/capabilities', async (route) => {
+        const capabilities = await (await route.fetch()).json();
+        capabilities.capabilities = { ...capabilities.capabilities, x_clio_agent_plugins: false };
+        await route.fulfill({ json: capabilities });
+      }),
+    ),
+  ];
+}
+
 // --- Shot catalogue ------------------------------------------------------------
 //
-// Each shot: {surface, state, url, setup?, ready?, scenario?, settingsModels?,
-// connected?, route?, keepPointer?}.
+// Each shot: {surface, state, url, setup?, prepare?, ready?, scenario?,
+// settingsModels?, connected?, route?, keepPointer?}. `prepare` runs before
+// navigation, for page routes the first load must see.
 // `ready` is a css selector that must be visible before setup (default: a
 // transcript message on conversation URLs, otherwise <main>).
 
@@ -510,6 +553,7 @@ function catalogue({ settings, infrastructure }) {
       },
       { scenario: { specFiles: true } },
     ),
+    ...stateShots(),
     s('viewer', 'activity', SESSION, (page) => stripList(page, 'Activity'), {
       scenario: { specFiles: true },
     }),
@@ -845,6 +889,7 @@ async function capture(browser, stack, shot, { theme, width }) {
   }
   const result = { surface: shot.surface, state: shot.state, theme, width };
   try {
+    if (shot.prepare) await shot.prepare(page);
     await page.goto(`${stack.baseURL}${shot.url}`);
     const ready = shot.ready ?? (shot.url.includes('/sessions/') ? MESSAGE : 'main');
     await page.locator(ready).filter({ visible: true }).first().waitFor({ timeout: 30_000 });
