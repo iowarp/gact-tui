@@ -292,6 +292,16 @@ function catalogue({ settings, infrastructure }) {
       await page.waitForTimeout(500);
     }),
     menu('menu-conversation-actions', 'button', /^Actions for /u),
+    ...['confirm', 'confirm-destructive'].map((state) =>
+      s('confirm', state, SESSION, async (page) => {
+        await press(page, 'button', /^Actions for /u);
+        await overlay(page);
+        const item = state === 'confirm' ? 'Compact conversation' : 'Delete session';
+        await page.getByRole('menuitem', { name: item, exact: true }).click();
+        await page.getByRole('alertdialog').waitFor({ timeout: 4000 });
+        await page.waitForTimeout(400);
+      }),
+    ),
     menu(
       'menu-version-status',
       'button',
