@@ -43,15 +43,21 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  layer,
+  onBackdropClick,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
+  /** Stack above popovers, for a confirmation opened from inside one. */
+  layer?: 'task-confirmation';
+  onBackdropClick?: React.MouseEventHandler<HTMLDivElement>;
 }) {
   return (
     <DialogPortal container={useOverlayContainer()}>
-      <DialogOverlay />
+      <DialogOverlay data-overlay-layer={layer} onClick={onBackdropClick} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
+        data-overlay-layer={layer}
         className={cn(
           // Anchor content changes at the top; expanding fields must not move their trigger.
           'fixed top-4 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',

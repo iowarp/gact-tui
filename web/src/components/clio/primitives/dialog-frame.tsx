@@ -18,7 +18,11 @@ function focusSafeButton(event: Event) {
   target.focus();
 }
 
-function FrameClose({ className }: { className?: string }) {
+function preventDismiss(event: Event) {
+  event.preventDefault();
+}
+
+function FrameClose({ className, disabled }: { className?: string; disabled?: boolean }) {
   return (
     <DialogPrimitive.Close asChild>
       <Button
@@ -26,10 +30,20 @@ function FrameClose({ className }: { className?: string }) {
         size="icon"
         aria-label="Close"
         className={cn('shrink-0 text-muted-foreground', className)}
+        disabled={disabled}
       >
         <CloseIcon aria-hidden="true" />
       </Button>
     </DialogPrimitive.Close>
+  );
+}
+
+/** A key chip inside a frame button; hidden from the button's accessible name. */
+function FrameKey({ keys }: { keys: readonly string[] }) {
+  return (
+    <span aria-hidden="true" className="inline-flex max-[599px]:hidden">
+      <ShortcutKeys keys={keys} variant="inline" />
+    </span>
   );
 }
 
@@ -48,7 +62,7 @@ export interface DialogFrameProps {
   onOpenChange: (open: boolean) => void;
   icon?: ReactNode;
   title: string;
-  /** One line under the title; cut with an ellipsis, never two lines. */
+  /** One sentence or two under the title, aligned with it; it wraps rather than cuts. */
   description?: string;
   children?: ReactNode;
   /** The confirm button. Omit for a frame with only Close. */
@@ -62,6 +76,21 @@ export interface DialogFrameProps {
   /** Explanation behind the ⓘ in the title row. */
   help?: ReactNode;
   className?: string;
+  /**
+   * `alertdialog` for a confirmation: announced as one, and a click outside
+   * does not dismiss it (Esc, × and the safe button still do).
+   */
+  role?: 'dialog' | 'alertdialog';
+  /** The control that opens the frame; focus returns to it on close. */
+  trigger?: ReactNode;
+  /** Work is in flight: the safe button, × and the confirm button are disabled. */
+  busy?: boolean;
+  /** Runs when the safe button is pressed, before the frame closes. */
+  onCancel?: () => void;
+  /** A click on the backdrop closes the frame, even an `alertdialog`. */
+  dismissOnBackdrop?: boolean;
+  /** Stack above popovers, for a confirmation opened from inside one. */
+  layer?: 'task-confirmation';
 }
 
 /**
@@ -82,23 +111,37 @@ export const DialogFrame = memo(function DialogFrame({
   titleActions,
   help,
   className,
+  role = 'dialog',
+  trigger,
+  busy = false,
+  onCancel,
+  dismissOnBackdrop = false,
+  layer,
 }: DialogFrameProps) {
-  const confirmKeys = Boolean(confirm && !confirm.disabled && confirm.keyboard !== false);
+  const confirmDisabled = Boolean(confirm?.disabled) || busy;
+  const confirmKeys = Boolean(confirm && !confirmDisabled && confirm.keyboard !== false);
+  const alert = role === 'alertdialog';
   const onKeyDown = useCallback(
     (event: KeyboardEvent<HTMLDivElement>) => {
-      if (!confirm || confirm.disabled || confirm.keyboard === false) return;
+      if (!confirm || confirmDisabled || confirm.keyboard === false) return;
       if (event.key !== 'Enter' || !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       confirm.onConfirm();
     },
-    [confirm],
+    [confirm, confirmDisabled],
   );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
+      {trigger ? <DialogPrimitive.Trigger asChild>{trigger}</DialogPrimitive.Trigger> : null}
       <DialogContent
         showCloseButton={false}
         onOpenAutoFocus={focusSafeButton}
         onKeyDown={onKeyDown}
+        role={role}
+        onPointerDownOutside={alert ? preventDismiss : undefined}
+        onInteractOutside={alert ? preventDismiss : undefined}
+        onBackdropClick={dismissOnBackdrop ? () => onOpenChange(false) : undefined}
+        layer={layer}
         data-frame="dialog"
         className={cn(
           'top-1/2 w-[clamp(360px,36vw,560px)] max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
@@ -128,12 +171,14 @@ export const DialogFrame = memo(function DialogFrame({
             </InfoTip>
           ) : null}
           {titleActions}
-          <FrameClose />
+          <FrameClose disabled={busy} />
         </div>
         {description ? (
           <DialogDescription
-            title={description}
-            className="-mt-2 truncate pr-3.5 pb-1 pl-[18px] text-[12.5px] [overflow-wrap:normal]"
+            className={cn(
+              '-mt-1.5 pr-3.5 pb-1 text-[12.5px] leading-normal [overflow-wrap:anywhere]',
+              icon ? 'pl-[42px]' : 'pl-4',
+            )}
           >
             {description}
           </DialogDescription>
@@ -147,34 +192,34 @@ export const DialogFrame = memo(function DialogFrame({
         ) : null}
         <div
           data-slot="dialog-frame-footer"
-          className="mt-1.5 flex min-w-0 items-center gap-2 border-t border-border py-2.5 pr-3 pl-[18px]"
+          className="flex min-w-0 flex-wrap items-center justify-end gap-2 pt-3.5 pr-3.5 pb-3.5 pl-[18px]"
         >
-          <span
-            aria-hidden="true"
-            className="mr-auto flex min-w-0 items-center gap-1.5 overflow-hidden text-[11.5px] whitespace-nowrap text-faint"
-          >
-            <ShortcutKeys keys={['Esc']} variant="caps" />
-            <span className="truncate">{cancelLabel}</span>
-            {confirmKeys && confirm ? (
-              <>
-                <ShortcutKeys className="ml-1.5" keys={['Ctrl+Enter']} variant="caps" />
-                <span className="truncate">{confirm.label}</span>
-              </>
-            ) : null}
-          </span>
           {secondary}
           <DialogPrimitive.Close asChild>
-            <Button variant="ghost" data-initial-focus="">
+            <Button
+              variant="ghost"
+              data-initial-focus=""
+              disabled={busy}
+              onClick={onCancel}
+              className="gap-[7px] border-border"
+            >
               {cancelLabel}
+              <FrameKey keys={['Esc']} />
             </Button>
           </DialogPrimitive.Close>
           {confirm ? (
             <Button
               variant={confirm.tone === 'destructive' ? 'destructive' : 'default'}
-              disabled={confirm.disabled}
+              disabled={confirmDisabled}
               onClick={confirm.onConfirm}
+              className={cn(
+                'gap-[7px]',
+                confirm.tone === 'destructive' &&
+                  'bg-destructive text-white hover:bg-destructive/85 dark:bg-[color-mix(in_oklab,var(--destructive)_78%,black)] dark:hover:bg-[color-mix(in_oklab,var(--destructive)_70%,black)]',
+              )}
             >
               {confirm.label}
+              {confirmKeys ? <FrameKey keys={['Ctrl+Enter']} /> : null}
             </Button>
           ) : null}
         </div>
