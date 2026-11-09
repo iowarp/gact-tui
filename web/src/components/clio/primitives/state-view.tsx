@@ -2,6 +2,7 @@ import { memo, type ComponentType, type ReactNode, type SVGProps } from 'react';
 import {
   BoxIcon,
   CircleAlertIcon,
+  CircleDashedIcon,
   CircleOffIcon,
   FileIcon,
   FileQuestionIcon,
@@ -12,7 +13,6 @@ import {
   TriangleAlertIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Spinner } from '@/components/ui/spinner';
 import { InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { IconButton } from './icon-button';
@@ -33,7 +33,7 @@ type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 const ICON: Record<Exclude<StateKind, 'loading'>, Icon> = {
   empty: InboxIcon,
   error: CircleAlertIcon,
-  unavailable: CircleOffIcon,
+  unavailable: CircleDashedIcon,
   'too-large': FileWarningIcon,
   'no-preview': FileQuestionIcon,
   'changed-elsewhere': GitCompareArrowsIcon,
@@ -43,6 +43,7 @@ const ICON: Record<Exclude<StateKind, 'loading'>, Icon> = {
 /** A viewer body's glyphs, as the frame spec draws them. */
 const VIEWER_ICON: Record<Exclude<StateKind, 'loading'>, Icon> = {
   ...ICON,
+  unavailable: CircleOffIcon,
   error: TriangleAlertIcon,
   'too-large': FileIcon,
   'no-preview': FileIcon,
@@ -69,10 +70,13 @@ export interface StateViewProps {
   title: ReactNode;
   /**
    * The one action. `error` defaults its label to Retry, `unavailable` to
-   * Why?. `changed-elsewhere` takes two (Keep current, Use mine).
+   * Why? and draws it as a link. `changed-elsewhere` takes two (Keep current,
+   * Use mine).
    */
   action?: StateAction;
   secondaryAction?: StateAction;
+  /** A text link under the action (Details), for a page or a panel. */
+  link?: StateAction;
   /** Supplemental facts after the line: a size, an extension, a time. */
   detail?: string;
   /**
@@ -99,6 +103,7 @@ export const StateView = memo(function StateView({
   title,
   action,
   secondaryAction,
+  link,
   detail,
   size = 'panel',
   icon,
@@ -133,6 +138,11 @@ export const StateView = memo(function StateView({
           : ({ role: 'status' } as const);
   const actionLabel =
     action?.label ?? (kind === 'error' ? 'Retry' : kind === 'unavailable' ? 'Why?' : undefined);
+  // Compact buttons: 26px, a 14px icon; a row's are a step quieter.
+  const button = cn(
+    'h-[26px] [&_svg]:size-3.5',
+    row ? 'gap-1 px-2 text-[12px]' : 'gap-1.5 px-2.5 text-[12.5px]',
+  );
   return (
     <div
       {...live}
@@ -140,11 +150,11 @@ export const StateView = memo(function StateView({
       data-kind={kind}
       data-size={size}
       className={cn(
-        'flex min-w-0 text-muted-foreground',
+        'flex min-w-0 text-[12.5px] text-muted-foreground',
         row
-          ? 'h-7 items-center gap-2 px-1.5 text-[12.5px] whitespace-nowrap'
-          : 'flex-col items-center justify-center gap-2.5 px-4 text-center text-[13px]',
-        size === 'panel' && 'min-h-[170px] py-6',
+          ? 'h-7 items-center gap-2 px-2 whitespace-nowrap'
+          : 'flex-col items-center justify-center gap-2.5 px-2 text-center',
+        size === 'panel' && 'min-h-[170px] py-[26px]',
         size === 'page' && 'min-h-[50vh] py-10',
         className,
       )}
@@ -153,15 +163,21 @@ export const StateView = memo(function StateView({
         aria-hidden="true"
         className={cn(
           'grid shrink-0 place-items-center',
-          row ? 'size-4' : 'size-[22px]',
+          row ? 'size-[15px]' : 'size-[22px]',
           kind === 'error' && 'text-destructive',
           kind === 'too-large' && 'text-warning',
         )}
       >
         {kind === 'loading' && !icon ? (
-          <Spinner className={cn(row ? 'size-3.5' : 'size-[18px]', 'motion-reduce:animate-none')} />
+          <span
+            data-slot="spinner"
+            className={cn(
+              'block rounded-full border-2 border-primary/30 border-t-primary motion-safe:animate-spin',
+              row ? 'size-3' : 'size-[18px]',
+            )}
+          />
         ) : IconComponent ? (
-          <IconComponent className={row ? 'size-3.5' : 'size-[22px]'} />
+          <IconComponent className={row ? 'size-[15px]' : 'size-[22px]'} />
         ) : (
           <BoxIcon className="size-[22px]" />
         )}
@@ -169,12 +185,12 @@ export const StateView = memo(function StateView({
       <span
         className={cn(
           'flex min-w-0',
-          row ? 'items-baseline gap-2' : 'max-w-full flex-col items-center gap-1',
+          row ? 'items-baseline gap-2' : 'max-w-[90%] flex-col items-center gap-1',
         )}
       >
         <span
           title={typeof title === 'string' ? title : undefined}
-          className={cn('min-w-0 max-w-full truncate', !row && 'text-foreground')}
+          className={cn('min-w-0 max-w-full truncate', !row && 'text-[13px] text-foreground/90')}
         >
           {title}
         </span>
@@ -182,10 +198,10 @@ export const StateView = memo(function StateView({
           <span
             title={detail}
             className={cn(
-              'min-w-0 max-w-full truncate',
+              'min-w-0 max-w-full',
               row
-                ? 'shrink-0 font-mono text-[11px] text-muted-foreground tabular-nums'
-                : 'text-[12px]',
+                ? 'shrink-0 truncate font-mono text-[11px] text-muted-foreground tabular-nums'
+                : 'line-clamp-3 text-[12px] break-words',
             )}
           >
             {detail}
@@ -197,26 +213,53 @@ export const StateView = memo(function StateView({
         <span className={cn('flex shrink-0 items-center gap-2', row && 'ml-auto')}>
           {secondaryAction ? (
             <Button
-              variant="outline"
-              size={row ? 'xs' : 'default'}
+              className={button}
+              disabled={secondaryAction.disabled}
               onClick={secondaryAction.onClick}
+              variant="outline"
             >
               {secondaryAction.label}
             </Button>
           ) : null}
-          <Button
-            variant={kind === 'changed-elsewhere' ? 'default' : 'outline'}
-            size={row ? 'xs' : 'default'}
-            onClick={action.onClick}
-          >
-            {kind === 'error' ? <RetryIcon aria-hidden="true" /> : null}
-            {actionLabel}
-          </Button>
+          {kind === 'unavailable' ? (
+            // Why it is unavailable reads as a link, not a command.
+            <StateLink {...action} label={actionLabel ?? action.label} />
+          ) : (
+            <Button
+              className={cn(button, kind !== 'changed-elsewhere' && 'text-foreground')}
+              disabled={action.disabled}
+              onClick={action.onClick}
+              variant={kind === 'changed-elsewhere' ? 'default' : 'outline'}
+            >
+              {/* An action's own icon (or `null` for none) replaces Retry's. */}
+              {action.icon !== undefined ? (
+                action.icon
+              ) : kind === 'error' ? (
+                <RetryIcon aria-hidden="true" />
+              ) : null}
+              {actionLabel}
+            </Button>
+          )}
         </span>
       ) : null}
+      {link && !row ? <StateLink {...link} /> : null}
     </div>
   );
 });
+
+/** The spec's `.lnk2`: an underlined accent text link (Why?, Details). */
+function StateLink({ label, onClick, disabled }: StateAction) {
+  return (
+    <button
+      type="button"
+      className="rounded-[3px] text-[12px] text-accent-foreground underline underline-offset-3 outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+      disabled={disabled}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
 
 function liveRegion(kind: StateKind) {
   return kind === 'loading'
