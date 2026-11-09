@@ -26,6 +26,7 @@ import { StepQuestions } from './flow-run-edit-list';
 import { StepFolder } from './node-folder';
 import type { FlowPick } from './flow-railroad';
 import { ClioStatus } from './status';
+import { StateView } from './primitives/state-view';
 
 /** Each state's word in the legend, in the order the legend lists them. */
 const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
@@ -328,11 +329,15 @@ function TaskAnswer({ handle, status }: { handle?: string; status: FlowState }) 
       {!handle ? (
         <p>Not started yet.</p>
       ) : answer.isPending ? (
-        <p role="status">Loading the answer…</p>
+        <StateView className="px-0" kind="loading" size="row" title="Loading the answer…" />
       ) : answer.error ? (
-        <p className="text-destructive" role="alert">
-          The answer could not be loaded: {answer.error.message}
-        </p>
+        <StateView
+          className="px-0"
+          detail={answer.error.message}
+          kind="error"
+          size="row"
+          title="The answer could not be loaded"
+        />
       ) : answer.data ? (
         <ContentMarkdown className="max-h-72 overflow-auto rounded-md bg-muted/40 p-2 text-xs leading-5 [&_:is(h1,h2,h3,h4)]:mt-2 [&_:is(h1,h2,h3,h4)]:text-sm [&_:is(h1,h2,h3,h4)]:font-semibold">
           {answer.data}

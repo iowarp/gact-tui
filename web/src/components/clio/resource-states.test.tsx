@@ -75,10 +75,12 @@ describe('ResourceLoading', () => {
 });
 
 describe('viewer states', () => {
-  it('keeps the bordered card outside a frame and the compact state inside one', () => {
+  it('is the panel state outside a frame and the compact viewer state inside one', () => {
     const { unmount } = render(<ResourceUnavailable detail="Gone." label="Preview unavailable" />);
-    expect(document.querySelector('[data-slot="state-view"]')).toBeNull();
-    expect(screen.getByText('Preview unavailable')).toBeVisible();
+    const panel = screen.getByRole('status');
+    expect(panel).toHaveAttribute('data-size', 'panel');
+    expect(panel).toHaveTextContent('Preview unavailable');
+    expect(panel).toHaveTextContent('Gone.');
     unmount();
     render(<ResourceUnavailable detail="Gone." label="Preview unavailable" />, {
       wrapper: framed(),

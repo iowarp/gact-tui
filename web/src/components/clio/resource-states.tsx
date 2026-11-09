@@ -1,12 +1,6 @@
 import { BoxIcon, DownloadIcon } from 'lucide-react';
 import { useContext } from 'react';
-import {
-  Empty,
-  EmptyDescription,
-  EmptyHeader,
-  EmptyMedia,
-  EmptyTitle,
-} from '@/components/ui/empty';
+
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatBytes } from '@/lib/format';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -51,7 +45,7 @@ export function ResourceLoading({
 
 /**
  * Content that cannot be shown. Under a file viewer's frame bar it is the
- * frame's compact state body; elsewhere a bordered empty card.
+ * frame's compact state body; elsewhere the panel-size state.
  */
 export function ResourceUnavailable({
   label,
@@ -68,27 +62,15 @@ export function ResourceUnavailable({
   onRetry?: () => void;
 }) {
   const framed = useContext(FileViewerFactsRegistry) !== undefined;
-  if (framed)
-    return (
-      <StateView
-        action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined}
-        detail={detail}
-        icon={Icon === BoxIcon ? undefined : Icon}
-        kind={kind}
-        size="viewer"
-        title={label}
-      />
-    );
   return (
-    <Empty className="border">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <Icon aria-hidden="true" />
-        </EmptyMedia>
-        <EmptyTitle>{label}</EmptyTitle>
-        {detail ? <EmptyDescription>{detail}</EmptyDescription> : null}
-      </EmptyHeader>
-    </Empty>
+    <StateView
+      action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined}
+      detail={detail}
+      icon={Icon === BoxIcon ? undefined : Icon}
+      kind={kind}
+      size={framed ? 'viewer' : 'panel'}
+      title={label}
+    />
   );
 }
 

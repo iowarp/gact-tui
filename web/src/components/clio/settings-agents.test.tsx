@@ -167,7 +167,7 @@ describe('AgentSettings', () => {
     const user = userEvent.setup();
     repository.agents.mockRejectedValueOnce(new Error('Request failed with 503'));
     renderSettings();
-    expect(await screen.findByText('Could not load agents')).toBeVisible();
+    expect(await screen.findByText('Agents could not be listed')).toBeVisible();
     expect(screen.queryByText(/503/u)).toBeNull();
     await user.click(screen.getByRole('button', { name: /Retry/u }));
     expect(await screen.findByRole('group', { name: 'Your agents' })).toBeVisible();

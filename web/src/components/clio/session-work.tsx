@@ -13,7 +13,6 @@ import { DeleteIcon, GoalIcon, LoopIcon, ScheduleIcon } from '@/lib/icon-vocabul
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';
-import { RefreshButton } from './refresh-button';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -369,23 +368,18 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
       });
     },
   });
-  if (query.isPending)
-    return (
-      <p role="status" className="p-4">
-        Loading session work…
-      </p>
-    );
+  if (query.isPending) return <StateView kind="loading" title="Loading session work…" />;
   if (query.error)
     return (
-      <div role="alert" className="p-4">
-        <p>Session work could not be loaded.</p>
-        <RefreshButton
-          label="Retry"
-          variant="outline"
-          refreshing={query.isFetching}
-          onRefresh={() => query.refetch()}
-        />
-      </div>
+      <StateView
+        action={{
+          label: 'Retry',
+          disabled: query.isFetching,
+          onClick: () => void query.refetch(),
+        }}
+        kind="error"
+        title="Session work could not be loaded"
+      />
     );
   const data = query.data;
   if (!data) return null;
@@ -491,9 +485,9 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
           summary={activeScheduleCount ? `${activeScheduleCount} active` : 'None active'}
         >
           {schedules.error ? (
-            <p role="alert">Schedules could not be loaded.</p>
+            <StateView kind="error" size="row" title="Schedules could not be loaded" />
           ) : schedules.isPending ? (
-            <p role="status">Loading schedules…</p>
+            <StateView kind="loading" size="row" title="Loading schedules…" />
           ) : schedules.data?.schedules.length ? (
             <ul className="flex flex-col gap-2">
               {schedules.data.schedules.map((schedule) => (

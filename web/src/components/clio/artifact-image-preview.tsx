@@ -4,6 +4,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
+import { StateView } from './primitives/state-view';
 
 /**
  * A small inline preview of an image artifact a tool produced (a browser screenshot),
@@ -50,8 +51,12 @@ export function ArtifactImagePreview({
         <img src={href} alt={label} className="max-h-48 max-w-full object-contain" />
       </button>
     );
-  if (bytes.isError) return <p className="text-xs text-muted-foreground">The image could not be loaded.</p>;
-  if (!bytes.data) return <p className="text-xs text-muted-foreground">Loading the image…</p>;
+  if (bytes.isError)
+    return (
+      <StateView className="px-0" kind="error" size="row" title="The image could not be loaded." />
+    );
+  if (!bytes.data)
+    return <StateView className="px-0" kind="loading" size="row" title="Loading the image…" />;
   return (
     <button
       type="button"

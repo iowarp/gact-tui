@@ -9,6 +9,7 @@ import { useConversationPreview } from '@/hooks/use-conversation-preview';
 import { isManagedChildSession } from '@/lib/session-state';
 import { ConversationRoleIcon } from './conversation-family-label';
 import { conversationPreview, previewText } from './conversation-preview-model';
+import { StateView } from './primitives/state-view';
 
 /** A bounded real transcript preview beside the graph, with navigation into the full conversation. */
 export function ConversationInspector({
@@ -51,9 +52,13 @@ export function ConversationInspector({
       </Link>
       <div aria-label="Conversation preview" className="my-4 space-y-3 text-xs">
         {preview.pending ? (
-          <p className="text-muted-foreground">Loading history…</p>
+          <StateView kind="loading" size="row" title="Loading history…" />
         ) : preview.error ? (
-          <p role="status">History preview is unavailable. Open the conversation to retry.</p>
+          <StateView
+            kind="unavailable"
+            size="row"
+            title="History preview is unavailable. Open the conversation to retry."
+          />
         ) : null}
         {history.copied.map((message) => (
           <PreviewMessage key={message.id} message={message} copied />

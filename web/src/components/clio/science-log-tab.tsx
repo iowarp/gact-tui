@@ -20,6 +20,7 @@ import {
   type StudyNode,
 } from './science-log-model';
 import { ScienceLogPanel } from './science-log-panel';
+import { StateView } from './primitives/state-view';
 import type { ScienceFileReference } from './science-log-sources';
 import { StudyTree } from './study-tree';
 import { StudyViews } from './study-views';
@@ -48,17 +49,18 @@ export function ScienceLogTab({
   const log = useScienceLog(sessionId);
   const openTask = useOpenTaskHandle(onOpenSubagent);
   const viewInTranscript = useTranscriptJump(sessionId, workspaceId);
-  if (log.isPending) return <p className="p-4 text-sm text-muted-foreground">Loading the study…</p>;
+  if (log.isPending) return <StateView kind="loading" title="Loading the study…" />;
   if (log.error)
     return (
-      <p className="p-4 text-sm text-destructive" role="alert">
-        The science log could not be read: {log.error.message}
-      </p>
+      <StateView
+        action={{ label: 'Retry', disabled: log.isFetching, onClick: () => void log.refetch() }}
+        detail={log.error.message}
+        kind="error"
+        title="The science log could not be read"
+      />
     );
   if (!log.data.in_study)
-    return (
-      <p className="p-4 text-sm text-muted-foreground">This session is not part of a study.</p>
-    );
+    return <StateView kind="empty" title="This session is not part of a study" />;
   return (
     <ScienceLogView
       key={sessionId}

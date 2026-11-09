@@ -53,6 +53,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { fileRowTint } from '@/lib/file-presentation';
 import { ClioRelativeTime } from './relative-time';
+import { StateView } from './primitives/state-view';
 
 export interface ClioArtifactCardProps {
   artifact: ArtifactEntity;
@@ -397,7 +398,7 @@ function ArtifactCardContent({
             </Attachments>
           ) : null}
           {image && imageBytes.isPending && withinBudget ? (
-            <p className="px-4 py-2 text-xs text-muted-foreground">Loading image preview…</p>
+            <StateView className="px-4" kind="loading" size="row" title="Loading image preview…" />
           ) : null}
           {image && !withinBudget ? (
             <p className="px-4 py-2 text-xs text-muted-foreground">
@@ -407,7 +408,12 @@ function ArtifactCardContent({
             </p>
           ) : null}
           {text && !tabular && textPreview.isPending && textWithinBudget ? (
-            <p className="px-4 py-2 text-xs text-muted-foreground">Loading artifact preview…</p>
+            <StateView
+              className="px-4"
+              kind="loading"
+              size="row"
+              title="Loading artifact preview…"
+            />
           ) : null}
           {text && !tabular && !textWithinBudget ? (
             <p className="px-4 py-2 text-xs text-muted-foreground">

@@ -5,7 +5,6 @@ import {
   ModelSelectorContent,
   ModelSelectorTrigger,
 } from '@/components/ai-elements/model-selector';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
@@ -16,7 +15,7 @@ import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ModelPickerCatalog } from './model-picker-catalog';
 import { LARGE_MODEL_CATALOG } from './use-progressive-model-catalog';
-import { RefreshButton } from './refresh-button';
+import { StateView } from './primitives/state-view';
 
 interface ClioModelPickerProps {
   catalogStatus?: 'error' | 'loading' | 'ready';
@@ -199,23 +198,12 @@ function ModelCatalogSkeleton({ columns, label }: { columns: boolean; label: str
 
 function ModelCatalogError({ onRetry }: { onRetry?: () => void }) {
   return (
-    <div className="flex size-full items-start p-4">
-      <Alert variant="destructive">
-        <AlertTitle>Models could not be loaded</AlertTitle>
-        <AlertDescription>
-          <span>Check the provider connection or configuration, then try discovery again.</span>
-          {onRetry ? (
-            <RefreshButton
-              label="Retry"
-              className="mt-3"
-              onRefresh={onRetry}
-              size="sm"
-              type="button"
-              variant="outline"
-            />
-          ) : null}
-        </AlertDescription>
-      </Alert>
-    </div>
+    <StateView
+      action={onRetry ? { label: 'Retry', onClick: () => onRetry() } : undefined}
+      className="size-full"
+      detail="Check the provider connection or configuration, then try discovery again."
+      kind="error"
+      title="Models could not be loaded"
+    />
   );
 }

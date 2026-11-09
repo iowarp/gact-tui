@@ -6,6 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioStatus } from '../status';
+import { StateView } from '../primitives/state-view';
 import { anchorPreview } from './comment-model';
 import { commentThreadsKey } from './comment-session';
 
@@ -98,22 +99,29 @@ export function CommentThreadList({
         ? 3_000
         : false,
   });
-  if (threads.isPending)
-    return <p className="p-3 text-sm text-muted-foreground">Loading comments…</p>;
+  if (threads.isPending) return <StateView kind="loading" title="Loading comments…" />;
   if (threads.isError)
     return (
-      <p className="p-3 text-sm text-destructive" role="alert">
-        {threads.error.message}
-      </p>
+      <StateView
+        action={{
+          label: 'Retry',
+          disabled: threads.isFetching,
+          onClick: () => void threads.refetch(),
+        }}
+        detail={threads.error.message}
+        kind="error"
+        title="Comments could not be loaded"
+      />
     );
   const head = threads.data.head;
   const rows = threads.data.threads.filter((row) => row.status !== 'draft');
   if (!rows.length)
     return (
-      <p className="p-3 text-sm text-muted-foreground">
-        No comments yet. Use Comment to mark text, a region or an element and tell the agent what to
-        change.
-      </p>
+      <StateView
+        detail="Use Comment to mark text, a region or an element and tell the agent what to change."
+        kind="empty"
+        title="No comments yet"
+      />
     );
   return (
     <ol aria-label="Comment threads" className="space-y-3 p-3" data-slot="comment-thread-list">

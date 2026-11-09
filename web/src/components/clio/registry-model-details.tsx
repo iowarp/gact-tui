@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/dialog';
 import { ModelCapabilityTags } from './model-capability-tags';
 import { RegistryModelCard } from './registry-model-card';
+import { StateView } from './primitives/state-view';
 
 /** Concise capability summary; the complete card opens over the chooser without losing its state. */
 export function RegistryModelDetails({
@@ -37,14 +38,16 @@ export function RegistryModelDetails({
     <div className="space-y-4">
       {model ? <ModelCapabilityTags tags={displayedTags(registryModelTags(model))} /> : null}
       {details.isPending ? (
-        <p role="status" className="text-sm text-muted-foreground">
-          Reading model details…
-        </p>
+        <StateView className="px-0" kind="loading" size="row" title="Reading model details…" />
       ) : null}
       {details.error ? (
-        <p role="alert" className="text-sm text-destructive">
-          Model details could not load: {details.error.message}
-        </p>
+        <StateView
+          className="px-0"
+          detail={details.error.message}
+          kind="error"
+          size="row"
+          title="Model details could not load"
+        />
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Dialog>

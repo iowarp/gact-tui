@@ -3,8 +3,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Progress } from '@/components/ui/progress';
 import { cn } from '@/lib/utils';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/alert';
-import { Button } from '@/components/ui/button';
+import { StateView } from './primitives/state-view';
 
 /** Request-owned feedback: layout placeholders, a quiet refresh, or a blocking local cover. */
 export function LoadingFeedback({
@@ -75,16 +74,11 @@ export function LoadingFailure({
   onRetry?: () => void;
 }) {
   return (
-    <Alert variant="destructive" role="alert">
-      <AlertTitle>{title}</AlertTitle>
-      <AlertDescription>
-        <p>{detail}</p>
-        {onRetry ? (
-          <Button type="button" size="sm" variant="outline" onClick={onRetry}>
-            Retry
-          </Button>
-        ) : null}
-      </AlertDescription>
-    </Alert>
+    <StateView
+      action={onRetry ? { label: 'Retry', onClick: onRetry } : undefined}
+      detail={detail}
+      kind="error"
+      title={title}
+    />
   );
 }

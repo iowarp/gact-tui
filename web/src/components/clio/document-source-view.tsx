@@ -1,6 +1,7 @@
 import { FileSourceView } from './file-source-view';
 
 import type { DocumentSourceProfile } from './document-open-policy';
+import { StateView } from './primitives/state-view';
 const formats = {
   markdown: { language: 'markdown', label: 'Raw Markdown' },
   'html-static': { language: 'html', label: 'HTML source' },
@@ -17,8 +18,7 @@ export function DocumentSourceView({
   profile: DocumentSourceProfile;
   content?: string;
 }) {
-  if (content === undefined)
-    return <p className="p-4 text-sm text-muted-foreground">Loading source…</p>;
+  if (content === undefined) return <StateView kind="loading" title="Loading source…" />;
   const format = formats[profile];
   return (
     <FileSourceView

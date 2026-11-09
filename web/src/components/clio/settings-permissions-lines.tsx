@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Button } from '@/components/ui/button';
+import { StateView } from './primitives/state-view';
 
 /** One faint line under a group label: the empty state of a list. */
 export function GroupEmptyLine({ children }: { children: ReactNode }) {
@@ -24,20 +24,12 @@ export function GroupErrorLine({
   retrying?: boolean;
 }) {
   return (
-    <p
-      className="flex min-w-0 items-center gap-2 border-b border-border/70 px-2 py-2 text-xs text-destructive"
-      role="alert"
-    >
-      <span className="min-w-0 truncate">{children}</span>
-      <Button
-        className="h-auto shrink-0 p-0 text-xs"
-        disabled={retrying}
-        onClick={onRetry}
-        size="xs"
-        variant="link"
-      >
-        {retrying ? 'Retrying' : 'Retry'}
-      </Button>
-    </p>
+    <StateView
+      action={{ label: retrying ? 'Retrying' : 'Retry', disabled: retrying, onClick: onRetry }}
+      className="border-b border-border/70"
+      kind="error"
+      size="row"
+      title={children}
+    />
   );
 }

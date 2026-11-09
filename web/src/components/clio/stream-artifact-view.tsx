@@ -4,6 +4,7 @@ import type { Artifact, StreamEntry } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { describeStream, streamRowsQueryPrefix, useStreamLease } from './table-query-rows';
+import { StateView } from './primitives/state-view';
 
 /** The most entries the panel reads at once (a stream's window is at most 1,000). */
 const STREAM_PANEL_ENTRIES = 200;
@@ -72,16 +73,25 @@ export function StreamArtifactView({
   );
   const columns = useMemo(() => recordColumns(records), [records]);
   const stream = content.data?.stream;
-  if (!streamId)
-    return <p className="p-4 text-sm text-muted-foreground">This stream has no address.</p>;
+  if (!streamId) return <StateView kind="unavailable" title="This stream has no address." />;
   if (content.isError)
     return (
-      <p role="alert" className="p-4 text-sm text-destructive">
-        The stream could not be read: {content.error instanceof Error ? content.error.message : ''}
-      </p>
+      <StateView
+        action={{
+          label: 'Retry',
+          disabled: content.isFetching,
+          onClick: () => void content.refetch(),
+        }}
+        detail={content.error instanceof Error ? content.error.message : undefined}
+        kind="error"
+        title="The stream could not be read"
+      />
     );
   return (
-    <section aria-label={`Stream ${artifact.name}`} className="flex h-full min-h-0 flex-col gap-3 p-4">
+    <section
+      aria-label={`Stream ${artifact.name}`}
+      className="flex h-full min-h-0 flex-col gap-3 p-4"
+    >
       <header className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-sm font-medium">{artifact.name}</h2>
         <p data-slot="stream-state" className="text-xs text-muted-foreground">
@@ -92,7 +102,7 @@ export function StreamArtifactView({
         </p>
       </header>
       {!content.isPending && entries.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No entries yet.</p>
+        <StateView kind="empty" title="No entries yet." />
       ) : records.length === entries.length && records.length > 0 ? (
         <>
           {/* The newest record as fields: a narrow panel shows every value of it at once. */}

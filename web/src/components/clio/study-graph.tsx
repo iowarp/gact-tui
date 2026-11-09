@@ -25,6 +25,7 @@ import {
   type StudyGraphNode,
 } from './study-graph-model';
 import { ScienceStateChip } from './study-tree';
+import { StateView } from './primitives/state-view';
 
 interface EntryNodeData extends Record<string, unknown> {
   entry: StudyGraphNode;
@@ -90,8 +91,7 @@ export function StudyGraph({
     (total, edge) => total + Number((edge.data as { count?: number } | undefined)?.count ?? 1),
     0,
   );
-  if (!model.nodes.length)
-    return <p className="text-sm text-muted-foreground">No entries to graph yet.</p>;
+  if (!model.nodes.length) return <StateView kind="empty" title="No entries to graph yet." />;
   return (
     <section aria-label="Study relationship graph" className="grid min-w-0 gap-2">
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

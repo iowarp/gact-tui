@@ -17,6 +17,7 @@ import { OpenQuestionList } from './open-question-list';
 import { useQuestionAnswer } from './question-answer-context';
 import { SessionRail } from './session-rail';
 import { railSectionIds, type RailKind, type SessionRailItem } from './session-rail-layout';
+import { StateView } from './primitives/state-view';
 import { SessionSummaryRow } from './session-summary-row';
 import { useSessionConnectedSources, useSessionSchedules } from './session-inventory-queries';
 import { useSessionWork } from './use-session-work';
@@ -115,7 +116,7 @@ export function SessionRailContent({
       id: 'connected',
       count: sources.length,
       content: connected.error ? (
-        <p role="alert">Connected sources could not be loaded.</p>
+        <StateView kind="error" size="row" title="Connected sources could not be loaded" />
       ) : (
         sources.map((source) => (
           <SessionSummaryRow
@@ -134,7 +135,7 @@ export function SessionRailContent({
     inventory.push({
       id: 'goal',
       content: work.error ? (
-        <p role="alert">Session work could not be loaded.</p>
+        <StateView kind="error" size="row" title="Session work could not be loaded" />
       ) : (
         <SessionWorkSummary
           sessionId={evidence.sessionId!}
@@ -190,7 +191,7 @@ export function SessionRailContent({
       id: 'schedules',
       count: scheduled.length,
       content: schedules.error ? (
-        <p role="alert">Schedules could not be loaded.</p>
+        <StateView kind="error" size="row" title="Schedules could not be loaded" />
       ) : (
         scheduled.map((schedule) => (
           <SessionSummaryRow

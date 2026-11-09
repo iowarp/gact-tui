@@ -1,7 +1,6 @@
 import type { FlowRun, SubagentRun } from '@clio/core/v3';
 import { Maximize2Icon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
 import { useCallback, useState, type ReactNode } from 'react';
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -38,6 +37,7 @@ import { flowLabel } from './flow-tool-presentation';
 import { FlowTrack } from './flow-track';
 import { FlowUsageSummary } from './flow-run-usage';
 import { ClioStatus } from './status';
+import { StateView } from './primitives/state-view';
 import type { SubagentOpenTarget } from './subagent-card';
 
 /**
@@ -73,18 +73,16 @@ export function FlowRunView({
   const task = useFlowTaskRecord(handle, run.data === null);
   const ended = run.data === null && task.data ? settledTaskStatus(task.data) : undefined;
   if (run.isPending) {
-    return (
-      <p className="p-4 text-sm text-muted-foreground" role="status">
-        Loading the flow run…
-      </p>
-    );
+    return <StateView kind="loading" title="Loading the flow run…" />;
   }
   if (run.error) {
     return (
-      <Alert className="m-4 w-auto" variant="destructive">
-        <AlertTitle>Flow run unavailable</AlertTitle>
-        <AlertDescription>{run.error.message}</AlertDescription>
-      </Alert>
+      <StateView
+        action={{ label: 'Retry', disabled: run.isFetching, onClick: () => void run.refetch() }}
+        detail={run.error.message}
+        kind="error"
+        title="Flow run unavailable"
+      />
     );
   }
   if (!run.data && ended) {
@@ -103,9 +101,11 @@ export function FlowRunView({
   }
   if (!run.data) {
     return (
-      <p className="p-4 text-sm text-muted-foreground">
-        No flow run is recorded for this task yet. It appears once the flow starts.
-      </p>
+      <StateView
+        detail="It appears once the flow starts."
+        kind="empty"
+        title="No flow run is recorded for this task yet."
+      />
     );
   }
   const data = run.data;

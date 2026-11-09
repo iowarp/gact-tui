@@ -11,6 +11,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { FileViewerShell } from './file-viewer-shell';
+import { StateView } from './primitives/state-view';
 
 const FileReader = lazy(async () => ({ default: (await import('./file-text-view')).FileTextView }));
 
@@ -40,7 +41,9 @@ export function LocalMarketplaceDetails({
           <DialogTitle>Local marketplace details</DialogTitle>
           <DialogDescription>Saved privately on this host. Nothing is published.</DialogDescription>
         </DialogHeader>
-        {pending ? <p role="status">Loading storage locations…</p> : null}
+        {pending ? (
+          <StateView kind="loading" size="row" title="Loading storage locations…" />
+        ) : null}
         {error ? <SourceUnavailable onRetry={onRetry} /> : null}
         {library ? (
           <section aria-label="Storage locations" className="grid min-w-0 gap-4">
@@ -84,7 +87,7 @@ export function SavedAgentFile({
           <DialogDescription>Local agent definition</DialogDescription>
         </DialogHeader>
         {pending ? (
-          <p role="status">Loading saved file…</p>
+          <StateView kind="loading" title="Loading saved file…" />
         ) : error || !source ? (
           <SourceUnavailable onRetry={onRetry} />
         ) : (
@@ -107,7 +110,9 @@ export function SavedAgentFile({
                     label: name,
                     icon: FileIcon,
                     content: (
-                      <Suspense fallback={<p role="status">Loading file viewer…</p>}>
+                      <Suspense
+                        fallback={<StateView kind="loading" title="Loading file viewer…" />}
+                      >
                         <FileReader name={name} content={text} view="source" />
                       </Suspense>
                     ),
@@ -124,14 +129,11 @@ export function SavedAgentFile({
 
 function SourceUnavailable({ onRetry }: { onRetry: () => void }) {
   return (
-    <div className="grid justify-items-start gap-2">
-      <p role="alert" className="text-muted-foreground">
-        Storage details aren’t available from this host.
-      </p>
-      <Button size="sm" variant="outline" onClick={onRetry}>
-        Retry
-      </Button>
-    </div>
+    <StateView
+      action={{ label: 'Retry', onClick: onRetry }}
+      kind="error"
+      title="Storage details aren’t available from this host."
+    />
   );
 }
 

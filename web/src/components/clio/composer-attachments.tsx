@@ -43,6 +43,7 @@ import {
 } from './resource-pipeline-status';
 import { AttachmentPreviewCarousel } from './attachment-preview-carousel';
 import { ClioPdfPreview } from './pdf-preview';
+import { StateView } from './primitives/state-view';
 
 const MAX_TEXT_PREVIEW_BYTES = 1024 * 1024;
 
@@ -421,10 +422,10 @@ function LocalTextPreview({ file }: { file: UploadableFilePart }) {
   }, [file.url, file.file]);
 
   if (error) {
-    return <p className="p-4 text-sm text-destructive">{error}</p>;
+    return <StateView kind="error" title={error} />;
   }
   if (text === undefined) {
-    return <p className="p-4 text-sm text-muted-foreground">Loading preview…</p>;
+    return <StateView kind="loading" title="Loading preview…" />;
   }
   return (
     <pre className="min-h-full whitespace-pre-wrap rounded-lg border bg-background p-4 font-mono text-xs leading-relaxed text-foreground">

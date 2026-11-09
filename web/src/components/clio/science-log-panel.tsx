@@ -20,6 +20,7 @@ import {
   type ScienceFileReference,
 } from './science-log-sources';
 import { ScienceStateChip } from './study-tree';
+import { StateView } from './primitives/state-view';
 
 export interface ScienceLogPanelProps {
   /** The selected branch's entries, in the order they were written. */
@@ -89,7 +90,12 @@ export function ScienceLogPanel({
           ))}
         </ol>
       ) : (
-        <p className="text-xs text-muted-foreground">This branch has written no entries yet.</p>
+        <StateView
+          className="px-0"
+          kind="empty"
+          size="row"
+          title="This branch has written no entries yet."
+        />
       )}
     </section>
   );

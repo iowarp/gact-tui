@@ -28,6 +28,7 @@ import { LATEX_WARNING_KINDS, latexKindLabel } from '@/lib/latex-diagnostics';
 import { ClioPdfPreview } from './pdf-preview';
 import { ResourceLoading, ResourceUnavailable } from './resource-states';
 import { ClioStatus } from './status';
+import { StateView } from './primitives/state-view';
 
 /** Which panes the wide layout shows: the source and the PDF side by side, or one of them. */
 type PaneView = 'both' | 'source' | 'pdf';
@@ -217,7 +218,7 @@ function OutlineNav({
     }
   };
   visit(nodes, 0);
-  if (!rows.length) return <p className="p-3 text-sm text-muted-foreground">No sections yet.</p>;
+  if (!rows.length) return <StateView kind="empty" title="No sections yet." />;
   return (
     <nav aria-label="Paper outline" className="h-full overflow-auto py-1 text-sm">
       <ul>

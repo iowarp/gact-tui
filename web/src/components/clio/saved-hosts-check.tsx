@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { Spinner } from '@/components/ui/spinner';
+import { StateView } from './primitives/state-view';
 import { vocab } from '@/lib/brand-vocabulary';
 import { infrastructureRecovery, onInfrastructureRecovery } from '@/tauri/ssh-recovery-progress';
 
@@ -21,9 +21,11 @@ export function SavedHostsCheck() {
   const progress = useSyncExternalStore(subscribe, read, () => undefined);
   if (!progress) return null;
   return (
-    <p className="m-0 flex items-center gap-2 text-xs text-muted-foreground" role="status">
-      <Spinner aria-hidden="true" className="size-3" />
-      Checking saved {vocab.agent} installs {progress}
-    </p>
+    <StateView
+      className="px-0"
+      kind="loading"
+      size="row"
+      title={`Checking saved ${vocab.agent} installs ${progress}`}
+    />
   );
 }

@@ -72,7 +72,7 @@ export function AgentSettings() {
     return (
       <div className="grid gap-4">
         {heading}
-        <StateView kind="unavailable" size="row" title="This service does not offer agents" />
+        <StateView kind="unavailable" title="This service does not offer agents" />
       </div>
     );
   }
@@ -135,13 +135,16 @@ export function AgentSettings() {
       {heading}
       {agents.error ? (
         <StateView
-          action={{ label: 'Retry', onClick: () => void agents.refetch() }}
+          action={{
+            label: 'Retry',
+            disabled: agents.isFetching,
+            onClick: () => void agents.refetch(),
+          }}
           kind="error"
-          size="row"
-          title="Could not load agents"
+          title="Agents could not be listed"
         />
       ) : agents.isPending ? (
-        <StateView kind="loading" size="row" title="Loading agents…" />
+        <StateView kind="loading" title="Loading agents…" />
       ) : (
         <ListDetailLayout
           className="min-h-[24rem]"

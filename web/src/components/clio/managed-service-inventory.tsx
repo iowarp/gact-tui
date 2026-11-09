@@ -336,7 +336,7 @@ export function ManagedServiceInventory({
                 {renderService(current, deploying)}
               </>
             ) : (
-              <p role="status">Loading service…</p>
+              <StateView kind="loading" title="Loading service…" />
             )}
           </div>
           <div className="shrink-0 border-t pt-3">
