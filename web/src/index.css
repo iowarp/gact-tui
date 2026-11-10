@@ -332,43 +332,6 @@
   container-type: inline-size;
 }
 
-/* A generated Row can hold a map and table with equal weight, but two
-   half-width data views become unusable in the transcript. Stack root rows
-   when the surface itself is narrow, including in the workspace canvas. */
-@container (max-width: 700px) {
-  [data-slot='a2ui-surface-root']
-    > div:is([style*='flex-direction: row'], [style*='flex-direction:row']) {
-    flex-direction: column !important;
-  }
-
-  [data-slot='a2ui-surface-root']
-    > div:is([style*='flex-direction: row'], [style*='flex-direction:row'])
-    > * {
-    flex: 0 1 auto !important;
-    width: 100%;
-  }
-}
-
-/* A chart needs room for axes and its legend even when the transcript itself
-   remains wider than the generic two-column breakpoint. */
-@container (max-width: 900px) {
-  [data-slot='a2ui-surface-root']
-    > div:is([style*='flex-direction: row'], [style*='flex-direction:row']):has(
-      > [data-slot='a2ui-chart']
-    ) {
-    flex-direction: column !important;
-  }
-
-  [data-slot='a2ui-surface-root']
-    > div:is([style*='flex-direction: row'], [style*='flex-direction:row']):has(
-      > [data-slot='a2ui-chart']
-    )
-    > * {
-    flex: 0 1 auto !important;
-    width: 100%;
-  }
-}
-
 [data-slot='a2ui-surface-root'] .chip {
   display: inline-flex;
   min-height: 2rem;
@@ -828,19 +791,14 @@ html[data-clio-motion='reduced'] *::after {
 
 /* Stack analytical panels in a narrow dock; preserve authored weights when wide. */
 @container (max-width: 900px) {
-  [data-slot='a2ui-dashboard']
-    [data-slot='a2ui-surface-root']
-    div:is([style*='flex-direction: row'], [style*='flex-direction:row']) {
+  [data-slot='a2ui-dashboard'] [data-slot='a2ui-surface-root'] [data-a2ui-flow='row'] > div {
     flex-wrap: wrap;
   }
   [data-slot='a2ui-dashboard']
     [data-slot='a2ui-surface-root']
-    div:is([style*='flex-direction: row'], [style*='flex-direction:row'])
-    > *,
-  [data-slot='a2ui-dashboard']
-    [data-slot='a2ui-surface-root']
-    div:is([style*='flex-direction: row'], [style*='flex-direction:row'])
-    > [style*='contents']
+    [data-a2ui-flow='row']
+    > div
+    > [data-a2ui-capture-wrapper]
     > * {
     flex: 1 1 100% !important;
     min-width: 0;

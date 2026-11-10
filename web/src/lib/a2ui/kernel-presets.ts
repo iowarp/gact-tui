@@ -50,9 +50,19 @@ export function wrapKernelComponentWithPresets<T extends ComponentApi>(
   presets: Record<string, string> | undefined,
 ): T {
   const original = kernelComponent as unknown as ReactComponentImplementation;
-  const attributes = (id: string) => ({
+  // Layout CSS keys on this static marker rather than the child's inline
+  // `flex-direction`: a `[style*=…]` ancestor selector makes every inline
+  // style write anywhere in the app restyle that element's whole subtree.
+  const flow = (properties: unknown) =>
+    original.name === 'Row' ||
+    (original.name === 'List' &&
+      (properties as { direction?: unknown } | undefined)?.direction === 'horizontal')
+      ? 'row'
+      : undefined;
+  const attributes = (id: string, properties: unknown) => ({
     'data-a2ui-component-id': id,
     'data-a2ui-capture-wrapper': '',
+    'data-a2ui-flow': flow(properties),
     style: { display: 'contents' },
   });
   const wrapped: ReactComponentImplementation = {
@@ -62,7 +72,7 @@ export function wrapKernelComponentWithPresets<T extends ComponentApi>(
       ? function CapturableNodeView(rendererProps) {
           // A stable node can receive fresh bound props without its parent
           // rerendering. Observe the same signal as the native child view.
-          useSignalValue(rendererProps.node.props);
+          const properties = useSignalValue(rendererProps.node.props);
           const surface = useContext(KernelSurfaceContext);
           useCompleteProperties(
             surface?.componentsModel.get(rendererProps.node.componentId),
@@ -71,7 +81,7 @@ export function wrapKernelComponentWithPresets<T extends ComponentApi>(
           const View = original.view!;
           return createElement(
             'div',
-            attributes(rendererProps.node.componentId),
+            attributes(rendererProps.node.componentId, properties),
             createElement(View, rendererProps),
           );
         }
@@ -81,8 +91,10 @@ export function wrapKernelComponentWithPresets<T extends ComponentApi>(
       useCompleteProperties(model, presets);
       const content = original.render(rendererProps);
       if (content instanceof Promise)
-        return content.then((resolved) => createElement('div', attributes(model.id), resolved));
-      return createElement('div', attributes(model.id), content);
+        return content.then((resolved) =>
+          createElement('div', attributes(model.id, model.properties), resolved),
+        );
+      return createElement('div', attributes(model.id, model.properties), content);
     },
   };
   return wrapped as unknown as T;

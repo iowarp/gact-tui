@@ -3,7 +3,7 @@ import { Catalog, CommonSchemas, MessageProcessor, type A2uiMessage } from '@a2u
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, expect, it } from 'vitest';
 import { z } from 'zod';
-import { A2uiSurface } from './kernel-catalog';
+import { A2uiSurface, KERNEL_COMPONENTS } from './kernel-catalog';
 import { wrapKernelComponentWithPresets } from './kernel-presets';
 
 afterEach(cleanup);
@@ -102,4 +102,42 @@ it('retains human data-model input when the component definition is replaced', a
   );
   await screen.findByText('After: human entry');
   expect(model.dataModel.get('/input')).toBe('human entry');
+});
+
+it('marks row-flow containers statically so layout CSS never matches inline styles', () => {
+  const catalog = new Catalog(
+    'test://flow',
+    [...KERNEL_COMPONENTS.values()].map((component) =>
+      wrapKernelComponentWithPresets(component, component.name, undefined),
+    ),
+    [],
+  );
+  const processor = new MessageProcessor([catalog], async () => undefined, { version: 'v0.9.1' });
+  processor.processMessages([
+    { version: 'v0.9.1', createSurface: { surfaceId: 'surface', catalogId: catalog.id } },
+    {
+      version: 'v0.9.1',
+      updateComponents: {
+        surfaceId: 'surface',
+        components: [
+          { id: 'root', component: 'Column', children: ['row', 'across', 'down'] },
+          { id: 'row', component: 'Row', children: ['a'] },
+          { id: 'across', component: 'List', direction: 'horizontal', children: ['b'] },
+          { id: 'down', component: 'List', children: ['c'] },
+          { id: 'a', component: 'Text', text: 'A' },
+          { id: 'b', component: 'Text', text: 'B' },
+          { id: 'c', component: 'Text', text: 'C' },
+        ],
+      },
+    },
+  ] as A2uiMessage[]);
+  const { container } = render(<A2uiSurface surface={processor.model.getSurface('surface')!} />);
+  const flow = (id: string) =>
+    container.querySelector(`[data-a2ui-component-id="${id}"]`)?.getAttribute('data-a2ui-flow');
+  expect([flow('root'), flow('row'), flow('across'), flow('down')]).toEqual([
+    null,
+    'row',
+    'row',
+    null,
+  ]);
 });
