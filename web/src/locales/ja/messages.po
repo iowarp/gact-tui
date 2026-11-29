@@ -832,12 +832,12 @@ msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of 
 msgstr "{0, plural, one {#枚の画像の説明: {files}} other {#枚の画像の説明: {files}}}"
 
 #. placeholder {0}: field.min_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
 msgstr "{0, plural, one {#文字以上入力してください。} other {#文字以上入力してください。}}"
 
 #. placeholder {0}: field.max_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
 msgstr "{0, plural, one {#文字以内で入力してください。} other {#文字以内で入力してください。}}"
 
@@ -4837,7 +4837,7 @@ msgstr "Mixture of Experts: 全体で{sizes}。"
 msgid "A new subagent"
 msgstr "新しいサブエージェント"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "エージェントへのメモ。拒否すると理由として送信されます。"
 
@@ -5525,7 +5525,7 @@ msgstr "{name}をこの会話に追加しますか？"
 msgid "Add {name} to this workspace"
 msgstr "{name}をこのワークスペースに追加"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Add a comment"
 msgstr "コメントを追加"
@@ -7086,7 +7086,7 @@ msgid "Approve on this page"
 msgstr "このページで承認"
 
 #: src/components/clio/permission-response.tsx
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Approve once"
 msgstr "今回のみ承認"
 
@@ -9848,7 +9848,7 @@ msgstr "別のモデルを選択してください。"
 msgid "Choose another service"
 msgstr "別のサービスを選択"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose at least {count}."
 msgstr "{count}個以上選択してください。"
 
@@ -9919,7 +9919,7 @@ msgstr "キーファイルを選択"
 msgid "Choose model"
 msgstr "モデルを選択"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose no more than {count}."
 msgstr "{count}個以内で選択してください。"
 
@@ -10032,7 +10032,7 @@ msgstr "実行中の{agent}に接続するか、置き換えるかを選んで�
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
 msgstr "自動で保存する新規・更新メモリーを選びます。廃止には確認が必要です。"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose Yes or No."
 msgstr "「はい」か「いいえ」を選んでください。"
 
@@ -10603,7 +10603,7 @@ msgid "Commands may create, change and delete files in these folders too. Removi
 msgstr "コマンドはこれらのフォルダー内のファイルも作成、変更、削除できます。フォルダーを削除するとアクセスが取り消されますが、何も削除されません。"
 
 #: src/components/clio/agent-answer-activity.tsx
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-capture.tsx
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/response-feedback-comment.tsx
@@ -15195,7 +15195,7 @@ msgstr "GitHubリポジトリを入力して、そのブランチ、タグ、ま
 msgid "Enter a number within the allowed range."
 msgstr "許可された範囲内の数値を入力してください。"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a number."
 msgstr "数値を入力してください。"
@@ -15220,7 +15220,7 @@ msgstr "URLを入力"
 msgid "Enter a web address, like example.org"
 msgstr "ウェブアドレスを入力 (例: example.org)"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a whole number."
 msgstr "整数を入力してください。"
@@ -23175,6 +23175,7 @@ msgstr "いいえ"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "No"
@@ -39456,7 +39457,7 @@ msgstr "この実行ホスト"
 msgid "This field is not displaying the referenced revision."
 msgstr "このフィールドには参照されたリビジョンが表示されていません。"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "This field is required."
 msgstr "この項目は必須です。"
 
@@ -43664,6 +43665,7 @@ msgstr "はい"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/routes/infrastructure-sandbox-row.tsx

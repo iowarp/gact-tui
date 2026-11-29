@@ -831,12 +831,12 @@ msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of 
 msgstr "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 
 #. placeholder {0}: field.min_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
 msgstr "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
 
 #. placeholder {0}: field.max_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
 msgstr "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
 
@@ -4836,7 +4836,7 @@ msgstr "A mixture of experts: {sizes} in all."
 msgid "A new subagent"
 msgstr "A new subagent"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "A note for the agent. Declining sends it as the reason."
 
@@ -5524,7 +5524,7 @@ msgstr "Add {name} to this conversation?"
 msgid "Add {name} to this workspace"
 msgstr "Add {name} to this workspace"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Add a comment"
 msgstr "Add a comment"
@@ -7085,7 +7085,7 @@ msgid "Approve on this page"
 msgstr "Approve on this page"
 
 #: src/components/clio/permission-response.tsx
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Approve once"
 msgstr "Approve once"
 
@@ -9847,7 +9847,7 @@ msgstr "Choose another model."
 msgid "Choose another service"
 msgstr "Choose another service"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose at least {count}."
 msgstr "Choose at least {count}."
 
@@ -9918,7 +9918,7 @@ msgstr "Choose key file"
 msgid "Choose model"
 msgstr "Choose model"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose no more than {count}."
 msgstr "Choose no more than {count}."
 
@@ -10031,7 +10031,7 @@ msgstr "Choose whether to connect to the running {agent} or replace it."
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
 msgstr "Choose which new and updated memories save automatically. Retirement needs review."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose Yes or No."
 msgstr "Choose Yes or No."
 
@@ -10602,7 +10602,7 @@ msgid "Commands may create, change and delete files in these folders too. Removi
 msgstr "Commands may create, change and delete files in these folders too. Removing one revokes access and deletes nothing."
 
 #: src/components/clio/agent-answer-activity.tsx
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-capture.tsx
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/response-feedback-comment.tsx
@@ -15194,7 +15194,7 @@ msgstr "Enter a GitHub repository to choose its branch, tag, or commit."
 msgid "Enter a number within the allowed range."
 msgstr "Enter a number within the allowed range."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a number."
 msgstr "Enter a number."
@@ -15219,7 +15219,7 @@ msgstr "Enter a URL"
 msgid "Enter a web address, like example.org"
 msgstr "Enter a web address, like example.org"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a whole number."
 msgstr "Enter a whole number."
@@ -23174,6 +23174,7 @@ msgstr "no"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "No"
@@ -39455,7 +39456,7 @@ msgstr "this execution host"
 msgid "This field is not displaying the referenced revision."
 msgstr "This field is not displaying the referenced revision."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "This field is required."
 msgstr "This field is required."
 
@@ -43663,6 +43664,7 @@ msgstr "yes"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/routes/infrastructure-sandbox-row.tsx

@@ -832,12 +832,12 @@ msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of 
 msgstr "{0, plural, one {Περιγραφή # εικόνας: {files}} other {Περιγραφές # εικόνων: {files}}}"
 
 #. placeholder {0}: field.min_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
 msgstr "{0, plural, one {Εισαγάγετε τουλάχιστον # χαρακτήρα.} other {Εισαγάγετε τουλάχιστον # χαρακτήρες.}}"
 
 #. placeholder {0}: field.max_length
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
 msgstr "{0, plural, one {Εισαγάγετε έως # χαρακτήρα.} other {Εισαγάγετε έως # χαρακτήρες.}}"
 
@@ -4837,7 +4837,7 @@ msgstr "Μείγμα ειδικών: {sizes} συνολικά."
 msgid "A new subagent"
 msgstr "Νέος υποπράκτορας"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "Σημείωση για τον πράκτορα. Αν απορρίψετε, στέλνεται ως αιτιολογία."
 
@@ -5525,7 +5525,7 @@ msgstr "Προσθήκη στη συνομιλία: {name};"
 msgid "Add {name} to this workspace"
 msgstr "Προσθήκη του {name} σε αυτόν τον χώρο εργασίας"
 
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Add a comment"
 msgstr "Προσθήκη σχολίου"
@@ -7086,7 +7086,7 @@ msgid "Approve on this page"
 msgstr "Έγκριση σε αυτή τη σελίδα"
 
 #: src/components/clio/permission-response.tsx
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Approve once"
 msgstr "Έγκριση μία φορά"
 
@@ -9848,7 +9848,7 @@ msgstr "Επιλέξτε άλλο μοντέλο."
 msgid "Choose another service"
 msgstr "Επιλογή άλλης υπηρεσίας"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose at least {count}."
 msgstr "Επιλέξτε τουλάχιστον {count}."
 
@@ -9919,7 +9919,7 @@ msgstr "Επιλογή αρχείου κλειδιού"
 msgid "Choose model"
 msgstr "Επιλογή μοντέλου"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose no more than {count}."
 msgstr "Επιλέξτε έως {count}."
 
@@ -10032,7 +10032,7 @@ msgstr "Επιλέξτε αν θα συνδεθείτε στον {agent} που 
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
 msgstr "Επιλέξτε ποιες νέες και ενημερωμένες αναμνήσεις αποθηκεύονται αυτόματα. Η απόσυρση χρειάζεται έλεγχο."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "Choose Yes or No."
 msgstr "Επιλέξτε Ναι ή Όχι."
 
@@ -10603,7 +10603,7 @@ msgid "Commands may create, change and delete files in these folders too. Removi
 msgstr "Οι εντολές μπορούν επίσης να δημιουργούν, να αλλάζουν και να διαγράφουν αρχεία σε αυτούς τους φακέλους. Η αφαίρεση ενός φακέλου ανακαλεί την πρόσβαση και δεν διαγράφει τίποτα."
 
 #: src/components/clio/agent-answer-activity.tsx
-#: src/components/clio/approval-decision.tsx
+#: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-capture.tsx
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/response-feedback-comment.tsx
@@ -15195,7 +15195,7 @@ msgstr "Εισαγάγετε ένα αποθετήριο GitHub για να επ
 msgid "Enter a number within the allowed range."
 msgstr "Εισαγάγετε έναν αριθμό εντός του επιτρεπόμενου εύρους."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a number."
 msgstr "Εισαγάγετε έναν αριθμό."
@@ -15220,7 +15220,7 @@ msgstr "Εισαγάγετε URL"
 msgid "Enter a web address, like example.org"
 msgstr "Εισαγάγετε μια διεύθυνση ιστού, όπως example.org"
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter a whole number."
 msgstr "Εισαγάγετε έναν ακέραιο αριθμό."
@@ -23175,6 +23175,7 @@ msgstr "όχι"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "No"
@@ -39456,7 +39457,7 @@ msgstr "αυτός ο κεντρικός υπολογιστής εκτέλεση
 msgid "This field is not displaying the referenced revision."
 msgstr "Αυτό το πεδίο δεν εμφανίζει την αναθεώρηση αναφοράς."
 
-#: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "This field is required."
 msgstr "Αυτό το πεδίο είναι υποχρεωτικό."
 
@@ -43664,6 +43665,7 @@ msgstr "ναι"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/plugin-change-dialog.tsx
 #: src/components/clio/question-interaction-forms.tsx
+#: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/routes/infrastructure-sandbox-row.tsx

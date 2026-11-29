@@ -17,6 +17,7 @@ import { serverOwnerName } from '@/lib/a2ui/server-surface';
 import { AskBody, AskButton, AskError, AskFacts, AskOptions, AskSection } from './ask-card';
 import { BinaryAsk } from './ask-binary';
 import { ApprovalDecision } from './approval-decision';
+import { AskComment } from './ask-comment';
 import {
   declaredAskContext,
   declaredChoiceContext,
@@ -61,6 +62,9 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
   const [values, setValues] = useQuestionDraftValue(interaction.id, 'fields', () =>
     initialValues(interaction),
   );
+  // A form's free answer is its comment: it goes with whichever answer the person gives.
+  const [comment, setComment] = useQuestionDraftValue(interaction.id, 'answer', '');
+  const note = comment.trim();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const serverErrors = fieldErrorsFromMessage(props.responseError?.message, fields);
@@ -114,6 +118,10 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
     }
   };
 
+  const commentField = (
+    <AskComment disabled={props.disabled || sending} onValueChange={setComment} value={comment} />
+  );
+
   if (loneBoolean) {
     // A yes/no approval is answered only by choosing Yes or No. Nothing is
     // preselected, so no stray Send can submit a default for the person.
@@ -132,9 +140,10 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
             {errors[loneBoolean.name]}
           </AskSection>
         ) : null}
+        {commentField}
         <BinaryAsk
-          accept={{ label: t`Yes`, onChoose: () => submit({ [loneBoolean.name]: true }) }}
-          decline={{ label: t`No`, onChoose: () => submit({ [loneBoolean.name]: false }) }}
+          accept={{ label: t`Yes`, onChoose: () => submit({ [loneBoolean.name]: true }, note) }}
+          decline={{ label: t`No`, onChoose: () => submit({ [loneBoolean.name]: false }, note) }}
           disabled={props.disabled}
           label={loneBoolean.title || t`Answer`}
         />
@@ -191,10 +200,12 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
                 <ChoiceEvidence context={choiceContext} />
               </>
             }
+            comment={comment}
             cost={approval.cost}
             declineLabel={approval.decline.label}
             disabled={busy}
             label={fieldTitle(choice)}
+            onCommentChange={setComment}
             onDecline={(comment) => answer(approval.decline.value, comment)}
             scopes={[
               {
@@ -204,21 +215,30 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
             ]}
           />
         ) : pair ? (
-          <BinaryAsk
-            accept={{ label: pair.accept.label, onChoose: () => answer(pair.accept.value) }}
-            decline={{ label: pair.decline.label, onChoose: () => answer(pair.decline.value) }}
-            disabled={props.disabled}
-            label={fieldTitle(choice)}
-          />
+          <>
+            {commentField}
+            <BinaryAsk
+              accept={{ label: pair.accept.label, onChoose: () => answer(pair.accept.value, note) }}
+              decline={{
+                label: pair.decline.label,
+                onChoose: () => answer(pair.decline.value, note),
+              }}
+              disabled={props.disabled}
+              label={fieldTitle(choice)}
+            />
+          </>
         ) : (
-          <QuestionChoiceRows
-            choices={fieldChoices(choice)}
-            disabled={busy}
-            label={fieldTitle(choice)}
-            mode="answer"
-            noEnter
-            onChoose={(index) => void answer(choice.enum?.[Number(index)])}
-          />
+          <>
+            {commentField}
+            <QuestionChoiceRows
+              choices={fieldChoices(choice)}
+              disabled={busy}
+              label={fieldTitle(choice)}
+              mode="answer"
+              noEnter
+              onChoose={(index) => void answer(choice.enum?.[Number(index)], note)}
+            />
+          </>
         )}
         {approval ? null : <ChoiceEvidence context={choiceContext} />}
       </QuestionFrame>
@@ -289,10 +309,12 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
                 <ChoiceEvidence context={answerContext} />
               </>
             }
+            comment={comment}
             cost={answerApproval.cost}
             declineLabel={answerApproval.decline.label}
             disabled={props.disabled || sending}
             label={fieldTitle(answerChoice)}
+            onCommentChange={setComment}
             onDecline={(comment) =>
               submit({ [answerChoice.name]: answerApproval.decline.value }, comment)
             }
@@ -305,27 +327,35 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
             ]}
           />
         ) : answerPair ? (
-          <BinaryAsk
-            accept={{
-              label: answerPair.accept.label,
-              onChoose: () => submit({ [answerChoice.name]: answerPair.accept.value }),
-            }}
-            decline={{
-              label: answerPair.decline.label,
-              onChoose: () => submit({ [answerChoice.name]: answerPair.decline.value }),
-            }}
-            disabled={props.disabled}
-            label={fieldTitle(answerChoice)}
-          />
+          <>
+            {commentField}
+            <BinaryAsk
+              accept={{
+                label: answerPair.accept.label,
+                onChoose: () => submit({ [answerChoice.name]: answerPair.accept.value }, note),
+              }}
+              decline={{
+                label: answerPair.decline.label,
+                onChoose: () => submit({ [answerChoice.name]: answerPair.decline.value }, note),
+              }}
+              disabled={props.disabled}
+              label={fieldTitle(answerChoice)}
+            />
+          </>
         ) : (
-          <QuestionChoiceRows
-            choices={fieldChoices(answerChoice)}
-            disabled={props.disabled || sending}
-            label={fieldTitle(answerChoice)}
-            mode="answer"
-            noEnter
-            onChoose={(index) => void submit({ [answerChoice.name]: options[Number(index)] })}
-          />
+          <>
+            {commentField}
+            <QuestionChoiceRows
+              choices={fieldChoices(answerChoice)}
+              disabled={props.disabled || sending}
+              label={fieldTitle(answerChoice)}
+              mode="answer"
+              noEnter
+              onChoose={(index) =>
+                void submit({ [answerChoice.name]: options[Number(index)] }, note)
+              }
+            />
+          </>
         )}
         {answerApproval ? null : <ChoiceEvidence context={answerContext} />}
       </QuestionFrame>
@@ -343,8 +373,13 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
           </FieldGroup>
         </AskSection>
       </AskBody>
+      {commentField}
       <AskOptions aria-label={t`Answer`}>
-        <AskButton disabled={props.disabled || sending} onClick={() => void submit()} primary>
+        <AskButton
+          disabled={props.disabled || sending}
+          onClick={() => void submit(undefined, note)}
+          primary
+        >
           {sending ? t`Sending…` : t`Send response`}
         </AskButton>
       </AskOptions>

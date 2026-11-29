@@ -11,6 +11,9 @@ export const DECISION_CARDS = [
   'question-long',
   'question-multi',
   'approval',
+  'relay-command',
+  'package-review',
+  'package-review-held',
 ];
 
 const COMMAND = 'python qc_stations.py --strict --out results/qc';
@@ -289,6 +292,75 @@ export function decisionCardInteractions(card, context) {
       ],
     },
   });
+  // Relay's command ask: a plain confirm (`approve_schema(plain=True)`), Yes or No only.
+  const relayCommand = make('question:decision-relay-command', {
+    kind: 'question',
+    title: "Relay: Run a spack plan on Ares's login node?",
+    prompt: "Run a spack plan on Ares's login node?",
+    source: { protocol: 'mcp', tool_name: 'mcp_elicitation', server: 'clio-relay' },
+    actions: ['answer', 'cancel'],
+    payload: {
+      question_id: 'decision-relay-command',
+      question_kind: 'confirmation',
+      mode: 'form',
+      allow_freeform: true,
+      answer_metadata: { approve: false },
+      fields: [
+        { name: 'approve', type: 'boolean', title: 'Approve', default: false, required: true },
+      ],
+    },
+  });
+  // Relay's package review (`review_asks`): the titled approve/decline choice, each answer
+  // saying what it does.
+  const reviewField = {
+    name: 'approve',
+    type: 'string',
+    title: 'Review hdf5@1.14.3 on Ares',
+    required: true,
+    enum: ['approve', 'decline'],
+    enum_names: ['Approve', 'Decline'],
+    enum_descriptions: ['Relay runs what was reviewed.', 'Nothing runs and nothing is spent.'],
+  };
+  const reviewPayload = (id, fields) => ({
+    question_id: id,
+    question_kind: 'choice',
+    mode: 'form',
+    allow_freeform: true,
+    fields,
+  });
+  const packageReview = make('question:decision-package-review', {
+    kind: 'question',
+    title: 'Relay: Review hdf5@1.14.3 on Ares',
+    prompt: 'Review the hdf5@1.14.3 package recipe before Relay builds it on Ares?',
+    source: { protocol: 'mcp', tool_name: 'mcp_elicitation', server: 'clio-relay' },
+    actions: ['answer', 'cancel'],
+    payload: reviewPayload('decision-package-review', [reviewField]),
+  });
+  // The same review with the site's running services folded in (`held_services.fold`): two
+  // open choices, so it is a form with Send.
+  const packageReviewHeld = make('question:decision-package-review-held', {
+    kind: 'question',
+    title: 'Relay: Review hdf5@1.14.3 on Ares',
+    prompt: 'Review the hdf5@1.14.3 package recipe before Relay builds it on Ares?',
+    source: { protocol: 'mcp', tool_name: 'mcp_elicitation', server: 'clio-relay' },
+    actions: ['answer', 'cancel'],
+    payload: reviewPayload('decision-package-review-held', [
+      reviewField,
+      {
+        name: 'running_services',
+        type: 'string',
+        title: "The site's running services",
+        description: 'pvserver and xcompact3d are still running on Ares.',
+        enum: ['end them when this job is submitted', 'keep them running'],
+        enum_names: ['End them when this job is submitted', 'Keep them running'],
+        enum_descriptions: [
+          'Frees their nodes; their live view and review stop, their files stay.',
+          "They keep holding their nodes beside this job's, so you can still review them.",
+        ],
+        recommended: 'keep them running',
+      },
+    ]),
+  });
   return (
     {
       script: [script, facts],
@@ -298,6 +370,9 @@ export function decisionCardInteractions(card, context) {
       'question-long': [longQuestion],
       'question-multi': [multi],
       approval: [approval],
+      'relay-command': [relayCommand],
+      'package-review': [packageReview],
+      'package-review-held': [packageReviewHeld],
     }[card] ?? []
   );
 }
