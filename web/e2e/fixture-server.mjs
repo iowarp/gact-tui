@@ -1269,7 +1269,7 @@ function linkedSelectionDemoMessages() {
 function commonHeaders(contentType = 'application/json') {
   return {
     'Access-Control-Allow-Headers':
-      'Authorization, Content-Type, Last-Event-ID, Upload-Offset, X-A2UI-Version, X-GACT-Version',
+      'Authorization, Content-Type, Last-Event-ID, Upload-Offset, X-A2UI-Version, X-Clio-Locale, X-GACT-Version',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'no-store',
