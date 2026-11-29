@@ -54,7 +54,7 @@ let log = [];
 
 const cors = {
   'Access-Control-Allow-Headers':
-    'Authorization, Content-Type, Last-Event-ID, Range, Upload-Offset, X-A2UI-Version, X-GACT-Version',
+    'Authorization, Content-Type, Last-Event-ID, Range, Upload-Offset, X-A2UI-Version, X-Clio-Locale, X-GACT-Version',
   'Access-Control-Expose-Headers': 'Content-Range, Accept-Ranges',
   'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
   'Access-Control-Allow-Origin': '*',
