@@ -292,7 +292,7 @@ export function questionInteractionRequestLabel(interaction: PendingInteraction)
             : t`Information request`;
   const index = interaction.payload?.request_index;
   const count = interaction.payload?.request_count;
-  return index && count ? `${kind} ${index} of ${count}` : kind;
+  return index && count ? t`${kind} ${index} of ${count}` : kind;
 }
 
 function compareQuestionInteractions(left: PendingInteraction, right: PendingInteraction): number {

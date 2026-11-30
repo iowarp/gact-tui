@@ -2380,6 +2380,10 @@ msgstr ""
 msgid "{kind} {id}"
 msgstr ""
 
+#: src/components/clio/agent-answer-domain.ts
+msgid "{kind} {index} of {count}"
+msgstr ""
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "{kind} node"
 msgstr ""

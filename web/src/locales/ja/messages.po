@@ -2381,6 +2381,10 @@ msgstr "{kind, select, email {メールの下書き} slack {Slackの下書き} o
 msgid "{kind} {id}"
 msgstr "{kind} {id}"
 
+#: src/components/clio/agent-answer-domain.ts
+msgid "{kind} {index} of {count}"
+msgstr "{kind} {index} / {count}"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "{kind} node"
 msgstr "{kind}ノード"
