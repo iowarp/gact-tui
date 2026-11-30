@@ -6115,6 +6115,10 @@ msgid "Agent guidance"
 msgstr "Orientación para el agente"
 
 #: src/components/clio/agent-answer-activity.tsx
+msgid "agent is answering"
+msgstr "el agente está respondiendo"
+
+#: src/components/clio/agent-answer-activity.tsx
 msgid "Agent is answering"
 msgstr "El agente está respondiendo"
 
@@ -7334,6 +7338,10 @@ msgstr "Preguntado"
 #: src/components/clio/run-record.tsx
 msgid "Asked {0}"
 msgstr "Preguntada {0}"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Asked a question"
+msgstr "Hizo una pregunta"
 
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -8813,6 +8821,11 @@ msgstr "cancelado"
 msgctxt "flow step state"
 msgid "cancelled"
 msgstr "cancelado"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
+msgid "cancelled"
+msgstr "cancelada"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
@@ -10450,6 +10463,7 @@ msgstr "Contraer {action}"
 msgid "Collapse {group}"
 msgstr "Contraer {group}"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Collapse {label}"
@@ -15673,6 +15687,7 @@ msgstr "Expandir {action}"
 msgid "Expand {group}"
 msgstr "Expandir {group}"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Expand {label}"
@@ -15726,6 +15741,11 @@ msgid "Experiment"
 msgstr "Experimento"
 
 #: src/components/clio/run-record.tsx
+msgid "expired"
+msgstr "caducada"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "expired"
 msgstr "caducada"
 
@@ -40107,6 +40127,10 @@ msgstr "Se alcanzó el límite de tiempo"
 msgid "Time not recorded"
 msgstr "Hora no registrada"
 
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Time the agent took to answer"
+msgstr "Tiempo que tardó el agente en responder"
+
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/run-list-row.tsx
@@ -43775,6 +43799,7 @@ msgstr "Cancelaste la solicitud"
 msgid "You chose to continue"
 msgstr "Elegiste continuar"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "you declined"

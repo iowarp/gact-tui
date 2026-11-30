@@ -6106,6 +6106,10 @@ msgid "Agent guidance"
 msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
+msgid "agent is answering"
+msgstr ""
+
+#: src/components/clio/agent-answer-activity.tsx
 msgid "Agent is answering"
 msgstr ""
 
@@ -7324,6 +7328,10 @@ msgstr ""
 #. placeholder {0}: formatDateTime(question.created_at)
 #: src/components/clio/run-record.tsx
 msgid "Asked {0}"
+msgstr ""
+
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Asked a question"
 msgstr ""
 
 #: src/components/clio/permission-response.tsx
@@ -8802,6 +8810,11 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
+msgid "cancelled"
+msgstr ""
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "cancelled"
 msgstr ""
 
@@ -10441,6 +10454,7 @@ msgstr ""
 msgid "Collapse {group}"
 msgstr ""
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Collapse {label}"
@@ -15664,6 +15678,7 @@ msgstr ""
 msgid "Expand {group}"
 msgstr ""
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Expand {label}"
@@ -15717,6 +15732,11 @@ msgid "Experiment"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
+msgid "expired"
+msgstr ""
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "expired"
 msgstr ""
 
@@ -40088,6 +40108,10 @@ msgstr ""
 msgid "Time not recorded"
 msgstr ""
 
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Time the agent took to answer"
+msgstr ""
+
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/run-list-row.tsx
@@ -43756,6 +43780,7 @@ msgstr ""
 msgid "You chose to continue"
 msgstr ""
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "you declined"

@@ -21,14 +21,15 @@ import type { ReactNode } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { formatDuration } from '@/lib/format';
-import { ActivityRow } from './activity-row';
+import { ActivityBody, ActivityDisclosure, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ClioStatus, type ClioStatusValue } from './status';
 import { revealPendingInteraction } from './interaction-control';
 import { humanizeProtocolValue } from './presentation-labels';
 import { TechnicalDetails } from './technical-details';
 import { isAgentMcpInteraction, questionInteractionRequestLabel } from './agent-answer-domain';
-import { t } from '@lingui/core/macro';
+import { useTranscriptDisclosure } from './transcript-disclosure-context';
+import { ph, t } from '@lingui/core/macro';
 
 /**
  * Scrolls the transcript reader straight to this interaction's card in the
@@ -153,8 +154,29 @@ export function AgentAnswerActivity({
       : answerTaskStatus(answerTask?.live_state ?? answerTask?.status);
   const taskTiming = answerTaskTiming(answerTask?.created_at, answerTask?.updated_at);
   return (
-    <div
-      className="flex flex-col gap-3 border-l-2 border-border pl-3 text-xs"
+    <QuestionRow
+      elapsed={taskTiming}
+      interaction={interaction}
+      outcome={
+        fallbackPending ? (
+          <WaitingForYou interaction={interaction} />
+        ) : answered || fallbackAnswered ? undefined : (
+          t`agent is answering`
+        )
+      }
+      outcomeTone={fallbackPending ? 'warning' : 'muted'}
+      status={
+        fallbackPending
+          ? { label: t`Waiting for you`, tone: 'running' }
+          : answered || fallbackAnswered
+            ? {
+                label: fallbackAnswered ? t`You responded` : t`Agent responded`,
+                tone: 'success',
+              }
+            : fallback
+              ? { label: t`Agent could not complete the answer`, tone: 'warning' }
+              : { label: t`Agent is answering`, tone: 'running' }
+      }
       data-agent-question-state={
         fallbackPending
           ? 'fallback'
@@ -169,96 +191,98 @@ export function AgentAnswerActivity({
       data-mcp-task-id={interaction.task_id}
       data-turn-activity={`interaction:${interaction.id}`}
     >
-      <ActivityStep icon={MessageCircleQuestionIcon} title={requestLabel}>
-        {interaction.prompt}
-      </ActivityStep>
-      <ActivityStep icon={WorkflowIcon} title={t`Agent answer turn`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <ClioStatus className="py-0.5" value={taskStatus} />
-          {taskTiming ? <span>{taskTiming}</span> : null}
-        </div>
-        {answerTask?.child_session_id ? (
-          <span className="mt-1 block font-mono text-[0.625rem]">
-            {answerTask.child_session_id}
-          </span>
-        ) : null}
-      </ActivityStep>
-      <ActivityStep
-        icon={BotIcon}
-        title={
-          answered
-            ? t`Agent responded`
-            : fallback
-              ? t`Agent answer attempt`
-              : t`Agent is reading conversation context`
-        }
-      >
-        {answered && answers.length > 0 ? (
-          <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
-            {answers.map((entry) => (
-              <div className="contents" key={entry.key}>
-                <dt className="text-muted-foreground">{entry.label}</dt>
-                <dd className="break-words text-foreground/85">{entry.value}</dd>
-              </div>
-            ))}
-          </dl>
-        ) : null}
-      </ActivityStep>
-      {answered ? (
-        <>
-          <ActivityStep icon={CircleCheckIcon} title={t`Validated by MCP schema`} />
-          <ActivityStep icon={ArrowUpToLineIcon} title={t`Answer returned to MCP`}>
-            {t`The waiting request resumed with the accepted response.`}
-          </ActivityStep>
-        </>
-      ) : null}
-      {fallback ? (
-        <>
-          <ActivityStep
-            icon={CircleAlertIcon}
-            title={
-              interaction.fallback_detail === 'agent_answer_schema_invalid'
-                ? t`Answer rejected by MCP schema`
-                : t`Agent could not complete the answer`
-            }
-          >
-            {fallbackDescription(interaction.fallback_detail)}
-            {interaction.fallback_detail ? (
-              <TechnicalDetails className="mt-1" title={t`Technical details`}>
-                <code>{interaction.fallback_detail}</code>
-              </TechnicalDetails>
-            ) : null}
-          </ActivityStep>
-          {fallbackPending ? (
-            <ActivityStep icon={RouteIcon} title={t`Routed to you`}>
-              {t`The request remains available in the response stack.`}
-              <div className="mt-1">
-                <AnswerBelowLink interaction={interaction} />
-              </div>
+      <div className="flex flex-col gap-3 border-l-2 border-border pl-3 text-xs">
+        <ActivityStep icon={MessageCircleQuestionIcon} title={requestLabel}>
+          {interaction.prompt}
+        </ActivityStep>
+        <ActivityStep icon={WorkflowIcon} title={t`Agent answer turn`}>
+          <div className="flex flex-wrap items-center gap-2">
+            <ClioStatus className="py-0.5" value={taskStatus} />
+            {taskTiming ? <span>{taskTiming}</span> : null}
+          </div>
+          {answerTask?.child_session_id ? (
+            <span className="mt-1 block font-mono text-[0.625rem]">
+              {answerTask.child_session_id}
+            </span>
+          ) : null}
+        </ActivityStep>
+        <ActivityStep
+          icon={BotIcon}
+          title={
+            answered
+              ? t`Agent responded`
+              : fallback
+                ? t`Agent answer attempt`
+                : t`Agent is reading conversation context`
+          }
+        >
+          {answered && answers.length > 0 ? (
+            <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
+              {answers.map((entry) => (
+                <div className="contents" key={entry.key}>
+                  <dt className="text-muted-foreground">{entry.label}</dt>
+                  <dd className="break-words text-foreground/85">{entry.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </ActivityStep>
+        {answered ? (
+          <>
+            <ActivityStep icon={CircleCheckIcon} title={t`Validated by MCP schema`} />
+            <ActivityStep icon={ArrowUpToLineIcon} title={t`Answer returned to MCP`}>
+              {t`The waiting request resumed with the accepted response.`}
             </ActivityStep>
-          ) : null}
-          {fallbackAnswered ? (
-            <>
-              <ActivityStep icon={CircleCheckIcon} title={t`You responded`}>
-                {answers.length > 0 ? (
-                  <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
-                    {answers.map((entry) => (
-                      <div className="contents" key={entry.key}>
-                        <dt className="text-muted-foreground">{entry.label}</dt>
-                        <dd className="break-words text-foreground/85">{entry.value}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                ) : null}
+          </>
+        ) : null}
+        {fallback ? (
+          <>
+            <ActivityStep
+              icon={CircleAlertIcon}
+              title={
+                interaction.fallback_detail === 'agent_answer_schema_invalid'
+                  ? t`Answer rejected by MCP schema`
+                  : t`Agent could not complete the answer`
+              }
+            >
+              {fallbackDescription(interaction.fallback_detail)}
+              {interaction.fallback_detail ? (
+                <TechnicalDetails className="mt-1" title={t`Technical details`}>
+                  <code>{interaction.fallback_detail}</code>
+                </TechnicalDetails>
+              ) : null}
+            </ActivityStep>
+            {fallbackPending ? (
+              <ActivityStep icon={RouteIcon} title={t`Routed to you`}>
+                {t`The request remains available in the response stack.`}
+                <div className="mt-1">
+                  <AnswerBelowLink interaction={interaction} />
+                </div>
               </ActivityStep>
-              <ActivityStep icon={ArrowUpToLineIcon} title={t`Answer returned to MCP`}>
-                {t`The waiting request resumed with your accepted response.`}
-              </ActivityStep>
-            </>
-          ) : null}
-        </>
-      ) : null}
-    </div>
+            ) : null}
+            {fallbackAnswered ? (
+              <>
+                <ActivityStep icon={CircleCheckIcon} title={t`You responded`}>
+                  {answers.length > 0 ? (
+                    <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
+                      {answers.map((entry) => (
+                        <div className="contents" key={entry.key}>
+                          <dt className="text-muted-foreground">{entry.label}</dt>
+                          <dd className="break-words text-foreground/85">{entry.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  ) : null}
+                </ActivityStep>
+                <ActivityStep icon={ArrowUpToLineIcon} title={t`Answer returned to MCP`}>
+                  {t`The waiting request resumed with your accepted response.`}
+                </ActivityStep>
+              </>
+            ) : null}
+          </>
+        ) : null}
+      </div>
+    </QuestionRow>
   );
 }
 
@@ -332,51 +356,138 @@ function HumanQuestionActivity({
   }
 
   return (
-    <div className="flex flex-col gap-3 border-l-2 border-border pl-3 text-xs" {...activity}>
-      <ActivityStep icon={MessageCircleQuestionIcon} title={isMcp ? requestLabel : t`Agent asked`}>
-        {interaction.prompt}
-      </ActivityStep>
-      {answered ? (
-        <>
-          <ActivityStep icon={UserRoundIcon} title={declined ? t`You declined` : t`You responded`}>
-            {answers.length > 0 ? (
-              <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
-                {answers.map((entry) => (
-                  <div className="contents" key={entry.key}>
-                    <dt className="text-muted-foreground">{entry.label}</dt>
-                    <dd className="break-words text-foreground/85">{entry.value}</dd>
-                  </div>
-                ))}
-              </dl>
-            ) : null}
-            {attachments.length > 0 ? (
-              <ul aria-label={t`Attached files`} className="mt-1.5 flex flex-wrap gap-1.5">
-                {attachments.map((attachment, index) => (
-                  <li key={`${attachment.name}:${index}`}>
-                    <Badge className="max-w-full gap-1 font-normal" variant="outline">
-                      <FileIcon aria-hidden="true" className="size-3 shrink-0" />
-                      <span className="truncate">{attachment.name}</span>
-                    </Badge>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </ActivityStep>
-          {isMcp && interaction.payload?.mode === 'form' && !declined ? (
-            <ActivityStep icon={CircleCheckIcon} title={t`Validated by MCP schema`} />
-          ) : null}
-          {isMcp ? (
-            <ActivityStep icon={ArrowUpToLineIcon} title={t`Response returned to MCP`}>
-              {t`The waiting request resumed with your response.`}
-            </ActivityStep>
-          ) : null}
-        </>
-      ) : null}
-      {cancelled || expired ? (
+    <QuestionRow
+      interaction={interaction}
+      outcome={
+        declined
+          ? t({ message: 'you declined', context: 'tool outcome' })
+          : cancelled
+            ? t({ message: 'cancelled', context: 'question outcome' })
+            : expired
+              ? t({ message: 'expired', context: 'question outcome' })
+              : undefined
+      }
+      outcomeTone="muted"
+      status={
+        answered && !declined
+          ? { label: t`You responded`, tone: 'success' }
+          : { label: declined ? t`You declined` : stateLabel, tone: 'stopped' }
+      }
+      {...activity}
+    >
+      <div className="flex flex-col gap-3 border-l-2 border-border pl-3 text-xs">
         <ActivityStep
-          icon={CircleAlertIcon}
-          title={cancelled ? t`You cancelled the request` : t`The request expired`}
-        />
+          icon={MessageCircleQuestionIcon}
+          title={isMcp ? requestLabel : t`Agent asked`}
+        >
+          {interaction.prompt}
+        </ActivityStep>
+        {answered ? (
+          <>
+            <ActivityStep
+              icon={UserRoundIcon}
+              title={declined ? t`You declined` : t`You responded`}
+            >
+              {answers.length > 0 ? (
+                <dl className="mt-1 grid gap-x-2 gap-y-1 sm:grid-cols-[max-content_minmax(0,1fr)]">
+                  {answers.map((entry) => (
+                    <div className="contents" key={entry.key}>
+                      <dt className="text-muted-foreground">{entry.label}</dt>
+                      <dd className="break-words text-foreground/85">{entry.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+              ) : null}
+              {attachments.length > 0 ? (
+                <ul aria-label={t`Attached files`} className="mt-1.5 flex flex-wrap gap-1.5">
+                  {attachments.map((attachment, index) => (
+                    <li key={`${attachment.name}:${index}`}>
+                      <Badge className="max-w-full gap-1 font-normal" variant="outline">
+                        <FileIcon aria-hidden="true" className="size-3 shrink-0" />
+                        <span className="truncate">{attachment.name}</span>
+                      </Badge>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </ActivityStep>
+            {isMcp && interaction.payload?.mode === 'form' && !declined ? (
+              <ActivityStep icon={CircleCheckIcon} title={t`Validated by MCP schema`} />
+            ) : null}
+            {isMcp ? (
+              <ActivityStep icon={ArrowUpToLineIcon} title={t`Response returned to MCP`}>
+                {t`The waiting request resumed with your response.`}
+              </ActivityStep>
+            ) : null}
+          </>
+        ) : null}
+        {cancelled || expired ? (
+          <ActivityStep
+            icon={CircleAlertIcon}
+            title={cancelled ? t`You cancelled the request` : t`The request expired`}
+          />
+        ) : null}
+      </div>
+    </QuestionRow>
+  );
+}
+
+type QuestionStatus = {
+  label: string;
+  tone: 'success' | 'stopped' | 'running' | 'warning';
+};
+
+/**
+ * A question the agent asked, once it no longer waits on the person: one row,
+ * "Asked a question" and the question, like a call. Opening it shows how the
+ * question went (what was asked, the answer, where it was returned).
+ */
+function QuestionRow({
+  interaction,
+  outcome,
+  outcomeTone,
+  elapsed,
+  status,
+  children,
+  ...rest
+}: {
+  interaction: PendingInteraction;
+  outcome?: ReactNode;
+  outcomeTone: 'muted' | 'warning';
+  elapsed?: string;
+  status: QuestionStatus;
+  children: ReactNode;
+} & Record<`data-${string}`, string | undefined>) {
+  const [open, setOpen] = useTranscriptDisclosure(`question:${interaction.id}`, false);
+  const name = t`Asked a question`;
+  const question = interaction.prompt || interaction.title;
+  return (
+    <div className="min-w-0" data-slot="question-row" {...rest}>
+      <ActivityRow
+        argument={question}
+        argumentTitle={question}
+        disclosure={
+          <ActivityDisclosure
+            label={open ? t`Collapse ${ph({ label: name })}` : t`Expand ${ph({ label: name })}`}
+            open={open}
+            onClick={() => setOpen(!open)}
+          />
+        }
+        elapsed={elapsed ? <span title={t`Time the agent took to answer`}>{elapsed}</span> : null}
+        icon={<MessageCircleQuestionIcon aria-hidden="true" />}
+        name={name}
+        onOpenChange={setOpen}
+        open={open}
+        outcome={outcome}
+        outcomeTone={outcomeTone}
+        status={
+          <StatusIndicator display="column" label={status.label} mark="glyph" tone={status.tone} />
+        }
+      />
+      {open ? (
+        <ActivityBody framed={false} label={question}>
+          {children}
+        </ActivityBody>
       ) : null}
     </div>
   );

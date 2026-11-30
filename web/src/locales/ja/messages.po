@@ -6115,6 +6115,10 @@ msgid "Agent guidance"
 msgstr "エージェント向けガイダンス"
 
 #: src/components/clio/agent-answer-activity.tsx
+msgid "agent is answering"
+msgstr "エージェントが回答中"
+
+#: src/components/clio/agent-answer-activity.tsx
 msgid "Agent is answering"
 msgstr "エージェントが回答中"
 
@@ -7334,6 +7338,10 @@ msgstr "質問済み"
 #: src/components/clio/run-record.tsx
 msgid "Asked {0}"
 msgstr "{0} に質問"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Asked a question"
+msgstr "質問しました"
 
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -8813,6 +8821,11 @@ msgstr "キャンセル済み"
 msgctxt "flow step state"
 msgid "cancelled"
 msgstr "キャンセル"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
+msgid "cancelled"
+msgstr "キャンセル済み"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
@@ -10450,6 +10463,7 @@ msgstr "{action}を折りたたむ"
 msgid "Collapse {group}"
 msgstr "{group}を折りたたむ"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Collapse {label}"
@@ -15673,6 +15687,7 @@ msgstr "{action}を展開"
 msgid "Expand {group}"
 msgstr "{group}を展開"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Expand {label}"
@@ -15726,6 +15741,11 @@ msgid "Experiment"
 msgstr "実験"
 
 #: src/components/clio/run-record.tsx
+msgid "expired"
+msgstr "期限切れ"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "expired"
 msgstr "期限切れ"
 
@@ -40107,6 +40127,10 @@ msgstr "時間の上限に達しました"
 msgid "Time not recorded"
 msgstr "時刻は記録されていません"
 
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Time the agent took to answer"
+msgstr "エージェントが回答にかかった時間"
+
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/run-list-row.tsx
@@ -43775,6 +43799,7 @@ msgstr "リクエストをキャンセルしました"
 msgid "You chose to continue"
 msgstr "続行を選択しました"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "you declined"

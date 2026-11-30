@@ -6115,6 +6115,10 @@ msgid "Agent guidance"
 msgstr "Καθοδήγηση πράκτορα"
 
 #: src/components/clio/agent-answer-activity.tsx
+msgid "agent is answering"
+msgstr "ο πράκτορας απαντά"
+
+#: src/components/clio/agent-answer-activity.tsx
 msgid "Agent is answering"
 msgstr "Ο πράκτορας απαντά"
 
@@ -7334,6 +7338,10 @@ msgstr "Ερωτήθηκε"
 #: src/components/clio/run-record.tsx
 msgid "Asked {0}"
 msgstr "Ρωτήθηκε {0}"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Asked a question"
+msgstr "Έκανε μια ερώτηση"
 
 #: src/components/clio/permission-response.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -8811,6 +8819,11 @@ msgstr "ακυρώθηκε"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
+msgid "cancelled"
+msgstr "ακυρώθηκε"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "cancelled"
 msgstr "ακυρώθηκε"
 
@@ -10450,6 +10463,7 @@ msgstr "Σύμπτυξη {action}"
 msgid "Collapse {group}"
 msgstr "Σύμπτυξη {group}"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Collapse {label}"
@@ -15673,6 +15687,7 @@ msgstr "Ανάπτυξη {action}"
 msgid "Expand {group}"
 msgstr "Ανάπτυξη {group}"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/session-rail.tsx
 msgid "Expand {label}"
@@ -15726,6 +15741,11 @@ msgid "Experiment"
 msgstr "Πείραμα"
 
 #: src/components/clio/run-record.tsx
+msgid "expired"
+msgstr "έληξε"
+
+#: src/components/clio/agent-answer-activity.tsx
+msgctxt "question outcome"
 msgid "expired"
 msgstr "έληξε"
 
@@ -40107,6 +40127,10 @@ msgstr "Συμπληρώθηκε το χρονικό όριο"
 msgid "Time not recorded"
 msgstr "Η ώρα δεν καταγράφηκε"
 
+#: src/components/clio/agent-answer-activity.tsx
+msgid "Time the agent took to answer"
+msgstr "Χρόνος που χρειάστηκε ο πράκτορας για να απαντήσει"
+
 #: src/components/clio/activity-causal.ts
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/run-list-row.tsx
@@ -43775,6 +43799,7 @@ msgstr "Ακυρώσατε το αίτημα"
 msgid "You chose to continue"
 msgstr "Επιλέξατε να συνεχίσετε"
 
+#: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "you declined"
