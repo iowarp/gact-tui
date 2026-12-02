@@ -39,6 +39,8 @@ export type ClioQueryNamespace =
   | 'hook-inspection'
   | 'language-model-configuration'
   | 'latest-release'
+  | 'machine-attention'
+  | 'machine-facts'
   | 'mcp-server'
   | 'mcp-server-resource'
   | 'mcp-configuration'

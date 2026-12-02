@@ -172,3 +172,29 @@ export function useArchivedSessions(
   }, [live, page.data]);
   return { sessions, state: listState(page) };
 }
+
+/** How many recent conversations the Pinned group scans for pins. */
+export const PINNED_SCAN_SIZE = 200;
+
+/**
+ * The pinned conversations of every workspace, for the pocket's Pinned group.
+ * The list route has no pin filter, so this reads the newest conversations
+ * across workspaces and keeps the pinned ones. A live row wins over the page's
+ * copy, so a pin or unpin shows before the page is read again.
+ */
+export function usePinnedSessions(live: readonly Session[]): Session[] {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const page = useQuery({
+    queryKey: queryKeys.key('session-pages', settings.endpoint, 'pinned'),
+    queryFn: ({ signal }) =>
+      repository.sessionPage({ kinds: PRIMARY_SESSION_KINDS, limit: PINNED_SCAN_SIZE }, signal),
+    select: (data) => data.sessions,
+  });
+  return useMemo(() => {
+    const byId = new Map<string, Session>();
+    for (const session of page.data ?? []) byId.set(session.id, session);
+    for (const session of live) byId.set(session.id, session);
+    return [...byId.values()].filter((session) => session.pinned && !session.archived);
+  }, [live, page.data]);
+}

@@ -11,7 +11,7 @@ import { EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { Link, UNSAFE_NavigationContext } from 'react-router-dom';
 import { memo, useContext, useEffect, useState } from 'react';
 import { toast } from 'sonner';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { RingSpinner } from '@/components/clio/primitives/ring-spinner';
 import { Button } from '@/components/ui/button';
@@ -52,6 +52,7 @@ import {
   SessionShareMenuItem,
 } from './session-management-menu';
 import { ClioShareSessionDialog } from './share-session-dialog';
+import { WorkspaceTagMark } from './workspace-mark';
 import { plural, t, ph } from '@lingui/core/macro';
 
 interface SessionNavigationRowProps {
@@ -59,6 +60,8 @@ interface SessionNavigationRowProps {
   workspaceId: string;
   /** The workspace folder, when known; desktop offers the system terminal there. */
   workspacePath?: string;
+  /** The workspace's name, which a pinned row's mark shows on hover. */
+  workspaceName?: string;
   activeSessionId: string;
   seenRevision?: string;
   /** The name of the agent the conversation runs. */
@@ -85,6 +88,7 @@ export const SessionNavigationRow = memo(function SessionNavigationRow({
   session,
   workspaceId,
   workspacePath,
+  workspaceName,
   activeSessionId,
   seenRevision,
   agentLabel,
@@ -115,6 +119,7 @@ export const SessionNavigationRow = memo(function SessionNavigationRow({
       session={session}
       topLevel={topLevel}
       workspaceId={workspaceId}
+      workspaceName={workspaceName}
       workspacePath={workspacePath}
     />
   );
@@ -127,12 +132,11 @@ export const SessionNavigationRow = memo(function SessionNavigationRow({
     >
       {row}
       {forkLabel ? (
-        <p
-          className="truncate px-2 pb-1 text-caption leading-4 text-muted-foreground"
-          title={forkLabel}
-        >
-          {forkLabel}
-        </p>
+        <NamedTooltip align="start" label={forkLabel} side="right">
+          <p className="truncate px-2 pb-1 text-caption leading-4 text-muted-foreground">
+            {forkLabel}
+          </p>
+        </NamedTooltip>
       ) : null}
     </div>
   );
@@ -172,6 +176,7 @@ function SessionRow({
   session,
   workspaceId,
   workspacePath,
+  workspaceName,
   activeSessionId,
   seenRevision,
   agentLabel,
@@ -211,6 +216,8 @@ function SessionRow({
   const [menuOpen, setMenuOpen] = useState(false);
   useHoldRailWhile(menuOpen);
   const [hoverOpen, setHoverOpen] = useState(false);
+  // While a pinned row's workspace tag shows, the row's own hover stays closed.
+  const [tagOpen, setTagOpen] = useState(false);
   // The phone sheet leaves no room beside it for the preview, and touch has no hover.
   const isMobile = useIsMobile();
   const { forkSession, shareSession, openSystemTerminal, compactSession, undoSession } = actions;
@@ -253,7 +260,7 @@ function SessionRow({
           if (next && previewsHeld()) return;
           setHoverOpen(next);
         }}
-        open={hoverOpen && !menuOpen && !isMobile}
+        open={hoverOpen && !menuOpen && !isMobile && !tagOpen}
         openDelay={260}
       >
         <HoverCardTrigger asChild>
@@ -347,30 +354,49 @@ function SessionRow({
               topLevel ? 'pl-2.5' : 'pl-[34px]',
             )}
             data-session-row={session.id}
+            icon={
+              session.pinned && topLevel ? (
+                <WorkspaceTagMark
+                  id={workspaceId}
+                  name={workspaceName ?? t`Conversations`}
+                  onTagChange={(open) => {
+                    setTagOpen(open);
+                    if (open) setHoverOpen(false);
+                  }}
+                />
+              ) : undefined
+            }
+            iconWidth={16}
             data-rail-item={`session:${session.id}`}
             // Its hover card (on pointer and focus) shows the whole title.
             data-truncation-hint={isMobile ? undefined : 'off'}
             meta={
               needsAttention && attention ? (
-                <span
-                  aria-label={t`Needs your response: ${ph({ needs: sessionAttentionLabel(attention) })}`}
-                  aria-live="polite"
-                  className="inline-flex size-4 cursor-pointer items-center justify-center text-action"
-                  role="status"
-                  title={t`Needs your response: ${ph({ needs: sessionAttentionLabel(attention) })}`}
+                <NamedTooltip
+                  label={t`Needs your response: ${ph({ needs: sessionAttentionLabel(attention) })}`}
+                  quiet={hoverOpen}
+                  side="right"
                 >
-                  <BellRingIcon aria-hidden="true" className="size-3.5" />
-                </span>
+                  <span
+                    aria-label={t`Needs your response: ${ph({ needs: sessionAttentionLabel(attention) })}`}
+                    aria-live="polite"
+                    className="inline-flex size-4 cursor-pointer items-center justify-center text-action"
+                    role="status"
+                  >
+                    <BellRingIcon aria-hidden="true" className="size-3.5" />
+                  </span>
+                </NamedTooltip>
               ) : running ? (
-                <span
-                  aria-label={t`Working now`}
-                  aria-live="polite"
-                  className="inline-flex size-4 cursor-pointer items-center justify-center text-info"
-                  role="status"
-                  title={t`Working now`}
-                >
-                  <RingSpinner />
-                </span>
+                <NamedTooltip label={t`Working now`} quiet={hoverOpen} side="right">
+                  <span
+                    aria-label={t`Working now`}
+                    aria-live="polite"
+                    className="inline-flex size-4 cursor-pointer items-center justify-center text-info"
+                    role="status"
+                  >
+                    <RingSpinner />
+                  </span>
+                </NamedTooltip>
               ) : (
                 <span className="inline-flex items-center">
                   {unseen ? <span className="sr-only">{t`New activity,`} </span> : null}
@@ -406,13 +432,15 @@ function SessionRow({
                 onMouseDown={(event) => event.preventDefault()}
                 to={href}
               >
-                {session.pinned ? (
+                {session.pinned && !topLevel ? (
                   <PinIcon aria-hidden="true" className="mr-1 inline size-3 align-[-1px]" />
                 ) : null}
                 {isUserBranch(session) ? (
-                  <span title={forkLabel ?? t`Conversation branch`}>
-                    <GitForkIcon aria-hidden="true" className="mr-1 inline size-3 align-[-1px]" />
-                  </span>
+                  <GitForkIcon
+                    aria-label={forkLabel ?? t`Conversation branch`}
+                    className="mr-1 inline size-3 align-[-1px]"
+                    role="img"
+                  />
                 ) : null}
                 {session.title || t`Untitled session`}
               </Link>

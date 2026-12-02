@@ -41,6 +41,8 @@ interface RawBrand {
   };
   workspace?: {
     greeting?: string;
+    /** The welcome composer's invitation; `{agent}` names the chosen agent. */
+    placeholder?: string;
   };
   /**
    * Product copy in other interface languages, keyed by locale (`es`, `ja`).
@@ -58,7 +60,7 @@ export interface BrandCopy {
   agentName?: string;
   workspaceNoun?: string;
   landing?: { eyebrow?: string; headline?: string; description?: string };
-  workspace?: { greeting?: string };
+  workspace?: { greeting?: string; placeholder?: string };
 }
 
 export interface ResolvedBrand {
@@ -85,6 +87,7 @@ export interface ResolvedBrand {
   };
   workspace: {
     greeting: string;
+    placeholder: string | null;
   };
   /** Copy for other interface languages; applied by the `@brand` module at load. */
   locales: Record<string, BrandCopy>;
@@ -174,8 +177,13 @@ export function resolveBrandLocales(
     if (Object.values(landing).some(Boolean)) {
       entry.landing = Object.fromEntries(Object.entries(landing).filter(([, value]) => value));
     }
-    const greeting = trimmed(copy?.workspace?.greeting);
-    if (greeting) entry.workspace = { greeting };
+    const workspace = {
+      greeting: trimmed(copy?.workspace?.greeting),
+      placeholder: trimmed(copy?.workspace?.placeholder),
+    };
+    if (Object.values(workspace).some(Boolean)) {
+      entry.workspace = Object.fromEntries(Object.entries(workspace).filter(([, value]) => value));
+    }
     resolved[locale] = entry;
   }
   return resolved;
@@ -237,6 +245,7 @@ export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand 
     },
     workspace: {
       greeting: raw.workspace?.greeting?.trim() || 'What can I help you with?',
+      placeholder: raw.workspace?.placeholder?.trim() || null,
     },
     locales: resolveBrandLocales(raw.locales, brandPath),
     logoSvg: readAsset(profileDirectory, raw.logoSvg, true),

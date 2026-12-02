@@ -81,6 +81,11 @@ msgstr "(Hidden)"
 msgid "(no comment)"
 msgstr "(no comment)"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "(optional)"
+msgstr "(optional)"
+
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "(SSH {route})"
 msgstr "(SSH {route})"
@@ -1025,11 +1030,6 @@ msgstr "{0, plural, one {Workflow graph of # step and what it waits on} other {W
 msgid "{0, plural, one {writes to # folder} other {writes to # folders}}"
 msgstr "{0, plural, one {writes to # folder} other {writes to # folders}}"
 
-#. placeholder {0}: /^[aeiou]/iu.test(agentName) ? 'an' : 'a'
-#: src/components/clio/clio-menu.tsx
-msgid "{0, select, an {An {agentName} that is already running} other {A {agentName} that is already running}}"
-msgstr "{0, select, an {An {agentName} that is already running} other {A {agentName} that is already running}}"
-
 #. placeholder {0}: String(row.status)
 #: src/components/clio/tool-operation-data.ts
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
@@ -1045,6 +1045,11 @@ msgstr "{0} more: {1}"
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
 msgstr "{0} settings"
+
+#. placeholder {0}: current.status.word
+#: src/components/clio/machines/machine-picker.tsx
+msgid "{0}: {streamError}"
+msgstr "{0}: {streamError}"
 
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
@@ -1237,6 +1242,14 @@ msgstr "{agent} can attach an SSH connection only to an SSH host, and this host 
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} can reach"
+msgstr "{agent} can reach"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} can't reach any compute yet"
+msgstr "{agent} can't reach any compute yet"
+
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code}: {reason})."
 msgstr "{agent} closed the SSH connection before attaching it (code {code}: {reason})."
@@ -1281,6 +1294,10 @@ msgstr "{agent} downloads and prepares {thing}. This can take several minutes."
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{agent} has no Compute page yet"
+msgstr "{agent} has no Compute page yet"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "{agent} has no record of what made this file."
@@ -1296,6 +1313,10 @@ msgstr "{agent} hosts"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "{agent} install and runtime location"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "{agent} installs its agent there, starts it, and connects through the SSH route."
+msgstr "{agent} installs its agent there, starts it, and connects through the SSH route."
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
@@ -1641,6 +1662,10 @@ msgstr "{count, plural, one {# command} other {# commands}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# comment} other {# comments}}"
 
+#: src/components/clio/machines/use-machines.ts
+msgid "{count, plural, one {# conversation on another machine needs you} other {# conversations on other machines need you}}"
+msgstr "{count, plural, one {# conversation on another machine needs you} other {# conversations on other machines need you}}"
+
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# dataset} other {# datasets}}"
 msgstr "{count, plural, one {# dataset} other {# datasets}}"
@@ -1709,6 +1734,10 @@ msgstr "{count, plural, one {# message} other {# messages}}"
 #: src/components/clio/settings-schema-copy.ts
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# minute} other {# minutes}}"
+
+#: src/components/clio/machines/use-machines.ts
+msgid "{count, plural, one {# needs you} other {# need you}}"
+msgstr "{count, plural, one {# needs you} other {# need you}}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
@@ -2435,10 +2464,6 @@ msgstr "{label} (Interrupted)"
 msgid "{label} (your choice)"
 msgstr "{label} (your choice)"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{label} {shown}"
-msgstr "{label} {shown}"
-
 #: src/components/clio/plugin-tab-view.tsx
 msgid "{label} actions"
 msgstr "{label} actions"
@@ -2495,6 +2520,7 @@ msgid "{label} expanded, {items}"
 msgstr "{label} expanded, {items}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{label} failed"
 msgstr "{label} failed"
@@ -3220,9 +3246,9 @@ msgstr "{name} was not removed"
 msgid "{name}, {note}. Copy {path}"
 msgstr "{name}, {note}. Copy {path}"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{name}, {place}"
-msgstr "{name}, {place}"
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{name}, {word}. Check again"
+msgstr "{name}, {word}. Check again"
 
 #: src/lib/settings-workspace-name.ts
 msgid "{name}, applies to every conversation in this workspace"
@@ -3271,6 +3297,10 @@ msgstr "{opened} Opened a desktop copy; edits are local to this copy."
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened} Stable saves become immutable revisions."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{organisation}, {adapter}"
+msgstr "{organisation}, {adapter}"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
@@ -4454,6 +4484,14 @@ msgstr "{verb, select, approval {{title} wants approval} question {{title} asked
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, up to date"
+msgstr "{version}, up to date"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, update ready"
+msgstr "{version}, update ready"
+
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via} needs this plugin. Removing it also removes what needs it."
@@ -4470,17 +4508,21 @@ msgstr "{waiting} waiting for you"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/components/clio/machines/machine-picker.tsx
+msgid "{where}, agent {agent}: {statusLine}"
+msgstr "{where}, agent {agent}: {statusLine}"
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "{window} {percent}%, near limit"
 msgstr "{window} {percent}%, near limit"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{wordmark} {version}, {state}"
+msgstr "{wordmark} {version}, {state}"
+
 #: src/components/clio/desktop-title-bar.tsx
 msgid "{wordmark} could not update the desktop window."
 msgstr "{wordmark} could not update the desktop window."
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{wordmark} local"
-msgstr "{wordmark} local"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "{wordmark} menu"
@@ -4510,6 +4552,10 @@ msgstr "{workspace} unavailable"
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{workspace}, archived {when}"
 msgstr "{workspace}, archived {when}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{workspaces, plural, one {# workspace} other {# workspaces}}"
+msgstr "{workspaces, plural, one {# workspace} other {# workspaces}}"
 
 #: src/components/clio/cad-units.ts
 msgid "{x} × {y} × {z} in"
@@ -4571,8 +4617,8 @@ msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "<0>Get notified</0> when {agentName} needs you"
 
 #: src/routes/new-conversation-page.tsx
-msgid "<0>In</0> <1/> <2>with</2> <3/>"
-msgstr "<0>In</0> <1/> <2>with</2> <3/>"
+msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
+msgstr "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "<0>Inspect {label}</0>, {share} retained mass"
@@ -4744,6 +4790,10 @@ msgstr "A complete source is required to save a variation."
 msgid "a conversation"
 msgstr "a conversation"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "A direct address connects to an agent that is already running. To install one, reach the machine over SSH."
+msgstr "A direct address connects to an agent that is already running. To install one, reach the machine over SSH."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "A downloaded copy never changes the originals"
 msgstr "A downloaded copy never changes the originals"
@@ -4904,10 +4954,6 @@ msgstr "A repository URL, or a folder on the agent host."
 msgid "A restart keeps the steps that finished."
 msgstr "A restart keeps the steps that finished."
 
-#: src/components/clio/clio-menu.tsx
-msgid "A saved host, or add one"
-msgstr "A saved host, or add one"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
 msgstr "A script"
@@ -5030,6 +5076,10 @@ msgstr "About {size} to download."
 msgid "About {title}"
 msgstr "About {title}"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "About {where}, agent {agent}"
+msgstr "About {where}, agent {agent}"
+
 #: src/components/clio/desktop-title-bar.tsx
 msgid "About {wordmark}"
 msgstr "About {wordmark}"
@@ -5038,6 +5088,7 @@ msgstr "About {wordmark}"
 msgid "About 100 searches a day per network without a key; single-work lookups are free"
 msgstr "About 100 searches a day per network without a key; single-work lookups are free"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "About a conversation"
 msgstr "About a conversation"
@@ -5283,6 +5334,7 @@ msgid "Access to other sessions"
 msgstr "Access to other sessions"
 
 #: src/components/clio/connect-address.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 msgid "Access token"
 msgstr "Access token"
 
@@ -5512,6 +5564,7 @@ msgid "Add {label} to message"
 msgstr "Add {label} to message"
 
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/session-rail-customize.tsx
 msgid "Add {name}"
 msgstr "Add {name}"
@@ -5562,7 +5615,10 @@ msgstr "Add a reference"
 msgid "Add a remote MCP server by URL"
 msgstr "Add a remote MCP server by URL"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Add a title first"
+msgstr "Add a title first"
+
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Add an agent"
 msgstr "Add an agent"
@@ -5571,7 +5627,6 @@ msgstr "Add an agent"
 msgid "Add an Agent"
 msgstr "Add an Agent"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -5619,6 +5674,10 @@ msgstr "Add by URL or command"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Add Cc"
 msgstr "Add Cc"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Add compute for {agent}"
+msgstr "Add compute for {agent}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -5871,6 +5930,10 @@ msgstr "Added the plugin {target} as you asked"
 msgid "Added:"
 msgstr "Added:"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Adding {site}"
+msgstr "Adding {site}"
+
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Adding {step}"
 msgstr "Adding {step}"
@@ -5898,7 +5961,8 @@ msgid "Additional folders"
 msgstr "Additional folders"
 
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -5914,14 +5978,6 @@ msgstr "Additional folders"
 #: src/lib/settings-search-rows.ts
 msgid "Address"
 msgstr "Address"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Address {address}. Copied"
-msgstr "Address {address}. Copied"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Address {address}. Copy"
-msgstr "Address {address}. Copy"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Address copied"
@@ -6027,6 +6083,7 @@ msgstr "agent"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
@@ -6051,6 +6108,10 @@ msgstr "Agent"
 msgctxt "menu bar"
 msgid "Agent"
 msgstr "Agent"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Agent {agent}"
+msgstr "Agent {agent}"
 
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
@@ -6133,6 +6194,8 @@ msgstr "Agent is answering MCP request"
 msgid "Agent is reading conversation context"
 msgstr "Agent is reading conversation context"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 msgid "Agent name"
 msgstr "Agent name"
@@ -6144,6 +6207,14 @@ msgstr "Agent needs your attention"
 #: src/lib/extension-library-entries.ts
 msgid "Agent Plugins format"
 msgstr "Agent Plugins format"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Agent port"
+msgstr "Agent port"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Agent port on {destination}"
+msgstr "Agent port on {destination}"
 
 #: src/routes/infrastructure-foundation.ts
 msgid "Agent processes are using the configured execution protection."
@@ -7530,6 +7601,10 @@ msgstr "Attached source"
 msgid "Attached sources"
 msgstr "Attached sources"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Attached: the agent's version, health checks and recent log, with passwords, keys and tokens removed."
+msgstr "Attached: the agent's version, health checks and recent log, with passwords, keys and tokens removed."
+
 #: src/components/clio/folder-attach-form.tsx
 msgid "Attaching…"
 msgstr "Attaching…"
@@ -7795,11 +7870,6 @@ msgstr "AWS region"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAI API version."
 
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "back"
-msgstr "back"
-
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -7809,6 +7879,7 @@ msgstr "back"
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/machines/machine-panel-parts.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -8248,7 +8319,6 @@ msgstr "Branching conversations"
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgctxt "connection transport"
 msgid "Bridge"
@@ -8326,6 +8396,10 @@ msgstr "Browse parsed sections and tables"
 #: src/lib/application-destinations.ts
 msgid "Browse the agent’s tool catalog or inspect the tools recorded for this session."
 msgstr "Browse the agent’s tool catalog or inspect the tools recorded for this session."
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Browse the marketplace…"
+msgstr "Browse the marketplace…"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -8600,10 +8674,6 @@ msgstr "Can't reach {agent}, retrying"
 #: src/routes/infrastructure-page.tsx
 msgid "Can't reach {name}"
 msgstr "Can't reach {name}"
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "Can't reach {name}, retrying"
-msgstr "Can't reach {name}, retrying"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}"
@@ -9260,7 +9330,10 @@ msgstr "Check {label}"
 msgid "Check {label} status"
 msgstr "Check {label} status"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Check {name} for queues and accounts"
+msgstr "Check {name} for queues and accounts"
+
 #: src/components/clio/infrastructure-agent-hosts.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
@@ -9301,10 +9374,6 @@ msgstr "Check goal"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Check its settings in its details."
 msgstr "Check its settings in its details."
-
-#: src/components/clio/clio-menu.tsx
-msgid "Check now"
-msgstr "Check now"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check passed, by {hook}"
@@ -9386,6 +9455,7 @@ msgid "checked now"
 msgstr "checked now"
 
 #: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
 #: src/components/clio/settings-app-updates.tsx
@@ -9436,7 +9506,10 @@ msgstr "Checking for a running {agent}"
 msgid "Checking for missed updates"
 msgstr "Checking for missed updates"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "checking for updates"
+msgstr "checking for updates"
+
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Checking for updates"
 msgstr "Checking for updates"
@@ -9622,7 +9695,6 @@ msgstr "Choices for {name}"
 msgid "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
 msgstr "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
 msgid "choose"
@@ -9760,6 +9832,10 @@ msgstr "Choose a model to start new work with"
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Choose a note first"
 msgstr "Choose a note first"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Choose a port between 1024 and 65535"
+msgstr "Choose a port between 1024 and 65535"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Choose a port between 1024 and 65535."
@@ -10291,7 +10367,6 @@ msgstr "close"
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
-#: src/routes/connection-page.tsx
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
 msgid "Close"
@@ -10456,6 +10531,14 @@ msgstr "Code only: its schema stays out of the prompt"
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Code unavailable"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Coding mode"
+msgstr "Coding mode"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Coding mode, work in progress"
+msgstr "Coding mode, work in progress"
 
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -11089,6 +11172,7 @@ msgstr "Conflict"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -11154,6 +11238,15 @@ msgstr "Connect a folder on an SSH host using SFTP. Choose a saved host or set u
 msgid "Connect a folder to browse and attach its files."
 msgstr "Connect a folder to browse and attach its files."
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Connect a machine"
+msgstr "Connect a machine"
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Connect a machine…"
+msgstr "Connect a machine…"
+
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
 msgstr "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -11183,7 +11276,6 @@ msgstr "Connect an inference provider"
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "Connect an NDP endpoint with streaming first"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
@@ -11213,7 +11305,6 @@ msgstr "Connect host"
 msgid "Connect NDP endpoint"
 msgstr "Connect NDP endpoint"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Connect over SSH"
 msgstr "Connect over SSH"
@@ -11254,6 +11345,7 @@ msgstr "Connect vault"
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
 #: src/lib/infrastructure-service-labels.ts
@@ -11288,10 +11380,6 @@ msgstr "Connected data is not available on this {agent}."
 msgid "Connected endpoint"
 msgstr "Connected endpoint"
 
-#: src/components/clio/clio-menu.tsx
-msgid "Connected now."
-msgstr "Connected now."
-
 #: src/components/clio/provenance-connections.tsx
 msgid "Connected provenance services"
 msgstr "Connected provenance services"
@@ -11325,8 +11413,9 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr "connecting"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/routes/connection-page.tsx
@@ -11337,9 +11426,17 @@ msgstr "Connecting"
 msgid "Connecting child agent"
 msgstr "Connecting child agent"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Connecting failed"
+msgstr "Connecting failed"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Connecting over SSH"
 msgstr "Connecting over SSH"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Connecting over SSH needs the desktop app"
+msgstr "Connecting over SSH needs the desktop app"
 
 #: src/lib/mcp-preparation.ts
 msgid "Connecting the server for this conversation; its tools join when it is ready."
@@ -11357,7 +11454,6 @@ msgstr "Connecting to {host}"
 msgid "Connecting to {host} was cancelled."
 msgstr "Connecting to {host} was cancelled."
 
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/routes/connection-page.tsx
 msgid "Connecting to {name}"
 msgstr "Connecting to {name}"
@@ -11373,6 +11469,7 @@ msgstr "Connecting..."
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
@@ -11425,11 +11522,11 @@ msgstr "Connection makes this service available to {agent}. Its runtime can be s
 msgid "Connection map"
 msgstr "Connection map"
 
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "Connection route"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Connection settings"
 msgstr "Connection settings"
@@ -11938,7 +12035,9 @@ msgstr "Conversation workspace: {label}"
 #: src/components/clio/session-move-menu.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
+#: src/components/clio/workspace-mark.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
+#: src/components/clio/workspace-navigation-session-row.tsx
 #: src/components/clio/workspace-navigation.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/workspace-labels.ts
@@ -12012,6 +12111,8 @@ msgstr "Cool"
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -12145,9 +12246,14 @@ msgid "Copy a screenshot"
 msgstr "Copy a screenshot"
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Copy address"
 msgstr "Copy address"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Copy address {address}"
+msgstr "Copy address {address}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Copy agents folder"
@@ -12291,6 +12397,7 @@ msgstr "Copy prompt"
 msgid "Copy reference"
 msgstr "Copy reference"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Copy report"
 msgstr "Copy report"
@@ -12426,7 +12533,6 @@ msgstr "Could not allow {name} again"
 msgid "Could not change {key}: {message}"
 msgstr "Could not change {key}: {message}"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "Could not check"
@@ -12767,6 +12873,10 @@ msgstr "Could not trust source"
 msgid "Could not update the provider client."
 msgstr "Could not update the provider client."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "couldn't check for updates"
+msgstr "couldn't check for updates"
+
 #: src/components/clio/attention-update-rows.tsx
 msgid "Couldn't check for updates"
 msgstr "Couldn't check for updates"
@@ -12782,6 +12892,15 @@ msgstr "Couldn't confirm the API key right now. Try Verify provider again."
 #: src/lib/provider-availability.ts
 msgid "Couldn't confirm your {providerLabel} API key right now. Try Verify provider again."
 msgstr "Couldn't confirm your {providerLabel} API key right now. Try Verify provider again."
+
+#: src/components/clio/machines/machine-identity.ts
+msgid "Couldn't connect"
+msgstr "Couldn't connect"
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/use-machines.ts
+msgid "Couldn't connect to {where}"
+msgstr "Couldn't connect to {where}"
 
 #: src/components/clio/surface-toolbar.tsx
 msgid "Couldn't copy"
@@ -12843,6 +12962,10 @@ msgstr "Couldn't read it"
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "Couldn't read its lineage"
 msgstr "Couldn't read its lineage"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Couldn't remove {where}"
+msgstr "Couldn't remove {where}"
 
 #: src/components/clio/attention-center.tsx
 msgid "Couldn't retry the run"
@@ -13081,6 +13204,10 @@ msgstr "Current"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Current"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Current machine"
+msgstr "Current machine"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -13824,6 +13951,7 @@ msgstr "Detail"
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/sandbox-inactive-banner.tsx
@@ -13853,6 +13981,10 @@ msgstr "Details for {title}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Details for {tool}"
 msgstr "Details for {tool}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Details for {where}"
+msgstr "Details for {where}"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Details for result"
@@ -13994,7 +14126,6 @@ msgstr "Diffusion"
 msgid "Direct"
 msgstr "Direct"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgctxt "connection transport"
 msgid "Direct"
@@ -14004,6 +14135,10 @@ msgstr "Direct"
 msgctxt "network route"
 msgid "Direct"
 msgstr "Direct"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Direct address"
+msgstr "Direct address"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
@@ -14210,6 +14345,10 @@ msgstr "Documentation"
 #: src/lib/artifact-categories.ts
 msgid "Documents"
 msgstr "Documents"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Does {agent} run there?"
+msgstr "Does {agent} run there?"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Does the work, within the policy."
@@ -15441,6 +15580,10 @@ msgstr "Every Friday"
 msgid "Every key, grouped by where it works."
 msgstr "Every key, grouped by where it works."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Every known site is already added."
+msgstr "Every known site is already added."
+
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr "Every Monday"
@@ -16256,6 +16399,10 @@ msgstr "Files, artifacts and activity open as tabs in a panel on the right. The 
 msgid "Fill"
 msgstr "Fill"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Fill every row, or remove the empty ones."
+msgstr "Fill every row, or remove the empty ones."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Fill the command, to add to it"
 msgstr "Fill the command, to add to it"
@@ -16492,6 +16639,10 @@ msgstr "Finish signing in in the browser window."
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
 msgstr "Finish signing in with Google. {agent} will connect automatically when you return."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Finish the connection route first"
+msgstr "Finish the connection route first"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish with a return URL"
@@ -18015,6 +18166,10 @@ msgstr "How {agent} alerts you when a session needs your approval or answer. The
 msgid "How {title} was started"
 msgstr "How {title} was started"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "How do you reach it?"
+msgstr "How do you reach it?"
+
 #: src/components/clio/settings-models.tsx
 msgid "How hard the model thinks before it answers. Default is the model's own level."
 msgstr "How hard the model thinks before it answers. Default is the model's own level."
@@ -18110,6 +18265,10 @@ msgstr "HTML source"
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "HTTP {status}"
 msgstr "HTTP {status}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "http://host:port or a pairing link"
+msgstr "http://host:port or a pairing link"
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Human interaction"
@@ -18518,7 +18677,6 @@ msgstr "In the central column"
 msgid "In the conversation, open Customize → Add plugin and choose {savedCopy}. If it needs trust, use Trust first. Save the agent as a local variation to reuse that setup in new conversations."
 msgstr "In the conversation, open Customize → Add plugin and choose {savedCopy}. If it needs trust, use Trust first. Save the agent as a local variation to reuse that setup in new conversations."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "In the desktop app"
 msgstr "In the desktop app"
@@ -18572,6 +18730,10 @@ msgstr "Include all"
 #: src/components/clio/session-access.tsx
 msgid "Include delegated children"
 msgstr "Include delegated children"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Include its messages"
+msgstr "Include its messages"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Include prereleases. Beta versions may be unstable."
@@ -18717,7 +18879,6 @@ msgstr "Information"
 msgid "Information request"
 msgstr "Information request"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
@@ -18963,7 +19124,6 @@ msgstr "Inspecting this computer"
 msgid "Inspection details"
 msgstr "Inspection details"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/extension-discover.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
@@ -18977,11 +19137,18 @@ msgctxt "verb"
 msgid "Install"
 msgstr "Install"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install {agent}"
+msgstr "Install {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install {agent} {version}"
+msgstr "Install {agent} {version}"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Install {agent} over SSH and connect through a private tunnel"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Install {agentName} on a computer"
 msgstr "Install {agentName} on a computer"
@@ -19010,6 +19177,10 @@ msgstr "Install a service"
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service or connect one you already run."
 msgstr "Install a service or connect one you already run."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install and connect"
+msgstr "Install and connect"
 
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
@@ -19089,6 +19260,14 @@ msgstr "Installing"
 #: src/components/clio/deploy-progress-model.ts
 msgid "Installing {agent}"
 msgstr "Installing {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Installing {agent} needs SSH access"
+msgstr "Installing {agent} needs SSH access"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Installing and connecting"
+msgstr "Installing and connecting"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Installing client…"
@@ -19241,7 +19420,6 @@ msgstr "Interface"
 msgid "Interface size"
 msgstr "Interface size"
 
-#: src/components/clio/clio-menu.tsx
 #: src/hooks/use-system-version-status.ts
 msgid "Interface version"
 msgstr "Interface version"
@@ -19450,6 +19628,10 @@ msgstr "It runs once every entry has answered."
 #: src/components/clio/flow-step-details.tsx
 msgid "It runs once every member has answered."
 msgstr "It runs once every member has answered."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "It runs there"
+msgstr "It runs there"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It took no input"
@@ -19901,6 +20083,10 @@ msgstr "Knowledge graphs from linked notes"
 msgid "Knowledge source"
 msgstr "Knowledge source"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Known sites"
+msgstr "Known sites"
+
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
 msgid "Lab"
@@ -19976,6 +20162,10 @@ msgstr "Last read failed ({readFailure}); showing values from an earlier read."
 msgid "Last run failed"
 msgstr "Last run failed"
 
+#: src/components/clio/workspace-navigation.tsx
+msgid "Last seen when it was connected"
+msgstr "Last seen when it was connected"
+
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Last selected step"
 msgstr "Last selected step"
@@ -20031,6 +20221,10 @@ msgstr "Leave a field empty to keep the engine’s default. After it starts, the
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
 msgstr "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Leave it empty to use the name from the machine."
+msgstr "Leave it empty to use the name from the machine."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Leave it running and start another"
@@ -20331,7 +20525,6 @@ msgid "live"
 msgstr "live"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 msgid "Live"
 msgstr "Live"
@@ -21369,6 +21562,14 @@ msgstr "Mac"
 msgid "Machine translated; some wording may be inexact."
 msgstr "Machine translated; some wording may be inexact."
 
+#: src/components/clio/machines/use-machines.ts
+msgid "Machine: {where}, agent {agent}, {status}. Switch or connect a machine"
+msgstr "Machine: {where}, agent {agent}, {status}. Switch or connect a machine"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Machines"
+msgstr "Machines"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
 msgstr "Made by {by}, {age} ago. Opens this version in a tab."
@@ -21434,7 +21635,6 @@ msgstr "Manage {name} on {hostName}"
 msgid "Manage access"
 msgstr "Manage access"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Manage agents"
 msgstr "Manage agents"
@@ -21443,7 +21643,6 @@ msgstr "Manage agents"
 msgid "Manage Agents"
 msgstr "Manage Agents"
 
-#: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
 msgstr "Manage agents…"
@@ -22186,6 +22385,7 @@ msgid "Mo"
 msgstr "Mo"
 
 #: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/machines/pocket-mode-toggle.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "Mode"
 msgstr "Mode"
@@ -22554,13 +22754,13 @@ msgstr "Most steps a workflow's editors may add to one run. A workflow may ask f
 msgid "Motion"
 msgstr "Motion"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
 msgid "move"
 msgstr "move"
 
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -22710,6 +22910,10 @@ msgstr "Name…"
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Named “{sourceLabel}”"
 msgstr "Named “{sourceLabel}”"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Named after the machine"
+msgstr "Named after the machine"
 
 #: src/lib/flow-run-usage.ts
 msgid "named for this call"
@@ -22892,6 +23096,7 @@ msgstr "Needs setup"
 msgid "Needs shell escape"
 msgstr "Needs shell escape"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Needs sign-in"
 msgstr "Needs sign-in"
@@ -23081,6 +23286,10 @@ msgstr "New work uses this server"
 msgid "New workspace"
 msgstr "New workspace"
 
+#: src/components/clio/new-conversation-chips.tsx
+msgid "New workspace…"
+msgstr "New workspace…"
+
 #: src/components/clio/session-work.tsx
 msgid "Newer"
 msgstr "Newer"
@@ -23258,6 +23467,10 @@ msgstr "No activity reported yet"
 msgid "No additional folders. Commands write only in the primary folder."
 msgstr "No additional folders. Commands write only in the primary folder."
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
+msgstr "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
+
 #: src/components/clio/settings-agents.tsx
 msgid "No agents are installed."
 msgstr "No agents are installed."
@@ -23265,6 +23478,10 @@ msgstr "No agents are installed."
 #: src/components/clio/settings-agents.tsx
 msgid "No agents of your own yet."
 msgstr "No agents of your own yet."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "No allocation"
+msgstr "No allocation"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "No answer at this address"
@@ -23435,6 +23652,7 @@ msgstr "No connected sources."
 msgid "No context snapshot is available for this agent."
 msgstr "No context snapshot is available for this agent."
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "No conversation"
 msgstr "No conversation"
@@ -23678,6 +23896,10 @@ msgstr "No longer available in the workspace. The agent viewed this file, but it
 msgid "No longer in the workspace"
 msgstr "No longer in the workspace"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "No machine matches"
+msgstr "No machine matches"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "No managed installer for this service"
 msgstr "No managed installer for this service"
@@ -23897,7 +24119,6 @@ msgstr "No other connected model can answer now."
 msgid "No other plugin depends on {named}."
 msgstr "No other plugin depends on {named}."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "No other saved agents"
 msgstr "No other saved agents"
@@ -24156,10 +24377,6 @@ msgstr "No run or tool activity is available."
 #: src/components/clio/runs-explorer.tsx
 msgid "No runs match the current search and filters."
 msgstr "No runs match the current search and filters."
-
-#: src/components/clio/clio-menu.tsx
-msgid "No saved agent matches"
-msgstr "No saved agent matches"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
@@ -24549,7 +24766,10 @@ msgstr "Not built yet"
 msgid "Not checked"
 msgstr "Not checked"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "not checked yet"
+msgstr "not checked yet"
+
 #: src/lib/local-servers.ts
 msgid "Not checked yet"
 msgstr "Not checked yet"
@@ -25140,6 +25360,11 @@ msgstr "now"
 msgid "Now"
 msgstr "Now"
 
+#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/use-machines.ts
+msgid "Now on {where}"
+msgstr "Now on {where}"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -25238,6 +25463,7 @@ msgstr "Off"
 msgid "Off: {agent} protects it with a key it makes and sends for you."
 msgstr "Off: {agent} protects it with a key it makes and sends for you."
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Off: only reply errors are included, never what was written."
 msgstr "Off: only reply errors are included, never what was written."
@@ -25257,7 +25483,6 @@ msgid "offline"
 msgstr "offline"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -25421,6 +25646,10 @@ msgstr "One time"
 msgid "Online"
 msgstr "Online"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Only if the agent asks for one. It's kept in memory only."
+msgstr "Only if the agent asks for one. It's kept in memory only."
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -25458,6 +25687,10 @@ msgstr "Only the selected entry and its links"
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Only the start of SKILL.md is shown; open its files for the rest."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
+msgstr "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
@@ -25465,11 +25698,6 @@ msgstr "Only this folder is available to knowledge tools. Existing notes and set
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
 msgstr "Only version {version}"
-
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "open"
-msgstr "open"
 
 #: src/components/clio/science-log-model.ts
 msgctxt "status"
@@ -25656,6 +25884,10 @@ msgstr "Open a PDF copy in {name}"
 msgid "Open a terminal"
 msgstr "Open a terminal"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Open a tunnel to the agent"
+msgstr "Open a tunnel to the agent"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Open a website in the shared browser"
 msgstr "Open a website in the shared browser"
@@ -25695,6 +25927,10 @@ msgstr "Open citation links: what a work cites and who cites it."
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Open complete saved output"
 msgstr "Open complete saved output"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Open Compute"
+msgstr "Open Compute"
 
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/run-actions.tsx
@@ -25828,6 +26064,10 @@ msgstr "Open Inference"
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
 msgstr "Open interactive surface full screen"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Open issue"
+msgstr "Open issue"
 
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
@@ -26547,6 +26787,10 @@ msgstr "Outputs unavailable"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "outside {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Over SSH"
+msgstr "Over SSH"
 
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
@@ -28630,6 +28874,18 @@ msgstr "Raw transcript"
 msgid "Raw values"
 msgstr "Raw values"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach {destination}"
+msgstr "Reach {destination}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach {destination} via {hops}"
+msgstr "Reach {destination} via {hops}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach the agent already running there through the SSH route, over a tunnel. The agent port stays closed to the network."
+msgstr "Reach the agent already running there through the SSH route, over a tunnel. The agent port stays closed to the network."
+
 #: src/lib/provider-availability.ts
 msgid "Reachable"
 msgstr "Reachable"
@@ -28649,6 +28905,14 @@ msgstr "Reached through an Infrastructure route."
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Reached via {route}"
 msgstr "Reached via {route}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reaches {destination} directly. Your ~/.ssh/config is read, never edited."
+msgstr "Reaches {destination} directly. Your ~/.ssh/config is read, never edited."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reaches {destination} through {hops}. Your ~/.ssh/config is read, never edited."
+msgstr "Reaches {destination} through {hops}. Your ~/.ssh/config is read, never edited."
 
 #: src/lib/plugin-review.ts
 msgid "Reaches something this version cannot name ({reach})"
@@ -28953,6 +29217,7 @@ msgstr "Reading this computer's capabilities"
 msgid "Reading usage…"
 msgstr "Reading usage…"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Reading…"
 msgstr "Reading…"
@@ -29002,8 +29267,8 @@ msgstr "Reads up to {tokens} tokens at once."
 msgid "Reads up to {tokens} tokens at once. The model itself reads up to {native}."
 msgstr "Reads up to {tokens} tokens at once. The model itself reads up to {native}."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/connected-source-labels.ts
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
@@ -29227,6 +29492,7 @@ msgstr "Recompute this selection from its existing capture."
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -29259,13 +29525,16 @@ msgstr "Reconnect to the running {agent} ({version})"
 msgid "Reconnected {name}"
 msgstr "Reconnected {name}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Reconnected to {where}"
+msgstr "Reconnected to {where}"
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "reconnecting"
 msgstr "reconnecting"
 
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Reconnecting"
@@ -30035,6 +30304,10 @@ msgstr "Remove last message…"
 msgid "Remove later messages"
 msgstr "Remove later messages"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Remove machine"
+msgstr "Remove machine"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Remove message"
 msgstr "Remove message"
@@ -30144,6 +30417,10 @@ msgstr "Removed {name}"
 msgid "Removed {packages}."
 msgstr "Removed {packages}."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Removed {where}"
+msgstr "Removed {where}"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Removed by you"
 msgstr "Removed by you"
@@ -30225,6 +30502,7 @@ msgstr "Rename {name}"
 msgid "Rename {workspace}"
 msgstr "Rename {workspace}"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Rename agent"
 msgstr "Rename agent"
@@ -30388,7 +30666,8 @@ msgstr "Reply, or steer the run"
 msgid "Report"
 msgstr "Report"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
 msgid "Report a problem"
@@ -31033,7 +31312,6 @@ msgid "Resume stream view"
 msgstr "Resume stream view"
 
 #: src/components/clio/connection-announcer.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Resuming updates"
 msgstr "Resuming updates"
@@ -31612,6 +31890,10 @@ msgstr "Run limit: Unlimited"
 msgid "Run script"
 msgstr "Run script"
 
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Run this conversation on"
+msgstr "Run this conversation on"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Run unavailable"
 msgstr "Run unavailable"
@@ -31810,6 +32092,7 @@ msgstr "Runs in the background as the task “{name}”. Its progress and a canc
 msgid "Runs in this conversation"
 msgstr "Runs in this conversation"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Runs on"
 msgstr "Runs on"
@@ -31837,6 +32120,10 @@ msgstr "Runs on {ref}."
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Runs on the connected agent host. The command starts when you add this connection."
 msgstr "Runs on the connected agent host. The command starts when you add this connection."
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Runs on: {label}, {status}"
+msgstr "Runs on: {label}, {status}"
 
 #: src/routes/runs-page.tsx
 msgid "Runs open beside a conversation. Add a workspace first."
@@ -31876,7 +32163,6 @@ msgstr "Runtime removal completed. Inspect storage for retained data."
 msgid "Runtime unavailable"
 msgstr "Runtime unavailable"
 
-#: src/components/clio/clio-menu.tsx
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
 msgstr "Runtime version"
@@ -31989,6 +32275,7 @@ msgstr "Saturday"
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -32131,6 +32418,10 @@ msgstr "Save the draft for later"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
 msgstr "Save this new prompt before rendering it against live context"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Save to {agent}'s compute"
+msgstr "Save to {agent}'s compute"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Save to private marketplace"
@@ -32495,6 +32786,10 @@ msgstr "Science log entries cannot be added to a message yet"
 msgid "Science log views"
 msgstr "Science log views"
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Science mode"
+msgstr "Science mode"
+
 #: src/lib/model-facets.ts
 msgid "Scientific"
 msgstr "Scientific"
@@ -32651,7 +32946,6 @@ msgid "Search again"
 msgstr "Search again"
 
 #: src/components/clio/agent-switch-menu.tsx
-#: src/components/clio/clio-menu.tsx
 msgid "Search agents"
 msgstr "Search agents"
 
@@ -32757,6 +33051,10 @@ msgstr "Search is unavailable on this connection. Update its agent to enable it.
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search literature"
 msgstr "Search literature"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Search machines"
+msgstr "Search machines"
 
 #: src/components/clio/memory-documents.tsx
 #: src/components/clio/settings-memory.tsx
@@ -33829,10 +34127,6 @@ msgstr "Set by this model's provider"
 msgid "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
 msgstr "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
 
-#: src/components/clio/clio-menu.tsx
-msgid "Set it up over SSH, then connect"
-msgstr "Set it up over SSH, then connect"
-
 #: src/components/clio/managed-service-inventory.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
@@ -34611,6 +34905,7 @@ msgstr "Sidebar"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
@@ -34690,6 +34985,10 @@ msgstr "Sign in to Obsidian"
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sign in to TACC"
+msgstr "Sign in to TACC"
+
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
 msgid "Sign in to your ALCF account again."
@@ -34698,6 +34997,10 @@ msgstr "Sign in to your ALCF account again."
 #: src/components/clio/github-source-auth.tsx
 msgid "Sign in with GitHub"
 msgstr "Sign in with GitHub"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sign in with Globus"
+msgstr "Sign in with Globus"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
@@ -35368,6 +35671,10 @@ msgstr "SSH password"
 msgid "SSH private key file"
 msgstr "SSH private key file"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "SSH profile deltaai"
+msgstr "SSH profile deltaai"
+
 #: src/tauri/ssh-profiles.ts
 msgid "SSH profiles can be saved only in {product}."
 msgstr "SSH profiles can be saved only in {product}."
@@ -35518,6 +35825,10 @@ msgstr "Start stream"
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Start sync"
 msgstr "Start sync"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Start the agent"
+msgstr "Start the agent"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
@@ -35890,6 +36201,7 @@ msgstr "STL (binary)"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/ndp-sdk-stream-actions.tsx
 #: src/components/clio/run-actions.tsx
@@ -36076,6 +36388,7 @@ msgstr "Stopping is requested from its owner and may take time to finish."
 msgid "Stopping the model execution"
 msgstr "Stopping the model execution"
 
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Stopping…"
 msgstr "Stopping…"
@@ -36499,10 +36812,9 @@ msgstr "Surface mesh sample"
 msgid "SVG image"
 msgstr "SVG image"
 
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "switch"
-msgstr "switch"
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch"
+msgstr "Switch"
 
 #: src/components/clio/settings-connection.tsx
 msgctxt "verb"
@@ -36517,7 +36829,6 @@ msgstr "Switch agent"
 msgid "Switch sources automatically"
 msgstr "Switch sources automatically"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -36527,6 +36838,18 @@ msgstr "Switch to"
 #: src/components/clio/settings-connection.tsx
 msgid "Switch to {name}"
 msgstr "Switch to {name}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to {where}"
+msgstr "Switch to {where}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to {where} to open its Compute page"
+msgstr "Switch to {where} to open its Compute page"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to another machine first"
+msgstr "Switch to another machine first"
 
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
@@ -36656,6 +36979,10 @@ msgstr "Table"
 msgid "Table unavailable"
 msgstr "Table unavailable"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "TACC sign-in"
+msgstr "TACC sign-in"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tag"
 msgstr "Tag"
@@ -36667,10 +36994,6 @@ msgstr "Tags and commits pin a version. Choose a branch to publish edits."
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
 msgstr "takes {inputs}"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Talking to"
-msgstr "Talking to"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -37019,6 +37342,10 @@ msgstr "The {via} agent layer selects this plugin."
 msgid "The account this conversation runs on is not connected."
 msgstr "The account this conversation runs on is not connected."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "The address could not be copied."
+msgstr "The address could not be copied."
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
 msgstr "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
@@ -37169,6 +37496,10 @@ msgstr "The agent’s call waits for this, then continues."
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "The agent’s full address, including http or https."
 msgstr "The agent’s full address, including http or https."
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "The agent's report could not be read; the issue holds only what you write."
+msgstr "The agent's report could not be read; the issue holds only what you write."
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "The agent’s turn failed"
@@ -38201,6 +38532,10 @@ msgstr "The removal could not be previewed: {previewError}"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The reply couldn’t be retried"
 msgstr "The reply couldn’t be retried"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "The report could not be copied."
+msgstr "The report could not be copied."
 
 #: src/components/clio/settings-report-problem.tsx
 msgid "The report could not be copied. Use Download report instead."
@@ -39309,6 +39644,10 @@ msgstr "This browser could not play the attention sound"
 msgid "This browser view needs the connection’s access token."
 msgstr "This browser view needs the connection’s access token."
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "This build has no issue tracker"
+msgstr "This build has no issue tracker"
+
 #: src/components/clio/skill-tool-result.tsx
 msgid "This call did not retain a separate copy of this file."
 msgstr "This call did not retain a separate copy of this file."
@@ -39357,21 +39696,25 @@ msgstr "This command cannot run."
 msgid "this computer"
 msgstr "this computer"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgctxt "agent place"
-msgid "this computer"
-msgstr "this computer"
-
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-name.ts
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
 msgid "This computer"
 msgstr "This computer"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "This computer can't be removed"
+msgstr "This computer can't be removed"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "This computer's own agent can't be removed"
+msgstr "This computer's own agent can't be removed"
 
 #: src/providers/connection-provider.tsx
 msgid "This connection"
@@ -40164,6 +40507,7 @@ msgstr "Timeline"
 msgid "Timer finished"
 msgstr "Timer finished"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
 msgstr "Title"
@@ -40653,7 +40997,6 @@ msgstr "Transcript preview lines"
 msgid "Transfer progress"
 msgstr "Transfer progress"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-connection.tsx
@@ -40888,6 +41231,10 @@ msgstr "Type a context length, or choose Max."
 #: src/components/clio/context-control-model.ts
 msgid "Type a whole number of tokens."
 msgstr "Type a whole number of tokens."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Type an address first"
+msgstr "Type an address first"
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Type an OpenSSH alias or address…"
@@ -41296,6 +41643,10 @@ msgstr "Unknown system"
 msgid "Unknown type"
 msgstr "Unknown type"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Unknown while not connected"
+msgstr "Unknown while not connected"
+
 #: src/components/clio/settings-runtime-number.tsx
 #: src/components/clio/work-record-controls.tsx
 msgid "Unlimited"
@@ -41348,6 +41699,7 @@ msgstr "Unpin {title}"
 msgid "Unpriced (no price stated)"
 msgstr "Unpriced (no price stated)"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Unreachable"
@@ -41388,6 +41740,7 @@ msgstr "Until you remove it in Settings, Folders"
 msgid "Untitled"
 msgstr "Untitled"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/workspace-route-state.ts
 msgid "Untitled conversation"
@@ -41426,7 +41779,10 @@ msgstr "Up to {maxSizeLabel} per file"
 msgid "Up to 128 UTF-8 files, 2 MiB uncompressed."
 msgstr "Up to 128 UTF-8 files, 2 MiB uncompressed."
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "up to date"
+msgstr "up to date"
+
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -41445,6 +41801,7 @@ msgid "Upcoming scheduled work"
 msgstr "Upcoming scheduled work"
 
 #: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
 #: src/components/clio/settings-plugins.tsx
@@ -41484,7 +41841,6 @@ msgstr "Update a collaborator"
 msgid "Update and connect"
 msgstr "Update and connect"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Update available"
@@ -41539,14 +41895,13 @@ msgstr "Update only the files you select. {agent} checks for changes to the orig
 msgid "Update originals on save"
 msgstr "Update originals on save"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "update ready"
+msgstr "update ready"
+
 #: src/components/clio/attention-update-rows.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 msgid "Update ready"
 msgstr "Update ready"
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "Update ready, {name}"
-msgstr "Update ready, {name}"
 
 #: src/tauri/desktop-updater.ts
 msgid "Update rejected: signature mismatch"
@@ -41619,7 +41974,6 @@ msgstr "Updates"
 msgid "Updates reset unsent input"
 msgstr "Updates reset unsent input"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -42155,14 +42509,6 @@ msgstr "using tools"
 msgid "Utah cluster"
 msgstr "Utah cluster"
 
-#: src/components/clio/clio-menu.tsx
-msgid "v{version} available"
-msgstr "v{version} available"
-
-#: src/components/clio/clio-menu.tsx
-msgid "v{version} ready"
-msgstr "v{version} ready"
-
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Valid until: {date}"
 msgstr "Valid until: {date}"
@@ -42329,6 +42675,7 @@ msgstr "Verifying the update"
 msgid "Verifying…"
 msgstr "Verifying…"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
@@ -42752,6 +43099,10 @@ msgstr "waiting for you"
 msgid "Waiting for you"
 msgstr "Waiting for you"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Waiting for you in the browser"
+msgstr "Waiting for you in the browser"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "Waiting for you to approve on GitHub…"
 msgstr "Waiting for you to approve on GitHub…"
@@ -42976,6 +43327,7 @@ msgid "What changed in your update."
 msgstr "What changed in your update."
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/machines/machine-report-view.tsx
 msgid "What happened"
 msgstr "What happened"
 
@@ -43067,10 +43419,22 @@ msgstr "What to remember"
 msgid "What was good or bad about this response?"
 msgstr "What was good or bad about this response?"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What was written in it is included."
+msgstr "What was written in it is included."
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What went wrong, in a few words"
+msgstr "What went wrong, in a few words"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "What you allow"
 msgstr "What you allow"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What you did, what you expected and what you saw"
+msgstr "What you did, what you expected and what you saw"
 
 #: src/lib/composer-reference-navigation.ts
 msgid "What you summoned has no page of its own."
@@ -43244,6 +43608,10 @@ msgstr "Windows PowerShell"
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "WIP"
+msgstr "WIP"
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgctxt "saved call arguments"
@@ -43564,6 +43932,7 @@ msgid "Workspace: none chosen"
 msgstr "Workspace: none chosen"
 
 #: src/components/clio/command-menu-result-groups.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/workspace-navigation.tsx
@@ -43938,6 +44307,10 @@ msgstr "Your key"
 #: src/lib/search-source-status.ts
 msgid "Your key, paid plan"
 msgstr "Your key, paid plan"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Your machines"
+msgstr "Your machines"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Your MCP server"

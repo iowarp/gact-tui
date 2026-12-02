@@ -4,6 +4,9 @@ import { useMemo, useState } from 'react';
 import { SidebarGroup, SidebarGroupContent } from '@/components/ui/sidebar';
 import { sessionAgentLabel } from '@/lib/plugin-presentation';
 import { useStableEvent } from '@/hooks/use-stable-event';
+import { usePinnedSessions } from '@/hooks/use-rail-sessions';
+import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
+import { cn } from '@/lib/utils';
 import { hasUnseenActivity, isPrimarySession, sessionInteractionAt } from '@/lib/recent-sessions';
 import { VISIBLE_WORKSPACE_LIMIT } from '@/lib/runtime-limits';
 import type { SessionAttention } from '@/lib/session-attention';
@@ -78,6 +81,8 @@ export function WorkspaceNavigation({
   const workspaces = useHeldValue(liveWorkspaces, railHeld);
   const sessions = useHeldValue(liveSessions, railHeld);
   const labels = useMemo(() => workspaceLabels(workspaces), [workspaces]);
+  // With the machine unreachable, the list it last returned stays readable but dimmed.
+  const lastSeen = useConnectionIndicatorState({ poll: false }) === 'offline' && workspaces.length > 0;
   const [showAllWorkspaces, setShowAllWorkspaces] = useState(false);
   const [expandedSessionsFor, setExpandedSessionsFor] = useState<string>();
   const [workspaceExpansion, setWorkspaceExpansion] = useState<Record<string, boolean>>({});
@@ -143,15 +148,16 @@ export function WorkspaceNavigation({
     [workspaces],
   );
 
-  // Pinned conversations leave their workspace for the Pinned group.
+  // Pinned conversations of every workspace leave their workspace for the Pinned group.
+  const pinnedCandidates = useHeldValue(usePinnedSessions(liveSessions), railHeld);
   const pinnedSessions = useMemo(
     () =>
-      sessions
-        .filter((session) => session.pinned && !session.archived && isPrimarySession(session))
+      pinnedCandidates
+        .filter((session) => isPrimarySession(session))
         .sort((left, right) =>
           sessionInteractionAt(right).localeCompare(sessionInteractionAt(left)),
         ),
-    [sessions],
+    [pinnedCandidates],
   );
   const pinnedSessionIds = useMemo(
     () => new Set(pinnedSessions.map((session) => session.id)),
@@ -184,6 +190,7 @@ export function WorkspaceNavigation({
       session={session}
       topLevel={topLevel}
       workspaceId={session.workspace_id}
+      workspaceName={labels.get(session.workspace_id)?.name}
       workspacePath={workspacePaths.get(session.workspace_id)}
     />
   );
@@ -226,7 +233,15 @@ export function WorkspaceNavigation({
   const listedWorkspaceCount = workspaces.length - (defaultWorkspace ? 1 : 0);
 
   return (
-    <>
+    <div
+      className={cn('flex min-w-0 flex-col', lastSeen && 'opacity-60')}
+      data-last-seen={lastSeen || undefined}
+    >
+      {lastSeen ? (
+        <p className="mx-3 mt-2.5 text-meta text-muted-foreground group-data-[collapsible=icon]:hidden">
+          {t`Last seen when it was connected`}
+        </p>
+      ) : null}
       {pinnedWorkspaces.length || pinnedSessions.length ? (
         <SidebarGroup className="py-0">
           <ListGroupLabel className="mt-2.5 h-[26px] group-data-[collapsible=icon]:hidden">
@@ -318,6 +333,6 @@ export function WorkspaceNavigation({
           workspace={defaultWorkspace}
         />
       ) : null}
-    </>
+    </div>
   );
 }

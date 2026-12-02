@@ -22,6 +22,8 @@ declare module '@brand' {
     };
     workspace: {
       greeting: string;
+      /** The welcome composer's invitation; `{agent}` names the chosen agent. */
+      placeholder: string | null;
     };
     logoSvg: string | null;
     logoImage: string | null;

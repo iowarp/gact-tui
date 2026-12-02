@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
+import { NamedTooltip } from './primitives/icon-button';
 import { RouteMarker } from './ssh-route-marker';
 import { jumpHostError, reconcileJumpSteps, type JumpStep } from './ssh-route-utils';
 import { ph, t } from '@lingui/core/macro';
@@ -117,11 +118,15 @@ export function SshJumpHostList({
                 className="cursor-grab text-muted-foreground"
                 disabled={disabled}
                 size="icon-sm"
-                title={t`Drag to reorder`}
                 type="button"
                 variant="ghost"
               >
-                <GripVerticalIcon aria-hidden="true" />
+                {/* The handle owns the pointer listeners, so the name rides on its icon. */}
+                <NamedTooltip label={t`Drag to reorder`}>
+                  <span className="grid size-full place-items-center">
+                    <GripVerticalIcon aria-hidden="true" />
+                  </span>
+                </NamedTooltip>
               </Button>
             </SortableItemHandle>
             <RouteMarker
@@ -163,43 +168,47 @@ export function SshJumpHostList({
             )}
             <div className="flex items-center gap-1">
               {onConfigure ? (
-                <Button
-                  aria-label={
-                    stepLabel
-                      ? t`Configure ${ph({ host: stepLabel })}`
-                      : isDestinationRow
-                        ? t`Add SSH host`
-                        : t`Configure jump host ${ph({ number: index + 1 })}`
-                  }
-                  disabled={disabled}
-                  onClick={() => onConfigure(index)}
-                  size="icon"
-                  title={
+                <NamedTooltip
+                  label={
                     stepLabel
                       ? t`Configure ${ph({ host: stepLabel })}`
                       : t`Configure a new computer`
                   }
+                >
+                  <Button
+                    aria-label={
+                      stepLabel
+                        ? t`Configure ${ph({ host: stepLabel })}`
+                        : isDestinationRow
+                          ? t`Add SSH host`
+                          : t`Configure jump host ${ph({ number: index + 1 })}`
+                    }
+                    disabled={disabled}
+                    onClick={() => onConfigure(index)}
+                    size="icon"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <ConfigureIcon aria-hidden="true" />
+                  </Button>
+                </NamedTooltip>
+              ) : null}
+              <NamedTooltip label={t`Remove`}>
+                <Button
+                  aria-label={
+                    isDestinationRow
+                      ? t`Remove destination`
+                      : t`Remove jump host ${ph({ number: index + 1 })}`
+                  }
+                  disabled={disabled}
+                  onClick={() => commit(steps.filter((_, itemIndex) => itemIndex !== index))}
+                  size="icon"
                   type="button"
                   variant="ghost"
                 >
-                  <ConfigureIcon aria-hidden="true" />
+                  <RemoveIcon aria-hidden="true" />
                 </Button>
-              ) : null}
-              <Button
-                aria-label={
-                  isDestinationRow
-                    ? t`Remove destination`
-                    : t`Remove jump host ${ph({ number: index + 1 })}`
-                }
-                disabled={disabled}
-                onClick={() => commit(steps.filter((_, itemIndex) => itemIndex !== index))}
-                size="icon"
-                title={t`Remove`}
-                type="button"
-                variant="ghost"
-              >
-                <RemoveIcon aria-hidden="true" />
-              </Button>
+              </NamedTooltip>
             </div>
           </SortableItem>
         );
@@ -246,14 +255,18 @@ export function SshJumpHostSelect({
           ariaLabel ??
           (index === undefined ? t`New jump host` : t`Jump host ${ph({ number: index + 1 })}`)
         }
-        className="min-w-0"
+        className="max-w-full min-w-0"
       >
-        <SelectValue placeholder={value || placeholder || t`Choose a saved computer`} />
+        <SelectValue
+          placeholder={
+            <span className="truncate">{value || placeholder || t`Choose a saved computer`}</span>
+          }
+        />
       </SelectTrigger>
       <SelectContent>
         {jumpOptions.map((option) => (
           <SelectItem key={option.id} value={sshHostDestination(option)}>
-            {option.label}
+            <span className="truncate">{option.label}</span>
           </SelectItem>
         ))}
         {onTypeAddress ? (

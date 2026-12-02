@@ -2,7 +2,7 @@ import type { Session, Workspace } from '@clio/core/v3';
 import { ChevronRightIcon } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
 import { NewConversationIcon } from '@/lib/icon-vocabulary';
 import { workspaceLabelText, type WorkspaceDisplayLabel } from '@/lib/workspace-labels';
@@ -190,20 +190,21 @@ function WorkspaceDisclosureButton({
 }: WorkspaceDisclosureButtonProps) {
   const labelText = workspaceLabelText(label);
   return (
-    <button
-      aria-expanded={workspaceExpanded}
-      aria-label={
-        workspaceExpanded ? t`Collapse workspace ${labelText}` : t`Expand workspace ${labelText}`
-      }
-      className="flex w-full min-w-0 cursor-pointer items-center gap-2 text-left outline-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:ring-1 focus-visible:after:ring-ring"
-      data-rail-focus=""
-      onClick={() => onExpandedChange(!workspaceExpanded)}
-      title={labelText}
-      type="button"
-    >
-      <WorkspaceMark id={workspaceId} />
-      <WorkspaceLabelFields className="group-data-[collapsible=icon]:hidden" label={label} />
-    </button>
+    <NamedTooltip align="start" label={labelText} side="right">
+      <button
+        aria-expanded={workspaceExpanded}
+        aria-label={
+          workspaceExpanded ? t`Collapse workspace ${labelText}` : t`Expand workspace ${labelText}`
+        }
+        className="flex w-full min-w-0 cursor-pointer items-center gap-2 text-left outline-none after:absolute after:inset-0 after:rounded-[6px] focus-visible:after:ring-1 focus-visible:after:ring-ring"
+        data-rail-focus=""
+        onClick={() => onExpandedChange(!workspaceExpanded)}
+        type="button"
+      >
+        <WorkspaceMark id={workspaceId} />
+        <WorkspaceLabelFields className="group-data-[collapsible=icon]:hidden" label={label} />
+      </button>
+    </NamedTooltip>
   );
 }
 

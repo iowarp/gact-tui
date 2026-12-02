@@ -15,6 +15,7 @@ import { agentDisplayName } from '@/lib/plugin-presentation';
 import {
   DraftAgentChip,
   DraftCustomizeChip,
+  DraftMachineChip,
   DraftWorkspaceChip,
 } from '@/components/clio/new-conversation-chips';
 import {
@@ -444,8 +445,8 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                     setAgentChoice(ref);
                     setDraftDelta(emptyAgentDelta);
                   }}
-                  onManageAgents={openAgent}
-                />
+                />{' '}
+                <span>on</span> <DraftMachineChip disabled={send.isPending} />
               </Trans>
               {agentsSupported !== false ? (
                 <DraftCustomizeChip

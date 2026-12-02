@@ -3,6 +3,7 @@ import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { BrandIcon } from './brand-icon';
+import { NamedTooltip } from './primitives/icon-button';
 import { WorkspaceCrumbMark } from './workspace-mark';
 import { t, ph } from '@lingui/core/macro';
 
@@ -27,9 +28,9 @@ export function NewConversationBreadcrumb({
           // Phones drop the workspace crumb, as the conversation top bar does.
           <li className="flex min-w-0 shrink-[3] items-center gap-1.5 text-muted-foreground max-sm:hidden">
             {workspaceId ? <WorkspaceCrumbMark id={workspaceId} /> : null}
-            <span className="min-w-[4ch] truncate" title={workspaceLabel}>
-              {workspaceLabel}
-            </span>
+            <NamedTooltip align="start" label={workspaceLabel}>
+              <span className="min-w-[4ch] truncate">{workspaceLabel}</span>
+            </NamedTooltip>
             <ChevronRightIcon aria-hidden="true" className="size-3 shrink-0" />
           </li>
         ) : null}
@@ -60,7 +61,7 @@ export function NewConversationDraft({
       aria-label={t`${ph({ name: brand.name })} new conversation`}
       className="@container/draft mx-auto flex w-full max-w-2xl flex-col items-center"
     >
-      <BrandIcon className="size-[22px] text-muted-foreground" />
+      <BrandIcon className="size-[22px] text-primary" />
       <h1 className="mt-2.5 text-center font-heading text-welcome leading-6 font-medium text-balance">
         {brand.workspace.greeting}
       </h1>

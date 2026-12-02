@@ -1,6 +1,14 @@
 import type { AgentEntry } from '@clio/core/v3';
-import { BotIcon, ChevronDownIcon, MessageSquareIcon } from 'lucide-react';
-import { useId, type ComponentProps, type ReactNode } from 'react';
+import {
+  BotIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  LaptopIcon,
+  MessageSquareIcon,
+  ServerIcon,
+} from 'lucide-react';
+import { useId, useRef, type ComponentProps, type ReactNode } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,7 +20,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ConfigureIcon } from '@/lib/icon-vocabulary';
+import { AddIcon, ConfigureIcon } from '@/lib/icon-vocabulary';
+import { NEW_WORKSPACE_EVENT, openMachinesMenu } from '@/lib/clio-menu-request';
 import { NamedTooltip } from './primitives/icon-button';
 import { agentDisplayName } from '@/lib/plugin-presentation';
 import { cn } from '@/lib/utils';
@@ -20,10 +29,13 @@ import { DEFAULT_WORKSPACE_ID, workspaceName } from '@/lib/workspace-labels';
 import { ListGroupLabel } from './primitives/list-row';
 import { MenuRow } from './primitives/menu-row';
 import { WorkspaceMark } from './workspace-mark';
+import { machineShortName } from './machines/machine-identity';
+import { MachineStatusWord, MachineTile } from './machines/machine-status';
+import { useMachines, useSwitchToMachine } from './machines/use-machines';
 import { ph, plural, t } from '@lingui/core/macro';
 
 const chipClass =
-  'h-7 min-w-0 gap-1.5 rounded-md bg-hover/60 px-2 text-ui font-normal text-foreground hover:bg-hover aria-expanded:bg-hover';
+  'h-6 min-w-0 gap-1.5 rounded-md px-1.5 text-ui font-normal text-foreground hover:bg-hover aria-expanded:bg-hover';
 
 /** A compact menu trigger: icon, a truncating name, an optional note and a chevron. */
 function ChipTrigger({
@@ -39,7 +51,7 @@ function ChipTrigger({
 }) {
   return (
     <Button className={cn(chipClass, className)} size="sm" variant="ghost" {...props}>
-      <span aria-hidden="true" className="text-muted-foreground [&_svg]:size-3.5">
+      <span aria-hidden="true" className="[&_svg]:size-3.5">
         {icon}
       </span>
       <span className="min-w-0 truncate">{label}</span>
@@ -76,17 +88,18 @@ export function DraftWorkspaceChip({
   const groupId = useId();
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <ChipTrigger
-          aria-label={t`Conversation workspace: ${label}`}
-          className="max-w-44 shrink"
-          disabled={disabled}
-          icon={draftWorkspaceIcon(workspaceId)}
-          label={label}
-          title={label}
-        />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-64">
+      <NamedTooltip label={label}>
+        <DropdownMenuTrigger asChild>
+          <ChipTrigger
+            aria-label={t`Conversation workspace: ${label}`}
+            className="max-w-44 shrink"
+            disabled={disabled}
+            icon={draftWorkspaceIcon(workspaceId)}
+            label={label}
+          />
+        </DropdownMenuTrigger>
+      </NamedTooltip>
+      <DropdownMenuContent align="start" className="clio-scrollbar [scrollbar-gutter:auto]! w-64">
         <DropdownMenuGroup aria-labelledby={groupId}>
           <ListGroupLabel id={groupId}>{t`Workspaces`}</ListGroupLabel>
           <DropdownMenuRadioGroup
@@ -102,6 +115,10 @@ export function DraftWorkspaceChip({
             ))}
           </DropdownMenuRadioGroup>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT))}>
+          <MenuRow icon={<AddIcon />} label={t`New workspace…`} />
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -152,7 +169,6 @@ export function DraftAgentChip({
   changes = 0,
   disabled,
   onSelect,
-  onManageAgents,
 }: {
   agents?: readonly AgentEntry[];
   agentsError?: string;
@@ -162,8 +178,8 @@ export function DraftAgentChip({
   changes?: number;
   disabled?: boolean;
   onSelect: (ref: string) => void;
-  onManageAgents: () => void;
 }) {
+  const navigate = useNavigate();
   const installed = agents?.filter((agent) => agent.kind !== 'user') ?? [];
   const own = agents?.filter((agent) => agent.kind === 'user') ?? [];
   const label = agentRef
@@ -177,25 +193,28 @@ export function DraftAgentChip({
   const changed = changes > 0 ? changeCount(changes) : undefined;
   return (
     <DropdownMenu modal={false}>
-      <DropdownMenuTrigger asChild>
-        <ChipTrigger
-          aria-label={
-            changed ? t`Conversation agent: ${label}, ${changed}` : t`Conversation agent: ${label}`
-          }
-          // On a narrow row the agent's name truncates before anything else.
-          className="max-w-56 shrink-[100]"
-          disabled={disabled || unavailable}
-          icon={<BotIcon />}
-          label={label}
-          note={
-            changed ? (
-              <span className="shrink-0 text-meta text-primary">{changed}</span>
-            ) : undefined
-          }
-          title={agentsError || undefined}
-        />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="w-80">
+      <NamedTooltip label={agentsError || label}>
+        <DropdownMenuTrigger asChild>
+          <ChipTrigger
+            aria-label={
+              changed
+                ? t`Conversation agent: ${label}, ${changed}`
+                : t`Conversation agent: ${label}`
+            }
+            // On a narrow row the agent's name truncates before anything else.
+            className="max-w-56 shrink-[100]"
+            disabled={disabled || unavailable}
+            icon={<BotIcon />}
+            label={label}
+            note={
+              changed ? (
+                <span className="shrink-0 text-meta text-primary">{changed}</span>
+              ) : undefined
+            }
+          />
+        </DropdownMenuTrigger>
+      </NamedTooltip>
+      <DropdownMenuContent align="start" className="clio-scrollbar [scrollbar-gutter:auto]! w-80">
         <DropdownMenuRadioGroup
           value={agentRef}
           onValueChange={(ref) => {
@@ -207,8 +226,8 @@ export function DraftAgentChip({
           <AgentGroup title={t`Your agents`} agents={own} defaultRef={defaultRef} />
         </DropdownMenuRadioGroup>
         {installed.length || own.length ? <DropdownMenuSeparator /> : null}
-        <DropdownMenuItem onSelect={onManageAgents}>
-          <MenuRow label={t`Manage agents…`} />
+        <DropdownMenuItem onSelect={() => void navigate('/settings/plugins')}>
+          <MenuRow icon={<AddIcon />} label={t`Browse the marketplace…`} />
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
@@ -236,7 +255,7 @@ export function DraftCustomizeChip({
             ? t`Customize the agent (${ph({ changes: changeCount(changes) })})`
             : t`Customize the agent`
         }
-        className="h-7 gap-1.5 px-1.5 text-ui font-normal text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
+        className="h-6 gap-1.5 px-1.5 text-ui font-normal text-muted-foreground hover:text-foreground [&_svg]:size-3.5"
         disabled={disabled}
         onClick={onCustomize}
         size="sm"
@@ -246,5 +265,85 @@ export function DraftCustomizeChip({
         <span className="hidden @min-[30rem]/draft:inline">{t`Customize`}</span>
       </Button>
     </NamedTooltip>
+  );
+}
+
+/**
+ * The machine the draft runs on: the machines the person has, each with its
+ * short name, agent and state, and a way to connect another. Choosing one
+ * moves the app to it.
+ */
+export function DraftMachineChip({ disabled }: { disabled?: boolean }) {
+  const { machines, current } = useMachines();
+  const switchToMachine = useSwitchToMachine();
+  const groupId = useId();
+  // The connect view opens once this menu has closed and let go of focus.
+  const connectNext = useRef(false);
+  const label = machineShortName(current.identity);
+  const status = current.status.word;
+  return (
+    <DropdownMenu modal={false}>
+      <NamedTooltip label={current.identity.where}>
+        <DropdownMenuTrigger asChild>
+          <ChipTrigger
+            aria-label={t`Runs on: ${label}, ${status}`}
+            className="max-w-44 shrink"
+            disabled={disabled}
+            icon={current.identity.local ? <LaptopIcon /> : <ServerIcon />}
+            label={label}
+          />
+        </DropdownMenuTrigger>
+      </NamedTooltip>
+      <DropdownMenuContent
+        align="start"
+        className="clio-scrollbar [scrollbar-gutter:auto]! w-80 max-w-[calc(100vw-16px)]"
+        onCloseAutoFocus={(event) => {
+          if (!connectNext.current) return;
+          connectNext.current = false;
+          event.preventDefault();
+          openMachinesMenu({ view: 'connect' });
+        }}
+      >
+        <DropdownMenuGroup aria-labelledby={groupId}>
+          <ListGroupLabel id={groupId}>{t`Run this conversation on`}</ListGroupLabel>
+          {machines.map((machine) => (
+            <NamedTooltip
+              align="start"
+              key={machine.identity.endpoint}
+              label={machine.identity.where}
+              side="left"
+            >
+              <DropdownMenuItem
+                aria-checked={machine.current}
+                className="gap-2.5 py-1.5"
+                onSelect={() => switchToMachine(machine)}
+                role="menuitemradio"
+              >
+                <MachineTile machine={machine.identity} />
+                <span className="grid min-w-0 flex-1">
+                  <span className="truncate text-ui">{machineShortName(machine.identity)}</span>
+                  <span className="truncate text-caption text-muted-foreground">
+                    {machine.identity.agent}
+                  </span>
+                </span>
+                <MachineStatusWord status={machine.rowStatus} />
+                <CheckIcon
+                  aria-hidden="true"
+                  className={cn('size-3.5 shrink-0', !machine.current && 'invisible')}
+                />
+              </DropdownMenuItem>
+            </NamedTooltip>
+          ))}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          onSelect={() => {
+            connectNext.current = true;
+          }}
+        >
+          <MenuRow icon={<AddIcon />} label={t`Connect a machine…`} />
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

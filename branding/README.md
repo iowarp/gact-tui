@@ -43,8 +43,10 @@ Only `name` is required. The workspace currently consumes:
 | `landing.eyebrow`             | Short domain/product category on the connection screen                                                                                         |
 | `landing.headline`            | Primary product promise on the connection screen                                                                                               |
 | `landing.description`         | Supporting product description on the connection screen                                                                                        |
+| `workspace.greeting`          | Welcome line on the new-conversation screen                                                                                                      |
+| `workspace.placeholder`       | Optional welcome composer invitation; `{agent}` is replaced by the chosen agent's name                                                           |
 
-| `locales` | Optional copy in other interface languages, keyed by locale: `wordmark`, `tagline`, `taglineAccent`, `agentName`, `workspaceNoun`, `landing.*`, `workspace.greeting` |
+| `locales` | Optional copy in other interface languages, keyed by locale: `wordmark`, `tagline`, `taglineAccent`, `agentName`, `workspaceNoun`, `landing.*`, `workspace.greeting`, `workspace.placeholder` |
 
 The landing fields are deliberately product-owned. Transport versions, replay
 cursors, process topology, and similar implementation details do not belong in

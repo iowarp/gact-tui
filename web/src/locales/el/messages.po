@@ -82,6 +82,11 @@ msgstr "(Κρυφό)"
 msgid "(no comment)"
 msgstr "(χωρίς σχόλιο)"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "(optional)"
+msgstr "(προαιρετικό)"
+
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "(SSH {route})"
 msgstr "(SSH {route})"
@@ -1026,11 +1031,6 @@ msgstr "{0, plural, one {Γράφος ροής εργασιών με # βήμα 
 msgid "{0, plural, one {writes to # folder} other {writes to # folders}}"
 msgstr "{0, plural, one {γράφει σε # φάκελο} other {γράφει σε # φακέλους}}"
 
-#. placeholder {0}: /^[aeiou]/iu.test(agentName) ? 'an' : 'a'
-#: src/components/clio/clio-menu.tsx
-msgid "{0, select, an {An {agentName} that is already running} other {A {agentName} that is already running}}"
-msgstr "{0, select, an {Ένα {agentName} που εκτελείται ήδη} other {Ένα {agentName} που εκτελείται ήδη}}"
-
 #. placeholder {0}: String(row.status)
 #: src/components/clio/tool-operation-data.ts
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
@@ -1046,6 +1046,11 @@ msgstr "{0} ακόμη: {1}"
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
 msgstr "Ρυθμίσεις {0}"
+
+#. placeholder {0}: current.status.word
+#: src/components/clio/machines/machine-picker.tsx
+msgid "{0}: {streamError}"
+msgstr "{0}: {streamError}"
 
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "{a2ui} surface"
@@ -1238,6 +1243,14 @@ msgstr "Ο {agent} μπορεί να συνδέσει μια σύνδεση SSH 
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
 msgstr "Ο {agent} μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} can reach"
+msgstr "Το {agent} έχει πρόσβαση σε"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} can't reach any compute yet"
+msgstr "Το {agent} δεν έχει ακόμη πρόσβαση σε υπολογιστικούς πόρους"
+
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code}: {reason})."
 msgstr "Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}: {reason})."
@@ -1282,6 +1295,10 @@ msgstr "Ο {agent} κατεβάζει και προετοιμάζει {thing}. �
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "Η εγκατάσταση του {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{agent} has no Compute page yet"
+msgstr "Το {agent} δεν έχει ακόμη σελίδα Υπολογιστών"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "Το {agent} δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο."
@@ -1297,6 +1314,10 @@ msgstr "Κεντρικοί υπολογιστές {agent}"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "Τοποθεσία εγκατάστασης και εκτέλεσης του {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "{agent} installs its agent there, starts it, and connects through the SSH route."
+msgstr "Το {agent} εγκαθιστά εκεί τον πράκτορά του, τον ξεκινά και συνδέεται μέσω της διαδρομής SSH."
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
@@ -1642,6 +1663,10 @@ msgstr "{count, plural, one {# εντολή} other {# εντολές}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {# σχόλιο} other {# σχόλια}}"
 
+#: src/components/clio/machines/use-machines.ts
+msgid "{count, plural, one {# conversation on another machine needs you} other {# conversations on other machines need you}}"
+msgstr "{count, plural, one {# συνομιλία σε άλλο μηχάνημα σας χρειάζεται} other {# συνομιλίες σε άλλα μηχανήματα σας χρειάζονται}}"
+
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# dataset} other {# datasets}}"
 msgstr "{count, plural, one {# σύνολο δεδομένων} other {# σύνολα δεδομένων}}"
@@ -1710,6 +1735,10 @@ msgstr "{count, plural, one {# μήνυμα} other {# μηνύματα}}"
 #: src/components/clio/settings-schema-copy.ts
 msgid "{count, plural, one {# minute} other {# minutes}}"
 msgstr "{count, plural, one {# λεπτό} other {# λεπτά}}"
+
+#: src/components/clio/machines/use-machines.ts
+msgid "{count, plural, one {# needs you} other {# need you}}"
+msgstr "{count, plural, one {# σας χρειάζεται} other {# σας χρειάζονται}}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "{count, plural, one {# older conversation is counted under the model it was set to: they predate per-model usage.} other {# older conversations are counted under the model they were set to: they predate per-model usage.}}"
@@ -2436,10 +2465,6 @@ msgstr "{label} (Διακόπηκε)"
 msgid "{label} (your choice)"
 msgstr "{label} (δική σας επιλογή)"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{label} {shown}"
-msgstr "{label} {shown}"
-
 #: src/components/clio/plugin-tab-view.tsx
 msgid "{label} actions"
 msgstr "Ενέργειες για {label}"
@@ -2496,6 +2521,7 @@ msgid "{label} expanded, {items}"
 msgstr "Το {label} αναπτύχθηκε, {items}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{label} failed"
 msgstr "Το {label} απέτυχε"
@@ -3221,9 +3247,9 @@ msgstr "Δεν αφαιρέθηκε: {name}"
 msgid "{name}, {note}. Copy {path}"
 msgstr "{name}, {note}. Αντιγραφή {path}"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{name}, {place}"
-msgstr "{name}, {place}"
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{name}, {word}. Check again"
+msgstr "{name}, {word}. Νέος έλεγχος"
 
 #: src/lib/settings-workspace-name.ts
 msgid "{name}, applies to every conversation in this workspace"
@@ -3272,6 +3298,10 @@ msgstr "{opened} Άνοιξε ένα τοπικό αντίγραφο· οι επ
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened} Οι σταθερές αποθηκεύσεις γίνονται αμετάβλητες αναθεωρήσεις."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{organisation}, {adapter}"
+msgstr "{organisation}, {adapter}"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
@@ -4455,6 +4485,14 @@ msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{ti
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {Το {title} ολοκληρώθηκε} stopped {Το {title} σταμάτησε} needsRecovery {Το {title} χρειάζεται ανάκτηση} paused {Το {title} τέθηκε σε παύση} other {Το {title} σταμάτησε}}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, up to date"
+msgstr "{version}, ενημερωμένο"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, update ready"
+msgstr "{version}, ενημέρωση έτοιμη"
+
 #: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "Το {via} χρειάζεται αυτό το πρόσθετο. Η αφαίρεσή του αφαιρεί επίσης ό,τι το χρειάζεται."
@@ -4471,17 +4509,21 @@ msgstr "{waiting} σας περιμένουν"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/components/clio/machines/machine-picker.tsx
+msgid "{where}, agent {agent}: {statusLine}"
+msgstr "{where}, πράκτορας {agent}: {statusLine}"
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "{window} {percent}%, near limit"
 msgstr "{window} {percent}%, κοντά στο όριο"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{wordmark} {version}, {state}"
+msgstr "{wordmark} {version}, {state}"
+
 #: src/components/clio/desktop-title-bar.tsx
 msgid "{wordmark} could not update the desktop window."
 msgstr "{wordmark}: δεν ήταν δυνατή η ενημέρωση του παραθύρου της εφαρμογής."
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "{wordmark} local"
-msgstr "{wordmark} (τοπικό)"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "{wordmark} menu"
@@ -4511,6 +4553,10 @@ msgstr "{workspace}: μη διαθέσιμο"
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{workspace}, archived {when}"
 msgstr "{workspace}, αρχειοθετήθηκε {when}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{workspaces, plural, one {# workspace} other {# workspaces}}"
+msgstr "{workspaces, plural, one {# χώρος εργασίας} other {# χώροι εργασίας}}"
 
 #: src/components/clio/cad-units.ts
 msgid "{x} × {y} × {z} in"
@@ -4572,8 +4618,8 @@ msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "<0>Λάβετε ειδοποίηση</0> όταν ο {agentName} σας χρειάζεται"
 
 #: src/routes/new-conversation-page.tsx
-msgid "<0>In</0> <1/> <2>with</2> <3/>"
-msgstr "<0>Σε</0> <1/> <2>με</2> <3/>"
+msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
+msgstr "<0>Σε</0> <1/> <2>με</2> <3/> <4>στο</4> <5/>"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "<0>Inspect {label}</0>, {share} retained mass"
@@ -4745,6 +4791,10 @@ msgstr "Απαιτείται πλήρης πηγή για την αποθήκε�
 msgid "a conversation"
 msgstr "μια συνομιλία"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "A direct address connects to an agent that is already running. To install one, reach the machine over SSH."
+msgstr "Μια άμεση διεύθυνση συνδέει με πράκτορα που ήδη εκτελείται. Για εγκατάσταση, συνδεθείτε στο μηχάνημα μέσω SSH."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "A downloaded copy never changes the originals"
 msgstr "Ένα αντίγραφο που έχει ληφθεί δεν αλλάζει ποτέ τα πρωτότυπα"
@@ -4905,10 +4955,6 @@ msgstr "Μια URL αποθετηρίου ή ένας φάκελος στον κ
 msgid "A restart keeps the steps that finished."
 msgstr "Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
 
-#: src/components/clio/clio-menu.tsx
-msgid "A saved host, or add one"
-msgstr "Ένας αποθηκευμένος κεντρικός υπολογιστής ή προσθέστε έναν"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
 msgstr "Ένα σενάριο"
@@ -5031,6 +5077,10 @@ msgstr "Περίπου {size} για λήψη."
 msgid "About {title}"
 msgstr "Σχετικά με {title}"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "About {where}, agent {agent}"
+msgstr "Σχετικά με {where}, πράκτορας {agent}"
+
 #: src/components/clio/desktop-title-bar.tsx
 msgid "About {wordmark}"
 msgstr "Σχετικά: {wordmark}"
@@ -5039,6 +5089,7 @@ msgstr "Σχετικά: {wordmark}"
 msgid "About 100 searches a day per network without a key; single-work lookups are free"
 msgstr "Περίπου 100 αναζητήσεις την ημέρα ανά δίκτυο χωρίς κλειδί· οι αναζητήσεις μεμονωμένων έργων είναι δωρεάν"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "About a conversation"
 msgstr "Σχετικά με μια συνομιλία"
@@ -5284,6 +5335,7 @@ msgid "Access to other sessions"
 msgstr "Πρόσβαση σε άλλες συνεδρίες"
 
 #: src/components/clio/connect-address.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 msgid "Access token"
 msgstr "Διακριτικό πρόσβασης"
 
@@ -5513,6 +5565,7 @@ msgid "Add {label} to message"
 msgstr "Προσθήκη {label} στο μήνυμα"
 
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/session-rail-customize.tsx
 msgid "Add {name}"
 msgstr "Προσθήκη {name}"
@@ -5563,7 +5616,10 @@ msgstr "Προσθήκη αναφοράς"
 msgid "Add a remote MCP server by URL"
 msgstr "Προσθήκη απομακρυσμένου διακομιστή MCP μέσω URL"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Add a title first"
+msgstr "Προσθέστε πρώτα τίτλο"
+
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Add an agent"
 msgstr "Προσθήκη πράκτορα"
@@ -5572,7 +5628,6 @@ msgstr "Προσθήκη πράκτορα"
 msgid "Add an Agent"
 msgstr "Προσθήκη πράκτορα"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -5620,6 +5675,10 @@ msgstr "Προσθήκη με URL ή εντολή"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Add Cc"
 msgstr "Προσθήκη Κοιν."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Add compute for {agent}"
+msgstr "Προσθήκη υπολογιστών για το {agent}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -5872,6 +5931,10 @@ msgstr "Προστέθηκε το πρόσθετο {target}, όπως ζήτησ
 msgid "Added:"
 msgstr "Προστέθηκαν:"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Adding {site}"
+msgstr "Προσθήκη {site}"
+
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Adding {step}"
 msgstr "Προσθήκη του {step}"
@@ -5899,7 +5962,8 @@ msgid "Additional folders"
 msgstr "Πρόσθετοι φάκελοι"
 
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -5915,14 +5979,6 @@ msgstr "Πρόσθετοι φάκελοι"
 #: src/lib/settings-search-rows.ts
 msgid "Address"
 msgstr "Διεύθυνση"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Address {address}. Copied"
-msgstr "Διεύθυνση {address}. Αντιγράφηκε"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Address {address}. Copy"
-msgstr "Διεύθυνση {address}. Αντιγραφή"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Address copied"
@@ -6028,6 +6084,7 @@ msgstr "πράκτορας"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
@@ -6052,6 +6109,10 @@ msgstr "Πράκτορας"
 msgctxt "menu bar"
 msgid "Agent"
 msgstr "Πράκτορας"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Agent {agent}"
+msgstr "Πράκτορας {agent}"
 
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
@@ -6134,6 +6195,8 @@ msgstr "Ο πράκτορας απαντά στο αίτημα MCP"
 msgid "Agent is reading conversation context"
 msgstr "Ο πράκτορας διαβάζει το πλαίσιο της συνομιλίας"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 msgid "Agent name"
 msgstr "Όνομα πράκτορα"
@@ -6145,6 +6208,14 @@ msgstr "Ο πράκτορας χρειάζεται την προσοχή σας"
 #: src/lib/extension-library-entries.ts
 msgid "Agent Plugins format"
 msgstr "Μορφή Agent Plugins"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Agent port"
+msgstr "Θύρα πράκτορα"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Agent port on {destination}"
+msgstr "Θύρα πράκτορα στο {destination}"
 
 #: src/routes/infrastructure-foundation.ts
 msgid "Agent processes are using the configured execution protection."
@@ -7531,6 +7602,10 @@ msgstr "Συνημμένη πηγή"
 msgid "Attached sources"
 msgstr "Συνημμένες πηγές"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Attached: the agent's version, health checks and recent log, with passwords, keys and tokens removed."
+msgstr "Επισυνάπτονται: η έκδοση του πράκτορα, οι έλεγχοι υγείας και το πρόσφατο αρχείο καταγραφής, χωρίς κωδικούς, κλειδιά και διακριτικά."
+
 #: src/components/clio/folder-attach-form.tsx
 msgid "Attaching…"
 msgstr "Επισύναψη…"
@@ -7796,11 +7871,6 @@ msgstr "Περιοχή AWS"
 msgid "Azure OpenAI API version."
 msgstr "Έκδοση του API του Azure OpenAI."
 
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "back"
-msgstr "πίσω"
-
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -7810,6 +7880,7 @@ msgstr "πίσω"
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/machines/machine-panel-parts.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -8249,7 +8320,6 @@ msgstr "Διακλάδωση συνομιλιών"
 msgid "Breadcrumb"
 msgstr "Διαδρομή πλοήγησης"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgctxt "connection transport"
 msgid "Bridge"
@@ -8327,6 +8397,10 @@ msgstr "Περιήγηση σε αναλυμένες ενότητες και π�
 #: src/lib/application-destinations.ts
 msgid "Browse the agent’s tool catalog or inspect the tools recorded for this session."
 msgstr "Περιηγηθείτε στον κατάλογο εργαλείων του πράκτορα ή ελέγξτε τα εργαλεία που καταγράφηκαν για αυτή τη συνεδρία."
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Browse the marketplace…"
+msgstr "Περιήγηση στο marketplace…"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -8601,10 +8675,6 @@ msgstr "Δεν είναι δυνατή η επικοινωνία με {agent}, �
 #: src/routes/infrastructure-page.tsx
 msgid "Can't reach {name}"
 msgstr "Δεν είναι δυνατή η πρόσβαση στο {name}"
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "Can't reach {name}, retrying"
-msgstr "Δεν είναι δυνατή η σύνδεση με {name}, γίνεται επανάληψη"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}"
@@ -9261,7 +9331,10 @@ msgstr "Έλεγχος {label}"
 msgid "Check {label} status"
 msgstr "Έλεγχος κατάστασης {label}"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Check {name} for queues and accounts"
+msgstr "Έλεγχος ουρών και λογαριασμών στο {name}"
+
 #: src/components/clio/infrastructure-agent-hosts.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
@@ -9302,10 +9375,6 @@ msgstr "Έλεγχος στόχου"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Check its settings in its details."
 msgstr "Ελέγξτε τις ρυθμίσεις του στις λεπτομέρειές του."
-
-#: src/components/clio/clio-menu.tsx
-msgid "Check now"
-msgstr "Έλεγχος τώρα"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check passed, by {hook}"
@@ -9387,6 +9456,7 @@ msgid "checked now"
 msgstr "ελέγχθηκε τώρα"
 
 #: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
 #: src/components/clio/settings-app-updates.tsx
@@ -9437,7 +9507,10 @@ msgstr "Έλεγχος για {agent} σε εκτέλεση"
 msgid "Checking for missed updates"
 msgstr "Έλεγχος για ενημερώσεις που χάθηκαν"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "checking for updates"
+msgstr "έλεγχος για ενημερώσεις"
+
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Checking for updates"
 msgstr "Έλεγχος για ενημερώσεις"
@@ -9623,7 +9696,6 @@ msgstr "Επιλογές για {name}"
 msgid "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
 msgstr "Οι επιλογές αποθηκεύονται αμέσως. Ένα ✓ εμφανίζεται για 2 s, ένα σφάλμα παραμένει στη γραμμή."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
 msgid "choose"
@@ -9761,6 +9833,10 @@ msgstr "Επιλέξτε ένα μοντέλο για την έναρξη νέα
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Choose a note first"
 msgstr "Επιλέξτε πρώτα μια σημείωση"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Choose a port between 1024 and 65535"
+msgstr "Επιλέξτε θύρα από 1024 έως 65535"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Choose a port between 1024 and 65535."
@@ -10292,7 +10368,6 @@ msgstr "κλείσιμο"
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
-#: src/routes/connection-page.tsx
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
 msgid "Close"
@@ -10457,6 +10532,14 @@ msgstr "Μόνο κώδικας: το σχήμα του μένει εκτός τ
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Code unavailable"
 msgstr "Ο κώδικας δεν είναι διαθέσιμος"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Coding mode"
+msgstr "Λειτουργία κώδικα"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Coding mode, work in progress"
+msgstr "Λειτουργία κώδικα, υπό ανάπτυξη"
 
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
@@ -11090,6 +11173,7 @@ msgstr "Σύγκρουση"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -11155,6 +11239,15 @@ msgstr "Συνδέστε έναν φάκελο σε κεντρικό υπολο�
 msgid "Connect a folder to browse and attach its files."
 msgstr "Συνδέστε έναν φάκελο για να περιηγηθείτε και να επισυνάψετε τα αρχεία του."
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Connect a machine"
+msgstr "Σύνδεση μηχανήματος"
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Connect a machine…"
+msgstr "Σύνδεση μηχανήματος…"
+
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
 msgstr "Συνδέστε έναν φάκελο αποθετηρίου σε επιλεγμένο κλάδο, ετικέτα ή commit. Τα δημόσια αποθετήρια λειτουργούν χωρίς σύνδεση· συνδεθείτε για ιδιωτικά αποθετήρια."
@@ -11184,7 +11277,6 @@ msgstr "Σύνδεση παρόχου συμπερασμού"
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "Συνδέστε πρώτα μια διεύθυνση NDP με ροή δεδομένων"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
@@ -11214,7 +11306,6 @@ msgstr "Σύνδεση κεντρικού υπολογιστή"
 msgid "Connect NDP endpoint"
 msgstr "Σύνδεση διεύθυνσης NDP"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Connect over SSH"
 msgstr "Σύνδεση μέσω SSH"
@@ -11255,6 +11346,7 @@ msgstr "Σύνδεση θησαυροφυλακίου"
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
 #: src/lib/infrastructure-service-labels.ts
@@ -11289,10 +11381,6 @@ msgstr "Τα συνδεδεμένα δεδομένα δεν είναι διαθ�
 msgid "Connected endpoint"
 msgstr "Συνδεδεμένη διεύθυνση"
 
-#: src/components/clio/clio-menu.tsx
-msgid "Connected now."
-msgstr "Συνδέθηκε."
-
 #: src/components/clio/provenance-connections.tsx
 msgid "Connected provenance services"
 msgstr "Συνδεδεμένες υπηρεσίες προέλευσης"
@@ -11326,8 +11414,9 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr "σύνδεση"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 #: src/routes/connection-page.tsx
@@ -11338,9 +11427,17 @@ msgstr "Σύνδεση"
 msgid "Connecting child agent"
 msgstr "Σύνδεση θυγατρικού πράκτορα"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Connecting failed"
+msgstr "Η σύνδεση απέτυχε"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Connecting over SSH"
 msgstr "Σύνδεση μέσω SSH"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Connecting over SSH needs the desktop app"
+msgstr "Η σύνδεση μέσω SSH απαιτεί την εφαρμογή υπολογιστή"
 
 #: src/lib/mcp-preparation.ts
 msgid "Connecting the server for this conversation; its tools join when it is ready."
@@ -11358,7 +11455,6 @@ msgstr "Σύνδεση με {host}"
 msgid "Connecting to {host} was cancelled."
 msgstr "Η σύνδεση στο {host} ακυρώθηκε."
 
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/routes/connection-page.tsx
 msgid "Connecting to {name}"
 msgstr "Σύνδεση με {name}"
@@ -11374,6 +11470,7 @@ msgstr "Σύνδεση..."
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
@@ -11426,11 +11523,11 @@ msgstr "Η σύνδεση καθιστά αυτή την υπηρεσία δια
 msgid "Connection map"
 msgstr "Χάρτης συνδέσεων"
 
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "Διαδρομή σύνδεσης"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Connection settings"
 msgstr "Ρυθμίσεις σύνδεσης"
@@ -11939,7 +12036,9 @@ msgstr "Χώρος εργασίας συνομιλίας: {label}"
 #: src/components/clio/session-move-menu.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
+#: src/components/clio/workspace-mark.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
+#: src/components/clio/workspace-navigation-session-row.tsx
 #: src/components/clio/workspace-navigation.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/workspace-labels.ts
@@ -12013,6 +12112,8 @@ msgstr "Ψυχρό"
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -12146,9 +12247,14 @@ msgid "Copy a screenshot"
 msgstr "Αντιγραφή στιγμιότυπου οθόνης"
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Copy address"
 msgstr "Αντιγραφή διεύθυνσης"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Copy address {address}"
+msgstr "Αντιγραφή διεύθυνσης {address}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Copy agents folder"
@@ -12292,6 +12398,7 @@ msgstr "Αντιγραφή προτροπής"
 msgid "Copy reference"
 msgstr "Αντιγραφή αναφοράς"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Copy report"
 msgstr "Αντιγραφή αναφοράς"
@@ -12427,7 +12534,6 @@ msgstr "Δεν ήταν δυνατό να επιτραπεί ξανά το {name
 msgid "Could not change {key}: {message}"
 msgstr "Δεν ήταν δυνατή η αλλαγή ({key}): {message}"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
 msgstr "Δεν ήταν δυνατός ο έλεγχος"
@@ -12768,6 +12874,10 @@ msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή
 msgid "Could not update the provider client."
 msgstr "Δεν ήταν δυνατή η ενημέρωση του πελάτη του παρόχου."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "couldn't check for updates"
+msgstr "δεν ήταν δυνατός ο έλεγχος ενημερώσεων"
+
 #: src/components/clio/attention-update-rows.tsx
 msgid "Couldn't check for updates"
 msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις"
@@ -12783,6 +12893,15 @@ msgstr "Δεν ήταν δυνατή η επιβεβαίωση του κλειδ
 #: src/lib/provider-availability.ts
 msgid "Couldn't confirm your {providerLabel} API key right now. Try Verify provider again."
 msgstr "Δεν ήταν δυνατή η επιβεβαίωση του κλειδιού API σας για το {providerLabel} αυτήν τη στιγμή. Δοκιμάστε ξανά την Επαλήθευση παρόχου."
+
+#: src/components/clio/machines/machine-identity.ts
+msgid "Couldn't connect"
+msgstr "Δεν ήταν δυνατή η σύνδεση"
+
+#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/use-machines.ts
+msgid "Couldn't connect to {where}"
+msgstr "Δεν ήταν δυνατή η σύνδεση στο {where}"
 
 #: src/components/clio/surface-toolbar.tsx
 msgid "Couldn't copy"
@@ -12844,6 +12963,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση"
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "Couldn't read its lineage"
 msgstr "Δεν ήταν δυνατή η ανάγνωση της γενεαλογίας του"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Couldn't remove {where}"
+msgstr "Δεν ήταν δυνατή η αφαίρεση του {where}"
 
 #: src/components/clio/attention-center.tsx
 msgid "Couldn't retry the run"
@@ -13082,6 +13205,10 @@ msgstr "Τρέχων"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Τρέχουσα"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Current machine"
+msgstr "Τρέχον μηχάνημα"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -13825,6 +13952,7 @@ msgstr "Λεπτομέρεια"
 
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/sandbox-inactive-banner.tsx
@@ -13854,6 +13982,10 @@ msgstr "Λεπτομέρειες για {title}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Details for {tool}"
 msgstr "Λεπτομέρειες για το {tool}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Details for {where}"
+msgstr "Λεπτομέρειες για {where}"
 
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Details for result"
@@ -13995,7 +14127,6 @@ msgstr "Διάχυση"
 msgid "Direct"
 msgstr "Άμεσο"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgctxt "connection transport"
 msgid "Direct"
@@ -14005,6 +14136,10 @@ msgstr "Άμεση"
 msgctxt "network route"
 msgid "Direct"
 msgstr "Απευθείας"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Direct address"
+msgstr "Άμεση διεύθυνση"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
@@ -14211,6 +14346,10 @@ msgstr "Τεκμηρίωση"
 #: src/lib/artifact-categories.ts
 msgid "Documents"
 msgstr "Έγγραφα"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Does {agent} run there?"
+msgstr "Εκτελείται εκεί το {agent};"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Does the work, within the policy."
@@ -15442,6 +15581,10 @@ msgstr "Κάθε Παρασκευή"
 msgid "Every key, grouped by where it works."
 msgstr "Όλα τα πλήκτρα, ομαδοποιημένα ανάλογα με το πού λειτουργούν."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Every known site is already added."
+msgstr "Όλες οι γνωστές τοποθεσίες έχουν ήδη προστεθεί."
+
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr "Κάθε Δευτέρα"
@@ -16257,6 +16400,10 @@ msgstr "Τα αρχεία, τα τεχνουργήματα και η δραστ�
 msgid "Fill"
 msgstr "Συμπλήρωση"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Fill every row, or remove the empty ones."
+msgstr "Συμπληρώστε κάθε γραμμή ή αφαιρέστε τις κενές."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Fill the command, to add to it"
 msgstr "Συμπλήρωση της εντολής, για προσθήκη σε αυτήν"
@@ -16493,6 +16640,10 @@ msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο το�
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
 msgstr "Ολοκληρώστε τη σύνδεση με το Google. Ο {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Finish the connection route first"
+msgstr "Ολοκληρώστε πρώτα τη διαδρομή σύνδεσης"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish with a return URL"
@@ -18016,6 +18167,10 @@ msgstr "Πώς σας ειδοποιεί το {agent} όταν μια συνεδ
 msgid "How {title} was started"
 msgstr "Πώς ξεκίνησε το {title}"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "How do you reach it?"
+msgstr "Πώς συνδέεστε σε αυτό;"
+
 #: src/components/clio/settings-models.tsx
 msgid "How hard the model thinks before it answers. Default is the model's own level."
 msgstr "Πόσο σκέφτεται το μοντέλο πριν απαντήσει. Η προεπιλογή είναι το επίπεδο του ίδιου του μοντέλου."
@@ -18111,6 +18266,10 @@ msgstr "Πηγαίος κώδικας HTML"
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "HTTP {status}"
 msgstr "HTTP {status}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "http://host:port or a pairing link"
+msgstr "http://host:θύρα ή σύνδεσμος σύζευξης"
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Human interaction"
@@ -18519,7 +18678,6 @@ msgstr "Στην κεντρική στήλη"
 msgid "In the conversation, open Customize → Add plugin and choose {savedCopy}. If it needs trust, use Trust first. Save the agent as a local variation to reuse that setup in new conversations."
 msgstr "Στη συνομιλία, ανοίξτε Προσαρμογή → Προσθήκη πρόσθετου και επιλέξτε {savedCopy}. Αν χρειάζεται εμπιστοσύνη, χρησιμοποιήστε πρώτα την Εμπιστοσύνη. Αποθηκεύστε τον πράκτορα ως τοπική παραλλαγή για να επαναχρησιμοποιείτε αυτήν τη ρύθμιση σε νέες συνομιλίες."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "In the desktop app"
 msgstr "Στην εφαρμογή υπολογιστή"
@@ -18573,6 +18731,10 @@ msgstr "Συμπερίληψη όλων"
 #: src/components/clio/session-access.tsx
 msgid "Include delegated children"
 msgstr "Συμπερίληψη ανατεθειμένων θυγατρικών"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Include its messages"
+msgstr "Συμπερίληψη των μηνυμάτων"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Include prereleases. Beta versions may be unstable."
@@ -18718,7 +18880,6 @@ msgstr "Πληροφορίες"
 msgid "Information request"
 msgstr "Αίτημα πληροφοριών"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
@@ -18964,7 +19125,6 @@ msgstr "Έλεγχος αυτού του υπολογιστή"
 msgid "Inspection details"
 msgstr "Λεπτομέρειες επιθεώρησης"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/extension-discover.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
@@ -18978,11 +19138,18 @@ msgctxt "verb"
 msgid "Install"
 msgstr "Εγκατάσταση"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install {agent}"
+msgstr "Εγκατάσταση {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install {agent} {version}"
+msgstr "Εγκατάσταση {agent} {version}"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Εγκατάσταση του {agent} μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Install {agentName} on a computer"
 msgstr "Εγκατάσταση του {agentName} σε υπολογιστή"
@@ -19011,6 +19178,10 @@ msgstr "Εγκατάσταση υπηρεσίας"
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service or connect one you already run."
 msgstr "Εγκαταστήστε μια υπηρεσία ή συνδέστε μια που ήδη εκτελείτε."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Install and connect"
+msgstr "Εγκατάσταση και σύνδεση"
 
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
@@ -19090,6 +19261,14 @@ msgstr "Εγκατάσταση"
 #: src/components/clio/deploy-progress-model.ts
 msgid "Installing {agent}"
 msgstr "Εγκατάσταση {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Installing {agent} needs SSH access"
+msgstr "Η εγκατάσταση του {agent} απαιτεί πρόσβαση SSH"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Installing and connecting"
+msgstr "Εγκατάσταση και σύνδεση"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Installing client…"
@@ -19242,7 +19421,6 @@ msgstr "Διεπαφή"
 msgid "Interface size"
 msgstr "Μέγεθος διεπαφής"
 
-#: src/components/clio/clio-menu.tsx
 #: src/hooks/use-system-version-status.ts
 msgid "Interface version"
 msgstr "Έκδοση διεπαφής"
@@ -19451,6 +19629,10 @@ msgstr "Εκτελείται μόλις απαντήσουν όλες οι κα�
 #: src/components/clio/flow-step-details.tsx
 msgid "It runs once every member has answered."
 msgstr "Εκτελείται μόλις απαντήσουν όλα τα μέλη."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "It runs there"
+msgstr "Εκτελείται εκεί"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "It took no input"
@@ -19902,6 +20084,10 @@ msgstr "Γράφοι γνώσης από συνδεδεμένες σημειώσ
 msgid "Knowledge source"
 msgstr "Πηγή γνώσης"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Known sites"
+msgstr "Γνωστές τοποθεσίες"
+
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
 msgid "Lab"
@@ -19977,6 +20163,10 @@ msgstr "Η τελευταία ανάγνωση απέτυχε ({readFailure}). �
 msgid "Last run failed"
 msgstr "Η τελευταία εκτέλεση απέτυχε"
 
+#: src/components/clio/workspace-navigation.tsx
+msgid "Last seen when it was connected"
+msgstr "Όπως φάνηκε τελευταία φορά που ήταν συνδεδεμένο"
+
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Last selected step"
 msgstr "Τελευταίο επιλεγμένο βήμα"
@@ -20032,6 +20222,10 @@ msgstr "Αφήστε ένα πεδίο κενό για να διατηρηθεί
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
 msgstr "Αφήστε το κενό για το Amazon S3. Για χώρο αποθήκευσης συμβατό με S3, όπως το MinIO, το Ceph ή το Open Storage Network, εισαγάγετε τη διεύθυνσή του."
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Leave it empty to use the name from the machine."
+msgstr "Αφήστε το κενό για να χρησιμοποιηθεί το όνομα του μηχανήματος."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Leave it running and start another"
@@ -20332,7 +20526,6 @@ msgid "live"
 msgstr "ζωντανά"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 msgid "Live"
 msgstr "Ζωντανά"
@@ -21370,6 +21563,14 @@ msgstr "Mac"
 msgid "Machine translated; some wording may be inexact."
 msgstr "Αυτόματη μετάφραση· ορισμένες διατυπώσεις μπορεί να μην είναι ακριβείς."
 
+#: src/components/clio/machines/use-machines.ts
+msgid "Machine: {where}, agent {agent}, {status}. Switch or connect a machine"
+msgstr "Μηχάνημα: {where}, πράκτορας {agent}, {status}. Εναλλαγή ή σύνδεση μηχανήματος"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Machines"
+msgstr "Μηχανήματα"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
 msgstr "Δημιουργήθηκε από {by} πριν από {age}. Ανοίγει αυτή την έκδοση σε καρτέλα."
@@ -21435,7 +21636,6 @@ msgstr "Διαχείριση {name} στο {hostName}"
 msgid "Manage access"
 msgstr "Διαχείριση πρόσβασης"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "Manage agents"
 msgstr "Διαχείριση πρακτόρων"
@@ -21444,7 +21644,6 @@ msgstr "Διαχείριση πρακτόρων"
 msgid "Manage Agents"
 msgstr "Διαχείριση πρακτόρων"
 
-#: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
 msgstr "Διαχείριση πρακτόρων…"
@@ -22187,6 +22386,7 @@ msgid "Mo"
 msgstr "Δε"
 
 #: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/machines/pocket-mode-toggle.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "Mode"
 msgstr "Λειτουργία"
@@ -22555,13 +22755,13 @@ msgstr "Μέγιστος αριθμός βημάτων που μπορούν ν�
 msgid "Motion"
 msgstr "Κίνηση"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
 msgid "move"
 msgstr "μετακίνηση"
 
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -22711,6 +22911,10 @@ msgstr "Όνομα…"
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Named “{sourceLabel}”"
 msgstr "Με όνομα «{sourceLabel}»"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Named after the machine"
+msgstr "Με το όνομα του μηχανήματος"
 
 #: src/lib/flow-run-usage.ts
 msgid "named for this call"
@@ -22893,6 +23097,7 @@ msgstr "Χρειάζεται ρύθμιση"
 msgid "Needs shell escape"
 msgstr "Απαιτεί shell escape"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Needs sign-in"
 msgstr "Χρειάζεται σύνδεση"
@@ -23082,6 +23287,10 @@ msgstr "Η νέα εργασία χρησιμοποιεί αυτόν τον δι
 msgid "New workspace"
 msgstr "Νέος χώρος εργασίας"
 
+#: src/components/clio/new-conversation-chips.tsx
+msgid "New workspace…"
+msgstr "Νέος χώρος εργασίας…"
+
 #: src/components/clio/session-work.tsx
 msgid "Newer"
 msgstr "Νεότερα"
@@ -23259,6 +23468,10 @@ msgstr "Δεν έχει αναφερθεί ακόμη δραστηριότητα
 msgid "No additional folders. Commands write only in the primary folder."
 msgstr "Δεν υπάρχουν πρόσθετοι φάκελοι. Οι εντολές γράφουν μόνο στον κύριο φάκελο."
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
+msgstr "Δεν εκτελείται πράκτορας στο {destination}. Επιλέξτε «Εγκατάσταση {agent}» για να εγκαταστήσετε έναν εκεί."
+
 #: src/components/clio/settings-agents.tsx
 msgid "No agents are installed."
 msgstr "Δεν υπάρχουν εγκατεστημένοι πράκτορες."
@@ -23266,6 +23479,10 @@ msgstr "Δεν υπάρχουν εγκατεστημένοι πράκτορες.
 #: src/components/clio/settings-agents.tsx
 msgid "No agents of your own yet."
 msgstr "Δεν έχετε ακόμη δικούς σας πράκτορες."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "No allocation"
+msgstr "Χωρίς κατανομή"
 
 #: src/components/clio/settings-model-server-row.tsx
 msgid "No answer at this address"
@@ -23436,6 +23653,7 @@ msgstr "Δεν υπάρχουν συνδεδεμένες πηγές."
 msgid "No context snapshot is available for this agent."
 msgstr "Δεν υπάρχει διαθέσιμο στιγμιότυπο πλαισίου για αυτόν τον πράκτορα."
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "No conversation"
 msgstr "Καμία συνομιλία"
@@ -23679,6 +23897,10 @@ msgstr "Δεν είναι πλέον διαθέσιμο στον χώρο εργ
 msgid "No longer in the workspace"
 msgstr "Δεν υπάρχει πλέον στον χώρο εργασίας"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "No machine matches"
+msgstr "Κανένα μηχάνημα δεν ταιριάζει"
+
 #: src/components/clio/service-installation-method.tsx
 msgid "No managed installer for this service"
 msgstr "Δεν υπάρχει διαχειριζόμενο πρόγραμμα εγκατάστασης για αυτή την υπηρεσία"
@@ -23898,7 +24120,6 @@ msgstr "Κανένα άλλο συνδεδεμένο μοντέλο δεν μπ�
 msgid "No other plugin depends on {named}."
 msgstr "Κανένα άλλο πρόσθετο δεν εξαρτάται από: {named}."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 msgid "No other saved agents"
 msgstr "Δεν υπάρχουν άλλοι αποθηκευμένοι πράκτορες"
@@ -24157,10 +24378,6 @@ msgstr "Δεν υπάρχει διαθέσιμη δραστηριότητα εκ
 #: src/components/clio/runs-explorer.tsx
 msgid "No runs match the current search and filters."
 msgstr "Καμία εκτέλεση δεν ταιριάζει με την τρέχουσα αναζήτηση και τα φίλτρα."
-
-#: src/components/clio/clio-menu.tsx
-msgid "No saved agent matches"
-msgstr "Κανένας αποθηκευμένος πράκτορας δεν ταιριάζει"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
@@ -24550,7 +24767,10 @@ msgstr "Δεν έχει μεταγλωττιστεί ακόμη"
 msgid "Not checked"
 msgstr "Δεν ελέγχθηκε"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "not checked yet"
+msgstr "δεν έχει ελεγχθεί ακόμη"
+
 #: src/lib/local-servers.ts
 msgid "Not checked yet"
 msgstr "Δεν έχει ελεγχθεί ακόμη"
@@ -25141,6 +25361,11 @@ msgstr "τώρα"
 msgid "Now"
 msgstr "Τώρα"
 
+#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/use-machines.ts
+msgid "Now on {where}"
+msgstr "Τώρα στο {where}"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -25239,6 +25464,7 @@ msgstr "Ανενεργή"
 msgid "Off: {agent} protects it with a key it makes and sends for you."
 msgstr "Ανενεργό: ο {agent} την προστατεύει με ένα κλειδί που δημιουργεί και στέλνει για εσάς."
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 msgid "Off: only reply errors are included, never what was written."
 msgstr "Ανενεργό: περιλαμβάνονται μόνο τα σφάλματα των απαντήσεων, ποτέ όσα γράφτηκαν."
@@ -25258,7 +25484,6 @@ msgid "offline"
 msgstr "εκτός σύνδεσης"
 
 #: src/components/clio/connection-names.ts
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -25422,6 +25647,10 @@ msgstr "Μία φορά"
 msgid "Online"
 msgstr "Σε σύνδεση"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Only if the agent asks for one. It's kept in memory only."
+msgstr "Μόνο αν το ζητήσει ο πράκτορας. Κρατείται μόνο στη μνήμη."
+
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Only my groups"
@@ -25459,6 +25688,10 @@ msgstr "Μόνο η επιλεγμένη καταχώριση και οι σύν
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξτε τα αρχεία του για τα υπόλοιπα."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
+msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν. Συνδέστε κόμβο σύνδεσης συστοιχίας, διακομιστή εργαστηρίου ή VM στο cloud και κάντε εναλλαγή εδώ."
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Μόνο αυτός ο φάκελος είναι διαθέσιμος στα εργαλεία γνώσης. Οι υπάρχουσες σημειώσεις και ρυθμίσεις παραμένουν ανέπαφες."
@@ -25466,11 +25699,6 @@ msgstr "Μόνο αυτός ο φάκελος είναι διαθέσιμος σ
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Only version {version}"
 msgstr "Μόνο η έκδοση {version}"
-
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "open"
-msgstr "άνοιγμα"
 
 #: src/components/clio/science-log-model.ts
 msgctxt "status"
@@ -25657,6 +25885,10 @@ msgstr "Άνοιγμα αντιγράφου PDF σε {name}"
 msgid "Open a terminal"
 msgstr "Άνοιγμα τερματικού"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Open a tunnel to the agent"
+msgstr "Άνοιγμα σήραγγας προς τον πράκτορα"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Open a website in the shared browser"
 msgstr "Άνοιγμα ιστότοπου στο κοινόχρηστο πρόγραμμα περιήγησης"
@@ -25696,6 +25928,10 @@ msgstr "Ανοιχτοί σύνδεσμοι παραπομπών: τι παρα�
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Open complete saved output"
 msgstr "Άνοιγμα πλήρους αποθηκευμένης εξόδου"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Open Compute"
+msgstr "Άνοιγμα Υπολογιστών"
 
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/run-actions.tsx
@@ -25829,6 +26065,10 @@ msgstr "Άνοιγμα Συμπερασμού"
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
 msgstr "Άνοιγμα της διαδραστικής επιφάνειας σε πλήρη οθόνη"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "Open issue"
+msgstr "Άνοιγμα αναφοράς"
 
 #: src/components/clio/resource-states.tsx
 msgid "Open it in another app."
@@ -26548,6 +26788,10 @@ msgstr "Οι έξοδοι δεν είναι διαθέσιμες"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "εκτός {agent}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Over SSH"
+msgstr "Μέσω SSH"
 
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
@@ -28631,6 +28875,18 @@ msgstr "Ανεπεξέργαστα πρακτικά"
 msgid "Raw values"
 msgstr "Ακατέργαστες τιμές"
 
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach {destination}"
+msgstr "Σύνδεση στο {destination}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach {destination} via {hops}"
+msgstr "Σύνδεση στο {destination} μέσω {hops}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reach the agent already running there through the SSH route, over a tunnel. The agent port stays closed to the network."
+msgstr "Σύνδεση με τον πράκτορα που ήδη εκτελείται εκεί μέσω της διαδρομής SSH, με σήραγγα. Η θύρα του πράκτορα μένει κλειστή στο δίκτυο."
+
 #: src/lib/provider-availability.ts
 msgid "Reachable"
 msgstr "Προσβάσιμο"
@@ -28650,6 +28906,14 @@ msgstr "Προσβάσιμος μέσω διαδρομής Υποδομής."
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Reached via {route}"
 msgstr "Σύνδεση μέσω {route}"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reaches {destination} directly. Your ~/.ssh/config is read, never edited."
+msgstr "Συνδέεται απευθείας στο {destination}. Το ~/.ssh/config διαβάζεται, δεν τροποποιείται ποτέ."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Reaches {destination} through {hops}. Your ~/.ssh/config is read, never edited."
+msgstr "Συνδέεται στο {destination} μέσω {hops}. Το ~/.ssh/config διαβάζεται, δεν τροποποιείται ποτέ."
 
 #: src/lib/plugin-review.ts
 msgid "Reaches something this version cannot name ({reach})"
@@ -28954,6 +29218,7 @@ msgstr "Ανάγνωση των δυνατοτήτων αυτού του υπο�
 msgid "Reading usage…"
 msgstr "Ανάγνωση χρήσης…"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Reading…"
 msgstr "Ανάγνωση…"
@@ -29003,8 +29268,8 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα."
 msgid "Reads up to {tokens} tokens at once. The model itself reads up to {native}."
 msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδιο το μοντέλο διαβάζει έως {native}."
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/connected-source-labels.ts
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
@@ -29228,6 +29493,7 @@ msgstr "Επανυπολογισμός αυτής της επιλογής από
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -29260,13 +29526,16 @@ msgstr "Επανασύνδεση στο {agent} σε εκτέλεση ({version}
 msgid "Reconnected {name}"
 msgstr "Το {name} επανασυνδέθηκε"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Reconnected to {where}"
+msgstr "Επανασύνδεση στο {where}"
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "reconnecting"
 msgstr "επανασύνδεση"
 
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/status.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Reconnecting"
@@ -30036,6 +30305,10 @@ msgstr "Αφαίρεση τελευταίου μηνύματος…"
 msgid "Remove later messages"
 msgstr "Αφαίρεση μεταγενέστερων μηνυμάτων"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Remove machine"
+msgstr "Αφαίρεση μηχανήματος"
+
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "Remove message"
 msgstr "Αφαίρεση μηνύματος"
@@ -30145,6 +30418,10 @@ msgstr "Αφαιρέθηκε το {name}"
 msgid "Removed {packages}."
 msgstr "Αφαιρέθηκε: {packages}."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Removed {where}"
+msgstr "Αφαιρέθηκε το {where}"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Removed by you"
 msgstr "Αφαιρέθηκε από εσάς"
@@ -30226,6 +30503,7 @@ msgstr "Μετονομασία {name}"
 msgid "Rename {workspace}"
 msgstr "Μετονομασία {workspace}"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "Rename agent"
 msgstr "Μετονομασία πράκτορα"
@@ -30389,7 +30667,8 @@ msgstr "Απαντήστε ή κατευθύνετε την εκτέλεση"
 msgid "Report"
 msgstr "Αναφορά"
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/application-destinations.ts
 msgid "Report a problem"
@@ -31034,7 +31313,6 @@ msgid "Resume stream view"
 msgstr "Συνέχιση προβολής ροής δεδομένων"
 
 #: src/components/clio/connection-announcer.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Resuming updates"
 msgstr "Συνέχιση ενημερώσεων"
@@ -31613,6 +31891,10 @@ msgstr "Όριο εκτελέσεων: Απεριόριστο"
 msgid "Run script"
 msgstr "Εκτέλεση script"
 
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Run this conversation on"
+msgstr "Εκτέλεση της συνομιλίας στο"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Run unavailable"
 msgstr "Η εκτέλεση δεν είναι διαθέσιμη"
@@ -31811,6 +32093,7 @@ msgstr "Εκτελείται στο παρασκήνιο ως η εργασία 
 msgid "Runs in this conversation"
 msgstr "Εκτελέσεις σε αυτή τη συνομιλία"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Runs on"
 msgstr "Εκτελείται σε"
@@ -31838,6 +32121,10 @@ msgstr "Εκτελείται σε {ref}."
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Runs on the connected agent host. The command starts when you add this connection."
 msgstr "Εκτελείται στον συνδεδεμένο κεντρικό υπολογιστή του πράκτορα. Η εντολή ξεκινά όταν προσθέτετε αυτή τη σύνδεση."
+
+#: src/components/clio/new-conversation-chips.tsx
+msgid "Runs on: {label}, {status}"
+msgstr "Εκτελείται στο: {label}, {status}"
 
 #: src/routes/runs-page.tsx
 msgid "Runs open beside a conversation. Add a workspace first."
@@ -31877,7 +32164,6 @@ msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης
 msgid "Runtime unavailable"
 msgstr "Το περιβάλλον εκτέλεσης δεν είναι διαθέσιμο"
 
-#: src/components/clio/clio-menu.tsx
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
 msgstr "Έκδοση χρόνου εκτέλεσης"
@@ -31990,6 +32276,7 @@ msgstr "Σάββατο"
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -32132,6 +32419,10 @@ msgstr "Αποθήκευση του πρόχειρου για αργότερα"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
 msgstr "Αποθηκεύστε αυτή τη νέα προτροπή πριν την αποδώσετε με το ζωντανό πλαίσιο"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Save to {agent}'s compute"
+msgstr "Αποθήκευση στους υπολογιστές του {agent}"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Save to private marketplace"
@@ -32496,6 +32787,10 @@ msgstr "Οι καταχωρίσεις του επιστημονικού ημερ
 msgid "Science log views"
 msgstr "Προβολές επιστημονικού ημερολογίου"
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Science mode"
+msgstr "Επιστημονική λειτουργία"
+
 #: src/lib/model-facets.ts
 msgid "Scientific"
 msgstr "Επιστημονικό"
@@ -32652,7 +32947,6 @@ msgid "Search again"
 msgstr "Νέα αναζήτηση"
 
 #: src/components/clio/agent-switch-menu.tsx
-#: src/components/clio/clio-menu.tsx
 msgid "Search agents"
 msgstr "Αναζήτηση πρακτόρων"
 
@@ -32758,6 +33052,10 @@ msgstr "Η αναζήτηση δεν είναι διαθέσιμη σε αυτή
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search literature"
 msgstr "Αναζήτηση βιβλιογραφίας"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Search machines"
+msgstr "Αναζήτηση μηχανημάτων"
 
 #: src/components/clio/memory-documents.tsx
 #: src/components/clio/settings-memory.tsx
@@ -33830,10 +34128,6 @@ msgstr "Ορίζεται από τον πάροχο αυτού του μοντέ
 msgid "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
 msgstr "Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του {agent}. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες."
 
-#: src/components/clio/clio-menu.tsx
-msgid "Set it up over SSH, then connect"
-msgstr "Ρυθμίστε το μέσω SSH και μετά συνδεθείτε"
-
 #: src/components/clio/managed-service-inventory.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
@@ -34612,6 +34906,7 @@ msgstr "Πλευρική στήλη"
 
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
@@ -34691,6 +34986,10 @@ msgstr "Σύνδεση στο Obsidian"
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Συνδεθείτε στις υπηρεσίες που απαιτούν λογαριασμό και, στη συνέχεια, συνδέστε τα δεδομένα τους σε έναν χώρο εργασίας ή δημιουργήστε ένα νέο θησαυροφυλάκιο γνώσης. Οι λογαριασμοί είναι κοινόχρηστοι μεταξύ των χώρων εργασίας αυτής της υπηρεσίας. Η σύνδεση δεν επισυνάπτει δεδομένα ούτε παραχωρεί σε πράκτορα πρόσβαση σε σύνολο δεδομένων. Διαχειριστείτε τις επισυναπτόμενες πηγές στην προβολή Αρχεία του χώρου εργασίας."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sign in to TACC"
+msgstr "Σύνδεση στο TACC"
+
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
 msgid "Sign in to your ALCF account again."
@@ -34699,6 +34998,10 @@ msgstr "Συνδεθείτε ξανά στον λογαριασμό σας ALCF.
 #: src/components/clio/github-source-auth.tsx
 msgid "Sign in with GitHub"
 msgstr "Σύνδεση με GitHub"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sign in with Globus"
+msgstr "Σύνδεση με Globus"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
@@ -35369,6 +35672,10 @@ msgstr "Κωδικός πρόσβασης SSH"
 msgid "SSH private key file"
 msgstr "Αρχείο ιδιωτικού κλειδιού SSH"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "SSH profile deltaai"
+msgstr "Προφίλ SSH deltaai"
+
 #: src/tauri/ssh-profiles.ts
 msgid "SSH profiles can be saved only in {product}."
 msgstr "Τα προφίλ SSH αποθηκεύονται μόνο στην εφαρμογή {product}."
@@ -35519,6 +35826,10 @@ msgstr "Έναρξη ροής δεδομένων"
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Start sync"
 msgstr "Έναρξη συγχρονισμού"
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Start the agent"
+msgstr "Εκκίνηση πράκτορα"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
@@ -35891,6 +36202,7 @@ msgstr "STL (δυαδικό)"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/ndp-sdk-stream-actions.tsx
 #: src/components/clio/run-actions.tsx
@@ -36077,6 +36389,7 @@ msgstr "Η διακοπή ζητείται από τον κάτοχό της κ�
 msgid "Stopping the model execution"
 msgstr "Διακοπή της εκτέλεσης του μοντέλου"
 
+#: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Stopping…"
 msgstr "Διακοπή…"
@@ -36500,10 +36813,9 @@ msgstr "Δείγμα πλέγματος επιφάνειας"
 msgid "SVG image"
 msgstr "Εικόνα SVG"
 
-#: src/components/clio/clio-menu.tsx
-msgctxt "menu key hint"
-msgid "switch"
-msgstr "εναλλαγή"
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch"
+msgstr "Εναλλαγή"
 
 #: src/components/clio/settings-connection.tsx
 msgctxt "verb"
@@ -36518,7 +36830,6 @@ msgstr "Εναλλαγή πράκτορα"
 msgid "Switch sources automatically"
 msgstr "Αυτόματη αλλαγή πηγής"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -36528,6 +36839,18 @@ msgstr "Εναλλαγή σε"
 #: src/components/clio/settings-connection.tsx
 msgid "Switch to {name}"
 msgstr "Εναλλαγή σε {name}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to {where}"
+msgstr "Εναλλαγή στο {where}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to {where} to open its Compute page"
+msgstr "Κάντε εναλλαγή στο {where} για να ανοίξετε τη σελίδα Υπολογιστών του"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Switch to another machine first"
+msgstr "Κάντε πρώτα εναλλαγή σε άλλο μηχάνημα"
 
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
@@ -36657,6 +36980,10 @@ msgstr "Πίνακας"
 msgid "Table unavailable"
 msgstr "Ο πίνακας δεν είναι διαθέσιμος"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "TACC sign-in"
+msgstr "Σύνδεση TACC"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tag"
 msgstr "Ετικέτα"
@@ -36668,10 +36995,6 @@ msgstr "Οι ετικέτες και τα commit καθηλώνουν μια έ�
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
 msgstr "δέχεται {inputs}"
-
-#: src/components/clio/clio-menu.tsx
-msgid "Talking to"
-msgstr "Σε επικοινωνία με"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Target not reported"
@@ -37020,6 +37343,10 @@ msgstr "Το επίπεδο πράκτορα {via} επιλέγει αυτό τ�
 msgid "The account this conversation runs on is not connected."
 msgstr "Ο λογαριασμός στον οποίο εκτελείται αυτή η συνομιλία δεν είναι συνδεδεμένος."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "The address could not be copied."
+msgstr "Δεν ήταν δυνατή η αντιγραφή της διεύθυνσης."
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "The address your MCP server publishes. Sign-in opens in your browser when the service asks for it."
 msgstr "Η διεύθυνση που δημοσιεύει ο διακομιστής MCP σας. Η σύνδεση ανοίγει στο πρόγραμμα περιήγησης όταν τη ζητήσει η υπηρεσία."
@@ -37170,6 +37497,10 @@ msgstr "Η κλήση του πράκτορα περιμένει αυτό και
 #: src/components/clio/settings-connection-dialogs.tsx
 msgid "The agent’s full address, including http or https."
 msgstr "Η πλήρης διεύθυνση του πράκτορα, συμπεριλαμβανομένου του http ή https."
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "The agent's report could not be read; the issue holds only what you write."
+msgstr "Δεν ήταν δυνατή η ανάγνωση της αναφοράς του πράκτορα· η αναφορά θα περιέχει μόνο ό,τι γράψετε."
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "The agent’s turn failed"
@@ -38202,6 +38533,10 @@ msgstr "Δεν ήταν δυνατή η προεπισκόπηση της αφα
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "The reply couldn’t be retried"
 msgstr "Δεν ήταν δυνατή η επανάληψη της απάντησης"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "The report could not be copied."
+msgstr "Δεν ήταν δυνατή η αντιγραφή της αναφοράς."
 
 #: src/components/clio/settings-report-problem.tsx
 msgid "The report could not be copied. Use Download report instead."
@@ -39310,6 +39645,10 @@ msgstr "Αυτό το πρόγραμμα περιήγησης δεν μπόρε�
 msgid "This browser view needs the connection’s access token."
 msgstr "Αυτή η προβολή προγράμματος περιήγησης χρειάζεται το διακριτικό πρόσβασης της σύνδεσης."
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "This build has no issue tracker"
+msgstr "Αυτή η έκδοση δεν έχει σύστημα αναφορών"
+
 #: src/components/clio/skill-tool-result.tsx
 msgid "This call did not retain a separate copy of this file."
 msgstr "Αυτή η κλήση δεν διατήρησε ξεχωριστό αντίγραφο αυτού του αρχείου."
@@ -39358,21 +39697,25 @@ msgstr "Αυτή η εντολή δεν μπορεί να εκτελεστεί."
 msgid "this computer"
 msgstr "αυτός ο υπολογιστής"
 
-#: src/components/clio/navigation-agent-menu.tsx
-msgctxt "agent place"
-msgid "this computer"
-msgstr "τοπικά"
-
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-name.ts
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
 msgid "This computer"
 msgstr "Αυτός ο υπολογιστής"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "This computer can't be removed"
+msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "This computer's own agent can't be removed"
+msgstr "Ο πράκτορας αυτού του υπολογιστή δεν μπορεί να αφαιρεθεί"
 
 #: src/providers/connection-provider.tsx
 msgid "This connection"
@@ -40165,6 +40508,7 @@ msgstr "Χρονολόγιο"
 msgid "Timer finished"
 msgstr "Το χρονόμετρο ολοκληρώθηκε"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
 msgstr "Τίτλος"
@@ -40654,7 +40998,6 @@ msgstr "Γραμμές προεπισκόπησης πρακτικών"
 msgid "Transfer progress"
 msgstr "Πρόοδος μεταφοράς"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/mcp-connection-details.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-connection.tsx
@@ -40889,6 +41232,10 @@ msgstr "Πληκτρολογήστε μήκος πλαισίου ή επιλέξ
 #: src/components/clio/context-control-model.ts
 msgid "Type a whole number of tokens."
 msgstr "Πληκτρολογήστε ακέραιο αριθμό tokens."
+
+#: src/components/clio/machines/machine-connect-view.tsx
+msgid "Type an address first"
+msgstr "Πληκτρολογήστε πρώτα μια διεύθυνση"
 
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "Type an OpenSSH alias or address…"
@@ -41297,6 +41644,10 @@ msgstr "Άγνωστο σύστημα"
 msgid "Unknown type"
 msgstr "Άγνωστος τύπος"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Unknown while not connected"
+msgstr "Άγνωστο όσο δεν είναι συνδεδεμένο"
+
 #: src/components/clio/settings-runtime-number.tsx
 #: src/components/clio/work-record-controls.tsx
 msgid "Unlimited"
@@ -41349,6 +41700,7 @@ msgstr "Ξεκαρφίτσωμα {title}"
 msgid "Unpriced (no price stated)"
 msgstr "Χωρίς τιμή (δεν αναφέρεται τιμή)"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Μη προσβάσιμο"
@@ -41389,6 +41741,7 @@ msgstr "Μέχρι να τον αφαιρέσετε στις Ρυθμίσεις,
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
+#: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/workspace-route-state.ts
 msgid "Untitled conversation"
@@ -41427,7 +41780,10 @@ msgstr "Έως {maxSizeLabel} ανά αρχείο"
 msgid "Up to 128 UTF-8 files, 2 MiB uncompressed."
 msgstr "Έως 128 αρχεία UTF-8, 2 MiB χωρίς συμπίεση."
 
-#: src/components/clio/clio-menu.tsx
+#: src/components/clio/machines/machines-menu.tsx
+msgid "up to date"
+msgstr "ενημερωμένο"
+
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -41446,6 +41802,7 @@ msgid "Upcoming scheduled work"
 msgstr "Επερχόμενη προγραμματισμένη εργασία"
 
 #: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
 #: src/components/clio/settings-plugins.tsx
@@ -41485,7 +41842,6 @@ msgstr "Ενημέρωση συνεργάτη"
 msgid "Update and connect"
 msgstr "Ενημέρωση και σύνδεση"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Update available"
@@ -41540,14 +41896,13 @@ msgstr "Ενημερώστε μόνο τα αρχεία που επιλέγετ�
 msgid "Update originals on save"
 msgstr "Ενημέρωση πρωτοτύπων κατά την αποθήκευση"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "update ready"
+msgstr "ενημέρωση έτοιμη"
+
 #: src/components/clio/attention-update-rows.tsx
-#: src/components/clio/navigation-agent-menu.tsx
 msgid "Update ready"
 msgstr "Η ενημέρωση είναι έτοιμη"
-
-#: src/components/clio/navigation-agent-menu.tsx
-msgid "Update ready, {name}"
-msgstr "Η ενημέρωση είναι έτοιμη, {name}"
 
 #: src/tauri/desktop-updater.ts
 msgid "Update rejected: signature mismatch"
@@ -41620,7 +41975,6 @@ msgstr "Ενημερώσεις"
 msgid "Updates reset unsent input"
 msgstr "Οι ενημερώσεις επαναφέρουν τα μη απεσταλμένα στοιχεία εισόδου"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -42156,14 +42510,6 @@ msgstr "χρησιμοποιεί εργαλεία"
 msgid "Utah cluster"
 msgstr "Συστοιχία Utah"
 
-#: src/components/clio/clio-menu.tsx
-msgid "v{version} available"
-msgstr "Η v{version} είναι διαθέσιμη"
-
-#: src/components/clio/clio-menu.tsx
-msgid "v{version} ready"
-msgstr "Η v{version} είναι έτοιμη"
-
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Valid until: {date}"
 msgstr "Ισχύει έως: {date}"
@@ -42330,6 +42676,7 @@ msgstr "Επαλήθευση της ενημέρωσης"
 msgid "Verifying…"
 msgstr "Επαλήθευση…"
 
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
@@ -42753,6 +43100,10 @@ msgstr "σε αναμονή για εσάς"
 msgid "Waiting for you"
 msgstr "Σας περιμένει"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Waiting for you in the browser"
+msgstr "Αναμονή για εσάς στο πρόγραμμα περιήγησης"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "Waiting for you to approve on GitHub…"
 msgstr "Αναμονή για την έγκρισή σας στο GitHub…"
@@ -42977,6 +43328,7 @@ msgid "What changed in your update."
 msgstr "Τι άλλαξε με την ενημέρωσή σας."
 
 #: src/components/clio/flow-step-details.tsx
+#: src/components/clio/machines/machine-report-view.tsx
 msgid "What happened"
 msgstr "Τι συνέβη"
 
@@ -43068,10 +43420,22 @@ msgstr "Τι να απομνημονευτεί"
 msgid "What was good or bad about this response?"
 msgstr "Τι ήταν καλό ή κακό σε αυτή την απόκριση;"
 
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What was written in it is included."
+msgstr "Περιλαμβάνεται ό,τι γράφτηκε σε αυτήν."
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What went wrong, in a few words"
+msgstr "Τι πήγε στραβά, με λίγα λόγια"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "What you allow"
 msgstr "Τι επιτρέπετε"
+
+#: src/components/clio/machines/machine-report-view.tsx
+msgid "What you did, what you expected and what you saw"
+msgstr "Τι κάνατε, τι περιμένατε και τι είδατε"
 
 #: src/lib/composer-reference-navigation.ts
 msgid "What you summoned has no page of its own."
@@ -43245,6 +43609,10 @@ msgstr "Windows PowerShell"
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "WIP"
+msgstr "Σύντομα"
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgctxt "saved call arguments"
@@ -43565,6 +43933,7 @@ msgid "Workspace: none chosen"
 msgstr "Χώρος εργασίας: δεν επιλέχθηκε"
 
 #: src/components/clio/command-menu-result-groups.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/workspace-navigation.tsx
@@ -43939,6 +44308,10 @@ msgstr "Το κλειδί σας"
 #: src/lib/search-source-status.ts
 msgid "Your key, paid plan"
 msgstr "Το κλειδί σας, πληρωμένο πρόγραμμα"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "Your machines"
+msgstr "Τα μηχανήματά σας"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Your MCP server"
