@@ -201,6 +201,11 @@ msgstr ""
 msgid "{0, plural, one {{visible} of # element} other {{visible} of # elements}}"
 msgstr ""
 
+#. placeholder {0}: sections.checklist.items
+#: src/components/clio/plan-outline.ts
+msgid "{0, plural, one {# acceptance check} other {# acceptance checks}}"
+msgstr ""
+
 #. placeholder {0}: choices.length
 #: src/components/clio/ndp-action-picker.tsx
 msgid "{0, plural, one {# action} other {# actions}}"
@@ -5282,6 +5287,11 @@ msgstr ""
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
 msgid "Accept"
+msgstr ""
+
+#. Plan summary item, mid-list
+#: src/components/clio/plan-outline.ts
+msgid "acceptance checklist"
 msgstr ""
 
 #: src/lib/provider-availability.ts

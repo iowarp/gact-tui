@@ -202,6 +202,11 @@ msgstr "{0, plural, one {{visible} από # στοιχείο με {field} ≥ {v
 msgid "{0, plural, one {{visible} of # element} other {{visible} of # elements}}"
 msgstr "{0, plural, one {{visible} από # στοιχείο} other {{visible} από # στοιχεία}}"
 
+#. placeholder {0}: sections.checklist.items
+#: src/components/clio/plan-outline.ts
+msgid "{0, plural, one {# acceptance check} other {# acceptance checks}}"
+msgstr "{0, plural, one {# κριτήριο αποδοχής} other {# κριτήρια αποδοχής}}"
+
 #. placeholder {0}: choices.length
 #: src/components/clio/ndp-action-picker.tsx
 msgid "{0, plural, one {# action} other {# actions}}"
@@ -5292,6 +5297,11 @@ msgstr "Αποδοχή"
 msgctxt "answer to an ask"
 msgid "Accept"
 msgstr "Αποδοχή"
+
+#. Plan summary item, mid-list
+#: src/components/clio/plan-outline.ts
+msgid "acceptance checklist"
+msgstr "λίστα κριτηρίων αποδοχής"
 
 #: src/lib/provider-availability.ts
 msgid "Accepted"
