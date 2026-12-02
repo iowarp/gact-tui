@@ -1299,10 +1299,6 @@ msgstr ""
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr ""
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "{agent} has no Compute page yet"
-msgstr ""
-
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr ""
@@ -1369,6 +1365,10 @@ msgstr ""
 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use this account for delegated work"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} needs Relay to reach compute"
 msgstr ""
 
 #: src/components/clio/agent-question-dialog.tsx
@@ -3281,6 +3281,10 @@ msgstr ""
 msgid "{name}: running"
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{name}. Check again"
+msgstr ""
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr ""
@@ -3295,10 +3299,6 @@ msgstr ""
 
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Stable saves become immutable revisions."
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "{organisation}, {adapter}"
 msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
@@ -4951,6 +4951,10 @@ msgstr ""
 msgid "A restart keeps the steps that finished."
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "A saved SSH host or your own endpoint"
+msgstr ""
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
 msgstr ""
@@ -5932,10 +5936,6 @@ msgstr ""
 msgid "Added:"
 msgstr ""
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Adding {site}"
-msgstr ""
-
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Adding {step}"
 msgstr ""
@@ -6751,6 +6751,10 @@ msgstr ""
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Another computer or address"
 msgstr ""
 
 #: src/components/clio/search-contact-email.tsx
@@ -9330,10 +9334,6 @@ msgstr ""
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Check {label} status"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Check {name} for queues and accounts"
 msgstr ""
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
@@ -12875,6 +12875,10 @@ msgstr ""
 msgid "Could not update the provider client."
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't check {site}"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "couldn't check for updates"
 msgstr ""
@@ -12965,6 +12969,10 @@ msgstr ""
 msgid "Couldn't read its lineage"
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't read what {agent} can reach"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Couldn't remove {where}"
 msgstr ""
@@ -12979,6 +12987,10 @@ msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't start adding compute"
 msgstr ""
 
 #: src/components/clio/provider-actions.ts
@@ -15582,10 +15594,6 @@ msgstr ""
 msgid "Every key, grouped by where it works."
 msgstr ""
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Every known site is already added."
-msgstr ""
-
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr ""
@@ -15596,6 +15604,10 @@ msgstr ""
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Saturday"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Every site Relay offers is already added"
 msgstr ""
 
 #: src/components/clio/settings-web-search.tsx
@@ -19191,6 +19203,10 @@ msgstr ""
 msgid "Install prepares the runtime without loading a model. Start loads the selected model."
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Install Relay"
+msgstr ""
+
 #: src/components/clio/managed-services.tsx
 msgid "Install service"
 msgstr ""
@@ -20074,10 +20090,6 @@ msgstr ""
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Knowledge source"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Known sites"
 msgstr ""
 
 #: src/components/clio/settings-folders-model.ts
@@ -23472,10 +23484,6 @@ msgstr ""
 msgid "No agents of your own yet."
 msgstr ""
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "No allocation"
-msgstr ""
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "No answer at this address"
 msgstr ""
@@ -26368,6 +26376,7 @@ msgid "Opening {label}"
 msgstr ""
 
 #: src/components/clio/cad-file-view.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/resource-viewers.tsx
 msgid "Opening {name}"
 msgstr ""
@@ -29210,6 +29219,7 @@ msgstr ""
 msgid "Reading usage…"
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Reading…"
@@ -29930,6 +29940,14 @@ msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Relative to workspace"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay can't check {site}"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay isn't installed on {where}"
 msgstr ""
 
 #: src/components/clio/relay-settings.tsx
@@ -32410,10 +32428,6 @@ msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Save to {agent}'s compute"
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -34978,10 +34992,6 @@ msgstr ""
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr ""
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in to TACC"
-msgstr ""
-
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
 msgid "Sign in to your ALCF account again."
@@ -34989,10 +34999,6 @@ msgstr ""
 
 #: src/components/clio/github-source-auth.tsx
 msgid "Sign in with GitHub"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in with Globus"
 msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
@@ -35163,6 +35169,10 @@ msgstr ""
 
 #: src/widget-gallery.tsx
 msgid "Sites"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sites Relay offers"
 msgstr ""
 
 #: src/components/clio/host-folder-view.tsx
@@ -35662,10 +35672,6 @@ msgstr ""
 
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH private key file"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "SSH profile deltaai"
 msgstr ""
 
 #: src/tauri/ssh-profiles.ts
@@ -36835,7 +36841,15 @@ msgstr ""
 msgid "Switch to {where}"
 msgstr ""
 
-#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to add compute"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to install it"
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
 msgid "Switch to {where} to open its Compute page"
 msgstr ""
 
@@ -36969,10 +36983,6 @@ msgstr ""
 
 #: src/components/clio/data-table-request-state.tsx
 msgid "Table unavailable"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "TACC sign-in"
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
@@ -37655,6 +37665,15 @@ msgstr ""
 
 #: src/lib/session-export/archive-timeline.tsx
 msgid "The complete saved output is unavailable. The recorded excerpt is retained."
+msgstr ""
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page asks how to connect, tests it and saves it."
+msgstr ""
+
+#: src/components/clio/machines/machine-compute-surface.ts
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page isn't available"
 msgstr ""
 
 #: src/components/clio/connected-ssh-host-picker.tsx
@@ -41364,6 +41383,7 @@ msgid "unavailable"
 msgstr ""
 
 #: src/components/clio/composer-command-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-app-surface.tsx
 #: src/components/clio/model-picker-model.ts
@@ -41635,6 +41655,7 @@ msgstr ""
 msgid "Unknown type"
 msgstr ""
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Unknown while not connected"
 msgstr ""
@@ -41691,7 +41712,6 @@ msgstr ""
 msgid "Unpriced (no price stated)"
 msgstr ""
 
-#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr ""
@@ -43089,10 +43109,6 @@ msgstr ""
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
-msgstr ""
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Waiting for you in the browser"
 msgstr ""
 
 #: src/components/clio/github-source-auth.tsx

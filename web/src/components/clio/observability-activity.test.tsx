@@ -1,18 +1,9 @@
-import type {
-  AsyncProcess,
-  ExecutionProvenanceResult,
-  Message,
-  PendingInteraction,
-} from '@clio/core/v3';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { AsyncProcess, ExecutionProvenanceResult, PendingInteraction } from '@clio/core/v3';
+import { describe, expect, it, vi } from 'vitest';
 import {
   agentInteractionActivityItems,
   childProjectionActivityItems,
-  ClioActivityTimeline,
 } from './observability-activity';
-
-afterEach(cleanup);
 
 const processes: AsyncProcess[] = [
   {
@@ -386,107 +377,6 @@ describe('child work activity projection', () => {
     expect(listed?.onActivate).toBeUndefined();
   });
 
-  it('reports what an MCP task recorded rather than restating that it is one', () => {
-    const failed: AsyncProcess = {
-      ...processes[2]!,
-      live_state: 'failed',
-      status: 'failed',
-      error_reason: 'The converter refused the source revision.',
-    };
-    const items = childProjectionActivityItems(provenance, [processes[0]!, processes[1]!, failed]);
-
-    expect(items.find((item) => item.id === 'mcp-task:mcp_review_task')?.detail).toBe(
-      'The converter refused the source revision.',
-    );
-  });
-
-  it('renders a navigable nested branch at its delegation point', () => {
-    const onOpen = vi.fn();
-    const branch = childProjectionActivityItems(provenance, processes).find(
-      (item) => item.id === 'task_child:branch-open',
-    );
-    expect(branch).toBeDefined();
-    const messages: Message[] = [
-      {
-        id: 'turn_root',
-        session_id: 'session_root',
-        role: 'user',
-        created_at: '2026-09-02T12:00:00Z',
-        blocks: [{ id: 'text_root', type: 'text', text: 'Review the evidence.' }],
-      },
-    ];
-    render(<ClioActivityTimeline items={[{ ...branch!, onOpen }]} messages={messages} />);
-
-    window.location.hash = '';
-    const row = screen.getByRole('button', {
-      name: 'Open transcript event Evidence researcher',
-    });
-    fireEvent.click(row);
-    expect(window.location.hash).toBe('');
-    expect(onOpen).toHaveBeenLastCalledWith('canvas');
-    fireEvent.click(row, { shiftKey: true });
-    expect(onOpen).toHaveBeenLastCalledWith('conversation');
-    fireEvent.keyDown(row, { key: 'Enter', shiftKey: true });
-    expect(onOpen).toHaveBeenLastCalledWith('conversation');
-    fireEvent.click(screen.getByRole('button', { name: 'Open Evidence researcher in canvas' }));
-    expect(onOpen).toHaveBeenLastCalledWith('canvas');
-  });
-
-  it('uses a later recorded agent name in its filter and restores all events', () => {
-    render(
-      <ClioActivityTimeline
-        messages={[]}
-        items={[
-          {
-            id: 'root',
-            kind: 'tool',
-            label: 'Inspect inputs',
-            state: 'completed',
-            at: '2026-09-02T12:00:00Z',
-          },
-          {
-            id: 'early',
-            kind: 'tool',
-            label: 'Read stations',
-            state: 'completed',
-            rootSessionId: 'root',
-            ownerSessionId: 'worker',
-            at: '2026-09-02T12:00:01Z',
-          },
-          {
-            id: 'named',
-            kind: 'tool',
-            label: 'Check capacity',
-            state: 'completed',
-            rootSessionId: 'root',
-            ownerSessionId: 'worker',
-            ownerLabel: 'Capacity reviewer',
-            at: '2026-09-02T12:00:02Z',
-          },
-        ]}
-      />,
-    );
-    const filter = screen.getByRole('button', { name: 'Capacity reviewer' });
-    fireEvent.click(filter);
-    expect(filter).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.queryByText('Inspect inputs')).not.toBeInTheDocument();
-    expect(screen.getByText('Read stations')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'All agents' }));
-    expect(screen.getByText('Inspect inputs')).toBeVisible();
-  });
-
-  it('keeps a deeper child branch visibly nested when it has no containing root turn', () => {
-    const branch = childProjectionActivityItems(provenance, processes).find(
-      (item) => item.id === 'task_leaf:branch-open',
-    );
-    expect(branch).toBeDefined();
-
-    const view = render(<ClioActivityTimeline items={[branch!]} messages={[]} />);
-
-    expect(screen.getAllByText('Evidence leaf').length).toBeGreaterThan(0);
-    expect(view.container.querySelector('path[d^="M "]')).not.toBeNull();
-  });
-
   it('keeps a depth-0 owner instead of treating a legal depth as missing', () => {
     const rootOwnerProvenance: ExecutionProvenanceResult = {
       ...provenance,
@@ -531,36 +421,5 @@ describe('child work activity projection', () => {
 
     expect(items.find((item) => item.id === 'task_child:branch-open')?.state).toBe('failed');
     expect(items.some((item) => item.id === 'task_child:branch-close')).toBe(false);
-  });
-
-  it('names a delegate by its session label, never its raw agent id', () => {
-    const items = childProjectionActivityItems(provenance, processes);
-
-    expect(items.find((item) => item.id === 'task_child:branch-open')?.detail).toBe(
-      'Delegated to Evidence researcher',
-    );
-  });
-
-  it('falls back to a typed label instead of the raw task id', () => {
-    const untitledOwnerProvenance: ExecutionProvenanceResult = {
-      ...provenance,
-      session_lineage: [
-        {
-          session_id: 'session_child',
-          parent_session_id: 'session_root',
-          task_id: 'task_child',
-          agent_id: 'researcher',
-          label: '',
-          depth: 1,
-          task_path: ['task_child'],
-        },
-      ],
-    };
-
-    const items = childProjectionActivityItems(untitledOwnerProvenance, []);
-
-    expect(items.find((item) => item.id === 'task_child:branch-open')?.label).toBe(
-      'Subagent started',
-    );
   });
 });

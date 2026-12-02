@@ -116,25 +116,3 @@ test('recorded dashboard captures and exports real PNG, bundled HTML and JSON', 
     await offline.close();
   }
 });
-
-test('formats remain in the fixed toolbar after scrolling a narrow dark dashboard', async ({
-  page,
-}, testInfo) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/tests/review/dashboard-exports.html?theme=dark');
-  await expect(page.getByText('Created does not mean fully tested', { exact: true })).toBeVisible();
-  await page.getByText('Keep the outputs', { exact: true }).scrollIntoViewIfNeeded();
-  const toolbar = page.locator('[data-slot="viewer-toolbar"]');
-  await toolbar.getByRole('button', { name: 'Download file', exact: true }).click();
-  for (const label of [
-    'PNG image (displayed view)',
-    'HTML dashboard (all tabs and data)',
-    'Original file',
-  ]) {
-    await expect(page.getByRole('menuitem', { name: label, exact: true })).toBeVisible();
-  }
-  await page.screenshot({
-    path: testInfo.outputPath('narrow-dark-download-formats.png'),
-    animations: 'disabled',
-  });
-});

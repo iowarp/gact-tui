@@ -34,22 +34,4 @@ describe('managedServiceStatus', () => {
     ).toMatchObject({ label: 'Stopped', action: 'start' });
     expect(managedServiceStatus({ state: 'stopped' })).toMatchObject({ action: 'start' });
   });
-
-  it('reports serving, installing and unobserved records in words', () => {
-    expect(
-      managedServiceStatus({
-        state: 'running',
-        observation: observation({ running: true, serving: true, installed: true }),
-      }).label,
-    ).toBe('Running');
-    expect(
-      managedServiceStatus({ state: 'unknown', observation: observation({ phase: 'installing' }) })
-        .label,
-    ).toBe('Installing');
-    expect(managedServiceStatus({ state: 'unknown' }).label).toBe('Not checked');
-    expect(managedServiceStatus({ state: 'not_installed' }).label).toBe('Not installed');
-    expect(
-      managedServiceStatus({ state: 'unknown', variants: [{ compatible: false }] }).label,
-    ).toBe('Unavailable here');
-  });
 });

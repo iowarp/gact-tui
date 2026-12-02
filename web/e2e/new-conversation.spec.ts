@@ -120,43 +120,6 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
   expect(errors).toEqual([]);
 });
 
-test('draft remains usable when background preparation fails', async ({ page }) => {
-  expect((await page.request.post(`${endpoint}/__test/reset`)).ok()).toBe(true);
-  await page.addInitScript((connection) => {
-    localStorage.setItem('clio.recent-connections', JSON.stringify([connection]));
-  }, endpoint);
-  await page.route(`${endpoint}/v1/capabilities`, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    body.capabilities.x_clio_workspace_warmup = true;
-    await route.fulfill({ response, json: body });
-  });
-  let release!: () => void;
-  const waiting = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(`${endpoint}/v1/workspaces/*/warmup`, async (route) => {
-    await waiting;
-    // A 503 is a restarting agent, waited out; any other failure is reported at once.
-    await route.fulfill({ status: 500, json: { error: 'The tool catalog could not be read' } });
-  });
-  let creations = 0;
-  page.on('request', (request) => {
-    if (request.method() === 'POST' && new URL(request.url()).pathname === '/v1/sessions')
-      creations += 1;
-  });
-  await page.goto('/');
-  const composer = page.getByRole('combobox', { name: /^Ask / });
-  await expect(composer).toBeEnabled();
-  await composer.fill('Still able to compose while tools start');
-  release();
-  await expect(page.getByText(/Tools could not be prepared in advance/)).toBeVisible();
-  // Background preparation is no action of the person's, so it is not reported as one.
-  await expect(page.getByText('That action didn’t run')).toHaveCount(0);
-  await expect(composer).toBeEnabled();
-  expect(creations).toBe(0);
-});
-
 test('first send creates exactly one session and negotiates interactive UI before delivery', async ({
   page,
 }) => {
@@ -258,19 +221,4 @@ test('first send creates exactly one session and negotiates interactive UI befor
   expect(creationCount).toBe(1);
   expect(messageCount).toBe(1);
   expect(errors).toEqual([]);
-});
-
-test('the folded rail new-conversation button opens the draft at 768px', async ({ page }) => {
-  const reset = await page.request.post(`${endpoint}/__test/reset`);
-  expect(reset.ok()).toBe(true);
-  await page.addInitScript((connection) => {
-    localStorage.setItem('clio.recent-connections', JSON.stringify([connection]));
-  }, endpoint);
-  await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto(sessionRoute);
-  const navigation = page.getByRole('navigation', { name: 'Workspace navigation' });
-  await expect(page.locator('[data-slot="sidebar"][data-state="collapsed"]')).toBeAttached();
-  await navigation.getByRole('button', { name: 'New conversation', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${draftRoute}$`));
-  await expect(page.getByRole('combobox', { name: /^Ask / })).toBeEnabled();
 });

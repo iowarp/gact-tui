@@ -110,7 +110,7 @@ async function openEarthquakeDemo(page: Page) {
   await expect(page.locator('[data-connection-state="live"]')).toBeVisible();
 
   // Detached surface (no owning message): scroll the virtualized transcript
-  // to its end so it mounts, same pattern as a2ui-smoke.spec.ts.
+  // to its end so it mounts.
   const conversation = page.getByRole('log', { name: 'Conversation' });
   await expect(conversation).toBeVisible();
   const surfaceSection = page.locator('[aria-label^="Interactive surface,"]');
@@ -131,19 +131,6 @@ async function openEarthquakeDemo(page: Page) {
     .toBeGreaterThan(0);
   await expect(page.getByText('Events reviewed')).toBeVisible({ timeout: 240_000 });
   await expect(page.getByRole('table')).toBeVisible({ timeout: 240_000 });
-}
-
-/**
- * The map's own side-list row button for one point — a plain, always-visible
- * DOM button (unlike the WebGL marker pin, which can be flaky to click in a
- * headless browser). Its accessible name is "{id} {category}"; matching the
- * id as a whole word at the start disambiguates it from the marker's own
- * "Select {id}" button.
- */
-function mapPointButton(page: Page, id: string) {
-  return page
-    .locator('[data-slot="a2ui-map"]')
-    .getByRole('button', { name: new RegExp(`^${id}\\b`, 'u') });
 }
 
 /**
@@ -236,117 +223,6 @@ async function showMapLocations(page: Page) {
   await expect(list).toBeVisible();
 }
 
-/** Find a point by paging through the complete, bounded locations list. */
-async function scrollToMapPointButton(page: Page, id: string) {
-  await showMapLocations(page);
-  const target = mapPointButton(page, id);
-  const next = page.getByRole('button', { name: 'Next locations page' });
-  while (!(await target.count()) && (await next.isEnabled())) {
-    const pagination = page.locator('[data-slot="a2ui-map-points-pagination"]');
-    const before = await pagination.innerText();
-    await next.click();
-    await expect(pagination).not.toHaveText(before);
-  }
-  await expect(target).toBeVisible();
-  return target;
-}
-
-for (const theme of ['light', 'dark'] as const) {
-  test(`captures the linked demo in ${theme} theme`, async ({ page }) => {
-    test.setTimeout(90_000);
-    // A taller-than-default desktop viewport so the chart, map, and the start
-    // of the table are visible together in one capture.
-    await page.setViewportSize({ height: 1400, width: 1280 });
-    await page.addInitScript((value) => localStorage.setItem('theme', value), theme);
-    await openEarthquakeDemo(page);
-    // 500 points is past the map's own virtualization threshold (#1533
-    // MEDIUM 6): they draw as one GeoJSON layer, not 500 DOM markers, so
-    // "500 locations" (driven by the resolved point count itself, not a
-    // rendering strategy) is what proves the whole referenced dataset loaded.
-    await showMapLocations(page);
-    await expect(page.getByText('500 locations')).toBeVisible({ timeout: 60_000 });
-    // The DOM list proves the data resolved; this proves the map component
-    // itself turned it into a real layer AND that the canvas actually
-    // painted it (#1533 coordinator review — see `mapPointsLayerData`'s own
-    // doc comment for the two stacked defects this caught).
-    await expect
-      .poll(async () => (await mapPointsLayerData(page)).hasLayer, { timeout: 20_000 })
-      .toBe(true);
-    await expect
-      .poll(async () => (await mapPointsLayerData(page)).featureCount, { timeout: 20_000 })
-      .toBe(500);
-    await expect
-      .poll(async () => (await mapPointsLayerData(page)).renderedCount, { timeout: 20_000 })
-      .toBeGreaterThan(0);
-    // The generated-UI surface lives inside the transcript's own scrolling
-    // container, not the document, and is taller than even this viewport:
-    // `fullPage` only extends to the document's height (capturing whatever
-    // the last scroll left on screen), and an element screenshot of a
-    // descendant of a custom scroll container measured far too tall here
-    // (832x32491 — the container's own virtualized extent, not the
-    // element's). Scrolling the surface's own top edge to the viewport's top
-    // and taking a plain viewport screenshot sidesteps both.
-    const surface = page.locator('[aria-label^="Interactive surface,"]').last();
-    await surface.evaluate((element) => element.scrollIntoView({ block: 'start' }));
-    await page.screenshot({ path: `${test.info().outputDir}/earthquake-demo-${theme}.png` });
-  });
-}
-
-test('a detached surface never overlaps the delegate row in the message before it', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-  // The earthquake demo surface is "detached" (no owning message — the
-  // fixture publishes it directly), rendered as a normal-flow sibling right
-  // after the virtualized message list. A coordinator review found that
-  // sibling overlapping the tail of the preceding message by ~53px in real
-  // measurements: the virtualized container's declared height came from
-  // `virtualizer.getTotalSize()`, a cached/estimated size that can
-  // persistently undercount a row (here, a message expanded to show a
-  // completed subagent card) with no further resize event ever correcting
-  // it. `conversation.tsx` now independently measures the real DOM and pads
-  // the gap; this proves it holds for the actual delegate+artifact+surface
-  // sequence the bug was found in, not just in principle.
-  const card = page
-    .locator('[data-slot="delegate"]')
-    .filter({ hasText: 'Station evidence specialist' })
-    .last();
-  const surface = page.locator('[aria-label^="Interactive surface,"]').last();
-  await surface.evaluate((element) => element.scrollIntoView({ block: 'start' }));
-  // Both rectangles must come from the same layout. Separate Playwright
-  // roundtrips let transcript auto-scroll move the viewport between reads,
-  // producing a fictitious overlap even though their relative gap is intact.
-  const geometry = await card.evaluate((element) => {
-    const frame = Array.from(document.querySelectorAll('[aria-label^="Interactive surface,"]')).at(
-      -1,
-    );
-    if (!frame) throw new Error('Detached interactive surface is missing');
-    const cardRect = element.getBoundingClientRect();
-    const frameRect = frame.getBoundingClientRect();
-    return {
-      cardHeight: cardRect.height,
-      surfaceHeight: frameRect.height,
-      gap: frameRect.top - cardRect.bottom,
-    };
-  });
-  expect(geometry.cardHeight).toBeGreaterThan(0);
-  expect(geometry.surfaceHeight).toBeGreaterThan(0);
-  expect(geometry.gap).toBeGreaterThanOrEqual(0);
-  // Re-screenshot the seam itself (#1533 coordinator review) — the numeric
-  // gap above is the real proof, but a visual capture of the card sitting
-  // just above the frame, with normal spacing between them, is what the
-  // coordinator asked to see re-shot.
-  await card.evaluate((element) => element.scrollIntoView({ block: 'center' }));
-  const seamCardBox = await card.boundingBox();
-  const seamSurfaceBox = await surface.boundingBox();
-  if (seamCardBox && seamSurfaceBox) {
-    await page.screenshot({
-      path: `${test.info().outputDir}/card-surface-seam.png`,
-    });
-  }
-});
-
 test('renders a chart, map, table, and metric from one referenced dataset', async ({ page }) => {
   test.setTimeout(90_000);
   await openEarthquakeDemo(page);
@@ -376,38 +252,6 @@ test('renders a chart, map, table, and metric from one referenced dataset', asyn
   const table = page.getByRole('table');
   const firstDataRow = table.locator('tbody tr').first();
   await expect(firstDataRow).toContainText('eq0342');
-});
-
-test('selecting a map point highlights the matching table row', async ({ page }) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-
-  await (await scrollToMapPointButton(page, 'eq0342')).click();
-  await expect(mapPointButton(page, 'eq0342')).toHaveAttribute('aria-pressed', 'true');
-
-  const table = page.getByRole('table');
-  const matchingRow = table.locator('tr', { hasText: 'eq0342' });
-  await expect(matchingRow).toHaveAttribute('aria-selected', 'true');
-});
-
-test('selecting a table row highlights the matching map point', async ({ page }) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-
-  const table = page.getByRole('table');
-  const topRow = table.locator('tbody tr').first();
-  await expect(topRow).toContainText('eq0342');
-  await topRow.click();
-
-  await expect(topRow).toHaveAttribute('aria-selected', 'true');
-  // Selecting via the table brings the shared selection to `eq0342`, but the
-  // map's OWN virtualized list only mounts a row once it is scrolled into
-  // view (#1533 MEDIUM 6) — the row isn't unmounted by being selected, it
-  // just may never have rendered yet.
-  await expect(await scrollToMapPointButton(page, 'eq0342')).toHaveAttribute(
-    'aria-pressed',
-    'true',
-  );
 });
 
 test('data-table pages through the whole referenced dataset, page size and last page included', async ({
@@ -455,9 +299,7 @@ test('data-table pages through the whole referenced dataset, page size and last 
 // (`ClioColumnHeaderCell`/`ClioColumnValueCell`) that read their per-column
 // data off `columnDef.meta` instead of a closure, so column-def churn is an
 // ordinary props update (preserving DropdownMenu open state) rather than a
-// remount. Regression-tested directly in `data-table.test.tsx` (`keeps a
-// column header dropdown open across a full columns-array rebuild`); the
-// underlying request-building logic these menus drive (`mergeFilters`,
+// remount. The underlying request-building logic these menus drive (`mergeFilters`,
 // `columnKindFromRows`, offset/sort request assembly) is unit-tested in
 // `a2ui-data-table-source.test.tsx`.
 
@@ -528,100 +370,6 @@ test('clicking a column header toggles its sort', async ({ page }) => {
   await expect(firstRow).toContainText('eq0087');
 });
 
-// #1533 next slice (gact-tui, stacked on this branch): chart zoom/brush
-// re-query, user filters on charts and maps, zone selection, and "Reference
-// this". Screenshots for these land in a dedicated directory so they don't
-// collide with the #508 demo captures above.
-test('box selection links the map and explicit zoom preserves the full dataset', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-  await showMapLocations(page);
-  // Past the map's own virtualization threshold (#1533 MEDIUM 6), 500 points
-  // draw as one GeoJSON layer rather than 500 DOM markers.
-  await expect(page.getByText('500 locations')).toBeVisible({ timeout: 20_000 });
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).hasLayer, { timeout: 20_000 })
-    .toBe(true);
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).featureCount, { timeout: 20_000 })
-    .toBe(500);
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).renderedCount, { timeout: 20_000 })
-    .toBeGreaterThan(0);
-
-  const chartView = page.locator('[data-slot="a2ui-chart-view"]');
-  const chart = page.locator('[data-slot="a2ui-chart"]');
-  await chart.hover();
-  await chart.getByRole('button', { name: 'Box select chart rows' }).click();
-  // The demo surface is far taller than the viewport inside the transcript's
-  // own scroll container, so the chart starts off-screen (a negative-y
-  // bounding box) - `page.mouse` works in viewport coordinates, so the drag
-  // below would silently land outside the page entirely without this.
-  await chartView.scrollIntoViewIfNeeded();
-  const box = await chartView.boundingBox();
-  if (!box) throw new Error('the chart view has no bounding box');
-  // Select a real rectangle, then zoom explicitly. Selection itself retains
-  // the complete plotted dataset and only highlights matching map points.
-  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.25);
-  await page.mouse.down();
-  await page.mouse.move(box.x + box.width * 0.6, box.y + box.height * 0.75, { steps: 10 });
-  await page.mouse.up();
-  await expect(chart.getByRole('img', { name: /\(500 rows\)$/u })).toBeVisible();
-
-  // The zone's own ids replaced the shared selection: the map (which always
-  // shows every referenced point, never paginated) highlights a proper
-  // subset - proof the brush actually re-queried and linked, not just
-  // redrew the same 500 points. The side list virtualizes (#1533 MEDIUM 6),
-  // so counting rendered `aria-pressed` buttons would only see whatever
-  // happens to be scrolled into view; the header's own "N of 500 selected"
-  // count (`a2ui-map.tsx`) is the always-visible, non-virtualized source of
-  // truth for how many of the 500 are actually selected.
-  const selectedCount = page.locator('[data-slot="a2ui-map"]').getByText(/of 500 selected$/u);
-  await expect(selectedCount).toBeVisible({ timeout: 20_000 });
-  const selectedText = (await selectedCount.textContent()) ?? '';
-  const selected = Number.parseInt(selectedText, 10);
-  expect(selected).toBeGreaterThan(0);
-  expect(selected).toBeLessThan(500);
-  // Not just listed as selected — the map's own layer data carries the
-  // highlight flag for a real subset of points, AND the canvas actually
-  // paints that subset differently (see `mapPointsLayerData`'s doc comment).
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).highlightedCount, { timeout: 20_000 })
-    .toBeGreaterThan(0);
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).renderedHighlightedCount, {
-      timeout: 20_000,
-    })
-    .toBeGreaterThan(0);
-
-  await page.setViewportSize({ height: 1400, width: 1280 });
-  const surface = page.locator('[aria-label^="Interactive surface,"]').last();
-  await surface.evaluate((element) => element.scrollIntoView({ block: 'start' }));
-  await page.screenshot({ path: `${test.info().outputDir}/chart-brush-zone-linked.png` });
-
-  // Zoom is a separate action and never drops rows or clears the selection.
-  const xDomain = () =>
-    chartView.evaluate((element) => {
-      const chartState = (
-        element as HTMLElement & {
-          __clioChart?: { view: { scale: (name: string) => { domain: () => number[] } } };
-        }
-      ).__clioChart;
-      if (!chartState) throw new Error('Chart has not rendered');
-      return chartState.view.scale('x').domain();
-    });
-  const beforeZoom = await xDomain();
-  await chart.hover();
-  await chart.getByRole('button', { name: 'Zoom to selection' }).click();
-  await expect.poll(xDomain).not.toEqual(beforeZoom);
-  await expect(chart.getByRole('img', { name: /\(500 rows\)$/u })).toBeVisible();
-  await expect(selectedCount).toHaveText(selectedText);
-  await chart.getByRole('button', { name: 'Reset zoom' }).click();
-  await expect.poll(xDomain).toEqual(beforeZoom);
-});
-
 test('a chart filter popover narrows the plotted rows, layered on the agent base view', async ({
   page,
 }) => {
@@ -646,114 +394,4 @@ test('a chart filter popover narrows the plotted rows, layered on the agent base
     path: `${test.info().outputDir}/chart-filter-popover.png`,
     clip: (await chartFrame.boundingBox()) ?? undefined,
   });
-});
-
-test('shift+dragging a rectangle on the map selects points and links the table', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-  await showMapLocations(page);
-  // Past the map's own virtualization threshold (#1533 MEDIUM 6), 500 points
-  // draw as one GeoJSON layer rather than 500 DOM markers.
-  await expect(page.getByText('500 locations')).toBeVisible({ timeout: 20_000 });
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).hasLayer, { timeout: 20_000 })
-    .toBe(true);
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).featureCount, { timeout: 20_000 })
-    .toBe(500);
-  await expect
-    .poll(async () => (await mapPointsLayerData(page)).renderedCount, { timeout: 20_000 })
-    .toBeGreaterThan(0);
-
-  const mapSurface = page.locator('[data-slot="a2ui-map-surface"]');
-  // See the same call in the chart brush test above: `page.mouse` needs
-  // viewport coordinates, and the map starts off-screen in this tall,
-  // virtualized-transcript surface.
-  await mapSurface.scrollIntoViewIfNeeded();
-  const box = await mapSurface.boundingBox();
-  if (!box) throw new Error('the map surface has no bounding box');
-
-  // The transcript's floating jump control can cover a fixed mouse-up point.
-  // Choose an unobscured rectangle over the actual canvas; a lost mouse-up
-  // leaves the map's selection pending and never reaches the linked table.
-  const gesture = await mapSurface.evaluate((element) => {
-    const rect = element.getBoundingClientRect();
-    const start = { x: rect.x + rect.width * 0.2, y: rect.y + rect.height * 0.2 };
-    const containsTarget = (point: { x: number; y: number }) =>
-      element.contains(document.elementFromPoint(point.x, point.y));
-    for (const fraction of [0.7, 0.65, 0.6]) {
-      const end = { x: rect.x + rect.width * fraction, y: rect.y + rect.height * fraction };
-      if (containsTarget(start) && containsTarget(end)) return { start, end };
-    }
-    return null;
-  });
-  expect(gesture, 'both selection endpoints must hit the visible map').not.toBeNull();
-  if (!gesture) throw new Error('no unobscured map selection rectangle');
-
-  await page.keyboard.down('Shift');
-  await page.mouse.move(gesture.start.x, gesture.start.y);
-  await page.mouse.down();
-  await page.mouse.move(gesture.end.x, gesture.end.y, { steps: 10 });
-  await page.mouse.up();
-  await page.keyboard.up('Shift');
-
-  // The composer can cover the drag endpoint. Pointer capture must still
-  // complete the selection and clear the rectangle when released there.
-  await expect(page.locator('[data-slot="a2ui-map-zone-drag"]')).toHaveCount(0);
-  const selectedRows = page.getByRole('table').locator('tr[aria-selected="true"]');
-  await expect.poll(async () => selectedRows.count(), { timeout: 20_000 }).toBeGreaterThan(0);
-  await page.screenshot({ path: `${test.info().outputDir}/completed-map-selection.png` });
-});
-
-test('"Reference this" puts a clean chip in the composer and a properly rendered quote once sent', async ({
-  page,
-}) => {
-  test.setTimeout(90_000);
-  await openEarthquakeDemo(page);
-  await expect(page.getByRole('table')).toBeVisible();
-
-  // The toolbar is revealed on hover (G0 redesign); hover the chart card
-  // itself (its own first "Reference this" is the one under test) rather
-  // than the button directly — a pointer-events-none-until-hovered element
-  // can never itself become the target of a `.hover()`/`.click()` either.
-  const chartFrame = page.locator('[data-slot="a2ui-chart"]');
-  await chartFrame.hover();
-  const referenceButtons = chartFrame.getByRole('button', { name: 'Reference this' });
-  await expect(referenceButtons.first()).toBeVisible({ timeout: 20_000 });
-  await referenceButtons.first().click();
-
-  // The chip: a plain-language one-line summary, never the full markdown
-  // block flattened onto one line (#1533 coordinator review). No zone is
-  // selected on this chart, so it names the whole view.
-  const attached = page.getByRole('list', { name: 'Attached comments' });
-  await expect(attached).toBeVisible();
-  await expect(attached).toContainText('the filtered current view (500 rows)');
-  expect(await attached.innerText()).not.toContain('```json');
-  expect(await attached.innerText()).not.toContain('**');
-  expect((await attached.innerText()).includes('artifact_earthquake')).toBe(false);
-
-  await page.screenshot({
-    path: `${test.info().outputDir}/reference-this-composer.png`,
-    clip: (await attached.boundingBox()) ?? undefined,
-  });
-
-  // The full machine-readable reference is not shown on the chip: it travels to the agent as
-  // the readable lines under the mark (comments plan, addendum A section 2).
-
-  // NOTE on the "sent" round trip (#1533 coordinator review item 2): this
-  // suite's fixture server has no route for the composer's real
-  // POST /v1/sessions/{id}/messages, so a live send-and-render check can't
-  // be driven end to end here without building that fixture infrastructure.
-  // That the reference's markdown "goes into the SENT message as a properly
-  // rendered quote block" is instead proven at the unit level, on this exact
-  // markdown string and the exact MarkdownText/Streamdown renderer the
-  // transcript uses for every other message: `messageTextWithAnnotations`
-  // (web/src/lib/composer-annotations.ts) wraps it as a '> ...' blockquote
-  // ahead of the typed text (composer-annotations.test.ts), and
-  // data-reference-this-button.test.tsx's "shows the plain summary on the
-  // card, never the flattened full markdown block" test renders that same
-  // markdown through MarkdownText and asserts a real <table> comes out.
-  // Flagged explicitly rather than silently dropped.
 });

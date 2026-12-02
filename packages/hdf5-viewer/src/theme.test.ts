@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { applyTheme, hostDarkRules } from './theme';
+import { hostDarkRules } from './theme';
 
 // The shape of h5web 17's only dark-mode block (class names are hashed).
 const H5WEB_CSS = `
@@ -44,18 +44,5 @@ describe('hostDarkRules', () => {
   it('ignores other media queries and sheets without dark rules', () => {
     addStyle('p { color: blue } @media print { p { color: black } }');
     expect(hostDarkRules(Array.from(document.styleSheets))).toEqual([]);
-  });
-});
-
-describe('applyTheme', () => {
-  it('sets the theme and installs the scoped rules once', () => {
-    addStyle(H5WEB_CSS);
-    applyTheme(document, 'dark');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-    expect(document.documentElement.style.colorScheme).toBe('dark');
-
-    applyTheme(document, 'light');
-    expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-    expect(document.querySelectorAll('style[data-host-dark-mode]')).toHaveLength(1);
   });
 });

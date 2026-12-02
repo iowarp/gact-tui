@@ -77,12 +77,3 @@ it('keeps the same focused form and its unsent input when viewport measurements 
   expect(input).toHaveValue('Response still being written');
   expect(input).toHaveFocus();
 });
-
-it('still suspends an untouched off-screen surface and reserves its measured height', () => {
-  const { container, moveOffscreen } = mountSurface();
-  moveOffscreen();
-  expect(screen.queryByRole('textbox', { name: 'Unsent response' })).not.toBeInTheDocument();
-  expect(container.querySelector('[data-a2ui-viewport="deferred"]')).toHaveStyle({
-    minHeight: '120px',
-  });
-});

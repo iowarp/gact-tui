@@ -40,6 +40,7 @@ export type ClioQueryNamespace =
   | 'language-model-configuration'
   | 'latest-release'
   | 'machine-attention'
+  | 'machine-compute'
   | 'machine-facts'
   | 'mcp-server'
   | 'mcp-server-resource'

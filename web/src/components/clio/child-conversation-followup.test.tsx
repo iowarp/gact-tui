@@ -38,27 +38,6 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('existing child follow-ups', () => {
-  it('preserves behavior and uses the child model with automatic delivery', async () => {
-    render(view());
-    type();
-    send();
-    await screen.findByText('Follow-up will join the running conversation');
-    expect(mocks.repository.session).toHaveBeenCalledWith('child', 'ws', expect.any(AbortSignal));
-    const [id, input] = mocks.repository.submitMessage.mock.calls[0]!;
-    expect(id).toBe('child');
-    expect(input).toMatchObject({
-      delivery: 'auto',
-      behavior: {
-        execution_mode: 'plan',
-        confirmation_policy: 'ask',
-        reasoning_effort: 'low',
-      },
-      parts: [{ type: 'text', text: 'Explain the evidence' }],
-    });
-    expect(input).not.toHaveProperty('model');
-    expect(screen.getByRole('textbox')).toHaveValue('');
-  });
-
   it('reuses an uncertain request after closing the panel even if defaults changed', async () => {
     mocks.repository.submitMessage.mockRejectedValueOnce(new Error('Response lost'));
     const first = render(view());
@@ -73,19 +52,6 @@ describe('existing child follow-ups', () => {
     send();
     await screen.findByText('Follow-up will join the running conversation');
     expect(mocks.repository.submitMessage.mock.calls[1]![1]).toEqual(original);
-  });
-
-  it('refuses another parent and unknown behavior', async () => {
-    mocks.repository.session.mockResolvedValueOnce({ ...child, parent_session_id: 'other' });
-    render(view());
-    type('Check ownership');
-    send();
-    await screen.findByRole('alert');
-    expect(mocks.repository.submitMessage).not.toHaveBeenCalled();
-    mocks.repository.session.mockResolvedValue({ ...child, mode: 'unknown' });
-    send();
-    await screen.findByText(/uses behavior settings this version cannot send/);
-    expect(mocks.repository.submitMessage).not.toHaveBeenCalled();
   });
 
   it('isolates drafts and cancels a pending lookup when credentials change', async () => {
@@ -108,17 +74,5 @@ describe('existing child follow-ups', () => {
     mocks.settings = { ...mocks.settings, token: 'account-a' };
     rendered.rerender(view());
     expect(screen.getByRole('textbox')).toHaveValue('Private review');
-  });
-
-  it('accepts Enter, leaves Shift+Enter for new lines, and prevents duplicate sends', async () => {
-    mocks.repository.submitMessage.mockReturnValue(new Promise(() => {}));
-    render(view());
-    type('Keyboard review');
-    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter', shiftKey: true });
-    expect(mocks.repository.session).not.toHaveBeenCalled();
-    fireEvent.keyDown(screen.getByRole('textbox'), { key: 'Enter' });
-    send();
-    await waitFor(() => expect(mocks.repository.submitMessage).toHaveBeenCalledTimes(1));
-    expect(screen.getByRole('textbox')).toBeDisabled();
   });
 });

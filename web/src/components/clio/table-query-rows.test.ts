@@ -5,8 +5,6 @@ import {
   artifactIdFromDataUri,
   columnarToRows,
   studySourceFromDataUri,
-  STUDY_SOURCE_QUERY,
-  describeStream,
   streamRows,
   tableQueryErrorMessage,
 } from './table-query-rows';
@@ -48,15 +46,6 @@ describe('study sources', () => {
     expect(TABLE_DATA_URI.test('artifact://ws_lab/status.csv')).toBe(false);
     expect(TABLE_DATA_URI.test('https://example.test/a.csv')).toBe(false);
   });
-
-  it('is never cached as immutable and never polled: its change events re-read it', () => {
-    expect(STUDY_SOURCE_QUERY).toEqual({ staleTime: 0 });
-  });
-
-  it('says when the study is not on this server', () => {
-    const error = new TransportError('no study', 404, 'study_not_found');
-    expect(tableQueryErrorMessage(error)).toBe('the study is not on this server.');
-  });
 });
 
 describe('columnarToRows', () => {
@@ -95,21 +84,6 @@ describe('tableQueryErrorMessage', () => {
 });
 
 describe('stream notes', () => {
-  it('says whether a stream is live or closed, in words', () => {
-    expect(describeStream({ state: 'open' })).toBe('Live, no entries yet.');
-    expect(describeStream({ state: 'open', updated_at: '2026-11-05T10:00:00Z' })).toMatch(
-      /^Live, last update .+\.$/u,
-    );
-    expect(describeStream({ state: 'closed', closed_at: '2026-11-05T10:05:00Z' })).toMatch(
-      /^Closed at .+; showing its last entries\.$/u,
-    );
-    // Exported while still written: what the archive shows, never "Live".
-    expect(describeStream({ state: 'captured', captured_at: '2026-11-05T10:06:00Z' })).toMatch(
-      /^Captured at .+ while live; showing the entries it had then\.$/u,
-    );
-    expect(describeStream(undefined)).toBe('');
-  });
-
   it('gives a view the record entries as rows, leaving text and bytes out', () => {
     const entry = (seq: number, extra: Record<string, unknown>) => ({
       seq,

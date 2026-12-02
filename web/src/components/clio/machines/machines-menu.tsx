@@ -18,7 +18,6 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,7 +25,6 @@ import { Popover, PopoverContent } from '@/components/ui/popover';
 import type { ClioMenuRequest } from '@/lib/clio-menu-request';
 import { useSwitchConnection } from '@/hooks/use-switch-connection';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
-import { pluginPageRoute, usePluginPages } from '@/lib/a2ui/plugin-pages';
 import { copyText } from '@/lib/clipboard';
 import { createRepository } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
@@ -229,11 +227,7 @@ function MachinesViews({
       );
     case 'compute':
       return (
-        <MachineAddComputeView
-          agent={selected!.identity.agent}
-          endpoint={view.endpoint}
-          onBack={back}
-        />
+        <MachineAddComputeView machine={selected!} onBack={back} onClose={onClose} />
       );
     case 'rename':
       return <MachineRename machine={selected!} onBack={back} />;
@@ -539,8 +533,6 @@ function MachineDetails({
   const { forget } = useConnectionSettings();
   const queryClient = useQueryClient();
   const switchConnection = useSwitchConnection();
-  const navigate = useNavigate();
-  const pages = usePluginPages();
   const facts = useMachineFacts(machine);
   const versions = useSystemVersionStatus();
   const { where, agent, address, local } = machine.identity;
@@ -562,7 +554,6 @@ function MachineDetails({
         ? t`Reading…`
         : t`Unknown while not connected`
       : plural(workspaces, { one: '# workspace', other: '# workspaces' });
-  const computePage = pages.find((page) => /compute/i.test(page.title) && page.available);
   const copyAddress = async () => {
     try {
       await copyText(machine.connection.endpoint);
@@ -653,23 +644,7 @@ function MachineDetails({
           <MachineFact label={t`Workspaces`} value={workspacesText} />
         </dl>
         <div className="my-1 border-t border-border" />
-        <MachineComputeSection
-          agent={agent}
-          computePage={
-            !machine.current
-              ? { unavailable: t`Switch to ${ph({ where })} to open its Compute page` }
-              : computePage
-                ? {
-                    open: () => {
-                      onClose();
-                      navigate(pluginPageRoute(computePage));
-                    },
-                  }
-                : { unavailable: t`${ph({ agent })} has no Compute page yet` }
-          }
-          endpoint={machine.connection.endpoint}
-          onAdd={onAddCompute}
-        />
+        <MachineComputeSection machine={machine} onAdd={onAddCompute} onClose={onClose} />
         <div className="my-1.5 border-t border-border" />
         <div className="flex flex-col px-1.5">
           <MachineMenuRow icon={<RefreshIcon />} label={t`Reconnect`} onSelect={reconnect} />

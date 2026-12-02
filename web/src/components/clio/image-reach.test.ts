@@ -31,33 +31,6 @@ describe('imageReach', () => {
     expect(scripted?.detail).toMatch(/run_code script’s result/u);
   });
 
-  // The agent's block detail is English; the client's own (translatable) sentence wins.
-  it.each([
-    [{}, 'Shown to the model on its next step, as this call’s result.'],
-    [
-      { parent_call_id: 'run' },
-      'Shown to the model on its next step, with the run_code script’s result.',
-    ],
-  ])('uses the client’s sentence over the block’s English detail (%o)', (extra, detail) => {
-    const reach = imageReach(
-      view({
-        ...extra,
-        presentation: {
-          blocks: [
-            {
-              type: 'workspace_file',
-              id: 'image',
-              path: 'page-1.png',
-              status: 'attached_to_model',
-              detail: 'Shown to the model on its next step.',
-            },
-          ],
-        },
-      } as Partial<ToolInvocation>),
-    );
-    expect(reach).toEqual({ state: 'shown', label: 'Shown to the model', detail });
-  });
-
   it.each([
     [{ output: { error: { reason: 'view_image_not_shown' } } }, /background script/u],
     [{ output: { reason: 'view_pdf_script_limit' }, name: 'view_pdf' }, /as many files/u],

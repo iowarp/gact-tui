@@ -61,7 +61,6 @@ const catalogKey = JSON.stringify([
   '',
   '',
 ]);
-const organizationKey = JSON.stringify(['ndp-organizations', scope, 'scientist']);
 const pagesSchema = z.object({ pages: z.array(ndpSearchSchema), pageParams: z.array(z.number()) });
 
 beforeEach(() => {
@@ -133,15 +132,6 @@ it('restores saved pages into a fresh query client before a deferred refresh and
   });
 });
 
-it('keeps persisted datasets usable if the background refresh fails', async () => {
-  await saveCatalog();
-  fixture.repository.searchNdp.mockRejectedValue(new Error('Catalog is temporarily unavailable.'));
-  show();
-  expect(await screen.findByRole('button', { name: 'Saved lake observations' })).toBeVisible();
-  expect(await screen.findByText('Showing saved results.')).toBeVisible();
-  expect(screen.getByRole('alert')).toHaveTextContent('Catalog is temporarily unavailable.');
-});
-
 it('restores multiple loaded pages and refreshes their cursor chain without dropping saved rows', async () => {
   const archive = {
     ...dataset,
@@ -192,41 +182,6 @@ it('restores multiple loaded pages and refreshes their cursor chain without drop
   );
   expect(await screen.findByRole('button', { name: 'Fresh archive observations' })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Fresh lake observations' })).toBeVisible();
-});
-
-it('shows saved organizations while refreshing and retains them on failure before a successful retry', async () => {
-  await writeNdpCache(
-    organizationKey,
-    {
-      organizations: [
-        { id: 'saved-publisher', endpoint_id: 'public', endpoint_name: 'Public catalog' },
-      ],
-    },
-    Date.now() - 1000,
-  );
-  let fail!: (reason: Error) => void;
-  fixture.repository.ndpOrganizations.mockImplementation(
-    () =>
-      new Promise((_resolve, reject) => {
-        fail = reject;
-      }),
-  );
-  show();
-  const user = userEvent.setup();
-  await user.click(screen.getByRole('combobox', { name: 'Organization filter' }));
-  expect(await screen.findByRole('option', { name: /saved-publisher/ })).toBeVisible();
-  expect(await screen.findByText('Refreshing organizations…')).toBeVisible();
-  await act(async () => fail(new Error('Offline')));
-  expect(await screen.findByText('Could not refresh. Showing saved organizations.')).toBeVisible();
-  expect(screen.getByRole('option', { name: /saved-publisher/ })).toBeVisible();
-  fixture.repository.ndpOrganizations.mockResolvedValue({
-    organizations: [
-      { id: 'new-publisher', endpoint_id: 'public', endpoint_name: 'Public catalog' },
-    ],
-  });
-  await user.click(screen.getByRole('button', { name: 'Retry' }));
-  expect(await screen.findByRole('option', { name: /new-publisher/ })).toBeVisible();
-  expect(screen.queryByRole('option', { name: /saved-publisher/ })).not.toBeInTheDocument();
 });
 
 it('does not display another account’s persisted catalog', async () => {

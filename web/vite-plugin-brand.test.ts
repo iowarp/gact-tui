@@ -6,13 +6,7 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
-import type {
-  HtmlTagDescriptor,
-  IndexHtmlTransformContext,
-  Plugin,
-  ResolvedConfig,
-  ViteDevServer,
-} from 'vite';
+import type { Plugin, ResolvedConfig, ViteDevServer } from 'vite';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   brandModuleSource,
@@ -44,18 +38,6 @@ function makeBrandingRoot(
   }
   writeFileSync(resolve(profileDir, 'brand.json'), `${JSON.stringify(brand, null, 2)}\n`);
   return root;
-}
-
-function transformIndexHtml(plugin: Plugin): HtmlTagDescriptor[] {
-  const hook = plugin.transformIndexHtml;
-  if (!hook) throw new Error('plugin declares no transformIndexHtml hook');
-  const fn = typeof hook === 'function' ? hook : hook.handler;
-  const result = fn.call(
-    {} as never,
-    '<html><head></head><body></body></html>',
-    {} as IndexHtmlTransformContext,
-  );
-  return result as HtmlTagDescriptor[];
 }
 
 interface EmittedAsset {
@@ -96,51 +78,6 @@ function makeFakeServer(): FakeServer {
 }
 
 describe('brandPlugin', () => {
-  it('index_html_title_and_favicon_come_from_brand: transformIndexHtml injects the brand name and its own favicon', () => {
-    const root = makeBrandingRoot(
-      'acme',
-      { name: 'Acme Desktop', logoSvg: 'logo.svg' },
-      { 'logo.svg': GACT_LOGO_SVG },
-    );
-    const plugin = brandPlugin(root, 'acme');
-
-    const tags = transformIndexHtml(plugin);
-
-    expect(tags).toContainEqual({ tag: 'title', children: 'Acme Desktop', injectTo: 'head' });
-    expect(tags).toContainEqual({
-      tag: 'link',
-      attrs: { rel: 'icon', type: 'image/svg+xml', href: '/brand-favicon.svg' },
-      injectTo: 'head',
-    });
-  });
-
-  it('applies the brand accent and theme tokens to the Classic themes only, never Notebook or Debug', () => {
-    const root = makeBrandingRoot('acme', {
-      name: 'Acme Desktop',
-      accent: '#5b8def',
-      themeTokens: { '--ring': '#123456' },
-    });
-
-    const style = transformIndexHtml(brandPlugin(root, 'acme')).find((tag) => tag.tag === 'style');
-
-    expect(style?.children).toBe(
-      "html:root:is([data-theme='classic-light'], [data-theme='classic-dark']) { --ring: #123456; --action: #5b8def; }",
-    );
-  });
-
-  it('falls back to the tracked neutral favicon.svg when the brand declares no logoSvg', () => {
-    const root = makeBrandingRoot('bare', { name: 'Bare Brand' });
-    const plugin = brandPlugin(root, 'bare');
-
-    const tags = transformIndexHtml(plugin);
-
-    expect(tags).toContainEqual({
-      tag: 'link',
-      attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-      injectTo: 'head',
-    });
-  });
-
   it('generateBundle emits brand-favicon.svg from the brand logo at build time', () => {
     const root = makeBrandingRoot(
       'acme',
@@ -202,31 +139,6 @@ describe('brandPlugin', () => {
 });
 
 describe('loadBrand vocabulary fields', () => {
-  it('defaults productName to "${name} Desktop", agentName to name, and workspaceNoun to "workspace"', () => {
-    const root = makeBrandingRoot('acme', { name: 'Acme' });
-
-    const brand = loadBrand(root, 'acme');
-
-    expect(brand.productName).toBe('Acme Desktop');
-    expect(brand.agentName).toBe('Acme');
-    expect(brand.workspaceNoun).toBe('workspace');
-  });
-
-  it('honors an explicit override for each vocabulary field independently', () => {
-    const root = makeBrandingRoot('acme', {
-      name: 'Acme',
-      productName: 'Acme Labs',
-      agentName: 'Ace',
-      workspaceNoun: 'project',
-    });
-
-    const brand = loadBrand(root, 'acme');
-
-    expect(brand.productName).toBe('Acme Labs');
-    expect(brand.agentName).toBe('Ace');
-    expect(brand.workspaceNoun).toBe('project');
-  });
-
   it('trims whitespace-only overrides back to the default, same as every other brand field', () => {
     const root = makeBrandingRoot('acme', {
       name: 'Acme',

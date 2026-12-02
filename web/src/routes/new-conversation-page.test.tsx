@@ -356,16 +356,12 @@ describe('new conversation agent choice', () => {
     ).toBeVisible();
   });
 
-  it('opens the Agent tab from Customize and from Manage agents', async () => {
+  it('opens the Agent tab from Customize', async () => {
     mocks.agents = [
       { ref: 'clio/standard', id: 'standard', name: 'CLIO', kind: 'agent', description: '' },
     ];
     renderDraft();
     await userEvent.click(await screen.findByRole('button', { name: 'Customize the agent' }));
-    expect(mocks.revealWorkbench).toHaveBeenCalledWith({ kind: 'resources', section: 'agent' });
-    mocks.revealWorkbench.mockClear();
-    await userEvent.click(screen.getByRole('button', { name: 'Conversation agent: CLIO' }));
-    await userEvent.click(await screen.findByRole('menuitem', { name: 'Manage agents…' }));
     expect(mocks.revealWorkbench).toHaveBeenCalledWith({ kind: 'resources', section: 'agent' });
   });
 

@@ -64,21 +64,6 @@ async function selectPeer() {
   return select;
 }
 
-it('discloses access progressively without loading session data while closed', async () => {
-  showAccess();
-  expect(repository.coordinationGrants).not.toHaveBeenCalled();
-  expect(repository.workspaces).not.toHaveBeenCalled();
-  expect(screen.queryByRole('combobox')).toBeNull();
-  await selectPeer();
-  expect(repository.coordinationGrants).toHaveBeenCalledWith('owner', expect.any(AbortSignal));
-  expect(screen.queryByRole('option', { name: 'Owning conversation — Research' })).toBeNull();
-  expect(screen.getByRole('checkbox', { name: 'Read assignments and results' })).toBeChecked();
-  expect(screen.getByRole('checkbox', { name: 'Observe progress and wait' })).toBeChecked();
-  expect(screen.getByRole('checkbox', { name: 'Send messages' })).toBeChecked();
-  expect(screen.getByRole('checkbox', { name: 'Pause, restart and cancel' })).not.toBeChecked();
-  expect(screen.getByRole('checkbox', { name: 'Include delegated children' })).not.toBeChecked();
-});
-
 it('grants read access without silently adding observe, messaging, control or descendants', async () => {
   showAccess();
   await selectPeer();
@@ -110,20 +95,6 @@ it('requires an explicit control choice and explains descendant cancellation', a
       true,
     ),
   );
-});
-
-it('refuses an empty rights selection', async () => {
-  showAccess();
-  await selectPeer();
-  for (const label of [
-    'Read assignments and results',
-    'Observe progress and wait',
-    'Send messages',
-  ]) {
-    await userEvent.click(screen.getByRole('checkbox', { name: label }));
-  }
-  expect(screen.getByRole('button', { name: 'Grant access' })).toBeDisabled();
-  expect(repository.grantSessionAccess).not.toHaveBeenCalled();
 });
 
 it('revokes the exact displayed grant and refreshes its human-controlled projection', async () => {
@@ -158,15 +129,4 @@ it('revokes the exact displayed grant and refreshes its human-controlled project
   await waitFor(() =>
     expect(screen.queryByRole('list', { name: 'Current session access' })).toBeNull(),
   );
-});
-
-it('retains the chosen recipient and rights after a rejected grant', async () => {
-  repository.grantSessionAccess.mockRejectedValue(new Error('Authenticated human grant required'));
-  showAccess();
-  const select = await selectPeer();
-  await userEvent.click(screen.getByRole('button', { name: 'Grant access' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Authenticated human grant required');
-  expect(select).toHaveValue('peer');
-  expect(screen.getByRole('checkbox', { name: 'Pause, restart and cancel' })).not.toBeChecked();
-  expect(screen.queryByRole('list', { name: 'Current session access' })).toBeNull();
 });

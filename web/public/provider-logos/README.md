@@ -16,7 +16,7 @@ on import: once inlined into the DOM, a `<title>` becomes real visible/
 tooltip text sitting right next to the provider's own accessible label (and
 can collide with it, e.g. two "LM Studio" matches in the same dialog) — the
 wrapping span's `aria-label` is the ONLY accessible name this markup should
-carry. `provider-logo-svgs.test.ts` asserts no registered SVG contains one.
+carry.
 
 ## simple-icons (CC0)
 

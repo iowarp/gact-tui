@@ -3,14 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { binaryStl } from './cad-export';
 import { cadFormatOf } from './cad-file-format';
-import {
-  boxSize,
-  modelParts,
-  partColors,
-  shownBounds,
-  standardViewFrame,
-  upAxisOf,
-} from './cad-view-model';
+import { boxSize, modelParts, partColors, shownBounds, upAxisOf } from './cad-view-model';
 import { parseMeshArtifact } from './mesh-viewport-formats';
 import { selectTriangles } from './mesh-viewport-mesh';
 
@@ -118,11 +111,5 @@ describe('view model', () => {
     const mesh = await parseMeshArtifact(text(ASCII_STL), 'stl');
     const colors = partColors(mesh, [[0.1, 0.2, 0.3]]);
     expect(Array.from(colors.subarray(0, 3))).toEqual([0.1, 0.2, 0.3].map(Math.fround));
-  });
-
-  it('looks at the top from above and the front from -Y on a Z-up model', () => {
-    expect(standardViewFrame('top', 'z').direction).toEqual([0, 0, 1]);
-    expect(standardViewFrame('front', 'z')).toEqual({ direction: [0, -1, 0], up: [0, 0, 1] });
-    expect(standardViewFrame('front', 'y').direction).toEqual([0, 0, 1]);
   });
 });

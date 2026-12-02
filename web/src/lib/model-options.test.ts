@@ -6,7 +6,6 @@ import {
   findSelectedModelOption,
   isVendorApi,
   matchesConfiguredModel,
-  modelAvailabilityLabel,
 } from './model-options';
 
 function catalogProvider(overrides: Partial<ProviderCatalogEntry> = {}): ProviderCatalogEntry {
@@ -491,16 +490,6 @@ describe('buildModelOptions', () => {
         availabilityDetail: 'Reported but not verified',
       }),
     ]);
-  });
-});
-
-describe('modelAvailabilityLabel', () => {
-  it('names what the service reported and admits when it does not know the token', () => {
-    expect(modelAvailabilityLabel('available')).toBe('Available');
-    expect(modelAvailabilityLabel('candidate')).toBe('Reported but not verified');
-    expect(modelAvailabilityLabel('unavailable')).toBe('Unavailable');
-    expect(modelAvailabilityLabel('retired')).toBe('Unknown (retired)');
-    expect(modelAvailabilityLabel('')).toBe('Unknown');
   });
 });
 

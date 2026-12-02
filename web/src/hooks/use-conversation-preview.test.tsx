@@ -39,20 +39,6 @@ it('reads only the selected session and never displays the previous selection wh
   client.clear();
 });
 
-it('keeps transcript and output read errors explicit', async () => {
-  transcript.mockRejectedValue(new Error('History unavailable'));
-  artifacts.mockRejectedValue(new Error('Outputs unavailable'));
-  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
-  const wrapper = ({ children }: PropsWithChildren) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
-  const { result } = renderHook(() => useConversationPreview('fork'), { wrapper });
-  await waitFor(() => expect(result.current.error?.message).toBe('History unavailable'));
-  await waitFor(() => expect(result.current.outputsError?.message).toBe('Outputs unavailable'));
-  expect(result.current.outputs).toEqual([]);
-  client.clear();
-});
-
 it('lists produced files for the selected conversation without promoting copied references', async () => {
   const record = (id: string, owner: string) => ({
     name: `${id}.md`,

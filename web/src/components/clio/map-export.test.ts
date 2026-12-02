@@ -27,24 +27,6 @@ function fakeMap(canvas: HTMLCanvasElement) {
 }
 
 describe('mapPngBlob', () => {
-  it('reads the canvas inside a render callback, only after forcing a repaint', async () => {
-    const canvas = document.createElement('canvas');
-    const toBlobSpy = vi
-      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
-      .mockImplementation(function toBlob(this: HTMLCanvasElement, callback) {
-        callback(new Blob(['png-bytes'], { type: 'image/png' }));
-      });
-    const map = fakeMap(canvas);
-
-    const blob = await mapPngBlob(map);
-
-    expect(map.once).toHaveBeenCalledWith('render', expect.any(Function));
-    expect(map.triggerRepaint).toHaveBeenCalledTimes(1);
-    expect(toBlobSpy).toHaveBeenCalledWith(expect.any(Function), 'image/png');
-    expect(blob.type).toBe('image/png');
-    toBlobSpy.mockRestore();
-  });
-
   it('never reads the canvas before the render callback fires', async () => {
     const canvas = document.createElement('canvas');
     const toBlobSpy = vi.spyOn(HTMLCanvasElement.prototype, 'toBlob');

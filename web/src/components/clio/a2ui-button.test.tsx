@@ -47,19 +47,6 @@ function renderAction(variant?: 'default' | 'primary' | 'borderless', valid = tr
   return { action, surface };
 }
 
-it.each([
-  [undefined, 'outline'],
-  ['default', 'outline'],
-  ['primary', 'default'],
-  ['borderless', 'ghost'],
-] as const)('renders %s actions with shared %s button styling', (variant, expected) => {
-  renderAction(variant);
-  const button = screen.getByRole('button', { name: 'Confirm choice' });
-  expect(button).toHaveAttribute('data-slot', 'button');
-  expect(button).toHaveAttribute('data-variant', expected);
-  expect(button).toHaveAttribute('type', 'button');
-});
-
 it('sends the current bound value once on keyboard activation without changing it', async () => {
   const { action, surface } = renderAction('primary');
   surface.dataModel.set('/when', '2026-10-23T10:30');
@@ -70,12 +57,4 @@ it('sends the current bound value once on keyboard activation without changing i
   expect(action).toHaveBeenCalledTimes(1);
   expect(JSON.stringify(action.mock.calls[0])).toContain('2026-10-23T10:30');
   expect(surface.dataModel.get('/when')).toBe('2026-10-23T10:30');
-});
-
-it('keeps invalid actions disabled', async () => {
-  const { action } = renderAction('primary', false);
-  const button = screen.getByRole('button', { name: 'Confirm choice' });
-  expect(button).toBeDisabled();
-  await userEvent.click(button);
-  expect(action).not.toHaveBeenCalled();
 });

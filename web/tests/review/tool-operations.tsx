@@ -1,4 +1,4 @@
-import { isNestedToolInvocation, type SubagentRun, type ToolInvocation } from '@clio/core/v3';
+import { isNestedToolInvocation } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -10,10 +10,8 @@ import { PresentationNavigation } from '../../src/components/clio/presentation-n
 import { ClioToolInvocation } from '../../src/components/clio/tool-invocation';
 import { Button } from '../../src/components/ui/button';
 import { TooltipProvider } from '../../src/components/ui/tooltip';
+import { fixture } from './tool-operations-fixture';
 
-const fixture: { tools: ToolInvocation[]; subagents: Record<string, SubagentRun> } = await (
-  await fetch('/__test/operation-tools')
-).json();
 const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const tools = Object.fromEntries(fixture.tools.map((tool) => [tool.id, tool]));
 // A script's calls show nested under its row, not again at the top level.
