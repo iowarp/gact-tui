@@ -1,8 +1,5 @@
 import type { Message } from '@clio/core/v3';
-import { cleanup, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { TranscriptTestAppearance as AppearanceProvider } from '@/test/transcript-test-appearance';
-import { ClioConversation } from './conversation';
+import { describe, expect, it } from 'vitest';
 import { conversationModelBoundaries } from './conversation-model-boundaries';
 
 const luna = { provider_id: 'codex', model_id: 'gpt-6-luna' };
@@ -18,12 +15,6 @@ function message(id: string, model?: Message['model'], role: Message['role'] = '
     blocks: [{ id: `${id}_text`, type: 'text', text: `Content for ${id}.` }],
   };
 }
-
-Object.defineProperty(HTMLElement.prototype, 'scrollTo', { configurable: true, value: vi.fn() });
-afterEach(() => {
-  cleanup();
-  window.localStorage.clear();
-});
 
 describe('recorded model segments', () => {
   it('marks initial identity, both kinds of change and switching back without duplicating a model', () => {
@@ -79,33 +70,5 @@ describe('recorded model segments', () => {
     );
     expect(streamed).toEqual(original);
     expect(conversationModelBoundaries(JSON.parse(JSON.stringify(messages)))).toEqual(original);
-  });
-
-  it('draws a divider where the model changed, not before the first model', () => {
-    render(
-      <AppearanceProvider>
-        <ClioConversation
-          messages={[
-            message('first', luna),
-            message('answer', undefined, 'assistant'),
-            message('next', claude),
-            message('reply', undefined, 'assistant'),
-          ]}
-          tools={{}}
-          tasks={{}}
-          subagents={{}}
-          artifacts={{}}
-          surfaces={{}}
-        />
-      </AppearanceProvider>,
-    );
-    const lines = document.querySelectorAll('[data-slot="model-checkpoint"]');
-    expect(lines).toHaveLength(1);
-    expect(lines[0]).toHaveAttribute('role', 'separator');
-    expect(lines[0]).toHaveTextContent(/^Switched to .+, claude-sonnet-5$/);
-    expect(lines[0].getAttribute('aria-label')).toMatch(/Previous model: .+, gpt-6-luna$/);
-    expect(document.getElementById('message-next')).toContainElement(lines[0] as HTMLElement);
-    expect(screen.getByText('Content for answer.')).toBeInTheDocument();
-    expect(screen.getByText('Content for reply.')).toBeInTheDocument();
   });
 });

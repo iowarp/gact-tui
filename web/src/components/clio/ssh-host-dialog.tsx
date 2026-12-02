@@ -29,6 +29,7 @@ import {
 import { InfoTip } from './info-tip';
 import { DeployFailure } from './deploy-progress';
 import { DialogFrame } from './primitives/dialog-frame';
+import { NamedTooltip } from './primitives/icon-button';
 import { ShortcutKeys } from './primitives/key-chip';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SshAuthentication } from './managed-service-target';
@@ -473,23 +474,26 @@ export function SshHostDialog({
                 <Button onClick={chooseIdentityFile} size="sm" type="button" variant="outline">
                   <FileKey2Icon aria-hidden="true" /> {t`Choose key file`}
                 </Button>
-                <span
-                  className="min-w-0 truncate text-xs text-muted-foreground"
-                  title={identityFile || undefined}
+                <NamedTooltip
+                  align="start"
+                  label={identityFile || t`Or use your SSH agent / OpenSSH configuration`}
                 >
-                  {identityFile || t`Or use your SSH agent / OpenSSH configuration`}
-                </span>
+                  <span className="min-w-0 truncate text-xs text-muted-foreground">
+                    {identityFile || t`Or use your SSH agent / OpenSSH configuration`}
+                  </span>
+                </NamedTooltip>
                 {identityFile ? (
-                  <Button
-                    aria-label={t`Use the SSH agent or OpenSSH configuration instead`}
-                    onClick={() => setIdentityFile('')}
-                    size="icon-sm"
-                    title={t`Use the SSH agent or OpenSSH configuration instead`}
-                    type="button"
-                    variant="ghost"
-                  >
-                    <RemoveIcon aria-hidden="true" />
-                  </Button>
+                  <NamedTooltip label={t`Use the SSH agent or OpenSSH configuration instead`}>
+                    <Button
+                      aria-label={t`Use the SSH agent or OpenSSH configuration instead`}
+                      onClick={() => setIdentityFile('')}
+                      size="icon-sm"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <RemoveIcon aria-hidden="true" />
+                    </Button>
+                  </NamedTooltip>
                 ) : null}
               </div>
             </Field>

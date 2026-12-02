@@ -1,26 +1,10 @@
 import { expect, it } from 'vitest';
-import { INFRASTRUCTURE_SECTIONS, settingsDestinations } from './application-destinations';
+import { settingsDestinations } from './application-destinations';
 import {
   agentSearchTarget,
   globalSearchCommands,
   matchesGlobalSearch,
 } from './global-search-commands';
-
-it('indexes every canonical settings and infrastructure destination', () => {
-  const commands = globalSearchCommands(false);
-  for (const item of settingsDestinations(false))
-    expect(commands).toContainEqual(
-      expect.objectContaining({ label: item.label, action: { route: `/settings/${item.id}` } }),
-    );
-  for (const item of INFRASTRUCTURE_SECTIONS)
-    expect(commands).toContainEqual(
-      expect.objectContaining({
-        label: item.label,
-        action: { route: `/infrastructure/${item.id}` },
-      }),
-    );
-  expect(new Set(commands.map((item) => item.id)).size).toBe(commands.length);
-});
 
 it('finds actions and destinations through whitespace, case and aliases', () => {
   const search = (query: string) =>

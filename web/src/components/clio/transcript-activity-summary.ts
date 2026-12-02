@@ -1,5 +1,5 @@
 import type { PendingInteraction, ToolInvocation } from '@clio/core/v3';
-import { toolWaitsForYou } from './agent-answer-domain';
+import { askedQuestionsForTool, toolWaitsForYou } from './agent-answer-domain';
 import type { ConversationIteration } from './conversation-turn-model';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
@@ -97,6 +97,7 @@ export function transcriptActivitySummary(
 export function transcriptRunSummary(
   iterations: readonly ConversationIteration[],
   subagentIdsOf: (tool: ToolInvocation) => readonly string[] = () => [],
+  interactions?: readonly PendingInteraction[],
 ): { label: string; failed: number; interrupted: number; denied: number } {
   const files = new Set<string>();
   const startedBy = new Set<string>();
@@ -110,6 +111,8 @@ export function transcriptRunSummary(
   for (const entry of activity) {
     if (entry.kind === 'tool') {
       const tool = entry.tool;
+      // A question a call asked (an MCP form, say) is its own row in the run.
+      questions += askedQuestionsForTool(interactions, tool).length;
       if (TOOL_OPERATIONS[tool.name]?.family === 'assignment') {
         const ids = subagentIdsOf(tool);
         ids.forEach((id) => startedBy.add(id));

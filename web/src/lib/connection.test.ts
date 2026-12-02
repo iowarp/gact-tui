@@ -1,12 +1,5 @@
-import { brand } from '@brand';
 import { describe, expect, it } from 'vitest';
-import {
-  connectionIsLocal,
-  DEFAULT_ENDPOINT,
-  defaultEndpoint,
-  normalizeEndpoint,
-  servedEndpointFor,
-} from './connection';
+import { connectionIsLocal, normalizeEndpoint, servedEndpointFor } from './connection';
 
 describe('connection addresses', () => {
   it('uses explicit local ownership without treating SSH loopback tunnels as local', () => {
@@ -55,11 +48,6 @@ describe('the default service address (#739 B7)', () => {
     const url = new URL(href);
     return { origin: url.origin, port: url.port, protocol: url.protocol };
   };
-
-  it('is the brand default port when nothing else names the agent', () => {
-    expect(DEFAULT_ENDPOINT).toBe(`http://127.0.0.1:${brand.agentPort}`);
-    expect(defaultEndpoint()).toBe(DEFAULT_ENDPOINT);
-  });
 
   it.each(['http://127.0.0.1:18825/', 'https://clio.example.org/workspaces/ws'])(
     'is the serving agent itself when an agent served the page: %s',

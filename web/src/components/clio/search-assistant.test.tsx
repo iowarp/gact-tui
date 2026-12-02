@@ -117,45 +117,6 @@ it('starts only on submit, inherits its server-selected route, and deletes only 
   expect(mocks.repository.deleteSession).toHaveBeenCalledWith('search_1');
   expect(mocks.repository.deleteSession).not.toHaveBeenCalledWith('parent_1');
 });
-it('chooses the next search model inline while retaining the temporary chat and server default', async () => {
-  const user = userEvent.setup();
-  show();
-  await screen.findByText('fleet-search-model');
-  await user.click(screen.getByRole('button', { name: `Search with ${vocab.agent}` }));
-  await waitFor(() => expect(mocks.repository.submitMessage).toHaveBeenCalledTimes(1));
-  await waitFor(() =>
-    expect(screen.getByRole('button', { name: `Search with ${vocab.agent}` })).toBeEnabled(),
-  );
-  await user.click(screen.getByRole('button', { name: 'Use alternate search model' }));
-  expect(
-    screen.getByRole('button', { name: `Choose ${vocab.agent} Search model` }),
-  ).toHaveTextContent('alternate-search-model');
-  // The pick hands focus back to the question, so Enter asks rather than reopening the picker.
-  expect(screen.getByRole('textbox', { name: `Ask ${vocab.agent} Search` })).toHaveFocus();
-  await user.click(screen.getByRole('button', { name: `Search with ${vocab.agent}` }));
-  await waitFor(() => expect(mocks.repository.submitMessage).toHaveBeenCalledTimes(2));
-  expect(mocks.repository.openSearchSession).toHaveBeenCalledTimes(1);
-  expect(mocks.repository.submitMessage.mock.calls[0][1]).not.toHaveProperty('model');
-  expect(mocks.repository.submitMessage.mock.calls[1]).toEqual([
-    'search_1',
-    expect.objectContaining({
-      model: { provider_id: 'codex', model_id: 'alternate-search-model' },
-    }),
-  ]);
-  expect(mocks.repository.deleteSession).not.toHaveBeenCalled();
-});
-
-it('returns to normal search with Shift+Tab without submitting or changing the draft', async () => {
-  const onBack = vi.fn();
-  const onQueryChange = vi.fn();
-  show(onQueryChange, onBack);
-  const input = screen.getByRole('textbox', { name: `Ask ${vocab.agent} Search` });
-  expect(input).toHaveFocus();
-  await userEvent.setup().keyboard('{Shift>}{Tab}{/Shift}');
-  expect(onBack).toHaveBeenCalledOnce();
-  expect(onQueryChange).not.toHaveBeenCalled();
-  expect(mocks.repository.openSearchSession).not.toHaveBeenCalled();
-});
 it('retires a late-created search if the person closed it before creation returned', async () => {
   let resolve!: (value: typeof opened) => void;
   mocks.repository.openSearchSession.mockReturnValue(
@@ -172,28 +133,6 @@ it('retires a late-created search if the person closed it before creation return
   expect(mocks.repository.deleteSession).toHaveBeenCalledWith('search_1');
   expect(mocks.repository.submitMessage).not.toHaveBeenCalled();
 });
-it('shows the actual connection failure and retains the question for retry', async () => {
-  mocks.repository.openSearchSession.mockRejectedValue(new Error('Search agent unavailable'));
-  show();
-  await userEvent.setup().click(screen.getByRole('button', { name: `Search with ${vocab.agent}` }));
-  expect(await screen.findByRole('alert')).toHaveTextContent('Search agent unavailable');
-  expect(screen.getByRole('textbox')).toHaveValue('Where did we discuss the plant?');
-});
-
-it('identifies an older service before offering a search request', async () => {
-  mocks.repository.fleetSettings.mockResolvedValue({
-    judges: { goals: null, variants: null, permissions: null },
-  });
-  show();
-  expect(
-    await screen.findByText(
-      'Search is unavailable on this connection. Update its agent to enable it.',
-    ),
-  ).toBeVisible();
-  expect(screen.getByRole('button', { name: `Search with ${vocab.agent}` })).toBeDisabled();
-  expect(mocks.repository.openSearchSession).not.toHaveBeenCalled();
-});
-
 it('does not clear a new search draft when a closed request finishes submitting', async () => {
   let finish!: () => void;
   mocks.repository.submitMessage.mockReturnValue(

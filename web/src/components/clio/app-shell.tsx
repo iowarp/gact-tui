@@ -21,7 +21,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { useRegionShortcuts } from '@/lib/shortcuts/regions';
 import { useMenuAction } from '@/tauri/menu-actions';
-import { requestClioMenuOnMount } from '@/lib/clio-menu-request';
+import { OPEN_LEFT_SHEET_EVENT, requestClioMenuOnMount } from '@/lib/clio-menu-request';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
@@ -88,6 +88,12 @@ function PhoneClioMenuShortcut() {
     },
     { enabled: !inTauri() && isMobile && !openMobile, when: () => !settingsWindowOpen() },
   );
+  useEffect(() => {
+    if (!isMobile) return;
+    const open = () => setOpenMobile(true);
+    window.addEventListener(OPEN_LEFT_SHEET_EVENT, open);
+    return () => window.removeEventListener(OPEN_LEFT_SHEET_EVENT, open);
+  }, [isMobile, setOpenMobile]);
   return null;
 }
 

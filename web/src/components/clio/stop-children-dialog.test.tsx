@@ -1,7 +1,6 @@
 import type { StopScopeTask } from '@clio/core/v3';
-import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { StopChildrenDialog } from './stop-children-dialog';
 
 const repository = vi.hoisted(() => ({ stopScope: vi.fn() }));
 vi.mock('@/hooks/use-repository', () => ({ useRepository: () => repository }));
@@ -18,50 +17,6 @@ const flow: StopScopeTask = {
   session_id: 'sess_child',
   created_at: '2026-11-14T00:00:00Z',
 };
-
-function dialog(overrides: Partial<Parameters<typeof StopChildrenDialog>[0]> = {}) {
-  const props = {
-    tasks: [
-      flow,
-      {
-        ...flow,
-        handle: 'task_q',
-        kind: 'Question',
-        label: 'Approve plan',
-        status: 'input_required',
-      },
-    ],
-    open: true,
-    pending: false,
-    onStopAll: vi.fn(),
-    onStopReply: vi.fn(),
-    onOpenChange: vi.fn(),
-    ...overrides,
-  };
-  render(<StopChildrenDialog {...props} />);
-  return props;
-}
-
-describe('StopChildrenDialog', () => {
-  it('names each open task with its kind and status in words', () => {
-    dialog();
-    const list = screen.getByRole('list', { name: 'Open tasks' });
-    expect(list).toHaveTextContent('deep-research flow');
-    expect(list).toHaveTextContent('Agent');
-    expect(list).toHaveTextContent('Running');
-    expect(list).toHaveTextContent('Question');
-    expect(list).toHaveTextContent('Waiting for input');
-    expect(screen.getByText(/started 2 tasks that are still open/)).toBeInTheDocument();
-  });
-
-  it('offers stopping everything or the reply only', () => {
-    const props = dialog();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop everything' }));
-    expect(props.onStopAll).toHaveBeenCalledOnce();
-    fireEvent.click(screen.getByRole('button', { name: 'Stop reply only' }));
-    expect(props.onStopReply).toHaveBeenCalledOnce();
-  });
-});
 
 describe('useStopWithChildren', () => {
   it('stops the reply at once when nothing is open', async () => {

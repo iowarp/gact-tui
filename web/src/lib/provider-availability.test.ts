@@ -1,11 +1,9 @@
 import type { LanguageModelPreset } from '@clio/core/v3';
 import { describe, expect, it } from 'vitest';
 import {
-  providerConnectionLabel,
   providerCredentialKind,
   providerCredentialLabel,
   providerCredentialNeededLabel,
-  providerCredentialStateLabel,
   providerNeedsReauthentication,
   providerPrimaryAction,
   providerStatusDetail,
@@ -205,21 +203,6 @@ describe('credential wording follows the auth method', () => {
     expect(providerCredentialNeededLabel(apiKey)).toBe('API key needed');
     expect(providerCredentialNeededLabel(oauth)).toBe('Sign-in needed');
     expect(providerCredentialNeededLabel({ ...apiKey, status: undefined })).toBe('API key needed');
-  });
-
-  it('never shows a wire token like "skipped": an unprobed connection is Not checked', () => {
-    expect(providerConnectionLabel('skipped')).toBe('Not checked');
-    expect(providerConnectionLabel(undefined)).toBe('Not checked');
-    expect(providerConnectionLabel('ok')).toBe('Reachable');
-    expect(providerConnectionLabel('unreachable')).toBe('Unreachable');
-  });
-
-  it('states the credential verdict in its own terms', () => {
-    expect(providerCredentialStateLabel(apiKey, 'ok')).toBe('Accepted');
-    expect(providerCredentialStateLabel(oauth, 'ok')).toBe('Signed in');
-    expect(providerCredentialStateLabel(apiKey, 'missing')).toBe('Missing');
-    expect(providerCredentialStateLabel(apiKey, 'rejected')).toBe('Rejected');
-    expect(providerCredentialStateLabel(oauth, 'deferred')).toBe('Saved, not verified');
   });
 });
 

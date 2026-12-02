@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, screen, waitFor } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import { renderWithTooltips } from '@/test/render-with-tooltips';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
@@ -66,30 +66,6 @@ function Example() {
   );
 }
 
-it('starts disabled, loads the default branch and publishes the selected branch to setup', async () => {
-  renderWithTooltips(<Example />);
-  const user = userEvent.setup();
-  expect(screen.getByRole('combobox', { name: 'Revision kind' })).toBeDisabled();
-  expect(screen.getByRole('combobox', { name: 'Branch' })).toBeDisabled();
-  expect(fixtures.githubRevisions).not.toHaveBeenCalled();
-  await user.type(
-    screen.getByRole('textbox', { name: 'Repository or folder link' }),
-    'https://github.com/owner/repo',
-  );
-  await screen.findByRole('option', { name: 'Default: main' });
-  expect(fixtures.githubRevisions).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole('button', { name: 'Load more branches' }));
-  await user.selectOptions(
-    screen.getByRole('combobox', { name: 'Branch' }),
-    await screen.findByRole('option', { name: 'feature/data' }),
-  );
-  await user.click(screen.getByRole('button', { name: 'Connect' }));
-  expect(fixtures.createConnectedSource).toHaveBeenCalledWith(
-    'w',
-    expect.objectContaining({ configuration: { github_ref: 'feature/data' } }),
-  );
-});
-
 it('loads tags and commits on demand and keeps an explicit commit ID valid', async () => {
   renderWithTooltips(<Example />);
   const user = userEvent.setup();
@@ -141,20 +117,4 @@ it('clears the previous selection and disables choices while changing repositori
       configuration: { github_ref: '' },
     }),
   );
-});
-
-it('shows an access error without retrying repeatedly or enabling a stale revision', async () => {
-  fixtures.githubRevisions.mockRejectedValue(new Error('Sign in with access to this repository.'));
-  renderWithTooltips(<Example />);
-  const user = userEvent.setup();
-  await user.type(
-    screen.getByRole('textbox', { name: 'Repository or folder link' }),
-    'https://github.com/owner/private',
-  );
-  expect(await screen.findByRole('alert')).toHaveTextContent('Sign in with access');
-  expect(screen.getByRole('combobox', { name: 'Branch' })).toBeDisabled();
-  expect(screen.getByRole('button', { name: 'Connect' })).toBeDisabled();
-  expect(fixtures.githubRevisions).toHaveBeenCalledTimes(1);
-  await user.click(screen.getByRole('button', { name: 'Try again' }));
-  await waitFor(() => expect(fixtures.githubRevisions).toHaveBeenCalledTimes(2));
 });

@@ -16,8 +16,8 @@ import type { ClioConversationProps } from '../../src/components/clio/conversati
 /*
  * Production transcript components rendering the states of
  * docs/design/visual-language/conversation-states.html with the spec's own content.
- * `transcript-spec-compare.mjs` screenshots each `data-spec-state` section next to
- * the matching spec crop. `?state=<id>` renders one state, `?theme=dark|light`.
+ * Each `data-spec-state` section can be compared with the matching spec crop.
+ * `?state=<id>` renders one state, `?theme=dark|light`.
  *
  * `data-spec-expand` lists the tool rows the capture opens, in order;
  * `data-spec-hover` names what it hovers; `data-spec-dialog` the ⓘ it clicks.

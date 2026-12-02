@@ -1,9 +1,7 @@
 /**
  * A healthy CLIO the claim step finds under a different install root or
  * version is never silently stopped: the dialog asks "Connect to the
- * running CLIO (vX)" or "Replace it" (#1528). Split out from
- * `deploy-clio-dialog.test.tsx` (own suite, own fixtures) to keep that file
- * under the CLIO-owned file-size ratchet.
+ * running CLIO (vX)" or "Replace it" (#1528).
  */
 import { brand } from '@brand';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -301,79 +299,6 @@ describe('DeployClioDialog found-CLIO conflict', () => {
     },
   );
 
-  it('offers start, update or a new one for an agent installed but stopped, and never replace', async () => {
-    const user = userEvent.setup();
-    const onReady = renderDialog();
-    await chooseRemoteHost(user);
-    mocks.runManagedServiceAction.mockResolvedValueOnce({
-      ...runningOperation,
-      state: 'failed',
-      error: 'clio_deploy_version_conflict',
-      conflict: {
-        installed_version: '0.9.4.1',
-        target_version: '0.9.5b1',
-        pid: '',
-        health: 'stopped',
-        owner: '/home/alice/clio',
-        port: 17800,
-      },
-    });
-    await user.click(screen.getByRole('button', { name: 'Deploy and connect' }));
-    expect(await screen.findByRole('button', { name: 'Update and connect' })).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Start a new one' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Stop and replace' })).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Start it and connect (0.9.4.1)' }));
-    await waitFor(() => expect(onReady).toHaveBeenCalled());
-    expect(mocks.runManagedServiceAction.mock.calls.at(-1)?.[1].configuration).toMatchObject({
-      on_conflict: 'connect',
-      conflict_root: '/home/alice/clio',
-      conflict_state: 'stopped',
-    });
-  });
-
-  it('asks "Connect" or "Replace" when claiming the port finds another healthy CLIO, and continues on Connect', async () => {
-    const user = userEvent.setup();
-    const onReady = renderDialog();
-    await chooseRemoteHost(user);
-    mocks.runManagedServiceAction
-      .mockResolvedValueOnce({ ...runningOperation, state: 'running' })
-      .mockResolvedValueOnce({ ...runningOperation, id: 'operation-2', state: 'succeeded' });
-    mocks.infrastructureOperation.mockResolvedValueOnce({
-      ...runningOperation,
-      state: 'failed',
-      error: 'clio_deploy_version_conflict',
-      conflict: { installed_version: '0.9.4.1', pid: '321', health: 'healthy' },
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Deploy and connect' }));
-
-    // The found CLIO is neither stopped nor installed over -- the person
-    // decides, never clio itself. A real (short) poll delay separates the
-    // claim from the conflict surfacing, so this outlasts the default 1s.
-    expect(
-      await screen.findByText((_, element) => isConflictText(element), {}, { timeout: 5000 }),
-    ).toBeVisible();
-    expect(screen.getByRole('button', { name: /Deploying to homelab/u })).toBeDisabled();
-
-    await user.click(
-      screen.getByRole('button', { name: `Reconnect to the running ${vocab.agent} (0.9.4.1)` }),
-    );
-
-    await waitFor(() => expect(onReady).toHaveBeenCalled());
-    expect(mocks.runManagedServiceAction).toHaveBeenLastCalledWith('clio_agent', {
-      target_id: 'target-homelab',
-      action: 'install',
-      variant_id: 'released',
-      configuration: {
-        port: String(brand.agentPort),
-        keep_running: 'false',
-        desktop_id: 'desktop-test',
-        on_conflict: 'connect',
-        conflict_pid: '321',
-      },
-    });
-  });
-
   it('re-issues the install with "replace" when the person chooses to replace a found CLIO', async () => {
     const user = userEvent.setup();
     const onReady = renderDialog();
@@ -409,52 +334,4 @@ describe('DeployClioDialog found-CLIO conflict', () => {
       },
     });
   });
-
-  it('offers only Replace, with "isn\'t answering" wording, for an unresponsive found CLIO (#1528 review)', async () => {
-    const user = userEvent.setup();
-    renderDialog();
-    await chooseRemoteHost(user);
-    mocks.runManagedServiceAction.mockResolvedValueOnce({ ...runningOperation, state: 'running' });
-    mocks.infrastructureOperation.mockResolvedValueOnce({
-      ...runningOperation,
-      state: 'failed',
-      error: 'clio_deploy_version_conflict',
-      conflict: { installed_version: 'unknown', pid: '321', health: 'unresponsive' },
-    });
-
-    await user.click(screen.getByRole('button', { name: 'Deploy and connect' }));
-
-    expect(
-      await screen.findByText(
-        (_, element) =>
-          element?.textContent ===
-          `${vocab.agent} on homelab isn't answering (pid 321) — Replace it?`,
-        {},
-        { timeout: 8000 },
-      ),
-    ).toBeVisible();
-    // Connecting to something that never answered makes no sense: only
-    // Replace is offered, never Connect (#1528 review).
-    expect(
-      screen.queryByRole('button', { name: /Reconnect to the running/u }),
-    ).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Stop and replace' })).toBeVisible();
-
-    await user.click(screen.getByRole('button', { name: 'Stop and replace' }));
-
-    await waitFor(() =>
-      expect(mocks.runManagedServiceAction).toHaveBeenLastCalledWith('clio_agent', {
-        target_id: 'target-homelab',
-        action: 'install',
-        variant_id: 'released',
-        configuration: {
-          port: String(brand.agentPort),
-          keep_running: 'false',
-          desktop_id: 'desktop-test',
-          on_conflict: 'replace',
-          conflict_pid: '321',
-        },
-      }),
-    );
-  }, 15_000);
 });

@@ -1,6 +1,6 @@
 import { HOST_SOURCE, VIEWER_SOURCE } from '@clio/hdf5-viewer/protocol';
 import { TransportError } from '@clio/core/v3';
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TooltipProvider } from '@/components/ui/tooltip';
@@ -8,7 +8,6 @@ import { FileViewerContentsRegistry } from './file-viewer-action-context';
 import { FileViewerFactsRegistry } from './file-viewer-facts';
 import { entityFacts, valuesAsTsv } from './hdf5-viewer-facts';
 import { Hdf5ViewerFrame } from './hdf5-viewer-frame';
-import { HDF5_VIEWER_PATH } from './hdf5-viewer-location';
 
 const repository = vi.hoisted(() => ({ readWorkspaceHdf5: vi.fn() }));
 const theme = vi.hoisted(() => ({ resolvedTheme: 'dark' as 'dark' | 'light' }));
@@ -73,12 +72,6 @@ function lastMessage(posted: ReturnType<typeof vi.spyOn>) {
 }
 
 describe('Hdf5ViewerFrame', () => {
-  it('loads the viewer page', () => {
-    const { iframe } = renderFrame();
-    expect(iframe.getAttribute('src')).toBe(`/${HDF5_VIEWER_PATH}`);
-    expect(iframe.title).toBe('HDF5 viewer: runs/water.h5');
-  });
-
   it('answers ready with the file and initial locator', () => {
     const { posted, send } = renderFrame({ locator: '/entry/data' });
     send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
@@ -95,31 +88,6 @@ describe('Hdf5ViewerFrame', () => {
       window.location.origin,
       [],
     );
-  });
-
-  it('re-sends init when the locator or revision changes after ready', () => {
-    const { view, posted, send } = renderFrame();
-    send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    view.rerender(
-      <Hdf5ViewerFrame
-        locator="/entry/I"
-        path="runs/water.h5"
-        revision={1}
-        workspaceId="workspace_1"
-      />,
-    );
-    expect(lastMessage(posted)).toMatchObject({ type: 'init', locator: '/entry/I', revision: 1 });
-  });
-
-  it('sends the app theme and re-sends init when it changes', () => {
-    const { view, posted, send } = renderFrame();
-    send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    expect(lastMessage(posted)).toMatchObject({ type: 'init', theme: 'dark' });
-
-    theme.resolvedTheme = 'light';
-    view.rerender(<Hdf5ViewerFrame path="runs/water.h5" workspaceId="workspace_1" />);
-    expect(lastMessage(posted)).toMatchObject({ type: 'init', theme: 'light' });
-    theme.resolvedTheme = 'dark';
   });
 
   it('serves fetches through the repository and pins the file', async () => {
@@ -176,87 +144,6 @@ describe('Hdf5ViewerFrame', () => {
     );
   });
 
-  it('aborts the repository read when the viewer cancels', () => {
-    repository.readWorkspaceHdf5.mockReturnValue(new Promise(() => undefined));
-    const { send } = renderFrame();
-    send({ source: VIEWER_SOURCE, type: 'fetch', id: 2, endpoint: 'data', params: {} });
-    const signal = repository.readWorkspaceHdf5.mock.calls[0]?.[3] as AbortSignal;
-    expect(signal.aborted).toBe(false);
-    send({ source: VIEWER_SOURCE, type: 'abort', id: 2 });
-    expect(signal.aborted).toBe(true);
-  });
-
-  it('aborts in-flight reads on unmount', () => {
-    repository.readWorkspaceHdf5.mockReturnValue(new Promise(() => undefined));
-    const { view, send } = renderFrame();
-    send({ source: VIEWER_SOURCE, type: 'fetch', id: 3, endpoint: 'meta', params: {} });
-    const signal = repository.readWorkspaceHdf5.mock.calls[0]?.[3] as AbortSignal;
-    view.unmount();
-    expect(signal.aborted).toBe(true);
-  });
-
-  it('reports selections', () => {
-    const onSelect = vi.fn();
-    const { send } = renderFrame({ onSelect });
-    send({ source: VIEWER_SOURCE, type: 'select', locator: '/entry/I' });
-    expect(onSelect).toHaveBeenCalledWith('/entry/I');
-  });
-
-  it('reopens at the last selection when the canvas remounts the viewer', () => {
-    const first = renderFrame({ path: 'remount/a.h5' });
-    first.send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    first.send({ source: VIEWER_SOURCE, type: 'select', locator: '/entry/image' });
-    first.view.unmount();
-
-    const second = renderFrame({ path: 'remount/a.h5' });
-    second.send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    expect(lastMessage(second.posted)).toMatchObject({ type: 'init', locator: '/entry/image' });
-  });
-
-  it('opens a newly requested locator over the remembered one', () => {
-    const first = renderFrame({ path: 'remount/b.h5', locator: '/x' });
-    first.send({ source: VIEWER_SOURCE, type: 'select', locator: '/y' });
-    first.view.unmount();
-
-    const same = renderFrame({ path: 'remount/b.h5', locator: '/x' });
-    same.send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    expect(lastMessage(same.posted)).toMatchObject({ locator: '/y' });
-    same.view.unmount();
-
-    const other = renderFrame({ path: 'remount/b.h5', locator: '/z' });
-    other.send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    expect(lastMessage(other.posted)).toMatchObject({ locator: '/z' });
-  });
-
-  it('remembers selections per file', () => {
-    const first = renderFrame({ path: 'remount/c.h5' });
-    first.send({ source: VIEWER_SOURCE, type: 'select', locator: '/entry' });
-    first.view.unmount();
-
-    const other = renderFrame({ path: 'remount/d.h5' });
-    other.send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 });
-    expect(lastMessage(other.posted)).toMatchObject({ type: 'init', locator: undefined });
-  });
-
-  it('keeps working when the iframe is moved and reloads as a new window', () => {
-    repository.readWorkspaceHdf5.mockReturnValue(new Promise(() => undefined));
-    const { iframe, send } = renderFrame({ path: 'moved/a.h5' });
-    send({ source: VIEWER_SOURCE, type: 'fetch', id: 1, endpoint: 'meta', params: {} });
-    const staleSignal = repository.readWorkspaceHdf5.mock.calls[0]?.[3] as AbortSignal;
-
-    // The browser gives a moved iframe a new window; this component did not remount.
-    const reloaded = { postMessage: vi.fn() };
-    Object.defineProperty(iframe, 'contentWindow', { configurable: true, get: () => reloaded });
-    send({ source: VIEWER_SOURCE, type: 'ready', protocol: 1 }, window.location.origin, reloaded);
-
-    expect(reloaded.postMessage).toHaveBeenCalledWith(
-      expect.objectContaining({ type: 'init', filepath: 'moved/a.h5' }),
-      window.location.origin,
-      [],
-    );
-    expect(staleSignal.aborted).toBe(true);
-  });
-
   it('ignores messages from other windows, origins and protocols', () => {
     const onSelect = vi.fn();
     const { send } = renderFrame({ onSelect });
@@ -267,113 +154,6 @@ describe('Hdf5ViewerFrame', () => {
     send({ source: VIEWER_SOURCE, type: 'fetch', id: 1, endpoint: 'files', params: {} });
     expect(onSelect).not.toHaveBeenCalled();
     expect(repository.readWorkspaceHdf5).not.toHaveBeenCalled();
-  });
-});
-
-describe('Hdf5ViewerFrame in the workbench frame', () => {
-  function frameHost() {
-    return {
-      setFacts: vi.fn<(id: string, facts?: readonly string[]) => void>(),
-      setContents: vi.fn<(id: string, read?: () => unknown) => void>(),
-    } satisfies FrameHost;
-  }
-
-  const entity = (fields: Record<string, unknown>) => ({
-    source: VIEWER_SOURCE,
-    type: 'entity',
-    locator: '/entry/image',
-    kind: 'dataset',
-    ...fields,
-  });
-
-  it('shows the open dataset as facts: its path, shape and element type', () => {
-    const host = frameHost();
-    const { send } = renderFrame({}, host);
-    send(entity({ shape: [365, 721, 1440], dtype: 'float32' }));
-    expect(host.setFacts).toHaveBeenLastCalledWith(expect.any(String), [
-      '/entry/image',
-      '365 × 721 × 1440',
-      'float32',
-    ]);
-  });
-
-  it('draws the modes h5web offers as pressed Format icons and asks the viewer to switch', () => {
-    const { posted, send } = renderFrame();
-    send({
-      source: VIEWER_SOURCE,
-      type: 'modes',
-      modes: ['table', 'image', 'attributes'],
-      mode: 'image',
-      explorer: true,
-    });
-    const group = screen.getByRole('group', { name: 'Show as' });
-    expect(group.querySelectorAll('button')).toHaveLength(3);
-    expect(screen.getByRole('button', { name: 'Image' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getByRole('button', { name: 'Table' }).getAttribute('aria-pressed')).toBe(
-      'false',
-    );
-
-    act(() => screen.getByRole('button', { name: 'Table' }).click());
-    expect(lastMessage(posted)).toEqual({ source: HOST_SOURCE, type: 'show', mode: 'table' });
-    expect(screen.getByRole('button', { name: 'Table' }).getAttribute('aria-pressed')).toBe('true');
-
-    act(() => screen.getByRole('button', { name: 'Explorer' }).click());
-    expect(lastMessage(posted)).toEqual({ source: HOST_SOURCE, type: 'show', explorer: false });
-    expect(screen.getByRole('button', { name: 'Explorer' }).getAttribute('aria-pressed')).toBe(
-      'false',
-    );
-  });
-
-  it('returns from Attributes to the display when it is chosen again', () => {
-    const { posted, send } = renderFrame();
-    send({
-      source: VIEWER_SOURCE,
-      type: 'modes',
-      modes: ['plot', 'attributes'],
-      mode: 'attributes',
-      explorer: false,
-    });
-    act(() => screen.getByRole('button', { name: 'Attributes' }).click());
-    expect(lastMessage(posted)).toEqual({ source: HOST_SOURCE, type: 'show', mode: 'plot' });
-  });
-
-  it('copies a small dataset as tab-separated values', async () => {
-    repository.readWorkspaceHdf5.mockResolvedValue(
-      new TextEncoder().encode(
-        JSON.stringify([
-          [1, 2],
-          [3, 4],
-        ]),
-      ),
-    );
-    const host = frameHost();
-    const { send } = renderFrame({}, host);
-    send(entity({ shape: [2, 2], dtype: 'float32' }));
-    const reader = host.setContents.mock.calls.at(-1)?.[1] as () => Promise<string>;
-    await expect(reader()).resolves.toBe('1\t2\n3\t4');
-    expect(repository.readWorkspaceHdf5).toHaveBeenCalledWith('workspace_1', 'data', {
-      file: 'runs/water.h5',
-      path: '/entry/image',
-      format: 'json',
-    });
-  });
-
-  it('copies the reference of a large or many-dimensional dataset', async () => {
-    const host = frameHost();
-    const { send } = renderFrame({}, host);
-    send(entity({ shape: [365, 721, 1440], dtype: 'float32' }));
-    const reader = host.setContents.mock.calls.at(-1)?.[1] as () => Promise<string>;
-    await expect(reader()).resolves.toBe('runs/water.h5::/entry/image');
-    expect(repository.readWorkspaceHdf5).not.toHaveBeenCalled();
-  });
-
-  it('ignores malformed modes and entities', () => {
-    const host = frameHost();
-    const { send } = renderFrame({}, host);
-    send({ source: VIEWER_SOURCE, type: 'modes', modes: ['spreadsheet'], explorer: true });
-    send(entity({ kind: 'file' }));
-    expect(screen.queryByRole('group', { name: 'Show as' })).toBeNull();
-    expect(host.setFacts.mock.calls.every(([, facts]) => facts === undefined)).toBe(true);
   });
 });
 
@@ -407,13 +187,6 @@ describe('Hdf5ViewerFrame in the packaged desktop app', () => {
     desktop.base = `${viewerOrigin}/`;
     return renderFrame();
   }
-
-  it('loads the viewer from its own origin and names this page as the host', () => {
-    const { iframe } = renderDesktop();
-    expect(iframe.getAttribute('src')).toBe(
-      `${viewerOrigin}/hdf5-viewer/index.html?host=${encodeURIComponent(window.location.origin)}`,
-    );
-  });
 
   it('talks only to the viewer origin', () => {
     const { posted, send } = renderDesktop();

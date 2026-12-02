@@ -4,10 +4,8 @@ This page maps each recurring element in the mockups to the one shared component
 that renders it in `web/src`, and records what still needs migrating. The
 [component gallery](../../../web/tests/review/component-gallery.tsx) renders every
 component listed here in every state, in dark and light themes, at 390 px and
-1280 px, with Windows or Mac keys. Its spec,
-[`component-gallery.spec.ts`](../../../web/e2e/component-gallery.spec.ts), is in
-the component Playwright run (`pnpm exec playwright test -c
-playwright.components.config.ts component-gallery`, from `web/`). Query
+1280 px, with Windows or Mac keys. Open it from the Vite dev server
+(`/tests/review/component-gallery.html`) for visual review. Query
 parameters: `?theme=dark|light`, `?platform=windows|mac` and
 `?view=menu|dialog|confirm|window|shortcuts`.
 

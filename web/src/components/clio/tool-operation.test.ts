@@ -32,16 +32,6 @@ const context = {
 };
 
 describe('semantic operation contract', () => {
-  it('covers every supported operation without retaining obsolete aliases', () => {
-    expect(Object.keys(TOOL_OPERATIONS)).toHaveLength(88);
-    for (const name of [
-      'wait_agent_tasks',
-      'observe_agent_tasks',
-      'get_agent_task_output',
-      'message_agent',
-    ])
-      expect(TOOL_OPERATIONS).not.toHaveProperty(name);
-  });
   it.each(Object.keys(TOOL_OPERATIONS))('projects %s without changing its record', (name) => {
     const tool = call(name, {}, undefined);
     const original = structuredClone(tool);

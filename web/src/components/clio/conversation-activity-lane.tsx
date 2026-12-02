@@ -160,10 +160,6 @@ function ActivityLaneView({
     0,
   );
   const collapses = runsFold && !turnLive && headCalls > 0 && runSettled(group, interactions);
-  // A folded run already counts its rows, so opening it shows every one of them.
-  const folded = !all && !collapses && !turnLive && total > LANE_LIMIT;
-  const shown = folded ? laneTail(group, LANE_TAIL) : group;
-  const earlier = folded ? total - shown.reduce((sum, item) => sum + laneRows(item), 0) : 0;
   // A call that waits on the person says so on its own row; the run gains no row
   // for it while the turn works. Only a run left waiting after its turn shows one.
   const waiting =
@@ -171,6 +167,11 @@ function ActivityLaneView({
     !collapses &&
     headCalls > 1 &&
     group.some((item) => item.tools.some((tool) => toolWaitsForYou(tool, interactions)));
+  // A run row already counts its rows, so under it every one of them shows; only a
+  // long lane with no run row keeps its latest rows behind "Show N earlier".
+  const folded = !all && !collapses && !waiting && !turnLive && total > LANE_LIMIT;
+  const shown = folded ? laneTail(group, LANE_TAIL) : group;
+  const earlier = folded ? total - shown.reduce((sum, item) => sum + laneRows(item), 0) : 0;
   const showAll = folded ? (
     <Button
       variant="ghost"
@@ -190,6 +191,7 @@ function ActivityLaneView({
             tools: item.tools.map((tool) => withPermissionDecision(tool, interactions)),
           })),
           (tool) => subagentsForTool(tool, subagents).map((subagent) => subagent.id),
+          interactions,
         )
       : undefined;
   // One plural form each, for the row's text and its hover title alike.

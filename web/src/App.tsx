@@ -14,7 +14,7 @@ import { useLiveLocation } from '@/lib/live-location';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
-import { requestClioMenu } from '@/lib/clio-menu-request';
+import { openMachinesMenu, requestClioMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { DesktopTitleBar } from '@/components/clio/desktop-title-bar';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -28,6 +28,7 @@ import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
+import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
@@ -73,9 +74,6 @@ const WorkspacePage = lazyRoute('workspace', (module) => module.WorkspacePage);
 const NewConversationPage = lazyRoute('newConversation', (module) => module.NewConversationPage);
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
-const ConnectionDialog = lazy(() =>
-  loadRouteChunk('connection').then((module) => ({ default: module.ConnectionDialog })),
-);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
@@ -203,6 +201,7 @@ export default function App() {
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">
         <SandboxInactiveBanner />
+        <DefaultAgentsBanner />
         <div className="min-h-0 flex-1">
           <Suspense fallback={<RouteFallback />}>
             <BackgroundRoutes location={routesLocation}>
@@ -232,11 +231,10 @@ export default function App() {
         </Suspense>
       ) : null}
       {connectOverPage ? (
-        <Suspense fallback={null}>
-          <ConnectionDialog
-            background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
-          />
-        </Suspense>
+        <ConnectOverPage
+          background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
+          mode={new URLSearchParams(location.search).get('mode')}
+        />
       ) : null}
       <Toaster />
       {credentialsReady && routesLocation.pathname !== '/' ? <ConnectionAnnouncer /> : null}
@@ -257,4 +255,23 @@ export default function App() {
       </Suspense>
     </div>
   );
+}
+
+/**
+ * An in-app way to connect (`/?intent=connect`) opens the machines menu's
+ * connect view over the page it came from, then the address returns to that page.
+ */
+function ConnectOverPage({ background, mode }: { background: string; mode: string | null }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const detail =
+      mode === 'address'
+        ? ({ view: 'connect', reach: 'direct', install: false } as const)
+        : mode === 'deploy'
+          ? ({ view: 'connect', reach: 'ssh', install: true } as const)
+          : ({ view: 'list' } as const);
+    openMachinesMenu(detail);
+    void navigate(background, { replace: true });
+  }, [background, mode, navigate]);
+  return null;
 }

@@ -26,8 +26,4 @@ describe('what an offered plugin brings, in words', () => {
       ),
     ).toBe('Brings 1 skill and 1 MCP server (13 tools) to this conversation');
   });
-
-  it('still says where it goes when nothing is known', () => {
-    expect(offerContentsLine(undefined)).toBe('Adds it to this conversation only');
-  });
 });

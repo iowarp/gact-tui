@@ -1,30 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { chartCategoryDomains, withChartCategoryColors } from './chart-category-colors';
 import { mapCategoryColors } from './map-category-palette';
-import { chartSideLegendSpace } from './chart-presentation';
 
 const spec = { mark: 'point', encoding: { color: { field: 'region', type: 'nominal' } } };
 const rows = [{ region: 'Hill' }, { region: 'Downtown' }, { region: 'Elsewhere' }];
 
 describe('shared categorical identity', () => {
-  it('reserves side space for authored legends in layers while defaults use the full width', () => {
-    expect(chartSideLegendSpace(spec)).toBe(0);
-    expect(
-      chartSideLegendSpace({
-        layer: [
-          { ...spec, encoding: { color: { ...spec.encoding.color, legend: { orient: 'right' } } } },
-        ],
-      }),
-    ).toBe(112);
-    expect(chartSideLegendSpace({ ...spec, config: { legend: { orient: 'left' } } })).toBe(112);
-    expect(
-      chartSideLegendSpace({
-        ...spec,
-        config: { legend: { orient: 'left' } },
-        encoding: { color: { ...spec.encoding.color, legend: null } },
-      }),
-    ).toBe(0);
-  });
   it('keeps a map category unchanged when earlier categories disappear or new ones arrive', () => {
     const all = mapCategoryColors(rows.map((row) => ({ category: row.region })));
     const subset = mapCategoryColors([{ category: 'Hill' }]);

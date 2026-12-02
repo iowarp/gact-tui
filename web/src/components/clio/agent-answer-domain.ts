@@ -176,8 +176,7 @@ function withoutRefusal(tool: ToolInvocation): ToolInvocation {
 
 function refusalBlock(block: ToolPresentationBlock): boolean {
   return (
-    (block.severity === 'error' || block.severity === 'warning') &&
-    REFUSAL.test(block.text ?? '')
+    (block.severity === 'error' || block.severity === 'warning') && REFUSAL.test(block.text ?? '')
   );
 }
 
@@ -241,6 +240,27 @@ export function splitWaitingQuestion(
 }
 
 /**
+ * The questions a call asked that read as their own "Asked a question" row under
+ * it: everything but the one waiting on the person, a connector setup, a pick
+ * between drafts and a plan exit. An ask_user call is its own Ask row instead.
+ */
+export function askedQuestionsForTool(
+  interactions: readonly PendingInteraction[] | undefined,
+  tool: ToolInvocation,
+): PendingInteraction[] {
+  if (tool.name === 'ask_user') return [];
+  return splitWaitingQuestion(
+    questionInteractionsForTool(interactions, tool.id),
+    tool.name,
+  ).rest.filter(
+    (interaction) =>
+      interaction.kind !== 'connector_setup' &&
+      !isVariantPickInteraction(interaction) &&
+      interaction.source.tool_name !== 'plan_exit',
+  );
+}
+
+/**
  * The call is paused on the person: the server holds it `pending`, or an approval
  * or question linked to it is still open. An async ask_user has already
  * `succeeded` with a task handle while its question waits, so the link decides.
@@ -272,7 +292,7 @@ export function questionInteractionRequestLabel(interaction: PendingInteraction)
             : t`Information request`;
   const index = interaction.payload?.request_index;
   const count = interaction.payload?.request_count;
-  return index && count ? `${kind} ${index} of ${count}` : kind;
+  return index && count ? t`${kind} ${index} of ${count}` : kind;
 }
 
 function compareQuestionInteractions(left: PendingInteraction, right: PendingInteraction): number {

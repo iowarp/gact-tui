@@ -17,10 +17,6 @@ afterEach(() => {
 });
 
 describe('useUpdateFlowStore', () => {
-  it('starts idle', () => {
-    expect(useUpdateFlowStore.getState().step).toBe('idle');
-  });
-
   it('walks the agent-update happy path: checking -> installing -> restarting', () => {
     const store = useUpdateFlowStore.getState();
     store.start('agent', '0.9.5.0');

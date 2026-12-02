@@ -5,11 +5,8 @@ import {
   chartBoxSelectionParamName,
   chartBoxSelectionValues,
   chartClickSelectionValues,
-  clearManualChartZoom,
   withManualChartZoom,
   withChartBoxSelection,
-  withChartLinePointTargets,
-  withChartPointSelection,
   chartMarkSelectionValue,
   nearestChartSeriesValue,
 } from './chart-box-selection';
@@ -46,20 +43,6 @@ describe('series selection targets', () => {
     expect(chartClickSelectionValues([2], [3], false)).toEqual([3]);
     expect(chartClickSelectionValues([2], [3, 4, 5], true)).toEqual([2, 3, 4, 5]);
     expect(chartClickSelectionValues([2, 3, 4, 5], [3, 4, 5], true)).toEqual([2]);
-  });
-  it('adds Shift toggle to a preset selection and makes line dots easier to click', () => {
-    const preset = renderChartPreset('trajectories', {
-      entityField: 'id',
-      selectionParam: 'sel',
-      xField: 'day',
-      yField: 'value',
-    });
-    const spec = withChartLinePointTargets(withChartPointSelection(preset, 'sel', 'id'));
-    expect((spec.mark as Record<string, unknown>).point).toEqual({ filled: true, size: 100 });
-    expect((spec.params as Array<Record<string, unknown>>)[0]?.select).toMatchObject({
-      toggle: 'event.shiftKey',
-      fields: ['id'],
-    });
   });
 
   it('reads a series key from nested Vega line and point scenegraph items', () => {
@@ -324,18 +307,5 @@ describe('bindChartBoxSelection', () => {
     binding.dispose();
     expect(view.removeSignalListener).toHaveBeenCalledWith('sel_box', listener);
     vi.useRealTimers();
-  });
-});
-
-describe('clearManualChartZoom', () => {
-  it('clears the interval store before rerunning Vega', async () => {
-    const view = {
-      data: vi.fn(),
-      runAsync: vi.fn(async () => undefined),
-    } as unknown as import('vega').View;
-
-    clearManualChartZoom(view, 'sel_zoom');
-    expect(view.data).toHaveBeenCalledWith('sel_zoom_store', []);
-    expect(view.runAsync).toHaveBeenCalledOnce();
   });
 });

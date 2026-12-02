@@ -1,7 +1,7 @@
 /*
  * Theme values. This is the one place that names a color, a font stack or a
  * radius; every component reads these tokens. Each theme block defines the
- * whole contract in `contract.ts` (checked by `contract.test.ts`).
+ * whole contract in `contract.ts`.
  *
  * <html> carries `data-theme` with the resolved theme id and, for a dark
  * variant, the `dark` class that Tailwind's `dark:` variant keys on. Light is

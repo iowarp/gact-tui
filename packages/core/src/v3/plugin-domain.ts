@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { connectorCheckFields } from './connector-domain.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 
 /**
@@ -53,6 +54,7 @@ export const pluginConnectorSchema = z
       .int()
       .nullish()
       .transform((value) => value ?? null),
+    ...connectorCheckFields,
   })
   .passthrough();
 
@@ -124,6 +126,14 @@ export const pluginCatalogSchema = z.object({
 });
 
 export type PluginCatalog = z.infer<typeof pluginCatalogSchema>;
+
+/** One more boot install of the default marketplace: `ready`, or the same error the catalog carries. */
+export const defaultMarketplaceRetrySchema = z.object({
+  ready: z.boolean(),
+  default_marketplace_error: marketplaceErrorSchema.nullish().transform((value) => value ?? null),
+});
+
+export type DefaultMarketplaceRetry = z.infer<typeof defaultMarketplaceRetrySchema>;
 
 /** An installed marketplace: a source of plugins and agents, trusted or awaiting trust. */
 export const pluginMarketplaceSchema = z.object({

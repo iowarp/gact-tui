@@ -1,10 +1,9 @@
-import { useId, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
-import { Textarea } from '@/components/ui/textarea';
-import { EditIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { AskButton, AskSection } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';
+import { AskComment } from './ask-comment';
 import { respondFromControl } from './interaction-control';
 import { MenuRow } from './primitives/menu-row';
 import { SplitButton } from './primitives/split-button';
@@ -39,6 +38,9 @@ export interface ApprovalDecisionProps {
   disabled?: boolean;
   /** The bar's name for a screen reader. */
   label: string;
+  /** The comment, when the ask keeps it in its draft so it survives paging. */
+  comment?: string;
+  onCommentChange?: (comment: string) => void;
 }
 
 /**
@@ -57,11 +59,12 @@ export function ApprovalDecision({
   context,
   disabled,
   label,
+  comment: controlledComment,
+  onCommentChange,
 }: ApprovalDecisionProps) {
-  const fieldId = useId();
-  const [commenting, setCommenting] = useState(false);
-  const [comment, setComment] = useState('');
-  const fieldRef = useRef<HTMLTextAreaElement>(null);
+  const [ownComment, setOwnComment] = useState('');
+  const comment = controlledComment ?? ownComment;
+  const setComment = onCommentChange ?? setOwnComment;
   const note = comment.trim();
   const [face, ...wider] = scopes;
   const approve = (scope: ApprovalScope) =>
@@ -81,41 +84,7 @@ export function ApprovalDecision({
         </AskSection>
       ) : null}
       {context}
-      <AskSection className="mt-2 shrink-0 text-meta" data-slot="approval-comment">
-        {commenting ? (
-          <Textarea
-            aria-label={t`Comment`}
-            className="min-h-14 resize-y text-menu"
-            disabled={disabled}
-            id={fieldId}
-            onChange={(event) => setComment(event.target.value)}
-            // Esc in an empty field closes it; it never declines from inside a sentence.
-            onKeyDown={(event) => {
-              if (event.key !== 'Escape') return;
-              event.stopPropagation();
-              if (!comment) setCommenting(false);
-            }}
-            placeholder={t`A note for the agent. Declining sends it as the reason.`}
-            ref={fieldRef}
-            value={comment}
-          />
-        ) : (
-          <button
-            aria-controls={fieldId}
-            aria-expanded={false}
-            className="inline-flex items-center gap-1.5 rounded-sm font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
-            disabled={disabled}
-            onClick={() => {
-              setCommenting(true);
-              requestAnimationFrame(() => fieldRef.current?.focus());
-            }}
-            type="button"
-          >
-            <EditIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            {t`Add a comment`}
-          </button>
-        )}
-      </AskSection>
+      <AskComment disabled={disabled} onValueChange={setComment} value={comment} />
       <AskSection
         aria-label={label}
         className={cn(

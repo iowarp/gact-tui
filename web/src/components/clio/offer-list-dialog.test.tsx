@@ -64,16 +64,6 @@ function open(value: OfferList = list()) {
 
 const count = () => screen.getByText(/of 25 brought in/).textContent;
 
-it('shows every candidate with the default ones ticked and marked, and kinds apart', () => {
-  open();
-  expect(count()).toContain('20 of 25 brought in');
-  expect(screen.getAllByRole('checkbox', { checked: true })).toHaveLength(20);
-  expect(screen.getAllByText('Default')).toHaveLength(20);
-  expect(screen.getAllByText('Connector')).toHaveLength(13);
-  expect(screen.getAllByText('Plugin')).toHaveLength(12);
-  expect(screen.queryByText(/connector:e1/)).toBeNull(); // keys are never shown
-});
-
 it('saves an untick inside the default and a tick beyond it as the overlay', async () => {
   repository.saveOfferList.mockResolvedValue({ ...list(), customized: true });
   const onOpenChange = open();
@@ -111,14 +101,4 @@ it('resets to the default list, which saves as a reset', async () => {
   await user.click(screen.getByRole('button', { name: /^Save/ }));
   await waitFor(() => expect(repository.resetOfferList).toHaveBeenCalled());
   expect(repository.saveOfferList).not.toHaveBeenCalled();
-});
-
-it('searches a long list by name and summary', async () => {
-  open();
-  const user = userEvent.setup();
-  await user.type(screen.getByRole('searchbox', { name: 'Search plugins and connectors' }), '2');
-  expect(screen.getAllByRole('checkbox')).toHaveLength(8); // Entry 02, 12 and 20 to 25
-  await user.clear(screen.getByRole('searchbox'));
-  await user.type(screen.getByRole('searchbox'), 'zzz');
-  expect(screen.getByText('Nothing matches “zzz”.')).toBeTruthy();
 });

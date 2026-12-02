@@ -167,8 +167,18 @@ function PickerList({
   );
   // The limit trims only the unsearched list; a search always shows every match.
   const limited = !query.trim() && !expanded && props.limit && found.length > props.limit;
-  const shown = limited ? found.slice(0, props.limit) : found;
-  const hidden = limited ? found.slice(props.limit) : [];
+  // A chosen item past the limit stays in view, in the last visible place.
+  const chosen = limited
+    ? found.findIndex((item) => item.value === props.value) >= props.limit!
+      ? found.find((item) => item.value === props.value)
+      : undefined
+    : undefined;
+  const shown = limited
+    ? chosen
+      ? [...found.slice(0, props.limit! - 1), chosen]
+      : found.slice(0, props.limit)
+    : found;
+  const hidden = limited ? found.filter((item) => !shown.includes(item)) : [];
   const focusValue = shown.some((item) => item.value === props.value)
     ? props.value
     : shown[0]?.value;

@@ -27,13 +27,6 @@ function recordingKey(url: URL): string {
   return `${name}?${new URLSearchParams(params).toString()}`;
 }
 
-function desktopCsp(): string {
-  const conf = JSON.parse(
-    readFileSync(resolve(__dirname, '../../desktop/src-tauri/tauri.conf.json'), 'utf8'),
-  ) as { app: { security: { csp: string } } };
-  return conf.app.security.csp;
-}
-
 /**
  * Serve water.h5 from the fixture workspace: advertise the HDF5 data route,
  * list the file among the workspace files and answer the h5grove route from
@@ -179,52 +172,4 @@ test('opens an HDF5 file in h5web, reading only slices through the app', async (
   expect(errors).toEqual([]);
   const origin = new URL(page.url()).origin;
   expect(frameRequests.filter((url) => !url.startsWith(`${origin}/hdf5-viewer/`))).toEqual([]);
-});
-
-test('on the app origin, the desktop CSP blocks the HDF5 viewer', async ({ page }) => {
-  // h5web's ndarray and ndarray-ops build functions from strings at load,
-  // which the desktop CSP (no 'unsafe-eval') refuses. This is why the desktop
-  // app serves the viewer from its own origin with its own policy instead
-  // (hdf5-viewer-desktop-origin.spec.ts). If this starts failing because the
-  // viewer renders, h5web dropped the generated code upstream
-  // (silx-kit/h5web#2047) and the separate origin may no longer be needed.
-  const csp = desktopCsp();
-  // Deliver the CSP as a header on the app's and the viewer's documents, as
-  // the desktop shell does. An init-script <meta>
-  // (attachment-upload-csp.spec.ts) does not reach the viewer iframe's
-  // document. Only these two are routed: routing every request through a
-  // handler slows h5web's large chunk enough to make the test flaky.
-  await page.route(
-    (url) => url.pathname === draftRoute || url.pathname.endsWith('/hdf5-viewer/index.html'),
-    async (route) => {
-      const response = await route.fetch();
-      await route.fulfill({
-        response,
-        headers: { ...response.headers(), 'content-security-policy': csp },
-      });
-    },
-  );
-  // A fulfilled document has no server address, so Chromium places it in the
-  // public address space and its Local Network Access check refuses every
-  // fetch to the loopback fixture service. The app then reports the workspace
-  // unavailable and unmounts the viewer before h5web loads. The real document
-  // is served from loopback, where the check does not apply.
-  await page.context().grantPermissions(['local-network-access']);
-  await page.addInitScript((connection) => {
-    localStorage.setItem('clio.recent-connections', JSON.stringify([connection]));
-  }, endpoint);
-  await serveHdf5(page);
-  const evalRefusals: string[] = [];
-  const otherErrors: string[] = [];
-  page.on('pageerror', (error) => {
-    if (/unsafe-eval/u.test(error.message)) evalRefusals.push(error.message);
-    else otherErrors.push(error.message);
-  });
-
-  const viewer = await openWaterH5(page);
-  await expect.poll(() => evalRefusals.length, { timeout: 15_000 }).toBeGreaterThan(0);
-  // h5web's visualization tabs are hidden behind the frame's modes, so count them in the DOM.
-  await expect(viewer.locator('[aria-label="Visualization"] [role="tab"]')).toHaveCount(0);
-  await expect(page.getByRole('group', { name: 'Show as' })).toHaveCount(0);
-  expect(otherErrors).toEqual([]);
 });

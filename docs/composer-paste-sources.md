@@ -20,10 +20,6 @@ an accepted message retains its source.
 
 ## Verification
 
-`composer-paste.test.tsx` covers the threshold boundary, disabled conversion, disabled
-attachments, unique file names, preview, exact content, failed sending, retry and removal.
-Preference and General settings tests cover persistence and the off value.
-
 `web/tests/review/paste-source.spec.ts` exercises the production composer, session mutation
 hook, Sources browser and resource viewer against a real private CLIO server. It checks
 stored bytes and hash, the materialized workspace copy, one queued source reference,

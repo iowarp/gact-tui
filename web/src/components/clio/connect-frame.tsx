@@ -1,6 +1,5 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { CheckIcon, LockIcon, TriangleAlertIcon } from 'lucide-react';
-import { Dialog as DialogPrimitive } from 'radix-ui';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { Input } from '@/components/ui/input';
 import { CloseIcon } from '@/lib/icon-vocabulary';
@@ -8,10 +7,8 @@ import { cn } from '@/lib/utils';
 import { t } from '@lingui/core/macro';
 
 /**
- * The connect dialog frame: header, body and footer. On a page (first run) it is
- * 460 px, drawn in place without a scrim; over the app (`dialog`) it fills the
- * modal (36% of the window, 340 to 640 px). Below 600 px it is a bottom sheet
- * with a grab handle, or the full window with `narrow="window"`.
+ * The connect page's frame (first run, nothing behind it): header, body and
+ * footer, 460 px, drawn in place without a scrim.
  */
 export function ConnectFrame({
   icon,
@@ -21,8 +18,6 @@ export function ConnectFrame({
   children,
   footer,
   className,
-  dialog = false,
-  narrow = 'sheet',
 }: {
   icon: ReactNode;
   title: string;
@@ -32,12 +27,7 @@ export function ConnectFrame({
   children: ReactNode;
   footer?: ReactNode;
   className?: string;
-  /** Rendered inside a modal dialog, which this frame's title names. */
-  dialog?: boolean;
-  /** As a dialog under 600 px: a bottom `sheet`, or the full `window` (no handle, footer at the bottom). */
-  narrow?: 'sheet' | 'window';
 }) {
-  const fullWindow = dialog && narrow === 'window';
   const heading = (
     <h1
       className="min-w-0 flex-1 truncate text-[0.875rem] font-semibold text-foreground"
@@ -51,18 +41,10 @@ export function ConnectFrame({
       aria-labelledby="connect-frame-title"
       className={cn(
         'w-[460px] max-w-full rounded-[12px] border border-border bg-popover text-menu text-popover-foreground shadow-[0_20px_60px_color-mix(in_oklab,var(--shadow-color)_50%,transparent)]',
-        fullWindow &&
-          'max-[599px]:flex max-[599px]:min-h-0 max-[599px]:flex-1 max-[599px]:flex-col max-[599px]:rounded-none max-[599px]:border-0 max-[599px]:shadow-none',
         className,
       )}
       data-frame="connect"
     >
-      {dialog && !fullWindow ? (
-        <span
-          aria-hidden="true"
-          className="mx-auto mt-2 hidden h-1 w-9 rounded-full bg-border max-[599px]:block"
-        />
-      ) : null}
       <header className="flex h-12 min-w-0 shrink-0 items-center gap-2.5 pr-2.5 pl-4">
         <span
           aria-hidden="true"
@@ -70,17 +52,12 @@ export function ConnectFrame({
         >
           {icon}
         </span>
-        {dialog ? <DialogPrimitive.Title asChild>{heading}</DialogPrimitive.Title> : heading}
+        {heading}
         {onClose ? (
           <IconButton icon={<CloseIcon />} label={closeLabel} onClick={onClose} type="button" />
         ) : null}
       </header>
-      <div
-        className={cn(
-          'flex min-w-0 flex-col gap-[13px] px-4 pb-3.5',
-          fullWindow && 'max-[599px]:flex-1',
-        )}
-      >
+      <div className="flex min-w-0 flex-col gap-[13px] px-4 pb-3.5">
         {children}
       </div>
       {footer ? (

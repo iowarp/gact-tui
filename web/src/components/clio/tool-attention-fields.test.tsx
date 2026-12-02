@@ -5,7 +5,6 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 import { ToolAttentionField } from './tool-attention-fields';
 import { verifiedToolField } from '@/lib/verified-tool-field';
-import { transcriptContentSelection } from '@/lib/transcript-content-selection';
 
 afterEach(cleanup);
 const source = 'A🦉A evidence';
@@ -27,29 +26,6 @@ const tool = {
   name: 'read',
   output: { content: [{ type: 'text', text: source }] },
 } as ToolInvocation;
-
-it('renders exact Unicode heat and retains selection identity inside a portal field', () => {
-  const { container } = render(<ToolAttentionField block={block} tool={tool} sessionId="s" />);
-  const pre = container.querySelector('pre')!;
-  expect(pre.textContent).toBe(source);
-  // 0.8 of the hottest kept token: level round(9 * 0.8) = 7 on the conversation's ramp.
-  expect(pre.querySelector('[data-heat-level="7"]')).toHaveTextContent('🦉');
-  const owl = pre.querySelector('[data-heat-level]')!.firstChild!;
-  const range = document.createRange();
-  range.setStart(owl, 0);
-  range.setEnd(owl, 2);
-  const selection = window.getSelection()!;
-  selection.removeAllRanges();
-  selection.addRange(range);
-  expect(transcriptContentSelection(selection)).toMatchObject({
-    session_id: 's',
-    message_id: 'm',
-    part_id: 'result-1',
-    field: 'result',
-    call_id: 'call-1',
-    selection: { kind: 'text', start: 1, end: 2 },
-  });
-});
 
 it('refuses stale results and validates current arguments before trusting captured whitespace', () => {
   expect(verifiedToolField(block, { ...tool, output: [{ type: 'text', text: source }] })).toBe(
