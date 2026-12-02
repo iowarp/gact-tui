@@ -1,5 +1,5 @@
 /**
- * Browser review of the bell and the agent line when a desktop update check
+ * Browser review of the bell when a desktop update check
  * cannot finish. Real components, simulated native metadata; no software is
  * installed.
  *
@@ -14,7 +14,6 @@ import { useEffect } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import { ForcedTheme } from '../../src/theme/forced-theme';
 import { ClioAttentionCenter } from '../../src/components/clio/attention-center';
-import { NavigationAgentMenu } from '../../src/components/clio/navigation-agent-menu';
 import { ArchiveConnectionProvider } from '../../src/providers/connection-provider';
 import { NotificationPreferencesProvider } from '../../src/providers/notification-preferences-provider';
 import { SidebarProvider } from '../../src/components/ui/sidebar';
@@ -135,15 +134,6 @@ function Review() {
                       update metadata; nothing is installed.
                     </p>
                     <div className="flex w-[280px] items-center gap-2" data-testid="header">
-                      <div className="min-w-0 flex-1">
-                        <NavigationAgentMenu
-                          connectionAvailabilities={{}}
-                          connections={[]}
-                          currentPath="/"
-                          endpoint="http://127.0.0.1:17800"
-                          onConnect={() => undefined}
-                        />
-                      </div>
                       <ClioAttentionCenter activeSessionId="" attentions={{}} sessions={[]} />
                     </div>
                   </main>

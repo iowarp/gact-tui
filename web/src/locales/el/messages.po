@@ -1295,10 +1295,6 @@ msgstr "Ο {agent} κατεβάζει και προετοιμάζει {thing}. �
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "Η εγκατάσταση του {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση."
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "{agent} has no Compute page yet"
-msgstr "Το {agent} δεν έχει ακόμη σελίδα Υπολογιστών"
-
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "Το {agent} δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο."
@@ -1366,6 +1362,10 @@ msgstr "Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use this account for delegated work"
 msgstr "Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό για ανατεθειμένη εργασία"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} needs Relay to reach compute"
+msgstr "Το {agent} χρειάζεται το Relay για πρόσβαση σε υπολογιστικούς πόρους"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} needs your answer to continue."
@@ -3283,6 +3283,10 @@ msgstr "{name}: {when}"
 msgid "{name}: running"
 msgstr "{name}: σε εκτέλεση"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{name}. Check again"
+msgstr "{name}. Νέος έλεγχος"
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr "Ενεργό: {names}"
@@ -3298,10 +3302,6 @@ msgstr "{opened} Άνοιξε ένα τοπικό αντίγραφο· οι επ
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened} Οι σταθερές αποθηκεύσεις γίνονται αμετάβλητες αναθεωρήσεις."
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "{organisation}, {adapter}"
-msgstr "{organisation}, {adapter}"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
@@ -4955,6 +4955,10 @@ msgstr "Μια URL αποθετηρίου ή ένας φάκελος στον κ
 msgid "A restart keeps the steps that finished."
 msgstr "Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "A saved SSH host or your own endpoint"
+msgstr "Ένας αποθηκευμένος κεντρικός υπολογιστής SSH ή δικό σας endpoint"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
 msgstr "Ένα σενάριο"
@@ -5931,10 +5935,6 @@ msgstr "Προστέθηκε το πρόσθετο {target}, όπως ζήτησ
 msgid "Added:"
 msgstr "Προστέθηκαν:"
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Adding {site}"
-msgstr "Προσθήκη {site}"
-
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Adding {step}"
 msgstr "Προσθήκη του {step}"
@@ -6751,6 +6751,10 @@ msgstr "Άλλος βοηθός"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "Υπερισχύει άλλο αρχείο εντολής με το ίδιο όνομα."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Another computer or address"
+msgstr "Άλλος υπολογιστής ή διεύθυνση"
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
@@ -9330,10 +9334,6 @@ msgstr "Έλεγχος {label}"
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Check {label} status"
 msgstr "Έλεγχος κατάστασης {label}"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Check {name} for queues and accounts"
-msgstr "Έλεγχος ουρών και λογαριασμών στο {name}"
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
@@ -12874,6 +12874,10 @@ msgstr "Δεν ήταν δυνατή η εμπιστοσύνη στην πηγή
 msgid "Could not update the provider client."
 msgstr "Δεν ήταν δυνατή η ενημέρωση του πελάτη του παρόχου."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't check {site}"
+msgstr "Δεν ήταν δυνατός ο έλεγχος του {site}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "couldn't check for updates"
 msgstr "δεν ήταν δυνατός ο έλεγχος ενημερώσεων"
@@ -12964,6 +12968,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση"
 msgid "Couldn't read its lineage"
 msgstr "Δεν ήταν δυνατή η ανάγνωση της γενεαλογίας του"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't read what {agent} can reach"
+msgstr "Δεν ήταν δυνατή η ανάγνωση των πόρων στους οποίους έχει πρόσβαση το {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Couldn't remove {where}"
 msgstr "Δεν ήταν δυνατή η αφαίρεση του {where}"
@@ -12979,6 +12987,10 @@ msgstr "Δεν ήταν δυνατή η αποστολή της απάντησή
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
 msgstr "Δεν ήταν δυνατή η αποσύνδεση. Δοκιμάστε ξανά."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't start adding compute"
+msgstr "Δεν ήταν δυνατή η έναρξη προσθήκης υπολογιστών"
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
@@ -15581,10 +15593,6 @@ msgstr "Κάθε Παρασκευή"
 msgid "Every key, grouped by where it works."
 msgstr "Όλα τα πλήκτρα, ομαδοποιημένα ανάλογα με το πού λειτουργούν."
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Every known site is already added."
-msgstr "Όλες οι γνωστές τοποθεσίες έχουν ήδη προστεθεί."
-
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr "Κάθε Δευτέρα"
@@ -15596,6 +15604,10 @@ msgstr "Τα τρίγωνα όλων των τμημάτων, για slicer"
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Saturday"
 msgstr "Κάθε Σάββατο"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Every site Relay offers is already added"
+msgstr "Όλες οι τοποθεσίες του Relay έχουν ήδη προστεθεί"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Every source that is on is searched together, so there is no order to set."
@@ -19199,6 +19211,10 @@ msgstr "Η εγκατάσταση προετοιμάζει το καρφιτσω
 msgid "Install prepares the runtime without loading a model. Start loads the selected model."
 msgstr "Η εγκατάσταση προετοιμάζει το περιβάλλον εκτέλεσης χωρίς να φορτώσει μοντέλο. Η εκκίνηση φορτώνει το επιλεγμένο μοντέλο."
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Install Relay"
+msgstr "Εγκατάσταση Relay"
+
 #: src/components/clio/managed-services.tsx
 msgid "Install service"
 msgstr "Εγκατάσταση υπηρεσίας"
@@ -20083,10 +20099,6 @@ msgstr "Γράφοι γνώσης από συνδεδεμένες σημειώσ
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Knowledge source"
 msgstr "Πηγή γνώσης"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Known sites"
-msgstr "Γνωστές τοποθεσίες"
 
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
@@ -23480,10 +23492,6 @@ msgstr "Δεν υπάρχουν εγκατεστημένοι πράκτορες.
 msgid "No agents of your own yet."
 msgstr "Δεν έχετε ακόμη δικούς σας πράκτορες."
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "No allocation"
-msgstr "Χωρίς κατανομή"
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "No answer at this address"
 msgstr "Καμία απάντηση σε αυτή τη διεύθυνση"
@@ -26376,6 +26384,7 @@ msgid "Opening {label}"
 msgstr "Άνοιγμα {label}"
 
 #: src/components/clio/cad-file-view.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/resource-viewers.tsx
 msgid "Opening {name}"
 msgstr "Άνοιγμα {name}"
@@ -29218,6 +29227,7 @@ msgstr "Ανάγνωση των δυνατοτήτων αυτού του υπο�
 msgid "Reading usage…"
 msgstr "Ανάγνωση χρήσης…"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Reading…"
@@ -29939,6 +29949,14 @@ msgstr "Σχετική με το αποθετήριο"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Relative to workspace"
 msgstr "Σχετική με τον χώρο εργασίας"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay can't check {site}"
+msgstr "Το Relay δεν μπορεί να ελέγξει το {site}"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay isn't installed on {where}"
+msgstr "Το Relay δεν είναι εγκατεστημένο στο {where}"
 
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
@@ -32419,10 +32437,6 @@ msgstr "Αποθήκευση του πρόχειρου για αργότερα"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
 msgstr "Αποθηκεύστε αυτή τη νέα προτροπή πριν την αποδώσετε με το ζωντανό πλαίσιο"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Save to {agent}'s compute"
-msgstr "Αποθήκευση στους υπολογιστές του {agent}"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Save to private marketplace"
@@ -34986,10 +35000,6 @@ msgstr "Σύνδεση στο Obsidian"
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Συνδεθείτε στις υπηρεσίες που απαιτούν λογαριασμό και, στη συνέχεια, συνδέστε τα δεδομένα τους σε έναν χώρο εργασίας ή δημιουργήστε ένα νέο θησαυροφυλάκιο γνώσης. Οι λογαριασμοί είναι κοινόχρηστοι μεταξύ των χώρων εργασίας αυτής της υπηρεσίας. Η σύνδεση δεν επισυνάπτει δεδομένα ούτε παραχωρεί σε πράκτορα πρόσβαση σε σύνολο δεδομένων. Διαχειριστείτε τις επισυναπτόμενες πηγές στην προβολή Αρχεία του χώρου εργασίας."
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in to TACC"
-msgstr "Σύνδεση στο TACC"
-
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
 msgid "Sign in to your ALCF account again."
@@ -34998,10 +35008,6 @@ msgstr "Συνδεθείτε ξανά στον λογαριασμό σας ALCF.
 #: src/components/clio/github-source-auth.tsx
 msgid "Sign in with GitHub"
 msgstr "Σύνδεση με GitHub"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in with Globus"
-msgstr "Σύνδεση με Globus"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
@@ -35172,6 +35178,10 @@ msgstr "Ιστότοπος: {host}"
 #: src/widget-gallery.tsx
 msgid "Sites"
 msgstr "Τοποθεσίες"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sites Relay offers"
+msgstr "Τοποθεσίες του Relay"
 
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
@@ -35671,10 +35681,6 @@ msgstr "Κωδικός πρόσβασης SSH"
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH private key file"
 msgstr "Αρχείο ιδιωτικού κλειδιού SSH"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "SSH profile deltaai"
-msgstr "Προφίλ SSH deltaai"
 
 #: src/tauri/ssh-profiles.ts
 msgid "SSH profiles can be saved only in {product}."
@@ -36844,7 +36850,15 @@ msgstr "Εναλλαγή σε {name}"
 msgid "Switch to {where}"
 msgstr "Εναλλαγή στο {where}"
 
-#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to add compute"
+msgstr "Μεταβείτε στο {where} για προσθήκη υπολογιστών"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to install it"
+msgstr "Μεταβείτε στο {where} για να το εγκαταστήσετε"
+
+#: src/components/clio/machines/machine-compute.tsx
 msgid "Switch to {where} to open its Compute page"
 msgstr "Κάντε εναλλαγή στο {where} για να ανοίξετε τη σελίδα Υπολογιστών του"
 
@@ -36979,10 +36993,6 @@ msgstr "Πίνακας"
 #: src/components/clio/data-table-request-state.tsx
 msgid "Table unavailable"
 msgstr "Ο πίνακας δεν είναι διαθέσιμος"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "TACC sign-in"
-msgstr "Σύνδεση TACC"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tag"
@@ -37665,6 +37675,15 @@ msgstr "Το πλήρες αποτέλεσμα που επιστράφηκε δ�
 #: src/lib/session-export/archive-timeline.tsx
 msgid "The complete saved output is unavailable. The recorded excerpt is retained."
 msgstr "Η πλήρης αποθηκευμένη έξοδος δεν είναι διαθέσιμη. Το καταγεγραμμένο απόσπασμα διατηρείται."
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page asks how to connect, tests it and saves it."
+msgstr "Η σελίδα Υπολογιστών ρωτά πώς θα γίνει η σύνδεση, τη δοκιμάζει και την αποθηκεύει."
+
+#: src/components/clio/machines/machine-compute-surface.ts
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page isn't available"
+msgstr "Η σελίδα Υπολογιστών δεν είναι διαθέσιμη"
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 #: src/components/clio/sftp-source-login.tsx
@@ -41373,6 +41392,7 @@ msgid "unavailable"
 msgstr "μη διαθέσιμο"
 
 #: src/components/clio/composer-command-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-app-surface.tsx
 #: src/components/clio/model-picker-model.ts
@@ -41644,6 +41664,7 @@ msgstr "Άγνωστο σύστημα"
 msgid "Unknown type"
 msgstr "Άγνωστος τύπος"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Unknown while not connected"
 msgstr "Άγνωστο όσο δεν είναι συνδεδεμένο"
@@ -41700,7 +41721,6 @@ msgstr "Ξεκαρφίτσωμα {title}"
 msgid "Unpriced (no price stated)"
 msgstr "Χωρίς τιμή (δεν αναφέρεται τιμή)"
 
-#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Μη προσβάσιμο"
@@ -43099,10 +43119,6 @@ msgstr "σε αναμονή για εσάς"
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "Σας περιμένει"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Waiting for you in the browser"
-msgstr "Αναμονή για εσάς στο πρόγραμμα περιήγησης"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "Waiting for you to approve on GitHub…"

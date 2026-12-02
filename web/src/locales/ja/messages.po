@@ -1295,10 +1295,6 @@ msgstr "{agent}が{thing}をダウンロードして準備します。数分か�
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agent}のインストールは完了しましたが、インストールされたサービスが見つからず開始できませんでした。アプリを開き直してインストールを修復してください。"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "{agent} has no Compute page yet"
-msgstr "{agent} にはまだ計算資源ページがありません"
-
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "{agent}には、このファイルを作成したものの記録がありません。"
@@ -1366,6 +1362,10 @@ msgstr "{agent}はこのアカウントを使用できます"
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use this account for delegated work"
 msgstr "{agent}は委任された作業にこのアカウントを使用できます"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{agent} needs Relay to reach compute"
+msgstr "{agent} が計算資源を使うには Relay が必要です"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} needs your answer to continue."
@@ -3283,6 +3283,10 @@ msgstr "{name}: {when}"
 msgid "{name}: running"
 msgstr "{name}：実行中"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "{name}. Check again"
+msgstr "{name}。もう一度確認"
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr "{names} を有効にしました"
@@ -3298,10 +3302,6 @@ msgstr "{opened}デスクトップのコピーを開きました。編集はこ�
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Stable saves become immutable revisions."
 msgstr "{opened}安定した保存は変更不可のリビジョンになります。"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "{organisation}, {adapter}"
-msgstr "{organisation}、{adapter}"
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
@@ -4955,6 +4955,10 @@ msgstr "リポジトリのURL、またはエージェントホスト上のフォ
 msgid "A restart keeps the steps that finished."
 msgstr "再開しても、完了したステップは保持されます。"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "A saved SSH host or your own endpoint"
+msgstr "保存済みの SSH ホスト、または独自のエンドポイント"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
 msgstr "スクリプト"
@@ -5931,10 +5935,6 @@ msgstr "依頼どおりプラグイン {target} を追加しました"
 msgid "Added:"
 msgstr "追加："
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Adding {site}"
-msgstr "{site} を追加中"
-
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Adding {step}"
 msgstr "{step}を追加中"
@@ -6751,6 +6751,10 @@ msgstr "別のアシスタント"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "同じ名前の別のコマンドファイルが優先されます。"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Another computer or address"
+msgstr "ほかのコンピューターまたはアドレス"
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
@@ -9330,10 +9334,6 @@ msgstr "{label}を確認"
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Check {label} status"
 msgstr "{label}の状態を確認"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Check {name} for queues and accounts"
-msgstr "{name} のキューとアカウントを確認"
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
@@ -12874,6 +12874,10 @@ msgstr "ソースを信頼できませんでした"
 msgid "Could not update the provider client."
 msgstr "プロバイダーのクライアントをアップデートできませんでした。"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't check {site}"
+msgstr "{site} を確認できませんでした"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "couldn't check for updates"
 msgstr "アップデートを確認できませんでした"
@@ -12964,6 +12968,10 @@ msgstr "読み取れませんでした"
 msgid "Couldn't read its lineage"
 msgstr "系譜を読み込めませんでした"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't read what {agent} can reach"
+msgstr "{agent} が使える計算資源を読み込めませんでした"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Couldn't remove {where}"
 msgstr "{where} を削除できませんでした"
@@ -12979,6 +12987,10 @@ msgstr "回答を送信できませんでした"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度試してください。"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Couldn't start adding compute"
+msgstr "計算資源の追加を開始できませんでした"
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
@@ -15581,10 +15593,6 @@ msgstr "毎週金曜日"
 msgid "Every key, grouped by where it works."
 msgstr "すべてのキーを、使える場所ごとにまとめています。"
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Every known site is already added."
-msgstr "既知のサイトはすべて追加済みです。"
-
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Monday"
 msgstr "毎週月曜日"
@@ -15596,6 +15604,10 @@ msgstr "すべての部品の三角形(スライサー用)"
 #: src/components/clio/settings-schedule-time.ts
 msgid "Every Saturday"
 msgstr "毎週土曜日"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Every site Relay offers is already added"
+msgstr "Relay が提供するサイトはすべて追加済みです"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Every source that is on is searched together, so there is no order to set."
@@ -19199,6 +19211,10 @@ msgstr "インストールでは固定された環境を準備します。開始
 msgid "Install prepares the runtime without loading a model. Start loads the selected model."
 msgstr "インストールではモデルを読み込まずにランタイムを準備します。開始で選択したモデルを読み込みます。"
 
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Install Relay"
+msgstr "Relay をインストール"
+
 #: src/components/clio/managed-services.tsx
 msgid "Install service"
 msgstr "サービスをインストール"
@@ -20083,10 +20099,6 @@ msgstr "リンクされたノートからのナレッジグラフ"
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Knowledge source"
 msgstr "ナレッジソース"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Known sites"
-msgstr "既知のサイト"
 
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
@@ -23480,10 +23492,6 @@ msgstr "インストールされているエージェントはありません。
 msgid "No agents of your own yet."
 msgstr "独自のエージェントはまだありません。"
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "No allocation"
-msgstr "割り当てなし"
-
 #: src/components/clio/settings-model-server-row.tsx
 msgid "No answer at this address"
 msgstr "このアドレスから応答がありません"
@@ -26376,6 +26384,7 @@ msgid "Opening {label}"
 msgstr "{label} を開いています"
 
 #: src/components/clio/cad-file-view.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/resource-viewers.tsx
 msgid "Opening {name}"
 msgstr "{name}を開いています"
@@ -29218,6 +29227,7 @@ msgstr "このコンピューターの機能を読み取り中"
 msgid "Reading usage…"
 msgstr "使用量を読み取り中…"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Reading…"
@@ -29939,6 +29949,14 @@ msgstr "リポジトリからの相対パス"
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Relative to workspace"
 msgstr "ワークスペースからの相対パス"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay can't check {site}"
+msgstr "Relay は {site} を確認できません"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Relay isn't installed on {where}"
+msgstr "{where} に Relay がインストールされていません"
 
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
@@ -32419,10 +32437,6 @@ msgstr "下書きを後で使うために保存"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
 msgstr "ライブコンテキストでレンダリングする前に、この新しいプロンプトを保存してください"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Save to {agent}'s compute"
-msgstr "{agent} の計算資源に保存"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Save to private marketplace"
@@ -34986,10 +35000,6 @@ msgstr "Obsidianにサインイン"
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "アカウントが必要なサービスにサインインしてから、そのデータをワークスペースに接続するか、新しいナレッジ保管庫を作成します。アカウントはこのサービス上のワークスペース間で共有されます。サインインしてもデータが添付されたり、エージェントにデータセットへのアクセス権が付与されたりはしません。添付されたソースはワークスペースのファイルビューで管理します。"
 
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in to TACC"
-msgstr "TACC にサインイン"
-
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
 msgid "Sign in to your ALCF account again."
@@ -34998,10 +35008,6 @@ msgstr "ALCFアカウントにもう一度サインインしてください。"
 #: src/components/clio/github-source-auth.tsx
 msgid "Sign in with GitHub"
 msgstr "GitHubでサインイン"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Sign in with Globus"
-msgstr "Globus でサインイン"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Sign in with OAuth"
@@ -35172,6 +35178,10 @@ msgstr "サイト: {host}"
 #: src/widget-gallery.tsx
 msgid "Sites"
 msgstr "地点"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Sites Relay offers"
+msgstr "Relay が提供するサイト"
 
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
@@ -35671,10 +35681,6 @@ msgstr "SSHパスワード"
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "SSH private key file"
 msgstr "SSH秘密キーファイル"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "SSH profile deltaai"
-msgstr "SSH プロファイル deltaai"
 
 #: src/tauri/ssh-profiles.ts
 msgid "SSH profiles can be saved only in {product}."
@@ -36844,7 +36850,15 @@ msgstr "{name}に切り替え"
 msgid "Switch to {where}"
 msgstr "{where} に切り替え"
 
-#: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to add compute"
+msgstr "計算資源を追加するには {where} に切り替えてください"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "Switch to {where} to install it"
+msgstr "インストールするには {where} に切り替えてください"
+
+#: src/components/clio/machines/machine-compute.tsx
 msgid "Switch to {where} to open its Compute page"
 msgstr "計算資源ページを開くには {where} に切り替えてください"
 
@@ -36979,10 +36993,6 @@ msgstr "表"
 #: src/components/clio/data-table-request-state.tsx
 msgid "Table unavailable"
 msgstr "表を利用できません"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "TACC sign-in"
-msgstr "TACC サインイン"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tag"
@@ -37665,6 +37675,15 @@ msgstr "返された結果全体は、この呼び出しでは保持されませ
 #: src/lib/session-export/archive-timeline.tsx
 msgid "The complete saved output is unavailable. The recorded excerpt is retained."
 msgstr "保存された完全な出力は利用できません。記録された抜粋は保持されています。"
+
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page asks how to connect, tests it and saves it."
+msgstr "計算資源ページで接続方法を選び、テストして保存します。"
+
+#: src/components/clio/machines/machine-compute-surface.ts
+#: src/components/clio/machines/machine-compute.tsx
+msgid "The Compute page isn't available"
+msgstr "計算資源ページを利用できません"
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 #: src/components/clio/sftp-source-login.tsx
@@ -41373,6 +41392,7 @@ msgid "unavailable"
 msgstr "利用不可"
 
 #: src/components/clio/composer-command-menu.tsx
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-app-surface.tsx
 #: src/components/clio/model-picker-model.ts
@@ -41644,6 +41664,7 @@ msgstr "不明なシステム"
 msgid "Unknown type"
 msgstr "不明な種類"
 
+#: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Unknown while not connected"
 msgstr "未接続のため不明"
@@ -41700,7 +41721,6 @@ msgstr "{title}のピン留めを解除"
 msgid "Unpriced (no price stated)"
 msgstr "価格なし (価格の記載なし)"
 
-#: src/components/clio/machines/machine-compute.tsx
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "接続できません"
@@ -43099,10 +43119,6 @@ msgstr "あなたの対応待ち"
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"
 msgstr "あなたの対応待ち"
-
-#: src/components/clio/machines/machine-compute.tsx
-msgid "Waiting for you in the browser"
-msgstr "ブラウザーでの操作を待っています"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "Waiting for you to approve on GitHub…"
