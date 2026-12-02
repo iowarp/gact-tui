@@ -40,4 +40,28 @@ describe('Mermaid renderer configuration', () => {
       }),
     );
   });
+
+  it('writes only the sanitized drawing into the document', async () => {
+    mermaidMock.render.mockResolvedValueOnce({
+      svg:
+        '<svg xmlns="http://www.w3.org/2000/svg" id="m"><style>#m .n{fill:red}</style></svg>' +
+        '<form action="http://127.0.0.1:9/x"><input name="p"></form><style>body{opacity:0}</style>',
+    });
+    const onSuccess = vi.fn();
+    const view = renderComponent(
+      <Mermaid chart={'flowchart TD\n A --> B'} debounceTime={0} onSuccess={onSuccess} />,
+    );
+    await waitFor(() => expect(view.container.textContent).toContain('invalid SVG'));
+    expect(view.container.querySelector('form, input')).toBeNull();
+    expect(onSuccess).not.toHaveBeenCalled();
+  });
+
+  it('does not let diagram configuration replace the stylesheet settings', async () => {
+    renderComponent(<Mermaid chart={'flowchart TD\n A --> B'} debounceTime={0} />);
+    await waitFor(() => expect(mermaidMock.initialize).toHaveBeenCalled());
+    const { secure } = mermaidMock.initialize.mock.lastCall![0] as { secure: string[] };
+    expect(secure).toEqual(
+      expect.arrayContaining(['secure', 'securityLevel', 'themeCSS', 'fontFamily', 'htmlLabels']),
+    );
+  });
 });

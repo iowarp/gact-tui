@@ -69,13 +69,59 @@ describe('sanitizeMermaidSvg', () => {
   it('drops animations, external CSS and handlers, and keeps the drawing styles', async () => {
     const { sanitizeMermaidSvg } = await import('./mermaid-security');
     const svg = sanitizeMermaidSvg(
-      '<svg xmlns="http://www.w3.org/2000/svg"><style>.n{fill:red;marker-end:url(#arrow)}</style>' +
+      '<svg xmlns="http://www.w3.org/2000/svg" id="d"><style>#d .n{fill:red;marker-end:url(#arrow)}</style>' +
         '<style>@import "https://evil.example/x.css";</style>' +
         '<a><set attributeName="href" to="javascript:alert(1)"/><text>x</text></a>' +
         '<rect style="background:url(https://evil.example/p)" onclick="alert(1)"/></svg>',
     );
     const text = new XMLSerializer().serializeToString(svg);
-    expect(text).toContain('url(#arrow)');
+    expect(text).toMatch(/url\("?#arrow"?\)/u);
     expect(text).not.toMatch(/@import|<set|javascript:|evil\.example|onclick/u);
+  });
+
+  it('keeps only stylesheet rules scoped to the drawing', async () => {
+    const { sanitizeMermaidSvg } = await import('./mermaid-security');
+    const svg = sanitizeMermaidSvg(
+      '<svg xmlns="http://www.w3.org/2000/svg" id="m1"><style>' +
+        '#m1{font-family:Inter;}#m1 .node rect{fill:#eee;}#m1 .c>*{stroke:red;}' +
+        '#m1 .a, body{color:red;}' + // one unscoped selector drops the rule
+        'body{display:none;}' +
+        '#m1 ~ div{display:none;}#m1+div{display:none;}' +
+        '#m1x .n{fill:blue;}' +
+        '@font-face{font-family:x;src:local(x);}' +
+        '@keyframes dash{to{stroke-dashoffset:0;}}@keyframes enter{to{opacity:0;}}' +
+        '@media (prefers-reduced-motion: reduce){#m1 .edge{animation:none;}body{opacity:0;}}' +
+        '</style><text>x</text></svg>',
+    );
+    const css = svg.querySelector('style')?.textContent ?? '';
+    expect(css).toContain('#m1 .node rect');
+    expect(css).toMatch(/#m1 \.c\s*>\s*\*/u);
+    expect(css).toContain('@keyframes dash');
+    expect(css).toContain('#m1 .edge');
+    expect(css).not.toMatch(/body|~|\+|#m1x|@font-face|enter/u);
+  });
+
+  it('drops a stylesheet that loads through CSS escapes or image-set()', async () => {
+    const { sanitizeMermaidSvg } = await import('./mermaid-security');
+    for (const rule of [
+      '#m1 .n{background:u\\72l(https://evil.example/p);}',
+      '#m1 .n{background-image:image-set("https://evil.example/p" 1x);}',
+    ]) {
+      const svg = sanitizeMermaidSvg(
+        `<svg xmlns="http://www.w3.org/2000/svg" id="m1"><style>${rule}</style><text>x</text></svg>`,
+      );
+      expect(new XMLSerializer().serializeToString(svg)).not.toContain('evil.example');
+    }
+  });
+
+  it('rejects markup that closes the SVG from inside its stylesheet', async () => {
+    const { sanitizeMermaidSvg } = await import('./mermaid-security');
+    // The shape of Mermaid's output after a decoded `</style></svg>` in theme CSS.
+    expect(() =>
+      sanitizeMermaidSvg(
+        '<svg xmlns="http://www.w3.org/2000/svg" id="m1"><style>#m1 .m1{content:"</style></svg>' +
+          '<style>body{opacity:0}</style><form action="http://127.0.0.1:9/x"><input name="p"></form>',
+      ),
+    ).toThrow('invalid SVG');
   });
 });
