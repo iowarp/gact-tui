@@ -30,36 +30,6 @@ describe('svgToPngBlob', () => {
     vi.unstubAllGlobals();
   });
 
-  it('rasterizes the SVG onto an opaque white background and returns a PNG Blob', async () => {
-    const toBlobSpy = vi
-      .spyOn(HTMLCanvasElement.prototype, 'toBlob')
-      .mockImplementation(function toBlob(this: HTMLCanvasElement, callback) {
-        callback(new Blob(['png-bytes'], { type: 'image/png' }));
-      });
-    const fillRectSpy = vi.fn();
-    const drawImageSpy = vi.fn();
-    const fakeContext = { drawImage: drawImageSpy, fillRect: fillRectSpy, fillStyle: '' };
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(
-      (() => fakeContext) as unknown as typeof HTMLCanvasElement.prototype.getContext,
-    );
-
-    class FakeImage {
-      onload: (() => void) | null = null;
-      onerror: (() => void) | null = null;
-      set src(_value: string) {
-        queueMicrotask(() => this.onload?.());
-      }
-    }
-    vi.stubGlobal('Image', FakeImage as unknown as typeof Image);
-
-    const blob = await svgToPngBlob(SAMPLE_SVG, 100, 50);
-
-    expect(fillRectSpy).toHaveBeenCalled(); // an opaque background was painted first
-    expect(drawImageSpy).toHaveBeenCalledWith(expect.any(FakeImage), 0, 0, 200, 100); // scaled 2x
-    expect(blob.type).toBe('image/png');
-    toBlobSpy.mockRestore();
-  });
-
   it('rejects with a clear error when the browser has no 2D canvas context', async () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
 

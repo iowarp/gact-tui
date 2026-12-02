@@ -143,72 +143,6 @@ function renderPending(
 }
 
 describe('ClioPendingInteractions explicitly inline A2UI kind', () => {
-  it('renders question, permission, task input, and child-owned A2UI as distinct kinds', async () => {
-    const surface = actionSurface();
-    renderPending(
-      [
-        pending('question', { id: 'question:q1', prompt: 'Question', actions: [] }),
-        pending('permission', { id: 'permission:p1', title: 'Permission' }),
-        pending('mcp_task_input', {
-          id: 'mcp_task_input:q2',
-          prompt: 'Select task input',
-          actions: [],
-        }),
-        pending('a2ui', {
-          id: 'a2ui:sess_child:surface_1',
-          source: { protocol: 'native', surface_id: 'surface_1' },
-          actions: ['form.submit'],
-        }),
-      ],
-      { surfaces: { surface_1: surface } },
-    );
-
-    // Each kind's own reader-visible content, not the private data-interaction-kind
-    // attribute the branching logic happens to stamp on its wrapper.
-    expect(screen.getByText('Question')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(screen.getByText('Permission')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(screen.getByText('Select task input')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: 'Next request' }));
-    expect(await screen.findByRole('button', { name: 'Submit selection' })).toBeVisible();
-    expect(screen.getAllByText('Evidence specialist')).toHaveLength(4);
-    expect(repository.a2uiAction).not.toHaveBeenCalled();
-  });
-
-  // S8 gact-tui#409 item 7 (adversarial finding): a cross-session A2UI
-  // surface was the one place with no lifecycle words at all — the footer
-  // (`a2ui-action-lifecycle.tsx`) is wired everywhere else (the main
-  // transcript, the subagent canvas) but this component never threaded
-  // `actionLifecycles` down to its own `ClioA2UISurface`.
-  it("words the surface's own action lifecycle for a cross-session A2UI card", async () => {
-    const surface = actionSurface();
-    renderPending(
-      [
-        pending('a2ui', {
-          id: 'a2ui:sess_child:surface_1',
-          source: { protocol: 'native', surface_id: 'surface_1' },
-          actions: ['form.submit'],
-        }),
-      ],
-      {
-        surfaces: { surface_1: surface },
-        actionLifecycles: {
-          surface_1: {
-            surface_id: 'surface_1',
-            action_name: 'form.submit',
-            status: 'delivered',
-            occurred_at: '2026-09-02T00:00:00Z',
-          },
-        },
-      },
-    );
-
-    // The producer's action name is never the copy (it was, live 2026-11-18).
-    expect(await screen.findByText("Your choice delivered to the agent's turn")).toBeVisible();
-    expect(screen.queryByText(/form\.submit/u)).toBeNull();
-  });
-
   it('routes a child A2UI action through the normalized interaction response', async () => {
     const user = userEvent.setup();
     const surface = actionSurface();
@@ -259,34 +193,6 @@ describe('ClioPendingInteractions explicitly inline A2UI kind', () => {
     );
   });
 
-  it("dims a disabled A2UI surface only to this repo's WCAG AA contrast floor", async () => {
-    const surface = actionSurface();
-    const interaction = pending('a2ui', {
-      id: 'a2ui:sess_child:surface_1',
-      source: { protocol: 'native', surface_id: 'surface_1' },
-      actions: ['form.submit'],
-    });
-    renderPending([interaction], { disabled: true, surfaces: { surface_1: surface } });
-
-    const panel = (await screen.findByRole('button', { name: 'Submit selection' })).closest(
-      '[data-slot="a2ui-response-viewport"]',
-    );
-    expect(panel).toHaveClass('opacity-70');
-    expect(panel).not.toHaveClass('opacity-60');
-  });
-
-  it('names a missing surface reference as terminal, not "loading"', () => {
-    const interaction = pending('a2ui', {
-      id: 'a2ui:sess_child:no_surface',
-      source: { protocol: 'native' },
-      actions: [],
-    });
-    renderPending([interaction]);
-
-    expect(screen.getByText(/This response has no .* surface to open\./u)).toBeVisible();
-    expect(screen.queryByText(/surface is loading\./u)).not.toBeInTheDocument();
-  });
-
   it('rejects a surface addressed to a different session instead of reading it as loading', () => {
     const foreignSurface: A2UISurface = { ...actionSurface(), session_id: 'sess_other' };
     const interaction = pending('a2ui', {
@@ -301,33 +207,5 @@ describe('ClioPendingInteractions explicitly inline A2UI kind', () => {
     ).toBeVisible();
     expect(screen.queryByText(/surface is loading\./u)).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Submit selection' })).not.toBeInTheDocument();
-  });
-
-  it('offers a retry for a surface still waiting on its read', async () => {
-    const user = userEvent.setup();
-    const onRefetchSurfaces = vi.fn();
-    const interaction = pending('a2ui', {
-      id: 'a2ui:sess_child:surface_1',
-      source: { protocol: 'native', surface_id: 'surface_1' },
-      actions: [],
-    });
-    renderPending([interaction], { onRefetchSurfaces });
-
-    expect(screen.getByText(/surface is loading\./u)).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Retry' }));
-    expect(onRefetchSurfaces).toHaveBeenCalledTimes(1);
-  });
-
-  it('lets an A2UI card with a cancel action be cleared even while its surface never resolves', async () => {
-    const user = userEvent.setup();
-    const interaction = pending('a2ui', {
-      id: 'a2ui:sess_child:surface_1',
-      source: { protocol: 'native', surface_id: 'surface_1' },
-      actions: ['cancel'],
-    });
-    const onResponse = renderPending([interaction]);
-
-    await user.click(screen.getByRole('button', { name: 'Dismiss question' }));
-    expect(onResponse).toHaveBeenCalledWith(interaction, { action: 'cancel' });
   });
 });

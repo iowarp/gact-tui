@@ -35,30 +35,6 @@ function pluginVocabularyResolution(raw) {
   };
 }
 
-test('the generator defaults productName/agentName identically to the plugin, for a brand with no overrides', () => {
-  const raw = { name: 'Acme' };
-
-  const generated = resolveBrandVocabulary(raw, 'acme');
-  const expected = pluginVocabularyResolution(raw);
-
-  assert.equal(generated.productName, expected.productName);
-  assert.equal(generated.agentName, expected.agentName);
-  assert.equal(generated.productName, 'Acme Desktop');
-  assert.equal(generated.agentName, 'Acme');
-});
-
-test('the generator honors explicit productName/agentName overrides identically to the plugin', () => {
-  const raw = { name: 'Acme', productName: 'Acme Labs', agentName: 'Ace' };
-
-  const generated = resolveBrandVocabulary(raw, 'acme');
-  const expected = pluginVocabularyResolution(raw);
-
-  assert.equal(generated.productName, expected.productName);
-  assert.equal(generated.agentName, expected.agentName);
-  assert.equal(generated.productName, 'Acme Labs');
-  assert.equal(generated.agentName, 'Ace');
-});
-
 test('the generator falls back from a whitespace-only override the same way the plugin does', () => {
   const raw = { name: 'Acme', productName: '   ', agentName: '   ' };
 

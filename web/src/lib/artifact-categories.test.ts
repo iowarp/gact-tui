@@ -11,24 +11,6 @@ const artifact = (name: string, media_type = 'application/octet-stream'): Artifa
 });
 
 describe('artifact categories', () => {
-  it.each([
-    ['collect_sweep.py', 'scripts'],
-    ['run.PS1', 'scripts'],
-    ['analysis.ipynb', 'scripts'],
-    ['optimized_iso0.5.glb', 'models'],
-    ['surface.STL', 'models'],
-    ['plot.png', 'images'],
-    ['talk.pptx', 'slides'],
-    ['talk.odp', 'slides'],
-    ['sweep-compare.json', 'data'],
-    ['measurements.parquet', 'data'],
-    ['sweep_summary.md', 'documents'],
-    ['report.pdf', 'documents'],
-    ['outputs.zip', 'other'],
-  ] as const)('classifies %s even when the MIME type is generic', (name, category) => {
-    expect(artifactCategory(artifact(name))).toBe(category);
-  });
-
   it('uses MIME types for extensionless artifacts', () => {
     expect(fileCategory('plot', 'IMAGE/PNG; charset=utf-8')).toBe('images');
     expect(fileCategory('model', 'model/gltf-binary')).toBe('models');

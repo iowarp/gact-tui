@@ -70,12 +70,11 @@ truthful status and access to complete retained content. Test null, false, zero
 and empty text when those are valid results. Do not stop at "tool registered",
 "panel mounted" or "call completed". Preserve the exact technical evidence.
 
-Use `tool-operation.test.ts` for semantic projection, the owning presentation
-tests for its content, and `tool-operation-result.test.tsx` for shared readers.
-Extend `web/tests/review/tool-operations.tsx` and
-`web/e2e/tool-operations.spec.ts` for interactive production-component examples.
-Run applicable unit, type and lint checks plus the component browser suite in
-`web/playwright.components.config.ts`. Inspect desktop and phone rendering,
+Use `tool-operation.test.ts` for semantic projection when the change adds real
+parsing or projection logic. Do not add component render tests for presentation.
+Extend `web/tests/review/tool-operations.tsx` for interactive production-component
+examples and inspect them live in the browser (`pnpm --dir web dev`, then
+`/tests/review/tool-operations.html`). Inspect desktop and phone rendering,
 chat and Evidence, disclosure, keyboard/focus, real link actions, paging and
 overflow. Technical details should require an intentional action.
 
@@ -143,8 +142,8 @@ Flow results reuse the existing flow card and its viewport-aware loader. A
 conversation boundary that already owns the card disables a second inline flow
 disclosure. Opening a plain tool row does not preload children or other sessions.
 
-The repeatable browser review is `web/e2e/tool-operations.spec.ts`, included in
-`web/playwright.components.config.ts`. It renders production chat components
+The repeatable browser review is the `web/tests/review/tool-operations.tsx`
+page, inspected live in a browser. It renders production chat components
 with labelled synthetic data at desktop and phone widths, including long
 assignments, reports, result tabs, searches and model lists. This checks
 presentation and navigation; it is separate from running native agents and

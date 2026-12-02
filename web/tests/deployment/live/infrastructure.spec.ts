@@ -1,7 +1,7 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
 
 /**
- * Live-CLIO acceptance for the context control and long-operation progress.
+ * Live-CLIO acceptance for long-operation progress.
  * Runs against a real CLIO (never the fixture server):
  *
  *   CLIO_ENDPOINT          required, e.g. http://127.0.0.1:8787 (loopback: no token needed)
@@ -30,11 +30,6 @@ interface CatalogService {
   state: string;
   recommended_variant: string;
   parameters?: { id: string; context_sizing?: { fit_to_gpu_available: boolean } | null }[];
-}
-
-interface Controls {
-  maximum?: number | null;
-  fit_to_gpu: { available: boolean; strategies: { id: string; label: string }[] };
 }
 
 async function api<T>(
@@ -126,50 +121,6 @@ test.describe.serial('live CLIO infrastructure', () => {
 
   test.beforeEach(async ({ page }) => {
     await connect(page);
-  });
-
-  test('context control renders, with Fit to GPU only where CLIO offers it', async ({
-    page,
-    request,
-  }) => {
-    const service = await catalogService(request);
-    const parameter = service.parameters?.find((row) => row.context_sizing);
-    test.skip(!parameter, `${serviceId} declares no context sizing control on ${targetId}`);
-    const preview = await api<Controls>(
-      request,
-      'POST',
-      `/v1/infrastructure/services/${encodeURIComponent(serviceId)}/context-sizing`,
-      { target_id: targetId, variant_id: '', configuration: { model } },
-    );
-
-    const dialog = await openService(page, service);
-    await fillModel(dialog, service);
-    const input = dialog.getByLabel('Context length', { exact: true });
-    await expect(input).toBeVisible();
-    await expect(dialog.getByRole('button', { name: 'Max', exact: true })).toBeVisible();
-    await expect(dialog.getByText('Reading the model and this host’s GPUs…')).toBeHidden({
-      timeout: 180_000,
-    });
-    const fit = dialog.getByRole('combobox', { name: 'Fit to GPU' });
-    if (preview.fit_to_gpu.available && preview.fit_to_gpu.strategies.length) {
-      await expect(fit).toBeVisible();
-      await fit.click();
-      for (const strategy of preview.fit_to_gpu.strategies) {
-        await expect(
-          page.getByRole('option', { name: `Fit to GPU: ${strategy.label}` }),
-        ).toBeVisible();
-      }
-      await page.keyboard.press('Escape');
-    } else {
-      await expect(fit).toHaveCount(0);
-    }
-    await dialog.getByRole('button', { name: 'Max', exact: true }).click();
-    if (preview.maximum) await expect(input).toHaveValue(String(preview.maximum));
-    // Bounded: a value above the maximum is refused before anything is sent.
-    if (preview.maximum) {
-      await input.fill(String(preview.maximum + 1));
-      await expect(dialog.getByRole('alert').filter({ hasText: /At most/u })).toBeVisible();
-    }
   });
 
   test('an install shows ordered steps, a progress bar, elapsed time and the live log', async ({

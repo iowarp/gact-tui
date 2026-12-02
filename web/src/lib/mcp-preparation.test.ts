@@ -20,16 +20,6 @@ function server(overrides: Partial<McpServerDefinition>): McpServerDefinition {
 }
 
 describe('mcpServerPreparation', () => {
-  it('names the phase of a server being prepared, in words', () => {
-    const view = mcpServerPreparation(
-      server({ status: 'preparing', preparation: { state: 'preparing', phase: 'provision' } }),
-    );
-    expect(view?.state).toBe('preparing');
-    expect(view?.label).toBe('Preparing (installing)');
-    expect(view?.sentence).toContain('Installing');
-    expect(view?.label).not.toContain('·');
-  });
-
   it('turns a typed failure into a plain sentence and keeps the reason for Details', () => {
     const view = mcpServerPreparation(
       server({

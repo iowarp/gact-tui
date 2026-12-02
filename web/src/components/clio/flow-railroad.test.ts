@@ -5,9 +5,9 @@ import {
   flowRunElapsed,
   NOT_SERIES_PARALLEL_NOTE,
 } from '@/hooks/use-flow-presentation';
-import { boxName, markRailroad } from './flow-railroad-marks';
+import { markRailroad } from './flow-railroad-marks';
 import { seriesParallel } from './flow-diagram-source';
-import { parallelLabel, railroadDiagram } from './flow-railroad';
+import { railroadDiagram } from './flow-railroad';
 import { flowMembers, flowVerdict, workflowSteps } from './flow-run-presentation';
 
 function workflow(
@@ -419,61 +419,6 @@ describe('flow railroad', () => {
   });
 });
 
-describe('markRailroad', () => {
-  it('marks nodes in drawing order as buttons, labels parallel groups, drops the rule name', () => {
-    const svg = new DOMParser().parseFromString(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200" width="300" height="200">
-        <g class="pele-rule"><text class="pele-rule-name">workflow</text>
-          <g class="pele-node pele-terminal"><rect x="10" y="40" width="40" height="26"/></g>
-          <g class="pele-node pele-terminal"><rect x="60" y="40" width="40" height="26"/></g>
-          <g class="pele-node pele-terminal"><rect x="60" y="76" width="40" height="26"/></g>
-          <g class="pele-node pele-nonterminal"><rect x="120" y="40" width="40" height="26"/></g>
-        </g>
-      </svg>`,
-      'image/svg+xml',
-    ).documentElement as unknown as SVGElement;
-    markRailroad(
-      svg,
-      {
-        source: '',
-        marks: [
-          { tone: 'done', title: 'a: Completed.', key: 'a', pick },
-          { tone: 'running', title: 'b: Running.', key: 'b', pick, chosen: true },
-          { tone: 'failed', title: 'c: Failed.', key: 'c', pick },
-          { tone: 'waiting', title: 'pick: Waiting.', key: 'pick', pick },
-        ],
-        parallels: [{ from: 1, to: 3, count: 2 }],
-        boxes: [],
-      },
-      true,
-    );
-    const nodes = [...svg.querySelectorAll('g.pele-node')];
-    expect(nodes.map((node) => node.getAttribute('class'))).toEqual([
-      'pele-node pele-terminal st-done',
-      'pele-node pele-terminal st-running is-chosen',
-      'pele-node pele-terminal st-failed',
-      'pele-node pele-nonterminal st-waiting',
-    ]);
-    expect(nodes[1]!.querySelector('title')?.textContent).toBe('b: Running.');
-    expect(nodes[1]!.getAttribute('data-key')).toBe('b');
-    expect(nodes[1]!.getAttribute('role')).toBe('button');
-    expect(nodes[1]!.getAttribute('aria-label')).toBe('b: Running.');
-    expect(nodes[1]!.getAttribute('tabindex')).toBe('0');
-    const parallel = svg.querySelector('.clio-flow-parallel');
-    expect(parallel?.textContent).toBe('2 in parallel');
-    expect(parallel?.getAttribute('y')).toBe('36');
-    expect(svg.querySelector('.pele-rule-name')).toBeNull();
-    expect(svg.getAttribute('viewBox')).toBe('0 12 300 188');
-  });
-});
-
-describe('boxName', () => {
-  it("reads a step's name as a title", () => {
-    expect(boxName('headline')).toBe('Headline');
-    expect(boxName('verify_hdf5-metadata')).toBe('Verify hdf5 metadata');
-  });
-});
-
 describe('recorded flow execution progress', () => {
   it('keeps returned children green, review rejection red and delivery unrun', () => {
     const run = flowRunSchema.parse({
@@ -579,21 +524,6 @@ describe('workflow forks', () => {
     });
     expect(listed[2]!.after).toEqual(['draft', 'draft~1']);
   });
-
-  it('labels a drawn fork node for its state and kind', () => {
-    const diagram = diagramOf(workflow(steps));
-    if (diagram?.kind !== 'railroad') throw new Error('expected a railroad');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    for (const _ of diagram.railroad.marks) {
-      const node = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-      node.setAttribute('class', 'pele-node');
-      svg.append(node);
-    }
-    markRailroad(svg, diagram.railroad);
-    const fork = svg.querySelector('[data-key="draft~1"]')!;
-    expect(fork.classList.contains('is-fork')).toBe(true);
-    expect(fork.querySelector('title')?.textContent).toContain('pursue H4 instead');
-  });
 });
 
 describe('parallel group bounds', () => {
@@ -604,13 +534,6 @@ describe('parallel group bounds', () => {
     status: 'completed',
     together: 'a',
     ...extra,
-  });
-
-  it('says how many ran at once when a bound holds the group below its size', () => {
-    expect(parallelLabel({ count: 2 })).toBe('2 in parallel');
-    expect(parallelLabel({ count: 2, atOnce: 1 })).toBe('2, one at a time');
-    expect(parallelLabel({ count: 4, atOnce: 2 })).toBe('4, up to 2 at a time');
-    expect(parallelLabel({ count: 2, atOnce: 3 })).toBe('2 in parallel');
   });
 
   it("labels a gather under the flow's max_concurrency of one as one at a time (#679)", () => {

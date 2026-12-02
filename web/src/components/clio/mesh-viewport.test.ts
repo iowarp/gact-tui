@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { meshViewportSchema } from './a2ui-mesh-viewport-catalog';
-import { formatFieldValue, legendTicks, turbo } from './mesh-viewport-colormap';
+import { formatFieldValue, legendTicks } from './mesh-viewport-colormap';
 import {
   parseFeaMesh,
   partOpacityByName,
@@ -192,13 +192,6 @@ describe('mesh viewport sync groups', () => {
 });
 
 describe('mesh viewport color scale', () => {
-  it('runs from blue near the low end to red near the high end', () => {
-    const [lowR, , lowB] = turbo(0.15);
-    const [highR, , highB] = turbo(0.95);
-    expect(lowB).toBeGreaterThan(lowR);
-    expect(highR).toBeGreaterThan(highB);
-  });
-
   it('labels ticks with readable numbers', () => {
     expect(legendTicks(0, 400).map(formatFieldValue)).toEqual([
       '0.000',

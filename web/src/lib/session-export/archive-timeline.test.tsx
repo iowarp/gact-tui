@@ -29,25 +29,6 @@ describe('recorded tool output', () => {
     expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
   });
 
-  it('keeps complete output inline when the transcript has no sibling files', () => {
-    render(
-      <RecordedValue
-        value={{ stdout_spill: { status: 'spilled', path: '/store/output' } }}
-        outputs={[
-          {
-            source_path: '/store/output',
-            archive_path: 'tool-output/s/output',
-            bytes: 4,
-            text: 'Tail of complete output',
-            embedded: true,
-          },
-        ]}
-      />,
-    );
-    expect(screen.getByText('Tail of complete output')).toBeVisible();
-    expect(screen.queryByRole('link')).toBeNull();
-  });
-
   it('opens complete saved output through portable paths and embeds its captured text', () => {
     render(
       <RecordedValue

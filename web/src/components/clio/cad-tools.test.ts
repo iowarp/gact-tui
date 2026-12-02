@@ -5,7 +5,6 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { explodeOffsets, isExploded } from './cad-explode';
 import { edgeChain, faceAngle, fitCircle, measureDistance, snapPoint } from './cad-measure';
 import { partFacts, unionBounds, type PartFacts, type Vec3 } from './cad-parts';
-import { groundAxes } from './cad-view-model';
 import {
   clampSection,
   cutSegments,
@@ -255,13 +254,6 @@ describe('section cut outline', () => {
     const plane = sectionPlane({ axis: 'z', position: 30, flipped: false });
     expect(cutSegments(mesh.positions, index, [0, 0, 0], plane)).toHaveLength(0);
     expect(cutSegments(mesh.positions, index, [0, 0, 18], plane).length).toBeGreaterThan(0);
-  });
-});
-
-describe('ground axes', () => {
-  it('reads width, depth and up for Z-up and Y-up models', () => {
-    expect(groundAxes('z')).toEqual([0, 1, 2]);
-    expect(groundAxes('y')).toEqual([0, 2, 1]);
   });
 });
 

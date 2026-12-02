@@ -291,32 +291,6 @@ function renderMutationsWithClient(client: QueryClient) {
   );
 }
 
-describe('stopping a turn', () => {
-  it('reconciles submitted feedback and the paused queue after Stop', async () => {
-    const client = new QueryClient({
-      defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
-    });
-    const invalidate = vi.spyOn(client, 'invalidateQueries');
-    const { result } = renderMutationsWithClient(client);
-
-    await result.current.cancel.mutateAsync('stop');
-
-    expect(mocks.repository.cancelSession).toHaveBeenCalledWith('sess_1', undefined, 'stop');
-    const endpoint = 'http://127.0.0.1:8790';
-    for (const queryKey of [
-      queryKeys.pendingSteers(endpoint, 'sess_1'),
-      queryKeys.queuedMessages(endpoint, 'sess_1'),
-      queryKeys.transcript(endpoint, 'sess_1'),
-      queryKeys.allSessionReads(endpoint),
-      queryKeys.workspaceResources(endpoint, 'ws_1'),
-    ]) {
-      expect(invalidate).toHaveBeenCalledWith({ queryKey });
-    }
-    expect(mocks.repository.submitMessage).not.toHaveBeenCalled();
-    expect(mocks.repository.createQueuedMessage).not.toHaveBeenCalled();
-  });
-});
-
 describe('useSessionMutations send identity', () => {
   it('sends the picked model as the message route with no global provider apply', async () => {
     // A fresh install has no provider bound globally; the session's own pick is

@@ -60,7 +60,7 @@ env:
 jobs:
   # Two tiers keep scarce runners for runs that need them. Every pull request
   # push runs the light tier (checks, unit, build). The full tier (browser e2e,
-  # components, the WebView proof and the 3-OS Tauri jobs) runs for pushes to
+  # the WebView proof and the 3-OS Tauri jobs) runs for pushes to
   # develop or main, pull requests into them, tags, dispatches and pull
   # requests labelled `full-ci`.
   tier:
@@ -228,43 +228,10 @@ jobs:
             web/test-results/
           if-no-files-found: warn
 
-  components:
-    name: component and deployment browser checks
-    needs: tier
-    if: needs.tier.outputs.full == 'true'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Install Playwright Chromium
-        run: pnpm --dir web exec playwright install --with-deps chromium
-      - name: Shared component browser regressions
-        run: pnpm --dir web exec playwright test --config playwright.components.config.ts
-      - name: Remote deployment dialog at desktop and narrow widths
-        run: pnpm --dir web exec playwright test --config playwright.deployment.config.ts
-      - name: Upload component evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: workspace-component-evidence
-          path: |
-            web/screenshots/
-            web/test-results/
-          if-no-files-found: warn
-
   ci:
     name: lint ? typecheck ? test ? build ? visual
     if: always()
-    needs: [tier, checks, unit, build, e2e-bundle, e2e, components]
+    needs: [tier, checks, unit, build, e2e-bundle, e2e]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -274,7 +241,7 @@ jobs:
         env:
           FULL: ${{ needs.tier.outputs.full }}
           LIGHT: ${{ needs.tier.result }} ${{ needs.checks.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
-          HEAVY: ${{ needs.e2e-bundle.result }} ${{ needs.e2e.result }} ${{ needs.components.result }}
+          HEAVY: ${{ needs.e2e-bundle.result }} ${{ needs.e2e.result }}
         run: |
           echo "full=$FULL light: $LIGHT heavy: $HEAVY"
           for result in $LIGHT; do

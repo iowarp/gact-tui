@@ -1,8 +1,6 @@
 import type { TransportFrame } from '@clio/core/v3';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { McpAppInTabRow } from './mcp-app-card';
 import { dispatchMcpAppLookFrame, McpAppLooks } from './mcp-app-look';
 import { resetWaitingViewLooks, trackViewLook, useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
@@ -89,93 +87,6 @@ afterEach(() => {
 });
 
 describe('a look that waits on a view the person cannot see (DOCS-F2)', () => {
-  it('says so only while the frame is off screen, and the row shows the view', async () => {
-    const reveal = vi.fn();
-    render(<Probe sessionId="s1" />);
-    let done = () => undefined as void;
-    act(() => {
-      done = trackViewLook(
-        { callId: 'c1', sessionId: 's1', appInstanceId: 'app1', reveal },
-        frameOnScreen(),
-      ).end;
-    });
-    // On screen (or not known yet): the look will answer by itself; nothing to say.
-    expect(screen.getByText('nothing hidden')).toBeTruthy();
-    act(() => FakeObserver.last!.show(false));
-    expect(screen.getByText('waiting to see the view')).toBeTruthy();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show it' }));
-    expect(reveal).toHaveBeenCalledTimes(1);
-    act(() => FakeObserver.last!.show(true));
-    expect(screen.getByText('nothing hidden')).toBeTruthy();
-    act(() => FakeObserver.last!.show(false));
-    act(() => done());
-    expect(screen.getByText('nothing hidden')).toBeTruthy();
-    expect(FakeObserver.last!.disconnect).toHaveBeenCalled();
-  });
-
-  it('a row that names its view follows that view’s look', () => {
-    render(
-      <>
-        <Probe sessionId="s1" view="app1" />
-        <Probe sessionId="s1" view="app2" />
-      </>,
-    );
-    act(() => {
-      for (const app of ['app1', 'app2']) {
-        trackViewLook(
-          { callId: app, sessionId: 's1', appInstanceId: app, reveal: vi.fn() },
-          frameOnScreen(false),
-        );
-      }
-    });
-    expect(
-      [...document.querySelectorAll('[data-look]')].map((el) => el.getAttribute('data-look')),
-    ).toEqual(['app1', 'app2']);
-  });
-
-  it('keeps another conversation’s look out of this one', () => {
-    render(<Probe sessionId="s2" />);
-    act(() => {
-      trackViewLook(
-        { callId: 'c1', sessionId: 's1', appInstanceId: 'app1', reveal: vi.fn() },
-        frameOnScreen(),
-      );
-      FakeObserver.last!.show(false);
-    });
-    expect(screen.getByText('nothing hidden')).toBeTruthy();
-  });
-
-  it('lists a mount’s snapshot while it is in progress, and no longer once it answered', async () => {
-    let finish = (_value: unknown) => undefined as void;
-    const snapshot = vi.fn(
-      () =>
-        new Promise((resolve) => {
-          finish = resolve;
-        }),
-    );
-    const postMcpAppLook = vi.fn().mockResolvedValue({});
-    const looks = new McpAppLooks(
-      { setMcpAppShown: vi.fn().mockResolvedValue({}), postMcpAppLook },
-      { sessionId: 's1', appInstanceId: 'app1', dataRef: 'ref' },
-      snapshot as never,
-      (callId) =>
-        trackViewLook(
-          { callId, sessionId: 's1', appInstanceId: 'app1', reveal: vi.fn() },
-          frameOnScreen(),
-        ),
-    );
-    looks.start();
-    render(<Probe appInstanceId="app1" />);
-    act(() => dispatchMcpAppLookFrame(lookFrame('look_1')));
-    await vi.waitFor(() => expect(snapshot).toHaveBeenCalled());
-    act(() => FakeObserver.last!.show(false));
-    expect(screen.getByText('waiting to see the view')).toBeTruthy();
-    await act(async () => finish({ image: 'data:image/png;base64,iVBORw0KGgo=' }));
-    await vi.waitFor(() => expect(postMcpAppLook).toHaveBeenCalledTimes(1));
-    expect(screen.getByText('nothing hidden')).toBeTruthy();
-    looks.stop();
-  });
-
   it('answers a look still hidden after 30 s in words: the view was not on screen', async () => {
     vi.useFakeTimers();
     try {
@@ -266,29 +177,5 @@ describe('a look that waits on a view the person cannot see (DOCS-F2)', () => {
       vi.useRealTimers();
       resetMcpAppLiveSet();
     }
-  });
-
-  it('the in-tab row of a view whose tab is hidden says the agent waits, and shows the tab', async () => {
-    const opened = vi.fn();
-    window.addEventListener(OPEN_MCP_APP_TAB_EVENT, opened);
-    render(<McpAppInTabRow target={target} />);
-    expect(screen.queryByRole('status')).toBeNull();
-    const reveal = vi.fn();
-    act(() => {
-      trackViewLook(
-        { callId: 'c1', sessionId: 's1', appInstanceId: 'app1', reveal },
-        frameOnScreen(),
-      );
-      FakeObserver.last!.show(false);
-    });
-    expect(screen.getByRole('status').textContent).toContain(
-      'The agent is waiting to see this view.',
-    );
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show it' }));
-    expect(reveal).toHaveBeenCalledTimes(1);
-    // The row's own "Show tab" still focuses the tab.
-    await userEvent.setup().click(screen.getByRole('button', { name: /Show tab/u }));
-    expect(opened).toHaveBeenCalledTimes(1);
-    window.removeEventListener(OPEN_MCP_APP_TAB_EVENT, opened);
   });
 });

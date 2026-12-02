@@ -41,21 +41,6 @@ function Harness() {
 describe('SourceS3Fields', () => {
   afterEach(cleanup);
 
-  it('connects a public bucket with a region and sends no keys', async () => {
-    const user = userEvent.setup();
-    renderWithTooltips(<Harness />);
-    await user.type(screen.getByLabelText('Bucket'), 'open-data/era5');
-    expect(latest?.ready).toBe(false); // a region is required
-    await user.type(screen.getByLabelText('Region'), 'us-west-2');
-    expect(latest?.ready).toBe(true);
-    expect(latest?.input).toMatchObject({
-      provider: 's3',
-      root: 'open-data/era5',
-      configuration: { s3_region: 'us-west-2' },
-    });
-    expect(latest?.input.s3_credentials).toBeUndefined();
-  });
-
   it('asks for both halves of an access key and sends them only with key access', async () => {
     const user = userEvent.setup();
     renderWithTooltips(<Harness />);

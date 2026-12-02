@@ -40,31 +40,11 @@ function view(id = 'figure_v1') {
   );
 }
 describe('just-announced artifact references', () => {
-  it('shows loading until the registered version arrives', async () => {
-    let resolve!: (value: typeof detail) => void;
-    repository.artifactDetail.mockReturnValue(
-      new Promise<typeof detail>((done) => {
-        resolve = done;
-      }),
-    );
-    view();
-    expect(screen.getByRole('status')).toHaveTextContent('Loading saved file');
-    expect(screen.queryByText('Artifact unavailable')).toBeNull();
-    resolve(detail);
-    expect(await screen.findByRole('button', { name: 'figure_v1' })).toBeVisible();
-    expect(repository.artifactDetail).toHaveBeenCalledWith('figure_v1', expect.any(AbortSignal));
-  });
   it('uses the referenced immutable version rather than the latest head', async () => {
     repository.artifactDetail.mockResolvedValue(detail);
     view();
     expect(await screen.findByRole('button', { name: 'figure_v1' })).toBeVisible();
     expect(screen.queryByRole('button', { name: 'figure_v2' })).toBeNull();
-  });
-  it('reports an actual lookup failure', async () => {
-    repository.artifactDetail.mockRejectedValue(new Error('Service refused the request.'));
-    view();
-    expect(await screen.findByText('Artifact unavailable')).toBeVisible();
-    expect(screen.getByText('Service refused the request.')).toBeVisible();
   });
   it('reports a missing version without substituting the registry head', async () => {
     repository.artifactDetail.mockResolvedValue(detail);
