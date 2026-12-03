@@ -10882,6 +10882,10 @@ msgstr ""
 msgid "Compaction skipped"
 msgstr ""
 
+#: src/components/clio/conversation-summarization.tsx
+msgid "Compaction summary"
+msgstr ""
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "Compacts the conversation before the agent's next step; its tools go in with it."
 msgstr ""

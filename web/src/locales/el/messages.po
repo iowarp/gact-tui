@@ -10891,6 +10891,10 @@ msgstr "Ρυθμίσεις συμπύκνωσης"
 msgid "Compaction skipped"
 msgstr "Η συμπύκνωση παραλείφθηκε"
 
+#: src/components/clio/conversation-summarization.tsx
+msgid "Compaction summary"
+msgstr "Σύνοψη συμπύκνωσης"
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "Compacts the conversation before the agent's next step; its tools go in with it."
 msgstr "Συμπυκνώνει τη συνομιλία πριν από το επόμενο βήμα του πράκτορα· τα εργαλεία του προστίθενται μαζί της."
