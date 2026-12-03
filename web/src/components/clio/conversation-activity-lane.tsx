@@ -133,7 +133,8 @@ function laneTail(group: readonly ConversationIteration[], keep: number): Conver
  * delegates and tasks, one 28px row each, in the order they happened. A long
  * step shows its latest rows only once its turn has ended; while the turn runs,
  * every row stays in view. "Show N earlier" opens the rest and stays open.
- * Once the turn has ended, a run folds into one row that counts what it did,
+ * Once the turn has ended, or a compaction has closed the run while the turn
+ * works on, a run folds into one row that counts what it did,
  * "Called 3 tools, edited 2 files, delegated 1 task", and opens to all its rows.
  * A failed call the agent recovered from is marked on its own row, not the count.
  * The steps arrive without the thinking that is read above the lane.
@@ -154,7 +155,7 @@ function ActivityLaneView({
   const runsFold = useContext(ActivityRunsFold);
   const total = group.reduce((sum, item) => sum + laneRows(item), 0);
   // While the turn works, every step stays its own row as it happens; the run folds
-  // into its counted row only once the turn has ended.
+  // into its counted row once the turn has ended or a compaction has closed it.
   const headCalls = group.reduce(
     (sum, item) => sum + item.activity.filter((entry) => entry.kind !== 'diff').length,
     0,
