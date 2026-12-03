@@ -275,6 +275,9 @@
   /* The transcript rows' horizontal gutter, shared with the docked composer. */
   :root {
     --conversation-gutter: 1.25rem;
+    /* The desktop window's own buttons and macOS's traffic lights; window-chrome.ts sets them. */
+    --window-controls-width: 0px;
+    --traffic-lights-width: 0px;
   }
   @media (width >= 64rem) {
     :root {

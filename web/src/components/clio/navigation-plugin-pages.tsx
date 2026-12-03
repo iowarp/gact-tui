@@ -3,6 +3,9 @@ import { SidebarMenuButton, SidebarMenuItem, useSidebar } from '@/components/ui/
 import { pluginPageRoute, usePluginPages } from '@/lib/a2ui/plugin-pages';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { cn } from '@/lib/utils';
+import { useMenuAction } from '@/tauri/menu-actions';
+import { toast } from 'sonner';
+import { findComputePage } from './machines/machine-compute-surface';
 import { ph, t } from '@lingui/core/macro';
 
 /**
@@ -15,6 +18,17 @@ export function NavigationPluginPages() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const { isMobile, setOpenMobile } = useSidebar();
+  // Go > Compute: Relay's Compute page on this machine, or how to get it.
+  useMenuAction('open-compute', () => {
+    const compute = findComputePage(pages);
+    if (compute) {
+      navigate(pluginPageRoute(compute));
+      return;
+    }
+    toast(t`This machine needs Relay to reach compute`, {
+      action: { label: t`Install Relay`, onClick: () => navigate('/settings/plugins') },
+    });
+  });
   return pages.map((page) => {
     const route = pluginPageRoute(page);
     const active = pathname === route;

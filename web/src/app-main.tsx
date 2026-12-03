@@ -11,9 +11,11 @@ import { removeLegacyCredentialStorage } from '@/lib/legacy-credential-storage';
 import { holdModalBodyPointerEvents } from '@/components/ui/overlay-container';
 import { loadRouteChunk, routeChunkForPath } from '@/lib/route-chunks';
 import { wrapOptionTabInModals } from '@/components/ui/modal-focus';
+import { installWindowChromeMetrics } from '@/tauri/window-chrome';
 
 holdModalBodyPointerEvents();
 wrapOptionTabInModals();
+installWindowChromeMetrics();
 
 try {
   removeLegacyCredentialStorage(window.localStorage);

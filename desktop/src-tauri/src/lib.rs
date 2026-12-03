@@ -409,7 +409,7 @@ pub fn run() {
             // menu outside macOS — Tauri does not install a default one on
             // its own — but a debug build catches it immediately if a
             // future change reintroduces one. The whole point of the
-            // product-owned title bar (`desktop-title-bar.tsx`) is that
+            // product-owned window band (`app-menu.tsx`, `window-controls.tsx`) is that
             // Windows and Linux never draw a second, OS-owned menu strip.
             #[cfg(not(target_os = "macos"))]
             debug_assert!(

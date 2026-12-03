@@ -1,5 +1,5 @@
 {
-  "$comment": "Single source of truth for the ids the JS product-action bus (dispatchMenuAction/useMenuAction) recognizes. Rust embeds this file and asserts that every id MENU_SPEC bridges from the native macOS menu bar is one of these — see menu_spec_tests.rs. The product-owned title bar's app menu (desktop-title-bar.tsx) dispatches the same ids on every platform, so the native bar and the title-bar menu run the same workflows.",
+  "$comment": "Single source of truth for the ids the JS product-action bus (dispatchMenuAction/useMenuAction) recognizes, and for the in-app menu on Windows and Linux (app-menu.tsx renders `menus`). Rust embeds this file and asserts that every id MENU_SPEC bridges from the native macOS menu bar is in `actions`, and that `menus` has the native bar's submenus with their actions in the same order (menu_spec_tests.rs). `-` is a separator; `edit-*` and `window-*` are the items the native bar leaves to the operating system, which the in-app menu runs itself.",
   "actions": [
     "new-session",
     "search",
@@ -9,17 +9,69 @@
     "zoom-reset",
     "zoom-in",
     "zoom-out",
-    "connection-settings",
-    "switch-agent",
-    "manage-agents",
-    "connect-by-address",
-    "manage-agent-services",
-    "install-agent",
     "open-infrastructure",
     "open-settings",
     "help-docs",
     "keyboard-shortcuts",
     "about",
-    "report-problem"
+    "report-problem",
+    "new-workspace",
+    "toggle-rail",
+    "go-back",
+    "go-forward",
+    "open-compute",
+    "switch-machine",
+    "connect-machine",
+    "check-updates"
+  ],
+  "menus": [
+    {
+      "title": "File",
+      "items": ["new-session", "new-workspace", "open-settings", "-", "window-close"]
+    },
+    {
+      "title": "Edit",
+      "items": [
+        "edit-undo",
+        "edit-redo",
+        "-",
+        "edit-cut",
+        "edit-copy",
+        "edit-paste",
+        "edit-select-all"
+      ]
+    },
+    {
+      "title": "View",
+      "items": [
+        "toggle-left-bar",
+        "toggle-workbench",
+        "toggle-rail",
+        "-",
+        "reload",
+        "-",
+        "zoom-reset",
+        "zoom-in",
+        "zoom-out",
+        "-",
+        "window-fullscreen"
+      ]
+    },
+    {
+      "title": "Go",
+      "items": ["go-back", "go-forward", "-", "search", "open-compute"]
+    },
+    {
+      "title": "Machine",
+      "items": ["switch-machine", "connect-machine", "-", "open-infrastructure"]
+    },
+    {
+      "title": "Window",
+      "items": ["window-minimize", "window-maximize"]
+    },
+    {
+      "title": "Help",
+      "items": ["help-docs", "keyboard-shortcuts", "report-problem", "-", "check-updates", "about"]
+    }
   ]
 }

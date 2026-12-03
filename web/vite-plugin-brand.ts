@@ -6,9 +6,7 @@ interface RawBrand {
   name: string;
   wordmark?: string;
   tagline?: string;
-  taglineAccent?: string;
   homeUrl?: string;
-  taglineAccentUrl?: string;
   markGlyph?: string;
   logoSvg?: string;
   logoImage?: string;
@@ -56,7 +54,6 @@ export interface BrandCopy {
   /** Only for a generic-noun wordmark; a product name stays as it is. */
   wordmark?: string;
   tagline?: string;
-  taglineAccent?: string;
   agentName?: string;
   workspaceNoun?: string;
   landing?: { eyebrow?: string; headline?: string; description?: string };
@@ -67,9 +64,7 @@ export interface ResolvedBrand {
   name: string;
   wordmark: string;
   tagline: string;
-  taglineAccent: string;
   homeUrl: string | null;
-  taglineAccentUrl: string | null;
   markGlyph: string;
   accent: string | null;
   productName: string;
@@ -159,13 +154,7 @@ export function resolveBrandLocales(
       throw new Error(`[brand] ${brandPath}: locales.${locale} is not a language tag`);
     }
     const entry: BrandCopy = {};
-    for (const key of [
-      'wordmark',
-      'tagline',
-      'taglineAccent',
-      'agentName',
-      'workspaceNoun',
-    ] as const) {
+    for (const key of ['wordmark', 'tagline', 'agentName', 'workspaceNoun'] as const) {
       const value = trimmed(copy?.[key]);
       if (value) entry[key] = value;
     }
@@ -225,9 +214,7 @@ export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand 
     name,
     wordmark: raw.wordmark?.trim() || name,
     tagline: raw.tagline?.trim() || '',
-    taglineAccent: raw.taglineAccent?.trim() || '',
     homeUrl: raw.homeUrl?.trim() || null,
-    taglineAccentUrl: raw.taglineAccentUrl?.trim() || null,
     markGlyph: raw.markGlyph?.trim().slice(0, 1) || name.slice(0, 1).toUpperCase(),
     accent: raw.accent?.trim() || null,
     productName: raw.productName?.trim() || `${name} Desktop`,

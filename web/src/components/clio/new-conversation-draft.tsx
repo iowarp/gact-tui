@@ -1,7 +1,6 @@
 import { brand } from '@brand';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { inTauri } from '@/lib/transport/tauri-runtime';
 import { BrandIcon } from './brand-icon';
 import { NamedTooltip } from './primitives/icon-button';
 import { WorkspaceCrumbMark } from './workspace-mark';
@@ -10,8 +9,7 @@ import { t, ph } from '@lingui/core/macro';
 /**
  * Where the draft lives: the workspace's mark and name (a chat bubble for
  * Conversations), then the italic "New conversation" that marks a
- * conversation not yet created. Desktop draws the same trail in its native
- * title bar.
+ * conversation not yet created.
  */
 export function NewConversationBreadcrumb({
   workspaceId,
@@ -20,7 +18,6 @@ export function NewConversationBreadcrumb({
   workspaceId?: string;
   workspaceLabel?: string;
 }) {
-  if (inTauri()) return null;
   return (
     <nav aria-label={t`Breadcrumb`} className="min-w-0">
       <ol className="flex min-w-0 items-center gap-1.5 text-ui whitespace-nowrap">

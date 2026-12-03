@@ -2084,7 +2084,7 @@ msgstr "{elapsed} elapsed. Setup continues if you leave this page. {agent} will 
 msgid "{elapsed} of {limit}"
 msgstr "{elapsed} of {limit}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
 msgstr "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
 
@@ -3066,10 +3066,6 @@ msgstr "{name} delete retained data"
 msgid "{name} delivered to the agent's turn"
 msgstr "{name} delivered to the agent's turn"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "{name} desktop controls"
-msgstr "{name} desktop controls"
-
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "{name} failed"
 msgstr "{name} failed"
@@ -3684,7 +3680,7 @@ msgstr "{running} of {total} running"
 msgid "{running} running"
 msgstr "{running} running"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 msgstr "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 
@@ -4176,12 +4172,6 @@ msgstr "{thoughts, plural, =1 {thought once} other {thought # times}}"
 msgid "{time} left"
 msgstr "{time} left"
 
-#: src/components/clio/session-context-bar.tsx
-msgid "{title}\n"
-"Branch {branch}"
-msgstr "{title}\n"
-"Branch {branch}"
-
 #: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
@@ -4521,17 +4511,25 @@ msgstr "{where}, agent {agent}: {statusLine}"
 msgid "{window} {percent}%, near limit"
 msgstr "{window} {percent}%, near limit"
 
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark} {version},"
+msgstr "{wordmark} {version},"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{wordmark} {version}, {state}"
 msgstr "{wordmark} {version}, {state}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/window-chrome.ts
 msgid "{wordmark} could not update the desktop window."
 msgstr "{wordmark} could not update the desktop window."
 
-#: src/lib/shortcuts/catalog.ts
-msgid "{wordmark} menu"
-msgstr "{wordmark} menu"
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark},"
+msgstr "{wordmark},"
+
+#: src/components/clio/app-window-band.tsx
+msgid "{wordmark}, {tagline}"
+msgstr "{wordmark}, {tagline}"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "{workflowTitle} on <0>{endpointName}</0>?"
@@ -5089,7 +5087,7 @@ msgstr "About {title}"
 msgid "About {where}, agent {agent}"
 msgstr "About {where}, agent {agent}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "About {wordmark}"
 msgstr "About {wordmark}"
 
@@ -5544,7 +5542,7 @@ msgstr "Actual size"
 msgid "Actual Size"
 msgstr "Actual Size"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Actual size ({percent}%)"
 msgstr "Actual size ({percent}%)"
 
@@ -5637,11 +5635,6 @@ msgstr "Add a title first"
 msgid "Add an agent"
 msgstr "Add an agent"
 
-#: src/tauri/native-copy.ts
-msgid "Add an Agent"
-msgstr "Add an Agent"
-
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Add an agent…"
@@ -6089,7 +6082,6 @@ msgid "agent"
 msgstr "agent"
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -6111,11 +6103,6 @@ msgstr "agent"
 #: src/lib/session-export/archive-orchestration.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
-msgid "Agent"
-msgstr "Agent"
-
-#: src/tauri/native-copy.ts
-msgctxt "menu bar"
 msgid "Agent"
 msgstr "Agent"
 
@@ -6610,7 +6597,7 @@ msgstr "Also available as"
 msgid "Also called"
 msgstr "Also called"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "Also close open relays"
 
@@ -7884,15 +7871,16 @@ msgstr "AWS region"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAI API version."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/history-buttons.tsx
 #: src/components/clio/machines/machine-panel-parts.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -7902,6 +7890,12 @@ msgstr "Azure OpenAI API version."
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Back"
+msgstr "Back"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Back"
 msgstr "Back"
 
@@ -8712,7 +8706,7 @@ msgstr "Can't start"
 #: src/components/clio/context-compaction-controls.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/known-service-actions.tsx
@@ -9373,9 +9367,14 @@ msgstr "Check failed, by {hook} on the original answer"
 msgid "Check for an available update before installing."
 msgstr "Check for an available update before installing."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 msgid "Check for updates"
 msgstr "Check for updates"
+
+#: src/tauri/native-copy.ts
+msgid "Check for Updates…"
+msgstr "Check for Updates…"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check goal"
@@ -9464,7 +9463,6 @@ msgstr "checked memory"
 msgid "checked now"
 msgstr "checked now"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -10365,7 +10363,6 @@ msgstr "close"
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/connect-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/memory-scope-picker.tsx
@@ -10374,6 +10371,7 @@ msgstr "close"
 #: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
@@ -10392,10 +10390,6 @@ msgctxt "verb"
 msgid "Close"
 msgstr "Close"
 
-#: src/components/clio/primitives/frame-bar.tsx
-msgid "Close {label}"
-msgstr "Close {label}"
-
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Close {name}"
@@ -10412,10 +10406,6 @@ msgstr "Close capture"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Close check results"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Close or keep running"
-msgstr "Close or keep running"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10464,7 +10454,8 @@ msgstr "Close this tab"
 msgid "Close to the right"
 msgstr "Close to the right"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/lib/shortcuts/catalog.ts
 msgid "Close window"
 msgstr "Close window"
 
@@ -10476,7 +10467,6 @@ msgstr "Close Window"
 msgid "Close working copy"
 msgstr "Close working copy"
 
-#: src/components/clio/app-shell.tsx
 #: src/components/clio/workbench.tsx
 msgid "Close workspace canvas"
 msgstr "Close workspace canvas"
@@ -10494,7 +10484,7 @@ msgstr "Closed at {when}; showing its last entries."
 msgid "Closed; showing its last entries."
 msgstr "Closed; showing its last entries."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Closing relays…"
 msgstr "Closing relays…"
 
@@ -11025,6 +11015,15 @@ msgstr "Composer"
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 
+#: src/components/clio/app-menu.tsx
+msgid "Compute"
+msgstr "Compute"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Compute"
+msgstr "Compute"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -11257,9 +11256,14 @@ msgstr "Connect a folder to browse and attach its files."
 msgid "Connect a machine"
 msgstr "Connect a machine"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Connect a machine…"
 msgstr "Connect a machine…"
+
+#: src/tauri/native-copy.ts
+msgid "Connect a Machine…"
+msgstr "Connect a Machine…"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -11290,14 +11294,9 @@ msgstr "Connect an inference provider"
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "Connect an NDP endpoint with streaming first"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Connect by address"
-
-#: src/tauri/native-copy.ts
-msgid "Connect by Address…"
-msgstr "Connect by Address…"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Connect data"
@@ -11318,14 +11317,6 @@ msgstr "Connect host"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect NDP endpoint"
 msgstr "Connect NDP endpoint"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connect over SSH"
-msgstr "Connect over SSH"
-
-#: src/tauri/native-copy.ts
-msgid "Connect over SSH…"
-msgstr "Connect over SSH…"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect source"
@@ -11540,14 +11531,6 @@ msgstr "Connection map"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "Connection route"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connection settings"
-msgstr "Connection settings"
-
-#: src/tauri/native-copy.ts
-msgid "Connection Settings"
-msgstr "Connection Settings"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection succeeded"
@@ -11944,10 +11927,6 @@ msgstr "Conversation model"
 msgid "Conversation name"
 msgstr "Conversation name"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Conversation navigation"
-msgstr "Conversation navigation"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Conversation navigation unavailable"
 msgstr "Conversation navigation unavailable"
@@ -11969,9 +11948,14 @@ msgstr "Conversation pinned"
 msgid "Conversation preview"
 msgstr "Conversation preview"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Conversation rail"
 msgstr "Conversation rail"
+
+#: src/tauri/native-copy.ts
+msgid "Conversation Rail"
+msgstr "Conversation Rail"
 
 #: src/components/clio/conversation-relationships.tsx
 msgid "Conversation relationship graph"
@@ -12218,6 +12202,7 @@ msgid "Copied: {folder}"
 msgstr "Copied: {folder}"
 
 #: src/components/clio/a2ui-message-draft.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -12866,7 +12851,6 @@ msgstr "Could not start signing in"
 msgid "Could not stop {label}: {message}"
 msgstr "Could not stop {label}: {message}"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "Could not switch agent service"
@@ -13283,6 +13267,10 @@ msgstr "Customize the agent"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Customize the agent ({changes})"
 msgstr "Customize the agent ({changes})"
+
+#: src/components/clio/app-menu.tsx
+msgid "Cut"
+msgstr "Cut"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -14275,7 +14263,7 @@ msgstr "Discuss"
 msgid "Dismiss"
 msgstr "Dismiss"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Dismiss close prompt"
 msgstr "Dismiss close prompt"
 
@@ -14363,7 +14351,7 @@ msgstr "Document structure unavailable"
 msgid "Document workspace"
 msgstr "Document workspace"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/tauri/native-copy.ts
 msgid "Documentation"
 msgstr "Documentation"
@@ -14977,6 +14965,7 @@ msgstr "EarthScope analysis"
 msgid "Edge"
 msgstr "Edge"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-schedule-row.tsx
@@ -16237,7 +16226,7 @@ msgstr "Fields and validation for this component."
 msgid "Figure from cell {cell}"
 msgstr "Figure from cell {cell}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-shell.tsx
@@ -17187,8 +17176,15 @@ msgstr "Format"
 msgid "Formula"
 msgstr "Formula"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/history-buttons.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Forward"
+msgstr "Forward"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Forward"
 msgstr "Forward"
 
@@ -17458,6 +17454,7 @@ msgstr "Full report"
 msgid "Full schema"
 msgstr "Full schema"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/flow-run-card.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -17616,11 +17613,16 @@ msgstr "Globus receiving storage"
 msgid "Globus task {native_job_id}"
 msgstr "Globus task {native_job_id}"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
 msgid "Go"
 msgstr "Go"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Go"
+msgstr "Go"
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back"
 msgstr "Go back"
@@ -17636,10 +17638,6 @@ msgstr "Go back to the last reply that worked"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back to the last reply that worked?"
 msgstr "Go back to the last reply that worked?"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Go forward"
-msgstr "Go forward"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
@@ -17873,7 +17871,7 @@ msgstr "Heat shown in transcript"
 msgid "Height"
 msgstr "Height"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Help"
 msgstr "Help"
 
@@ -18036,6 +18034,10 @@ msgstr "Hide the left bar"
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Hide the original answer"
 msgstr "Hide the original answer"
+
+#: src/components/clio/app-shell.tsx
+msgid "Hide the workbench"
+msgstr "Hide the workbench"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18905,7 +18907,7 @@ msgstr "Information"
 msgid "Information request"
 msgstr "Information request"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/lib/global-search-commands.ts
@@ -19175,18 +19177,10 @@ msgstr "Install {agent} {version}"
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Install {agent} over SSH and connect through a private tunnel"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Install {agentName} on a computer"
-msgstr "Install {agentName} on a computer"
-
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
 msgstr "Install {label}"
-
-#: src/tauri/native-copy.ts
-msgid "Install {name} on a Computer…"
-msgstr "Install {name} on a Computer…"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -19225,6 +19219,7 @@ msgid "Install prepares the runtime without loading a model. Start loads the sel
 msgstr "Install prepares the runtime without loading a model. Start loads the selected model."
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/components/clio/navigation-plugin-pages.tsx
 msgid "Install Relay"
 msgstr "Install Relay"
 
@@ -19920,19 +19915,19 @@ msgctxt "verb: tool action"
 msgid "Keep"
 msgstr "Keep"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the menu bar, or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "Keep {product} available in the menu bar, or quit and stop its local services. Ongoing work can continue only while {product} is running."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray (hidden icons), or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "Keep {product} available in the system tray (Windows hidden icons), or quit and stop its local services. Ongoing work can continue only while {product} is running."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray, if your desktop shows one, or quit and stop its local services. Ongoing work can continue only while {product} is running. Opening {product} again brings this window back."
 msgstr "Keep {product} available in the system tray, if your desktop shows one, or quit and stop its local services. Ongoing work can continue only while {product} is running. Opening {product} again brings this window back."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} running?"
 msgstr "Keep {product} running?"
 
@@ -20001,7 +19996,7 @@ msgid "Keep run"
 msgstr "Keep run"
 
 #: src/components/clio/async-task-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -20081,7 +20076,7 @@ msgstr "Key required"
 msgid "key sha256/{fingerprint}"
 msgstr "key sha256/{fingerprint}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Keyboard shortcuts"
 msgstr "Keyboard shortcuts"
@@ -20268,10 +20263,6 @@ msgstr "leaves with it"
 msgid "Left"
 msgstr "Left"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Left bar"
-msgstr "Left bar"
-
 #: src/lib/plugin-presentation.ts
 msgid "Left because its connector {connector} is turned off; it returns when it is on"
 msgstr "Left because its connector {connector} is turned off; it returns when it is on"
@@ -20357,7 +20348,6 @@ msgstr "Limit to file paths"
 msgid "Limit unknown"
 msgstr "Limit unknown"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/hooks/use-connection-availability.ts
 msgid "Limited"
@@ -21584,6 +21574,15 @@ msgstr "Low risk"
 msgid "Mac"
 msgstr "Mac"
 
+#: src/components/clio/app-menu.tsx
+msgid "Machine"
+msgstr "Machine"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Machine"
+msgstr "Machine"
+
 #: src/components/clio/settings-language.tsx
 msgid "Machine translated; some wording may be inexact."
 msgstr "Machine translated; some wording may be inexact."
@@ -21660,14 +21659,6 @@ msgstr "Manage {name} on {hostName}"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Manage access"
 msgstr "Manage access"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Manage agents"
-msgstr "Manage agents"
-
-#: src/tauri/native-copy.ts
-msgid "Manage Agents"
-msgstr "Manage Agents"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -21888,6 +21879,8 @@ msgstr "Max: the model’s maximum ({maximum})."
 msgid "Max: the model’s maximum."
 msgstr "Max: the model’s maximum."
 
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Maximize"
 msgstr "Maximize"
@@ -21895,10 +21888,6 @@ msgstr "Maximize"
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
 msgstr "Maximize canvas"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Maximize or restore"
-msgstr "Maximize or restore"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
@@ -22219,6 +22208,10 @@ msgstr "Memory: organizing"
 msgid "Mention a file or agent"
 msgstr "Mention a file or agent"
 
+#: src/components/clio/app-menu.tsx
+msgid "Menu"
+msgstr "Menu"
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Merge"
 msgstr "Merge"
@@ -22364,7 +22357,8 @@ msgstr "Mince garlic and bring salted water to a boil."
 msgid "Minimal"
 msgstr "Minimal"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Minimize"
 msgstr "Minimize"
 
@@ -23222,7 +23216,7 @@ msgstr "New agents started by this Desktop will stop gracefully on exit; their f
 msgid "New arrivals"
 msgstr "New arrivals"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/new-conversation-draft.tsx
 #: src/components/clio/use-source-tracking-session.tsx
@@ -23312,9 +23306,14 @@ msgstr "New work uses this server"
 msgid "New workspace"
 msgstr "New workspace"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "New workspace…"
 msgstr "New workspace…"
+
+#: src/tauri/native-copy.ts
+msgid "New Workspace…"
+msgstr "New Workspace…"
 
 #: src/components/clio/session-work.tsx
 msgid "Newer"
@@ -24140,10 +24139,6 @@ msgstr "No other connected model can answer now."
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "No other plugin depends on {named}."
 msgstr "No other plugin depends on {named}."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "No other saved agents"
-msgstr "No other saved agents"
 
 #: src/components/clio/file-copy-dialog.tsx
 msgid "No other workspace is available."
@@ -25311,6 +25306,14 @@ msgstr "Nothing there to measure. Click on the model."
 msgid "Nothing to choose from yet."
 msgstr "Nothing to choose from yet."
 
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go back to"
+msgstr "Nothing to go back to"
+
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go forward to"
+msgstr "Nothing to go forward to"
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Nothing to offer yet."
 msgstr "Nothing to offer yet."
@@ -25918,10 +25921,6 @@ msgstr "Open a website in the shared browser"
 msgid "Open Agent"
 msgstr "Open Agent"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Open application menu"
-msgstr "Open application menu"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Open artifact"
 msgstr "Open artifact"
@@ -26354,10 +26353,6 @@ msgstr "Open Work"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "Open workspace"
-
-#: src/components/clio/app-shell.tsx
-msgid "Open workspace canvas"
-msgstr "Open workspace canvas"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -27018,6 +27013,10 @@ msgstr "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH whe
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr "Past week"
+
+#: src/components/clio/app-menu.tsx
+msgid "Paste"
+msgstr "Paste"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -28766,17 +28765,13 @@ msgstr "Queues a run while the last is still going"
 msgid "Quit {name}"
 msgstr "Quit {name}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}"
 msgstr "Quit {product}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}?"
 msgstr "Quit {product}?"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Quit {wordmark}"
-msgstr "Quit {wordmark}"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -29693,6 +29688,10 @@ msgstr "Recovery checkpoint {checkpoint}"
 msgid "Redirect URL or code"
 msgstr "Redirect URL or code"
 
+#: src/components/clio/app-menu.tsx
+msgid "Redo"
+msgstr "Redo"
+
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
 msgid "Redo"
@@ -29999,6 +29998,7 @@ msgstr "Released {date}"
 msgid "Released in the last 6 months"
 msgstr "Released in the last 6 months"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
@@ -30031,7 +30031,6 @@ msgid "Reload view"
 msgstr "Reload view"
 
 #: src/components/clio/app-error-boundary.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "Reload workspace"
@@ -30543,6 +30542,14 @@ msgstr "Rename agent"
 msgid "Rename conversation"
 msgstr "Rename conversation"
 
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive"
+msgstr "Rename, pin, fork, archive"
+
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive. Branch {branch}"
+msgstr "Rename, pin, fork, archive. Branch {branch}"
+
 #: src/components/clio/settings-connection.tsx
 msgid "Renamed to {name}"
 msgstr "Renamed to {name}"
@@ -30705,7 +30712,7 @@ msgstr "Report"
 msgid "Report a problem"
 msgstr "Report a problem"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Report a problem…"
 msgstr "Report a problem…"
 
@@ -31216,6 +31223,7 @@ msgid "Restarting and reconnecting"
 msgstr "Restarting and reconnecting"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Restore"
 
@@ -32919,7 +32927,6 @@ msgstr "Scrollable result content"
 msgid "SDK Python interpreter"
 msgstr "SDK Python interpreter"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -33289,6 +33296,7 @@ msgstr "Search workspaces…"
 msgid "Search..."
 msgstr "Search..."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/tauri/native-copy.ts
 msgid "Search…"
@@ -33493,6 +33501,10 @@ msgstr "Select a step to see it"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "Select a workspace in the toolbar first."
+
+#: src/components/clio/app-menu.tsx
+msgid "Select all"
+msgstr "Select all"
 
 #: src/tauri/native-copy.ts
 msgid "Select All"
@@ -34230,7 +34242,7 @@ msgstr "Setting up protected execution…"
 msgid "Setting up session"
 msgstr "Setting up session"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -34796,6 +34808,10 @@ msgstr "Show the tries"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Show the whole reply"
 msgstr "Show the whole reply"
+
+#: src/components/clio/app-shell.tsx
+msgid "Show the workbench"
+msgstr "Show the workbench"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Show the workflow"
@@ -36845,11 +36861,22 @@ msgstr "Switch"
 msgid "Switch agent"
 msgstr "Switch agent"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Switch machine"
+msgstr "Switch machine"
+
+#: src/components/clio/app-menu.tsx
+msgid "Switch machine…"
+msgstr "Switch machine…"
+
+#: src/tauri/native-copy.ts
+msgid "Switch Machine…"
+msgstr "Switch Machine…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "Switch sources automatically"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Switch to"
@@ -36886,10 +36913,6 @@ msgstr "Switch to dark mode"
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Switch to light mode"
-
-#: src/tauri/native-copy.ts
-msgid "Switch To…"
-msgstr "Switch To…"
 
 #: src/components/clio/transcript-divider.tsx
 msgid "Switched to {model}"
@@ -39961,6 +39984,10 @@ msgstr "This is the primary folder."
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "This list is truncated — the workspace has more files than can be shown at once."
 
+#: src/components/clio/navigation-plugin-pages.tsx
+msgid "This machine needs Relay to reach compute"
+msgstr "This machine needs Relay to reach compute"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "This maps the collection folder to the same directory on this host. It must contain the source storage folder shown below. Sign-in stays in each source's trusted setup."
 msgstr "This maps the collection folder to the same directory on this host. It must contain the source storage folder shown below. Sign-in stays in each source's trusted setup."
@@ -40610,9 +40637,9 @@ msgstr "Toggle {label} {role} excerpt"
 msgid "Toggle a filter"
 msgstr "Toggle a filter"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Toggle fullscreen"
-msgstr "Toggle fullscreen"
+#: src/components/clio/app-menu.tsx
+msgid "Toggle left bar"
+msgstr "Toggle left bar"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Left Bar"
@@ -40625,6 +40652,10 @@ msgstr "Toggle plan"
 #: src/components/ui/sidebar.tsx
 msgid "Toggle Sidebar"
 msgstr "Toggle Sidebar"
+
+#: src/components/clio/app-menu.tsx
+msgid "Toggle workbench"
+msgstr "Toggle workbench"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Workbench"
@@ -41496,6 +41527,7 @@ msgstr "Understands images."
 msgid "Understands PDF files."
 msgstr "Understands PDF files."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -42812,7 +42844,7 @@ msgstr "Video generators can't hold a conversation."
 msgid "Video unavailable"
 msgstr "Video unavailable"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -43622,7 +43654,8 @@ msgstr "Wind {speed} {unit}"
 msgid "Wind speed along each track"
 msgstr "Wind speed along each track"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Window"
 msgstr "Window"
 
@@ -43722,10 +43755,6 @@ msgstr "Work started by a conversation in this {workspace} is still running. Wai
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workbench"
-msgstr "Workbench"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"
@@ -43839,10 +43868,6 @@ msgstr "Workspace configuration"
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
 msgstr "Workspace context could not be searched."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workspace controls"
-msgstr "Workspace controls"
 
 #: src/components/clio/resource-pipeline-status.tsx
 msgid "Workspace copy"
@@ -44459,7 +44484,7 @@ msgid "Zoom causal graph out"
 msgstr "Zoom causal graph out"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx
@@ -44484,7 +44509,7 @@ msgid "Zoom or pan the map."
 msgstr "Zoom or pan the map."
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx

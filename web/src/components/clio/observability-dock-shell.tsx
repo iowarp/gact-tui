@@ -27,9 +27,9 @@ import type {
 import { artifactDeliverables } from '@/lib/artifact-presentation';
 import {
   BoxesIcon,
+  ChartNoAxesGanttIcon,
   MessageCircleQuestionIcon,
   PanelRightOpenIcon,
-  PanelRightDashedIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
 import { useId, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
@@ -55,6 +55,8 @@ import { getChildAgentAssignment } from './child-agent-presentation';
 import { ClioInteractiveRow } from './interactive-row';
 import { ConversationRail, type ConversationRailControl } from './conversation-rail';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useMenuAction } from '@/tauri/menu-actions';
+import { NamedTooltip } from './primitives/icon-button';
 import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
 import { getToolPresentation } from './tool-presentation';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -266,18 +268,19 @@ export function ClioObservabilityDock(props: ClioObservabilityDockProps) {
       </span>
       {!props.toolbar && props.subagents.length ? (
         <Popover onOpenChange={setChildAgentsOpen} open={childAgentsOpen}>
-          <PopoverTrigger asChild>
-            <Button
-              aria-label={t`Browse child conversations`}
-              className="size-7 shrink-0 p-0 text-muted-foreground"
-              size="icon-sm"
-              title={t`Browse child conversations`}
-              type="button"
-              variant="ghost"
-            >
-              <BoxesIcon aria-hidden="true" className="size-3.5" />
-            </Button>
-          </PopoverTrigger>
+          <NamedTooltip label={t`Browse child conversations`} quiet={childAgentsOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                aria-label={t`Browse child conversations`}
+                className="size-7 shrink-0 p-0 text-muted-foreground"
+                size="icon-sm"
+                type="button"
+                variant="ghost"
+              >
+                <BoxesIcon aria-hidden="true" className="size-3.5" />
+              </Button>
+            </PopoverTrigger>
+          </NamedTooltip>
           <PopoverContent
             align="end"
             className="max-h-[min(28rem,var(--radix-popover-content-available-height))] w-[min(24rem,calc(100vw-2rem))] overflow-y-auto p-2"
@@ -296,19 +299,20 @@ export function ClioObservabilityDock(props: ClioObservabilityDockProps) {
                   <ClioInteractiveRow
                     actions={
                       agent.child_session_id && props.onOpenSubagent ? (
-                        <Button
-                          aria-label={t`Open ${ph({ title: agent.title })} in canvas`}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            openChildAgent(agent, 'canvas');
-                          }}
-                          size="icon"
-                          title={t`Open in canvas`}
-                          type="button"
-                          variant="ghost"
-                        >
-                          <PanelRightOpenIcon aria-hidden="true" />
-                        </Button>
+                        <NamedTooltip label={t`Open in canvas`}>
+                          <Button
+                            aria-label={t`Open ${ph({ title: agent.title })} in canvas`}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              openChildAgent(agent, 'canvas');
+                            }}
+                            size="icon"
+                            type="button"
+                            variant="ghost"
+                          >
+                            <PanelRightOpenIcon aria-hidden="true" />
+                          </Button>
+                        </NamedTooltip>
                       ) : undefined
                     }
                     className="min-h-0 px-2 py-2"
@@ -342,12 +346,11 @@ export function ClioObservabilityDock(props: ClioObservabilityDockProps) {
                           <p className="truncate text-xs font-medium">{agent.title}</p>
                           <ClioStatus className="ml-auto shrink-0 py-0.5" value={agent.state} />
                         </div>
-                        <p
-                          className="mt-0.5 truncate text-caption text-muted-foreground"
-                          title={assignment.detail ?? assignment.label}
-                        >
-                          {assignment.label}
-                        </p>
+                        <NamedTooltip label={assignment.detail ?? assignment.label} side="top">
+                          <p className="mt-0.5 truncate text-caption text-muted-foreground">
+                            {assignment.label}
+                          </p>
+                        </NamedTooltip>
                       </div>
                     </div>
                   </ClioInteractiveRow>
@@ -399,73 +402,75 @@ function RailButton({
       target?.focus({ focusVisible: true });
     });
   };
-  useShortcut('conversation-runs', () => (open ? setOpen(false) : openIntoRail()));
+  const toggleRail = () => (open ? setOpen(false) : openIntoRail());
+  useShortcut('conversation-runs', toggleRail);
+  useMenuAction('toggle-rail', toggleRail);
+  const name = toolbar
+    ? open
+      ? t`${ph({ status: current.label })}. Close the conversation rail`
+      : t`${ph({ status: current.label })}. Open the conversation rail`
+    : open
+      ? t`Close the conversation rail`
+      : t`Open the conversation rail`;
   return (
-    <Button
-      ref={buttonRef}
-      aria-label={t`Conversation rail`}
-      aria-describedby={toolbar ? describedBy : undefined}
-      aria-expanded={open}
-      aria-controls={open ? panelId : undefined}
-      // The rail is portaled, so a keyboard opener (detail 0) would otherwise have no Tab path in.
-      onClick={(event) => (!open && event.detail === 0 ? openIntoRail() : setOpen(!open))}
-      className={cn(
-        'h-7 min-w-0 gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
-        // Fixed slots, so the button keeps its width whatever it shows. A phone's
-        // top bar has no room for empty slots, so an idle button is just its icon.
-        toolbar && 'w-[3.25rem] justify-end gap-1 px-1.5',
-        toolbar && current.kind === 'idle' && 'max-sm:w-7 max-sm:justify-center',
-      )}
-      data-rail-look={toolbar ? current.kind : undefined}
-      size="sm"
-      title={
-        toolbar
-          ? open
-            ? t`${ph({ status: current.label })}. Close the conversation rail`
-            : t`${ph({ status: current.label })}. Open the conversation rail`
-          : open
-            ? t`Close the conversation rail`
-            : t`Open the conversation rail`
-      }
-      type="button"
-      variant="ghost"
-    >
-      {toolbar ? (
-        <>
-          <span
-            aria-hidden="true"
-            className={cn(
-              'flex size-3 shrink-0 items-center justify-center',
-              current.kind === 'idle' && 'max-sm:hidden',
-            )}
-          >
-            {current.kind === 'running' ? (
-              <RingSpinner className="size-[11px]" />
-            ) : current.kind === 'waiting' ? (
-              <MessageCircleQuestionIcon className="size-3 text-warning" />
-            ) : current.kind === 'failed' ? (
-              <TriangleAlertIcon className="size-3 text-destructive-text" />
-            ) : null}
-          </span>
-          <span
-            aria-hidden="true"
-            className={cn(
-              'w-3.5 shrink-0 text-center text-caption tabular-nums',
-              current.kind === 'idle' && 'max-sm:hidden',
-              current.kind === 'waiting' && 'text-warning',
-              current.kind === 'failed' && 'text-destructive-text',
-              current.kind === 'running' && 'text-foreground',
-            )}
-          >
-            {current.count ? (current.count > 99 ? '99+' : current.count) : ''}
-          </span>
-          <span className="sr-only" id={describedBy}>
-            {current.label}
-          </span>
-        </>
-      ) : null}
-      <PanelRightDashedIcon aria-hidden="true" />
-      {children}
-    </Button>
+    <NamedTooltip label={name} shortcut="conversation-runs" quiet={open}>
+      <Button
+        ref={buttonRef}
+        aria-label={t`Conversation rail`}
+        aria-describedby={toolbar ? describedBy : undefined}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        // The rail is portaled, so a keyboard opener (detail 0) would otherwise have no Tab path in.
+        onClick={(event) => (!open && event.detail === 0 ? openIntoRail() : setOpen(!open))}
+        className={cn(
+          'h-7 min-w-0 gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
+          // Fixed slots, so the button keeps its width whatever it shows. A phone's
+          // top bar has no room for empty slots, so an idle button is just its icon.
+          toolbar && 'w-[3.25rem] justify-end gap-1 px-1.5',
+          toolbar && current.kind === 'idle' && 'max-sm:w-7 max-sm:justify-center',
+        )}
+        data-rail-look={toolbar ? current.kind : undefined}
+        size="sm"
+        type="button"
+        variant="ghost"
+      >
+        {toolbar ? (
+          <>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'flex size-3 shrink-0 items-center justify-center',
+                current.kind === 'idle' && 'max-sm:hidden',
+              )}
+            >
+              {current.kind === 'running' ? (
+                <RingSpinner className="size-[11px]" />
+              ) : current.kind === 'waiting' ? (
+                <MessageCircleQuestionIcon className="size-3 text-warning" />
+              ) : current.kind === 'failed' ? (
+                <TriangleAlertIcon className="size-3 text-destructive-text" />
+              ) : null}
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                'w-3.5 shrink-0 text-center text-caption tabular-nums',
+                current.kind === 'idle' && 'max-sm:hidden',
+                current.kind === 'waiting' && 'text-warning',
+                current.kind === 'failed' && 'text-destructive-text',
+                current.kind === 'running' && 'text-foreground',
+              )}
+            >
+              {current.count ? (current.count > 99 ? '99+' : current.count) : ''}
+            </span>
+            <span className="sr-only" id={describedBy}>
+              {current.label}
+            </span>
+          </>
+        ) : null}
+        <ChartNoAxesGanttIcon aria-hidden="true" />
+        {children}
+      </Button>
+    </NamedTooltip>
   );
 }

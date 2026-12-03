@@ -9,14 +9,21 @@ const MENU_ACTIONS_JSON: &str = include_str!("../../../web/src/tauri/menu-action
 #[derive(serde::Deserialize)]
 struct MenuActionsSpec {
     actions: Vec<String>,
+    menus: Vec<JsonMenu>,
+}
+
+/// One submenu of the in-app menu on Windows and Linux (`app-menu.tsx`).
+#[derive(serde::Deserialize)]
+struct JsonMenu {
+    title: String,
+    items: Vec<String>,
 }
 
 /// The ids the JS product-action bus (`dispatchMenuAction`/`useMenuAction`)
 /// recognizes, parsed from the shared `menu-actions.json` contract. This set
-/// is a SUPERSET of what the native macOS menu bridges: the hamburger app
-/// menu in `desktop-title-bar.tsx` dispatches some of these ids directly
-/// (e.g. `new-session`, `help-docs`), on every platform, independent of
-/// whether a native menu exists at all.
+/// is a SUPERSET of what the native macOS menu bridges: the in-app menu in
+/// `app-menu.tsx` dispatches some of these ids directly (e.g.
+/// `open-settings`), on Windows and Linux, where no native menu exists.
 fn expected_actions() -> Vec<String> {
     serde_json::from_str::<MenuActionsSpec>(MENU_ACTIONS_JSON)
         .expect("menu-actions.json must be valid JSON with an `actions` array")
@@ -122,9 +129,9 @@ fn predefined_and_unknown_ids_have_no_action() {
 }
 
 /// The native macOS bar is the full menu structure: the application menu,
-/// File, Edit, View, Agent, Window and Help, in that order, with the
-/// documented per-submenu item counts. The title bar's app menu on Windows
-/// and Linux uses the same grouping (`desktop-title-bar.tsx`).
+/// File, Edit, View, Go, Machine, Window and Help, in that order, with the
+/// documented per-submenu item counts. The in-app menu on Windows and Linux
+/// uses the same grouping (`app-menu.tsx`).
 #[test]
 fn spec_has_the_full_menu_bar_with_expected_item_counts() {
     let titles: Vec<&str> = MENU_SPEC.iter().map(|s| s.title).collect();
@@ -135,7 +142,8 @@ fn spec_has_the_full_menu_bar_with_expected_item_counts() {
             "File",
             "Edit",
             "View",
-            "Agent",
+            "Go",
+            "Machine",
             WINDOW_MENU_TITLE,
             HELP_MENU_TITLE
         ]
@@ -143,12 +151,13 @@ fn spec_has_the_full_menu_bar_with_expected_item_counts() {
 
     let expected_counts = [
         ("App", 9),    // about, sep, settings, sep, hide, hide-others, show-all, sep, quit
-        ("File", 3),   // new conversation, sep, close window
+        ("File", 4),   // new conversation, new workspace, sep, close window
         ("Edit", 7),   // undo, redo, sep, cut, copy, paste, select-all
-        ("View", 12), // search, sep, left bar, workbench, sep, reload, sep, zoom x3, sep, full screen
-        ("Agent", 7), // connection settings, switch to, manage, sep, add an agent submenu, sep, infrastructure
+        ("View", 11), // left bar, workbench, rail, sep, reload, sep, zoom x3, sep, full screen
+        ("Go", 5),    // back, forward, sep, search, compute
+        ("Machine", 4), // switch machine, connect a machine, sep, infrastructure
         ("Window", 4), // minimize, zoom, sep, bring all to front
-        ("Help", 3),  // documentation, keyboard shortcuts, report a problem
+        ("Help", 5),  // documentation, keyboard shortcuts, report a problem, sep, updates
     ];
     assert_eq!(MENU_SPEC.len(), expected_counts.len());
     for (spec, (title, count)) in MENU_SPEC.iter().zip(expected_counts) {
@@ -169,13 +178,13 @@ fn product_submenus_bridge_their_actions_in_order() {
                 .items,
         )
     };
-    assert_eq!(ids("File"), vec!["new-session"]);
+    assert_eq!(ids("File"), vec!["new-session", "new-workspace"]);
     assert_eq!(
         ids("View"),
         vec![
-            "search",
             "toggle-left-bar",
             "toggle-workbench",
+            "toggle-rail",
             "reload",
             "zoom-reset",
             "zoom-in",
@@ -183,35 +192,59 @@ fn product_submenus_bridge_their_actions_in_order() {
         ]
     );
     assert_eq!(
-        ids("Agent"),
-        vec![
-            "connection-settings",
-            "switch-agent",
-            "manage-agents",
-            "connect-by-address",
-            "manage-agent-services",
-            "install-agent",
-            "open-infrastructure"
-        ]
+        ids("Go"),
+        vec!["go-back", "go-forward", "search", "open-compute"]
     );
-    // The CLIO menu's "Add an agent…" choices stay grouped in one submenu.
-    let agent = MENU_SPEC.iter().find(|s| s.title == "Agent").unwrap();
-    let add = agent
-        .items
-        .iter()
-        .find_map(|i| match i {
-            Item::Submenu { title, items } if *title == "Add an Agent" => Some(*items),
-            _ => None,
-        })
-        .expect("Agent must group the add choices in an Add an Agent submenu");
     assert_eq!(
-        action_ids(add),
-        vec!["connect-by-address", "manage-agent-services", "install-agent"]
+        ids("Machine"),
+        vec!["switch-machine", "connect-machine", "open-infrastructure"]
     );
     assert_eq!(
         ids(HELP_MENU_TITLE),
-        vec!["help-docs", "keyboard-shortcuts", "report-problem"]
+        vec![
+            "help-docs",
+            "keyboard-shortcuts",
+            "report-problem",
+            "check-updates"
+        ]
     );
+}
+
+/// The in-app menu on Windows and Linux (`menu-actions.json`'s `menus`) has the
+/// same submenus, in the same order, as the native bar after its application
+/// menu, and lists every bridged action of each one in the same order. It may
+/// add items the native bar keeps elsewhere: Settings (in the application menu
+/// on a Mac) and the window items predefined there.
+#[test]
+fn in_app_menu_matches_the_native_bar() {
+    let spec: MenuActionsSpec =
+        serde_json::from_str(MENU_ACTIONS_JSON).expect("menu-actions.json must parse");
+    let native: Vec<&str> = MENU_SPEC.iter().skip(1).map(|s| s.title).collect();
+    let in_app: Vec<&str> = spec.menus.iter().map(|m| m.title.as_str()).collect();
+    assert_eq!(in_app, native);
+    for menu in &spec.menus {
+        for id in &menu.items {
+            assert!(
+                id == "-" || spec.actions.contains(id) || id.starts_with("edit-") || id.starts_with("window-"),
+                "{}: {id} is not a known action",
+                menu.title
+            );
+        }
+        let native_ids = action_ids(
+            MENU_SPEC
+                .iter()
+                .find(|s| s.title == menu.title)
+                .unwrap()
+                .items,
+        );
+        let listed: Vec<&str> = menu
+            .items
+            .iter()
+            .map(String::as_str)
+            .filter(|id| native_ids.contains(id))
+            .collect();
+        assert_eq!(listed, native_ids, "{} lists the native actions in order", menu.title);
+    }
 }
 
 /// Every accelerator uses the cross-platform Cmd modifier and a key name the
@@ -237,7 +270,7 @@ fn accelerators_are_cmd_chords_with_known_keys() {
         );
         let single = key.len() == 1 && key.chars().all(|c| c.is_ascii_alphanumeric());
         assert!(
-            single || matches!(key, "Comma" | "=" | "-" | "/"),
+            single || matches!(key, "Comma" | "=" | "-" | "/" | "." | "[" | "]"),
             "{id:?}: unknown accelerator key {key:?}"
         );
     }
@@ -325,6 +358,9 @@ fn accelerators_match_contract() {
         ("zoom-in", "CmdOrCtrl+="),
         ("zoom-out", "CmdOrCtrl+-"),
         ("open-infrastructure", "CmdOrCtrl+Shift+Comma"),
+        ("toggle-rail", "CmdOrCtrl+Shift+."),
+        ("go-back", "CmdOrCtrl+["),
+        ("go-forward", "CmdOrCtrl+]"),
         ("keyboard-shortcuts", "CmdOrCtrl+/"),
     ];
     for (id, accel) in want {

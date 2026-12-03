@@ -14,11 +14,13 @@ import { useLiveLocation } from '@/lib/live-location';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
-import { openMachinesMenu, requestClioMenu } from '@/lib/clio-menu-request';
+import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { DesktopTitleBar } from '@/components/clio/desktop-title-bar';
+import { AppWindowBand } from '@/components/clio/app-window-band';
+import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
+import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
+import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
 import { openExternalUrlOrToast } from '@/tauri/external-url';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
@@ -165,20 +167,14 @@ export default function App() {
       state: settingsReturnState,
     });
   useMenuAction('open-settings', openSettings);
-  // Bound here rather than in the desktop title bar so the web build has Ctrl+, too.
+  // Bound here rather than in the window's band so the web build has Ctrl+, too.
   useShortcut('settings', openSettings);
-  useMenuAction('connection-settings', () =>
-    navigate('/settings/connections', { state: settingsReturnState }),
-  );
-  useMenuAction('manage-agents', () => navigate('/?intent=connect'));
-  // A static native menu can't list the saved agents: it opens the CLIO menu,
-  // or the agent picker when no CLIO menu is on screen.
-  useMenuAction('switch-agent', () => {
-    if (!requestClioMenu()) navigate('/?intent=connect');
+  useMenuAction('switch-machine', () => openMachinesMenu({ view: 'list' }));
+  useMenuAction('connect-machine', () => openMachinesMenu({ view: 'connect' }));
+  useMenuAction('check-updates', () => {
+    navigate('/settings/general', { state: settingsReturnState });
+    void checkForDesktopUpdate();
   });
-  useMenuAction('connect-by-address', () => navigate('/?intent=connect&mode=address'));
-  useMenuAction('manage-agent-services', () => navigate('/?intent=connect&mode=deploy'));
-  useMenuAction('install-agent', () => navigate('/?intent=connect&mode=deploy'));
   const openInfrastructure = () => navigate('/infrastructure', { state: settingsReturnState });
   useShortcut('infrastructure', openInfrastructure);
   useMenuAction('open-infrastructure', openInfrastructure);
@@ -248,8 +244,10 @@ export default function App() {
   if (!desktopHost) return appContent;
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background">
-      <DesktopTitleBar />
+      <DesktopWindowLifecycle />
+      <AppWindowBand />
       <div className="desktop-content min-h-0 flex-1 overflow-hidden">{appContent}</div>
+      <WindowControls />
       <Suspense fallback={null}>
         <WhatsNewDialog />
       </Suspense>
