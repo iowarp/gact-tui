@@ -1,16 +1,16 @@
 //! Native macOS application menu for GACT Desktop (1.0 item 9).
 //!
 //! Builds the macOS menu bar: the app menu (About / Settings / the hide group
-//! / Quit), File, Edit, View, Agent, Window and Help. Every non-predefined
+//! / Quit), File, Edit, View, Go, Machine, Window and Help. Every non-predefined
 //! item emits a single Tauri event the React frontend dispatches through
 //! `dispatchMenuAction`, so the bar runs the same workflows as the in-app
 //! controls.
 //! Windows and Linux never call [`build_menu`] at all — see the
 //! `#[cfg(target_os = "macos")]` gate in `lib.rs` — because those platforms
-//! use the product-owned title bar exclusively (a second, OS-drawn menu
-//! strip there would be a redundant, off-brand menu bar). That title bar's
-//! app menu (`web/src/components/clio/desktop-title-bar.tsx`) uses the same
-//! File / View / Agent / Window / Help grouping.
+//! use the product-owned window band exclusively (a second, OS-drawn menu
+//! strip there would be a redundant, off-brand menu bar). That band's ☰ app
+//! menu (`web/src/components/clio/app-menu.tsx`) renders the same submenus
+//! from `menu-actions.json`, which `menu_spec_tests.rs` checks against this bar.
 //!
 //! ## Event contract (the JS side relies on this EXACTLY)
 //!
@@ -75,10 +75,6 @@ fn quit_label(name: &str) -> String {
     native_copy::format("menu.item.quit", &[("name", name)])
 }
 
-fn install_agent_label(name: &str) -> String {
-    native_copy::format("menu.item.install-agent", &[("name", short_app_name(name))])
-}
-
 /// The key of a predefined item's text in [`native_copy`].
 fn predefined_key(kind: Predefined) -> &'static str {
     match kind {
@@ -140,8 +136,8 @@ fn submenu_title(title: &str) -> String {
 /// Build the full native menu tree from [`MENU_SPEC`].
 ///
 /// Top-level submenus: the macOS **application menu** (About / Settings /
-/// the hide group / Quit), **File**, **Edit**, **View**, **Agent**, **Window**
-/// and **Help**. Edit is made entirely of
+/// the hide group / Quit), **File**, **Edit**, **View**, **Go**, **Machine**,
+/// **Window** and **Help**. Edit is made entirely of
 /// [`PredefinedMenuItem`]s so the OS provides native clipboard / undo
 /// behavior. Accelerators use the `CmdOrCtrl` modifier so they render as Cmd
 /// on macOS (the only platform this menu is ever built on).
@@ -166,7 +162,6 @@ fn append_items<R: Runtime>(
                 let label = match *id {
                     "about" => about_label(&native_app_name(app)),
                     "quit" => quit_label(&native_app_name(app)),
-                    "install-agent" => install_agent_label(&native_app_name(app)),
                     _ => native_copy::translated(&format!("menu.item.{id}"))
                         .unwrap_or_else(|| (*label).to_string()),
                 };
@@ -258,14 +253,6 @@ mod tests {
         assert_eq!(about_label("GACT Desktop"), "About GACT Desktop");
         assert_eq!(quit_label("CLIO Desktop"), "Quit CLIO Desktop");
         assert_eq!(quit_label("GACT Desktop"), "Quit GACT Desktop");
-        assert_eq!(
-            install_agent_label("CLIO Desktop"),
-            "Install CLIO on a Computer…"
-        );
-        assert_eq!(
-            install_agent_label("GACT Desktop"),
-            "Install GACT on a Computer…"
-        );
         assert_eq!(short_app_name("CLIO Desktop"), "CLIO");
         assert_eq!(short_app_name("GACT Desktop"), "GACT");
         assert_eq!(short_app_name("Other Product"), "Other Product");

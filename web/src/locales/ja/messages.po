@@ -2085,7 +2085,7 @@ msgstr "経過時間：{elapsed}。このページを離れてもセットアッ
 msgid "{elapsed} of {limit}"
 msgstr "{limit} 中 {elapsed}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
 msgstr "{endpoints, plural, one {サイトとこのコンピューターのリレーサービスを停止します。実行中のジョブはそのまま実行されます。} other {# 件のサイトとこのコンピューターのリレーサービスを停止します。実行中のジョブはそのまま実行されます。}}"
 
@@ -3067,10 +3067,6 @@ msgstr "{name}の保持データを削除"
 msgid "{name} delivered to the agent's turn"
 msgstr "{name}をエージェントのターンに届けました"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "{name} desktop controls"
-msgstr "{name}のデスクトップコントロール"
-
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "{name} failed"
 msgstr "{name}に失敗しました"
@@ -3685,7 +3681,7 @@ msgstr "{total}件中{running}件実行中"
 msgid "{running} running"
 msgstr "{running}件実行中"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 msgstr "{runningAtQuit, plural, one {#件の会話がまだ実行中です。終了すると、会話と{product}のローカルサービスが停止します。} other {#件の会話がまだ実行中です。終了すると、会話と{product}のローカルサービスが停止します。}}"
 
@@ -4177,12 +4173,6 @@ msgstr "{thoughts, plural, =1 {1回思考} other {#回思考}}"
 msgid "{time} left"
 msgstr "残り{time}"
 
-#: src/components/clio/session-context-bar.tsx
-msgid "{title}\n"
-"Branch {branch}"
-msgstr "{title}\n"
-"ブランチ{branch}"
-
 #: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
@@ -4522,17 +4512,25 @@ msgstr "{where}、エージェント {agent}: {statusLine}"
 msgid "{window} {percent}%, near limit"
 msgstr "{window} {percent}%、上限間近"
 
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark} {version},"
+msgstr "{wordmark} {version}、"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{wordmark} {version}, {state}"
 msgstr "{wordmark} {version}、{state}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/window-chrome.ts
 msgid "{wordmark} could not update the desktop window."
 msgstr "{wordmark}はデスクトップウィンドウを更新できませんでした。"
 
-#: src/lib/shortcuts/catalog.ts
-msgid "{wordmark} menu"
-msgstr "{wordmark}メニュー"
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark},"
+msgstr "{wordmark}、"
+
+#: src/components/clio/app-window-band.tsx
+msgid "{wordmark}, {tagline}"
+msgstr "{wordmark}、{tagline}"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "{workflowTitle} on <0>{endpointName}</0>?"
@@ -5090,7 +5088,7 @@ msgstr "{title}について"
 msgid "About {where}, agent {agent}"
 msgstr "{where} について、エージェント {agent}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "About {wordmark}"
 msgstr "{wordmark}について"
 
@@ -5545,7 +5543,7 @@ msgstr "実際のサイズ"
 msgid "Actual Size"
 msgstr "実際のサイズ"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Actual size ({percent}%)"
 msgstr "実際のサイズ（{percent}%）"
 
@@ -5638,11 +5636,6 @@ msgstr "先にタイトルを入力してください"
 msgid "Add an agent"
 msgstr "エージェントを追加"
 
-#: src/tauri/native-copy.ts
-msgid "Add an Agent"
-msgstr "エージェントを追加"
-
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Add an agent…"
@@ -6090,7 +6083,6 @@ msgid "agent"
 msgstr "エージェント"
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -6112,11 +6104,6 @@ msgstr "エージェント"
 #: src/lib/session-export/archive-orchestration.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
-msgid "Agent"
-msgstr "エージェント"
-
-#: src/tauri/native-copy.ts
-msgctxt "menu bar"
 msgid "Agent"
 msgstr "エージェント"
 
@@ -6611,7 +6598,7 @@ msgstr "別の形式でも利用可能"
 msgid "Also called"
 msgstr "別名"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "開いているリレーも閉じる"
 
@@ -7885,15 +7872,16 @@ msgstr "AWSリージョン"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAIのAPIバージョン。"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/history-buttons.tsx
 #: src/components/clio/machines/machine-panel-parts.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -7903,6 +7891,12 @@ msgstr "Azure OpenAIのAPIバージョン。"
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Back"
+msgstr "戻る"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Back"
 msgstr "戻る"
 
@@ -8713,7 +8707,7 @@ msgstr "起動できません"
 #: src/components/clio/context-compaction-controls.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/known-service-actions.tsx
@@ -9374,9 +9368,14 @@ msgstr "元の回答に対する{hook}のチェック：失敗"
 msgid "Check for an available update before installing."
 msgstr "インストールする前に、利用可能なアップデートを確認してください。"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 msgid "Check for updates"
 msgstr "アップデートを確認"
+
+#: src/tauri/native-copy.ts
+msgid "Check for Updates…"
+msgstr "アップデートを確認…"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check goal"
@@ -9465,7 +9464,6 @@ msgstr "メモリーを確認しました"
 msgid "checked now"
 msgstr "たった今確認"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -10366,7 +10364,6 @@ msgstr "閉じる"
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/connect-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/memory-scope-picker.tsx
@@ -10375,6 +10372,7 @@ msgstr "閉じる"
 #: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
@@ -10393,10 +10391,6 @@ msgctxt "verb"
 msgid "Close"
 msgstr "閉じる"
 
-#: src/components/clio/primitives/frame-bar.tsx
-msgid "Close {label}"
-msgstr "{label}を閉じる"
-
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Close {name}"
@@ -10413,10 +10407,6 @@ msgstr "キャプチャを閉じる"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "チェック結果を閉じる"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Close or keep running"
-msgstr "閉じるか実行を続けるか"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10465,7 +10455,8 @@ msgstr "このタブを閉じる"
 msgid "Close to the right"
 msgstr "右側のタブを閉じる"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/lib/shortcuts/catalog.ts
 msgid "Close window"
 msgstr "ウィンドウを閉じる"
 
@@ -10477,7 +10468,6 @@ msgstr "ウインドウを閉じる"
 msgid "Close working copy"
 msgstr "作業コピーを閉じる"
 
-#: src/components/clio/app-shell.tsx
 #: src/components/clio/workbench.tsx
 msgid "Close workspace canvas"
 msgstr "ワークスペースキャンバスを閉じる"
@@ -10495,7 +10485,7 @@ msgstr "{when}に終了しました。最後のエントリーを表示してい
 msgid "Closed; showing its last entries."
 msgstr "終了しました。最後のエントリーを表示しています。"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Closing relays…"
 msgstr "リレーを閉じています…"
 
@@ -11026,6 +11016,15 @@ msgstr "入力欄"
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "圧縮されたVTP配列はサポートされていません。非圧縮のASCII PolyDataをエクスポートしてください。"
 
+#: src/components/clio/app-menu.tsx
+msgid "Compute"
+msgstr "計算資源"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Compute"
+msgstr "計算資源"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -11258,9 +11257,14 @@ msgstr "フォルダーを接続して、そのファイルを参照・添付し
 msgid "Connect a machine"
 msgstr "マシンを接続"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Connect a machine…"
 msgstr "マシンを接続…"
+
+#: src/tauri/native-copy.ts
+msgid "Connect a Machine…"
+msgstr "マシンに接続…"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -11291,14 +11295,9 @@ msgstr "推論プロバイダーを接続"
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "先にストリーミング対応のNDPアドレスを接続してください"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "アドレスで接続"
-
-#: src/tauri/native-copy.ts
-msgid "Connect by Address…"
-msgstr "アドレスで接続…"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Connect data"
@@ -11319,14 +11318,6 @@ msgstr "ホストを接続"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect NDP endpoint"
 msgstr "NDPアドレスを接続"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connect over SSH"
-msgstr "SSHで接続"
-
-#: src/tauri/native-copy.ts
-msgid "Connect over SSH…"
-msgstr "SSHで接続…"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect source"
@@ -11541,14 +11532,6 @@ msgstr "接続マップ"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "接続経路"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connection settings"
-msgstr "接続設定"
-
-#: src/tauri/native-copy.ts
-msgid "Connection Settings"
-msgstr "接続設定"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection succeeded"
@@ -11945,10 +11928,6 @@ msgstr "会話のモデル"
 msgid "Conversation name"
 msgstr "会話の名前"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Conversation navigation"
-msgstr "会話のナビゲーション"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Conversation navigation unavailable"
 msgstr "会話のナビゲーションを利用できません"
@@ -11970,8 +11949,13 @@ msgstr "会話を固定しました"
 msgid "Conversation preview"
 msgstr "会話のプレビュー"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Conversation rail"
+msgstr "会話レール"
+
+#: src/tauri/native-copy.ts
+msgid "Conversation Rail"
 msgstr "会話レール"
 
 #: src/components/clio/conversation-relationships.tsx
@@ -12219,6 +12203,7 @@ msgid "Copied: {folder}"
 msgstr "コピーしました：{folder}"
 
 #: src/components/clio/a2ui-message-draft.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -12867,7 +12852,6 @@ msgstr "サインインを開始できませんでした"
 msgid "Could not stop {label}: {message}"
 msgstr "{label}を停止できませんでした：{message}"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "エージェントサービスを切り替えられませんでした"
@@ -13284,6 +13268,10 @@ msgstr "エージェントをカスタマイズ"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Customize the agent ({changes})"
 msgstr "エージェントをカスタマイズ ({changes})"
+
+#: src/components/clio/app-menu.tsx
+msgid "Cut"
+msgstr "切り取り"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -14276,7 +14264,7 @@ msgstr "話し合う"
 msgid "Dismiss"
 msgstr "閉じる"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Dismiss close prompt"
 msgstr "終了確認を閉じる"
 
@@ -14364,7 +14352,7 @@ msgstr "ドキュメント構造は利用できません"
 msgid "Document workspace"
 msgstr "ドキュメントワークスペース"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/tauri/native-copy.ts
 msgid "Documentation"
 msgstr "ドキュメント"
@@ -14978,6 +14966,7 @@ msgstr "EarthScope解析"
 msgid "Edge"
 msgstr "エッジ"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-schedule-row.tsx
@@ -16238,7 +16227,7 @@ msgstr "このコンポーネントのフィールドと検証。"
 msgid "Figure from cell {cell}"
 msgstr "セル{cell}の図"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-shell.tsx
@@ -17188,8 +17177,15 @@ msgstr "形式"
 msgid "Formula"
 msgstr "数式"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/history-buttons.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Forward"
+msgstr "進む"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Forward"
 msgstr "進む"
 
@@ -17459,6 +17455,7 @@ msgstr "完全なレポート"
 msgid "Full schema"
 msgstr "完全なスキーマ"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/flow-run-card.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -17617,11 +17614,16 @@ msgstr "Globus受信用ストレージ"
 msgid "Globus task {native_job_id}"
 msgstr "Globusタスク{native_job_id}"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
 msgid "Go"
 msgstr "移動"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Go"
+msgstr "移動"
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back"
 msgstr "戻る"
@@ -17637,10 +17639,6 @@ msgstr "最後に成功した返信に戻る"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back to the last reply that worked?"
 msgstr "最後に成功した返信に戻りますか？"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Go forward"
-msgstr "進む"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
@@ -17874,7 +17872,7 @@ msgstr "トランスクリプトに表示されたヒート"
 msgid "Height"
 msgstr "高さ"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Help"
 msgstr "ヘルプ"
 
@@ -18037,6 +18035,10 @@ msgstr "左バーを非表示"
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Hide the original answer"
 msgstr "元の回答を非表示"
+
+#: src/components/clio/app-shell.tsx
+msgid "Hide the workbench"
+msgstr "ワークベンチを隠す"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18906,7 +18908,7 @@ msgstr "情報"
 msgid "Information request"
 msgstr "情報のリクエスト"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/lib/global-search-commands.ts
@@ -19176,18 +19178,10 @@ msgstr "{agent} {version} をインストール"
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "SSH経由で{agent}をインストールし、プライベートトンネルで接続"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Install {agentName} on a computer"
-msgstr "コンピューターに{agentName}をインストール"
-
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
 msgstr "{label}をインストール"
-
-#: src/tauri/native-copy.ts
-msgid "Install {name} on a Computer…"
-msgstr "{name}をコンピューターにインストール…"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -19226,6 +19220,7 @@ msgid "Install prepares the runtime without loading a model. Start loads the sel
 msgstr "インストールではモデルを読み込まずにランタイムを準備します。開始で選択したモデルを読み込みます。"
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/components/clio/navigation-plugin-pages.tsx
 msgid "Install Relay"
 msgstr "Relay をインストール"
 
@@ -19921,19 +19916,19 @@ msgctxt "verb: tool action"
 msgid "Keep"
 msgstr "保持"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the menu bar, or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "{product}をメニューバーに残しておくか、終了してローカルサービスを停止します。進行中の作業は{product}の実行中のみ続行できます。"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray (hidden icons), or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "{product}をシステムトレイ（隠れたアイコン）に残しておくか、終了してローカルサービスを停止します。進行中の作業は{product}の実行中のみ続行できます。"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray, if your desktop shows one, or quit and stop its local services. Ongoing work can continue only while {product} is running. Opening {product} again brings this window back."
 msgstr "{product}をシステムトレイ（デスクトップにある場合）に残しておくか、終了してローカルサービスを停止します。進行中の作業は{product}の実行中のみ続行できます。{product}をもう一度開くと、このウィンドウが戻ります。"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} running?"
 msgstr "{product}を実行したままにしますか？"
 
@@ -20002,7 +19997,7 @@ msgid "Keep run"
 msgstr "実行を続ける"
 
 #: src/components/clio/async-task-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -20082,7 +20077,7 @@ msgstr "キーが必要"
 msgid "key sha256/{fingerprint}"
 msgstr "キーsha256/{fingerprint}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Keyboard shortcuts"
 msgstr "キーボードショートカット"
@@ -20269,10 +20264,6 @@ msgstr "一緒に削除されます"
 msgid "Left"
 msgstr "左"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Left bar"
-msgstr "左バー"
-
 #: src/lib/plugin-presentation.ts
 msgid "Left because its connector {connector} is turned off; it returns when it is on"
 msgstr "コネクター{connector}がオフのため外れました。オンにすると戻ります"
@@ -20358,7 +20349,6 @@ msgstr "ファイルパスに限定"
 msgid "Limit unknown"
 msgstr "上限不明"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/hooks/use-connection-availability.ts
 msgid "Limited"
@@ -21585,6 +21575,15 @@ msgstr "低リスク"
 msgid "Mac"
 msgstr "Mac"
 
+#: src/components/clio/app-menu.tsx
+msgid "Machine"
+msgstr "マシン"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Machine"
+msgstr "マシン"
+
 #: src/components/clio/settings-language.tsx
 msgid "Machine translated; some wording may be inexact."
 msgstr "機械翻訳のため、一部の表現は正確でない場合があります。"
@@ -21661,14 +21660,6 @@ msgstr "{hostName}の{name}を管理"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Manage access"
 msgstr "アクセスを管理"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Manage agents"
-msgstr "エージェントを管理"
-
-#: src/tauri/native-copy.ts
-msgid "Manage Agents"
-msgstr "エージェントを管理"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -21889,6 +21880,8 @@ msgstr "最大: モデルの最大値（{maximum}）。"
 msgid "Max: the model’s maximum."
 msgstr "最大: モデルの最大値。"
 
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Maximize"
 msgstr "最大化"
@@ -21896,10 +21889,6 @@ msgstr "最大化"
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
 msgstr "キャンバスを最大化"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Maximize or restore"
-msgstr "最大化または元に戻す"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
@@ -22220,6 +22209,10 @@ msgstr "メモリー: 整理"
 msgid "Mention a file or agent"
 msgstr "ファイルやエージェントをメンション"
 
+#: src/components/clio/app-menu.tsx
+msgid "Menu"
+msgstr "メニュー"
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Merge"
 msgstr "マージ"
@@ -22365,7 +22358,8 @@ msgstr "ニンニクをみじん切りにし、塩を入れた湯を沸かしま
 msgid "Minimal"
 msgstr "最小"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Minimize"
 msgstr "最小化"
 
@@ -23223,7 +23217,7 @@ msgstr "このデスクトップアプリが開始した新しいエージェン
 msgid "New arrivals"
 msgstr "新着"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/new-conversation-draft.tsx
 #: src/components/clio/use-source-tracking-session.tsx
@@ -23313,8 +23307,13 @@ msgstr "新しい作業ではこのサーバーを使用"
 msgid "New workspace"
 msgstr "新しいワークスペース"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "New workspace…"
+msgstr "新しいワークスペース…"
+
+#: src/tauri/native-copy.ts
+msgid "New Workspace…"
 msgstr "新しいワークスペース…"
 
 #: src/components/clio/session-work.tsx
@@ -24141,10 +24140,6 @@ msgstr "現在回答できる接続済みのモデルは他にありません。
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "No other plugin depends on {named}."
 msgstr "{named}に依存する他のプラグインはありません。"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "No other saved agents"
-msgstr "ほかに保存済みのエージェントはありません"
 
 #: src/components/clio/file-copy-dialog.tsx
 msgid "No other workspace is available."
@@ -25312,6 +25307,14 @@ msgstr "そこには測定するものがありません。モデルをクリッ
 msgid "Nothing to choose from yet."
 msgstr "まだ選べるものがありません。"
 
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go back to"
+msgstr "戻るページがありません"
+
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go forward to"
+msgstr "進むページがありません"
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Nothing to offer yet."
 msgstr "まだ提案できるものはありません。"
@@ -25919,10 +25922,6 @@ msgstr "共有ブラウザーでウェブサイトを開く"
 msgid "Open Agent"
 msgstr "エージェントを開く"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Open application menu"
-msgstr "アプリケーションメニューを開く"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Open artifact"
 msgstr "成果物を開く"
@@ -26355,10 +26354,6 @@ msgstr "作業を開く"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "ワークスペースを開く"
-
-#: src/components/clio/app-shell.tsx
-msgid "Open workspace canvas"
-msgstr "ワークスペースキャンバスを開く"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -27019,6 +27014,10 @@ msgstr "パスワード、Duo、セキュリティキー、Kerberosは接続時�
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr "過去1週間"
+
+#: src/components/clio/app-menu.tsx
+msgid "Paste"
+msgstr "貼り付け"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -28767,17 +28766,13 @@ msgstr "前回の実行中は次の実行を待機させます"
 msgid "Quit {name}"
 msgstr "{name}を終了"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}"
 msgstr "{product}を終了"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}?"
 msgstr "{product}を終了しますか？"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Quit {wordmark}"
-msgstr "{wordmark}を終了"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -29694,6 +29689,10 @@ msgstr "復旧チェックポイント{checkpoint}"
 msgid "Redirect URL or code"
 msgstr "リダイレクトURLまたはコード"
 
+#: src/components/clio/app-menu.tsx
+msgid "Redo"
+msgstr "やり直し"
+
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
 msgid "Redo"
@@ -30000,6 +29999,7 @@ msgstr "{date}リリース"
 msgid "Released in the last 6 months"
 msgstr "過去6か月以内のリリース"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
@@ -30032,7 +30032,6 @@ msgid "Reload view"
 msgstr "ビューを再読み込み"
 
 #: src/components/clio/app-error-boundary.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
@@ -30544,6 +30543,14 @@ msgstr "エージェントの名前を変更"
 msgid "Rename conversation"
 msgstr "会話の名前を変更"
 
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive"
+msgstr "名前の変更、ピン留め、分岐、アーカイブ"
+
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive. Branch {branch}"
+msgstr "名前の変更、ピン留め、分岐、アーカイブ。ブランチ {branch}"
+
 #: src/components/clio/settings-connection.tsx
 msgid "Renamed to {name}"
 msgstr "名前を{name}に変更しました"
@@ -30706,7 +30713,7 @@ msgstr "レポート"
 msgid "Report a problem"
 msgstr "問題を報告"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Report a problem…"
 msgstr "問題を報告…"
 
@@ -31217,6 +31224,7 @@ msgid "Restarting and reconnecting"
 msgstr "再起動して再接続中"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "復元"
 
@@ -32920,7 +32928,6 @@ msgstr "スクロール可能な結果の内容"
 msgid "SDK Python interpreter"
 msgstr "SDKのPythonインタープリター"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -33290,6 +33297,7 @@ msgstr "ワークスペースを検索…"
 msgid "Search..."
 msgstr "検索..."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/tauri/native-copy.ts
 msgid "Search…"
@@ -33494,6 +33502,10 @@ msgstr "表示するステップを選択してください"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "まずツールバーでワークスペースを選択してください。"
+
+#: src/components/clio/app-menu.tsx
+msgid "Select all"
+msgstr "すべて選択"
 
 #: src/tauri/native-copy.ts
 msgid "Select All"
@@ -34231,7 +34243,7 @@ msgstr "保護された実行をセットアップ中…"
 msgid "Setting up session"
 msgstr "セッションをセットアップ中"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -34797,6 +34809,10 @@ msgstr "試行を表示"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Show the whole reply"
 msgstr "返信全体を表示"
+
+#: src/components/clio/app-shell.tsx
+msgid "Show the workbench"
+msgstr "ワークベンチを表示"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Show the workflow"
@@ -36846,11 +36862,22 @@ msgstr "切り替え"
 msgid "Switch agent"
 msgstr "エージェントを切り替え"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Switch machine"
+msgstr "マシンを切り替え"
+
+#: src/components/clio/app-menu.tsx
+msgid "Switch machine…"
+msgstr "マシンを切り替え…"
+
+#: src/tauri/native-copy.ts
+msgid "Switch Machine…"
+msgstr "マシンを切り替え…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "ソースを自動で切り替える"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Switch to"
@@ -36887,10 +36914,6 @@ msgstr "ダークモードに切り替え"
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "ライトモードに切り替え"
-
-#: src/tauri/native-copy.ts
-msgid "Switch To…"
-msgstr "切り替え…"
 
 #: src/components/clio/transcript-divider.tsx
 msgid "Switched to {model}"
@@ -39962,6 +39985,10 @@ msgstr "これはプライマリフォルダーです。"
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "このリストは省略されています — ワークスペースには一度に表示できる数を超えるファイルがあります。"
 
+#: src/components/clio/navigation-plugin-pages.tsx
+msgid "This machine needs Relay to reach compute"
+msgstr "このマシンで計算資源を使うには Relay が必要です"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "This maps the collection folder to the same directory on this host. It must contain the source storage folder shown below. Sign-in stays in each source's trusted setup."
 msgstr "コレクションのフォルダーを、このホスト上の同じディレクトリに対応付けます。下に表示されているソースのストレージフォルダーを含んでいる必要があります。サインインは各ソースの信頼済み設定に保持されます。"
@@ -40611,9 +40638,9 @@ msgstr "{label} {role}の抜粋を切り替え"
 msgid "Toggle a filter"
 msgstr "フィルターを切り替え"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Toggle fullscreen"
-msgstr "全画面表示の切り替え"
+#: src/components/clio/app-menu.tsx
+msgid "Toggle left bar"
+msgstr "左バーを切り替え"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Left Bar"
@@ -40626,6 +40653,10 @@ msgstr "プランの表示を切り替え"
 #: src/components/ui/sidebar.tsx
 msgid "Toggle Sidebar"
 msgstr "サイドバーの切り替え"
+
+#: src/components/clio/app-menu.tsx
+msgid "Toggle workbench"
+msgstr "ワークベンチを切り替え"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Workbench"
@@ -41497,6 +41528,7 @@ msgstr "画像を理解します。"
 msgid "Understands PDF files."
 msgstr "PDFファイルを理解します。"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -42813,7 +42845,7 @@ msgstr "動画生成モデルは会話できません。"
 msgid "Video unavailable"
 msgstr "動画を利用できません"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -43623,7 +43655,8 @@ msgstr "風速{speed} {unit}"
 msgid "Wind speed along each track"
 msgstr "各経路に沿った風速"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Window"
 msgstr "ウィンドウ"
 
@@ -43723,10 +43756,6 @@ msgstr "この{workspace}内の会話が開始した作業はまだ実行中で�
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "この会話が開始した作業はまだ実行中です。完了を待つかキャンセルしてから、会話を削除してください。"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workbench"
-msgstr "ワークベンチ"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"
@@ -43840,10 +43869,6 @@ msgstr "ワークスペースの構成"
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
 msgstr "ワークスペースのコンテキストを検索できませんでした。"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workspace controls"
-msgstr "ワークスペースのコントロール"
 
 #: src/components/clio/resource-pipeline-status.tsx
 msgid "Workspace copy"
@@ -44460,7 +44485,7 @@ msgid "Zoom causal graph out"
 msgstr "因果グラフを縮小"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx
@@ -44485,7 +44510,7 @@ msgid "Zoom or pan the map."
 msgstr "地図をズームまたは移動してください。"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx

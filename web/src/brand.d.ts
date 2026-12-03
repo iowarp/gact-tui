@@ -3,9 +3,7 @@ declare module '@brand' {
     name: string;
     wordmark: string;
     tagline: string;
-    taglineAccent: string;
     homeUrl: string | null;
-    taglineAccentUrl: string | null;
     markGlyph: string;
     accent: string | null;
     productName: string;

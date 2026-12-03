@@ -319,8 +319,12 @@ export function WorkbenchTabRow({
   return (
     <div
       // A layout boundary: fitting and scrolling the tabs never re-lays out the page.
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background/80 px-1.5 [contain:size_layout_style]"
+      // On the desktop the row is the right end of the window's top band: its empty
+      // space moves the window. The window's buttons sit over the view strip's band
+      // cell and the row's end, which leaves room for whatever they overhang.
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background/80 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.375rem)] pl-1.5 select-none [contain:size_layout_style]"
       data-slot="canvas-header"
+      data-tauri-drag-region="deep"
       ref={headerRef}
     >
       {/* Non-modal: a modal menu restyles <body> (scroll lock, pointer
@@ -450,9 +454,13 @@ export function WorkbenchTabRow({
                   if (menuReference && addReferenceToComposer(menuReference, workspaceId))
                     toast.success(t`Added ${ph({ label: menuReference.label })} to the message.`);
                 }}
-                title={addReason}
               >
-                <MenuRow accelerator="A" icon={<AtSignIcon />} label={t`Add to message`} />
+                <MenuRow
+                  accelerator="A"
+                  description={addReason}
+                  icon={<AtSignIcon />}
+                  label={t`Add to message`}
+                />
               </ContextMenuItem>
               <ContextMenuItem
                 data-accelerator="F"

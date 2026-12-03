@@ -216,6 +216,7 @@ const ClioNavigationView = memo(function ClioNavigationView({
     window.addEventListener(NEW_WORKSPACE_EVENT, open);
     return () => window.removeEventListener(NEW_WORKSPACE_EVENT, open);
   });
+  useMenuAction('new-workspace', () => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT)));
 
   return (
     <>

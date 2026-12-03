@@ -1,6 +1,6 @@
 import type { Session } from '@clio/core/v3';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { canForkSession } from '@/lib/session-state';
 import { ClioSessionActions } from './session-actions';
@@ -55,16 +55,18 @@ export function ClioSessionContextBar({
         {workspaceLabel ? (
           <>
             {/* Spec narrow order: on phones the top bar drops the workspace crumb, so the title gets the width. */}
-            <button
-              className="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-[6px] px-1.5 text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:hover:bg-transparent max-md:max-w-28 max-sm:hidden"
-              disabled={!onOpenWorkspace}
-              onClick={onOpenWorkspace}
-              title={t`Open ${workspaceLabel}`}
-              type="button"
-            >
-              {session ? <WorkspaceCrumbMark id={session.workspace_id} /> : null}
-              <span className="truncate">{workspaceLabel}</span>
-            </button>
+            <NamedTooltip align="start" label={t`Open ${workspaceLabel}`}>
+              <button
+                className="flex h-7 max-w-44 shrink-0 items-center gap-1.5 rounded-[6px] px-1.5 whitespace-nowrap text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring disabled:hover:bg-transparent max-md:max-w-28 max-sm:hidden"
+                data-truncation-hint="off"
+                disabled={!onOpenWorkspace}
+                onClick={onOpenWorkspace}
+                type="button"
+              >
+                {session ? <WorkspaceCrumbMark id={session.workspace_id} /> : null}
+                <span className="truncate">{workspaceLabel}</span>
+              </button>
+            </NamedTooltip>
             <ChevronRightIcon
               aria-hidden="true"
               className="size-3 shrink-0 text-faint max-sm:hidden"
@@ -81,6 +83,11 @@ export function ClioSessionContextBar({
             onShare={onShare}
             onUndo={onUndo}
             title={session?.title ?? 'session'}
+            triggerTooltip={
+              session?.branch
+                ? t`Rename, pin, fork, archive. Branch ${ph({ branch: session.branch })}`
+                : t`Rename, pin, fork, archive`
+            }
             more={({ disabled }) => (
               <IconButton
                 disabled={disabled}
@@ -97,13 +104,8 @@ export function ClioSessionContextBar({
                     : t`Actions for session`
                 }
                 className="flex h-7 min-w-0 items-center gap-1 rounded-[6px] px-1.5 font-semibold outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring disabled:opacity-50 aria-expanded:bg-hover"
+                data-truncation-hint="off"
                 disabled={disabled}
-                title={
-                  session?.branch
-                    ? t`${title}
-Branch ${ph({ branch: session.branch })}`
-                    : title
-                }
                 type="button"
               >
                 <span className="min-w-0 truncate">{title}</span>

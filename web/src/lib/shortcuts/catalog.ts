@@ -1,4 +1,3 @@
-import { brand } from '@brand';
 import { t } from '@lingui/core/macro';
 /**
  * Every keyboard shortcut, written once. The tooltip, the menu's right
@@ -53,8 +52,6 @@ const def = (
   extra: Partial<Pick<ShortcutDefinition, 'mac' | 'host' | 'joiner' | 'when'>> = {},
 ): ShortcutDefinition => ({ id, name, group, keys, ...extra });
 
-const { wordmark } = brand;
-
 export const SHORTCUT_CATALOG: readonly ShortcutDefinition[] = [
   def('search', t`Search and commands`, 'anywhere', ['Ctrl+K']),
   def('model-picker', t`Open the model picker`, 'anywhere', ["Ctrl+'"], {
@@ -83,9 +80,9 @@ export const SHORTCUT_CATALOG: readonly ShortcutDefinition[] = [
   def('composer-focus', t`Back to the composer`, 'anywhere', ['Shift+Esc']),
   def('next-region', t`Next region`, 'anywhere', ['F6']),
   def('previous-region', t`Previous region`, 'anywhere', ['Shift+F6']),
-  // On a Mac the menu bar is the app menu, and ⇧⌘/ searches it; the app takes no key.
-  // Named after the menu's own trigger, the brand wordmark ("CLIO menu").
-  def('app-menu', t`${wordmark} menu`, 'anywhere', ['Alt+Space'], { mac: [] }),
+  // Opens the machines list. A bare Alt tap opens the app menu on Windows and
+  // Linux (app-menu.tsx); on a Mac the menu bar is the app menu.
+  def('app-menu', t`Switch machine`, 'anywhere', ['Alt+Space'], { mac: [] }),
   def('settings', t`Settings`, 'anywhere', ['Ctrl+,']),
   def('infrastructure', t`Infrastructure`, 'anywhere', ['Ctrl+Shift+,']),
   // Ctrl Shift A is the browser's tab search, so notifications take Ctrl Alt N.
@@ -99,7 +96,10 @@ export const SHORTCUT_CATALOG: readonly ShortcutDefinition[] = [
   def('zoom-reset', t`Actual size`, 'anywhere', ['Ctrl+0'], { host: 'desktop' }),
   // The desktop webview has no browser reload or downloads keys of its own.
   def('reload', t`Reload workspace`, 'anywhere', ['Ctrl+R'], { host: 'desktop' }),
+  def('close-window', t`Close window`, 'anywhere', ['Ctrl+W'], { host: 'desktop', mac: [] }),
   def('downloads', t`Downloads`, 'anywhere', ['Ctrl+J'], { host: 'desktop' }),
+  def('go-back', t`Back`, 'anywhere', ['Alt+Left'], { host: 'desktop', mac: ['Cmd+['] }),
+  def('go-forward', t`Forward`, 'anywhere', ['Alt+Right'], { host: 'desktop', mac: ['Cmd+]'] }),
 
   def('send', t`Send`, 'composer', ['Enter']),
   def('steer', t`Steer while it runs`, 'composer', ['Ctrl+Enter']),

@@ -63,8 +63,8 @@ pub enum Predefined {
     BringAllToFront,
 }
 
-/// A top-level submenu (the macOS application menu, File, Edit, View, Agent,
-/// Window, Help).
+/// A top-level submenu (the macOS application menu, File, Edit, View, Go,
+/// Machine, Window, Help).
 #[derive(Clone, Copy, Debug)]
 pub struct SubmenuSpec {
     pub title: &'static str,
@@ -78,12 +78,12 @@ pub struct SubmenuSpec {
 ///
 /// This menu is macOS-only (see the `#[cfg(target_os = "macos")]` gate
 /// around `app.set_menu` in `lib.rs`). It is the full macOS menu bar: the
-/// application menu, File, Edit, View, Agent, Window and Help. Every product
-/// item is an [`Item::Action`] whose id the frontend handles through the
-/// `clio:menu` event and `dispatchMenuAction`, so the native bar and the
-/// product-owned title bar's app menu run the same workflows. Windows and
-/// Linux get no native strip; their title-bar app menu
-/// (`web/src/components/clio/desktop-title-bar.tsx`) uses the same grouping.
+/// application menu, File, Edit, View, Go, Machine, Window and Help. Every
+/// product item is an [`Item::Action`] whose id the frontend handles through
+/// the `clio:menu` event and `dispatchMenuAction`, so the native bar and the
+/// in-app menu run the same workflows. Windows and Linux get no native strip;
+/// their in-app menu (`web/src/components/clio/app-menu.tsx`) renders
+/// `menu-actions.json`'s `menus`, which the tests hold to this tree.
 ///
 /// Accelerators repeat the shared shortcut catalog's macOS chords
 /// (`web/src/lib/shortcuts/catalog.ts`). WKWebView offers a Cmd key to the
@@ -127,12 +127,19 @@ pub const MENU_SPEC: &[SubmenuSpec] = &[
         ],
     },
     SubmenuSpec {
+        // Settings lives in the application menu on macOS; the in-app menu on
+        // Windows and Linux lists it here (`menu-actions.json`'s `menus`).
         title: "File",
         items: &[
             Item::Action {
                 id: "new-session",
                 label: "New Conversation",
                 accel: Some("CmdOrCtrl+N"),
+            },
+            Item::Action {
+                id: "new-workspace",
+                label: "New Workspace…",
+                accel: None,
             },
             Item::Separator,
             // Cmd+W: the same close request as the window close button, so it
@@ -157,12 +164,6 @@ pub const MENU_SPEC: &[SubmenuSpec] = &[
         title: "View",
         items: &[
             Item::Action {
-                id: "search",
-                label: "Search…",
-                accel: Some("CmdOrCtrl+K"),
-            },
-            Item::Separator,
-            Item::Action {
                 id: "toggle-left-bar",
                 label: "Toggle Left Bar",
                 accel: Some("CmdOrCtrl+B"),
@@ -171,6 +172,11 @@ pub const MENU_SPEC: &[SubmenuSpec] = &[
                 id: "toggle-workbench",
                 label: "Toggle Workbench",
                 accel: Some("CmdOrCtrl+Shift+B"),
+            },
+            Item::Action {
+                id: "toggle-rail",
+                label: "Conversation Rail",
+                accel: Some("CmdOrCtrl+Shift+."),
             },
             Item::Separator,
             Item::Action {
@@ -200,48 +206,45 @@ pub const MENU_SPEC: &[SubmenuSpec] = &[
         ],
     },
     SubmenuSpec {
-        // The CLIO menu's agent actions: the connection, the saved agents and
-        // adding one. A native menu is static, so Switch To opens the in-app
-        // CLIO menu, which lists the saved agents.
-        title: "Agent",
+        title: "Go",
         items: &[
             Item::Action {
-                id: "connection-settings",
-                label: "Connection Settings",
-                accel: None,
+                id: "go-back",
+                label: "Back",
+                accel: Some("CmdOrCtrl+["),
             },
             Item::Action {
-                id: "switch-agent",
-                label: "Switch To…",
-                accel: None,
-            },
-            Item::Action {
-                id: "manage-agents",
-                label: "Manage Agents",
-                accel: None,
+                id: "go-forward",
+                label: "Forward",
+                accel: Some("CmdOrCtrl+]"),
             },
             Item::Separator,
-            Item::Submenu {
-                title: "Add an Agent",
-                items: &[
-                    Item::Action {
-                        id: "connect-by-address",
-                        label: "Connect by Address…",
-                        accel: None,
-                    },
-                    Item::Action {
-                        id: "manage-agent-services",
-                        label: "Connect over SSH…",
-                        accel: None,
-                    },
-                    // Dynamic label ("Install <App> on a Computer…"), built in
-                    // `build_menu`.
-                    Item::Action {
-                        id: "install-agent",
-                        label: "Install on a Computer…",
-                        accel: None,
-                    },
-                ],
+            Item::Action {
+                id: "search",
+                label: "Search…",
+                accel: Some("CmdOrCtrl+K"),
+            },
+            Item::Action {
+                id: "open-compute",
+                label: "Compute",
+                accel: None,
+            },
+        ],
+    },
+    SubmenuSpec {
+        // The machines popover's list and connect views: switching, adding over
+        // SSH or by address, and installing all start there.
+        title: "Machine",
+        items: &[
+            Item::Action {
+                id: "switch-machine",
+                label: "Switch Machine…",
+                accel: None,
+            },
+            Item::Action {
+                id: "connect-machine",
+                label: "Connect a Machine…",
+                accel: None,
             },
             Item::Separator,
             Item::Action {
@@ -279,6 +282,12 @@ pub const MENU_SPEC: &[SubmenuSpec] = &[
             Item::Action {
                 id: "report-problem",
                 label: "Report a Problem…",
+                accel: None,
+            },
+            Item::Separator,
+            Item::Action {
+                id: "check-updates",
+                label: "Check for Updates…",
                 accel: None,
             },
         ],

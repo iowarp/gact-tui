@@ -23,7 +23,6 @@ import { useRegionShortcuts } from '@/lib/shortcuts/regions';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { OPEN_LEFT_SHEET_EVENT, requestClioMenuOnMount } from '@/lib/clio-menu-request';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
-import { inTauri } from '@/lib/transport/tauri-runtime';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
 import { WorkspaceCanvasVisibilityProvider } from './workspace-canvas-visibility';
 import { usePhoneAppDock, useWorkbenchAppTabs } from './phone-app-dock';
@@ -34,7 +33,8 @@ import {
   useWorkbenchSplitDrag,
 } from './workbench-keeper';
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
-import { DesktopWorkspaceToolbar } from './desktop-workspace-toolbar';
+import { WindowBandLead } from './app-window-band';
+import { useOwnWindowBand } from './window-band-store';
 import { ToolbarAction } from './viewer-toolbar';
 import { TopBarEndHost } from './top-bar-end-context';
 import { NamedTooltip } from './primitives/icon-button';
@@ -77,23 +77,38 @@ function TopBarSidebarTrigger() {
   );
 }
 
+/**
+ * With the left pocket hidden its band's controls lead the main bar: ☰ and
+ * back and forward on the desktop, then the control that shows the pocket.
+ */
+function MainBarLead() {
+  const { isMobile, state } = useSidebar();
+  const pocketHidden = isMobile || state !== 'expanded';
+  return (
+    <>
+      {pocketHidden ? <WindowBandLead className="-ml-1.5" overRail={!isMobile} /> : null}
+      <TopBarSidebarTrigger />
+    </>
+  );
+}
+
 /** On a phone the CLIO menu sits in the closed left sheet: its key opens the sheet, then the menu. */
 function PhoneClioMenuShortcut() {
-  const { isMobile, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, openMobile, setOpen, setOpenMobile } = useSidebar();
   useShortcut(
     'app-menu',
     () => {
       requestClioMenuOnMount();
       setOpenMobile(true);
     },
-    { enabled: !inTauri() && isMobile && !openMobile, when: () => !settingsWindowOpen() },
+    { enabled: isMobile && !openMobile, when: () => !settingsWindowOpen() },
   );
+  // On a phone the menu is in the closed sheet; on a wider window, in the hidden left pocket.
   useEffect(() => {
-    if (!isMobile) return;
-    const open = () => setOpenMobile(true);
+    const open = () => (isMobile ? setOpenMobile(true) : setOpen(true));
     window.addEventListener(OPEN_LEFT_SHEET_EVENT, open);
     return () => window.removeEventListener(OPEN_LEFT_SHEET_EVENT, open);
-  }, [isMobile, setOpenMobile]);
+  }, [isMobile, setOpen, setOpenMobile]);
   return null;
 }
 
@@ -317,6 +332,7 @@ export function ClioAppShell({
   const subscribedRevealKey = useWorkbenchRequest(workbenchReveal)?.key;
   const workbenchRevealKey = revealKeyProp ?? subscribedRevealKey;
   const updating = useUpdatePane();
+  useOwnWindowBand();
   const desktopNavigation = useMediaQuery('(min-width: 768px)');
   // Side by side needs the 400 px conversation, the 320 px workbench and the
   // folded 56 px left bar; under 900 px the workbench slides over at 86%.
@@ -544,9 +560,20 @@ export function ClioAppShell({
       data-keyboard-region=""
       data-slot="conversation-surface"
     >
-      <DesktopWorkspaceToolbar navigation={<TopBarSidebarTrigger />}>
+      {/* The main bar: on the desktop it is the middle of the window's top band. */}
+      <header
+        className={cn(
+          'flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3',
+          // The window's buttons sit over the band's right end; with the workbench
+          // open they sit over its tab row instead.
+          !(desktopWorkbench && workbenchOpen) && 'pr-[calc(var(--window-controls-width)+0.75rem)]',
+        )}
+        data-slot="workspace-header"
+        data-tauri-drag-region="deep"
+      >
+        <MainBarLead />
         {/* The update page brings its own header; the conversation's is stale while it runs. */}
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1" data-tauri-drag-region="deep">
           {updating ? null : (
             <TopBarEndHost.Provider value={topBarEnd}>{contextBar}</TopBarEndHost.Provider>
           )}
@@ -558,7 +585,7 @@ export function ClioAppShell({
         <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
         {hasWorkbench && !updating && (
           <ToolbarAction
-            label={workbenchOpen ? t`Close workspace canvas` : t`Open workspace canvas`}
+            label={workbenchOpen ? t`Hide the workbench` : t`Show the workbench`}
             onClick={toggleWorkbench}
             shortcut="right-pocket"
             aria-pressed={workbenchOpen}
@@ -568,7 +595,7 @@ export function ClioAppShell({
           </ToolbarAction>
         )}
         <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
-      </DesktopWorkspaceToolbar>
+      </header>
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div
           className="min-h-0 min-w-0 flex-1 overflow-hidden"

@@ -421,7 +421,7 @@ export interface FrameTabProps extends Omit<HTMLAttributes<HTMLDivElement>, 'tit
 /**
  * One open thing in a frame's tab row: the row's full 40px, icon, one-line
  * name, and on the active tab a 2px primary underline and a close mark (its
- * space is kept on every tab). Pinned tabs and, when the row is short of
+ * space is kept on every tab; another tab shows it under the pointer). Pinned tabs and, when the row is short of
  * room, inactive ones shrink to their icon.
  *
  * The close mark is a pointer affordance outside the accessibility tree. A
@@ -520,16 +520,19 @@ export const FrameTab = memo(
               {contents}
             </button>
           )}
-          {closable && active && !iconOnly ? (
+          {/* On the active tab always, on another while the pointer is over it. */}
+          {closable && !iconOnly ? (
             <span
               aria-hidden="true"
               data-slot="frame-tab-close"
-              title={t`Close ${label}`}
               onClick={(event: MouseEvent) => {
                 event.stopPropagation();
                 onClose?.();
               }}
-              className="absolute top-1/2 right-[5px] grid size-[21px] -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-faint hover:bg-menu-highlight hover:text-foreground"
+              className={cn(
+                'absolute top-1/2 right-[5px] grid size-[21px] -translate-y-1/2 cursor-pointer place-items-center rounded-[5px] text-faint hover:bg-menu-highlight hover:text-foreground',
+                !active && 'invisible group-hover/frame-tab:visible',
+              )}
             >
               <CloseIcon aria-hidden="true" className="size-[13px]" />
             </span>

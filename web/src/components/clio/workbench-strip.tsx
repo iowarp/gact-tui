@@ -112,8 +112,15 @@ export const WorkbenchStrip = memo(function WorkbenchStrip({
       aria-orientation="vertical"
       data-slot="workbench-strip"
       {...tourAnchor('workbench-lists')}
-      className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-l border-border bg-sidebar pt-1.5 pb-2"
+      className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-l border-border bg-sidebar pb-2"
     >
+      {/* The strip starts under the top band: its first 56px are the band's, under
+          the window's buttons on Windows and Linux, so it reads as the tab row's end. */}
+      <div
+        aria-hidden="true"
+        className="-ml-px mb-1 h-14 w-[calc(100%+1px)] shrink-0 border-b border-border bg-background"
+        data-tauri-drag-region="deep"
+      />
       {lists.map(button)}
       {tools.length ? (
         <span aria-hidden="true" className="my-[5px] h-px w-5 shrink-0 bg-border" />

@@ -2085,7 +2085,7 @@ msgstr "Πέρασαν {elapsed}. Η ρύθμιση συνεχίζεται αν 
 msgid "{elapsed} of {limit}"
 msgstr "{elapsed} από {limit}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
 msgstr "{endpoints, plural, one {Σταματά τις υπηρεσίες αναμετάδοσης στην τοποθεσία σας και σε αυτόν τον υπολογιστή. Οι εργασίες που εκτελούνται συνεχίζουν.} other {Σταματά τις υπηρεσίες αναμετάδοσης στις # τοποθεσίες σας και σε αυτόν τον υπολογιστή. Οι εργασίες που εκτελούνται συνεχίζουν.}}"
 
@@ -3067,10 +3067,6 @@ msgstr "Διαγραφή διατηρημένων δεδομένων {name}"
 msgid "{name} delivered to the agent's turn"
 msgstr "Η ενέργεια {name} παραδόθηκε στον γύρο του πράκτορα"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "{name} desktop controls"
-msgstr "Στοιχεία ελέγχου υπολογιστή {name}"
-
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "{name} failed"
 msgstr "Η ενέργεια {name} απέτυχε"
@@ -3685,7 +3681,7 @@ msgstr "{running} από {total} σε εκτέλεση"
 msgid "{running} running"
 msgstr "{running} σε εκτέλεση"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{runningAtQuit, plural, one {# conversation is still running. Quitting stops it and {product}'s local services.} other {# conversations are still running. Quitting stops them and {product}'s local services.}}"
 msgstr "{runningAtQuit, plural, one {# συνομιλία εκτελείται ακόμη. Η έξοδος τη σταματά μαζί με τις τοπικές υπηρεσίες του {product}.} other {# συνομιλίες εκτελούνται ακόμη. Η έξοδος τις σταματά μαζί με τις τοπικές υπηρεσίες του {product}.}}"
 
@@ -4177,12 +4173,6 @@ msgstr "{thoughts, plural, =1 {σκέφτηκε μία φορά} other {σκέφ
 msgid "{time} left"
 msgstr "Απομένουν {time}"
 
-#: src/components/clio/session-context-bar.tsx
-msgid "{title}\n"
-"Branch {branch}"
-msgstr "{title}\n"
-"Κλάδος {branch}"
-
 #: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
@@ -4522,17 +4512,25 @@ msgstr "{where}, πράκτορας {agent}: {statusLine}"
 msgid "{window} {percent}%, near limit"
 msgstr "{window} {percent}%, κοντά στο όριο"
 
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark} {version},"
+msgstr "{wordmark} {version},"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{wordmark} {version}, {state}"
 msgstr "{wordmark} {version}, {state}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/window-chrome.ts
 msgid "{wordmark} could not update the desktop window."
 msgstr "{wordmark}: δεν ήταν δυνατή η ενημέρωση του παραθύρου της εφαρμογής."
 
-#: src/lib/shortcuts/catalog.ts
-msgid "{wordmark} menu"
-msgstr "Μενού: {wordmark}"
+#: src/components/clio/app-menu.tsx
+msgid "{wordmark},"
+msgstr "{wordmark},"
+
+#: src/components/clio/app-window-band.tsx
+msgid "{wordmark}, {tagline}"
+msgstr "{wordmark}, {tagline}"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "{workflowTitle} on <0>{endpointName}</0>?"
@@ -5090,7 +5088,7 @@ msgstr "Σχετικά με {title}"
 msgid "About {where}, agent {agent}"
 msgstr "Σχετικά με {where}, πράκτορας {agent}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "About {wordmark}"
 msgstr "Σχετικά: {wordmark}"
 
@@ -5545,7 +5543,7 @@ msgstr "Πραγματικό μέγεθος"
 msgid "Actual Size"
 msgstr "Πραγματικό μέγεθος"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Actual size ({percent}%)"
 msgstr "Πραγματικό μέγεθος ({percent}%)"
 
@@ -5638,11 +5636,6 @@ msgstr "Προσθέστε πρώτα τίτλο"
 msgid "Add an agent"
 msgstr "Προσθήκη πράκτορα"
 
-#: src/tauri/native-copy.ts
-msgid "Add an Agent"
-msgstr "Προσθήκη πράκτορα"
-
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Add an agent…"
@@ -6090,7 +6083,6 @@ msgid "agent"
 msgstr "πράκτορας"
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -6112,11 +6104,6 @@ msgstr "πράκτορας"
 #: src/lib/session-export/archive-orchestration.tsx
 #: src/lib/settings-search-rows.ts
 #: src/routes/runs-rows.ts
-msgid "Agent"
-msgstr "Πράκτορας"
-
-#: src/tauri/native-copy.ts
-msgctxt "menu bar"
 msgid "Agent"
 msgstr "Πράκτορας"
 
@@ -6611,7 +6598,7 @@ msgstr "Διαθέσιμο επίσης ως"
 msgid "Also called"
 msgstr "Αλλιώς"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "Κλείσιμο και των ανοιχτών αναμεταδόσεων"
 
@@ -7885,15 +7872,16 @@ msgstr "Περιοχή AWS"
 msgid "Azure OpenAI API version."
 msgstr "Έκδοση του API του Azure OpenAI."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/desktop-folder-upload.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/history-buttons.tsx
 #: src/components/clio/machines/machine-panel-parts.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -7903,6 +7891,12 @@ msgstr "Έκδοση του API του Azure OpenAI."
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Back"
+msgstr "Πίσω"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Back"
 msgstr "Πίσω"
 
@@ -8713,7 +8707,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/context-compaction-controls.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
 #: src/components/clio/known-service-actions.tsx
@@ -9374,9 +9368,14 @@ msgstr "Ο έλεγχος απέτυχε, από {hook} στην αρχική α
 msgid "Check for an available update before installing."
 msgstr "Ελέγξτε για διαθέσιμη ενημέρωση πριν από την εγκατάσταση."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/settings-app-updates.tsx
 msgid "Check for updates"
 msgstr "Έλεγχος για ενημερώσεις"
+
+#: src/tauri/native-copy.ts
+msgid "Check for Updates…"
+msgstr "Έλεγχος για ενημερώσεις…"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check goal"
@@ -9465,7 +9464,6 @@ msgstr "έλεγξε τη μνήμη"
 msgid "checked now"
 msgstr "ελέγχθηκε τώρα"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -10366,7 +10364,6 @@ msgstr "κλείσιμο"
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/connect-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/memory-scope-picker.tsx
@@ -10375,6 +10372,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
+#: src/components/clio/window-controls.tsx
 #: src/components/clio/workbench-tab-row.tsx
 #: src/components/ui/dialog.tsx
 #: src/components/ui/sheet.tsx
@@ -10393,10 +10391,6 @@ msgctxt "verb"
 msgid "Close"
 msgstr "Κλείσιμο"
 
-#: src/components/clio/primitives/frame-bar.tsx
-msgid "Close {label}"
-msgstr "Κλείσιμο {label}"
-
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Close {name}"
@@ -10413,10 +10407,6 @@ msgstr "Κλείσιμο λήψης"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Close or keep running"
-msgstr "Κλείσιμο ή συνέχιση εκτέλεσης"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10465,7 +10455,8 @@ msgstr "Κλείσιμο αυτής της καρτέλας"
 msgid "Close to the right"
 msgstr "Κλείσιμο προς τα δεξιά"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/lib/shortcuts/catalog.ts
 msgid "Close window"
 msgstr "Κλείσιμο παραθύρου"
 
@@ -10477,7 +10468,6 @@ msgstr "Κλείσιμο παραθύρου"
 msgid "Close working copy"
 msgstr "Κλείσιμο αντιγράφου εργασίας"
 
-#: src/components/clio/app-shell.tsx
 #: src/components/clio/workbench.tsx
 msgid "Close workspace canvas"
 msgstr "Κλείσιμο καμβά χώρου εργασίας"
@@ -10495,7 +10485,7 @@ msgstr "Έκλεισε στις {when}· εμφανίζονται οι τελε�
 msgid "Closed; showing its last entries."
 msgstr "Έκλεισε· εμφανίζονται οι τελευταίες καταχωρίσεις του."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Closing relays…"
 msgstr "Κλείσιμο αναμεταδόσεων…"
 
@@ -11026,6 +11016,15 @@ msgstr "Πεδίο σύνταξης"
 msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρίζονται· εξαγάγετε ασυμπίεστο ASCII PolyData."
 
+#: src/components/clio/app-menu.tsx
+msgid "Compute"
+msgstr "Υπολογιστές"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Compute"
+msgstr "Υπολογιστές"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -11258,8 +11257,13 @@ msgstr "Συνδέστε έναν φάκελο για να περιηγηθεί�
 msgid "Connect a machine"
 msgstr "Σύνδεση μηχανήματος"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Connect a machine…"
+msgstr "Σύνδεση μηχανήματος…"
+
+#: src/tauri/native-copy.ts
+msgid "Connect a Machine…"
 msgstr "Σύνδεση μηχανήματος…"
 
 #: src/components/clio/source-provider-info.tsx
@@ -11291,14 +11295,9 @@ msgstr "Σύνδεση παρόχου συμπερασμού"
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "Συνδέστε πρώτα μια διεύθυνση NDP με ροή δεδομένων"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Σύνδεση μέσω διεύθυνσης"
-
-#: src/tauri/native-copy.ts
-msgid "Connect by Address…"
-msgstr "Σύνδεση μέσω διεύθυνσης…"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Connect data"
@@ -11319,14 +11318,6 @@ msgstr "Σύνδεση κεντρικού υπολογιστή"
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect NDP endpoint"
 msgstr "Σύνδεση διεύθυνσης NDP"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connect over SSH"
-msgstr "Σύνδεση μέσω SSH"
-
-#: src/tauri/native-copy.ts
-msgid "Connect over SSH…"
-msgstr "Σύνδεση μέσω SSH…"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Connect source"
@@ -11541,14 +11532,6 @@ msgstr "Χάρτης συνδέσεων"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "Διαδρομή σύνδεσης"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Connection settings"
-msgstr "Ρυθμίσεις σύνδεσης"
-
-#: src/tauri/native-copy.ts
-msgid "Connection Settings"
-msgstr "Ρυθμίσεις σύνδεσης"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection succeeded"
@@ -11945,10 +11928,6 @@ msgstr "Μοντέλο συνομιλίας"
 msgid "Conversation name"
 msgstr "Όνομα συνομιλίας"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Conversation navigation"
-msgstr "Πλοήγηση συνομιλιών"
-
 #: src/components/clio/markdown-content-link.tsx
 msgid "Conversation navigation unavailable"
 msgstr "Η πλοήγηση στη συνομιλία δεν είναι διαθέσιμη"
@@ -11970,9 +11949,14 @@ msgstr "Η συνομιλία καρφιτσώθηκε"
 msgid "Conversation preview"
 msgstr "Προεπισκόπηση συνομιλίας"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Conversation rail"
 msgstr "Στήλη συνομιλιών"
+
+#: src/tauri/native-copy.ts
+msgid "Conversation Rail"
+msgstr "Στήλη συνομιλίας"
 
 #: src/components/clio/conversation-relationships.tsx
 msgid "Conversation relationship graph"
@@ -12219,6 +12203,7 @@ msgid "Copied: {folder}"
 msgstr "Αντιγράφηκε: {folder}"
 
 #: src/components/clio/a2ui-message-draft.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -12867,7 +12852,6 @@ msgstr "Δεν ήταν δυνατή η έναρξη της σύνδεσης"
 msgid "Could not stop {label}: {message}"
 msgstr "Δεν ήταν δυνατή η διακοπή του {label}: {message}"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
 msgstr "Δεν ήταν δυνατή η εναλλαγή υπηρεσίας πράκτορα"
@@ -13284,6 +13268,10 @@ msgstr "Προσαρμογή του πράκτορα"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Customize the agent ({changes})"
 msgstr "Προσαρμογή του πράκτορα ({changes})"
+
+#: src/components/clio/app-menu.tsx
+msgid "Cut"
+msgstr "Αποκοπή"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -14276,7 +14264,7 @@ msgstr "Συζήτηση"
 msgid "Dismiss"
 msgstr "Παράβλεψη"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Dismiss close prompt"
 msgstr "Απόρριψη ερώτησης κλεισίματος"
 
@@ -14364,7 +14352,7 @@ msgstr "Η δομή του εγγράφου δεν είναι διαθέσιμη
 msgid "Document workspace"
 msgstr "Χώρος εργασίας εγγράφου"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/tauri/native-copy.ts
 msgid "Documentation"
 msgstr "Τεκμηρίωση"
@@ -14978,6 +14966,7 @@ msgstr "Ανάλυση EarthScope"
 msgid "Edge"
 msgstr "Ακμή"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-schedule-row.tsx
@@ -16238,7 +16227,7 @@ msgstr "Πεδία και επικύρωση για αυτό το στοιχεί
 msgid "Figure from cell {cell}"
 msgstr "Εικόνα από το κελί {cell}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-shell.tsx
@@ -17188,8 +17177,15 @@ msgstr "Μορφή"
 msgid "Formula"
 msgstr "Τύπος"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/history-buttons.tsx
+#: src/lib/shortcuts/catalog.ts
+msgid "Forward"
+msgstr "Εμπρός"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
 msgid "Forward"
 msgstr "Εμπρός"
 
@@ -17459,6 +17455,7 @@ msgstr "Πλήρης αναφορά"
 msgid "Full schema"
 msgstr "Πλήρες σχήμα"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/flow-run-card.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -17617,11 +17614,16 @@ msgstr "Αποθήκευση λήψης Globus"
 msgid "Globus task {native_job_id}"
 msgstr "Εργασία Globus {native_job_id}"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/host-path-picker.tsx
 msgid "Go"
 msgstr "Μετάβαση"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Go"
+msgstr "Μετάβαση"
+
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back"
 msgstr "Πίσω"
@@ -17637,10 +17639,6 @@ msgstr "Επιστροφή στην τελευταία απάντηση που �
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back to the last reply that worked?"
 msgstr "Επιστροφή στην τελευταία απάντηση που λειτούργησε;"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Go forward"
-msgstr "Εμπρός"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
@@ -17874,7 +17872,7 @@ msgstr "Θερμότητα που εμφανίζεται στα πρακτικά
 msgid "Height"
 msgstr "Ύψος"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Help"
 msgstr "Βοήθεια"
 
@@ -18037,6 +18035,10 @@ msgstr "Απόκρυψη της αριστερής γραμμής"
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Hide the original answer"
 msgstr "Απόκρυψη της αρχικής απάντησης"
+
+#: src/components/clio/app-shell.tsx
+msgid "Hide the workbench"
+msgstr "Απόκρυψη του πάγκου εργασίας"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18906,7 +18908,7 @@ msgstr "Πληροφορίες"
 msgid "Information request"
 msgstr "Αίτημα πληροφοριών"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/lib/global-search-commands.ts
@@ -19176,18 +19178,10 @@ msgstr "Εγκατάσταση {agent} {version}"
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "Εγκατάσταση του {agent} μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Install {agentName} on a computer"
-msgstr "Εγκατάσταση του {agentName} σε υπολογιστή"
-
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
 msgstr "Εγκατάσταση {label}"
-
-#: src/tauri/native-copy.ts
-msgid "Install {name} on a Computer…"
-msgstr "Εγκατάσταση του {name} σε υπολογιστή…"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -19226,6 +19220,7 @@ msgid "Install prepares the runtime without loading a model. Start loads the sel
 msgstr "Η εγκατάσταση προετοιμάζει το περιβάλλον εκτέλεσης χωρίς να φορτώσει μοντέλο. Η εκκίνηση φορτώνει το επιλεγμένο μοντέλο."
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/components/clio/navigation-plugin-pages.tsx
 msgid "Install Relay"
 msgstr "Εγκατάσταση Relay"
 
@@ -19921,19 +19916,19 @@ msgctxt "verb: tool action"
 msgid "Keep"
 msgstr "Διατήρηση"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the menu bar, or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "Διατηρήστε το {product} διαθέσιμο στη γραμμή μενού ή κάντε έξοδο και σταματήστε τις τοπικές υπηρεσίες του. Η τρέχουσα εργασία μπορεί να συνεχιστεί μόνο όσο εκτελείται το {product}."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray (hidden icons), or quit and stop its local services. Ongoing work can continue only while {product} is running."
 msgstr "Διατηρήστε το {product} διαθέσιμο στην περιοχή ειδοποιήσεων (κρυφά εικονίδια) ή κάντε έξοδο και σταματήστε τις τοπικές υπηρεσίες του. Η τρέχουσα εργασία μπορεί να συνεχιστεί μόνο όσο εκτελείται το {product}."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} available in the system tray, if your desktop shows one, or quit and stop its local services. Ongoing work can continue only while {product} is running. Opening {product} again brings this window back."
 msgstr "Διατηρήστε το {product} διαθέσιμο στην περιοχή ειδοποιήσεων, αν την εμφανίζει η επιφάνεια εργασίας σας, ή κάντε έξοδο και σταματήστε τις τοπικές υπηρεσίες του. Η τρέχουσα εργασία μπορεί να συνεχιστεί μόνο όσο εκτελείται το {product}. Αν ανοίξετε ξανά το {product}, αυτό το παράθυρο επανέρχεται."
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Keep {product} running?"
 msgstr "Να συνεχίσει να εκτελείται το {product};"
 
@@ -20002,7 +19997,7 @@ msgid "Keep run"
 msgstr "Διατήρηση εκτέλεσης"
 
 #: src/components/clio/async-task-list.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -20082,7 +20077,7 @@ msgstr "Απαιτείται κλειδί"
 msgid "key sha256/{fingerprint}"
 msgstr "κλειδί sha256/{fingerprint}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Keyboard shortcuts"
 msgstr "Συντομεύσεις πληκτρολογίου"
@@ -20269,10 +20264,6 @@ msgstr "αφαιρείται μαζί του"
 msgid "Left"
 msgstr "Αριστερά"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Left bar"
-msgstr "Αριστερή γραμμή"
-
 #: src/lib/plugin-presentation.ts
 msgid "Left because its connector {connector} is turned off; it returns when it is on"
 msgstr "Αφαιρέθηκε επειδή ο σύνδεσμός του ({connector}) είναι ανενεργός· επιστρέφει όταν ενεργοποιηθεί"
@@ -20358,7 +20349,6 @@ msgstr "Περιορισμός σε διαδρομές αρχείων"
 msgid "Limit unknown"
 msgstr "Άγνωστο όριο"
 
-#: src/components/clio/clio-menu.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/hooks/use-connection-availability.ts
 msgid "Limited"
@@ -21585,6 +21575,15 @@ msgstr "Χαμηλός κίνδυνος"
 msgid "Mac"
 msgstr "Mac"
 
+#: src/components/clio/app-menu.tsx
+msgid "Machine"
+msgstr "Μηχάνημα"
+
+#: src/tauri/native-copy.ts
+msgctxt "menu bar"
+msgid "Machine"
+msgstr "Μηχάνημα"
+
 #: src/components/clio/settings-language.tsx
 msgid "Machine translated; some wording may be inexact."
 msgstr "Αυτόματη μετάφραση· ορισμένες διατυπώσεις μπορεί να μην είναι ακριβείς."
@@ -21661,14 +21660,6 @@ msgstr "Διαχείριση {name} στο {hostName}"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Manage access"
 msgstr "Διαχείριση πρόσβασης"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Manage agents"
-msgstr "Διαχείριση πρακτόρων"
-
-#: src/tauri/native-copy.ts
-msgid "Manage Agents"
-msgstr "Διαχείριση πρακτόρων"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -21889,6 +21880,8 @@ msgstr "Μέγ.: το μέγιστο του μοντέλου ({maximum})."
 msgid "Max: the model’s maximum."
 msgstr "Μέγ.: το μέγιστο του μοντέλου."
 
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Maximize"
 msgstr "Μεγιστοποίηση"
@@ -21896,10 +21889,6 @@ msgstr "Μεγιστοποίηση"
 #: src/components/clio/workbench.tsx
 msgid "Maximize canvas"
 msgstr "Μεγιστοποίηση καμβά"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Maximize or restore"
-msgstr "Μεγιστοποίηση ή επαναφορά"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
@@ -22220,6 +22209,10 @@ msgstr "Μνήμη: οργάνωση"
 msgid "Mention a file or agent"
 msgstr "Αναφορά σε αρχείο ή πράκτορα"
 
+#: src/components/clio/app-menu.tsx
+msgid "Menu"
+msgstr "Μενού"
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Merge"
 msgstr "Συγχώνευση"
@@ -22365,7 +22358,8 @@ msgstr "Ψιλοκόψτε το σκόρδο και βάλτε αλατισμέ�
 msgid "Minimal"
 msgstr "Ελάχιστη"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Minimize"
 msgstr "Ελαχιστοποίηση"
 
@@ -23223,7 +23217,7 @@ msgstr "Οι νέοι πράκτορες που ξεκινούν από αυτή
 msgid "New arrivals"
 msgstr "Νέες αφίξεις"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/new-conversation-draft.tsx
 #: src/components/clio/use-source-tracking-session.tsx
@@ -23313,8 +23307,13 @@ msgstr "Η νέα εργασία χρησιμοποιεί αυτόν τον δι
 msgid "New workspace"
 msgstr "Νέος χώρος εργασίας"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/new-conversation-chips.tsx
 msgid "New workspace…"
+msgstr "Νέος χώρος εργασίας…"
+
+#: src/tauri/native-copy.ts
+msgid "New Workspace…"
 msgstr "Νέος χώρος εργασίας…"
 
 #: src/components/clio/session-work.tsx
@@ -24141,10 +24140,6 @@ msgstr "Κανένα άλλο συνδεδεμένο μοντέλο δεν μπ�
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "No other plugin depends on {named}."
 msgstr "Κανένα άλλο πρόσθετο δεν εξαρτάται από: {named}."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "No other saved agents"
-msgstr "Δεν υπάρχουν άλλοι αποθηκευμένοι πράκτορες"
 
 #: src/components/clio/file-copy-dialog.tsx
 msgid "No other workspace is available."
@@ -25312,6 +25307,14 @@ msgstr "Δεν υπάρχει τίποτα εκεί για μέτρηση. Κά�
 msgid "Nothing to choose from yet."
 msgstr "Δεν υπάρχει ακόμη κάτι για επιλογή."
 
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go back to"
+msgstr "Δεν υπάρχει κάτι πίσω"
+
+#: src/components/clio/history-buttons.tsx
+msgid "Nothing to go forward to"
+msgstr "Δεν υπάρχει κάτι εμπρός"
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Nothing to offer yet."
 msgstr "Δεν υπάρχει ακόμη κάτι για πρόταση."
@@ -25919,10 +25922,6 @@ msgstr "Άνοιγμα ιστότοπου στο κοινόχρηστο πρόγ
 msgid "Open Agent"
 msgstr "Άνοιγμα Πράκτορα"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Open application menu"
-msgstr "Άνοιγμα μενού εφαρμογής"
-
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Open artifact"
 msgstr "Άνοιγμα τεχνουργήματος"
@@ -26355,10 +26354,6 @@ msgstr "Άνοιγμα Εργασιών"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "Άνοιγμα χώρου εργασίας"
-
-#: src/components/clio/app-shell.tsx
-msgid "Open workspace canvas"
-msgstr "Άνοιγμα καμβά χώρου εργασίας"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -27019,6 +27014,10 @@ msgstr "Οι κωδικοί πρόσβασης, το Duo, τα κλειδιά α
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr "Τελευταία εβδομάδα"
+
+#: src/components/clio/app-menu.tsx
+msgid "Paste"
+msgstr "Επικόλληση"
 
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
@@ -28767,17 +28766,13 @@ msgstr "Θέτει μια εκτέλεση σε αναμονή ενώ η προ�
 msgid "Quit {name}"
 msgstr "Τερματισμός {name}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}"
 msgstr "Έξοδος από το {product}"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}?"
 msgstr "Έξοδος από το {product};"
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Quit {wordmark}"
-msgstr "Έξοδος: {wordmark}"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -29694,6 +29689,10 @@ msgstr "Σημείο ανάκτησης {checkpoint}"
 msgid "Redirect URL or code"
 msgstr "URL ανακατεύθυνσης ή κωδικός"
 
+#: src/components/clio/app-menu.tsx
+msgid "Redo"
+msgstr "Επανάληψη"
+
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
 msgid "Redo"
@@ -30000,6 +29999,7 @@ msgstr "Κυκλοφόρησε {date}"
 msgid "Released in the last 6 months"
 msgstr "Κυκλοφόρησε τους τελευταίους 6 μήνες"
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
@@ -30032,7 +30032,6 @@ msgid "Reload view"
 msgstr "Επαναφόρτωση προβολής"
 
 #: src/components/clio/app-error-boundary.tsx
-#: src/components/clio/desktop-title-bar.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "Επαναφόρτωση χώρου εργασίας"
@@ -30544,6 +30543,14 @@ msgstr "Μετονομασία πράκτορα"
 msgid "Rename conversation"
 msgstr "Μετονομασία συνομιλίας"
 
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive"
+msgstr "Μετονομασία, καρφίτσωμα, διακλάδωση, αρχειοθέτηση"
+
+#: src/components/clio/session-context-bar.tsx
+msgid "Rename, pin, fork, archive. Branch {branch}"
+msgstr "Μετονομασία, καρφίτσωμα, διακλάδωση, αρχειοθέτηση. Κλάδος {branch}"
+
 #: src/components/clio/settings-connection.tsx
 msgid "Renamed to {name}"
 msgstr "Μετονομάστηκε σε {name}"
@@ -30706,7 +30713,7 @@ msgstr "Αναφορά"
 msgid "Report a problem"
 msgstr "Αναφορά προβλήματος"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 msgid "Report a problem…"
 msgstr "Αναφορά προβλήματος…"
 
@@ -31217,6 +31224,7 @@ msgid "Restarting and reconnecting"
 msgstr "Επανεκκίνηση και επανασύνδεση"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Επαναφορά"
 
@@ -32920,7 +32928,6 @@ msgstr "Κυλιόμενο περιεχόμενο αποτελέσματος"
 msgid "SDK Python interpreter"
 msgstr "Διερμηνέας Python του SDK"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -33290,6 +33297,7 @@ msgstr "Αναζήτηση χώρων εργασίας…"
 msgid "Search..."
 msgstr "Αναζήτηση..."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/capability-picker.tsx
 #: src/tauri/native-copy.ts
 msgid "Search…"
@@ -33494,6 +33502,10 @@ msgstr "Επιλέξτε ένα βήμα για να το δείτε"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Select a workspace in the toolbar first."
 msgstr "Επιλέξτε πρώτα έναν χώρο εργασίας στη γραμμή εργαλείων."
+
+#: src/components/clio/app-menu.tsx
+msgid "Select all"
+msgstr "Επιλογή όλων"
 
 #: src/tauri/native-copy.ts
 msgid "Select All"
@@ -34030,7 +34042,7 @@ msgstr "Η δραστηριότητα της συνεδρίας εμφανίζε
 
 #: src/components/clio/app-shell.tsx
 msgid "Session activity, child conversations, files, artifacts, and the conversation’s agent."
-msgstr "Δραστηριότητα συνεδρίας, θυγατρικές συνομιλίες, αρχεία, τεχνουργήματα και ο πράκτορας της συνομιλίας."
+msgstr "Δραστηριότητα συνεδρίας, θυγατρικές συνομιλίες, αρχεία, αντικείμενα και ο πράκτορας της συνομιλίας."
 
 #: src/components/clio/session-actions.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -34231,7 +34243,7 @@ msgstr "Ρύθμιση προστατευμένης εκτέλεσης…"
 msgid "Setting up session"
 msgstr "Ρύθμιση συνεδρίας"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -34797,6 +34809,10 @@ msgstr "Εμφάνιση των αποπειρών"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Show the whole reply"
 msgstr "Εμφάνιση ολόκληρης της απάντησης"
+
+#: src/components/clio/app-shell.tsx
+msgid "Show the workbench"
+msgstr "Εμφάνιση του πάγκου εργασίας"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Show the workflow"
@@ -36846,11 +36862,22 @@ msgstr "Εναλλαγή"
 msgid "Switch agent"
 msgstr "Εναλλαγή πράκτορα"
 
+#: src/lib/shortcuts/catalog.ts
+msgid "Switch machine"
+msgstr "Αλλαγή μηχανήματος"
+
+#: src/components/clio/app-menu.tsx
+msgid "Switch machine…"
+msgstr "Αλλαγή μηχανήματος…"
+
+#: src/tauri/native-copy.ts
+msgid "Switch Machine…"
+msgstr "Αλλαγή μηχανήματος…"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "Αυτόματη αλλαγή πηγής"
 
-#: src/components/clio/desktop-title-bar.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
 msgid "Switch to"
@@ -36887,10 +36914,6 @@ msgstr "Εναλλαγή σε σκούρα λειτουργία"
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Εναλλαγή σε φωτεινή λειτουργία"
-
-#: src/tauri/native-copy.ts
-msgid "Switch To…"
-msgstr "Εναλλαγή σε…"
 
 #: src/components/clio/transcript-divider.tsx
 msgid "Switched to {model}"
@@ -39962,6 +39985,10 @@ msgstr "Αυτός είναι ο κύριος φάκελος."
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Αυτή η λίστα είναι περικομμένη — ο χώρος εργασίας έχει περισσότερα αρχεία από όσα μπορούν να εμφανιστούν ταυτόχρονα."
 
+#: src/components/clio/navigation-plugin-pages.tsx
+msgid "This machine needs Relay to reach compute"
+msgstr "Αυτό το μηχάνημα χρειάζεται το Relay για πρόσβαση σε υπολογιστές"
+
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "This maps the collection folder to the same directory on this host. It must contain the source storage folder shown below. Sign-in stays in each source's trusted setup."
 msgstr "Αυτό αντιστοιχίζει τον φάκελο της συλλογής στον ίδιο κατάλογο σε αυτόν τον κεντρικό υπολογιστή. Πρέπει να περιέχει τον φάκελο αποθήκευσης της πηγής που εμφανίζεται παρακάτω. Η σύνδεση παραμένει στην αξιόπιστη ρύθμιση κάθε πηγής."
@@ -40611,9 +40638,9 @@ msgstr "Εναλλαγή αποσπάσματος {label} {role}"
 msgid "Toggle a filter"
 msgstr "Εναλλαγή φίλτρου"
 
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Toggle fullscreen"
-msgstr "Εναλλαγή πλήρους οθόνης"
+#: src/components/clio/app-menu.tsx
+msgid "Toggle left bar"
+msgstr "Εμφάνιση/απόκρυψη αριστερής μπάρας"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Left Bar"
@@ -40626,6 +40653,10 @@ msgstr "Εναλλαγή σχεδίου"
 #: src/components/ui/sidebar.tsx
 msgid "Toggle Sidebar"
 msgstr "Εναλλαγή πλευρικής στήλης"
+
+#: src/components/clio/app-menu.tsx
+msgid "Toggle workbench"
+msgstr "Εμφάνιση/απόκρυψη πάγκου εργασίας"
 
 #: src/tauri/native-copy.ts
 msgid "Toggle Workbench"
@@ -41497,6 +41528,7 @@ msgstr "Κατανοεί εικόνες."
 msgid "Understands PDF files."
 msgstr "Κατανοεί αρχεία PDF."
 
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/diff-canvas-view.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -42813,7 +42845,7 @@ msgstr "Τα μοντέλα δημιουργίας βίντεο δεν μπορ�
 msgid "Video unavailable"
 msgstr "Το βίντεο δεν είναι διαθέσιμο"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -43623,7 +43655,8 @@ msgstr "Άνεμος {speed} {unit}"
 msgid "Wind speed along each track"
 msgstr "Ταχύτητα ανέμου κατά μήκος κάθε τροχιάς"
 
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
+#: src/components/clio/window-controls.tsx
 msgid "Window"
 msgstr "Παράθυρο"
 
@@ -43723,10 +43756,6 @@ msgstr "Η εργασία που ξεκίνησε μια συνομιλία σε
 #: src/lib/resource-delete.ts
 msgid "Work this conversation started is still running. Wait for it to finish or cancel it, then delete the conversation."
 msgstr "Η εργασία που ξεκίνησε αυτή η συνομιλία εκτελείται ακόμη. Περιμένετε να ολοκληρωθεί ή ακυρώστε την και, στη συνέχεια, διαγράψτε τη συνομιλία."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workbench"
-msgstr "Πάγκος εργασίας"
 
 #: src/components/clio/workbench-strip.tsx
 msgid "Workbench lists"
@@ -43840,10 +43869,6 @@ msgstr "Διαμόρφωση χώρου εργασίας"
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
 msgstr "Δεν ήταν δυνατή η αναζήτηση στο πλαίσιο του χώρου εργασίας."
-
-#: src/components/clio/desktop-title-bar.tsx
-msgid "Workspace controls"
-msgstr "Στοιχεία ελέγχου χώρου εργασίας"
 
 #: src/components/clio/resource-pipeline-status.tsx
 msgid "Workspace copy"
@@ -44460,7 +44485,7 @@ msgid "Zoom causal graph out"
 msgstr "Σμίκρυνση αιτιακού γραφήματος"
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx
@@ -44485,7 +44510,7 @@ msgid "Zoom or pan the map."
 msgstr "Κάντε ζουμ ή μετακινήστε τον χάρτη."
 
 #: src/components/clio/a2ui-raster-viewport.tsx
-#: src/components/clio/desktop-title-bar.tsx
+#: src/components/clio/app-menu.tsx
 #: src/components/clio/graph-controls.tsx
 #: src/components/clio/mermaid-diagram.tsx
 #: src/components/clio/viewer-zoom-controls.tsx

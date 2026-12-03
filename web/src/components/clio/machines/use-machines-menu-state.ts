@@ -1,10 +1,9 @@
 import { useCallback, useState } from 'react';
 import { useClioMenuRequest, type ClioMenuRequest } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { inTauri } from '@/lib/transport/tauri-runtime';
 
 /**
- * Open state shared by every machines menu: Alt+Space in a browser and a
+ * Open state shared by every machines menu: Alt+Space and a
  * request from another control (a chip, a settings link) open it on a view.
  */
 export function useMachinesMenuState(covered?: () => boolean) {
@@ -16,7 +15,7 @@ export function useMachinesMenuState(covered?: () => boolean) {
     setState((now) => ({ open: true, request, key: now.key + 1 }));
   }, []);
   const uncovered = () => !covered?.();
-  useShortcut('app-menu', () => show(), { enabled: !inTauri(), when: uncovered });
+  useShortcut('app-menu', () => show(), { when: uncovered });
   useClioMenuRequest(show, uncovered);
   return {
     open: state.open,
