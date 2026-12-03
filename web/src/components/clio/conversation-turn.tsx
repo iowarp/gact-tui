@@ -52,8 +52,9 @@ interface ConversationTurnProps {
   /** These calls are the agent's latest work and it is still going. */
   turnLive?: boolean;
   /**
-   * The turn these calls belong to is still running. Every run stays as rows while
-   * it works and folds into its counted row only once the turn has ended.
+   * The turn these calls belong to is still running and no compaction follows them.
+   * Every run stays as rows while it works and folds into its counted row once the
+   * turn has ended or a compaction closes it.
    */
   turnRunning?: boolean;
   /** How the turn ended when it didn't finish, given to its last calls only. */

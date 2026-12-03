@@ -16,6 +16,16 @@ import { replyStatesItsEnd } from './reply-ending';
 import { textPartSeparator } from './text-part-join';
 import { t } from '@lingui/core/macro';
 
+/** A compaction's durable record: its summary, or the notice that it failed. */
+export function compactionRecord(
+  block: MessageBlock,
+): Extract<MessageBlock, { type: 'injection' | 'notice' }> | undefined {
+  return (block.type === 'notice' && block.source === 'compaction_failed') ||
+    (block.type === 'injection' && block.source === 'summarization')
+    ? block
+    : undefined;
+}
+
 /**
  * One correlated unit of work inside an iteration, carrying the kind so the
  * renderer can place it without a second lookup.
@@ -216,12 +226,10 @@ function fallbackIterations(
     }
     // A compaction is a transcript boundary, drawn as a divider at its place,
     // never one call inside a folded run.
-    if (
-      (block.type === 'notice' && block.source === 'compaction_failed') ||
-      (block.type === 'injection' && block.source === 'summarization')
-    ) {
+    const record = compactionRecord(block);
+    if (record) {
       flush();
-      compactionRecords.push({ afterIteration: iterations.length, block });
+      compactionRecords.push({ afterIteration: iterations.length, block: record });
       consumed.add(block.id);
       segments.push({ kind: 'block', block });
       continue;

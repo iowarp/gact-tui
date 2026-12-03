@@ -10891,6 +10891,10 @@ msgstr "圧縮の設定"
 msgid "Compaction skipped"
 msgstr "圧縮をスキップしました"
 
+#: src/components/clio/conversation-summarization.tsx
+msgid "Compaction summary"
+msgstr "圧縮の要約"
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "Compacts the conversation before the agent's next step; its tools go in with it."
 msgstr "エージェントの次のステップの前に会話を圧縮し、その際にツールを追加します。"

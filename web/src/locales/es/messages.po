@@ -10891,6 +10891,10 @@ msgstr "Ajustes de compactación"
 msgid "Compaction skipped"
 msgstr "Compactación omitida"
 
+#: src/components/clio/conversation-summarization.tsx
+msgid "Compaction summary"
+msgstr "Resumen de la compactación"
+
 #: src/components/clio/connector-offer-response.tsx
 msgid "Compacts the conversation before the agent's next step; its tools go in with it."
 msgstr "Compacta la conversación antes del siguiente paso del agente; sus herramientas se incluyen con ella."
