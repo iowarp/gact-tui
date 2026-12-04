@@ -1,61 +1,18 @@
-import { brand } from '@brand';
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
-import { activeA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPENING_BROWSER_PAGE_EVENT,
   type OpenBrowserPageDetail,
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import { BrowserOpeningState } from './browser-opening-state';
 import { StateView } from './primitives/state-view';
-import { ph, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 const BrowserSurface = lazy(() =>
   import('./browser-surface').then((module) => ({ default: module.BrowserSurface })),
 );
-
-/** How long an open runs before the sheet explains the wait (the first one downloads the browser). */
-const SLOW_OPEN_MS = 2500;
-
-function OpeningState({ opening }: { opening: OpeningBrowserPageDetail }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    if (opening.status !== 'opening') return;
-    const timer = window.setTimeout(() => setSlow(true), SLOW_OPEN_MS);
-    return () => window.clearTimeout(timer);
-  }, [opening]);
-  if (opening.status === 'failed')
-    return (
-      <StateView
-        action={{
-          label: t`Try again`,
-          onClick: () =>
-            void activeA2uiBrowserLinkRuntime()
-              ?.openLink(opening.url)
-              .catch(() => {}),
-        }}
-        detail={opening.error}
-        kind="error"
-        size="page"
-        title={t`Couldn't open the page`}
-        wrapDetail
-      />
-    );
-  return (
-    <StateView
-      detail={
-        slow
-          ? t`The first page takes longer: ${ph({ name: brand.name })} is getting its browser ready. This can take a minute.`
-          : undefined
-      }
-      kind="loading"
-      size="page"
-      title={t`Opening the page`}
-      wrapDetail
-    />
-  );
-}
 
 /**
  * A plugin page has no workbench, so a page its view opens in the shared
@@ -131,7 +88,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
           </div>
         ) : opening ? (
           <div className="grid min-h-0 flex-1 place-items-center p-6">
-            <OpeningState opening={opening} />
+            <BrowserOpeningState opening={opening} />
           </div>
         ) : null}
       </SheetContent>

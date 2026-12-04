@@ -5,6 +5,7 @@ import type {
   WorkspaceResource,
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
+import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import type { ActivityKind } from './workbench-activity-model';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 
@@ -124,6 +125,15 @@ type WorkbenchTabKind =
       kind: 'browser';
       label: string;
       pageId: string;
+      sessionId: string;
+      workspaceId: string;
+    }
+  /** A page still opening in the shared browser: its tab becomes the page. Never saved. */
+  | {
+      id: string;
+      kind: 'browser-opening';
+      label: string;
+      opening: OpeningBrowserPageDetail;
       sessionId: string;
       workspaceId: string;
     }

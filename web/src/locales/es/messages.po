@@ -12737,10 +12737,6 @@ msgstr "No se pudo abrir el selector de carpetas"
 msgid "Could not open the link."
 msgstr "No se pudo abrir el enlace."
 
-#: src/hooks/use-workbench-navigation.ts
-msgid "Could not open the page in the shared browser."
-msgstr "No se pudo abrir la página en el navegador compartido."
-
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Could not open the sign-in page."
@@ -12949,7 +12945,7 @@ msgstr "No se pudieron cargar las solicitudes."
 msgid "Couldn't open it in the browser."
 msgstr "No se pudo abrir en el navegador."
 
-#: src/components/clio/plugin-page-browser.tsx
+#: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "No se pudo abrir la página"
 
@@ -26466,6 +26462,7 @@ msgid "Opening the note"
 msgstr "Abriendo la nota"
 
 #: src/components/clio/browser-new-page.tsx
+#: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/workbench-tab-content.tsx
 #: src/routes/plugin-page.tsx
@@ -38039,7 +38036,7 @@ msgstr "El texto del archivo aún no está disponible."
 msgid "The file was retrieved but could not be displayed here."
 msgstr "El archivo se obtuvo, pero no se pudo mostrar aquí."
 
-#: src/components/clio/plugin-page-browser.tsx
+#: src/components/clio/browser-opening-state.tsx
 msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
 msgstr "La primera página tarda más: {name} está preparando su navegador. Puede tardar un minuto."
 
@@ -41217,12 +41214,12 @@ msgid "Try {number} selected"
 msgstr "Intento {number} seleccionado"
 
 #: src/components/clio/agent-needs-response.tsx
+#: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
-#: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx

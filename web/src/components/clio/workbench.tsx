@@ -38,6 +38,7 @@ import { PendingStripDispatcher, WorkbenchRequestDispatcher } from './workbench-
 import { useMaximizedSectionBounds, useWorkbenchMaximize } from './use-workbench-maximize';
 import { useWorkbenchStrip } from './use-workbench-strip';
 import {
+  browserOpeningTabId,
   tabForOpenRequest,
   variantTryTab,
   type CanvasResourceKind,
@@ -419,6 +420,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             return;
           // A new conversation's first page arrives after it starts: the New page
           // tab its address was typed in becomes the page, as pickTab does in a conversation.
+          // A page that was opening takes the place of the tab that said so.
           case 'browser': {
             const tab = tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId);
             const current = latestTabs.current;
@@ -426,7 +428,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               ? current.active?.kind === 'list' && current.active.newPage
                 ? current.active
                 : current.tabs.findLast((open) => open.kind === 'list' && open.newPage)
-              : undefined;
+              : current.tabs.find(
+                  (open) => open.id === browserOpeningTabId(request.sessionId ?? sessionId),
+                );
             if (blank) replaceTab(blank.id, tab);
             else openTab(tab);
             return;

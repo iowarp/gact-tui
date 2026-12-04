@@ -19,11 +19,13 @@ import { useRepository } from '@/hooks/use-repository';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPEN_FILE_IN_BROWSER_EVENT,
-  browserFileFailure,
+  OPENING_BROWSER_PAGE_EVENT,
   type DraftBrowserPageState,
   type OpenBrowserPageDetail,
   type OpenFileInBrowserDetail,
+  type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import { openFileInSharedBrowser, openUrlInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,
   type WorkbenchRequest,
@@ -175,6 +177,19 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     return () => window.removeEventListener(OPEN_BROWSER_PAGE_EVENT, show);
   }, [revealWorkbench]);
 
+  // A page on its way gets its tab at once, which says it is opening and, if
+  // the open fails, why; the page takes that tab's place when it arrives.
+  useEffect(() => {
+    const show = (event: Event) => {
+      revealWorkbench({
+        kind: 'browser-opening',
+        opening: (event as CustomEvent<OpeningBrowserPageDetail>).detail,
+      });
+    };
+    window.addEventListener(OPENING_BROWSER_PAGE_EVENT, show);
+    return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, show);
+  }, [revealWorkbench]);
+
   useEffect(() => {
     const show = (event: Event) => {
       revealWorkbench({ kind: 'mcp-app', app: (event as CustomEvent<McpAppTabTarget>).detail });
@@ -214,23 +229,12 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useEffect(() => {
     const open = (event: Event) => {
       const { target, sessionId, label } = (event as CustomEvent<OpenFileInBrowserDetail>).detail;
-      repositoryForFiles
-        .openBrowserFile(sessionId, target)
-        .then((page) =>
-          revealWorkbench({
-            kind: 'browser',
-            pageId: page.id,
-            sessionId,
-            label: page.title || label,
-          }),
-        )
-        .catch((error: unknown) => {
-          toast.error(browserFileFailure(error instanceof Error ? error.message : '', label));
-        });
+      // Its tab shows the open and any failure.
+      openFileInSharedBrowser(repositoryForFiles, sessionId, target, label).catch(() => {});
     };
     window.addEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
     return () => window.removeEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
-  }, [repositoryForFiles, revealWorkbench]);
+  }, [repositoryForFiles]);
 
   const openArtifact = useCallback(
     (artifact: Artifact) => revealWorkbench({ kind: 'artifact', artifact }),
@@ -304,25 +308,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   const repository = useRepository();
   const openWebPage = useCallback(
     (url: string, sessionId: string) => {
-      repository
-        .openBrowserPage(sessionId, url)
-        .then((page) =>
-          revealWorkbench({
-            kind: 'browser',
-            pageId: page.id,
-            sessionId,
-            label: page.title || page.host,
-          }),
-        )
-        .catch((error: unknown) => {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : t`Could not open the page in the shared browser.`,
-          );
-        });
+      // Its tab shows the open and any failure.
+      openUrlInSharedBrowser(repository, sessionId, url).catch(() => {});
     },
-    [repository, revealWorkbench],
+    [repository],
   );
 
   const conversationNavigation = useMemo(
