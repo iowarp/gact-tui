@@ -24,6 +24,12 @@ export interface TransportRequest<T> {
    * the browser transport leaves the wait to `fetch` and the abort signal.
    */
   timeoutMs?: number;
+  /**
+   * Let the request finish after the page unloads (a small final report sent on
+   * `pagehide`). The browser transport sends it with `fetch` `keepalive`; the
+   * desktop bridge's native request already outlives the page.
+   */
+  keepalive?: boolean;
 }
 
 export interface StreamScope {

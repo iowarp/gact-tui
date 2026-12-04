@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import {
-  a2uiCaptureRequestSchema,
+  a2uiViewerReplySchema,
+  type A2uiViewerReply,
   type A2uiViewerReport,
   type A2uiCaptureReply,
 } from './a2ui-visual-contract.js';
@@ -89,15 +90,24 @@ export class A2uiRepository extends PresentationRepository {
     });
   }
 
-  /** Renew one mounted renderer's lease and claim only requests assigned to it. */
-  public reportA2uiViewer(sessionId: string, report: A2uiViewerReport, signal?: AbortSignal) {
+  /**
+   * Renew one mounted renderer's lease and claim only requests assigned to it. The
+   * reply also carries the server's push delivery, when it has one. `keepalive`
+   * lets a final `closed` report finish while the page unloads.
+   */
+  public reportA2uiViewer(
+    sessionId: string,
+    report: A2uiViewerReport,
+    signal?: AbortSignal,
+    keepalive?: boolean,
+  ): Promise<A2uiViewerReply> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/visual-feedback`,
       body: report,
       signal,
-      decode: (value) =>
-        z.object({ requests: z.array(a2uiCaptureRequestSchema) }).parse(value).requests,
+      keepalive,
+      decode: (value) => a2uiViewerReplySchema.parse(value),
     });
   }
 

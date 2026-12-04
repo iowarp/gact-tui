@@ -7,6 +7,7 @@ import type {
 } from '@clio/core/v3';
 import { useRepository } from '@/hooks/use-repository';
 import { captureVisualRequest, displayed, runCaptureBudget } from './a2ui-visual-viewer';
+import { A2uiViewerReporter } from './a2ui-viewer-reporter';
 import type { A2uiViewerLease } from './a2ui-viewer-lease';
 
 /**
@@ -59,9 +60,6 @@ export function useSuspendedA2uiViewer(
   useEffect(() => {
     const node = host.current;
     if (!suspended || !node || !repository.reportA2uiViewer) return;
-    const abort = new AbortController();
-    let timer = 0;
-    let unsupported = false;
     // A new epoch: the renderer's own state is no longer what this viewer reports.
     const epoch = lease.advance();
     const report = (): A2uiViewerReport => ({
@@ -74,16 +72,9 @@ export function useSuspendedA2uiViewer(
       visible: displayed(node) && document.visibilityState === 'visible',
       ready: true,
     });
-    // As the mounted viewer: a request any report claims is kept until answered.
-    const claimed: A2uiCaptureRequest[] = [];
-    const send = async () => {
-      claimed.push(
-        ...(await repository.reportA2uiViewer(surface.session_id, report(), abort.signal)),
-      );
-    };
-    const capture = async (request: A2uiCaptureRequest) => {
+    const capture = async (request: A2uiCaptureRequest, signal: AbortSignal) => {
       const matches = () =>
-        !abort.signal.aborted &&
+        !signal.aborted &&
         lease.epoch === epoch &&
         request.revision === surface.revision &&
         request.view_revision === epoch;
@@ -96,53 +87,38 @@ export function useSuspendedA2uiViewer(
       if (!matches()) return { error: CHANGED_BEFORE_CAPTURE };
       mountForCapture(true);
       try {
-        const { png, error } = await runCaptureBudget(
-          async () =>
-            captureVisualRequest(await mountedSurfaceRoot(node, matches), request, matches),
-          () => void send().catch(() => undefined),
+        const { png, error } = await runCaptureBudget(async () =>
+          captureVisualRequest(await mountedSurfaceRoot(node, matches), request, matches),
         );
         return error ? { error } : { png_base64: png };
       } finally {
         mountForCapture(false);
       }
     };
-    const cycle = async () => {
-      try {
-        await send();
-        for (let request = claimed.shift(); request; request = claimed.shift()) {
-          const outcome = await capture(request);
-          await send();
-          await repository.completeA2uiCapture(
-            surface.session_id,
-            {
-              request_id: request.request_id,
-              viewer_id: lease.viewerId,
-              revision: request.revision,
-              view_revision: request.view_revision,
-              ...outcome,
-            },
-            abort.signal,
-          );
-        }
-      } catch (error) {
-        // As the mounted viewer: an older server has no capture capability, and a
-        // network failure lets the lease expire rather than deliver a stale image.
-        if (
-          !abort.signal.aborted &&
-          error instanceof Error &&
-          'status' in error &&
-          error.status === 404
-        )
-          unsupported = true;
-      } finally {
-        if (!abort.signal.aborted && !unsupported)
-          timer = window.setTimeout(() => void cycle(), 750);
-      }
-    };
-    void cycle();
+    // As the mounted viewer: the same reporter, push or polling, answers each request.
+    const reporter = new A2uiViewerReporter({
+      viewerId: lease.viewerId,
+      report,
+      post: (current, signal, keepalive) =>
+        repository.reportA2uiViewer!(surface.session_id, current, signal, keepalive),
+      respond: async (request, reporter) => {
+        const outcome = await capture(request, reporter.signal);
+        await reporter.send();
+        await repository.completeA2uiCapture(
+          surface.session_id,
+          {
+            request_id: request.request_id,
+            viewer_id: lease.viewerId,
+            revision: request.revision,
+            view_revision: request.view_revision,
+            ...outcome,
+          },
+          reporter.signal,
+        );
+      },
+    });
     return () => {
-      abort.abort();
-      window.clearTimeout(timer);
+      reporter.stop();
       lease.advance();
     };
   }, [host, lease, mountForCapture, repository, surface, suspended]);
