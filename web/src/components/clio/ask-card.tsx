@@ -384,7 +384,7 @@ export function AskOptions({ className, ...props }: ComponentProps<'div'>) {
       className={cn(
         // Stacked, one unwrapped column holds every button to the card's width (a wrapping
         // column sizes each line to its widest label instead).
-        'mt-2.5 flex shrink-0 flex-wrap items-center gap-1.5 @max-[420px]/ask:flex-col @max-[420px]/ask:flex-nowrap @max-[420px]/ask:items-stretch',
+        'group/options mt-2.5 flex shrink-0 flex-wrap items-center gap-1.5 @max-[420px]/ask:flex-col @max-[420px]/ask:flex-nowrap @max-[420px]/ask:items-stretch',
         className,
       )}
       data-slot="ask-options"
@@ -397,8 +397,8 @@ export function AskOptions({ className, ...props }: ComponentProps<'div'>) {
 export interface AskButtonProps extends Omit<ComponentProps<typeof Button>, 'size' | 'variant'> {
   /** The number key that picks it. */
   number?: number;
-  /** `Enter` on the filled button, `Escape` on the one that backs out. */
-  hint?: 'Enter' | 'Escape';
+  /** `Enter` on the filled button. Escape never answers, so no button carries it. */
+  hint?: 'Enter';
   primary?: boolean;
 }
 
@@ -422,13 +422,24 @@ export function AskButton({
         primary && 'disabled:border-input',
         className,
       )}
+      data-ask-numbered={number ? '' : undefined}
       data-slot="ask-button"
       size="sm"
       variant={primary ? 'default' : 'outline'}
       {...props}
     >
-      {number ? <AskKeyChip askKey={String(number)} /> : null}
-      {/* Stacked, the label fills: number key left, ↵/Esc at the right edge. */}
+      {number ? (
+        <AskKeyChip askKey={String(number)} />
+      ) : (
+        // Stacked beside numbered options, a keyless one (Deny, No) keeps its label in their column.
+        <span
+          aria-hidden="true"
+          className="invisible hidden shrink-0 @max-[420px]/ask:group-has-[[data-ask-numbered]]/options:inline-flex"
+        >
+          <ShortcutKeys keys={['1']} variant="inline" />
+        </span>
+      )}
+      {/* Stacked, the label fills: number key left, ↵ at the right edge. */}
       <span className="min-w-0 truncate text-left @max-[420px]/ask:flex-1 @max-[420px]/ask:whitespace-normal">
         {children}
       </span>
@@ -437,7 +448,7 @@ export function AskButton({
   );
 }
 
-/** Quiet hints under the options: "Or type your own answer below", "Esc Dismiss". */
+/** Quiet hints under the options: "Or type your own answer below", "Dismiss". */
 export function AskFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <AskSection

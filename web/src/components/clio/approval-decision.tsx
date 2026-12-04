@@ -2,7 +2,6 @@ import { useState, type ReactNode } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { cn } from '@/lib/utils';
 import { AskButton, AskSection } from './ask-card';
-import { askKeyAttributes } from './ask-card-keys';
 import { AskComment } from './ask-comment';
 import { respondFromControl } from './interaction-control';
 import { MenuRow } from './primitives/menu-row';
@@ -97,7 +96,7 @@ export function ApprovalDecision({
         role="group"
       >
         {decline ? (
-          <AskButton {...askKeyAttributes(['Escape'])} disabled={disabled} onClick={decline}>
+          <AskButton disabled={disabled} onClick={decline}>
             {note ? t`Decline with comment` : declineLabel}
           </AskButton>
         ) : null}
