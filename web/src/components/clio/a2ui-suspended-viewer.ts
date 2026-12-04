@@ -99,7 +99,8 @@ export function useSuspendedA2uiViewer(
     const reporter = new A2uiViewerReporter({
       viewerId: lease.viewerId,
       report,
-      post: (current, signal) => repository.reportA2uiViewer!(surface.session_id, current, signal),
+      post: (current, signal, keepalive) =>
+        repository.reportA2uiViewer!(surface.session_id, current, signal, keepalive),
       respond: async (request, reporter) => {
         const outcome = await capture(request, reporter.signal);
         await reporter.send();

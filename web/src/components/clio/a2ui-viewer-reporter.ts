@@ -24,6 +24,22 @@ type Claim = () => void;
 const claimants = new Map<string, Claim[]>();
 /** A reporter's `closed` report still in flight, which its viewer's next report follows. */
 const closing = new Map<string, Promise<unknown>>();
+/** Every running reporter, so leaving the page ends their leases at once. */
+const live = new Set<A2uiViewerReporter>();
+let pageWatched = false;
+
+function watchPage(): void {
+  if (pageWatched) return;
+  pageWatched = true;
+  // A reload or close unmounts nothing, so without this a lease waits out `lease_s`.
+  window.addEventListener('pagehide', () => {
+    for (const reporter of live) reporter.close();
+  });
+  // A page restored from the back/forward cache reports again, restoring each lease.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) for (const reporter of live) reporter.wake();
+  });
+}
 
 /** Hand a streamed `a2ui_visual_request` to the viewer it names, if it runs here. */
 export function dispatchA2uiVisualRequestFrame(frame: TransportFrame): void {
@@ -64,7 +80,12 @@ export interface A2uiViewerReporterOptions {
   viewerId: string;
   /** The viewer's current report; a changed view has a new `view_revision`. */
   report: () => A2uiViewerReport;
-  post: (report: A2uiViewerReport, signal: AbortSignal) => Promise<A2uiViewerReply>;
+  /** `keepalive` lets the final `closed` report finish while the page unloads. */
+  post: (
+    report: A2uiViewerReport,
+    signal: AbortSignal,
+    keepalive?: boolean,
+  ) => Promise<A2uiViewerReply>;
   /** Answer one claimed request; it may `send` reports of its own while it works. */
   respond: (request: A2uiCaptureRequest, reporter: A2uiViewerReporter) => Promise<void>;
 }
@@ -92,6 +113,8 @@ export class A2uiViewerReporter {
   constructor(private readonly options: A2uiViewerReporterOptions) {
     const claims = claimants.get(options.viewerId) ?? [];
     claimants.set(options.viewerId, [...claims, this.claim]);
+    live.add(this);
+    watchPage();
     document.addEventListener('visibilitychange', this.check);
     void this.run();
   }
@@ -178,15 +201,24 @@ export class A2uiViewerReporter {
     window.clearTimeout(this.timer);
     window.clearInterval(this.checker);
     document.removeEventListener('visibilitychange', this.check);
+    live.delete(this);
     const rest = (claimants.get(this.options.viewerId) ?? []).filter(
       (claim) => claim !== this.claim,
     );
     if (rest.length) claimants.set(this.options.viewerId, rest);
     else claimants.delete(this.options.viewerId);
+    this.close();
+  }
+
+  /**
+   * With push, end the lease now. The page is leaving or the viewer stopped; a
+   * page that comes back reports again and takes a new lease.
+   */
+  close(): void {
     if (!this.push || !this.last) return;
     const viewerId = this.options.viewerId;
     const done: Promise<unknown> = this.options
-      .post({ ...this.last, push: true, closed: true }, new AbortController().signal)
+      .post({ ...this.last, push: true, closed: true }, new AbortController().signal, true)
       .catch(() => undefined)
       .finally(() => {
         if (closing.get(viewerId) === done) closing.delete(viewerId);

@@ -92,18 +92,21 @@ export class A2uiRepository extends PresentationRepository {
 
   /**
    * Renew one mounted renderer's lease and claim only requests assigned to it. The
-   * reply also carries the server's push delivery, when it has one.
+   * reply also carries the server's push delivery, when it has one. `keepalive`
+   * lets a final `closed` report finish while the page unloads.
    */
   public reportA2uiViewer(
     sessionId: string,
     report: A2uiViewerReport,
     signal?: AbortSignal,
+    keepalive?: boolean,
   ): Promise<A2uiViewerReply> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/a2ui/visual-feedback`,
       body: report,
       signal,
+      keepalive,
       decode: (value) => a2uiViewerReplySchema.parse(value),
     });
   }
