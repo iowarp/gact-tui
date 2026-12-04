@@ -76,7 +76,7 @@ export function QuestionResponse(props: {
       {...props}
       allowsComposer={canAnswer && allowsWriting}
       composerOnly={choices.length === 0}
-      escapeAnswers={Boolean(pair)}
+      formDeclines={Boolean(pair)}
     >
       <QuestionSurface interaction={interaction} />
       <AskError error={responseError} />

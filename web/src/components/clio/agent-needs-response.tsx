@@ -200,7 +200,7 @@ export function AgentNeedsResponse({
             <AskButton
               disabled={disabled}
               // i18n-ignore: key name
-              hint={phase === 'done' ? 'Enter' : 'Escape'}
+              hint={phase === 'done' ? 'Enter' : undefined}
               onClick={() => respondFromControl(onResponse(interaction, { action: 'dismiss' }))}
               primary={phase === 'done' && !failed.length}
               title={phase === 'working' ? t`It goes on in the background.` : undefined}

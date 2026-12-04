@@ -36,7 +36,7 @@ export function QuestionResponseFrame({
   composerOnly,
   pager,
   hints,
-  escapeAnswers,
+  formDeclines,
   card,
 }: {
   children: ReactNode;
@@ -61,10 +61,10 @@ export function QuestionResponseFrame({
   /** Footer hints before the composer and dismiss hints. */
   hints?: ReactNode;
   /**
-   * The form's own answer takes Esc (a link's Decline), so the footer does not
-   * offer Esc to dismiss as well; the header's close still dismisses.
+   * The form has its own Decline (a link's Decline), so the footer does not offer
+   * Dismiss or Decline as well; the header's close still dismisses.
    */
-  escapeAnswers?: boolean;
+  formDeclines?: boolean;
   /** Frame attributes for a card shown outside the tray (the transcript's inline question). */
   card?: QuestionFrameCard;
 }) {
@@ -134,8 +134,8 @@ export function QuestionResponseFrame({
         composerOnly={composerOnly}
         disabled={disabled}
         interaction={interaction}
-        onDismiss={escapeAnswers ? undefined : dismiss}
-        onDecline={escapeAnswers ? undefined : decline}
+        onDismiss={formDeclines ? undefined : dismiss}
+        onDecline={formDeclines ? undefined : decline}
       >
         {hints}
       </QuestionFooter>

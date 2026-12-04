@@ -131,8 +131,6 @@ export function BinaryAsk({
         <AskButton
           aria-label={decline.name}
           disabled={busy || decline.disabled}
-          // i18n-ignore: key name
-          hint="Escape"
           onClick={() => choose(decline, declineIndex)}
           title={decline.title}
         >
