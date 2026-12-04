@@ -4902,6 +4902,10 @@ msgstr "エージェントへのメモ。拒否すると理由として送信さ
 msgid "A one-time run uses the time zone of this device."
 msgstr "1回限りの実行では、このデバイスのタイムゾーンが使用されます。"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "A path or pattern"
+msgstr "パスまたはパターン"
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "plugin.jsonまたは .claude-plugin/plugin.jsonを含むプラグインフォルダー。"
@@ -16299,6 +16303,11 @@ msgstr "ファイルの場所"
 msgid "File read"
 msgstr "ファイルの読み取り"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgctxt "access rule kind"
+msgid "File read"
+msgstr "ファイルの読み取り"
+
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-mode-controls.tsx
 msgid "File representations"
@@ -16321,6 +16330,7 @@ msgstr "ファイルの表示"
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/session-rail-layout.ts
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -27065,6 +27075,10 @@ msgstr "{provider}のキーを貼り付け"
 msgid "Patch file"
 msgstr "パッチファイル"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Path"
+msgstr "パス"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Path {path}"
 msgstr "パス{path}"
@@ -29090,6 +29104,10 @@ msgstr "結果を読み取り"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Read retained context"
 msgstr "保持されたコンテキストを読み取り"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Read rules apply in every {workspace}. Block wins over Allow."
+msgstr "読み取りルールはすべての {workspace} に適用されます。ブロックは許可より優先されます。"
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Read session summary"
@@ -36496,6 +36514,10 @@ msgstr "保存済みメモリーの場所"
 #: src/components/clio/settings-health-labels.ts
 msgid "Stored memory log"
 msgstr "保存済みメモリーのログ"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Stored sign-in tokens and API keys"
+msgstr "保存済みのサインイントークンと API キー"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Stored tool invocations"

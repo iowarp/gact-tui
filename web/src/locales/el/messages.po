@@ -4902,6 +4902,10 @@ msgstr "Σημείωση για τον πράκτορα. Αν απορρίψετ
 msgid "A one-time run uses the time zone of this device."
 msgstr "Μια εφάπαξ εκτέλεση χρησιμοποιεί τη ζώνη ώρας αυτής της συσκευής."
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "A path or pattern"
+msgstr "Μια διαδρομή ή ένα μοτίβο"
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "Φάκελος πρόσθετου που περιέχει plugin.json ή .claude-plugin/plugin.json."
@@ -16299,6 +16303,11 @@ msgstr "Θέση αρχείου"
 msgid "File read"
 msgstr "Ανάγνωση αρχείου"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgctxt "access rule kind"
+msgid "File read"
+msgstr "Ανάγνωση αρχείων"
+
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-mode-controls.tsx
 msgid "File representations"
@@ -16321,6 +16330,7 @@ msgstr "Προβολές αρχείου"
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/session-rail-layout.ts
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -27065,6 +27075,10 @@ msgstr "Επικολλήστε το κλειδί σας για {provider}"
 msgid "Patch file"
 msgstr "Αρχείο ενημέρωσης κώδικα"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Path"
+msgstr "Διαδρομή"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Path {path}"
 msgstr "Διαδρομή {path}"
@@ -29090,6 +29104,10 @@ msgstr "Ανάγνωση αποτελέσματος του"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Read retained context"
 msgstr "Ανάγνωση διατηρημένου πλαισίου"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Read rules apply in every {workspace}. Block wins over Allow."
+msgstr "Οι κανόνες ανάγνωσης ισχύουν σε κάθε {workspace}. Ο αποκλεισμός υπερισχύει της άδειας."
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Read session summary"
@@ -36496,6 +36514,10 @@ msgstr "Τοποθεσία αποθηκευμένης μνήμης"
 #: src/components/clio/settings-health-labels.ts
 msgid "Stored memory log"
 msgstr "Αρχείο καταγραφής αποθηκευμένης μνήμης"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Stored sign-in tokens and API keys"
+msgstr "Αποθηκευμένα διακριτικά σύνδεσης και κλειδιά API"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Stored tool invocations"

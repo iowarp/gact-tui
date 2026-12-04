@@ -4902,6 +4902,10 @@ msgstr "Una nota para el agente. Al rechazar, se envía como motivo."
 msgid "A one-time run uses the time zone of this device."
 msgstr "Una ejecución única usa la zona horaria de este dispositivo."
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "A path or pattern"
+msgstr "Una ruta o un patrón"
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr "Una carpeta de complemento que contenga plugin.json o .claude-plugin/plugin.json."
@@ -16299,6 +16303,11 @@ msgstr "Ubicación de archivo"
 msgid "File read"
 msgstr "Archivo leído"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgctxt "access rule kind"
+msgid "File read"
+msgstr "Lectura de archivos"
+
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-mode-controls.tsx
 msgid "File representations"
@@ -16321,6 +16330,7 @@ msgstr "Vistas del archivo"
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/session-rail-layout.ts
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -27065,6 +27075,10 @@ msgstr "Pega tu clave de {provider}"
 msgid "Patch file"
 msgstr "Archivo de parche"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Path"
+msgstr "Ruta"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Path {path}"
 msgstr "Ruta {path}"
@@ -29090,6 +29104,10 @@ msgstr "Leer resultado de"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Read retained context"
 msgstr "Leer contexto retenido"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Read rules apply in every {workspace}. Block wins over Allow."
+msgstr "Las reglas de lectura se aplican en cada {workspace}. Bloquear prevalece sobre Permitir."
 
 #: src/components/clio/tool-invocation.tsx
 msgid "Read session summary"
@@ -36496,6 +36514,10 @@ msgstr "Ubicación de la memoria almacenada"
 #: src/components/clio/settings-health-labels.ts
 msgid "Stored memory log"
 msgstr "Registro de la memoria almacenada"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Stored sign-in tokens and API keys"
+msgstr "Tokens de inicio de sesión y claves de API guardados"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Stored tool invocations"

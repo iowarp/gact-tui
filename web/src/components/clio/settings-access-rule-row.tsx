@@ -18,6 +18,7 @@ import {
   BROWSER_KINDS,
   inferredKind,
   kindLabels,
+  namedSubject,
   RULE_COLUMNS,
   ruleDetails,
   ruleScope,
@@ -102,6 +103,7 @@ export function AccessRuleRow({
 }) {
   const kind = inferredKind(policy);
   const target = ruleTarget(policy);
+  const named = namedSubject(policy) !== undefined;
   const scope = ruleScope(policy, workspaces);
   const status = ruleStatus(policy.action);
   const details = ruleDetails(policy);
@@ -113,7 +115,8 @@ export function AccessRuleRow({
     kindLabels[kind],
     ...details.filter((detail) => !detail.long).map((detail) => detail.text),
     ...(showScope ? [scope.label] : []),
-    ...(rank === undefined ? [] : [t`Priority ${rank}`]),
+    // Read rules have no order: Block always wins.
+    ...(rank === undefined || kind === 'fs_read' ? [] : [t`Priority ${rank}`]),
     ...details.filter((detail) => detail.long).map((detail) => detail.text),
   ];
   // A shipped rule's source, traffic and reason get a line of their own, so no width hides them.
@@ -160,8 +163,16 @@ export function AccessRuleRow({
       )}
     </span>
   );
+  // A named subject is words, not a pattern: it takes a second line rather than clipping.
   const title = (
-    <span className="font-mono text-menu font-normal" title={target}>
+    <span
+      className={
+        named
+          ? 'block line-clamp-2 text-menu leading-snug font-normal break-words whitespace-normal [word-break:auto-phrase] [line-break:strict]'
+          : 'font-mono text-menu font-normal'
+      }
+      title={target}
+    >
       {target}
     </span>
   );
@@ -190,13 +201,15 @@ export function AccessRuleRow({
                   <JumpLabel label={t`Duplicate rule`} letter="D" />
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem
-                data-accelerator="C"
-                onSelect={() => void navigator.clipboard?.writeText(target)}
-              >
-                <CopyIcon aria-hidden="true" />
-                <JumpLabel label={t`Copy pattern`} letter="C" />
-              </DropdownMenuItem>
+              {named ? null : (
+                <DropdownMenuItem
+                  data-accelerator="C"
+                  onSelect={() => void navigator.clipboard?.writeText(target)}
+                >
+                  <CopyIcon aria-hidden="true" />
+                  <JumpLabel label={t`Copy pattern`} letter="C" />
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </>
