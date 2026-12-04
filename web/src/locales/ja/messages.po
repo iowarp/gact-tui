@@ -12945,6 +12945,10 @@ msgstr "リクエストを読み込めませんでした。"
 msgid "Couldn't open it in the browser."
 msgstr "ブラウザーで開けませんでした。"
 
+#: src/components/clio/plugin-page-browser.tsx
+msgid "Couldn't open the page"
+msgstr "ページを開けませんでした"
+
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
 msgstr "{providerLabel}に接続できないか、サインインを確認できませんでした。"
@@ -38013,6 +38017,10 @@ msgstr "ファイルのテキストはまだ利用できません。"
 msgid "The file was retrieved but could not be displayed here."
 msgstr "ファイルは取得されましたが、ここに表示できませんでした。"
 
+#: src/components/clio/plugin-page-browser.tsx
+msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
+msgstr "最初のページは時間がかかります。{name} がブラウザーを準備しています。1 分ほどかかることがあります。"
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "The flow {target} was not started"
 msgstr "フロー{target}は開始されませんでした"
@@ -41192,6 +41200,7 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
