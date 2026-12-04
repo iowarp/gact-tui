@@ -42,6 +42,10 @@ import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ClioA2UISurface } from './a2ui-surface';
+import {
+  dispatchA2uiVisualRequestFrame,
+  notifyA2uiViewersReconnected,
+} from './a2ui-viewer-reporter';
 import { ClioPendingInteractions } from './pending-interactions';
 import { PluginOpenWaitingLine, PluginOpenWaitingState } from './plugin-open-waiting';
 import { PluginOpenSteps } from './plugin-open-steps';
@@ -79,7 +83,10 @@ function usePluginPageStream(contextSessionId: string | undefined) {
       let first = true;
       while (!controller.signal.aborted) {
         try {
-          if (!first) rereadPluginPages();
+          if (!first) {
+            rereadPluginPages();
+            notifyA2uiViewersReconnected();
+          }
           first = false;
           for await (const frame of repository.stream(
             { connection_id: 'active', session_id: contextSessionId },
@@ -89,7 +96,11 @@ function usePluginPageStream(contextSessionId: string | undefined) {
             if (frame.cursor) cursor = frame.cursor;
             dispatchPluginTabFrame(frame, contextSessionId);
             dispatchServerSurfaceRefusalFrame(frame, contextSessionId);
-            if (frame.eventName === 'stream.gap') rereadPluginPages();
+            dispatchA2uiVisualRequestFrame(frame);
+            if (frame.eventName === 'stream.gap') {
+              rereadPluginPages();
+              notifyA2uiViewersReconnected();
+            }
             if (pluginsUpdatedByFrame(frame)) {
               invalidatePluginPages(queryClient);
               invalidateA2uiSessionCatalogs(queryClient, contextSessionId);

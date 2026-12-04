@@ -5,7 +5,7 @@ import { DeferredA2UISurface } from './conversation-message-blocks';
 
 // A suspended surface keeps its viewer lease with the service; these tests check layout only.
 vi.mock('@/hooks/use-repository', () => ({
-  useRepository: () => ({ reportA2uiViewer: () => Promise.resolve([]) }),
+  useRepository: () => ({ reportA2uiViewer: () => Promise.resolve({ requests: [] }) }),
 }));
 
 vi.mock('./a2ui-surface', () => ({
