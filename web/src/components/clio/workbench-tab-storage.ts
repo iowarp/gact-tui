@@ -70,6 +70,8 @@ function isWorkbenchTab(value: unknown): value is WorkbenchTab {
     typeof row.kind === 'string' &&
     row.kind in workbenchTabIcons &&
     typeof row.label === 'string' &&
+    // A page still opening is not restored: its open ended with the page that saved it.
+    row.kind !== 'browser-opening' &&
     (row.kind !== 'list' || (typeof row.view === 'string' && TAB_LIST_VIEWS.has(row.view))) &&
     (row.backTo === undefined || (typeof row.backTo === 'string' && TAB_LIST_VIEWS.has(row.backTo)))
   );

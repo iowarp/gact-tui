@@ -12729,10 +12729,6 @@ msgstr ""
 msgid "Could not open the link."
 msgstr ""
 
-#: src/hooks/use-workbench-navigation.ts
-msgid "Could not open the page in the shared browser."
-msgstr ""
-
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Could not open the sign-in page."
@@ -12941,7 +12937,7 @@ msgstr ""
 msgid "Couldn't open it in the browser."
 msgstr ""
 
-#: src/components/clio/plugin-page-browser.tsx
+#: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr ""
 
@@ -26449,6 +26445,7 @@ msgid "Opening the note"
 msgstr ""
 
 #: src/components/clio/browser-new-page.tsx
+#: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/workbench-tab-content.tsx
 #: src/routes/plugin-page.tsx
@@ -38021,7 +38018,7 @@ msgstr ""
 msgid "The file was retrieved but could not be displayed here."
 msgstr ""
 
-#: src/components/clio/plugin-page-browser.tsx
+#: src/components/clio/browser-opening-state.tsx
 msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
 msgstr ""
 
@@ -41199,12 +41196,12 @@ msgid "Try {number} selected"
 msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
+#: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
-#: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
