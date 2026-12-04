@@ -564,6 +564,8 @@ export interface PermissionPolicy {
     | 'tool'
     | 'domain'
     | 'fs_root'
+    /** A read rule: ``path_pattern`` is a path, a glob, ``*`` or ``:stored_secrets``. Block wins. */
+    | 'fs_read'
     | 'plan_acl'
     | 'hook'
     | 'browser_host'
