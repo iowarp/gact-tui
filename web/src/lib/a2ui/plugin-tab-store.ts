@@ -6,6 +6,7 @@ import {
   type A2UISurface,
   type A2UISurfaceOwner,
   type PluginPageOpened,
+  type PluginTabEvent,
   type PluginTabOpened,
 } from '@clio/core/v3';
 import { create } from 'zustand';
@@ -57,6 +58,15 @@ const usePluginTabStore = create<PluginTabStore>(() => ({ tabs: {} }));
 
 /** Who to tell when a tab closes, and the read in flight, per open tab. */
 const opened = new Map<string, { repository: PluginTabRepository; controller?: AbortController }>();
+
+/**
+ * Surface events that arrived while a read was in flight, per tab. The read
+ * answers with the view as it was when the service took it, so a dialog an
+ * action raised meanwhile would be lost: these are applied over that view.
+ */
+const heldDuringRead = new Map<string, { events: SurfaceEvent[]; overflowed: boolean }>();
+/** Past this many held events the tab is read again instead. */
+const HELD_EVENTS_MAX = 200;
 
 /**
  * A view that unmounts and mounts again at once (React's development double
@@ -169,6 +179,9 @@ export async function openPluginTab(
       },
     },
   }));
+  const held = { events: [] as SurfaceEvent[], overflowed: false };
+  heldDuringRead.set(entry, held);
+  let replayed = false;
   const waiting = setTimeout(() => {
     if (controller.signal.aborted) return;
     update(entry, (state) =>
@@ -204,6 +217,13 @@ export async function openPluginTab(
         },
       },
     }));
+    heldDuringRead.delete(entry);
+    replayed = true;
+    if (held.overflowed) update(entry, (state) => ({ ...state, stale: true }));
+    else
+      for (const event of held.events)
+        if (event.revision > result.revision)
+          update(entry, (state) => applySurfaceEvent(state, event));
   } catch (error) {
     if (controller.signal.aborted || !opened.has(entry)) return;
     const code = error instanceof TransportError ? error.code : undefined;
@@ -226,9 +246,14 @@ export async function openPluginTab(
     }));
   } finally {
     clearTimeout(waiting);
+    if (heldDuringRead.get(entry) === held) heldDuringRead.delete(entry);
     const current = opened.get(entry);
     if (current?.controller === controller) current.controller = undefined;
   }
+  // A held event showed a gap: the view is read again.
+  const handle = opened.get(entry);
+  if (replayed && handle && !handle.controller && usePluginTabStore.getState().tabs[entry]?.stale)
+    void openPluginTab(handle.repository, sessionId, tabId);
 }
 
 /**
@@ -299,6 +324,44 @@ export function pluginsUpdatedByFrame(frame: { eventName?: string; data: unknown
   }
 }
 
+type SurfaceEvent = Exclude<PluginTabEvent, { type: 'plugin_tab.unavailable' }>;
+
+function applySurfaceEvent(state: PluginTabState, event: SurfaceEvent): PluginTabState {
+  if (event.type === 'plugin_tab.refreshed') {
+    // A re-read's closing frame: it carries the last surface event's
+    // revision and the whole live set. Any mismatch means missed events.
+    const known = new Set(state.surfaces.map((surface) => surface.id));
+    if (event.revision !== state.revision || event.surface_ids.some((id) => !known.has(id)))
+      return { ...state, stale: true };
+    const kept = new Set(event.surface_ids);
+    return {
+      ...state,
+      status: 'ready',
+      reason: undefined,
+      detail: undefined,
+      surfaces: state.surfaces.filter((surface) => kept.has(surface.id)),
+    };
+  }
+  if (event.revision <= state.revision) return state;
+  if (event.revision > state.revision + 1) return { ...state, stale: true };
+  const revision = event.revision;
+  if (event.type === 'plugin_tab.surface.upserted') {
+    const surface = owned(event.surface, state.owner);
+    const index = state.surfaces.findIndex((candidate) => candidate.id === surface.id);
+    const surfaces =
+      index < 0
+        ? [...state.surfaces, surface]
+        : state.surfaces.map((candidate, at) => (at === index ? surface : candidate));
+    // A plugin updated in place re-streams with its new owner (and plugin_title).
+    return { ...state, surfaces, revision, owner: surface.owner ?? state.owner };
+  }
+  return {
+    ...state,
+    surfaces: state.surfaces.filter((surface) => surface.id !== event.surface_id),
+    revision,
+  };
+}
+
 /** Applies a live `plugin_tab.*` frame to the conversation's open tab, or a `plugin_page.*` one to its page. */
 export function dispatchPluginTabFrame(
   frame: { eventName?: string; data: unknown },
@@ -332,42 +395,14 @@ export function dispatchPluginTabFrame(
     );
     return;
   }
-  update(entry, (state) => {
-    if (state.status === 'loading') return state;
-    if (event.type === 'plugin_tab.refreshed') {
-      // A re-read's closing frame: it carries the last surface event's
-      // revision and the whole live set. Any mismatch means missed events.
-      const known = new Set(state.surfaces.map((surface) => surface.id));
-      if (event.revision !== state.revision || event.surface_ids.some((id) => !known.has(id)))
-        return { ...state, stale: true };
-      const kept = new Set(event.surface_ids);
-      return {
-        ...state,
-        status: 'ready',
-        reason: undefined,
-        detail: undefined,
-        surfaces: state.surfaces.filter((surface) => kept.has(surface.id)),
-      };
-    }
-    if (event.revision <= state.revision) return state;
-    if (event.revision > state.revision + 1) return { ...state, stale: true };
-    const revision = event.revision;
-    if (event.type === 'plugin_tab.surface.upserted') {
-      const surface = owned(event.surface, state.owner);
-      const index = state.surfaces.findIndex((candidate) => candidate.id === surface.id);
-      const surfaces =
-        index < 0
-          ? [...state.surfaces, surface]
-          : state.surfaces.map((candidate, at) => (at === index ? surface : candidate));
-      // A plugin updated in place re-streams with its new owner (and plugin_title).
-      return { ...state, surfaces, revision, owner: surface.owner ?? state.owner };
-    }
-    return {
-      ...state,
-      surfaces: state.surfaces.filter((surface) => surface.id !== event.surface_id),
-      revision,
-    };
-  });
+  if (usePluginTabStore.getState().tabs[entry]?.status === 'loading') {
+    // The read in flight may answer with a view older than this event: keep it for then.
+    const held = heldDuringRead.get(entry);
+    if (held && held.events.length < HELD_EVENTS_MAX) held.events.push(event);
+    else if (held) held.overflowed = true;
+    return;
+  }
+  update(entry, (state) => applySurfaceEvent(state, event));
   const handle = opened.get(entry);
   if (handle && !handle.controller && usePluginTabStore.getState().tabs[entry]?.stale)
     void openPluginTab(handle.repository, scope, event.tab_id);

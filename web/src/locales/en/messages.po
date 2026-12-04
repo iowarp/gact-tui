@@ -12944,6 +12944,10 @@ msgstr "Couldn’t load the requests."
 msgid "Couldn't open it in the browser."
 msgstr "Couldn't open it in the browser."
 
+#: src/components/clio/plugin-page-browser.tsx
+msgid "Couldn't open the page"
+msgstr "Couldn't open the page"
+
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
 msgstr "Couldn't reach {providerLabel} or confirm your sign-in."
@@ -38012,6 +38016,10 @@ msgstr "The file text is not available yet."
 msgid "The file was retrieved but could not be displayed here."
 msgstr "The file was retrieved but could not be displayed here."
 
+#: src/components/clio/plugin-page-browser.tsx
+msgid "The first page takes longer: {name} is getting its browser ready. This can take a minute."
+msgstr "The first page takes longer: {name} is getting its browser ready. This can take a minute."
+
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "The flow {target} was not started"
 msgstr "The flow {target} was not started"
@@ -41191,6 +41199,7 @@ msgstr "Try {number} selected"
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
+#: src/components/clio/plugin-page-browser.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx

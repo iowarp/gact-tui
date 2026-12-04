@@ -42,6 +42,20 @@ export interface OpenBrowserPageDetail {
 }
 
 /**
+ * A link on its way to the in-app Browser: the server can take a while (it
+ * downloads the browser the first time), so the view that will show the page
+ * says so, and says so again if the open fails.
+ */
+export const OPENING_BROWSER_PAGE_EVENT = 'clio:opening-browser-page';
+
+export interface OpeningBrowserPageDetail {
+  sessionId: string;
+  url: string;
+  status: 'opening' | 'failed';
+  error?: string;
+}
+
+/**
  * Route state: a page the person opened from a new conversation's Browser list,
  * shown as a tab once the conversation it started opens.
  */

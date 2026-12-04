@@ -85,9 +85,16 @@
     z-index: 100;
   }
   /* A dialog opened from another one (a frame inside the Settings window) dims
-     that window too: its scrim joins the content layer, after it in the host. */
+     that window too: its scrim joins the content layer, after it in the host.
+     A sheet opened from a dialog (the in-app Browser a sign-in dialog opens)
+     joins it the same way, so the dialog's scrim never covers the sheet. */
   :where([data-slot='dialog-content'][data-state], [data-slot='alert-dialog-content'][data-state])
-    ~ :is([data-slot='dialog-overlay'], [data-slot='alert-dialog-overlay'])[data-state] {
+    ~ :is(
+      [data-slot='dialog-overlay'],
+      [data-slot='alert-dialog-overlay'],
+      [data-slot='sheet-overlay'],
+      [data-slot='sheet-content']
+    )[data-state] {
     z-index: 100;
   }
   [data-slot='dropdown-menu-content'][data-state],
