@@ -32,6 +32,33 @@ export function browserFileFailure(message: string, label: string): string {
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
 }
 
+/** One plain sentence for a failed page open, without the server's reason token. */
+export function browserPageFailure(message: string): string | undefined {
+  const [, , rest = message] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(message) ?? [];
+  const sentence = rest.trim();
+  return sentence ? sentence.charAt(0).toUpperCase() + sentence.slice(1) : undefined;
+}
+
+/** The first-use browser download answers this while it runs; opens wait it out. */
+const BROWSER_PREPARING = 'browser_runtime_preparing';
+const PREPARING_RETRY_MS = 5_000;
+const PREPARING_LIMIT_MS = 10 * 60_000;
+
+/** Runs an open, asking again while the browser is still being downloaded. */
+export async function untilBrowserReady<T>(open: () => Promise<T>): Promise<T> {
+  const started = Date.now();
+  for (;;) {
+    try {
+      return await open();
+    } catch (reason) {
+      const text = reason instanceof Error ? reason.message : '';
+      if (!text.includes(BROWSER_PREPARING) || Date.now() - started > PREPARING_LIMIT_MS)
+        throw reason;
+      await new Promise((resolve) => setTimeout(resolve, PREPARING_RETRY_MS));
+    }
+  }
+}
+
 /** Ask the workbench to show an open browser page (the Browser surface's tab). */
 export const OPEN_BROWSER_PAGE_EVENT = 'clio:open-browser-page';
 
@@ -50,7 +77,10 @@ export const OPENING_BROWSER_PAGE_EVENT = 'clio:opening-browser-page';
 
 export interface OpeningBrowserPageDetail {
   sessionId: string;
+  /** What is opening: the link, or for a file its name. */
   url: string;
+  /** Set when a file is opening, so trying again opens the file. */
+  file?: { target: BrowserFileTarget; label: string };
   status: 'opening' | 'failed';
   error?: string;
 }

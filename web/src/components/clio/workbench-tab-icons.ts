@@ -45,6 +45,7 @@ export const workbenchTabIcons = {
   run: HistoryIcon,
   terminal: TerminalSquareIcon,
   browser: GlobeIcon,
+  'browser-opening': GlobeIcon,
   list: ListIcon,
   search: SearchIcon,
   'variant-try': BotIcon,

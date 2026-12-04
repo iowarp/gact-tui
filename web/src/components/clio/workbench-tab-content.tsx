@@ -50,6 +50,7 @@ const PluginTabView = lazy(() =>
 import { assertNever, fileName, loadResourceViewers, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 import { StateView } from './primitives/state-view';
+import { BrowserOpeningState } from './browser-opening-state';
 import { t } from '@lingui/core/macro';
 
 const ArtifactView = lazy(() =>
@@ -413,6 +414,12 @@ export function WorkbenchTabContent({
             sessionId={tab.sessionId}
           />
         </Suspense>
+      );
+    case 'browser-opening':
+      return (
+        <div className="grid h-full min-h-0 place-items-center overflow-auto p-6">
+          <BrowserOpeningState opening={tab.opening} />
+        </div>
       );
     case 'ndp':
       return (

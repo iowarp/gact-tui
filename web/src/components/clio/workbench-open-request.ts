@@ -6,6 +6,7 @@ import type {
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
+import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import { planTabId } from '@/lib/plan-tab';
 import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
@@ -67,6 +68,8 @@ export type ClioWorkbenchOpenRequest =
       /** Opened from a New page tab's address: that tab becomes the page. */
       fromNewPage?: boolean;
     }
+  /** A link or file on its way to the shared browser; its page replaces this tab. */
+  | { kind: 'browser-opening'; opening: OpeningBrowserPageDetail }
   /** One tool call's Activity detail, in the session that made it. */
   | { kind: 'tool-call'; callId: string; sessionId?: string; label: string }
   /** Ctrl K's results for a query, as a tab (Ctrl Enter on mixed results). */
@@ -202,6 +205,15 @@ export function tabForOpenRequest(
         sessionId: request.sessionId ?? sessionId,
         workspaceId,
       };
+    case 'browser-opening':
+      return {
+        id: browserOpeningTabId(request.opening.sessionId),
+        kind: 'browser-opening',
+        label: browserOpeningLabel(request.opening),
+        opening: request.opening,
+        sessionId: request.opening.sessionId,
+        workspaceId,
+      };
     case 'search':
       return {
         id: `search:${request.query}`,
@@ -241,4 +253,19 @@ export function variantTryTab(
     sessionId: request.sessionId ?? sessionId,
     workspaceId,
   };
+}
+
+/** One opening tab per conversation: a newer open takes its place. */
+export function browserOpeningTabId(sessionId: string): string {
+  return `browser-opening:${sessionId}`;
+}
+
+/** A link's host, or the opening file's name. */
+function browserOpeningLabel(opening: OpeningBrowserPageDetail): string {
+  if (opening.file) return opening.file.label;
+  try {
+    return new URL(opening.url).host || opening.url;
+  } catch {
+    return opening.url;
+  }
 }
