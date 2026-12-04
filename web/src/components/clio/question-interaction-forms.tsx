@@ -126,7 +126,7 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
     // A yes/no approval is answered only by choosing Yes or No. Nothing is
     // preselected, so no stray Send can submit a default for the person.
     return (
-      <QuestionFrame {...props} escapeAnswers>
+      <QuestionFrame {...props} formDeclines>
         <AskError error={props.responseError} />
         {loneBoolean.description ? (
           <AskBody>
@@ -179,7 +179,7 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
     const choiceDescription =
       choice.description?.trim() === choiceContext.note ? undefined : choice.description;
     return (
-      <QuestionFrame {...props} escapeAnswers={Boolean(pair || approval)}>
+      <QuestionFrame {...props} formDeclines={Boolean(pair || approval)}>
         <AskError error={props.responseError} />
         {choiceDescription ? (
           <AskBody>
@@ -277,7 +277,7 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
         ? undefined
         : answerChoice.description;
     return (
-      <QuestionFrame {...props} escapeAnswers={Boolean(answerPair || answerApproval)}>
+      <QuestionFrame {...props} formDeclines={Boolean(answerPair || answerApproval)}>
         <AskError error={props.responseError} />
         {answerDescription || others.length ? (
           <AskBody>
@@ -451,7 +451,7 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
   };
 
   return (
-    <QuestionFrame {...props} escapeAnswers>
+    <QuestionFrame {...props} formDeclines>
       {interaction.payload?.punycode_warning ? (
         <AskSection
           className="mt-1 flex min-w-0 items-center gap-1.5 text-meta text-warning"

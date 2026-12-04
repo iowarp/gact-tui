@@ -397,8 +397,8 @@ export function AskOptions({ className, ...props }: ComponentProps<'div'>) {
 export interface AskButtonProps extends Omit<ComponentProps<typeof Button>, 'size' | 'variant'> {
   /** The number key that picks it. */
   number?: number;
-  /** `Enter` on the filled button, `Escape` on the one that backs out. */
-  hint?: 'Enter' | 'Escape';
+  /** `Enter` on the filled button. Escape never answers, so no button carries it. */
+  hint?: 'Enter';
   primary?: boolean;
 }
 
@@ -437,7 +437,7 @@ export function AskButton({
   );
 }
 
-/** Quiet hints under the options: "Or type your own answer below", "Esc Dismiss". */
+/** Quiet hints under the options: "Or type your own answer below", "Dismiss". */
 export function AskFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
     <AskSection

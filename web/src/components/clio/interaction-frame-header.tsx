@@ -204,16 +204,11 @@ export function QuestionFooter({
         )
       ) : null}
       {onDismiss ? (
-        <AskHint
-          aria-label={t`Dismiss question`}
-          askKey="Escape"
-          disabled={disabled}
-          onClick={onDismiss}
-        >
+        <AskHint aria-label={t`Dismiss question`} disabled={disabled} onClick={onDismiss}>
           {t`Dismiss`}
         </AskHint>
       ) : onDecline ? (
-        <AskHint askKey="Escape" disabled={disabled} onClick={onDecline}>
+        <AskHint disabled={disabled} onClick={onDecline}>
           {t`Decline`}
         </AskHint>
       ) : null}
