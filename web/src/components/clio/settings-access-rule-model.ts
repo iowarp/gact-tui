@@ -56,6 +56,7 @@ export const kindLabels: Record<PolicyKind, string> = {
   tool: t`Tool action`,
   domain: t`Internet domain`,
   fs_root: t`File location`,
+  fs_read: t({ message: 'File read', context: 'access rule kind' }),
   plan_acl: t`Planning mode action`,
   hook: t`Tool lifecycle event`,
   browser_host: t`Website in the shared browser`,
@@ -81,15 +82,36 @@ export function inferredKind(policy: PermissionPolicy): PolicyKind {
   return 'tool';
 }
 
-/** What the rule matches, as the row's mono title. */
+/** Kinds whose subject is `path_pattern`. */
+export const isPathKind = (kind: PolicyKind) => kind === 'fs_root' || kind === 'fs_read';
+
+/** The read-rule subject the service expands to every stored secret. */
+export const STORED_SECRETS = ':stored_secrets';
+
+/** Read-rule subjects the service names rather than matches as a path, in words. */
+export const NAMED_READ_SUBJECTS: Readonly<Record<string, string>> = {
+  [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
+};
+
+/** A named read-rule subject's words; `undefined` for a path or pattern. */
+export function namedSubject(policy: PermissionPolicy): string | undefined {
+  return inferredKind(policy) === 'fs_read'
+    ? NAMED_READ_SUBJECTS[policy.path_pattern ?? '']
+    : undefined;
+}
+
+/** What the rule matches, as the row's mono title (words for a named subject). */
 export function ruleTarget(policy: PermissionPolicy): string {
   const kind = inferredKind(policy);
   if (kind === 'domain' || kind === 'browser_host' || kind === 'browser_certificate') {
     return policy.host_pattern || '*';
   }
-  if (kind === 'fs_root') return policy.path_pattern || '*';
+  if (isPathKind(kind)) return namedSubject(policy) ?? (policy.path_pattern || '*');
   return policy.tool_name_pattern || '*';
 }
+
+/** Read rules ignore scope and priority: one set for every workspace, and Block wins. */
+export const READ_ACTIONS = ['allow', 'ask', 'deny'] as const;
 
 /** A workspace rule's `scope_id` for every workspace. A domain rule needs it or one workspace. */
 export const EVERY_WORKSPACE = '*';
@@ -162,7 +184,9 @@ const text = (value: unknown) =>
 export function shippedRule(policy: PermissionPolicy): ShippedRule | undefined {
   const metadata = policy.metadata ?? {};
   if (metadata.source !== 'clio_default') return undefined;
-  return { protocol: text(metadata.protocol)?.toUpperCase(), reason: text(metadata.reason) };
+  // A read rule's "file read" protocol repeats its kind.
+  const protocol = inferredKind(policy) === 'fs_read' ? undefined : text(metadata.protocol);
+  return { protocol: protocol?.toUpperCase(), reason: text(metadata.reason) };
 }
 
 /** The shipped-rule facts on the meta line: the source, the traffic, then the reason (long). */
@@ -186,7 +210,7 @@ export function draftForPolicy(policy: PermissionPolicy): PolicyDraft {
     subject:
       kind === 'domain'
         ? (policy.host_pattern ?? '')
-        : kind === 'fs_root'
+        : isPathKind(kind)
           ? (policy.path_pattern ?? '')
           : (policy.tool_name_pattern ?? '*'),
     pathPattern:
@@ -207,10 +231,11 @@ function splitList(value: string): string[] | undefined {
 
 /** `base` is the rule being edited: its metadata (a shipped rule's source and reason) stays. */
 export function policyFromDraft(draft: PolicyDraft, base?: PermissionPolicy): PermissionPolicy {
+  const read = draft.kind === 'fs_read';
   const policy: PermissionPolicy = {
     kind: draft.kind,
-    scope: draft.kind === 'domain' ? 'workspace' : draft.scope,
-    scope_id: draft.scopeId || undefined,
+    scope: draft.kind === 'domain' || read ? 'workspace' : draft.scope,
+    scope_id: read ? EVERY_WORKSPACE : draft.scopeId || undefined,
     action: draft.action,
     priority: draft.priority ? Number.parseInt(draft.priority, 10) : undefined,
     modes: splitList(draft.modes),
@@ -218,7 +243,7 @@ export function policyFromDraft(draft: PolicyDraft, base?: PermissionPolicy): Pe
     metadata: { ...base?.metadata },
   };
   if (draft.kind === 'domain') policy.host_pattern = draft.subject.trim();
-  else if (draft.kind === 'fs_root') policy.path_pattern = draft.subject.trim();
+  else if (isPathKind(draft.kind)) policy.path_pattern = draft.subject.trim();
   else {
     policy.tool_name_pattern = draft.subject.trim();
     policy.path_pattern = draft.pathPattern.trim() || undefined;
@@ -227,7 +252,7 @@ export function policyFromDraft(draft: PolicyDraft, base?: PermissionPolicy): Pe
 }
 
 export const subjectField: Record<
-  'tool' | 'domain' | 'fs_root',
+  'tool' | 'domain' | 'fs_root' | 'fs_read',
   { label: string; placeholder: string; error: string }
 > = {
   tool: {
@@ -245,10 +270,17 @@ export const subjectField: Record<
     placeholder: t`Path or pattern, like D:/science/**`,
     error: t`Enter a path or pattern.`,
   },
+  fs_read: {
+    label: t`Path`,
+    placeholder: t`Path or pattern, like D:/science/**`,
+    error: t`Enter a path or pattern.`,
+  },
 };
 
 export function subjectFor(kind: PolicyKind) {
-  return kind === 'domain' || kind === 'fs_root' ? subjectField[kind] : subjectField.tool;
+  return kind === 'domain' || isPathKind(kind)
+    ? subjectField[kind as 'domain' | 'fs_root' | 'fs_read']
+    : subjectField.tool;
 }
 
 /** A domain's `host:port` (`[::1]:8080` for IPv6) must name a port the service accepts. */

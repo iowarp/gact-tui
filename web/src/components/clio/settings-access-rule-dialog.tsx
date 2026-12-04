@@ -3,8 +3,10 @@ import type { Workspace } from '@clio/core/v3';
 import { Select as SelectPrimitive } from 'radix-ui';
 import {
   AppWindowIcon,
+  FileTextIcon,
   FolderIcon,
   GlobeIcon,
+  KeyRoundIcon,
   NotebookPenIcon,
   ShieldCheckIcon,
   ShieldIcon,
@@ -25,7 +27,11 @@ import {
   editableKinds,
   EVERY_WORKSPACE,
   hostPortError,
+  isPathKind,
   kindLabels,
+  NAMED_READ_SUBJECTS,
+  READ_ACTIONS,
+  STORED_SECRETS,
   subjectFor,
   type PolicyDraft,
   type PriorityChoice,
@@ -44,11 +50,13 @@ export function RuleKindIcon({ kind, className }: { kind: PolicyKind; className?
           ? GlobeIcon
           : kind === 'fs_root'
             ? FolderIcon
-            : kind === 'plan_acl'
-              ? NotebookPenIcon
-              : kind === 'hook'
-                ? WebhookIcon
-                : WrenchIcon;
+            : kind === 'fs_read'
+              ? FileTextIcon
+              : kind === 'plan_acl'
+                ? NotebookPenIcon
+                : kind === 'hook'
+                  ? WebhookIcon
+                  : WrenchIcon;
   return <Icon aria-hidden="true" className={className} />;
 }
 
@@ -61,6 +69,7 @@ function RuleSelect({
   icon,
   disabled,
   initialFocus,
+  wrap,
 }: {
   id: string;
   value: string;
@@ -69,6 +78,8 @@ function RuleSelect({
   icon?: ReactNode;
   disabled?: boolean;
   initialFocus?: boolean;
+  /** A long localized choice takes a second line instead of clipping. */
+  wrap?: boolean;
 }) {
   const current = options.find((option) => option.value === value);
   return (
@@ -80,6 +91,7 @@ function RuleSelect({
           id={id}
           title={current?.label}
           value={current?.label}
+          wrap={wrap}
         />
       </SelectPrimitive.Trigger>
       <SelectContent>
@@ -101,6 +113,8 @@ function RuleSelect({
 
 /** Radix Select reserves '' for no value, so leaving placement to the agent needs a token. */
 const AFTER = 'after';
+/** The read-target choice for a path or pattern rather than a named subject. */
+const PATH = 'path';
 
 const fieldClass = 'h-[1.875rem] w-full min-w-0 text-menu placeholder:font-sans md:text-menu';
 
@@ -138,6 +152,15 @@ export function AccessRuleDialog({
   const portError = hostPortError(draft.kind, draft.subject);
   const subjectError = subjectMissing ? subject.error : portError;
   const domain = draft.kind === 'domain';
+  const read = draft.kind === 'fs_read';
+  const named = read && draft.subject in NAMED_READ_SUBJECTS;
+  const shippedNote = shipped ? (
+    <>
+      {t`Shipped with ${ph({ agent: vocab.agent })}`}
+      {shipped.protocol ? <span className="ml-2.5">{shipped.protocol}</span> : null}
+      {shipped.reason ? <span className="block">{shipped.reason}</span> : null}
+    </>
+  ) : undefined;
   const anyWorkspace = t`Any ${ph({ workspace: vocab.workspace })}`;
   const everyWorkspace = t`Every ${ph({ workspace: vocab.workspace })}`;
   const workspaceOptions = [
@@ -184,14 +207,25 @@ export function AccessRuleDialog({
             id="access-rule-kind"
             initialFocus
             onChange={(value) =>
-              set({
-                kind: value as PolicyKind,
-                scope: value === 'domain' ? 'workspace' : draft.scope,
-                scopeId:
-                  value === 'domain' && (draft.scope === 'session' || !draft.scopeId)
-                    ? EVERY_WORKSPACE
-                    : draft.scopeId,
-              })
+              set(
+                value === 'fs_read'
+                  ? {
+                      kind: value,
+                      scope: 'workspace',
+                      scopeId: EVERY_WORKSPACE,
+                      action: (READ_ACTIONS as readonly string[]).includes(draft.action)
+                        ? draft.action
+                        : 'allow',
+                    }
+                  : {
+                      kind: value as PolicyKind,
+                      scope: value === 'domain' ? 'workspace' : draft.scope,
+                      scopeId:
+                        value === 'domain' && (draft.scope === 'session' || !draft.scopeId)
+                          ? EVERY_WORKSPACE
+                          : draft.scopeId,
+                    },
+              )
             }
             options={editableKinds.map((kind) => ({
               value: kind,
@@ -205,41 +239,62 @@ export function AccessRuleDialog({
           <RuleSelect
             id="access-rule-decision"
             onChange={(action) => set({ action })}
-            options={Object.entries(actionLabels).map(([value, label]) => ({ value, label }))}
+            options={Object.entries(actionLabels)
+              .filter(([value]) => !read || (READ_ACTIONS as readonly string[]).includes(value))
+              .map(([value, label]) => ({ value, label }))}
             value={draft.action}
           />
         </SettingsRow>
-        <SettingsRow
-          info={
-            domain
-              ? t`Use * as a wildcard. Add :port to match one port, like github.com:22 or [::1]:8080; without a port, every port matches.`
-              : t`Patterns use the service's exact matching rules.`
-          }
-          error={(touched && subjectMissing) || portError ? subjectError : undefined}
-          note={
-            shipped ? (
-              <>
-                {t`Shipped with ${ph({ agent: vocab.agent })}`}
-                {shipped.protocol ? <span className="ml-2.5">{shipped.protocol}</span> : null}
-                {shipped.reason ? <span className="block">{shipped.reason}</span> : null}
-              </>
-            ) : undefined
-          }
-          htmlFor="access-rule-subject"
-          title={subject.label}
-        >
-          <Input
-            aria-invalid={(touched && subjectMissing) || portError ? true : undefined}
-            className={cn(fieldClass, 'font-mono')}
-            id="access-rule-subject"
-            onBlur={() => setTouched(true)}
-            onChange={(event) => set({ subject: event.target.value })}
-            placeholder={subject.placeholder}
-            title={draft.subject || undefined}
-            value={draft.subject}
-          />
-        </SettingsRow>
-        {draft.kind !== 'domain' && draft.kind !== 'fs_root' ? (
+        {read ? (
+          <SettingsRow
+            htmlFor="access-rule-read-target"
+            info={t`Read rules apply in every ${ph({ workspace: vocab.workspace })}. Block wins over Allow.`}
+            note={named ? shippedNote : undefined}
+            title={t`Files`}
+          >
+            <RuleSelect
+              id="access-rule-read-target"
+              onChange={(value) =>
+                set({ subject: value === PATH ? (named ? '' : draft.subject) : value })
+              }
+              options={[
+                { value: PATH, label: t`A path or pattern`, icon: <FolderIcon /> },
+                ...Object.entries(NAMED_READ_SUBJECTS).map(([value, label]) => ({
+                  value,
+                  label,
+                  icon: value === STORED_SECRETS ? <KeyRoundIcon /> : undefined,
+                })),
+              ]}
+              value={named ? draft.subject : PATH}
+              wrap
+            />
+          </SettingsRow>
+        ) : null}
+        {named ? null : (
+          <SettingsRow
+            info={
+              domain
+                ? t`Use * as a wildcard. Add :port to match one port, like github.com:22 or [::1]:8080; without a port, every port matches.`
+                : t`Patterns use the service's exact matching rules.`
+            }
+            error={(touched && subjectMissing) || portError ? subjectError : undefined}
+            note={shippedNote}
+            htmlFor="access-rule-subject"
+            title={subject.label}
+          >
+            <Input
+              aria-invalid={(touched && subjectMissing) || portError ? true : undefined}
+              className={cn(fieldClass, 'font-mono')}
+              id="access-rule-subject"
+              onBlur={() => setTouched(true)}
+              onChange={(event) => set({ subject: event.target.value })}
+              placeholder={subject.placeholder}
+              title={draft.subject || undefined}
+              value={draft.subject}
+            />
+          </SettingsRow>
+        )}
+        {!isPathKind(draft.kind) && draft.kind !== 'domain' ? (
           <SettingsRow htmlFor="access-rule-path" title={t`Limit to file paths`}>
             <Input
               className={cn(fieldClass, 'font-mono')}
@@ -274,63 +329,69 @@ export function AccessRuleDialog({
             />
           </SettingsRow>
         ) : null}
-        <SettingsRow
-          info={
-            domain ? t`Domain rules apply per ${ph({ workspace: vocab.workspace })}.` : undefined
-          }
-          title={t`Scope`}
-        >
-          <SegmentedControl
-            label={t`Scope`}
-            onValueChange={(value) => set({ scope: value, scopeId: '' })}
-            options={[
-              { value: 'workspace', label: capitalize(vocab.workspace) },
-              { value: 'session', label: t`Session`, disabled: domain },
-            ]}
-            value={scope}
-          />
-        </SettingsRow>
-        {scope === 'workspace' ? (
-          <SettingsRow
-            note={
-              domain && !draft.scopeId
-                ? t`Choose a ${ph({ workspace: vocab.workspace })}, or every ${ph({ workspace: vocab.workspace })}, for this rule to take effect.`
-                : undefined
-            }
-            htmlFor="access-rule-workspace"
-            title={capitalize(vocab.workspace)}
-          >
-            <RuleSelect
-              icon={<FolderIcon />}
-              id="access-rule-workspace"
-              onChange={(value) => set({ scopeId: value === 'any' ? '' : value })}
-              options={workspaceOptions}
-              value={draft.scopeId || 'any'}
-            />
-          </SettingsRow>
-        ) : (
-          <SettingsRow htmlFor="access-rule-session" title={t`Session ID`}>
-            <Input
-              className={cn(fieldClass, 'font-mono')}
-              id="access-rule-session"
-              onChange={(event) => set({ scopeId: event.target.value })}
-              placeholder={t`Any session`}
-              value={draft.scopeId}
-            />
-          </SettingsRow>
+        {read ? null : (
+          <>
+            <SettingsRow
+              info={
+                domain
+                  ? t`Domain rules apply per ${ph({ workspace: vocab.workspace })}.`
+                  : undefined
+              }
+              title={t`Scope`}
+            >
+              <SegmentedControl
+                label={t`Scope`}
+                onValueChange={(value) => set({ scope: value, scopeId: '' })}
+                options={[
+                  { value: 'workspace', label: capitalize(vocab.workspace) },
+                  { value: 'session', label: t`Session`, disabled: domain },
+                ]}
+                value={scope}
+              />
+            </SettingsRow>
+            {scope === 'workspace' ? (
+              <SettingsRow
+                note={
+                  domain && !draft.scopeId
+                    ? t`Choose a ${ph({ workspace: vocab.workspace })}, or every ${ph({ workspace: vocab.workspace })}, for this rule to take effect.`
+                    : undefined
+                }
+                htmlFor="access-rule-workspace"
+                title={capitalize(vocab.workspace)}
+              >
+                <RuleSelect
+                  icon={<FolderIcon />}
+                  id="access-rule-workspace"
+                  onChange={(value) => set({ scopeId: value === 'any' ? '' : value })}
+                  options={workspaceOptions}
+                  value={draft.scopeId || 'any'}
+                />
+              </SettingsRow>
+            ) : (
+              <SettingsRow htmlFor="access-rule-session" title={t`Session ID`}>
+                <Input
+                  className={cn(fieldClass, 'font-mono')}
+                  id="access-rule-session"
+                  onChange={(event) => set({ scopeId: event.target.value })}
+                  placeholder={t`Any session`}
+                  value={draft.scopeId}
+                />
+              </SettingsRow>
+            )}
+            <SettingsRow
+              info={t`Higher priority wins. A tie goes to the stricter rule.`}
+              htmlFor="access-rule-priority"
+              title={t`Priority`}
+            >
+              <RuleSelect
+                id="access-rule-priority"
+                onChange={(priority) => set({ priority: priority === AFTER ? '' : priority })}
+                options={priorities.map((choice) => ({ ...choice, value: choice.value || AFTER }))}
+                value={draft.priority || AFTER}
+              />
+            </SettingsRow>
+          </>
         )}
-        <SettingsRow
-          info={t`Higher priority wins. A tie goes to the stricter rule.`}
-          htmlFor="access-rule-priority"
-          title={t`Priority`}
-        >
-          <RuleSelect
-            id="access-rule-priority"
-            onChange={(priority) => set({ priority: priority === AFTER ? '' : priority })}
-            options={priorities.map((choice) => ({ ...choice, value: choice.value || AFTER }))}
-            value={draft.priority || AFTER}
-          />
-        </SettingsRow>
       </div>
     </DialogFrame>
   );

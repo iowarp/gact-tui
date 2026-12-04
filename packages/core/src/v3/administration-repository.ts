@@ -34,6 +34,7 @@ const policySchema = z
         'tool',
         'domain',
         'fs_root',
+        'fs_read',
         'plan_acl',
         'hook',
         'browser_host',

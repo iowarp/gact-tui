@@ -4894,6 +4894,10 @@ msgstr ""
 msgid "A one-time run uses the time zone of this device."
 msgstr ""
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "A path or pattern"
+msgstr ""
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "A plugin folder containing plugin.json or .claude-plugin/plugin.json."
 msgstr ""
@@ -16291,6 +16295,11 @@ msgstr ""
 msgid "File read"
 msgstr ""
 
+#: src/components/clio/settings-access-rule-model.ts
+msgctxt "access rule kind"
+msgid "File read"
+msgstr ""
+
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-mode-controls.tsx
 msgid "File representations"
@@ -16313,6 +16322,7 @@ msgstr ""
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/session-rail-layout.ts
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/source-files-browser.tsx
@@ -27048,6 +27058,10 @@ msgstr ""
 msgid "Patch file"
 msgstr ""
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Path"
+msgstr ""
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Path {path}"
 msgstr ""
@@ -29072,6 +29086,10 @@ msgstr ""
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Read retained context"
+msgstr ""
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Read rules apply in every {workspace}. Block wins over Allow."
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
@@ -36477,6 +36495,10 @@ msgstr ""
 
 #: src/components/clio/settings-health-labels.ts
 msgid "Stored memory log"
+msgstr ""
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Stored sign-in tokens and API keys"
 msgstr ""
 
 #: src/components/clio/settings-context-history.tsx
