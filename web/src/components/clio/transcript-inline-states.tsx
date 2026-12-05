@@ -123,7 +123,8 @@ export const TRANSCRIPT_CONTROL_LANE_PX = 40;
 /**
  * The lane above the composer for "Jump to latest" and the way back to a
  * dialog waiting aside. It is a sticky, opaque
- * band at the end of the scroller: scrolled up, transcript text passes behind
+ * band at the end of the scroller, resting at its foot when the transcript is
+ * shorter than the view: scrolled up, transcript text passes behind
  * it like behind the composer instead of under a floating button; at the end,
  * its own height keeps the last line clear of it. Being inside the scroller, a
  * wheel over it still scrolls the transcript and reaches the intent handlers.
@@ -144,7 +145,7 @@ export const TranscriptControlLane = memo(function TranscriptControlLane({
 }) {
   return (
     <div
-      className="sticky bottom-0 z-20 flex items-center justify-center gap-3 bg-background px-3 py-1"
+      className="sticky bottom-0 z-20 mt-auto flex items-center justify-center gap-3 bg-background px-3 py-1"
       data-slot="transcript-control-lane"
       style={{ minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
     >
