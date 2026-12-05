@@ -5,16 +5,25 @@ import {
   CircleCheckIcon,
   PlugIcon,
   TriangleAlertIcon,
+  Undo2Icon,
   type LucideIcon,
 } from 'lucide-react';
 import { createElement, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { useOverlayContainer } from '@/components/ui/overlay-container';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
+import {
+  returnDialogs,
+  useBrowserSheetShown,
+  useDialogStepsAsideForPages,
+  useDialogsAside,
+} from './dialog-aside-store';
 import { DialogFrame } from './primitives/dialog-frame';
 import { ShortcutKeys } from './primitives/key-chip';
 import { RingSpinner } from './primitives/ring-spinner';
@@ -25,7 +34,9 @@ import { t } from '@lingui/core/macro';
  * `clio.dialog.v1`: a server's dialog, drawn as CLIO's one dialog frame. Its
  * trigger sits in place in the page; the dialog itself is always a modal over
  * it, with optional tabs, a step rail, one status line and the footer's Test,
- * Cancel and confirm. Generic: any server's surface can send one.
+ * Cancel and confirm. A page one of its buttons opens in the in-app Browser
+ * makes it step aside, still open, until the Browser closes or the person goes
+ * back to it (`dialog-aside-store.ts`). Generic: any server's surface can send one.
  */
 
 const footerAction = z
@@ -224,6 +235,11 @@ export function ClioDialog({
 }) {
   const raw = context.componentModel.properties as RawDialog;
   const open = props.open === true;
+  useDialogStepsAsideForPages(open);
+  const aside = useDialogsAside();
+  const browserSheetShown = useBrowserSheetShown();
+  // Aside, the dialog is off screen but still open: its ask stays pending.
+  const shown = open && !aside;
   const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
   const press = useCallback(
     (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
@@ -259,7 +275,7 @@ export function ClioDialog({
     testRef.current = () => press('test', raw.test?.action);
   });
   useEffect(() => {
-    if (!open || !testEnabled) return;
+    if (!shown || !testEnabled) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Enter' || !event.shiftKey || !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
@@ -267,7 +283,7 @@ export function ClioDialog({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, testEnabled]);
+  }, [shown, testEnabled]);
 
   const testing = busy === 'test';
   const testButton = props.test ? (
@@ -364,7 +380,7 @@ export function ClioDialog({
         onOpenChange={(next) => {
           if (!next) close();
         }}
-        open={open}
+        open={shown}
         secondary={
           backAction && props.cancel ? (
             <Button
@@ -404,7 +420,31 @@ export function ClioDialog({
           ) : null}
         </div>
       </DialogFrame>
+      {open && aside && !browserSheetShown ? <DialogReturnChip title={props.title} /> : null}
     </>
+  );
+}
+
+/**
+ * Where a dialog that stepped aside waits: one button at the foot of the window
+ * that brings it back. Beside a plugin page, closing the Browser does that.
+ */
+function DialogReturnChip({ title }: { title: string }) {
+  const container = useOverlayContainer();
+  const label = t`Back to ${title}`;
+  return createPortal(
+    <Button
+      className="fixed bottom-4 left-1/2 z-[110] max-w-[calc(100vw-2rem)] -translate-x-1/2 gap-[7px] bg-popover shadow-lg"
+      data-slot="dialog-return"
+      onClick={returnDialogs}
+      title={label}
+      type="button"
+      variant="outline"
+    >
+      <Undo2Icon aria-hidden="true" />
+      <span className="truncate">{label}</span>
+    </Button>,
+    container ?? document.body,
   );
 }
 

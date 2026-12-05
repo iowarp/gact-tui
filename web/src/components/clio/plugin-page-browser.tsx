@@ -7,6 +7,7 @@ import {
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
 import { BrowserOpeningState } from './browser-opening-state';
+import { returnDialogs, useBrowserSheetOpen } from './dialog-aside-store';
 import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
 
@@ -18,12 +19,14 @@ const BrowserSurface = lazy(() =>
  * A plugin page has no workbench, so a page its view opens in the shared
  * in-app Browser (a sign-in page on CLIO's computer, for example) shows here,
  * beside the page, for the page's own context conversation. The sheet opens as
- * soon as the open starts, and sits above the page's own dialogs, since a
- * dialog's button (Open the sign-in page) is what usually opens it.
+ * soon as the open starts. A dialog's button (Open the sign-in page) usually
+ * opens it, so that dialog steps aside while the sheet is open and comes back,
+ * still open, when the sheet closes.
  */
 export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined }) {
   const [page, setPage] = useState<OpenBrowserPageDetail>();
   const [opening, setOpening] = useState<OpeningBrowserPageDetail>();
+  useBrowserSheetOpen(Boolean(page ?? opening));
   // Closing the sheet while a page is on its way drops that page when it arrives.
   const dismissed = useRef(false);
   useEffect(() => {
@@ -63,6 +66,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
     if (opening?.status === 'opening') dismissed.current = true;
     setOpening(undefined);
     setPage(undefined);
+    returnDialogs();
   };
   return (
     <Sheet open={Boolean(page ?? opening)} onOpenChange={(open) => (open ? undefined : close())}>
