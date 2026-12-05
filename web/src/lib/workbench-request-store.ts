@@ -7,6 +7,18 @@ export interface WorkbenchRequest {
   request: ClioWorkbenchOpenRequest;
   /** The route the request was made on; a page that stays mounted ignores it elsewhere. */
   route?: string;
+  /**
+   * Opens the tab without revealing the canvas: the shell keeps `revealKey`,
+   * the reveal standing before this request, rather than treating it as new.
+   */
+  quiet?: boolean;
+  revealKey?: string;
+}
+
+/** The reveal a request asks the shell for; a quiet one keeps the earlier reveal. */
+export function requestRevealKey(request?: WorkbenchRequest): string | undefined {
+  if (!request) return undefined;
+  return request.quiet ? request.revealKey : request.key;
 }
 
 /**

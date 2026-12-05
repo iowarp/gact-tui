@@ -35,6 +35,8 @@ let releaseTimer: ReturnType<typeof setTimeout> | undefined;
 let pending = false;
 /** The person picked Back while that page was on its way: its arrival doesn't send them away again. */
 let returnedWhilePending = false;
+/** That page is arriving now; set for the rest of its arrival event's dispatch. */
+let arrivalHeld = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -82,7 +84,15 @@ function pageOpening(event: Event) {
   const skip = pending && returnedWhilePending;
   pending = false;
   returnedWhilePending = false;
-  if (!skip) setAside(true);
+  if (!skip) {
+    setAside(true);
+    return;
+  }
+  // Other listeners of this arrival may run after this one; they still ask.
+  arrivalHeld = true;
+  queueMicrotask(() => {
+    arrivalHeld = false;
+  });
 }
 
 function watch() {
@@ -222,4 +232,13 @@ export function returnDialogs(): void {
  */
 export function dialogsOwnPageOpens(): boolean {
   return openDialogs > 0;
+}
+
+/**
+ * True while handling the arrival of a page whose dialog the person went back
+ * to while it was opening: the page takes its place quietly, behind the dialog,
+ * rather than opening a view over it.
+ */
+export function pageArrivalHeldForDialog(): boolean {
+  return arrivalHeld || (pending && returnedWhilePending);
 }

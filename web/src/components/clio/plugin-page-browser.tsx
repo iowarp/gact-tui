@@ -8,7 +8,12 @@ import {
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
 import { BrowserOpeningState } from './browser-opening-state';
-import { dialogsOwnPageOpens, returnDialogs, useBrowserSheetOpen } from './dialog-aside-store';
+import {
+  dialogsOwnPageOpens,
+  pageArrivalHeldForDialog,
+  returnDialogs,
+  useBrowserSheetOpen,
+} from './dialog-aside-store';
 import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
 
@@ -35,7 +40,8 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
       const detail = (event as CustomEvent<OpenBrowserPageDetail>).detail;
       if (!sessionId || detail.sessionId !== sessionId) return;
       setOpening(undefined);
-      if (dismissed.current) {
+      // Dismissed while opening, or the person went back to its dialog.
+      if (dismissed.current || pageArrivalHeldForDialog()) {
         dismissed.current = false;
         return;
       }
