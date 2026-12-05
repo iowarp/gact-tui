@@ -8,7 +8,7 @@ import {
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
 import { BrowserOpeningState } from './browser-opening-state';
-import { returnDialogs, useBrowserSheetOpen } from './dialog-aside-store';
+import { dialogsOwnPageOpens, returnDialogs, useBrowserSheetOpen } from './dialog-aside-store';
 import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
 
@@ -52,6 +52,11 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
       }
       if (dismissed.current) {
         dismissed.current = false;
+        return;
+      }
+      // A dialog's page that failed: the dialog comes back and says why.
+      if (dialogsOwnPageOpens()) {
+        setOpening(undefined);
         return;
       }
       setOpening(detail);
