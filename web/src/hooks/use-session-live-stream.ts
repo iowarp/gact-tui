@@ -30,6 +30,10 @@ import {
 } from '@/components/clio/mcp-app-live-set';
 import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
 import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
+import {
+  dispatchA2uiVisualRequestFrame,
+  notifyA2uiViewersReconnected,
+} from '@/components/clio/a2ui-viewer-reporter';
 import { dispatchMcpAppToolCallFrame } from '@/components/clio/mcp-app-view-tools';
 import {
   dispatchPluginTabFrame,
@@ -184,6 +188,8 @@ export function useSessionLiveStream({
       resumeCursor = transcript.cursor ?? resumeCursor;
       // Open plugin tabs may have missed updates while the stream was down.
       rereadPluginTabs(sessionId);
+      // So may A2UI viewers a capture request event named.
+      notifyA2uiViewersReconnected();
       void queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, sessionId),
       });
@@ -237,12 +243,16 @@ export function useSessionLiveStream({
             dispatchMcpAppToolCallFrame(frame);
             dispatchMcpAppLookFrame(frame);
             dispatchFileViewLookFrame(frame);
+            dispatchA2uiVisualRequestFrame(frame);
             dispatchMcpAppClosedFrame(frame);
             dispatchMcpAppShownFrame(frame);
             dispatchPluginTabFrame(frame, sessionId);
             dispatchServerSurfaceRefusalFrame(frame, sessionId);
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
-            if (frame.eventName === 'stream.gap') rereadPluginTabs(sessionId);
+            if (frame.eventName === 'stream.gap') {
+              rereadPluginTabs(sessionId);
+              notifyA2uiViewersReconnected();
+            }
             if (pluginsUpdatedByFrame(frame)) {
               void queryClient.invalidateQueries({
                 queryKey: ['plugin-tabs'],

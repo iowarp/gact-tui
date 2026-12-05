@@ -39,7 +39,7 @@ describe('visual capture transport', () => {
         artifact_id: 'saved',
         state: {},
       }),
-    ).toEqual([request]);
+    ).toEqual({ requests: [request] });
     const acknowledgement = {
       request_id: 'control',
       viewer_id: 'viewer',
@@ -71,7 +71,9 @@ describe('visual capture transport', () => {
       artifact_id: '',
       state: { camera: { zoom: 7 } },
     };
-    expect(await repository.reportA2uiViewer('session with space', viewer)).toEqual([request]);
+    expect(await repository.reportA2uiViewer('session with space', viewer)).toEqual({
+      requests: [request],
+    });
     expect(transport.requests[0]!.path).toBe(
       '/v1/sessions/session%20with%20space/a2ui/visual-feedback',
     );

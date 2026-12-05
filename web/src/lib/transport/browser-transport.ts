@@ -82,6 +82,7 @@ export class BrowserClioTransport implements ClioTransport {
       response = await this.fetcher(endpointUrl(this.endpoint, request.path), {
         method: request.method,
         signal: request.signal,
+        keepalive: request.keepalive,
         headers,
         body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
       });
