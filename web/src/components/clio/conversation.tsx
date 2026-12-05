@@ -18,6 +18,7 @@ import {
   TranscriptSyncOverlay,
 } from './transcript-inline-states';
 import { useHeldFlag } from './use-held-flag';
+import { useDialogReturnHost } from './dialog-aside-store';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import { DeferredA2UISurface } from './conversation-message-blocks';
@@ -107,20 +108,22 @@ function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
 
 /**
  * The lane above the composer, shown while the reader is away from the latest
- * message. A history refresh never mounts the lane; it shows in the lane only
- * when the lane is already there.
+ * message or a dialog waits aside. A history refresh never mounts the lane; it
+ * shows in the lane only when the lane is already there.
  */
 function TranscriptControls({
   loading,
   onJump,
   queryKey,
+  returnTo,
 }: {
   loading?: boolean;
-  onJump: () => void;
+  onJump?: () => void;
   queryKey?: QueryKey;
+  returnTo?: string;
 }) {
   const syncing = useTranscriptSyncing(loading, queryKey);
-  return <TranscriptControlLane onJump={onJump} syncing={syncing} />;
+  return <TranscriptControlLane onJump={onJump} returnTo={returnTo} syncing={syncing} />;
 }
 
 /** Without the lane, a long refresh floats at the top of the view and takes no space. */
@@ -470,6 +473,9 @@ function ConversationBody({
     scrollRef,
     captureReadingAnchor,
   });
+  // A dialog that stepped aside for a page waits in the lane, clear of the composer.
+  const returnTo = useDialogReturnHost(messages.length > 0);
+  const laneShown = messages.length > 0 && (jumpVisible || returnTo !== undefined);
 
   // An empty list is only "no messages" once the transcript actually arrived.
   // A load error outranks everything, including a running turn's preparation.
@@ -565,11 +571,11 @@ function ConversationBody({
         role="log"
         style={{
           paddingBottom: bottomInset,
-          scrollPaddingBottom: bottomInset + (jumpVisible ? TRANSCRIPT_CONTROL_LANE_PX : 0),
+          scrollPaddingBottom: bottomInset + (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
         }}
         tabIndex={0}
       >
-        {messages.length > 0 && !jumpVisible ? (
+        {messages.length > 0 && !laneShown ? (
           <TranscriptSyncStatus loading={loading} queryKey={loadingQueryKey} />
         ) : null}
         {emptyTranscript === 'error' && error ? (
@@ -717,11 +723,12 @@ function ConversationBody({
             ))}
           </div>
         ) : null}
-        {messages.length > 0 && jumpVisible ? (
+        {laneShown ? (
           <TranscriptControls
             loading={loading}
-            onJump={autoscroll.engage}
+            onJump={jumpVisible ? autoscroll.engage : undefined}
             queryKey={loadingQueryKey}
+            returnTo={returnTo}
           />
         ) : null}
       </div>

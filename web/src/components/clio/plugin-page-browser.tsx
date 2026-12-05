@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
+import { DismissToastsOnOpen } from '@/components/ui/sonner';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPENING_BROWSER_PAGE_EVENT,
@@ -77,6 +78,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
         side="right"
       >
         <SheetTitle className="sr-only">{page?.label ?? opening?.url ?? ''}</SheetTitle>
+        <DismissToastsOnOpen />
         {page ? (
           <div className="min-h-0 flex-1">
             <Suspense

@@ -79,7 +79,10 @@ const openUrlFunction = createFunctionImplementation(OpenUrlApi, (args, context)
       });
       return;
     }
-    runtime.openLink(args.url).catch(fail);
+    // The Browser view the page was opening in shows a failure, with Try again,
+    // and a dialog that asked for it says so when it returns; a second line in
+    // the surface would only repeat the raw error.
+    runtime.openLink(args.url).catch(() => {});
     return;
   }
   const guard = checkA2uiUrlScheme(args.url);

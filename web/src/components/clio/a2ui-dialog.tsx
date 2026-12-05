@@ -5,25 +5,22 @@ import {
   CircleCheckIcon,
   PlugIcon,
   TriangleAlertIcon,
-  Undo2Icon,
   type LucideIcon,
 } from 'lucide-react';
 import { createElement, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
-import { createPortal } from 'react-dom';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
-import { useOverlayContainer } from '@/components/ui/overlay-container';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import {
-  returnDialogs,
-  useBrowserSheetShown,
+  useDialogOpenFailure,
   useDialogStepsAsideForPages,
   useDialogsAside,
 } from './dialog-aside-store';
+import { UnhostedDialogReturnChip } from './dialog-return-chip';
 import { DialogFrame } from './primitives/dialog-frame';
 import { ShortcutKeys } from './primitives/key-chip';
 import { RingSpinner } from './primitives/ring-spinner';
@@ -235,9 +232,18 @@ export function ClioDialog({
 }) {
   const raw = context.componentModel.properties as RawDialog;
   const open = props.open === true;
-  useDialogStepsAsideForPages(open);
+  const newest = useDialogStepsAsideForPages(open, props.title);
   const aside = useDialogsAside();
-  const browserSheetShown = useBrowserSheetShown();
+  const openFailure = useDialogOpenFailure();
+  // A page this dialog asked for that didn't open says so here, where the person returns.
+  const status: Status | undefined =
+    openFailure !== undefined && newest
+      ? {
+          tone: 'negative',
+          text: t`Couldn't open the page`,
+          detail: openFailure || undefined,
+        }
+      : props.status;
   // Aside, the dialog is off screen but still open: its ask stays pending.
   const shown = open && !aside;
   const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
@@ -408,43 +414,20 @@ export function ClioDialog({
           <div className="contents" data-slot="a2ui-surface-root">
             {body}
           </div>
-          {props.status ? (
+          {status ? (
             <StatusLine
               onAction={
-                raw.status?.action?.action
+                status === props.status && raw.status?.action?.action
                   ? () => void fireRawAction(context, raw.status?.action?.action)
                   : undefined
               }
-              status={props.status}
+              status={status}
             />
           ) : null}
         </div>
       </DialogFrame>
-      {open && aside && !browserSheetShown ? <DialogReturnChip title={props.title} /> : null}
+      {open && aside && newest ? <UnhostedDialogReturnChip /> : null}
     </>
-  );
-}
-
-/**
- * Where a dialog that stepped aside waits: one button at the foot of the window
- * that brings it back. Beside a plugin page, closing the Browser does that.
- */
-function DialogReturnChip({ title }: { title: string }) {
-  const container = useOverlayContainer();
-  const label = t`Back to ${title}`;
-  return createPortal(
-    <Button
-      className="fixed bottom-4 left-1/2 z-[110] max-w-[calc(100vw-2rem)] -translate-x-1/2 gap-[7px] bg-popover shadow-lg"
-      data-slot="dialog-return"
-      onClick={returnDialogs}
-      title={label}
-      type="button"
-      variant="outline"
-    >
-      <Undo2Icon aria-hidden="true" />
-      <span className="truncate">{label}</span>
-    </Button>,
-    container ?? document.body,
   );
 }
 
