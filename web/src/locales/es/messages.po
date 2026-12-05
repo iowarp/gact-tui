@@ -7916,6 +7916,10 @@ msgstr "Volver a {backLabel}"
 msgid "Back to {label}"
 msgstr "Volver a {label}"
 
+#: src/components/clio/a2ui-dialog.tsx
+msgid "Back to {title}"
+msgstr "Volver a: {title}"
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Back to {view}"
 msgstr "Volver a {view}"

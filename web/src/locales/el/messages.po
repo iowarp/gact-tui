@@ -7916,6 +7916,10 @@ msgstr "Επιστροφή σε {backLabel}"
 msgid "Back to {label}"
 msgstr "Πίσω σε {label}"
 
+#: src/components/clio/a2ui-dialog.tsx
+msgid "Back to {title}"
+msgstr "Επιστροφή: {title}"
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Back to {view}"
 msgstr "Επιστροφή σε {view}"
