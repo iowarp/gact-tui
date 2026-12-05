@@ -8,6 +8,7 @@ import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
+import { dialogsOwnPageOpens } from '@/components/clio/dialog-aside-store';
 import type { McpAppTabTarget } from '@/components/clio/workbench-shared';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -181,10 +182,11 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   // the open fails, why; the page takes that tab's place when it arrives.
   useEffect(() => {
     const show = (event: Event) => {
-      revealWorkbench({
-        kind: 'browser-opening',
-        opening: (event as CustomEvent<OpeningBrowserPageDetail>).detail,
-      });
+      const opening = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
+      // A dialog's page that failed: the dialog says why, and the workbench
+      // withdraws the tab that said it was opening.
+      if (opening.status === 'failed' && dialogsOwnPageOpens()) return;
+      revealWorkbench({ kind: 'browser-opening', opening });
     };
     window.addEventListener(OPENING_BROWSER_PAGE_EVENT, show);
     return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, show);

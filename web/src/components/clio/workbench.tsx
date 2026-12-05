@@ -56,8 +56,11 @@ import {
 import {
   htmlBrowserTarget,
   OPEN_FILE_IN_BROWSER_EVENT,
+  OPENING_BROWSER_PAGE_EVENT,
   type OpenFileInBrowserDetail,
+  type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import { dialogsOwnPageOpens } from './dialog-aside-store';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
 import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
 import { scienceLogTab } from './science-log-tab-state';
@@ -313,6 +316,22 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       canvasControl?.hide?.();
     };
     const closeTabOrCanvas = (tabId: string) => closeTabsOrCanvas([tabId]);
+    // A dialog's page that failed to open: the dialog comes back and says why,
+    // so the tab that said it was opening goes rather than repeating it.
+    const withdrawOpeningRef = useRef(closeTabOrCanvas);
+    useLayoutEffect(() => {
+      withdrawOpeningRef.current = closeTabOrCanvas;
+    });
+    useEffect(() => {
+      const withdraw = (event: Event) => {
+        const detail = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
+        if (detail.status !== 'failed' || !dialogsOwnPageOpens()) return;
+        const id = browserOpeningTabId(detail.sessionId);
+        if (latestTabs.current.tabs.some((tab) => tab.id === id)) withdrawOpeningRef.current(id);
+      };
+      window.addEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
+      return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
+    }, []);
     useMcpAppTabSync(orderedTabs, closeTabsOrCanvas, canvasControl?.hide);
     usePublishWorkbenchAppTabs(orderedTabs, activeTab);
 

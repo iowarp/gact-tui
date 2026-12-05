@@ -11,7 +11,8 @@ import {
  * and unusable. While a dialog is open, a page opening makes every open dialog
  * step aside: it leaves the screen without closing, so its cancel action never
  * fires and the ask it carries stays pending. It returns when the Browser
- * beside a plugin page closes, or when the person picks Back to it.
+ * beside a plugin page closes, when the person picks Back to it, or when the
+ * page fails to open, saying why.
  *
  * The state lives here, not in the dialog, because a server's update can
  * remount the dialog while the page is open; a remounted dialog stays aside.
@@ -30,6 +31,10 @@ let titles: { id: symbol; title: string }[] = [];
 /** Views that place the way back in their own layout (a conversation's lane), oldest first. */
 let hosts: symbol[] = [];
 let releaseTimer: ReturnType<typeof setTimeout> | undefined;
+/** A page a dialog asked for is on its way (announced, not yet shown or failed). */
+let pending = false;
+/** The person picked Back while that page was on its way: its arrival doesn't send them away again. */
+let returnedWhilePending = false;
 const listeners = new Set<() => void>();
 
 function notify() {
@@ -50,18 +55,34 @@ function setAside(next: boolean) {
 function pageOpening(event: Event) {
   if (openDialogs === 0) return;
   const detail = (event as CustomEvent<Partial<OpeningBrowserPageDetail>>).detail;
-  if (event.type === OPENING_BROWSER_PAGE_EVENT && detail?.status === 'failed') {
-    // The view the page was opening in shows the failure too, with Try again.
+  const announced = event.type === OPENING_BROWSER_PAGE_EVENT;
+  if (announced && detail?.status === 'failed') {
+    // The dialog comes back and says why; the view the page was opening in
+    // steps back too (dialogsOwnPageOpens), so the failure shows once.
+    pending = false;
+    returnedWhilePending = false;
     failure = detail.error ?? '';
     notify();
+    setAside(false);
     return;
   }
   if (failure !== undefined) {
     failure = undefined;
     notify();
   }
-  if (event.type === OPENING_BROWSER_PAGE_EVENT && detail?.status !== 'opening') return;
-  setAside(true);
+  if (announced) {
+    if (detail?.status !== 'opening') return;
+    pending = true;
+    returnedWhilePending = false;
+    setAside(true);
+    return;
+  }
+  // The page arrived. If the person already went back while it was coming,
+  // it waits in the Browser rather than taking the dialog away again.
+  const skip = pending && returnedWhilePending;
+  pending = false;
+  returnedWhilePending = false;
+  if (!skip) setAside(true);
 }
 
 function watch() {
@@ -105,6 +126,8 @@ export function useDialogStepsAsideForPages(open: boolean, title: string): boole
         if (openDialogs > 0) return;
         unwatch();
         failure = undefined;
+        pending = false;
+        returnedWhilePending = false;
         setAside(false);
         notify();
       }, RELEASE_MS);
@@ -146,20 +169,18 @@ function returnTitle(): string | undefined {
 /**
  * Registers a view that places the way back to a dialog waiting aside in its
  * own layout, clear of its controls. The first such view mounted holds it; the
- * returned title is set while this view should show it. A view registers only
- * while it can show it (`enabled`).
+ * returned title is set while this view should show it.
  */
-export function useDialogReturnHost(enabled: boolean): string | undefined {
+export function useDialogReturnHost(): string | undefined {
   const [id] = useState(() => Symbol('dialog-return-host'));
   useEffect(() => {
-    if (!enabled) return;
     hosts = [...hosts, id];
     notify();
     return () => {
       hosts = hosts.filter((host) => host !== id);
       notify();
     };
-  }, [enabled, id]);
+  }, [id]);
   return useSyncExternalStore(
     subscribe,
     () => (hosts[0] === id ? returnTitle() : undefined),
@@ -191,5 +212,14 @@ export function useBrowserSheetOpen(open: boolean): void {
 
 /** Brings the dialogs that stepped aside back. */
 export function returnDialogs(): void {
+  if (pending && aside) returnedWhilePending = true;
   setAside(false);
+}
+
+/**
+ * True while a dialog is open: a page opened now is that dialog's, and if it
+ * fails the dialog says so, not the view it was opening in.
+ */
+export function dialogsOwnPageOpens(): boolean {
+  return openDialogs > 0;
 }

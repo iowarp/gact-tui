@@ -326,8 +326,11 @@ function decodeErrorBody(body: string): {
 } {
   try {
     const value = JSON.parse(body) as {
+      detail?: unknown;
       error?: { error?: unknown; message?: unknown; details?: unknown; retry_after_s?: unknown };
     };
+    // A plain HTTP error states its reason as a bare `detail` string.
+    if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
     const envelope = value.error;
     if (!envelope || typeof envelope !== 'object') return {};
     return {

@@ -473,9 +473,10 @@ function ConversationBody({
     scrollRef,
     captureReadingAnchor,
   });
-  // A dialog that stepped aside for a page waits in the lane, clear of the composer.
-  const returnTo = useDialogReturnHost(messages.length > 0);
-  const laneShown = messages.length > 0 && (jumpVisible || returnTo !== undefined);
+  // A dialog that stepped aside for a page waits in the lane, clear of the
+  // composer, whatever the conversation shows (a surface alone included).
+  const returnTo = useDialogReturnHost();
+  const laneShown = (messages.length > 0 && jumpVisible) || returnTo !== undefined;
 
   // An empty list is only "no messages" once the transcript actually arrived.
   // A load error outranks everything, including a running turn's preparation.
@@ -726,7 +727,7 @@ function ConversationBody({
         {laneShown ? (
           <TranscriptControls
             loading={loading}
-            onJump={jumpVisible ? autoscroll.engage : undefined}
+            onJump={messages.length > 0 && jumpVisible ? autoscroll.engage : undefined}
             queryKey={loadingQueryKey}
             returnTo={returnTo}
           />
