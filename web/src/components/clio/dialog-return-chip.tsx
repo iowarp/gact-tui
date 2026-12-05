@@ -37,22 +37,24 @@ export function DialogReturnChip({ title, className }: { title: string; classNam
       document.addEventListener('keydown', stop, true);
       frame = requestAnimationFrame(claim);
     };
-    // A modal over the chip hides it from assistive tech; when that lifts,
-    // the closing modal hands focus back to the body, so catch it again.
-    const covered = () => Boolean(ref.current?.closest('[aria-hidden="true"], [inert]'));
-    let wasCovered = covered();
+    // A view that held focus over the chip (the phone's workbench sheet) can
+    // close by leaving the document, which drops focus on the body; catch it.
+    let lastFocused: Element | null = document.activeElement;
+    const onFocusIn = (event: FocusEvent) => {
+      lastFocused = event.target instanceof Element ? event.target : null;
+    };
     const observer = new MutationObserver(() => {
-      const now = covered();
-      if (wasCovered && !now) arm();
-      wasCovered = now;
+      const active = document.activeElement;
+      if (active && active !== document.body) return;
+      if (!lastFocused || lastFocused.isConnected) return;
+      lastFocused = null;
+      arm();
     });
-    observer.observe(document.body, {
-      attributeFilter: ['aria-hidden', 'inert'],
-      attributes: true,
-      subtree: true,
-    });
+    document.addEventListener('focusin', onFocusIn, true);
+    observer.observe(document.body, { childList: true, subtree: true });
     arm();
     return () => {
+      document.removeEventListener('focusin', onFocusIn, true);
       observer.disconnect();
       stop();
     };
