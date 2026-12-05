@@ -271,7 +271,12 @@ function ConversationBody({
       injectionPlacement.before,
     ],
   );
-  useMcpAppLiveSet(entities.sessionId, messages, entities.mcpAppRepository);
+  useMcpAppLiveSet(
+    entities.sessionId,
+    messages,
+    entities.mcpAppRepository,
+    !loading && !awaitingFirstPage,
+  );
   const detachedSurfaces = useMemo(
     () =>
       Object.values(entities.surfaces)

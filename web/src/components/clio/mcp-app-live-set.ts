@@ -4,7 +4,7 @@ import {
   type McpAppIdentity,
   type Message,
 } from '@clio/core/v3';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
 import { humanizeToolName } from './tool-presentation';
 import type { McpAppTabTarget } from './workbench-shared';
@@ -190,10 +190,55 @@ export function claimRestoredMcpAppTab(target: McpAppTabTarget): void {
   if (entry.placement === 'inline') update(target.appInstanceId, { placement: 'tab' });
 }
 
-/** A frame found the record already in its tab (the descriptor says `fullscreen`). */
+/**
+ * A frame found the record already in its tab (the descriptor says `fullscreen`):
+ * the App moves to its tab, which opens when this page has none yet.
+ */
 export function adoptMcpAppTab(appInstanceId: string): void {
   const entry = useMcpAppLiveSetStore.getState().apps[appInstanceId];
-  if (entry && entry.placement === 'inline') update(appInstanceId, { placement: 'tab' });
+  if (!entry || entry.placement !== 'inline') return;
+  update(appInstanceId, { placement: 'tab' });
+  requestTab(entry);
+}
+
+const TAB_VIEWS_STORAGE_KEY = 'clio.mcp-app-tab-views.v1';
+let tabViews: Set<string> | undefined;
+
+function tabViewKey(target: Pick<McpAppTabTarget, 'resourceUri' | 'sourceServer'>): string {
+  return `${target.sourceServer}\n${target.resourceUri}`;
+}
+
+function knownTabViews(): Set<string> {
+  if (tabViews) return tabViews;
+  tabViews = new Set();
+  try {
+    const stored: unknown = JSON.parse(window.localStorage.getItem(TAB_VIEWS_STORAGE_KEY) ?? '[]');
+    if (Array.isArray(stored))
+      for (const key of stored) if (typeof key === 'string') tabViews.add(key);
+  } catch {
+    // Unreadable storage only forgets which views ask for a tab.
+  }
+  return tabViews;
+}
+
+/**
+ * A view asked for its tab itself (`ui/request-display-mode` fullscreen). Later Apps of
+ * the same view open their tab when they arrive, without waiting for a card's frame.
+ */
+export function rememberTabView(target: McpAppTabTarget): void {
+  const views = knownTabViews();
+  const key = tabViewKey(target);
+  if (views.has(key)) return;
+  views.add(key);
+  try {
+    window.localStorage.setItem(TAB_VIEWS_STORAGE_KEY, JSON.stringify([...views]));
+  } catch {
+    // The preference still holds for this page.
+  }
+}
+
+function asksForTab(target: McpAppTabTarget): boolean {
+  return Boolean(target.resourceUri) && knownTabViews().has(tabViewKey(target));
 }
 
 /** The session event CLIO publishes when it closes an App itself (reaped server, cleanup). */
@@ -267,6 +312,29 @@ interface TranscriptApp extends McpAppTabTarget {
   messageIndex: number;
 }
 
+/**
+ * The Apps that arrived since this conversation last looked: none on its first
+ * look (its history), and never an older page loaded above what was seen.
+ */
+function arrivedApps(
+  seen: { session?: string; ids: Set<string> },
+  sessionId: string,
+  apps: readonly TranscriptApp[],
+  loaded: boolean,
+): TranscriptApp[] {
+  if (seen.session !== sessionId) {
+    // A conversation still loading has not looked yet: its history is not news.
+    if (!loaded) return [];
+    seen.session = sessionId;
+    seen.ids = new Set(apps.map((app) => app.appInstanceId));
+    return [];
+  }
+  const lastSeen = apps.findLastIndex((app) => seen.ids.has(app.appInstanceId));
+  const arrived = apps.slice(lastSeen + 1).filter((app) => !seen.ids.has(app.appInstanceId));
+  for (const app of apps) seen.ids.add(app.appInstanceId);
+  return arrived;
+}
+
 function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
   const apps: TranscriptApp[] = [];
   messages.forEach((message, messageIndex) => {
@@ -291,19 +359,32 @@ function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
  * Keep a conversation's part of the live set: every App in the transcript is
  * known, the latest is the live inline App, and when a newer App takes that
  * place the previous one is closed unless it is in a tab or a surface.
+ *
+ * An App that arrives while the conversation is open, from a view that asks for
+ * its tab, opens that tab here. Its card may never mount its frame (another
+ * view is in front, the row is off screen), and the frame was the only place
+ * the view could ask, so a successful open showed no tab.
  */
 export function useMcpAppLiveSet(
   sessionId: string | undefined,
   messages: readonly Message[],
   repository: LiveSetRepository | undefined,
+  loaded = true,
 ): void {
   const apps = useMemo(() => transcriptApps(messages), [messages]);
   const latestKey = apps.at(-1)?.appInstanceId;
   const session = sessionId ?? apps.at(-1)?.sessionId;
+  const seen = useRef<{ session?: string; ids: Set<string> }>({ ids: new Set() });
   useEffect(() => {
     if (!session) return;
     const sessionId = session;
+    const arrived = arrivedApps(seen.current, sessionId, apps, loaded);
     for (const app of apps) noteMcpApp(app, repository);
+    for (const app of arrived) {
+      const entry = useMcpAppLiveSetStore.getState().apps[app.appInstanceId];
+      if (entry?.placement === 'inline' && !entry.keptInline && asksForTab(app))
+        openMcpAppInTab(app, repository);
+    }
     const state = useMcpAppLiveSetStore.getState();
     const previousId = state.latest[sessionId];
     if (previousId === latestKey) return;
@@ -321,7 +402,7 @@ export function useMcpAppLiveSet(
         if (entry.card === previousId && entry.placement === 'inline') closeOnServer(entry);
       }
     }
-  }, [apps, latestKey, repository, session]);
+  }, [apps, latestKey, loaded, repository, session]);
 }
 
 /** What a card shows: the App's placement and whether it is its conversation's latest. */
