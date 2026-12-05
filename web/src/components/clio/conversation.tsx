@@ -515,7 +515,9 @@ function ConversationBody({
       <div
         aria-label={t`Conversation`}
         className={cn(
-          'clio-scrollbar h-full overflow-y-auto overscroll-contain [overflow-anchor:none]',
+          // A column so the control lane rests at the foot of a short
+          // transcript; its rows keep their own heights rather than shrinking.
+          'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] *:shrink-0',
           outlineGutter && 'pl-3',
         )}
         onKeyDown={(event) => {
@@ -586,7 +588,7 @@ function ConversationBody({
         ) : emptyTranscript === 'preparing' ? null : emptyTranscript === 'empty' ? (
           <>
             {entities.forkOrigin?.message_count === 0 ? (
-              <div className="mx-auto max-w-4xl px-(--conversation-gutter)">
+              <div className="mx-auto w-full max-w-4xl px-(--conversation-gutter)">
                 <ConversationForkCheckpoint
                   origin={entities.forkOrigin}
                   workspaceId={entities.workspaceId}
