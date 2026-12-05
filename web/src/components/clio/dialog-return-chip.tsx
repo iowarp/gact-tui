@@ -9,8 +9,9 @@ import { t } from '@lingui/core/macro';
 
 /**
  * The way back to a dialog that stepped aside for a page it opened. It takes
- * focus when the dialog's leaving left focus nowhere, and a long title wraps
- * rather than being cut.
+ * focus when the dialog's leaving left focus nowhere, and again when a modal
+ * that covered it (the phone's workbench sheet) closes and leaves focus
+ * nowhere. A long title wraps rather than being cut.
  */
 export function DialogReturnChip({ title, className }: { title: string; className?: string }) {
   const ref = useRef<HTMLButtonElement>(null);
@@ -18,7 +19,7 @@ export function DialogReturnChip({ title, className }: { title: string; classNam
     // The leaving dialog drops or restores focus after its exit animation,
     // often onto the body; keep catching that until the person acts themselves.
     let frame = 0;
-    const until = performance.now() + 1500;
+    let until = 0;
     const claim = () => {
       const active = document.activeElement;
       if (!active || active === document.body) ref.current?.focus({ preventScroll: true });
@@ -29,10 +30,32 @@ export function DialogReturnChip({ title, className }: { title: string; classNam
       document.removeEventListener('pointerdown', stop, true);
       document.removeEventListener('keydown', stop, true);
     };
-    document.addEventListener('pointerdown', stop, true);
-    document.addEventListener('keydown', stop, true);
-    frame = requestAnimationFrame(claim);
-    return stop;
+    const arm = () => {
+      stop();
+      until = performance.now() + 1500;
+      document.addEventListener('pointerdown', stop, true);
+      document.addEventListener('keydown', stop, true);
+      frame = requestAnimationFrame(claim);
+    };
+    // A modal over the chip hides it from assistive tech; when that lifts,
+    // the closing modal hands focus back to the body, so catch it again.
+    const covered = () => Boolean(ref.current?.closest('[aria-hidden="true"], [inert]'));
+    let wasCovered = covered();
+    const observer = new MutationObserver(() => {
+      const now = covered();
+      if (wasCovered && !now) arm();
+      wasCovered = now;
+    });
+    observer.observe(document.body, {
+      attributeFilter: ['aria-hidden', 'inert'],
+      attributes: true,
+      subtree: true,
+    });
+    arm();
+    return () => {
+      observer.disconnect();
+      stop();
+    };
   }, []);
   const label = t`Back to ${title}`;
   return (
@@ -61,7 +84,10 @@ export function UnhostedDialogReturnChip() {
   if (!title) return null;
   return createPortal(
     <div className="pointer-events-none fixed inset-x-4 bottom-4 z-[110] flex justify-center">
-      <DialogReturnChip className="pointer-events-auto shadow-lg" title={title} />
+      <DialogReturnChip
+        className="pointer-events-auto max-w-[min(40rem,100%)] shadow-lg"
+        title={title}
+      />
     </div>,
     container ?? document.body,
   );

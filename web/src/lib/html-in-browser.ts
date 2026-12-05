@@ -23,7 +23,8 @@ export type BrowserFileTarget = { path: string } | { artifact_id: string };
  * (`browser_file_outside_roots: …`) are worded, and any other reason loses its token.
  */
 export function browserFileFailure(message: string, label: string): string {
-  const [, code = '', rest = message] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(message) ?? [];
+  const reason = serverReason(message);
+  const [, code = '', rest = reason] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(reason) ?? [];
   if (code === 'browser_file_outside_roots')
     return t`${label} is outside the folders this conversation may read, so the browser can't open it.`;
   if (code === 'browser_file_missing') return t`${label} is no longer on disk.`;
@@ -34,9 +35,18 @@ export function browserFileFailure(message: string, label: string): string {
 
 /** One plain sentence for a failed page open, without the server's reason token. */
 export function browserPageFailure(message: string): string | undefined {
-  const [, , rest = message] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(message) ?? [];
+  const reason = serverReason(message);
+  const [, , rest = reason] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(reason) ?? [];
   const sentence = rest.trim();
   return sentence ? sentence.charAt(0).toUpperCase() + sentence.slice(1) : undefined;
+}
+
+/**
+ * The server's own words for a failure, or nothing: the transport's stand-in
+ * for a response that gave no reason only repeats the status, in English.
+ */
+function serverReason(message: string): string {
+  return /^Request failed with \d{3}\b/u.test(message) ? '' : message;
 }
 
 /** The first-use browser download answers this while it runs; opens wait it out. */

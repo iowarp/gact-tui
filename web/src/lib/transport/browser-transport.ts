@@ -215,10 +215,13 @@ async function decodeErrorResponse(
       retry_after_s?: unknown;
     };
     const value = (await response.clone().json()) as {
-      detail?: { error?: Envelope };
+      detail?: string | { error?: Envelope };
       error?: Envelope;
     };
-    const envelope = value.error ?? value.detail?.error;
+    // A plain HTTP error states its reason as a bare `detail` string.
+    if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
+    const envelope =
+      value.error ?? (typeof value.detail === 'object' ? value.detail?.error : undefined);
     if (!envelope || typeof envelope !== 'object') return {};
     return {
       code: typeof envelope.error === 'string' ? envelope.error : undefined,
