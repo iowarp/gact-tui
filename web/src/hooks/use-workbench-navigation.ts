@@ -8,7 +8,10 @@ import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
-import { dialogsOwnPageOpens } from '@/components/clio/dialog-aside-store';
+import {
+  dialogsOwnPageOpens,
+  pageArrivalHeldForDialog,
+} from '@/components/clio/dialog-aside-store';
 import type { McpAppTabTarget } from '@/components/clio/workbench-shared';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -29,6 +32,7 @@ import {
 import { openFileInSharedBrowser, openUrlInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,
+  requestRevealKey,
   type WorkbenchRequest,
   type WorkbenchRequestSource,
 } from '@/lib/workbench-request-store';
@@ -65,12 +69,20 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   }, [location.pathname, requestStore]);
 
   const revealWorkbench = useCallback(
-    (request: ClioWorkbenchOpenRequest) => {
+    (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
+      const previous = requestStore.get();
       requestStore.set({
         endpoint: settings.endpoint,
         key: `${request.kind}:${Date.now()}`,
         request,
         route: routeRef.current,
+        ...(options?.quiet && {
+          quiet: true,
+          revealKey:
+            previous && previous.route === routeRef.current
+              ? requestRevealKey(previous)
+              : undefined,
+        }),
       });
     },
     [requestStore, settings.endpoint],
@@ -172,7 +184,12 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useEffect(() => {
     const show = (event: Event) => {
       const { pageId, sessionId, label } = (event as CustomEvent<OpenBrowserPageDetail>).detail;
-      revealWorkbench({ kind: 'browser', pageId, sessionId, label });
+      // The person went back to the dialog that asked for this page while it
+      // was opening: it takes its tab without opening the canvas over them.
+      revealWorkbench(
+        { kind: 'browser', pageId, sessionId, label },
+        { quiet: pageArrivalHeldForDialog() },
+      );
     };
     window.addEventListener(OPEN_BROWSER_PAGE_EVENT, show);
     return () => window.removeEventListener(OPEN_BROWSER_PAGE_EVENT, show);

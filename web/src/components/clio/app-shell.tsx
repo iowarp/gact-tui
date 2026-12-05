@@ -23,7 +23,11 @@ import { useRegionShortcuts } from '@/lib/shortcuts/regions';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { OPEN_LEFT_SHEET_EVENT, requestClioMenuOnMount } from '@/lib/clio-menu-request';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
-import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
+import {
+  requestRevealKey,
+  useWorkbenchRequest,
+  type WorkbenchRequestSource,
+} from '@/lib/workbench-request-store';
 import { WorkspaceCanvasVisibilityProvider } from './workspace-canvas-visibility';
 import { usePhoneAppDock, useWorkbenchAppTabs } from './phone-app-dock';
 import { appTabShare } from './workbench-app-width';
@@ -329,7 +333,7 @@ export function ClioAppShell({
   workbenchReveal,
   statusStrip,
 }: ClioAppShellProps) {
-  const subscribedRevealKey = useWorkbenchRequest(workbenchReveal)?.key;
+  const subscribedRevealKey = requestRevealKey(useWorkbenchRequest(workbenchReveal));
   const workbenchRevealKey = revealKeyProp ?? subscribedRevealKey;
   const updating = useUpdatePane();
   useOwnWindowBand();
