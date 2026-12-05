@@ -319,15 +319,29 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     // A dialog's page that failed to open: the dialog comes back and says why,
     // so the tab that said it was opening goes rather than repeating it.
     const withdrawOpeningRef = useRef(closeTabOrCanvas);
+    const canvasVisibleRef = useRef(canvasVisible);
+    const hideCanvasRef = useRef(canvasControl?.hide);
     useLayoutEffect(() => {
       withdrawOpeningRef.current = closeTabOrCanvas;
+      canvasVisibleRef.current = canvasVisible;
+      hideCanvasRef.current = canvasControl?.hide;
     });
     useEffect(() => {
+      // Whether the canvas was already showing when a dialog's page began
+      // opening; one that opened only for it closes again if the page fails.
+      let shownBeforeOpening = true;
       const withdraw = (event: Event) => {
         const detail = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
-        if (detail.status !== 'failed' || !dialogsOwnPageOpens()) return;
+        if (!dialogsOwnPageOpens()) return;
+        if (detail.status === 'opening') {
+          shownBeforeOpening = canvasVisibleRef.current;
+          return;
+        }
+        if (detail.status !== 'failed') return;
         const id = browserOpeningTabId(detail.sessionId);
         if (latestTabs.current.tabs.some((tab) => tab.id === id)) withdrawOpeningRef.current(id);
+        if (!shownBeforeOpening) hideCanvasRef.current?.();
+        shownBeforeOpening = true;
       };
       window.addEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
       return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
