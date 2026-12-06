@@ -11327,6 +11327,18 @@ msgstr ""
 msgid "Connect source"
 msgstr ""
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host}"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} and {count} more"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} on port {port}"
+msgstr ""
+
 #: src/providers/connection-provider.tsx
 msgid "Connect to {sshLabel}"
 msgstr ""
@@ -13947,6 +13959,7 @@ msgstr ""
 msgid "Desktop notifications were not enabled"
 msgstr ""
 
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Destination"
 msgstr ""
@@ -13957,6 +13970,10 @@ msgstr ""
 
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
+msgstr ""
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Destinations"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -20442,6 +20459,10 @@ msgstr ""
 msgid "Link to {component}"
 msgstr ""
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Link-local network"
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Linked"
 msgstr ""
@@ -23166,6 +23187,7 @@ msgid "nested {depth} flows deep"
 msgstr ""
 
 #: src/components/clio/ndp-station-filters.tsx
+#: src/components/clio/permission-operation-details.tsx
 msgid "Network"
 msgstr ""
 
@@ -28108,6 +28130,10 @@ msgstr ""
 
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
+msgstr ""
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Private network"
 msgstr ""
 
 #: src/components/clio/a2ui-surface.tsx
@@ -33729,6 +33755,18 @@ msgstr ""
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Send as history"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host}"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} and {count} more"
+msgstr ""
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} on port {port}"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -39781,6 +39819,7 @@ msgstr ""
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
@@ -43098,6 +43137,7 @@ msgstr ""
 msgid "waiting for approval"
 msgstr ""
 
+#: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Waiting for approval"
 msgstr ""

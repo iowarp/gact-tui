@@ -34,6 +34,7 @@ import { A2uiReferenceSessionProvider } from '@/lib/a2ui/reference-session';
 import { AutoDatasetSelectionProvider } from '@/lib/a2ui/auto-dataset-selection';
 import { A2uiUrlViolationProvider } from '@/lib/a2ui/url-guard';
 import { useOpenedViewSelection } from '@/lib/a2ui/open-view';
+import { useA2uiAwaitingApproval } from '@/lib/a2ui/awaiting-approval';
 import { cn } from '@/lib/utils';
 import { ClioA2UIActionLifecycle } from './a2ui-action-lifecycle';
 import { dataSourceIntent, serverDataSourceProvider } from '@/lib/a2ui/data-source-action';
@@ -504,6 +505,7 @@ function ClioA2UISurfaceContent({
   const visualRoot = useRef<HTMLDivElement>(null);
   useA2uiVisualViewer(visualRoot, surface, model, captureArtifactId, visualFeedback);
   useOpenedViewSelection(surface.session_id, surface.id, model);
+  const awaitingApproval = useA2uiAwaitingApproval();
   const reportUrlViolation = useCallback(
     (componentId: string, propName: string, message: string) => {
       void model?.dispatchError({
@@ -687,8 +689,20 @@ function ClioA2UISurfaceContent({
     isPending || surface.state !== 'ready' ? (
       <div aria-live="polite" className="mb-2 flex items-center text-xs">
         <ClioStatus
-          label={isPending ? t`Sending action` : surface.state.replaceAll('_', ' ')}
-          value={isPending ? 'running' : surfaceStatusValue(surface.state)}
+          label={
+            isPending
+              ? awaitingApproval
+                ? t`Waiting for approval`
+                : t`Sending action`
+              : surface.state.replaceAll('_', ' ')
+          }
+          value={
+            isPending
+              ? awaitingApproval
+                ? 'waiting_permission'
+                : 'running'
+              : surfaceStatusValue(surface.state)
+          }
         />
       </div>
     ) : null;

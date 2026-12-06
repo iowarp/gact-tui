@@ -11335,6 +11335,18 @@ msgstr "Conectar dirección de NDP"
 msgid "Connect source"
 msgstr "Conectar fuente"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host}"
+msgstr "Conectar con {host}"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} and {count} more"
+msgstr "Conectar con {host} y {count} más"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} on port {port}"
+msgstr "Conectar con {host} en el puerto {port}"
+
 #: src/providers/connection-provider.tsx
 msgid "Connect to {sshLabel}"
 msgstr "Conectar a {sshLabel}"
@@ -13955,6 +13967,7 @@ msgstr "Las notificaciones de escritorio no están disponibles aquí"
 msgid "Desktop notifications were not enabled"
 msgstr "No se activaron las notificaciones de escritorio"
 
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Destination"
 msgstr "Destino"
@@ -13966,6 +13979,10 @@ msgstr "Destino en {hostLabel}"
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
 msgstr "Espacio de trabajo de destino"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Destinations"
+msgstr "Destinos"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-tools-options.ts
@@ -20459,6 +20476,10 @@ msgstr "Vincula esta fuente para añadir sus archivos a un mensaje."
 msgid "Link to {component}"
 msgstr "Enlace a {component}"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Link-local network"
+msgstr "Red de enlace local"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Linked"
 msgstr "Vinculado"
@@ -23183,6 +23204,7 @@ msgid "nested {depth} flows deep"
 msgstr "anidado a {depth} flujos de profundidad"
 
 #: src/components/clio/ndp-station-filters.tsx
+#: src/components/clio/permission-operation-details.tsx
 msgid "Network"
 msgstr "Red"
 
@@ -28126,6 +28148,10 @@ msgstr "Ruta del perfil privado del broker"
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
 msgstr "Catálogo de complementos local privado"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Private network"
+msgstr "Red privada"
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "Private sign-in is unavailable in this archive."
@@ -33747,6 +33773,18 @@ msgstr "Envía un mensaje para empezar. El razonamiento en vivo, las herramienta
 #: src/components/clio/comments/comment-session.tsx
 msgid "Send as history"
 msgstr "Enviar como historial"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host}"
+msgstr "Enviar datos a {host}"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} and {count} more"
+msgstr "Enviar datos a {host} y {count} más"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} on port {port}"
+msgstr "Enviar datos a {host} en el puerto {port}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Send message"
@@ -39799,6 +39837,7 @@ msgstr "este equipo"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
@@ -43116,6 +43155,7 @@ msgstr "Esperando un hueco libre."
 msgid "waiting for approval"
 msgstr "esperando aprobación"
 
+#: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Waiting for approval"
 msgstr "Esperando aprobación"
