@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
+import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
 import {
   cancelPluginPageOpen,
@@ -243,6 +244,10 @@ export function PluginPageView({ page }: { page: PluginPage }) {
     state?.surfaces.length === 0 &&
     refusals.length === 0 &&
     (state.status === 'cancelled' || (state.status === 'loading' && state.stillWaiting));
+  const pending = interactions.data?.interactions ?? [];
+  const awaitingApproval = pending.some(
+    (entry) => entry.kind === 'permission' && entry.status === 'pending',
+  );
   let body;
   if (longWait)
     body = (
@@ -318,21 +323,21 @@ export function PluginPageView({ page }: { page: PluginPage }) {
           </p>
         ) : null}
         {state.surfaces.map((surface) => (
-          <ClioA2UISurface
-            catalogRegistry={contextSessionId ? catalogRegistry : undefined}
-            key={surface.id}
-            onRemoteAction={onRemoteAction}
-            ownerAttribution={false}
-            readOnly={unavailable || Boolean(state.stored)}
-            surface={surface}
-          />
+          <A2uiAwaitingApprovalProvider key={surface.id} value={awaitingApproval}>
+            <ClioA2UISurface
+              catalogRegistry={contextSessionId ? catalogRegistry : undefined}
+              onRemoteAction={onRemoteAction}
+              ownerAttribution={false}
+              readOnly={unavailable || Boolean(state.stored)}
+              surface={surface}
+            />
+          </A2uiAwaitingApprovalProvider>
         ))}
         {refusals.map((refusal) => (
           <ServerSurfaceRefusalRow key={refusal.id} refusal={refusal} />
         ))}
       </div>
     );
-  const pending = interactions.data?.interactions ?? [];
   return (
     <div
       className="flex h-full min-h-0 flex-col bg-background"

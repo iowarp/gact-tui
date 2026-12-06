@@ -7916,7 +7916,7 @@ msgstr "Επιστροφή σε {backLabel}"
 msgid "Back to {label}"
 msgstr "Πίσω σε {label}"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "Επιστροφή: {title}"
 
@@ -11331,6 +11331,18 @@ msgstr "Σύνδεση διεύθυνσης NDP"
 msgid "Connect source"
 msgstr "Σύνδεση πηγής"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host}"
+msgstr "Σύνδεση με {host}"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} and {count} more"
+msgstr "Σύνδεση με {host} και {count} ακόμη"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} on port {port}"
+msgstr "Σύνδεση με {host} στη θύρα {port}"
+
 #: src/providers/connection-provider.tsx
 msgid "Connect to {sshLabel}"
 msgstr "Σύνδεση στο {sshLabel}"
@@ -12949,6 +12961,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των αιτημάτων
 msgid "Couldn't open it in the browser."
 msgstr "Δεν ήταν δυνατό το άνοιγμα στο πρόγραμμα περιήγησης."
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας"
@@ -13950,6 +13963,7 @@ msgstr "Οι ειδοποιήσεις επιφάνειας εργασίας δε
 msgid "Desktop notifications were not enabled"
 msgstr "Οι ειδοποιήσεις επιφάνειας εργασίας δεν ενεργοποιήθηκαν"
 
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Destination"
 msgstr "Προορισμός"
@@ -13961,6 +13975,10 @@ msgstr "Προορισμός ({hostLabel})"
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
 msgstr "Χώρος εργασίας προορισμού"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Destinations"
+msgstr "Προορισμοί"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-tools-options.ts
@@ -20454,6 +20472,10 @@ msgstr "Διασυνδέστε αυτή την πηγή για να προσθέ
 msgid "Link to {component}"
 msgstr "Σύνδεσμος προς {component}"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Link-local network"
+msgstr "Τοπικό δίκτυο ζεύξης"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Linked"
 msgstr "Διασυνδεδεμένο"
@@ -23178,6 +23200,7 @@ msgid "nested {depth} flows deep"
 msgstr "εμφωλευμένο σε βάθος {depth} ροών"
 
 #: src/components/clio/ndp-station-filters.tsx
+#: src/components/clio/permission-operation-details.tsx
 msgid "Network"
 msgstr "Δίκτυο"
 
@@ -28121,6 +28144,10 @@ msgstr "Διαδρομή ιδιωτικού προφίλ broker"
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
 msgstr "Ιδιωτική τοπική αγορά πρόσθετων"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Private network"
+msgstr "Ιδιωτικό δίκτυο"
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "Private sign-in is unavailable in this archive."
@@ -33738,6 +33765,18 @@ msgstr "Στείλτε ένα μήνυμα για να ξεκινήσετε. Ο 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Send as history"
 msgstr "Αποστολή ως ιστορικό"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host}"
+msgstr "Αποστολή δεδομένων σε {host}"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} and {count} more"
+msgstr "Αποστολή δεδομένων σε {host} και {count} ακόμη"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} on port {port}"
+msgstr "Αποστολή δεδομένων σε {host} στη θύρα {port}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Send message"
@@ -39790,6 +39829,7 @@ msgstr "αυτός ο υπολογιστής"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
@@ -43107,6 +43147,7 @@ msgstr "Αναμονή για ελεύθερη θέση."
 msgid "waiting for approval"
 msgstr "σε αναμονή έγκρισης"
 
+#: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Waiting for approval"
 msgstr "Αναμονή για έγκριση"

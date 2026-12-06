@@ -30,7 +30,45 @@ export function permissionOperationLabel(
   if (name === 'web_fetch' && input.to_file === true) return t`Save web source`;
   if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
     return t`Let the browser load ${ph({ host: input.host.trim() })}`;
+  if (name === 'network_egress') return egressTitle(input);
   return OPERATIONS[name];
+}
+
+/** One destination a connection ask names: its host and, when not a web port, the port. */
+export function egressDestination(input: Record<string, unknown>): string {
+  const host = typeof input.host === 'string' ? input.host.trim() : '';
+  const port = typeof input.port === 'number' ? input.port : Number(input.port);
+  if (!host) return '';
+  const bracketed = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+  return Number.isInteger(port) && port > 0 ? `${bracketed}:${port}` : bracketed;
+}
+
+/**
+ * A connection ask (network_egress) says where the connection goes: "Connect to
+ * 10.0.0.102 on port 22". A web port is left out, as it is in the agent's own title.
+ */
+function egressTitle(input: Record<string, unknown>): string | undefined {
+  // An association's ask lists every destination, the first of them first.
+  const listed = Array.isArray(input.destinations)
+    ? input.destinations.filter(
+        (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
+      )
+    : [];
+  const first = listed[0] ?? input;
+  const host = typeof first.host === 'string' ? first.host.trim() : '';
+  if (!host) return undefined;
+  const port = typeof first.port === 'number' ? first.port : Number(first.port);
+  const others = Math.max(0, listed.length - 1);
+  const write = input.write === true;
+  if (others > 0)
+    return write
+      ? t`Send data to ${ph({ host })} and ${ph({ count: others })} more`
+      : t`Connect to ${ph({ host })} and ${ph({ count: others })} more`;
+  if (!Number.isInteger(port) || port <= 0 || port === 80 || port === 443)
+    return write ? t`Send data to ${ph({ host })}` : t`Connect to ${ph({ host })}`;
+  return write
+    ? t`Send data to ${ph({ host })} on port ${ph({ port: String(port) })}`
+    : t`Connect to ${ph({ host })} on port ${ph({ port: String(port) })}`;
 }
 
 /**

@@ -7916,7 +7916,7 @@ msgstr "{backLabel}に戻る"
 msgid "Back to {label}"
 msgstr "{label}に戻る"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "{title} に戻る"
 
@@ -11331,6 +11331,18 @@ msgstr "NDPアドレスを接続"
 msgid "Connect source"
 msgstr "ソースを接続"
 
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host}"
+msgstr "{host} に接続"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} and {count} more"
+msgstr "{host} ほか {count} 件に接続"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Connect to {host} on port {port}"
+msgstr "{host} のポート {port} に接続"
+
 #: src/providers/connection-provider.tsx
 msgid "Connect to {sshLabel}"
 msgstr "{sshLabel}に接続"
@@ -12949,6 +12961,7 @@ msgstr "リクエストを読み込めませんでした。"
 msgid "Couldn't open it in the browser."
 msgstr "ブラウザーで開けませんでした。"
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "ページを開けませんでした"
@@ -13950,6 +13963,7 @@ msgstr "ここではデスクトップ通知を利用できません"
 msgid "Desktop notifications were not enabled"
 msgstr "デスクトップ通知は有効になりませんでした"
 
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Destination"
 msgstr "接続先"
@@ -13961,6 +13975,10 @@ msgstr "{hostLabel}上の保存先"
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
 msgstr "コピー先のワークスペース"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Destinations"
+msgstr "接続先"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-tools-options.ts
@@ -20454,6 +20472,10 @@ msgstr "ファイルをメッセージに追加するには、このソースを
 msgid "Link to {component}"
 msgstr "{component}へのリンク"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Link-local network"
+msgstr "リンクローカル ネットワーク"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Linked"
 msgstr "リンク済み"
@@ -23178,6 +23200,7 @@ msgid "nested {depth} flows deep"
 msgstr "{depth}階層のフローにネスト"
 
 #: src/components/clio/ndp-station-filters.tsx
+#: src/components/clio/permission-operation-details.tsx
 msgid "Network"
 msgstr "ネットワーク"
 
@@ -28121,6 +28144,10 @@ msgstr "ブローカーのプライベートプロファイルのパス"
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
 msgstr "プライベートなローカルマーケットプレイス"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "Private network"
+msgstr "プライベート ネットワーク"
 
 #: src/components/clio/a2ui-surface.tsx
 msgid "Private sign-in is unavailable in this archive."
@@ -33738,6 +33765,18 @@ msgstr "メッセージを送信して始めましょう。ライブの推論、
 #: src/components/clio/comments/comment-session.tsx
 msgid "Send as history"
 msgstr "履歴として送信"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host}"
+msgstr "{host} にデータを送信"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} and {count} more"
+msgstr "{host} ほか {count} 件にデータを送信"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Send data to {host} on port {port}"
+msgstr "{host} のポート {port} にデータを送信"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Send message"
@@ -39790,6 +39829,7 @@ msgstr "このコンピューター"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
@@ -43107,6 +43147,7 @@ msgstr "空きスロットを待っています。"
 msgid "waiting for approval"
 msgstr "承認待ち"
 
+#: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Waiting for approval"
 msgstr "承認待ち"
