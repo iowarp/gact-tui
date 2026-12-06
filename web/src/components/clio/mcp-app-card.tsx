@@ -10,7 +10,6 @@ import {
   mcpAppKeptInline,
   noteMcpApp,
   openMcpAppInTab,
-  rememberTabView,
   useMcpAppPresence,
 } from './mcp-app-live-set';
 import { ViewLookCardNotice } from './mcp-app-look-waiting-notice';
@@ -75,9 +74,7 @@ export function McpAppCard({
         mode === 'fullscreen' && mcpAppKeptInline(target.appInstanceId)
       }
       onDisplayModeChange={(mode) => {
-        if (mode !== 'fullscreen') return;
-        rememberTabView(target);
-        openMcpAppInTab(target, repository);
+        if (mode === 'fullscreen') openMcpAppInTab(target, repository);
       }}
       onDownloaded={hooks.onDownloaded}
       onEnded={() => markMcpAppEnded(target.appInstanceId)}
