@@ -8,6 +8,7 @@ import {
   GlobeIcon,
   KeyRoundIcon,
   LinkIcon,
+  NetworkIcon,
   PlugIcon,
   SearchIcon,
   ServerIcon,
@@ -22,7 +23,11 @@ import { useLiveStore } from '@/store/live-store';
 import { AskFacts, AskSection, type AskFact } from './ask-card';
 import { AskCode } from './ask-code';
 import { TechnicalDetails } from './technical-details';
-import { permissionCommand, permissionOperationLabel } from './permission-operation-labels';
+import {
+  egressDestination,
+  permissionCommand,
+  permissionOperationLabel,
+} from './permission-operation-labels';
 import { plural, t } from '@lingui/core/macro';
 import { formatList } from '@/lib/locale-format';
 
@@ -92,6 +97,35 @@ function Place({
   );
 }
 
+const NETWORKS: Record<string, string> = {
+  loopback: t`This computer`,
+  'link-local': t`Link-local network`,
+  private: t`Private network`,
+};
+
+/** Where a connection ask goes: each destination, and the kind of network it is on. */
+function connectionFacts(input: Record<string, unknown>): AskFact[] {
+  const listed = Array.isArray(input.destinations)
+    ? input.destinations.filter(
+        (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
+      )
+    : [];
+  const destinations = (listed.length ? listed : [input]).map(egressDestination).filter(Boolean);
+  const network = typeof input.network === 'string' ? input.network : '';
+  const facts: AskFact[] = [];
+  if (destinations.length)
+    facts.push({
+      label: destinations.length > 1 ? t`Destinations` : t`Destination`,
+      icon: <GlobeIcon />,
+      value: formatList(destinations),
+      title: destinations.join('\n'),
+      mono: true,
+    });
+  if (network)
+    facts.push({ label: t`Network`, icon: <NetworkIcon />, value: NETWORKS[network] ?? network });
+  return facts;
+}
+
 /**
  * The decision in plain facts: why, what, where it runs. `title` drops the
  * Action row when the card title already says it.
@@ -111,12 +145,15 @@ function permissionOperation(
   const path = text('path') || text('output_path');
   const cwd = access?.cwd || interaction.payload?.execution?.cwd || text('cwd');
   const isWebRequest = name === 'web_fetch' || name === 'web_search' || name === 'browser_host';
+  const isConnection = name === 'network_egress';
   const isSourceConnection = name === 'connected_data_connect';
   const resources = Array.isArray(input.resources)
     ? input.resources.filter((value): value is string => typeof value === 'string')
     : [];
   const action = permissionOperationLabel(name, input) ?? name;
-  const folder = isWebRequest ? '' : cwd;
+  // A connection goes from this service, not from a folder or a command's computer.
+  const folder = isWebRequest || isConnection ? '' : cwd;
+  const runsOn = isConnection ? '' : computer;
   const fact = (label: string, icon: ReactNode, value: string, mono = false): AskFact[] =>
     value ? [{ label, icon, value, mono }] : [];
   const reason =
@@ -156,17 +193,18 @@ function permissionOperation(
           ...fact(t`Resources`, <FilesIcon />, formatList(resources)),
         ]
       : []),
-    ...(computer || folder
+    ...(isConnection ? connectionFacts(input) : []),
+    ...(runsOn || folder
       ? [
           {
             label: t`Runs on`,
             icon: <ServerIcon />,
-            title: formatList([computer, folder].filter((part): part is string => Boolean(part))),
+            title: formatList([runsOn, folder].filter((part): part is string => Boolean(part))),
             value: (
               <>
-                {computer ? (
+                {runsOn ? (
                   <Place fixed icon={<ServerIcon />} mono>
-                    {computer}
+                    {runsOn}
                   </Place>
                 ) : null}
                 {folder ? (
@@ -178,10 +216,10 @@ function permissionOperation(
             ),
             // The label is the server icon when narrow; the computer does not repeat it.
             narrow:
-              computer && folder ? (
+              runsOn && folder ? (
                 <>
                   <Place fixed mono>
-                    {computer}
+                    {runsOn}
                   </Place>
                   <Place icon={<FolderIcon />} mono title={folder}>
                     {place(folder)}
