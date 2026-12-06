@@ -309,11 +309,13 @@ fn prepare_windows_runtime(
         // — see `supervisor_shutdown`), so a user who closed CLIO Desktop right
         // before this runs can still have it sitting on the directory this
         // function renames. The sweep (clean `stop`, then TerminateProcess and a
-        // wait on the handle) runs while the pack unpacks into staging.
+        // wait on the handle) runs while the pack unpacks into staging. It spares
+        // the agent home: an install over an existing one is an update, and an
+        // update keeps the person's relays open.
         let (unpacked, stopped) = std::thread::scope(|scope| {
             let stopping = scope.spawn(|| {
                 let started = Instant::now();
-                installer_runtime_stop::stop_and_log(resource_dir, "prepare-runtime");
+                installer_runtime_stop::stop_and_log(resource_dir, "prepare-runtime", true);
                 started.elapsed().as_secs_f64()
             });
             let unpacked = (|| {

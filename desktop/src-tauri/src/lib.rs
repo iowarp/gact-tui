@@ -505,7 +505,13 @@ pub fn run() {
             if code.is_none() {
                 api.prevent_exit();
             }
-            request_quit(app_handle);
+            // `AppHandle::restart` (plugin-process `relaunch()`, an update's
+            // relaunch) is a restart, not a quit: leave teardown to `Exit`
+            // below, which keeps relays open, instead of applying the
+            // remembered "close open relays" quit choice.
+            if code != Some(tauri::RESTART_EXIT_CODE) {
+                request_quit(app_handle);
+            }
         }
         tauri::RunEvent::Exit => {
             // The true last event Tauri will ever deliver: `run()` tears
@@ -624,15 +630,23 @@ pub fn remove_managed_storage_for_uninstall() -> Result<(), String> {
 ///
 /// Returns the typed outcome line the installer logs; `Err` means some
 /// managed process did not confirm its exit within the bounded wait.
+///
+/// `keep_agent_services` (`--keep-agent-services`, the upgrade path) spares
+/// processes running from the agent home: an update keeps the person's relays
+/// open, like a restart. The uninstall path omits it and stops everything.
 #[cfg(windows)]
-pub fn stop_managed_runtime_command(root: &std::path::Path) -> Result<String, String> {
+pub fn stop_managed_runtime_command(
+    root: &std::path::Path,
+    keep_agent_services: bool,
+) -> Result<String, String> {
     if !root.is_dir() {
         return Err(format!(
             "result=invalid_install_dir path={}",
             root.display()
         ));
     }
-    let survivors = installer_runtime_stop::stop_and_log(root, "stop-managed-runtime");
+    let survivors =
+        installer_runtime_stop::stop_and_log(root, "stop-managed-runtime", keep_agent_services);
     if survivors == 0 {
         Ok("result=stopped".to_string())
     } else {
@@ -877,11 +891,18 @@ fn quit_clio(app: tauri::AppHandle, close_relays: Option<bool>) {
 /// for however long teardown and the runtime's own exit sequencing take.
 #[tauri::command]
 fn restart_clio(app: tauri::AppHandle) {
+    restart_keeping_relays(app);
+}
+
+/// Relaunch CLIO: the owned services stop, the person's relays stay open, and no
+/// quit prompt or remembered quit choice applies. Every relaunch (a restart, an
+/// update, a moved app) is a restart rather than a quit, so the relaunched CLIO
+/// reattaches to the same relays and their operations without a fresh sign-in.
+pub(crate) fn restart_keeping_relays<R: tauri::Runtime>(app: tauri::AppHandle<R>) {
     if !claim_quit() {
         return;
     }
     thread::spawn(move || {
-        // A restart comes straight back; the person's relays stay open for it.
         shutdown_owned_services(&app, false);
         app.restart();
     });

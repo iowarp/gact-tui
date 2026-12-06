@@ -542,13 +542,15 @@ FunctionEnd
 ; failure is reported with its typed reason and is not fatal: the retrying
 ; directory swap in `runtime_pack.rs` / `installer_dir_swap.rs` is the
 ; correctness backstop for anything that outlives the sweep. A fresh install
-; has nothing to stop.
+; has nothing to stop. `--keep-agent-services` spares processes running from
+; the agent home under $INSTDIR\data: an update keeps the person's relay
+; servers and tunnels open, as a restart does. The uninstall path below omits it.
 !macro CLIO_STOP_MANAGED_RUNTIME
   ${If} ${FileExists} "$INSTDIR\clio-desktop.exe"
     DetailPrint "Stopping CLIO's managed runtime..."
     InitPluginsDir
     File "/oname=$PLUGINSDIR\clio-runtime-stop.exe" "${MAINBINARYSRCPATH}"
-    nsExec::ExecToStack /TIMEOUT=60000 '"$PLUGINSDIR\clio-runtime-stop.exe" --stop-managed-runtime "$INSTDIR"'
+    nsExec::ExecToStack /TIMEOUT=60000 '"$PLUGINSDIR\clio-runtime-stop.exe" --stop-managed-runtime "$INSTDIR" --keep-agent-services'
     Pop $0
     Pop $1
     !insertmacro CLIO_REPORT_RUNTIME_STOP
