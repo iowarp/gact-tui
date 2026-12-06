@@ -7,6 +7,8 @@
 
 use std::time::Duration;
 
+use crate::supervisor_types::{BackendHandle, BackendStatus};
+
 /// The per-site bound the relay plugin applies (`timeout_s`).
 const RELAY_TOOL_TIMEOUT_S: u64 = 15;
 /// The agent answers within the tool's bound plus its own 5 s margin; allow a little more.
@@ -85,19 +87,34 @@ pub struct RelayStatus {
     pub endpoints: u64,
 }
 
+/// The agent this desktop may drive: one it is attached to and ready. An agent started
+/// without a token (attached as `NoneRequired`, or answering open) is driven without the
+/// `Authorization` header, as the client lease does; one whose token this desktop cannot
+/// obtain is never `Ready`, so it is left alone.
+fn driven_url(handle: &BackendHandle) -> Option<&str> {
+    let url = handle.url.trim_end_matches('/');
+    (matches!(handle.status, BackendStatus::Ready) && !url.is_empty()).then_some(url)
+}
+
+fn authorized(request: ureq::Request, bearer_token: &str) -> ureq::Request {
+    if bearer_token.is_empty() {
+        request
+    } else {
+        request.set("Authorization", &format!("Bearer {bearer_token}"))
+    }
+}
+
 /// Read `GET /v1/relays/quit` quickly; `None` when the agent cannot say (an older
 /// agent, or one still starting), which hides the box.
-pub fn relay_status(base_url: &str, bearer_token: &str) -> Option<RelayStatus> {
-    if base_url.is_empty() || bearer_token.is_empty() {
-        return None;
-    }
-    let endpoint = format!("{}/v1/relays/quit", base_url.trim_end_matches('/'));
-    let text = ureq::AgentBuilder::new()
+pub fn relay_status(handle: &BackendHandle) -> Option<RelayStatus> {
+    let base_url = driven_url(handle)?;
+    let endpoint = format!("{base_url}/v1/relays/quit");
+    let request = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_millis(800))
         .timeout_read(Duration::from_millis(1500))
         .build()
-        .get(&endpoint)
-        .set("Authorization", &format!("Bearer {bearer_token}"))
+        .get(&endpoint);
+    let text = authorized(request, &handle.bearer_token)
         .call()
         .ok()?
         .into_string()
@@ -110,19 +127,19 @@ pub fn relay_status(base_url: &str, bearer_token: &str) -> Option<RelayStatus> {
 }
 
 /// Close the open relays through the agent at `base_url`; logs and never fails the quit.
-pub fn close_relays(base_url: &str, bearer_token: &str) {
-    if base_url.is_empty() || bearer_token.is_empty() {
+pub fn close_relays(handle: &BackendHandle) {
+    let Some(base_url) = driven_url(handle) else {
         log("relays on quit: skipped, no agent connection");
         return;
-    }
-    let endpoint = format!("{}/v1/relays/shutdown", base_url.trim_end_matches('/'));
+    };
+    let endpoint = format!("{base_url}/v1/relays/shutdown");
     let body = serde_json::json!({ "timeout_s": RELAY_TOOL_TIMEOUT_S }).to_string();
-    let response = ureq::AgentBuilder::new()
+    let request = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(2))
         .timeout_read(RELAY_READ_TIMEOUT)
         .build()
-        .post(&endpoint)
-        .set("Authorization", &format!("Bearer {bearer_token}"))
+        .post(&endpoint);
+    let response = authorized(request, &handle.bearer_token)
         .set("Content-Type", "application/json")
         .send_string(&body);
     match response {

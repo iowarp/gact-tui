@@ -7908,7 +7908,7 @@ msgstr ""
 msgid "Back to {label}"
 msgstr ""
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr ""
 
@@ -11025,6 +11025,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr ""
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Compute sites you added"
+msgstr ""
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -12941,6 +12945,7 @@ msgstr ""
 msgid "Couldn't open it in the browser."
 msgstr ""
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr ""
@@ -29979,6 +29984,10 @@ msgstr ""
 
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
+msgstr ""
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
 msgstr ""
 
 #: src/lib/model-facets.ts
