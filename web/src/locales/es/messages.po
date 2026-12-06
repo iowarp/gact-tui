@@ -7916,7 +7916,7 @@ msgstr "Volver a {backLabel}"
 msgid "Back to {label}"
 msgstr "Volver a {label}"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "Volver a: {title}"
 
@@ -11033,6 +11033,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Cómputo"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Compute sites you added"
+msgstr "Sitios de Cómputo que añadió"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -12949,6 +12953,7 @@ msgstr "No se pudieron cargar las solicitudes."
 msgid "Couldn't open it in the browser."
 msgstr "No se pudo abrir en el navegador."
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "No se pudo abrir la página"
@@ -29997,6 +30002,10 @@ msgstr "Relay no está instalado en {where}"
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
 msgstr "Las ubicaciones de relé de versiones anteriores no se convierten. Vuelve a añadir cada servidor remoto por su URL."
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
+msgstr "Las conexiones ssh de Relay a los sitios que añadió en su página de Cómputo y a sus hosts de salto, tal como los nombra su configuración de ssh. Los demás hosts privados siguen preguntando."
 
 #: src/lib/model-facets.ts
 msgid "Release"

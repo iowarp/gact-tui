@@ -93,17 +93,35 @@ export const NAMED_READ_SUBJECTS: Readonly<Record<string, string>> = {
   [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
 };
 
-/** A named read-rule subject's words; `undefined` for a path or pattern. */
+/** The network-rule subject the service expands to the hosts of the person's relay sites. */
+export const RELAY_SITES = ':relay_sites';
+
+/** Network-rule subjects the service names rather than matches as a host, in words. */
+export const NAMED_HOST_SUBJECTS: Readonly<Record<string, string>> = {
+  [RELAY_SITES]: t`Compute sites you added`,
+};
+
+/** A named subject's words (`kind` and `subject` of a rule or draft); `undefined` otherwise. */
+export function namedSubjectFor(kind: PolicyKind, subject: string): string | undefined {
+  if (kind === 'fs_read') return NAMED_READ_SUBJECTS[subject];
+  if (kind === 'domain') return NAMED_HOST_SUBJECTS[subject.trim().toLowerCase()];
+  return undefined;
+}
+
+/** A named rule subject's words; `undefined` for a path, host or pattern. */
 export function namedSubject(policy: PermissionPolicy): string | undefined {
-  return inferredKind(policy) === 'fs_read'
-    ? NAMED_READ_SUBJECTS[policy.path_pattern ?? '']
-    : undefined;
+  const kind = inferredKind(policy);
+  return namedSubjectFor(
+    kind,
+    (kind === 'domain' ? policy.host_pattern : policy.path_pattern) ?? '',
+  );
 }
 
 /** What the rule matches, as the row's mono title (words for a named subject). */
 export function ruleTarget(policy: PermissionPolicy): string {
   const kind = inferredKind(policy);
-  if (kind === 'domain' || kind === 'browser_host' || kind === 'browser_certificate') {
+  if (kind === 'domain') return namedSubject(policy) ?? (policy.host_pattern || '*');
+  if (kind === 'browser_host' || kind === 'browser_certificate') {
     return policy.host_pattern || '*';
   }
   if (isPathKind(kind)) return namedSubject(policy) ?? (policy.path_pattern || '*');
@@ -285,7 +303,7 @@ export function subjectFor(kind: PolicyKind) {
 
 /** A domain's `host:port` (`[::1]:8080` for IPv6) must name a port the service accepts. */
 export function hostPortError(kind: PolicyKind, subject: string): string | undefined {
-  if (kind !== 'domain') return undefined;
+  if (kind !== 'domain' || namedSubjectFor(kind, subject)) return undefined;
   const value = subject.trim();
   const at = value.lastIndexOf(':');
   if (at < 0) return undefined;

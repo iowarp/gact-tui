@@ -7916,7 +7916,7 @@ msgstr "{backLabel}に戻る"
 msgid "Back to {label}"
 msgstr "{label}に戻る"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "{title} に戻る"
 
@@ -11033,6 +11033,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "計算資源"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Compute sites you added"
+msgstr "追加した計算資源サイト"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -12949,6 +12953,7 @@ msgstr "リクエストを読み込めませんでした。"
 msgid "Couldn't open it in the browser."
 msgstr "ブラウザーで開けませんでした。"
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "ページを開けませんでした"
@@ -29997,6 +30002,10 @@ msgstr "{where} に Relay がインストールされていません"
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
 msgstr "以前のバージョンのリレー配置は変換されません。各リモートサーバーをURLで再度追加してください。"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
+msgstr "Relay が計算資源ページで追加したサイトとそのジャンプホストへ張る ssh 接続です（ssh 設定に記載されたとおり）。それ以外のプライベートホストは引き続き確認します。"
 
 #: src/lib/model-facets.ts
 msgid "Release"

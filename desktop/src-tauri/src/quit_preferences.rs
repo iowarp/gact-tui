@@ -81,7 +81,7 @@ pub async fn quit_preferences(app: AppHandle) -> QuitPrompt {
     let relays = tauri::async_runtime::spawn_blocking(move || {
         let state = app.try_state::<std::sync::Mutex<crate::supervisor::Supervisor>>()?;
         let handle = crate::supervisor_state::lock_recover(&state).snapshot();
-        crate::relay_lifecycle::relay_status(&handle.url, &handle.bearer_token)
+        crate::relay_lifecycle::relay_status(&handle)
     })
     .await
     .ok()
