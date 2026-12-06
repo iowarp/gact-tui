@@ -71,6 +71,10 @@ function update(id: string, patch: Partial<McpAppLiveEntry>): void {
   });
 }
 
+/** The order in which this page first learned of each App: a later App is a newer one. */
+const notedOrder = new Map<string, number>();
+let notedCount = 0;
+
 /** Add an App the page knows about; an existing entry keeps its placement. */
 export function noteMcpApp(
   target: McpAppTabTarget,
@@ -83,6 +87,7 @@ export function noteMcpApp(
     return existing;
   }
   const entry: McpAppLiveEntry = { ...target, placement, repository };
+  notedOrder.set(target.appInstanceId, ++notedCount);
   useMcpAppLiveSetStore.setState((state) => ({
     apps: { ...state.apps, [target.appInstanceId]: entry },
   }));
@@ -267,6 +272,23 @@ interface TranscriptApp extends McpAppTabTarget {
   messageIndex: number;
 }
 
+/**
+ * Whether the transcript's last App is newer than the conversation's live one. A
+ * transcript that no longer lists the live App is a stale or partial copy (a
+ * conversation reloading after its cache was dropped, a page loaded above), so
+ * only an App learned after the live one replaces it there.
+ */
+function supersedes(
+  apps: readonly TranscriptApp[],
+  latestKey: string,
+  previousId: string | undefined,
+): boolean {
+  if (!previousId) return true;
+  const previousIndex = apps.findIndex((app) => app.appInstanceId === previousId);
+  if (previousIndex >= 0) return previousIndex < apps.length - 1;
+  return (notedOrder.get(latestKey) ?? 0) > (notedOrder.get(previousId) ?? 0);
+}
+
 function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
   const apps: TranscriptApp[] = [];
   messages.forEach((message, messageIndex) => {
@@ -291,11 +313,18 @@ function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
  * Keep a conversation's part of the live set: every App in the transcript is
  * known, the latest is the live inline App, and when a newer App takes that
  * place the previous one is closed unless it is in a tab or a surface.
+ *
+ * Only a loaded transcript whose last App is newer moves the latest. A
+ * conversation coming back after its cache was dropped renders first with no
+ * messages and then with its stored copy; read as "the latest is gone", that
+ * closed the live App while its frame was still starting, so the view lost both
+ * its card and the tab it would have asked for.
  */
 export function useMcpAppLiveSet(
   sessionId: string | undefined,
   messages: readonly Message[],
   repository: LiveSetRepository | undefined,
+  loaded = true,
 ): void {
   const apps = useMemo(() => transcriptApps(messages), [messages]);
   const latestKey = apps.at(-1)?.appInstanceId;
@@ -304,15 +333,13 @@ export function useMcpAppLiveSet(
     if (!session) return;
     const sessionId = session;
     for (const app of apps) noteMcpApp(app, repository);
+    if (!loaded || !latestKey) return;
     const state = useMcpAppLiveSetStore.getState();
     const previousId = state.latest[sessionId];
-    if (previousId === latestKey) return;
-    useMcpAppLiveSetStore.setState((current) => {
-      const latest = { ...current.latest };
-      if (latestKey) latest[sessionId] = latestKey;
-      else delete latest[sessionId];
-      return { latest };
-    });
+    if (previousId === latestKey || !supersedes(apps, latestKey, previousId)) return;
+    useMcpAppLiveSetStore.setState((current) => ({
+      latest: { ...current.latest, [sessionId]: latestKey },
+    }));
     const previous = previousId ? state.apps[previousId] : undefined;
     if (previous?.placement === 'inline') closeOnServer(previous);
     // A view reopened from the previous latest card is that card's inline App too (MA5).
@@ -321,7 +348,7 @@ export function useMcpAppLiveSet(
         if (entry.card === previousId && entry.placement === 'inline') closeOnServer(entry);
       }
     }
-  }, [apps, latestKey, repository, session]);
+  }, [apps, latestKey, loaded, repository, session]);
 }
 
 /** What a card shows: the App's placement and whether it is its conversation's latest. */
