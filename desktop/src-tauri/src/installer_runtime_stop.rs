@@ -114,21 +114,43 @@ pub(crate) fn path_is_under_root(candidate: &str, root: &str) -> bool {
     }
 }
 
+/// The managed agent homes below an install root (`sidecar_setup::desktop_user_dir`
+/// under `prepare_managed_storage_root`'s `data`, current and legacy names).
+///
+/// A process still running from one of them when an update installs was
+/// started detached on purpose: the agent's own children die with the desktop's
+/// Job Object. Those are the person's relay servers and tunnels (an MCP
+/// environment under the agent cache), which an update keeps open, exactly as a
+/// restart does. The runtime the installer replaces lives in `bundled-runtime`,
+/// outside these homes, so sparing them never keeps that directory busy.
+pub(crate) fn agent_service_roots(root: &Path) -> Vec<String> {
+    let data = root.join("data");
+    ["clio-agent", "clio-user"]
+        .iter()
+        .map(|home| data.join(home).to_string_lossy().into_owned())
+        .collect()
+}
+
 /// Whether a process belongs in the stop sweep: a CLIO-managed name, an image
-/// under `root`, and never the sweeping process itself. The sweep runs inside
-/// `clio-desktop.exe --prepare-runtime` / `--stop-managed-runtime`, which is
-/// itself a managed name under the install root, so without the `own_pid`
-/// exclusion it terminates itself mid-install (exit 1, no report written).
+/// under `root` but not under any `spared` root, and never the sweeping process
+/// itself. The sweep runs inside `clio-desktop.exe --prepare-runtime` /
+/// `--stop-managed-runtime`, which is itself a managed name under the install
+/// root, so without the `own_pid` exclusion it terminates itself mid-install
+/// (exit 1, no report written).
 pub(crate) fn is_stop_target(
     pid: u32,
     name: &str,
     image_path: Option<&str>,
     root: &str,
+    spared: &[String],
     own_pid: u32,
 ) -> bool {
     pid != own_pid
         && is_managed_process_name(name)
-        && image_path.is_some_and(|path| path_is_under_root(path, root))
+        && image_path.is_some_and(|path| {
+            path_is_under_root(path, root)
+                && !spared.iter().any(|kept| path_is_under_root(path, kept))
+        })
 }
 
 /// Find every CLIO-managed process under `root`, ask a managed daemon
@@ -139,9 +161,20 @@ pub(crate) fn is_stop_target(
 /// skipped rather than treated as a hard failure — the directory-swap retry
 /// is what actually gates on the outcome, this is only the deterministic
 /// first line of defense that replaces the old fixed `Sleep 1500`.
+///
+/// `keep_agent_services` spares the [`agent_service_roots`] (an update or
+/// reinstall); an uninstall removes everything and passes `false`.
 #[cfg(windows)]
-pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
+pub(crate) fn stop_processes_under_root(
+    root: &Path,
+    keep_agent_services: bool,
+) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
+    let spared = if keep_agent_services {
+        agent_service_roots(root)
+    } else {
+        Vec::new()
+    };
     let own_pid = std::process::id();
     let snapshot = windows_process_snapshot();
     let matches: Vec<ProcessEntry> = snapshot
@@ -152,6 +185,7 @@ pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
                 &process.name,
                 windows_full_image_path(process.pid).as_deref(),
                 &root_str,
+                &spared,
                 own_pid,
             )
         })
@@ -194,9 +228,9 @@ pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
 ///
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
-pub(crate) fn stop_and_log(root: &Path, label: &str) -> usize {
+pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
     let mut survivors = 0;
-    for stopped in stop_processes_under_root(root) {
+    for stopped in stop_processes_under_root(root, keep_agent_services) {
         if stopped.exited {
             eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
         } else {
@@ -328,19 +362,34 @@ mod tests {
         let root = r"C:\Users\u\AppData\Local\CLIO Desktop";
         let exe = r"C:\Users\u\AppData\Local\CLIO Desktop\clio-desktop.exe";
         // The installer helper is clio-desktop.exe under the root: excluded.
-        assert!(!is_stop_target(42, "clio-desktop.exe", Some(exe), root, 42));
+        assert!(!is_stop_target(42, "clio-desktop.exe", Some(exe), root, &[], 42));
         // Another clio-desktop.exe under the root (the running app) is a target.
-        assert!(is_stop_target(7, "clio-desktop.exe", Some(exe), root, 42));
+        assert!(is_stop_target(7, "clio-desktop.exe", Some(exe), root, &[], 42));
         // Outside the root, an unmanaged name, or an unreadable image: not targets.
         assert!(!is_stop_target(
             7,
             "clio-desktop.exe",
             Some(r"D:\other\clio-desktop.exe"),
             root,
+            &[],
             42
         ));
-        assert!(!is_stop_target(7, "notepad.exe", Some(exe), root, 42));
-        assert!(!is_stop_target(7, "clio-desktop.exe", None, root, 42));
+        assert!(!is_stop_target(7, "notepad.exe", Some(exe), root, &[], 42));
+        assert!(!is_stop_target(7, "clio-desktop.exe", None, root, &[], 42));
+    }
+
+    #[test]
+    fn an_update_sweep_spares_the_agent_home_but_not_the_runtime() {
+        let root = r"D:\CLIO";
+        let spared = agent_service_roots(Path::new(root));
+        let relay = r"D:\CLIO\data\clio-agent\cache\mcp-project-envs\server-1\Scripts\python.exe";
+        let legacy = r"D:\CLIO\data\clio-user\cache\mcp-project-envs\server-1\Scripts\python.exe";
+        let runtime = r"D:\CLIO\data\bundled-runtime\gact-runtime\python\python.exe";
+        assert!(!is_stop_target(7, "python.exe", Some(relay), root, &spared, 42));
+        assert!(!is_stop_target(7, "python.exe", Some(legacy), root, &spared, 42));
+        assert!(is_stop_target(7, "python.exe", Some(runtime), root, &spared, 42));
+        // An uninstall spares nothing.
+        assert!(is_stop_target(7, "python.exe", Some(relay), root, &[], 42));
     }
 
     #[test]

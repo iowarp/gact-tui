@@ -10,7 +10,11 @@ fn main() {
                 println!("result=missing_install_dir");
                 std::process::exit(64);
             };
-            match clio_desktop_lib::stop_managed_runtime_command(std::path::Path::new(root)) {
+            let keep_agent_services = args.iter().any(|arg| arg == "--keep-agent-services");
+            match clio_desktop_lib::stop_managed_runtime_command(
+                std::path::Path::new(root),
+                keep_agent_services,
+            ) {
                 Ok(outcome) => println!("{outcome}"),
                 Err(outcome) => {
                     println!("{outcome}");
