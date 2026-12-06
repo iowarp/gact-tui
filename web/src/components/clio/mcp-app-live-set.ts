@@ -195,15 +195,10 @@ export function claimRestoredMcpAppTab(target: McpAppTabTarget): void {
   if (entry.placement === 'inline') update(target.appInstanceId, { placement: 'tab' });
 }
 
-/**
- * A frame found the record already in its tab (the descriptor says `fullscreen`):
- * the App moves to its tab, which opens when this page has none yet.
- */
+/** A frame found the record already in its tab (the descriptor says `fullscreen`). */
 export function adoptMcpAppTab(appInstanceId: string): void {
   const entry = useMcpAppLiveSetStore.getState().apps[appInstanceId];
-  if (!entry || entry.placement !== 'inline') return;
-  update(appInstanceId, { placement: 'tab' });
-  requestTab(entry);
+  if (entry && entry.placement === 'inline') update(appInstanceId, { placement: 'tab' });
 }
 
 /** The session event CLIO publishes when it closes an App itself (reaped server, cleanup). */
