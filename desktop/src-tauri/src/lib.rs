@@ -773,7 +773,7 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     if close_relays {
         if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
             let handle = supervisor_state::lock_recover(&state).snapshot();
-            relay_lifecycle::close_relays(&handle.url, &handle.bearer_token);
+            relay_lifecycle::close_relays(&handle);
         }
         if let Some(window) = app.get_webview_window("main") {
             let _ = window.hide();

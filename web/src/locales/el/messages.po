@@ -7916,7 +7916,7 @@ msgstr "Επιστροφή σε {backLabel}"
 msgid "Back to {label}"
 msgstr "Πίσω σε {label}"
 
-#: src/components/clio/a2ui-dialog.tsx
+#: src/components/clio/dialog-return-chip.tsx
 msgid "Back to {title}"
 msgstr "Επιστροφή: {title}"
 
@@ -11033,6 +11033,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Υπολογιστές"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Compute sites you added"
+msgstr "Τοποθεσίες Υπολογιστών που προσθέσατε"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -12949,6 +12953,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των αιτημάτων
 msgid "Couldn't open it in the browser."
 msgstr "Δεν ήταν δυνατό το άνοιγμα στο πρόγραμμα περιήγησης."
 
+#: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας"
@@ -29997,6 +30002,10 @@ msgstr "Το Relay δεν είναι εγκατεστημένο στο {where}"
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
 msgstr "Οι τοποθετήσεις αναμετάδοσης από παλαιότερες εκδόσεις δεν μετατρέπονται. Προσθέστε ξανά κάθε απομακρυσμένο διακομιστή μέσω του URL του."
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
+msgstr "Οι συνδέσεις ssh του Relay προς τις τοποθεσίες που προσθέσατε στη σελίδα Υπολογιστές και προς τους ενδιάμεσους κεντρικούς υπολογιστές τους, όπως τους ορίζουν οι ρυθμίσεις ssh. Οι άλλοι ιδιωτικοί κεντρικοί υπολογιστές εξακολουθούν να ζητούν άδεια."
 
 #: src/lib/model-facets.ts
 msgid "Release"

@@ -8,6 +8,7 @@ import {
   GlobeIcon,
   KeyRoundIcon,
   NotebookPenIcon,
+  ServerIcon,
   ShieldCheckIcon,
   ShieldIcon,
   WebhookIcon,
@@ -30,6 +31,7 @@ import {
   isPathKind,
   kindLabels,
   NAMED_READ_SUBJECTS,
+  namedSubjectFor,
   READ_ACTIONS,
   STORED_SECRETS,
   subjectFor,
@@ -154,6 +156,7 @@ export function AccessRuleDialog({
   const domain = draft.kind === 'domain';
   const read = draft.kind === 'fs_read';
   const named = read && draft.subject in NAMED_READ_SUBJECTS;
+  const namedHost = domain ? namedSubjectFor(draft.kind, draft.subject) : undefined;
   const shippedNote = shipped ? (
     <>
       {t`Shipped with ${ph({ agent: vocab.agent })}`}
@@ -270,7 +273,22 @@ export function AccessRuleDialog({
             />
           </SettingsRow>
         ) : null}
-        {named ? null : (
+        {namedHost ? (
+          <SettingsRow
+            info={t`Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask.`}
+            note={shippedNote}
+            title={subject.label}
+          >
+            {/* A long translation wraps inside the row instead of running past it. */}
+            <span
+              className="flex min-h-[1.875rem] min-w-0 items-center gap-2 text-menu whitespace-normal"
+              data-slot="settings-value"
+            >
+              <ServerIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+              <span className="min-w-0 text-pretty break-words">{namedHost}</span>
+            </span>
+          </SettingsRow>
+        ) : named ? null : (
           <SettingsRow
             info={
               domain
