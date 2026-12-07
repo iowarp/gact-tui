@@ -23,7 +23,12 @@ import { COMPOSER_ATTACHMENT_MAX_BYTES } from '@/lib/composer-paste';
 import { formatBytes } from '@/lib/format';
 import { compactModelName, type ClioModelOption } from '@/lib/model-options';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
-import { composerFailureReason, humanFailureText, storeRefusal } from './composer-failure';
+import {
+  composerFailureReason,
+  humanFailureText,
+  storeRefusal,
+  unreadableReply,
+} from './composer-failure';
 import { ComposerStoreRefusal } from './composer-store-refusal';
 import { ClioComposerAttachments, type ResourceUploadFailure } from './composer-attachments';
 import { ClioComposerQueue } from './composer-queue';
@@ -541,9 +546,11 @@ export function ClioComposer({
               toast.error(
                 failedFile
                   ? t`${failedFile} could not be uploaded`
-                  : state === 'running'
-                    ? t`Message was not accepted`
-                    : t`Message was not sent`,
+                  : unreadableReply(error)
+                    ? t`Message may have been sent`
+                    : state === 'running'
+                      ? t`Message was not accepted`
+                      : t`Message was not sent`,
                 {
                   description: t`${reason} Your message is still here.`,
                   action: { label: t`Retry`, onClick: () => retrySend(retryDelivery) },

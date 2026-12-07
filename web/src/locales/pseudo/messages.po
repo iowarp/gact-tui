@@ -22291,6 +22291,10 @@ msgstr ""
 msgid "Message from {script}"
 msgstr ""
 
+#: src/components/clio/composer.tsx
+msgid "Message may have been sent"
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Message rail preview"
 msgstr ""
@@ -28769,6 +28773,14 @@ msgstr ""
 
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message changed elsewhere"
+msgstr ""
+
+#: src/components/clio/composer-queue.tsx
+msgid "Queued message may have been deleted"
+msgstr ""
+
+#: src/components/clio/composer-queue.tsx
+msgid "Queued message may have been sent"
 msgstr ""
 
 #: src/components/clio/composer-queue.tsx
@@ -38882,6 +38894,10 @@ msgstr ""
 
 #: src/lib/mcp-preparation.ts
 msgid "The server’s software could not be installed."
+msgstr ""
+
+#: src/components/clio/composer-failure.ts
+msgid "The service answered, but its reply could not be read."
 msgstr ""
 
 #: src/components/clio/session-history-confirm-dialog.tsx

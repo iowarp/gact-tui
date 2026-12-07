@@ -4,7 +4,7 @@ import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifi
 import { ChevronDownIcon, ChevronUpIcon } from 'lucide-react';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { toast } from 'sonner';
-import { composerFailureReason } from './composer-failure';
+import { composerFailureReason, unreadableReply } from './composer-failure';
 import { Sortable } from '@/components/reui/sortable';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -155,11 +155,17 @@ export function ClioComposerQueue({
     }
   };
 
-  const runAction = async (action: () => Promise<void>, label: string) => {
+  const runAction = async (
+    action: () => Promise<void>,
+    label: string,
+    unconfirmedLabel: string,
+  ) => {
     try {
       await action();
     } catch (error) {
-      toast.error(label, { description: composerFailureReason(error, t`The service refused it.`) });
+      toast.error(unreadableReply(error) ? unconfirmedLabel : label, {
+        description: composerFailureReason(error, t`The service refused it.`),
+      });
     }
   };
 
@@ -257,7 +263,11 @@ export function ClioComposerQueue({
                     message={message}
                     onCancelEdit={() => setEditing(undefined)}
                     onDelete={() =>
-                      void runAction(() => onDelete(message), t`Queued message was not deleted`)
+                      void runAction(
+                        () => onDelete(message),
+                        t`Queued message was not deleted`,
+                        t`Queued message may have been deleted`,
+                      )
                     }
                     onEditChange={(text) => setEditing({ id: message.id, text })}
                     onOpenResource={onOpenResource}
@@ -265,6 +275,7 @@ export function ClioComposerQueue({
                       void runAction(
                         () => onPromote(message, promoteDelivery),
                         t`Queued message was not sent`,
+                        t`Queued message may have been sent`,
                       )
                     }
                     onSaveEdit={(text) => void saveEdit(message, text)}
