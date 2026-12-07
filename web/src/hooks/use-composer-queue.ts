@@ -61,7 +61,8 @@ export function useComposerQueue({
   const deleteQueuedMessage = useMutation({
     mutationFn: (message: QueuedMessage) =>
       repository.deleteQueuedMessage(sessionId, message.id, message.revision),
-    onSuccess: invalidateQueue,
+    // A reply that could not be read may follow a delete that happened: re-read either way.
+    onSettled: invalidateQueue,
   });
 
   const promoteQueuedMessage = useMutation({
@@ -75,7 +76,8 @@ export function useComposerQueue({
       if (delivery === 'start') await reconcileTurnMode(message.behavior);
       return repository.promoteQueuedMessage(sessionId, message.id, message.revision, delivery);
     },
-    onSuccess: () =>
+    // Re-read on failure too: a reply that could not be read may follow a delivered message.
+    onSettled: () =>
       invalidateQueriesInBackground(queryClient, [
         queueKey,
         queryKeys.pendingSteers(settings.endpoint, sessionId),

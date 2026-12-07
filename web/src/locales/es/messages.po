@@ -22308,6 +22308,10 @@ msgstr "Borrador del mensaje"
 msgid "Message from {script}"
 msgstr "Mensaje de {script}"
 
+#: src/components/clio/composer.tsx
+msgid "Message may have been sent"
+msgstr "Es posible que el mensaje se haya enviado"
+
 #: src/widget-gallery-demos.ts
 msgid "Message rail preview"
 msgstr "Vista previa del carril de mensajes"
@@ -28787,6 +28791,14 @@ msgstr "En cola para el agente"
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message changed elsewhere"
 msgstr "El mensaje en cola cambió en otro lugar"
+
+#: src/components/clio/composer-queue.tsx
+msgid "Queued message may have been deleted"
+msgstr "Es posible que el mensaje en cola se haya eliminado"
+
+#: src/components/clio/composer-queue.tsx
+msgid "Queued message may have been sent"
+msgstr "Es posible que el mensaje en cola se haya enviado"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message was not deleted"
@@ -38901,6 +38913,10 @@ msgstr "El servidor dejó de responder mientras se iniciaba."
 #: src/lib/mcp-preparation.ts
 msgid "The server’s software could not be installed."
 msgstr "No se pudo instalar el software del servidor."
+
+#: src/components/clio/composer-failure.ts
+msgid "The service answered, but its reply could not be read."
+msgstr "El servicio respondi?, pero no se pudo leer su respuesta."
 
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "The service appends a checkpoint; earlier messages stay in the transcript. Export the session first if you need a portable copy of every message."

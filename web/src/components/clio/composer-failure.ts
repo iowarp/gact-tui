@@ -19,9 +19,20 @@ export function composerFailureReason(error: unknown, fallback: string): string 
     if (error.code === 'agent_unavailable') return t`This conversation’s agent isn’t installed.`;
     if (error.status && error.status >= 500) return t`The service hit an error.`;
   }
+  if (unreadableReply(error)) return t`The service answered, but its reply could not be read.`;
   const message =
     error instanceof Error ? error.message.trim() : typeof error === 'string' ? error.trim() : '';
   return humanFailureText(message) ?? fallback;
+}
+
+/**
+ * The service answered with success but this client could not decode the reply.
+ * Transports decode only a reply that arrived with an accepted status, so the
+ * request may well have taken effect: it must never be reported as refused. The
+ * schema error is matched by name, since `@clio/core` may resolve its own zod copy.
+ */
+export function unreadableReply(error: unknown): boolean {
+  return error instanceof SyntaxError || (error instanceof Error && error.name === 'ZodError');
 }
 
 /** `text` when it reads as a short sentence for people; otherwise `undefined`. */

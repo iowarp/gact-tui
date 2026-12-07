@@ -1,4 +1,4 @@
-import { TransportError } from '@clio/core/v3';
+import { queuedMessagePromotionSchema, TransportError } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PromptInputProvider } from '@/components/ai-elements/prompt-input';
 import { LiveConnection } from '@/test/live-connection';
 import { ClioComposer, type ClioComposerProps } from './composer';
-import { composerFailureReason, storeRefusal } from './composer-failure';
+import { composerFailureReason, storeRefusal, unreadableReply } from './composer-failure';
 
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({ workspaceReferences: async () => [] }),
@@ -38,6 +38,23 @@ function show(onSubmit: ClioComposerProps['onSubmit']) {
     </QueryClientProvider>,
   );
 }
+
+describe('a send whose reply arrived but could not be read', () => {
+  it('says the reply could not be read instead of calling the message refused', () => {
+    const decoded = queuedMessagePromotionSchema.safeParse({
+      queued_message_id: 'q1',
+      acceptance: { message_id: 'm1', delivery: 'steer', state: 'pending_steer' },
+    });
+    expect(decoded.success).toBe(false);
+    const error = decoded.error;
+    expect(unreadableReply(error)).toBe(true);
+    expect(composerFailureReason(error, 'The service refused it.')).toBe(
+      'The service answered, but its reply could not be read.',
+    );
+    expect(unreadableReply(new SyntaxError('Unexpected token'))).toBe(true);
+    expect(unreadableReply(refusal())).toBe(false);
+  });
+});
 
 describe('a message the conversation store refused (MC-F3)', () => {
   it('reads the typed refusal as the service wrote it, and nothing else as one', () => {
