@@ -46,6 +46,7 @@ export const jsdomTsTests = [
   'src/lib/github-releases.test.ts',
   'src/lib/installer-infrastructure.test.ts',
   'src/lib/legacy-credential-storage.test.ts',
+  'src/lib/open-link.test.ts',
   'src/lib/presentation-overrides.test.ts',
   'src/lib/route-chunks.test.ts',
   'src/lib/selection-actions.test.ts',
