@@ -102,7 +102,11 @@ test('branches from a message with a composer, keeps its parent link, and reopen
     })
     .toContain('Independent branch follow-up');
   const after = await page.request.get(`${fixtureEndpoint}/v1/sessions/sess_flat_ndp/messages`);
-  await expect(page.getByText('Read the station evidence table', { exact: true })).toHaveCount(0);
+  // The parent's pending read ask is titled by its operation in the person's language.
+  const parentAsk = page
+    .locator('[data-slot="pending-interaction-title"]')
+    .getByText('Read file', { exact: true });
+  await expect(parentAsk).toHaveCount(0);
   await expect(
     page.getByText('Which evidence view should remain primary?', { exact: true }),
   ).toHaveCount(0);
@@ -114,11 +118,7 @@ test('branches from a message with a composer, keeps its parent link, and reopen
     .click();
   await expect(page).toHaveURL(/sessions\/sess_flat_ndp$/);
   const branchLink = page.getByRole('link').filter({ hasText: branch.title }).first();
-  await expect(
-    page
-      .locator('[data-slot="pending-interaction-title"]')
-      .getByText('Read the station evidence table', { exact: true }),
-  ).toBeVisible();
+  await expect(parentAsk).toBeVisible();
   await expect(branchLink).toBeVisible();
   await branchLink.click();
   await expect(composer).toBeVisible();
