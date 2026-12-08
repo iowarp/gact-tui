@@ -30,6 +30,7 @@ import {
   dispatchMcpAppShownFrame,
 } from '@/components/clio/mcp-app-live-set';
 import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
+import { dispatchMcpAppServiceClosedFrame } from '@/components/clio/mcp-app-link';
 import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
 import {
   dispatchA2uiVisualRequestFrame,
@@ -266,6 +267,7 @@ export function useSessionLiveStream({
             dispatchFileViewLookFrame(frame);
             dispatchA2uiVisualRequestFrame(frame);
             dispatchMcpAppClosedFrame(frame);
+            dispatchMcpAppServiceClosedFrame(frame);
             dispatchMcpAppShownFrame(frame);
             dispatchPluginTabFrame(frame, sessionId);
             dispatchServerSurfaceRefusalFrame(frame, sessionId);

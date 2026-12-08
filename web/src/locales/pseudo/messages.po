@@ -39419,6 +39419,18 @@ msgstr ""
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr ""
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr ""
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr ""
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr ""
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr ""

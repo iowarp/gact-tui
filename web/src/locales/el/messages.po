@@ -39437,6 +39437,18 @@ msgstr "Η προβολή ανέφερε τιμή ({key}) που δεν χωρά
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "Η υπηρεσία της προβολής σταμάτησε. Ό,τι δείχνει δεν αλλάζει πια."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "Η σύνδεση με την υπηρεσία της προβολής διακόπηκε. Ό,τι δείχνει είναι παλιό μέχρι να συνδεθεί ξανά."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "Η σύνδεση με την υπηρεσία της προβολής είναι εκτός λειτουργίας. Ό,τι δείχνει είναι παλιό."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr "Η υπηρεσία της προβολής δεν απάντησε ξανά. Φορτώστε ξανά την προβολή για να δοκιμάσετε άλλη μία φορά."
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "Ο πίνακας VTP {name} έχει μη έγκυρους αριθμούς."

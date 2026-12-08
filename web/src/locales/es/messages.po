@@ -39437,6 +39437,18 @@ msgstr "La vista indicó un valor de {key} que una selección compartida no pued
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "El servicio de la vista se detuvo. Lo que muestra ya no cambia."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "El enlace con el servicio de la vista se cortó. Lo que muestra está desactualizado hasta que vuelva a conectarse."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "El enlace con el servicio de la vista está caído. Lo que muestra está desactualizado."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr "El servicio de la vista no volvió a responder. Recarga la vista para intentarlo de nuevo."
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "La matriz VTP {name} tiene números no válidos."

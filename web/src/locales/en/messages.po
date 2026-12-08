@@ -39436,6 +39436,18 @@ msgstr "The view reported a {key} that a shared selection cannot hold."
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "The view's service stopped. What it shows no longer changes."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "The link to the view's service dropped. What it shows is stale until it joins again."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "The link to the view's service is down. What it shows is stale."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr "The view's service did not answer again. Reload the view to try once more."
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "The VTP {name} array has invalid numbers."
