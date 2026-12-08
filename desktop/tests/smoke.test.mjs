@@ -139,7 +139,7 @@ test('desktop close, reopen, and quit lifecycle route through one guarded reques
   // behind claim_quit(), not on a spawned thread, or it may never finish.
   assert.match(
     exitArm,
-    /if claim_quit\(\)\s*\{[\s\S]*shutdown_owned_services\(app_handle\)/,
+    /if claim_quit\(\)\s*\{[\s\S]*shutdown_owned_services\(app_handle(?:,\s*\w+)?\)/,
     'RunEvent::Exit must run shutdown_owned_services synchronously behind claim_quit()',
   );
   assert.doesNotMatch(
@@ -317,7 +317,7 @@ test('bundled installer stops only its managed process tree before replacement o
   );
   assert.match(
     stopMacro,
-    /nsExec::ExecToStack \/TIMEOUT=\d+ '"\$PLUGINSDIR\\clio-runtime-stop\.exe" --stop-managed-runtime "\$INSTDIR"'/,
+    /nsExec::ExecToStack \/TIMEOUT=\d+ '"\$PLUGINSDIR\\clio-runtime-stop\.exe" --stop-managed-runtime "\$INSTDIR"(?: --keep-agent-services)?'/,
   );
   assert.doesNotMatch(stopMacro, /\$INSTDIR\\clio-desktop\.exe" --stop-managed-runtime/);
   assert.match(stopMacro, /CLIO_REPORT_RUNTIME_STOP/);

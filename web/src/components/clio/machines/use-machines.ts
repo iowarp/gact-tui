@@ -88,6 +88,7 @@ export function useMachines() {
     machines,
     current: machines[0]!,
     attentionTotal,
+    stream,
     streamError,
   };
 }

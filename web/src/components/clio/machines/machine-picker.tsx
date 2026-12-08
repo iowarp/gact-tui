@@ -18,16 +18,14 @@ import { t } from '@lingui/core/macro';
  * conversations on other machines need the person. It opens the machines menu.
  */
 export function MachinePicker() {
-  const { current, attentionTotal, streamError } = useMachines();
+  const { current, attentionTotal, stream, streamError } = useMachines();
   const menu = useMachinesMenuState(settingsWindowOpen);
   const { state: sidebarState, isMobile } = useSidebar();
   const collapsed = sidebarState === 'collapsed' && !isMobile;
   const [badgeHovered, setBadgeHovered] = useState(false);
   const { where, agent, local } = current.identity;
   const KindIcon = local ? LaptopIcon : ServerIcon;
-  const statusLine = streamError
-    ? t`${current.status.word}: ${streamError}`
-    : current.status.word;
+  const statusLine = streamError ? t`${current.status.word}: ${streamError}` : current.status.word;
   return (
     <MachinesPopover
       align="start"
@@ -48,10 +46,9 @@ export function MachinePicker() {
             aria-label={pickerName(current)}
             className={cn(
               'group/picker relative flex h-9 min-w-0 items-center gap-2 rounded-md border border-input bg-input/30 px-2.5 text-left text-ui outline-none transition-[border-color,box-shadow] hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
-              collapsed
-                ? 'mx-auto size-8 justify-center gap-0 px-0'
-                : 'mx-2 mt-2.5 mb-0.5',
+              collapsed ? 'mx-auto size-8 justify-center gap-0 px-0' : 'mx-2 mt-2.5 mb-0.5',
             )}
+            data-connection-state={stream}
             data-slot="machine-picker"
             type="button"
           >
@@ -82,7 +79,10 @@ export function MachinePicker() {
                     </span>
                   </NamedTooltip>
                 ) : null}
-                <ChevronDownIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+                <ChevronDownIcon
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-muted-foreground"
+                />
               </>
             )}
             <HeldKeyBadge id="app-menu" />
