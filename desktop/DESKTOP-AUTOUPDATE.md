@@ -223,10 +223,12 @@ the runtime installs after first launch) and
 `allow-unsigned-executable-memory` (cffi and ctypes callbacks). Only
 the clio-core daemon, which its parent starts with `DYLD_*` variables, also
 gets `allow-dyld-environment-variables`
-(`entitlements/runtime-dyld.entitlements`). Its executable name is the first
-line of `src-tauri/clio-core-daemon-executables.txt`, which the desktop's
-process rules read too; `MACOS_DYLD_EXECUTABLES` overrides the list, and signing
-fails if a named executable is missing from the runtime. `allow-jit` is deliberately absent; add it only
+(`entitlements/runtime-dyld.entitlements`). Its executable names are listed in
+`src-tauri/clio-core-daemon-executables.txt`, newest first, which the desktop's
+process rules read too. The signer applies the entitlement to whichever listed
+name the runtime ships, so a runtime built before a rename still signs, and
+fails if none is present. `MACOS_DYLD_EXECUTABLES` overrides the list, and then
+signing fails if any named executable is missing. `allow-jit` is deliberately absent; add it only
 with a package that needs it. Do not enable the app sandbox.
 
 Repository secrets (Settings → Secrets and variables → Actions):

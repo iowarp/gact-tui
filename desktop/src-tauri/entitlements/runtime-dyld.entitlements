@@ -6,7 +6,7 @@
   their libraries (the clio-core daemon). The hardened runtime strips
   DYLD_* variables from every other process. Applied by
   desktop/scripts/macos-sign-runtime.sh to the executables named in
-  MACOS_DYLD_EXECUTABLES (default: the first name in
+  MACOS_DYLD_EXECUTABLES (default: any name listed in
   desktop/src-tauri/clio-core-daemon-executables.txt).
 -->
 <plist version="1.0">
