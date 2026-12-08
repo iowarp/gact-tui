@@ -245,14 +245,21 @@ export function ClioDialog({
           detail: openFailure || undefined,
         }
       : props.status;
-  // Aside, the dialog is off screen but still open: its ask stays pending.
-  const shown = open && !aside;
+  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
+  const [closing, setClosing] = useState(false);
+  const closingRef = useRef(false);
+  const sentCloseRef = useRef<unknown>(undefined);
+  const setOpen = props.setOpen;
+  // Aside or closing, the dialog is off screen; aside keeps its ask pending, closing waits on onClose.
+  const shown = open && !aside && !closing;
   // A plugin page's asks (a Test's connection to a private host) answer here, above the modal.
   const asks = useA2uiPageAsks(shown);
-  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
+  useEffect(() => {
+    if (!open && !closing) sentCloseRef.current = undefined;
+  }, [open, closing]);
   const press = useCallback(
     (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
-      if (!action) return;
+      if (!action || closingRef.current) return;
       setBusy(which);
       void fireRawAction(context, action).finally(() =>
         setBusy((current) => (current === which ? undefined : current)),
@@ -261,9 +268,19 @@ export function ClioDialog({
     [context],
   );
   const close = useCallback(() => {
-    props.setOpen?.(false);
-    if (raw.onClose) void fireRawAction(context, raw.onClose);
-  }, [context, props, raw.onClose]);
+    if (!open || closingRef.current || busy === 'cancel') return;
+    if (raw.onClose && sentCloseRef.current === raw.onClose) return;
+    setOpen?.(false);
+    const action = raw.onClose;
+    if (!action) return;
+    closingRef.current = true;
+    sentCloseRef.current = action;
+    setClosing(true);
+    void fireRawAction(context, action).finally(() => {
+      closingRef.current = false;
+      setClosing(false);
+    });
+  }, [busy, context, open, raw.onClose, setOpen]);
 
   const tabs = props.tabs;
   const [localTab, setLocalTab] = useState<string>();
@@ -393,7 +410,7 @@ export function ClioDialog({
         secondary={
           backAction && props.cancel ? (
             <Button
-              disabled={busy === 'cancel'}
+              disabled={busy === 'cancel' || closing}
               onClick={() => press('cancel', backAction)}
               type="button"
               variant="ghost"
