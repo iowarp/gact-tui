@@ -27,7 +27,11 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.resolveConnection.mockResolvedValue({ endpoint: 'http://127.0.0.1:8788' });
   mocks.repository.capabilities.mockResolvedValue({ gact_versions: ['0.3'] });
-  mocks.repository.serviceHealth.mockResolvedValue({ healthy: true, overall_status: 'healthy' });
+  mocks.repository.serviceHealth.mockResolvedValue({
+    healthy: true,
+    overall_status: 'healthy',
+    integrations: [],
+  });
 });
 
 afterEach(cleanup);

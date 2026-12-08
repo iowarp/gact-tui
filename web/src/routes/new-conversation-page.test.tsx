@@ -55,6 +55,34 @@ vi.mock('sonner', () => ({ toast: { dismiss: vi.fn(), error: mocks.error } }));
 vi.mock('@/providers/connection-provider', () => ({
   useConnectionSettings: () => ({ settings: { endpoint: 'http://clio.test' } }),
 }));
+vi.mock('@/components/clio/machines/use-machines', async (importOriginal) => {
+  const machine = {
+    connection: { endpoint: 'http://clio.test' },
+    identity: {
+      endpoint: 'http://clio.test',
+      where: 'This computer',
+      agent: 'CLIO',
+      address: 'clio.test',
+      initials: 'Th',
+      local: true,
+    },
+    status: { word: 'Connected', tone: 'success' },
+    rowStatus: { word: 'Connected', tone: 'success' },
+    current: true,
+    attention: 0,
+  };
+  return {
+    ...(await importOriginal<typeof import('@/components/clio/machines/use-machines')>()),
+    useMachines: () => ({
+      machines: [machine],
+      current: machine,
+      attentionTotal: 0,
+      stream: 'live',
+      streamError: undefined,
+    }),
+    useSwitchToMachine: () => vi.fn(),
+  };
+});
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({
     capabilities: async () => ({ capabilities: { x_clio_agent_plugins: true } }),

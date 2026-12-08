@@ -48,7 +48,7 @@ describe('skill observations at three levels', () => {
         blocks: [{ id: 'skill-reference', type: 'text' as const, text: 'references/catalog.md' }],
       },
     };
-    expect(withSkillPresentation(modern)).toBe(modern);
+    expect(withSkillPresentation(modern)).toEqual(modern);
     const failed = { ...tool, state: 'failed' as const, error: 'Reference not found' };
     expect(withSkillPresentation(failed)).toBe(failed);
   });

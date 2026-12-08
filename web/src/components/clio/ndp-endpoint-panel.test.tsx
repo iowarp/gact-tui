@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
+import { TooltipProvider } from '@/components/ui/tooltip';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { NDPEndpointPanel } from './ndp-endpoint-panel';
 
@@ -90,7 +91,9 @@ function show() {
       <QueryClientProvider
         client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}
       >
-        <NDPEndpointPanel workspaceId="ws" signedIn onBack={vi.fn()} />
+        <TooltipProvider>
+          <NDPEndpointPanel workspaceId="ws" signedIn onBack={vi.fn()} />
+        </TooltipProvider>
       </QueryClientProvider>
     </MemoryRouter>,
   );
