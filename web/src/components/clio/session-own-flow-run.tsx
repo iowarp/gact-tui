@@ -2,6 +2,7 @@ import { sessionOwnFlow } from '@clio/core/v3';
 import { useMessageAssignment } from '@/hooks/use-flow-run';
 import { useLiveStore } from '@/store/live-store';
 import { FlowRunCard } from './flow-run-card';
+import { flowLabel } from './flow-tool-presentation';
 
 /**
  * Under a person's message in a session whose own work is a flow (a script's
@@ -37,7 +38,7 @@ function OwnFlowRun({
       <FlowRunCard
         flow={{
           flow: flow.id,
-          label: flow.id,
+          label: flowLabel(flow.id),
           handle: assignment.data,
           args: { options: flow.options },
         }}

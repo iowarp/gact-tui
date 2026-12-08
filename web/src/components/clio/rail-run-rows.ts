@@ -4,7 +4,7 @@ import { conciseReason, type RunRow } from '@/routes/runs-rows';
 import { flowLabel } from './flow-tool-presentation';
 import { runGroup, type RunGroup } from './run-presentation';
 import { taskActivity, type TaskActivity } from './task-activity';
-import { hasRecordedFlowRun, taskFlow } from './task-flow-state';
+import { taskFlow } from './task-flow-state';
 import { ph, t } from '@lingui/core/macro';
 
 /** One run of this conversation: the shared run row plus the records its actions need. */
@@ -70,7 +70,7 @@ export function railRuns(
         workspaceLabelFields: { name: '', qualifiers: [] },
         updatedAt: task?.updated_at ?? task?.created_at ?? '',
         elapsedMs: child?.duration_ms,
-        flowHandle: hasRecordedFlowRun(task) ? entry.key : undefined,
+        flowHandle: flow && flow.status !== 'not_run' ? entry.key : undefined,
       },
     };
   });

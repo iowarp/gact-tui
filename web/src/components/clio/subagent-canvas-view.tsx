@@ -1,12 +1,15 @@
 import type { Artifact, SubagentRun } from '@clio/core/v3';
-import { ArrowUpLeftIcon } from 'lucide-react';
+import { ArrowUpLeftIcon, WorkflowIcon } from 'lucide-react';
 import { useContext, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useFlowRun } from '@/hooks/use-flow-run';
 import { useLiveSessionTranscript } from '@/hooks/use-live-session-transcript';
 import { useNow } from '@/hooks/use-now';
 import { formatDuration } from '@/lib/format';
 import { useLiveStore } from '@/store/live-store';
 import { ClioConversation } from './conversation';
+import { FlowRunCard } from './flow-run-card';
+import { flowLabel } from './flow-tool-presentation';
 import { SubagentModel } from './subagent-model';
 import { clioStatusLabel } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -119,6 +122,12 @@ export function ClioSubagentCanvasView({
   };
 
   const now = useNow(subagent.state === 'running');
+  const flowRun = useFlowRun(
+    subagent.session_id,
+    subagent.id,
+    Boolean(subagent.session_id && subagent.id),
+  );
+  const flowData = flowRun.data ?? undefined;
 
   if (!childSessionId) {
     return (
@@ -137,16 +146,26 @@ export function ClioSubagentCanvasView({
   return (
     <SubagentFrame
       actions={
-        childSessionId === activeSessionId ? (
-          <span className="px-1 text-caption text-muted-foreground">{t`In the central column`}</span>
-        ) : (
-          <IconButton
-            icon={<ArrowUpLeftIcon />}
-            label={t`Make central`}
-            onClick={() => onOpenConversation(subagent)}
-            size="sm"
-          />
-        )
+        <>
+          {flowData && navigation?.onOpenFlow ? (
+            <IconButton
+              icon={<WorkflowIcon />}
+              label={t`Open flow view`}
+              onClick={() => navigation.onOpenFlow?.(subagent.id, subagent.title)}
+              size="sm"
+            />
+          ) : null}
+          {childSessionId === activeSessionId ? (
+            <span className="px-1 text-caption text-muted-foreground">{t`In the central column`}</span>
+          ) : (
+            <IconButton
+              icon={<ArrowUpLeftIcon />}
+              label={t`Make central`}
+              onClick={() => onOpenConversation(subagent)}
+              size="sm"
+            />
+          )}
+        </>
       }
       subagent={subagent}
       what={
@@ -171,6 +190,18 @@ export function ClioSubagentCanvasView({
           <AlertTitle>{t`Child transcript unavailable`}</AlertTitle>
           <AlertDescription>{transcript.error.message}</AlertDescription>
         </Alert>
+      ) : null}
+      {flowData ? (
+        <div className="shrink-0 border-b px-3 py-2">
+          <FlowRunCard
+            flow={{
+              flow: flowData.flow,
+              label: flowLabel(flowData.flow),
+              handle: subagent.id,
+            }}
+            sessionId={subagent.session_id}
+          />
+        </div>
       ) : null}
       <div className="min-h-0 flex-1">
         <ClioConversation

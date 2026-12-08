@@ -216,7 +216,14 @@ export function answerText(interaction: PendingInteraction): string {
   const written = person ? text(payload.answer) : '';
   // A permission question records its decision and the person's comment, not an answer.
   const comment = person ? text(payload.comment) : '';
-  return [...chosen, decisionText(payload.decision), written, comment].filter(Boolean).join(', ');
+  const responseRecord = record(payload.response);
+  const rawDecision =
+    payload.decision ??
+    responseRecord?.decision ??
+    payload.action ??
+    responseRecord?.action ??
+    (typeof payload.approved === 'boolean' ? (payload.approved ? 'allow' : 'deny') : undefined);
+  return [...chosen, decisionText(rawDecision), written, comment].filter(Boolean).join(', ');
 }
 
 function decisionText(decision: unknown): string {
