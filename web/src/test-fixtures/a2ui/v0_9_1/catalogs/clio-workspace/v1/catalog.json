@@ -32,19 +32,267 @@
       },
       "type": "object"
     },
-    "ChoiceOption": {
+    "ChoiceColumn": {
       "additionalProperties": false,
       "properties": {
-        "label": {
-          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+        "editable": {
+          "description": "false shows the column as a read-only status. Default true.",
+          "type": "boolean"
         },
-        "value": {
+        "help": {
+          "description": "Shown beside the column title.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "options": {
+          "items": {
+            "$ref": "#/$defs/ChoiceOption"
+          },
+          "maxItems": 24,
+          "minItems": 1,
+          "type": "array"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
           "type": "string"
         }
       },
       "required": [
+        "id",
+        "title",
+        "options"
+      ],
+      "type": "object"
+    },
+    "ChoiceIcon": {
+      "description": "Icon name, camelCase.",
+      "enum": [
+        "accountCircle",
+        "add",
+        "alertCircle",
+        "alertTriangle",
+        "arrowBack",
+        "arrowForward",
+        "attachFile",
+        "calendarToday",
+        "call",
+        "camera",
+        "cancel",
+        "check",
+        "checkCircle",
+        "close",
+        "cloud",
+        "computer",
+        "delete",
+        "dns",
+        "download",
+        "edit",
+        "error",
+        "event",
+        "fastForward",
+        "favorite",
+        "favoriteOff",
+        "folder",
+        "help",
+        "home",
+        "hub",
+        "info",
+        "key",
+        "lan",
+        "locationOn",
+        "lock",
+        "lockOpen",
+        "mail",
+        "memory",
+        "menu",
+        "moreHoriz",
+        "moreVert",
+        "notifications",
+        "notificationsOff",
+        "pause",
+        "payment",
+        "person",
+        "phone",
+        "photo",
+        "play",
+        "print",
+        "public",
+        "refresh",
+        "rewind",
+        "search",
+        "security",
+        "send",
+        "settings",
+        "share",
+        "shield",
+        "shoppingCart",
+        "skipNext",
+        "skipPrevious",
+        "star",
+        "starHalf",
+        "starOff",
+        "stop",
+        "storage",
+        "terminal",
+        "upload",
+        "verifiedUser",
+        "visibility",
+        "visibilityOff",
+        "volumeDown",
+        "volumeMute",
+        "volumeOff",
+        "volumeUp",
+        "warning"
+      ],
+      "type": "string"
+    },
+    "ChoiceMenuItem": {
+      "additionalProperties": false,
+      "properties": {
+        "action": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+          "description": "Its context gets {row}."
+        },
+        "destructive": {
+          "type": "boolean"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
         "label",
-        "value"
+        "action"
+      ],
+      "type": "object"
+    },
+    "ChoiceOption": {
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "description": "One line on what this option means.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/$defs/ChoiceIcon"
+        },
+        "label": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tone": {
+          "enum": [
+            "neutral",
+            "positive",
+            "warning",
+            "negative"
+          ],
+          "type": "string"
+        },
+        "value": {
+          "description": "What a pick sends as value.",
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "label"
+      ],
+      "type": "object"
+    },
+    "ChoiceRow": {
+      "additionalProperties": false,
+      "properties": {
+        "caption": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "context": {
+          "additionalProperties": true,
+          "description": "Merged into this row's onChoose context; row, column and value win.",
+          "type": "object"
+        },
+        "error": {
+          "description": "A problem with this row, shown on it.",
+          "maxLength": 500,
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/$defs/ChoiceIcon"
+        },
+        "id": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "inherited": {
+          "description": "Column ids whose value follows the defaults row.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "menu": {
+          "description": "Replaces rowMenu for this row.",
+          "items": {
+            "$ref": "#/$defs/ChoiceMenuItem"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "options": {
+          "additionalProperties": {
+            "items": {
+              "maxLength": 128,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 24,
+            "type": "array"
+          },
+          "description": "Column id to the option values this row offers; every option when absent.",
+          "type": "object"
+        },
+        "subtitle": {
+          "maxLength": 500,
+          "type": "string"
+        },
+        "title": {
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "values": {
+          "additionalProperties": {
+            "maxLength": 128,
+            "type": "string"
+          },
+          "description": "Column id to the picked option's value.",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "values"
       ],
       "type": "object"
     },
@@ -172,6 +420,33 @@
       "required": [
         "key",
         "label"
+      ],
+      "type": "object"
+    },
+    "DialogTab": {
+      "additionalProperties": false,
+      "properties": {
+        "child": {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId",
+          "description": "The component the tab shows."
+        },
+        "icon": {
+          "description": "An icon name. Narrow dialogs show only the icons.",
+          "type": "string"
+        },
+        "id": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "child"
       ],
       "type": "object"
     },
@@ -345,7 +620,7 @@
           "properties": {
             "geometries": {
               "items": {
-                "$ref": "#/$defs/GeoJsonGeometry"
+                "$ref": "#/$defs/GeoJsonSimpleGeometry"
               },
               "type": "array"
             },
@@ -356,6 +631,169 @@
           "required": [
             "type",
             "geometries"
+          ],
+          "type": "object"
+        }
+      ],
+      "type": "object"
+    },
+    "GeoJsonSimpleGeometry": {
+      "description": "A GeoJSON Geometry object other than a GeometryCollection.",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "type": "number"
+              },
+              "maxItems": 3,
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": {
+              "const": "Point"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "MultiPoint"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "items": {
+                  "type": "number"
+                },
+                "maxItems": 3,
+                "minItems": 2,
+                "type": "array"
+              },
+              "minItems": 2,
+              "type": "array"
+            },
+            "type": {
+              "const": "LineString"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 2,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "MultiLineString"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "items": {
+                  "items": {
+                    "type": "number"
+                  },
+                  "maxItems": 3,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "minItems": 4,
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "Polygon"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "coordinates": {
+              "items": {
+                "items": {
+                  "items": {
+                    "items": {
+                      "type": "number"
+                    },
+                    "maxItems": 3,
+                    "minItems": 2,
+                    "type": "array"
+                  },
+                  "minItems": 4,
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "type": {
+              "const": "MultiPolygon"
+            }
+          },
+          "required": [
+            "type",
+            "coordinates"
           ],
           "type": "object"
         }
@@ -730,7 +1168,7 @@
           "type": "string"
         },
         "gridUri": {
-          "description": "Registered NetCDF or zipped Zarr grid with longitude and latitude (grid layers).",
+          "description": "Registered NetCDF or zipped Zarr grid with longitude and latitude, or a GeoTIFF, COG, VRT or IMG in any CRS (grid layers).",
           "not": {
             "pattern": "\\s"
           },
@@ -809,7 +1247,7 @@
         },
         "variable": {
           "$ref": "#/$defs/FieldName",
-          "description": "Grid variable to draw."
+          "description": "Grid variable to draw; for a raster, the band (number, bandN or description)."
         },
         "visible": {
           "default": true,
@@ -970,6 +1408,44 @@
       "required": [
         "label",
         "body"
+      ],
+      "type": "object"
+    },
+    "PickerItem": {
+      "additionalProperties": false,
+      "properties": {
+        "chips": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 8,
+          "type": "array"
+        },
+        "group": {
+          "description": "Items with the same group sit under one heading, in order.",
+          "type": "string"
+        },
+        "meta": {
+          "description": "Shown at the item's end.",
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "value": {
+          "description": "What a pick writes to the value binding.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "value",
+        "title"
       ],
       "type": "object"
     },
@@ -1380,116 +1856,11 @@
       ],
       "type": "object"
     },
-    "SpecDataNamedSource": {
-      "description": "Every `data` key anywhere in a Vega-Lite spec is absent or exactly {\"name\": \"source\"} — rows come from the component's data/dataUri, never the spec.",
-      "else": {
-        "if": {
-          "type": "array"
-        },
-        "then": {
-          "items": {
-            "$ref": "#/$defs/SpecDataNamedSource"
-          }
-        }
-      },
-      "if": {
-        "type": "object"
-      },
-      "then": {
-        "additionalProperties": {
-          "$ref": "#/$defs/SpecDataNamedSource"
-        },
-        "properties": {
-          "data": {
-            "const": {
-              "name": "source"
-            }
-          }
-        }
-      }
-    },
-    "SpecNoBindElement": {
-      "description": "No `element` key inside any `bind` object (params[].bind.element) anywhere in a Vega-Lite spec, at any depth — it is a CSS selector that could mount a Vega input widget into any element on the host page, not just this chart.",
-      "else": {
-        "if": {
-          "type": "array"
-        },
-        "then": {
-          "items": {
-            "$ref": "#/$defs/SpecNoBindElement"
-          }
-        }
-      },
-      "if": {
-        "type": "object"
-      },
-      "then": {
-        "additionalProperties": {
-          "$ref": "#/$defs/SpecNoBindElement"
-        },
-        "properties": {
-          "bind": {
-            "allOf": [
-              {
-                "if": {
-                  "type": "object"
-                },
-                "then": {
-                  "not": {
-                    "required": [
-                      "element"
-                    ]
-                  }
-                }
-              },
-              {
-                "$ref": "#/$defs/SpecNoBindElement"
-              }
-            ]
-          }
-        }
-      }
-    },
-    "SpecNoForbiddenKeys": {
-      "description": "No `url` or `usermeta` key anywhere in a Vega-Lite spec, at any depth.",
-      "else": {
-        "if": {
-          "type": "array"
-        },
-        "then": {
-          "items": {
-            "$ref": "#/$defs/SpecNoForbiddenKeys"
-          }
-        }
-      },
-      "if": {
-        "type": "object"
-      },
-      "then": {
-        "additionalProperties": {
-          "$ref": "#/$defs/SpecNoForbiddenKeys"
-        },
-        "not": {
-          "anyOf": [
-            {
-              "required": [
-                "url"
-              ]
-            },
-            {
-              "required": [
-                "usermeta"
-              ]
-            }
-          ]
-        }
-      }
-    },
     "TabDefinition": {
       "additionalProperties": false,
       "properties": {
         "child": {
-          "type": "string"
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId"
         },
         "title": {
           "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
@@ -1680,10 +2051,16 @@
           "$ref": "#/components/clio.chart.v1"
         },
         {
+          "$ref": "#/components/clio.choice-table.v1"
+        },
+        {
           "$ref": "#/components/clio.code.v1"
         },
         {
           "$ref": "#/components/clio.data-table.v1"
+        },
+        {
+          "$ref": "#/components/clio.dialog.v1"
         },
         {
           "$ref": "#/components/clio.diff.v1"
@@ -1708,6 +2085,9 @@
         },
         {
           "$ref": "#/components/clio.metric.v1"
+        },
+        {
+          "$ref": "#/components/clio.picker.v1"
         },
         {
           "$ref": "#/components/clio.profile-stack.v1"
@@ -1786,9 +2166,6 @@
           "$ref": "#/functions/pluralize"
         },
         {
-          "$ref": "#/functions/regex"
-        },
-        {
           "$ref": "#/functions/required"
         },
         {
@@ -1797,17 +2174,8 @@
       ]
     },
     "theme": {
-      "additionalProperties": true,
+      "additionalProperties": false,
       "properties": {
-        "agentDisplayName": {
-          "description": "Text to be displayed next to the surface to identify the agent or tool that created it.",
-          "type": "string"
-        },
-        "iconUrl": {
-          "description": "A URL for an image that identifies the agent or tool associated with the surface.",
-          "format": "uri",
-          "type": "string"
-        },
         "primaryColor": {
           "description": "The primary brand color used for highlights (e.g., primary buttons, active borders). Renderers may generate variants of this color for different contexts. Format: Hexadecimal code (e.g., '#00BFFF').",
           "pattern": "^#[0-9a-fA-F]{6}$",
@@ -2545,9 +2913,6 @@
             "label": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
             },
-            "validationRegexp": {
-              "type": "string"
-            },
             "value": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
             },
@@ -2860,18 +3225,7 @@
               "type": "string"
             },
             "spec": {
-              "allOf": [
-                {
-                  "$ref": "#/$defs/SpecNoForbiddenKeys"
-                },
-                {
-                  "$ref": "#/$defs/SpecDataNamedSource"
-                },
-                {
-                  "$ref": "#/$defs/SpecNoBindElement"
-                }
-              ],
-              "description": "A Vega-Lite spec whose rows come from data/dataUri as the named dataset 'source' — the spec is chart configuration, never a data channel, and the dataset itself is unbounded via dataUri regardless of this cap. This schema already enforces the top-level key allowlist, no url/usermeta key at any depth, no bind.element at any depth (a CSS selector that could mount an input widget anywhere on the host page), and data only as {name: source} at any depth; the renderer additionally enforces the config-size (65536 bytes) and view-count (8) caps that keep the spec itself bounded and abuse-resistant, which JSON Schema cannot express. See a2ui/chart/guard_rules.json.",
+              "description": "A Vega-Lite spec whose rows come from data/dataUri as the named dataset 'source' — the spec is chart configuration, never a data channel, and the dataset itself is unbounded via dataUri regardless of this cap. This schema enforces the top-level key allowlist; the chart guard (clio_schemas.a2ui.chart_spec, run by every consumer and the renderer) also refuses a url, usermeta or href key at any depth, bind.element at any depth (a CSS selector that could mount an input widget anywhere on the host page), data other than {name: source} at any depth, a spec over 65536 bytes and more than 8 views. See a2ui/chart/guard_rules.json.",
               "propertyNames": {
                 "enum": [
                   "$schema",
@@ -3132,6 +3486,128 @@
       "type": "object",
       "unevaluatedProperties": false
     },
+    "clio.choice-table.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "add": {
+              "additionalProperties": false,
+              "description": "The Add control under the rows.",
+              "properties": {
+                "action": {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                },
+                "label": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ],
+              "type": "object"
+            },
+            "columns": {
+              "description": "The settings, one column each.",
+              "items": {
+                "$ref": "#/$defs/ChoiceColumn"
+              },
+              "maxItems": 6,
+              "minItems": 1,
+              "type": "array"
+            },
+            "component": {
+              "const": "clio.choice-table.v1"
+            },
+            "defaults": {
+              "additionalProperties": false,
+              "description": "The defaults row; a pick on it sends row \"\".",
+              "properties": {
+                "context": {
+                  "additionalProperties": true,
+                  "description": "Merged into the defaults row's onChoose context.",
+                  "type": "object"
+                },
+                "title": {
+                  "maxLength": 120,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "values": {
+                  "additionalProperties": {
+                    "maxLength": 128,
+                    "type": "string"
+                  },
+                  "description": "Column id to the picked option's value.",
+                  "type": "object"
+                }
+              },
+              "required": [
+                "title",
+                "values"
+              ],
+              "type": "object"
+            },
+            "empty": {
+              "description": "Shown when there are no rows.",
+              "maxLength": 500,
+              "type": "string"
+            },
+            "label": {
+              "description": "Accessible name of the table.",
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "onChoose": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Fired on a pick. Its context is the action's context, then the row's context, then {row, column, value}."
+            },
+            "rowMenu": {
+              "description": "Entries on every row's menu.",
+              "items": {
+                "$ref": "#/$defs/ChoiceMenuItem"
+              },
+              "maxItems": 8,
+              "type": "array"
+            },
+            "rows": {
+              "description": "Inline rows (at most 500) or a binding to a data-model array of the same row shape.",
+              "oneOf": [
+                {
+                  "items": {
+                    "$ref": "#/$defs/ChoiceRow"
+                  },
+                  "maxItems": 500,
+                  "type": "array"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+                }
+              ]
+            }
+          },
+          "required": [
+            "component",
+            "label",
+            "columns",
+            "rows"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Rows of items that each pick one option per column, with icons and descriptions on the options, an optional defaults row, a row menu and Add. Picks and menu entries are actions; the owner applies them and re-sends the surface.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
     "clio.code.v1": {
       "allOf": [
         {
@@ -3335,6 +3811,225 @@
         }
       ],
       "description": "Tabular rows, inline or from a referenced dataset.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.dialog.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "activeTab": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding",
+              "description": "The id of the tab shown."
+            },
+            "cancel": {
+              "additionalProperties": false,
+              "description": "With an action it fires the action; without, it closes the dialog and fires onClose.",
+              "properties": {
+                "action": {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label"
+              ],
+              "type": "object"
+            },
+            "component": {
+              "const": "clio.dialog.v1"
+            },
+            "confirm": {
+              "additionalProperties": false,
+              "description": "The main button. Ctrl+Enter presses it.",
+              "properties": {
+                "action": {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "tone": {
+                  "enum": [
+                    "default",
+                    "destructive"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ],
+              "type": "object"
+            },
+            "content": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId",
+              "description": "The body, when the dialog has no tabs."
+            },
+            "description": {
+              "type": "string"
+            },
+            "onClose": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Fired when the person closes the dialog: Escape, the close button, or a cancel without an action."
+            },
+            "open": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding",
+              "description": "A boolean; the dialog is open while it is true. The client sets it when the trigger is pressed and clears it on close."
+            },
+            "rail": {
+              "additionalProperties": false,
+              "description": "The numbered steps the dialog walks through.",
+              "properties": {
+                "step": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "steps": {
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "maxItems": 6,
+                  "minItems": 2,
+                  "type": "array"
+                },
+                "tabs": {
+                  "description": "The tabs the rail shows on; every tab when absent.",
+                  "items": {
+                    "minLength": 1,
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              },
+              "required": [
+                "steps",
+                "step"
+              ],
+              "type": "object"
+            },
+            "status": {
+              "additionalProperties": false,
+              "description": "A line above the footer: a test's result or progress.",
+              "properties": {
+                "action": {
+                  "additionalProperties": false,
+                  "properties": {
+                    "action": {
+                      "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                    },
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "label": {
+                      "minLength": 1,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "action"
+                  ],
+                  "type": "object"
+                },
+                "detail": {
+                  "type": "string"
+                },
+                "text": {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "tone": {
+                  "enum": [
+                    "neutral",
+                    "positive",
+                    "warning",
+                    "negative",
+                    "busy"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "tone",
+                "text"
+              ],
+              "type": "object"
+            },
+            "tabs": {
+              "items": {
+                "$ref": "#/$defs/DialogTab"
+              },
+              "maxItems": 6,
+              "minItems": 1,
+              "type": "array"
+            },
+            "test": {
+              "additionalProperties": false,
+              "description": "At the footer's start. Ctrl+Shift+Enter presses it.",
+              "properties": {
+                "action": {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "keyboard": {
+                  "type": "string"
+                },
+                "label": {
+                  "minLength": 1,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label",
+                "action"
+              ],
+              "type": "object"
+            },
+            "title": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "trigger": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentId",
+              "description": "Drawn in place; pressing it opens the dialog and fires its own action."
+            },
+            "width": {
+              "description": "narrow for a short form, wide for a dialog that walks through steps and lists, such as adding something from a catalog.",
+              "enum": [
+                "narrow",
+                "default",
+                "wide"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "title",
+            "open"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A trigger drawn in the page that opens a modal dialog with optional tabs, a step rail, a status line and a footer of Test, Cancel and confirm.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -4461,6 +5156,79 @@
         }
       ],
       "description": "One labeled number, optionally with a unit and trend.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.picker.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "component": {
+              "const": "clio.picker.v1"
+            },
+            "empty": {
+              "description": "Shown when no item matches.",
+              "type": "string"
+            },
+            "error": {
+              "description": "A problem with the pick, shown beneath.",
+              "type": "string"
+            },
+            "hint": {
+              "type": "string"
+            },
+            "items": {
+              "items": {
+                "$ref": "#/$defs/PickerItem"
+              },
+              "maxItems": 200,
+              "type": "array"
+            },
+            "label": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "limit": {
+              "description": "Without a search, show this many and name the rest.",
+              "minimum": 1,
+              "type": "integer"
+            },
+            "onPick": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/Action",
+              "description": "Fired on a pick, with {value} merged into its context."
+            },
+            "search": {
+              "description": "A search box's placeholder; no search box when absent.",
+              "type": "string"
+            },
+            "value": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding",
+              "description": "The picked item's value. The client writes it on a pick."
+            },
+            "variant": {
+              "enum": [
+                "list",
+                "select"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "component",
+            "label",
+            "items",
+            "value"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "A searchable list, or a compact select, of items with a title, subtitle and chips. A pick writes the value binding and fires onPick.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -5749,40 +6517,6 @@
         },
         "returnType": {
           "const": "string"
-        }
-      },
-      "required": [
-        "call",
-        "args"
-      ],
-      "type": "object",
-      "unevaluatedProperties": false
-    },
-    "regex": {
-      "description": "Checks that the value matches a regular expression string.",
-      "properties": {
-        "args": {
-          "properties": {
-            "pattern": {
-              "description": "The regex pattern to match against.",
-              "type": "string"
-            },
-            "value": {
-              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
-            }
-          },
-          "required": [
-            "value",
-            "pattern"
-          ],
-          "type": "object",
-          "unevaluatedProperties": false
-        },
-        "call": {
-          "const": "regex"
-        },
-        "returnType": {
-          "const": "boolean"
         }
       },
       "required": [
