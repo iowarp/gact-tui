@@ -8088,6 +8088,7 @@ msgid "Background processes will be cleaned up with the agent service."
 msgstr ""
 
 #: src/components/clio/observability-activity.tsx
+#: src/components/clio/tool-operation-data.ts
 msgid "Background task"
 msgstr ""
 
@@ -9544,6 +9545,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "Checking {agent} components"
+msgstr ""
+
+#: src/components/clio/rail-button-look.ts
+msgid "Checking activity"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-editor.tsx
@@ -37292,10 +37297,6 @@ msgstr ""
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "Task"
-msgstr ""
-
-#: src/components/clio/tool-operation-data.ts
-msgid "Task {id}"
 msgstr ""
 
 #: src/components/clio/transcript-task-row.tsx

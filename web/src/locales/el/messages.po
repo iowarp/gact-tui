@@ -8096,6 +8096,7 @@ msgid "Background processes will be cleaned up with the agent service."
 msgstr "Οι διεργασίες παρασκηνίου θα εκκαθαριστούν μαζί με την υπηρεσία του πράκτορα."
 
 #: src/components/clio/observability-activity.tsx
+#: src/components/clio/tool-operation-data.ts
 msgid "Background task"
 msgstr "Εργασία στο παρασκήνιο"
 
@@ -9553,6 +9554,10 @@ msgstr "Έλεγχος"
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "Checking {agent} components"
 msgstr "Έλεγχος στοιχείων του {agent}"
+
+#: src/components/clio/rail-button-look.ts
+msgid "Checking activity"
+msgstr "Έλεγχος δραστηριότητας"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Checking API…"
@@ -37311,10 +37316,6 @@ msgstr "Ο στόχος δεν αναφέρθηκε"
 #: src/components/clio/workbench-activity-model.ts
 msgid "Task"
 msgstr "Εργασία"
-
-#: src/components/clio/tool-operation-data.ts
-msgid "Task {id}"
-msgstr "Εργασία {id}"
 
 #: src/components/clio/transcript-task-row.tsx
 msgid "Task {title}"

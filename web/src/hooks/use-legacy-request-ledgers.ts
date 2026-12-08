@@ -32,6 +32,7 @@ export function useLegacyRequestLedgers({
     queryKey: queryKeys.key('pending-approvals', settings.endpoint, 'all-active'),
     queryFn: ({ signal }) => repository.pendingApprovals(undefined, signal),
     enabled,
+    placeholderData: (previous) => previous,
     refetchInterval: pollMs,
   });
   // Polled like approvals: the live stream only opens for the active session,
@@ -40,6 +41,7 @@ export function useLegacyRequestLedgers({
     queryKey: queryKeys.key('pending-questions', settings.endpoint, 'all-active'),
     queryFn: ({ signal }) => repository.pendingQuestions(undefined, signal),
     enabled,
+    placeholderData: (previous) => previous,
     refetchInterval: pollMs,
   });
   const ownerIds = useMemo(() => {

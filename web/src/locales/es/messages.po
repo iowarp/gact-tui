@@ -8096,6 +8096,7 @@ msgid "Background processes will be cleaned up with the agent service."
 msgstr "Los procesos en segundo plano se limpiarán junto con el servicio del agente."
 
 #: src/components/clio/observability-activity.tsx
+#: src/components/clio/tool-operation-data.ts
 msgid "Background task"
 msgstr "Tarea en segundo plano"
 
@@ -9553,6 +9554,10 @@ msgstr "Comprobando"
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "Checking {agent} components"
 msgstr "Comprobando los componentes de {agent}"
+
+#: src/components/clio/rail-button-look.ts
+msgid "Checking activity"
+msgstr "Comprobando actividad"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Checking API…"
@@ -37311,10 +37316,6 @@ msgstr "Destino no informado"
 #: src/components/clio/workbench-activity-model.ts
 msgid "Task"
 msgstr "Tarea"
-
-#: src/components/clio/tool-operation-data.ts
-msgid "Task {id}"
-msgstr "Tarea {id}"
 
 #: src/components/clio/transcript-task-row.tsx
 msgid "Task {title}"
