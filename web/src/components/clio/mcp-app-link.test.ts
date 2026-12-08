@@ -80,6 +80,33 @@ describe('rejoinStep', () => {
     expect(state.waiting).toBe(true);
   });
 
+  it('keeps mounting while the link is down, since a mount is the try that brings it back', () => {
+    const { state, steps } = run([
+      links('up', T0),
+      links('down', T1),
+      links('down', T1),
+      { kind: 'service', reason: null },
+      { kind: 'closed', code: 1011 },
+      { kind: 'service', reason: 'service_unreachable' },
+      { kind: 'service', reason: null },
+      links('up', '2026-12-08T09:13:00Z'),
+    ]);
+    expect(steps.map((step) => step.retryInMs)).toEqual([
+      undefined,
+      1000,
+      undefined,
+      undefined,
+      2000,
+      4000,
+      undefined,
+      undefined,
+    ]);
+    // The view's own mount brought the link back: no second mount.
+    expect(steps[7]!.remount).toBeUndefined();
+    expect(rejoinStatus(state)).toBeNull();
+    expect(state.attempt).toBe(0);
+  });
+
   it('ignores a normal close and stops after repeated closes', () => {
     const normal = rejoinStep(initialRejoinState, { kind: 'closed', code: 1000 }, 0);
     expect(normal.remount).toBeUndefined();

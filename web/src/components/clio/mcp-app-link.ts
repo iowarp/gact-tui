@@ -132,7 +132,22 @@ function newer(since: string | null, before: string | null): boolean {
   return Number.isNaN(now) || Number.isNaN(then) ? since !== before : now > then;
 }
 
-/** The view's next step on a link change, its own connection closing or a mount's answer. */
+/** Mount the view again after a growing wait, until the last attempt. */
+function retry(state: RejoinState): RejoinStep {
+  const attempt = state.attempt + 1;
+  if (attempt > REJOIN_ATTEMPTS)
+    return { state: { ...state, waiting: false, attempt: 0, gaveUp: true } };
+  return {
+    state: { ...state, waiting: true, attempt },
+    retryInMs: Math.min(1000 * 2 ** (attempt - 1), REJOIN_DELAY_MAX_MS),
+  };
+}
+
+/**
+ * The view's next step on a link change, its own connection closing or a mount's answer.
+ * A reconnecting link comes back by itself, so the view waits for it. A down link comes
+ * back only on the next connection, so the view keeps mounting: each mount is that try.
+ */
 export function rejoinStep(state: RejoinState, event: RejoinEvent, now: number): RejoinStep {
   if (event.kind === 'links') {
     const seen = { ...state.seen };
@@ -146,32 +161,34 @@ export function rejoinStep(state: RejoinState, event: RejoinEvent, now: number):
         back = true;
     }
     const next = { ...state, seen, stale };
+    // A down link came back through the view's own mount: it is already joined.
+    if (!stale && back && state.stale === 'down' && !state.waiting && !state.gaveUp)
+      return { state: { ...next, attempt: 0 } };
     // The link is back, or it held while the view waited on it: join the service again.
     if (!stale && (back || (state.waiting && state.stale)))
       return { state: { ...next, waiting: true, attempt: 0, gaveUp: false }, remount: true };
+    if (stale === 'down' && state.stale !== 'down')
+      return retry({ ...next, attempt: 0, gaveUp: false });
     return { state: next };
   }
   if (event.kind === 'closed') {
     // A normal close is the service's own choice, not a drop.
     if (event.code === 1000) return { state };
+    if (state.stale === 'down') return retry(state);
     const closes = [...state.closes.filter((at) => now - at < CLOSE_WINDOW_MS), now];
     if (closes.length > CLOSE_REJOINS)
       return { state: { ...state, closes, waiting: false, gaveUp: true } };
     const next = { ...state, closes, waiting: true, attempt: 0, gaveUp: false };
-    // While the link is down the service cannot answer: wait for the link to come back.
+    // While the link reconnects the service cannot answer: wait for the link to come back.
     return state.stale ? { state: next } : { state: next, remount: true };
   }
   if (!state.waiting) return { state };
   if (event.reason !== 'service_unreachable')
-    return { state: { ...state, waiting: false, attempt: 0 } };
-  if (state.stale) return { state };
-  const attempt = state.attempt + 1;
-  if (attempt > REJOIN_ATTEMPTS)
-    return { state: { ...state, waiting: false, attempt: 0, gaveUp: true } };
-  return {
-    state: { ...state, attempt },
-    retryInMs: Math.min(1000 * 2 ** (attempt - 1), REJOIN_DELAY_MAX_MS),
-  };
+    return {
+      state: { ...state, waiting: false, attempt: state.stale === 'down' ? state.attempt : 0 },
+    };
+  if (state.stale === 'reconnecting') return { state };
+  return retry(state);
 }
 
 export function rejoinStatus(state: RejoinState): McpAppLinkStatus {
