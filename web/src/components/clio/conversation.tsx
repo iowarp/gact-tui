@@ -686,7 +686,7 @@ function ConversationBody({
             data-slot="trailing-surfaces"
           >
             {/* The message column: a view lines up with the turn's file cards. */}
-            <div className="grid w-full min-w-0 max-w-[95%] gap-4">
+            <div className="grid w-full min-w-0 gap-4">
               {detachedSurfaces.map((surface) => (
                 <DeferredA2UISurface
                   actionLifecycle={entities.actionLifecycles?.[surface.id]}
