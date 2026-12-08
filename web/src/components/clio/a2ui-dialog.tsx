@@ -247,11 +247,17 @@ export function ClioDialog({
       : props.status;
   const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
   const [closing, setClosing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open && dismissed) setDismissed(false);
+  }
   const closingRef = useRef(false);
   const sentCloseRef = useRef<unknown>(undefined);
   const setOpen = props.setOpen;
-  // Aside or closing, the dialog is off screen; aside keeps its ask pending, closing waits on onClose.
-  const shown = open && !aside && !closing;
+  // Aside, closing, or locally dismissed (when open is not writable), the dialog is off screen.
+  const shown = open && !aside && !closing && !dismissed;
   // A plugin page's asks (a Test's connection to a private host) answer here, above the modal.
   const asks = useA2uiPageAsks(shown);
   useEffect(() => {
@@ -272,7 +278,10 @@ export function ClioDialog({
     if (raw.onClose && sentCloseRef.current === raw.onClose) return;
     setOpen?.(false);
     const action = raw.onClose;
-    if (!action) return;
+    if (!action) {
+      if (!setOpen) setDismissed(true);
+      return;
+    }
     closingRef.current = true;
     sentCloseRef.current = action;
     setClosing(true);
@@ -281,6 +290,22 @@ export function ClioDialog({
       setClosing(false);
     });
   }, [busy, context, open, raw.onClose, setOpen]);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    if (!shown) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      // Leave Escape to an open Radix menu, select, or popover inside the dialog first.
+      if (document.querySelector('[data-radix-popper-content-wrapper]')) return;
+      event.preventDefault();
+      closeRef.current();
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [shown]);
 
   const tabs = props.tabs;
   const [localTab, setLocalTab] = useState<string>();
@@ -377,7 +402,10 @@ export function ClioDialog({
         <span
           className="contents"
           data-slot="dialog-trigger"
-          onClickCapture={() => props.setOpen?.(true)}
+          onClickCapture={() => {
+            setDismissed(false);
+            props.setOpen?.(true);
+          }}
         >
           {buildChild(props.trigger)}
         </span>

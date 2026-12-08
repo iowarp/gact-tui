@@ -24,16 +24,22 @@ import { serviceEntryTitle, serviceKind, serviceStatus } from '@/lib/mcp-service
 import { catalogMatches, catalogRoots } from '@/lib/plugin-catalog-tree';
 import { ph, plural, t } from '@lingui/core/macro';
 
-export type ExtensionType = 'all' | 'plugins' | 'marketplaces' | 'mcp' | 'skills';
+export type ExtensionType = 'plugins' | 'marketplaces' | 'mcp' | 'skills';
 
 /** The type tabs, in order. */
 export const EXTENSION_TYPE_LABELS: Record<ExtensionType, string> = {
-  all: t`All`,
   plugins: t`Plugins`,
   marketplaces: t`Marketplaces`,
   mcp: t`Connectors`,
   skills: t`Skills`,
 };
+
+/** Built-in plugins shipped with CLIO, grouped and collapsed under Installed. */
+export const BUILTIN_MARKETPLACE = 'clio-builtin';
+
+export function isBuiltinPlugin(plugin: Pick<PluginEntry, 'marketplace'>): boolean {
+  return plugin.marketplace === BUILTIN_MARKETPLACE;
+}
 
 /** What Add does for the type in view. */
 export function defaultAdd(type: ExtensionType): ExtensionAdd {
@@ -405,18 +411,14 @@ export function extensionEntries({
   const rows: ExtensionEntry[] = [];
   // Catalog entries come first, above plugins and skills (CN12). Each is what it is
   // (PL-D1): a connector under Connectors, a plugin that bundles one under Plugins.
-  if (type === 'all' || type === 'mcp' || type === 'plugins')
+  if (type === 'mcp' || type === 'plugins')
     rows.push(
       ...connectors
         .map((row) => connectorRow(row, changes?.get(row.id), bundlingPlugin(row, plugins), now))
-        .filter(
-          (row) =>
-            type === 'all' ||
-            (type === 'plugins') === (row.kind === 'connector' && Boolean(row.plugin)),
-        )
+        .filter((row) => (type === 'plugins') === (row.kind === 'connector' && Boolean(row.plugin)))
         .filter((row) => !query || entryText(row).includes(query)),
     );
-  if (type === 'all' || type === 'plugins') {
+  if (type === 'plugins') {
     const roots = shippedLast(
       // A plugin that follows a connector is shown with its connector, never on its own.
       catalogRoots(plugins).filter((plugin) => !isStandaloneSkill(plugin) && !plugin.follows),
@@ -428,20 +430,19 @@ export function extensionEntries({
         .map((plugin) => pluginRow(plugin)),
     );
   }
-  if (type === 'all' || type === 'marketplaces') {
+  if (type === 'marketplaces') {
     const listed = shippedLast(marketplaces, marketplaceShipped).map((row) =>
       marketplaceRow(row, plugins),
     );
     rows.push(...listed.filter((row) => !query || entryText(row).includes(query)));
   }
-  if (type === 'all' || type === 'skills') {
-    const sources = type === 'all' ? plugins.filter(isStandaloneSkill) : plugins;
-    const skills = shippedLast(sources, (plugin) => shipped.has(plugin.marketplace)).flatMap(
+  if (type === 'skills') {
+    const skills = shippedLast(plugins, (plugin) => shipped.has(plugin.marketplace)).flatMap(
       (plugin) => plugin.skills.map((skill) => skillRow(plugin, skill)),
     );
     rows.push(...skills.filter((row) => !query || entryText(row).includes(query)));
   }
-  if (type === 'all' || type === 'mcp') {
+  if (type === 'mcp') {
     // A connection a connector owns is that connector's row (its id is the connection name).
     const owned = new Set(connectors.map((connector) => connector.id));
     rows.push(

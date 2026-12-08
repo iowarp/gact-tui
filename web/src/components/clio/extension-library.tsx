@@ -1,6 +1,15 @@
-import type { PluginEntry, SavedMcpService } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
-import { BoxIcon, CopyIcon, GlobeIcon, KeyRoundIcon, PlugIcon, SparklesIcon } from 'lucide-react';
+import type { PluginEntry, PluginPage, SavedMcpService } from '@clio/core/v3';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  BoxIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  GlobeIcon,
+  KeyRoundIcon,
+  PlugIcon,
+  SparklesIcon,
+} from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
@@ -18,6 +27,7 @@ import {
   usePluginCatalog,
   usePluginMarketplaces,
 } from '@/hooks/use-session-agent';
+import { invalidatePluginPages, usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
 import { connectionScope } from '@/lib/connection-scope';
 import { bundlingPlugin } from '@/lib/connector-plugin';
 import { anyConnectorStarting } from '@/lib/connector-presentation';
@@ -26,6 +36,7 @@ import {
   copyReference,
   defaultAdd,
   extensionEntries,
+  isBuiltinPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
   type ExtensionEntry,
@@ -63,11 +74,10 @@ import { MarketplaceDetailPane } from './settings-plugins';
 import { RowConfirm } from './primitives/row-confirm';
 import { RemoveSavedMcpDialog } from './settings-saved-mcp';
 import { useExtensionLibraryActions } from './use-extension-library-actions';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 /** Each type's empty state, written whole (not composed from the type's label). */
 const EMPTY_TITLES: Record<ExtensionType, string> = {
-  all: t`No extensions yet.`,
   plugins: t`No plugins yet.`,
   marketplaces: t`No marketplaces yet.`,
   mcp: t`No MCP connections yet.`,
@@ -97,10 +107,12 @@ function ExtensionLibraryContents({
   initialSessionId?: string;
 }) {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
   const catalog = usePluginCatalog();
   const marketplaces = usePluginMarketplaces();
+  const pluginPages = usePluginPagesQuery();
   const supported = useExtensionsSupported();
   const agents = useInstalledAgents();
   const saved = useSavedMcpServices();
@@ -112,8 +124,9 @@ function ExtensionLibraryContents({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, initialWorkspaceId || 'global'),
     queryFn: ({ signal }) => repository.mcpServers(initialWorkspaceId || undefined, signal),
   });
-  const [type, setType] = useState<ExtensionType>('all');
+  const [type, setType] = useState<ExtensionType>('plugins');
   const [view, setView] = useState<ExtensionView>('yours');
+  const [builtinsOpen, setBuiltinsOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [registrySearch, setRegistrySearch] = useState('');
   const [cursor, setCursor] = useState('');
@@ -174,7 +187,7 @@ function ExtensionLibraryContents({
   const loading = supported !== false && (catalog.isPending || marketplaces.isPending);
 
   const { curated, registry, registryItems } = useDiscoverItems({
-    enabled: view === 'discover' && (type === 'all' || type === 'mcp') && registrySearch === term,
+    enabled: view === 'discover' && type === 'mcp' && registrySearch === term,
     search: registrySearch,
     cursor,
     onAdd: setAdding,
@@ -306,6 +319,19 @@ function ExtensionLibraryContents({
     ) : null;
   })();
 
+  // Unavailable plugin pages are hidden in the left bar (#80); surface their real cause
+  // and a Retry control on the owning plugin's Extensions row instead.
+  const unavailablePageByPlugin = new Map<string, PluginPage>();
+  for (const page of pluginPages.data ?? []) {
+    if (!page.available && !unavailablePageByPlugin.has(page.plugin)) {
+      unavailablePageByPlugin.set(page.plugin, page);
+    }
+  }
+  const retryPluginPages = () => {
+    invalidatePluginPages(queryClient);
+    void pluginPages.refetch();
+  };
+
   const row = (entry: ExtensionEntry) => {
     if (entry.kind === 'connector') {
       const target: Detail = { kind: 'connector', id: entry.connector.id };
@@ -328,16 +354,38 @@ function ExtensionLibraryContents({
       const { plugin } = entry;
       const marketplace = marketplaceFor(plugin.marketplace);
       const target: Detail = { kind: 'plugin', ref: plugin.ref, pending: plugin.pending_trust };
+      const unavailablePage =
+        unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
       return (
         <ExtensionRow
           icon={<PluginIcon kind={plugin.kind} />}
           key={entry.key}
           meta={entry.meta}
           name={plugin.id}
+          needs={
+            unavailablePage
+              ? unavailablePage.reason || t`Its page is currently unavailable.`
+              : undefined
+          }
           onExplore={() => open(target)}
           selected={isOpen(target)}
           aligned
-          status={entry.status}
+          slot={
+            unavailablePage ? (
+              <SlotButton
+                disabled={pluginPages.isFetching}
+                label={t`Retry ${ph({ name: plugin.id })}`}
+                onClick={retryPluginPages}
+              >
+                {t`Retry`}
+              </SlotButton>
+            ) : undefined
+          }
+          status={
+            unavailablePage
+              ? { tone: 'error', label: t`Page unavailable` }
+              : entry.status
+          }
           actions={
             marketplace && marketplace.name !== LOCAL_MARKETPLACE ? (
               <IconButton
@@ -565,6 +613,14 @@ function ExtensionLibraryContents({
   const yoursEntries = entries.filter(
     (entry) => entry.kind !== 'connector' || listedInYours(entry.connector),
   );
+  // Group built-in plugins separately and collapse them by default (#79).
+  const builtinEntries = yoursEntries.filter(
+    (entry) => entry.kind === 'plugin' && isBuiltinPlugin(entry.plugin),
+  );
+  const primaryEntries = yoursEntries.filter(
+    (entry) => !(entry.kind === 'plugin' && isBuiltinPlugin(entry.plugin)),
+  );
+  const showBuiltins = builtinsOpen || Boolean(term);
   const yours = loadError ? (
     <div title={loadError.message}>
       <StateView
@@ -582,7 +638,7 @@ function ExtensionLibraryContents({
     </div>
   ) : loading ? (
     <StateView kind="loading" size="row" title={t`Loading extensions…`} />
-  ) : nothingInstalled && type === 'all' && !term ? (
+  ) : nothingInstalled && !term ? (
     <StateView
       action={{ label: t`Add a marketplace`, onClick: manager.openInstall }}
       kind="empty"
@@ -592,15 +648,41 @@ function ExtensionLibraryContents({
     />
   ) : (
     <>
-      {yoursEntries.length ? (
-        <ItemList label={t`Extensions`}>{yoursEntries.map(row)}</ItemList>
-      ) : (
+      {primaryEntries.length ? (
+        <ItemList label={t`Extensions`}>{primaryEntries.map(row)}</ItemList>
+      ) : !builtinEntries.length ? (
         <StateView
           kind="empty"
           size="row"
           title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
         />
-      )}
+      ) : null}
+      {builtinEntries.length ? (
+        <div className={primaryEntries.length ? 'mt-4' : ''}>
+          <button
+            aria-expanded={showBuiltins}
+            className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+            data-slot="builtin-plugins-toggle"
+            onClick={() => setBuiltinsOpen((current) => !current)}
+            type="button"
+          >
+            {showBuiltins ? (
+              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            ) : (
+              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            <span>
+              {plural(builtinEntries.length, {
+                one: 'Built-in (#)',
+                other: 'Built-in (#)',
+              })}
+            </span>
+          </button>
+          {showBuiltins ? (
+            <ItemList label={t`Built-in plugins`}>{builtinEntries.map(row)}</ItemList>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
   const shownCurated = curated.filter(matches);
@@ -610,7 +692,7 @@ function ExtensionLibraryContents({
       : type === 'mcp'
         ? t`Catalog connectors`
         : t`Catalog plugins and connectors`;
-  const showRegistry = type === 'all' || type === 'mcp';
+  const showRegistry = type === 'mcp';
   const discover = (
     <>
       {type !== 'marketplaces' && type !== 'skills' && catalogEntries.length ? (

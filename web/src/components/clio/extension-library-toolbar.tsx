@@ -1,4 +1,4 @@
-import { BoxIcon, LayersIcon, ListIcon, PlugIcon, SearchIcon, SparklesIcon } from 'lucide-react';
+import { BoxIcon, LayersIcon, PlugIcon, SearchIcon, SparklesIcon } from 'lucide-react';
 import { startTransition, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   DropdownMenu,
@@ -27,7 +27,6 @@ import { t } from '@lingui/core/macro';
 export type ExtensionView = 'yours' | 'discover';
 
 const TYPE_ICONS: Record<ExtensionType, ReactNode> = {
-  all: <ListIcon />,
   plugins: <LayersIcon />,
   marketplaces: <BoxIcon />,
   mcp: <PlugIcon />,
@@ -90,7 +89,7 @@ export function ExtensionToolbar({
           label={t`Show`}
           onValueChange={onViewChange}
           options={[
-            { value: 'yours', label: t`Yours` },
+            { value: 'yours', label: t`Installed` },
             { value: 'discover', label: t`Discover` },
           ]}
           value={view}
@@ -131,7 +130,7 @@ export function ExtensionToolbar({
               onSelect={() =>
                 onAdd({
                   kind: choice.kind,
-                  category: type === 'all' || type === 'marketplaces' ? undefined : type,
+                  category: type === 'marketplaces' ? undefined : type,
                 })
               }
             >
