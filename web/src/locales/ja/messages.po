@@ -7201,6 +7201,18 @@ msgstr "承認: {actionText}"
 msgid "Approved a permission request"
 msgstr "権限リクエストを承認しました"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for the rest of this script"
+msgstr "このスクリプトの残りで承認済み"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this session"
+msgstr "このセッションで承認済み"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this workspace"
+msgstr "このワークスペースで承認済み"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Approved in {mode}"
 msgstr "{mode}で承認しました"
@@ -13515,6 +13527,10 @@ msgstr "辞退"
 #: src/components/clio/approval-decision.tsx
 msgid "Decline with comment"
 msgstr "コメント付きで拒否"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Declined"
+msgstr "拒否済み"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Declined by you"

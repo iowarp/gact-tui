@@ -7201,6 +7201,18 @@ msgstr "Εγκρίθηκε: {actionText}"
 msgid "Approved a permission request"
 msgstr "Εγκρίθηκε αίτημα δικαιωμάτων"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for the rest of this script"
+msgstr "Εγκρίθηκε για το υπόλοιπο αυτού του σεναρίου"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this session"
+msgstr "Εγκρίθηκε για αυτή τη συνεδρία"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this workspace"
+msgstr "Εγκρίθηκε για αυτόν τον χώρο εργασίας"
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Approved in {mode}"
 msgstr "Εγκρίθηκε με {mode}"
@@ -13515,6 +13527,10 @@ msgstr "Άρνηση"
 #: src/components/clio/approval-decision.tsx
 msgid "Decline with comment"
 msgstr "Απόρριψη με σχόλιο"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Declined"
+msgstr "Απορρίφθηκε"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Declined by you"

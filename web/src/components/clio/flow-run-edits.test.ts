@@ -1,6 +1,6 @@
 import { flowRunSchema, type PendingInteraction } from '@clio/core/v3';
 import { describe, expect, it } from 'vitest';
-import { editOutcomeText, runQuestions, workflowEdits } from './flow-run-edits';
+import { answerText, editOutcomeText, runQuestions, workflowEdits } from './flow-run-edits';
 
 const run = flowRunSchema.parse({
   run_id: 'flowrun_e',
@@ -123,5 +123,17 @@ describe('workflow edits', () => {
     ]);
     expect(declined).toEqual(expect.objectContaining({ answeredBy: 'unattended', answer: '' }));
     expect(defaulted).toEqual(expect.objectContaining({ answer: 'Allow searches' }));
+  });
+
+  it('words an answered permission by its decision and the comment given with it', () => {
+    const permission = (decision: string, comment?: string) =>
+      answerText(
+        question('permission:perm_1', { kind: 'permission', payload: { decision, comment } }),
+      );
+    expect(permission('allow_session', 'only this folder')).toBe(
+      'Approved for this session, only this folder',
+    );
+    expect(permission('deny')).toBe('Declined');
+    expect(permission('ask')).toBe('');
   });
 });

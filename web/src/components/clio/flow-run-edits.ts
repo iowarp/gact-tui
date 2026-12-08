@@ -212,8 +212,28 @@ export function answerText(interaction: PendingInteraction): string {
     const option = options.find((row) => row && (row.value ?? row.label) === value);
     return typeof option?.label === 'string' ? option.label : value;
   });
-  const written = interaction.answered_by === 'unattended' ? '' : text(payload.answer);
-  return [...chosen, written].filter(Boolean).join(', ');
+  const person = interaction.answered_by !== 'unattended';
+  const written = person ? text(payload.answer) : '';
+  // A permission question records its decision and the person's comment, not an answer.
+  const comment = person ? text(payload.comment) : '';
+  return [...chosen, decisionText(payload.decision), written, comment].filter(Boolean).join(', ');
+}
+
+function decisionText(decision: unknown): string {
+  switch (decision) {
+    case 'allow':
+      return t`Approved`;
+    case 'allow_session':
+      return t`Approved for this session`;
+    case 'allow_workspace':
+      return t`Approved for this workspace`;
+    case 'allow_script':
+      return t`Approved for the rest of this script`;
+    case 'deny':
+      return t`Declined`;
+    default:
+      return '';
+  }
 }
 
 /** The questions this run asked, among a session tree's questions, oldest first. */
