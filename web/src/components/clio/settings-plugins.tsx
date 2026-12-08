@@ -9,7 +9,7 @@ import {
   formatName,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { MetaLine, TrustBanner } from './extension-parts';
+import { TrustBanner } from './extension-parts';
 import { InstalledPluginList } from './installed-plugin-list';
 import { MarketplaceActions } from './marketplace-actions';
 import { DetailPane } from './primitives/detail-pane';
@@ -94,8 +94,7 @@ export function MarketplaceDetailPane({
         </>
       }
     >
-      <MetaLine className="block truncate text-xs text-muted-foreground" parts={entry.meta.slice(1)} />
-      <div className="mt-3">
+      <div className="mt-1">
         {!marketplace.trusted || pendingUpdates ? (
           <TrustBanner
             action={marketplaceSlot(marketplace, pendingUpdates, manager)}

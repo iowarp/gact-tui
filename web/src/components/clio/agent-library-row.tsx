@@ -111,7 +111,7 @@ export function AgentRow({
   return (
     <ItemRow
       aria-current={selected || undefined}
-      className={cn('cursor-default target:bg-primary/10', ROW_MENU_OPEN_VISIBLE)}
+      className={cn('target:bg-primary/10', ROW_MENU_OPEN_VISIBLE)}
       confirm={
         confirming && onDelete ? (
           <RowConfirm

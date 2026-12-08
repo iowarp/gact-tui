@@ -90,6 +90,13 @@ function OutcomeMark({
   );
 }
 
+function humanizeToolName(name: string): string {
+  const leaf = name.includes('.') ? (name.split('.').at(-1) ?? name) : name;
+  const spaced = leaf.replace(/[_-]+/gu, ' ').trim();
+  if (!spaced) return name;
+  return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+}
+
 export const ToolRow = memo(function ToolRow({
   tool,
   mode,
@@ -167,22 +174,22 @@ export const ToolRow = memo(function ToolRow({
         {onOpen ? (
           <button
             aria-current={selected || undefined}
-            aria-label={t`Details for ${ph({ tool: tool.name })}`}
+            aria-label={t`Details for ${ph({ tool: humanizeToolName(tool.name) })}`}
             // Above the narrow picker's row-wide hit area, so the name still opens details.
-            className="relative z-10 min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left font-mono text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative z-10 min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             data-tool-open=""
             onClick={() => onOpen(tool)}
             title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
             type="button"
           >
-            {tool.name}
+            {humanizeToolName(tool.name)}
           </button>
         ) : (
           <span
-            className="truncate font-mono text-menu font-medium text-foreground"
+            className="truncate text-menu font-medium text-foreground"
             title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
           >
-            {tool.name}
+            {humanizeToolName(tool.name)}
           </span>
         )}
         {status?.kind === 'error' ? (

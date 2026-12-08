@@ -815,6 +815,11 @@ msgstr "{0, plural, one {Also waits on the fork {forks}.} other {Also waits on t
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr "{0, plural, one {Artifact} other {# artifacts}}"
 
+#. placeholder {0}: builtinEntries.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
+
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -4187,7 +4192,6 @@ msgstr "{thoughts, plural, =1 {thought once} other {thought # times}}"
 msgid "{time} left"
 msgstr "{time} left"
 
-#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title} (unavailable)"
@@ -4199,10 +4203,6 @@ msgstr "{title} deleted"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title} details"
-
-#: src/components/clio/navigation-plugin-pages.tsx
-msgid "{title} is unavailable"
-msgstr "{title} is unavailable"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "{title} list"
@@ -5100,6 +5100,7 @@ msgstr "About {name}"
 msgid "About {size} to download."
 msgstr "About {size} to download."
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -5436,6 +5437,11 @@ msgstr "Action card"
 #: src/components/clio/a2ui-surface.tsx
 msgid "Action completed"
 msgstr "Action completed"
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Action safety review"
+msgstr "Action safety review"
 
 #: src/components/clio/conversation-message-projection.ts
 msgid "Action sent"
@@ -6342,7 +6348,6 @@ msgstr "Alerts"
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
-#: src/lib/extension-library-entries.ts
 #: src/lib/model-range-scales.ts
 msgid "All"
 msgstr "All"
@@ -6641,8 +6646,8 @@ msgid "Always allow"
 msgstr "Always allow"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval or Blocked. D marks the default."
-msgstr "Always allow, Needs approval or Blocked. D marks the default."
+msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
+msgstr "Always allow, Needs approval, or Blocked. Muted values use the default."
 
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
@@ -6817,6 +6822,10 @@ msgstr "Answer below"
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answer below: {label}"
 msgstr "Answer below: {label}"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Answer comparison"
+msgstr "Answer comparison"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Answer from {agent}"
@@ -7816,6 +7825,10 @@ msgstr "Authorize collection"
 msgid "Auto-execute"
 msgstr "Auto-execute"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Automatic"
+msgstr "Automatic"
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr "Automatic compaction"
@@ -8191,10 +8204,6 @@ msgstr "Berkeley: clear signal. Fresno: incomplete record. Reno: follow-up neede
 #: src/lib/variant-runs.ts
 msgid "Best of {n}"
 msgstr "Best of {n}"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Best of N and refinement"
-msgstr "Best of N and refinement"
 
 #: src/lib/variant-runs.ts
 msgid "Best of several"
@@ -8578,6 +8587,10 @@ msgstr "Built-in"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Built-in {agent} records"
+
+#: src/components/clio/extension-library.tsx
+msgid "Built-in plugins"
+msgstr "Built-in plugins"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -9987,6 +10000,10 @@ msgstr "Choose a ZIP file"
 msgid "Choose access when adding"
 msgstr "Choose access when adding"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose action safety review model"
+msgstr "Choose action safety review model"
+
 #: src/components/clio/attachment-preview-carousel.tsx
 msgid "Choose an attachment"
 msgstr "Choose an attachment"
@@ -10111,7 +10128,6 @@ msgid "Choose settings section"
 msgstr "Choose settings section"
 
 #: src/components/clio/composer-spotter-model.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose SPOTTER model"
 msgstr "Choose SPOTTER model"
 
@@ -10431,7 +10447,6 @@ msgstr "close"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10473,6 +10488,10 @@ msgstr "Close capture"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Close check results"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "Close details"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10967,6 +10986,10 @@ msgstr "Compare by"
 msgid "Compare stations"
 msgstr "Compare stations"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Compares multiple draft answers and picks or refines the best one."
+msgstr "Compares multiple draft answers and picks or refines the best one."
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Compatibility profile"
 msgstr "Compatibility profile"
@@ -11083,6 +11106,7 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 
 #: src/components/clio/app-menu.tsx
+#: src/lib/a2ui/plugin-pages.ts
 msgid "Compute"
 msgstr "Compute"
 
@@ -13655,14 +13679,6 @@ msgstr "Default: {tokens} tokens ({reason})"
 msgid "Default: no branch yet"
 msgstr "Default: no branch yet"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from its flags"
-msgstr "Defaults from its flags"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from the plugin"
-msgstr "Defaults from the plugin"
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -15630,10 +15646,6 @@ msgstr "Estimated usage for the last request"
 #: src/components/clio/context-usage.tsx
 msgid "Estimated usage for the last request at {time}"
 msgstr "Estimated usage for the last request at {time}"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Evaluates candidate answers and refinements."
-msgstr "Evaluates candidate answers and refinements."
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Evaluation criteria"
@@ -19369,6 +19381,10 @@ msgstr "Installation method"
 msgid "Installation: {owner}. Port: {port}."
 msgstr "Installation: {owner}. Port: {port}."
 
+#: src/components/clio/extension-library-toolbar.tsx
+msgid "Installed"
+msgstr "Installed"
+
 #: src/components/clio/marketplace-manager.tsx
 msgid "Installed {marketplace}"
 msgstr "Installed {marketplace}"
@@ -19855,6 +19871,10 @@ msgstr "Its own web index; filters by date, site and excluded sites."
 #: src/lib/search-source-text.ts
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr "Its own web index; filters by date, site and kind (papers, news, PDF)."
+
+#: src/components/clio/extension-library.tsx
+msgid "Its page is currently unavailable."
+msgstr "Its page is currently unavailable."
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its parts"
@@ -21497,6 +21517,12 @@ msgstr "Loading..."
 msgid "Loading…"
 msgstr "Loading…"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/plugin-tool-settings.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Loads on first use"
+msgstr "Loads on first use"
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -22996,6 +23022,10 @@ msgstr "Moved to version {headVersion}"
 #: src/lib/model-facets.ts
 msgid "Multimodal"
 msgstr "Multimodal"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Muted values use the plugin default. Choose a value to override it."
+msgstr "Muted values use the plugin default. Choose a value to override it."
 
 #: src/components/clio/save-user-agent-dialog.tsx
 msgid "My HDF5 analyst"
@@ -25013,12 +25043,6 @@ msgstr "Not linked"
 msgid "Not loaded"
 msgstr "Not loaded"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-#: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded yet"
-msgstr "Not loaded yet"
-
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr "Not loaded yet: the server will give it {tokens} tokens when it loads."
@@ -27032,6 +27056,10 @@ msgstr "Page {pageNumber} of {pageCount}"
 msgid "page {pageNumber}, x {xRange}, y {yRange}"
 msgstr "page {pageNumber}, x {xRange}, y {yRange}"
 
+#: src/components/clio/extension-library.tsx
+msgid "Page unavailable"
+msgstr "Page unavailable"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Pages you or the agent open appear here."
 msgstr "Pages you or the agent open appear here."
@@ -27745,6 +27773,10 @@ msgstr "Plugin check results"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Plugin check: {source}"
 msgstr "Plugin check: {source}"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Plugin default"
+msgstr "Plugin default"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin details"
@@ -31676,6 +31708,10 @@ msgstr "Retry"
 msgid "Retry {label}"
 msgstr "Retry {label}"
 
+#: src/components/clio/extension-library.tsx
+msgid "Retry {name}"
+msgstr "Retry {name}"
+
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Retry {title}"
@@ -31928,6 +31964,10 @@ msgstr "Reviewing"
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
 msgstr "reviewing this session"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Reviews agent actions for safety in the background. A conversation can choose its own model."
+msgstr "Reviews agent actions for safety in the background. A conversation can choose its own model."
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Revised by {hook}"
@@ -35849,8 +35889,6 @@ msgstr "SPOTTER model: {label}"
 
 #: src/components/clio/permission-request-text.ts
 #: src/components/clio/session-behavior-options.ts
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "SPOTTER review"
 msgstr "SPOTTER review"
 
@@ -38687,10 +38725,6 @@ msgstr "The plugin that added this page may have been removed."
 msgid "The plugin's default is known once a conversation loads the tool."
 msgstr "The plugin's default is known once a conversation loads the tool."
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "The plugin's default. Choose a value to override it."
-msgstr "The plugin's default. Choose a value to override it."
-
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "The plugin's review could not be loaded, so it can't be checked here."
 msgstr "The plugin's review could not be loaded, so it can't be checked here."
@@ -39471,8 +39505,8 @@ msgid "The tool answered with an error."
 msgstr "The tool answered with an error."
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, its flag, and what a call does in the mode chosen above."
-msgstr "The tool, its flag, and what a call does in the mode chosen above."
+msgid "The tool, what it does, and what a call does in the mode chosen above."
+msgstr "The tool, what it does, and what a call does in the mode chosen above."
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43521,10 +43555,6 @@ msgstr "Watch the drafts"
 msgid "Watch the tries"
 msgstr "Watch the tries"
 
-#: src/components/clio/settings-fleet.tsx
-msgid "Watches actions under SPOTTER review. A conversation can choose its own model."
-msgstr "Watches actions under SPOTTER review. A conversation can choose its own model."
-
 #: src/components/clio/subagent-card.tsx
 msgid "Watching"
 msgstr "Watching"
@@ -44711,7 +44741,6 @@ msgstr "Your web browser lists its own downloads"
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/agent-switch-menu.tsx
-#: src/components/clio/extension-library-toolbar.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Yours"
 msgstr "Yours"

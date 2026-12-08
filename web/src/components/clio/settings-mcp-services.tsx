@@ -27,7 +27,6 @@ import {
 } from '@/lib/mcp-service-presentation';
 import { reconnectableNamespace } from '@/lib/mcp-preparation';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
@@ -304,12 +303,12 @@ function McpServiceRow({
       }
       actionsVisible={reconnecting}
       aria-current={selected || undefined}
-      className={cn(onDetails && 'cursor-default', ROW_MENU_OPEN_VISIBLE)}
+      className={ROW_MENU_OPEN_VISIBLE}
       data-mcp-service={entry.key}
       icon={<McpServiceIcon entry={entry} />}
       meta={<McpServiceMeta entry={entry} />}
       confirm={confirm}
-      onClick={open}
+      onClick={onDetails ? open : undefined}
       onKeyDown={onKeyDown}
       selected={selected}
       // The slot column exists only while some row needs it, so names get the width.

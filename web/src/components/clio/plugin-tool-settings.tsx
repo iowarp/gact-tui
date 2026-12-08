@@ -152,7 +152,7 @@ export function ToolSettingsBody({
       notice: {
         text: t`Tools appear once a conversation connects its server`,
         title: t`Tools of ${ph({ servers: data.servers_not_loaded.join(', ') })} appear here once a conversation has connected the server.`,
-        status: t`Not loaded yet`,
+        status: t`Loads on first use`,
         tone: 'idle',
       },
     });

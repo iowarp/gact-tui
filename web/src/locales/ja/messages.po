@@ -816,6 +816,11 @@ msgstr "{0, plural, one {フォーク{forks}も待機します。} other {フォ
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr "{0, plural, one {成果物} other {#個の成果物}}"
 
+#. placeholder {0}: builtinEntries.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr "{0, plural, one {組み込み (#)} other {組み込み (#)}}"
+
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -4188,7 +4193,6 @@ msgstr "{thoughts, plural, =1 {1回思考} other {#回思考}}"
 msgid "{time} left"
 msgstr "残り{time}"
 
-#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title}(利用不可)"
@@ -4200,10 +4204,6 @@ msgstr "{title}を削除しました"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "{title}の詳細"
-
-#: src/components/clio/navigation-plugin-pages.tsx
-msgid "{title} is unavailable"
-msgstr "{title} は利用できません"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "{title} list"
@@ -5101,6 +5101,7 @@ msgstr "{name}について"
 msgid "About {size} to download."
 msgstr "ダウンロードサイズは約{size}です。"
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -5437,6 +5438,11 @@ msgstr "アクションカード"
 #: src/components/clio/a2ui-surface.tsx
 msgid "Action completed"
 msgstr "操作が完了しました"
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Action safety review"
+msgstr "アクション安全性レビュー"
 
 #: src/components/clio/conversation-message-projection.ts
 msgid "Action sent"
@@ -6343,7 +6349,6 @@ msgstr "アラート"
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
-#: src/lib/extension-library-entries.ts
 #: src/lib/model-range-scales.ts
 msgid "All"
 msgstr "すべて"
@@ -6642,8 +6647,8 @@ msgid "Always allow"
 msgstr "常に許可"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval or Blocked. D marks the default."
-msgstr "常に許可、承認が必要、またはブロック。Dは既定値を示します。"
+msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
+msgstr "常に許可、承認が必要、またはブロック。薄い表示の値は既定値を使用します。"
 
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
@@ -6818,6 +6823,10 @@ msgstr "下で回答してください"
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answer below: {label}"
 msgstr "下で回答してください：{label}"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Answer comparison"
+msgstr "回答の比較"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Answer from {agent}"
@@ -7817,6 +7826,10 @@ msgstr "コレクションを認可"
 msgid "Auto-execute"
 msgstr "自動実行"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Automatic"
+msgstr "自動"
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr "自動圧縮"
@@ -8192,10 +8205,6 @@ msgstr "Berkeley：信号は明瞭。Fresno：記録が不完全。Reno：追跡
 #: src/lib/variant-runs.ts
 msgid "Best of {n}"
 msgstr "{n}件中ベスト"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Best of N and refinement"
-msgstr "Best of Nと改良"
 
 #: src/lib/variant-runs.ts
 msgid "Best of several"
@@ -8579,6 +8588,10 @@ msgstr "組み込み"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agent}の組み込みレコード"
+
+#: src/components/clio/extension-library.tsx
+msgid "Built-in plugins"
+msgstr "組み込みプラグイン"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -9988,6 +10001,10 @@ msgstr "ZIPファイルを選択"
 msgid "Choose access when adding"
 msgstr "追加時にアクセス方法を選択"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose action safety review model"
+msgstr "アクション安全性レビューのモデルを選択"
+
 #: src/components/clio/attachment-preview-carousel.tsx
 msgid "Choose an attachment"
 msgstr "添付ファイルを選択"
@@ -10112,7 +10129,6 @@ msgid "Choose settings section"
 msgstr "設定のセクションを選択"
 
 #: src/components/clio/composer-spotter-model.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose SPOTTER model"
 msgstr "SPOTTERのモデルを選択"
 
@@ -10432,7 +10448,6 @@ msgstr "閉じる"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10474,6 +10489,10 @@ msgstr "キャプチャを閉じる"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "チェック結果を閉じる"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "詳細を閉じる"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10968,6 +10987,10 @@ msgstr "比較の基準"
 msgid "Compare stations"
 msgstr "観測点を比較"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Compares multiple draft answers and picks or refines the best one."
+msgstr "複数の回答案を比較し、最適なものを選択または改善します。"
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Compatibility profile"
 msgstr "互換性プロファイル"
@@ -11084,6 +11107,7 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "圧縮されたVTP配列はサポートされていません。非圧縮のASCII PolyDataをエクスポートしてください。"
 
 #: src/components/clio/app-menu.tsx
+#: src/lib/a2ui/plugin-pages.ts
 msgid "Compute"
 msgstr "計算資源"
 
@@ -13656,14 +13680,6 @@ msgstr "デフォルト：{tokens}トークン（{reason}）"
 msgid "Default: no branch yet"
 msgstr "デフォルト：まだブランチがありません"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from its flags"
-msgstr "フラグに基づくデフォルト"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from the plugin"
-msgstr "プラグインのデフォルト"
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -15631,10 +15647,6 @@ msgstr "前回のリクエストの推定使用量"
 #: src/components/clio/context-usage.tsx
 msgid "Estimated usage for the last request at {time}"
 msgstr "{time}の前回のリクエストの推定使用量"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Evaluates candidate answers and refinements."
-msgstr "候補の回答と改良を評価します。"
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Evaluation criteria"
@@ -19370,6 +19382,10 @@ msgstr "インストール方法"
 msgid "Installation: {owner}. Port: {port}."
 msgstr "インストール：{owner}。ポート：{port}。"
 
+#: src/components/clio/extension-library-toolbar.tsx
+msgid "Installed"
+msgstr "インストール済み"
+
 #: src/components/clio/marketplace-manager.tsx
 msgid "Installed {marketplace}"
 msgstr "{marketplace}をインストールしました"
@@ -19856,6 +19872,10 @@ msgstr "独自のウェブインデックス。日付、サイト、除外サイ
 #: src/lib/search-source-text.ts
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr "独自のウェブインデックス。日付、サイト、種類 (論文、ニュース、PDF) で絞り込めます。"
+
+#: src/components/clio/extension-library.tsx
+msgid "Its page is currently unavailable."
+msgstr "このページは現在利用できません。"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its parts"
@@ -21498,6 +21518,12 @@ msgstr "読み込み中..."
 msgid "Loading…"
 msgstr "読み込み中…"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/plugin-tool-settings.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Loads on first use"
+msgstr "初回使用時に読み込み"
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -22997,6 +23023,10 @@ msgstr "バージョン{headVersion}に移動"
 #: src/lib/model-facets.ts
 msgid "Multimodal"
 msgstr "マルチモーダル"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Muted values use the plugin default. Choose a value to override it."
+msgstr "薄い表示の値はプラグインの既定値です。上書きするには値を選んでください。"
 
 #: src/components/clio/save-user-agent-dialog.tsx
 msgid "My HDF5 analyst"
@@ -25014,12 +25044,6 @@ msgstr "未リンク"
 msgid "Not loaded"
 msgstr "未読み込み"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-#: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded yet"
-msgstr "まだ読み込まれていません"
-
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr "まだ読み込まれていません: 読み込み時にサーバーが{tokens}トークンを割り当てます。"
@@ -27033,6 +27057,10 @@ msgstr "{pageNumber}/{pageCount}ページ"
 msgid "page {pageNumber}, x {xRange}, y {yRange}"
 msgstr "{pageNumber}ページ、x {xRange}、y {yRange}"
 
+#: src/components/clio/extension-library.tsx
+msgid "Page unavailable"
+msgstr "ページ利用不可"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Pages you or the agent open appear here."
 msgstr "あなたまたはエージェントが開いたページがここに表示されます。"
@@ -27746,6 +27774,10 @@ msgstr "プラグインのチェック結果"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Plugin check: {source}"
 msgstr "プラグインのチェック: {source}"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Plugin default"
+msgstr "プラグインの既定値"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin details"
@@ -31677,6 +31709,10 @@ msgstr "再試行"
 msgid "Retry {label}"
 msgstr "{label}を再試行"
 
+#: src/components/clio/extension-library.tsx
+msgid "Retry {name}"
+msgstr "{name} を再試行"
+
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Retry {title}"
@@ -31929,6 +31965,10 @@ msgstr "レビュー中"
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
 msgstr "このセッションをレビュー中"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Reviews agent actions for safety in the background. A conversation can choose its own model."
+msgstr "バックグラウンドでエージェントのアクションの安全性を確認します。会話ごとにモデルを選べます。"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Revised by {hook}"
@@ -35850,8 +35890,6 @@ msgstr "SPOTTERのモデル: {label}"
 
 #: src/components/clio/permission-request-text.ts
 #: src/components/clio/session-behavior-options.ts
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "SPOTTER review"
 msgstr "SPOTTERレビュー"
 
@@ -38688,10 +38726,6 @@ msgstr "このページを追加したプラグインは削除された可能性
 msgid "The plugin's default is known once a conversation loads the tool."
 msgstr "プラグインの既定値は、会話がツールを読み込むとわかります。"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "The plugin's default. Choose a value to override it."
-msgstr "プラグインの既定値です。上書きするには値を選択してください。"
-
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "The plugin's review could not be loaded, so it can't be checked here."
 msgstr "プラグインのレビューを読み込めなかったため、ここでは確認できません。"
@@ -39472,8 +39506,8 @@ msgid "The tool answered with an error."
 msgstr "ツールはエラーを返しました。"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, its flag, and what a call does in the mode chosen above."
-msgstr "ツール、そのフラグ、および上で選択したモードでの呼び出しの動作です。"
+msgid "The tool, what it does, and what a call does in the mode chosen above."
+msgstr "ツール、その機能、および上で選んだモードでの呼び出し時の動作。"
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43522,10 +43556,6 @@ msgstr "下書きを見守る"
 msgid "Watch the tries"
 msgstr "試行を見守る"
 
-#: src/components/clio/settings-fleet.tsx
-msgid "Watches actions under SPOTTER review. A conversation can choose its own model."
-msgstr "SPOTTERレビュー下のアクションを監視します。会話ごとに独自のモデルを選択できます。"
-
 #: src/components/clio/subagent-card.tsx
 msgid "Watching"
 msgstr "監視中"
@@ -44712,7 +44742,6 @@ msgstr "ダウンロードはお使いのウェブブラウザーに表示され
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/agent-switch-menu.tsx
-#: src/components/clio/extension-library-toolbar.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Yours"
 msgstr "自分のもの"

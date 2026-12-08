@@ -50,7 +50,7 @@ describe('connector state in words', () => {
       }),
     ];
     const rows = extensionEntries({
-      type: 'all',
+      type: 'plugins',
       plugins,
       marketplaces: [],
       saved: [{ name: 'fixture-address', transport: 'http', always_load: false, spec: {} }],

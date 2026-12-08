@@ -104,7 +104,6 @@ function OpenRow({
       actions={null}
       slot={null}
       {...props}
-      className="cursor-default"
       onClick={onOpen}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' && event.key !== ' ') return;

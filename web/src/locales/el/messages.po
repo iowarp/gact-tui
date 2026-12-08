@@ -816,6 +816,11 @@ msgstr "{0, plural, one {Περιμένει επίσης τη διακλάδωσ
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr "{0, plural, one {Τεχνούργημα} other {# τεχνουργήματα}}"
 
+#. placeholder {0}: builtinEntries.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr "{0, plural, one {Ενσωματωμένο (#)} other {Ενσωματωμένα (#)}}"
+
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -4188,7 +4193,6 @@ msgstr "{thoughts, plural, =1 {σκέφτηκε μία φορά} other {σκέφ
 msgid "{time} left"
 msgstr "Απομένουν {time}"
 
-#: src/components/clio/navigation-plugin-pages.tsx
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title} (μη διαθέσιμο)"
@@ -4200,10 +4204,6 @@ msgstr "Διαγράφηκε: {title}"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "{title} details"
 msgstr "Λεπτομέρειες {title}"
-
-#: src/components/clio/navigation-plugin-pages.tsx
-msgid "{title} is unavailable"
-msgstr "Το {title} δεν είναι διαθέσιμο"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "{title} list"
@@ -5101,6 +5101,7 @@ msgstr "Σχετικά με {name}"
 msgid "About {size} to download."
 msgstr "Περίπου {size} για λήψη."
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -5437,6 +5438,11 @@ msgstr "Κάρτα ενέργειας"
 #: src/components/clio/a2ui-surface.tsx
 msgid "Action completed"
 msgstr "Η ενέργεια ολοκληρώθηκε"
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Action safety review"
+msgstr "Έλεγχος ασφάλειας ενεργειών"
 
 #: src/components/clio/conversation-message-projection.ts
 msgid "Action sent"
@@ -6343,7 +6349,6 @@ msgstr "Ειδοποιήσεις"
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
-#: src/lib/extension-library-entries.ts
 #: src/lib/model-range-scales.ts
 msgid "All"
 msgstr "Όλα"
@@ -6642,8 +6647,8 @@ msgid "Always allow"
 msgstr "Να επιτρέπεται πάντα"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval or Blocked. D marks the default."
-msgstr "Να επιτρέπεται πάντα, Απαιτεί έγκριση ή Αποκλεισμένο. Το D δηλώνει την προεπιλογή."
+msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
+msgstr "Πάντα να επιτρέπεται, Απαιτεί έγκριση ή Αποκλεισμένο. Οι αχνές τιμές χρησιμοποιούν την προεπιλογή."
 
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
@@ -6818,6 +6823,10 @@ msgstr "Απαντήστε παρακάτω"
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answer below: {label}"
 msgstr "Απαντήστε παρακάτω: {label}"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Answer comparison"
+msgstr "Σύγκριση απαντήσεων"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Answer from {agent}"
@@ -7817,6 +7826,10 @@ msgstr "Εξουσιοδότηση συλλογής"
 msgid "Auto-execute"
 msgstr "Αυτόματη εκτέλεση"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Automatic"
+msgstr "Αυτόματα"
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr "Αυτόματη συμπύκνωση"
@@ -8192,10 +8205,6 @@ msgstr "Berkeley: καθαρό σήμα. Fresno: ελλιπής εγγραφή. 
 #: src/lib/variant-runs.ts
 msgid "Best of {n}"
 msgstr "Το καλύτερο από {n}"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Best of N and refinement"
-msgstr "Καλύτερο από N και βελτίωση"
 
 #: src/lib/variant-runs.ts
 msgid "Best of several"
@@ -8579,6 +8588,10 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Ενσωματωμένες εγγραφές του {agent}"
+
+#: src/components/clio/extension-library.tsx
+msgid "Built-in plugins"
+msgstr "Ενσωματωμένα πρόσθετα"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -9988,6 +10001,10 @@ msgstr "Επιλέξτε αρχείο ZIP"
 msgid "Choose access when adding"
 msgstr "Επιλέξτε πρόσβαση κατά την προσθήκη"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose action safety review model"
+msgstr "Επιλογή μοντέλου ελέγχου ασφάλειας ενεργειών"
+
 #: src/components/clio/attachment-preview-carousel.tsx
 msgid "Choose an attachment"
 msgstr "Επιλογή συνημμένου"
@@ -10112,7 +10129,6 @@ msgid "Choose settings section"
 msgstr "Επιλογή ενότητας ρυθμίσεων"
 
 #: src/components/clio/composer-spotter-model.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose SPOTTER model"
 msgstr "Επιλογή μοντέλου SPOTTER"
 
@@ -10432,7 +10448,6 @@ msgstr "κλείσιμο"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10474,6 +10489,10 @@ msgstr "Κλείσιμο λήψης"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "Κλείσιμο λεπτομερειών"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -10968,6 +10987,10 @@ msgstr "Σύγκριση κατά"
 msgid "Compare stations"
 msgstr "Σύγκριση σταθμών"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Compares multiple draft answers and picks or refines the best one."
+msgstr "Συγκρίνει πολλές προσωρινές απαντήσεις και επιλέγει ή βελτιώνει την καλύτερη."
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Compatibility profile"
 msgstr "Προφίλ συμβατότητας"
@@ -11084,6 +11107,7 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρίζονται· εξαγάγετε ασυμπίεστο ASCII PolyData."
 
 #: src/components/clio/app-menu.tsx
+#: src/lib/a2ui/plugin-pages.ts
 msgid "Compute"
 msgstr "Υπολογιστές"
 
@@ -13656,14 +13680,6 @@ msgstr "Προεπιλογή: {tokens} token ({reason})"
 msgid "Default: no branch yet"
 msgstr "Προεπιλογή: δεν υπάρχει ακόμη κλάδος"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from its flags"
-msgstr "Προεπιλογές από τις σημαίες του"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Defaults from the plugin"
-msgstr "Προεπιλογές από το πρόσθετο"
-
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Definition"
@@ -15631,10 +15647,6 @@ msgstr "Εκτιμώμενη χρήση για το τελευταίο αίτη�
 #: src/components/clio/context-usage.tsx
 msgid "Estimated usage for the last request at {time}"
 msgstr "Εκτιμώμενη χρήση για το τελευταίο αίτημα στις {time}"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Evaluates candidate answers and refinements."
-msgstr "Αξιολογεί υποψήφιες απαντήσεις και βελτιώσεις."
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Evaluation criteria"
@@ -19370,6 +19382,10 @@ msgstr "Μέθοδος εγκατάστασης"
 msgid "Installation: {owner}. Port: {port}."
 msgstr "Εγκατάσταση: {owner}. Θύρα: {port}."
 
+#: src/components/clio/extension-library-toolbar.tsx
+msgid "Installed"
+msgstr "Εγκατεστημένα"
+
 #: src/components/clio/marketplace-manager.tsx
 msgid "Installed {marketplace}"
 msgstr "Εγκαταστάθηκε: {marketplace}"
@@ -19856,6 +19872,10 @@ msgstr "Δικό του ευρετήριο ιστού· φίλτρα κατά η
 #: src/lib/search-source-text.ts
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr "Δικό του ευρετήριο ιστού· φίλτρα κατά ημερομηνία, ιστότοπο και είδος (άρθρα, ειδήσεις, PDF)."
+
+#: src/components/clio/extension-library.tsx
+msgid "Its page is currently unavailable."
+msgstr "Η σελίδα του δεν είναι διαθέσιμη αυτή τη στιγμή."
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its parts"
@@ -21498,6 +21518,12 @@ msgstr "Φόρτωση..."
 msgid "Loading…"
 msgstr "Φόρτωση…"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/plugin-tool-settings.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Loads on first use"
+msgstr "Φορτώνει στην πρώτη χρήση"
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-inventory.tsx
@@ -22997,6 +23023,10 @@ msgstr "Μετακινήθηκε στην έκδοση {headVersion}"
 #: src/lib/model-facets.ts
 msgid "Multimodal"
 msgstr "Πολυτροπικό"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Muted values use the plugin default. Choose a value to override it."
+msgstr "Οι αχνές τιμές χρησιμοποιούν την προεπιλογή του προσθέτου. Επιλέξτε μια τιμή για να την αλλάξετε."
 
 #: src/components/clio/save-user-agent-dialog.tsx
 msgid "My HDF5 analyst"
@@ -25014,12 +25044,6 @@ msgstr "Χωρίς διασύνδεση"
 msgid "Not loaded"
 msgstr "Δεν φορτώθηκε"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-#: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded yet"
-msgstr "Δεν έχει φορτωθεί ακόμη"
-
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr "Δεν έχει φορτωθεί ακόμη: ο διακομιστής θα του δώσει {tokens} token κατά τη φόρτωση."
@@ -27033,6 +27057,10 @@ msgstr "Σελίδα {pageNumber} από {pageCount}"
 msgid "page {pageNumber}, x {xRange}, y {yRange}"
 msgstr "σελίδα {pageNumber}, x {xRange}, y {yRange}"
 
+#: src/components/clio/extension-library.tsx
+msgid "Page unavailable"
+msgstr "Σελίδα μη διαθέσιμη"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Pages you or the agent open appear here."
 msgstr "Οι σελίδες που ανοίγετε εσείς ή ο πράκτορας εμφανίζονται εδώ."
@@ -27746,6 +27774,10 @@ msgstr "Αποτελέσματα ελέγχου πρόσθετου"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Plugin check: {source}"
 msgstr "Έλεγχος πρόσθετου: {source}"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Plugin default"
+msgstr "Προεπιλογή προσθέτου"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin details"
@@ -31677,6 +31709,10 @@ msgstr "Επανάληψη"
 msgid "Retry {label}"
 msgstr "Επανάληψη {label}"
 
+#: src/components/clio/extension-library.tsx
+msgid "Retry {name}"
+msgstr "Επανάληψη {name}"
+
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Retry {title}"
@@ -31929,6 +31965,10 @@ msgstr "Αξιολόγηση σε εξέλιξη"
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
 msgstr "αξιολογεί αυτήν τη συνεδρία"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Reviews agent actions for safety in the background. A conversation can choose its own model."
+msgstr "Ελέγχει την ασφάλεια των ενεργειών του πράκτορα στο παρασκήνιο. Κάθε συνομιλία μπορεί να επιλέξει το δικό της μοντέλο."
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Revised by {hook}"
@@ -35850,8 +35890,6 @@ msgstr "Μοντέλο SPOTTER: {label}"
 
 #: src/components/clio/permission-request-text.ts
 #: src/components/clio/session-behavior-options.ts
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "SPOTTER review"
 msgstr "Έλεγχος SPOTTER"
 
@@ -38688,10 +38726,6 @@ msgstr "Το πρόσθετο που πρόσθεσε αυτή τη σελίδα
 msgid "The plugin's default is known once a conversation loads the tool."
 msgstr "Η προεπιλογή του πρόσθετου γίνεται γνωστή μόλις μια συνομιλία φορτώσει το εργαλείο."
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "The plugin's default. Choose a value to override it."
-msgstr "Η προεπιλογή του πρόσθετου. Επιλέξτε μια τιμή για να την παρακάμψετε."
-
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "The plugin's review could not be loaded, so it can't be checked here."
 msgstr "Δεν ήταν δυνατή η φόρτωση του ελέγχου του πρόσθετου, οπότε δεν μπορεί να ελεγχθεί εδώ."
@@ -39472,8 +39506,8 @@ msgid "The tool answered with an error."
 msgstr "Το εργαλείο απάντησε με σφάλμα."
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, its flag, and what a call does in the mode chosen above."
-msgstr "Το εργαλείο, η σημαία του και τι κάνει μια κλήση στη λειτουργία που επιλέχθηκε παραπάνω."
+msgid "The tool, what it does, and what a call does in the mode chosen above."
+msgstr "Το εργαλείο, τι κάνει και τι συμβαίνει όταν καλείται στη λειτουργία που επιλέχθηκε παραπάνω."
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43522,10 +43556,6 @@ msgstr "Παρακολούθηση των προχείρων"
 msgid "Watch the tries"
 msgstr "Παρακολούθηση των αποπειρών"
 
-#: src/components/clio/settings-fleet.tsx
-msgid "Watches actions under SPOTTER review. A conversation can choose its own model."
-msgstr "Παρακολουθεί ενέργειες υπό έλεγχο SPOTTER. Μια συνομιλία μπορεί να επιλέξει το δικό της μοντέλο."
-
 #: src/components/clio/subagent-card.tsx
 msgid "Watching"
 msgstr "Παρακολούθηση"
@@ -44712,7 +44742,6 @@ msgstr "Το πρόγραμμα περιήγησής σας εμφανίζει �
 
 #: src/components/clio/agent-library-row.tsx
 #: src/components/clio/agent-switch-menu.tsx
-#: src/components/clio/extension-library-toolbar.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Yours"
 msgstr "Δικά σας"

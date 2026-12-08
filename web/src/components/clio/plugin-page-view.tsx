@@ -10,6 +10,7 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
@@ -239,7 +240,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
     [repository, reopen, pageId],
   );
 
-  const label = page.title;
+  const label = localizedPluginPageTitle(page);
   const reason = state?.reason ? serverSurfaceReason(state.reason) : undefined;
   const unavailable = state?.status === 'unavailable';
   const longWait =

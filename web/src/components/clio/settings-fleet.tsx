@@ -21,7 +21,11 @@ const { agent } = vocab;
 
 const roles = [
   ['goals', t`Goals`, t`Checks evidence of completion and guides the next step.`],
-  ['variants', t`Best of N and refinement`, t`Evaluates candidate answers and refinements.`],
+  [
+    'variants',
+    t`Answer comparison`,
+    t`Compares multiple draft answers and picks or refines the best one.`,
+  ],
   [
     'permissions',
     t`Automode permissions`,
@@ -72,7 +76,7 @@ export function FleetSettingsPanel() {
     return (
       <section aria-labelledby="settings-helper-models">
         {heading}
-        <div className="w-full @3xl:w-[60%]" title={fleet.error?.message}>
+        <div className="w-full" title={fleet.error?.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void fleet.refetch() }}
             kind="error"
@@ -147,14 +151,14 @@ export function FleetSettingsPanel() {
       </SettingsRow>
       {data.spotter !== undefined ? (
         <SettingsRow
-          description={t`Watches actions under SPOTTER review. A conversation can choose its own model.`}
+          description={t`Reviews agent actions for safety in the background. A conversation can choose its own model.`}
           htmlFor="fleet-spotter"
-          title={t`SPOTTER review`}
+          title={t`Action safety review`}
         >
           {field({
             id: 'fleet-spotter',
-            title: t`SPOTTER review`,
-            pickerTitle: t`Choose SPOTTER model`,
+            title: t`Action safety review`,
+            pickerTitle: t`Choose action safety review model`,
             choice: data.spotter,
             unset: fastKnown ? t`Fast model` : t`Conversation model`,
             onChoose: (model) =>
@@ -244,7 +248,7 @@ function DelegationSettings() {
       {fleet.isPending ? (
         <StateView kind="loading" size="row" title={t`Loading accounts…`} />
       ) : fleet.error ? (
-        <div className="w-full @3xl:w-[60%]" title={fleet.error.message}>
+        <div className="w-full" title={fleet.error.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void fleet.refetch() }}
             kind="error"

@@ -142,7 +142,7 @@ export function SaveAsSetupLink({
         aria-disabled={disabled || undefined}
         className={cn(
           'max-w-full truncate rounded-[4px] text-meta outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-          disabled ? 'cursor-default text-muted-foreground' : 'text-changed hover:underline',
+          disabled ? 'cursor-default text-muted-foreground' : 'cursor-pointer text-changed hover:underline',
         )}
         onClick={disabled ? undefined : onSave}
         title={disabled ? disabledReason : undefined}

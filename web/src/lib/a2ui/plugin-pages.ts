@@ -1,5 +1,6 @@
 import type { PluginPage } from '@clio/core/v3';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
 import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
@@ -10,6 +11,19 @@ import { readStoredPluginPages, storePluginPages } from './plugin-page-snapshot'
 /** Where a plugin's primary page opens. */
 export function pluginPageRoute(page: Pick<PluginPage, 'plugin' | 'page'>): string {
   return `/plugins/${encodeURIComponent(page.plugin)}/${encodeURIComponent(page.page)}`;
+}
+
+/**
+ * Localize known plugin page titles (such as Relay's Compute page) whose
+ * backend manifest carries only an English label.
+ */
+export function localizedPluginPageTitle(
+  page: Pick<PluginPage, 'plugin' | 'page' | 'title'>,
+): string {
+  if ((page.plugin === 'clio-relay' && page.page === 'compute') || page.title === 'Compute') {
+    return t`Compute`;
+  }
+  return page.title;
 }
 
 /**
@@ -49,6 +63,10 @@ export function usePluginPagesQuery() {
     },
     retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
     retryDelay: readRetryDelayMs,
+    // Refresh automatically while any plugin page is unavailable so it appears as soon as it recovers (#80).
+    refetchInterval: (query) =>
+      query.state.data?.some((page) => !page.available) ? 10_000 : false,
+    refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
 }

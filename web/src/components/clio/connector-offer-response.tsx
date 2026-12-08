@@ -177,6 +177,8 @@ export function ConnectorOfferResponse({
     .join(sentenceGap());
   const asked = rows.map((need) => need.label || need.key).join(', ');
   const title = asking ? t`Give ${name} ${asked}?` : t`Add ${name} to this conversation?`;
+  const distinctReason =
+    payload?.reason && payload.reason.trim() !== description.trim() ? payload.reason : '';
   return (
     <>
       <AskCard
@@ -214,12 +216,12 @@ export function ConnectorOfferResponse({
             />
           )
         }
-        spokenDetail={`${state}. ${description} ${payload?.reason ?? ''} ${requires} ${contents}. ${addTip}`.trim()}
+        spokenDetail={addTip || undefined}
         title={title}
         titleText={title}
         wrapTitle
       >
-        {description || payload?.reason || requires || inline.length || !payload ? (
+        {description || distinctReason || requires || inline.length || !payload ? (
           <AskBody>
             <AskSection className="mt-1.5 grid gap-1">
               {description ? (
@@ -229,10 +231,10 @@ export function ConnectorOfferResponse({
                   text={description}
                 />
               ) : null}
-              {payload?.reason ? (
+              {distinctReason ? (
                 <div className="flex min-w-0 items-baseline gap-1.5">
                   <span className="shrink-0 text-xs text-muted-foreground">{t`Why`}</span>
-                  <OneLine slot="connector-offer-reason" text={payload.reason} />
+                  <OneLine slot="connector-offer-reason" text={distinctReason} />
                 </div>
               ) : null}
               {requires ? (

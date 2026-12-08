@@ -25,16 +25,28 @@ describe('extensionEntries', () => {
     }),
   ];
 
-  it('lists plugins, marketplaces and standalone skills in All, each with a status word', () => {
-    const rows = extensionEntries({ type: 'all', plugins, marketplaces, saved: [], servers: [] });
-    expect(rows.map((row) => [row.kind, row.title])).toEqual([
+  it('lists plugins, marketplaces and standalone skills by type, each with a status word', () => {
+    const pluginRows = extensionEntries({
+      type: 'plugins',
+      plugins,
+      marketplaces,
+      saved: [],
+      servers: [],
+    });
+    const marketplaceRows = extensionEntries({
+      type: 'marketplaces',
+      plugins,
+      marketplaces,
+      saved: [],
+      servers: [],
+    });
+    expect(pluginRows.map((row) => [row.kind, row.title])).toEqual([
       ['plugin', 'tools'],
       ['plugin', 'waiting'],
-      ['marketplace', 'lab'],
-      ['skill', 'mine'],
     ]);
-    expect(rows[1]!.status?.label).toBe('Update waits for trust');
-    expect(rows[2]!.status?.label).toBe('Not trusted');
+    expect(pluginRows[1]!.status?.label).toBe('Update waits for trust');
+    expect(marketplaceRows.map((row) => [row.kind, row.title])).toEqual([['marketplace', 'lab']]);
+    expect(marketplaceRows[0]!.status?.label).toBe('Not trusted');
   });
 
   it('lists every skill under Skills and filters by the search term', () => {
@@ -47,7 +59,7 @@ describe('extensionEntries', () => {
     });
     expect(skills.map((row) => row.title)).toEqual(['a', 'b', 'mine']);
     const found = extensionEntries({
-      type: 'all',
+      type: 'plugins',
       plugins,
       marketplaces,
       saved: [],
