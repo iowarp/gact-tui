@@ -1,11 +1,12 @@
 import type { PluginEntry, ToolSetting, ToolSettings } from '@clio/core/v3';
-import { useQueries } from '@tanstack/react-query';
-import { useCallback, useDeferredValue, useRef, useState } from 'react';
+import { useQueries, useQuery } from '@tanstack/react-query';
+import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import { scrollParent, useSeenInView } from '@/hooks/use-seen-in-view';
 import { useAgentPluginsSupported, usePluginCatalog } from '@/hooks/use-session-agent';
 import { connectionScope } from '@/lib/connection-scope';
+import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { StateView } from './primitives/state-view';
@@ -120,9 +121,10 @@ function catalogMeta(plugin: PluginEntry): string {
 }
 
 /**
- * Settings › Tools and MCP servers › Tools: every installed plugin's tools in one table.
- * The catalog lays the table out at once; a plugin's tool settings are read when its
- * group comes into view, or for every plugin while a filter searches tool names.
+ * Settings › Tools and MCP servers › Tools: only the tools belonging to added
+ * MCP servers and their owning plugins (matching the MCP servers tab).
+ * A group's tool settings are read when it comes into view, or for every group
+ * while a filter searches tool names.
  */
 export function ToolPermissionsSettings() {
   const repository = useRepository();
@@ -131,12 +133,29 @@ export function ToolPermissionsSettings() {
   const supported = useAgentPluginsSupported();
   const catalog = usePluginCatalog();
   const saved = useSavedMcpServices();
-  // A plugin with neither tools nor MCP servers has nothing to list here.
-  const plugins = (catalog.data?.plugins ?? []).filter(
-    (plugin) => plugin.tools.length || plugin.mcp_servers.length,
-  );
-  const sources: ToolSource[] = [
-    ...plugins.map(
+  const servers = useQuery({
+    queryKey: queryKeys.key('mcp-servers', settings.endpoint, 'global'),
+    queryFn: ({ signal }) => repository.mcpServers(undefined, signal),
+    enabled: supported !== false,
+  });
+  // Match the MCP servers tab: include only plugins whose servers are added/active,
+  // plus any saved or added MCP servers not already represented by a matched plugin.
+  const sources = useMemo<ToolSource[]>(() => {
+    const activeServers = servers.data ?? [];
+    const activeServerNames = new Set(activeServers.map((server) => server.name));
+    const activePluginRefs = new Set(
+      activeServers.map((server) => server.plugin).filter((name): name is string => Boolean(name)),
+    );
+    const plugins = (catalog.data?.plugins ?? []).filter(
+      (plugin) =>
+        (plugin.tools.length > 0 || plugin.mcp_servers.length > 0) &&
+        (activePluginRefs.has(plugin.id) ||
+          activePluginRefs.has(plugin.ref) ||
+          plugin.mcp_servers.some((name) => activeServerNames.has(name))),
+    );
+    const coveredServers = new Set(plugins.flatMap((plugin) => plugin.mcp_servers));
+    const extraServerNames = new Set<string>();
+    const result: ToolSource[] = plugins.map(
       (plugin): ToolSource => ({
         id: plugin.ref,
         title: plugin.id,
@@ -145,9 +164,11 @@ export function ToolPermissionsSettings() {
         count: plugin.tools.length,
         read: (signal) => repository.toolSettings(plugin.ref, signal),
       }),
-    ),
-    ...(saved.data ?? []).map(
-      (service): ToolSource => ({
+    );
+    for (const service of saved.data ?? []) {
+      if (coveredServers.has(service.name) || extraServerNames.has(service.name)) continue;
+      extraServerNames.add(service.name);
+      result.push({
         id: `server:${service.name}`,
         title: service.name,
         hint: t`Your MCP server`,
@@ -155,9 +176,23 @@ export function ToolPermissionsSettings() {
         count: 0,
         read: (signal) => repository.serverToolSettings(service.name, signal),
         own: true,
-      }),
-    ),
-  ];
+      });
+    }
+    for (const server of activeServers) {
+      if (coveredServers.has(server.name) || extraServerNames.has(server.name)) continue;
+      extraServerNames.add(server.name);
+      result.push({
+        id: `server:${server.name}`,
+        title: server.name,
+        hint: server.source === 'user' ? t`Your MCP server` : server.name,
+        catalog: t`${ph({ name: server.name })} server`,
+        count: server.tools_count,
+        read: (signal) => repository.serverToolSettings(server.name, signal),
+        own: true,
+      });
+    }
+    return result;
+  }, [catalog.data?.plugins, repository, saved.data, servers.data]);
   const editor = useToolSettingsEditor();
   const [filter, setFilter] = useState('');
   const [mode, setMode] = useState('');
@@ -253,7 +288,7 @@ export function ToolPermissionsSettings() {
         scrolled = true;
         const scroller = scrollParent(element);
         const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-        if (scroller && element.clientWidth < 40 * rem) scroller.scrollTop = returning.scroll;
+        if (scroller && element.clientWidth < 48 * rem) scroller.scrollTop = returning.scroll;
       }
       const name = element?.querySelector<HTMLElement>(
         `[data-tool="${CSS.escape(returning.name)}"] [data-tool-open]`,
@@ -290,18 +325,25 @@ export function ToolPermissionsSettings() {
         title={t`This service doesn’t offer plugin tools.`}
       />
     );
-  } else if (catalog.error) {
+  } else if (catalog.error || servers.error) {
+    const loadError = catalog.error ?? servers.error;
     body = (
-      <div title={catalog.error.message}>
+      <div title={loadError?.message}>
         <StateView
-          action={{ label: t`Retry`, onClick: () => void catalog.refetch() }}
+          action={{
+            label: t`Retry`,
+            onClick: () => {
+              if (catalog.error) void catalog.refetch();
+              if (servers.error) void servers.refetch();
+            },
+          }}
           kind="error"
           size="row"
           title={t`Plugin tools couldn’t be loaded.`}
         />
       </div>
     );
-  } else if (catalog.isPending) {
+  } else if (catalog.isPending || servers.isPending) {
     body = <StateView kind="loading" size="row" title={t`Loading plugin tools…`} />;
   } else if (term && !sections.length && results.some((result) => result.isPending)) {
     toolbar = true;

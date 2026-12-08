@@ -88,7 +88,7 @@ export const DetailPane = memo(function DetailPane({
       <div className="flex h-12 shrink-0 items-center gap-2.5 pr-[calc(var(--detail-gutter,1rem)*0.625)] pl-[var(--detail-gutter,1rem)]">
         {/* Replacing the list on narrow screens, the pane offers Back to the list instead of a collapse button. */}
         <IconButton
-          className="-ms-1.5 hidden @max-[40rem]/list-detail:inline-flex"
+          className="-ms-1.5 hidden @max-[48rem]/list-detail:inline-flex"
           icon={<ArrowLeftIcon />}
           label={t`Back to the list`}
           onClick={onClose}
@@ -107,7 +107,7 @@ export const DetailPane = memo(function DetailPane({
         </h2>
         {actions}
         <IconButton
-          className="@max-[40rem]/list-detail:hidden"
+          className="@max-[48rem]/list-detail:hidden"
           icon={<PanelRightCloseIcon />}
           label={t`Close details`}
           onClick={onClose}
@@ -125,8 +125,9 @@ export const DetailPane = memo(function DetailPane({
 });
 
 /**
- * A list with an optional detail pane beside it, 42% of the width. When the
- * container is under 40rem the pane replaces the list until it closes.
+ * A list with an optional detail pane beside it, 50% of the width. When the
+ * container is under 48rem the pane replaces the list until it closes so the
+ * detail view never squeezes into a narrow column.
  * A host that pads its page sets `--settings-gutter` to that padding: the pane
  * then runs to the host's right edge and the list keeps the room.
  */
@@ -146,9 +147,9 @@ export function ListDetailLayout({
       className={cn('@container/list-detail flex min-h-0 min-w-0', className)}
       data-slot="list-detail"
     >
-      <div className={cn('min-w-0 flex-1', open && '@max-[40rem]/list-detail:hidden')}>{list}</div>
+      <div className={cn('min-w-0 flex-1', open && '@max-[48rem]/list-detail:hidden')}>{list}</div>
       {open ? (
-        <div className="-me-[var(--settings-gutter,0px)] flex w-[42%] min-w-0 shrink-0 border-l border-border @max-[40rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[40rem]/list-detail:w-auto @max-[40rem]/list-detail:flex-1 @max-[40rem]/list-detail:border-l-0 @max-[40rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]">
+        <div className="-me-[var(--settings-gutter,0px)] flex w-[50%] min-w-0 shrink-0 border-l border-border @max-[48rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[48rem]/list-detail:w-auto @max-[48rem]/list-detail:flex-1 @max-[48rem]/list-detail:border-l-0 @max-[48rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]">
           {detail}
         </div>
       ) : null}
