@@ -3381,6 +3381,10 @@ msgstr "{percent}%ダウンロード済み"
 msgid "{percent}% of the canvas"
 msgstr "キャンバスの{percent}%"
 
+#: src/components/clio/latex-split-pane.tsx
+msgid "{percent}% source"
+msgstr "ソース {percent}%"
+
 #: src/components/clio/context-usage.tsx
 msgid "{percent}% used"
 msgstr "{percent}%使用"
@@ -10223,7 +10227,7 @@ msgstr "引用"
 msgid "Claims"
 msgstr "主張"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "classic NetCDF"
 msgstr "クラシックNetCDF"
 
@@ -18063,6 +18067,7 @@ msgid "Hide {name} in this picker"
 msgstr "この選択リストで{name}を非表示"
 
 #: src/components/clio/workbench-list-column.tsx
+#: src/components/clio/workbench-tab-list.tsx
 msgid "Hide {title}"
 msgstr "{title}を非表示"
 
@@ -18120,6 +18125,10 @@ msgstr "非表示にしたホストはここに残るため、再び表示でき
 #: src/tauri/native-copy.ts
 msgid "Hide Others"
 msgstr "ほかを隠す"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Hide outline"
+msgstr "アウトラインを非表示"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
@@ -19667,7 +19676,7 @@ msgstr "エージェントが初めて使うときにサインインを求めま
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "拡張機能で有効にしたコネクターに属しています。"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
 msgstr "現在ここでは実行できません。"
 
@@ -20834,6 +20843,7 @@ msgstr "{heading}のメッシュを読み込み中"
 #: src/components/clio/image-resource-view.tsx
 #: src/components/clio/pdf-preview.tsx
 #: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/components/clio/workspace-text-view.tsx
@@ -26537,7 +26547,7 @@ msgstr "{label} を開いています"
 
 #: src/components/clio/cad-file-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "{name}を開いています"
 
@@ -26878,7 +26888,6 @@ msgstr "古い情報: バージョン{artifact_version}は利用できなくな�
 msgid "Outdated: version {headVersion} changed this part"
 msgstr "古い: バージョン{headVersion}でこの部分が変更されました"
 
-#: src/components/clio/latex-frame-controls.tsx
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "アウトライン"
@@ -27333,7 +27342,7 @@ msgstr "この{type}ではPDFプレビューはサポートされていません
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/pdf-preview.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "PDF zoom"
 msgstr "PDFのズーム"
 
@@ -28081,6 +28090,7 @@ msgstr "ページ上でキーを押す"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Preview"
 msgstr "プレビュー"
@@ -28102,7 +28112,7 @@ msgstr "プレビューとコメント"
 msgid "Preview limited to the first {rows} rows."
 msgstr "プレビューは最初の{rows}行に制限されています。"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Preview needs the document runtime"
 msgstr "プレビューにはドキュメントランタイムが必要です"
 
@@ -29182,7 +29192,7 @@ msgstr "会話の要約を読み取り"
 
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Read document"
 msgstr "ドキュメントを読む"
 
@@ -31179,6 +31189,10 @@ msgstr "インタラクティブサーフェスのサイズを変更"
 #: src/components/clio/app-shell.tsx
 msgid "Resize navigation"
 msgstr "ナビゲーションのサイズを変更"
+
+#: src/components/clio/latex-split-pane.tsx
+msgid "Resize source and PDF panes"
+msgstr "ソースとPDFペインのサイズを変更"
 
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
@@ -34887,6 +34901,10 @@ msgstr "ツールを追加するプラグインのみ表示"
 #: src/components/clio/workbench-strip.tsx
 msgid "Show open terminals"
 msgstr "開いているターミナルを表示"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Show outline"
+msgstr "アウトラインを表示"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
@@ -40191,7 +40209,7 @@ msgstr "このインタラクティブツールはサポートされていない
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "この呼び出しは別のフローを開始せずに完了しました。以前の試行は別のものです。"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5."
 msgstr "これはクラシックNetCDFファイルです。配列ビューアーが読み取るのはNetCDF-4（HDF5）です。"
 

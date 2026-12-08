@@ -3381,6 +3381,10 @@ msgstr "Λήφθηκε {percent}%"
 msgid "{percent}% of the canvas"
 msgstr "{percent}% του καμβά"
 
+#: src/components/clio/latex-split-pane.tsx
+msgid "{percent}% source"
+msgstr "{percent}% πηγή"
+
 #: src/components/clio/context-usage.tsx
 msgid "{percent}% used"
 msgstr "{percent}% σε χρήση"
@@ -10223,7 +10227,7 @@ msgstr "Παραπέμπει σε"
 msgid "Claims"
 msgstr "Ισχυρισμοί"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "classic NetCDF"
 msgstr "κλασικό NetCDF"
 
@@ -18063,6 +18067,7 @@ msgid "Hide {name} in this picker"
 msgstr "Απόκρυψη {name} σε αυτόν τον επιλογέα"
 
 #: src/components/clio/workbench-list-column.tsx
+#: src/components/clio/workbench-tab-list.tsx
 msgid "Hide {title}"
 msgstr "Απόκρυψη {title}"
 
@@ -18120,6 +18125,10 @@ msgstr "Η απόκρυψη διατηρεί έναν κεντρικό υπολ�
 #: src/tauri/native-copy.ts
 msgid "Hide Others"
 msgstr "Απόκρυψη άλλων"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Hide outline"
+msgstr "Απόκρυψη διάρθρωσης"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
@@ -19667,7 +19676,7 @@ msgstr "Ζητά σύνδεση λογαριασμού την πρώτη φορ�
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Ανήκει σε σύνδεσμο που ενεργοποιήσατε στις Επεκτάσεις."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
 msgstr "Δεν μπορεί να εκτελεστεί εδώ αυτή τη στιγμή."
 
@@ -20834,6 +20843,7 @@ msgstr "Φόρτωση πλέγματος {heading}"
 #: src/components/clio/image-resource-view.tsx
 #: src/components/clio/pdf-preview.tsx
 #: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/components/clio/workspace-text-view.tsx
@@ -26537,7 +26547,7 @@ msgstr "Άνοιγμα {label}"
 
 #: src/components/clio/cad-file-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Άνοιγμα {name}"
 
@@ -26878,7 +26888,6 @@ msgstr "Παρωχημένο: η έκδοση {artifact_version} δεν είνα
 msgid "Outdated: version {headVersion} changed this part"
 msgstr "Παρωχημένο: η έκδοση {headVersion} άλλαξε αυτό το τμήμα"
 
-#: src/components/clio/latex-frame-controls.tsx
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "Διάρθρωση"
@@ -27333,7 +27342,7 @@ msgstr "Οι προεπισκοπήσεις PDF δεν υποστηρίζοντ�
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/pdf-preview.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "PDF zoom"
 msgstr "Ζουμ PDF"
 
@@ -28081,6 +28090,7 @@ msgstr "Πάτημα πλήκτρου στη σελίδα"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Preview"
 msgstr "Προεπισκόπηση"
@@ -28102,7 +28112,7 @@ msgstr "Προεπισκόπηση και σχολιασμός"
 msgid "Preview limited to the first {rows} rows."
 msgstr "Η προεπισκόπηση περιορίζεται στις πρώτες {rows} γραμμές."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Preview needs the document runtime"
 msgstr "Η προεπισκόπηση χρειάζεται το περιβάλλον εκτέλεσης εγγράφων"
 
@@ -29182,7 +29192,7 @@ msgstr "Ανάγνωση σύνοψης συνομιλίας"
 
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Read document"
 msgstr "Ανάγνωση εγγράφου"
 
@@ -31179,6 +31189,10 @@ msgstr "Αλλαγή μεγέθους διαδραστικής επιφάνει�
 #: src/components/clio/app-shell.tsx
 msgid "Resize navigation"
 msgstr "Αλλαγή μεγέθους πλοήγησης"
+
+#: src/components/clio/latex-split-pane.tsx
+msgid "Resize source and PDF panes"
+msgstr "Αλλαγή μεγέθους πλαισίων πηγής και PDF"
 
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
@@ -34887,6 +34901,10 @@ msgstr "Εμφάνιση μόνο των πρόσθετων που προσθέ�
 #: src/components/clio/workbench-strip.tsx
 msgid "Show open terminals"
 msgstr "Εμφάνιση ανοιχτών τερματικών"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Show outline"
+msgstr "Εμφάνιση διάρθρωσης"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
@@ -40191,7 +40209,7 @@ msgstr "Αυτό το διαδραστικό εργαλείο χρησιμοπο
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "Αυτή η κλήση ολοκληρώθηκε χωρίς να ξεκινήσει άλλη ροή. Η προηγούμενη απόπειρα είναι ξεχωριστή."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5."
 msgstr "Αυτό είναι κλασικό αρχείο NetCDF· το πρόγραμμα προβολής πινάκων διαβάζει NetCDF-4, που είναι HDF5."
 

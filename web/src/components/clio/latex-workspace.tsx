@@ -31,6 +31,7 @@ import {
   type LatexView,
 } from './latex-model';
 import { LatexSourcePane } from './latex-source-pane';
+import { LatexSplitPane } from './latex-split-pane';
 import { ClioPdfPreview } from './pdf-preview';
 import { StateView } from './primitives/state-view';
 import { useFrameTool } from './primitives/frame-modes';
@@ -221,10 +222,12 @@ export function LatexWorkspace({
       onFile={(name) => setChosen({ file: name })}
       onRebuild={rebuild}
       onShowProblems={() => {
+        search.clear();
         setRevealProblems((count) => count + 1);
         slot?.setShown(true);
       }}
       onView={setView}
+      outlineOpen={Boolean(slot?.shown)}
       problems={problems}
       view={shown}
     />
@@ -308,13 +311,8 @@ export function LatexWorkspace({
         <TabsContent {...paneName('source')} className={PANE} value="source">
           {sourcePane}
         </TabsContent>
-        <TabsContent
-          {...paneName('both')}
-          className={`${PANE} grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`}
-          value="both"
-        >
-          <div className="min-h-0 min-w-0 border-r border-border">{sourcePane}</div>
-          <div className="min-h-0 min-w-0">{pdfPane}</div>
+        <TabsContent {...paneName('both')} className={`${PANE} flex`} value="both">
+          <LatexSplitPane left={sourcePane} right={pdfPane} />
         </TabsContent>
       </>
     );
@@ -352,7 +350,7 @@ export function LatexWorkspace({
         )}
       </Tabs>
       {slot && list ? (
-        <WorkbenchTabList actions={search.toggle} title={t`Outline`}>
+        <WorkbenchTabList actions={search.toggle} defaultOpen={false} kind="outline" title={t`Outline`}>
           {search.withField(list)}
         </WorkbenchTabList>
       ) : null}

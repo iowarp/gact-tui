@@ -597,11 +597,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         data-maximized={maximized || undefined}
         ref={asideRef}
         className={cn(
-          'relative z-30 flex h-full min-w-0 flex-row bg-background',
+          'relative z-10 flex h-full min-w-0 flex-row bg-background',
           maximized &&
             (maximizeScope === 'section'
-              ? 'fixed z-[80] bg-background'
-              : 'fixed inset-0 z-[80] bg-background shadow-2xl'),
+              ? 'fixed z-40 bg-background'
+              : 'fixed inset-0 z-40 bg-background shadow-2xl'),
         )}
         style={sectionBounds}
       >

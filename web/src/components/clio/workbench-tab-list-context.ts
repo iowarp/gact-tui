@@ -1,4 +1,12 @@
 import { createContext, useContext } from 'react';
+import type { WorkbenchListKind } from './workbench-list-width';
+
+export interface TabListClaimOptions {
+  /** Whether the column opens by default on wide panes; defaults to true. */
+  defaultOpen?: boolean;
+  /** Width profile for the column ('list' default 36%, 'outline' compact 216px). */
+  kind?: WorkbenchListKind;
+}
 
 export interface TabListSlot {
   /** Where the list renders; null while the column is not shown. */
@@ -8,7 +16,7 @@ export interface TabListSlot {
   /** The active tab's list title ("Study", "Outline"), once a tab claims the column. */
   title?: string;
   shown: boolean;
-  claim: (title: string) => () => void;
+  claim: (title: string, options?: TabListClaimOptions) => () => void;
   setShown: (shown: boolean) => void;
   /** After a pick in the list: over a narrow panel the list steps aside. */
   picked: () => void;

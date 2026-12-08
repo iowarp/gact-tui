@@ -4,24 +4,6 @@ import { useEffect, useLayoutEffect, useState, type CSSProperties } from 'react'
 const FOLLOW_LIMIT_MS = 2000;
 
 /**
- * How far the split's grip reaches past its line into the canvas side (half of
- * its 12 px hit area). The keeper is drawn above the conversation's section, so
- * over the split it starts this far right of the slot and leaves the grip's
- * canvas-side half free to grab.
- */
-export const WORKBENCH_SPLIT_GRIP_PX = 6;
-
-/** The keeper's box over the split's slot, clear of the grip's canvas-side half. */
-export function clearOfSplitGrip(bounds: CSSProperties | undefined): CSSProperties | undefined {
-  if (!bounds || typeof bounds.left !== 'number' || typeof bounds.width !== 'number') return bounds;
-  return {
-    ...bounds,
-    left: bounds.left + WORKBENCH_SPLIT_GRIP_PX,
-    width: Math.max(0, bounds.width - WORKBENCH_SPLIT_GRIP_PX),
-  };
-}
-
-/**
  * Whether the person is dragging a split inside `host`.
  *
  * The panels library marks the separator it drags `data-separator="active"`,
