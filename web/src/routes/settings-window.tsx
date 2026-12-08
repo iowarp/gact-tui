@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { WindowShell } from '@/components/clio/primitives/dialog-frame';
 import { FrameClioMenu } from '@/components/clio/frame-clio-menu';
+import { WindowLinkBrowser } from '@/components/clio/plugin-page-browser';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { AnnounceStates } from '@/components/clio/settings-a11y';
 import { SettingsNavRail } from '@/components/clio/settings-nav-rail';
@@ -285,6 +286,8 @@ export function SettingsWindow() {
     >
       {/* Alt Space over Settings: the CLIO menu from the window's top-left (DialogContent is fixed). */}
       <FrameClioMenu className="top-12 left-3" />
+      {/* A link in Settings (Product website, a provider's sign-in) opens beside it. */}
+      <WindowLinkBrowser view="settings" />
       {/* Not <main>: the window's content region already names this area, and a
           main landmark inside it is not top-level. */}
       <div

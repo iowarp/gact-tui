@@ -9,9 +9,8 @@ import type { FunctionImplementation } from '@a2ui/web_core/v0_9';
 import { checkA2uiUrlScheme, isA2uiLoopbackLink } from '@clio/core/v3';
 import { z } from 'zod';
 import type { SelectionState } from '@/components/clio/selection-state';
-import { openExternalUrl } from '@/tauri/external-url';
+import { activeLinkBrowserHost, openLink } from '@/lib/open-link';
 import { boundedRegexTest } from './bounded-regex';
-import { activeA2uiBrowserLinkRuntime } from './browser-link-runtime';
 import { activeA2uiOpenArtifactRuntime } from './kernel-runtime';
 import { activeA2uiOpenViewRuntime } from './open-view';
 import { t } from '@lingui/core/macro';
@@ -58,14 +57,14 @@ const openArtifactFunction = createFunctionImplementation(
  * library's entry rather than adding a second `openUrl`. A blocked scheme
  * reports `VALIDATION_FAILED` (the wire-reportable code, unlike
  * `openArtifact`'s local-only `ARTIFACT_UNAVAILABLE`) since this mirrors the
- * render-time media guard's own resolved-value check, and never calls
- * `window.open` — the desktop shell's opener plugin doesn't intercept a raw
- * `window.open()` call (only anchor clicks), so it just silently did nothing
- * there; `openExternalUrl` is the one path every external open goes through.
- * A failed open reuses `VALIDATION_FAILED` too, since that is currently the
- * only wire-reportable error code the client-to-server schema defines. The
- * one `http:` exception is a loopback link (`isA2uiLoopbackLink`): it names a
- * page on CLIO's computer, so it opens in the conversation's in-app Browser.
+ * render-time media guard's own resolved-value check. An allowed link opens
+ * like any link the person clicks (`openLink`): in the conversation's in-app
+ * Browser, or the person's browser when no conversation is on screen; never a
+ * raw `window.open`, which the desktop shell does not route. A failed open
+ * outside reuses `VALIDATION_FAILED` too, since that is currently the only
+ * wire-reportable error code the client-to-server schema defines. The one
+ * `http:` exception is a loopback link (`isA2uiLoopbackLink`): it names a page
+ * on CLIO's computer, so it opens only in the conversation's in-app Browser.
  */
 const openUrlFunction = createFunctionImplementation(OpenUrlApi, (args, context) => {
   const fail = (error: unknown) => {
@@ -75,10 +74,8 @@ const openUrlFunction = createFunctionImplementation(OpenUrlApi, (args, context)
       message: error instanceof Error ? error.message : `Could not open ${args.url}.`,
     });
   };
-  // A page on CLIO's own computer opens in the shared in-app Browser, which loads from there.
   if (isA2uiLoopbackLink(args.url)) {
-    const runtime = activeA2uiBrowserLinkRuntime();
-    if (!runtime) {
+    if (!activeLinkBrowserHost()) {
       void context.surface.dispatchError({
         code: 'VALIDATION_FAILED',
         // i18n-ignore: a VALIDATION_FAILED message is posted to the agent
@@ -86,18 +83,17 @@ const openUrlFunction = createFunctionImplementation(OpenUrlApi, (args, context)
       });
       return;
     }
-    // The Browser view the page was opening in shows a failure, with Try again,
-    // and a dialog that asked for it says so when it returns; a second line in
-    // the surface would only repeat the raw error.
-    runtime.openLink(args.url).catch(() => {});
-    return;
+  } else {
+    const guard = checkA2uiUrlScheme(args.url);
+    if (!guard.ok) {
+      void context.surface.dispatchError({ code: 'VALIDATION_FAILED', message: guard.reason });
+      return;
+    }
   }
-  const guard = checkA2uiUrlScheme(args.url);
-  if (!guard.ok) {
-    void context.surface.dispatchError({ code: 'VALIDATION_FAILED', message: guard.reason });
-    return;
-  }
-  openExternalUrl(args.url).catch(fail);
+  // The Browser view the page opens in shows a failure, with Try again, and a
+  // dialog that asked for it says so when it returns; a second line in the
+  // surface would only repeat the raw error.
+  openLink(args.url, { onOpenError: fail });
 });
 
 /**

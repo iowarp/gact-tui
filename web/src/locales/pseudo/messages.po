@@ -3286,6 +3286,10 @@ msgstr ""
 msgid "{name}. Check again"
 msgstr ""
 
+#: src/lib/open-link.ts
+msgid "{name}'s Browser shows pages beside a conversation. Open a conversation to keep pages in {name}."
+msgstr ""
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr ""
@@ -7178,6 +7182,10 @@ msgstr ""
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "request state"
 msgid "approved"
+msgstr ""
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
 msgstr ""
 
 #: src/lib/search-source-status.ts
@@ -12765,7 +12773,7 @@ msgstr ""
 msgid "Could not open the folder picker"
 msgstr ""
 
-#: src/components/ui/external-link.tsx
+#: src/lib/open-link.ts
 #: src/tauri/external-url.ts
 msgid "Could not open the link."
 msgstr ""
@@ -12981,6 +12989,10 @@ msgstr ""
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
+msgstr ""
+
+#: src/lib/open-link.ts
+msgid "Couldn't open the page in a new Browser tab"
 msgstr ""
 
 #: src/lib/provider-availability.ts
@@ -14270,6 +14282,7 @@ msgstr ""
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-app-frame-menu.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Disconnected"
 msgstr ""
@@ -26126,6 +26139,8 @@ msgid "Open in the system app"
 msgstr ""
 
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/browser-opening-state.tsx
+#: src/lib/open-link.ts
 msgid "Open in your browser"
 msgstr ""
 
@@ -26441,6 +26456,10 @@ msgstr ""
 msgid "Opened a desktop copy of the file."
 msgstr ""
 
+#: src/lib/open-link.ts
+msgid "Opened in your browser"
+msgstr ""
+
 #: src/components/clio/browser-new-page.tsx
 msgid "Opening"
 msgstr ""
@@ -26548,10 +26567,6 @@ msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
-msgstr ""
-
-#: src/components/clio/markdown-content-link.tsx
-msgid "Opens in the shared browser; shift-click opens it outside"
 msgstr ""
 
 #: src/components/clio/discover-catalog.tsx
@@ -38273,6 +38288,14 @@ msgstr ""
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr ""
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr ""
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr ""
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "The link was not accepted."
 msgstr ""
@@ -39432,19 +39455,11 @@ msgid "The view reported a {key} that a shared selection cannot hold."
 msgstr ""
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view's service stopped. What it shows no longer changes."
-msgstr ""
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service dropped. What it shows is stale until it joins again."
-msgstr ""
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service is down. What it shows is stale."
-msgstr ""
-
-#: src/components/clio/mcp-app-frame-menu.tsx
 msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr ""
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service stopped. What it shows no longer changes."
 msgstr ""
 
 #: src/components/clio/mesh-viewport-formats.ts
@@ -40163,6 +40178,10 @@ msgstr ""
 
 #: src/routes/plugin-page.tsx
 msgid "This page is not available"
+msgstr ""
+
+#: src/lib/open-link.ts
+msgid "This page is on {name}'s computer. Open it from a conversation."
 msgstr ""
 
 #: src/components/clio/service-management-confirm-dialog.tsx

@@ -429,6 +429,9 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
   const accept = async () => {
     setNavigationError('');
     try {
+      // Outside CLIO on purpose, unlike other links (`openLink`): a URL request is for what
+      // the person must not share with the conversation (a sign-in, a payment), and CLIO's
+      // Browser is shared with it.
       await openExternalUrl(url);
     } catch {
       // Whatever the underlying reason (a blocked popup outside Tauri, a

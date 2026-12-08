@@ -14,7 +14,7 @@ import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
-import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
+import { useLinkBrowserHost } from '@/lib/open-link';
 import {
   cancelPluginPageOpen,
   dispatchPluginTabFrame,
@@ -190,7 +190,8 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   useEffect(() => () => releasePluginPage(pageId), [pageId]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
-  useA2uiBrowserLinkRuntime(repository, contextSessionId);
+  // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.
+  useLinkBrowserHost(repository, contextSessionId, { tabs: false });
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {

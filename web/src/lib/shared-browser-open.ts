@@ -25,14 +25,17 @@ function revealPage(detail: OpenBrowserPageDetail): void {
 /**
  * Opens a link in the conversation's shared in-app Browser. The view that will
  * show the page hears that it is opening (`OPENING_BROWSER_PAGE_EVENT`), then
- * gets the page (`OPEN_BROWSER_PAGE_EVENT`) or the reason it failed.
+ * gets the page (`OPEN_BROWSER_PAGE_EVENT`) or the reason it failed. `view`
+ * names the view over the conversation that shows it (Settings' Browser sheet).
  */
 export async function openUrlInSharedBrowser(
   repository: Pick<ClioRepository, 'openBrowserPage'>,
   sessionId: string,
   url: string,
+  { view }: { view?: string } = {},
 ): Promise<void> {
-  announceOpening({ sessionId, url, status: 'opening' });
+  const shownIn = view ? { view } : {};
+  announceOpening({ sessionId, url, status: 'opening', ...shownIn });
   let page: Awaited<ReturnType<typeof repository.openBrowserPage>>;
   try {
     page = await untilBrowserReady(() => repository.openBrowserPage(sessionId, url));
@@ -42,10 +45,11 @@ export async function openUrlInSharedBrowser(
       url,
       status: 'failed',
       error: browserPageFailure(error instanceof Error ? error.message : ''),
+      ...shownIn,
     });
     throw error;
   }
-  revealPage({ pageId: page.id, sessionId, label: page.title || page.host || url });
+  revealPage({ pageId: page.id, sessionId, label: page.title || page.host || url, ...shownIn });
 }
 
 /** Opens an HTML file in the shared browser, announced like a link. */
@@ -85,7 +89,7 @@ export function retrySharedBrowserOpen(
         opening.file.target,
         opening.file.label,
       )
-    : openUrlInSharedBrowser(repository, opening.sessionId, opening.url);
+    : openUrlInSharedBrowser(repository, opening.sessionId, opening.url, { view: opening.view });
   // The failure is shown where the open was announced.
   retried.catch(() => {});
 }

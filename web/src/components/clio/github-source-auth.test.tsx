@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GitHubSourceAuth } from './github-source-auth';
 
 const browser = vi.hoisted(() => ({ prepare: vi.fn(), open: vi.fn(), cancel: vi.fn() }));
-vi.mock('@/tauri/external-url', () => ({ prepareExternalUrl: browser.prepare }));
+vi.mock('@/lib/open-link', () => ({ openLink: vi.fn(), prepareLink: browser.prepare }));
 
 const repository = { startSourceSignIn: vi.fn(), completeSourceSignIn: vi.fn() };
 const onComplete = vi.fn();
@@ -91,4 +91,3 @@ it('stops polling when cancelled or closed', async () => {
   });
   expect(repository.completeSourceSignIn).not.toHaveBeenCalled();
 });
-

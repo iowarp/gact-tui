@@ -7,6 +7,7 @@ import {
   type OpenBrowserPageDetail,
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import { useLinkBrowserView } from '@/lib/open-link';
 import { BrowserOpeningState } from './browser-opening-state';
 import {
   dialogsOwnPageOpens,
@@ -27,9 +28,16 @@ const BrowserSurface = lazy(() =>
  * beside the page, for the page's own context conversation. The sheet opens as
  * soon as the open starts. A dialog's button (Open the sign-in page) usually
  * opens it, so that dialog steps aside while the sheet is open and comes back,
- * still open, when the sheet closes.
+ * still open, when the sheet closes. A window over the app (Settings) shows
+ * the pages its own links open the same way, as `view` (`useLinkBrowserView`).
  */
-export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined }) {
+export function PluginPageBrowser({
+  sessionId,
+  view,
+}: {
+  sessionId: string | undefined;
+  view?: string;
+}) {
   const [page, setPage] = useState<OpenBrowserPageDetail>();
   const [opening, setOpening] = useState<OpeningBrowserPageDetail>();
   useBrowserSheetOpen(Boolean(page ?? opening));
@@ -38,7 +46,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
   useEffect(() => {
     const show = (event: Event) => {
       const detail = (event as CustomEvent<OpenBrowserPageDetail>).detail;
-      if (!sessionId || detail.sessionId !== sessionId) return;
+      if (!sessionId || detail.sessionId !== sessionId || detail.view !== view) return;
       setOpening(undefined);
       // Dismissed while opening, or the person went back to its dialog.
       if (dismissed.current || pageArrivalHeldForDialog()) {
@@ -49,7 +57,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
     };
     const pending = (event: Event) => {
       const detail = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
-      if (!sessionId || detail.sessionId !== sessionId) return;
+      if (!sessionId || detail.sessionId !== sessionId || detail.view !== view) return;
       if (detail.status === 'opening') {
         dismissed.current = false;
         setPage(undefined);
@@ -73,7 +81,7 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
       window.removeEventListener(OPEN_BROWSER_PAGE_EVENT, show);
       window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, pending);
     };
-  }, [sessionId]);
+  }, [sessionId, view]);
   const close = () => {
     if (opening?.status === 'opening') dismissed.current = true;
     setOpening(undefined);
@@ -111,4 +119,14 @@ export function PluginPageBrowser({ sessionId }: { sessionId: string | undefined
       </SheetContent>
     </Sheet>
   );
+}
+
+/**
+ * The Browser for a window over the app (Settings): a page one of its links
+ * opens shows in this sheet over the window, in the conversation behind it,
+ * so the window and what the person was doing there stay open.
+ */
+export function WindowLinkBrowser({ view }: { view: string }) {
+  const host = useLinkBrowserView(view);
+  return <PluginPageBrowser sessionId={host?.sessionId} view={view} />;
 }

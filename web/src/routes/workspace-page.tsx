@@ -30,7 +30,7 @@ import { QuestionAnswerContext } from '@/components/clio/question-answer-context
 import { useWorkspaceQuestions } from '@/components/clio/use-workspace-questions';
 import { WorkspaceLiveStatusStrip } from '@/components/clio/workspace-live-projections';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
-import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
+import { useLinkBrowserHost } from '@/lib/open-link';
 import { useOpenViewRuntime } from '@/hooks/use-open-view-runtime';
 import { useDashboardReviewOpening } from '@/hooks/use-dashboard-review-opening';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
@@ -196,7 +196,8 @@ export function WorkspacePage() {
     [],
   );
   useA2uiOpenArtifactRuntime(entities.artifacts, sessionId, openArtifact);
-  useA2uiBrowserLinkRuntime(repository, sessionId);
+  // Links open in this conversation's Browser, a new tab behind the shown page on a new-tab click.
+  useLinkBrowserHost(repository, sessionId, { tabs: true });
   useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
   useDashboardReviewOpening(
     entities.tools,

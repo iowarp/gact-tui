@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { z } from 'zod';
 import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
+import { ExternalLink } from '@/components/ui/external-link';
 import { t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 import { formatLocale } from '@/lib/locale-format';
@@ -208,14 +209,12 @@ export function ClioWeather(props: WeatherProps) {
   const sourceLink = /^(.*?)\s*\((https:\/\/[^)\s]+)\)(.*)$/u.exec(props.source);
   const sourceNode = sourceLink ? (
     <>
-      <a
+      <ExternalLink
         className="underline decoration-foreground/25 underline-offset-2 hover:text-foreground hover:decoration-current"
         href={sourceLink[2]}
-        rel="noopener noreferrer"
-        target="_blank"
       >
         {sourceLink[1]?.trim() || sourceLink[2]}
-      </a>
+      </ExternalLink>
       {sourceLink[3]}
     </>
   ) : (

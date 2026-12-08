@@ -3293,6 +3293,10 @@ msgstr "{name}: σε εκτέλεση"
 msgid "{name}. Check again"
 msgstr "{name}. Νέος έλεγχος"
 
+#: src/lib/open-link.ts
+msgid "{name}'s Browser shows pages beside a conversation. Open a conversation to keep pages in {name}."
+msgstr "Το πρόγραμμα περιήγησης του {name} δείχνει σελίδες δίπλα σε μια συνομιλία. Ανοίξτε μια συνομιλία για να κρατήσετε τις σελίδες στο {name}."
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr "Ενεργό: {names}"
@@ -7187,6 +7191,10 @@ msgstr "Έγκριση μία φορά"
 msgctxt "request state"
 msgid "approved"
 msgstr "εγκρίθηκε"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr ""
 
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
@@ -12773,7 +12781,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του αρχείου �
 msgid "Could not open the folder picker"
 msgstr "Δεν ήταν δυνατό το άνοιγμα του επιλογέα φακέλων"
 
-#: src/components/ui/external-link.tsx
+#: src/lib/open-link.ts
 #: src/tauri/external-url.ts
 msgid "Could not open the link."
 msgstr "Δεν ήταν δυνατό το άνοιγμα του συνδέσμου."
@@ -12990,6 +12998,10 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα στο πρόγραμμ
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας"
+
+#: src/lib/open-link.ts
+msgid "Couldn't open the page in a new Browser tab"
+msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας σε νέα καρτέλα του προγράμματος περιήγησης"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
@@ -14278,6 +14290,7 @@ msgstr "Αποσυνδέστε αυτή την πηγή και αφαιρέστ�
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-app-frame-menu.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Disconnected"
 msgstr "Αποσυνδεδεμένο"
@@ -26143,6 +26156,8 @@ msgid "Open in the system app"
 msgstr "Άνοιγμα στην εφαρμογή του συστήματος"
 
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/browser-opening-state.tsx
+#: src/lib/open-link.ts
 msgid "Open in your browser"
 msgstr "Άνοιγμα στο πρόγραμμα περιήγησής σας"
 
@@ -26458,6 +26473,10 @@ msgstr "Άνοιξε {time}"
 msgid "Opened a desktop copy of the file."
 msgstr "Ανοίχτηκε ένα τοπικό αντίγραφο του αρχείου."
 
+#: src/lib/open-link.ts
+msgid "Opened in your browser"
+msgstr "Άνοιξε στο πρόγραμμα περιήγησής σας"
+
 #: src/components/clio/browser-new-page.tsx
 msgid "Opening"
 msgstr "Άνοιγμα"
@@ -26566,10 +26585,6 @@ msgstr "ανοίγει μενού"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
 msgstr "Ανοίγει σε καρτέλα."
-
-#: src/components/clio/markdown-content-link.tsx
-msgid "Opens in the shared browser; shift-click opens it outside"
-msgstr "Ανοίγει στο κοινόχρηστο πρόγραμμα περιήγησης· με Shift+κλικ ανοίγει εξωτερικά"
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Opens the setup of {name}"
@@ -38291,6 +38306,14 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των πιο πρόσφ�
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr "Η αριστερή γραμμή εμφανίζει τους χώρους εργασίας και τις συνομιλίες σας. Ξεκινήστε νέα συνομιλία ή αναζητήστε από το επάνω μέρος."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "Η σύνδεση με την υπηρεσία της προβολής διακόπηκε. Ό,τι δείχνει είναι παλιό μέχρι να συνδεθεί ξανά."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "Η σύνδεση με την υπηρεσία της προβολής είναι εκτός λειτουργίας. Ό,τι δείχνει είναι παλιό."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "The link was not accepted."
 msgstr "Ο σύνδεσμος δεν έγινε αποδεκτός."
@@ -39450,20 +39473,12 @@ msgid "The view reported a {key} that a shared selection cannot hold."
 msgstr "Η προβολή ανέφερε τιμή ({key}) που δεν χωρά σε κοινή επιλογή."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view's service stopped. What it shows no longer changes."
-msgstr "Η υπηρεσία της προβολής σταμάτησε. Ό,τι δείχνει δεν αλλάζει πια."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service dropped. What it shows is stale until it joins again."
-msgstr "Η σύνδεση με την υπηρεσία της προβολής διακόπηκε. Ό,τι δείχνει είναι παλιό μέχρι να συνδεθεί ξανά."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service is down. What it shows is stale."
-msgstr "Η σύνδεση με την υπηρεσία της προβολής είναι εκτός λειτουργίας. Ό,τι δείχνει είναι παλιό."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
 msgid "The view's service did not answer again. Reload the view to try once more."
 msgstr "Η υπηρεσία της προβολής δεν απάντησε ξανά. Φορτώστε ξανά την προβολή για να δοκιμάσετε άλλη μία φορά."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service stopped. What it shows no longer changes."
+msgstr "Η υπηρεσία της προβολής σταμάτησε. Ό,τι δείχνει δεν αλλάζει πια."
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
@@ -40182,6 +40197,10 @@ msgstr "Αυτή η σελίδα βρίσκεται στο δικό σας πρ�
 #: src/routes/plugin-page.tsx
 msgid "This page is not available"
 msgstr "Αυτή η σελίδα δεν είναι διαθέσιμη"
+
+#: src/lib/open-link.ts
+msgid "This page is on {name}'s computer. Open it from a conversation."
+msgstr "Αυτή η σελίδα βρίσκεται στον υπολογιστή του {name}. Ανοίξτε την από μια συνομιλία."
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."

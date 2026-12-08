@@ -2,7 +2,7 @@ import type { Artifact, SessionDiff, WorkspaceReference } from '@clio/core/v3';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { navigateComposerReferenceOrToast } from '@/lib/composer-reference-navigation';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { useRepository } from './use-repository';
 import type { useWorkbenchNavigation } from './use-workbench-navigation';
 import type { useWorkspaceResourceMap } from './use-workspace-resource-map';
@@ -42,7 +42,7 @@ export function useComposerReferenceNavigation({
         diffs: diffs ?? [],
         openArtifact,
         openDiff,
-        openExternal: openExternalUrlOrToast,
+        openExternal: (url) => void openLink(url),
         openSession: (targetWorkspaceId, targetSessionId) =>
           void navigate(
             `/workspaces/${encodeURIComponent(targetWorkspaceId)}/sessions/${encodeURIComponent(targetSessionId)}`,

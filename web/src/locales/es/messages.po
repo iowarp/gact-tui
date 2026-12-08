@@ -3293,6 +3293,10 @@ msgstr "{name}: en ejecución"
 msgid "{name}. Check again"
 msgstr "{name}. Comprobar de nuevo"
 
+#: src/lib/open-link.ts
+msgid "{name}'s Browser shows pages beside a conversation. Open a conversation to keep pages in {name}."
+msgstr "El navegador de {name} muestra las páginas junto a una conversación. Abre una conversación para mantener las páginas en {name}."
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr "Activado: {names}"
@@ -7187,6 +7191,10 @@ msgstr "Aprobar una vez"
 msgctxt "request state"
 msgid "approved"
 msgstr "aprobada"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr ""
 
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
@@ -12773,7 +12781,7 @@ msgstr "No se pudo abrir el archivo en el navegador."
 msgid "Could not open the folder picker"
 msgstr "No se pudo abrir el selector de carpetas"
 
-#: src/components/ui/external-link.tsx
+#: src/lib/open-link.ts
 #: src/tauri/external-url.ts
 msgid "Could not open the link."
 msgstr "No se pudo abrir el enlace."
@@ -12990,6 +12998,10 @@ msgstr "No se pudo abrir en el navegador."
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "No se pudo abrir la página"
+
+#: src/lib/open-link.ts
+msgid "Couldn't open the page in a new Browser tab"
+msgstr "No se pudo abrir la página en una nueva pestaña del navegador"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
@@ -14278,6 +14290,7 @@ msgstr "Desconecta esta fuente y quítala de tu lista. Los archivos originales, 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-app-frame-menu.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Disconnected"
 msgstr "Desconectado"
@@ -26143,6 +26156,8 @@ msgid "Open in the system app"
 msgstr "Abrir en la aplicación del sistema"
 
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/browser-opening-state.tsx
+#: src/lib/open-link.ts
 msgid "Open in your browser"
 msgstr "Abrir en tu navegador"
 
@@ -26458,6 +26473,10 @@ msgstr "Abierto {time}"
 msgid "Opened a desktop copy of the file."
 msgstr "Se abrió una copia local del archivo."
 
+#: src/lib/open-link.ts
+msgid "Opened in your browser"
+msgstr "Se abrió en tu navegador"
+
 #: src/components/clio/browser-new-page.tsx
 msgid "Opening"
 msgstr "Abriendo"
@@ -26566,10 +26585,6 @@ msgstr "abre un menú"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
 msgstr "Se abre en una pestaña."
-
-#: src/components/clio/markdown-content-link.tsx
-msgid "Opens in the shared browser; shift-click opens it outside"
-msgstr "Se abre en el navegador compartido; Mayús+clic lo abre fuera"
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Opens the setup of {name}"
@@ -38291,6 +38306,14 @@ msgstr "No se pudieron cargar los mensajes más recientes"
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr "La barra izquierda muestra tus espacios de trabajo y conversaciones. Inicia una conversación nueva o busca desde arriba."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "El enlace con el servicio de la vista se cortó. Lo que muestra está desactualizado hasta que vuelva a conectarse."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "El enlace con el servicio de la vista está caído. Lo que muestra está desactualizado."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "The link was not accepted."
 msgstr "El enlace no se aceptó."
@@ -39450,20 +39473,12 @@ msgid "The view reported a {key} that a shared selection cannot hold."
 msgstr "La vista indicó un valor de {key} que una selección compartida no puede contener."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view's service stopped. What it shows no longer changes."
-msgstr "El servicio de la vista se detuvo. Lo que muestra ya no cambia."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service dropped. What it shows is stale until it joins again."
-msgstr "El enlace con el servicio de la vista se cortó. Lo que muestra está desactualizado hasta que vuelva a conectarse."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service is down. What it shows is stale."
-msgstr "El enlace con el servicio de la vista está caído. Lo que muestra está desactualizado."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
 msgid "The view's service did not answer again. Reload the view to try once more."
 msgstr "El servicio de la vista no volvió a responder. Recarga la vista para intentarlo de nuevo."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service stopped. What it shows no longer changes."
+msgstr "El servicio de la vista se detuvo. Lo que muestra ya no cambia."
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
@@ -40182,6 +40197,10 @@ msgstr "Esta página está en tu propio navegador: continúa allí si confías e
 #: src/routes/plugin-page.tsx
 msgid "This page is not available"
 msgstr "Esta página no está disponible"
+
+#: src/lib/open-link.ts
+msgid "This page is on {name}'s computer. Open it from a conversation."
+msgstr "Esta página está en el equipo de {name}. Ábrela desde una conversación."
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."

@@ -7,10 +7,10 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import { prepareLink } from '@/lib/open-link';
 import { translateKnownProviderErrorReason } from '@/lib/provider-availability';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { openExternalUrl } from '@/tauri/external-url';
 import { deleteProviderCredential, storeProviderCredential } from '@/tauri/secure-credentials';
 import { useOwnedState } from './provider-owned-state';
 import {
@@ -290,23 +290,34 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       setStage('sign-in-opening');
       return repository.authenticateProvider(presetId, { force: true, method });
     },
-    onError: () => setStage(undefined),
-    onSuccess: (result) => {
+    // Claimed during the person's click: where the sign-in page will open (see
+    // `prepareLink`), before the request that names it returns.
+    onMutate: () => ({ signIn: prepareLink() }),
+    onError: (_error, _method, context) => {
+      context?.signIn.cancel();
+      setStage(undefined);
+    },
+    onSuccess: (result, _method, context) => {
       setAuthFailedReason('');
       setAuthFlow(result);
       setAuthLaunchError('');
       setStage('sign-in-waiting');
-      // Open the page the person must act on: the authorization page, or for a
-      // device-code-only flow (GitHub Copilot) the page where the code is
-      // entered. The code stays on screen; the panel's link reopens the page.
+      // Open the page the person must act on, like any link (`openLink`): the
+      // authorization page, or for a device-code-only flow (GitHub Copilot) the
+      // page where the code is entered. The code stays on screen; the panel's
+      // link reopens the page.
       const signInPage = result.browser?.authorization_url ?? result.device?.verification_url;
-      if (signInPage) {
-        openExternalUrl(signInPage).catch((error: unknown) =>
+      if (!signInPage) {
+        context.signIn.cancel();
+        return;
+      }
+      context.signIn
+        .open(signInPage)
+        .catch((error: unknown) =>
           setAuthLaunchError(
             error instanceof Error ? error.message : t`Could not open the sign-in page.`,
           ),
         );
-      }
     },
   });
   const completeAuthentication = useMutation({

@@ -1,8 +1,10 @@
 import { brand } from '@brand';
+import { isA2uiLoopbackLink } from '@clio/core/v3';
 import { useEffect, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import { retrySharedBrowserOpen } from '@/lib/shared-browser-open';
+import { openExternalUrlOrToast } from '@/tauri/external-url';
 import { StateView } from './primitives/state-view';
 import { ph, t } from '@lingui/core/macro';
 
@@ -12,7 +14,8 @@ const SLOW_OPEN_MS = 2500;
 /**
  * A page on its way to the shared in-app Browser, wherever it will show: a
  * plugin page's browser sheet or the workbench's tab for it. It explains a
- * slow first open, and a failed one keeps its reason and a way to try again.
+ * slow first open, and a failed one keeps its reason, a way to try again and,
+ * for a web link, a way to open it in the person's own browser.
  */
 export function BrowserOpeningState({ opening }: { opening: OpeningBrowserPageDetail }) {
   const repository = useRepository();
@@ -27,6 +30,14 @@ export function BrowserOpeningState({ opening }: { opening: OpeningBrowserPageDe
     return (
       <StateView
         action={{ label: t`Try again`, onClick: () => retrySharedBrowserOpen(repository, opening) }}
+        // A link the in-app Browser could not open (a refused site, no browser on
+        // CLIO's computer) still reaches the person; a file or a page on CLIO's
+        // computer only opens there.
+        secondaryAction={
+          opening.file || isA2uiLoopbackLink(opening.url)
+            ? undefined
+            : { label: t`Open in your browser`, onClick: () => openExternalUrlOrToast(opening.url) }
+        }
         detail={opening.error}
         kind="error"
         size="page"
