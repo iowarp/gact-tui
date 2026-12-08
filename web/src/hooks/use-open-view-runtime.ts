@@ -138,7 +138,7 @@ export function useWorkbenchRevealRuntime(
           })
           .catch((error: unknown) =>
             toast.error(
-              t`The artifact could not be opened: ${ph({ reason: error instanceof Error ? error.message : String(error) })}`,
+              t`The view could not be opened: ${ph({ reason: error instanceof Error ? error.message : String(error) })}`,
             ),
           );
       }
