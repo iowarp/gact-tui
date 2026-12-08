@@ -1,4 +1,4 @@
-import type { ConnectedSourceState } from '@clio/core/v3';
+import type { AsyncProcess, ConnectedSourceState } from '@clio/core/v3';
 import { CalendarClockIcon, DatabaseIcon, ExternalLinkIcon, GlobeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { artifactDeliverables } from '@/lib/artifact-presentation';
@@ -6,6 +6,7 @@ import { openHumanQuestions } from '@/lib/inline-question';
 import type { ClioObservabilityDockProps } from './observability-dock-shell';
 import { contextUsedSummary } from './context-composition-model';
 import { ContextCompositionBar, ContextUsage } from './context-usage';
+import { railRuns } from './rail-run-rows';
 import { RailRuns } from './rail-runs';
 import { sessionEvidenceItems } from './session-evidence-items';
 import {
@@ -35,6 +36,16 @@ import { InlineCodeText } from './inline-code-text';
 import type { ReactNode } from 'react';
 import { t } from '@lingui/core/macro';
 
+function isQuestionProcess(
+  process: AsyncProcess,
+  questionTaskIds: ReadonlySet<string>,
+): boolean {
+  if (process.task_kind === 'Question' || process.kind === 'question') return true;
+  return [process.id, process.handle, process.handle_id].some(
+    (id) => Boolean(id) && questionTaskIds.has(id!),
+  );
+}
+
 /** Assemble the rail from the same projections, query keys and navigation as full details. */
 export function SessionRailContent({
   evidence,
@@ -52,6 +63,20 @@ export function SessionRailContent({
   const browserPages = useBrowserPages(evidence.sessionId ?? '');
   const answer = useQuestionAnswer();
   const questions = openHumanQuestions(evidence.interactions ?? answer?.interactions ?? []);
+  const questionTaskIds = new Set<string>();
+  for (const question of questions) {
+    if (question.task_id) questionTaskIds.add(question.task_id);
+    const payload = question.payload as { task_handle?: string; question_id?: string } | undefined;
+    if (payload?.task_handle) questionTaskIds.add(payload.task_handle);
+    if (payload?.question_id) questionTaskIds.add(payload.question_id);
+  }
+  // Pending asks have their own Questions section in Now; keep them out of Running.
+  const runningProcesses = evidence.processes.filter(
+    (process) => !isQuestionProcess(process, questionTaskIds),
+  );
+  const activeRunCount = railRuns(runningProcesses, evidence.subagents).filter(
+    (run) => run.active,
+  ).length;
   const todos = work.data?.todos ?? [];
   const scheduled = schedules.data?.schedules ?? [];
   const sources = connected.data?.filter((source) => source.connected) ?? [];
@@ -77,18 +102,19 @@ export function SessionRailContent({
       evidence.executionProvenance,
       evidence.artifacts,
     ),
-    backgroundProcesses: evidence.processes,
+    backgroundProcesses: runningProcesses,
   }).map((item) =>
     // Running lists what runs now, in the Runs page row; every run is in Runs in the left bar.
     // Only Running opens by default; every other row waits to be asked for.
     item.id === 'running'
       ? {
           ...item,
+          count: activeRunCount,
           // The list itself says when nothing is running; the row does not say it again.
           summary: undefined,
           content: (
             <RailRuns
-              processes={evidence.processes}
+              processes={runningProcesses}
               subagents={evidence.subagents}
               onOpenSubagent={evidence.onOpenSubagent}
               onOpenFlow={evidence.onOpenFlow}
