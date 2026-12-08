@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { TabListSlot } from './workbench-tab-list-context';
+import type { TabListClaimOptions, TabListSlot } from './workbench-tab-list-context';
 import { WorkbenchListHeader, WorkbenchListSection } from './workbench-list-column';
+import type { WorkbenchListKind } from './workbench-list-width';
 
 /**
  * The column beside the tabs when the open tab brings its own list (a study
@@ -14,21 +15,31 @@ export function useWorkbenchTabListSlot({
   narrow: boolean | undefined;
   activeTabId: string;
 }) {
-  const [title, setTitle] = useState<string>();
+  const [claimed, setClaimed] = useState<{
+    title: string;
+    defaultOpen: boolean;
+    kind: WorkbenchListKind;
+  }>();
   const [host, setHost] = useState<HTMLDivElement | null>(null);
   const [actionsHost, setActionsHost] = useState<HTMLSpanElement | null>(null);
-  // Unset: the default for the width (beside when wide, hidden when narrow).
+  // Unset: the default for the tab and width (beside when wide and defaultOpen, else hidden).
   const [open, setOpen] = useState<boolean>();
   const [openFor, setOpenFor] = useState({ tab: activeTabId, narrow });
   if (openFor.tab !== activeTabId || openFor.narrow !== narrow) {
     setOpenFor({ tab: activeTabId, narrow });
     setOpen(undefined);
   }
-  const claim = useCallback((next: string) => {
-    setTitle(next);
-    return () => setTitle((current) => (current === next ? undefined : current));
+  const claim = useCallback((next: string, options?: TabListClaimOptions) => {
+    const entry = {
+      title: next,
+      defaultOpen: options?.defaultOpen ?? true,
+      kind: options?.kind ?? 'list',
+    };
+    setClaimed(entry);
+    return () => setClaimed((current) => (current === entry ? undefined : current));
   }, []);
-  const shown = Boolean(title) && (open ?? narrow === false);
+  const title = claimed?.title;
+  const shown = Boolean(title) && (open ?? (claimed?.defaultOpen !== false && narrow === false));
   const setShown = useCallback((next: boolean) => setOpen(next), []);
   const picked = useCallback(() => {
     if (narrow) setOpen(false);
@@ -47,11 +58,12 @@ export function useWorkbenchTabListSlot({
   );
   const column =
     shown && title ? (
-      <WorkbenchListSection title={title} overlay={narrow === true}>
+      <WorkbenchListSection kind={claimed?.kind} overlay={narrow === true} title={title}>
         <WorkbenchListHeader
-          title={title}
           actions={<span ref={setActionsHost} className="contents" />}
+          band
           onHide={() => setOpen(false)}
+          title={title}
         />
         <div
           ref={setHost}

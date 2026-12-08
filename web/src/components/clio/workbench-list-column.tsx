@@ -49,9 +49,9 @@ import { WorkbenchListResizeHandle } from './workbench-list-resize';
 import { GroupLabel, Rows } from './workbench-list-rows';
 import { activateOnKey } from './workbench-row-keys';
 import { SourcesList } from './workbench-sources-list';
-import { useWorkbenchListWidth } from './workbench-list-width';
+import { useWorkbenchListWidth, type WorkbenchListKind } from './workbench-list-width';
 import type { WorkbenchListView } from './workbench-strip';
-import { LIST_HEADER_SECONDARY, type ChangeCounts, type WorkbenchTab } from './workbench-shared';
+import type { ChangeCounts, WorkbenchTab } from './workbench-shared';
 import { WORKBENCH_LIST_TITLES } from './workbench-tab-storage';
 import { plural, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -256,17 +256,26 @@ function WorkbenchListTabSection({ title, children }: { title: string; children:
   );
 }
 
-/** The column beside the tabs that an open tab brings (a study tree). */
+/** The column beside the tabs that an open tab brings (a study tree, an outline). */
 export function WorkbenchListSection({
   title,
   overlay,
+  kind = 'list',
   children,
 }: {
   title: string;
   overlay: boolean;
+  kind?: WorkbenchListKind;
   children: ReactNode;
 }) {
-  const { share, sectionRef, resizeTo, commit, reset } = useWorkbenchListWidth('list');
+  const { share, customShare, defaultWidthPx, sectionRef, resizeTo, commit, reset } =
+    useWorkbenchListWidth(kind);
+  const widthStyle =
+    overlay
+      ? undefined
+      : customShare === undefined && defaultWidthPx !== undefined
+        ? { width: `${defaultWidthPx}px` }
+        : { width: `${Math.round(share * 1000) / 10}%` };
   return (
     <section
       aria-label={t`${title} list`}
@@ -283,7 +292,7 @@ export function WorkbenchListSection({
           : // The tabs keep 280 px beside the list and the 44 px strip.
             'relative h-full max-w-[calc(100%-324px)] min-w-[180px]',
       )}
-      style={overlay ? undefined : { width: `${Math.round(share * 1000) / 10}%` }}
+      style={widthStyle}
     >
       {overlay ? null : (
         <WorkbenchListResizeHandle
@@ -305,6 +314,7 @@ export function WorkbenchListHeader({
   actions,
   onHide,
   titleYieldsWhenNarrow = false,
+  band = false,
 }: {
   title: string;
   actions?: ReactNode;
@@ -315,11 +325,18 @@ export function WorkbenchListHeader({
    * for the actions instead of being cut to a letter; it stays for screen readers.
    */
   titleYieldsWhenNarrow?: boolean;
+  /** Top window-band height (56px) when sitting directly beside the workbench tab row. */
+  band?: boolean;
 }) {
   return (
     <div
       data-slot="workbench-list-header"
-      className="group/list-header @container/list-header flex h-10 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3.5"
+      className={cn(
+        'group/list-header @container/list-header flex shrink-0 items-center gap-1 border-b border-border pl-3.5',
+        band
+          ? 'h-14 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)]'
+          : 'h-10 pr-1.5',
+      )}
     >
       <h2
         className={cn(
@@ -329,17 +346,19 @@ export function WorkbenchListHeader({
       >
         {title}
       </h2>
-      {actions}
-      {onHide ? (
-        <span className={LIST_HEADER_SECONDARY}>
-          <IconButton
-            icon={<PanelRightCloseIcon />}
-            label={t`Hide ${title}`}
-            onClick={onHide}
-            size="sm"
-            tooltipSide="bottom"
-          />
-        </span>
+      {actions || onHide ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          {actions}
+          {onHide ? (
+            <IconButton
+              icon={<PanelRightCloseIcon />}
+              label={t`Hide ${title}`}
+              onClick={onHide}
+              size="sm"
+              tooltipSide="bottom"
+            />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

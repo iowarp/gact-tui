@@ -78,7 +78,7 @@ function ProblemsButton({
         <button
           aria-label={label}
           className={cn(
-            'inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring',
+            'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring',
             besideList && 'group-data-[fold-modes]/frame:hidden',
           )}
           data-frame-tool=""
@@ -160,6 +160,7 @@ export function LatexFormat({
   onRebuild,
   problems,
   inWorkbench,
+  outlineOpen = false,
   onShowProblems,
   list,
 }: {
@@ -174,6 +175,8 @@ export function LatexFormat({
   onRebuild?: () => void;
   problems: readonly LatexProblem[];
   inWorkbench: boolean;
+  /** Whether the Outline column is currently visible beside the tab. */
+  outlineOpen?: boolean;
   /** Shows the list's problems (beside the tabs, or here). */
   onShowProblems: () => void;
   /** The list, for a paper outside the workbench; opens over the frame. */
@@ -208,8 +211,8 @@ export function LatexFormat({
     return (
       <>
         {head}
-        <ProblemsButton besideList={inWorkbench} problems={problems} onClick={onShowProblems} />
-        <WorkbenchTabListToggle />
+        <ProblemsButton besideList={outlineOpen} problems={problems} onClick={onShowProblems} />
+        <WorkbenchTabListToggle icon={<ListTreeIcon aria-hidden="true" />} />
       </>
     );
   return (
@@ -225,7 +228,12 @@ export function LatexFormat({
                 setOpen(true);
               }}
             />
-            <ToolbarAction label={t`Outline`} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <ToolbarAction
+              aria-expanded={open}
+              aria-pressed={open}
+              label={open ? t`Hide outline` : t`Show outline`}
+              onClick={() => setOpen(!open)}
+            >
               <ListTreeIcon aria-hidden="true" />
             </ToolbarAction>
           </span>

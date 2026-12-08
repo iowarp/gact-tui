@@ -1,7 +1,8 @@
-import { PanelRightOpenIcon } from 'lucide-react';
+import { PanelRightCloseIcon, PanelRightOpenIcon } from 'lucide-react';
 import { Fragment, useContext, useLayoutEffect, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import { IconButton } from './primitives/icon-button';
+import { ToolbarAction } from './viewer-toolbar';
+import type { WorkbenchListKind } from './workbench-list-width';
 import { WorkbenchTabListSlot, type TabListSlot } from './workbench-tab-list-context';
 import { t, ph } from '@lingui/core/macro';
 
@@ -23,16 +24,22 @@ export function WorkbenchTabListProvider({
 export function WorkbenchTabList({
   title,
   actions,
+  defaultOpen = true,
+  kind = 'list',
   children,
 }: {
   title: string;
   /** Icon buttons for the column header, beside the title (a search toggle). */
   actions?: ReactNode;
+  /** Whether the column opens by default on wide panes; defaults to true. */
+  defaultOpen?: boolean;
+  /** Width profile for the column ('list' default 36%, 'outline' compact 216px). */
+  kind?: WorkbenchListKind;
   children: ReactNode;
 }) {
   const slot = useContext(WorkbenchTabListSlot);
   const claim = slot?.claim;
-  useLayoutEffect(() => claim?.(title), [claim, title]);
+  useLayoutEffect(() => claim?.(title, { defaultOpen, kind }), [claim, defaultOpen, kind, title]);
   if (!slot?.host) return null;
   return (
     <Fragment>
@@ -42,16 +49,34 @@ export function WorkbenchTabList({
   );
 }
 
-/** For a frame bar: brings the tab's hidden list back. Absent while it shows. */
-export function WorkbenchTabListToggle() {
+/** For a frame bar: toggles the tab's list column open or closed. */
+export function WorkbenchTabListToggle({
+  icon,
+}: {
+  /** Custom icon for the toggle; defaults to the panel open/close icons. */
+  icon?: ReactNode;
+} = {}) {
   const slot = useContext(WorkbenchTabListSlot);
-  if (!slot?.title || slot.shown) return null;
+  if (!slot?.title) return null;
+  const label = slot.shown
+    ? t`Hide ${ph({ title: slot.title })}`
+    : t`Show ${ph({ title: slot.title })}`;
+  const glyph =
+    icon ??
+    (slot.shown ? (
+      <PanelRightCloseIcon aria-hidden="true" />
+    ) : (
+      <PanelRightOpenIcon aria-hidden="true" />
+    ));
   return (
-    <IconButton
-      label={t`Show ${ph({ title: slot.title })}`}
-      icon={<PanelRightOpenIcon aria-hidden="true" />}
-      className="[&_svg]:size-3.5"
-      onClick={() => slot.setShown(true)}
-    />
+    <ToolbarAction
+      aria-expanded={slot.shown}
+      aria-pressed={slot.shown}
+      data-slot="workbench-tab-list-toggle"
+      label={label}
+      onClick={() => slot.setShown(!slot.shown)}
+    >
+      {glyph}
+    </ToolbarAction>
   );
 }

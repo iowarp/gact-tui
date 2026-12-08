@@ -31,11 +31,7 @@ import {
 import { WorkspaceCanvasVisibilityProvider } from './workspace-canvas-visibility';
 import { usePhoneAppDock, useWorkbenchAppTabs } from './phone-app-dock';
 import { appTabShare } from './workbench-app-width';
-import {
-  clearOfSplitGrip,
-  useWorkbenchSlotBounds,
-  useWorkbenchSplitDrag,
-} from './workbench-keeper';
+import { useWorkbenchSlotBounds, useWorkbenchSplitDrag } from './workbench-keeper';
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
 import { WindowBandLead } from './app-window-band';
 import { useOwnWindowBand } from './window-band-store';
@@ -675,7 +671,7 @@ export function ClioAppShell({
   const workspace = (
     <SidebarInset
       asChild
-      className="relative isolate h-full min-h-0 min-w-0 overflow-hidden bg-background md:m-0 md:rounded-none md:shadow-none"
+      className="relative h-full min-h-0 min-w-0 overflow-hidden bg-background md:m-0 md:rounded-none md:shadow-none"
     >
       {/* The maximized canvas covers this section (the conversation), not the
           left bar; the rail hides while it is maximized. */}
@@ -693,7 +689,8 @@ export function ClioAppShell({
               // would cover the toolbar's last button; the toolbar toggle opens it.
               className={cn(
                 'z-20 bg-border/60 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60',
-                !workbenchOpen && 'pointer-events-none',
+                (!workbenchOpen) && 'pointer-events-none',
+                '[body[data-canvas-maximized]_&]:pointer-events-none [body[data-canvas-maximized]_&]:invisible',
               )}
               // Collapsed, the handle, the canvas and its scroller leave the Tab order.
               inert={!workbenchOpen}
@@ -810,7 +807,8 @@ export function ClioAppShell({
       {hasWorkbench ? (
         <div
           className={cn(
-            'fixed z-50 outline-none',
+            'fixed outline-none',
+            !desktopWorkbench && 'z-50',
             (!workbenchShown || splitDragging) && 'pointer-events-none',
             !workbenchShown && 'invisible',
           )}
@@ -822,7 +820,7 @@ export function ClioAppShell({
             workbenchKeeperPressRef.current = event.nativeEvent;
           }}
           ref={workbenchKeeperRef}
-          style={desktopWorkbench ? clearOfSplitGrip(workbenchSlotBounds) : workbenchSlotBounds}
+          style={workbenchSlotBounds}
           tabIndex={-1}
         >
           {visibleWorkbench}

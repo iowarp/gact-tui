@@ -1,4 +1,5 @@
 import { queryKeys } from '@/lib/query-keys';
+import { isTextMediaType } from '@/lib/media-types';
 import {
   artifactEvidenceLabel,
   isDocumentPreview,
@@ -450,7 +451,7 @@ function isImageArtifact(artifact: ArtifactEntity) {
 
 function isTextArtifact(artifact: ArtifactEntity) {
   return (
-    artifact.media_type.startsWith('text/') ||
+    isTextMediaType(artifact.media_type) ||
     ['json', 'md', 'markdown', 'csv', 'txt', 'yaml', 'yml'].includes(
       artifact.name.split('.').at(-1)?.toLowerCase() ?? '',
     )

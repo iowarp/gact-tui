@@ -3381,6 +3381,10 @@ msgstr "{percent}% descargado"
 msgid "{percent}% of the canvas"
 msgstr "{percent}% del lienzo"
 
+#: src/components/clio/latex-split-pane.tsx
+msgid "{percent}% source"
+msgstr "{percent}% de fuente"
+
 #: src/components/clio/context-usage.tsx
 msgid "{percent}% used"
 msgstr "{percent}% usado"
@@ -10223,7 +10227,7 @@ msgstr "Cita"
 msgid "Claims"
 msgstr "Afirmaciones"
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "classic NetCDF"
 msgstr "NetCDF clásico"
 
@@ -18063,6 +18067,7 @@ msgid "Hide {name} in this picker"
 msgstr "Ocultar {name} en este selector"
 
 #: src/components/clio/workbench-list-column.tsx
+#: src/components/clio/workbench-tab-list.tsx
 msgid "Hide {title}"
 msgstr "Ocultar {title}"
 
@@ -18120,6 +18125,10 @@ msgstr "Ocultar mantiene un host aquí para que puedas volver a mostrarlo. Quita
 #: src/tauri/native-copy.ts
 msgid "Hide Others"
 msgstr "Ocultar otros"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Hide outline"
+msgstr "Ocultar esquema"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "Hide providers"
@@ -19667,7 +19676,7 @@ msgstr "Pide iniciar sesión la primera vez que el agente lo usa."
 msgid "It belongs to a connector you enabled in Extensions."
 msgstr "Pertenece a un conector que activaste en Extensiones."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "It can't run here right now."
 msgstr "No se puede ejecutar aquí en este momento."
 
@@ -20834,6 +20843,7 @@ msgstr "Cargando malla de {heading}"
 #: src/components/clio/image-resource-view.tsx
 #: src/components/clio/pdf-preview.tsx
 #: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-image-thumbnail.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/components/clio/workspace-text-view.tsx
@@ -26537,7 +26547,7 @@ msgstr "Abriendo {label}"
 
 #: src/components/clio/cad-file-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Abriendo {name}"
 
@@ -26878,7 +26888,6 @@ msgstr "Obsoleto: la versión {artifact_version} ya no está disponible"
 msgid "Outdated: version {headVersion} changed this part"
 msgstr "Obsoleto: la versión {headVersion} cambió esta parte"
 
-#: src/components/clio/latex-frame-controls.tsx
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "Esquema"
@@ -27333,7 +27342,7 @@ msgstr "Las vistas previas en PDF no son compatibles con este {type}."
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/pdf-preview.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "PDF zoom"
 msgstr "Zoom del PDF"
 
@@ -28081,6 +28090,7 @@ msgstr "Pulsar tecla en la página"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
+#: src/components/clio/workspace-file-view.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Preview"
 msgstr "Vista previa"
@@ -28102,7 +28112,7 @@ msgstr "Vista previa y comentarios"
 msgid "Preview limited to the first {rows} rows."
 msgstr "Vista previa limitada a las primeras {rows} filas."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Preview needs the document runtime"
 msgstr "La vista previa necesita el entorno de documentos"
 
@@ -29182,7 +29192,7 @@ msgstr "Leer resumen de la conversación"
 
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/file-text-view.tsx
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "Read document"
 msgstr "Leer documento"
 
@@ -31179,6 +31189,10 @@ msgstr "Cambiar el tamaño de la superficie interactiva"
 #: src/components/clio/app-shell.tsx
 msgid "Resize navigation"
 msgstr "Cambiar tamaño de la navegación"
+
+#: src/components/clio/latex-split-pane.tsx
+msgid "Resize source and PDF panes"
+msgstr "Cambiar el tamaño de los paneles de fuente y PDF"
 
 #: src/components/clio/app-shell.tsx
 msgid "Resize workspace canvas"
@@ -34887,6 +34901,10 @@ msgstr "Mostrar solo los complementos que añaden herramientas"
 #: src/components/clio/workbench-strip.tsx
 msgid "Show open terminals"
 msgstr "Mostrar terminales abiertos"
+
+#: src/components/clio/latex-frame-controls.tsx
+msgid "Show outline"
+msgstr "Mostrar esquema"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Show queued messages"
@@ -40191,7 +40209,7 @@ msgstr "Esta herramienta interactiva usa una versión de protocolo no compatible
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."
 msgstr "Esta invocación se completó sin iniciar otro flujo. El intento anterior es independiente."
 
-#: src/components/clio/resource-viewers.tsx
+#: src/components/clio/workspace-file-view.tsx
 msgid "This is a classic NetCDF file; the array viewer reads NetCDF-4, which is HDF5."
 msgstr "Este es un archivo NetCDF clásico; el visor de matrices lee NetCDF-4, que es HDF5."
 
