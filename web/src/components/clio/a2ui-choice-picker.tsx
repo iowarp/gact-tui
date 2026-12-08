@@ -17,8 +17,8 @@ import {
 import { plural, t } from '@lingui/core/macro';
 
 const INLINE_OPTION_LIMIT = 8;
-// A one-of-few chip choice reads as the app's segmented control, like its other settings.
-const SEGMENTED_OPTION_LIMIT = 4;
+// Single-choice chip pickers render as the app's wrapping segmented control up to the inline limit.
+const SEGMENTED_OPTION_LIMIT = INLINE_OPTION_LIMIT;
 
 const upstreamOptions = ChoicePickerApi.schema.shape.options;
 // The workspace catalog's ChoiceOption: the service bounds a value at 1–128 characters
