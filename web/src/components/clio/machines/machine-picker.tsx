@@ -6,7 +6,7 @@ import { settingsWindowOpen } from '@/lib/settings-window-route';
 import { cn } from '@/lib/utils';
 import { NamedTooltip } from '../primitives/icon-button';
 import { HeldKeyBadge } from '../primitives/key-chip';
-import { MachineDot } from './machine-status';
+import { MachineDot, MachineStatusWord } from './machine-status';
 import { MachinesPopover } from './machines-menu';
 import { useMachinesMenuState } from './use-machines-menu-state';
 import { attentionSentence, pickerName, useMachines } from './use-machines';
@@ -45,11 +45,12 @@ export function MachinePicker() {
           <button
             aria-label={pickerName(current)}
             className={cn(
-              'group/picker relative flex h-9 min-w-0 items-center gap-2 rounded-md border border-input bg-input/30 px-2.5 text-left text-ui outline-none transition-[border-color,box-shadow] hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
-              collapsed ? 'mx-auto size-8 justify-center gap-0 px-0' : 'mx-2 mt-2.5 mb-0.5',
+              'group/picker relative flex min-w-0 items-center gap-2 rounded-md border border-input bg-input/30 px-2.5 text-left text-ui outline-none transition-[border-color,box-shadow] hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
+              collapsed ? 'mx-auto size-8 justify-center gap-0 px-0' : 'mx-2 mt-2.5 mb-0.5 py-1.5',
             )}
             data-connection-state={stream}
             data-slot="machine-picker"
+            title={collapsed ? t`${where}, agent ${agent}: ${statusLine}` : undefined}
             type="button"
           >
             <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -60,13 +61,15 @@ export function MachinePicker() {
               />
             ) : (
               <>
-                <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
-                  <span className="max-w-[70%] shrink-0 truncate font-medium text-foreground">
+                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <span className="truncate leading-tight font-medium text-foreground">
                     {where}
                   </span>
-                  <span className="min-w-0 flex-1 truncate text-muted-foreground">{agent}</span>
+                  <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-tight text-muted-foreground">
+                    <span className="min-w-0 truncate">{agent}</span>
+                    <MachineStatusWord status={current.status} />
+                  </span>
                 </span>
-                <MachineDot status={current.status} />
                 {attentionTotal ? (
                   <NamedTooltip label={attentionSentence(attentionTotal)}>
                     <span

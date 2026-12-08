@@ -31,9 +31,27 @@ export interface MachineEntry {
   source?: KnownConnectionSource;
 }
 
+function endpointQualifier(endpoint: string, address: string): string {
+  try {
+    const parsed = new URL(endpoint);
+    if (parsed.port) return `:${parsed.port}`;
+  } catch {
+    // Fall back to the parsed host/address string.
+  }
+  return address;
+}
+
+function stableMachineRank(entry: MachineEntry): number {
+  if (entry.source === 'managed') return 0;
+  if (entry.identity.local) return 1;
+  return 2;
+}
+
 /**
- * The machines the person has, the current one first, with their state in
- * words and how many conversations on the others need them.
+ * The machines the person has, in a stable order that does not jump when
+ * switching, with their state in words and how many conversations on the
+ * others need them. Duplicate location names (such as two local servers on
+ * "This computer") are disambiguated by port/address.
  */
 export function useMachines() {
   const { settings: active } = useConnectionSettings();
@@ -43,7 +61,7 @@ export function useMachines() {
   const stream = useConnectionIndicatorState();
   const streamError = useLiveStore((state) => (state.streamOwners > 0 ? state.error : undefined));
   const attention = useMachineAttention(connections, settings.endpoint);
-  const machines = useMemo(() => {
+  const { machines, current } = useMemo(() => {
     const saved = connections.find((connection) => connection.endpoint === settings.endpoint);
     const currentConnection: ConnectionSettings = {
       ...saved,
@@ -55,7 +73,7 @@ export function useMachines() {
       stream,
       connectionAvailability(connectionAvailabilities, settings.endpoint),
     );
-    const current: MachineEntry = {
+    const currentEntry: MachineEntry = {
       connection: currentConnection,
       identity: machineIdentity(currentConnection),
       status: currentStatus,
@@ -81,12 +99,38 @@ export function useMachines() {
           source: connection.source,
         };
       });
-    return [current, ...others];
+    const combined = [currentEntry, ...others];
+    // Disambiguate machines that share the same location name (e.g. multiple local servers).
+    const whereCounts = new Map<string, number>();
+    for (const entry of combined) {
+      whereCounts.set(entry.identity.where, (whereCounts.get(entry.identity.where) ?? 0) + 1);
+    }
+    const disambiguated = combined.map((entry) => {
+      if ((whereCounts.get(entry.identity.where) ?? 0) <= 1) return entry;
+      const qualifier = endpointQualifier(entry.identity.endpoint, entry.identity.address);
+      return {
+        ...entry,
+        identity: {
+          ...entry.identity,
+          where: `${entry.identity.where} (${qualifier})`,
+        },
+      };
+    });
+    // Keep row order stable across switches (managed local -> other local -> remote, by endpoint).
+    const sorted = [...disambiguated].sort((a, b) => {
+      const rankDiff = stableMachineRank(a) - stableMachineRank(b);
+      if (rankDiff !== 0) return rankDiff;
+      const whereDiff = a.identity.where.localeCompare(b.identity.where);
+      if (whereDiff !== 0) return whereDiff;
+      return a.identity.endpoint.localeCompare(b.identity.endpoint);
+    });
+    const activeEntry = sorted.find((entry) => entry.current) ?? sorted[0]!;
+    return { machines: sorted, current: activeEntry };
   }, [attention, connectionAvailabilities, connections, settings, stream]);
   const attentionTotal = machines.reduce((total, machine) => total + machine.attention, 0);
   return {
     machines,
-    current: machines[0]!,
+    current,
     attentionTotal,
     stream,
     streamError,

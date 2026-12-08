@@ -345,7 +345,7 @@ export function ClioPendingInteractions({
       </p>
       <ScrollArea
         className={cn(
-          'min-h-0 w-full max-w-[95%] shrink [&_[data-orientation=vertical]]:w-1.5 [&_[data-slot=scroll-area-scrollbar]]:opacity-50',
+          'min-h-0 w-full shrink [&_[data-orientation=vertical]]:w-1.5 [&_[data-slot=scroll-area-scrollbar]]:opacity-50',
           // A card stops at 45% of the conversation's height (see --ask-card-max), but one whose
           // kept parts need more grows to the ceiling: 75% of the conversation, within the dock's
           // room. The stack holds a card up to that ceiling. A visual answer gets more.
