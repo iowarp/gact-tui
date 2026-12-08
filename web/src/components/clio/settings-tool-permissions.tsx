@@ -104,7 +104,7 @@ function pluginSection(
       notice: {
         text: t`Tools appear once a conversation connects its server`,
         title: t`Tools of ${ph({ servers: settings.servers_not_loaded.join(', ') })} appear once a conversation connects the server.`,
-        status: t`Not loaded yet`,
+        status: t`Loads on first use`,
         tone: 'idle',
       },
     };

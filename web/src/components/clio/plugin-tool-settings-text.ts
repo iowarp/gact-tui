@@ -78,7 +78,7 @@ export function callersChoice(tool: ToolSetting): CallersChoice {
 
 /** The tool's flags, in words. */
 export function flagText(tool: ToolSetting): string {
-  if (!tool.flags_known) return t`Not loaded yet`;
+  if (!tool.flags_known) return t`Loads on first use`;
   if (tool.read_only) return t`Read-only`;
   return tool.destructive ? t`Destructive` : t`Writes or acts`;
 }
@@ -155,9 +155,7 @@ export function sourceText(tool: ToolSetting): string {
   if (effectiveCallers(tool).value === 'code')
     return t`Code only: its schema stays out of the prompt`;
   if (tool.configured_permission) return t`Set by this deployment`;
-  return tool.plugin_permission_source === 'plugin'
-    ? t`Defaults from the plugin`
-    : t`Defaults from its flags`;
+  return tool.plugin_permission_source === 'plugin' ? t`Plugin default` : t`Automatic`;
 }
 
 /** The permission a tool has now in ``mode``, and whether it comes from a default. */

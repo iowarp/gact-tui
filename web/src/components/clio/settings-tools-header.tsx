@@ -1,4 +1,4 @@
-import { ArrowLeftRightIcon, LockIcon } from 'lucide-react';
+import { LockIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -8,28 +8,21 @@ import { ValueMark } from './settings-tools-picker';
 import { ph, t } from '@lingui/core/macro';
 
 const COLUMN_HELP = {
-  tool: t`The tool, its flag, and what a call does in the mode chosen above.`,
+  tool: t`The tool, what it does, and what a call does in the mode chosen above.`,
   mode: t`What a direct call does in the approval mode chosen above.`,
   script: t`What a call from a run_code script does.`,
-  permission: t`Always allow, Needs approval or Blocked. D marks the default.`,
+  permission: t`Always allow, Needs approval, or Blocked. Muted values use the default.`,
 };
 
 function IoHelp() {
-  const rows: [ReactNode, string, string][] = [
-    ...CALLERS.map(
-      (value) =>
-        [
-          <ValueMark icon={CALLERS_ICON[value]} isDefault={false} key={value} />,
-          CALLERS_TEXT[value].label,
-          CALLERS_TEXT[value].detail,
-        ] as [ReactNode, string, string],
-    ),
-    [
-      <ValueMark icon={ArrowLeftRightIcon} isDefault key="d" />,
-      'D',
-      t`The plugin's default. Choose a value to override it.`,
-    ],
-  ];
+  const rows: [ReactNode, string, string][] = CALLERS.map(
+    (value) =>
+      [
+        <ValueMark icon={CALLERS_ICON[value]} isDefault={false} key={value} />,
+        CALLERS_TEXT[value].label,
+        CALLERS_TEXT[value].detail,
+      ] as [ReactNode, string, string],
+  );
   return (
     <span className="grid gap-1.5 py-0.5">
       <b className="font-medium">{t`Programmatic tool calling: who calls the tool`}</b>
@@ -40,6 +33,9 @@ function IoHelp() {
           <span className="opacity-80">{detail}</span>
         </span>
       ))}
+      <span className="text-xs opacity-80">
+        {t`Muted values use the plugin default. Choose a value to override it.`}
+      </span>
     </span>
   );
 }

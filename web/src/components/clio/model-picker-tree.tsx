@@ -90,7 +90,7 @@ export function useModelPickerTree(
           value: modelNodeValue(choice),
           label: choice.label,
           description: choice.description,
-          keywords: [choice.id, choice.providerId, choice.providerName],
+          keywords: [choice.id, choice.providerId, choice.providerName, group.id, group.name],
           data: { kind: 'model', choice },
         };
         const kept = matchesActiveTokens(carried.tokens, carried.facts, tokens);

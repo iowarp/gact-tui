@@ -126,7 +126,11 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
         keywords: `response sampling ${name.replaceAll('_', ' ')}`,
       })),
     { label: t`${agent} Search`, section: 'fleet', keywords: 'search helper model' },
-    { label: t`SPOTTER review`, section: 'fleet', keywords: 'spotter judge review model' },
+    {
+      label: t`Action safety review`,
+      section: 'fleet',
+      keywords: 'spotter safety judge review model',
+    },
     { label: t`Suggest Explore while searching`, section: 'fleet', keywords: 'explore nudge' },
     {
       label: t`Reads before the suggestion`,
