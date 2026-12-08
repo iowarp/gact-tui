@@ -133,8 +133,6 @@ export interface PendingUpdateMarker {
   action: UpdateAction;
   version?: string;
   startedAt: number;
-  /** Set once the relaunched app has tried to bring a lagging runtime to `version`. */
-  runtimeCatchUp?: boolean;
 }
 
 /**
@@ -163,7 +161,6 @@ export function readPendingUpdateMarker(): PendingUpdateMarker | undefined {
       action: candidate.action,
       version: typeof candidate.version === 'string' ? candidate.version : undefined,
       startedAt: candidate.startedAt,
-      ...(candidate.runtimeCatchUp === true ? { runtimeCatchUp: true } : {}),
     };
   } catch {
     return undefined;

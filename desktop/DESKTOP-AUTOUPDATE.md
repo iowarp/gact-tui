@@ -39,10 +39,15 @@ already wired — see "What's wired in the repo" below.
 Each product owns its own feed, and a client follows only the endpoint its
 brand overlay declares:
 
-| Build                          | Published by                   | Updater endpoint                                       |
-| ------------------------------ | ------------------------------ | ------------------------------------------------------ |
-| GACT Desktop (neutral)         | gact-tui `desktop-release.yml` | gact-tui `releases/latest/download/latest.json`        |
-| CLIO Desktop, lite and bundled | clio-agent `clio-bundles.yml`  | clio-agent `releases/latest/download/latest-lite.json` |
+| Build                  | Published by                   | Updater endpoint                                  |
+| ---------------------- | ------------------------------ | ------------------------------------------------- |
+| GACT Desktop (neutral) | gact-tui `desktop-release.yml` | gact-tui `releases/latest/download/latest.json`   |
+| CLIO Desktop (bundled) | clio-agent `clio-bundles.yml`  | clio-agent `releases/latest/download/latest.json` |
+
+CLIO publishes only the bundled desktop, so both of its manifests serve the
+bundled installer for each platform: `latest.json`, and `latest-lite.json`, the
+name installations up to 0.9.7.3 request. A bundled update replaces the app and
+its runtime pack together.
 
 The gact-tui `apps.yml` release installers carry a stub runtime and no updater
 key, so they build with `src-tauri/tauri.no-updater.conf.json`
@@ -328,19 +333,11 @@ either component, the coordinator saves that target durably and finishes downloa
 and signature-verifying the app payload. Concurrent updates are rejected; native
 runtime installers also have a process-wide ownership lease.
 
-The CLIO feed serves the lite installer to every installation, bundled ones included,
-so the app payload never carries a runtime. A bundled installation's runtime pack
-manifest (`gact-runtime.pack.json`) disables in-app runtime updates, so a bundled app
-does not pip-update its runtime before installing the app. The lite installer's
-preinstall hook (`installer-hooks-lite.nsh`, wired by `tauri.lite.conf.json`) removes
-that manifest, so the relaunched app owns its unpacked runtime in writable mode. When
-**Verifying update** then finds that runtime behind the app, it updates the runtime
-to the same release once and restarts to verify again; a second shortfall reports
-**Update did not finish**. Before that hook existed, a lite update over a bundled
-installation kept the previous release's manifest and relaunched on the old runtime.
-Running the full bundled installer for the same release repairs such an installation.
-A bundled app with an older runtime and no newer app release offers the same update
-action, reinstalling the running app's exact signed release to repair the pair.
+Bundled installations replace both app and runtime from that signed payload. They do
+not independently pip-update the retained runtime before installing the app. The new
+runtime pack's receipt replaces an older cached pack on startup. A bundled app with an
+older runtime and no newer app release offers the same update action, reinstalling
+the running app's exact signed release to repair the pair.
 
 Lightweight installations with an owned writable/bootstrap runtime install the exact
 same target before the app installer runs. The selected wheel owns its dependency
