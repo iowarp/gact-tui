@@ -3356,6 +3356,7 @@ msgstr ""
 msgid "{percent} of attention"
 msgstr ""
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{percent} of the attention on the conversation"
 msgstr ""
@@ -3649,6 +3650,7 @@ msgstr ""
 msgid "{role} did not start: no reason was given"
 msgstr ""
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{role} message {number} preview"
 msgstr ""
@@ -7184,6 +7186,10 @@ msgctxt "request state"
 msgid "approved"
 msgstr ""
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr ""
+
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
 msgid "Approved"
@@ -7191,10 +7197,6 @@ msgstr ""
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved {actionText}"
-msgstr ""
-
-#: src/components/clio/flow-run-edits.ts
-msgid "Approved"
 msgstr ""
 
 #: src/components/clio/activity-projection-labels.ts
@@ -8437,6 +8439,10 @@ msgstr ""
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Browse the marketplace…"
+msgstr ""
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Browse transcript landmarks"
 msgstr ""
 
 #: src/components/clio/host-path-picker.tsx
@@ -19944,6 +19950,7 @@ msgstr ""
 msgid "Jump hosts, in connection order"
 msgstr ""
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "Jump to {role} message {number}"
 msgstr ""
@@ -21864,6 +21871,10 @@ msgstr ""
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/message-row-actions.tsx
 msgid "Marked message"
+msgstr ""
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Marked messages"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -26178,6 +26189,10 @@ msgstr ""
 
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Open link"
+msgstr ""
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Open marked messages ({count})"
 msgstr ""
 
 #: src/components/clio/settings-providers.tsx
@@ -41182,6 +41197,10 @@ msgstr ""
 
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"
+msgstr ""
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Transcript minimap"
 msgstr ""
 
 #: src/components/clio/transcript-outline.tsx

@@ -34,7 +34,7 @@ import { conversationModelBoundaries } from './conversation-model-boundaries';
 import { TranscriptMessagesContext } from './transcript-messages-context';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { useSurfaceQuestionNavigation } from './use-surface-question-navigation';
-import { ClioTranscriptOutline } from './transcript-outline';
+import { ClioTranscriptMinimap } from './transcript-minimap';
 import { useAttentionHighlights } from '@/hooks/use-attention-highlights';
 import type { ClioConversationProps } from './conversation-types';
 import {
@@ -437,10 +437,15 @@ function ConversationBody({
     scrollIntentVersionRef,
     virtualizer,
   });
-  // The outline button floats at the top left; once the column fills the
-  // viewport, a gutter keeps the text from scrolling under it.
-  const outlineGutter =
-    (conversationViewportWidth - (conversationWidth === 'wide' ? 1152 : 896)) / 2 < 32;
+  const minimapVisible = conversationViewportWidth >= 760;
+  // Grow only into the unused margin, leaving a gap before the transcript column.
+  const minimapMarkerWidth = Math.min(
+    56,
+    Math.max(
+      24,
+      (conversationViewportWidth - (conversationWidth === 'wide' ? 1152 : 896)) / 2 - 12,
+    ),
+  );
   useConversationColumn(scrollRef, conversationWidth === 'wide' ? 1152 : 896);
 
   useLayoutEffect(() => {
@@ -502,7 +507,7 @@ function ConversationBody({
   return (
     <div className="relative h-full min-h-0">
       {messages.length > 0 ? (
-        <ClioTranscriptOutline
+        <ClioTranscriptMinimap
           activeIndex={activeMessageIndex}
           attention={entities.attentionData}
           messages={messages}
@@ -510,6 +515,8 @@ function ConversationBody({
           markingMessageId={entities.markingMessageId}
           onMarkMessage={entities.onMarkMessage}
           onJump={jumpToMessage}
+          visible={minimapVisible}
+          maxMarkerWidth={minimapMarkerWidth}
         />
       ) : null}
       {/* `overflow-anchor: none`: the virtualizer and the autoscroll hook own
@@ -523,8 +530,9 @@ function ConversationBody({
           // A column so the control lane rests at the foot of a short
           // transcript; its rows keep their own heights rather than shrinking.
           'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] *:shrink-0',
-          outlineGutter && 'pl-3',
+          !minimapVisible && 'pl-3',
         )}
+        data-minimap-visible={minimapVisible || undefined}
         onKeyDown={(event) => {
           const target = event.target as HTMLElement;
           if (['Enter', ' '].includes(event.key) && target.closest('button[aria-expanded]')) {

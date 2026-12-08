@@ -13,7 +13,7 @@ preserved for reconciliation.
 | Attachments        | AI Elements `Attachments`                                         | Workspace custody, upload progress, resource identity      |
 | Queued messages    | CLIO one-line queue rows, dnd-kit reorder                         | Persistence, revisions, promotion, conflict recovery       |
 | Model picker       | AI Elements `ModelSelector`, ReUI Cascader two-column composition | Live catalog normalization and provider configuration link |
-| Transcript outline | TanStack Virtual, shadcn `HoverCard`                              | Marked-message filter and virtualized transcript jumps     |
+| Transcript minimap | TanStack Virtual, shadcn `HoverCard`                              | Semantic landmark types, Marked filter, virtualized jumps  |
 
 No CLIO component recreates the interaction machinery supplied by those foundations. Domain
 adapters translate GACT state into their public props and events.
@@ -52,20 +52,24 @@ and model ID globally. Provider health, freshness, and endpoint are supplemental
 settings action remains directly reachable. At narrow widths the two columns become a staged
 provider-then-model flow with an explicit Back action rather than horizontally compressed text.
 
-## Transcript outline
+## Transcript minimap
 
-The v24 conversation spec has no landmark strip beside the transcript, so the transcript's index
-is one outline button at its top left. It opens a virtualized list with one 28 px line per message
-and a Marked filter. TanStack Virtual owns the normalized index, the active line, and every jump:
-the transcript's own virtualizer reports which message is in view, so the active line can be one
-the transcript has not mounted, and no scroll-spy observer takes part. Hover and keyboard focus
-open a shadcn HoverCard preview, showing a bounded projection of the message rather than its full
-text. Reduced motion uses immediate jumps.
+The minimap occupies a narrow left conversation gutter whenever the conversation viewport has room
+(`>= 760 px`) and uses 8–12 px strokes for user, assistant, activity, approval/question, error,
+A2UI, and artifact landmarks. Under the pointer, landmarks magnify smoothly like an accordion while
+keeping the aimed row anchored. TanStack Virtual owns the normalized index, the active landmark,
+and every jump: the transcript's own virtualizer reports which message is in view, so the active
+landmark can be one the rail has not mounted, and no scroll-spy observer takes part. Hover and
+keyboard focus open the same shadcn HoverCard preview, showing a bounded projection of the message
+rather than its full text. Attention mode turns landmarks into heat marks, and bookmarked messages
+keep a Marked popover button at the top of the rail. A narrow conversation replaces the rail with
+the outline button and popover (with its Marked filter). Reduced motion uses immediate jumps and
+opacity-only feedback.
 
 ## Required visible walkthroughs
 
 Review desktop, tablet, and mobile widths in light, dark, and reduced-motion modes. Exercise pointer,
 keyboard, and touch for model selection, provider configuration, file add/drop/remove, queued-message
-edit/reorder/promote/delete, live steering, disconnect/reconnect, outline previews, and normalized
+edit/reorder/promote/delete, live steering, disconnect/reconnect, minimap previews, and normalized
 jumps. Capture idle, running, waiting, offline, upload-processing, narrow, and touch screenshots
 before treating broad automated gates as acceptance evidence.

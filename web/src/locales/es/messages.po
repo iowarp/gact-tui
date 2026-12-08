@@ -3364,6 +3364,7 @@ msgstr "{percent} %"
 msgid "{percent} of attention"
 msgstr "{percent} de la atención"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{percent} of the attention on the conversation"
 msgstr "{percent} de la atención sobre la conversación"
@@ -3657,6 +3658,7 @@ msgstr "{role} no se inició: {error}"
 msgid "{role} did not start: no reason was given"
 msgstr "{role} no se inició: no se indicó ningún motivo"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{role} message {number} preview"
 msgstr "Vista previa del mensaje {number} de {role}"
@@ -7192,6 +7194,10 @@ msgctxt "request state"
 msgid "approved"
 msgstr "aprobada"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr "Aprobada"
+
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
 msgid "Approved"
@@ -7200,10 +7206,6 @@ msgstr "Aprobada"
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved {actionText}"
 msgstr "Aprobado: {actionText}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "Approved"
-msgstr "Aprobada"
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved a permission request"
@@ -8446,6 +8448,10 @@ msgstr "Explora el catálogo de herramientas del agente o revisa las herramienta
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Browse the marketplace…"
 msgstr "Explorar el marketplace…"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Browse transcript landmarks"
+msgstr "Explorar puntos de la transcripción"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -19961,6 +19967,7 @@ msgstr "Alias o dirección del host de salto"
 msgid "Jump hosts, in connection order"
 msgstr "Hosts de salto, en orden de conexión"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "Jump to {role} message {number}"
 msgstr "Ir al mensaje {number} de {role}"
@@ -21882,6 +21889,10 @@ msgstr "Marcados ({count})"
 #: src/components/clio/message-row-actions.tsx
 msgid "Marked message"
 msgstr "Mensaje marcado"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Marked messages"
+msgstr "Mensajes marcados"
 
 #: src/widget-gallery-demos.ts
 msgid "Marked messages list"
@@ -26196,6 +26207,10 @@ msgstr "Conocimiento abierto"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Open link"
 msgstr "Abrir enlace"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Open marked messages ({count})"
+msgstr "Abrir mensajes marcados ({count})"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Open model picker"
@@ -41201,6 +41216,10 @@ msgstr "Los archivos de transcripción son obligatorios mientras este servicio g
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"
 msgstr "La transcripción siempre se incluye"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Transcript minimap"
+msgstr "Minimapa de la transcripción"
 
 #: src/components/clio/transcript-outline.tsx
 msgid "Transcript outline"
