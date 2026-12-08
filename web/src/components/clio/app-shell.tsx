@@ -46,6 +46,7 @@ import { useUpdatePane } from './update-page-host';
 import { UpdatePage } from './update-restart-overlay';
 import { HeldKeyBadge, HeldKeysScrim } from './primitives/key-chip';
 import { SPLIT_WORKBENCH_QUERY } from './workbench-shared';
+import { ConversationRailDockContext, dockedRailWidth } from './conversation-rail-dock';
 import {
   conversationNeedsFoldedNavigation,
   currentWindowWidth,
@@ -551,6 +552,40 @@ export function ClioAppShell({
     window.addEventListener(OPEN_TERMINAL_EVENT, openTerminalPocket);
     return () => window.removeEventListener(OPEN_TERMINAL_EVENT, openTerminalPocket);
   }, [openTerminalPocket, sheetClosed]);
+  // The conversation rail is a permanent column beside the conversation while the
+  // right pocket is closed and the conversation (after the left bar) keeps its
+  // minimum width; under the 900 px split rule, or when a pocket narrows the space,
+  // it falls back to an overlay that any click outside hides.
+  const [railHost, setRailHost] = useState<HTMLDivElement | null>(null);
+  const [railMetrics, setRailMetrics] = useState({ areaWidth: 0, windowWidth: 0 });
+  useEffect(() => {
+    const area = railHost?.parentElement;
+    if (!area) return;
+    const measure = () => {
+      const areaWidth = Math.round(area.getBoundingClientRect().width);
+      const windowWidth = currentWindowWidth();
+      setRailMetrics((prev) =>
+        prev.areaWidth === areaWidth && prev.windowWidth === windowWidth
+          ? prev
+          : { areaWidth, windowWidth },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(area);
+    return () => observer.disconnect();
+  }, [railHost]);
+  const railDock = useMemo(
+    () => ({
+      host: railHost,
+      dockable:
+        desktopWorkbench &&
+        !workbenchOpen &&
+        railMetrics.areaWidth - dockedRailWidth(railMetrics.windowWidth) >= MIN_CONVERSATION_WIDTH,
+    }),
+    [desktopWorkbench, railHost, railMetrics.areaWidth, railMetrics.windowWidth, workbenchOpen],
+  );
+
   const workbenchControl = useMemo(
     () => ({
       show: () => setWorkbenchOpen(true),
@@ -562,57 +597,64 @@ export function ClioAppShell({
   );
 
   const sessionSurface = (
-    <section
-      className="flex h-full min-w-0 flex-col bg-background"
-      aria-label={t`Conversation workspace`}
-      data-keyboard-region=""
-      data-slot="conversation-surface"
-    >
-      {/* The main bar: on the desktop it is the middle of the window's top band. */}
-      <header
-        className={cn(
-          'flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3',
-          // The window's buttons sit over the band's right end; with the workbench
-          // open they sit over its tab row instead.
-          !(desktopWorkbench && workbenchOpen) && 'pr-[calc(var(--window-controls-width)+0.75rem)]',
-        )}
-        data-slot="workspace-header"
-        data-tauri-drag-region="deep"
+    <ConversationRailDockContext.Provider value={railDock}>
+      <section
+        className="flex h-full min-w-0 flex-col bg-background"
+        aria-label={t`Conversation workspace`}
+        data-keyboard-region=""
+        data-slot="conversation-surface"
       >
-        <MainBarLead />
-        {/* The update page brings its own header; the conversation's is stale while it runs. */}
-        <div className="min-w-0 flex-1" data-tauri-drag-region="deep">
-          {updating ? null : (
-            <TopBarEndHost.Provider value={topBarEnd}>{contextBar}</TopBarEndHost.Provider>
+        {/* The main bar: on the desktop it is the middle of the window's top band. */}
+        <header
+          className={cn(
+            'flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3',
+            // The window's buttons sit over the band's right end; with the workbench
+            // open they sit over its tab row instead.
+            !(desktopWorkbench && workbenchOpen) && 'pr-[calc(var(--window-controls-width)+0.75rem)]',
           )}
-        </div>
-        {/* Each slot sits in its own keyed fragment: the page keys every conversation
-              region by endpoint and conversation, so the two siblings would otherwise
-              share one key. */}
-        <Fragment key="status-strip">{updating ? null : statusStrip}</Fragment>
-        <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
-        {hasWorkbench && !updating && (
-          <ToolbarAction
-            label={workbenchOpen ? t`Hide the workbench` : t`Show the workbench`}
-            onClick={toggleWorkbench}
-            shortcut="right-pocket"
-            aria-pressed={workbenchOpen}
-            {...tourAnchor('workbench-lists')}
-          >
-            <PanelRightIcon aria-hidden="true" />
-          </ToolbarAction>
-        )}
-        <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
-      </header>
-      <div className="flex min-h-0 flex-1 overflow-hidden">
-        <div
-          className="min-h-0 min-w-0 flex-1 overflow-hidden"
-          {...tourAnchor('conversation-area')}
+          data-slot="workspace-header"
+          data-tauri-drag-region="deep"
         >
-          {updating ? <UpdatePage /> : children}
+          <MainBarLead />
+          {/* The update page brings its own header; the conversation's is stale while it runs. */}
+          <div className="min-w-0 flex-1" data-tauri-drag-region="deep">
+            {updating ? null : (
+              <TopBarEndHost.Provider value={topBarEnd}>{contextBar}</TopBarEndHost.Provider>
+            )}
+          </div>
+          {/* Each slot sits in its own keyed fragment: the page keys every conversation
+                region by endpoint and conversation, so the two siblings would otherwise
+                share one key. */}
+          <Fragment key="status-strip">{updating ? null : statusStrip}</Fragment>
+          <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
+          {hasWorkbench && !updating && (
+            <ToolbarAction
+              label={workbenchOpen ? t`Hide the workbench` : t`Show the workbench`}
+              onClick={toggleWorkbench}
+              shortcut="right-pocket"
+              aria-pressed={workbenchOpen}
+              {...tourAnchor('workbench-lists')}
+            >
+              <PanelRightIcon aria-hidden="true" />
+            </ToolbarAction>
+          )}
+          <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
+        </header>
+        <div className="flex min-h-0 flex-1 overflow-hidden">
+          <div
+            className="min-h-0 min-w-0 flex-1 overflow-hidden"
+            {...tourAnchor('conversation-area')}
+          >
+            {updating ? <UpdatePage /> : children}
+          </div>
+          <div
+            className="flex shrink-0 empty:hidden"
+            data-slot="conversation-rail-dock"
+            ref={setRailHost}
+          />
         </div>
-      </div>
-    </section>
+      </section>
+    </ConversationRailDockContext.Provider>
   );
 
   const visibleWorkbench = (
