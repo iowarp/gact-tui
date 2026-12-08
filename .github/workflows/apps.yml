@@ -360,6 +360,29 @@ jobs:
       TARGET: aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
+      # A font's `file` description quotes its copyright line, which used to
+      # abort the Mach-O scan in a UTF-8 locale. Detection now reads headers.
+      - name: Mach-O scan in a UTF-8 locale
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
+        run: |
+          set -euo pipefail
+          fixture="$RUNNER_TEMP/macho-scan"
+          mkdir -p "$fixture/bin" "$fixture/lib" "$fixture/fonts"
+          cp /System/Library/Fonts/LastResort.otf "$fixture/fonts/"
+          file -N -F $'\t' "$fixture/fonts/LastResort.otf"
+          cp /bin/ls "$fixture/bin/"
+          dylib="$(find /opt/homebrew/lib -name '*.dylib' -type f -print -quit)"
+          [ -n "$dylib" ]
+          cp "$dylib" "$fixture/lib/"
+          . desktop/scripts/macos-macho-lib.sh
+          scan="$(macho_list "$fixture")"
+          printf '%s\n' "$scan"
+          expected="$(printf 'exec\t%s/bin/ls\nlib\t%s/lib/%s' "$fixture" "$fixture" "${dylib##*/}")"
+          [ "$scan" = "$expected" ] || { echo "::error::unexpected Mach-O scan"; exit 1; }
+          macho_is_universal "$fixture/bin/ls"
+          if macho_is_universal "$fixture/lib/${dylib##*/}"; then echo "::error::thin dylib reported universal"; exit 1; fi
       - name: Check out the CLIO brand
         uses: actions/checkout@v4
         with:

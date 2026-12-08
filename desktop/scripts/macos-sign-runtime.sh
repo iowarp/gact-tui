@@ -137,14 +137,17 @@ report_archives() {
 # Universal files carry slices for an architecture the per-arch runtime
 # cannot run anyway; dropping them saves space and signing time.
 thin_runtime() {
-  local kind path mode thinned=0 skipped=0
+  local kind path mode universal thinned=0 skipped=0
   # Check the developer dir first: /usr/bin/lipo is a stub that pops the
   # "install developer tools" dialog on machines without them.
   xcode-select -p >/dev/null 2>&1 || die "--thin needs lipo from the Xcode command line tools"
   while IFS=$'\t' read -r kind path; do
-    case "$(file -b "$path")" in
-      "Mach-O universal"*) ;;
-      *) continue ;;
+    universal=0
+    macho_is_universal "$path" || universal=$?
+    case "$universal" in
+      0) ;;
+      1) continue ;;
+      *) die "cannot read $path" ;;
     esac
     if ! lipo "$path" -verify_arch "$THIN_ARCH" 2>/dev/null; then
       log "no $THIN_ARCH slice, left universal: ${path#"$RUNTIME"/}"
@@ -238,8 +241,8 @@ macho_list "$RUNTIME" >"$WORK/macho.tsv"
 if [ "$VERIFY_ONLY" -eq 0 ] && [ -n "$THIN_ARCH" ]; then
   thin_runtime
 fi
-awk -F'\t' '$1 == "lib" { print $2 }' "$WORK/macho.tsv" >"$WORK/libs.txt"
-awk -F'\t' -v names="$DYLD_EXECUTABLES" '
+LC_ALL=C awk -F'\t' '$1 == "lib" { print $2 }' "$WORK/macho.tsv" >"$WORK/libs.txt"
+LC_ALL=C awk -F'\t' -v names="$DYLD_EXECUTABLES" '
   BEGIN { n = split(names, list, " "); for (i = 1; i <= n; i++) dyld[list[i]] = 1 }
   $1 == "exec" {
     base = $2; sub(/.*\//, "", base)
