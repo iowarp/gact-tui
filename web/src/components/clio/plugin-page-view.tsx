@@ -7,12 +7,13 @@ import {
 } from '@clio/core/v3';
 import { type QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AlertTriangleIcon } from 'lucide-react';
-import { useCallback, useEffect, useLayoutEffect } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
+import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
 import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
 import {
   cancelPluginPageOpen,
@@ -248,6 +249,26 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   const awaitingApproval = pending.some(
     (entry) => entry.kind === 'permission' && entry.status === 'pending',
   );
+  // An open server dialog covers the footer and makes it inert, so it holds the asks.
+  const [heldByDialogs, setHeldByDialogs] = useState(0);
+  const hold = useCallback(() => {
+    setHeldByDialogs((count) => count + 1);
+    return () => setHeldByDialogs((count) => count - 1);
+  }, []);
+  const asks = useMemo(
+    () =>
+      contextSessionId && pending.length ? (
+        <ClioPendingInteractions
+          interactions={pending}
+          onResponse={respond}
+          viewedSessionId={contextSessionId}
+        />
+      ) : null,
+    // `pending` is read from `interactions.data`.
+    // oxlint-disable-next-line react-hooks/exhaustive-deps
+    [contextSessionId, interactions.data, respond],
+  );
+  const pageAsks = useMemo(() => ({ asks, hold }), [asks, hold]);
   let body;
   if (longWait)
     body = (
@@ -324,13 +345,15 @@ export function PluginPageView({ page }: { page: PluginPage }) {
         ) : null}
         {state.surfaces.map((surface) => (
           <A2uiAwaitingApprovalProvider key={surface.id} value={awaitingApproval}>
-            <ClioA2UISurface
-              catalogRegistry={contextSessionId ? catalogRegistry : undefined}
-              onRemoteAction={onRemoteAction}
-              ownerAttribution={false}
-              readOnly={unavailable || Boolean(state.stored)}
-              surface={surface}
-            />
+            <A2uiPageAsksProvider value={pageAsks}>
+              <ClioA2UISurface
+                catalogRegistry={contextSessionId ? catalogRegistry : undefined}
+                onRemoteAction={onRemoteAction}
+                ownerAttribution={false}
+                readOnly={unavailable || Boolean(state.stored)}
+                surface={surface}
+              />
+            </A2uiPageAsksProvider>
           </A2uiAwaitingApprovalProvider>
         ))}
         {refusals.map((refusal) => (
@@ -364,13 +387,9 @@ export function PluginPageView({ page }: { page: PluginPage }) {
           {body}
         </div>
       </div>
-      {contextSessionId && pending.length ? (
+      {asks && heldByDialogs === 0 ? (
         <div className="mx-auto w-full max-w-[960px] min-w-0 shrink-0 px-4 pb-3 sm:px-6">
-          <ClioPendingInteractions
-            interactions={pending}
-            onResponse={respond}
-            viewedSessionId={contextSessionId}
-          />
+          {asks}
         </div>
       ) : null}
       <PluginPageBrowser sessionId={contextSessionId} />

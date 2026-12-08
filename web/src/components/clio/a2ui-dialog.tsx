@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { kernelIconGlyph } from '@/lib/a2ui/kernel-icon-map';
 import { fireRawAction, type RawActionContext } from '@/lib/a2ui/raw-action';
+import { useA2uiPageAsks } from '@/lib/a2ui/page-asks';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import {
@@ -246,6 +247,8 @@ export function ClioDialog({
       : props.status;
   // Aside, the dialog is off screen but still open: its ask stays pending.
   const shown = open && !aside;
+  // A plugin page's asks (a Test's connection to a private host) answer here, above the modal.
+  const asks = useA2uiPageAsks(shown);
   const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
   const press = useCallback(
     (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
@@ -414,6 +417,11 @@ export function ClioDialog({
           <div className="contents" data-slot="a2ui-surface-root">
             {body}
           </div>
+          {asks ? (
+            <div className="min-w-0" data-slot="dialog-asks">
+              {asks}
+            </div>
+          ) : null}
           {status ? (
             <StatusLine
               onAction={
