@@ -7193,6 +7193,18 @@ msgstr ""
 msgid "Approved a permission request"
 msgstr ""
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for the rest of this script"
+msgstr ""
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this session"
+msgstr ""
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved for this workspace"
+msgstr ""
+
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Approved in {mode}"
 msgstr ""
@@ -13506,6 +13518,10 @@ msgstr ""
 
 #: src/components/clio/approval-decision.tsx
 msgid "Decline with comment"
+msgstr ""
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Declined"
 msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
