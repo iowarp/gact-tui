@@ -389,6 +389,10 @@ export function ClioAppShell({
   // split breakpoint swaps the slot, never the canvas's place in the DOM, so an
   // App view's iframe is not reloaded by a resize.
   const workbenchKeeperRef = useRef<HTMLDivElement>(null);
+  // The sheet judges a press outside it on the press's click. By then that click
+  // may have replaced what was pressed (a list row becomes the item's tab), so the
+  // keeper notes the presses that land in it.
+  const workbenchKeeperPressRef = useRef<Event>(undefined);
   const [workbenchSlot, setWorkbenchSlot] = useState<HTMLDivElement | null>(null);
   const workbenchSlotBounds = useWorkbenchSlotBounds(workbenchSlot);
   // An App tab shown on a phone docks between the conversation's header and composer.
@@ -723,9 +727,11 @@ export function ClioAppShell({
             // inside the sheet. Docked beside the composer, typing in the conversation
             // keeps the App shown.
             onInteractOutside={(event) => {
-              const target = event.detail.originalEvent.target;
+              const { originalEvent } = event.detail;
+              const target = originalEvent.target;
               if (
                 appDock ||
+                originalEvent === workbenchKeeperPressRef.current ||
                 (target instanceof Node && workbenchKeeperRef.current?.contains(target))
               )
                 event.preventDefault();
@@ -770,6 +776,9 @@ export function ClioAppShell({
           data-workbench-keeper={desktopWorkbench ? 'section' : 'sheet'}
           inert={!workbenchShown}
           key="workbench-keeper"
+          onPointerDownCapture={(event) => {
+            workbenchKeeperPressRef.current = event.nativeEvent;
+          }}
           ref={workbenchKeeperRef}
           style={desktopWorkbench ? clearOfSplitGrip(workbenchSlotBounds) : workbenchSlotBounds}
           tabIndex={-1}
