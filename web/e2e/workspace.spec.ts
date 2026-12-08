@@ -50,9 +50,11 @@ test('renders structured MCP v2 interactions and one live inline App', async ({ 
   await expect(page.locator('[data-agent-question-state="answering"]')).toContainText(
     'agent is answering',
   );
-  await expect(page.locator('[data-agent-question-state="answered"]')).toContainText(
-    'Agent responded',
-  );
+  await expect(
+    page
+      .locator('[data-agent-question-state="answered"]')
+      .getByRole('img', { name: 'Agent responded', exact: true }),
+  ).toBeVisible();
 
   const form = attention
     .locator('[data-interaction-kind="question"]')
