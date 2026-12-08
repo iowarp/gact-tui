@@ -833,11 +833,6 @@ msgstr "{0, plural, one {フォーク{forks}も待機します。} other {フォ
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr "{0, plural, one {成果物} other {#個の成果物}}"
 
-#. placeholder {0}: builtinEntries.length
-#: src/components/clio/extension-library.tsx
-msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr "{0, plural, one {組み込み (#)} other {組み込み (#)}}"
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1441,8 +1436,6 @@ msgid "{agent} running; {inspectionLabel}"
 msgstr "{agent}が実行中、{inspectionLabel}"
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "{agent} Search"
 msgstr "{agent}検索"
 
@@ -1668,12 +1661,12 @@ msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings th
 msgstr "{count, plural, one {{plugin}が提供するツール} other {{plugin}が提供するツール}}"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in, chosen by you} other {# brought in, chosen by you}}"
-msgstr "{count, plural, other {#件を含める（選択済み）}}"
+msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
+msgstr "{count, plural, other {提案可能 # 件（手動選択）}}"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in} other {# brought in}}"
-msgstr "{count, plural, other {#件を含める}}"
+msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
+msgstr "{count, plural, other {提案可能 # 件}}"
 
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
@@ -1872,6 +1865,10 @@ msgstr "{count, plural, one {#個のツール} other {#個のツール}}"
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {#件のマークをメッセージに追加} other {#件のマークをメッセージに追加}}"
 
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr "{count, plural, other {組み込み (#)}}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {#回の実行が完了、最終{last}} other {#回の実行が完了、最終{last}}}"
@@ -1879,6 +1876,10 @@ msgstr "{count, plural, one {#回の実行が完了、最終{last}} other {#回�
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
 msgstr "{count, plural, one {#回の実行が完了} other {#回の実行が完了}}"
+
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
+msgstr "{count, plural, other {{product} に同梱 (#)}}"
 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
@@ -5123,7 +5124,6 @@ msgstr "{name}について"
 msgid "About {size} to download."
 msgstr "ダウンロードサイズは約{size}です。"
 
-#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -6375,7 +6375,6 @@ msgstr "ALCF推論"
 msgid "Alerts"
 msgstr "アラート"
 
-#: src/components/clio/agent-package-filter.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -7865,6 +7864,10 @@ msgstr "自動実行"
 msgid "Automatic"
 msgstr "自動"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Automatic approvals"
+msgstr "自動承認"
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr "自動圧縮"
@@ -7893,10 +7896,6 @@ msgstr "自動化フック"
 #: src/components/clio/settings-operations.tsx
 msgid "Automation that runs before or after tools, and what it recently did."
 msgstr "ツールの前後に実行される自動化と、その最近の動作です。"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Automode permissions"
-msgstr "自動モードの権限"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Autonomy"
@@ -9832,7 +9831,6 @@ msgid "Choose {0}"
 msgstr "{0}を選択"
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose {agent} Search model"
 msgstr "{agent}検索のモデルを選択"
 
@@ -9845,8 +9843,8 @@ msgid "Choose {setting} preset"
 msgstr "{setting}のプリセットを選択"
 
 #: src/components/clio/settings-fleet.tsx
-msgid "Choose {title} judge"
-msgstr "{title}の判定モデルを選択"
+msgid "Choose {title} model"
+msgstr "{title} のモデルを選択"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Choose a {workspace}, or every {workspace}, for this rule to take effect."
@@ -10172,6 +10170,10 @@ msgstr "設定のセクションを選択"
 msgid "Choose SPOTTER model"
 msgstr "SPOTTERのモデルを選択"
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Choose suggested plugins"
+msgstr "提案するプラグインを選択"
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose the browser that shows the pages {agent} opens. It runs on the computer {agent} runs on."
 msgstr "{agent}が開くページを表示するブラウザーを選択します。ブラウザーは{agent}が動作しているコンピューター上で実行されます。"
@@ -10216,10 +10218,6 @@ msgstr "次のステップを選ぶ"
 msgid "Choose the next step for this station report."
 msgstr "この観測点レポートの次のステップを選んでください。"
 
-#: src/components/clio/offer-list-row.tsx
-msgid "Choose the plugins {agent} can offer"
-msgstr "{agent}が提案できるプラグインを選ぶ"
-
 #: src/components/reui/time-picker.tsx
 msgid "Choose time"
 msgstr "時刻を選択"
@@ -10247,6 +10245,10 @@ msgstr "実行中の{agent}に接続するか、置き換えるかを選んで�
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
 msgstr "自動で保存する新規・更新メモリーを選びます。廃止には確認が必要です。"
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose workspace search model"
+msgstr "ワークスペース検索モデルを選択"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Choose Yes or No."
@@ -10294,10 +10296,6 @@ msgstr "分類器"
 #: src/lib/model-filter-tokens.ts
 msgid "Classifiers can't hold a conversation."
 msgstr "分類器は会話できません。"
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Classifies operation risk. High risk requires your approval."
-msgstr "操作のリスクを分類します。高リスクの操作にはあなたの承認が必要です。"
 
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
@@ -13609,6 +13607,10 @@ msgstr "{agent}が事前に確認せずに行えることを決めてくださ�
 msgid "Decide: {request}"
 msgstr "判断: {request}"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Decides whether an action is low risk or needs your approval."
+msgstr "操作が低リスクか承認が必要かを判定します。"
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 #: src/components/clio/agent-answer-domain.ts
 #: src/components/clio/agent-needs-response.tsx
@@ -14332,6 +14334,10 @@ msgstr "直接"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Direct address"
 msgstr "直接アドレス"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Direct call"
+msgstr "直接呼び出し"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
@@ -15405,6 +15411,7 @@ msgstr "空のテキスト"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/extension-library.tsx
 msgid "Enable"
 msgstr "有効にする"
 
@@ -15418,6 +15425,10 @@ msgstr "{0} を有効にする"
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable {count}"
 msgstr "{count} 件を有効にする"
+
+#: src/components/clio/extension-library.tsx
+msgid "Enable {name}"
+msgstr "{name} を有効にする"
 
 #: src/components/clio/connector-pane.tsx
 msgid "Enable {name} to add it to the conversations that need it."
@@ -17520,7 +17531,6 @@ msgid "From a plugin"
 msgstr "プラグインから"
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "From a script"
 msgstr "スクリプトから"
 
@@ -18772,7 +18782,6 @@ msgid "in {delay}"
 msgstr "{delay}後"
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "In {mode}"
 msgstr "{mode}の場合"
 
@@ -18909,6 +18918,10 @@ msgstr "処理中"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "進行中（量は不明）"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "In scripts"
+msgstr "スクリプト内"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -27026,10 +27039,6 @@ msgstr "結果が記録されていません"
 msgid "Outcome unknown"
 msgstr "結果不明"
 
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Outcomes in"
-msgstr "結果のモード："
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Outdated: version {artifact_version} is no longer available"
 msgstr "古い情報: バージョン{artifact_version}は利用できなくなりました"
@@ -27957,7 +27966,6 @@ msgid "Plugins"
 msgstr "プラグイン"
 
 #: src/components/clio/offer-list-dialog.tsx
-#: src/components/clio/offer-list-row.tsx
 msgid "Plugins {agent} can offer"
 msgstr "{agent}が提案できるプラグイン"
 
@@ -27989,6 +27997,10 @@ msgstr "カテゴリのプラグイン"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
 msgstr "このパックのプラグイン"
+
+#: src/components/clio/extension-library.tsx
+msgid "Plugins included with {product}"
+msgstr "{product} に同梱されているプラグイン"
 
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Plugins that leave too"
@@ -37176,6 +37188,10 @@ msgstr "{first}、{second}ほか{more}件からの提案"
 msgid "Suggested from your conversations"
 msgstr "あなたの会話からの提案"
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Suggested plugins"
+msgstr "提案するプラグイン"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/ui/command.tsx
@@ -43823,12 +43839,8 @@ msgid "What a call does"
 msgstr "呼び出しの動作"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "What a call from a run_code script does."
-msgstr "run_codeスクリプトからの呼び出しの動作です。"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in the approval mode chosen above."
-msgstr "上で選択した承認モードでの直接呼び出しの動作です。"
+msgid "What a direct call does in {mode}."
+msgstr "{mode} での直接呼び出しの動作。"
 
 #: src/components/clio/settings-tools.tsx
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
@@ -43846,6 +43858,10 @@ msgstr "何が起きたか"
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
 msgstr "発生した出来事（順番、{count}件）"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "What happens when a script calls this tool."
+msgstr "スクリプトからこのツールを呼び出したときの動作。"
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -44025,8 +44041,8 @@ msgid "Which browser"
 msgstr "使用するブラウザー"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "Which plugins and connectors {agent} is told about, so it can offer one a conversation does not have."
-msgstr "{agent}に伝えるプラグインとコネクター。会話にないものを提案できるようにします。"
+msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
+msgstr "会話で必要になったときに提案できるインストール済みプラグインとコネクタ。"
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -44401,6 +44417,11 @@ msgstr "ワークスペースのリソース"
 #: src/components/clio/settings-folders.tsx
 msgid "Workspace saved"
 msgstr "ワークスペースを保存しました"
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Workspace search"
+msgstr "ワークスペース検索"
 
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts

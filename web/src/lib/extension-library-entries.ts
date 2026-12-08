@@ -41,6 +41,15 @@ export function isBuiltinPlugin(plugin: Pick<PluginEntry, 'marketplace'>): boole
   return plugin.marketplace === BUILTIN_MARKETPLACE;
 }
 
+/** Whether a plugin comes from a marketplace shipped with the product (built-in or default). */
+export function isShippedPlugin(
+  plugin: Pick<PluginEntry, 'marketplace'>,
+  marketplaces: readonly Pick<PluginMarketplace, 'name' | 'default'>[],
+): boolean {
+  if (isBuiltinPlugin(plugin)) return true;
+  return marketplaces.some((row) => row.name === plugin.marketplace && row.default);
+}
+
 /** What Add does for the type in view. */
 export function defaultAdd(type: ExtensionType): ExtensionAdd {
   if (type === 'mcp') return { kind: 'remote', category: 'mcp' };

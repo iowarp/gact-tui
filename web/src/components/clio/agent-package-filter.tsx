@@ -1,4 +1,3 @@
-import { LayersIcon } from 'lucide-react';
 import { useLayoutEffect, useRef, useState } from 'react';
 import {
   DropdownMenu,
@@ -18,7 +17,7 @@ import { IconButton } from './primitives/icon-button';
 import { SegmentedControl, type SegmentedOption } from './primitives/segmented-control';
 import { t } from '@lingui/core/macro';
 
-type Filter = PackageCategory | 'all';
+type Filter = PackageCategory;
 
 const LABEL = t`Show what packages bring`;
 const noop = () => undefined;
@@ -46,13 +45,10 @@ export function AgentPackageFilter({
   const [ref, width] = useElementWidth<HTMLDivElement>();
   const fullCopy = useRef<HTMLDivElement>(null);
   const [widths, setWidths] = useState<readonly number[]>();
-  const options: SegmentedOption<Filter>[] = [
-    { value: 'all', label: t`All`, icon: <LayersIcon /> },
-    ...categories.map((info) => {
-      const Icon = CATEGORY_ICONS[info.value];
-      return { value: info.value, label: info.label, icon: <Icon /> };
-    }),
-  ];
+  const options: SegmentedOption<Filter>[] = categories.map((info) => {
+    const Icon = CATEGORY_ICONS[info.value];
+    return { value: info.value, label: info.label, icon: <Icon /> };
+  });
   const current = options.find((option) => option.value === value) ?? options[0]!;
   const shape = options.map((option) => option.value).join();
   // The hidden copy gives each segment's real width; the estimate stands in until then.

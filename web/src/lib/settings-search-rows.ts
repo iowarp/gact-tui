@@ -1,5 +1,4 @@
 import { RESPONSE_SETTING_LABELS } from '@/components/clio/settings-models-form';
-import { vocab } from './brand-vocabulary';
 import { ONBOARDING_TOUR_ENABLED } from './onboarding/tour-flag';
 import { t } from '@lingui/core/macro';
 
@@ -31,7 +30,6 @@ export interface SettingsSearchRow {
 }
 
 export function settingsSearchRows(): readonly SettingsSearchRow[] {
-  const { agent } = vocab;
   return [
     {
       label: t`Paste as source after`,
@@ -125,7 +123,7 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
         // i18n-ignore: English search terms, never translated
         keywords: `response sampling ${name.replaceAll('_', ' ')}`,
       })),
-    { label: t`${agent} Search`, section: 'fleet', keywords: 'search helper model' },
+    { label: t`Workspace search`, section: 'fleet', keywords: 'search helper model' },
     {
       label: t`Action safety review`,
       section: 'fleet',

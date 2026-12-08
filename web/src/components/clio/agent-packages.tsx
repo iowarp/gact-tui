@@ -35,7 +35,7 @@ import { t, ph } from '@lingui/core/macro';
 
 /** Which category the list shows and which package is open; kept by the host across item details. */
 export interface AgentPackagesView {
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   open?: string;
 }
 
@@ -82,13 +82,13 @@ export function AgentPackages({
   );
   const categories = presentCategories(byPlugin);
   const category =
-    view.category !== 'all' && categories.some((info) => info.value === view.category)
+    view.category && categories.some((info) => info.value === view.category)
       ? view.category
-      : 'all';
+      : categories[0]?.value;
   const activeMembers = (plugin: ResolvedPlugin) =>
     plugin.members.filter((member) => byPlugin.has(member)).length;
   const shown = resolution.plugins.filter(
-    (plugin) => category === 'all' || (byPlugin.get(plugin.id)?.[category].length ?? 0) > 0,
+    (plugin) => !category || (byPlugin.get(plugin.id)?.[category].length ?? 0) > 0,
   );
   const toggle = (id: string) =>
     onViewChange({ category, open: view.open === id ? undefined : id });
@@ -116,7 +116,7 @@ export function AgentPackages({
       >
         <span id="agent-packages">{t`Packages`}</span>
       </SettingsGroupLabel>
-      {categories.length ? (
+      {categories.length && category ? (
         <AgentPackageFilter
           categories={categories}
           onValueChange={(value) => onViewChange({ category: value, open: view.open })}
@@ -128,9 +128,7 @@ export function AgentPackages({
           <StateView
             kind="empty"
             size="row"
-            title={
-              category === 'all' ? t`This agent has no packages yet.` : noneBringsLabel(category)
-            }
+            title={!category ? t`This agent has no packages yet.` : noneBringsLabel(category)}
           />
         ) : null}
         {shown.map((plugin) => {
@@ -142,7 +140,7 @@ export function AgentPackages({
                 category={category}
                 items={items}
                 meta={
-                  category !== 'all'
+                  category
                     ? countOf(category, items[category].length)
                     : plugin.kind === 'pack'
                       ? packMembersLabel(plugin.members.length, activeMembers(plugin))
@@ -188,7 +186,7 @@ function PackageRow({
 }: {
   plugin: ResolvedPlugin;
   items: PackageItems;
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   meta: string;
   open: boolean;
   pending: boolean;
@@ -201,10 +199,9 @@ function PackageRow({
   // A connector's plugin is named by its connector; the person added it here (CN10).
   const name = resolvedPluginName(plugin);
   const provenance = resolvedPluginOrigin(plugin);
-  const expandable =
-    category === 'all'
-      ? Object.values(items).some((rows) => rows.length > 0)
-      : items[category].length > 0;
+  const expandable = !category
+    ? Object.values(items).some((rows) => rows.length > 0)
+    : items[category].length > 0;
   const key = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' && !open && expandable) onToggle();
     if (event.key === 'ArrowLeft' && open) onToggle();
@@ -280,17 +277,15 @@ function PackageContents({
 }: {
   plugin: string;
   items: PackageItems;
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   onOpenItem: (item: PackageItem) => void;
 }) {
-  const groups =
-    category === 'all'
-      ? (Object.keys(items) as PackageCategory[]).filter((key) => items[key].length > 0)
-      : [category];
-  const heading =
-    category === 'all'
-      ? t`${plugin} brings`
-      : bringsLabel(plugin, category, items[category].length);
+  const groups = !category
+    ? (Object.keys(items) as PackageCategory[]).filter((key) => items[key].length > 0)
+    : [category];
+  const heading = !category
+    ? t`${plugin} brings`
+    : bringsLabel(plugin, category, items[category].length);
   return (
     <div
       aria-label={heading}
@@ -304,9 +299,9 @@ function PackageContents({
           <ItemList
             className="pb-1"
             key={group}
-            label={category === 'all' ? packageCategoryLabel(plugin, group) : undefined}
+            label={!category ? packageCategoryLabel(plugin, group) : undefined}
           >
-            {category === 'all' ? (
+            {!category ? (
               <p className="truncate pt-1 text-caption text-faint">
                 {countOf(group, items[group].length)}
               </p>

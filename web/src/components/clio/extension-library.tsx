@@ -1,3 +1,4 @@
+import { brand } from '@brand';
 import type { PluginEntry, PluginPage, SavedMcpService } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -13,6 +14,7 @@ import {
 import { useState, type CSSProperties } from 'react';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
+  useConnectorActions,
   useConnectorChanges,
   useConnectors,
   useInvalidateConnectors,
@@ -37,6 +39,7 @@ import {
   defaultAdd,
   extensionEntries,
   isBuiltinPlugin,
+  isShippedPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
   type ExtensionEntry,
@@ -117,6 +120,7 @@ function ExtensionLibraryContents({
   const agents = useInstalledAgents();
   const saved = useSavedMcpServices();
   const connectorList = useConnectors(supported !== false);
+  const connectorActions = useConnectorActions();
   const invalidateConnectors = useInvalidateConnectors();
   const manager = useMarketplaceManager();
   const { exporting, exportMarketplace, invalidate, reconnect } = useExtensionLibraryActions();
@@ -126,7 +130,7 @@ function ExtensionLibraryContents({
   });
   const [type, setType] = useState<ExtensionType>('plugins');
   const [view, setView] = useState<ExtensionView>('yours');
-  const [builtinsOpen, setBuiltinsOpen] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
   const [search, setSearch] = useState('');
   const [registrySearch, setRegistrySearch] = useState('');
   const [cursor, setCursor] = useState('');
@@ -335,6 +339,7 @@ function ExtensionLibraryContents({
   const row = (entry: ExtensionEntry) => {
     if (entry.kind === 'connector') {
       const target: Detail = { kind: 'connector', id: entry.connector.id };
+      const canEnable = !entry.connector.enabled && entry.connector.state.status !== 'starting';
       return (
         <ExtensionRow
           icon={<ConnectorLogo className="size-5 text-[9px]" connector={entry.connector} />}
@@ -345,6 +350,17 @@ function ExtensionLibraryContents({
           name={entry.title}
           onExplore={() => open(target)}
           selected={isOpen(target)}
+          slot={
+            canEnable ? (
+              <SlotButton
+                disabled={connectorActions.enable.isPending}
+                label={t`Enable ${ph({ name: entry.title })}`}
+                onClick={() => connectorActions.enable.mutate(entry.connector.id)}
+              >
+                {t`Enable`}
+              </SlotButton>
+            ) : undefined
+          }
           aligned
           status={entry.status}
         />
@@ -613,14 +629,39 @@ function ExtensionLibraryContents({
   const yoursEntries = entries.filter(
     (entry) => entry.kind !== 'connector' || listedInYours(entry.connector),
   );
-  // Group built-in plugins separately and collapse them by default (#79).
-  const builtinEntries = yoursEntries.filter(
-    (entry) => entry.kind === 'plugin' && isBuiltinPlugin(entry.plugin),
-  );
-  const primaryEntries = yoursEntries.filter(
-    (entry) => !(entry.kind === 'plugin' && isBuiltinPlugin(entry.plugin)),
-  );
-  const showBuiltins = builtinsOpen || Boolean(term);
+  // Group everything shipped with the product (built-in or default marketplace) into
+  // collapsed groups with counts; keep user-added extensions first and open (#79).
+  const shippedMap = new Map<string, ExtensionEntry[]>();
+  const primaryEntries: ExtensionEntry[] = [];
+  for (const entry of yoursEntries) {
+    if (entry.kind === 'plugin' && isShippedPlugin(entry.plugin, installed)) {
+      const key = entry.plugin.marketplace;
+      const bucket = shippedMap.get(key) ?? [];
+      bucket.push(entry);
+      shippedMap.set(key, bucket);
+    } else {
+      primaryEntries.push(entry);
+    }
+  }
+  const shippedGroups = Array.from(shippedMap.entries())
+    .sort(([a], [b]) => {
+      const aBuiltin = isBuiltinPlugin({ marketplace: a }) ? 0 : 1;
+      const bBuiltin = isBuiltinPlugin({ marketplace: b }) ? 0 : 1;
+      return aBuiltin - bBuiltin || a.localeCompare(b);
+    })
+    .map(([key, items]) => {
+      const builtin = isBuiltinPlugin({ marketplace: key });
+      const count = items.length;
+      const product = brand.name;
+      const heading = builtin
+        ? plural(count, { one: 'Built-in (#)', other: 'Built-in (#)' })
+        : plural(count, {
+            one: `Included with ${product} (#)`,
+            other: `Included with ${product} (#)`,
+          });
+      const listLabel = builtin ? t`Built-in plugins` : t`Plugins included with ${product}`;
+      return { key, items, heading, listLabel };
+    });
   const yours = loadError ? (
     <div title={loadError.message}>
       <StateView
@@ -650,39 +691,37 @@ function ExtensionLibraryContents({
     <>
       {primaryEntries.length ? (
         <ItemList label={t`Extensions`}>{primaryEntries.map(row)}</ItemList>
-      ) : !builtinEntries.length ? (
+      ) : !shippedGroups.length ? (
         <StateView
           kind="empty"
           size="row"
           title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
         />
       ) : null}
-      {builtinEntries.length ? (
-        <div className={primaryEntries.length ? 'mt-4' : ''}>
-          <button
-            aria-expanded={showBuiltins}
-            className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-            data-slot="builtin-plugins-toggle"
-            onClick={() => setBuiltinsOpen((current) => !current)}
-            type="button"
-          >
-            {showBuiltins ? (
-              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            ) : (
-              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            )}
-            <span>
-              {plural(builtinEntries.length, {
-                one: 'Built-in (#)',
-                other: 'Built-in (#)',
-              })}
-            </span>
-          </button>
-          {showBuiltins ? (
-            <ItemList label={t`Built-in plugins`}>{builtinEntries.map(row)}</ItemList>
-          ) : null}
-        </div>
-      ) : null}
+      {shippedGroups.map((group, index) => {
+        const expanded = Boolean(openGroups[group.key]) || Boolean(term);
+        return (
+          <div className={primaryEntries.length || index > 0 ? 'mt-4' : ''} key={group.key}>
+            <button
+              aria-expanded={expanded}
+              className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+              data-slot="shipped-plugins-toggle"
+              onClick={() =>
+                setOpenGroups((current) => ({ ...current, [group.key]: !current[group.key] }))
+              }
+              type="button"
+            >
+              {expanded ? (
+                <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              ) : (
+                <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+              )}
+              <span>{group.heading}</span>
+            </button>
+            {expanded ? <ItemList label={group.listLabel}>{group.items.map(row)}</ItemList> : null}
+          </div>
+        );
+      })}
     </>
   );
   const shownCurated = curated.filter(matches);

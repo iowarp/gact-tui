@@ -9,8 +9,7 @@ import { ph, t } from '@lingui/core/macro';
 
 const COLUMN_HELP = {
   tool: t`The tool, what it does, and what a call does in the mode chosen above.`,
-  mode: t`What a direct call does in the approval mode chosen above.`,
-  script: t`What a call from a run_code script does.`,
+  script: t`What happens when a script calls this tool.`,
   permission: t`Always allow, Needs approval, or Blocked. Muted values use the default.`,
 };
 
@@ -76,10 +75,13 @@ export function HeaderRow({ mode }: { mode: string }) {
       </span>
       <ColumnTitle help={COLUMN_HELP.tool} title={t`Tool`} />
       <span className={MODE_CELL}>
-        <ColumnTitle help={COLUMN_HELP.mode} title={t`In ${ph({ mode: modeLabel(mode) })}`} />
+        <ColumnTitle
+          help={t`What a direct call does in ${ph({ mode: modeLabel(mode) })}.`}
+          title={t`Direct call`}
+        />
       </span>
       <span className={SCRIPT_CELL}>
-        <ColumnTitle help={COLUMN_HELP.script} title={t`From a script`} />
+        <ColumnTitle help={COLUMN_HELP.script} title={t`In scripts`} />
       </span>
       <ColumnTitle help={COLUMN_HELP.permission} title={t`Permission`} />
       <ColumnTitle help={<IoHelp />} title={t`I/O`} />
