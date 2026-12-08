@@ -1,4 +1,4 @@
-import type { LiveStreamFrame } from '@clio/core';
+import type { TransportFrame } from '@clio/core/v3';
 import { dispatchA2uiVisualRequestFrame } from '@/components/clio/a2ui-viewer-reporter';
 import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
 import { dispatchMcpAppServiceClosedFrame } from '@/components/clio/mcp-app-link';
@@ -13,7 +13,7 @@ import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-ref
 import { dispatchWorkbenchRevealFrame } from '@/lib/streaming/workbench-reveal';
 
 /** Route one session SSE frame to the live UI surface/view dispatchers. */
-export function dispatchSessionUiFrames(frame: LiveStreamFrame, sessionId: string): void {
+export function dispatchSessionUiFrames(frame: TransportFrame, sessionId: string): void {
   dispatchMcpAppToolCallFrame(frame);
   dispatchMcpAppLookFrame(frame);
   dispatchFileViewLookFrame(frame);
