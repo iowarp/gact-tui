@@ -4,10 +4,10 @@ import {
   CircleAlertIcon,
   CircleDashedIcon,
   CircleStopIcon,
-  InfoIcon,
   MinusIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
+import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { NamedTooltip } from './icon-button';
 import { RingSpinner } from './ring-spinner';

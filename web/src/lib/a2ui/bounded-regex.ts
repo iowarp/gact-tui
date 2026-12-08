@@ -72,10 +72,9 @@ export function unsafePatternReason(pattern: string): string | null {
     if (!q.unbounded) return null;
     stack[stack.length - 1].unbounded = true;
     unboundedCount += 1;
-    return unboundedCount > MAX_UNBOUNDED
-      ? // i18n-ignore: a refusal reason for the developer console
-        `the pattern has more than ${MAX_UNBOUNDED} unbounded quantifiers`
-      : null;
+    if (unboundedCount <= MAX_UNBOUNDED) return null;
+    // i18n-ignore: a refusal reason for the developer console
+    return `the pattern has more than ${MAX_UNBOUNDED} unbounded quantifiers`;
   };
   while (i < pattern.length) {
     const char = pattern[i];
@@ -135,11 +134,9 @@ export function boundedRegexTest(
   pattern: string,
   value: string,
 ): { ok: true; matches: boolean } | { ok: false; reason: string } {
-  const reason =
-    value.length > MAX_VALUE_CHARS
-      ? // i18n-ignore: a refusal reason for the developer console
-        `the value is longer than ${MAX_VALUE_CHARS} characters`
-      : unsafePatternReason(pattern);
+  // i18n-ignore: a refusal reason for the developer console
+  const tooLong = `the value is longer than ${MAX_VALUE_CHARS} characters`;
+  const reason = value.length > MAX_VALUE_CHARS ? tooLong : unsafePatternReason(pattern);
   if (reason) return { ok: false, reason };
   return { ok: true, matches: new RegExp(pattern).test(value) };
 }

@@ -10,9 +10,9 @@ import {
   EyeIcon,
   FileIcon,
   FileStackIcon,
-  InfoIcon,
   TriangleAlertIcon,
 } from 'lucide-react';
+import { InfoIcon } from '@/lib/icon-vocabulary';
 import { RefreshAction } from './refresh-button';
 import { useState } from 'react';
 import { toast } from 'sonner';

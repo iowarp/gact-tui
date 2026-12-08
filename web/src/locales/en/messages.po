@@ -2826,7 +2826,7 @@ msgstr "{memoryCount, plural, one {# memory to review} other {# memories to revi
 msgid "{message} (row {row})."
 msgstr "{message} (row {row})."
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message} The conversation remains available, and no action was taken by this view."
 
@@ -12675,7 +12675,7 @@ msgstr "Could not download artifact"
 msgid "Could not download attachment"
 msgstr "Could not download attachment"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Could not export marketplace"
 msgstr "Could not export marketplace"
 
@@ -16192,7 +16192,7 @@ msgstr "failed {minutes}m ago"
 msgid "failed just now"
 msgstr "failed just now"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Failed safely"
 msgstr "Failed safely"
 
@@ -19410,7 +19410,7 @@ msgstr "Interact with your data visually"
 msgid "Interactive"
 msgstr "Interactive"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Interactive agent surface unavailable"
 msgstr "Interactive agent surface unavailable"
 
@@ -19450,7 +19450,7 @@ msgstr "Interactive surface"
 msgid "Interactive surface or MCP task"
 msgstr "Interactive surface or MCP task"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Interactive surface unavailable"
 msgstr "Interactive surface unavailable"
 
@@ -29598,7 +29598,7 @@ msgstr "Reconnect {title}"
 msgid "Reconnect and update"
 msgstr "Reconnect and update"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnect failed"
 msgstr "Reconnect failed"
 
@@ -29606,7 +29606,7 @@ msgstr "Reconnect failed"
 msgid "Reconnect to the running {agent} ({version})"
 msgstr "Reconnect to the running {agent} ({version})"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnected {name}"
 msgstr "Reconnected {name}"
 
@@ -41283,11 +41283,11 @@ msgstr "Try {number} selected"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Try again"
@@ -42683,7 +42683,7 @@ msgstr "Validate"
 msgid "Validated by MCP schema"
 msgstr "Validated by MCP schema"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Validation detail"
 msgstr "Validation detail"
 

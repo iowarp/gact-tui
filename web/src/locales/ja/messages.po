@@ -2827,7 +2827,7 @@ msgstr "{memoryCount, plural, one {確認待ちのメモリー#件} other {確�
 msgid "{message} (row {row})."
 msgstr "{message}（{row}行目）。"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "{message} The conversation remains available, and no action was taken by this view."
 msgstr "{message}会話は引き続き利用でき、このビューでは何も操作は行われていません。"
 
@@ -12676,7 +12676,7 @@ msgstr "成果物をダウンロードできませんでした"
 msgid "Could not download attachment"
 msgstr "添付ファイルをダウンロードできませんでした"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Could not export marketplace"
 msgstr "マーケットプレイスをエクスポートできませんでした"
 
@@ -16193,7 +16193,7 @@ msgstr "{minutes}分前に失敗"
 msgid "failed just now"
 msgstr "たった今失敗"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Failed safely"
 msgstr "安全に失敗しました"
 
@@ -19411,7 +19411,7 @@ msgstr "データを視覚的に操作する"
 msgid "Interactive"
 msgstr "対話型"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Interactive agent surface unavailable"
 msgstr "エージェントのインタラクティブサーフェスを利用できません"
 
@@ -19451,7 +19451,7 @@ msgstr "インタラクティブサーフェス"
 msgid "Interactive surface or MCP task"
 msgstr "インタラクティブサーフェスまたはMCPタスク"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Interactive surface unavailable"
 msgstr "インタラクティブサーフェスを利用できません"
 
@@ -22310,7 +22310,7 @@ msgstr "{script}からのメッセージ"
 
 #: src/components/clio/composer.tsx
 msgid "Message may have been sent"
-msgstr "???????????????????"
+msgstr "メッセージが送信された可能性があります"
 
 #: src/widget-gallery-demos.ts
 msgid "Message rail preview"
@@ -28794,11 +28794,11 @@ msgstr "待機中のメッセージが別の場所で変更されました"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message may have been deleted"
-msgstr "???????????????????????"
+msgstr "待機中のメッセージが削除された可能性があります"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message may have been sent"
-msgstr "???????????????????????"
+msgstr "待機中のメッセージが送信された可能性があります"
 
 #: src/components/clio/composer-queue.tsx
 msgid "Queued message was not deleted"
@@ -29599,7 +29599,7 @@ msgstr "{title}に再接続"
 msgid "Reconnect and update"
 msgstr "再接続してアップデート"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnect failed"
 msgstr "再接続に失敗しました"
 
@@ -29607,7 +29607,7 @@ msgstr "再接続に失敗しました"
 msgid "Reconnect to the running {agent} ({version})"
 msgstr "実行中の{agent}（{version}）に再接続"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnected {name}"
 msgstr "{name}に再接続しました"
 
@@ -38916,7 +38916,7 @@ msgstr "サーバーのソフトウェアをインストールできませんで
 
 #: src/components/clio/composer-failure.ts
 msgid "The service answered, but its reply could not be read."
-msgstr "?????????????????????????????"
+msgstr "サービスは応答しましたが、その応答を読み取れませんでした。"
 
 #: src/components/clio/session-history-confirm-dialog.tsx
 msgid "The service appends a checkpoint; earlier messages stay in the transcript. Export the session first if you need a portable copy of every message."
@@ -41284,11 +41284,11 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
+#: src/components/clio/use-extension-library-actions.ts
 #: src/components/clio/workbench-tab-error-boundary.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Try again"
@@ -42684,7 +42684,7 @@ msgstr "検証"
 msgid "Validated by MCP schema"
 msgstr "MCPスキーマで検証済み"
 
-#: src/components/clio/a2ui-surface.tsx
+#: src/components/clio/a2ui-surface-failure.tsx
 msgid "Validation detail"
 msgstr "検証の詳細"
 
