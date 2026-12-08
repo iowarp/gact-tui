@@ -216,6 +216,23 @@ const openViewFunction = createFunctionImplementation(
   },
 );
 
+/**
+ * `includes` (clio-workspace/v1): whether `value` is `item`, or a list holding it.
+ * A field can switch on with another choice: `enabled` bound to whether a
+ * ChoicePicker's value includes the option that needs it.
+ */
+const includesFunction = createFunctionImplementation(
+  {
+    name: 'includes',
+    returnType: 'boolean',
+    schema: z.object({
+      value: z.union([z.string(), z.array(z.string())]).nullish(),
+      item: z.string(),
+    }),
+  },
+  ({ value, item }) => (Array.isArray(value) ? value.includes(item) : value === item),
+);
+
 const KERNEL_FUNCTION_LIST: FunctionImplementation[] = [
   ...BASIC_FUNCTIONS,
   openUrlFunction,
@@ -224,6 +241,7 @@ const KERNEL_FUNCTION_LIST: FunctionImplementation[] = [
   selectDataFunction,
   focusWorkflowFunction,
   openViewFunction,
+  includesFunction,
 ];
 
 /** Every kernel function implementation this renderer has, keyed by name. */

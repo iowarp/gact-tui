@@ -4236,6 +4236,10 @@ msgstr ""
 msgid "{title}, last lines"
 msgstr ""
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "{title}: all"
+msgstr ""
+
 #: src/components/clio/operation-progress.tsx
 msgid "{title}: in progress"
 msgstr ""
@@ -22923,6 +22927,7 @@ msgstr ""
 msgid "My workspace"
 msgstr ""
 
+#: src/components/clio/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -25307,6 +25312,10 @@ msgstr ""
 msgid "Nothing matches {shown}"
 msgstr ""
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "Nothing matches these filters."
+msgstr ""
+
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
 msgstr ""
@@ -26592,6 +26601,7 @@ msgstr ""
 msgid "Optional. The source keeps its own name without one."
 msgstr ""
 
+#: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx

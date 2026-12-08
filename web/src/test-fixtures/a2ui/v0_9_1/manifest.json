@@ -48,11 +48,11 @@
   "catalogs": {
     "catalogs/basic/catalog.json": "8cc94d0a482e67048f9fc989964ca5da56fe42f531d919315a508989fb22e13e",
     "catalogs/basic/catalog.clio.json": "11a1e1312cf5b47239aa122f497b5f521ec78ff5503298eec21682a7368c3e20",
-    "catalogs/clio-workspace/v1/catalog.json": "11600bc2b0810e9ee23df3c79a9ad59cc4953eeb5b32f5dba32c70a3c2593d88",
+    "catalogs/clio-workspace/v1/catalog.json": "81697fb9260204a29d2c269e39d4078e153b940e1a95f19811f6f091b84e2766",
     "catalogs/clio-workspace/v1/catalog.clio.json": "9ae6e90a37044ffe0dc9e7c3af1274568bc2dad2ba52649e49daf352f465f741"
   },
   "catalog_source_commits": {
-    "catalogs/clio-workspace/v1/catalog.clio.json": "36fc6ce7af55ea8620536b199dd8b2abedea6e11",
-    "catalogs/clio-workspace/v1/catalog.json": "36fc6ce7af55ea8620536b199dd8b2abedea6e11"
+    "catalogs/clio-workspace/v1/catalog.clio.json": "2e59827ef8f37a9da5054385a17f518406b7bb94",
+    "catalogs/clio-workspace/v1/catalog.json": "2e59827ef8f37a9da5054385a17f518406b7bb94"
   }
 }

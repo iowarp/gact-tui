@@ -4243,6 +4243,10 @@ msgstr "{title} tools"
 msgid "{title}, last lines"
 msgstr "{title}, last lines"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "{title}: all"
+msgstr "{title}: all"
+
 #: src/components/clio/operation-progress.tsx
 msgid "{title}: in progress"
 msgstr "{title}: in progress"
@@ -22939,6 +22943,7 @@ msgstr "My source"
 msgid "My workspace"
 msgstr "My workspace"
 
+#: src/components/clio/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -25323,6 +25328,10 @@ msgstr "Nothing matches “{search}”."
 msgid "Nothing matches {shown}"
 msgstr "Nothing matches {shown}"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "Nothing matches these filters."
+msgstr "Nothing matches these filters."
+
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
 msgstr "Nothing needs you."
@@ -26608,6 +26617,7 @@ msgstr "Optional. Leave unchanged to use the service default."
 msgid "Optional. The source keeps its own name without one."
 msgstr "Optional. The source keeps its own name without one."
 
+#: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx

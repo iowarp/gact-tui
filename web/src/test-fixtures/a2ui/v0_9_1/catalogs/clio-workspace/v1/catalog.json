@@ -1411,9 +1411,64 @@
       ],
       "type": "object"
     },
+    "PickerColumn": {
+      "additionalProperties": false,
+      "properties": {
+        "filter": {
+          "description": "Offer a filter by this column's values.",
+          "type": "boolean"
+        },
+        "id": {
+          "pattern": "^[A-Za-z0-9_-]{1,32}$",
+          "type": "string"
+        },
+        "title": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title"
+      ],
+      "type": "object"
+    },
+    "PickerGroup": {
+      "additionalProperties": false,
+      "properties": {
+        "collapsed": {
+          "description": "Starts closed; a search or filter that matches inside opens it.",
+          "type": "boolean"
+        },
+        "note": {
+          "description": "A line under the heading.",
+          "type": "string"
+        },
+        "title": {
+          "description": "The group items name in their group.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "type": "object"
+    },
     "PickerItem": {
       "additionalProperties": false,
       "properties": {
+        "cells": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "The table variant's cells, keyed by column id.",
+          "maxProperties": 8,
+          "propertyNames": {
+            "pattern": "^[A-Za-z0-9_-]{1,32}$"
+          },
+          "type": "object"
+        },
         "chips": {
           "items": {
             "minLength": 1,
@@ -2140,6 +2195,9 @@
         },
         {
           "$ref": "#/functions/formatString"
+        },
+        {
+          "$ref": "#/functions/includes"
         },
         {
           "$ref": "#/functions/length"
@@ -2909,6 +2967,10 @@
           "properties": {
             "component": {
               "const": "TextField"
+            },
+            "enabled": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicBoolean",
+              "description": "Whether the field can be edited; shaded when false. Bind it, or compute it, to switch a field on with another choice."
             },
             "label": {
               "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
@@ -5169,6 +5231,15 @@
         },
         {
           "properties": {
+            "columns": {
+              "description": "The table variant's columns, after the title column.",
+              "items": {
+                "$ref": "#/$defs/PickerColumn"
+              },
+              "maxItems": 8,
+              "minItems": 1,
+              "type": "array"
+            },
             "component": {
               "const": "clio.picker.v1"
             },
@@ -5179,6 +5250,14 @@
             "error": {
               "description": "A problem with the pick, shown beneath.",
               "type": "string"
+            },
+            "groups": {
+              "description": "Group headings in order, with a note and a start state.",
+              "items": {
+                "$ref": "#/$defs/PickerGroup"
+              },
+              "maxItems": 8,
+              "type": "array"
             },
             "hint": {
               "type": "string"
@@ -5214,7 +5293,8 @@
             "variant": {
               "enum": [
                 "list",
-                "select"
+                "select",
+                "table"
               ],
               "type": "string"
             }
@@ -5226,9 +5306,33 @@
             "value"
           ],
           "type": "object"
+        },
+        {
+          "else": {
+            "not": {
+              "required": [
+                "columns"
+              ]
+            }
+          },
+          "if": {
+            "properties": {
+              "variant": {
+                "const": "table"
+              }
+            },
+            "required": [
+              "variant"
+            ]
+          },
+          "then": {
+            "required": [
+              "columns"
+            ]
+          }
         }
       ],
-      "description": "A searchable list, or a compact select, of items with a title, subtitle and chips. A pick writes the value binding and fires onPick.",
+      "description": "A searchable list, a compact select, or a sortable table of items with a title, subtitle and chips. A pick writes the value binding and fires onPick.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -6177,6 +6281,48 @@
         },
         "returnType": {
           "const": "string"
+        }
+      },
+      "required": [
+        "call",
+        "args"
+      ],
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "includes": {
+      "description": "True when value equals item, or when value is a list that contains item: for example whether a choice is picked.",
+      "properties": {
+        "args": {
+          "properties": {
+            "item": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "The string to look for."
+            },
+            "value": {
+              "anyOf": [
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString"
+                },
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicStringList"
+                }
+              ],
+              "description": "A string or a list of strings, usually bound."
+            }
+          },
+          "required": [
+            "value",
+            "item"
+          ],
+          "type": "object",
+          "unevaluatedProperties": false
+        },
+        "call": {
+          "const": "includes"
+        },
+        "returnType": {
+          "const": "boolean"
         }
       },
       "required": [

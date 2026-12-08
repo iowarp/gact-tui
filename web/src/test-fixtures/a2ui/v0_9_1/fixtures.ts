@@ -8,7 +8,7 @@ import manifest from './manifest.json';
 
 /**
  * Vendored copies of the official Basic catalog and CLIO's own workspace
- * catalog (clio-schemas 0.9.0; each file's source commit is in
+ * catalog (clio-schemas 0.9.1; each file's source commit is in
  * `catalog_source_commits`), shaped exactly like
  * one row of `GET /v1/sessions/{sid}/a2ui/catalogs`
  * (`gact/a2ui_catalogs/routes/a2ui_catalogs.py::_catalog_row`) — for tests

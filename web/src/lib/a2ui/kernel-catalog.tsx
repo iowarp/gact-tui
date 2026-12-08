@@ -16,7 +16,6 @@ import {
   Row,
   Slider,
   Text,
-  TextField,
   createComponentImplementation,
   type ReactComponentImplementation,
 } from '@a2ui/react/v0_9';
@@ -26,6 +25,7 @@ import { z } from 'zod';
 import { ClioDateTimeInput } from '@/components/clio/a2ui-date-time-input';
 import { ClioA2UIButton } from '@/components/clio/a2ui-button';
 import { ClioCheckBox } from '@/components/clio/a2ui-checkbox';
+import { ClioTextField } from '@/components/clio/a2ui-text-field';
 import {
   Confirmation,
   ConfirmationAction,
@@ -686,7 +686,7 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   Modal,
   Divider,
   ClioA2UIButton,
-  TextField,
+  ClioTextField,
   ClioCheckBox,
   ClioChoicePicker,
   Slider,

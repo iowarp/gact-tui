@@ -135,7 +135,7 @@ function StepRail({ steps, step }: { steps: readonly string[]; step: number }) {
   return (
     <ol
       aria-label={t`Steps`}
-      className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pb-1 text-label text-faint"
+      className="flex min-w-0 flex-wrap gap-x-4 gap-y-1 pb-1 text-meta text-muted-foreground"
       data-slot="dialog-step-rail"
     >
       {steps.map((name, index) => (
