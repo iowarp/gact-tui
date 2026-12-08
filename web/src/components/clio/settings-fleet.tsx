@@ -28,8 +28,8 @@ const roles = [
   ],
   [
     'permissions',
-    t`Automode permissions`,
-    t`Classifies operation risk. High risk requires your approval.`,
+    t`Automatic approvals`,
+    t`Decides whether an action is low risk or needs your approval.`,
   ],
   [
     'memory_extract',
@@ -135,12 +135,12 @@ export function FleetSettingsPanel() {
             ? t`Update this connection’s agent to enable search.`
             : undefined
         }
-        title={t`${agent} Search`}
+        title={t`Workspace search`}
       >
         {field({
           id: 'fleet-search',
-          title: t`${agent} Search`,
-          pickerTitle: t`Choose ${agent} Search model`,
+          title: t`Workspace search`,
+          pickerTitle: t`Choose workspace search model`,
           choice: data.search,
           unset: fastKnown ? t`Fast model` : t`Conversation or service model`,
           disabled: data.search === undefined,
@@ -190,7 +190,7 @@ export function FleetSettingsPanel() {
               {field({
                 id: `fleet-${role}`,
                 title,
-                pickerTitle: t`Choose ${title} judge`,
+                pickerTitle: t`Choose ${title} model`,
                 choice,
                 unset,
                 onChoose: (model) =>

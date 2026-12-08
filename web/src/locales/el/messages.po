@@ -833,11 +833,6 @@ msgstr "{0, plural, one {Περιμένει επίσης τη διακλάδωσ
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr "{0, plural, one {Τεχνούργημα} other {# τεχνουργήματα}}"
 
-#. placeholder {0}: builtinEntries.length
-#: src/components/clio/extension-library.tsx
-msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr "{0, plural, one {Ενσωματωμένο (#)} other {Ενσωματωμένα (#)}}"
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1441,8 +1436,6 @@ msgid "{agent} running; {inspectionLabel}"
 msgstr "Το {agent} εκτελείται· {inspectionLabel}"
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "{agent} Search"
 msgstr "Αναζήτηση {agent}"
 
@@ -1668,12 +1661,12 @@ msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings th
 msgstr "{count, plural, one {Το {plugin} φέρνει αυτό το εργαλείο} other {Το {plugin} φέρνει αυτά τα εργαλεία}}"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in, chosen by you} other {# brought in, chosen by you}}"
-msgstr "{count, plural, one {# συμπεριλαμβάνεται, δική σας επιλογή} other {# συμπεριλαμβάνονται, δική σας επιλογή}}"
+msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
+msgstr "{count, plural, one {# διαθέσιμο για πρόταση, επιλογή σας} other {# διαθέσιμα για πρόταση, επιλογή σας}}"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in} other {# brought in}}"
-msgstr "{count, plural, one {# συμπεριλαμβάνεται} other {# συμπεριλαμβάνονται}}"
+msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
+msgstr "{count, plural, one {# διαθέσιμο για πρόταση} other {# διαθέσιμα για πρόταση}}"
 
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
@@ -1872,6 +1865,10 @@ msgstr "{count, plural, one {# εργαλείο} other {# εργαλεία}}"
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {Προσθήκη # επισήμανσης στο μήνυμα} other {Προσθήκη # επισημάνσεων στο μήνυμα}}"
 
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr "{count, plural, one {Ενσωματωμένο (#)} other {Ενσωματωμένα (#)}}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση, τελευταία {last}} other {Ολοκληρώθηκαν # εκτελέσεις, τελευταία {last}}}"
@@ -1879,6 +1876,10 @@ msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση, τελ
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
 msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση} other {Ολοκληρώθηκαν # εκτελέσεις}}"
+
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
+msgstr "{count, plural, one {Περιλαμβάνεται στο {product} (#)} other {Περιλαμβάνονται στο {product} (#)}}"
 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
@@ -5123,7 +5124,6 @@ msgstr "Σχετικά με {name}"
 msgid "About {size} to download."
 msgstr "Περίπου {size} για λήψη."
 
-#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -6375,7 +6375,6 @@ msgstr "Συμπερασμός ALCF"
 msgid "Alerts"
 msgstr "Ειδοποιήσεις"
 
-#: src/components/clio/agent-package-filter.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -7865,6 +7864,10 @@ msgstr "Αυτόματη εκτέλεση"
 msgid "Automatic"
 msgstr "Αυτόματα"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Automatic approvals"
+msgstr "Αυτόματες εγκρίσεις"
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr "Αυτόματη συμπύκνωση"
@@ -7893,10 +7896,6 @@ msgstr "Άγκιστρα αυτοματισμού"
 #: src/components/clio/settings-operations.tsx
 msgid "Automation that runs before or after tools, and what it recently did."
 msgstr "Αυτοματισμοί που εκτελούνται πριν ή μετά τα εργαλεία, και τι έκαναν πρόσφατα."
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Automode permissions"
-msgstr "Δικαιώματα αυτόματης λειτουργίας"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Autonomy"
@@ -9832,7 +9831,6 @@ msgid "Choose {0}"
 msgstr "Επιλογή {0}"
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose {agent} Search model"
 msgstr "Επιλογή μοντέλου για την Αναζήτηση {agent}"
 
@@ -9845,8 +9843,8 @@ msgid "Choose {setting} preset"
 msgstr "Επιλογή προκαθορισμένης τιμής για {setting}"
 
 #: src/components/clio/settings-fleet.tsx
-msgid "Choose {title} judge"
-msgstr "Επιλογή κριτή για {title}"
+msgid "Choose {title} model"
+msgstr "Επιλογή μοντέλου για {title}"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Choose a {workspace}, or every {workspace}, for this rule to take effect."
@@ -10172,6 +10170,10 @@ msgstr "Επιλογή ενότητας ρυθμίσεων"
 msgid "Choose SPOTTER model"
 msgstr "Επιλογή μοντέλου SPOTTER"
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Choose suggested plugins"
+msgstr "Επιλογή προτεινόμενων πρόσθετων"
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose the browser that shows the pages {agent} opens. It runs on the computer {agent} runs on."
 msgstr "Επιλέξτε το πρόγραμμα περιήγησης που εμφανίζει τις σελίδες που ανοίγει ο {agent}. Εκτελείται στον υπολογιστή όπου εκτελείται ο {agent}."
@@ -10216,10 +10218,6 @@ msgstr "Επιλέξτε το επόμενο βήμα"
 msgid "Choose the next step for this station report."
 msgstr "Επιλέξτε το επόμενο βήμα για αυτήν την αναφορά σταθμού."
 
-#: src/components/clio/offer-list-row.tsx
-msgid "Choose the plugins {agent} can offer"
-msgstr "Επιλογή προσθέτων που μπορεί να προτείνει: {agent}"
-
 #: src/components/reui/time-picker.tsx
 msgid "Choose time"
 msgstr "Επιλογή ώρας"
@@ -10247,6 +10245,10 @@ msgstr "Επιλέξτε αν θα συνδεθείτε στον {agent} που 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
 msgstr "Επιλέξτε ποιες νέες και ενημερωμένες αναμνήσεις αποθηκεύονται αυτόματα. Η απόσυρση χρειάζεται έλεγχο."
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose workspace search model"
+msgstr "Επιλογή μοντέλου αναζήτησης χώρου εργασίας"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Choose Yes or No."
@@ -10294,10 +10296,6 @@ msgstr "Ταξινομητής"
 #: src/lib/model-filter-tokens.ts
 msgid "Classifiers can't hold a conversation."
 msgstr "Οι ταξινομητές δεν μπορούν να διεξάγουν συνομιλία."
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Classifies operation risk. High risk requires your approval."
-msgstr "Κατηγοριοποιεί τον κίνδυνο των λειτουργιών. Ο υψηλός κίνδυνος απαιτεί την έγκρισή σας."
 
 #: src/lib/extension-library-entries.ts
 msgid "Claude Code format"
@@ -13609,6 +13607,10 @@ msgstr "Αποφασίστε τι μπορεί να κάνει ο {agent} χωρ
 msgid "Decide: {request}"
 msgstr "Αποφασίστε: {request}"
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Decides whether an action is low risk or needs your approval."
+msgstr "Αποφασίζει αν μια ενέργεια είναι χαμηλού κινδύνου ή χρειάζεται την έγκρισή σας."
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 #: src/components/clio/agent-answer-domain.ts
 #: src/components/clio/agent-needs-response.tsx
@@ -14332,6 +14334,10 @@ msgstr "Απευθείας"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Direct address"
 msgstr "Άμεση διεύθυνση"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Direct call"
+msgstr "Άμεση κλήση"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
@@ -15405,6 +15411,7 @@ msgstr "Κενό κείμενο"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/extension-library.tsx
 msgid "Enable"
 msgstr "Ενεργοποίηση"
 
@@ -15418,6 +15425,10 @@ msgstr "Ενεργοποίηση: {0}"
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable {count}"
 msgstr "Ενεργοποίηση {count}"
+
+#: src/components/clio/extension-library.tsx
+msgid "Enable {name}"
+msgstr "Ενεργοποίηση {name}"
 
 #: src/components/clio/connector-pane.tsx
 msgid "Enable {name} to add it to the conversations that need it."
@@ -17520,7 +17531,6 @@ msgid "From a plugin"
 msgstr "Από πρόσθετο"
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "From a script"
 msgstr "Από σενάριο"
 
@@ -18772,7 +18782,6 @@ msgid "in {delay}"
 msgstr "σε {delay}"
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "In {mode}"
 msgstr "Σε {mode}"
 
@@ -18909,6 +18918,10 @@ msgstr "Σε εξέλιξη"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "Σε εξέλιξη, άγνωστη ποσότητα"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "In scripts"
+msgstr "Σε σενάρια"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -27026,10 +27039,6 @@ msgstr "Το αποτέλεσμα δεν καταγράφηκε"
 msgid "Outcome unknown"
 msgstr "Άγνωστο αποτέλεσμα"
 
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Outcomes in"
-msgstr "Αποτελέσματα σε"
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Outdated: version {artifact_version} is no longer available"
 msgstr "Παρωχημένο: η έκδοση {artifact_version} δεν είναι πλέον διαθέσιμη"
@@ -27957,7 +27966,6 @@ msgid "Plugins"
 msgstr "Πρόσθετα"
 
 #: src/components/clio/offer-list-dialog.tsx
-#: src/components/clio/offer-list-row.tsx
 msgid "Plugins {agent} can offer"
 msgstr "Πρόσθετα που μπορεί να προτείνει: {agent}"
 
@@ -27989,6 +27997,10 @@ msgstr "Πρόσθετα στην κατηγορία"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
 msgstr "Πρόσθετα σε αυτό το πακέτο"
+
+#: src/components/clio/extension-library.tsx
+msgid "Plugins included with {product}"
+msgstr "Πρόσθετα που περιλαμβάνονται στο {product}"
 
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Plugins that leave too"
@@ -37176,6 +37188,10 @@ msgstr "Προτείνεται από {first}, {second} και {more} ακόμη
 msgid "Suggested from your conversations"
 msgstr "Προτείνεται από τις συνομιλίες σας"
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Suggested plugins"
+msgstr "Προτεινόμενα πρόσθετα"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/ui/command.tsx
@@ -43823,12 +43839,8 @@ msgid "What a call does"
 msgstr "Τι κάνει μια κλήση"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "What a call from a run_code script does."
-msgstr "Τι κάνει μια κλήση από σενάριο run_code."
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in the approval mode chosen above."
-msgstr "Τι κάνει μια άμεση κλήση στη λειτουργία έγκρισης που επιλέχθηκε παραπάνω."
+msgid "What a direct call does in {mode}."
+msgstr "Τι κάνει μια άμεση κλήση σε {mode}."
 
 #: src/components/clio/settings-tools.tsx
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
@@ -43846,6 +43858,10 @@ msgstr "Τι συνέβη"
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
 msgstr "Τι συνέβη, με τη σειρά ({count})"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "What happens when a script calls this tool."
+msgstr "Τι συμβαίνει όταν ένα σενάριο καλεί αυτό το εργαλείο."
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -44025,8 +44041,8 @@ msgid "Which browser"
 msgstr "Ποιο πρόγραμμα περιήγησης"
 
 #: src/components/clio/offer-list-row.tsx
-msgid "Which plugins and connectors {agent} is told about, so it can offer one a conversation does not have."
-msgstr "Για ποια πρόσθετα και συνδέσεις ενημερώνεται: {agent}, ώστε να προτείνει ένα που δεν έχει μια συνομιλία."
+msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
+msgstr "Ποια εγκατεστημένα πρόσθετα και συνδέσεις μπορούν να προταθούν όταν τα χρειάζεται μια συνομιλία."
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -44401,6 +44417,11 @@ msgstr "Πόροι χώρου εργασίας"
 #: src/components/clio/settings-folders.tsx
 msgid "Workspace saved"
 msgstr "Ο χώρος εργασίας αποθηκεύτηκε"
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Workspace search"
+msgstr "Αναζήτηση χώρου εργασίας"
 
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts

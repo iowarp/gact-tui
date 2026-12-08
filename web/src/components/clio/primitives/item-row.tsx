@@ -192,7 +192,9 @@ export const ItemRow = memo(
           'data-confirm:grid-cols-[var(--item-icon)_minmax(0,1fr)_auto]!',
           '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_var(--item-slot)]',
           overlay &&
-            '@max-xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]',
+            (hasSlot
+              ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]!'
+              : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.
           stacks &&
             (folds
@@ -330,11 +332,11 @@ export const ItemRow = memo(
           <>
             <span
               className={cn(
-                'flex min-w-0 items-center overflow-hidden text-xs text-muted-foreground',
+                'flex min-w-0 items-center justify-end overflow-hidden text-xs text-muted-foreground',
                 ABOVE_TRIGGER,
                 // Pinned with the actions that float over it, so the slot keeps its column.
-                overlay && '@max-xl:col-start-3 @max-xl:row-start-1',
-                stacks && '@max-sm:col-start-2 @max-sm:row-start-2',
+                overlay && 'col-start-3 row-start-1',
+                stacks && '@max-sm:col-start-2 @max-sm:row-start-2 @max-sm:justify-start',
                 // Beside a slot button, the status line runs under it too, so its words stay whole.
                 stacks && hasSlot && !folds && '@max-sm:col-[2/-1]',
                 // A folded ⋯ beside a labelled button's own line keeps to the name, so the status runs under it.
@@ -355,7 +357,7 @@ export const ItemRow = memo(
                 !actionsVisible &&
                   'pointer-events-none opacity-0 group-focus-within/item-row:pointer-events-auto group-focus-within/item-row:opacity-100 group-hover/item-row:pointer-events-auto group-hover/item-row:opacity-100',
                 // In the status cell, over its words; stacked, the status line under the name.
-                overlay && '@max-xl:col-start-3 @max-xl:row-start-1 @max-xl:bg-hover @max-xl:pl-1',
+                overlay && 'col-start-3 row-start-1 bg-hover pl-1',
                 overlay && stacks && !folds && '@max-sm:col-start-2 @max-sm:row-start-2',
                 // Beside a labelled slot button on its own line, at that line's end.
                 stacks &&

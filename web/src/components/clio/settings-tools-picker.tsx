@@ -382,13 +382,13 @@ export function OutcomeModeField({
       )}
     >
       <span className="text-xs whitespace-nowrap text-muted-foreground" id={id}>
-        {t`Outcomes in`}
+        {t`Approval mode`}
       </span>
       <ChoicePicker
         className="h-[1.875rem] w-44 max-w-full pl-2.5"
         icon={current?.icon ?? HelpIcon}
         label={modeLabel(value)}
-        name={t`Outcomes in`}
+        name={t`Approval mode`}
         onChoose={onChange}
         options={options}
         search={t`Approval mode`}

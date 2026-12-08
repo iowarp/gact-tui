@@ -145,7 +145,7 @@ function AgentComposition({
   );
   const [saving, setSaving] = useState(naming);
   const [view, setView] = useState<AgentUseKind>();
-  const [packagesView, setPackagesView] = useState<AgentPackagesView>({ category: 'all' });
+  const [packagesView, setPackagesView] = useState<AgentPackagesView>({});
   const [item, setItem] = useState<PackageItem>();
   const [exploring, setExploring] = useState<{ reference: string; skill?: string }>();
   const rows = useRef<HTMLDivElement>(null);
