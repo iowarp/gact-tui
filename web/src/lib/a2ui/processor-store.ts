@@ -564,7 +564,8 @@ export function useA2uiSurfaceModel(
     // catalogId will resolve, so no attempt (and no failure) is recorded
     // until the first real answer arrives.
     if (catalogsLoading) {
-      setResult(EMPTY_RESULT);
+      // A catalog refetch must not blank a surface that is already built.
+      if (!entryRef.current) setResult(EMPTY_RESULT);
       return;
     }
 
@@ -581,7 +582,13 @@ export function useA2uiSurfaceModel(
         registerA2uiSurfaceProcessor(surface.session_id, surface.id, entryRef.current.processor);
     }
     let entry = entryRef.current;
-
+    // Nothing new to apply: keep showing what is already built. Only an empty result
+    // (a remount or a catalog reload) is restored; a shown failure stays.
+    const keepApplied = () => {
+      const applied = entry.processor.model.getSurface(surface.id);
+      if (applied)
+        setResult((current) => (current === EMPTY_RESULT ? { model: applied } : current));
+    };
     const incoming = surface.messages as A2uiMessage[];
     const stamps = surface.message_revisions;
     const hasRevisionStamps =
@@ -620,6 +627,7 @@ export function useA2uiSurfaceModel(
         // Same lifecycle, but at or behind what is already applied (a
         // post-gap REST reconcile racing the live stream) -- never
         // authoritative enough to regress an already-rendered surface.
+        keepApplied();
         return;
       }
       entry.partId = surface.part_id;
@@ -640,6 +648,7 @@ export function useA2uiSurfaceModel(
         (unchangedLegacyRevision ||
           (entry.partId !== undefined && surface.revision <= entry.appliedRevision))
       ) {
+        keepApplied();
         return;
       }
       // No stamps to incrementally trust -- tear down and replay the WHOLE

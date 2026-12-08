@@ -246,12 +246,21 @@ export function useWorkspaceData({
   });
   const streamSession =
     entities.sessions[sessionId] ?? sessions.data?.find((item) => item.id === sessionId);
+  const sessionStreamSupported = workspaceRouteState.canOpenSessionStream(
+    capabilities.data?.gact_versions,
+    sessionId,
+  );
   const streamError = useSessionLiveStream({
     enabled:
-      workspaceRouteState.canOpenSessionStream(capabilities.data?.gact_versions, sessionId) &&
+      sessionStreamSupported &&
       streamSession?.workspace_id === workspaceId &&
       // The first connection resumes from the transcript's cursor (read or failed).
       transcript.isFetched,
+    // While the session or its transcript is still being read, the stream that will
+    // open reads "Connecting" rather than the service probe's "Live".
+    expected:
+      sessionStreamSupported &&
+      (streamSession ? streamSession.workspace_id === workspaceId : !sessions.isFetched),
     initialCursor: transcript.data?.cursor,
     sessionId,
     workspaceId,

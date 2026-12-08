@@ -781,6 +781,11 @@ msgstr "{0, plural, one {~# token} other {~# tokens}}"
 msgid "{0, plural, one {≈{amount} token} other {≈{amount} tokens}}"
 msgstr "{0, plural, one {≈{amount} token} other {≈{amount} tokens}}"
 
+#. placeholder {0}: gaps.length
+#: src/lib/streaming/stream-notices.ts
+msgid "{0, plural, one {A live update could not be shown} other {# live updates could not be shown}}"
+msgstr "{0, plural, one {No se pudo mostrar una actualización en directo} other {No se pudieron mostrar # actualizaciones en directo}}"
+
 #. placeholder {0}: data.view.awaiting_approval.length
 #: src/components/clio/flow-run-card.tsx
 msgid "{0, plural, one {A proposed step is waiting for your approval.} other {# proposed steps are waiting for your approval.}}"

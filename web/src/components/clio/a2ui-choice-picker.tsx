@@ -18,12 +18,21 @@ import { plural, t } from '@lingui/core/macro';
 const INLINE_OPTION_LIMIT = 8;
 
 const upstreamOptions = ChoicePickerApi.schema.shape.options;
-// The workspace catalog bounds an option's value as the service does (1–128 characters).
+// The workspace catalog's ChoiceOption: the service bounds a value at 1–128 characters
+// and an option may carry a one-line description, an icon and a tone. Upstream's option
+// is strict {label, value}, so without these a declared option failed validation.
 const choicePickerApi = {
   ...ChoicePickerApi,
   schema: ChoicePickerApi.schema.extend({
     options: z
-      .array(upstreamOptions.element.extend({ value: z.string().min(1).max(128) }))
+      .array(
+        upstreamOptions.element.extend({
+          value: z.string().min(1).max(128),
+          description: z.string().max(500).optional(),
+          icon: z.string().optional(),
+          tone: z.enum(['neutral', 'positive', 'warning', 'negative']).optional(),
+        }),
+      )
       .describe(upstreamOptions.description ?? ''),
   }),
 };

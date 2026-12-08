@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { TransportFrame } from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { recordById } from '@/lib/entities';
@@ -16,7 +17,7 @@ import { serviceUnreachable } from '@/lib/connection-attempt';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
-import { streamNoticeForFrame } from '@/lib/streaming/stream-notices';
+import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
 import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-refusals';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
 import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
@@ -48,6 +49,12 @@ import { ph, t } from '@lingui/core/macro';
 
 interface SessionLiveStreamInput {
   enabled: boolean;
+  /**
+   * The route will open this session's stream once its prerequisites (the transcript's
+   * cursor) are read. Until then the connection reads "Connecting", not the service
+   * probe's "Live": updates sent in that window only arrive once the stream opens.
+   */
+  expected?: boolean;
   /** Where the first connection resumes. A later snapshot cursor never reconnects. */
   initialCursor?: string;
   sessionId: string;
@@ -57,6 +64,7 @@ interface SessionLiveStreamInput {
 /** Owns focused-session streaming, reconnect backoff, and gap reconciliation. */
 export function useSessionLiveStream({
   enabled,
+  expected = false,
   initialCursor,
   sessionId,
   workspaceId,
@@ -116,11 +124,24 @@ export function useSessionLiveStream({
   }, []);
 
   useEffect(() => {
+    if (!expected || !sessionId || !documentVisible) return;
+    const { claimStream, releaseStream } = useLiveStore.getState();
+    claimStream();
+    return releaseStream;
+  }, [documentVisible, expected, sessionId]);
+
+  useEffect(() => {
     if (!enabled || !sessionId || !documentVisible) return;
     const { claimStream, releaseStream } = useLiveStore.getState();
     claimStream();
     const controller = new AbortController();
-    const batcher = new FrameBatcher(applyFrames);
+    const batcher = new FrameBatcher<TransportFrame>((frames) => {
+      const gaps = applyFrames(frames);
+      if (gaps.length === 0) return;
+      for (const gap of gaps) console.error('Live update refused', gap);
+      const notice = frameGapNotice(sessionId, gaps);
+      if (notice) toast.error(notice.title, { id: notice.id, description: notice.description });
+    });
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);

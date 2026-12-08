@@ -35,7 +35,8 @@ interface LiveStore {
   releaseStream: () => void;
   setStreamState: (stream: StreamState) => void;
   setStreamError: (error: string) => void;
-  applyFrames: (frames: readonly TransportFrame[]) => void;
+  /** Applies a batch and returns the frames it could not apply, so callers can report them. */
+  applyFrames: (frames: readonly TransportFrame[]) => TransportGap[];
   replaceSnapshots: (snapshot: Partial<EntityState>) => void;
   mergeSnapshots: (snapshot: Partial<EntityState>) => void;
   /**
@@ -214,15 +215,19 @@ export const useLiveStore = create<LiveStore>((set) => ({
   setStreamState: (stream) => set((state) => ({ entities: { ...state.entities, stream } })),
   setStreamError: (error) =>
     set((state) => ({ entities: { ...state.entities, stream: 'gapped' }, error })),
-  applyFrames: (frames) =>
+  applyFrames: (frames) => {
+    let refused: TransportGap[] = [];
     set((state) => {
       const { entities, gaps } = reduceFramesContained(state.entities, frames);
+      refused = gaps;
       return {
         entities,
         frameGaps: [...state.frameGaps, ...gaps].slice(-MAX_RETAINED_FRAME_GAPS),
         error: undefined,
       };
-    }),
+    });
+    return refused;
+  },
   replaceSnapshots: (snapshot) =>
     set((state) => ({ entities: { ...state.entities, ...snapshot }, error: undefined })),
   mergeSnapshots: (snapshot) => set((state) => mergedState(state, snapshot, false)),
