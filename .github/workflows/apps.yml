@@ -360,23 +360,30 @@ jobs:
       TARGET: aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
-      # A font's `file` description quotes its copyright line, which used to
-      # abort the Mach-O scan in a UTF-8 locale. Detection now reads headers.
+      # Font descriptions from `file` used to abort the Mach-O scan in a UTF-8
+      # locale. Detection now reads MIME types and header bytes.
       - name: Mach-O scan in a UTF-8 locale
         env:
           LANG: en_US.UTF-8
           LC_ALL: en_US.UTF-8
         run: |
           set -euo pipefail
-          fixture="$RUNNER_TEMP/macho-scan"
-          mkdir -p "$fixture/bin" "$fixture/lib" "$fixture/fonts"
-          cp /System/Library/Fonts/LastResort.otf "$fixture/fonts/"
-          file -N -F $'\t' "$fixture/fonts/LastResort.otf"
-          cp /bin/ls "$fixture/bin/"
-          dylib="$(find /opt/homebrew/lib -name '*.dylib' -type f -print -quit)"
-          [ -n "$dylib" ]
-          cp "$dylib" "$fixture/lib/"
           . desktop/scripts/macos-macho-lib.sh
+          # Font descriptions quote name-table text (MacRoman), so the old
+          # scan's input is not valid UTF-8 here; prove that before scanning.
+          fonts=/System/Library/Fonts
+          find "$fonts" -type f -print0 | xargs -0 file -N -F $'\t' >"$RUNNER_TEMP/fonts-file.txt"
+          if iconv -f UTF-8 -t UTF-8 "$RUNNER_TEMP/fonts-file.txt" >/dev/null 2>&1; then
+            echo "::error::no font description outside UTF-8; the scan would prove nothing"
+            exit 1
+          fi
+          [ -z "$(macho_list "$fonts")" ] || { echo "::error::fonts reported as Mach-O"; exit 1; }
+          fixture="$RUNNER_TEMP/macho-scan"
+          mkdir -p "$fixture/bin" "$fixture/lib"
+          cp /bin/ls "$fixture/bin/"
+          dylib="$(find /opt/homebrew/Cellar -name '*.dylib' -type f -print -quit)"
+          [ -n "$dylib" ] || { echo "::error::no Homebrew dylib to scan"; exit 1; }
+          cp "$dylib" "$fixture/lib/"
           scan="$(macho_list "$fixture")"
           printf '%s\n' "$scan"
           expected="$(printf 'exec\t%s/bin/ls\nlib\t%s/lib/%s' "$fixture" "$fixture" "${dylib##*/}")"
