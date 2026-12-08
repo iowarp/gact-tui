@@ -121,6 +121,14 @@ export const jobSnapshotSchema = z.object({
     .object({ completed: z.number().nonnegative(), total: z.number().positive() })
     .nullish()
     .catch(null),
+  /**
+   * Whether a live service's desktop port reaches it now (relay's viewer contract):
+   * `up`, `reconnecting`, `down` or `starting`, since when. Null for any other job.
+   */
+  link: z
+    .object({ state: optionalText, since: optionalText, note: optionalText, event: optionalText })
+    .nullish()
+    .catch(null),
 });
 
 export type JobSnapshot = z.infer<typeof jobSnapshotSchema>;

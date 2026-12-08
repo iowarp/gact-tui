@@ -39437,6 +39437,18 @@ msgstr "ビューが報告した{key}は共有選択に保持できません。"
 msgid "The view's service stopped. What it shows no longer changes."
 msgstr "ビューのサービスが停止しました。表示内容はもう変わりません。"
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "ビューのサービスへのリンクが切断されました。再接続するまで表示内容は古いままです。"
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "ビューのサービスへのリンクが切断されています。表示内容は古いままです。"
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service did not answer again. Reload the view to try once more."
+msgstr "ビューのサービスが再び応答しませんでした。もう一度試すにはビューを再読み込みしてください。"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
 msgstr "VTPの{name}配列に無効な数値があります。"
