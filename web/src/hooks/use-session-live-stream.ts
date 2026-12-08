@@ -44,6 +44,7 @@ import {
 } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
+import { dispatchWorkbenchRevealFrame } from '@/lib/streaming/workbench-reveal';
 import { invalidateA2uiSessionCatalogs } from '@/lib/a2ui/processor-store';
 import { useRepository } from './use-repository';
 import { ph, t } from '@lingui/core/macro';
@@ -270,6 +271,7 @@ export function useSessionLiveStream({
             dispatchMcpAppServiceClosedFrame(frame);
             dispatchMcpAppShownFrame(frame);
             dispatchPluginTabFrame(frame, sessionId);
+            dispatchWorkbenchRevealFrame(frame, sessionId);
             dispatchServerSurfaceRefusalFrame(frame, sessionId);
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
             if (frame.eventName === 'stream.gap') {

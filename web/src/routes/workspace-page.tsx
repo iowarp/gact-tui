@@ -31,7 +31,7 @@ import { useWorkspaceQuestions } from '@/components/clio/use-workspace-questions
 import { WorkspaceLiveStatusStrip } from '@/components/clio/workspace-live-projections';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
 import { useLinkBrowserHost } from '@/lib/open-link';
-import { useOpenViewRuntime } from '@/hooks/use-open-view-runtime';
+import { useOpenViewRuntime, useWorkbenchRevealRuntime } from '@/hooks/use-open-view-runtime';
 import { useDashboardReviewOpening } from '@/hooks/use-dashboard-review-opening';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
 import { WorkspaceSessionProviders } from '@/components/clio/workspace-session-providers';
@@ -199,6 +199,7 @@ export function WorkspacePage() {
   // Links open in this conversation's Browser, a new tab behind the shown page on a new-tab click.
   useLinkBrowserHost(repository, sessionId, { tabs: true });
   useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
+  useWorkbenchRevealRuntime(repository, sessionId, workspaceId, openArtifact, revealWorkbench);
   useDashboardReviewOpening(
     entities.tools,
     entities.artifacts,
