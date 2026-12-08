@@ -18,11 +18,13 @@ import {
   BROWSER_KINDS,
   inferredKind,
   kindLabels,
+  namedSubject,
   RULE_COLUMNS,
   ruleDetails,
   ruleScope,
   ruleStatus,
   ruleTarget,
+  shippedDetails,
 } from './settings-access-rule-model';
 import { t, ph } from '@lingui/core/macro';
 
@@ -101,9 +103,11 @@ export function AccessRuleRow({
 }) {
   const kind = inferredKind(policy);
   const target = ruleTarget(policy);
+  const named = namedSubject(policy) !== undefined;
   const scope = ruleScope(policy, workspaces);
   const status = ruleStatus(policy.action);
   const details = ruleDetails(policy);
+  const shipped = shippedDetails(policy);
   // Planning and hook rules name their modes or events; an unscoped rule need not repeat "Any".
   const showScope = !details.length || policy.scope_id || kind === 'domain' || kind === 'fs_root';
   // A path or key runs long, so it goes last, where truncation leaves the scope and priority readable.
@@ -111,34 +115,64 @@ export function AccessRuleRow({
     kindLabels[kind],
     ...details.filter((detail) => !detail.long).map((detail) => detail.text),
     ...(showScope ? [scope.label] : []),
-    ...(rank === undefined ? [] : [t`Priority ${rank}`]),
+    // Read rules have no order: Block always wins.
+    ...(rank === undefined || kind === 'fs_read' ? [] : [t`Priority ${rank}`]),
     ...details.filter((detail) => detail.long).map((detail) => detail.text),
   ];
+  // A shipped rule's source, traffic and reason get a line of their own, so no width hides them.
+  const shippedParts = shipped.map((detail) => detail.text);
   const editable = !BROWSER_KINDS.has(kind);
+  const line = (items: string[]) =>
+    items.map((part, index) => (
+      <span
+        aria-label={
+          part === scope.label && scope.missingId
+            ? t`${ph({ label: scope.label })}. Identifier ${ph({ missingId: scope.missingId })}`
+            : undefined
+        }
+        className={index ? 'ml-2.5' : undefined}
+        key={`${index}:${part}`}
+      >
+        {part}
+      </span>
+    ));
+  const notSaved = dirty ? <span className="ml-2.5 text-primary">{t`Not saved`}</span> : null;
   const meta = (
     <span
-      title={[...parts, scope.missingId ? t`Identifier ${ph({ missingId: scope.missingId })}` : '']
+      title={[
+        ...parts,
+        ...shippedParts,
+        scope.missingId ? t`Identifier ${ph({ missingId: scope.missingId })}` : '',
+      ]
         .filter(Boolean)
         .join(', ')}
     >
-      {parts.map((part, index) => (
-        <span
-          aria-label={
-            part === scope.label && scope.missingId
-              ? t`${ph({ label: scope.label })}. Identifier ${ph({ missingId: scope.missingId })}`
-              : undefined
-          }
-          className={index ? 'ml-2.5' : undefined}
-          key={`${index}:${part}`}
-        >
-          {part}
-        </span>
-      ))}
-      {dirty ? <span className="ml-2.5 text-primary">{t`Not saved`}</span> : null}
+      {shippedParts.length ? (
+        <>
+          <span className="block truncate">{line(parts)}</span>
+          <span className="block truncate">
+            {dirty ? <span className="mr-2.5 text-primary">{t`Not saved`}</span> : null}
+            {line(shippedParts)}
+          </span>
+        </>
+      ) : (
+        <>
+          {line(parts)}
+          {notSaved}
+        </>
+      )}
     </span>
   );
+  // A named subject is words, not a pattern: it takes a second line rather than clipping.
   const title = (
-    <span className="font-mono text-menu font-normal" title={target}>
+    <span
+      className={
+        named
+          ? 'block line-clamp-2 text-menu leading-snug font-normal break-words whitespace-normal [word-break:auto-phrase] [line-break:strict]'
+          : 'font-mono text-menu font-normal'
+      }
+      title={target}
+    >
       {target}
     </span>
   );
@@ -167,13 +201,15 @@ export function AccessRuleRow({
                   <JumpLabel label={t`Duplicate rule`} letter="D" />
                 </DropdownMenuItem>
               ) : null}
-              <DropdownMenuItem
-                data-accelerator="C"
-                onSelect={() => void navigator.clipboard?.writeText(target)}
-              >
-                <CopyIcon aria-hidden="true" />
-                <JumpLabel label={t`Copy pattern`} letter="C" />
-              </DropdownMenuItem>
+              {named ? null : (
+                <DropdownMenuItem
+                  data-accelerator="C"
+                  onSelect={() => void navigator.clipboard?.writeText(target)}
+                >
+                  <CopyIcon aria-hidden="true" />
+                  <JumpLabel label={t`Copy pattern`} letter="C" />
+                </DropdownMenuItem>
+              )}
             </DropdownMenuContent>
           </DropdownMenu>
         </>
@@ -183,6 +219,7 @@ export function AccessRuleRow({
       onDoubleClick={editable && !confirming ? onEdit : undefined}
       status={<StatusIndicator label={status.label} tone={status.tone} />}
       title={title}
+      wrapMeta={shipped.length > 0}
     />
   );
 }

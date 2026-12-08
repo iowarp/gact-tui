@@ -32,6 +32,7 @@ import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-rout
 import { connectionScope } from '@/lib/connection-scope';
 import type { SessionAttention } from '@/lib/session-attention';
 import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { NEW_WORKSPACE_EVENT } from '@/lib/clio-menu-request';
 import { t, ph } from '@lingui/core/macro';
 
 export interface ClioNavigationProps {
@@ -99,12 +100,7 @@ const ClioNavigationView = memo(function ClioNavigationView({
   draftSessionId,
 }: ClioNavigationProps) {
   const location = useLocation();
-  const {
-    settings,
-    connections: knownConnections,
-    connectionAvailabilities,
-    onConnect: switchService,
-  } = useClioMenuConnections(endpoint);
+  const { settings, connectionAvailabilities } = useClioMenuConnections(endpoint);
   const [createWorkspaceOpen, setCreateWorkspaceOpen] = useState(false);
   const [renameTarget, setRenameTarget] = useState<ResourceTarget | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<ResourceTarget | null>(null);
@@ -215,6 +211,12 @@ const ClioNavigationView = memo(function ClioNavigationView({
     window.addEventListener('clio:new-session', open);
     return () => window.removeEventListener('clio:new-session', open);
   });
+  useEffect(() => {
+    const open = () => withSheetClosed(setCreateWorkspaceOpen)(true);
+    window.addEventListener(NEW_WORKSPACE_EVENT, open);
+    return () => window.removeEventListener(NEW_WORKSPACE_EVENT, open);
+  });
+  useMenuAction('new-workspace', () => window.dispatchEvent(new Event(NEW_WORKSPACE_EVENT)));
 
   return (
     <>
@@ -235,8 +237,6 @@ const ClioNavigationView = memo(function ClioNavigationView({
             className="flex h-full min-w-0 flex-1 flex-col"
           >
             <NavigationHeader
-              activeLabel={settings.label}
-              activeLocation={settings.location}
               attentionControl={
                 <li className="shrink-0">
                   <ClioAttentionCenter
@@ -247,13 +247,8 @@ const ClioNavigationView = memo(function ClioNavigationView({
                   />
                 </li>
               }
-              currentPath={location.pathname}
-              connectionAvailabilities={connectionAvailabilities}
-              endpoint={endpoint}
-              onConnect={switchService}
               onImportSession={() => importSession()}
               onNewSession={() => openNewSession()}
-              connections={knownConnections}
             />
             <SidebarContent className="gap-0">
               <WorkspaceNavigation

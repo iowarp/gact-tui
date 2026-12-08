@@ -54,7 +54,10 @@ test('entitlements grant only the justified runtime exceptions', () => {
     assert.doesNotMatch(plist, /<key>[^<]*allow-jit<\/key>/);
   }
   const signer = read('desktop/scripts/macos-sign-runtime.sh');
-  assert.match(signer, /DYLD_EXECUTABLES="\$\{MACOS_DYLD_EXECUTABLES-clio_run\}"/);
+  assert.match(signer, /src-tauri\/clio-core-daemon-executables\.txt"/);
+  assert.match(signer, /DYLD_EXECUTABLES="\$DAEMON_CANDIDATES"/);
+  assert.match(signer, /\|\| die "no executable named \$name in the runtime/);
+  assert.match(signer, /die "no clio-core daemon in the runtime/);
 });
 
 test('signing scripts are executable and use hardened runtime with timestamps', () => {
@@ -110,22 +113,6 @@ test('desktop release builds macOS per architecture and gates signing on secrets
   // Certificate secrets only reach the setup step; Tauri would otherwise
   // create a second keychain, and empty notarization variables count as set.
   assert.equal(release.match(/secrets\.APPLE_CERTIFICATE \}\}/g)?.length, 1);
-});
-
-test('full-tier pull requests get a verified macOS DMG artifact without notarization', () => {
-  const apps = read('.github/workflows/apps.yml');
-  const tier = apps.slice(apps.indexOf('  tier:'), apps.indexOf('  checks:'));
-  assert.match(tier, /github\.base_ref == 'develop' \|\| github\.base_ref == 'main'/);
-  assert.match(tier, /contains\(github\.event\.pull_request\.labels\.\*\.name, 'full-ci'\)/);
-  assert.match(apps, /types: \[opened, synchronize, reopened, labeled\]/);
-  const job = apps.slice(apps.indexOf('  macos-bundle:'), apps.indexOf('  native-webview-proof:'));
-  assert.match(job, /needs\.tier\.outputs\.full == 'true'/);
-  assert.match(job, /github\.event_name == 'pull_request'/);
-  assert.match(job, /--config src-tauri\/tauri\.bundled\.conf\.json/);
-  assert.match(job, /--config src-tauri\/tauri\.no-updater\.conf\.json/);
-  assert.match(job, /macos-verify-app\.sh/);
-  assert.match(job, /upload-artifact/);
-  assert.doesNotMatch(job, /APPLE_API|APPLE_ID|APPLE_PASSWORD|macos-notarize/);
 });
 
 test('bundlesGactRuntime detects the exploded runtime only', () => {

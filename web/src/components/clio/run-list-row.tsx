@@ -6,8 +6,9 @@ import {
   WorkflowIcon,
   WrenchIcon,
 } from 'lucide-react';
-import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { memo, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
+import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { formatDuration } from '@/lib/format';
 import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
@@ -17,7 +18,9 @@ import { StatusIndicator } from '@/components/clio/primitives/status-indicator';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import {
   RUN_ACTIONS_WIDTH,
+  RUNNING_STATES,
   compactWhen,
+  elapsedSince,
   runCancelPending,
   runLook,
   runStateLabel,
@@ -106,6 +109,64 @@ export function RunStatusMark({
   );
 }
 
+/**
+ * The spec's `.tl2` state word beside a run's name: "running 4m" in teal,
+ * "queued on ares", a red "failed", "done in 6m". The row, the tab and a job
+ * card say the same thing.
+ */
+export function RunStateWord({
+  row,
+  stateLabel,
+}: {
+  row: Pick<RunRow, 'state' | 'createdAt' | 'terminalAt' | 'host' | 'source'>;
+  stateLabel: string;
+}) {
+  const running = RUNNING_STATES.includes(row.state);
+  const now = useNow(running);
+  if (running) {
+    const time = elapsedSince(row.createdAt, now);
+    return (
+      <span className="text-accent-foreground">
+        {runLook(row).word}
+        {time ? ` ${time}` : ''}
+      </span>
+    );
+  }
+  if (row.state === 'queued') {
+    const host = row.source === 'flow' ? '' : row.host;
+    return <span>{host ? t`queued on ${host}` : t`queued`}</span>;
+  }
+  if (row.state === 'failed') return <span className="text-destructive-text">{t`failed`}</span>;
+  if (row.state === 'completed') {
+    const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
+    const time = Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end);
+    return <span>{time ? t`done in ${time}` : t`done`}</span>;
+  }
+  const tone = runLook(row).tone;
+  return (
+    <span className={tone === 'waiting' || tone === 'warning' ? 'text-warning' : undefined}>
+      {/* A status label shown mid-line; case-folding is safe in every offered language. */}
+      {stateLabel.toLocaleLowerCase(formatLocale())}
+    </span>
+  );
+}
+
+/** A run's 3px inline progress bar: a muted track with the share done filled in. */
+export function RunProgressBar({ percent, className }: { percent: number; className?: string }) {
+  return (
+    <span
+      aria-label={t`${percent}% done`}
+      aria-valuemax={100}
+      aria-valuemin={0}
+      aria-valuenow={percent}
+      className={cn('h-[3px] w-full overflow-hidden rounded-full bg-muted', className)}
+      role="progressbar"
+    >
+      <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+    </span>
+  );
+}
+
 function fullWhen(iso: string): string {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return t`Time unavailable`;
@@ -120,8 +181,40 @@ function countedProgress(progress: RunRow['progress']): string | undefined {
   const completed = progress?.completed;
   const total = progress?.total;
   return typeof completed === 'number' && typeof total === 'number' && total > 0
-    ? `${completed} of ${total}`
+    ? t`${ph({ completed })} of ${ph({ total })}`
     : undefined;
+}
+
+const LIVE_STATES: ReadonlySet<RunRow['state']> = new Set([
+  'running',
+  'queued',
+  'recovering',
+  'stopping',
+  'cancellation_requested',
+  'pause_requested',
+  'waiting_user',
+  'waiting_permission',
+]);
+
+/**
+ * Counted progress that never steps back within one run: a producer that
+ * re-reports an earlier step between phases keeps the furthest step shown.
+ */
+function useForwardProgress(progress: RunRow['progress'], taskId: string): RunRow['progress'] {
+  const [furthest, setFurthest] = useState<{ taskId: string; total: unknown; completed: number }>();
+  const completed = progress?.completed;
+  if (typeof completed !== 'number') return progress;
+  if (!furthest || furthest.taskId !== taskId || furthest.total !== progress?.total) {
+    setFurthest({ taskId, total: progress?.total, completed });
+    return progress;
+  }
+  if (completed > furthest.completed) {
+    setFurthest({ ...furthest, completed });
+    return progress;
+  }
+  return completed === furthest.completed
+    ? progress
+    : { ...progress, completed: furthest.completed };
 }
 
 /** Whole percent done, for the inline bar; undefined without counted progress. */
@@ -190,16 +283,27 @@ export const RunListRow = memo(function RunListRow({
   const word = runCancelPending(row, cancelRequested)
     ? runLook({ state: 'stopping' }).word
     : look.word;
-  const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
+  const forward = useForwardProgress(row.progress, row.taskId);
+  const shownProgress = useCountedTaskProgress(forward, row.taskId);
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
-  const counted = look.tone === 'running' ? countedProgress(row.progress) : undefined;
-  const percent = look.tone === 'running' ? progressPercent(row.progress) : undefined;
+  const counted = look.tone === 'running' ? countedProgress(forward) : undefined;
+  const percent = look.tone === 'running' ? progressPercent(forward) : undefined;
   const elapsed =
     row.elapsedMs !== undefined && Number.isFinite(row.elapsedMs) && row.elapsedMs >= 0
       ? row.elapsedMs
       : undefined;
+  // A live run shows how long it has been going, as its record's state line does.
+  const startedAt = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
+  const live = LIVE_STATES.has(row.state) && !Number.isNaN(startedAt);
+  const now = useNow(live);
+  const runningFor = live ? Math.max(0, now - startedAt) : undefined;
   const reason =
     row.statusReason && row.state !== 'task_state_uncertain' ? row.statusReason : undefined;
+  // A run that still reports progress updates every few seconds: its age, not its last tick.
+  const when =
+    (look.tone === 'running' || look.tone === 'waiting' || row.state === 'queued'
+      ? row.createdAt
+      : row.terminalAt) ?? row.updatedAt;
   const where = row.source === 'flow' ? row.placement : row.host || t`Host unavailable`;
   const source =
     row.source === 'flow' ? sourceLabels.flow : `${sourceLabels[row.source]} on ${where}`;
@@ -249,26 +353,15 @@ export const RunListRow = memo(function RunListRow({
       }
       columns={
         <>
-          <span
-            className="flex w-[34px] shrink-0 items-center @[560px]/runs:hidden"
-            data-slot="run-progress"
-          >
-            {percent === undefined ? null : (
-              <span
-                aria-label={t`${percent}% done`}
-                aria-valuemax={100}
-                aria-valuemin={0}
-                aria-valuenow={percent}
-                className="h-[3px] w-full overflow-hidden rounded-full bg-muted"
-                role="progressbar"
-              >
-                <span
-                  className="block h-full rounded-full bg-primary"
-                  style={{ width: `${percent}%` }}
-                />
-              </span>
-            )}
-          </span>
+          {/* The box is narrow: it gives the name the progress slot when there is no percent. */}
+          {rail && percent === undefined ? null : (
+            <span
+              className="flex w-[34px] shrink-0 items-center @[560px]/runs:hidden"
+              data-slot="run-progress"
+            >
+              {percent === undefined ? null : <RunProgressBar percent={percent} />}
+            </span>
+          )}
           <span
             className={cn(
               'w-[64px] shrink-0 truncate text-caption text-muted-foreground tabular-nums',
@@ -295,7 +388,17 @@ export const RunListRow = memo(function RunListRow({
               {row.workspaceLabelFields.name}
             </span>
           ) : null}
-          {rail && !row.updatedAt ? (
+          {runningFor !== undefined ? (
+            <span
+              className={cn(
+                'w-[30px] shrink-0 text-right text-caption text-muted-foreground tabular-nums',
+                !rail && NARROW_TIME_UNDER_ACTIONS,
+              )}
+              title={t`Running for ${ph({ duration: formatDuration(runningFor) })}`}
+            >
+              {formatDuration(runningFor, 'compact')}
+            </span>
+          ) : rail && !row.updatedAt ? (
             elapsed === undefined ? null : (
               <span
                 className="w-[30px] shrink-0 text-right text-caption text-muted-foreground tabular-nums"
@@ -310,10 +413,10 @@ export const RunListRow = memo(function RunListRow({
                 'w-[30px] shrink-0 text-right text-caption text-muted-foreground',
                 !rail && NARROW_TIME_UNDER_ACTIONS,
               )}
-              dateTime={row.updatedAt}
-              title={fullWhen(row.updatedAt)}
+              dateTime={when}
+              title={fullWhen(when)}
             >
-              {compactWhen(row.updatedAt)}
+              {compactWhen(when)}
             </time>
           )}
         </>

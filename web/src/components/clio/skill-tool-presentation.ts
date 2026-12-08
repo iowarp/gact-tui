@@ -7,6 +7,42 @@ function record(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+/** The producer's English action ("Load skill"), in the person's language. */
+function skillAction(action: string | undefined): string | undefined {
+  switch (action?.trim()) {
+    case 'Load skill':
+      return t`Load skill`;
+    case 'Read skill reference':
+      return t`Read skill reference`;
+    case 'Read skill references':
+      return t`Read skill references`;
+    default:
+      return action;
+  }
+}
+
+/** A skill read is named by its skill id ("use-relay"); its description is supporting text. */
+function namedBySkill(tool: ToolInvocation, skillId: string): ToolInvocation {
+  const presentation = tool.presentation!;
+  const action = skillAction(presentation.action);
+  if (!skillId)
+    return action === presentation.action ? tool : { ...tool, presentation: { ...presentation, action } };
+  return {
+    ...tool,
+    presentation: {
+      ...presentation,
+      action,
+      blocks: presentation.blocks
+        .filter((block) => block.id !== 'skill-identity')
+        .map((block) =>
+          block.id === presentation.subject && presentation.subject === 'skill-purpose'
+            ? { ...block, label: skillId, text: skillId }
+            : block,
+        ),
+    },
+  };
+}
+
 /** Clarify older recorded skill reads without looking up or rereading today's skill. */
 export function withSkillPresentation(tool: ToolInvocation): ToolInvocation {
   const presentation = tool.presentation;
@@ -14,10 +50,15 @@ export function withSkillPresentation(tool: ToolInvocation): ToolInvocation {
     tool.name !== 'load_skill' ||
     tool.state === 'failed' ||
     tool.state === 'cancelled' ||
-    !presentation?.subject ||
-    ['skill-purpose', 'skill-reference'].includes(presentation.subject)
+    !presentation?.subject
   )
     return tool;
+  if (['skill-purpose', 'skill-reference'].includes(presentation.subject)) {
+    const args = record(tool.input);
+    const given = record(args?.kwargs) ?? args;
+    const identity = presentation.blocks.find((block) => block.id === 'skill-identity')?.text;
+    return namedBySkill(tool, String(given?.skill_id ?? identity ?? '').trim());
+  }
   const outer = record(tool.input);
   const input = record(outer?.kwargs) ?? outer;
   const output = record(tool.output);
@@ -60,7 +101,7 @@ export function withSkillPresentation(tool: ToolInvocation): ToolInvocation {
     .split('\n')
     .find((line) => /^#\s+(?!Skill:)/u.test(line))
     ?.replace(/^#\s+/u, '');
-  const title = String(result?.skill_title || result?.skill_description || heading || skillId);
+  const title = skillId || String(result?.skill_title || heading || '');
   const subject: ToolPresentationBlock = {
     id: files.length ? 'skill-reference' : 'skill-purpose',
     type: 'text',
@@ -103,7 +144,6 @@ export function withSkillPresentation(tool: ToolInvocation): ToolInvocation {
               },
             ]
           : []),
-        { id: 'skill-identity', type: 'text', label: t`Skill`, text: skillId },
         ...(typeof directory === 'string' && directory
           ? [
               {

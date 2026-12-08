@@ -56,6 +56,7 @@ export const kindLabels: Record<PolicyKind, string> = {
   tool: t`Tool action`,
   domain: t`Internet domain`,
   fs_root: t`File location`,
+  fs_read: t({ message: 'File read', context: 'access rule kind' }),
   plan_acl: t`Planning mode action`,
   hook: t`Tool lifecycle event`,
   browser_host: t`Website in the shared browser`,
@@ -81,15 +82,57 @@ export function inferredKind(policy: PermissionPolicy): PolicyKind {
   return 'tool';
 }
 
-/** What the rule matches, as the row's mono title. */
+/** Kinds whose subject is `path_pattern`. */
+export const isPathKind = (kind: PolicyKind) => kind === 'fs_root' || kind === 'fs_read';
+
+/** The read-rule subject the service expands to every stored secret. */
+export const STORED_SECRETS = ':stored_secrets';
+
+/** Read-rule subjects the service names rather than matches as a path, in words. */
+export const NAMED_READ_SUBJECTS: Readonly<Record<string, string>> = {
+  [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
+};
+
+/** The network-rule subject the service expands to the hosts of the person's relay sites. */
+export const RELAY_SITES = ':relay_sites';
+
+/** Network-rule subjects the service names rather than matches as a host, in words. */
+export const NAMED_HOST_SUBJECTS: Readonly<Record<string, string>> = {
+  [RELAY_SITES]: t`Compute sites you added`,
+};
+
+/** A named subject's words (`kind` and `subject` of a rule or draft); `undefined` otherwise. */
+export function namedSubjectFor(kind: PolicyKind, subject: string): string | undefined {
+  if (kind === 'fs_read') return NAMED_READ_SUBJECTS[subject];
+  if (kind === 'domain') return NAMED_HOST_SUBJECTS[subject.trim().toLowerCase()];
+  return undefined;
+}
+
+/** A named rule subject's words; `undefined` for a path, host or pattern. */
+export function namedSubject(policy: PermissionPolicy): string | undefined {
+  const kind = inferredKind(policy);
+  return namedSubjectFor(
+    kind,
+    (kind === 'domain' ? policy.host_pattern : policy.path_pattern) ?? '',
+  );
+}
+
+/** What the rule matches, as the row's mono title (words for a named subject). */
 export function ruleTarget(policy: PermissionPolicy): string {
   const kind = inferredKind(policy);
-  if (kind === 'domain' || kind === 'browser_host' || kind === 'browser_certificate') {
+  if (kind === 'domain') return namedSubject(policy) ?? (policy.host_pattern || '*');
+  if (kind === 'browser_host' || kind === 'browser_certificate') {
     return policy.host_pattern || '*';
   }
-  if (kind === 'fs_root') return policy.path_pattern || '*';
+  if (isPathKind(kind)) return namedSubject(policy) ?? (policy.path_pattern || '*');
   return policy.tool_name_pattern || '*';
 }
+
+/** Read rules ignore scope and priority: one set for every workspace, and Block wins. */
+export const READ_ACTIONS = ['allow', 'ask', 'deny'] as const;
+
+/** A workspace rule's `scope_id` for every workspace. A domain rule needs it or one workspace. */
+export const EVERY_WORKSPACE = '*';
 
 export interface RuleScope {
   label: string;
@@ -100,6 +143,13 @@ export interface RuleScope {
 export function ruleScope(policy: PermissionPolicy, workspaces?: readonly Workspace[]): RuleScope {
   if (policy.scope === 'session') {
     return { label: policy.scope_id ? t`One conversation` : t`Any conversation` };
+  }
+  if (policy.scope_id === EVERY_WORKSPACE) {
+    return { label: t`Every ${ph({ workspace: vocab.workspace })}` };
+  }
+  // The service never applies a domain rule without a workspace.
+  if (!policy.scope_id && inferredKind(policy) === 'domain') {
+    return { label: t`No ${ph({ workspace: vocab.workspace })} chosen` };
   }
   if (!policy.scope_id) return { label: t`Any ${ph({ scope: policy.scope || vocab.workspace })}` };
   const workspace = workspaces?.find((entry) => entry.id === policy.scope_id);
@@ -139,6 +189,35 @@ export function ruleDetails(policy: PermissionPolicy): RuleDetail[] {
   return details;
 }
 
+/** What the service says about a rule it ships: the traffic and why. */
+export interface ShippedRule {
+  protocol?: string;
+  reason?: string;
+}
+
+const text = (value: unknown) =>
+  typeof value === 'string' && value.trim() ? value.trim() : undefined;
+
+/** A rule CLIO seeded (`metadata.source` `clio_default`), which the person may edit or remove. */
+export function shippedRule(policy: PermissionPolicy): ShippedRule | undefined {
+  const metadata = policy.metadata ?? {};
+  if (metadata.source !== 'clio_default') return undefined;
+  // A read rule's "file read" protocol repeats its kind.
+  const protocol = inferredKind(policy) === 'fs_read' ? undefined : text(metadata.protocol);
+  return { protocol: protocol?.toUpperCase(), reason: text(metadata.reason) };
+}
+
+/** The shipped-rule facts on the meta line: the source, the traffic, then the reason (long). */
+export function shippedDetails(policy: PermissionPolicy): RuleDetail[] {
+  const shipped = shippedRule(policy);
+  if (!shipped) return [];
+  return [
+    { text: t`Shipped with ${ph({ agent: vocab.agent })}`, long: false },
+    ...(shipped.protocol ? [{ text: shipped.protocol, long: false }] : []),
+    ...(shipped.reason ? [{ text: shipped.reason, long: true }] : []),
+  ];
+}
+
 export function draftForPolicy(policy: PermissionPolicy): PolicyDraft {
   const kind = inferredKind(policy);
   return {
@@ -149,7 +228,7 @@ export function draftForPolicy(policy: PermissionPolicy): PolicyDraft {
     subject:
       kind === 'domain'
         ? (policy.host_pattern ?? '')
-        : kind === 'fs_root'
+        : isPathKind(kind)
           ? (policy.path_pattern ?? '')
           : (policy.tool_name_pattern ?? '*'),
     pathPattern:
@@ -168,19 +247,21 @@ function splitList(value: string): string[] | undefined {
   return values.length ? values : undefined;
 }
 
-export function policyFromDraft(draft: PolicyDraft): PermissionPolicy {
+/** `base` is the rule being edited: its metadata (a shipped rule's source and reason) stays. */
+export function policyFromDraft(draft: PolicyDraft, base?: PermissionPolicy): PermissionPolicy {
+  const read = draft.kind === 'fs_read';
   const policy: PermissionPolicy = {
     kind: draft.kind,
-    scope: draft.kind === 'domain' ? 'workspace' : draft.scope,
-    scope_id: draft.scopeId || undefined,
+    scope: draft.kind === 'domain' || read ? 'workspace' : draft.scope,
+    scope_id: read ? EVERY_WORKSPACE : draft.scopeId || undefined,
     action: draft.action,
     priority: draft.priority ? Number.parseInt(draft.priority, 10) : undefined,
     modes: splitList(draft.modes),
     on: splitList(draft.events),
-    metadata: {},
+    metadata: { ...base?.metadata },
   };
   if (draft.kind === 'domain') policy.host_pattern = draft.subject.trim();
-  else if (draft.kind === 'fs_root') policy.path_pattern = draft.subject.trim();
+  else if (isPathKind(draft.kind)) policy.path_pattern = draft.subject.trim();
   else {
     policy.tool_name_pattern = draft.subject.trim();
     policy.path_pattern = draft.pathPattern.trim() || undefined;
@@ -189,7 +270,7 @@ export function policyFromDraft(draft: PolicyDraft): PermissionPolicy {
 }
 
 export const subjectField: Record<
-  'tool' | 'domain' | 'fs_root',
+  'tool' | 'domain' | 'fs_root' | 'fs_read',
   { label: string; placeholder: string; error: string }
 > = {
   tool: {
@@ -199,7 +280,7 @@ export const subjectField: Record<
   },
   domain: {
     label: t`Domain`,
-    placeholder: t`Domain or pattern, like *.earthscope.org`,
+    placeholder: t`Domain or pattern, like *.earthscope.org or github.com:22`,
     error: t`Enter a domain or pattern.`,
   },
   fs_root: {
@@ -207,10 +288,32 @@ export const subjectField: Record<
     placeholder: t`Path or pattern, like D:/science/**`,
     error: t`Enter a path or pattern.`,
   },
+  fs_read: {
+    label: t`Path`,
+    placeholder: t`Path or pattern, like D:/science/**`,
+    error: t`Enter a path or pattern.`,
+  },
 };
 
 export function subjectFor(kind: PolicyKind) {
-  return kind === 'domain' || kind === 'fs_root' ? subjectField[kind] : subjectField.tool;
+  return kind === 'domain' || isPathKind(kind)
+    ? subjectField[kind as 'domain' | 'fs_root' | 'fs_read']
+    : subjectField.tool;
+}
+
+/** A domain's `host:port` (`[::1]:8080` for IPv6) must name a port the service accepts. */
+export function hostPortError(kind: PolicyKind, subject: string): string | undefined {
+  if (kind !== 'domain' || namedSubjectFor(kind, subject)) return undefined;
+  const value = subject.trim();
+  const at = value.lastIndexOf(':');
+  if (at < 0) return undefined;
+  const head = value.slice(0, at);
+  // A bare IPv6 address has colons of its own and names no port.
+  if (head.includes(':') && !(head.startsWith('[') && head.endsWith(']'))) return undefined;
+  const port = /^\d+$/.test(value.slice(at + 1)) ? Number(value.slice(at + 1)) : Number.NaN;
+  return port >= 1 && port <= 65535
+    ? undefined
+    : t`Use a port from 1 to 65535, like github.com:22.`;
 }
 
 export function priorityError(priority: string): string | undefined {

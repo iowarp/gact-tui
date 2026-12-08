@@ -27,10 +27,61 @@ import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
 import { QuestionResponse } from './pending-interaction-question-response';
 import { PendingSurfaceNotices } from './pending-interaction-notices';
 import { PlanExitResponse } from './plan-exit-interaction';
+import { SubagentAskSignpost } from './subagent-ask-signpost';
 import { useScrollClipped } from './use-scroll-clipped';
 import { planArtifact } from './plan-artifact';
 import { plainQuestionText, questionPrompt } from './question-card-model';
 import { plural, t } from '@lingui/core/macro';
+
+/** An element's height with its vertical margins, as the composer stack lays it out. */
+function outerHeight(element: HTMLElement, height = element.offsetHeight) {
+  const style = getComputedStyle(element);
+  return height + Number.parseFloat(style.marginTop) + Number.parseFloat(style.marginBottom);
+}
+
+/** The "N more" line under the queue's rows: 22px and its 2px margin. */
+const QUEUE_MORE_LINE_PX = 24;
+
+function queueViewport(queue: Element) {
+  return queue.querySelector<HTMLElement>('[data-slot=scroll-area-viewport]');
+}
+
+/** The queue yields to a card down to its count line, one row and its "N more" line. */
+function queueFloor(queue: HTMLElement) {
+  const viewport = queueViewport(queue);
+  const row = viewport?.querySelector<HTMLElement>('li');
+  if (!viewport || !row) return queue.offsetHeight;
+  // The queue mounts the "more" line only after measuring its rows, so leave out whatever is
+  // there now: at the floor any row past the first puts it under that row.
+  const shown = queue.querySelector<HTMLElement>(':scope > [data-queue-more]');
+  const chrome = queue.offsetHeight - viewport.offsetHeight - (shown ? outerHeight(shown) : 0);
+  const more = viewport.scrollHeight - row.offsetHeight > 1 ? QUEUE_MORE_LINE_PX : 0;
+  return chrome + Math.min(viewport.scrollHeight, row.offsetHeight) + more;
+}
+
+/**
+ * The height a docked card may take above the composer: the composer column, less the stack's
+ * padding, the composer box and a queue at its floor. Neither the card nor the queue's current
+ * height enters it, so capping a card to it never shrinks it again, and the queue gives up its
+ * rows before the card gives up its options.
+ */
+function dockRoom(dock: HTMLElement, stack: HTMLElement, column: HTMLElement) {
+  const style = getComputedStyle(stack);
+  let room =
+    column.clientHeight -
+    Number.parseFloat(style.paddingTop) -
+    Number.parseFloat(style.paddingBottom) -
+    outerHeight(dock, 0);
+  for (const child of stack.children) {
+    if (child === dock || !(child instanceof HTMLElement)) continue;
+    const position = getComputedStyle(child).position;
+    if (position === 'absolute' || position === 'fixed' || !child.offsetParent) continue;
+    room -= child.matches('[data-slot=composer-queue]')
+      ? outerHeight(child, queueFloor(child))
+      : outerHeight(child);
+  }
+  return Math.max(0, room);
+}
 
 export interface ClioPendingInteractionsProps {
   interactions: readonly PendingInteraction[];
@@ -63,6 +114,8 @@ export interface ClioPendingInteractionsProps {
   onOpenArtifact?: (artifact: Artifact) => void;
   /** Puts the caret back in the composer once the last card a person was in is answered. */
   onFocusComposer?: () => void;
+  /** Opens the conversation that asks; a named subagent's ask is then signposted, not answered here. */
+  onOpenOwner?: (ownerSessionId: string) => void;
 }
 
 /** Renders pending interactions immediately above the composer. */
@@ -82,6 +135,7 @@ export function ClioPendingInteractions({
   artifacts = {},
   onOpenArtifact,
   onFocusComposer,
+  onOpenOwner,
 }: ClioPendingInteractionsProps) {
   const responseInFlight = useRef(new Set<string>());
   const [respondingIds, setRespondingIds] = useAttentionDraft<ReadonlySet<string>>(
@@ -118,13 +172,54 @@ export function ClioPendingInteractions({
     const dock = dockRef.current;
     const conversation = dock?.closest<HTMLElement>('[data-slot=session-transcript]');
     if (!dock || !conversation) return;
-    const update = () =>
-      dock.style.setProperty('--conversation-h', `${conversation.clientHeight}px`);
+    // Above the composer the dock also gets only the room the composer's column leaves it (see
+    // dockRoom), so a card capped to it never makes the dock scroll its header away, and the cap
+    // grows back with the window.
+    const stack = dock.parentElement?.matches('[data-slot=clio-composer-stack]')
+      ? dock.parentElement
+      : null;
+    const column = stack?.parentElement;
+    const update = () => {
+      const conversationHeight = conversation.clientHeight;
+      dock.style.setProperty('--conversation-h', `${conversationHeight}px`);
+      const room = stack && column ? dockRoom(dock, stack, column) : Infinity;
+      if (Number.isFinite(room)) dock.style.setProperty('--dock-room', `${room}px`);
+      // The ceiling in pixels, so a card can fit its parts to it (see AskCard).
+      dock.style.setProperty('--dock-ceiling', `${Math.min(conversationHeight * 0.75, room)}px`);
+    };
     update();
     if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(update);
-    observer.observe(conversation);
-    return () => observer.disconnect();
+    // A squeezed queue keeps its height as rows come and go, so watch its rows too. Its list
+    // remounts when it folds open, so look for it again on every change.
+    let rows: Element | null = null;
+    const watchRows = () => {
+      const queue = stack?.querySelector(':scope > [data-slot=composer-queue]');
+      const next = (queue && queueViewport(queue)?.firstElementChild) ?? null;
+      if (next === rows) return;
+      if (rows) observer.unobserve(rows);
+      rows = next;
+      if (rows) observer.observe(rows);
+    };
+    const observer = new ResizeObserver(() => {
+      watchRows();
+      update();
+    });
+    const observe = () => {
+      observer.disconnect();
+      rows = null;
+      for (const element of [conversation, dock, column, ...(stack?.children ?? [])])
+        if (element) observer.observe(element);
+      watchRows();
+      update();
+    };
+    observe();
+    // A queue or picker mounting beside the dock changes the room.
+    const siblings = new MutationObserver(observe);
+    if (stack) siblings.observe(stack, { childList: true });
+    return () => {
+      observer.disconnect();
+      siblings.disconnect();
+    };
   }, [docked]);
   useEffect(() => {
     // Synchronize the conversation-owned draft store with server removals.
@@ -237,8 +332,11 @@ export function ClioPendingInteractions({
     <section
       ref={dockRef}
       aria-label={t`Agent needs your attention`}
-      // A separate card docked 8px above the composer, at the composer's width.
-      className="relative z-10 mx-auto mb-2 flex min-h-0 w-full max-w-4xl shrink flex-col"
+      // A separate card docked 8px above the composer. It keeps the message column's width
+      // (95% of the column, as the cards in the transcript above it), so its right edge
+      // lines up with theirs (#66). Above the composer it keeps its height and a queue
+      // beside it shrinks instead (see dockRoom).
+      className="relative z-10 mx-auto mb-2 flex min-h-0 w-full max-w-4xl shrink flex-col [[data-slot=clio-composer-stack]>&]:shrink-0"
       data-slot="pending-interactions"
       role="region"
     >
@@ -247,12 +345,13 @@ export function ClioPendingInteractions({
       </p>
       <ScrollArea
         className={cn(
-          'min-h-0 w-full shrink [&_[data-orientation=vertical]]:w-1.5 [&_[data-slot=scroll-area-scrollbar]]:opacity-50',
-          // The card stops at 45% of the conversation's height, but never below 20rem (its
-          // options grow with the interface size) nor past 75%. A visual answer gets more.
+          'min-h-0 w-full max-w-[95%] shrink [&_[data-orientation=vertical]]:w-1.5 [&_[data-slot=scroll-area-scrollbar]]:opacity-50',
+          // A card stops at 45% of the conversation's height (see --ask-card-max), but one whose
+          // kept parts need more grows to the ceiling: 75% of the conversation, within the dock's
+          // room. The stack holds a card up to that ceiling. A visual answer gets more.
           hasInteractiveSurface
             ? 'max-h-[calc(100dvh-12rem)]'
-            : 'max-h-[min(max(calc(var(--conversation-h,100dvh)*0.45),20rem),calc(var(--conversation-h,100dvh)*0.75))]',
+            : 'max-h-(--ask-card-ceiling) [--ask-card-ceiling:var(--dock-ceiling,min(calc(var(--conversation-h,100dvh)*0.75),var(--dock-room,100dvh)))]',
         )}
         scrollHideDelay={500}
         // No scrollbar chrome at rest; it shows only while the card scrolls.
@@ -279,11 +378,13 @@ export function ClioPendingInteractions({
       >
         <AskPagerContext.Provider value={pager}>
           <div
+            data-ask-capped={hasInteractiveSurface ? undefined : ''}
             className={cn(
               '@container/dock flex min-w-0 flex-col gap-2',
-              // A card past the cap scrolls its body; its options stay in view.
+              // A card past the cap scrolls its body; its options stay in view. Above the
+              // composer it also stops at the dock's room, so the dock itself never scrolls it.
               !hasInteractiveSurface &&
-                '[--ask-card-max:min(max(calc(var(--conversation-h,100dvh)*0.45),20rem),calc(var(--conversation-h,100dvh)*0.75))]',
+                '[--ask-card-max:min(max(calc(var(--conversation-h,100dvh)*0.45),20rem),calc(var(--conversation-h,100dvh)*0.75),var(--dock-room,100dvh))]',
             )}
           >
             <PendingSurfaceNotices capabilityError={capabilityError} error={error} />
@@ -294,11 +395,19 @@ export function ClioPendingInteractions({
                 data-attention-item={interaction.id}
               >
                 {(() => {
-                  // Undefined (never 'Specialist') means the workspace has not listed
-                  // this owner session yet, or listed it without a usable title — the
-                  // typed unavailable presentation says so instead of inventing a role.
                   const ownerLabel = ownerLabels[interaction.owner_session_id];
                   const showOwner = interaction.owner_session_id !== viewedSessionId;
+                  // A subagent's ask is answered in its own conversation; this one signposts it.
+                  // An owner not listed yet keeps the whole card, so nothing waits unanswerable.
+                  if (showOwner && ownerLabel && onOpenOwner) {
+                    return (
+                      <SubagentAskSignpost
+                        interaction={interaction}
+                        onOpen={onOpenOwner}
+                        ownerLabel={ownerLabel}
+                      />
+                    );
+                  }
                   // The card that is actually in flight is the only one that disables —
                   // a caller-supplied `disabled` is for a genuinely surface-wide reason,
                   // never a stand-in for "some other card's response is in flight."

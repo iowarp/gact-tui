@@ -1,15 +1,25 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { BoxesIcon, ClipboardPenLineIcon, MessageCircleQuestionIcon } from 'lucide-react';
-import { useRef, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
 import { EditIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
+import { jobFromInteraction, withPlannedNode } from '@/lib/job-snapshot';
+import { trailingCommand } from '@/lib/literal-command-text';
+import { AskCode } from './ask-code';
 import { AskCard, AskDetails, AskFooter, AskHint, AskSection, type AskCardProps } from './ask-card';
 import { pendingInteractionDomId } from './interaction-control';
+import { JobCard } from './job-card';
 import { OwnerAttribution } from './pending-interaction-notices';
-import { plainQuestionText, questionPrompt, useComposerAnswer } from './question-card-model';
+import {
+  plainQuestionText,
+  questionPrompt,
+  useComposerAnswer,
+  withoutOwnerPrefix,
+  withoutRepeatedTitle,
+} from './question-card-model';
 import { QuestionMarkdown } from './question-markdown';
-import { useScrollClipped } from './use-scroll-clipped';
+import { QuestionPromptText } from './question-prompt';
 import { t, ph } from '@lingui/core/macro';
 
 const TITLE_LIMIT = 120;
@@ -22,12 +32,23 @@ function splitQuestion(text: string, fallback: string | undefined) {
     return { title: plainQuestionText(first), body: rest.join('\n').trim() || undefined };
   const label =
     fallback &&
+    // The core's English "Question" only names the kind; the reader's language says who asks.
+    fallback.trim().toLowerCase() !== 'question' &&
     fallback.trim() !== trimmed &&
     fallback.length <= TITLE_LIMIT &&
     !fallback.includes('\n')
       ? plainQuestionText(fallback)
       : t`${ph({ agent: vocab.agent })} asks`;
   return { title: label, body: trimmed };
+}
+
+/** The program a command runs, as its node is named: `cmd.exe /c echo hi` reads cmd.exe. */
+function commandName(command: string | undefined): string | undefined {
+  const first = command
+    ?.trim()
+    .split(/\s+/u)[0]
+    ?.replace(/^["']|["']$/gu, '');
+  return first ? first.split(/[\\/]/u).pop() || undefined : undefined;
 }
 
 const ICONS = {
@@ -39,11 +60,11 @@ export interface QuestionCardProps extends Omit<AskCardProps, 'kind' | 'icon' | 
   interaction: PendingInteraction;
   ownerLabel?: string;
   showOwner?: boolean;
-  /** Show a long question in full instead of in a short scrolling block. */
+  /** Show a long question in full instead of its first lines and Show more. */
   showFullPrompt?: boolean;
   /** The question asked, when it is not the interaction's own prompt (a bundle page). */
   heading?: string;
-  /** Extra classes for a long question's scrolling block. */
+  /** Extra classes for a long question's block. */
   promptClassName?: string;
 }
 
@@ -58,9 +79,21 @@ export function QuestionCard({
   children,
   ...props
 }: QuestionCardProps) {
-  const { title, body } = splitQuestion(heading ?? questionPrompt(interaction), interaction.title);
-  const promptRef = useRef<HTMLDivElement>(null);
-  useScrollClipped(promptRef);
+  const { title: rawTitle, body } = splitQuestion(
+    heading ?? questionPrompt(interaction),
+    interaction.title,
+  );
+  // Who asks is said once, by its attribution: "Relay: Where should…" reads "Where should…".
+  const title = withoutOwnerPrefix(rawTitle, interaction);
+  const recorded = jobFromInteraction(interaction.payload);
+  // The command an ask quotes at its end, when the job carries no script of its own.
+  const tail = body && !recorded?.script?.text ? trailingCommand(body) : undefined;
+  // Every run approval draws its job's nodes, a one-node command included; the job card
+  // says the site, so no separate site line.
+  const job = recorded
+    ? withPlannedNode(recorded, recorded.label?.trim() || commandName(tail?.command) || t`Job`)
+    : null;
+  const prompt = withoutRepeatedTitle((tail ? tail.prose : body) ?? '', title);
   return (
     <AskCard
       data-interaction-kind={interaction.kind}
@@ -77,20 +110,40 @@ export function QuestionCard({
       wrapTitle
       {...props}
     >
-      {body ? (
-        <AskSection
-          className={cn(
-            // The prompt has its own cap; under the card's cap the options give up height.
-            'mt-1 shrink-0 text-foreground/85 [&_.text-sm]:text-menu',
-            !showFullPrompt &&
-              'clio-scrollbar max-h-28 overflow-y-auto pr-1 data-clipped:[mask-image:linear-gradient(#000_calc(100%-24px),transparent)]',
-            promptClassName,
-          )}
-          data-slot="question-prompt"
-          ref={promptRef}
-        >
-          <QuestionMarkdown>{body}</QuestionMarkdown>
+      {job ? (
+        <AskSection className="mt-1" data-slot="question-job">
+          <JobCard
+            fallback={
+              prompt ? (
+                <div className="text-foreground/85 [&_.text-sm]:text-menu">
+                  <QuestionMarkdown>{prompt}</QuestionMarkdown>
+                </div>
+              ) : undefined
+            }
+            job={job}
+          />
         </AskSection>
+      ) : prompt ? (
+        <AskSection
+          // The question and every answer stay in view: a long explanation shows its first
+          // lines and opens the rest in place. It never scrolls inside the card.
+          className={cn('mt-1 shrink-0 text-foreground/85 [&_.text-sm]:text-menu', promptClassName)}
+          data-slot="question-prompt"
+        >
+          {showFullPrompt ? (
+            <QuestionMarkdown>{prompt}</QuestionMarkdown>
+          ) : (
+            <QuestionPromptText>{prompt}</QuestionPromptText>
+          )}
+        </AskSection>
+      ) : null}
+      {tail ? (
+        <AskCode
+          code={tail.command}
+          label={t`Command to run`}
+          meta={tail.digest ? t`sha256 ${ph({ digest: tail.digest })}` : undefined}
+          wrapToggle
+        />
       ) : null}
       {interaction.routing_state === 'agent_elicitation_fallback_to_human' ? (
         <AskSection className="mt-1 text-meta text-muted-foreground">
@@ -108,13 +161,14 @@ export function QuestionCard({
   );
 }
 
-/** The quiet hints under a question: answer in the composer, and Esc to dismiss. */
+/** The quiet hints under a question: answer in the composer, and Esc to dismiss or decline. */
 export function QuestionFooter({
   interaction,
   allowsComposer,
   composerOnly,
   disabled,
   onDismiss,
+  onDecline,
   children,
 }: {
   interaction: PendingInteraction;
@@ -124,11 +178,13 @@ export function QuestionFooter({
   composerOnly?: boolean;
   disabled?: boolean;
   onDismiss?: () => void;
+  /** Says no to an MCP form ask without answering it. */
+  onDecline?: () => void;
   children?: ReactNode;
 }) {
   const composer = useComposerAnswer(interaction);
   const showComposer = allowsComposer && composer.available;
-  if (!showComposer && !onDismiss && !children) return null;
+  if (!showComposer && !onDismiss && !onDecline && !children) return null;
   return (
     <AskFooter>
       {children}
@@ -148,13 +204,12 @@ export function QuestionFooter({
         )
       ) : null}
       {onDismiss ? (
-        <AskHint
-          aria-label={t`Dismiss question`}
-          askKey="Escape"
-          disabled={disabled}
-          onClick={onDismiss}
-        >
+        <AskHint aria-label={t`Dismiss question`} disabled={disabled} onClick={onDismiss}>
           {t`Dismiss`}
+        </AskHint>
+      ) : onDecline ? (
+        <AskHint disabled={disabled} onClick={onDecline}>
+          {t`Decline`}
         </AskHint>
       ) : null}
     </AskFooter>

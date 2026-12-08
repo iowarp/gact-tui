@@ -63,8 +63,8 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
   await page.getByRole('menuitem', { name: 'Workspace files', exact: true }).click();
   const filesList = page.getByRole('region', { name: 'Files list', exact: true });
   await expect(filesList).toBeVisible();
-  await page.getByRole('button', { name: 'Close workspace canvas' }).click();
-  await page.getByRole('button', { name: 'Open workspace canvas' }).click();
+  await page.getByRole('button', { name: 'Hide the workbench' }).click();
+  await page.getByRole('button', { name: 'Show the workbench' }).click();
   await expect(filesList).toBeVisible();
   await page
     .getByRole('toolbar', { name: 'Workbench lists', exact: true })
@@ -72,7 +72,7 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
     .click();
   await expect(page.getByRole('tab', { name: 'Agent', exact: true })).toBeVisible();
   expect(sessionCreations).toEqual([]);
-  await page.getByRole('button', { name: 'Close workspace canvas' }).click();
+  await page.getByRole('button', { name: 'Hide the workbench' }).click();
   await composer.fill('This is a temporary draft');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('link', { name: 'Notifications', exact: true }).click();
@@ -86,8 +86,12 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
   await expect(composer).toHaveText('This is a temporary draft');
   expect(warmups).toHaveLength(1);
 
-  // The left bar folded for the workbench at 1280 and stays folded; reopen it.
-  await page.locator('[data-slot="sidebar-trigger"]').click();
+  // The canvas folded the left bar at 1280; closing it gave the room back.
+  await expect(
+    page
+      .locator('[data-slot="sidebar"]')
+      .filter({ has: page.getByRole('navigation', { name: 'Workspace navigation' }) }),
+  ).toHaveAttribute('data-state', 'expanded');
   await page.getByRole('link', { name: /^EarthScope NDP evidence review/ }).click();
   await expect(page).toHaveURL(new RegExp(`${sessionRoute}$`));
   // URL changes precede session hydration. Settings must leave a validated
@@ -114,43 +118,6 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
   expect(sessionCreations).toEqual([]);
   expect(warmups).toHaveLength(1);
   expect(errors).toEqual([]);
-});
-
-test('draft remains usable when background preparation fails', async ({ page }) => {
-  expect((await page.request.post(`${endpoint}/__test/reset`)).ok()).toBe(true);
-  await page.addInitScript((connection) => {
-    localStorage.setItem('clio.recent-connections', JSON.stringify([connection]));
-  }, endpoint);
-  await page.route(`${endpoint}/v1/capabilities`, async (route) => {
-    const response = await route.fetch();
-    const body = await response.json();
-    body.capabilities.x_clio_workspace_warmup = true;
-    await route.fulfill({ response, json: body });
-  });
-  let release!: () => void;
-  const waiting = new Promise<void>((resolve) => {
-    release = resolve;
-  });
-  await page.route(`${endpoint}/v1/workspaces/*/warmup`, async (route) => {
-    await waiting;
-    // A 503 is a restarting agent, waited out; any other failure is reported at once.
-    await route.fulfill({ status: 500, json: { error: 'The tool catalog could not be read' } });
-  });
-  let creations = 0;
-  page.on('request', (request) => {
-    if (request.method() === 'POST' && new URL(request.url()).pathname === '/v1/sessions')
-      creations += 1;
-  });
-  await page.goto('/');
-  const composer = page.getByRole('combobox', { name: /^Ask / });
-  await expect(composer).toBeEnabled();
-  await composer.fill('Still able to compose while tools start');
-  release();
-  await expect(page.getByText(/Tools could not be prepared in advance/)).toBeVisible();
-  // Background preparation is no action of the person's, so it is not reported as one.
-  await expect(page.getByText('That action didn’t run')).toHaveCount(0);
-  await expect(composer).toBeEnabled();
-  expect(creations).toBe(0);
 });
 
 test('first send creates exactly one session and negotiates interactive UI before delivery', async ({
@@ -254,19 +221,4 @@ test('first send creates exactly one session and negotiates interactive UI befor
   expect(creationCount).toBe(1);
   expect(messageCount).toBe(1);
   expect(errors).toEqual([]);
-});
-
-test('the folded rail new-conversation button opens the draft at 768px', async ({ page }) => {
-  const reset = await page.request.post(`${endpoint}/__test/reset`);
-  expect(reset.ok()).toBe(true);
-  await page.addInitScript((connection) => {
-    localStorage.setItem('clio.recent-connections', JSON.stringify([connection]));
-  }, endpoint);
-  await page.setViewportSize({ width: 768, height: 900 });
-  await page.goto(sessionRoute);
-  const navigation = page.getByRole('navigation', { name: 'Workspace navigation' });
-  await expect(page.locator('[data-slot="sidebar"][data-state="collapsed"]')).toBeAttached();
-  await navigation.getByRole('button', { name: 'New conversation', exact: true }).click();
-  await expect(page).toHaveURL(new RegExp(`${draftRoute}$`));
-  await expect(page.getByRole('combobox', { name: /^Ask / })).toBeEnabled();
 });

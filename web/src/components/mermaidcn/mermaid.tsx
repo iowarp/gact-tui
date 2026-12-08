@@ -3,6 +3,7 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
 import { renderPeleDiagram } from '@/components/clio/diagram-renderer';
+import { sanitizeMermaidSvg } from '@/components/clio/mermaid-security';
 import { t } from '@lingui/core/macro';
 
 /* -------------------------------------------------------------------------------------------------
@@ -124,6 +125,9 @@ function useMermaid({
           theme: resolvedMermaidTheme,
           themeVariables: parsedConfig.themeVariables,
           look: parsedConfig.look === 'handdrawn' ? 'handDrawn' : 'classic',
+          // Mermaid 12 lays out flowchart, state, class and ER diagrams with ELK by
+          // default; keep the Dagre layout the diagram regions and exports expect.
+          layout: 'dagre',
           // Mermaid 11 gives this root-level setting precedence over the
           // deprecated flowchart option. SVG text labels also rasterize
           // reliably in the shared zoom/pan canvas.
@@ -140,6 +144,21 @@ function useMermaid({
           fontSize: parsedConfig.fontSize ?? 14,
           logLevel: parsedConfig.logLevel ?? 'error',
           securityLevel: 'strict',
+          // Diagram front matter and directives may not change these. themeCSS and the font
+          // settings are written into the drawing's stylesheet, the rest widen what reaches it.
+          secure: [
+            'secure',
+            'securityLevel',
+            'startOnLoad',
+            'maxTextSize',
+            'suppressErrorRendering',
+            'maxEdges',
+            'themeCSS',
+            'fontFamily',
+            'altFontFamily',
+            'htmlLabels',
+            'dompurifyConfig',
+          ],
         });
 
         // Ensure we have a DOM node for calculation
@@ -157,8 +176,12 @@ function useMermaid({
           renderRef.current,
         );
 
+        // Mermaid's output goes into this document: only the sanitized drawing may.
+        // Invalid SVG (markup that escapes the <svg>) throws and shows as a render error.
+        const safeSvg = new XMLSerializer().serializeToString(sanitizeMermaidSvg(svgOutput));
+
         if (!isCancelled) {
-          setSvg(svgOutput);
+          setSvg(safeSvg);
           setStatus('success');
           // Clean up the calculation node to free memory
           renderRef.current.innerHTML = '';

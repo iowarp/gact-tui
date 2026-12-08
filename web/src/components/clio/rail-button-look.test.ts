@@ -15,7 +15,7 @@ describe('railButtonLook', () => {
         subagents: [],
         interactions: [question('pending'), question('answered'), question('pending', 'agent')],
       }),
-    ).toEqual({ kind: 'waiting', count: 2, label: '2 waiting for you' });
+    ).toEqual({ kind: 'waiting', count: 1, label: '1 waiting for you' });
   });
 
   it('shows failures until the rail has been opened on them', () => {

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { chartJpegBlob, chartPngBlob, chartSvgText } from './chart-export';
+import { chartJpegBlob, chartPngBlob } from './chart-export';
 
 /**
  * G0: chart download is produced by the renderer through the Vega `View`
@@ -56,13 +56,6 @@ describe('chartPngBlob', () => {
     await expect(chartPngBlob(view as never, '#ffffff')).rejects.toThrow('boom');
     expect(background).toHaveBeenCalledWith('#ffffff');
     expect(background).toHaveBeenLastCalledWith('transparent');
-  });
-});
-
-describe('chartSvgText', () => {
-  it("returns the view's own SVG markup verbatim", async () => {
-    const view = { toSVG: vi.fn().mockResolvedValue('<svg><rect/></svg>') };
-    await expect(chartSvgText(view as never)).resolves.toBe('<svg><rect/></svg>');
   });
 });
 

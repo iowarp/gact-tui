@@ -3,9 +3,15 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { connectionScope } from '@/lib/connection-scope';
 import { KNOWLEDGE_OPEN_EVENT, type KnowledgeOpenRequest } from '@/lib/knowledge-navigation';
 import { OPEN_VARIANT_TRY_EVENT, type OpenVariantTryDetail } from '@/lib/variant-try-tabs';
+import { OPEN_PLAN_TAB_EVENT, type OpenPlanTabDetail } from '@/lib/plan-tab';
+import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
+import {
+  dialogsOwnPageOpens,
+  pageArrivalHeldForDialog,
+} from '@/components/clio/dialog-aside-store';
 import type { McpAppTabTarget } from '@/components/clio/workbench-shared';
 import type { ClioWorkbenchOpenRequest } from '@/components/clio/workbench';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -17,13 +23,16 @@ import { useRepository } from '@/hooks/use-repository';
 import {
   OPEN_BROWSER_PAGE_EVENT,
   OPEN_FILE_IN_BROWSER_EVENT,
-  browserFileFailure,
+  OPENING_BROWSER_PAGE_EVENT,
   type DraftBrowserPageState,
   type OpenBrowserPageDetail,
   type OpenFileInBrowserDetail,
+  type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
+import { openFileInSharedBrowser, openUrlInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,
+  requestRevealKey,
   type WorkbenchRequest,
   type WorkbenchRequestSource,
 } from '@/lib/workbench-request-store';
@@ -60,12 +69,20 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   }, [location.pathname, requestStore]);
 
   const revealWorkbench = useCallback(
-    (request: ClioWorkbenchOpenRequest) => {
+    (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
+      const previous = requestStore.get();
       requestStore.set({
         endpoint: settings.endpoint,
         key: `${request.kind}:${Date.now()}`,
         request,
         route: routeRef.current,
+        ...(options?.quiet && {
+          quiet: true,
+          revealKey:
+            previous && previous.route === routeRef.current
+              ? requestRevealKey(previous)
+              : undefined,
+        }),
       });
     },
     [requestStore, settings.endpoint],
@@ -94,6 +111,9 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     )
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     if (request?.kind === 'artifact' && request.artifact?.workspace_id === workspaceId)
+      return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
+    // /runs and /runs?run= deep links, redirected beside a conversation.
+    if (request?.kind === 'runs')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     if (request?.kind === 'search' && typeof request.query === 'string')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
@@ -139,6 +159,17 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     [navigate, openSubagent, workspaceId],
   );
 
+  /** Opens a conversation as its own page, where its asks are answered. */
+  const openConversation = useCallback(
+    (conversationId: string) => {
+      const owner = allSessionsRef.current.find((item) => item.id === conversationId);
+      void navigate(
+        `/workspaces/${encodeURIComponent(owner?.workspace_id ?? workspaceId)}/sessions/${encodeURIComponent(conversationId)}`,
+      );
+    },
+    [navigate, workspaceId],
+  );
+
   useEffect(() => {
     const open = (event: Event) => {
       const request = (event as CustomEvent<KnowledgeOpenRequest>).detail;
@@ -153,10 +184,29 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useEffect(() => {
     const show = (event: Event) => {
       const { pageId, sessionId, label } = (event as CustomEvent<OpenBrowserPageDetail>).detail;
-      revealWorkbench({ kind: 'browser', pageId, sessionId, label });
+      // The person went back to the dialog that asked for this page while it
+      // was opening: it takes its tab without opening the canvas over them.
+      revealWorkbench(
+        { kind: 'browser', pageId, sessionId, label },
+        { quiet: pageArrivalHeldForDialog() },
+      );
     };
     window.addEventListener(OPEN_BROWSER_PAGE_EVENT, show);
     return () => window.removeEventListener(OPEN_BROWSER_PAGE_EVENT, show);
+  }, [revealWorkbench]);
+
+  // A page on its way gets its tab at once, which says it is opening and, if
+  // the open fails, why; the page takes that tab's place when it arrives.
+  useEffect(() => {
+    const show = (event: Event) => {
+      const opening = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
+      // A dialog's page that failed: the dialog says why, and the workbench
+      // withdraws the tab that said it was opening.
+      if (opening.status === 'failed' && dialogsOwnPageOpens()) return;
+      revealWorkbench({ kind: 'browser-opening', opening });
+    };
+    window.addEventListener(OPENING_BROWSER_PAGE_EVENT, show);
+    return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, show);
   }, [revealWorkbench]);
 
   useEffect(() => {
@@ -176,27 +226,34 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     return () => window.removeEventListener(OPEN_VARIANT_TRY_EVENT, show);
   }, [revealWorkbench]);
 
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { sessionId } = (event as CustomEvent<OpenPlanTabDetail>).detail;
+      revealWorkbench({ kind: 'plan', sessionId });
+    };
+    window.addEventListener(OPEN_PLAN_TAB_EVENT, show);
+    return () => window.removeEventListener(OPEN_PLAN_TAB_EVENT, show);
+  }, [revealWorkbench]);
+
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { run, sessionId } = (event as CustomEvent<OpenRunsTabDetail>).detail;
+      revealWorkbench({ kind: 'runs', run, sessionId });
+    };
+    window.addEventListener(OPEN_RUNS_TAB_EVENT, show);
+    return () => window.removeEventListener(OPEN_RUNS_TAB_EVENT, show);
+  }, [revealWorkbench]);
+
   const repositoryForFiles = useRepository();
   useEffect(() => {
     const open = (event: Event) => {
       const { target, sessionId, label } = (event as CustomEvent<OpenFileInBrowserDetail>).detail;
-      repositoryForFiles
-        .openBrowserFile(sessionId, target)
-        .then((page) =>
-          revealWorkbench({
-            kind: 'browser',
-            pageId: page.id,
-            sessionId,
-            label: page.title || label,
-          }),
-        )
-        .catch((error: unknown) => {
-          toast.error(browserFileFailure(error instanceof Error ? error.message : '', label));
-        });
+      // Its tab shows the open and any failure.
+      openFileInSharedBrowser(repositoryForFiles, sessionId, target, label).catch(() => {});
     };
     window.addEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
     return () => window.removeEventListener(OPEN_FILE_IN_BROWSER_EVENT, open);
-  }, [repositoryForFiles, revealWorkbench]);
+  }, [repositoryForFiles]);
 
   const openArtifact = useCallback(
     (artifact: Artifact) => revealWorkbench({ kind: 'artifact', artifact }),
@@ -233,6 +290,12 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     (handle: string, label?: string) => revealWorkbench({ kind: 'flow', handle, label }),
     [revealWorkbench],
   );
+  // Every Open run shows the record in the Runs tab, among the system's other runs.
+  const openRun = useCallback(
+    (handle: string, _label?: string, sessionId?: string) =>
+      revealWorkbench({ kind: 'runs', run: handle, sessionId }),
+    [revealWorkbench],
+  );
 
   const openParentSession = useCallback(
     (session: Session) => {
@@ -264,25 +327,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   const repository = useRepository();
   const openWebPage = useCallback(
     (url: string, sessionId: string) => {
-      repository
-        .openBrowserPage(sessionId, url)
-        .then((page) =>
-          revealWorkbench({
-            kind: 'browser',
-            pageId: page.id,
-            sessionId,
-            label: page.title || page.host,
-          }),
-        )
-        .catch((error: unknown) => {
-          toast.error(
-            error instanceof Error
-              ? error.message
-              : t`Could not open the page in the shared browser.`,
-          );
-        });
+      // Its tab shows the open and any failure.
+      openUrlInSharedBrowser(repository, sessionId, url).catch(() => {});
     },
-    [repository, revealWorkbench],
+    [repository],
   );
 
   const conversationNavigation = useMemo(
@@ -306,10 +354,12 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     openParentSession,
     openSubagent,
     openFlow,
+    openRun,
     openWorkspaceFile,
     openWorkspaceFolder,
     openWorkspaceResource,
     revealWorkbench,
     revealSurfaceOwner,
+    openConversation,
   };
 }

@@ -6,6 +6,70 @@ UI aren't tracked.
 
 ## Unreleased
 
+## [0.15.0] - 2026-12-07
+
+### Added
+
+- A 3D view takes a literal camera the agent can aim, reports its frame, bounds and
+  where each named part sits, and a mark over a model names the parts under it.
+  CAD and mesh artifacts open in the 3D view.
+- A2UI surfaces gain the choice table, dialog and picker components from
+  clio-schemas 0.9.0, and a visual viewer reports what it shows as it changes.
+- Plugins: `plugin-asset://` images show in chat Markdown, the workbench follows a
+  plugin updated in place, a plugin the agent wrote is trusted when it is first
+  used, and the private marketplace can be published to GitHub from the backup
+  dialog. The GitHub sign-in says it writes only to repositories you choose.
+- Send a running script to the background and keep working.
+- The session plan is read-only, says where it came from and opens in a tab.
+- `/runs` lands in the shell when the service is unreachable and offers Retry.
+- Machines and sites live in the left pocket in the Menu layout, and Add compute
+  opens relay's Compute page.
+- A failed default-agents install says why in the backend's words, with Retry.
+
+### Changed
+
+- Every two-answer question is one binary ask. A one-option choice answers in one
+  click, a relay ask shows its detail and evidence once, beside the answers, and
+  every relay ask takes a comment. A Decline is its own outcome on rows, results
+  and job cards.
+- The composer keeps session controls on the left and the model and thinking level
+  on the right; the mode sits with the other behavior icons.
+- PDF pages are drawn in the pdf.js renderer worker.
+- The vendored A2UI catalog and generated types follow clio-schemas 0.9.0;
+  `approval.respond` goes to the agent.
+
+### Fixed
+
+- Escape never answers a decision card, and a yes/no approval is never answered
+  without a person's choice.
+- An update relaunch keeps relays open.
+- Relay sign-in opens its dialog after the first Connect and shows its sign-in page.
+- A Tabs pick survives server re-renders; CheckBox is CLIO's own checkbox with a
+  real hit target; a ChoicePicker's failed checks show as a field error.
+- An MCP App tab the person closed stays closed, and a view call's 202 is followed
+  instead of holding a connection.
+- The workbench split's grip stays clear of the canvas, and drags cross App views.
+- The draft keeps the composer's mode, effort and model across a layout remount.
+- A send whose reply could not be read is no longer called refused.
+
+### Security
+
+- Desktop attaches only to a CLIO it can confirm is the user's own. A
+  `clio-agent serve --reload` without a credential record is no longer attached.
+- Requests, and the token, go only to the connection's origin.
+- Program and script files get no system application; Reveal in folder still
+  works.
+- Adapters listen on loopback and require a bearer token and a loopback Host.
+- SSH session tunnels stay with the desktop's own user: a Unix socket on Linux and
+  macOS, a loopback port on Windows.
+- A Mermaid diagram puts only its sanitized drawing in the page.
+- An A2UI `regex` check no longer runs a pattern that can backtrack without bound
+  (a repeated group holding a `+`/`*` or an alternation, a backreference, more than
+  three unbounded quantifiers) or a pattern or value over 256 characters: the check
+  fails instead. Checks run when a component mounts, so one such pattern from a
+  surface blocked the page, and blocked it again whenever the conversation was
+  reopened.
+
 ## [0.14.0] - 2026-11-19
 
 ### Added

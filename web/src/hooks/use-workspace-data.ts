@@ -60,6 +60,7 @@ import {
   interactionRootSessionId,
   legacyPendingInteractions,
 } from '@/lib/pending-interaction-contract';
+import { STORE_REFUSED } from '@/components/clio/composer-failure';
 
 interface UseWorkspaceDataInput {
   contextTargetId: string;
@@ -245,10 +246,21 @@ export function useWorkspaceData({
   });
   const streamSession =
     entities.sessions[sessionId] ?? sessions.data?.find((item) => item.id === sessionId);
+  const sessionStreamSupported = workspaceRouteState.canOpenSessionStream(
+    capabilities.data?.gact_versions,
+    sessionId,
+  );
   const streamError = useSessionLiveStream({
     enabled:
-      workspaceRouteState.canOpenSessionStream(capabilities.data?.gact_versions, sessionId) &&
-      streamSession?.workspace_id === workspaceId,
+      sessionStreamSupported &&
+      streamSession?.workspace_id === workspaceId &&
+      // The first connection resumes from the transcript's cursor (read or failed).
+      transcript.isFetched,
+    // While the session or its transcript is still being read, the stream that will
+    // open reads "Connecting" rather than the service probe's "Live".
+    expected:
+      sessionStreamSupported &&
+      (streamSession ? streamSession.workspace_id === workspaceId : !sessions.isFetched),
     initialCursor: transcript.data?.cursor,
     sessionId,
     workspaceId,
@@ -582,6 +594,18 @@ export function useWorkspaceData({
       ),
     [allSessions.data, entities.subagents, sessionId],
   );
+  // The family root's requests, narrowed to this conversation's own and its subagents'.
+  // Attention (other conversations' waits) and surface registration keep the family set.
+  const conversationInteractions = useMemo(
+    () =>
+      workspaceRouteState.conversationInteractions(interactions, {
+        sessionId,
+        ownSessionIds: interactionSessionIds,
+        listedSessionIds: new Set(hierarchySessions.map((item) => item.id)),
+        rootSessionId: attendedSessionId,
+      }),
+    [attendedSessionId, hierarchySessions, interactionSessionIds, interactions, sessionId],
+  );
   // Owns the A2UI catalog registry + client-metadata advertisement for every
   // session a mounted surface can reference: the open session itself, any
   // session whose pending interaction owns an A2UI surface (`a2uiOwnerIds`),
@@ -643,7 +667,7 @@ export function useWorkspaceData({
     executionProvenance,
     familyObservability: { sessions: hierarchySessions },
     interactionSessionIds,
-    interactions,
+    interactions: conversationInteractions,
     // Reads that actually failed to list responses. A failed background-root
     // request joins this warning because its attention lane is unknown. A
     // typed damaged-record notice stays with its own root: opening a clean
@@ -653,14 +677,20 @@ export function useWorkspaceData({
       approvals.error ??
       questions.error ??
       attentionInteractionsError ??
-      (normalizedInteractions.data?.degradations ?? []).map(
-        (degradation) =>
-          new Error(
-            degradation.reason.startsWith('clio_core_')
-              ? 'A saved session has a damaged data record. Its interactive responses are unavailable.'
-              : degradation.detail,
-          ),
-      )[0] ??
+      (normalizedInteractions.data?.degradations ?? []).map((degradation) => {
+        // A store refusing writes holds running work; the service's sentence says what
+        // to do (store full, disk low), and the notice is titled for it by its name.
+        if (degradation.reason === STORE_REFUSED) {
+          const error = new Error(degradation.detail);
+          error.name = STORE_REFUSED;
+          return error;
+        }
+        return new Error(
+          degradation.reason.startsWith('clio_core_')
+            ? 'A saved session has a damaged data record. Its interactive responses are unavailable.'
+            : degradation.detail,
+        );
+      })[0] ??
       undefined,
     // `capabilities` failing is a degradation, not a failed response read: the
     // legacy ledgers above still run and still answer, so every pending

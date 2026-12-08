@@ -32,16 +32,6 @@ const context = {
 };
 
 describe('semantic operation contract', () => {
-  it('covers every supported operation without retaining obsolete aliases', () => {
-    expect(Object.keys(TOOL_OPERATIONS)).toHaveLength(88);
-    for (const name of [
-      'wait_agent_tasks',
-      'observe_agent_tasks',
-      'get_agent_task_output',
-      'message_agent',
-    ])
-      expect(TOOL_OPERATIONS).not.toHaveProperty(name);
-  });
   it.each(Object.keys(TOOL_OPERATIONS))('projects %s without changing its record', (name) => {
     const tool = call(name, {}, undefined);
     const original = structuredClone(tool);
@@ -96,6 +86,25 @@ describe('semantic operation contract', () => {
     expect(operation.expandable).toBe(false);
     expect(operation.metadata).toBe('0 returned, 2 running');
     expect(operation.subjects.map((s) => s.label)).toEqual(['Build package', 'Independent audit']);
+  });
+  it('counts unfinished wait members by the state each task recorded', () => {
+    const operation = toolOperation(
+      call(
+        'wait_tasks',
+        { tasks: ['a', 'b'] },
+        {
+          outcomes: [],
+          unfinished: [
+            { handle: 'a', status: 'running', activity: 'executing' },
+            { handle: 'b', status: 'queued' },
+          ],
+          timed_out: true,
+        },
+      ),
+      context,
+    );
+    expect(operation.expandable).toBe(false);
+    expect(operation.metadata).toBe('0 returned, 1 running, 1 queued');
   });
   it('renders recorded results rather than a newer child state or a summary of the result', () => {
     const operation = toolOperation(

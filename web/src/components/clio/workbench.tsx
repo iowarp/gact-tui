@@ -6,7 +6,7 @@ import type {
   WorkspaceFileEntry,
   WorkspaceResource,
 } from '@clio/core/v3';
-import { Maximize2Icon, Minimize2Icon } from 'lucide-react';
+import { Maximize2Icon, Minimize2Icon, PanelRightIcon } from 'lucide-react';
 import {
   forwardRef,
   startTransition,
@@ -23,6 +23,7 @@ import { Root as DismissableLayer } from '@radix-ui/react-dismissable-layer';
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
 import type { FrameBack } from './primitives/frame-back';
@@ -37,6 +38,7 @@ import { PendingStripDispatcher, WorkbenchRequestDispatcher } from './workbench-
 import { useMaximizedSectionBounds, useWorkbenchMaximize } from './use-workbench-maximize';
 import { useWorkbenchStrip } from './use-workbench-strip';
 import {
+  browserOpeningTabId,
   tabForOpenRequest,
   variantTryTab,
   type CanvasResourceKind,
@@ -56,6 +58,8 @@ import {
   OPEN_FILE_IN_BROWSER_EVENT,
   type OpenFileInBrowserDetail,
 } from '@/lib/html-in-browser';
+import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
+import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
 import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
 import { scienceLogTab } from './science-log-tab-state';
@@ -81,6 +85,7 @@ import {
   type WorkbenchActivityView,
   type WorkbenchListColumnProps,
 } from './workbench-list-column';
+import type { RunsSelection } from './runs-explorer';
 import { useWorkbenchTabListSlot } from './use-workbench-tab-list-slot';
 import { WorkbenchTabListProvider } from './workbench-tab-list';
 import { useMcpAppTabSync } from './mcp-app-tab-sync';
@@ -132,10 +137,6 @@ export interface ClioWorkbenchHandle {
   open: (request: ClioWorkbenchOpenRequest) => void;
 }
 
-// A tab's own list (a study tree) sits beside it down to the spec's laptop
-// width (a 40% panel at 1280 keeps ~280px for the tab after the strip and the
-// 36% list); narrower, it is a sheet over the tab body.
-const LIST_OVERLAY_BELOW = 440;
 // A pick in a list tab shows the item in that tab; these kinds draw a frame bar,
 // whose Back returns to the list. Anything else opens a tab of its own.
 const REPLACING_KINDS = new Set<WorkbenchTab['kind']>([
@@ -214,8 +215,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       latestTabs.current = { active: activeTab, tabs: orderedTabs };
     }, [activeTab, orderedTabs]);
     const [listDirectory, setListDirectory] = useState<string>();
-    // Unknown until the panel is first measured.
-    const [narrow, setNarrow] = useState<boolean>();
     const {
       maximized,
       setMaximized,
@@ -236,25 +235,16 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       asideRef,
       maximized && maximizeScope === 'section',
     );
+    const narrow = useWorkbenchListOverlay(asideRef, maximized);
     const activeTabRef = useRef<HTMLDivElement>(null);
     const tabStripRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-      const aside = asideRef.current;
-      if (!aside) return;
-      const update = () => {
-        // A hidden panel measures 0: keep the last known width class.
-        if (aside.clientWidth > 0) setNarrow(aside.clientWidth < LIST_OVERLAY_BELOW);
-      };
-      update();
-      const observer = new ResizeObserver(update);
-      observer.observe(aside);
-      return () => observer.disconnect();
-    }, [maximized]);
-
     const canvasVisible = useWorkspaceCanvasVisibility();
     const canvasControl = useWorkspaceCanvasControl();
+    // Below the phone breakpoint the canvas is always the full-width sheet.
+    const phoneSheet = useIsMobile();
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
+    const [runsSelected, setRunsSelected] = useState<RunsSelection>();
 
     // A shown canvas never has an empty pane: with nothing open it shows Files.
     const canvasEmpty = orderedTabs.length === 0;
@@ -307,6 +297,12 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       canvasControl?.hide?.();
     };
     const closeTabOrCanvas = (tabId: string) => closeTabsOrCanvas([tabId]);
+    useWithdrawFailedPageTab({
+      tabs: latestTabs,
+      closeTab: closeTabOrCanvas,
+      canvasVisible,
+      hideCanvas: canvasControl?.hide,
+    });
     useMcpAppTabSync(orderedTabs, closeTabsOrCanvas, canvasControl?.hide);
     usePublishWorkbenchAppTabs(orderedTabs, activeTab);
 
@@ -390,6 +386,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
           case 'science-log':
             openTab(scienceLogTab);
             return;
+          case 'runs':
+            // Without a run, Runs shows what it showed last (its list or a record).
+            if (request.run) setRunsSelected({ handle: request.run, sessionId: request.sessionId });
+            showList('runs');
+            return;
           case 'workspace-folder':
             if ((request.workspaceId ?? targetWorkspaceId) === workspaceId) {
               showFolder(request.path);
@@ -409,6 +410,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             return;
           // A new conversation's first page arrives after it starts: the New page
           // tab its address was typed in becomes the page, as pickTab does in a conversation.
+          // A page that was opening takes the place of the tab that said so.
           case 'browser': {
             const tab = tabForOpenRequest(request, sessionId, workspaceId, targetWorkspaceId);
             const current = latestTabs.current;
@@ -416,7 +418,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
               ? current.active?.kind === 'list' && current.active.newPage
                 ? current.active
                 : current.tabs.findLast((open) => open.kind === 'list' && open.newPage)
-              : undefined;
+              : current.tabs.find(
+                  (open) => open.id === browserOpeningTabId(request.sessionId ?? sessionId),
+                );
             if (blank) replaceTab(blank.id, tab);
             else openTab(tab);
             return;
@@ -452,7 +456,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         openInstance,
         openTab,
         previousTab,
+        sessionId,
         setActiveTabId,
+        setTabs,
         subagents,
         tabList,
       });
@@ -550,6 +556,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       onOpenTerminal,
       onRefreshFiles,
       onSelectTab: setActiveTabId,
+      onRunsSelectedChange: setRunsSelected,
+      runsSelected,
       resources,
       resourcesError,
       resourcesPending,
@@ -648,16 +656,32 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                 stripRef={tabStripRef}
                 tabs={orderedTabs}
                 trailing={
-                  <IconButton
-                    icon={maximized ? <Minimize2Icon /> : <Maximize2Icon />}
-                    label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
-                    onClick={(event) => toggleMaximized(event.currentTarget)}
-                    ref={maximizeButtonRef}
-                    shortcut="maximize"
-                    // Hugging its icon, clear of the file toolbar's More button under it.
-                    shortcutSide="under-icon"
-                    tooltipSide="bottom"
-                  />
+                  phoneSheet ? (
+                    // A phone sheet already covers the conversation and its canvas toggle:
+                    // there is nothing to maximize into, so the row closes it instead.
+                    <IconButton
+                      icon={<PanelRightIcon />}
+                      label={t`Close workspace canvas`}
+                      onClick={() => {
+                        setMaximized(false);
+                        canvasControl?.hide?.();
+                      }}
+                      shortcut="right-pocket"
+                      shortcutSide="under-icon"
+                      tooltipSide="bottom"
+                    />
+                  ) : (
+                    <IconButton
+                      icon={maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+                      label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
+                      onClick={(event) => toggleMaximized(event.currentTarget)}
+                      ref={maximizeButtonRef}
+                      shortcut="maximize"
+                      // Hugging its icon, clear of the file toolbar's More button under it.
+                      shortcutSide="under-icon"
+                      tooltipSide="bottom"
+                    />
+                  )
                 }
               />
               {orderedTabs.map((tab) => (

@@ -3,28 +3,45 @@ import type {
   PendingInteractionField,
   PendingInteractionResponse,
 } from '@clio/core/v3';
-import { AlertTriangleIcon, ExternalLinkIcon } from 'lucide-react';
-import { useState, type ChangeEvent } from 'react';
-import { Checkbox } from '@/components/ui/checkbox';
 import {
-  Field,
-  FieldContent,
-  FieldDescription,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldTitle,
-} from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Switch } from '@/components/ui/switch';
-import { Textarea } from '@/components/ui/textarea';
+  AlertTriangleIcon,
+  ExternalLinkIcon,
+  GlobeIcon,
+  LinkIcon,
+  ShieldCheckIcon,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { FieldGroup } from '@/components/ui/field';
 import { openExternalUrl } from '@/tauri/external-url';
-import { AskButton, AskError, AskFacts, AskOptions, AskSection } from './ask-card';
+import { serverOwnerName } from '@/lib/a2ui/server-surface';
+import { AskBody, AskButton, AskError, AskFacts, AskOptions, AskSection } from './ask-card';
+import { BinaryAsk } from './ask-binary';
+import { ApprovalDecision } from './approval-decision';
+import { AskComment } from './ask-comment';
+import {
+  declaredAskContext,
+  declaredChoiceContext,
+  withDeclaredChoices,
+} from '@/lib/declared-choices';
+import { QuestionChoiceRows } from './question-choice-card';
+import { ChoiceEvidence, ChoiceNote } from './question-choice-context';
+import {
+  answerChoiceField,
+  approvalPair,
+  choiceField,
+  fieldChoices,
+  fieldErrorsFromMessage,
+  fieldPair,
+  fieldTitle,
+  initialValues,
+  loneBooleanField,
+  normalizedSubmissionValues,
+  validateFields,
+} from './question-form-shapes';
+import { SchemaField } from './question-schema-field';
 import { QuestionResponseFrame as QuestionFrame } from './question-response-frame';
 import { useQuestionDraftValue } from './question-answer-context';
-import { ph, plural, t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 interface QuestionSurfaceProps {
   interaction: PendingInteraction;
@@ -41,20 +58,46 @@ interface QuestionSurfaceProps {
 /** Structured MCP elicitation form using the server-projected field schema. */
 export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
   const { interaction } = props;
-  const fields = interaction.payload?.fields ?? [];
+  const fields = withDeclaredChoices(interaction, interaction.payload?.fields ?? []);
   const [values, setValues] = useQuestionDraftValue(interaction.id, 'fields', () =>
     initialValues(interaction),
   );
+  // A form's free answer is its comment: it goes with whichever answer the person gives.
+  const [comment, setComment] = useQuestionDraftValue(interaction.id, 'answer', '');
+  const note = comment.trim();
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
   const serverErrors = fieldErrorsFromMessage(props.responseError?.message, fields);
   const errors = { ...serverErrors, ...fieldErrors };
+  const loneBoolean = loneBooleanField(fields);
+  const answerChoice = loneBoolean ? undefined : answerChoiceField(fields);
+  const answerApproval = answerChoice ? approvalPair(answerChoice) : undefined;
+  const answerPair = answerChoice && !answerApproval ? fieldPair(answerChoice) : undefined;
+  const askContext = declaredAskContext(interaction);
+  // After a failed Send the first field to fix takes focus and comes into view, even when the
+  // capped card or a narrow window holds it out of sight.
+  const fieldsRef = useRef<HTMLDivElement>(null);
+  const revealInvalid = useRef(false);
+  useEffect(() => {
+    if (!revealInvalid.current) return;
+    revealInvalid.current = false;
+    const field = fieldsRef.current?.querySelector<HTMLElement>('[data-invalid="true"]');
+    if (!field) return;
+    // Focusing a radio does not choose it: a yes/no stays unanswered until the person picks.
+    const control = field.querySelector<HTMLElement>(
+      '[role="radio"], [role="checkbox"], input, textarea, select',
+    );
+    field.scrollIntoView({ block: 'nearest' });
+    control?.focus({ preventScroll: true });
+  }, [fieldErrors]);
 
-  const submit = async () => {
-    const validation = validateFields(fields, values);
+  const submit = async (override?: Record<string, unknown>, comment?: string) => {
+    const current = override ? { ...values, ...override } : values;
+    const validation = validateFields(fields, current);
+    revealInvalid.current = true;
     setFieldErrors(validation);
     if (Object.keys(validation).length > 0) return;
-    const submissionValues = normalizedSubmissionValues(fields, values);
+    const submissionValues = normalizedSubmissionValues(fields, current);
     setSending(true);
     try {
       await props.onResponse(interaction, {
@@ -64,54 +107,322 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
             .map((field) => [field.name, submissionValues[field.name]] as const)
             .filter((entry) => entry[1] !== undefined),
         ),
+        ...(comment ? { answer: comment } : {}),
       });
     } catch (thrown) {
       const message = thrown instanceof Error ? thrown.message : String(thrown);
+      revealInvalid.current = true;
       setFieldErrors(fieldErrorsFromMessage(message, fields));
     } finally {
       setSending(false);
     }
   };
 
+  const commentField = (
+    <AskComment disabled={props.disabled || sending} onValueChange={setComment} value={comment} />
+  );
+
+  if (loneBoolean) {
+    // A yes/no approval is answered only by choosing Yes or No. Nothing is
+    // preselected, so no stray Send can submit a default for the person.
+    return (
+      <QuestionFrame {...props} formDeclines>
+        <AskError error={props.responseError} />
+        {loneBoolean.description ? (
+          <AskBody>
+            <AskSection className="text-meta text-muted-foreground">
+              {loneBoolean.description}
+            </AskSection>
+          </AskBody>
+        ) : null}
+        {errors[loneBoolean.name] ? (
+          <AskSection className="text-meta text-destructive" role="alert">
+            {errors[loneBoolean.name]}
+          </AskSection>
+        ) : null}
+        {commentField}
+        <BinaryAsk
+          accept={{ label: t`Yes`, onChoose: () => submit({ [loneBoolean.name]: true }, note) }}
+          decline={{ label: t`No`, onChoose: () => submit({ [loneBoolean.name]: false }, note) }}
+          disabled={props.disabled}
+          label={loneBoolean.title || t`Answer`}
+        />
+        <ChoiceEvidence context={askContext} />
+      </QuestionFrame>
+    );
+  }
+
+  const choice = choiceField(fields);
+  if (choice) {
+    // One choice is answered by pressing its option. As with yes/no, a pair's Enter picks
+    // neither, so no keypress can give a consent the person did not choose.
+    const busy = props.disabled || sending;
+    const answer = async (value: unknown, comment?: string) => {
+      setSending(true);
+      try {
+        await props.onResponse(interaction, {
+          action: 'answer',
+          metadata: { [choice.name]: value },
+          ...(comment ? { answer: comment } : {}),
+        });
+      } catch (thrown) {
+        const message = thrown instanceof Error ? thrown.message : String(thrown);
+        setFieldErrors({ [choice.name]: message });
+      } finally {
+        setSending(false);
+      }
+    };
+    const approval = approvalPair(choice);
+    const pair = approval ? undefined : fieldPair(choice);
+    const choiceContext = declaredChoiceContext(interaction, choice.name);
+    // Relay's note is also the field's description: it is said once, beside the answers.
+    const choiceDescription =
+      choice.description?.trim() === choiceContext.note ? undefined : choice.description;
+    return (
+      <QuestionFrame {...props} formDeclines={Boolean(pair || approval)}>
+        <AskError error={props.responseError} />
+        {choiceDescription ? (
+          <AskBody>
+            <AskSection className="text-meta text-muted-foreground">{choiceDescription}</AskSection>
+          </AskBody>
+        ) : null}
+        {errors[choice.name] ? (
+          <AskSection className="text-meta text-destructive" role="alert">
+            {errors[choice.name]}
+          </AskSection>
+        ) : null}
+        {approval ? null : <ChoiceNote context={choiceContext} />}
+        {approval ? (
+          <ApprovalDecision
+            context={
+              <>
+                <ChoiceNote boxed context={choiceContext} />
+                <ChoiceEvidence context={choiceContext} />
+              </>
+            }
+            comment={comment}
+            cost={approval.cost}
+            declineLabel={approval.decline.label}
+            disabled={busy}
+            label={fieldTitle(choice)}
+            onCommentChange={setComment}
+            onDecline={(comment) => answer(approval.decline.value, comment)}
+            scopes={[
+              {
+                label: approval.accept.label,
+                onApprove: (comment) => answer(approval.accept.value, comment),
+              },
+            ]}
+          />
+        ) : pair ? (
+          <>
+            {commentField}
+            <BinaryAsk
+              accept={{ label: pair.accept.label, onChoose: () => answer(pair.accept.value, note) }}
+              decline={{
+                label: pair.decline.label,
+                onChoose: () => answer(pair.decline.value, note),
+              }}
+              disabled={props.disabled}
+              label={fieldTitle(choice)}
+            />
+          </>
+        ) : (
+          <>
+            {commentField}
+            <QuestionChoiceRows
+              choices={fieldChoices(choice)}
+              disabled={busy}
+              label={fieldTitle(choice)}
+              mode="answer"
+              noEnter
+              onChoose={(index) => void answer(choice.enum?.[Number(index)], note)}
+            />
+          </>
+        )}
+        {approval ? null : <ChoiceEvidence context={choiceContext} />}
+      </QuestionFrame>
+    );
+  }
+
+  const renderField = (field: PendingInteractionField, compact?: boolean) => (
+    <SchemaField
+      compact={compact}
+      prefix={interaction.id}
+      disabled={props.disabled || sending}
+      error={errors[field.name]}
+      field={field}
+      key={field.name}
+      onChange={(value) => {
+        setValues((current) => ({ ...current, [field.name]: value }));
+        setFieldErrors((current) => {
+          if (!current[field.name]) return current;
+          const next = { ...current };
+          delete next[field.name];
+          return next;
+        });
+      }}
+      value={values[field.name]}
+    />
+  );
+
+  if (answerChoice) {
+    // The form's one open choice answers it on the shared option rows, which stay in view
+    // under a capped card; the other fields (already filled) sit above them, compact.
+    const options = answerChoice.enum ?? [];
+    const others = fields.filter((field) => field.name !== answerChoice.name);
+    const answerContext = declaredChoiceContext(interaction, answerChoice.name);
+    const answerDescription =
+      answerChoice.description?.trim() === answerContext.note
+        ? undefined
+        : answerChoice.description;
+    return (
+      <QuestionFrame {...props} formDeclines={Boolean(answerPair || answerApproval)}>
+        <AskError error={props.responseError} />
+        {answerDescription || others.length ? (
+          <AskBody>
+            {answerDescription ? (
+              <AskSection className="text-meta text-muted-foreground">
+                {answerDescription}
+              </AskSection>
+            ) : null}
+            {others.length ? (
+              <AskSection className="pb-0.5">
+                <FieldGroup className="gap-2.5 text-menu" ref={fieldsRef}>
+                  {others.map((field) => renderField(field, true))}
+                </FieldGroup>
+              </AskSection>
+            ) : null}
+          </AskBody>
+        ) : null}
+        {errors[answerChoice.name] ? (
+          <AskSection className="text-meta text-destructive" role="alert">
+            {errors[answerChoice.name]}
+          </AskSection>
+        ) : null}
+        {answerApproval ? null : <ChoiceNote context={answerContext} />}
+        {answerApproval ? (
+          <ApprovalDecision
+            context={
+              <>
+                <ChoiceNote boxed context={answerContext} />
+                <ChoiceEvidence context={answerContext} />
+              </>
+            }
+            comment={comment}
+            cost={answerApproval.cost}
+            declineLabel={answerApproval.decline.label}
+            disabled={props.disabled || sending}
+            label={fieldTitle(answerChoice)}
+            onCommentChange={setComment}
+            onDecline={(comment) =>
+              submit({ [answerChoice.name]: answerApproval.decline.value }, comment)
+            }
+            scopes={[
+              {
+                label: answerApproval.accept.label,
+                onApprove: (comment) =>
+                  submit({ [answerChoice.name]: answerApproval.accept.value }, comment),
+              },
+            ]}
+          />
+        ) : answerPair ? (
+          <>
+            {commentField}
+            <BinaryAsk
+              accept={{
+                label: answerPair.accept.label,
+                onChoose: () => submit({ [answerChoice.name]: answerPair.accept.value }, note),
+              }}
+              decline={{
+                label: answerPair.decline.label,
+                onChoose: () => submit({ [answerChoice.name]: answerPair.decline.value }, note),
+              }}
+              disabled={props.disabled}
+              label={fieldTitle(answerChoice)}
+            />
+          </>
+        ) : (
+          <>
+            {commentField}
+            <QuestionChoiceRows
+              choices={fieldChoices(answerChoice)}
+              disabled={props.disabled || sending}
+              label={fieldTitle(answerChoice)}
+              mode="answer"
+              noEnter
+              onChoose={(index) =>
+                void submit({ [answerChoice.name]: options[Number(index)] }, note)
+              }
+            />
+          </>
+        )}
+        {answerApproval ? null : <ChoiceEvidence context={answerContext} />}
+      </QuestionFrame>
+    );
+  }
+
   return (
     <QuestionFrame {...props}>
       <AskError error={props.responseError} />
-      <AskSection>
-        <FieldGroup className="gap-2.5 text-menu">
-          {fields.map((field) => (
-            <SchemaField
-              prefix={interaction.id}
-              disabled={props.disabled || sending}
-              error={errors[field.name]}
-              field={field}
-              key={field.name}
-              onChange={(value) => {
-                setValues((current) => ({ ...current, [field.name]: value }));
-                setFieldErrors((current) => {
-                  if (!current[field.name]) return current;
-                  const next = { ...current };
-                  delete next[field.name];
-                  return next;
-                });
-              }}
-              value={values[field.name]}
-            />
-          ))}
-        </FieldGroup>
-      </AskSection>
+      {/* Under the card's cap the fields scroll; Send and the footer stay inside the card. */}
+      <AskBody>
+        <AskSection className="pb-0.5">
+          <FieldGroup className="gap-2.5 text-menu" ref={fieldsRef}>
+            {fields.map((field) => renderField(field))}
+          </FieldGroup>
+        </AskSection>
+      </AskBody>
+      {commentField}
       <AskOptions aria-label={t`Answer`}>
-        <AskButton disabled={props.disabled || sending} onClick={() => void submit()} primary>
+        <AskButton
+          disabled={props.disabled || sending}
+          onClick={() => void submit(undefined, note)}
+          primary
+        >
           {sending ? t`Sending…` : t`Send response`}
         </AskButton>
       </AskOptions>
+      <ChoiceEvidence context={askContext} />
     </QuestionFrame>
   );
+}
+
+/**
+ * HS5: why CLIO let this link through, in words. A plugin's own sign-in page,
+ * or a page its server serves on this computer, says which plugin vouched for it.
+ */
+function urlOriginTrust(payload: PendingInteraction['payload']): string | undefined {
+  // The plugin's one display name ("Demo scheduler"); its ids stay out of the sentence.
+  const name =
+    payload?.plugin || payload?.server
+      ? serverOwnerName({
+          plugin: payload.plugin ?? '',
+          plugin_title: payload.plugin_title,
+          server: payload.server ?? '',
+        })
+      : '';
+  switch (payload?.origin_trust) {
+    case 'configured':
+      return t`It is a trusted address in your settings`;
+    case 'plugin_origin':
+      return name
+        ? t`${ph({ name })} names this address as its own`
+        : t`A plugin names this address as its own`;
+    case 'plugin_loopback':
+      return name
+        ? t`It is on this computer, served by ${ph({ name })}`
+        : t`It is on this computer, served by a plugin`;
+    default:
+      return undefined;
+  }
 }
 
 /** Explicit URL consent; nothing is opened or fetched during render. */
 export function UrlConsentResponse(props: QuestionSurfaceProps) {
   const { interaction } = props;
   const url = interaction.payload?.url ?? '';
+  const originTrust = urlOriginTrust(interaction.payload);
   const [navigationError, setNavigationError] = useState('');
   const [sending, setSending] = useState(false);
 
@@ -140,7 +451,7 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
   };
 
   return (
-    <QuestionFrame {...props}>
+    <QuestionFrame {...props} formDeclines>
       {interaction.payload?.punycode_warning ? (
         <AskSection
           className="mt-1 flex min-w-0 items-center gap-1.5 text-meta text-warning"
@@ -155,7 +466,28 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
       ) : null}
       <AskFacts
         facts={[
-          { label: t`Full URL`, value: url, title: url, mono: true },
+          { label: t`Full URL`, icon: <LinkIcon />, value: url, title: url, mono: true },
+          ...(interaction.payload?.origin
+            ? [
+                {
+                  label: t`Origin`,
+                  icon: <GlobeIcon />,
+                  value: interaction.payload.origin,
+                  title: interaction.payload.origin,
+                  mono: true,
+                },
+              ]
+            : []),
+          ...(originTrust
+            ? [
+                {
+                  label: t`Trusted because`,
+                  icon: <ShieldCheckIcon />,
+                  value: originTrust,
+                  wrap: true,
+                },
+              ]
+            : []),
           ...(interaction.payload?.punycode_host
             ? [{ label: t`Decoded host`, value: interaction.payload.punycode_host, mono: true }]
             : []),
@@ -170,252 +502,31 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
         </AskSection>
       ) : null}
       <AskError error={props.responseError} />
-      <AskOptions aria-label={t`Link`}>
-        <AskButton
-          disabled={props.disabled || sending || !url}
-          // i18n-ignore: key name
-          hint="Enter"
-          number={1}
-          onClick={() => void accept()}
-          primary
-        >
-          <span className="inline-flex items-center gap-1.5">
-            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
-            {t`Open link`}
-          </span>
-        </AskButton>
-        <AskButton
-          disabled={props.disabled || sending}
-          // i18n-ignore: key name
-          hint="Escape"
-          onClick={() =>
-            void props
-              .onResponse(interaction, {
-                action: 'answer',
-                metadata: { elicitation_action: 'decline' },
-              })
-              .catch(() => undefined)
-          }
-        >
-          {t`Decline`}
-        </AskButton>
-      </AskOptions>
+      <BinaryAsk
+        accept={{
+          disabled: !url,
+          label: (
+            <span className="inline-flex items-center gap-1.5">
+              <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+              {t`Open link`}
+            </span>
+          ),
+          name: t`Open link`,
+          onChoose: accept,
+        }}
+        decline={{
+          label: t`Decline`,
+          onChoose: () =>
+            props.onResponse(interaction, {
+              action: 'answer',
+              metadata: { elicitation_action: 'decline' },
+            }),
+        }}
+        disabled={props.disabled || sending}
+        enterAccepts
+        label={t`Link`}
+      />
+      <ChoiceEvidence context={declaredAskContext(interaction)} />
     </QuestionFrame>
   );
-}
-
-function SchemaField({
-  prefix,
-  disabled,
-  error,
-  field,
-  onChange,
-  value,
-}: {
-  prefix: string;
-  disabled?: boolean;
-  error?: string;
-  field: PendingInteractionField;
-  onChange: (value: unknown) => void;
-  value: unknown;
-}) {
-  const id = `elicitation-${prefix}-${field.name}`;
-  const enumValues = field.enum ?? [];
-  if (field.multi) {
-    const selected = Array.isArray(value) ? value : [];
-    return (
-      <Field className="!w-full" data-invalid={Boolean(error)}>
-        <FieldTitle>{field.title}</FieldTitle>
-        {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-        <div className="grid gap-2" data-slot="checkbox-group">
-          {enumValues.map((option, index) => {
-            const key = String(option);
-            const checked = selected.some((item) => Object.is(item, option));
-            return (
-              <Label
-                className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
-                htmlFor={`${id}-${index}`}
-                key={key}
-              >
-                <Checkbox
-                  checked={checked}
-                  disabled={disabled}
-                  id={`${id}-${index}`}
-                  onCheckedChange={(next) =>
-                    onChange(
-                      next === true
-                        ? [...selected, option]
-                        : selected.filter((item) => !Object.is(item, option)),
-                    )
-                  }
-                />
-                <FieldContent>
-                  <FieldTitle>{field.enum_names?.[index] ?? key}</FieldTitle>
-                </FieldContent>
-              </Label>
-            );
-          })}
-        </div>
-        <FieldError>{error}</FieldError>
-      </Field>
-    );
-  }
-  if (enumValues.length > 0) {
-    return (
-      <Field className="!w-full" data-invalid={Boolean(error)}>
-        <FieldTitle>{field.title}</FieldTitle>
-        {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-        <RadioGroup
-          disabled={disabled}
-          onValueChange={(next) => onChange(enumValues.find((option) => String(option) === next))}
-          value={value === undefined ? '' : String(value)}
-        >
-          {enumValues.map((option, index) => (
-            <Label
-              className="flex w-full items-start gap-2 rounded-md px-2 py-1.5 hover:bg-muted/50"
-              htmlFor={`${id}-${index}`}
-              key={String(option)}
-            >
-              <RadioGroupItem id={`${id}-${index}`} value={String(option)} />
-              <FieldContent>
-                <FieldTitle>{field.enum_names?.[index] ?? String(option)}</FieldTitle>
-              </FieldContent>
-            </Label>
-          ))}
-        </RadioGroup>
-        <FieldError>{error}</FieldError>
-      </Field>
-    );
-  }
-  if (field.type === 'boolean') {
-    return (
-      <Field data-invalid={Boolean(error)} orientation="horizontal">
-        <Switch
-          aria-invalid={Boolean(error)}
-          checked={value === true}
-          disabled={disabled}
-          id={id}
-          onCheckedChange={onChange}
-        />
-        <FieldContent>
-          <FieldLabel htmlFor={id}>{field.title}</FieldLabel>
-          {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-          <FieldError>{error}</FieldError>
-        </FieldContent>
-      </Field>
-    );
-  }
-  // MCP's schema does not distinguish single-line from multiline strings.
-  // Default an unconstrained string to the compact, predictable input used by
-  // native questions; reserve a textarea for an explicitly long field.
-  const textarea =
-    field.type === 'string' && field.max_length !== undefined && field.max_length > 160;
-  const controlProps = {
-    'aria-invalid': Boolean(error),
-    disabled,
-    id,
-    maxLength: field.max_length,
-    minLength: field.min_length,
-    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
-      onChange(event.target.value),
-    required: field.required,
-    value: value === undefined ? '' : String(value),
-  };
-  return (
-    <Field className="!w-full" data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={id}>{field.title}</FieldLabel>
-      {field.description ? <FieldDescription>{field.description}</FieldDescription> : null}
-      {textarea ? (
-        <Textarea {...controlProps} rows={3} />
-      ) : (
-        <Input {...controlProps} type={field.type === 'string' ? 'text' : 'number'} />
-      )}
-      <FieldError>{error}</FieldError>
-    </Field>
-  );
-}
-
-function initialValues(interaction: PendingInteraction): Record<string, unknown> {
-  const fields = interaction.payload?.fields ?? [];
-  const prefills = interaction.payload?.answer_metadata ?? {};
-  return Object.fromEntries(
-    fields.map((field) => [
-      field.name,
-      prefills[field.name] ??
-        field.default ??
-        (field.multi ? [] : field.type === 'boolean' ? false : undefined),
-    ]),
-  );
-}
-
-function validateFields(
-  fields: readonly PendingInteractionField[],
-  values: Readonly<Record<string, unknown>>,
-): Record<string, string> {
-  const errors: Record<string, string> = {};
-  for (const field of fields) {
-    const value = values[field.name];
-    if (field.multi && Array.isArray(value)) {
-      if (field.min_items !== undefined && value.length < field.min_items) {
-        errors[field.name] = t`Choose at least ${ph({ count: field.min_items })}.`;
-        continue;
-      }
-      if (field.max_items !== undefined && value.length > field.max_items) {
-        errors[field.name] = t`Choose no more than ${ph({ count: field.max_items })}.`;
-        continue;
-      }
-    }
-    if (
-      field.required &&
-      (value === undefined || value === '' || (Array.isArray(value) && value.length === 0))
-    ) {
-      errors[field.name] = t`This field is required.`;
-      continue;
-    }
-    if (typeof value === 'string') {
-      if (field.min_length !== undefined && value.length < field.min_length)
-        errors[field.name] = plural(field.min_length, {
-          one: 'Enter at least # character.',
-          other: 'Enter at least # characters.',
-        });
-      if (field.max_length !== undefined && value.length > field.max_length)
-        errors[field.name] = plural(field.max_length, {
-          one: 'Enter no more than # character.',
-          other: 'Enter no more than # characters.',
-        });
-      if ((field.type === 'number' || field.type === 'integer') && value !== '') {
-        const number = Number(value);
-        if (!Number.isFinite(number) || (field.type === 'integer' && !Number.isInteger(number)))
-          errors[field.name] =
-            field.type === 'integer' ? t`Enter a whole number.` : t`Enter a number.`;
-      }
-    }
-  }
-  return errors;
-}
-
-function normalizedSubmissionValues(
-  fields: readonly PendingInteractionField[],
-  values: Readonly<Record<string, unknown>>,
-): Record<string, unknown> {
-  return Object.fromEntries(
-    fields.map((field) => {
-      const value = values[field.name];
-      if ((field.type === 'number' || field.type === 'integer') && typeof value === 'string') {
-        return [field.name, value === '' ? undefined : Number(value)];
-      }
-      return [field.name, value];
-    }),
-  );
-}
-
-function fieldErrorsFromMessage(
-  message: string | undefined,
-  fields: readonly PendingInteractionField[],
-): Record<string, string> {
-  if (!message) return {};
-  const matched = fields.find(
-    (field) => message.includes(`'${field.name}'`) || message.includes(`"${field.name}"`),
-  );
-  return matched ? { [matched.name]: message } : {};
 }

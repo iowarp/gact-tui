@@ -27,6 +27,7 @@ export const vocab = {
  */
 export function welcomePlaceholder(agentName?: string): string {
   const name = agentName?.trim() || brand.name;
+  if (brand.workspace.placeholder) return brand.workspace.placeholder.replaceAll('{agent}', name);
   return t`Ask ${name} anything, or describe a task…`;
 }
 /** Upper-case the first letter — for a vocabulary noun used as a title/header. */

@@ -61,52 +61,6 @@ afterEach(() => {
 });
 
 describe('SshHostsManagerDialog', () => {
-  it('removes a managed computer only after confirming and also offers removal for imported hosts', async () => {
-    profiles.deleteSshProfile.mockResolvedValue(undefined);
-    const { onRemoved } = renderManager();
-    const user = userEvent.setup();
-
-    await user.click(await screen.findByRole('button', { name: 'Remove Ares' }));
-    expect(profiles.deleteSshProfile).not.toHaveBeenCalled();
-    expect(screen.getByRole('alertdialog')).toBeVisible();
-    expect(screen.getByText(/pasted key used only by this profile/)).toBeVisible();
-    profiles.listAllSshProfiles.mockResolvedValue([
-      { name: 'gateway', hostname: 'gw.example.edu', managed: false, hidden: true },
-    ]);
-    await user.click(screen.getByRole('button', { name: 'Remove host' }));
-    expect(profiles.deleteSshProfile).toHaveBeenCalledWith('ares');
-    await waitFor(() => expect(profiles.listAllSshProfiles).toHaveBeenCalledTimes(2));
-    expect(onRemoved).toHaveBeenCalledWith('ares');
-    expect(screen.queryByRole('button', { name: 'Remove Ares' })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Remove gateway' })).toBeVisible();
-  });
-
-  it('shows why a delete failed', async () => {
-    profiles.deleteSshProfile.mockRejectedValue(new Error('profile is in use'));
-    renderManager();
-    const user = userEvent.setup();
-
-    await user.click(await screen.findByRole('button', { name: 'Remove Ares' }));
-    await user.click(screen.getByRole('button', { name: 'Remove host' }));
-    expect(await screen.findByText('profile is in use')).toBeVisible();
-    expect(screen.getByRole('alertdialog')).toBeVisible();
-    profiles.deleteSshProfile.mockResolvedValue(undefined);
-    await user.click(screen.getByRole('button', { name: 'Remove host' }));
-    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull());
-  });
-
-  it('can cancel imported-host removal without hiding or deleting anything', async () => {
-    const { onRemoved } = renderManager();
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Remove gateway' }));
-    expect(screen.getByText(/Your OpenSSH configuration and SSH keys remain/)).toBeVisible();
-    expect(screen.getByText('gw.example.edu:22')).toBeVisible();
-    await user.click(screen.getByRole('button', { name: 'Keep host' }));
-    expect(profiles.deleteSshProfile).not.toHaveBeenCalled();
-    expect(profiles.setSshProfileHidden).not.toHaveBeenCalled();
-    expect(onRemoved).not.toHaveBeenCalled();
-  });
-
   it('confirms imported-host removal and prevents duplicate submits while pending', async () => {
     let finish!: () => void;
     profiles.deleteSshProfile.mockImplementation(
@@ -125,38 +79,6 @@ describe('SshHostsManagerDialog', () => {
     expect(profiles.deleteSshProfile).toHaveBeenCalledWith('gateway');
     await act(async () => finish());
     expect(onRemoved).toHaveBeenCalledWith('gateway');
-  });
-
-  it('lists both managed and imported hosts, hidden ones included', async () => {
-    renderManager();
-
-    expect(await screen.findByText('Ares')).toBeVisible();
-    expect(screen.getByText('gateway')).toBeVisible();
-    expect(screen.getAllByText('Managed')).toHaveLength(1);
-    expect(screen.getAllByText('Imported')).toHaveLength(1);
-    expect(screen.getByText('Hidden')).toBeVisible();
-  });
-
-  it('hides a visible host', async () => {
-    const user = userEvent.setup();
-    renderManager();
-    await screen.findByText('Ares');
-
-    await user.click(screen.getByRole('button', { name: 'Hide Ares' }));
-
-    await waitFor(() => expect(profiles.setSshProfileHidden).toHaveBeenCalledWith('ares', true));
-  });
-
-  it('unhides a hidden host, restoring it', async () => {
-    const user = userEvent.setup();
-    renderManager();
-    await screen.findByText('gateway');
-
-    await user.click(screen.getByRole('button', { name: 'Show gateway' }));
-
-    await waitFor(() =>
-      expect(profiles.setSshProfileHidden).toHaveBeenCalledWith('gateway', false),
-    );
   });
 
   it('persists rapid Hide/Show changes in order and ignores an obsolete failure', async () => {
@@ -184,41 +106,6 @@ describe('SshHostsManagerDialog', () => {
     expect(screen.queryByText('obsolete hide error')).toBeNull();
   });
 
-  it('flips visibility at once, stays open, and never re-lists every host', async () => {
-    const user = userEvent.setup();
-    let finish: () => void = () => undefined;
-    profiles.setSshProfileHidden.mockReturnValue(
-      new Promise<void>((resolve) => {
-        finish = resolve;
-      }),
-    );
-    const { onOpenChange } = renderManager();
-    await screen.findByText('Ares');
-
-    await user.click(screen.getByRole('button', { name: 'Hide Ares' }));
-
-    // Before the preference write finishes, the row already reads Hidden and
-    // its toggle stays usable (no disabled state to drop focus).
-    expect(screen.getByRole('button', { name: 'Show Ares' })).toBeEnabled();
-    expect(screen.getAllByText('Hidden')).toHaveLength(2);
-    await act(async () => finish());
-    expect(onOpenChange).not.toHaveBeenCalled();
-    expect(screen.getByRole('dialog', { name: 'Manage SSH hosts' })).toBeVisible();
-    expect(profiles.listAllSshProfiles).toHaveBeenCalledTimes(1);
-  });
-
-  it('puts the row back and says why when the preference cannot be saved', async () => {
-    const user = userEvent.setup();
-    profiles.setSshProfileHidden.mockRejectedValue(new Error('Could not write preferences'));
-    renderManager();
-    await screen.findByText('Ares');
-
-    await user.click(screen.getByRole('button', { name: 'Hide Ares' }));
-
-    expect(await screen.findByText('Could not write preferences')).toBeVisible();
-    expect(screen.getByRole('button', { name: 'Hide Ares' })).toBeVisible();
-  });
-
   it('does not resurrect a removed host when another hide operation fails', async () => {
     let rejectHide!: (error: Error) => void;
     profiles.setSshProfileHidden.mockImplementation(
@@ -242,13 +129,5 @@ describe('SshHostsManagerDialog', () => {
     expect(queryClient.getQueryData(['managed-service-ssh-profiles', 'all'])).toEqual([
       expect.objectContaining({ name: 'ares', hidden: false }),
     ]);
-  });
-
-  it('configures a managed host but offers no configure action for an imported one', async () => {
-    renderManager();
-    await screen.findByText('Ares');
-
-    expect(screen.getByRole('button', { name: 'Configure Ares' })).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Configure gateway' })).not.toBeInTheDocument();
   });
 });

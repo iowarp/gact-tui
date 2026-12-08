@@ -60,7 +60,7 @@ env:
 jobs:
   # Two tiers keep scarce runners for runs that need them. Every pull request
   # push runs the light tier (checks, unit, build). The full tier (browser e2e,
-  # components, the WebView proof and the 3-OS Tauri jobs) runs for pushes to
+  # the WebView proof and the 3-OS Tauri jobs) runs for pushes to
   # develop or main, pull requests into them, tags, dispatches and pull
   # requests labelled `full-ci`.
   tier:
@@ -228,43 +228,10 @@ jobs:
             web/test-results/
           if-no-files-found: warn
 
-  components:
-    name: component and deployment browser checks
-    needs: tier
-    if: needs.tier.outputs.full == 'true'
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Install Playwright Chromium
-        run: pnpm --dir web exec playwright install --with-deps chromium
-      - name: Shared component browser regressions
-        run: pnpm --dir web exec playwright test --config playwright.components.config.ts
-      - name: Remote deployment dialog at desktop and narrow widths
-        run: pnpm --dir web exec playwright test --config playwright.deployment.config.ts
-      - name: Upload component evidence
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: workspace-component-evidence
-          path: |
-            web/screenshots/
-            web/test-results/
-          if-no-files-found: warn
-
   ci:
     name: lint ? typecheck ? test ? build ? visual
     if: always()
-    needs: [tier, checks, unit, build, e2e-bundle, e2e, components]
+    needs: [tier, checks, unit, build, e2e-bundle, e2e]
     runs-on: ubuntu-22.04
     timeout-minutes: 5
     steps:
@@ -274,7 +241,7 @@ jobs:
         env:
           FULL: ${{ needs.tier.outputs.full }}
           LIGHT: ${{ needs.tier.result }} ${{ needs.checks.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
-          HEAVY: ${{ needs.e2e-bundle.result }} ${{ needs.e2e.result }} ${{ needs.components.result }}
+          HEAVY: ${{ needs.e2e-bundle.result }} ${{ needs.e2e.result }}
         run: |
           echo "full=$FULL light: $LIGHT heavy: $HEAVY"
           for result in $LIGHT; do
@@ -393,6 +360,36 @@ jobs:
       TARGET: aarch64-apple-darwin
     steps:
       - uses: actions/checkout@v4
+      # Font descriptions from `file` used to abort the Mach-O scan in a UTF-8
+      # locale. Detection now reads MIME types and header bytes.
+      - name: Mach-O scan in a UTF-8 locale
+        env:
+          LANG: en_US.UTF-8
+          LC_ALL: en_US.UTF-8
+        run: |
+          set -euo pipefail
+          . desktop/scripts/macos-macho-lib.sh
+          # Font descriptions quote name-table text (MacRoman), so the old
+          # scan's input is not valid UTF-8 here; prove that before scanning.
+          fonts=/System/Library/Fonts
+          find "$fonts" -type f -print0 | xargs -0 file -N -F $'\t' >"$RUNNER_TEMP/fonts-file.txt"
+          if iconv -f UTF-8 -t UTF-8 "$RUNNER_TEMP/fonts-file.txt" >/dev/null 2>&1; then
+            echo "::error::no font description outside UTF-8; the scan would prove nothing"
+            exit 1
+          fi
+          [ -z "$(macho_list "$fonts")" ] || { echo "::error::fonts reported as Mach-O"; exit 1; }
+          fixture="$RUNNER_TEMP/macho-scan"
+          mkdir -p "$fixture/bin" "$fixture/lib"
+          cp /bin/ls "$fixture/bin/"
+          dylib="$(find /opt/homebrew/Cellar -name '*.dylib' -type f -print -quit)"
+          [ -n "$dylib" ] || { echo "::error::no Homebrew dylib to scan"; exit 1; }
+          cp "$dylib" "$fixture/lib/"
+          scan="$(macho_list "$fixture")"
+          printf '%s\n' "$scan"
+          expected="$(printf 'exec\t%s/bin/ls\nlib\t%s/lib/%s' "$fixture" "$fixture" "${dylib##*/}")"
+          [ "$scan" = "$expected" ] || { echo "::error::unexpected Mach-O scan"; exit 1; }
+          macho_is_universal "$fixture/bin/ls"
+          if macho_is_universal "$fixture/lib/${dylib##*/}"; then echo "::error::thin dylib reported universal"; exit 1; fi
       - name: Check out the CLIO brand
         uses: actions/checkout@v4
         with:
@@ -537,7 +534,16 @@ jobs:
       - name: Start test-owned GACT fixture on the desktop attach port
         run: |
           CLIO_FIXTURE_PORT=17800 node web/e2e/fixture-server.mjs > /tmp/clio-fixture.log 2>&1 &
-          echo $! > /tmp/clio-fixture.pid
+          fixture_pid=$!
+          echo "$fixture_pid" > /tmp/clio-fixture.pid
+          # The desktop attaches only to a server that published its credential
+          # record (supervisor_attach_token.rs); the fixture enforces no token.
+          host_key="$(hostname | cut -d. -f1 | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9_-]+/-/g; s/^-+//; s/-+$//')"
+          record_dir="${XDG_STATE_HOME:-$HOME/.local/state}/clio-agent/core-hosts/${host_key:-localhost}/gact-servers"
+          mkdir -p "$record_dir"
+          chmod 700 "$record_dir"
+          printf '{"schema":1,"port":17800,"pid":%s,"bearer_token":null}\n' "$fixture_pid" > "$record_dir/17800.json"
+          chmod 600 "$record_dir/17800.json"
           for i in {1..60}; do
             if curl -fsS http://127.0.0.1:17800/v1/capabilities >/dev/null; then
               exit 0

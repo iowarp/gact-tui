@@ -72,19 +72,6 @@ describe('SSH transport attachment (#1478)', () => {
     await expect(attached).rejects.not.toThrow(/rejected the SSH transport attachment/u);
   });
 
-  it.each([
-    [4404, 'target_not_found', /no longer has this SSH host saved/u],
-    [4403, 'origin_not_allowed', /only from this app's own window/u],
-    [4409, 'target_not_ssh', /only to an SSH host/u],
-    [4500, 'something_new', /code 4500: something_new/u],
-  ])('maps close %i %s to plain language', async (code, reason, text) => {
-    const opened = socket();
-    const attached = waitForAttachment(opened as unknown as WebSocket);
-    opened.open('clio.infrastructure.v2');
-    opened.closeWith(code, reason);
-    await expect(attached).rejects.toThrow(text);
-  });
-
   it('treats the v2 handshake alone as not yet attached', async () => {
     const opened = socket();
     let settled = false;

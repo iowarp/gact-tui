@@ -6,9 +6,10 @@ import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
-import { replyFailureCode, replyFailureReason } from './reply-failure';
+import { replyEnding } from './reply-ending';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
+import type { TurnEnd } from './conversation-activity-lane';
 import { VariantRunsForMessage } from './variant-runs-for-message';
 import { subagentsForTool } from './subagent-tool-link';
 import type { ConversationMessageRowProps } from './conversation-types';
@@ -35,6 +36,7 @@ import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { canGroupUserMessages, feedbackMessage } from './conversation-user-group';
 import { ParentDelegationMessage } from './parent-delegation-message';
 import { isParentDelegation } from './parent-delegation';
+import { compactionRecord } from './conversation-turn-model';
 import { ConversationSummonedWork } from './conversation-summoned-work';
 import { SessionOwnFlowRun } from './session-own-flow-run';
 import { DiffusionCanvas } from './diffusion-canvas';
@@ -78,43 +80,16 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     message.id,
     useCallback(() => onDisplayModeChange('full'), [onDisplayModeChange]),
   );
-  const emptyResponseErrorCode =
-    typeof message.error_info?.error === 'string' ? message.error_info.error : undefined;
-  const emptyResponseErrorMessage =
-    typeof message.error_info?.message === 'string' ? message.error_info.message : undefined;
-  // The service stopping cancels a turn too (`reason: server_shutdown`); that is an
-  // interruption the person did not ask for, so it is said, not shown as their cancel.
-  const errorDetails = message.error_info?.details;
-  const stoppedByService =
-    emptyResponseErrorCode === 'cancelled' &&
-    typeof errorDetails === 'object' &&
-    errorDetails !== null &&
-    (errorDetails as Record<string, unknown>).reason === 'server_shutdown';
-  const interruptedByService =
-    stoppedByService || emptyResponseErrorCode === 'server_restart_interrupted';
-  const interruptionReason = stoppedByService
-    ? t`The agent service stopped before this reply finished. Your request was kept.`
-    : emptyResponseErrorMessage;
-  const emptyResponseWasClientCancelled =
-    !stoppedByService &&
-    (emptyResponseErrorCode === 'cancelled' ||
-      emptyResponseErrorMessage?.trim().toLowerCase() === 'turn cancelled by client');
-  // An interruption by the service says so; any other failure says why it failed.
-  const failureReason = interruptedByService
-    ? interruptionReason
-    : replyFailureReason(replyFailureCode(message.error_info), emptyResponseErrorMessage);
+  const {
+    errorCode: emptyResponseErrorCode,
+    errorMessage: emptyResponseErrorMessage,
+    cancelledByPerson: emptyResponseWasClientCancelled,
+    interruptedByService,
+    failureReason,
+    retryable: canRetry,
+  } = replyEnding(message, resumedBy);
   const signInProvider = turnSignInProvider(message.error_info);
   const modelExhausted = turnModelExhausted(message.error_info);
-  // A reply the service failed as recoverable (a timed-out model call: error_info
-  // recoverable, recovery "retry") can be retried even when it streamed something
-  // first; only the person's own cancellation is not offered again, and a reply the
-  // restart already resumed is not retried, which would ask again (CC-O1).
-  const canRetry =
-    message.role === 'assistant' &&
-    !resumedBy &&
-    (message.blocks.length === 0 ||
-      message.blocks.some((block) => block.type === 'error' && block.recoverable) ||
-      (message.error_info?.recoverable === true && !emptyResponseWasClientCancelled));
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
   const onRetryMessage = entities.onRetryMessage;
   const retryReply = canRetry && onRetryMessage ? () => void onRetryMessage(message.id) : undefined;
@@ -170,11 +145,24 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const answerStarted = visibleResidualBlocks.some(
     (block) => block.type === 'text' && block.text.trim().length > 0,
   );
-  // A settled run folds into its counted row once the agent moves past it.
+  // While the turn runs, its calls stay as rows; they fold into counted rows once it ends.
   const turnLive =
     active ||
     (liveActivityId !== undefined &&
       turn.iterations.some((iteration) => iteration.id === liveActivityId));
+  // A turn that ended without finishing marks its last run so, never as done.
+  const turnEnd: TurnEnd | undefined =
+    message.role !== 'assistant' || turnLive
+      ? undefined
+      : emptyResponseWasClientCancelled
+        ? 'stopped'
+        : interruptedByService
+          ? 'interrupted'
+          : emptyResponseErrorCode ||
+              emptyResponseErrorMessage ||
+              message.blocks.some((block) => block.type === 'error')
+            ? 'failed'
+            : undefined;
   const executionMode = specialMessageExecutionMode(message);
   const messageAttentionIndex = useMessageAttentionIndex(entities.attentionData, message);
 
@@ -431,6 +419,23 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                                   .slice(segmentIndex + 1)
                                   .some((later) => later.kind !== 'feedback')
                               }
+                              turnRunning={
+                                // A compaction is a boundary: the calls before it are a
+                                // finished lane and fold, even while the turn works on.
+                                turnLive &&
+                                !segments
+                                  .slice(segmentIndex + 1)
+                                  .some(
+                                    (later) =>
+                                      later.kind === 'block' && compactionRecord(later.block),
+                                  )
+                              }
+                              turnEnd={
+                                segmentIndex ===
+                                segments.findLastIndex((later) => later.kind === 'iterations')
+                                  ? turnEnd
+                                  : undefined
+                              }
                               answerStarted={answerStarted}
                               artifacts={entities.artifacts}
                               interactions={entities.interactions}
@@ -505,6 +510,20 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   )}
                   data-slot="user-message-actions"
                 >
+                  <div
+                    className={cn(
+                      'flex items-center gap-3',
+                      // Time and actions show on hover; opacity, not visibility, keeps them focusable.
+                      // They come first: hidden, they still take their width, and after the
+                      // mode tag they pushed it off the bubble's edge (live 2026-11-18).
+                      'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
+                    )}
+                  >
+                    <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
+                      {formatClockTime(message.created_at)}
+                    </time>
+                    {actions}
+                  </div>
                   {pendingSteer ? (
                     <>
                       {/* runs-attention: Queued is an empty ring and the word. */}
@@ -546,18 +565,6 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       role="img"
                     />
                   ) : null}
-                  <div
-                    className={cn(
-                      'flex items-center gap-3',
-                      // Time and actions show on hover; opacity, not visibility, keeps them focusable.
-                      'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
-                    )}
-                  >
-                    <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
-                      {formatClockTime(message.created_at)}
-                    </time>
-                    {actions}
-                  </div>
                 </div>
               ) : null}
             </div>

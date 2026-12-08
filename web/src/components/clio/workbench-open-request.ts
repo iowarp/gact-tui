@@ -6,6 +6,8 @@ import type {
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
+import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
+import { planTabId } from '@/lib/plan-tab';
 import { workspaceFilePath } from '@/lib/workspace-file-path';
 import { useLiveStore } from '@/store/live-store';
 import { resourceDisplayName } from './host-folder';
@@ -45,6 +47,12 @@ export type ClioWorkbenchOpenRequest =
   | { kind: 'subagent'; subagent: SubagentRun }
   /** A flow run (a workflow, a council, ...) recorded under the task `handle`. */
   | { kind: 'flow'; handle: string; label?: string }
+  /** A conversation's plan document and todos, read only. */
+  | { kind: 'plan'; sessionId?: string }
+  /** A run's record (log, questions, job, conversation), by its task `handle`. */
+  | { kind: 'run'; handle: string; label?: string; sessionId?: string }
+  /** The Runs tab: every task the system ran; `run` shows that one's record in it. */
+  | { kind: 'runs'; run?: string; sessionId?: string }
   | { kind: 'resources'; section?: Exclude<CanvasResourceKind, 'session'> }
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
@@ -60,6 +68,8 @@ export type ClioWorkbenchOpenRequest =
       /** Opened from a New page tab's address: that tab becomes the page. */
       fromNewPage?: boolean;
     }
+  /** A link or file on its way to the shared browser; its page replaces this tab. */
+  | { kind: 'browser-opening'; opening: OpeningBrowserPageDetail }
   /** One tool call's Activity detail, in the session that made it. */
   | { kind: 'tool-call'; callId: string; sessionId?: string; label: string }
   /** Ctrl K's results for a query, as a tab (Ctrl Enter on mixed results). */
@@ -78,7 +88,7 @@ export type ClioWorkbenchOpenRequest =
 /** The requests whose tab depends only on the request and the conversation. */
 export type TabOpenRequest = Exclude<
   ClioWorkbenchOpenRequest,
-  { kind: 'subagent' | 'resources' | 'session' | 'science-log' }
+  { kind: 'subagent' | 'resources' | 'session' | 'science-log' | 'runs' }
 >;
 
 /** The tab an open request makes, for the current conversation and workspace. */
@@ -158,6 +168,25 @@ export function tabForOpenRequest(
         sessionId,
         workspaceId,
       };
+    case 'plan': {
+      const owner = request.sessionId ?? sessionId;
+      return {
+        id: planTabId(owner),
+        kind: 'plan',
+        label: t`Plan`,
+        sessionId: owner,
+        workspaceId,
+      };
+    }
+    case 'run':
+      return {
+        id: `run:${request.handle}`,
+        kind: 'run',
+        label: request.label ?? t`Run`,
+        handle: request.handle,
+        sessionId: request.sessionId ?? sessionId,
+        workspaceId,
+      };
     case 'terminal':
       return {
         id: `terminal:${sessionId}`,
@@ -174,6 +203,15 @@ export function tabForOpenRequest(
         label: request.label || t`Browser`,
         pageId: request.pageId,
         sessionId: request.sessionId ?? sessionId,
+        workspaceId,
+      };
+    case 'browser-opening':
+      return {
+        id: browserOpeningTabId(request.opening.sessionId),
+        kind: 'browser-opening',
+        label: browserOpeningLabel(request.opening),
+        opening: request.opening,
+        sessionId: request.opening.sessionId,
         workspaceId,
       };
     case 'search':
@@ -215,4 +253,19 @@ export function variantTryTab(
     sessionId: request.sessionId ?? sessionId,
     workspaceId,
   };
+}
+
+/** One opening tab per conversation: a newer open takes its place. */
+export function browserOpeningTabId(sessionId: string): string {
+  return `browser-opening:${sessionId}`;
+}
+
+/** A link's host, or the opening file's name. */
+function browserOpeningLabel(opening: OpeningBrowserPageDetail): string {
+  if (opening.file) return opening.file.label;
+  try {
+    return new URL(opening.url).host || opening.url;
+  } catch {
+    return opening.url;
+  }
 }

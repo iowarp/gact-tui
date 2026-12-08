@@ -4,7 +4,6 @@ import {
   deploymentDevices,
   devicesLabel,
   formatDevices,
-  gpuLabel,
   gpusForParameter,
   instanceNameProblem,
   parseDevices,
@@ -67,11 +66,6 @@ describe('GPU device values', () => {
     expect(parseDevices('3, 1,1,x')).toEqual([1, 3]);
     expect(parseDevices('')).toEqual([]);
     expect(formatDevices([3, 1])).toBe('1,3');
-  });
-
-  it('labels a GPU with its index, model and memory', () => {
-    expect(gpuLabel(a100(1))).toBe('GPU 1, A100-SXM4-40GB, 40 GB');
-    expect(gpuLabel({ ...a100(0), memory_total_mib: undefined })).toBe('GPU 0, A100-SXM4-40GB');
   });
 
   it('offers a CUDA parameter only the NVIDIA GPUs', () => {

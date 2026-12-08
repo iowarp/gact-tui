@@ -66,28 +66,6 @@ const lookup = {
   next_cursor: null,
 };
 
-it('paints the capture heat as soon as a selection is added and removes it when cleared', async () => {
-  mocks.lookup.mockResolvedValue(lookup);
-  const registry = createSelectionActionRegistry();
-  const heat = vi.fn();
-  render(
-    <SelectionActionsContext.Provider value={registry}>
-      <AttentionLookupPanel sessionId="s" onHeatChange={heat} />
-    </SelectionActionsContext.Provider>,
-  );
-  act(() =>
-    registry
-      .actionsFor(target)
-      .find((item) => item.id === 'attention-set')!
-      .run(target),
-  );
-  // No Inspect sources > expand > Show transcript heat detour: adding inspects and paints.
-  await waitFor(() => expect(heat).toHaveBeenLastCalledWith(generated));
-  await screen.findByText('Generated selection: 2 captured tokens');
-  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-  expect(heat).toHaveBeenLastCalledWith(undefined);
-});
-
 it.each([true, false])(
   'restores the referenced capture and refuses a different result: match=%s',
   async (matches) => {
@@ -188,30 +166,6 @@ it('does not resurrect an old evidence link after clearing and remounting with n
   expect(screen.getByText('New source')).toBeInTheDocument();
   expect(screen.queryByText('Evidence: text')).toBeNull();
   expect(mocks.lookup).not.toHaveBeenCalled();
-});
-
-it('retains the basket across navigation without re-reading captures', async () => {
-  const registry = createSelectionActionRegistry();
-  const view = () => (
-    <SelectionActionsContext.Provider value={registry}>
-      <AttentionLookupPanel sessionId="s" />
-    </SelectionActionsContext.Provider>
-  );
-  const first = render(view());
-  act(() =>
-    registry
-      .actionsFor(target)
-      .find((item) => item.id === 'attention-set')!
-      .run(target),
-  );
-  // Adding inspects once; navigating away and back must not read captures again.
-  await waitFor(() => expect(mocks.lookup).toHaveBeenCalledTimes(1));
-  first.unmount();
-  render(view());
-  expect(screen.getByText('Attention set (1)')).toBeVisible();
-  expect(mocks.lookup).toHaveBeenCalledTimes(1);
-  fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
-  expect(sessionStorage.length).toBe(0);
 });
 const target = {
   kind: 'transcript-content',

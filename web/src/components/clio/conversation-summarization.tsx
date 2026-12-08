@@ -3,6 +3,7 @@ import { MessagesSquareIcon, PackageIcon, ScrollTextIcon, TriangleAlertIcon } fr
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { transcriptMessagePreviews } from '@/lib/transcript-message-preview';
 import { ActivityBody, ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
+import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { humanizeProtocolValue } from './presentation-labels';
 import { GoalNotice } from './goal-notice';
@@ -26,7 +27,8 @@ function compactionTriggerHint(trigger: CompactionTrigger | undefined) {
  * The record of a compaction, where it happened: a divider across the
  * transcript, "Compacted here, 61 messages summarized", with a chevron that
  * always shows it opens. Open, it reads as what the agent works from now: its
- * system prompt, the summary (open) and the turns it kept verbatim. Parts the
+ * system prompt, the summary (open, its first lines, with Show more opening
+ * the whole summary in a window) and the turns it kept verbatim. Parts the
  * record does not carry say so instead of opening. Who started it is its hover
  * name.
  */
@@ -133,7 +135,7 @@ function CompactionRecord({ block }: { block: SummarizationBlock }) {
       <CompactionSection
         id={`${block.id}:system`}
         icon={<ScrollTextIcon aria-hidden="true" />}
-        name="System prompt"
+        name={t`System prompt`}
         absent={t`Not recorded`}
         absentTitle={t`The agent had not recorded its system prompt when this compaction ran`}
       >
@@ -147,17 +149,20 @@ function CompactionRecord({ block }: { block: SummarizationBlock }) {
         id={`${block.id}:summary`}
         icon={<PackageIcon aria-hidden="true" />}
         initiallyOpen
-        name="Summary"
+        name={t`Summary`}
         framed={false}
       >
         <div className="min-w-0 break-words text-sm" data-slot="compaction-summary">
-          <GroundedMessageResponse>{block.text}</GroundedMessageResponse>
+          {/* Its first lines; Show more opens the whole summary in a window on top. */}
+          <BoundedResult lines={8} title={t`Compaction summary`}>
+            <GroundedMessageResponse>{block.text}</GroundedMessageResponse>
+          </BoundedResult>
         </div>
       </CompactionSection>
       <CompactionSection
         id={`${block.id}:kept`}
         icon={<MessagesSquareIcon aria-hidden="true" />}
-        name="Recent turns kept verbatim"
+        name={t`Recent turns kept verbatim`}
         meta={keptIds.length ? countLabel(keptIds.length) : undefined}
         absent={keptSent ? t({ message: 'None', context: 'nothing kept' }) : t`Not recorded`}
         absentTitle={
@@ -203,7 +208,7 @@ function CompactionSection({
         disclosure={
           <ActivityDisclosure
             disabled={!available}
-            label={`${open ? 'Collapse' : 'Expand'} ${name}`}
+            label={open ? t`Collapse ${name}` : t`Expand ${name}`}
             open={available && open}
             onClick={() => setOpen(!open)}
           />

@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,15 @@ import { ClioToolInvocation } from './tool-invocation';
 const { page } = vi.hoisted(() => ({ page: vi.fn() }));
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({ toolPresentationContent: page }),
+}));
+vi.mock('@/providers/connection-provider', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/providers/connection-provider')>()),
+  useConnectionSettings: () => ({ settings: { endpoint: 'http://127.0.0.1:8790' } }),
+}));
+// Job cards poll the service for task state; paging needs none.
+vi.mock('@/hooks/use-job-snapshots', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/use-job-snapshots')>()),
+  useToolJobs: () => [],
 }));
 afterEach(cleanup);
 beforeEach(() => {
@@ -23,108 +33,7 @@ beforeEach(() => {
 
 function view(resultSha256?: string) {
   return render(
-    <ClioToolInvocation
-      tool={{
-        id: 'call',
-        session_id: 'session',
-        name: 'arbitrary',
-        state: 'succeeded',
-        presentation: {
-          summary: '',
-          blocks: [
-            {
-              id: 'body',
-              type: 'text',
-              text: 'first ',
-              content_ref: {
-                session_id: 'session',
-                call_id: 'call',
-                block_id: 'body',
-                cursor: 6,
-                total_chars: 17,
-                result_sha256: resultSha256,
-              },
-            },
-          ],
-        },
-      }}
-    />,
-  );
-}
-
-describe('full presentation viewer paging', () => {
-  it('exposes the loaded widget schema in details and retrieves the complete recorded content', async () => {
-    page.mockResolvedValueOnce({
-      text: 'the complete image schema',
-      cursor: 6,
-      next_cursor: null,
-      total_chars: 31,
-    });
-    const { container } = render(
-      <ClioToolInvocation
-        tool={{
-          id: 'catalog-call',
-          session_id: 'session',
-          name: 'load_skill',
-          state: 'succeeded',
-          title: 'Load skill',
-          input: {
-            skill_id: 'a2ui-catalog-clio-workspace',
-            file: 'catalog.json#/components/Image',
-          },
-          output: {
-            skill_id: 'a2ui-catalog-clio-workspace',
-            file: 'catalog.json#/components/Image',
-            lines: 40,
-          },
-          presentation: {
-            subject: 'skill',
-            summary: '',
-            blocks: [
-              { id: 'skill', type: 'text', text: 'a2ui-catalog-clio-workspace' },
-              {
-                id: 'content',
-                type: 'text',
-                text: 'first ',
-                content_ref: {
-                  session_id: 'session',
-                  call_id: 'catalog-call',
-                  block_id: 'content',
-                  cursor: 6,
-                  total_chars: 31,
-                },
-              },
-            ],
-          },
-        }}
-      />,
-    );
-    expect(container.querySelector('[data-slot="tool-human-result"]')).toBeNull();
-    expect(page).not.toHaveBeenCalled();
-    await userEvent.click(
-      screen.getByRole('button', { name: 'Technical details for Inspect widget catalog' }),
-    );
-    const loaded = screen.getByRole('region', { name: 'Loaded widget catalog' });
-    expect(loaded).toHaveTextContent('first');
-    await userEvent.click(within(loaded).getByRole('button', { name: 'Load complete content' }));
-    await waitFor(() => expect(loaded).toHaveTextContent('the complete image schema'));
-    expect(page).toHaveBeenCalledWith(
-      'session',
-      'catalog-call',
-      'content',
-      6,
-      expect.any(AbortSignal),
-      undefined,
-    );
-  });
-  it('keeps file metadata and paged Markdown in one surface and one expansion', async () => {
-    page.mockResolvedValueOnce({
-      text: 'complete body',
-      cursor: 6,
-      next_cursor: null,
-      total_chars: 19,
-    });
-    const { container } = render(
+    <QueryClientProvider client={new QueryClient()}>
       <ClioToolInvocation
         tool={{
           id: 'call',
@@ -132,107 +41,30 @@ describe('full presentation viewer paging', () => {
           name: 'arbitrary',
           state: 'succeeded',
           presentation: {
-            subject: 'file-link',
-            summary: '19 bytes',
+            summary: '',
             blocks: [
               {
-                id: 'file-link',
-                type: 'link',
-                target: 'file',
-                uri: 'D:/workspace/example.md',
-                label: 'example.md',
-              },
-              { id: 'metadata', type: 'text', text: 'Name: Readable document' },
-              {
                 id: 'body',
-                type: 'markdown',
+                type: 'text',
                 text: 'first ',
                 content_ref: {
                   session_id: 'session',
                   call_id: 'call',
                   block_id: 'body',
                   cursor: 6,
-                  total_chars: 19,
+                  total_chars: 17,
+                  result_sha256: resultSha256,
                 },
               },
             ],
           },
         }}
-      />,
-    );
-    expect(container.querySelectorAll('[data-slot="tool-result-panel"]')).toHaveLength(1);
-    expect(screen.getAllByRole('button', { name: 'Show more' })).toHaveLength(1);
-    expect(page).not.toHaveBeenCalled();
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show more' }));
-    const dialog = screen.getByRole('dialog');
-    expect(within(dialog).getByText('Name: Readable document')).toBeVisible();
-    expect(await within(dialog).findByText('first complete body')).toBeVisible();
-    expect(page).toHaveBeenCalledWith(
-      'session',
-      'call',
-      'body',
-      6,
-      expect.any(AbortSignal),
-      undefined,
-    );
-  });
-  it('retains skill metadata when the full instructions need paging', async () => {
-    page.mockResolvedValueOnce({
-      text: 'complete procedure',
-      cursor: 6,
-      next_cursor: null,
-      total_chars: 24,
-    });
-    render(
-      <ClioToolInvocation
-        tool={{
-          id: 'call',
-          session_id: 'session',
-          name: 'load_skill',
-          state: 'succeeded',
-          presentation: {
-            action: 'Load skill',
-            subject: 'skill-purpose',
-            summary: 'Main procedure',
-            blocks: [
-              { id: 'skill-purpose', type: 'text', text: 'Find scientific data' },
-              {
-                id: 'skill-description',
-                type: 'text',
-                label: 'When to use',
-                text: 'Use for scientific observation queries.',
-              },
-              { id: 'skill-identity', type: 'text', label: 'Skill', text: 'work-with-ndp' },
-              {
-                id: 'content',
-                type: 'markdown',
-                text: 'first ',
-                content_ref: {
-                  session_id: 'session',
-                  call_id: 'call',
-                  block_id: 'content',
-                  cursor: 6,
-                  total_chars: 24,
-                },
-              },
-            ],
-          },
-        }}
-      />,
-    );
-    await userEvent.setup().click(screen.getByRole('button', { name: 'Show more' }));
-    const dialog = screen.getByRole('dialog');
-    expect(dialog).toHaveTextContent('When to use: Use for scientific observation queries.');
-    expect(await within(dialog).findByText('first complete procedure')).toBeVisible();
-    expect(page).toHaveBeenCalledWith(
-      'session',
-      'call',
-      'content',
-      6,
-      expect.any(AbortSignal),
-      undefined,
-    );
-  });
+      />
+    </QueryClientProvider>,
+  );
+}
+
+describe('full presentation viewer paging', () => {
   it('one user action fetches contiguous pages and renders the complete result outside the transcript', async () => {
     page
       .mockResolvedValueOnce({ text: 'second ', cursor: 6, next_cursor: 13, total_chars: 17 })

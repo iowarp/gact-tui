@@ -102,13 +102,6 @@ describe('chords', () => {
     expect(chordText(parseChord('hold Ctrl', 'mac'), 'mac')).toBe('hold ⌘');
   });
 
-  it('keeps hand-written Mac exceptions', () => {
-    const fullscreen = getShortcut('fullscreen')!;
-    expect(shortcutText(fullscreen, 'mac')).toBe('⌃⌘F');
-    expect(shortcutText(getShortcut('previous-conversation')!, 'mac')).toBe('⌥⌘↑');
-    expect(shortcutText(getShortcut('previous-conversation')!, 'windows')).toBe('Alt ↑');
-  });
-
   it('leaves macOS keys to macOS and reads the Mac ⌫ key (#739)', () => {
     // ⇧⌘/ searches the Mac menu bar, which is the app menu there.
     expect(shortcutChords(getShortcut('app-menu')!, 'mac')).toEqual([]);

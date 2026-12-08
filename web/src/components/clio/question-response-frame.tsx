@@ -6,7 +6,7 @@ import { CloseIcon } from '@/lib/icon-vocabulary';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { respondFromControl } from './interaction-control';
 import { QuestionCard, QuestionFooter, type QuestionCardProps } from './interaction-frame-header';
-import { canDismissQuestion } from './question-card-model';
+import { canDismissQuestion, declinesElicitation } from './question-card-model';
 import { PendingA2UIResponse } from './pending-a2ui-response';
 import { IconButton } from './primitives/icon-button';
 import { ResponseViewportContext } from './response-viewport-context';
@@ -36,6 +36,7 @@ export function QuestionResponseFrame({
   composerOnly,
   pager,
   hints,
+  formDeclines,
   card,
 }: {
   children: ReactNode;
@@ -59,6 +60,11 @@ export function QuestionResponseFrame({
   pager?: AskPager;
   /** Footer hints before the composer and dismiss hints. */
   hints?: ReactNode;
+  /**
+   * The form has its own Decline (a link's Decline), so the footer does not offer
+   * Dismiss or Decline as well; the header's close still dismisses.
+   */
+  formDeclines?: boolean;
   /** Frame attributes for a card shown outside the tray (the transcript's inline question). */
   card?: QuestionFrameCard;
 }) {
@@ -84,6 +90,16 @@ export function QuestionResponseFrame({
   const dismiss = canDismissQuestion(interaction)
     ? () => respondFromControl(onResponse(interaction, { action: 'cancel' }))
     : undefined;
+  const decline =
+    !dismiss && declinesElicitation(interaction)
+      ? () =>
+          respondFromControl(
+            onResponse(interaction, {
+              action: 'answer',
+              metadata: { elicitation_action: 'decline' },
+            }),
+          )
+      : undefined;
   return (
     <QuestionCard
       {...card}
@@ -118,7 +134,8 @@ export function QuestionResponseFrame({
         composerOnly={composerOnly}
         disabled={disabled}
         interaction={interaction}
-        onDismiss={dismiss}
+        onDismiss={formDeclines ? undefined : dismiss}
+        onDecline={formDeclines ? undefined : decline}
       >
         {hints}
       </QuestionFooter>

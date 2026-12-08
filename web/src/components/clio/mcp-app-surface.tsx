@@ -45,6 +45,7 @@ import {
   McpAppLooks,
   registerViewSnapshot,
   snapshotAnswer,
+  VIEW_CONTENT_HEIGHT_METHOD,
   VIEW_SNAPSHOT_METHOD,
   type TakeSnapshot,
 } from './mcp-app-look';
@@ -55,7 +56,12 @@ import {
 } from './comments/mcp-app-comments';
 import { ClioStatus } from './status';
 import { McpAppBlankNotice, McpAppFrameMenu, McpAppPaintStatus } from './mcp-app-frame-menu';
-import { watchFirstPaint, type PaintVerdict } from './mcp-app-first-paint';
+import {
+  reportedStopped,
+  reportedUndrawn,
+  watchFirstPaint,
+  type PaintVerdict,
+} from './mcp-app-first-paint';
 import { t } from '@lingui/core/macro';
 import { formatClockTime } from '@/lib/locale-format';
 
@@ -78,6 +84,8 @@ export interface McpAppSurfaceProps extends BridgeHooks {
   actions?: ReactNode;
   /** The view asked for another mode and the host granted it (MA2). */
   onDisplayModeChange?: (mode: McpAppViewDisplayMode) => void;
+  /** True when the host keeps the current mode against the view's request (the person's placement wins). */
+  declinesDisplayMode?: (mode: McpAppViewDisplayMode) => boolean;
   /**
    * The descriptor reports a mode this placement does not hold (a reload, another
    * window). Return true when the frame belongs elsewhere and must not mount here.
@@ -171,6 +179,10 @@ const McpAppSurfaceInstance = forwardRef<
   const [ended, setEnded] = useState(false);
   const [ready, setReady] = useState(false);
   const [paint, setPaint] = useState<PaintVerdict>('pending');
+  // What the view itself last said it shows nothing for (FP-D9): its own word outranks a look.
+  const [undrawn, setUndrawn] = useState<string | null>(null);
+  // What the view last said about its service stopping, even over a kept last picture.
+  const [stopped, setStopped] = useState<string | null>(null);
   const [requestedHeight, setRequestedHeight] = useState(props.height ?? 420);
   const [viewportHeight, setViewportHeight] = useState(() => window.innerHeight);
   const channel = useRef<ViewChannel>(newChannel());
@@ -374,6 +386,8 @@ const McpAppSurfaceInstance = forwardRef<
       if (message.method === 'ui/notifications/initialized') {
         initialized = true;
         setReady(true);
+        setUndrawn(null);
+        setStopped(null);
         post({
           jsonrpc: '2.0',
           method: 'ui/notifications/tool-input',
@@ -398,6 +412,16 @@ const McpAppSurfaceInstance = forwardRef<
         if (typeof height === 'number' && Number.isFinite(height)) {
           setRequestedHeight(Math.round(height));
         }
+        // A view that resizes itself has often just drawn its first frame.
+        firstPaint?.recheck();
+        return;
+      }
+      if (message.method === VIEW_CONTENT_HEIGHT_METHOD) {
+        // CLIO's sandbox saw the view's content outgrow its frame (#70): grow, never cut.
+        const height = message.params?.height;
+        if (typeof height === 'number' && Number.isFinite(height)) {
+          setRequestedHeight((current) => Math.max(current, Math.ceil(height)));
+        }
         return;
       }
       if (message.method === 'notifications/message') return;
@@ -407,7 +431,10 @@ const McpAppSurfaceInstance = forwardRef<
         return;
       }
       if (message.method === 'ui/request-display-mode') {
-        const mode = resolveDisplayMode(message.params?.mode, placement, appCapabilities);
+        let mode = resolveDisplayMode(message.params?.mode, placement, appCapabilities);
+        if (mode !== displayModeFor(placement) && latest.current.declinesDisplayMode?.(mode)) {
+          mode = displayModeFor(placement);
+        }
         post({ jsonrpc: '2.0', id: message.id, result: { mode } });
         // The answer reaches this frame before the move unmounts it.
         if (mode !== displayModeFor(placement)) {
@@ -418,6 +445,8 @@ const McpAppSurfaceInstance = forwardRef<
       void bridgeRequest(latest.current.repository, identity, message, {
         onModelContext: (context) => {
           contextRef.current = context;
+          setUndrawn(reportedUndrawn(context));
+          setStopped(reportedStopped(context));
           // A view that reports a new state may have drawn since it read blank (FP-D9).
           firstPaint?.recheck();
           latest.current.onModelContext?.(context);
@@ -505,7 +534,7 @@ const McpAppSurfaceInstance = forwardRef<
         ) : descriptor?.service_refusal ? (
           <ClioStatus label={t`Service unavailable`} value="unavailable" />
         ) : (
-          <McpAppPaintStatus paint={paint} ready={ready} />
+          <McpAppPaintStatus paint={paint} ready={ready} stopped={stopped} undrawn={undrawn} />
         )}
         {comments ? (
           <McpAppCommentsIcon disabledReason={ready ? undefined : t`The view is still loading.`} />
@@ -537,7 +566,10 @@ const McpAppSurfaceInstance = forwardRef<
                 {descriptor.service_refusal.message}
               </p>
             ) : null}
-            {ready && paint === 'blank' ? <McpAppBlankNotice onReload={props.onReload} /> : null}
+            {/* A view that says it shows nothing explains why in its own page. */}
+            {ready && paint === 'blank' && undrawn === null && stopped === null ? (
+              <McpAppBlankNotice onReload={props.onReload} />
+            ) : null}
             <iframe
               className={cn(
                 'block w-full border-0 bg-background',

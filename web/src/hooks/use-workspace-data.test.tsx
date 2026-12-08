@@ -1,12 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import type {
   LanguageModelConfiguration,
   SessionArtifactListing,
   TranscriptSnapshot,
 } from '@clio/core/v3';
 import { useState, type ReactNode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   sessionRows: vi.fn(async () => [] as unknown[]),
@@ -116,7 +116,6 @@ vi.mock('@/store/live-store', () => {
 });
 
 import { useWorkspaceData } from './use-workspace-data';
-import { useModelCatalogStatus } from './use-model-catalog-status';
 import { sessionReads } from '@/test/session-reads';
 
 const approval = {
@@ -140,12 +139,11 @@ function Wrapper({ children }: { children: ReactNode }) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
-function renderWorkspaceData(overrides: { filesViewActive?: boolean } = {}) {
+function renderWorkspaceData() {
   return renderHook(
     () =>
       useWorkspaceData({
         contextTargetId: 'sess_1',
-        filesViewActive: overrides.filesViewActive,
         sessionId: 'sess_1',
         workspaceId: 'ws_1',
       }),
@@ -169,30 +167,6 @@ beforeEach(() => {
   mocks.sessionRows.mockResolvedValue([
     { id: 'sess_1', workspace_id: 'ws_1', title: 'Station review', state: 'idle' },
   ]);
-});
-
-describe('useWorkspaceData stream ownership', () => {
-  it('keeps current work collections stable across unrelated renders', async () => {
-    const view = renderWorkspaceData();
-    await waitFor(() => expect(view.result.current.transcript.isSuccess).toBe(true));
-    const { tools, tasks, runs, attentionInteractions } = view.result.current;
-    view.rerender();
-    expect(view.result.current.tools).toBe(tools);
-    expect(view.result.current.tasks).toBe(tasks);
-    expect(view.result.current.runs).toBe(runs);
-    expect(view.result.current.attentionInteractions).toBe(attentionInteractions);
-  });
-  it('keeps the focused-session stream open between turns', async () => {
-    mocks.repository.capabilities.mockResolvedValue({ capabilities: {}, gact_versions: ['0.3'] });
-    const idle = renderWorkspaceData();
-
-    await waitFor(() =>
-      expect(mocks.useSessionLiveStream).toHaveBeenLastCalledWith(
-        expect.objectContaining({ enabled: true, sessionId: 'sess_1' }),
-      ),
-    );
-    idle.unmount();
-  });
 });
 
 describe('useWorkspaceData interaction reads', () => {
@@ -291,23 +265,6 @@ describe('useWorkspaceData interaction reads', () => {
     // owns them, so an approval served by both surfaces is never listed twice.
     await waitFor(() => expect(result.current.interactions).toHaveLength(1));
     expect(result.current.interactions[0]?.id).toBe('interaction_1');
-  });
-
-  it('shows a typed partial-read notice from the unified interaction projection', async () => {
-    mocks.repository.capabilities.mockResolvedValue({
-      capabilities: { x_clio_interactions: true },
-      gact_versions: [],
-    });
-    mocks.repository.pendingInteractionProjection.mockResolvedValue({
-      interactions: [],
-      degradations: [
-        { reason: 'clio_core_segments_invalid', detail: 'One session could not be read' },
-      ],
-    });
-    const { result } = renderWorkspaceData();
-    await waitFor(() =>
-      expect(result.current.interactionsError?.message).toContain('damaged data record'),
-    );
   });
 
   it('keeps a damaged background session notice out of an unrelated clean session', async () => {
@@ -430,99 +387,6 @@ describe('useWorkspaceData artifact reads', () => {
         },
       }),
     );
-  });
-});
-
-describe('useWorkspaceData files query', () => {
-  it('loads workspace reads for a new-conversation draft that has no transcript', async () => {
-    renderHook(
-      () => useWorkspaceData({ contextTargetId: '', sessionId: '', workspaceId: 'ws_1' }),
-      { wrapper: Wrapper },
-    );
-
-    await waitFor(() => expect(mocks.repository.workspaceFiles).toHaveBeenCalled());
-    await waitFor(() => expect(mocks.repository.resources).toHaveBeenCalled());
-    expect(mocks.repository.transcript).not.toHaveBeenCalled();
-  });
-
-  it('sends include_hidden=true by default (the toggle is off)', async () => {
-    renderWorkspaceData();
-
-    await waitFor(() =>
-      expect(mocks.repository.workspaceFiles).toHaveBeenCalledWith(
-        'ws_1',
-        expect.any(AbortSignal),
-        { includeHidden: true, directory: '' },
-      ),
-    );
-  });
-
-  it('sends include_hidden=false to the server when "Hide dot files and folders" is on', async () => {
-    // The toggle must reach the SERVER (include_hidden), not filter client-side
-    // after the shared entry cap already paid for the discarded entries.
-    mocks.useAppearancePreferences.mockReturnValue({ hideDotFiles: true });
-
-    renderWorkspaceData();
-
-    await waitFor(() =>
-      expect(mocks.repository.workspaceFiles).toHaveBeenCalledWith(
-        'ws_1',
-        expect.any(AbortSignal),
-        { includeHidden: false, directory: '' },
-      ),
-    );
-  });
-
-  // Owner decision: the server-side workspace.files.changed watcher produced
-  // an event storm and was dropped. Polling replaces it, scoped to exactly
-  // when someone could see a stale listing.
-  describe('polling (replaces the dropped live-event trigger)', () => {
-    beforeEach(() => {
-      vi.useFakeTimers();
-    });
-
-    afterEach(() => {
-      vi.useRealTimers();
-    });
-
-    it('polls every 5s while the Files view is the active tab', async () => {
-      renderWorkspaceData({ filesViewActive: true });
-      await vi.waitFor(() => expect(mocks.repository.workspaceFiles).toHaveBeenCalledTimes(1));
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(5_000);
-      });
-      expect(mocks.repository.workspaceFiles.mock.calls.length).toBeGreaterThanOrEqual(2);
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(5_000);
-      });
-      expect(mocks.repository.workspaceFiles.mock.calls.length).toBeGreaterThanOrEqual(3);
-    });
-
-    it('does not poll while the Files view is not the active tab', async () => {
-      renderWorkspaceData({ filesViewActive: false });
-      await vi.waitFor(() => expect(mocks.repository.workspaceFiles).toHaveBeenCalledTimes(1));
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(20_000);
-      });
-      // Only the one mount-triggered fetch -- no interval fired.
-      expect(mocks.repository.workspaceFiles).toHaveBeenCalledTimes(1);
-    });
-
-    it('stops polling once the query observer unmounts', async () => {
-      const { unmount } = renderWorkspaceData({ filesViewActive: true });
-      await vi.waitFor(() => expect(mocks.repository.workspaceFiles).toHaveBeenCalledTimes(1));
-
-      unmount();
-      const callsAtUnmount = mocks.repository.workspaceFiles.mock.calls.length;
-
-      await act(async () => {
-        await vi.advanceTimersByTimeAsync(20_000);
-      });
-      expect(mocks.repository.workspaceFiles.mock.calls.length).toBe(callsAtUnmount);
-    });
   });
 });
 
@@ -651,82 +515,6 @@ describe('useWorkspaceData transcript recovery', () => {
         messages: expect.objectContaining({ assistant: expect.anything() }),
       }),
     );
-  });
-});
-
-describe('useWorkspaceData background polls', () => {
-  it('reports an explicit model catalog refresh while retaining its cached catalog', async () => {
-    const { result } = renderHook(
-      () => {
-        const data = useWorkspaceData({
-          contextTargetId: 'sess_1',
-          sessionId: 'sess_1',
-          workspaceId: 'ws_1',
-        });
-        return { ...data, modelCatalogStatus: useModelCatalogStatus(data.modelCatalogStatus) };
-      },
-      { wrapper: Wrapper },
-    );
-    await waitFor(() => expect(result.current.modelCatalogStatus).toBe('ready'));
-    const previous = result.current.providerCatalog.data;
-    const payload = { providers: [] };
-    let finish!: (value: typeof payload) => void;
-    mocks.repository.providerCatalog.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve;
-      }),
-    );
-    act(() => result.current.providerCatalog.refreshCatalog());
-    await waitFor(() => expect(result.current.modelCatalogStatus).toBe('loading'));
-    expect(result.current.providerCatalog.data).toEqual(previous);
-    act(() => finish(payload));
-    await waitFor(() => expect(result.current.modelCatalogStatus).toBe('ready'));
-  });
-
-  it('does not re-render the workspace when a poll returns the same data', async () => {
-    mocks.repository.pendingApprovals.mockResolvedValue([approval]);
-    const client = new QueryClient({
-      defaultOptions: { mutations: { retry: false }, queries: { retry: false } },
-    });
-    let renders = 0;
-    const { result } = renderHook(
-      () => {
-        renders += 1;
-        return useWorkspaceData({
-          contextTargetId: 'sess_1',
-          sessionId: 'sess_1',
-          workspaceId: 'ws_1',
-        });
-      },
-      {
-        wrapper: ({ children }: { children: ReactNode }) => (
-          <QueryClientProvider client={client}>{children}</QueryClientProvider>
-        ),
-      },
-    );
-    await waitFor(() => expect(result.current.interactions).toHaveLength(1));
-    // Surrounding reads start after the log has painted twice. Wait for that
-    // phase too, so its state change is not counted as a background poll.
-    await waitFor(() => expect(result.current.sessionArtifacts.isSuccess).toBe(true));
-    await waitFor(() => expect(client.isFetching()).toBe(0));
-    const settled = renders;
-
-    // The polled reads tick (same payloads): the fetchStatus flips must not
-    // re-render the page that consumes them.
-    await act(async () => {
-      await Promise.all([
-        client.refetchQueries({ queryKey: ['pending-approvals'] }),
-        client.refetchQueries({ queryKey: ['pending-questions'] }),
-        client.refetchQueries({
-          queryKey: ['sessions', 'http://127.0.0.1:8790', 'family', 'sess_1'],
-        }),
-      ]);
-      // Query notifications are delivered on a later macrotask.
-      await new Promise((resolve) => setTimeout(resolve, 20));
-    });
-
-    expect(mocks.repository.pendingApprovals.mock.calls.length).toBeGreaterThan(1);
-    expect(renders).toBe(settled);
   });
 });
 

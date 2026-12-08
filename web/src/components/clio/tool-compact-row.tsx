@@ -15,6 +15,7 @@ import {
   getToolInterruptionDetail,
 } from './tool-presentation';
 import { PresentationLink } from './presentation-link';
+import { toolDecline } from './tool-declined';
 import type { ToolOperation } from './tool-operation';
 import { clioStatusLabel } from './status';
 import { humanFailureText } from './composer-failure';
@@ -24,6 +25,7 @@ import { StatusIndicator, type StatusTone } from './primitives/status-indicator'
 import { ph, t } from '@lingui/core/macro';
 
 const ARGUMENT_CLASS = 'font-mono text-label text-muted-foreground no-underline hover:underline';
+const PROSE_SUBJECT = /^operation-(?:instruction|description|task|prompt|goal|question)$/u;
 const AGENT_LINK_CLASS =
   'max-w-[16rem] truncate text-menu font-medium text-accent-foreground underline decoration-accent-foreground/40 underline-offset-2';
 
@@ -40,6 +42,7 @@ export function ToolCompactRow({
   onExpandedChange,
   info,
   waiting,
+  control,
   recapTitle,
   recapLeads,
 }: {
@@ -52,6 +55,8 @@ export function ToolCompactRow({
   attention?: ReactNode;
   /** The call is paused on the user: the "waiting for you" outcome that jumps to the card. */
   waiting?: ReactNode;
+  /** A control the person can use on the running call, in its outcome's place. */
+  control?: ReactNode;
   /** The 58px badge column: Sandbox or Blocked. */
   badge?: ReactNode;
   duration?: number;
@@ -69,8 +74,11 @@ export function ToolCompactRow({
   const cancelled = status === 'cancelled';
   // A call the person refused folds into the spec's decision row: "Denied · target · you denied it".
   const denied = !waiting && status === 'denied';
-  const failure =
-    (interrupted ? getToolInterruptionDetail(tool) : undefined) || getToolFailureDetail(tool);
+  // A no to what the call asked is the person's answer: muted, never a failure or a stop.
+  const declined = !waiting && !denied && Boolean(toolDecline(tool));
+  const failure = declined
+    ? undefined
+    : (interrupted ? getToolInterruptionDetail(tool) : undefined) || getToolFailureDetail(tool);
   // The status mark's name and the outcome's hover read as a sentence; a trace or a
   // validation dump stays in the expanded call and its technical details.
   const failureText = failure
@@ -84,16 +92,18 @@ export function ToolCompactRow({
     ? t`Waiting for you`
     : denied
       ? t`Denied`
-      : interrupted
-        ? failure || clioStatusLabel(status)
-        : cancelled
-          ? t`Stopped`
-          : failureText
-            ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
-            : clioStatusLabel(status);
+      : declined
+        ? t`You declined`
+        : interrupted
+          ? failure || clioStatusLabel(status)
+          : cancelled
+            ? t`Stopped`
+            : failureText
+              ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
+              : clioStatusLabel(status);
   const tone: StatusTone = waiting
     ? 'running'
-    : interrupted || cancelled || denied
+    : interrupted || cancelled || denied || declined
       ? 'stopped'
       : active
         ? 'running'
@@ -106,13 +116,22 @@ export function ToolCompactRow({
     <>
       {operation.subjects.map((subject, index) => (
         <Fragment key={`${subject.id}-${index}`}>
+          {/* key=value arguments are a list of settings, not a clause: commas, never "and". */}
           {index
-            ? listSeparator({ last: index === operation.subjects.length - 1 })
+            ? listSeparator({
+                last:
+                  index === operation.subjects.length - 1 && !subject.id.startsWith('argument-'),
+              })
             : null}
           {onOpenFlow && index === 0 ? (
             <Button
               variant="link"
-              className="h-auto p-0 text-menu font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
+              // A block of its own, so a long target ends in … instead of being cut mid-glyph.
+              // It opens the run, yet reads as the argument it is, like every other row's.
+              className={cn(
+                'inline-block h-auto min-w-0 max-w-full truncate p-0 align-bottom font-normal',
+                ARGUMENT_CLASS,
+              )}
               onClick={onOpenFlow}
             >
               {subject.label || subject.text}
@@ -121,6 +140,9 @@ export function ToolCompactRow({
             <PresentationLink block={subject} compact className={ARGUMENT_CLASS} />
           ) : subject.id === 'operation-command' ? (
             (subject.text || subject.label || '').split('\n', 1)[0]
+          ) : PROSE_SUBJECT.test(subject.id) ? (
+            // A sentence (a script's description, an instruction) reads in the text face.
+            <span className="font-sans">{subject.label || subject.text}</span>
           ) : (
             subject.label || subject.text
           )}
@@ -130,6 +152,14 @@ export function ToolCompactRow({
     </>
   ) : operation.qualifier ? (
     operation.qualifier
+  ) : onOpenFlow ? (
+    <Button
+      variant="link"
+      className="h-auto p-0 text-menu font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
+      onClick={onOpenFlow}
+    >
+      {t`Open run`}
+    </Button>
   ) : undefined;
   // One assignment reads as the spec's delegate row: Delegate, the agent as a link, the task.
   const delegate =
@@ -152,6 +182,7 @@ export function ToolCompactRow({
   const failureWord =
     !waiting &&
     !denied &&
+    !declined &&
     !active &&
     !success &&
     !interrupted &&
@@ -161,9 +192,15 @@ export function ToolCompactRow({
         : (exitCodeOf(tool) ?? outcomeWord(status))
       : undefined;
   const outcome =
-    waiting || failureWord || denied ? (
+    waiting || failureWord || denied || declined || control ? (
       <>
         {waiting}
+        {control}
+        {declined ? (
+          <span data-slot="tool-outcome" className="text-muted-foreground">
+            {t({ message: 'you declined', context: 'tool outcome' })}
+          </span>
+        ) : null}
         {denied ? (
           <span data-slot="tool-outcome" className="text-warning">
             {tool.presentation?.blocks.find((block) => block.id === 'permission-decision')?.text ||

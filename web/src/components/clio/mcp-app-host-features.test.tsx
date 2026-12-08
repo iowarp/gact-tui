@@ -3,8 +3,8 @@ import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { createRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { checkedLink, McpAppRpcFailure, resolveDisplayMode } from './mcp-app-bridge';
-import { mcpAppStyleVariables } from './mcp-app-host-styles';
 import {
+  mcpAppKeptInline,
   OPEN_MCP_APP_TAB_EVENT,
   openMcpAppInTab,
   resetMcpAppLiveSet,
@@ -140,6 +140,18 @@ describe('MCP App host features', () => {
     await waitFor(() => expect(onDisplayModeChange).toHaveBeenCalledWith('inline'));
   });
 
+  it('keeps the current mode when the owner declines the view’s request', async () => {
+    const onDisplayModeChange = vi.fn();
+    const { reply, send } = await mountView(repository(), {
+      onDisplayModeChange,
+      declinesDisplayMode: (mode: string) => mode === 'fullscreen',
+    });
+    send({ id: 'full', method: 'ui/request-display-mode', params: { mode: 'fullscreen' } });
+    expect(reply('full')?.result).toEqual({ mode: 'inline' });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(onDisplayModeChange).not.toHaveBeenCalled();
+  });
+
   it('opens https links in the in-app browser and refuses other schemes with a reason', async () => {
     const client = repository();
     const onBrowserPage = vi.fn();
@@ -223,35 +235,6 @@ describe('MCP App host features', () => {
   });
 });
 
-describe('host styles', () => {
-  it("hands views CLIO's notebook tokens as the standardized variables", async () => {
-    const root = document.documentElement;
-    root.style.setProperty('--background', '#f3efe6');
-    root.style.setProperty('--foreground', '#2b2a26');
-    root.style.setProperty('--info', '#3a6690');
-    root.style.setProperty('--radius', '0.5rem');
-    try {
-      const variables = mcpAppStyleVariables();
-      expect(variables['--color-background-primary']).toBe('#f3efe6');
-      expect(variables['--color-text-primary']).toBe('#2b2a26');
-      expect(variables['--color-background-info']).toBe(
-        'color-mix(in oklab, #3a6690 14%, #f3efe6)',
-      );
-      expect(variables['--border-radius-md']).toBe('calc(0.5rem - 2px)');
-      expect(variables).not.toHaveProperty('--color-text-secondary');
-      const { reply } = await mountView(repository());
-      const init = reply('init')?.result as {
-        hostContext: { theme: string; styles: { variables: Record<string, string> } };
-      };
-      expect(init.hostContext.theme).toBe('light');
-      expect(init.hostContext.styles.variables['--color-background-primary']).toBe('#f3efe6');
-    } finally {
-      for (const token of ['--background', '--foreground', '--info', '--radius'])
-        root.style.removeProperty(token);
-    }
-  });
-});
-
 describe('display mode and link rules', () => {
   it('resolves display mode requests', () => {
     expect(resolveDisplayMode('fullscreen', 'inline', undefined)).toBe('fullscreen');
@@ -298,5 +281,26 @@ describe('the live set', () => {
       expect.objectContaining({ appInstanceId: 'app_1' }),
     );
     window.removeEventListener(OPEN_MCP_APP_TAB_EVENT, opened);
+  });
+
+  it('keeps an app the person put back in the conversation there until they open its tab', () => {
+    const client = repository();
+    useMcpAppLiveSetStore.setState({ apps: {}, latest: { sess: 'app_1' } });
+
+    openMcpAppInTab(target, client);
+    // The view asked for inline itself: its next request for the tab is its own choice.
+    returnMcpAppToConversation('app_1');
+    expect(mcpAppKeptInline('app_1')).toBe(false);
+
+    openMcpAppInTab(target, client);
+    // The person closed the tab: the card mounts the view again, and a view that asks
+    // for its tab whenever it starts must not reopen it.
+    returnMcpAppToConversation('app_1', { byPerson: true });
+    expect(useMcpAppLiveSetStore.getState().apps.app_1?.placement).toBe('inline');
+    expect(mcpAppKeptInline('app_1')).toBe(true);
+
+    // Open in tab is the person's own choice again.
+    openMcpAppInTab(target, client);
+    expect(mcpAppKeptInline('app_1')).toBe(false);
   });
 });

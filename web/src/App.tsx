@@ -14,11 +14,13 @@ import { useLiveLocation } from '@/lib/live-location';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Toaster } from '@/components/ui/sonner';
 import { useMenuAction, useNativeMenuBridge } from '@/tauri/menu-actions';
-import { requestClioMenu } from '@/lib/clio-menu-request';
+import { openMachinesMenu } from '@/lib/clio-menu-request';
 import { useShortcut } from '@/lib/shortcuts/hooks';
-import { DesktopTitleBar } from '@/components/clio/desktop-title-bar';
+import { AppWindowBand } from '@/components/clio/app-window-band';
+import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecycle';
+import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
+import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
 import { openExternalUrlOrToast } from '@/tauri/external-url';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
@@ -28,6 +30,7 @@ import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
+import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
@@ -73,11 +76,9 @@ const WorkspacePage = lazyRoute('workspace', (module) => module.WorkspacePage);
 const NewConversationPage = lazyRoute('newConversation', (module) => module.NewConversationPage);
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
-const ConnectionDialog = lazy(() =>
-  loadRouteChunk('connection').then((module) => ({ default: module.ConnectionDialog })),
-);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
+const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
 
 function RouteFallback() {
   return (
@@ -166,20 +167,14 @@ export default function App() {
       state: settingsReturnState,
     });
   useMenuAction('open-settings', openSettings);
-  // Bound here rather than in the desktop title bar so the web build has Ctrl+, too.
+  // Bound here rather than in the window's band so the web build has Ctrl+, too.
   useShortcut('settings', openSettings);
-  useMenuAction('connection-settings', () =>
-    navigate('/settings/connections', { state: settingsReturnState }),
-  );
-  useMenuAction('manage-agents', () => navigate('/?intent=connect'));
-  // A static native menu can't list the saved agents: it opens the CLIO menu,
-  // or the agent picker when no CLIO menu is on screen.
-  useMenuAction('switch-agent', () => {
-    if (!requestClioMenu()) navigate('/?intent=connect');
+  useMenuAction('switch-machine', () => openMachinesMenu({ view: 'list' }));
+  useMenuAction('connect-machine', () => openMachinesMenu({ view: 'connect' }));
+  useMenuAction('check-updates', () => {
+    navigate('/settings/general', { state: settingsReturnState });
+    void checkForDesktopUpdate();
   });
-  useMenuAction('connect-by-address', () => navigate('/?intent=connect&mode=address'));
-  useMenuAction('manage-agent-services', () => navigate('/?intent=connect&mode=deploy'));
-  useMenuAction('install-agent', () => navigate('/?intent=connect&mode=deploy'));
   const openInfrastructure = () => navigate('/infrastructure', { state: settingsReturnState });
   useShortcut('infrastructure', openInfrastructure);
   useMenuAction('open-infrastructure', openInfrastructure);
@@ -202,6 +197,7 @@ export default function App() {
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">
         <SandboxInactiveBanner />
+        <DefaultAgentsBanner />
         <div className="min-h-0 flex-1">
           <Suspense fallback={<RouteFallback />}>
             <BackgroundRoutes location={routesLocation}>
@@ -213,6 +209,7 @@ export default function App() {
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
+              <Route element={<PluginPageRoute />} path="/plugins/:plugin/:page" />
               {/* Settings is a window over the app; without a workspace behind it the
                   app area stays empty. */}
               <Route element={<div className="h-full bg-background" />} path="/settings/:section" />
@@ -230,11 +227,10 @@ export default function App() {
         </Suspense>
       ) : null}
       {connectOverPage ? (
-        <Suspense fallback={null}>
-          <ConnectionDialog
-            background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
-          />
-        </Suspense>
+        <ConnectOverPage
+          background={`${behindSettings.pathname}${behindSettings.search}${behindSettings.hash}`}
+          mode={new URLSearchParams(location.search).get('mode')}
+        />
       ) : null}
       <Toaster />
       {credentialsReady && routesLocation.pathname !== '/' ? <ConnectionAnnouncer /> : null}
@@ -248,11 +244,32 @@ export default function App() {
   if (!desktopHost) return appContent;
   return (
     <div className="flex h-dvh min-h-0 flex-col overflow-hidden bg-background">
-      <DesktopTitleBar />
+      <DesktopWindowLifecycle />
+      <AppWindowBand />
       <div className="desktop-content min-h-0 flex-1 overflow-hidden">{appContent}</div>
+      <WindowControls />
       <Suspense fallback={null}>
         <WhatsNewDialog />
       </Suspense>
     </div>
   );
+}
+
+/**
+ * An in-app way to connect (`/?intent=connect`) opens the machines menu's
+ * connect view over the page it came from, then the address returns to that page.
+ */
+function ConnectOverPage({ background, mode }: { background: string; mode: string | null }) {
+  const navigate = useNavigate();
+  useEffect(() => {
+    const detail =
+      mode === 'address'
+        ? ({ view: 'connect', reach: 'direct', install: false } as const)
+        : mode === 'deploy'
+          ? ({ view: 'connect', reach: 'ssh', install: true } as const)
+          : ({ view: 'list' } as const);
+    openMachinesMenu(detail);
+    void navigate(background, { replace: true });
+  }, [background, mode, navigate]);
+  return null;
 }

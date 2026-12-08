@@ -17,6 +17,11 @@ const pendingInteractionFieldSchema = z
       .array(z.string())
       .nullish()
       .transform((value) => value ?? undefined),
+    enum_descriptions: z
+      .array(z.string())
+      .nullish()
+      .transform((value) => value ?? undefined),
+    recommended: z.unknown().optional(),
     multi: z.boolean().optional(),
     item_type: forwardCompatibleEnum(['string', 'number', 'integer', 'boolean']).optional(),
     min_items: z
@@ -92,6 +97,7 @@ export const pendingInteractionSchema = z.object({
             label: z.string(),
             value: z.string().default(''),
             description: z.string().optional(),
+            recommended: z.boolean().optional(),
           }),
         )
         .optional(),
@@ -126,6 +132,17 @@ export const pendingInteractionSchema = z.object({
       punycode_warning: z.boolean().optional(),
       punycode_host: z.string().optional(),
       punycode_host_raw: z.string().optional(),
+      /** HS5: the URL's origin and why CLIO accepted it. */
+      origin: z.string().optional(),
+      origin_trust: forwardCompatibleEnum([
+        'configured',
+        'plugin_origin',
+        'plugin_loopback',
+      ]).optional(),
+      plugin: z.string().optional(),
+      /** The plugin's display name, when it declares one. */
+      plugin_title: z.string().optional(),
+      server: z.string().optional(),
       expires_at: z.string().optional(),
       input_key: z.string().optional(),
       permission_id: z.string().optional(),
@@ -152,6 +169,16 @@ export const pendingInteractionSchema = z.object({
         .optional(),
       /** The run_code script a nested call's question was asked from. */
       script: z.object({ call_id: z.string(), code: z.string() }).optional(),
+      /** One question for a server's view-only tools while a person acts on its surface. */
+      consent: z
+        .object({
+          scope: z.string(),
+          place: z.string().optional(),
+          place_title: z.string().optional(),
+          server_title: z.string().optional(),
+        })
+        .passthrough()
+        .optional(),
       revision: z.number().int().nonnegative().optional(),
       server_id: z.string().optional(),
       awaiting_question: z.boolean().optional(),
@@ -169,6 +196,7 @@ export const pendingInteractionSchema = z.object({
             .optional(),
           summary: z.string().optional(),
           recommended_mode: z.string().optional(),
+          default_option: z.string().optional(),
           risk_notes: z.string().optional(),
           plan_file: z.string().optional(),
           plan_content: z.string().optional(),

@@ -15,6 +15,7 @@ import { agentDisplayName } from '@/lib/plugin-presentation';
 import {
   DraftAgentChip,
   DraftCustomizeChip,
+  DraftMachineChip,
   DraftWorkspaceChip,
 } from '@/components/clio/new-conversation-chips';
 import {
@@ -99,6 +100,7 @@ function DraftComposer({ draft, ...props }: DraftComposerProps) {
       onValueChange={draft.onValueChange}
       references={draft.references}
       onReferencesChange={draft.onReferencesChange}
+      picks={draft.picks}
     />
   );
 }
@@ -424,7 +426,10 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                       agentRef: agentChoice,
                       text: draft.readValue(),
                     };
-                    void navigate(newConversationRoute(id), { replace: true, state: { movedDraft } });
+                    void navigate(newConversationRoute(id), {
+                      replace: true,
+                      state: { movedDraft },
+                    });
                   }}
                 />{' '}
                 <span>with</span>{' '}
@@ -440,8 +445,8 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
                     setAgentChoice(ref);
                     setDraftDelta(emptyAgentDelta);
                   }}
-                  onManageAgents={openAgent}
-                />
+                />{' '}
+                <span>on</span> <DraftMachineChip disabled={send.isPending} />
               </Trans>
               {agentsSupported !== false ? (
                 <DraftCustomizeChip

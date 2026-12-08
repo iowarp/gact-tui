@@ -1,5 +1,7 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { TOOL_OPERATIONS } from './tool-operation-contract';
+import { readsAsDescription } from './tool-presentation';
 
 const OPERATIONS: Record<string, string> = {
   fs_read_file: t`Read file`,
@@ -17,6 +19,7 @@ const OPERATIONS: Record<string, string> = {
   web_search: t`Search the web`,
   browser_host: t`Open a website in the shared browser`,
   browser_evaluate: t`Run a script in a web page`,
+  relay_cancel: t`Cancel a job or stop a service`,
 };
 
 /** Name a known operation without changing an unknown tool's supplied title. */
@@ -25,13 +28,55 @@ export function permissionOperationLabel(
   input: Record<string, unknown> = {},
 ): string | undefined {
   if (name === 'web_fetch' && input.to_file === true) return t`Save web source`;
+  if (name === 'browser_host' && typeof input.host === 'string' && input.host.trim())
+    return t`Let the browser load ${ph({ host: input.host.trim() })}`;
+  if (name === 'network_egress') return egressTitle(input);
   return OPERATIONS[name];
+}
+
+/** One destination a connection ask names: its host and, when not a web port, the port. */
+export function egressDestination(input: Record<string, unknown>): string {
+  const host = typeof input.host === 'string' ? input.host.trim() : '';
+  const port = typeof input.port === 'number' ? input.port : Number(input.port);
+  if (!host) return '';
+  const bracketed = host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+  return Number.isInteger(port) && port > 0 ? `${bracketed}:${port}` : bracketed;
+}
+
+/**
+ * A connection ask (network_egress) says where the connection goes: "Connect to
+ * 10.0.0.102 on port 22". A web port is left out, as it is in the agent's own title.
+ */
+function egressTitle(input: Record<string, unknown>): string | undefined {
+  // An association's ask lists every destination, the first of them first.
+  const listed = Array.isArray(input.destinations)
+    ? input.destinations.filter(
+        (entry): entry is Record<string, unknown> => Boolean(entry) && typeof entry === 'object',
+      )
+    : [];
+  const first = listed[0] ?? input;
+  const host = typeof first.host === 'string' ? first.host.trim() : '';
+  if (!host) return undefined;
+  const port = typeof first.port === 'number' ? first.port : Number(first.port);
+  const others = Math.max(0, listed.length - 1);
+  const write = input.write === true;
+  if (others > 0)
+    return write
+      ? t`Send data to ${ph({ host })} and ${ph({ count: others })} more`
+      : t`Connect to ${ph({ host })} and ${ph({ count: others })} more`;
+  if (!Number.isInteger(port) || port <= 0 || port === 80 || port === 443)
+    return write ? t`Send data to ${ph({ host })}` : t`Connect to ${ph({ host })}`;
+  return write
+    ? t`Send data to ${ph({ host })} on port ${ph({ port: String(port) })}`
+    : t`Connect to ${ph({ host })} on port ${ph({ port: String(port) })}`;
 }
 
 /**
  * A permission's title in the person's words. The agent's legacy titles ("destructive tool
  * call: fs_write_file") name the known operation instead; any other title is the agent's own.
- * The decision card and the bell share this, so both read the same in every locale.
+ * The decision card and the bell share this, so both read the same in every locale. A
+ * forwarded ask can arrive without its tool call, so the title's own tool id decides; a
+ * legacy title is never shown raw.
  */
 export function permissionTitle(
   interaction: PendingInteraction,
@@ -44,11 +89,108 @@ export function permissionTitle(
       ? (input as Record<string, unknown>)
       : ({} as Record<string, unknown>);
   const named = legacyToolCallName(interaction.title);
-  if (named === undefined || named !== toolName) return interaction.title;
-  return permissionOperationTitle(named, fields) ?? interaction.title;
+  if (named !== undefined)
+    return permissionOperationTitle(named, named === toolName ? fields : {}) ?? toolAction(named);
+  // The agent's curated title for an operation named here ("Write file") is the same
+  // action in English only; the translated name reads in the person's language.
+  const curated = toolName ? permissionOperationLabel(toolName, fields) : undefined;
+  if (curated) return curated;
+  // A tool's description ("List, read, write, delete and stage files on a site") is not
+  // what this call does, and the agent's stock "Permission required" says nothing: the
+  // operation is named from the tool and its arguments instead.
+  const title = interaction.title?.trim() ?? '';
+  const generic = /^permission required$/iu.test(title);
+  if (!toolName || (title && !generic && !readsAsDescription(title))) return interaction.title;
+  return (
+    permissionOperationTitle(toolName, fields) ??
+    operationFromArguments(toolName, fields) ??
+    toolAction(toolName)
+  );
 }
 
-const LEGACY_TITLE = /^(?:destructive |external MCP )?tool call: (.+)$/u;
+/**
+ * The action an unknown tool takes, in words rather than its id: relay_run reads
+ * "Use relay run". A title is never a bare tool id.
+ */
+function toolAction(toolName: string): string {
+  const words = toolName
+    .replace(/^mcp__/u, '')
+    .replace(/[_.:-]+|__/gu, ' ')
+    .trim();
+  return t`Use ${ph({ tool: words || toolName })}`;
+}
+
+const OPERATION_ARGUMENT = ['op', 'operation', 'action'] as const;
+const VERB_SEGMENT = /^(?:read|write|list|get|set|run|call|manage|ops?)$/u;
+
+/**
+ * An operation an MCP tool takes as an argument, in words: relay_files with op=upload is
+ * "Upload files". Common file and package operations are translated; any other is said in
+ * the tool's own ids, as a tool name is.
+ */
+function operationFromArguments(
+  toolName: string,
+  fields: Record<string, unknown>,
+): string | undefined {
+  // A verb is a short word; an operation id (op_ee9caa80…) is never one.
+  const key = OPERATION_ARGUMENT.find(
+    (name) =>
+      typeof fields[name] === 'string' && /^[\p{L}][\p{L}_-]{0,23}$/u.test(String(fields[name])),
+  );
+  if (!key) return undefined;
+  const verb = String(fields[key]).replace(/[_-]+/gu, ' ').trim();
+  // The first segment of a namespaced tool is its server (relay_files); trailing verbs
+  // (relay_files_read) say less than the operation does.
+  const segments = toolName.split(/[_.-]+/u).filter(Boolean);
+  const rest = segments.length > 1 ? segments.slice(1) : segments;
+  while (rest.length > 1 && VERB_SEGMENT.test(rest[rest.length - 1]!.toLowerCase())) rest.pop();
+  const object = rest.join(' ');
+  const known = knownOperationPhrase(verb.toLowerCase(), object.toLowerCase());
+  if (known) return known;
+  const phrase = object && object.toLowerCase() !== verb.toLowerCase() ? `${verb} ${object}` : verb;
+  return phrase.charAt(0).toLocaleUpperCase() + phrase.slice(1);
+}
+
+/** Common operations on files and packages, said whole in the reader's language. */
+function knownOperationPhrase(verb: string, object: string): string | undefined {
+  if (object === 'files' || object === 'file') {
+    switch (verb) {
+      case 'upload':
+        return t`Upload files`;
+      case 'download':
+        return t`Download files`;
+      case 'list':
+        return t`List files`;
+      case 'read':
+        return t`Read files`;
+      case 'write':
+        return t`Write files`;
+      case 'delete':
+      case 'remove':
+        return t`Delete files`;
+      case 'stage':
+        return t`Stage files`;
+    }
+  }
+  if (object === 'packages' || object === 'package') {
+    switch (verb) {
+      case 'stage':
+        return t`Stage packages`;
+      case 'remove':
+      case 'delete':
+        return t`Remove packages`;
+      case 'install':
+        return t`Install packages`;
+      case 'list':
+      case 'read':
+        return t`List packages`;
+    }
+  }
+  return undefined;
+}
+
+// "destructive tool call: fs_write_file", "shell command call: shell_bash", "external MCP tool call: …".
+const LEGACY_TITLE = /^(?:[\p{L} ]+ )?(?:tool|command) call: (\S+)$/u;
 
 /** The tool a legacy agent title ("destructive tool call: fs_write_file") names, if it is one. */
 export function legacyToolCallName(title: string | undefined): string | undefined {
@@ -65,7 +207,7 @@ export function permissionOperationTitle(
       ? t`Connect ${ph({ source: String(fields.label) })}`
       : t`Connect source`;
   if (toolName === 'connected_data_download') return t`Download source`;
-  return permissionOperationLabel(toolName, fields);
+  return permissionOperationLabel(toolName, fields) ?? TOOL_OPERATIONS[toolName]?.action;
 }
 
 /** The command a permission would run and the computer it runs on, when the request names them. */

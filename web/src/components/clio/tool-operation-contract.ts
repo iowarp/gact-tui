@@ -59,7 +59,11 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   pause_agent: define(t({ message: 'Pause', context: 'verb: tool action' }), 'ack', 'handle'),
   resume_agent: define(t({ message: 'Resume', context: 'verb: tool action' }), 'ack', 'handle'),
   restart_agent: define(t({ message: 'Restart', context: 'verb: tool action' }), 'task', 'handle'),
-  ask_user: { ...define(t`Ask you`), presentedAction: true },
+  ask_user: {
+    ...define(t({ message: 'Ask', context: 'verb: tool action' })),
+    standalone: t`Ask a question`,
+    presentedAction: true,
+  },
   make_plugin: define(t`Create plugin`, 'value', 'name'),
   cron_create: {
     ...define(t({ message: 'Schedule', context: 'verb: tool action' })),
@@ -81,6 +85,7 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     'path',
   ),
   fs_search_text: search(t({ message: 'Search', context: 'verb: tool action' }), 'path'),
+  fs_glob: { ...search(t`Find files`, 'path'), query: 'pattern' },
   fs_read_file: define(t`Read file`, 'declared', 'path'),
   fs_write_file: { ...define(t`Write file`, 'declared', 'path'), instruction: 'content' },
   fs_edit_file: define(t`Edit file`, 'declared', 'path'),
@@ -88,10 +93,6 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   shell_bash: define(t`Run command`, 'declared', 'command'),
   // The script's name (its label, first comment or first statement) is the declared subject.
   run_code: define(t`Run script`),
-  ssh_execute: {
-    ...define(t`Run on`, 'declared', 'ssh_profile'),
-    standalone: t({ message: 'Run', context: 'verb: tool action' }),
-  },
   view_image: define(t`View image`, 'declared', 'path'),
   view_pdf: define(t`View PDF`, 'declared', 'path'),
   prepare_document: define(
@@ -199,7 +200,10 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   look_at_view: { ...define(t`Look at view`, 'declared', 'view'), presentedAction: true },
   delete_a2ui_surface: define(t`Remove widget`, 'ack', 'surface_id'),
   publish_dashboard_report: define(t`Save dashboard`, 'declared', 'report_id'),
-  create_artifact: define(t({ message: 'Keep', context: 'verb: tool action' }), 'declared', 'name'),
+  create_artifact: {
+    ...define(t({ message: 'Keep', context: 'verb: tool action' }), 'declared', 'name'),
+    standalone: t`Keep a result`,
+  },
   raise_alert_card: { ...define(t`Notify parent about`, 'declared', 'title'), instruction: 'body' },
   list_models: define(t`Find models`, 'value'),
   refresh_provider_models: define(t`Refresh model catalogs`),
@@ -209,8 +213,8 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     standalone: t`Weather`,
   },
   plan_exit: define(t`Review plan`),
-  write_todos: define(t`Update checklist`),
-  load_skill: { ...define(t`Load skill`), presentedAction: true },
+  write_todos: define(t`Update todos`),
+  load_skill: { ...define(t`Load skill`, 'declared', 'skill_id'), presentedAction: true },
   web_search: search(t`Search web`),
   web_fetch: define(
     t({ message: 'Read', context: 'verb: tool action' }),
@@ -220,4 +224,6 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   ),
   literature_search: search(t`Search literature`),
   literature_lookup: define(t`Look up`, 'declared', 'id'),
+  // The shared browser's site permission, held as the script's own row while it waits.
+  browser_host: define(t`Open website`, 'declared', 'host'),
 };

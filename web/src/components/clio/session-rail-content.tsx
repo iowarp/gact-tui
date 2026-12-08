@@ -26,8 +26,12 @@ import { useSessionWork } from './use-session-work';
 import { browserPageLabel, useBrowserPages } from './use-browser-pages';
 import { SessionWorkSummary } from './session-work';
 import { SessionPlanBody } from './session-plan-section';
+import { openPlanTab } from '@/lib/plan-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { TodoList, TodoStatusIcon } from './todo-list';
+import { todoProgressSummary } from './todo-list-summary';
+import { plainInlineCode } from '@/lib/inline-code';
+import { InlineCodeText } from './inline-code-text';
 import type { ReactNode } from 'react';
 import { t } from '@lingui/core/macro';
 
@@ -75,19 +79,21 @@ export function SessionRailContent({
     ),
     backgroundProcesses: evidence.processes,
   }).map((item) =>
-    // The rail lists runs in the Runs page row; older ones are under All runs.
+    // Running lists what runs now, in the Runs page row; every run is in Runs in the left bar.
     // Only Running opens by default; every other row waits to be asked for.
     item.id === 'running'
       ? {
           ...item,
+          // The list itself says when nothing is running; the row does not say it again.
+          summary: undefined,
           content: (
             <RailRuns
               processes={evidence.processes}
               subagents={evidence.subagents}
               onOpenSubagent={evidence.onOpenSubagent}
               onOpenFlow={evidence.onOpenFlow}
+              onOpenRun={evidence.onOpenRun}
               onCancelTask={evidence.onCancelTask}
-              onControlTask={evidence.onControlTask}
             />
           ),
         }
@@ -162,13 +168,19 @@ export function SessionRailContent({
     inventory.push({
       id: 'plan',
       summary: planStatusLabel(work.data.plan.status),
-      content: <SessionPlanBody plan={work.data.plan} sessionId={evidence.sessionId} />,
+      content: (
+        <SessionPlanBody
+          plan={work.data.plan}
+          onOpen={() => openPlanTab(evidence.sessionId!)}
+          preview={false}
+        />
+      ),
     });
   if (todos.length)
     inventory.push({
       id: 'todos',
       count: todos.length,
-      summary: `${todos.filter((todo) => todo.status === 'completed').length} of ${todos.length}`,
+      summary: todoProgressSummary(todos, (todo) => todo.status),
       content: (
         <TodoList
           items={todos}
@@ -178,7 +190,8 @@ export function SessionRailContent({
             <li key={`${index}:${todo.content}`}>
               <SessionSummaryRow
                 icon={<TodoStatusIcon state={todo.status} />}
-                label={todo.content}
+                label={plainInlineCode(todo.content)}
+                labelContent={<InlineCodeText text={todo.content} />}
                 metadata={
                   todo.status === 'in_progress'
                     ? t`In progress`
@@ -186,7 +199,9 @@ export function SessionRailContent({
                       ? t`Completed`
                       : t`Pending`
                 }
-                onOpen={evidence.onOpenWork}
+                onOpen={
+                  evidence.sessionId ? () => openPlanTab(evidence.sessionId!) : evidence.onOpenWork
+                }
               />
             </li>
           )}

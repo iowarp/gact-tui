@@ -1,4 +1,4 @@
-import type { A2UISurface, PendingInteraction } from '@clio/core/v3';
+import type { A2UISurface, PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 
@@ -31,6 +31,11 @@ export interface QuestionAnswerState {
   interactions?: readonly PendingInteraction[];
   /** The interaction id of the question the composer's next message answers. */
   answeringId?: string;
+  /**
+   * The question typed text answers on submit: the picked one, else the one
+   * question the turn is blocked on (that one takes text without attachments).
+   */
+  typedAnswerId?: string;
   openQuestion?: (interaction: PendingInteraction) => void;
   openSurfaceQuestion?: (interaction: PendingInteraction) => void;
   surfaceTarget?: SurfaceQuestionTarget;
@@ -38,6 +43,11 @@ export interface QuestionAnswerState {
   questionLink?: (interaction: PendingInteraction) => string | undefined;
   surfaces?: Readonly<Record<string, A2UISurface>>;
   refetchSurfaces?: () => void;
+  /** Answer an interaction through its own response route (the Plan tab's decision). */
+  respond?: (
+    interaction: PendingInteraction,
+    response: PendingInteractionResponse,
+  ) => Promise<void>;
   startAnswer: (interactionId: string) => void;
   stopAnswer: () => void;
 }

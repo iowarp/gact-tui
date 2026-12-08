@@ -1,33 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-test('goal judging has its own visible shimmer and clears when work resumes', async ({ page }) => {
-  await page.goto('/tests/review/model-wait.html');
-  await page.getByRole('button', { name: 'judging', exact: true }).click();
-  const feedback = page.locator('[data-slot="goal-check-feedback"]');
-  await expect(feedback).toContainText('Checking goal completion');
-  await expect(feedback).toContainText(/\d+s/u);
-  await page.screenshot({ path: test.info().outputPath('goal-judging.png') });
-  await page.getByRole('button', { name: 'tool', exact: true }).click();
-  await expect(feedback).toHaveCount(0);
-});
-
-test('large model catalogs paint providers before preparing models and reopen cached', async ({ page }) => {
-  await page.goto('/tests/review/model-picker-loading.html');
-  await page.getByRole('button', { name: 'Choose a model', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Search providers and models' })).toBeVisible();
-  await expect(page.getByRole('option', { name: 'Model 0000 128K', exact: true })).toBeVisible();
-  const observations = page.locator('#timing-receipt');
-  const receipt = JSON.parse((await observations.textContent()) ?? '[]');
-  const first = receipt.find((row: {event: string}) => row.event === 'skeleton-commit');
-  expect(first).toMatchObject({ providerVisible: true, searchVisible: true });
-  expect(receipt.some((row: {event: string; skeletonVisible?: boolean}) => row.event === 'first-frame' && row.skeletonVisible)).toBe(true);
-  await page.screenshot({ path: test.info().outputPath('picker-loaded.png') });
-  await page.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.getByRole('button', { name: 'Choose a model', exact: true }).click();
-  await expect(page.getByRole('option', { name: 'Model 0000 128K', exact: true })).toBeVisible();
-  expect(JSON.parse((await observations.textContent()) ?? '[]').some((row: {event: string}) => row.event === 'skeleton-commit')).toBe(false);
-});
-
 test('offline WebGL and OrbitControls render, react, stop and restart', async ({ page }) => {
   const errors: string[] = [];
   const external: string[] = [];

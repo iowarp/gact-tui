@@ -25,6 +25,9 @@ interface NamedTooltipProps {
   /** Ad hoc keys in Windows form, for a key that is not in the catalog. */
   keys?: readonly string[];
   side?: ComponentProps<typeof TooltipContent>['side'];
+  align?: ComponentProps<typeof TooltipContent>['align'];
+  /** Held closed, as while a nested target shows its own name or a menu is open. */
+  quiet?: boolean;
   children: ReactElement;
 }
 
@@ -38,6 +41,8 @@ export function NamedTooltip({
   shortcutPosition,
   keys,
   side = 'bottom',
+  align,
+  quiet = false,
   children,
 }: NamedTooltipProps) {
   const catalogued = useShortcutPresentation(shortcut, shortcutPosition);
@@ -46,7 +51,7 @@ export function NamedTooltip({
   const [open, setOpen] = useState(false);
   return (
     <Tooltip
-      open={open}
+      open={open && !quiet}
       onOpenChange={(next) => {
         if (next && focusIsQuiet()) return;
         setOpen(next);
@@ -64,6 +69,7 @@ export function NamedTooltip({
       {/* A name is never interactive, so it must not block a click on what it covers. */}
       <TooltipContent
         side={side}
+        align={align}
         sideOffset={4}
         data-name-tooltip=""
       >

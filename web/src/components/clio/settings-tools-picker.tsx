@@ -34,27 +34,46 @@ const MENU_HINTS = [
   { id: 'menu-pick', label: t({ message: 'choose', context: 'menu key hint' }) },
   { id: 'menu-close', label: t({ message: 'close', context: 'menu key hint' }) },
 ] as const;
-/** An icon with a small D when its value is a default. */
+const DEFAULT_TAG =
+  'rounded-[3px] bg-faint/70 px-[2px] py-px text-[0.53125rem] leading-none font-bold text-foreground';
+
+/**
+ * An icon with a small D when its value is a default. The D sits on the
+ * icon's lower corner, which Settings › Tools' round glyphs leave empty.
+ * `beside` drops it just past the glyph instead, for glyphs that fill that
+ * corner (a lock, a bell), and keeps its room when there is no D so the
+ * labels of a column line up.
+ */
 export function ValueMark({
   icon: Glyph,
   isDefault,
+  beside = false,
   className,
 }: {
   icon: Icon;
   isDefault: boolean;
+  beside?: boolean;
   className?: string;
 }) {
-  return (
-    <span
-      aria-hidden="true"
-      // In rem like its glyph: a px box lets a larger interface size push the glyph low and into the label.
-      className="relative inline-grid size-[0.9375rem] shrink-0 place-items-center"
-    >
+  // In rem like its glyph: a px box lets a larger interface size push the glyph low and into the label.
+  const glyph = (
+    <span className="inline-grid size-[0.9375rem] shrink-0 place-items-center">
       <Glyph className={cn('size-3.5', className)} />
+    </span>
+  );
+  if (beside)
+    return (
+      // Clear of the glyph's widest part (a bell's rim, a lock's body), never touching it.
+      <span aria-hidden="true" className="inline-flex shrink-0 items-end gap-[3px]">
+        {glyph}
+        <b className={cn(DEFAULT_TAG, 'translate-y-[0.1875rem]', !isDefault && 'invisible')}>D</b>
+      </span>
+    );
+  return (
+    <span aria-hidden="true" className="relative inline-grid shrink-0 place-items-center">
+      {glyph}
       {isDefault ? (
-        <b className="absolute -right-1.5 -bottom-[0.3125rem] rounded-[3px] bg-faint/70 px-[2px] py-px text-[0.53125rem] leading-none font-bold text-foreground">
-          D
-        </b>
+        <b className={cn(DEFAULT_TAG, 'absolute -right-1.5 -bottom-[0.3125rem]')}>D</b>
       ) : null}
     </span>
   );
@@ -68,6 +87,48 @@ export interface PickerOption<Value extends string> {
   isDefault?: boolean;
 }
 
+/**
+ * Opens a picker's list at the top when its chosen option fits there, and
+ * otherwise at the first option or heading that still shows the chosen
+ * option whole. The list's own scroll-into-view stops mid-option and leaves
+ * the first visible one half under the search field.
+ */
+function useListOpensWhole(open: boolean) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const list = ref.current?.querySelector<HTMLElement>('[cmdk-list]');
+        if (!list) return;
+        const box = list.getBoundingClientRect();
+        // The opening zoom scales the rects; offsetHeight is unscaled.
+        const scale = list.offsetHeight ? box.height / list.offsetHeight : 1;
+        const top = (el: Element) =>
+          (el.getBoundingClientRect().top - box.top) / scale + list.scrollTop;
+        const checked = list.querySelector<HTMLElement>('[data-checked="true"]');
+        const bottom = checked ? top(checked) + checked.offsetHeight : 0;
+        if (bottom <= list.clientHeight) {
+          list.scrollTop = 0;
+          return;
+        }
+        const padding = Number.parseFloat(getComputedStyle(list).paddingTop) || 0;
+        const stops = [...list.querySelectorAll('[cmdk-item], [cmdk-group-heading]')]
+          .map((el) => top(el) - padding)
+          .sort((a, b) => a - b);
+        const stop =
+          stops.find((stop) => stop >= bottom - list.clientHeight) ?? bottom - list.clientHeight;
+        const reach = list.scrollHeight - list.clientHeight;
+        // Room below the last option so a stop near the end is reachable.
+        if (stop > reach) list.style.paddingBottom = `${padding + stop - reach}px`;
+        list.scrollTop = stop;
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  return ref;
+}
+
 /** A select-shaped field that opens a searchable list of explained choices. */
 export function ChoicePicker<Value extends string>({
   name,
@@ -79,6 +140,7 @@ export function ChoicePicker<Value extends string>({
   label,
   title,
   isDefault = false,
+  markBeside = false,
   chosen = false,
   bulk = false,
   disabled = false,
@@ -97,6 +159,8 @@ export function ChoicePicker<Value extends string>({
   title?: string;
   /** The value shown is a default: muted, with a D on its icon. */
   isDefault?: boolean;
+  /** The D goes beside the icon, its room kept when there is none (see ValueMark). */
+  markBeside?: boolean;
   /** The value shown is the person's own choice: accent color. */
   chosen?: boolean;
   /** Sets every tool of a group: dashed and bold. */
@@ -107,6 +171,7 @@ export function ChoicePicker<Value extends string>({
 }) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === selected);
+  const content = useListOpensWhole(open);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -120,6 +185,7 @@ export function ChoicePicker<Value extends string>({
           disabled={disabled}
           icon={
             <ValueMark
+              beside={markBeside}
               icon={icon}
               isDefault={isDefault}
               className={cn(chosen && 'text-primary', iconClassName)}
@@ -141,10 +207,10 @@ export function ChoicePicker<Value extends string>({
           }
         />
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-[19.5rem] gap-0 overflow-hidden p-0">
+      <PopoverContent align="start" className="w-[19.5rem] gap-0 overflow-hidden p-0" ref={content}>
         <Command className="rounded-none! p-0" defaultValue={current?.label} loop>
           <CommandInput aria-label={search} placeholder={search} />
-          <CommandList className="max-h-80 p-1">
+          <CommandList className="max-h-96 p-1">
             <CommandEmpty>{t`No choice matches.`}</CommandEmpty>
             {options.map((option) => (
               <OptionItem
@@ -239,6 +305,7 @@ export function SummaryPicker({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const content = useListOpensWhole(open);
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -255,7 +322,7 @@ export function SummaryPicker({
           <ChevronRightIcon aria-hidden="true" className="size-4" />
         </button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[19.5rem] gap-0 overflow-hidden p-0">
+      <PopoverContent align="end" className="w-[19.5rem] gap-0 overflow-hidden p-0" ref={content}>
         {detail ? (
           <div className="grid gap-1 border-b border-border px-3 py-2 text-xs text-muted-foreground">
             {detail}

@@ -1,5 +1,5 @@
-import type { TransportFrame } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import type { TransportFrame, TransportGap } from '@clio/core/v3';
+import { plural, t } from '@lingui/core/macro';
 
 /**
  * The live events a person has to be told about, because refreshing a query
@@ -43,5 +43,28 @@ export function streamNoticeForFrame(frame: TransportFrame): StreamNotice | unde
     description: recoverable(frame)
       ? t`It is still in the queue. Send it again once the current turn settles.`
       : t`It is still in the queue, and the service will not retry it on its own.`,
+  };
+}
+
+/**
+ * The notice for live updates the client received but could not apply. Without it a
+ * refused frame (an unreadable surface, a malformed envelope) would vanish and leave
+ * the view silently missing what the agent sent. The reason is the decoder's own
+ * words, kept as technical detail.
+ */
+export function frameGapNotice(
+  sessionId: string,
+  gaps: readonly TransportGap[],
+): { id: string; title: string; description: string } | undefined {
+  const first = gaps[0];
+  if (!first) return undefined;
+  const detail = `${first.event_name}: ${first.reason}`;
+  return {
+    id: `frame-gap:${sessionId}`,
+    title: plural(gaps.length, {
+      one: 'A live update could not be shown',
+      other: '# live updates could not be shown',
+    }),
+    description: detail,
   };
 }

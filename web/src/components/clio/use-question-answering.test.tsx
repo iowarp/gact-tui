@@ -24,7 +24,7 @@ const base = {
   delivery: 'start' as const,
 };
 
-function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string) {
+function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string, anchored = !mode) {
   const respond = vi.fn().mockResolvedValue(undefined);
   const send = vi.fn().mockResolvedValue(undefined);
   const hook = renderHook(() =>
@@ -35,9 +35,9 @@ function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string) {
           payload: { question_id: 'q1', response_mode: mode, task_handle: taskHandle },
         },
       ],
-      tools: mode
-        ? []
-        : [{ id: 'call_1', session_id: 'session_1', name: toolName, state: 'succeeded' }],
+      tools: anchored
+        ? [{ id: 'call_1', session_id: 'session_1', name: toolName, state: 'succeeded' }]
+        : [],
       messages: [],
       sessionId: 'session_1',
       focusComposer: vi.fn(),
@@ -80,12 +80,56 @@ describe('useQuestionAnswering.submit (#1448)', () => {
     });
     expect(respond).not.toHaveBeenCalled();
   });
-  it('sends an ordinary message when no question was picked', async () => {
+  it('answers the one blocking question with typed text when none was picked', async () => {
     const { result, respond, send } = setup();
 
     await act(() => result.current.submit({ ...base, text: 'hello' }));
 
-    expect(send).toHaveBeenCalledWith({ ...base, text: 'hello' });
+    expect(respond).toHaveBeenCalledWith(expect.objectContaining({ id: 'question:q1' }), {
+      action: 'answer',
+      answer: 'hello',
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('answers the one waiting question even when the service marks it async', async () => {
+    const { result, respond, send } = setup('ask_user', 'async', undefined, true);
+
+    await act(() => result.current.submit({ ...base, text: 'hello' }));
+
+    expect(respond).toHaveBeenCalledWith(expect.objectContaining({ id: 'question:q1' }), {
+      action: 'answer',
+      answer: 'hello',
+    });
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends unpicked attachments as an ordinary message', async () => {
+    const { result, respond, send } = setup();
+    const files = [{ filename: 'notes.csv' }] as never;
+
+    await act(() => result.current.submit({ ...base, text: 'hello', files }));
+
+    expect(send).toHaveBeenCalledWith({ ...base, text: 'hello', files });
+    expect(respond).not.toHaveBeenCalled();
+  });
+
+  it('answers through the message route when a busy composer would queue the answer', async () => {
+    const { result, respond, send } = setup();
+    act(() => result.current.context.startAnswer('question:q1'));
+    const files = [{ filename: 'stations.csv' }] as never;
+
+    await act(() =>
+      result.current.submit({ ...base, delivery: 'queued', text: 'attached', files }),
+    );
+
+    expect(send).toHaveBeenCalledWith({
+      ...base,
+      delivery: 'auto',
+      text: 'attached',
+      files,
+      answersQuestionId: 'q1',
+    });
     expect(respond).not.toHaveBeenCalled();
   });
 

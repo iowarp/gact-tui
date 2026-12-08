@@ -1,6 +1,7 @@
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import type { SshHost } from '@/lib/ssh-hosts';
+import { NamedTooltip } from './primitives/icon-button';
 import { SshJumpHostList } from './ssh-jump-host-list';
 import { RouteMarker } from './ssh-route-marker';
 import { t } from '@lingui/core/macro';
@@ -42,9 +43,9 @@ export function SshConnectionRoute({
         {/* The starting point is fixed: no grip, never reordered. */}
         <span aria-hidden="true" />
         <RouteMarker bottom kind="start" top={false} />
-        <span className="truncate text-sm text-muted-foreground" title={originLabel}>
-          {originLabel}
-        </span>
+        <NamedTooltip align="start" label={originLabel}>
+          <span className="truncate text-sm text-muted-foreground">{originLabel}</span>
+        </NamedTooltip>
       </div>
 
       <SshJumpHostList

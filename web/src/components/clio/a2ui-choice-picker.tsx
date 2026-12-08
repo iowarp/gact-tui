@@ -1,8 +1,10 @@
 import { ChoicePicker as BasicChoicePicker, createComponentImplementation } from '@a2ui/react/v0_9';
 import { ChoicePickerApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { useId, useState } from 'react';
+import { z } from 'zod';
 import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { FieldError } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import {
   Command,
@@ -15,9 +17,29 @@ import { plural, t } from '@lingui/core/macro';
 
 const INLINE_OPTION_LIMIT = 8;
 
+const upstreamOptions = ChoicePickerApi.schema.shape.options;
+// The workspace catalog's ChoiceOption: the service bounds a value at 1–128 characters
+// and an option may carry a one-line description, an icon and a tone. Upstream's option
+// is strict {label, value}, so without these a declared option failed validation.
+const choicePickerApi = {
+  ...ChoicePickerApi,
+  schema: ChoicePickerApi.schema.extend({
+    options: z
+      .array(
+        upstreamOptions.element.extend({
+          value: z.string().min(1).max(128),
+          description: z.string().max(500).optional(),
+          icon: z.string().optional(),
+          tone: z.enum(['neutral', 'positive', 'warning', 'negative']).optional(),
+        }),
+      )
+      .describe(upstreamOptions.description ?? ''),
+  }),
+};
+
 /** Keep small choice groups familiar; large groups become searchable dropdowns. */
 export const ClioChoicePicker = createComponentImplementation(
-  ChoicePickerApi,
+  choicePickerApi,
   ({ props, context, buildChild }) => {
     const [open, setOpen] = useState(false);
     const popupId = useId();
@@ -25,9 +47,25 @@ export const ClioChoicePicker = createComponentImplementation(
       ...option,
       label: context.dataContext.resolveDynamicValue<string>(option.label),
     }));
+    const errors = (props.validationErrors ?? []).filter(
+      (message): message is string => typeof message === 'string',
+    );
+    const fieldError = errors.length ? (
+      <FieldError errors={errors.map((message) => ({ message }))} />
+    ) : null;
     if (options.length <= INLINE_OPTION_LIMIT) {
+      // The upstream picker ignores its failed `checks`; mark it and show them here.
       const Original = BasicChoicePicker.render;
-      return <Original context={context} buildChild={buildChild} />;
+      return (
+        <div
+          className="min-w-0 space-y-1.5"
+          data-slot="a2ui-choice-field"
+          data-invalid={errors.length ? 'true' : undefined}
+        >
+          <Original context={context} buildChild={buildChild} />
+          {fieldError}
+        </div>
+      );
     }
     const values = Array.isArray(props.value)
       ? props.value
@@ -41,7 +79,7 @@ export const ClioChoicePicker = createComponentImplementation(
         ? plural(selected.length, { one: '# selected', other: '# selected' })
         : selected.map((option) => option.label).join(', ') || t`Choose…`;
     return (
-      <div className="min-w-0 space-y-2" data-slot="a2ui-searchable-choice">
+      <div className="min-w-0 space-y-1.5" data-slot="a2ui-searchable-choice">
         {props.label ? <p className="text-sm font-medium">{props.label}</p> : null}
         <Popover open={open} onOpenChange={setOpen}>
           <PopoverTrigger asChild>
@@ -51,6 +89,7 @@ export const ClioChoicePicker = createComponentImplementation(
               aria-controls={open ? popupId : undefined}
               role="combobox"
               variant="outline"
+              aria-invalid={errors.length ? true : undefined}
               className="w-full justify-between"
             >
               <span className="truncate" title={selected.map((option) => option.label).join(', ')}>
@@ -109,11 +148,7 @@ export const ClioChoicePicker = createComponentImplementation(
             </Command>
           </PopoverContent>
         </Popover>
-        {props.validationErrors?.length ? (
-          <p role="alert" className="text-xs text-destructive">
-            {props.validationErrors.join(' ')}
-          </p>
-        ) : null}
+        {fieldError}
       </div>
     );
   },

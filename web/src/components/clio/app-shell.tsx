@@ -1,13 +1,5 @@
 import { PanelRightIcon } from 'lucide-react';
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react';
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PanelImperativeHandle, PanelSize } from 'react-resizable-panels';
 import { cn } from '@/lib/utils';
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from '@/components/ui/resizable';
@@ -29,15 +21,24 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { useRegionShortcuts } from '@/lib/shortcuts/regions';
 import { useMenuAction } from '@/tauri/menu-actions';
-import { requestClioMenuOnMount } from '@/lib/clio-menu-request';
+import { OPEN_LEFT_SHEET_EVENT, requestClioMenuOnMount } from '@/lib/clio-menu-request';
 import { settingsWindowOpen } from '@/lib/settings-window-route';
-import { inTauri } from '@/lib/transport/tauri-runtime';
-import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
+import {
+  requestRevealKey,
+  useWorkbenchRequest,
+  type WorkbenchRequestSource,
+} from '@/lib/workbench-request-store';
 import { WorkspaceCanvasVisibilityProvider } from './workspace-canvas-visibility';
 import { usePhoneAppDock, useWorkbenchAppTabs } from './phone-app-dock';
 import { appTabShare } from './workbench-app-width';
+import {
+  clearOfSplitGrip,
+  useWorkbenchSlotBounds,
+  useWorkbenchSplitDrag,
+} from './workbench-keeper';
 import { OPEN_TERMINAL_EVENT } from './workspace-canvas-visibility-context';
-import { DesktopWorkspaceToolbar } from './desktop-workspace-toolbar';
+import { WindowBandLead } from './app-window-band';
+import { useOwnWindowBand } from './window-band-store';
 import { ToolbarAction } from './viewer-toolbar';
 import { TopBarEndHost } from './top-bar-end-context';
 import { NamedTooltip } from './primitives/icon-button';
@@ -45,7 +46,18 @@ import { useUpdatePane } from './update-page-host';
 import { UpdatePage } from './update-restart-overlay';
 import { HeldKeyBadge, HeldKeysScrim } from './primitives/key-chip';
 import { SPLIT_WORKBENCH_QUERY } from './workbench-shared';
-import { ConversationRailDockContext, dockedRailWidth } from './conversation-rail-dock';
+import {
+  conversationNeedsFoldedNavigation,
+  currentWindowWidth,
+  MIN_CONVERSATION_WIDTH,
+  OPEN_NAVIGATION_WIDTH,
+  RESTORE_WIDTH_MS,
+  storedWorkbenchOpen,
+  storedWorkbenchShare,
+  storeWorkbenchOpen,
+  WORKBENCH_SHARE_KEY,
+  workbenchWidth,
+} from './app-shell-layout';
 import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { t } from '@lingui/core/macro';
 
@@ -69,17 +81,38 @@ function TopBarSidebarTrigger() {
   );
 }
 
+/**
+ * With the left pocket hidden its band's controls lead the main bar: ☰ and
+ * back and forward on the desktop, then the control that shows the pocket.
+ */
+function MainBarLead() {
+  const { isMobile, state } = useSidebar();
+  const pocketHidden = isMobile || state !== 'expanded';
+  return (
+    <>
+      {pocketHidden ? <WindowBandLead className="-ml-1.5" overRail={!isMobile} /> : null}
+      <TopBarSidebarTrigger />
+    </>
+  );
+}
+
 /** On a phone the CLIO menu sits in the closed left sheet: its key opens the sheet, then the menu. */
 function PhoneClioMenuShortcut() {
-  const { isMobile, openMobile, setOpenMobile } = useSidebar();
+  const { isMobile, openMobile, setOpen, setOpenMobile } = useSidebar();
   useShortcut(
     'app-menu',
     () => {
       requestClioMenuOnMount();
       setOpenMobile(true);
     },
-    { enabled: !inTauri() && isMobile && !openMobile, when: () => !settingsWindowOpen() },
+    { enabled: isMobile && !openMobile, when: () => !settingsWindowOpen() },
   );
+  // On a phone the menu is in the closed sheet; on a wider window, in the hidden left pocket.
+  useEffect(() => {
+    const open = () => (isMobile ? setOpenMobile(true) : setOpen(true));
+    window.addEventListener(OPEN_LEFT_SHEET_EVENT, open);
+    return () => window.removeEventListener(OPEN_LEFT_SHEET_EVENT, open);
+  }, [isMobile, setOpen, setOpenMobile]);
   return null;
 }
 
@@ -108,27 +141,60 @@ function DesktopNavigationLayout({
   /** Runs once the bar has folded or unfolded, when the content's width has changed. */
   onFoldChange?: () => void;
 }) {
-  const { open, setOpen, toggleSidebar } = useSidebar();
+  const { open, readLayoutMemory, setOpen, toggleSidebar, updateLayoutMemory } = useSidebar();
   useMenuAction('toggle-left-bar', toggleSidebar);
   const panelRef = useRef<PanelImperativeHandle>(null);
   // Resize callbacks can arrive before a fold commits; they read the latest request.
   const openRef = useRef(open);
-  const previousCollapseForWorkbenchRef = useRef(false);
+  const separatorRef = useRef<HTMLDivElement>(null);
+  // Until this time a re-layout of the reopened bar is put back to the person's width.
+  const restoreUntilRef = useRef(0);
+  const keyInputRef = useRef(false);
+  // The remembered width before a run of shrinking key presses; undefined outside a run.
+  const keyShrinkStartRef = useRef<number | null | undefined>(undefined);
   // Below 1024px the bar shrinks to its icon strip by itself; the panel icon still reopens it.
   const narrow = useMediaQuery('(max-width: 1023px)');
   const collapse = collapseForWorkbench || narrow;
 
-  useEffect(() => {
-    const wasCollapsedForWorkbench = previousCollapseForWorkbenchRef.current;
-    previousCollapseForWorkbenchRef.current = collapse;
+  const restorePersonWidth = useCallback(() => {
+    const panel = panelRef.current;
+    if (!panel || !openRef.current) return;
+    const width = readLayoutMemory().personWidth ?? OPEN_NAVIGATION_WIDTH;
+    if (Math.abs(panel.getSize().inPixels - width) > 1) panel.resize(`${width}px`);
+  }, [readLayoutMemory]);
 
-    if (collapse && !wasCollapsedForWorkbench) {
+  /** The person is dragging the separator or working it from the keyboard. */
+  const personOnSeparator = () => {
+    const separator = separatorRef.current;
+    return (
+      separator !== null &&
+      (separator.getAttribute('data-separator') === 'active' ||
+        document.activeElement === separator)
+    );
+  };
+
+  // The fold flag lives in the provider: below 768px the phone layout replaces this one.
+  useEffect(() => {
+    const memory = readLayoutMemory();
+    const wasCollapsed = memory.collapsed;
+    updateLayoutMemory({ collapsed: collapse });
+
+    if (collapse && !wasCollapsed) {
       if (open) {
-        setOpen(false);
+        updateLayoutMemory({ reopenOnWiden: true });
+        setOpen(false, { remember: false });
       }
       return;
     }
-  }, [collapse, open, setOpen]);
+    if (!collapse && wasCollapsed) {
+      const reopen = memory.reopenOnWiden && !open;
+      updateLayoutMemory({ reopenOnWiden: false });
+      if (reopen) setOpen(true, { remember: false });
+      return;
+    }
+    // The person opened the folded bar; whatever they choose next is theirs.
+    if (collapse && open) updateLayoutMemory({ reopenOnWiden: false });
+  }, [collapse, open, readLayoutMemory, setOpen, updateLayoutMemory]);
 
   useEffect(() => {
     openRef.current = open;
@@ -138,10 +204,39 @@ function DesktopNavigationLayout({
       panel.collapse();
       return;
     }
+    // The library expands to a width it clamped while folded, and the window's own
+    // re-layout lands after this effect (1440 -> 768 -> 1440 scaled the strip and then
+    // clamped the bar to 216 px). Until that settles, the open bar is held at the
+    // person's width, or 292 px if they never set one.
+    restoreUntilRef.current = performance.now() + RESTORE_WIDTH_MS;
     panel.expand();
-    // With no remembered width the library expands to its 216 px minimum.
-    if (panel.getSize().inPixels <= 216) panel.resize(`${OPEN_NAVIGATION_WIDTH}px`);
-  }, [open]);
+    restorePersonWidth();
+  }, [open, restorePersonWidth]);
+
+  // The width comes from the committed layout, as the library computes it: the DOM
+  // can still show the previous pointer step or key press when this reports.
+  const rememberPersonWidth = (
+    layout: Record<string, number>,
+    meta: { isUserInteraction: boolean },
+  ) => {
+    if (!meta.isUserInteraction) return;
+    restoreUntilRef.current = 0;
+    const separator = separatorRef.current;
+    const share = layout['workspace-navigation'];
+    if (!separator || share === undefined) return;
+    const panels = [separator.previousElementSibling, separator.nextElementSibling];
+    const groupWidth = panels.reduce(
+      (total, panel) => total + (panel instanceof HTMLElement ? panel.offsetWidth : 0),
+      0,
+    );
+    const size = Math.round((share / 100) * groupWidth);
+    if (!openRef.current) return;
+    const remembered = readLayoutMemory().personWidth;
+    if (!keyInputRef.current) keyShrinkStartRef.current = undefined;
+    else if (size >= (remembered ?? OPEN_NAVIGATION_WIDTH)) keyShrinkStartRef.current = undefined;
+    else if (keyShrinkStartRef.current === undefined) keyShrinkStartRef.current = remembered;
+    if (size >= 216) updateLayoutMemory({ personWidth: size });
+  };
 
   const synchronizeCollapsedState = (
     size: PanelSize,
@@ -151,10 +246,27 @@ function DesktopNavigationLayout({
     if (!previous) return;
     if (size.inPixels <= 64 !== previous.inPixels <= 64) onFoldChange?.();
     if (size.inPixels <= 64) {
-      if (openRef.current) setOpen((openRef.current = false));
+      if (!openRef.current) return;
+      // Only the person folds an open bar by its separator. A re-layout (the
+      // canvas closing as the bar reopens) can pass through the strip for a
+      // frame; it must not fold the bar or replace the person's choice.
+      if (personOnSeparator()) {
+        // Arrow keys reach the strip through the 216 px minimum; the person
+        // chose the fold, not that step, so reopen at the width before the presses.
+        if (keyInputRef.current && keyShrinkStartRef.current !== undefined) {
+          updateLayoutMemory({ personWidth: keyShrinkStartRef.current });
+        }
+        keyShrinkStartRef.current = undefined;
+        setOpen((openRef.current = false));
+      } else panelRef.current?.expand();
       return;
     }
-    if (openRef.current) return;
+    if (openRef.current) {
+      if (performance.now() < restoreUntilRef.current && !personOnSeparator()) {
+        restorePersonWidth();
+      }
+      return;
+    }
     // Only a drag out of the strip reopens the bar. A viewport resize scales
     // the panel too, and must not undo the fold below 1024px.
     if (previous.inPixels <= 64 && size.inPixels >= 216) setOpen((openRef.current = true));
@@ -163,7 +275,11 @@ function DesktopNavigationLayout({
 
   return (
     <main className="h-full min-h-0 min-w-0 flex-1">
-      <ResizablePanelGroup className="h-full min-h-0 w-full" orientation="horizontal">
+      <ResizablePanelGroup
+        className="h-full min-h-0 w-full"
+        onLayoutChanged={rememberPersonWidth}
+        orientation="horizontal"
+      >
         <ResizablePanel
           collapsedSize="56px"
           collapsible
@@ -181,6 +297,22 @@ function DesktopNavigationLayout({
         <ResizableHandle
           aria-label={t`Resize navigation`}
           className="z-20 bg-border/60 after:w-3 hover:bg-primary/50 focus-visible:bg-primary/60"
+          elementRef={separatorRef}
+          // The library owns onBlur; capture still sees the person leave the separator.
+          onBlurCapture={() => (keyShrinkStartRef.current = undefined)}
+          // Capture runs before the library's own key and pointer handlers.
+          onKeyDownCapture={() => (keyInputRef.current = true)}
+          onPointerDownCapture={() => {
+            keyInputRef.current = false;
+            keyShrinkStartRef.current = undefined;
+          }}
+          // A double-click reset or a drag is the person's; stop holding the old width.
+          onPointerDown={() => (restoreUntilRef.current = 0)}
+          // The library resets to 292 px through its own API, which is not reported
+          // as the person's change.
+          onDoubleClick={() => {
+            if (openRef.current) updateLayoutMemory({ personWidth: OPEN_NAVIGATION_WIDTH });
+          }}
         />
         {/* The conversation keeps 400 px, so at 768 the open bar keeps its full 292 px. */}
         <ResizablePanel id="workspace-content" minSize={`${MIN_CONVERSATION_WIDTH}px`}>
@@ -189,46 +321,6 @@ function DesktopNavigationLayout({
       </ResizablePanelGroup>
     </main>
   );
-}
-
-const WORKBENCH_SHARE_KEY = 'clio.workbench-share.v1';
-const DEFAULT_WORKBENCH_SHARE = 0.4;
-const MAX_WORKBENCH_SHARE = 0.7;
-const MIN_WORKBENCH_WIDTH = 320;
-const MIN_CONVERSATION_WIDTH = 400;
-/** The left bar's open width; folded, it is the 56 px icon column. */
-const OPEN_NAVIGATION_WIDTH = 292;
-
-/** The workbench width as a share of the window: 40% to start, then what the user dragged. */
-function storedWorkbenchShare(): number {
-  if (typeof window === 'undefined') return DEFAULT_WORKBENCH_SHARE;
-  const value = Number(window.localStorage.getItem(WORKBENCH_SHARE_KEY));
-  return Number.isFinite(value) && value >= 0.15 && value <= MAX_WORKBENCH_SHARE
-    ? value
-    : DEFAULT_WORKBENCH_SHARE;
-}
-
-function workbenchWidth(share: number, windowWidth: number): number {
-  return Math.max(MIN_WORKBENCH_WIDTH, Math.min(share, MAX_WORKBENCH_SHARE) * windowWidth);
-}
-
-/** Up to this the left bar folds whenever the workbench is open (spec "Laptop, 1280px"). */
-const LAPTOP_WIDTH = 1280;
-
-/**
- * The left bar folds first when the open bar would push the conversation under
- * 400 px, and always at laptop widths and below.
- */
-function conversationNeedsFoldedNavigation(share: number, windowWidth: number): boolean {
-  return (
-    windowWidth <= LAPTOP_WIDTH ||
-    OPEN_NAVIGATION_WIDTH + workbenchWidth(share, windowWidth) + MIN_CONVERSATION_WIDTH >
-      windowWidth
-  );
-}
-
-function currentWindowWidth(): number {
-  return typeof window === 'undefined' ? 1280 : window.innerWidth;
 }
 
 export function ClioAppShell({
@@ -241,9 +333,10 @@ export function ClioAppShell({
   workbenchReveal,
   statusStrip,
 }: ClioAppShellProps) {
-  const subscribedRevealKey = useWorkbenchRequest(workbenchReveal)?.key;
+  const subscribedRevealKey = requestRevealKey(useWorkbenchRequest(workbenchReveal));
   const workbenchRevealKey = revealKeyProp ?? subscribedRevealKey;
   const updating = useUpdatePane();
+  useOwnWindowBand();
   const desktopNavigation = useMediaQuery('(min-width: 768px)');
   // Side by side needs the 400 px conversation, the 320 px workbench and the
   // folded 56 px left bar; under 900 px the workbench slides over at 86%.
@@ -253,8 +346,23 @@ export function ClioAppShell({
   const [conversationCrowded, setConversationCrowded] = useState(() =>
     conversationNeedsFoldedNavigation(initialWorkbenchShare, currentWindowWidth()),
   );
-  const [workbenchPreference, setWorkbenchPreference] = useState<boolean>();
+  const [workbenchPreference, setWorkbenchPreference] = useState<boolean | undefined>(
+    storedWorkbenchOpen,
+  );
   const [dismissedRevealKey, setDismissedRevealKey] = useState<string>();
+  // Under the split the workbench is a sheet the person slides over the
+  // conversation, so a docked pocket never becomes one: narrowing the window
+  // closes the sheet and drops the reveal that opened the pocket, keeping the
+  // docked preference for when it widens. A sheet open when it widens docks.
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [layoutSplit, setLayoutSplit] = useState(desktopWorkbench);
+  if (layoutSplit !== desktopWorkbench) {
+    setLayoutSplit(desktopWorkbench);
+    if (desktopWorkbench) {
+      if (sheetOpen) setWorkbenchPreference(true);
+    } else if (workbenchRevealKey) setDismissedRevealKey(workbenchRevealKey);
+    setSheetOpen(false);
+  }
   const revealRequested = Boolean(workbenchRevealKey && workbenchRevealKey !== dismissedRevealKey);
   // A pocket a reference opened stays open across conversations, like one the
   // canvas button opened. A phone sheet still closes when you leave.
@@ -265,16 +373,32 @@ export function ClioAppShell({
   }
   // A wide viewport makes the canvas available, but it does not imply that the
   // user asked to open it. Explicit resource requests still reveal it, and an
-  // open/closed choice survives route changes while this shell stays mounted.
+  // open/closed choice survives route changes and reloads of this browser tab.
   const hasWorkbench = Boolean(workbench);
-  const workbenchOpen = hasWorkbench && (revealRequested || (workbenchPreference ?? false));
+  const workbenchOpen =
+    hasWorkbench &&
+    (revealRequested || (desktopWorkbench ? (workbenchPreference ?? false) : sheetOpen));
+  useEffect(() => {
+    if (workbenchPreference !== undefined) storeWorkbenchOpen(workbenchPreference);
+  }, [workbenchPreference]);
   const collapseNavigationForWorkbench = workbenchOpen && conversationCrowded;
   const workbenchPanelRef = useRef<PanelImperativeHandle>(null);
   const workbenchSheetRef = useRef<HTMLDivElement>(null);
+  // The canvas lives in one keeper at the shell's root, fixed over the slot the
+  // current layout keeps for it (the split panel or the phone sheet). Crossing the
+  // split breakpoint swaps the slot, never the canvas's place in the DOM, so an
+  // App view's iframe is not reloaded by a resize.
+  const workbenchKeeperRef = useRef<HTMLDivElement>(null);
+  // The sheet judges a press outside it on the press's click. By then that click
+  // may have replaced what was pressed (a list row becomes the item's tab), so the
+  // keeper notes the presses that land in it.
+  const workbenchKeeperPressRef = useRef<Event>(undefined);
+  const [workbenchSlot, setWorkbenchSlot] = useState<HTMLDivElement | null>(null);
+  const workbenchSlotBounds = useWorkbenchSlotBounds(workbenchSlot);
   // An App tab shown on a phone docks between the conversation's header and composer.
   const appTabShown = useWorkbenchAppTabs((state) => state.shown);
-  // With an App tab open the closed sheet stays mounted and hidden: unmounting it
-  // would reload the App's view when the sheet opens again.
+  // With an App tab open the closed sheet stays mounted and hidden, so it opens
+  // straight back to its box over the docked App.
   const keepSheetMounted = useWorkbenchAppTabs((state) => state.open);
   const appDock = usePhoneAppDock(
     hasWorkbench && !desktopWorkbench && workbenchOpen && appTabShown,
@@ -302,10 +426,11 @@ export function ClioAppShell({
   }, []);
   const setWorkbenchOpen = useCallback(
     (open: boolean) => {
-      setWorkbenchPreference(open);
+      if (desktopWorkbench) setWorkbenchPreference(open);
+      else setSheetOpen(open);
       if (!open && workbenchRevealKey) setDismissedRevealKey(workbenchRevealKey);
     },
-    [workbenchRevealKey],
+    [desktopWorkbench, workbenchRevealKey],
   );
 
   const toggleWorkbench = useCallback(
@@ -373,6 +498,7 @@ export function ClioAppShell({
   // shrink (un-maximizing) landed before the group re-laid its panels out, and
   // the pocket kept a few pixels too many.
   const [workbenchHost, setWorkbenchHost] = useState<HTMLElement | null>(null);
+  const splitDragging = useWorkbenchSplitDrag(workbenchHost);
   useEffect(() => {
     const host = workbenchHost;
     if (!hasWorkbench || !host) return;
@@ -425,32 +551,6 @@ export function ClioAppShell({
     window.addEventListener(OPEN_TERMINAL_EVENT, openTerminalPocket);
     return () => window.removeEventListener(OPEN_TERMINAL_EVENT, openTerminalPocket);
   }, [openTerminalPocket, sheetClosed]);
-  // User-directed: the conversation rail docks beside the conversation while the
-  // pocket is closed, as long as the conversation keeps its minimum width. Under
-  // the spec's 900 px rail rule, or with the pocket open, it floats or hides.
-  const [railHost, setRailHost] = useState<HTMLDivElement | null>(null);
-  const [conversationAreaWidth, setConversationAreaWidth] = useState(0);
-  useEffect(() => {
-    const area = railHost?.parentElement;
-    if (!area) return;
-    const measure = () => setConversationAreaWidth(Math.round(area.getBoundingClientRect().width));
-    measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(area);
-    return () => observer.disconnect();
-  }, [railHost]);
-  const railDock = useMemo(
-    () => ({
-      host: railHost,
-      pocketOpen: workbenchOpen,
-      dockable:
-        desktopWorkbench &&
-        !workbenchOpen &&
-        conversationAreaWidth - dockedRailWidth(currentWindowWidth()) >= MIN_CONVERSATION_WIDTH,
-    }),
-    [conversationAreaWidth, desktopWorkbench, railHost, workbenchOpen],
-  );
-
   const workbenchControl = useMemo(
     () => ({
       show: () => setWorkbenchOpen(true),
@@ -462,53 +562,57 @@ export function ClioAppShell({
   );
 
   const sessionSurface = (
-    <ConversationRailDockContext.Provider value={railDock}>
-      <section
-        className="flex h-full min-w-0 flex-col bg-background"
-        aria-label={t`Conversation workspace`}
-        data-keyboard-region=""
-        data-slot="conversation-surface"
+    <section
+      className="flex h-full min-w-0 flex-col bg-background"
+      aria-label={t`Conversation workspace`}
+      data-keyboard-region=""
+      data-slot="conversation-surface"
+    >
+      {/* The main bar: on the desktop it is the middle of the window's top band. */}
+      <header
+        className={cn(
+          'flex h-14 shrink-0 items-center gap-2 border-b bg-background/90 px-3',
+          // The window's buttons sit over the band's right end; with the workbench
+          // open they sit over its tab row instead.
+          !(desktopWorkbench && workbenchOpen) && 'pr-[calc(var(--window-controls-width)+0.75rem)]',
+        )}
+        data-slot="workspace-header"
+        data-tauri-drag-region="deep"
       >
-        <DesktopWorkspaceToolbar navigation={<TopBarSidebarTrigger />}>
-          {/* The update page brings its own header; the conversation's is stale while it runs. */}
-          <div className="min-w-0 flex-1">
-            {updating ? null : (
-              <TopBarEndHost.Provider value={topBarEnd}>{contextBar}</TopBarEndHost.Provider>
-            )}
-          </div>
-          {/* Each slot sits in its own keyed fragment: the page keys every conversation
+        <MainBarLead />
+        {/* The update page brings its own header; the conversation's is stale while it runs. */}
+        <div className="min-w-0 flex-1" data-tauri-drag-region="deep">
+          {updating ? null : (
+            <TopBarEndHost.Provider value={topBarEnd}>{contextBar}</TopBarEndHost.Provider>
+          )}
+        </div>
+        {/* Each slot sits in its own keyed fragment: the page keys every conversation
               region by endpoint and conversation, so the two siblings would otherwise
               share one key. */}
-          <Fragment key="status-strip">{updating ? null : statusStrip}</Fragment>
-          <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
-          {hasWorkbench && !updating && (
-            <ToolbarAction
-              label={workbenchOpen ? t`Close workspace canvas` : t`Open workspace canvas`}
-              onClick={toggleWorkbench}
-              shortcut="right-pocket"
-              aria-pressed={workbenchOpen}
-              {...tourAnchor('workbench-lists')}
-            >
-              <PanelRightIcon aria-hidden="true" />
-            </ToolbarAction>
-          )}
-          <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
-        </DesktopWorkspaceToolbar>
-        <div className="flex min-h-0 flex-1 overflow-hidden">
-          <div
-            className="min-h-0 min-w-0 flex-1 overflow-hidden"
-            {...tourAnchor('conversation-area')}
+        <Fragment key="status-strip">{updating ? null : statusStrip}</Fragment>
+        <Fragment key="toolbar-actions">{updating ? null : toolbarActions}</Fragment>
+        {hasWorkbench && !updating && (
+          <ToolbarAction
+            label={workbenchOpen ? t`Hide the workbench` : t`Show the workbench`}
+            onClick={toggleWorkbench}
+            shortcut="right-pocket"
+            aria-pressed={workbenchOpen}
+            {...tourAnchor('workbench-lists')}
           >
-            {updating ? <UpdatePage /> : children}
-          </div>
-          <div
-            className="flex shrink-0 empty:hidden"
-            data-slot="conversation-rail-dock"
-            ref={setRailHost}
-          />
+            <PanelRightIcon aria-hidden="true" />
+          </ToolbarAction>
+        )}
+        <div className="flex shrink-0 items-center empty:hidden" ref={setTopBarEnd} />
+      </header>
+      <div className="flex min-h-0 flex-1 overflow-hidden">
+        <div
+          className="min-h-0 min-w-0 flex-1 overflow-hidden"
+          {...tourAnchor('conversation-area')}
+        >
+          {updating ? <UpdatePage /> : children}
         </div>
-      </section>
-    </ConversationRailDockContext.Provider>
+      </div>
+    </section>
   );
 
   const visibleWorkbench = (
@@ -516,6 +620,15 @@ export function ClioAppShell({
       {workbench}
     </WorkspaceCanvasVisibilityProvider>
   );
+  // The empty box each layout keeps for the canvas; the keeper below covers it.
+  const workbenchSlotElement = (
+    <div
+      className="h-full min-h-0 w-full flex-1"
+      data-slot="workbench-slot"
+      ref={setWorkbenchSlot}
+    />
+  );
+  const workbenchShown = workbenchOpen && Boolean(workbenchSlotBounds?.width);
 
   const workspace = (
     <SidebarInset
@@ -556,7 +669,7 @@ export function ClioAppShell({
               minSize="320px"
               panelRef={workbenchPanelRef}
             >
-              {visibleWorkbench}
+              {workbenchSlotElement}
             </ResizablePanel>
           </ResizablePanelGroup>
         ) : (
@@ -593,19 +706,35 @@ export function ClioAppShell({
           <SheetContent
             // Under the split breakpoint the workbench slides over the conversation at 86%,
             // whichever tab is open; the spec's shadow sets the conversation strip beside
-            // it underneath, not cut off.
-            className="w-[86vw] p-0 shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_60%,transparent)] data-[side=right]:w-[86vw] data-[side=right]:sm:max-w-none dark:shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_75%,transparent)] [&>[data-slot=sheet-close]]:right-12 has-[aside[data-maximized=true]]:inset-0 has-[aside[data-maximized=true]]:w-screen has-[aside[data-maximized=true]]:max-w-none has-[aside[data-maximized=true]]:border-0 sm:has-[aside[data-maximized=true]]:max-w-none data-[state=closed]:pointer-events-none data-[state=closed]:invisible"
-            // Land on the sheet itself, announced by its title, rather than on whichever icon
-            // button comes first (which would also pop its tooltip).
+            // it underneath, not cut off. On a phone 86% would leave a clipped strip of
+            // transcript and a canvas under the spec's 320px floor, so it takes the full
+            // width and closes from its own tab row. The sheet is the canvas's box: the
+            // keeper over it draws the canvas and takes its input, so the sheet itself is
+            // see-through.
+            className="w-screen bg-transparent p-0 pointer-events-none shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_60%,transparent)] data-[side=right]:w-screen md:w-[86vw] md:data-[side=right]:w-[86vw] data-[side=right]:sm:max-w-none dark:shadow-[-14px_0_30px_color-mix(in_srgb,var(--shadow-color)_75%,transparent)] [&>[data-slot=sheet-close]]:right-12 [body[data-canvas-maximized]_&]:inset-0 [body[data-canvas-maximized]_&]:w-screen [body[data-canvas-maximized]_&]:max-w-none [body[data-canvas-maximized]_&]:border-0 sm:[body[data-canvas-maximized]_&]:max-w-none data-[state=closed]:invisible"
+            // Land on the canvas rather than on whichever icon button comes first (which
+            // would also pop its tooltip); the keeper is placed over the sheet a frame on.
             onOpenAutoFocus={(event) => {
               event.preventDefault();
               workbenchSheetRef.current?.focus();
+              window.requestAnimationFrame(() =>
+                workbenchKeeperRef.current?.focus({ preventScroll: true }),
+              );
             }}
             forceMount={keepSheetMounted || undefined}
             inert={!workbenchOpen || undefined}
-            // Docked beside the composer, typing in the conversation keeps the App shown.
+            // The canvas is drawn by the keeper, outside the sheet's DOM: a press in it is
+            // inside the sheet. Docked beside the composer, typing in the conversation
+            // keeps the App shown.
             onInteractOutside={(event) => {
-              if (appDock) event.preventDefault();
+              const { originalEvent } = event.detail;
+              const target = originalEvent.target;
+              if (
+                appDock ||
+                originalEvent === workbenchKeeperPressRef.current ||
+                (target instanceof Node && workbenchKeeperRef.current?.contains(target))
+              )
+                event.preventDefault();
             }}
             // Non-modal, the sheet would close whenever focus leaves it, including when
             // the conversation moves focus itself (a #message- link refocusing its turn
@@ -631,9 +760,31 @@ export function ClioAppShell({
                 {t`Session activity, child conversations, files, artifacts, and the conversation’s agent.`}
               </SheetDescription>
             </SheetHeader>
-            {visibleWorkbench}
+            {workbenchSlotElement}
           </SheetContent>
         </Sheet>
+      ) : null}
+      {/* Last at the root with a stable key, so a layout change never remounts it. */}
+      {hasWorkbench ? (
+        <div
+          className={cn(
+            'fixed z-50 outline-none',
+            (!workbenchShown || splitDragging) && 'pointer-events-none',
+            !workbenchShown && 'invisible',
+          )}
+          data-slot="workbench-keeper"
+          data-workbench-keeper={desktopWorkbench ? 'section' : 'sheet'}
+          inert={!workbenchShown}
+          key="workbench-keeper"
+          onPointerDownCapture={(event) => {
+            workbenchKeeperPressRef.current = event.nativeEvent;
+          }}
+          ref={workbenchKeeperRef}
+          style={desktopWorkbench ? clearOfSplitGrip(workbenchSlotBounds) : workbenchSlotBounds}
+          tabIndex={-1}
+        >
+          {visibleWorkbench}
+        </div>
       ) : null}
       <HeldKeysScrim />
     </SidebarProvider>

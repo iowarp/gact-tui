@@ -64,6 +64,7 @@ function renderRow(row: Session, seenRevision?: string, attention?: SessionAtten
         workspaceId="ws_ndp"
       />
     </MemoryRouter>,
+    { wrapper: TooltipProvider },
   );
 }
 
@@ -397,6 +398,8 @@ describe('agent fork row', () => {
     } as Session);
     expect(screen.getByText('Forked by the agent: pursue H4 instead')).toBeVisible();
     // The fork mark beside the title says the same, not an unexplained icon.
-    expect(screen.getAllByTitle('Forked by the agent: pursue H4 instead')).toHaveLength(2);
+    expect(
+      screen.getByRole('img', { name: 'Forked by the agent: pursue H4 instead' }),
+    ).toBeInTheDocument();
   });
 });

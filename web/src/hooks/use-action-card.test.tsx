@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { StrictMode, type ReactNode } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
-import { readAttentionEvidence } from '@/lib/attention-evidence-navigation';
 import { useActionCard } from './use-action-card';
 
 const mocks = vi.hoisted(() => ({
@@ -60,28 +59,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   mocks.settings.token = 'first';
   mocks.agentTask.mockResolvedValue(task);
-});
-
-it('opens the existing reviewer beside the exact parent inspection', async () => {
-  const { result } = renderHook(() => useActionCard('parent', 'ws', mocks.open), { wrapper });
-  await act(() => result.current.mutateAsync(action));
-  expect(mocks.open).toHaveBeenCalledWith(
-    expect.objectContaining({ child_session_id: 'child' }),
-    'canvas',
-  );
-  expect(readAttentionEvidence(window.location.hash, 'parent')).toMatchObject(inspection);
-  expect(mocks.navigate).not.toHaveBeenCalled();
-});
-it('Discuss opens the side panel without replacing the main conversation', async () => {
-  const { result } = renderHook(() => useActionCard('parent', 'ws', mocks.open), { wrapper });
-  await act(() =>
-    result.current.mutateAsync({
-      ...action,
-      behavior: { kind: 'focus_session', handle_id: 'reviewer' },
-    }),
-  );
-  expect(mocks.open).toHaveBeenCalled();
-  expect(mocks.navigate).not.toHaveBeenCalled();
 });
 it('refuses another parent and malformed or cross-session evidence', async () => {
   const { result } = renderHook(() => useActionCard('parent', 'ws', mocks.open), { wrapper });

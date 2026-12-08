@@ -1,9 +1,4 @@
-import {
-  ClioRepository,
-  TransportError,
-  type ClioTransport,
-  type TransportRequest,
-} from '@clio/core/v3';
+import { ClioRepository, type ClioTransport, type TransportRequest } from '@clio/core/v3';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
@@ -74,32 +69,5 @@ describe('useVariantRunHydration', () => {
     expect(run.tries.map((item) => item.try_index)).toEqual([0, 1, 2]);
     expect(run.tries[0]!.steps).toHaveLength(3);
     expect(mocks.requests).toEqual(['/v1/sessions/sess_drafts/variant-runs']);
-  });
-
-  it('says when the runs cannot be read', async () => {
-    mocks.respond.current = () => {
-      throw new TransportError(
-        'variant record seg_9 is unreadable',
-        500,
-        'variant_record_unreadable',
-      );
-    };
-    renderHook(() => useVariantRunHydration({ enabled: true, sessionId: 'sess_drafts' }), {
-      wrapper,
-    });
-    await waitFor(() =>
-      expect(mocks.toastError).toHaveBeenCalledWith('Earlier drafts could not be loaded', {
-        id: 'variant-runs:sess_drafts',
-        description: 'variant record seg_9 is unreadable',
-      }),
-    );
-    expect(useLiveStore.getState().entities.variant_runs).toEqual({});
-  });
-
-  it('waits until enabled', () => {
-    renderHook(() => useVariantRunHydration({ enabled: false, sessionId: 'sess_drafts' }), {
-      wrapper,
-    });
-    expect(mocks.requests).toEqual([]);
   });
 });

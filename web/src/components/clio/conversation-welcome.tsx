@@ -18,7 +18,7 @@ export function ClioConversationWelcome({ children, context }: ClioConversationW
       className="mx-auto flex w-full max-w-4xl min-w-0 flex-col"
     >
       <div className="flex flex-col items-center gap-2.5 pb-3 text-center text-muted-foreground">
-        <BrandIcon className="size-[22px]" />
+        <BrandIcon className="size-[22px] text-primary" />
         <h3 className="font-heading text-welcome leading-6 font-medium text-foreground">
           {brand.workspace.greeting}
         </h3>

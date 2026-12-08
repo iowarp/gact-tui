@@ -1,39 +1,49 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
-import { flowTrustRequest } from '@/lib/plugin-review';
+import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
+import { answerWord } from '@/lib/binary-answers';
 import { cn } from '@/lib/utils';
-import {
-  AskBody,
-  AskButton,
-  AskCard,
-  AskCode,
-  AskDetails,
-  AskError,
-  AskOptions,
-  AskSection,
-  type AskFact,
-} from './ask-card';
+import { AskBody, AskCard, AskDetails, AskError, AskSection, type AskFact } from './ask-card';
+import { ApprovalDecision, type ApprovalScope } from './approval-decision';
+import { AskCode } from './ask-code';
 import { FlowTrustDetails } from './flow-trust-details';
-import { pendingInteractionDomId, respondFromControl } from './interaction-control';
+import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
 import { PermissionOperationDetails, PermissionPaths } from './permission-operation-details';
-import { permissionTitle } from './permission-operation-labels';
+import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
+import { unlistedOwnerName } from './workspace-route-state';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList } from '@/lib/locale-format';
 
 const SCOPES = [
-  { action: 'allow', label: t`Allow once`, name: t`Allow once` },
-  { action: 'allow_session', label: t`This session`, name: t`Allow for this session` },
-  { action: 'allow_workspace', label: t`This workspace`, name: t`Allow for this workspace` },
+  { action: 'allow', label: t`Approve once` },
+  { action: 'allow_session', label: t`Approve for this session` },
+  { action: 'allow_workspace', label: t`Approve for this workspace` },
   // Offered only on a question asked from a run_code script.
-  {
-    action: 'allow_script',
-    label: t`Rest of this script`,
-    name: t`Allow for the rest of this script`,
-  },
+  { action: 'allow_script', label: t`Approve for the rest of this script` },
 ];
 const KNOWN_ACTIONS = new Set(['deny', ...SCOPES.map((scope) => scope.action)]);
+
+/**
+ * A person acting on a server's surface answers one question for all of that server's
+ * view-only tools, so the lasting answer leads: allowing once would ask again at the next
+ * control. On a plugin page the page's own context is the session, so it reads as the page.
+ * A question whose allow is kept beyond the call (`consent.lasting`, such as a connector's
+ * server running outside the sandbox) answers with the plain Approve, never "Approve once".
+ */
+function surfaceScopes(interaction: PendingInteraction, scopes: typeof SCOPES): typeof SCOPES {
+  const consent = interaction.payload?.consent;
+  if (consent?.lasting === true && consent.scope !== 'server_surface') {
+    const approve = answerWord('Approve');
+    return scopes.map((scope) => (scope.action === 'allow' ? { ...scope, label: approve } : scope));
+  }
+  if (consent?.scope !== 'server_surface') return scopes;
+  const lasting = scopes.find((scope) => scope.action === 'allow_session');
+  if (!lasting) return scopes;
+  const first = consent.place === 'page' ? { ...lasting, label: t`Approve on this page` } : lasting;
+  return [first, ...scopes.filter((scope) => scope !== lasting)];
+}
 
 /** The tool's own arguments: CLIO's `_clio_*` annotations ride along but are not for people. */
 function agentArguments(input: unknown): unknown {
@@ -106,13 +116,13 @@ function askedBy(
       title: ownerLabel ?? t`Requested by session ${ph({ session: interaction.owner_session_id })}`,
       // Who asked moves into Technical details at a fifth of the window.
       narrow: false,
-      value: ownerLabel ? (
+      value: (
         <span className="inline-flex min-w-0 items-center gap-1.5">
           <BotIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          <span className="min-w-0 truncate text-accent-foreground">{ownerLabel}</span>
+          <span className="min-w-0 truncate text-accent-foreground">
+            {ownerLabel ?? unlistedOwnerName()}
+          </span>
         </span>
-      ) : (
-        <span className="min-w-0 truncate text-muted-foreground">{t`Session not listed yet`}</span>
       ),
     },
   ];
@@ -143,14 +153,17 @@ function spokenToolCall(
     if (values.length) {
       const list = formatList(values);
       return clip(
-        t({ message: `${toolName}: ${list}`, comment: 'Spoken tool call: tool name, then its arguments' }),
+        t({
+          message: `${toolName}: ${list}`,
+          comment: 'Spoken tool call: tool name, then its arguments',
+        }),
       );
     }
   }
   return toolName;
 }
 
-/** One permission decision: facts, the exact command, then numbered scopes the server offered. */
+/** One permission decision: the facts, the exact command, then Decline and Approve once with the scopes the server offered. */
 export function PermissionResponse({
   disabled,
   interaction,
@@ -168,26 +181,40 @@ export function PermissionResponse({
   responseError?: Error;
   showOwner: boolean;
 }) {
-  // Running a flow from a plugin not trusted yet: the decision is trusting its
-  // plugin, which lasts, so it is offered once ("Trust and run") without a duration.
+  // Running a flow from a plugin not trusted yet, or using a plugin the agent wrote: the
+  // decision is trusting the plugin, which lasts, so it is offered once ("Trust and run",
+  // "Trust and use") without a duration.
   const flowTrust = flowTrustRequest(interaction);
   const offered = (action: string) => !interaction.actions || interaction.actions.includes(action);
-  const scopes = SCOPES.filter(
-    (scope) => offered(scope.action) && (!flowTrust || scope.action === 'allow'),
+  const scopes = surfaceScopes(
+    interaction,
+    SCOPES.filter((scope) => offered(scope.action) && (!flowTrust || scope.action === 'allow')),
   );
   const toolCall = interaction.payload?.tool_call;
-  const toolName = toolCall?.tool_name ?? interaction.source.tool_name;
+  const legacyName = legacyToolCallName(interaction.title);
+  const toolName = toolCall?.tool_name ?? interaction.source.tool_name ?? legacyName;
   const script = permissionScript(interaction, toolName);
   const scriptCallId = script?.call_id;
   // The script block carries the lines run_code's own title summarises ("Run a Python script
   // (48 lines): readings = …"), so the title is the spec's plain "Run script".
+  const named = permissionTitle(interaction, toolName);
   const title = flowTrust
-    ? t`Running flow ${ph({ flow: flowTrust.flow })}`
+    ? flowTrust.kind === 'plugin'
+      ? t`Using plugin ${ph({ plugin: flowTrust.plugin })}`
+      : t`Running flow ${ph({ flow: flowTrust.flow })}`
     : script && !interaction.payload?.script
       ? t`Run script`
-      : permissionTitle(interaction, toolName);
+      : named;
   const scriptLines = script ? script.code.replace(/\n$/u, '').split('\n').length : 0;
-  const respond = (action: string) => respondFromControl(onResponse(interaction, { action }));
+  // A comment rides with the decision as its note; with Decline it is the reason.
+  const respond = (action: string, comment: string) =>
+    onResponse(interaction, comment ? { action, answer: comment } : { action });
+  const approvals = scopes.map(
+    (scope, index): ApprovalScope => ({
+      label: flowTrust && index === 0 ? trustLabel(flowTrust) : scope.label,
+      onApprove: (comment) => respond(scope.action, comment),
+    }),
+  );
   const owner = askedBy(interaction, ownerLabel, showOwner);
   const cwd = interaction.payload?.execution?.cwd;
   const args = toolCall?.input === undefined ? undefined : agentArguments(toolCall.input);
@@ -207,7 +234,7 @@ export function PermissionResponse({
             wide: false as const,
             value: (
               <span className="min-w-0 truncate text-accent-foreground">
-                {ownerLabel ?? t`session ${ph({ session: interaction.owner_session_id })}`}
+                {ownerLabel ?? unlistedOwnerName()}
               </span>
             ),
           },
@@ -228,6 +255,7 @@ export function PermissionResponse({
       spokenDetail={flowTrust ? undefined : spokenToolCall(toolName, args, script?.code)}
       title={title}
       titleText={title}
+      wrapTitle
     >
       <AskBody>
         {flowTrust ? (
@@ -245,18 +273,25 @@ export function PermissionResponse({
         )}
       </AskBody>
       {script ? (
-        // Under a cap the script gives up height first, down to two lines with its fade and
-        // footer, so the facts above stay whole. The script stands in for the command line.
-        // A script of one or two lines keeps its own height: the floor would only pad it.
+        // Under a cap the script gives up height first, so the facts above stay whole. Its floor
+        // counts its header and footer (a translated footer wraps to two lines when narrow), so
+        // the code itself keeps about three lines. At a card's ceiling it keeps only the whole
+        // lines that leave the first option in view (--ask-code-fit). A script of one or two
+        // lines keeps its own height: the floor would only pad it. The script stands in for the
+        // command line.
         <AskCode
-          className={cn('flex flex-col', scriptLines > 2 && 'min-h-20 shrink-[100]')}
+          className={cn(
+            'flex flex-col',
+            scriptLines > 2 &&
+              'min-h-[min(calc(64px+4.5rem),var(--ask-code-fit,100dvh))] shrink-[100] @max-[420px]/ask:min-h-[min(calc(70px+4.5rem),var(--ask-code-fit,100dvh))]',
+          )}
           code={script.code}
           copyLabel={t`Copy script`}
           icon={FileCode2Icon}
           label={t`Script`}
           language="python"
           meta={plural(scriptLines, { one: 'Python, # line', other: 'Python, # lines' })}
-          name="Script"
+          name={t`Script`}
           onOpen={
             onOpenScript && scriptCallId ? () => onOpenScript(interaction, scriptCallId) : undefined
           }
@@ -264,39 +299,6 @@ export function PermissionResponse({
         />
       ) : null}
       <AskError error={responseError} />
-      <AskOptions aria-label={t`Decision`}>
-        {scopes.map((scope, index) => (
-          <AskButton
-            aria-label={flowTrust ? t`Trust and run` : scope.name}
-            disabled={disabled}
-            // i18n-ignore: key name
-            hint={index === 0 ? 'Enter' : undefined}
-            key={scope.action}
-            number={index + 1}
-            onClick={() => respond(scope.action)}
-            primary={index === 0}
-          >
-            {flowTrust ? t`Trust and run` : scope.label}
-          </AskButton>
-        ))}
-        {(interaction.actions ?? [])
-          .filter((action) => !KNOWN_ACTIONS.has(action))
-          .map((action) => (
-            <AskButton disabled key={action} title={t`This client cannot offer "${action}" yet.`}>
-              {action}
-            </AskButton>
-          ))}
-        {offered('deny') ? (
-          <AskButton
-            disabled={disabled}
-            // i18n-ignore: key name
-            hint="Escape"
-            onClick={() => respond('deny')}
-          >
-            {t`Deny`}
-          </AskButton>
-        ) : null}
-      </AskOptions>
       {toolName || toolCall?.input !== undefined || interaction.payload?.access?.paths.length ? (
         <AskDetails hint={t`raw arguments, as the agent sent them`}>
           <div className="grid gap-2.5">
@@ -340,13 +342,30 @@ export function PermissionResponse({
                 copyLabel={t`Copy arguments`}
                 label={t`Arguments`}
                 language="json"
-                name="Arguments"
+                name={t`Arguments`}
                 previewLines={12}
               />
             )}
           </div>
         </AskDetails>
       ) : null}
+      <ApprovalDecision
+        disabled={disabled}
+        label={t`Decision`}
+        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
+        scopes={approvals}
+        unavailable={(interaction.actions ?? [])
+          .filter((action) => !KNOWN_ACTIONS.has(action))
+          .map((action) => ({
+            label: action,
+            title: t`This client cannot offer "${action}" yet.`,
+          }))}
+      />
     </AskCard>
   );
+}
+
+/** The one decision a trust ask offers: trusting lasts, so it has no duration. */
+function trustLabel(request: FlowTrustRequest): string {
+  return request.kind === 'plugin' ? t`Trust and use` : t`Trust and run`;
 }

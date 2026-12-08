@@ -5,6 +5,8 @@ import { ph, select, t as tx } from '@lingui/core/macro';
 export interface OperationContext {
   subagents?: Record<string, SubagentRun>;
   resources?: Record<string, { name?: string; filename?: string }>;
+  /** The call that started a background task, named as its row reads ("relay_run: lammps"). */
+  taskName?: (handle: string) => string | undefined;
 }
 export interface OperationTask {
   key: string;
@@ -34,6 +36,14 @@ export function operationStrings(value: unknown): string[] {
       : [];
 }
 
+/** Words a producer uses for any task; they name nothing on their own ("Check run"). */
+const GENERIC_SUBJECT = /^(CLIO|Subagent|Session|Tasks?|Runs?|Jobs?|Flows?)$/iu;
+/** Whether a producer's subject is only a word for any task, not its name. */
+export const isGenericSubject = (value?: string): boolean =>
+  Boolean(value && GENERIC_SUBJECT.test(value.trim()));
+const specificName = (value?: string) =>
+  value && !GENERIC_SUBJECT.test(value) ? value : undefined;
+
 /** Resolve only exact recorded task/session identities, never answer prose. */
 export function operationSubject(
   handle: string,
@@ -46,8 +56,12 @@ export function operationSubject(
     Object.values(context.subagents ?? {}).find(
       (row) => row.id === handle || row.child_session_id === handle,
     );
-  const specific = label && !/^(CLIO|Subagent|Session|Tasks)$/iu.test(label) ? label : undefined;
-  const named = specific || child?.title || declared?.label || declared?.text || label;
+  const named =
+    specificName(label) ||
+    child?.title ||
+    specificName(declared?.label) ||
+    context.taskName?.(handle) ||
+    (declared?.text !== handle ? specificName(declared?.text) : undefined);
   return {
     id: `operation-${handle}`,
     type: child?.child_session_id || declared?.uri ? 'link' : 'text',
@@ -73,6 +87,19 @@ export function operationAnswer(value: unknown, depth = 0): unknown {
   return value;
 }
 
+/** Tasks a wait returned before they finished, with the state each task recorded then. */
+function waitUnfinished(result: Record<string, unknown>): { handle: string; status?: string }[] {
+  if (Array.isArray(result.unfinished))
+    return result.unfinished.flatMap((value) => {
+      const row = asRecord(value);
+      if (typeof row?.handle !== 'string') return [];
+      const status = typeof row.status === 'string' ? row.status : undefined;
+      return [{ handle: row.handle, status }];
+    });
+  // Receipts recorded before the rename listed handles alone, with no recorded state.
+  return operationStrings(result.pending).map((handle) => ({ handle }));
+}
+
 /** Retained wait receipts describe the result at that call, not the child's current work. */
 export function operationWaitTasks(
   tool: ToolInvocation,
@@ -82,6 +109,9 @@ export function operationWaitTasks(
       tasks: OperationTask[];
       pending: string[];
       running: number;
+      queued: number;
+      waiting: number;
+      paused: number;
       attention: number;
       failed: number;
       unavailable: number;
@@ -95,13 +125,19 @@ export function operationWaitTasks(
       ? result.results
       : undefined;
   if (!values) return undefined;
-  const pending = operationStrings(result.pending);
   const records = values.map(asRecord).filter((row) => row !== undefined);
   const attention = records.filter((row) => row.status === 'task_state_uncertain').length;
-  const running = pending.filter(
-    (handle) =>
+  const unfinished = waitUnfinished(result).filter(
+    ({ handle }) =>
       !records.some((row) => row.handle === handle && row.status === 'task_state_uncertain'),
-  ).length;
+  );
+  const pending = waitUnfinished(result).map(({ handle }) => handle);
+  const counted = (states: string[]) =>
+    unfinished.filter(({ status }) => status !== undefined && states.includes(status)).length;
+  const queued = counted(['accepted', 'queued']);
+  const waiting = counted(['input_required']);
+  const paused = counted(['paused']);
+  const running = unfinished.length - queued - waiting - paused;
   const failed = records.filter((row) =>
     ['failed', 'error', 'denied', 'cancelled', 'interrupted'].includes(String(row.status)),
   ).length;
@@ -189,7 +225,7 @@ export function operationWaitTasks(
       page,
     });
   }
-  return { tasks, pending, running, attention, failed, unavailable };
+  return { tasks, pending, running, queued, waiting, paused, attention, failed, unavailable };
 }
 
 /** Complete results only; capped previews remain represented by their declared content reference. */

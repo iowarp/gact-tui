@@ -3,9 +3,7 @@ declare module '@brand' {
     name: string;
     wordmark: string;
     tagline: string;
-    taglineAccent: string;
     homeUrl: string | null;
-    taglineAccentUrl: string | null;
     markGlyph: string;
     accent: string | null;
     productName: string;
@@ -22,6 +20,8 @@ declare module '@brand' {
     };
     workspace: {
       greeting: string;
+      /** The welcome composer's invitation; `{agent}` names the chosen agent. */
+      placeholder: string | null;
     };
     logoSvg: string | null;
     logoImage: string | null;

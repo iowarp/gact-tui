@@ -15,11 +15,24 @@ export function composerFailureReason(error: unknown, fallback: string): string 
   if (refusal) return refusal;
   if (error instanceof TransportError) {
     if (error.code === 'network_unavailable') return t`The service can't be reached.`;
+    // The message names the agent's raw reference; the banner above says why it is missing.
+    if (error.code === 'agent_unavailable') return t`This conversation’s agent isn’t installed.`;
     if (error.status && error.status >= 500) return t`The service hit an error.`;
   }
+  if (unreadableReply(error)) return t`The service answered, but its reply could not be read.`;
   const message =
     error instanceof Error ? error.message.trim() : typeof error === 'string' ? error.trim() : '';
   return humanFailureText(message) ?? fallback;
+}
+
+/**
+ * The service answered with success but this client could not decode the reply.
+ * Transports decode only a reply that arrived with an accepted status, so the
+ * request may well have taken effect: it must never be reported as refused. The
+ * schema error is matched by name, since `@clio/core` may resolve its own zod copy.
+ */
+export function unreadableReply(error: unknown): boolean {
+  return error instanceof SyntaxError || (error instanceof Error && error.name === 'ZodError');
 }
 
 /** `text` when it reads as a short sentence for people; otherwise `undefined`. */
@@ -29,8 +42,9 @@ export function humanFailureText(text: string | undefined | null): string | unde
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
-/** Typed refusals that mean CLIO cannot record anything new (its store refuses writes). */
-const STORE_REFUSALS = new Set(['clio_core_writes_refused']);
+/** The typed refusal that means CLIO cannot record anything new (its store refuses writes). */
+export const STORE_REFUSED = 'clio_core_writes_refused';
+const STORE_REFUSALS = new Set([STORE_REFUSED]);
 
 /**
  * The service's own sentence when a send was refused because CLIO's conversation

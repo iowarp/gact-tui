@@ -304,16 +304,18 @@ fn prepare_windows_runtime(
         let started = Instant::now();
         // Stop every CLIO-managed process under the install root BEFORE touching
         // the installed runtime or its backup. The shared clio-core daemon
-        // (`clio_run.exe`) deliberately survives an ordinary app quit (it breaks
+        // deliberately survives an ordinary app quit (it breaks
         // away from our Job Object so independent CLIO clients can keep using it
         // — see `supervisor_shutdown`), so a user who closed CLIO Desktop right
         // before this runs can still have it sitting on the directory this
         // function renames. The sweep (clean `stop`, then TerminateProcess and a
-        // wait on the handle) runs while the pack unpacks into staging.
+        // wait on the handle) runs while the pack unpacks into staging. It spares
+        // the agent home: an install over an existing one is an update, and an
+        // update keeps the person's relays open.
         let (unpacked, stopped) = std::thread::scope(|scope| {
             let stopping = scope.spawn(|| {
                 let started = Instant::now();
-                installer_runtime_stop::stop_and_log(resource_dir, "prepare-runtime");
+                installer_runtime_stop::stop_and_log(resource_dir, "prepare-runtime", true);
                 started.elapsed().as_secs_f64()
             });
             let unpacked = (|| {
@@ -690,10 +692,7 @@ mod tests {
         let encoder = builder.into_inner().expect("finish tar");
         encoder.finish().expect("finish zstd");
 
-        let hash = format!(
-            "{:x}",
-            Sha256::digest(fs::read(&archive_path).expect("read pack"))
-        );
+        let hash = hex::encode(Sha256::digest(fs::read(&archive_path).expect("read pack")));
         let manifest = serde_json::json!({
             "schema": 1,
             "archive": "gact-runtime.tar.zst",
@@ -760,7 +759,7 @@ mod tests {
     /// Reproduces the reported failure end to end: an existing installed
     /// runtime (`bundled-runtime`) has a file inside it held open with a
     /// share mode that denies everything — standing in for a straggling
-    /// `clio_run.exe` handle `installer_runtime_stop`'s sweep did not reach —
+    /// daemon handle `installer_runtime_stop`'s sweep did not reach —
     /// right as a second `prepare_bundled_runtime` call needs to rename that
     /// directory out of the way. Before the retry/backoff added in #I1, this
     /// failed immediately with "Access is denied. (os error 5)"; now the

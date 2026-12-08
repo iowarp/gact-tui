@@ -345,12 +345,21 @@ for (const layout of [
           await page.evaluate(() => window.document.documentElement.classList.remove('dark'));
         }
         await selectFileView(page, viewer, 'Read document');
-        await canvas.getByRole('button', { name: 'Maximize canvas', exact: true }).click();
+        if (layout.name === 'phone') {
+          // The phone sheet already covers the conversation: its tab row closes it
+          // rather than maximizing.
+          await expect(canvas.getByRole('button', { name: 'Maximize canvas' })).toHaveCount(0);
+          await expect(
+            canvas.getByRole('button', { name: 'Close workspace canvas', exact: true }),
+          ).toBeVisible();
+        } else {
+          await canvas.getByRole('button', { name: 'Maximize canvas', exact: true }).click();
+        }
         const document = canvas.getByRole('region', { name: 'Document workspace' });
         // A folded bar keeps its facts in the DOM, so the page fact is attached, not visible.
         await expect(toolbar.getByText(`1 / ${item.pages}`, { exact: true })).toBeAttached();
         await expect(canvas.getByRole('button', { name: 'Use paged PDF view' })).toHaveCount(0);
-        // Maximized on a phone the bar stays at its narrowest fold, so the zoom
+        // On a phone the bar stays at its narrowest fold, so the zoom
         // icons are rows in its ? menu rather than buttons in the bar.
         await frameSettled(toolbar);
         const zoomFolded = (await toolbar.getAttribute('data-fold-modes-menu')) !== null;

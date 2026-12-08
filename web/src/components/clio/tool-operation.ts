@@ -4,6 +4,7 @@ import { formatDuration } from '@/lib/format';
 import { getToolActionLabel } from './tool-presentation';
 import { TOOL_OPERATIONS, type OperationDefinition } from './tool-operation-contract';
 import {
+  isGenericSubject,
   operationAnswer,
   operationInput,
   operationOutput,
@@ -48,25 +49,36 @@ const SINGULAR: Record<string, string> = {
 
 /** A producer's count recap as row metadata, reading "1 file matches" rather than "1 files match". */
 function countSummary(summary: string): string {
-  return summary.replace(
-    /^1 (files|lines|matches|results|hits|items|rows|tasks|entries)\b( match\b)?/u,
-    (_, noun: string, verb?: string) => `1 ${SINGULAR[noun]}${verb ? ' matches' : ''}`,
+  return (
+    summary
+      // "7 files match **/contract.yaml": the pattern is the call's argument, the count its result.
+      .replace(/^((?:\d[\d,]*|No) files? match(?:es)?) \S.*$/u, '$1')
+      .replace(
+        /^1 (files|lines|matches|results|hits|items|rows|tasks|entries)\b( match\b)?/u,
+        (_, noun: string, verb?: string) => `1 ${SINGULAR[noun]}${verb ? ' matches' : ''}`,
+      )
   );
 }
 
-/** A wait receipt's counts as row metadata: "2 returned, 1 running". */
+/** A wait receipt's counts as row metadata: "2 returned, 1 running, 1 queued". */
 function receiptMetadata(counts: {
   returned: number;
   running?: number;
+  queued?: number;
+  waiting?: number;
+  paused?: number;
   failed?: number;
   attention?: number;
   unavailable?: number;
 }): string {
-  const { returned, running, failed, attention, unavailable } = counts;
+  const { returned, running, queued, waiting, paused, failed, attention, unavailable } = counts;
   return formatList(
     [
       plural(returned, { one: '# returned', other: '# returned' }),
       running ? plural(running, { one: '# running', other: '# running' }) : '',
+      queued ? plural(queued, { one: '# queued', other: '# queued' }) : '',
+      waiting ? plural(waiting, { one: '# waiting for input', other: '# waiting for input' }) : '',
+      paused ? plural(paused, { one: '# paused', other: '# paused' }) : '',
       failed ? plural(failed, { one: '# unsuccessful', other: '# unsuccessful' }) : '',
       attention ? plural(attention, { one: '# needs attention', other: '# need attention' }) : '',
       unavailable ? plural(unavailable, { one: '# unavailable', other: '# unavailable' }) : '',
@@ -80,11 +92,7 @@ function subjectFromInput(
   context: OperationContext,
   declared?: ToolPresentationBlock,
 ): ToolPresentationBlock[] {
-  if (
-    declared &&
-    !['Tasks', 'Subagent', 'Session'].includes(declared.label ?? '') &&
-    declared.id !== 'wait-targets'
-  )
+  if (declared && !isGenericSubject(declared.label) && declared.id !== 'wait-targets')
     return [declared];
   for (const key of definition.subjects ?? []) {
     const values = operationStrings(input[key]);
@@ -223,6 +231,44 @@ function endedWithoutOutput(tool: ToolInvocation, output: unknown): boolean {
   );
 }
 
+/** One argument as the row reads it: its first line, short; a list as its first value and "+N". */
+function argumentText(value: unknown): string | undefined {
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  if (typeof value === 'string') {
+    const line = value.trim().split('\n')[0]!.trim();
+    if (!line) return undefined;
+    return line.length > 60 ? `${line.slice(0, 59)}…` : line;
+  }
+  if (Array.isArray(value)) {
+    const scalars = value.filter((item) => ['string', 'number', 'boolean'].includes(typeof item));
+    if (!scalars.length || scalars.length !== value.length) return undefined;
+    const first = argumentText(scalars[0]);
+    return first && scalars.length > 1 ? `${first} +${scalars.length - 1}` : first;
+  }
+  return undefined;
+}
+
+/** How long or whether to wait on the call: it steers the call, not what it acts on. */
+const CALL_CONTROL_ARGUMENT =
+  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking)$/iu;
+
+/**
+ * An undeclared (MCP or plugin) call's target: its key arguments as `key=value`, up to
+ * three, in the order given. CLIO's own bookkeeping arguments (`_clio…`) and how long to
+ * wait on the call (`wait_s`, `timeout`) are never shown in the row.
+ */
+export function argumentSubjects(input: Record<string, unknown>): ToolPresentationBlock[] {
+  return Object.entries(input)
+    .filter(([key]) => !key.startsWith('_') && !CALL_CONTROL_ARGUMENT.test(key))
+    .flatMap(([key, value]) => {
+      const shown = argumentText(value);
+      return shown
+        ? [{ id: `argument-${key}`, type: 'text' as const, label: `${key}=${shown}` }]
+        : [];
+    })
+    .slice(0, 3);
+}
+
 /** A read-only semantic projection shared by transcript and Evidence. No fetches or cached indexes. */
 export function toolOperation(tool: ToolInvocation, context: OperationContext = {}): ToolOperation {
   const definition = TOOL_OPERATIONS[tool.name];
@@ -265,6 +311,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   )
     operation.subjects = [{ id: 'result-path', type: 'text', label: String(result?.path) }];
   if (!definition) {
+    if (!operation.subjects.length) operation.subjects = argumentSubjects(input);
     const summary = tool.presentation?.summary?.trim();
     if (summary && /^(?:\d|No\b|Lines\b|Empty\b)/u.test(summary))
       operation.metadata = countSummary(summary);
@@ -379,6 +426,9 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.metadata = receiptMetadata({
       returned: batchWait.tasks.length - batchWait.unavailable,
       running: batchWait.running,
+      queued: batchWait.queued,
+      waiting: batchWait.waiting,
+      paused: batchWait.paused,
       failed: batchWait.failed,
     });
   } else if (definition.family === 'assignment') {
@@ -394,8 +444,9 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   }
   if (definition.family === 'wait') {
     if (input.timeout_s === 0) operation.action = tx`Check`;
-    else if (tool.state === 'running' && tool.presentation?.summary?.startsWith('Waiting for '))
-      operation.action = tool.presentation.summary;
+    // The producer's English "Waiting for your answer"; its "Waiting for tasks" keeps "Wait for".
+    else if (tool.state === 'running' && tool.presentation?.summary === 'Waiting for your answer')
+      operation.action = tx`Waiting for your answer`;
     const receipt = operationWaitTasks(tool, context);
     const tasks = receipt?.tasks ?? declaredResults(tool, context);
     operation.kind = 'results';
@@ -409,6 +460,9 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       operation.metadata = receiptMetadata({
         returned: tasks.length - receipt.unavailable,
         running: receipt.running,
+        queued: receipt.queued,
+        waiting: receipt.waiting,
+        paused: receipt.paused,
         failed: receipt.failed,
         attention: receipt.attention,
         unavailable: receipt.unavailable,

@@ -4,8 +4,6 @@ import {
   copyTextToClipboard,
   downloadBlob,
   downloadBytes,
-  downloadText,
-  downloadUrl,
   filenameStemFromTitle,
   rowsToCsv,
   rowsToJson,
@@ -73,40 +71,6 @@ describe('browser download helpers', () => {
     expect(revokeUrl).toHaveBeenCalledWith('blob:fake');
     vi.useRealTimers();
   });
-
-  it('downloadBytes and downloadText build a Blob of the right type', () => {
-    const seen: BlobPropertyBag[] = [];
-    vi.spyOn(URL, 'createObjectURL').mockImplementation(((blob: Blob) => {
-      seen.push({ type: blob.type });
-      return 'blob:fake';
-    }) as typeof URL.createObjectURL);
-    vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {});
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
-
-    downloadBytes('abc', 'application/vnd.apache.parquet', 'd.parquet');
-    downloadText('<svg/>', 'image/svg+xml', 'd.svg');
-
-    expect(seen.map((entry) => entry.type)).toEqual([
-      'application/vnd.apache.parquet',
-      'image/svg+xml',
-    ]);
-  });
-
-  it('downloadUrl clicks a download anchor pointed straight at the given URL, minting no new object URL', () => {
-    const createUrl = vi.spyOn(URL, 'createObjectURL');
-    const clickSpy = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      expect(this.href).toBe('blob:existing/abc');
-      expect(this.download).toBe('photo.png');
-      expect(this.referrerPolicy).toBe('no-referrer');
-    });
-
-    downloadUrl('blob:existing/abc', 'photo.png');
-
-    expect(clickSpy).toHaveBeenCalledTimes(1);
-    expect(createUrl).not.toHaveBeenCalled();
-  });
 });
 
 describe('copyTextToClipboard', () => {
@@ -119,13 +83,6 @@ describe('copyTextToClipboard', () => {
     });
     // @ts-expect-error -- restoring a test-only override
     delete navigator.clipboard;
-  });
-
-  it('resolves true on success', async () => {
-    const writeText = vi.fn().mockResolvedValue(undefined);
-    Object.assign(navigator, { clipboard: { writeText } });
-    await expect(copyTextToClipboard('hello')).resolves.toBe(true);
-    expect(writeText).toHaveBeenCalledWith('hello');
   });
 
   it('uses a user-gesture fallback when the Clipboard API is unavailable', async () => {

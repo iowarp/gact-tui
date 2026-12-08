@@ -32,10 +32,12 @@ import { useSessionWork } from './use-session-work';
 import { useSessionSchedules } from './session-inventory-queries';
 import { WorkRecordControls } from './work-record-controls';
 import { TodoList, TodoStatusIcon } from './todo-list';
-import { todoCurrentSummary } from './todo-list-summary';
+import { todoProgressSummary } from './todo-list-summary';
+import { InlineCodeText } from './inline-code-text';
 import { SessionAccess } from './session-access';
 import { StateView } from './primitives/state-view';
 import { SessionPlanBody } from './session-plan-section';
+import { openPlanTab } from '@/lib/plan-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { plural, t, ph } from '@lingui/core/macro';
 import { formatDateTime } from '@/lib/locale-format';
@@ -127,8 +129,8 @@ export function SessionWorkSummary({
       {includeTodos && data.todos.length ? (
         <span className={cn('shrink-0 text-muted-foreground', compact && 'hidden sm:inline')}>
           {current || scheduledCount
-            ? t`Todos: ${ph({ summary: todoCurrentSummary(data.todos, (todo) => todo.status) })}`
-            : todoCurrentSummary(data.todos, (todo) => todo.status)}
+            ? t`Todos: ${ph({ summary: todoProgressSummary(data.todos, (todo) => todo.status) })}`
+            : todoProgressSummary(data.todos, (todo) => todo.status)}
         </span>
       ) : null}
     </Button>
@@ -315,7 +317,9 @@ function TodoRow({ todo }: { todo: WorkTodo }) {
           <TooltipContent>{label}</TooltipContent>
         </Tooltip>
       </TooltipProvider>
-      <span>{todo.content}</span>
+      <span>
+        <InlineCodeText text={todo.content} />
+      </span>
     </li>
   );
 }
@@ -441,7 +445,7 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
       <SessionAccess sessionId={sessionId} />
       {data.plan ? (
         <WorkSection title={t`Plan`} summary={planStatusLabel(data.plan.status)}>
-          <SessionPlanBody plan={data.plan} sessionId={sessionId} />
+          <SessionPlanBody plan={data.plan} onOpen={() => openPlanTab(sessionId)} />
         </WorkSection>
       ) : null}
       {empty ? (
@@ -458,7 +462,7 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
           title={t`Todos`}
           summary={
             data.todos.length
-              ? todoCurrentSummary(data.todos, (todo) => todo.status)
+              ? todoProgressSummary(data.todos, (todo) => todo.status)
               : t`None current`
           }
         >

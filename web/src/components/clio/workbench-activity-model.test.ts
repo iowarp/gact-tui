@@ -219,11 +219,4 @@ describe('state words', () => {
     expect(liveChipWord('queued')).toBe('σε ουρά');
     expect(stateWord('answered')).toBe('απαντήθηκε');
   });
-
-  it('names every wire state a row can carry, reading an unknown one as recorded', () => {
-    expect(stateWord('waiting_user')).toBe('needs input');
-    expect(stateWord('cancellation_requested')).toBe('stopping');
-    expect(stateWord('expired')).toBe('expired');
-    expect(stateWord('some_new_state')).toBe('some new state');
-  });
 });

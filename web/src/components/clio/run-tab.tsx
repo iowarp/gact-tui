@@ -3,85 +3,57 @@ import { ArrowLeftIcon, CircleStopIcon, ClockIcon, ExternalLinkIcon } from 'luci
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
-import { KeyValueGrid } from '@/components/clio/primitives/key-value-grid';
 import { StateView } from '@/components/clio/primitives/state-view';
-import { RunSourceIcon, RunStatusMark } from '@/components/clio/run-list-row';
-import { runConversationHref, runLook } from '@/components/clio/run-presentation';
+import { RunSourceIcon, RunStateWord, RunStatusMark } from '@/components/clio/run-list-row';
+import {
+  RUNNING_STATES,
+  elapsedSince,
+  runConversationHref,
+  runKindName,
+} from '@/components/clio/run-presentation';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
-import { TechnicalDetails } from '@/components/clio/technical-details';
+import { RunRecord } from '@/components/clio/run-record';
+import { RunRetry } from '@/components/clio/run-retry';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { useNow } from '@/hooks/use-now';
+import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
-import { formatDuration } from '@/lib/format';
 import { formatLocale } from '@/lib/locale-format';
 import { sourceLabels, type RunRow } from '@/routes/runs-rows';
-import { t, ph } from '@lingui/core/macro';
+import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
   import('@/components/clio/flow-run-view').then((module) => ({ default: module.FlowRunView })),
 );
 
-function fullWhen(iso: string): string {
-  const at = Date.parse(iso);
-  if (Number.isNaN(at)) return t`Time unavailable`;
-  return new Intl.DateTimeFormat(formatLocale(), {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(at));
-}
-
-const RUNNING: readonly RunRow['state'][] = [
-  'running',
-  'recovering',
-  'stopping',
-  'cancellation_requested',
-  'pause_requested',
-];
-
-function elapsed(from: string | undefined, to: number): string | undefined {
-  const at = from ? Date.parse(from) : Number.NaN;
-  if (Number.isNaN(at) || to < at) return undefined;
-  return formatDuration(to - at, 'elapsed').replace(/ \d+s$/u, '');
-}
-
 /**
- * The spec's `.tl2` state word beside the run's name: "running 4m" in teal,
- * "queued on ares", a red "failed", "done in 6m". The row and the tab say the
- * same thing.
+ * A producer's status line as a person reads it. "relay operation is running:
+ * step 0 of 2; resolving: pvserver" repeats the state and packs a counter; it
+ * reads "Resolving pvserver" with "0 of 2 steps" beside it.
  */
-function RunStateWord({ row, stateLabel }: { row: RunRow; stateLabel: string }) {
-  const running = RUNNING.includes(row.state);
-  const now = useNow(running);
-  if (running) {
-    const time = elapsed(row.createdAt, now);
-    return (
-      <span className="text-accent-foreground">
-        {runLook(row).word}
-        {time ? ` ${time}` : ''}
-      </span>
-    );
-  }
-  if (row.state === 'queued') {
-    const host = row.source === 'flow' ? '' : row.host;
-    return <span>{host ? t`queued on ${host}` : t`queued`}</span>;
-  }
-  if (row.state === 'failed') return <span className="text-destructive-text">{t`failed`}</span>;
-  if (row.state === 'completed') {
-    const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-    const time = Number.isNaN(end) ? undefined : elapsed(row.createdAt, end);
-    return <span>{time ? t`done in ${time}` : t`done`}</span>;
-  }
-  const tone = runLook(row).tone;
-  return (
-    <span className={tone === 'waiting' || tone === 'warning' ? 'text-warning' : undefined}>
-      {/* A status label shown mid-line; case-folding is safe in every offered language. */}
-      {stateLabel.toLocaleLowerCase(formatLocale())}
-    </span>
-  );
+function readableProgress(raw: string): { text?: string; steps?: string } {
+  let steps: string | undefined;
+  const parts = raw
+    .trim()
+    .replace(/^[\p{L}\p{N}_ .-]+? (?:is )?running:\s*/iu, '')
+    .split(/\s*;\s*/u)
+    .filter((part) => {
+      const counted = /^step (\d+) of (\d+)$/iu.exec(part);
+      if (!counted) return Boolean(part);
+      const done = Number(counted[1]);
+      const total = Number(counted[2]);
+      steps = plural(total, { one: `${done} of # step`, other: `${done} of # steps` });
+      return false;
+    })
+    .map((part) => part.replace(/^([\p{L} ]+):\s+/u, '$1 '));
+  const text = parts.join(', ');
+  return {
+    text: text ? text.charAt(0).toLocaleUpperCase(formatLocale()) + text.slice(1) : undefined,
+    steps,
+  };
 }
-
 /** One `.tsk` line: the row's own status mark, the words and a faint fact. */
 function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string }) {
   return (
@@ -99,50 +71,12 @@ function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string
   );
 }
 
-/** Where a run ran, its assignment and its backend ids: kept, behind Details. */
-function RunFacts({ row }: { row: RunRow }) {
-  return (
-    <TechnicalDetails className="text-meta" title={t`Details`}>
-      <div className="mt-1 grid gap-3">
-        {row.assignment ? (
-          <section className="grid gap-1">
-            <h3 className="text-caption font-semibold text-muted-foreground">{t`Assignment`}</h3>
-            <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{row.assignment}</p>
-          </section>
-        ) : null}
-        {row.statusDetail ? (
-          <p className="whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
-            {t`Reported issue: ${ph({ issue: row.statusDetail })}`}
-          </p>
-        ) : null}
-        <KeyValueGrid
-          items={[
-            { label: t`Execution`, value: sourceLabels[row.source] },
-            {
-              label: row.source === 'flow' ? t`Placement` : t`Host`,
-              value: (row.source === 'flow' ? row.placement : row.host) || t`Host unavailable`,
-            },
-            { label: t`Workspace`, value: row.workspaceLabel },
-            { label: t`Updated`, value: fullWhen(row.updatedAt) },
-            { label: t`Backend status`, value: row.reportedStatus, mono: true },
-            ...(row.taskKind ? [{ label: t`Kind`, value: row.taskKind }] : []),
-            { label: t`Task`, value: row.taskId, mono: true },
-            ...(row.handleId !== row.taskId
-              ? [{ label: t`Handle`, value: row.handleId, mono: true }]
-              : []),
-          ]}
-        />
-      </div>
-    </TechnicalDetails>
-  );
-}
-
 /**
  * An execution's body in the spec's four states: its current step while it
  * runs, what it waits on (with Stop) while queued, one red line when it failed,
  * and the Result when done. A run waiting on you links to where you answer.
  */
-function RunSummary({
+export function RunSummary({
   row,
   stateLabel,
   stop,
@@ -152,14 +86,25 @@ function RunSummary({
   stop?: { onStop: () => void; stopping: boolean };
 }) {
   const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
+  const pendingQuestion = useRunQuestions(row, row.state === 'waiting_user').find(
+    (question) => question.status === 'pending',
+  );
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
-  // A lost or failed run's last message is its reported issue, kept once under Details.
-  const message =
+  // A lost or failed run's last message is its reported issue, kept once under Details and
+  // as written; only a live run's status line is tidied.
+  const raw =
     typeof row.progress?.message === 'string' &&
     row.progress.message.trim() &&
     row.progress.message.trim() !== row.statusDetail?.trim()
       ? row.progress.message.trim()
       : undefined;
+  const live = row.state === 'running' || row.state === 'waiting_user' || row.state === 'queued';
+  const reported: ReturnType<typeof readableProgress> | undefined = raw
+    ? live
+      ? readableProgress(raw)
+      : { text: raw }
+    : undefined;
+  const message = reported?.text;
   const reason =
     row.statusReason && row.state !== 'task_state_uncertain' ? row.statusReason : undefined;
   if (row.state === 'queued') {
@@ -181,13 +126,13 @@ function RunSummary({
           kind="marker"
           title={t`Not started yet`}
         />
-        <RunFacts row={row} />
+        <RunRecord row={row} />
       </div>
     );
   }
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-    const time = Number.isNaN(end) ? undefined : elapsed(row.createdAt, end);
+    const time = Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end);
     // The progress message is the last in-flight status ("Working"), not a result.
     return (
       <div className="grid gap-4 px-4 py-3.5">
@@ -195,18 +140,29 @@ function RunSummary({
           <h3 className="mb-1.5 font-heading text-h3 font-semibold text-foreground">{t`Result`}</h3>
           <RunLine meta={progress} row={row} text={time ? t`Finished in ${time}.` : t`Finished.`} />
         </section>
-        <RunFacts row={row} />
+        <RunRecord row={row} />
       </div>
     );
   }
   const settled = row.state === 'cancelled' || row.state === 'stopped' || row.state === 'paused';
-  const headline =
-    row.state === 'failed'
+  // A run waiting on you leads with what it asked, not the producer's status line.
+  const waitingQuestion =
+    row.state === 'waiting_user'
+      ? pendingQuestion?.prompt?.trim() ||
+        pendingQuestion?.title?.trim() ||
+        t`Waiting for your answer`
+      : undefined;
+  const headline = waitingQuestion
+    ? waitingQuestion
+    : row.state === 'failed'
       ? (message ?? t`The run stopped with an error`)
       : settled
         ? stateLabel
-        : (message ?? (RUNNING.includes(row.state) ? t`Working` : stateLabel));
-  const meta = progress && progress !== headline ? progress : undefined;
+        : (message ?? (RUNNING_STATES.includes(row.state) ? t`Working` : stateLabel));
+  const meta =
+    progress && progress !== headline && progress !== row.progress?.message
+      ? progress
+      : reported?.steps;
   const answerHref =
     row.state === 'waiting_user' || row.state === 'waiting_permission'
       ? runConversationHref(row, false)
@@ -220,13 +176,14 @@ function RunSummary({
             {reason}
           </p>
         ) : null}
+        <RunRetry row={row} />
         {answerHref ? (
           <Button asChild className="mt-1 ml-6 justify-self-start" size="compact" variant="outline">
             <Link to={answerHref}>{row.state === 'waiting_user' ? t`Answer` : t`Review`}</Link>
           </Button>
         ) : null}
       </div>
-      <RunFacts row={row} />
+      <RunRecord row={row} />
     </div>
   );
 }
@@ -246,6 +203,7 @@ export function RunTab({
   onStop,
   stopping = false,
   onClose,
+  embedded = false,
 }: {
   row: RunRow;
   stateLabel: string;
@@ -256,9 +214,11 @@ export function RunTab({
   /** Cancellation is requested or on its way. */
   stopping?: boolean;
   onClose: () => void;
+  /** Inside the Runs tab: the workbench's tab row names it, and Back returns to the list. */
+  embedded?: boolean;
 }) {
   const navigate = useNavigate();
-  const sheet = useMediaQuery('(max-width: 899px)');
+  const sheet = useMediaQuery('(max-width: 899px)') && !embedded;
   const href = runConversationHref(row, false);
   const flow = row.flowHandle && row.targetSessionId ? row.flowHandle : undefined;
   const stop = onStop ? { onStop, stopping } : undefined;
@@ -287,62 +247,72 @@ export function RunTab({
       className="flex h-full min-h-0 flex-col bg-background"
       data-maximized={sheet || undefined}
     >
-      <div
-        aria-label={t`Open runs`}
-        className="flex h-[38px] shrink-0 items-center gap-1 border-b border-border px-1.5"
-        role="tablist"
-      >
-        {sheet ? (
-          <IconButton
-            icon={<ArrowLeftIcon aria-hidden="true" />}
-            label={t`Back to runs`}
-            onClick={onClose}
-            size="sm"
+      {embedded ? null : (
+        <div
+          aria-label={t`Open runs`}
+          className="flex h-[38px] shrink-0 items-center gap-1 border-b border-border px-1.5"
+          role="tablist"
+        >
+          {sheet ? (
+            <IconButton
+              icon={<ArrowLeftIcon aria-hidden="true" />}
+              label={t`Back to runs`}
+              onClick={onClose}
+              size="sm"
+            />
+          ) : null}
+          <FrameTab
+            active
+            icon={<RunSourceIcon source={row.source} />}
+            label={row.label}
+            onClose={onClose}
+            onSelect={() => undefined}
           />
-        ) : null}
-        <FrameTab
-          active
-          icon={<RunSourceIcon source={row.source} />}
-          label={row.label}
-          onClose={onClose}
-          onSelect={() => undefined}
+        </div>
+      )}
+      <FrameBackContext.Provider value={embedded ? { label: t`Runs`, onBack: onClose } : undefined}>
+        <FrameBar
+          actions={
+            <>
+              {href ? (
+                <NamedTooltip label={t`Open conversation`}>
+                  <Button
+                    asChild
+                    className="text-muted-foreground hover:bg-hover hover:text-foreground"
+                    size="icon-xs"
+                    variant="ghost"
+                  >
+                    <Link aria-label={t`Open conversation`} to={href}>
+                      <ExternalLinkIcon aria-hidden="true" />
+                    </Link>
+                  </Button>
+                </NamedTooltip>
+              ) : null}
+              {actions}
+            </>
+          }
+          label={t`Run actions`}
+          format={stopButton}
+          rule={Boolean(stopButton)}
+          what={
+            <>
+              <span className="shrink-0" data-frame-position="">
+                <RunStateWord row={row} stateLabel={stateLabel} />
+              </span>
+              <span>{row.taskKind ? runKindName(row.taskKind) : sourceLabels[row.source]}</span>
+            </>
+          }
+          where={
+            <FrameCrumbs
+              parts={
+                embedded
+                  ? [{ label: row.label }]
+                  : [{ label: t`Runs`, onSelect: onClose }, { label: row.label }]
+              }
+            />
+          }
         />
-      </div>
-      <FrameBar
-        actions={
-          <>
-            {href ? (
-              <NamedTooltip label={t`Open conversation`}>
-                <Button
-                  asChild
-                  className="text-muted-foreground hover:bg-hover hover:text-foreground"
-                  size="icon-xs"
-                  variant="ghost"
-                >
-                  <Link aria-label={t`Open conversation`} to={href}>
-                    <ExternalLinkIcon aria-hidden="true" />
-                  </Link>
-                </Button>
-              </NamedTooltip>
-            ) : null}
-            {actions}
-          </>
-        }
-        label={t`Run actions`}
-        format={stopButton}
-        rule={Boolean(stopButton)}
-        what={
-          <>
-            <span className="shrink-0" data-frame-position="">
-              <RunStateWord row={row} stateLabel={stateLabel} />
-            </span>
-            <span>{row.taskKind ?? sourceLabels[row.source]}</span>
-          </>
-        }
-        where={
-          <FrameCrumbs parts={[{ label: t`Runs`, onSelect: onClose }, { label: row.label }]} />
-        }
-      />
+      </FrameBackContext.Provider>
       <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto" role="tabpanel">
         {flow && row.targetSessionId ? (
           <Suspense fallback={<StateView kind="loading" title={t`Loading the flow run`} />}>

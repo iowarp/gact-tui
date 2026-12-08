@@ -8,7 +8,9 @@ import {
   type TransportRequest,
 } from '@clio/core/v3';
 import { GACT_HTTP_TIMEOUT_MS, GACT_HTTP_TRANSFER_TIMEOUT_MS } from '@/lib/runtime-limits';
+import { sameOriginUrl } from './endpoint-origin';
 import { headerValue, retryAfterMs } from './retry-after';
+import { LOCALE_HEADER, requestLocale } from './request-locale';
 
 interface RustHttpResponse {
   status: number;
@@ -77,7 +79,8 @@ export interface TauriTransportOptions {
 }
 
 function endpointUrl(endpoint: string, path: string): string {
-  return new URL(path, endpoint.endsWith('/') ? endpoint : `${endpoint}/`).toString();
+  const base = endpoint.endsWith('/') ? endpoint : `${endpoint}/`;
+  return sameOriginUrl(base, new URL(path, base).toString(), path);
 }
 
 function abortError(): DOMException {
@@ -105,16 +108,14 @@ export class TauriClioTransport implements ClioTransport {
   public async request<T>(request: TransportRequest<T>): Promise<T> {
     if (request.signal?.aborted) throw abortError();
     const requestBody = encodeRequestBody(request);
+    const url = endpointUrl(this.endpoint, request.path);
     let response: RustHttpResponse;
     try {
       response = await this.bridge.invoke<RustHttpResponse>('gact_http', {
         req: {
           method: request.method,
-          url: endpointUrl(this.endpoint, request.path),
-          headers: {
-            ...this.headers('application/json'),
-            ...request.headers,
-          },
+          url,
+          headers: mergeHeaders(this.headers('application/json'), request.headers),
           timeout_ms: requestTimeoutMs(request),
           ...requestBody,
         },
@@ -247,12 +248,33 @@ export class TauriClioTransport implements ClioTransport {
       'Content-Type': 'application/json',
       'X-GACT-Version': PROTOCOL_VERSION,
       'X-A2UI-Version': A2UI_VERSION,
+      [LOCALE_HEADER]: requestLocale(),
     };
     // i18n-ignore: HTTP header value
     if (this.token) headers.Authorization = `Bearer ${this.token}`;
     if (cursor) headers['Last-Event-ID'] = cursor;
     return headers;
   }
+}
+
+/**
+ * The request's own headers win over the defaults, matched without case: the
+ * native bridge holds headers in an unordered map and sets them by name, so
+ * `X-A2UI-Version` and `x-a2ui-version` side by side would send either one.
+ */
+function mergeHeaders(
+  defaults: Record<string, string>,
+  overrides: Record<string, string> | undefined,
+): Record<string, string> {
+  if (!overrides) return defaults;
+  const merged = { ...defaults };
+  for (const [name, value] of Object.entries(overrides)) {
+    for (const existing of Object.keys(merged)) {
+      if (existing.toLowerCase() === name.toLowerCase()) delete merged[existing];
+    }
+    merged[name] = value;
+  }
+  return merged;
 }
 
 /**
@@ -307,8 +329,11 @@ function decodeErrorBody(body: string): {
 } {
   try {
     const value = JSON.parse(body) as {
+      detail?: unknown;
       error?: { error?: unknown; message?: unknown; details?: unknown; retry_after_s?: unknown };
     };
+    // A plain HTTP error states its reason as a bare `detail` string.
+    if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
     const envelope = value.error;
     if (!envelope || typeof envelope !== 'object') return {};
     return {

@@ -2,8 +2,7 @@
  * The core theme contract. Every theme in `themes.css` defines every token
  * listed here, and components read only these tokens (through the Tailwind
  * utilities `index.css` maps onto them, or `var(--token)` in CSS). A theme is
- * one more block of values for this same list; `contract.test.ts` fails when a
- * theme leaves a token out.
+ * one more block of values for this same list.
  */
 
 /** Color tokens. Each is a CSS color. */

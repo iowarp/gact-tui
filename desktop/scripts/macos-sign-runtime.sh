@@ -20,8 +20,13 @@
 #   --dyld-entitlements FILE
 #                        entitlements for the executables named in
 #                        $MACOS_DYLD_EXECUTABLES (space-separated basenames,
-#                        default "clio_run"), which are started with DYLD_*
-#                        variables; default runtime-dyld.entitlements
+#                        default: the clio-core daemon, any name listed in
+#                        src-tauri/clio-core-daemon-executables.txt), which are
+#                        started with DYLD_* variables; default
+#                        runtime-dyld.entitlements. By default one listed daemon
+#                        must be in the runtime; every name set explicitly must
+#                        match an executable; set the variable to an empty
+#                        string to name none.
 #   --keychain PATH      keychain holding the identity; default
 #                        $APPLE_KEYCHAIN_PATH
 #   --no-compile         skip precompiling Python bytecode
@@ -45,7 +50,17 @@ RUNTIME="$SCRIPT_DIR/../src-tauri/gact-runtime"
 IDENTITY="${APPLE_SIGNING_IDENTITY:-}"
 ENTITLEMENTS="$SCRIPT_DIR/../src-tauri/entitlements/runtime.entitlements"
 DYLD_ENTITLEMENTS="$SCRIPT_DIR/../src-tauri/entitlements/runtime-dyld.entitlements"
-DYLD_EXECUTABLES="${MACOS_DYLD_EXECUTABLES-clio_run}"
+DAEMON_NAMES="$SCRIPT_DIR/../src-tauri/clio-core-daemon-executables.txt"
+DAEMON_CANDIDATES="$(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$DAEMON_NAMES" | tr -d '\r' | tr '\n' ' ')"
+[ -n "${DAEMON_CANDIDATES// /}" ] || { printf '[macos-sign-runtime] error: no daemon name in %s\n' "$DAEMON_NAMES" >&2; exit 1; }
+if [ "${MACOS_DYLD_EXECUTABLES+set}" = set ]; then
+  DYLD_EXECUTABLES="$MACOS_DYLD_EXECUTABLES"
+  DYLD_EXPLICIT=1
+else
+  # A runtime built before a daemon rename ships an older listed name.
+  DYLD_EXECUTABLES="$DAEMON_CANDIDATES"
+  DYLD_EXPLICIT=0
+fi
 KEYCHAIN="${APPLE_KEYCHAIN_PATH:-}"
 COMPILE=1
 VERIFY_ONLY=0
@@ -65,7 +80,7 @@ while [ $# -gt 0 ]; do
     --verify-only) VERIFY_ONLY=1; shift ;;
     --thin) THIN_ARCH="${2:?--thin needs an architecture}"; shift 2 ;;
     --jobs) JOBS="${2:?--jobs needs a number}"; shift 2 ;;
-    -h|--help) sed -n '2,37p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) die "unknown option: $1" ;;
     *) RUNTIME="$1"; shift ;;
   esac
@@ -122,14 +137,17 @@ report_archives() {
 # Universal files carry slices for an architecture the per-arch runtime
 # cannot run anyway; dropping them saves space and signing time.
 thin_runtime() {
-  local kind path mode thinned=0 skipped=0
+  local kind path mode universal thinned=0 skipped=0
   # Check the developer dir first: /usr/bin/lipo is a stub that pops the
   # "install developer tools" dialog on machines without them.
   xcode-select -p >/dev/null 2>&1 || die "--thin needs lipo from the Xcode command line tools"
   while IFS=$'\t' read -r kind path; do
-    case "$(file -b "$path")" in
-      "Mach-O universal"*) ;;
-      *) continue ;;
+    universal=0
+    macho_is_universal "$path" || universal=$?
+    case "$universal" in
+      0) ;;
+      1) continue ;;
+      *) die "cannot read $path" ;;
     esac
     if ! lipo "$path" -verify_arch "$THIN_ARCH" 2>/dev/null; then
       log "no $THIN_ARCH slice, left universal: ${path#"$RUNTIME"/}"
@@ -223,8 +241,8 @@ macho_list "$RUNTIME" >"$WORK/macho.tsv"
 if [ "$VERIFY_ONLY" -eq 0 ] && [ -n "$THIN_ARCH" ]; then
   thin_runtime
 fi
-awk -F'\t' '$1 == "lib" { print $2 }' "$WORK/macho.tsv" >"$WORK/libs.txt"
-awk -F'\t' -v names="$DYLD_EXECUTABLES" '
+LC_ALL=C awk -F'\t' '$1 == "lib" { print $2 }' "$WORK/macho.tsv" >"$WORK/libs.txt"
+LC_ALL=C awk -F'\t' -v names="$DYLD_EXECUTABLES" '
   BEGIN { n = split(names, list, " "); for (i = 1; i <= n; i++) dyld[list[i]] = 1 }
   $1 == "exec" {
     base = $2; sub(/.*\//, "", base)
@@ -245,6 +263,16 @@ log "found $((LIBS + EXECS)) Mach-O files: $LIBS libraries, $EXECS executables; 
 if [ $((LIBS + EXECS)) -eq 0 ] && [ "$BUNDLES" -eq 0 ]; then
   log "no Mach-O files to sign"
   exit 0
+fi
+# A renamed executable would otherwise lose its DYLD_* entitlement silently, and
+# the hardened runtime would strip the variables it is started with.
+if [ "$DYLD_EXPLICIT" -eq 1 ]; then
+  for name in $DYLD_EXECUTABLES; do
+    grep -q "/$name$" "$WORK/execs-dyld.txt" \
+      || die "no executable named $name in the runtime; MACOS_DYLD_EXECUTABLES is $DYLD_EXECUTABLES"
+  done
+elif [ ! -s "$WORK/execs-dyld.txt" ]; then
+  die "no clio-core daemon in the runtime; looked for: $DYLD_EXECUTABLES"
 fi
 
 if [ "$VERIFY_ONLY" -eq 0 ]; then

@@ -7,7 +7,9 @@ import {
   type TransportFrame,
   type TransportRequest,
 } from '@clio/core/v3';
+import { sameOriginUrl } from './endpoint-origin';
 import { retryAfterMs } from './retry-after';
+import { LOCALE_HEADER, requestLocale } from './request-locale';
 
 const GACT_ACCEPT = PROTOCOL_VERSION;
 const A2UI_ACCEPT = A2UI_VERSION;
@@ -21,7 +23,7 @@ export interface BrowserTransportOptions {
 
 function endpointUrl(endpoint: string, path: string): string {
   const base = endpoint.endsWith('/') ? endpoint : `${endpoint}/`;
-  return new URL(path.replace(/^\/+/, ''), base).toString();
+  return sameOriginUrl(base, new URL(path.replace(/^\/+/, ''), base).toString(), path);
 }
 
 function eventBoundary(buffer: string): { end: number; next: number } | undefined {
@@ -76,11 +78,13 @@ export class BrowserClioTransport implements ClioTransport {
       headers.set(name, value);
     }
     const rawBody = request.rawBody ? Uint8Array.from(request.rawBody).buffer : undefined;
+    const url = endpointUrl(this.endpoint, request.path);
     let response: Response;
     try {
-      response = await this.fetcher(endpointUrl(this.endpoint, request.path), {
+      response = await this.fetcher(url, {
         method: request.method,
         signal: request.signal,
+        keepalive: request.keepalive,
         headers,
         body: rawBody ?? (request.body === undefined ? undefined : JSON.stringify(request.body)),
       });
@@ -126,9 +130,10 @@ export class BrowserClioTransport implements ClioTransport {
     const headers = this.headers('text/event-stream');
     if (cursor) headers.set('Last-Event-ID', cursor);
 
+    const url = endpointUrl(this.endpoint, path);
     let response: Response;
     try {
-      response = await this.fetcher(endpointUrl(this.endpoint, path), { headers, signal });
+      response = await this.fetcher(url, { headers, signal });
     } catch (error) {
       if (error instanceof Error && error.name === 'AbortError') throw error;
       throw new TransportError(
@@ -195,6 +200,7 @@ export class BrowserClioTransport implements ClioTransport {
       'Content-Type': 'application/json',
       'X-GACT-Version': GACT_ACCEPT,
       'X-A2UI-Version': A2UI_ACCEPT,
+      [LOCALE_HEADER]: requestLocale(),
     });
     if (this.token) headers.set('Authorization', `Bearer ${this.token}`);
     return headers;
@@ -212,10 +218,13 @@ async function decodeErrorResponse(
       retry_after_s?: unknown;
     };
     const value = (await response.clone().json()) as {
-      detail?: { error?: Envelope };
+      detail?: string | { error?: Envelope };
       error?: Envelope;
     };
-    const envelope = value.error ?? value.detail?.error;
+    // A plain HTTP error states its reason as a bare `detail` string.
+    if (typeof value.detail === 'string' && !value.error) return { message: value.detail };
+    const envelope =
+      value.error ?? (typeof value.detail === 'object' ? value.detail?.error : undefined);
     if (!envelope || typeof envelope !== 'object') return {};
     return {
       code: typeof envelope.error === 'string' ? envelope.error : undefined,

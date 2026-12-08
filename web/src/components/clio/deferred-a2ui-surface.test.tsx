@@ -5,7 +5,7 @@ import { DeferredA2UISurface } from './conversation-message-blocks';
 
 // A suspended surface keeps its viewer lease with the service; these tests check layout only.
 vi.mock('@/hooks/use-repository', () => ({
-  useRepository: () => ({ reportA2uiViewer: () => Promise.resolve([]) }),
+  useRepository: () => ({ reportA2uiViewer: () => Promise.resolve({ requests: [] }) }),
 }));
 
 vi.mock('./a2ui-surface', () => ({
@@ -76,13 +76,4 @@ it('keeps the same focused form and its unsent input when viewport measurements 
   expect(screen.getByRole('textbox', { name: 'Unsent response' })).toBe(input);
   expect(input).toHaveValue('Response still being written');
   expect(input).toHaveFocus();
-});
-
-it('still suspends an untouched off-screen surface and reserves its measured height', () => {
-  const { container, moveOffscreen } = mountSurface();
-  moveOffscreen();
-  expect(screen.queryByRole('textbox', { name: 'Unsent response' })).not.toBeInTheDocument();
-  expect(container.querySelector('[data-a2ui-viewport="deferred"]')).toHaveStyle({
-    minHeight: '120px',
-  });
 });

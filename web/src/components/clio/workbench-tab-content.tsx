@@ -23,6 +23,8 @@ import { resourceDisplayName } from './host-folder';
 import { ClioSubagentCanvasView } from './subagent-canvas-view';
 import { AgentCompositionView } from './agent-composition-view';
 import { WorkbenchFlowTab } from './workbench-flow-tab';
+import { WorkbenchPlanTab } from './workbench-plan-tab';
+import { WorkbenchRunTab } from './workbench-run-tab';
 import { WorkbenchVariantTryTab } from './workbench-variant-try-tab';
 import { deferredComponent } from '@/lib/deferred-chunk';
 import { ArtifactBrowser, FileBrowser } from './workbench-resource-browser';
@@ -42,9 +44,13 @@ const KnowledgeSourceView = lazy(() =>
 const NdpBrowserTab = lazy(() =>
   import('./ndp-browser-tab').then((module) => ({ default: module.NdpBrowserTab })),
 );
+const PluginTabView = lazy(() =>
+  import('./plugin-tab-view').then((module) => ({ default: module.PluginTabView })),
+);
 import { assertNever, fileName, loadResourceViewers, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 import { StateView } from './primitives/state-view';
+import { BrowserOpeningState } from './browser-opening-state';
 import { t } from '@lingui/core/macro';
 
 const ArtifactView = lazy(() =>
@@ -379,6 +385,23 @@ export function WorkbenchTabContent({
       );
     case 'flow':
       return <WorkbenchFlowTab onOpenSubagent={onOpenSubagent} tab={tab} />;
+    case 'plan':
+      return (
+        <WorkbenchPlanTab
+          onOpenFile={(path) =>
+            onOpenTab({
+              id: `workspace-file:${tab.workspaceId}:${path}`,
+              kind: 'workspace-file',
+              label: fileName(path),
+              path,
+              workspaceId: tab.workspaceId,
+            })
+          }
+          tab={tab}
+        />
+      );
+    case 'run':
+      return <WorkbenchRunTab tab={tab} />;
     case 'terminal':
       return <WorkspaceTerminalPanel cwd={tab.cwd} sessionId={tab.sessionId} tabId={tab.id} />;
     case 'browser':
@@ -391,6 +414,12 @@ export function WorkbenchTabContent({
             sessionId={tab.sessionId}
           />
         </Suspense>
+      );
+    case 'browser-opening':
+      return (
+        <div className="grid h-full min-h-0 place-items-center overflow-auto p-6">
+          <BrowserOpeningState opening={tab.opening} />
+        </div>
       );
     case 'ndp':
       return (
@@ -418,6 +447,12 @@ export function WorkbenchTabContent({
       return (
         <Suspense fallback={<CanvasLoading label={t`Opening the view`} />}>
           <McpAppTabPanel onReplaceTab={onReplaceTab} target={tab} />
+        </Suspense>
+      );
+    case 'plugin':
+      return (
+        <Suspense fallback={<CanvasLoading label={t`Opening the tab`} />}>
+          <PluginTabView key={tab.id} tab={tab} />
         </Suspense>
       );
     default:

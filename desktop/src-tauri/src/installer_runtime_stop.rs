@@ -4,7 +4,7 @@
 //! way and stages a fresh copy in its place. That rename fails with
 //! `ERROR_ACCESS_DENIED` (raw OS error 5) or `ERROR_SHARING_VIOLATION` (32)
 //! whenever anything still has a handle open under the directory — most
-//! notably the shared clio-core runtime daemon (`clio_run.exe`), which
+//! notably the shared clio-core runtime daemon, which
 //! deliberately breaks away from our Job Object (see `supervisor_shutdown`)
 //! so independent CLIO clients can keep using it after this one closes. A
 //! user closing CLIO Desktop right before an update leaves that daemon
@@ -17,7 +17,7 @@
 //! every CLIO-managed process whose executable lives under the install root
 //! (via the same Toolhelp snapshot `supervisor_shutdown` already knows how to
 //! walk, plus `QueryFullProcessImageNameW` for the full path WMI would have
-//! given us), asks a managed `clio_run.exe` to stop cleanly first, then
+//! given us), asks a managed daemon to stop cleanly first, then
 //! terminates whatever remains and **waits on its handle** until it has
 //! actually exited — never a fixed sleep. Callers are the `--prepare-runtime`
 //! path (`runtime_pack.rs`) and the new `--stop-managed-runtime` installer
@@ -25,6 +25,8 @@
 
 use std::path::Path;
 use std::time::{Duration, Instant};
+
+use crate::clio_core_daemon::is_any_daemon_image;
 
 #[cfg(windows)]
 use std::ffi::OsString;
@@ -45,18 +47,14 @@ use windows_sys::Win32::{
 #[cfg(windows)]
 use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRONIZE};
 
-/// Executable names (case-insensitive) that belong to a CLIO-managed install.
-/// Mirrors the process list the deleted PowerShell one-liner matched on —
-/// see `installer-hooks.nsh`'s (now-removed) `CLIO_STOP_MANAGED_RUNTIME`
-/// encoded command for the prior art.
-const MANAGED_PROCESS_NAMES: &[&str] = &[
-    "clio-desktop.exe",
-    "clio-agent.exe",
-    "python.exe",
-    "clio_run.exe",
-];
+/// Executable names (case-insensitive) that belong to a CLIO-managed install,
+/// besides the clio-core daemon ([`is_any_daemon_image`]). Mirrors the process
+/// list the deleted PowerShell one-liner matched on — see
+/// `installer-hooks.nsh`'s (now-removed) `CLIO_STOP_MANAGED_RUNTIME` encoded
+/// command for the prior art.
+const MANAGED_PROCESS_NAMES: &[&str] = &["clio-desktop.exe", "clio-agent.exe", "python.exe"];
 
-/// How long a managed `clio_run.exe` gets to answer `stop` cleanly before this
+/// How long a managed daemon gets to answer `stop` cleanly before this
 /// sweep gives up and falls through to `TerminateProcess`. The daemon's own
 /// clean-stop handshake (`clio_agent.arc.runtime_stop`) normally releases its
 /// port within a few hundred ms; this is generous headroom, not a guess about
@@ -82,11 +80,13 @@ pub(crate) struct StoppedProcess {
     pub exited: bool,
 }
 
-/// Case-insensitive membership in [`MANAGED_PROCESS_NAMES`].
+/// Case-insensitive membership in [`MANAGED_PROCESS_NAMES`], or the daemon under any
+/// name it has shipped under: the runtime an upgrade replaces may predate a rename.
 pub(crate) fn is_managed_process_name(name: &str) -> bool {
-    MANAGED_PROCESS_NAMES
-        .iter()
-        .any(|candidate| candidate.eq_ignore_ascii_case(name))
+    is_any_daemon_image(name)
+        || MANAGED_PROCESS_NAMES
+            .iter()
+            .any(|candidate| candidate.eq_ignore_ascii_case(name))
 }
 
 /// Whether `candidate` (an absolute path) is `root` itself or lives below it.
@@ -103,35 +103,58 @@ pub(crate) fn path_is_under_root(candidate: &str, root: &str) -> bool {
     if root.is_empty() {
         return false;
     }
-    let candidate_lower = candidate.to_ascii_lowercase();
-    let root_lower = root.to_ascii_lowercase();
+    // `Path::join` may mix separators (`D:\CLIO/data`), so compare with one.
+    let candidate_lower = candidate.to_ascii_lowercase().replace('/', "\\");
+    let root_lower = root.to_ascii_lowercase().replace('/', "\\");
     if candidate_lower == root_lower {
         return true;
     }
     match candidate_lower.strip_prefix(root_lower.as_str()) {
-        Some(rest) => rest.starts_with('\\') || rest.starts_with('/'),
+        Some(rest) => rest.starts_with('\\'),
         None => false,
     }
 }
 
+/// The managed agent homes below an install root (`sidecar_setup::desktop_user_dir`
+/// under `prepare_managed_storage_root`'s `data`, current and legacy names).
+///
+/// A process still running from one of them when an update installs was
+/// started detached on purpose: the agent's own children die with the desktop's
+/// Job Object. Those are the person's relay servers and tunnels (an MCP
+/// environment under the agent cache), which an update keeps open, exactly as a
+/// restart does. The runtime the installer replaces lives in `bundled-runtime`,
+/// outside these homes, so sparing them never keeps that directory busy.
+pub(crate) fn agent_service_roots(root: &Path) -> Vec<String> {
+    let data = root.join("data");
+    ["clio-agent", "clio-user"]
+        .iter()
+        .map(|home| data.join(home).to_string_lossy().into_owned())
+        .collect()
+}
+
 /// Whether a process belongs in the stop sweep: a CLIO-managed name, an image
-/// under `root`, and never the sweeping process itself. The sweep runs inside
-/// `clio-desktop.exe --prepare-runtime` / `--stop-managed-runtime`, which is
-/// itself a managed name under the install root, so without the `own_pid`
-/// exclusion it terminates itself mid-install (exit 1, no report written).
+/// under `root` but not under any `spared` root, and never the sweeping process
+/// itself. The sweep runs inside `clio-desktop.exe --prepare-runtime` /
+/// `--stop-managed-runtime`, which is itself a managed name under the install
+/// root, so without the `own_pid` exclusion it terminates itself mid-install
+/// (exit 1, no report written).
 pub(crate) fn is_stop_target(
     pid: u32,
     name: &str,
     image_path: Option<&str>,
     root: &str,
+    spared: &[String],
     own_pid: u32,
 ) -> bool {
     pid != own_pid
         && is_managed_process_name(name)
-        && image_path.is_some_and(|path| path_is_under_root(path, root))
+        && image_path.is_some_and(|path| {
+            path_is_under_root(path, root)
+                && !spared.iter().any(|kept| path_is_under_root(path, kept))
+        })
 }
 
-/// Find every CLIO-managed process under `root`, ask a managed `clio_run.exe`
+/// Find every CLIO-managed process under `root`, ask a managed daemon
 /// to stop cleanly, then terminate and wait out whatever is left.
 ///
 /// Best-effort by design: a process that vanishes mid-sweep, or one whose
@@ -139,9 +162,20 @@ pub(crate) fn is_stop_target(
 /// skipped rather than treated as a hard failure — the directory-swap retry
 /// is what actually gates on the outcome, this is only the deterministic
 /// first line of defense that replaces the old fixed `Sleep 1500`.
+///
+/// `keep_agent_services` spares the [`agent_service_roots`] (an update or
+/// reinstall); an uninstall removes everything and passes `false`.
 #[cfg(windows)]
-pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
+pub(crate) fn stop_processes_under_root(
+    root: &Path,
+    keep_agent_services: bool,
+) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
+    let spared = if keep_agent_services {
+        agent_service_roots(root)
+    } else {
+        Vec::new()
+    };
     let own_pid = std::process::id();
     let snapshot = windows_process_snapshot();
     let matches: Vec<ProcessEntry> = snapshot
@@ -152,17 +186,18 @@ pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
                 &process.name,
                 windows_full_image_path(process.pid).as_deref(),
                 &root_str,
+                &spared,
                 own_pid,
             )
         })
         .collect();
 
-    // Ask any managed clio_run.exe to release the runtime cleanly before any
+    // Ask any managed daemon to release the runtime cleanly before any
     // TerminateProcess: a clean `stop` lets clio-core close its RPC socket
     // and any open handles into the runtime tree on its own, exactly like an
     // ordinary last-client release (`clio_agent.arc.runtime_stop`).
     for process in &matches {
-        if process.name.eq_ignore_ascii_case("clio_run.exe") {
+        if is_any_daemon_image(&process.name) {
             if let Some(exe_path) = windows_full_image_path(process.pid) {
                 windows_try_clean_stop(Path::new(&exe_path));
             }
@@ -194,9 +229,9 @@ pub(crate) fn stop_processes_under_root(root: &Path) -> Vec<StoppedProcess> {
 ///
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
-pub(crate) fn stop_and_log(root: &Path, label: &str) -> usize {
+pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
     let mut survivors = 0;
-    for stopped in stop_processes_under_root(root) {
+    for stopped in stop_processes_under_root(root, keep_agent_services) {
         if stopped.exited {
             eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
         } else {
@@ -251,7 +286,7 @@ pub(crate) fn windows_full_image_path(pid: u32) -> Option<String> {
 /// required step.
 ///
 /// `pub(crate)`: shared with `clio_core_daemon` (#D1)'s quit-time and
-/// startup-orphan release, which asks the exact same `clio_run.exe` for the
+/// startup-orphan release, which asks the exact same daemon for the
 /// exact same clean `stop` before ever falling back to a hard kill.
 #[cfg(windows)]
 pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
@@ -315,12 +350,12 @@ mod tests {
 
     #[test]
     fn managed_process_names_match_case_insensitively() {
-        assert!(is_managed_process_name("clio_run.exe"));
-        assert!(is_managed_process_name("CLIO_RUN.EXE"));
+        let daemon = crate::clio_core_daemon::bundled_daemon_executable();
+        assert!(is_managed_process_name(&format!("{daemon}.exe")));
         assert!(is_managed_process_name("Clio-Desktop.exe"));
         assert!(is_managed_process_name("python.EXE"));
         assert!(!is_managed_process_name("notepad.exe"));
-        assert!(!is_managed_process_name("clio_run"));
+        assert!(!is_managed_process_name(daemon));
     }
 
     #[test]
@@ -328,19 +363,34 @@ mod tests {
         let root = r"C:\Users\u\AppData\Local\CLIO Desktop";
         let exe = r"C:\Users\u\AppData\Local\CLIO Desktop\clio-desktop.exe";
         // The installer helper is clio-desktop.exe under the root: excluded.
-        assert!(!is_stop_target(42, "clio-desktop.exe", Some(exe), root, 42));
+        assert!(!is_stop_target(42, "clio-desktop.exe", Some(exe), root, &[], 42));
         // Another clio-desktop.exe under the root (the running app) is a target.
-        assert!(is_stop_target(7, "clio-desktop.exe", Some(exe), root, 42));
+        assert!(is_stop_target(7, "clio-desktop.exe", Some(exe), root, &[], 42));
         // Outside the root, an unmanaged name, or an unreadable image: not targets.
         assert!(!is_stop_target(
             7,
             "clio-desktop.exe",
             Some(r"D:\other\clio-desktop.exe"),
             root,
+            &[],
             42
         ));
-        assert!(!is_stop_target(7, "notepad.exe", Some(exe), root, 42));
-        assert!(!is_stop_target(7, "clio-desktop.exe", None, root, 42));
+        assert!(!is_stop_target(7, "notepad.exe", Some(exe), root, &[], 42));
+        assert!(!is_stop_target(7, "clio-desktop.exe", None, root, &[], 42));
+    }
+
+    #[test]
+    fn an_update_sweep_spares_the_agent_home_but_not_the_runtime() {
+        let root = r"D:\CLIO";
+        let spared = agent_service_roots(Path::new(root));
+        let relay = r"D:\CLIO\data\clio-agent\cache\mcp-project-envs\server-1\Scripts\python.exe";
+        let legacy = r"D:\CLIO\data\clio-user\cache\mcp-project-envs\server-1\Scripts\python.exe";
+        let runtime = r"D:\CLIO\data\bundled-runtime\gact-runtime\python\python.exe";
+        assert!(!is_stop_target(7, "python.exe", Some(relay), root, &spared, 42));
+        assert!(!is_stop_target(7, "python.exe", Some(legacy), root, &spared, 42));
+        assert!(is_stop_target(7, "python.exe", Some(runtime), root, &spared, 42));
+        // An uninstall spares nothing.
+        assert!(is_stop_target(7, "python.exe", Some(relay), root, &[], 42));
     }
 
     #[test]
@@ -352,7 +402,7 @@ mod tests {
     #[test]
     fn path_under_root_matches_nested_files_case_insensitively() {
         assert!(path_is_under_root(
-            r"c:\clio desktop\data\bundled-runtime\gact-runtime\python\lib\site-packages\iowarp_core\bin\clio_run.exe",
+            r"c:\clio desktop\data\bundled-runtime\gact-runtime\python\lib\site-packages\iowarp_core\bin\clio-core-daemon.exe",
             r"C:\CLIO Desktop"
         ));
     }

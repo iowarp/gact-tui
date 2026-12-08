@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { connectorCheckFields } from './connector-domain.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 
 /**
@@ -53,6 +54,7 @@ export const pluginConnectorSchema = z
       .int()
       .nullish()
       .transform((value) => value ?? null),
+    ...connectorCheckFields,
   })
   .passthrough();
 
@@ -124,6 +126,14 @@ export const pluginCatalogSchema = z.object({
 });
 
 export type PluginCatalog = z.infer<typeof pluginCatalogSchema>;
+
+/** One more boot install of the default marketplace: `ready`, or the same error the catalog carries. */
+export const defaultMarketplaceRetrySchema = z.object({
+  ready: z.boolean(),
+  default_marketplace_error: marketplaceErrorSchema.nullish().transform((value) => value ?? null),
+});
+
+export type DefaultMarketplaceRetry = z.infer<typeof defaultMarketplaceRetrySchema>;
 
 /** An installed marketplace: a source of plugins and agents, trusted or awaiting trust. */
 export const pluginMarketplaceSchema = z.object({
@@ -226,6 +236,39 @@ export const localLibrarySchema = z.object({
   ),
 });
 export type LocalLibrary = z.infer<typeof localLibrarySchema>;
+
+/** The last publication of the private collection to GitHub. */
+export const localPublicationSchema = z.object({
+  repository: z.string(),
+  url: z.string(),
+  branch: z.string(),
+  commit: z.string(),
+  published_at: z.string(),
+  private: z.boolean(),
+});
+export type LocalPublication = z.infer<typeof localPublicationSchema>;
+
+/** Whether this host can publish to GitHub, and what it published last. */
+export const localPublishStatusSchema = z.object({
+  github: z.object({
+    signed_in: z.boolean(),
+    account_name: z.string(),
+    account_url: z.string(),
+  }),
+  last: localPublicationSchema.passthrough().nullable(),
+  empty: z.boolean(),
+  changed_since: z.boolean(),
+});
+export type LocalPublishStatus = z.infer<typeof localPublishStatusSchema>;
+
+/** One publication: the commit made, or that the repository already matched. */
+export const localPublishResultSchema = localPublicationSchema.extend({
+  up_to_date: z.boolean(),
+  written: z.array(z.string()),
+  removed: z.array(z.string()),
+  commit_url: z.string(),
+});
+export type LocalPublishResult = z.infer<typeof localPublishResultSchema>;
 
 /**
  * Where an active plugin came from: `core` (every agent), `agent` (an agent

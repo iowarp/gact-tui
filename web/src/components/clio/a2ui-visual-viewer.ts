@@ -1,12 +1,18 @@
 import { useContext, useEffect, useRef, type RefObject } from 'react';
 import type { SurfaceModel } from '@a2ui/web_core/v0_9';
 import type { ReactComponentImplementation } from '@a2ui/react/v0_9';
-import type { A2uiCaptureRequest, A2uiViewerReport, A2UISurface } from '@clio/core/v3';
+import type {
+  A2uiCaptureRequest,
+  A2uiViewerReadiness,
+  A2uiViewerReport,
+  A2UISurface,
+} from '@clio/core/v3';
 import type { View } from 'vega';
 import type { MapLibreMap } from 'maplibre-gl';
 import { useRepository } from '@/hooks/use-repository';
 import { captureRenderedSurfacePng } from './a2ui-region-capture';
 import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
+import { A2uiViewerReporter } from './a2ui-viewer-reporter';
 import {
   CAPTURE_MOUNTED_VIEWERS,
   inOffscreenViewer,
@@ -182,9 +188,30 @@ export function visualViewState(root: HTMLElement): Record<string, unknown> {
 }
 
 /**
+ * A view that cannot become ready as it is: a renderer declared its own failure. Its
+ * message is that renderer's text. Anything else that is not ready may still be.
+ */
+class A2uiViewFailure extends Error {}
+
+/** The readiness a viewer reports (`state.readiness`), from `assertReady`. */
+export function viewReadiness(target: HTMLElement, capture = false): A2uiViewerReadiness {
+  try {
+    assertReady(target, capture);
+    return { ready: true, state: 'ready', detail: '' };
+  } catch (failure) {
+    return {
+      ready: false,
+      state: failure instanceof A2uiViewFailure ? 'failed' : 'loading',
+      detail: failure instanceof Error ? failure.message : String(failure),
+    };
+  }
+}
+
+/**
  * Whether `target` can be captured now. The view a person sees (`capture` false, the
  * viewer's report) leaves out off-screen gated viewers, which a capture mounts itself;
- * a capture (`capture` true) also waits for those it mounted.
+ * a capture (`capture` true) also waits for those it mounted. A renderer's declared
+ * failure throws `A2uiViewFailure`; every other refusal is a view still coming up.
  */
 function assertReady(target: HTMLElement, capture = false): void {
   const counts = capture ? displayed : shown;
@@ -205,7 +232,11 @@ function assertReady(target: HTMLElement, capture = false): void {
       '[role="alert"]:not([data-a2ui-callout]), [data-visual-state="failed"]',
     ),
   ].find(counts);
-  if (failed) throw new Error(failed.textContent || 'A required view failed to render.');
+  if (failed)
+    throw new A2uiViewFailure(
+      // i18n-ignore: returned to the agent, kept in English like other text sent to the agent
+      failed.textContent || 'A required view failed to render.',
+    );
   if (
     [
       ...(target.matches('[aria-busy="true"], [data-visual-state="loading"]') ? [target] : []),
@@ -222,7 +253,7 @@ function assertReady(target: HTMLElement, capture = false): void {
     throw new Error('A view is still mounting for the capture.');
   for (const node of target.querySelectorAll<VisualNode>('[data-slot="a2ui-map-surface"]')) {
     if (!counts(node)) continue;
-    if (node.__clioMapFailure) throw new Error(node.__clioMapFailure);
+    if (node.__clioMapFailure) throw new A2uiViewFailure(node.__clioMapFailure);
     if (!node.__clioMap?.loaded() || !node.__clioMap.areTilesLoaded() || node.__clioMap.isMoving())
       throw new Error('Map data, tiles or camera are not ready.');
   }
@@ -236,8 +267,12 @@ function assertReady(target: HTMLElement, capture = false): void {
       throw new Error('The mesh graphics frame is unavailable.');
   }
   for (const image of target.querySelectorAll('img')) {
-    if (counts(image) && (!image.complete || !image.naturalWidth))
-      throw new Error('A required image is unavailable.');
+    if (!counts(image)) continue;
+    if (!image.complete) throw new Error('A required image is still loading.');
+    // A complete image without pixels failed to load; the browser does not retry it.
+    if (!image.naturalWidth)
+      // i18n-ignore: returned to the agent, kept in English like other text sent to the agent
+      throw new A2uiViewFailure('A required image is unavailable.');
   }
 }
 
@@ -278,7 +313,9 @@ async function captureMounted(target: HTMLElement, matches: () => boolean): Prom
       assertReady(target, true);
       break;
     } catch (error) {
-      if (!displayed(target) || attempt >= 70 || !matches()) throw error;
+      // A renderer's declared failure will not clear by waiting; return its reason now.
+      if (error instanceof A2uiViewFailure || !displayed(target) || attempt >= 70 || !matches())
+        throw error;
       await new Promise((resolve) => window.setTimeout(resolve, 100));
     }
   }
@@ -324,15 +361,14 @@ export function visualMutationsChanged(records: MutationRecord[]): boolean {
 }
 
 /**
- * Run one capture within the renderer's budget, renewing the viewer's lease while it
- * runs. Returns the PNG or the reason there is none, never an earlier frame.
+ * Run one capture within the renderer's budget. Returns the PNG or the reason there is
+ * none, never an earlier frame. The service holds the viewer's lease while it works on
+ * a request it claimed, so nothing renews it here.
  */
 export async function runCaptureBudget(
   work: () => Promise<string>,
-  renew: () => void,
 ): Promise<{ png: string; error: string }> {
   let budget = 0;
-  const renewal = window.setInterval(renew, 750);
   try {
     const png = await Promise.race([
       work(),
@@ -345,14 +381,16 @@ export async function runCaptureBudget(
     return { png: '', error: failure instanceof Error ? failure.message : String(failure) };
   } finally {
     window.clearTimeout(budget);
-    window.clearInterval(renewal);
   }
 }
 
+/** Coalesces the checks a burst of view mutations asks for. Unit: ms. */
+const MUTATION_CHECK_MS = 250;
+
 /**
- * One lease per mounted renderer; polling is serialized and stops on unmount. A
- * transcript surface shares its lease (`A2uiViewerLeaseContext`) with the viewer that
- * reports for it while it is suspended off screen.
+ * One lease per mounted renderer, reported by an `A2uiViewerReporter` that stops on
+ * unmount. A transcript surface shares its lease (`A2uiViewerLeaseContext`) with the
+ * viewer that reports for it while it is suspended off screen.
  */
 export function useA2uiVisualViewer(
   root: RefObject<HTMLDivElement | null>,
@@ -370,14 +408,17 @@ export function useA2uiVisualViewer(
     // viewer owns the lease and runs that capture.
     if (!enabled || shared?.suspended || !node || !model || !repository.reportA2uiViewer) return;
     const lease = shared?.lease ?? (ownLease.current ??= new A2uiViewerLease());
-    const abort = new AbortController();
-    let timer = 0;
-    let unsupported = false;
     let fingerprint = '';
+    let pendingCheck = 0;
     // A viewer off screen, including one a capture mounts, is not the person's view.
     const observer = new MutationObserver((records) => {
-      if (visualMutationsChanged(records.filter((record) => !inOffscreenViewer(record.target))))
-        lease.advance();
+      if (!visualMutationsChanged(records.filter((record) => !inOffscreenViewer(record.target))))
+        return;
+      lease.advance();
+      pendingCheck ||= window.setTimeout(() => {
+        pendingCheck = 0;
+        reporter.check();
+      }, MUTATION_CHECK_MS);
     });
     observer.observe(node, {
       subtree: true,
@@ -397,17 +438,10 @@ export function useA2uiVisualViewer(
         view.viewport = settledViewport;
       else settledViewport = view.viewport;
       const state = { ...view, ...boundControls(surface, model) };
-      let ready = true;
-      let detail = '';
-      try {
-        assertReady(node);
-      } catch (failure) {
-        ready = false;
-        detail = failure instanceof Error ? failure.message : String(failure);
-      }
+      const readiness = viewReadiness(node);
       const observed = {
         ...(compactVisualState(state) as Record<string, unknown>),
-        readiness: { ready, detail },
+        readiness,
       };
       const next = JSON.stringify(observed);
       if (fingerprint && next !== fingerprint) lease.advance();
@@ -420,103 +454,82 @@ export function useA2uiVisualViewer(
         artifact_id: artifactId,
         state: observed,
         visible: displayed(node) && document.visibilityState === 'visible',
-        ready,
+        ready: readiness.ready,
       };
     };
-    // Every report can claim requests, including renewals while a capture runs (a
-    // request the server sent after an earlier one expired). Each is kept until this
-    // viewer has answered it; dropping one leaves the agent waiting out its budget.
-    const claimed: A2uiCaptureRequest[] = [];
-    const renew = async (current = report()) => {
-      claimed.push(
-        ...(await repository.reportA2uiViewer(surface.session_id, current, abort.signal)),
+    const respond = async (request: A2uiCaptureRequest, reporter: A2uiViewerReporter) => {
+      const { signal } = reporter;
+      if (request.data_model_update) {
+        let error = '';
+        try {
+          const current = report();
+          if (
+            current.revision !== request.revision ||
+            current.view_revision !== request.view_revision
+          )
+            throw new Error('The view changed before its control could be applied.');
+          const { path, value } = request.data_model_update;
+          if (!boundControls(surface, model).controls.some((control) => control.path === path))
+            throw new Error('The requested path is not a declared view binding.');
+          model.dataModel.set(path, value);
+          lease.advance();
+          await nextFrame();
+        } catch (failure) {
+          error = failure instanceof Error ? failure.message : String(failure);
+        }
+        const current = report();
+        await reporter.send(current);
+        await repository.completeA2uiCapture(
+          surface.session_id,
+          {
+            request_id: request.request_id,
+            viewer_id: lease.viewerId,
+            revision: current.revision,
+            view_revision: current.view_revision,
+            previous_view_revision: request.view_revision,
+            ...(error ? { error } : {}),
+          },
+          signal,
+        );
+        return;
+      }
+      const matches = () => {
+        const current = report();
+        return (
+          !signal.aborted &&
+          current.revision === request.revision &&
+          current.view_revision === request.view_revision
+        );
+      };
+      const { png, error } = await runCaptureBudget(() =>
+        captureVisualRequest(node, request, matches),
+      );
+      // Report the post-capture epoch first. The server also rejects changes
+      // during capture, independently of the local comparison.
+      await reporter.send();
+      await repository.completeA2uiCapture(
+        surface.session_id,
+        {
+          request_id: request.request_id,
+          viewer_id: lease.viewerId,
+          revision: request.revision,
+          view_revision: request.view_revision,
+          ...(error ? { error } : { png_base64: png }),
+        },
+        signal,
       );
     };
-    const cycle = async () => {
-      try {
-        await renew();
-        for (let request = claimed.shift(); request; request = claimed.shift()) {
-          if (request.data_model_update) {
-            let error = '';
-            try {
-              const current = report();
-              if (
-                current.revision !== request.revision ||
-                current.view_revision !== request.view_revision
-              )
-                throw new Error('The view changed before its control could be applied.');
-              const { path, value } = request.data_model_update;
-              if (!boundControls(surface, model).controls.some((control) => control.path === path))
-                throw new Error('The requested path is not a declared view binding.');
-              model.dataModel.set(path, value);
-              lease.advance();
-              await nextFrame();
-            } catch (failure) {
-              error = failure instanceof Error ? failure.message : String(failure);
-            }
-            const current = report();
-            await renew(current);
-            await repository.completeA2uiCapture(
-              surface.session_id,
-              {
-                request_id: request.request_id,
-                viewer_id: lease.viewerId,
-                revision: current.revision,
-                view_revision: current.view_revision,
-                previous_view_revision: request.view_revision,
-                ...(error ? { error } : {}),
-              },
-              abort.signal,
-            );
-            continue;
-          }
-          const matches = () => {
-            const current = report();
-            return (
-              !abort.signal.aborted &&
-              current.revision === request.revision &&
-              current.view_revision === request.view_revision
-            );
-          };
-          const { png, error } = await runCaptureBudget(
-            () => captureVisualRequest(node, request, matches),
-            () => void renew().catch(() => undefined),
-          );
-          // Report the post-capture epoch first. The server also rejects changes
-          // during capture, independently of the local comparison.
-          await renew();
-          await repository.completeA2uiCapture(
-            surface.session_id,
-            {
-              request_id: request.request_id,
-              viewer_id: lease.viewerId,
-              revision: request.revision,
-              view_revision: request.view_revision,
-              ...(error ? { error } : { png_base64: png }),
-            },
-            abort.signal,
-          );
-        }
-      } catch (error) {
-        // Older servers have no capture capability. Network failures expire the
-        // lease and reach the agent as unavailable; no stale image is delivered.
-        if (
-          !abort.signal.aborted &&
-          error instanceof Error &&
-          'status' in error &&
-          error.status === 404
-        )
-          unsupported = true;
-      } finally {
-        if (!abort.signal.aborted && !unsupported)
-          timer = window.setTimeout(() => void cycle(), 750);
-      }
-    };
-    void cycle();
+    const reporter = new A2uiViewerReporter({
+      viewerId: lease.viewerId,
+      report,
+      post: (current, signal, keepalive) =>
+        repository.reportA2uiViewer!(surface.session_id, current, signal, keepalive),
+      respond,
+    });
     return () => {
-      abort.abort();
+      reporter.stop();
       observer.disconnect();
-      window.clearTimeout(timer);
+      window.clearTimeout(pendingCheck);
       lease.advance();
     };
   }, [artifactId, enabled, model, repository, root, shared, surface]);

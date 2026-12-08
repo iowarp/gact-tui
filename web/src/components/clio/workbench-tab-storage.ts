@@ -14,6 +14,7 @@ const FIXED_TAB_LABELS: Partial<Record<WorkbenchTab['kind'], string>> = {
   artifacts: t`Artifacts`,
   resources: t`Resources`,
   'science-log': t`Science log`,
+  plan: t`Plan`,
 };
 
 export const WORKBENCH_LIST_TITLES: Record<WorkbenchListView, string> = {
@@ -21,6 +22,7 @@ export const WORKBENCH_LIST_TITLES: Record<WorkbenchListView, string> = {
   sources: t`Sources`,
   artifacts: t`Artifacts`,
   activity: t`Activity`,
+  runs: t`Runs`,
   terminal: t`Terminal`,
   browser: t`Browser pages`,
 };
@@ -45,6 +47,7 @@ const TAB_LIST_VIEWS = new Set<string>([
   'sources',
   'artifacts',
   'activity',
+  'runs',
   'terminal',
   'browser',
 ] satisfies WorkbenchTabListView[]);
@@ -67,6 +70,8 @@ function isWorkbenchTab(value: unknown): value is WorkbenchTab {
     typeof row.kind === 'string' &&
     row.kind in workbenchTabIcons &&
     typeof row.label === 'string' &&
+    // A page still opening is not restored: its open ended with the page that saved it.
+    row.kind !== 'browser-opening' &&
     (row.kind !== 'list' || (typeof row.view === 'string' && TAB_LIST_VIEWS.has(row.view))) &&
     (row.backTo === undefined || (typeof row.backTo === 'string' && TAB_LIST_VIEWS.has(row.backTo)))
   );

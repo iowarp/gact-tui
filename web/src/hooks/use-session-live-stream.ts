@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { TransportFrame } from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { recordById } from '@/lib/entities';
@@ -16,22 +17,45 @@ import { serviceUnreachable } from '@/lib/connection-attempt';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
-import { streamNoticeForFrame } from '@/lib/streaming/stream-notices';
+import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
+import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-refusals';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
 import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
 import { taskUpdateForFrame } from '@/lib/streaming/task-updates';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
-import { dispatchMcpAppClosedFrame } from '@/components/clio/mcp-app-live-set';
+import {
+  dispatchMcpAppClosedFrame,
+  dispatchMcpAppShownFrame,
+} from '@/components/clio/mcp-app-live-set';
 import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
 import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
+import {
+  dispatchA2uiVisualRequestFrame,
+  notifyA2uiViewersReconnected,
+} from '@/components/clio/a2ui-viewer-reporter';
 import { dispatchMcpAppToolCallFrame } from '@/components/clio/mcp-app-view-tools';
+import {
+  dispatchPluginTabFrame,
+  pluginsUpdatedByFrame,
+  rereadPluginTabs,
+} from '@/lib/a2ui/plugin-tab-store';
+import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
+import { rereadServerResourcesForFrame } from '@/lib/server-resource';
+import { invalidateA2uiSessionCatalogs } from '@/lib/a2ui/processor-store';
 import { useRepository } from './use-repository';
 import { ph, t } from '@lingui/core/macro';
 
 interface SessionLiveStreamInput {
   enabled: boolean;
+  /**
+   * The route will open this session's stream once its prerequisites (the transcript's
+   * cursor) are read. Until then the connection reads "Connecting", not the service
+   * probe's "Live": updates sent in that window only arrive once the stream opens.
+   */
+  expected?: boolean;
+  /** Where the first connection resumes. A later snapshot cursor never reconnects. */
   initialCursor?: string;
   sessionId: string;
   workspaceId: string;
@@ -40,6 +64,7 @@ interface SessionLiveStreamInput {
 /** Owns focused-session streaming, reconnect backoff, and gap reconciliation. */
 export function useSessionLiveStream({
   enabled,
+  expected = false,
   initialCursor,
   sessionId,
   workspaceId,
@@ -59,6 +84,12 @@ export function useSessionLiveStream({
   const [documentVisible, setDocumentVisible] = useState(
     () => document.visibilityState === 'visible',
   );
+  // Every transcript refetch carries a newer cursor. Read only when a connection
+  // starts: as a dependency it aborted and reopened the stream on each refetch.
+  const initialCursorRef = useRef(initialCursor);
+  useEffect(() => {
+    initialCursorRef.current = initialCursor;
+  }, [initialCursor]);
 
   useEffect(() => {
     let lastReconnectAt = Number.NEGATIVE_INFINITY;
@@ -93,17 +124,30 @@ export function useSessionLiveStream({
   }, []);
 
   useEffect(() => {
+    if (!expected || !sessionId || !documentVisible) return;
+    const { claimStream, releaseStream } = useLiveStore.getState();
+    claimStream();
+    return releaseStream;
+  }, [documentVisible, expected, sessionId]);
+
+  useEffect(() => {
     if (!enabled || !sessionId || !documentVisible) return;
     const { claimStream, releaseStream } = useLiveStore.getState();
     claimStream();
     const controller = new AbortController();
-    const batcher = new FrameBatcher(applyFrames);
+    const batcher = new FrameBatcher<TransportFrame>((frames) => {
+      const gaps = applyFrames(frames);
+      if (gaps.length === 0) return;
+      for (const gap of gaps) console.error('Live update refused', gap);
+      const notice = frameGapNotice(sessionId, gaps);
+      if (notice) toast.error(notice.title, { id: notice.id, description: notice.description });
+    });
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
     const science = new ScienceEntryMerger(queryClient, settings.endpoint, sessionId);
     const liveSources = new LiveSourceRefresher(queryClient, settings.endpoint, sessionId);
     let reconnectDelay = STREAM_RECONNECT_BASE_MS;
-    let resumeCursor = initialCursor;
+    let resumeCursor = initialCursorRef.current;
     let reconcileBeforeConnect = false;
     let failingSince: number | undefined;
     // Whether /v1/health could not be reached. A health check that is merely slow
@@ -163,6 +207,13 @@ export function useSessionLiveStream({
         revisions: {},
       });
       resumeCursor = transcript.cursor ?? resumeCursor;
+      // Open plugin tabs may have missed updates while the stream was down.
+      rereadPluginTabs(sessionId);
+      // So may A2UI viewers a capture request event named.
+      notifyA2uiViewersReconnected();
+      void queryClient.invalidateQueries({
+        queryKey: queryKeys.key('mcp-server-resource', settings.endpoint, sessionId),
+      });
       void Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: queryKeys.capabilities(settings.endpoint) }),
         queryClient.invalidateQueries({
@@ -213,7 +264,24 @@ export function useSessionLiveStream({
             dispatchMcpAppToolCallFrame(frame);
             dispatchMcpAppLookFrame(frame);
             dispatchFileViewLookFrame(frame);
+            dispatchA2uiVisualRequestFrame(frame);
             dispatchMcpAppClosedFrame(frame);
+            dispatchMcpAppShownFrame(frame);
+            dispatchPluginTabFrame(frame, sessionId);
+            dispatchServerSurfaceRefusalFrame(frame, sessionId);
+            rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
+            if (frame.eventName === 'stream.gap') {
+              rereadPluginTabs(sessionId);
+              notifyA2uiViewersReconnected();
+            }
+            if (pluginsUpdatedByFrame(frame)) {
+              void queryClient.invalidateQueries({
+                queryKey: ['plugin-tabs'],
+                predicate: (query) => query.queryKey[2] === sessionId,
+              });
+              invalidatePluginPages(queryClient);
+              invalidateA2uiSessionCatalogs(queryClient, sessionId);
+            }
             if (frame.eventName === 'message.completed') {
               batcher.flush();
             }
@@ -266,7 +334,6 @@ export function useSessionLiveStream({
     clearSessionModelReferences,
     documentVisible,
     enabled,
-    initialCursor,
     queryClient,
     reconcileSnapshots,
     reconnectEpoch,
@@ -333,7 +400,8 @@ export function useSessionLiveStream({
   return streamError;
 }
 
-function isPendingInteractionEvent(eventName: string): boolean {
+/** Whether an event adds, answers or withdraws a question or approval someone must see. */
+export function isPendingInteractionEvent(eventName: string): boolean {
   return [
     'permission.',
     'user_question.',

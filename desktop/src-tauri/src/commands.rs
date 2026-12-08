@@ -137,7 +137,7 @@ fn update_clio_blocking(
                     // a dropped update request.
                     std::thread::spawn(move || {
                         std::thread::sleep(std::time::Duration::from_millis(250));
-                        app.restart();
+                        crate::restart_keeping_relays(app);
                     });
                 }
             }

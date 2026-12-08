@@ -1,5 +1,13 @@
 import { memo, useState, type ReactElement, type ReactNode } from 'react';
-import { CheckIcon, CircleAlertIcon, OctagonIcon, TriangleAlertIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  CircleAlertIcon,
+  CircleDashedIcon,
+  CircleStopIcon,
+  MinusIcon,
+  TriangleAlertIcon,
+} from 'lucide-react';
+import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { NamedTooltip } from './icon-button';
 import { RingSpinner } from './ring-spinner';
@@ -16,23 +24,6 @@ export type StatusTone =
   | 'inactive'
   | 'stopped';
 
-/**
- * Shape as well as color, so the mark never relies on color alone: a turning
- * ring for work in progress, a hollow ring for idle, a square for stopped, a
- * dot for an outcome, a faint dot for something switched off. A label always
- * goes with it.
- */
-const MARK: Record<Exclude<StatusTone, 'running'>, string> = {
-  waiting: 'size-1.5 rounded-full bg-action ring-2 ring-action/25',
-  success: 'size-1.5 rounded-full bg-success',
-  warning: 'size-1.5 rounded-full bg-warning',
-  error: 'size-1.5 rounded-full bg-destructive',
-  info: 'size-1.5 rounded-full bg-info',
-  idle: 'size-1.5 rounded-full border border-faint',
-  inactive: 'size-1.5 rounded-full bg-faint',
-  stopped: 'size-1.5 rounded-[1px] bg-muted-foreground',
-};
-
 export interface StatusIndicatorProps {
   tone: StatusTone;
   /** What the state is, in words ("Running", "Needs you"). Always required. */
@@ -45,10 +36,10 @@ export interface StatusIndicatorProps {
    */
   display?: 'visible' | 'column';
   /**
-   * `glyph` draws an outcome as an icon (a check, an alert, a stop sign), as
-   * activity rows do; work in progress is the same spinner either way.
+   * Both draw a sign, never a dot. `glyph` sizes work in progress to the 14px
+   * activity glyphs; `compact` draws a smaller ring for dense lists.
    */
-  mark?: 'dot' | 'glyph';
+  mark?: 'compact' | 'glyph';
   /** A domain's own 14px glyph for this state (a run's question bubble); replaces the mark. */
   icon?: ReactNode;
   /**
@@ -63,7 +54,19 @@ const GLYPH: Partial<Record<StatusTone, ReactNode>> = {
   success: <CheckIcon className="size-3.5 text-primary" />,
   error: <CircleAlertIcon className="size-3.5 text-destructive" />,
   warning: <TriangleAlertIcon className="size-3.5 text-warning" />,
-  stopped: <OctagonIcon className="size-3.5 text-muted-foreground" />,
+  // A ring around a square, the stop control's own sign; a bare octagon reads as a hollow ring at 14px.
+  stopped: <CircleStopIcon className="size-3.5 text-muted-foreground" />,
+};
+
+/**
+ * A status column always draws a sign, shape as well as color, so it never relies
+ * on color alone and is never a dot. The word stays the accessible and hover name.
+ */
+const COLUMN_GLYPH: Partial<Record<StatusTone, ReactNode>> = {
+  ...GLYPH,
+  info: <InfoIcon className="size-3.5 text-info" />,
+  idle: <CircleDashedIcon className="size-3.5 text-faint" />,
+  inactive: <MinusIcon className="size-3.5 text-faint" />,
 };
 
 /**
@@ -74,7 +77,12 @@ const GLYPH: Partial<Record<StatusTone, ReactNode>> = {
 function ColumnMark({ hoverName, children }: { hoverName?: string; children: ReactElement }) {
   const [armed, setArmed] = useState(false);
   if (!hoverName) return children;
-  if (!armed) return <span className="contents" onPointerEnter={() => setArmed(true)}>{children}</span>;
+  if (!armed)
+    return (
+      <span className="contents" onPointerEnter={() => setArmed(true)}>
+        {children}
+      </span>
+    );
   return (
     <span className="contents">
       <NamedTooltip label={hoverName} side="top">
@@ -85,32 +93,34 @@ function ColumnMark({ hoverName, children }: { hoverName?: string; children: Rea
 }
 
 /**
- * The one status word: a mark carrying the colour and a 12px word, muted except
- * for an error or warning, so a state reads the same in every list, menu and
- * panel. Aligns in a fixed column.
+ * The one status word: a 12px word, muted except for an error or warning, led by
+ * its sign when it has one (a check, an alert, a turning ring) and never by a dot,
+ * so a state reads the same in every list, menu and panel. Aligns in a fixed column.
  */
 export const StatusIndicator = memo(function StatusIndicator({
   tone,
   label,
   display = 'visible',
-  mark: markStyle = 'dot',
+  mark: markStyle = 'compact',
   icon,
   hoverName,
   className,
 }: StatusIndicatorProps) {
   const glyph = icon ?? (markStyle === 'glyph' ? GLYPH[tone] : undefined);
-  // Work in progress is the shared teal ring; in a glyph column, a wait on the person turns amber.
+  // Work in progress is the shared teal ring; a wait on the person is the amber ring.
   const mark =
-    glyph ??
+    icon ??
+    COLUMN_GLYPH[tone] ??
     (tone === 'running' ? (
       <RingSpinner className={markStyle === 'glyph' ? undefined : 'size-[11px]'} />
-    ) : markStyle === 'glyph' && tone === 'waiting' ? (
+    ) : (
       <span
         aria-hidden="true"
-        className="block size-3 rounded-full border-[1.5px] border-warning border-t-transparent motion-safe:animate-spin motion-safe:will-change-transform"
+        className={cn(
+          'block rounded-full border-[1.5px] border-warning border-t-transparent motion-safe:animate-spin motion-safe:will-change-transform',
+          markStyle === 'glyph' ? 'size-3' : 'size-[11px]',
+        )}
       />
-    ) : (
-      <span aria-hidden="true" className={cn('block', MARK[tone])} />
     ));
   if (display === 'column') {
     return (
@@ -127,6 +137,9 @@ export const StatusIndicator = memo(function StatusIndicator({
       </ColumnMark>
     );
   }
+  // Beside its word a state never leads with a dot: an outcome with a sign shows the sign,
+  // work in progress its ring, and any other state is its word alone.
+  const wordMark = glyph ?? (tone === 'running' ? mark : GLYPH[tone]);
   return (
     <span
       data-slot="status-indicator"
@@ -137,9 +150,11 @@ export const StatusIndicator = memo(function StatusIndicator({
         className,
       )}
     >
-      <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
-        {mark}
-      </span>
+      {wordMark ? (
+        <span aria-hidden="true" className="grid size-4 shrink-0 place-items-center">
+          {wordMark}
+        </span>
+      ) : null}
       <span className="truncate">{label}</span>
     </span>
   );

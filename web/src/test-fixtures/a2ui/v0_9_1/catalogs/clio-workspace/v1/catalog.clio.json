@@ -2,7 +2,7 @@
   "catalogId": "https://iowarp.ai/a2ui/catalogs/clio-workspace/v1",
   "events": {
     "approval.respond": {
-      "destination": "permission"
+      "destination": "agent"
     },
     "data_source/login/github": {
       "context_schema": {
@@ -174,11 +174,17 @@
     "clio.chart.v1": {
       "kernel": "clio.chart.v1"
     },
+    "clio.choice-table.v1": {
+      "kernel": "clio.choice-table.v1"
+    },
     "clio.code.v1": {
       "kernel": "clio.code.v1"
     },
     "clio.data-table.v1": {
       "kernel": "clio.data-table.v1"
+    },
+    "clio.dialog.v1": {
+      "kernel": "clio.dialog.v1"
     },
     "clio.diff.v1": {
       "kernel": "clio.diff.v1"
@@ -203,6 +209,9 @@
     },
     "clio.metric.v1": {
       "kernel": "clio.metric.v1"
+    },
+    "clio.picker.v1": {
+      "kernel": "clio.picker.v1"
     },
     "clio.profile-stack.v1": {
       "kernel": "clio.profile-stack.v1"

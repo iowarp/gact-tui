@@ -1,5 +1,6 @@
 import {
   PLUGIN_CHANGE_INJECTION_SOURCE,
+  childToolInvocations,
   isNestedToolInvocation,
   type Message,
   type MessageBlock,
@@ -11,7 +12,19 @@ import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import type { ThoughtSource } from './transcript-reasoning';
 import { isParentDelegation } from './parent-delegation';
 import { toolShowsDiff } from './declared-diff-key';
+import { replyStatesItsEnd } from './reply-ending';
+import { textPartSeparator } from './text-part-join';
 import { t } from '@lingui/core/macro';
+
+/** A compaction's durable record: its summary, or the notice that it failed. */
+export function compactionRecord(
+  block: MessageBlock,
+): Extract<MessageBlock, { type: 'injection' | 'notice' }> | undefined {
+  return (block.type === 'notice' && block.source === 'compaction_failed') ||
+    (block.type === 'injection' && block.source === 'summarization')
+    ? block
+    : undefined;
+}
 
 /**
  * One correlated unit of work inside an iteration, carrying the kind so the
@@ -154,6 +167,8 @@ function fallbackIterations(
   ];
   let current = emptyIteration(message, iterations.length);
   let publicThought: string | undefined;
+  // Scripts whose own row is not here but whose calls are: one stand-in row each.
+  const standIns = new Set<string>();
 
   const flush = (terminal = false, interrupted = false) => {
     if (!hasIterationContent(current)) return;
@@ -211,12 +226,10 @@ function fallbackIterations(
     }
     // A compaction is a transcript boundary, drawn as a divider at its place,
     // never one call inside a folded run.
-    if (
-      (block.type === 'notice' && block.source === 'compaction_failed') ||
-      (block.type === 'injection' && block.source === 'summarization')
-    ) {
+    const record = compactionRecord(block);
+    if (record) {
       flush();
-      compactionRecords.push({ afterIteration: iterations.length, block });
+      compactionRecords.push({ afterIteration: iterations.length, block: record });
       consumed.add(block.id);
       segments.push({ kind: 'block', block });
       continue;
@@ -273,9 +286,8 @@ function fallbackIterations(
       // below, since separate Markdown blocks would break its spans.
       if (last >= 0) {
         const previousText = current.nextThoughts[last] ?? '';
-        const separator =
-          followsThought || /\s$/u.test(previousText) || /^\s/u.test(block.text) ? '' : '\n\n';
-        current.nextThoughts[last] = previousText + separator + block.text;
+        current.nextThoughts[last] =
+          previousText + textPartSeparator(previousText, block.text, followsThought) + block.text;
         current.streaming ||= Boolean(block.streaming);
         consumed.add(block.id);
         joinThought = true;
@@ -297,9 +309,12 @@ function fallbackIterations(
     if (block.type === 'tool') {
       const recorded = tools[block.tool_id];
       // A call whose outcome went unrecorded when its turn ended was cut off with
-      // the turn: it reads as stopped, not as an unexplained unknown.
+      // the turn: it reads as stopped, not as an unexplained unknown. A call joined
+      // to its execution task carries that task's recorded state, which outlives the turn.
       const tool =
-        recorded?.state === 'unknown' && (message.stop_reason || message.completed_at)
+        recorded?.state === 'unknown' &&
+        !recorded.execution_task &&
+        (message.stop_reason || message.completed_at)
           ? { ...recorded, state: 'cancelled' as const }
           : recorded;
       // An unresolved invocation contributes nothing here; the block stays in the
@@ -314,6 +329,23 @@ function fallbackIterations(
         consumed.add(block.id);
         joinText = followsText;
         joinThought = followsThought;
+        continue;
+      }
+      if (tool.parent_call_id) {
+        // A script whose row is not loaded here (a background script still calling after
+        // its turn ended, or an earlier page of history): its calls gather under one
+        // stand-in script row at the first one, never as rows of their own.
+        const parentId = tool.parent_call_id;
+        consumed.add(block.id);
+        if (!standIns.has(parentId)) {
+          standIns.add(parentId);
+          const standIn = scriptStandIn(tools, parentId, tool);
+          current.activity.push({ kind: 'tool', id: parentId, tool: standIn });
+          current.streaming ||= standIn.state === 'running';
+        } else {
+          joinText = followsText;
+          joinThought = followsThought;
+        }
         continue;
       }
       if (!alreadyInLane(current, 'tool', tool.id)) {
@@ -410,12 +442,14 @@ function fallbackIterations(
       (previous.block.channel ?? null) === (block.channel ?? null) &&
       (previous.block.agent_id ?? '') === (block.agent_id ?? '')
     ) {
-      // A stream cut mid-sentence keeps its own spacing; separate steps stay paragraphs.
-      const separator =
-        followsText || /\s$/u.test(previous.block.text) || /^\s/u.test(block.text) ? '' : '\n\n';
+      // A stream cut keeps its own spacing, a sentence left open continues, and
+      // separate steps stay paragraphs (#67).
       previous.block = {
         ...previous.block,
-        text: previous.block.text + separator + block.text,
+        text:
+          previous.block.text +
+          textPartSeparator(previous.block.text, block.text, followsText) +
+          block.text,
         streaming: block.streaming,
       };
     } else {
@@ -426,7 +460,9 @@ function fallbackIterations(
   insertFeedback(previousPartId);
   flush(
     messageCompletedNormally(message) && !current.activity.some((entry) => entry.kind === 'tool'),
-    messageInterrupted(message),
+    // A reply whose own notice already says it stopped (an error part, or the service's
+    // reason) gets no second Interrupted mark for the same event (#54).
+    messageInterrupted(message) && !replyStatesItsEnd(message),
   );
   return { compactionRecords, consumed, iterations, segments };
 }
@@ -446,6 +482,34 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/**
+ * The row of a script whose own call is not in the loaded transcript: named as a
+ * script, its state and timing read from its calls, so its calls nest under it.
+ */
+function scriptStandIn(
+  tools: Readonly<Record<string, ToolInvocation>>,
+  parentId: string,
+  first: ToolInvocation,
+): ToolInvocation {
+  const children = childToolInvocations(tools, parentId);
+  const running = children.some((tool) => ['pending', 'running'].includes(tool.state));
+  const ends = children.map((tool) => tool.completed_at ?? '').filter(Boolean);
+  const note = t`This script's own row is in an earlier part of the conversation. Its calls are listed here.`;
+  return {
+    id: parentId,
+    session_id: first.session_id,
+    name: 'run_code',
+    // A script's outcome is its own; its calls ending is all that is known here.
+    state: running ? 'running' : 'succeeded',
+    started_at: children[0]?.started_at ?? first.started_at,
+    ...(running || !ends.length ? {} : { completed_at: ends.sort().at(-1) }),
+    presentation: {
+      summary: note,
+      blocks: [{ id: 'script-stand-in', type: 'text', text: note }],
+    },
+  };
 }
 
 function alreadyInLane(

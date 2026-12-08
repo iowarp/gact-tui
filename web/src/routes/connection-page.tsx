@@ -63,9 +63,6 @@ import {
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useCommandMenuVisibility } from '@/store/command-menu-visibility';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
-import { historyIndex, settingsCloseStep } from '@/lib/settings-window-route';
-import { DIALOG_FULL_WINDOW_LAYOUT } from '@/lib/dialog-sheet';
 import { cn } from '@/lib/utils';
 import { t, ph } from '@lingui/core/macro';
 
@@ -101,7 +98,7 @@ function knownCandidate(connection: KnownConnection): ConnectionSettings {
   };
 }
 
-export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } = {}) {
+export function ConnectionPage() {
   const searchOpen = useCommandMenuVisibility((state) => state.open);
   const submitAria = useKeysAria(SUBMIT_KEYS);
   const queryClient = useQueryClient();
@@ -374,10 +371,8 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
     setManualModeRequested(false);
     mutation.reset();
   };
-  // Over the app, × and Esc close the dialog. Cancel returns to the list only when
-  // the list led to the form; opened as Connect by address, it closes too.
-  const cancelManual = dialog && requestedMode === 'address' ? dialog.onClose : backToKnown;
-  const showCancel = canCancelManual || (dialog !== undefined && showManualForm);
+  const cancelManual = backToKnown;
+  const showCancel = canCancelManual;
   // In the list, progress shows only in the connecting row; the manual form has no row.
   const submitLabel = showManualForm
     ? mutation.isPending
@@ -420,17 +415,10 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
     mutation.mutate(knownCandidate(connection));
   };
 
-  const closeLabel = dialog ? t`Close` : t`Back to the agent list`;
+  const closeLabel = t`Back to the agent list`;
   const frame = (
     <ConnectFrame
-      className={
-        dialog
-          ? 'max-h-[calc(100dvh-2rem)] w-full overflow-y-auto max-[599px]:max-h-none'
-          : undefined
-      }
       closeLabel={closeLabel}
-      dialog={dialog !== undefined}
-      narrow="window"
       footer={
         emptyService ? undefined : (
           <>
@@ -472,7 +460,7 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
         )
       }
       icon={showManualForm ? <GlobeIcon /> : <ServerIcon />}
-      onClose={dialog ? dialog.onClose : canCancelManual ? backToKnown : undefined}
+      onClose={canCancelManual ? backToKnown : undefined}
       title={
         emptyService
           ? t`Open ${ph({ name: brand.name })}`
@@ -552,6 +540,8 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
                                 connection.endpoint === settings.endpoint,
                               ),
                             }}
+                            // Above the title's row-wide click target, like the row's other controls.
+                            className="relative z-10"
                             compact
                             endpoint={connection.endpoint}
                           />
@@ -718,34 +708,6 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
     </ConnectFrame>
   );
 
-  if (dialog) {
-    return (
-      <Dialog open onOpenChange={(open) => (open ? undefined : dialog.onClose())}>
-        <DialogContent
-          aria-describedby={undefined}
-          className={cn(
-            'top-1/2 w-[clamp(340px,36vw,640px)] max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 overflow-visible rounded-[12px] bg-transparent p-0 ring-0 sm:max-w-[calc(100%-2rem)]',
-            // Spec connect-infrastructure "Dialogs … Under 600 px, full window".
-            DIALOG_FULL_WINDOW_LAYOUT,
-          )}
-          showCloseButton={false}
-          // Start in the content (the address field or the first agent), not on
-          // the close button, so Esc closes the dialog on the first press.
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            const content = event.currentTarget as HTMLElement;
-            const first = [
-              ...content.querySelectorAll<HTMLElement>('input, button, [tabindex="0"]'),
-            ].find((element) => element.getAttribute('aria-label') !== closeLabel);
-            first?.focus();
-          }}
-        >
-          {frame}
-        </DialogContent>
-      </Dialog>
-    );
-  }
-
   return (
     <main className="relative h-full min-h-0 overflow-y-auto bg-background text-foreground">
       <div className="mx-auto flex min-h-full w-full max-w-[492px] flex-col justify-center gap-4 px-4 py-14">
@@ -757,21 +719,6 @@ export function ConnectionPage({ dialog }: { dialog?: { onClose: () => void } } 
       </div>
     </main>
   );
-}
-
-/**
- * Connect by address, Manage agents and the other in-app ways in, as a dialog
- * over the page they were opened from. Closing returns to that page.
- */
-export function ConnectionDialog({ background }: { background: string }) {
-  const navigate = useNavigate();
-  const [openedAt] = useState(historyIndex);
-  const close = () => {
-    const step = settingsCloseStep(openedAt, historyIndex());
-    if (step !== undefined) void navigate(step);
-    else void navigate(background, { replace: true });
-  };
-  return <ConnectionPage dialog={{ onClose: close }} />;
 }
 
 const buttonClass = 'h-[30px] rounded-[6px] px-3 text-menu font-medium';

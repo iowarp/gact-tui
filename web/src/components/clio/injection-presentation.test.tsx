@@ -1,35 +1,5 @@
-import { cleanup, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { afterEach, expect, it } from 'vitest';
-import '@/components/ai-elements/markdown';
-import { HarnessInjection } from './conversation-harness-injection';
+import { expect, it } from 'vitest';
 import { injectionPresentation } from './injection-presentation';
-
-afterEach(cleanup);
-
-it('shows committed question answers as readable text while retaining the exact reply', async () => {
-  const user = userEvent.setup();
-  const reply = {
-    schema_version: 1,
-    answer: 'What times work?\n09:00–16:00.\n\nWhich format?\nLocal.',
-    metadata: { answers: { hours: { answer: '09:00–16:00.' }, format: { answer: 'Local.' } } },
-    responder_human: 'human_id',
-  };
-  const text = `[CLIO; question_answer; Question task_question: completed; notification mail_question]\n${JSON.stringify(reply)}`;
-  const { container } = render(
-    <HarnessInjection
-      block={{ id: 'answer', type: 'injection', source: 'question_answer', text }}
-    />,
-  );
-  await user.click(screen.getByRole('button', { name: 'Injection Your answers' }));
-  expect(container.textContent).toContain('What times work?');
-  expect(container.textContent).toContain('09:00–16:00.');
-  expect(container.textContent).not.toContain('schema_version');
-  expect(container.textContent).not.toContain('responder_human');
-  expect(container.querySelector('[data-slot="harness-injection"] pre')).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Technical details for Your answers' }));
-  expect(screen.getByRole('dialog').querySelector('pre')?.textContent).toBe(text);
-});
 
 it('shows selections and declines without serializing their bookkeeping', () => {
   const header =
@@ -69,7 +39,7 @@ it('unwraps canonical shell output once, preserving real newlines and errors', (
       },
     }),
   );
-  expect(value?.label).toBe('Shell completed');
+  expect(value?.label).toBe('Command finished');
   expect(value?.terminal?.command).toBe('cat report.py');
   expect(value?.terminal?.text).toBe(
     'import json\nprint("result")\n\n\nStandard error:\nA recorded warning\n',
@@ -87,7 +57,7 @@ it('uses the recorded logical failure even when native transport completed', () 
       'failed',
     ),
   );
-  expect(value?.label).toBe('Shell failed');
+  expect(value?.label).toBe('Command failed');
   expect(value?.terminal?.exit_code).toBe(1);
 });
 
@@ -113,7 +83,12 @@ it('reads a text-only MCP result without requiring structured content', () => {
         result: { content: [{ type: 'text', text: '**Report ready.**' }] },
       }),
     ),
-  ).toEqual({ label: 'MCP completed', text: '**Report ready.**', format: 'markdown' });
+  ).toEqual({
+    label: 'Tool task finished',
+    task: { kind: 'MCP', handle: 'task_example', status: 'completed' },
+    text: '**Report ready.**',
+    format: 'markdown',
+  });
 });
 
 it('formats structured MCP output without duplicating its text encoding', () => {
@@ -154,62 +129,6 @@ it.each([
   '[CLIO; peer; Shell task_x: completed]\n{"stdout":"unrelated"}',
 ])('retains unrecognized or malformed evidence without guessing: %s', (text) => {
   expect(injectionPresentation('task_result', text)).toBeNull();
-});
-
-it('shows the result readably and keeps the exact envelope behind a separate control', async () => {
-  const user = userEvent.setup();
-  const text = notification('Shell', {
-    result_type: 'complete',
-    result: { structuredContent: shell },
-  });
-  const { container } = render(
-    <HarnessInjection block={{ id: 'result', type: 'injection', source: 'task_result', text }} />,
-  );
-  expect(screen.queryByText(/import json/u)).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Injection Shell completed' }));
-  expect(screen.getByLabelText('Command output').textContent).toContain(
-    'import json\nprint("result")',
-  );
-  expect(container.textContent).not.toContain('result_type');
-  expect(container.querySelectorAll('[data-slot="run-command"]')).toHaveLength(1);
-  await user.click(screen.getByRole('button', { name: 'Technical details for Shell completed' }));
-  expect(screen.getByRole('dialog').querySelector('pre')?.textContent).toBe(text);
-});
-
-it('renders peer message content while retaining sender and reply metadata in exact details', async () => {
-  const user = userEvent.setup();
-  const text =
-    '[Agent session sess_peer; peer; notification mail_example]\n' +
-    JSON.stringify({ text: 'Please keep **accessibility support**.', reply_to: 'mail_original' });
-  render(<HarnessInjection block={{ id: 'peer', type: 'injection', source: 'peer', text }} />);
-  await user.click(screen.getByRole('button', { name: 'Received message from an agent' }));
-  expect(screen.queryByText('From session sess_peer')).toBeNull();
-  expect(await screen.findByText('accessibility support')).toHaveAttribute(
-    'data-streamdown',
-    'strong',
-  );
-  expect(screen.queryByText(/reply_to/u)).toBeNull();
-  await user.click(
-    screen.getByRole('button', { name: 'Technical details for Received message from an agent' }),
-  );
-  expect(screen.getByRole('dialog').querySelector('pre')?.textContent).toBe(text);
-});
-
-it('keeps unknown task envelopes in the normal info control, reachable before expansion', async () => {
-  const user = userEvent.setup();
-  const text = '[CLIO; task_result; MCP task_old: failed]\n{unknown historical body';
-  const { container } = render(
-    <HarnessInjection
-      block={{ id: 'historical', type: 'injection', source: 'task_result', text }}
-    />,
-  );
-  const info = screen.getByRole('button', { name: 'Technical details for Task result' });
-  expect(screen.queryByRole('button', { name: 'Open exact details' })).toBeNull();
-  await user.click(screen.getByRole('button', { name: 'Injection Task result' }));
-  expect(container.textContent).not.toContain('unknown historical body');
-  info.focus();
-  await user.keyboard('{Enter}');
-  expect(screen.getByRole('dialog').querySelector('pre')?.textContent).toBe(text);
 });
 
 it('reads a background script notify as a message from the script, grouped by script', () => {

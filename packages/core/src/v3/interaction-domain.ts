@@ -20,6 +20,10 @@ export interface PendingInteractionField {
   default?: unknown;
   enum?: unknown[];
   enum_names?: string[];
+  /** What each option means, aligned with `enum` (from titled `oneOf` descriptions). */
+  enum_descriptions?: string[];
+  /** The option the asker recommends. It is marked, never preselected or sent for the person. */
+  recommended?: unknown;
   multi?: boolean;
   item_type?: WireValue<'string' | 'number' | 'integer' | 'boolean'>;
   min_items?: number;
@@ -31,7 +35,7 @@ export interface PendingInteractionField {
 export interface PendingInteractionPayload {
   question_id?: string;
   question_kind?: WireValue<'freeform' | 'choice' | 'confirmation' | 'multi_choice'>;
-  options?: Array<{ label: string; value: string; description?: string }>;
+  options?: Array<{ label: string; value: string; description?: string; recommended?: boolean }>;
   allow_freeform?: boolean;
   answer_metadata?: Record<string, unknown>;
   agent_answer_task?: {
@@ -54,6 +58,13 @@ export interface PendingInteractionPayload {
   punycode_warning?: boolean;
   punycode_host?: string;
   punycode_host_raw?: string;
+  /** HS5: the URL's origin and why CLIO accepted it. */
+  origin?: string;
+  origin_trust?: WireValue<'configured' | 'plugin_origin' | 'plugin_loopback'>;
+  plugin?: string;
+  /** The plugin's display name, when it declares one. */
+  plugin_title?: string;
+  server?: string;
   expires_at?: string;
   input_key?: string;
   permission_id?: string;
@@ -73,6 +84,18 @@ export interface PendingInteractionPayload {
   tool_call?: { tool_name?: string; input?: unknown };
   /** The run_code script a nested call's question was asked from. */
   script?: { call_id: string; code: string };
+  /**
+   * One question for a server's view-only tools while a person acts on its surface; or,
+   * with `lasting`, a question whose allow is kept beyond the call (worded Allow, not once).
+   */
+  consent?: {
+    scope: string;
+    lasting?: boolean;
+    place?: string;
+    place_title?: string;
+    server_title?: string;
+    [key: string]: unknown;
+  };
   revision?: number;
   server_id?: string;
   awaiting_question?: boolean;
@@ -85,7 +108,10 @@ export interface PendingInteractionPayload {
       sha256?: string;
     };
     summary?: string;
+    /** The agent's posture hint (auto, interactive, exit_only); shown, never preselected. */
     recommended_mode?: string;
+    /** The approve option the card preselects: the session's approval mode before planning. */
+    default_option?: string;
     risk_notes?: string;
     plan_file?: string;
     plan_content?: string;

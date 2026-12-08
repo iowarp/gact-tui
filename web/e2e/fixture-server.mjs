@@ -941,7 +941,14 @@ function mcpV2Interactions() {
             enum_names: ['Station table', 'Displacement plot'],
             default: 'table',
           },
-          { name: 'provenance', type: 'boolean', title: 'Keep provenance visible', default: true },
+          // Required and never preselected: Send fails until the person picks Yes or No.
+          {
+            name: 'provenance',
+            type: 'boolean',
+            title: 'Keep provenance visible',
+            default: true,
+            required: true,
+          },
           {
             name: 'views',
             type: 'array',
@@ -1262,7 +1269,7 @@ function linkedSelectionDemoMessages() {
 function commonHeaders(contentType = 'application/json') {
   return {
     'Access-Control-Allow-Headers':
-      'Authorization, Content-Type, Last-Event-ID, Upload-Offset, X-A2UI-Version, X-GACT-Version',
+      'Authorization, Content-Type, Last-Event-ID, Prefer, Upload-Offset, X-A2UI-Version, X-Clio-Locale, X-GACT-Version',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE, OPTIONS',
     'Access-Control-Allow-Origin': '*',
     'Cache-Control': 'no-store',
@@ -3353,6 +3360,14 @@ const server = createServer(async (request, response) => {
   }
   if (request.method === 'GET' && url.pathname === '/v1/connectors') {
     sendJson(response, { connectors: [] });
+    return;
+  }
+  if (request.method === 'GET' && url.pathname === '/v1/plugin-pages') {
+    sendJson(response, { pages: [] });
+    return;
+  }
+  if (request.method === 'GET' && /^\/v1\/sessions\/[^/]+\/plugin-tabs$/u.test(url.pathname)) {
+    sendJson(response, { tabs: [] });
     return;
   }
   if (url.pathname === '/v1/plugins/offer-list') {

@@ -23,6 +23,12 @@ export interface McpAppLiveEntry extends McpAppTabTarget {
   /** The server no longer has the record (404); its tab stays to say so. */
   gone?: boolean;
   /**
+   * The person put the App back in the conversation (closed its tab, Return to
+   * conversation): a view's own request for its tab is declined until the person
+   * opens the tab again.
+   */
+  keptInline?: boolean;
+  /**
    * The transcript card this App was reopened from (MA19). A reopened view stands in
    * for its card: when that card is the conversation's latest, so is the view.
    */
@@ -65,6 +71,10 @@ function update(id: string, patch: Partial<McpAppLiveEntry>): void {
   });
 }
 
+/** The order in which this page first learned of each App: a later App is a newer one. */
+const notedOrder = new Map<string, number>();
+let notedCount = 0;
+
 /** Add an App the page knows about; an existing entry keeps its placement. */
 export function noteMcpApp(
   target: McpAppTabTarget,
@@ -77,6 +87,7 @@ export function noteMcpApp(
     return existing;
   }
   const entry: McpAppLiveEntry = { ...target, placement, repository };
+  notedOrder.set(target.appInstanceId, ++notedCount);
   useMcpAppLiveSetStore.setState((state) => ({
     apps: { ...state.apps, [target.appInstanceId]: entry },
   }));
@@ -124,7 +135,7 @@ function requestTab(entry: McpAppTabTarget): void {
 export function openMcpAppInTab(target: McpAppTabTarget, repository?: LiveSetRepository): void {
   const entry = noteMcpApp(target, repository);
   if (entry.placement === 'ended') return;
-  update(target.appInstanceId, { placement: 'tab' });
+  update(target.appInstanceId, { placement: 'tab', keptInline: false });
   void (entry.repository ?? repository)
     ?.setMcpAppDisplayMode(mcpAppIdentity(entry), 'fullscreen')
     .catch(() => undefined);
@@ -141,17 +152,30 @@ export function focusMcpAppTab(target: McpAppTabTarget): void {
  * `inline`). The latest App in its conversation goes back to its card; an older
  * one has no live card to return to, so it is closed (MA7).
  */
-export function returnMcpAppToConversation(appInstanceId: string): void {
+export function returnMcpAppToConversation(
+  appInstanceId: string,
+  { byPerson = false }: { byPerson?: boolean } = {},
+): void {
   const entry = useMcpAppLiveSetStore.getState().apps[appInstanceId];
   if (!entry || entry.placement !== 'tab') return;
   if (!isLatest(entry)) {
     closeOnServer(entry);
     return;
   }
-  update(appInstanceId, { placement: 'inline' });
+  update(appInstanceId, { placement: 'inline', keptInline: byPerson });
   void entry.repository
     ?.setMcpAppDisplayMode(mcpAppIdentity(entry), 'inline')
     .catch(() => undefined);
+}
+
+/**
+ * Whether a view's request to leave its card for a tab is declined: the person put the
+ * App back in the conversation, and a view that asks for its tab whenever it starts
+ * (its card mounts it again) would otherwise reopen the tab the person just closed.
+ */
+export function mcpAppKeptInline(appInstanceId: string): boolean {
+  const entry = useMcpAppLiveSetStore.getState().apps[appInstanceId];
+  return Boolean(entry?.keptInline && entry.placement === 'inline');
 }
 
 /** Whether "Return to conversation" puts the App back in a card (it is the latest). */
@@ -180,17 +204,36 @@ export function adoptMcpAppTab(appInstanceId: string): void {
 /** The session event CLIO publishes when it closes an App itself (reaped server, cleanup). */
 export const MCP_APP_CLOSED_EVENT = 'mcp_app_closed';
 
-/** A streamed `mcp_app_closed`: the App ended on the server; its card offers Reopen. */
-export function dispatchMcpAppClosedFrame(frame: { eventName?: string; data: unknown }): void {
-  if (frame.eventName !== MCP_APP_CLOSED_EVENT) return;
+/**
+ * The session event CLIO publishes when a call opened a view that is already open:
+ * no new card or tab is made, and the App that shows it is brought forward.
+ */
+export const MCP_APP_SHOWN_EVENT = 'mcp_app_shown';
+
+function framedAppId(frame: { data: unknown }): string | undefined {
   let payload: unknown;
   try {
     payload = decodeEventEnvelope(frame.data).payload;
   } catch {
-    return; // Frame reduction owns malformed-envelope reporting.
+    return undefined; // Frame reduction owns malformed-envelope reporting.
   }
   const id = (payload as { app_instance_id?: unknown } | null)?.app_instance_id;
-  if (typeof id === 'string' && useMcpAppLiveSetStore.getState().apps[id]) markMcpAppEnded(id);
+  return typeof id === 'string' ? id : undefined;
+}
+
+/** A streamed `mcp_app_closed`: the App ended on the server; its card offers Reopen. */
+export function dispatchMcpAppClosedFrame(frame: { eventName?: string; data: unknown }): void {
+  if (frame.eventName !== MCP_APP_CLOSED_EVENT) return;
+  const id = framedAppId(frame);
+  if (id && useMcpAppLiveSetStore.getState().apps[id]) markMcpAppEnded(id);
+}
+
+/** A streamed `mcp_app_shown`: focus the App's tab, the one frame of that view. */
+export function dispatchMcpAppShownFrame(frame: { eventName?: string; data: unknown }): void {
+  if (frame.eventName !== MCP_APP_SHOWN_EVENT) return;
+  const id = framedAppId(frame);
+  const entry = id ? useMcpAppLiveSetStore.getState().apps[id] : undefined;
+  if (entry?.placement === 'tab') focusMcpAppTab(entry);
 }
 
 /** A frame found the record gone (404): the App ended on the server. */
@@ -229,6 +272,23 @@ interface TranscriptApp extends McpAppTabTarget {
   messageIndex: number;
 }
 
+/**
+ * Whether the transcript's last App is newer than the conversation's live one. A
+ * transcript that no longer lists the live App is a stale or partial copy (a
+ * conversation reloading after its cache was dropped, a page loaded above), so
+ * only an App learned after the live one replaces it there.
+ */
+function supersedes(
+  apps: readonly TranscriptApp[],
+  latestKey: string,
+  previousId: string | undefined,
+): boolean {
+  if (!previousId) return true;
+  const previousIndex = apps.findIndex((app) => app.appInstanceId === previousId);
+  if (previousIndex >= 0) return previousIndex < apps.length - 1;
+  return (notedOrder.get(latestKey) ?? 0) > (notedOrder.get(previousId) ?? 0);
+}
+
 function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
   const apps: TranscriptApp[] = [];
   messages.forEach((message, messageIndex) => {
@@ -253,11 +313,18 @@ function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
  * Keep a conversation's part of the live set: every App in the transcript is
  * known, the latest is the live inline App, and when a newer App takes that
  * place the previous one is closed unless it is in a tab or a surface.
+ *
+ * Only a loaded transcript whose last App is newer moves the latest. A
+ * conversation coming back after its cache was dropped renders first with no
+ * messages and then with its stored copy; read as "the latest is gone", that
+ * closed the live App while its frame was still starting, so the view lost both
+ * its card and the tab it would have asked for.
  */
 export function useMcpAppLiveSet(
   sessionId: string | undefined,
   messages: readonly Message[],
   repository: LiveSetRepository | undefined,
+  loaded = true,
 ): void {
   const apps = useMemo(() => transcriptApps(messages), [messages]);
   const latestKey = apps.at(-1)?.appInstanceId;
@@ -266,15 +333,13 @@ export function useMcpAppLiveSet(
     if (!session) return;
     const sessionId = session;
     for (const app of apps) noteMcpApp(app, repository);
+    if (!loaded || !latestKey) return;
     const state = useMcpAppLiveSetStore.getState();
     const previousId = state.latest[sessionId];
-    if (previousId === latestKey) return;
-    useMcpAppLiveSetStore.setState((current) => {
-      const latest = { ...current.latest };
-      if (latestKey) latest[sessionId] = latestKey;
-      else delete latest[sessionId];
-      return { latest };
-    });
+    if (previousId === latestKey || !supersedes(apps, latestKey, previousId)) return;
+    useMcpAppLiveSetStore.setState((current) => ({
+      latest: { ...current.latest, [sessionId]: latestKey },
+    }));
     const previous = previousId ? state.apps[previousId] : undefined;
     if (previous?.placement === 'inline') closeOnServer(previous);
     // A view reopened from the previous latest card is that card's inline App too (MA5).
@@ -283,7 +348,7 @@ export function useMcpAppLiveSet(
         if (entry.card === previousId && entry.placement === 'inline') closeOnServer(entry);
       }
     }
-  }, [apps, latestKey, repository, session]);
+  }, [apps, latestKey, loaded, repository, session]);
 }
 
 /** What a card shows: the App's placement and whether it is its conversation's latest. */

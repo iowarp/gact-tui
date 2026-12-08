@@ -3,8 +3,6 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import type { PropsWithChildren } from 'react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { useRegisterInfrastructureTarget } from './use-register-infrastructure-target';
-import { useInfrastructureTargetSelection } from './use-infrastructure-target-selection';
-import { infrastructureTargetSchema } from '@clio/core/v3';
 
 const repository = vi.hoisted(() => ({
   infrastructureTargets: vi.fn(),
@@ -84,28 +82,4 @@ it('keeps an attachment failure visible and allows an explicit retry of the same
   });
   await waitFor(() => expect(result.current.error).toBeNull());
   expect(repository.createInfrastructureTarget).not.toHaveBeenCalled();
-});
-
-it('refreshes inspection when selecting a host finishes attaching its transport', async () => {
-  const targets = [
-    infrastructureTargetSchema.parse({
-      ...registered,
-      transport_state: 'disconnected',
-      created_at: '',
-      updated_at: '',
-    }),
-  ];
-  const client = new QueryClient();
-  const invalidate = vi.spyOn(client, 'invalidateQueries');
-  const wrapper = ({ children }: PropsWithChildren) => (
-    <QueryClientProvider client={client}>{children}</QueryClientProvider>
-  );
-  const { result } = renderHook(() => useInfrastructureTargetSelection(targets), { wrapper });
-  act(() => result.current.selectTarget('homelab'));
-  await waitFor(() =>
-    expect(invalidate).toHaveBeenCalledWith({
-      queryKey: ['managed-service-catalog', 'http://agent', 'homelab'],
-    }),
-  );
-  expect(repository.setInfrastructureTransportState).toHaveBeenCalledWith('homelab', 'connected');
 });

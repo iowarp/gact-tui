@@ -96,6 +96,12 @@ export const CAPABILITIES_RETRY_MS = 2_000;
 export const OPERATIONS_POLL_MS = 30_000;
 
 /**
+ * How long a list may load before it says why and offers a retry and a way to
+ * stop waiting. Unit: milliseconds.
+ */
+export const LOAD_STALL_MS = 30_000;
+
+/**
  * Refetch cadence for the runs list, which advances while work executes.
  * Unit: milliseconds. Faster than the operations tier because a run's state is
  * the thing the page exists to show.
@@ -204,6 +210,13 @@ export const SANDBOX_SETUP_POLL_MS = 1_000;
  */
 export const SANDBOX_RESOLVING_POLL_MS = 1_000;
 export const SANDBOX_INACTIVE_POLL_MS = 30_000;
+/**
+ * Poll cadence for the default-agents health row. Unit: milliseconds. Booting,
+ * the row appears once the boot install settles; while it is failed, only a fix
+ * made elsewhere (a restart, another window's retry) needs noticing.
+ */
+export const DEFAULT_AGENTS_BOOT_POLL_MS = 2_000;
+export const DEFAULT_AGENTS_UNAVAILABLE_POLL_MS = 30_000;
 
 // ## Streaming and reconnect backoff
 // The client reconnects a dropped SSE stream with exponential backoff between

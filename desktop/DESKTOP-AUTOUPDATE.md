@@ -221,10 +221,14 @@ What signs what:
 Runtime entitlements: `disable-library-validation` (Python loads wheels that
 the runtime installs after first launch) and
 `allow-unsigned-executable-memory` (cffi and ctypes callbacks). Only
-iowarp-core's `clio_run`, which its parent starts with `DYLD_*` variables,
-also gets `allow-dyld-environment-variables`
-(`entitlements/runtime-dyld.entitlements`; the names come from
-`MACOS_DYLD_EXECUTABLES`). `allow-jit` is deliberately absent; add it only
+the clio-core daemon, which its parent starts with `DYLD_*` variables, also
+gets `allow-dyld-environment-variables`
+(`entitlements/runtime-dyld.entitlements`). Its executable names are listed in
+`src-tauri/clio-core-daemon-executables.txt`, newest first, which the desktop's
+process rules read too. The signer applies the entitlement to whichever listed
+name the runtime ships, so a runtime built before a rename still signs, and
+fails if none is present. `MACOS_DYLD_EXECUTABLES` overrides the list, and then
+signing fails if any named executable is missing. `allow-jit` is deliberately absent; add it only
 with a package that needs it. Do not enable the app sandbox.
 
 Repository secrets (Settings → Secrets and variables → Actions):

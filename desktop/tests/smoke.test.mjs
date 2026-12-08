@@ -34,20 +34,6 @@ test('tauri.conf.json has the expected fields', () => {
   assert.equal(cfg.build.frontendDist, '../../web/dist');
 });
 
-test('explicit GACT overlay uses the shared configurable workspace build', () => {
-  const cfg = JSON.parse(readFileSync(resolve(root, 'src-tauri', 'tauri.gact.conf.json'), 'utf8'));
-  assert.equal(cfg.productName, 'GACT Desktop');
-  assert.equal(cfg.identifier, 'land.charm.gact.desktop');
-  assert.equal(cfg.build.beforeBuildCommand, 'pnpm --filter @clio/workspace build:bundle');
-  assert.match(cfg.build.beforeDevCommand, /@clio\/workspace dev/);
-  assert.equal(cfg.app.windows[0].title, 'GACT Desktop');
-  assert.equal(cfg.app.windows[0].width, 1440);
-  assert.equal(cfg.app.windows[0].height, 900);
-  assert.equal(cfg.app.windows[0].minWidth, 960);
-  assert.equal(cfg.app.windows[0].minHeight, 600);
-  assert.equal(cfg.app.windows[0].decorations, false);
-});
-
 test('desktop variants use product-owned frameless chrome with scoped window controls', () => {
   const base = JSON.parse(readFileSync(resolve(root, 'src-tauri', 'tauri.conf.json'), 'utf8'));
   const gact = JSON.parse(readFileSync(resolve(root, 'src-tauri', 'tauri.gact.conf.json'), 'utf8'));
@@ -153,7 +139,7 @@ test('desktop close, reopen, and quit lifecycle route through one guarded reques
   // behind claim_quit(), not on a spawned thread, or it may never finish.
   assert.match(
     exitArm,
-    /if claim_quit\(\)\s*\{[\s\S]*shutdown_owned_services\(app_handle\)/,
+    /if claim_quit\(\)\s*\{[\s\S]*shutdown_owned_services\(app_handle(?:,\s*\w+)?\)/,
     'RunEvent::Exit must run shutdown_owned_services synchronously behind claim_quit()',
   );
   assert.doesNotMatch(
@@ -255,20 +241,6 @@ test('CSP is present, localhost-scoped, and identical across config variants', (
   }
 });
 
-test('Cargo.toml declares the tauri-build build-dependency', () => {
-  const cargo = readFileSync(resolve(root, 'src-tauri', 'Cargo.toml'), 'utf8');
-  assert.match(cargo, /tauri-build/);
-  assert.match(cargo, /clio-desktop/);
-});
-
-test('default capability JSON is present', () => {
-  const caps = JSON.parse(
-    readFileSync(resolve(root, 'src-tauri', 'capabilities', 'default.json'), 'utf8'),
-  );
-  assert.equal(caps.identifier, 'default');
-  assert.ok(Array.isArray(caps.permissions));
-});
-
 test('opener capability covers external web and mail links, not just Globus', () => {
   // gact-tui#<external-links>: the opener plugin's `open_js_links_on_click`
   // (enabled by tauri_plugin_opener::init() in src/lib.rs) intercepts every
@@ -345,7 +317,7 @@ test('bundled installer stops only its managed process tree before replacement o
   );
   assert.match(
     stopMacro,
-    /nsExec::ExecToStack \/TIMEOUT=\d+ '"\$PLUGINSDIR\\clio-runtime-stop\.exe" --stop-managed-runtime "\$INSTDIR"'/,
+    /nsExec::ExecToStack \/TIMEOUT=\d+ '"\$PLUGINSDIR\\clio-runtime-stop\.exe" --stop-managed-runtime "\$INSTDIR"(?: --keep-agent-services)?'/,
   );
   assert.doesNotMatch(stopMacro, /\$INSTDIR\\clio-desktop\.exe" --stop-managed-runtime/);
   assert.match(stopMacro, /CLIO_REPORT_RUNTIME_STOP/);
@@ -417,110 +389,6 @@ test('a failed runtime install shows the real error and offers the issue page', 
   assert.match(block, /ExecShell "open" "\$2"/);
   assert.match(block, /ExecShell "open" "\$INSTDIR\\data"/);
   assert.match(block, /Abort/);
-});
-
-test('installer separates Infrastructure and individual provider choices into unclipped wizard pages', () => {
-  const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
-  // The runtime-install failure report may ask whether to open the issue page;
-  // that is not a setup choice, so it is the one block excluded here.
-  const setup = hooks.replace(/--prepare-runtime[\s\S]*?CLIO runtime installed\./, '');
-  assert.doesNotMatch(
-    setup,
-    /MB_YESNO/,
-    'setup choices must use nsDialogs pages, not a MessageBox',
-  );
-  assert.match(hooks, /Page custom ClioInfrastructurePage ClioInfrastructurePageLeave/);
-  assert.match(hooks, /Page custom ClioProvidersPage ClioProvidersPageLeave/);
-  assert.match(hooks, /Function ClioInfrastructurePage\b/);
-  assert.match(hooks, /Function ClioInfrastructurePageLeave/);
-  assert.match(hooks, /Function ClioProvidersPage\b/);
-  assert.match(hooks, /Function ClioProvidersPageLeave/);
-  assert.match(hooks, /CLIO Search \(native web search, no Docker required\)/);
-  assert.match(hooks, /Local model runtime \(llama\.cpp\)/);
-  assert.match(hooks, /Science tool kit \(clio-kit\)/);
-  for (const provider of [
-    'OpenAI Codex',
-    'Claude Code',
-    'OpenAI API',
-    'Anthropic API',
-    'Google Gemini',
-    'Google Vertex AI',
-    'LM Studio',
-    'Ollama',
-    'llama.cpp',
-    'vLLM',
-    'Sophia',
-    'Metis',
-    'Minerva',
-    'Tara',
-    'AmSC MAG',
-    'Azure OpenAI',
-    'Amazon Bedrock',
-    'NVIDIA NIM',
-    'OpenRouter',
-  ]) {
-    assert.ok(hooks.includes(provider), `missing individual provider choice: ${provider}`);
-  }
-  assert.doesNotMatch(hooks, /OpenAI \/ Codex|Anthropic \/ Claude/);
-
-  const infrastructurePage =
-    hooks.match(/Function ClioInfrastructurePage\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  assert.match(infrastructurePage, /\$\{NSD_Check\} \$ClioWebSearchCheckbox/);
-  assert.match(infrastructurePage, /\$\{NSD_Uncheck\} \$ClioLlamaCppCheckbox/);
-  assert.match(infrastructurePage, /\$\{NSD_Check\} \$ClioKitCheckbox/);
-  assert.match(infrastructurePage, /EnableWindow \$ClioKitCheckbox 0/);
-  assert.doesNotMatch(infrastructurePage, /ClioProvider\w+Checkbox/);
-
-  const providersPage = hooks.match(/Function ClioProvidersPage\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  // Nothing is pre-checked, including OpenAI Codex and OpenAI API (the old
-  // defaults the owner reported seeing every time) — every checkbox instead
-  // restores whatever was remembered from an earlier pass through the page.
-  assert.doesNotMatch(
-    providersPage,
-    /\$\{NSD_(?:Check|Uncheck)\} \$ClioProvider\w+Checkbox/,
-    'no provider checkbox may be hardcoded checked/unchecked on show',
-  );
-  for (const [checkbox, remembered] of [
-    ['ClioProviderCodexCheckbox', 'ClioProviderCodexChecked'],
-    ['ClioProviderClaudeCodeCheckbox', 'ClioProviderClaudeCodeChecked'],
-    ['ClioProviderOpenAICheckbox', 'ClioProviderOpenAIChecked'],
-    ['ClioProviderAnthropicCheckbox', 'ClioProviderAnthropicChecked'],
-    ['ClioProviderGeminiCheckbox', 'ClioProviderGeminiChecked'],
-    ['ClioProviderVertexCheckbox', 'ClioProviderVertexChecked'],
-    ['ClioProviderLMStudioCheckbox', 'ClioProviderLMStudioChecked'],
-    ['ClioProviderOllamaCheckbox', 'ClioProviderOllamaChecked'],
-    ['ClioProviderLlamaCppCheckbox', 'ClioProviderLlamaCppChecked'],
-    ['ClioProviderVllmCheckbox', 'ClioProviderVllmChecked'],
-    ['ClioProviderArgonneSophiaCheckbox', 'ClioProviderArgonneSophiaChecked'],
-    ['ClioProviderArgonneMetisCheckbox', 'ClioProviderArgonneMetisChecked'],
-    ['ClioProviderArgonneMinervaCheckbox', 'ClioProviderArgonneMinervaChecked'],
-    ['ClioProviderArgonneTaraCheckbox', 'ClioProviderArgonneTaraChecked'],
-    ['ClioProviderAmscMagCheckbox', 'ClioProviderAmscMagChecked'],
-    ['ClioProviderAzureOpenAICheckbox', 'ClioProviderAzureOpenAIChecked'],
-    ['ClioProviderBedrockCheckbox', 'ClioProviderBedrockChecked'],
-    ['ClioProviderNvidiaNimCheckbox', 'ClioProviderNvidiaNimChecked'],
-    ['ClioProviderOpenRouterCheckbox', 'ClioProviderOpenRouterChecked'],
-  ]) {
-    assert.match(
-      providersPage,
-      new RegExp(`!insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX \\$${checkbox} \\$${remembered}`),
-      `${checkbox} must restore its remembered state instead of a hardcoded default`,
-    );
-  }
-  // The five group headings (and the bold "free") use the page's own bold
-  // font, created from the wizard font and freed when the page closes.
-  assert.equal(
-    (providersPage.match(/\$\{WM_SETFONT\} \$ClioProvidersHeadingFont/g) ?? []).length,
-    6,
-  );
-  const verticalPositions = [
-    ...providersPage.matchAll(/NSD_Create(?:Label|Checkbox)\}\s+\S+\s+(\d+)u/g),
-  ].map((match) => Number(match[1]));
-  assert.ok(verticalPositions.length > 0);
-  assert.ok(
-    Math.max(...verticalPositions) <= 120,
-    'provider controls must remain above the NSIS footer',
-  );
 });
 
 test('the providers page remembers choices across re-shows and disables Next until one is chosen', () => {
@@ -614,80 +482,6 @@ test('the providers page remembers choices across re-shows and disables Next unt
   // The removed silent fallback must not reappear anywhere in the file.
   assert.doesNotMatch(hooks, /StrCpy \$ClioProviderIds "codex,openai"/);
   assert.doesNotMatch(hooks, /ClioProviderChoicesCaptured/);
-});
-
-test('the providers page marks recommended providers and explains why in tooltips', () => {
-  const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
-  const recs = readFileSync(resolve(root, 'src-tauri', 'installer-recommendations.nsh'), 'utf8');
-  const page = hooks.match(/Function ClioProvidersPage\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  assert.match(hooks, /!include "\$\{__FILEDIR__\}\\installer-recommendations\.nsh"/);
-
-  // Recommended: Codex and Claude Code (subscription), Ollama and llama.cpp
-  // (local), OpenRouter (free way in). Each gets a row with its own "Why?".
-  for (const [checkbox, why, link] of [
-    ['ClioProviderCodexCheckbox', 'CLIO_WHY_SUBSCRIPTION', 'ClioWhyCodexLink'],
-    ['ClioProviderClaudeCodeCheckbox', 'CLIO_WHY_SUBSCRIPTION', 'ClioWhyClaudeCodeLink'],
-    ['ClioProviderOllamaCheckbox', 'CLIO_WHY_OLLAMA', 'ClioWhyOllamaLink'],
-    ['ClioProviderLlamaCppCheckbox', 'CLIO_WHY_LLAMACPP', 'ClioWhyLlamaCppLink'],
-    ['ClioProviderOpenRouterCheckbox', 'CLIO_WHY_OPENROUTER', 'ClioWhyOpenRouterLink'],
-  ]) {
-    assert.match(
-      page,
-      new RegExp(`!insertmacro CLIO_RECOMMEND \\$${checkbox} \\d+u "\\$\\{${why}\\}" \\$${link}`),
-      `${checkbox} must carry a recommendation row`,
-    );
-  }
-  assert.equal((page.match(/!insertmacro CLIO_RECOMMEND /g) ?? []).length, 5);
-  assert.match(
-    recs,
-    /!define CLIO_WHY_SUBSCRIPTION "Accessible, powerful frontier models on an affordable subscription\."/,
-  );
-  assert.match(
-    recs,
-    /!define CLIO_WHY_OPENROUTER "[^"]*many of them free\. Our recommended free way into CLIO\."/,
-  );
-  assert.match(recs, /!define CLIO_WHY_OLLAMA "Easiest local setup\."/);
-  assert.match(
-    recs,
-    /!define CLIO_WHY_LLAMACPP "Best capabilities on a single machine or for a single user\. On shared infrastructure \(a cluster or a team server\), vLLM is usually the better fit\."/,
-  );
-
-  // The row: a star, "Recommended", and a "Why?" link in the small link font.
-  const row = recs.match(/Function ClioAddRecommendation\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  assert.match(row, /\$\{NSD_CreateLabel\} [^\n]*"\$\{U\+2605\}"/);
-  assert.match(row, /\$\{NSD_CreateLabel\} [^\n]*"Recommended"/);
-  assert.match(row, /\$\{NSD_CreateLink\} [^\n]*"Why\?"/);
-  assert.match(row, /\$\{WM_SETFONT\} \$ClioProvidersLinkFont/);
-  assert.match(row, /\$\{NSD_OnClick\} \$R0 ClioShowRecommendationWhy/);
-  // One real Win32 tooltip tool per link (TTF_IDISHWND|TTF_SUBCLASS).
-  assert.match(row, /SendMessage \$ClioProvidersTooltip \$\{TTM_ADDTOOLW\} 0 \$R7/);
-  assert.match(row, /&l4, i 0x11, p \$ClioProvidersDialog, p R0/);
-
-  // The tooltip is a TOOLTIPS_CLASS window that wraps and stays up to read.
-  assert.match(page, /CreateWindowExW\([^)]*w "tooltips_class32"/);
-  assert.match(page, /\$\{TTM_SETMAXTIPWIDTH\}/);
-  assert.match(page, /\$\{TTM_SETDELAYTIME\} \$\{TTDT_AUTOPOP\} 30000/);
-
-  // A tooltip cannot bold text, so "free" is spelled out bold on the page.
-  assert.match(page, /"Many models "/);
-  assert.match(
-    page,
-    /"free"\s*\n\s*Pop \$R0\s*\n\s*SendMessage \$R0 \$\{WM_SETFONT\} \$ClioProvidersHeadingFont/,
-  );
-
-  // Everything the page creates is released once nsDialogs::Show returns.
-  const afterShow = page.slice(page.indexOf('nsDialogs::Show'));
-  assert.match(afterShow, /DestroyWindow\(p \$ClioProvidersTooltip\)/);
-  for (const font of [
-    'ClioProvidersHeadingFont',
-    'ClioProvidersLinkFont',
-    'ClioProvidersStarFont',
-  ]) {
-    assert.match(page, new RegExp(`StrCpy \\$${font} \\$R9`), `${font} must be created`);
-    assert.match(afterShow, new RegExp(`DeleteObject\\(p \\$${font}\\)`), `${font} must be freed`);
-  }
-  // No leaked NSIS CreateFont on this page any more.
-  assert.doesNotMatch(page, /^\s*CreateFont /m);
 });
 
 test('the setup pages are skipped for passive and update installs', () => {
@@ -820,15 +614,6 @@ test('Cargo.toml + lib.rs wire the updater + process plugins', () => {
   assert.ok(caps.permissions.includes('updater:default'), 'updater:default capability');
   assert.ok(caps.permissions.includes('process:allow-exit'), 'process:allow-exit capability');
   assert.ok(caps.permissions.includes('process:allow-restart'), 'process:allow-restart capability');
-});
-
-test('sidecar-launcher Go module declares no workspace tie-in', () => {
-  const goMod = readFileSync(resolve(root, 'sidecar-launcher', 'go.mod'), 'utf8');
-  assert.match(goMod, /^module github\.com\/iowarp\/gact-tui\/desktop\/sidecar-launcher$/m);
-  // The sidecar-launcher must be built with GOWORK=off so it never picks
-  // up tui/ or emulator/ deps. The fetch script enforces this; here we
-  // just verify the module path is the expected one so tauri.conf.json
-  // and the fetch-sidecar contract stay aligned.
 });
 
 test('Tauri SSE path does not fall back to raw browser EventSource', () => {

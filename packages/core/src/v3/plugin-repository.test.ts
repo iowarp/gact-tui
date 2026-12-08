@@ -273,6 +273,12 @@ describe('plugin review', () => {
       files: {},
       files_truncated: false,
       authored_by_clio: true,
+      bindings: [],
+      changed_since_trusted: null,
+      hooks: [],
+      servers: [],
+      subagents: [],
+      tools: [],
     });
     await expect(repository.pluginReview('/v1/sessions/x/messages')).rejects.toThrow(
       'Not a plugin review address',

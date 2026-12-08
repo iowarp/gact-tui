@@ -47,7 +47,14 @@ import { useQuestionAnswer } from './question-answer-context';
 import { PresentationNavigation } from './presentation-navigation';
 import { ReportTabs } from './report-tabs';
 import { childReports } from '@/lib/child-reports';
+import { STRUCTURED_RESULT_BLOCK, structuredResultReading } from './structured-result-reading';
+import { declineBlock, isDeclineBlock, toolDecline } from './tool-declined';
 import { t } from '@lingui/core/macro';
+
+/** The agent's fixed English block labels, said in the reader's language. */
+function blockLabel(label: string): string {
+  return label === 'Request failed' ? t`Request failed` : label;
+}
 
 /** Render only the declared presentation contract. Raw results stay technical. */
 export function ToolResultPresentation(props: {
@@ -98,18 +105,29 @@ function ToolResultBody({
       : subject?.target === 'resource'
         ? subject.label || subject.uri || ''
         : '';
-  const blocks = getToolResultBlocks(tool, subjectId)
-    .filter(
-      (block) =>
-        !['text', 'markdown'].includes(block.type) || block.text?.trim() || block.content_ref,
-    )
+  // The person's no is the call's outcome, in place of a refusal's error or the result's outline.
+  const decline = toolDecline(tool);
+  const presented = getToolResultBlocks(tool, subjectId);
+  const blocks = (
+    decline
+      ? [declineBlock(decline), ...presented.filter((block) => !isDeclineBlock(block))]
+      : presented
+  )
     .map((block) => {
+      if (block.id === STRUCTURED_RESULT_BLOCK && block.type === 'markdown') {
+        const reading = structuredResultReading(tool, block);
+        return reading ? { ...block, text: reading } : block;
+      }
       if (resourceDocument && block.type === 'text')
         return { ...block, type: 'code' as const, language: languageForPath(subjectPath) };
       return block.type === 'code' && !block.language && subjectPath
         ? { ...block, language: languageForPath(subjectPath) }
         : block;
-    });
+    })
+    .filter(
+      (block) =>
+        !['text', 'markdown'].includes(block.type) || block.text?.trim() || block.content_ref,
+    );
   const summary = summaryInHeader ? '' : (getToolSummary(tool) ?? '');
   // The schema itself is useful to the agent, but it overwhelms the human
   // activity lane. The info button on the tool row retains the exact result.
@@ -404,13 +422,17 @@ function ToolResultBody({
                   className="px-2 text-xs font-medium text-muted-foreground"
                   data-slot="tool-result-label"
                 >
-                  {block.label}
+                  {blockLabel(block.label)}
                 </p>
               ) : null}
               <BoundedResult
                 lines={budget}
                 title={
-                  collectedChildOutput ? t`Collected child output` : (block.label ?? undefined)
+                  collectedChildOutput
+                    ? t`Collected child output`
+                    : block.label
+                      ? blockLabel(block.label)
+                      : undefined
                 }
               >
                 <BlockBody block={block} text={block.text ?? ''} />
@@ -442,7 +464,7 @@ function ToolResultBody({
                 {block.severity === 'error' ? (
                   <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
                 ) : null}
-                {block.label}
+                {blockLabel(block.label)}
               </p>
             ) : null}
             {block.content_ref && !running ? (

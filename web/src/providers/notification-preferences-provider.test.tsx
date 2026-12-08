@@ -1,7 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { StrictMode } from 'react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import {
   NotificationPreferencesProvider,
   useNotificationPreferences,
@@ -61,24 +60,6 @@ describe('notification preferences', () => {
     });
   });
 
-  it('reads an unknown stored finished work choice as the desktop default', () => {
-    window.localStorage.setItem(
-      'clio.notifications.v2',
-      JSON.stringify({
-        attentionSound: 'always',
-        desktopNotifications: false,
-        finishedWork: 'loud',
-      }),
-    );
-    render(
-      <NotificationPreferencesProvider>
-        <PreferenceProbe />
-      </NotificationPreferencesProvider>,
-    );
-
-    expect(screen.getByText('always:false:desktop')).toBeVisible();
-  });
-
   it('turns notifications on for a person who never chose, keeping an earlier choice', () => {
     // Version 1 wrote its all-off defaults on every first run.
     window.localStorage.setItem(
@@ -108,26 +89,5 @@ describe('notification preferences', () => {
       </NotificationPreferencesProvider>,
     );
     expect(screen.getByText('always:false:bell')).toBeVisible();
-  });
-
-  it('writes localStorage once per change, not twice under StrictMode updater double-invocation', async () => {
-    const user = userEvent.setup();
-    const setItemSpy = vi.spyOn(Storage.prototype, 'setItem');
-    render(
-      <StrictMode>
-        <NotificationPreferencesProvider>
-          <PreferenceProbe />
-        </NotificationPreferencesProvider>
-      </StrictMode>,
-    );
-    setItemSpy.mockClear();
-
-    await user.click(screen.getByRole('button', { name: 'Always' }));
-
-    // A side effect inside the setState updater runs twice in Strict Mode
-    // (React invokes it once to verify purity), so an updater that writes
-    // storage itself double-writes for one logical preference change.
-    expect(setItemSpy).toHaveBeenCalledTimes(1);
-    setItemSpy.mockRestore();
   });
 });

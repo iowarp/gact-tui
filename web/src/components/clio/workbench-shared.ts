@@ -5,6 +5,7 @@ import type {
   WorkspaceResource,
 } from '@clio/core/v3';
 import type { CommandMenuScope } from '@/lib/command-menu-scopes';
+import type { OpeningBrowserPageDetail } from '@/lib/html-in-browser';
 import type { ActivityKind } from './workbench-activity-model';
 import type { WorkbenchListView, WorkbenchTabListView } from './workbench-strip';
 
@@ -100,6 +101,17 @@ type WorkbenchTabKind =
       sessionId: string;
       workspaceId: string;
     }
+  /** The conversation's plan document and its todos, read only, as separate sections. */
+  | { id: `plan:${string}`; kind: 'plan'; label: string; sessionId: string; workspaceId: string }
+  /** One run (a task the conversation started) with its log, questions and job. */
+  | {
+      id: string;
+      kind: 'run';
+      label: string;
+      handle: string;
+      sessionId: string;
+      workspaceId: string;
+    }
   | {
       id: string;
       kind: 'terminal';
@@ -116,6 +128,15 @@ type WorkbenchTabKind =
       sessionId: string;
       workspaceId: string;
     }
+  /** A page still opening in the shared browser: its tab becomes the page. Never saved. */
+  | {
+      id: string;
+      kind: 'browser-opening';
+      label: string;
+      opening: OpeningBrowserPageDetail;
+      sessionId: string;
+      workspaceId: string;
+    }
   /** An MCP App in its fullscreen display mode: the one frame of that App (MA1). */
   | ({ id: `mcp-app:${string}`; kind: 'mcp-app' } & McpAppTabTarget)
   /** Ctrl K's results for `query`, moved into a tab (All results). */
@@ -129,7 +150,29 @@ type WorkbenchTabKind =
       tryIndex: number;
       sessionId: string;
       workspaceId: string;
-    };
+    }
+  /** A plugin's own tab (HS3): its MCP server fills it, per conversation. */
+  | ({ id: `plugin:${string}`; kind: 'plugin' } & PluginTabTarget);
+
+/** What a `plugin` tab carries: the conversation and the plugin's `<plugin>/<tab>`. */
+export interface PluginTabTarget {
+  label: string;
+  sessionId: string;
+  tabId: string;
+  plugin: string;
+  /** The plugin's display name from the tab list; empty when it declares none. */
+  pluginTitle?: string;
+  /** A Lucide icon name from the plugin's manifest. */
+  icon: string;
+}
+
+export function pluginTab(target: PluginTabTarget): WorkbenchTab {
+  return {
+    ...target,
+    id: `plugin:${target.sessionId}:${target.tabId}` as const,
+    kind: 'plugin',
+  };
+}
 
 /** What an `mcp-app` tab carries: the App's identity and a label from its tool. */
 export interface McpAppTabTarget {

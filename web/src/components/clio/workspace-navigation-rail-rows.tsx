@@ -48,11 +48,8 @@ export function RailState({
         <span className="min-w-0 truncate">{title}</span>
       </div>
     );
-  return (
-    <div
-      className="min-w-0 group-data-[collapsible=icon]:hidden"
-      title={failed ? title : undefined}
-    >
+  const state = (
+    <div className="min-w-0 group-data-[collapsible=icon]:hidden">
       <StateView
         action={kind === 'error' && onRetry ? { label: t`Retry`, onClick: onRetry } : undefined}
         className="pl-2.5 pr-1"
@@ -61,6 +58,13 @@ export function RailState({
         title={shown}
       />
     </div>
+  );
+  return failed ? (
+    <NamedTooltip align="start" label={title} side="right">
+      {state}
+    </NamedTooltip>
+  ) : (
+    state
   );
 }
 

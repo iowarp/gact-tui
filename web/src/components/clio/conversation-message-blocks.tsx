@@ -151,6 +151,7 @@ export function DeferredA2UISurface({
   return (
     <div
       aria-label={suspended ? t`${ph({ a2ui: PROTOCOL.a2ui })} surface` : undefined}
+      className="min-w-0 max-w-full"
       data-a2ui-viewport={captureMounted ? 'capture' : suspended ? 'deferred' : 'mounted'}
       inert={captureMounted}
       {...tourAnchor('interactive-surface')}

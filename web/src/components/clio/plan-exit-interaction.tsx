@@ -1,4 +1,9 @@
-import type { Artifact, PendingInteraction, PendingInteractionResponse } from '@clio/core/v3';
+import type {
+  Artifact,
+  PendingInteraction,
+  PendingInteractionResponse,
+  SpotterAvailability,
+} from '@clio/core/v3';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { NotebookTextIcon, PanelRightIcon } from 'lucide-react';
 import { MessageResponse } from '@/components/ai-elements/message';
@@ -16,7 +21,10 @@ import { planOutline, planSections } from './plan-outline';
 import { NamedTooltip } from './primitives/icon-button';
 import { ActivityBody } from './activity-row';
 import { CopyAction } from './tool-compact-row';
+import { useScrollClipped } from './use-scroll-clipped';
 import { formatNumber } from '@/lib/locale-format';
+import { planDocumentTitle } from '@/lib/plan-status';
+import { plainInlineCode } from '@/lib/inline-code';
 import { ph, t } from '@lingui/core/macro';
 
 type PlanExit = NonNullable<NonNullable<PendingInteraction['payload']>['plan_exit']>;
@@ -26,6 +34,9 @@ type PlanExit = NonNullable<NonNullable<PendingInteraction['payload']>['plan_exi
 const PLAN_MARKDOWN =
   'min-w-0 text-menu leading-[1.55] text-foreground/90 [overflow-wrap:anywhere] [&>:where(:not(:first-child))]:!mt-1.5 [&_p]:!my-0 [&_h1]:!m-0 [&_h1]:!font-heading [&_h1]:!text-h3 [&_h1]:!leading-6 [&_h1]:!font-semibold [&>:is(h2,h3):first-child]:!font-heading [&>:is(h2,h3):first-child]:!text-h3 [&>:is(h2,h3):first-child]:!font-semibold [&_:is(h2,h3,h4,h5,h6)]:!mb-0 [&_:is(h2,h3,h4,h5,h6)]:!mt-2.5 [&_:is(h2,h3,h4,h5,h6)]:!text-menu [&_:is(h2,h3,h4,h5,h6)]:!leading-5 [&_:is(h2,h3,h4,h5,h6)]:!font-medium [&_:is(h2,h3,h4,h5,h6)]:text-foreground [&_ol]:!mt-0.5 [&_ol]:!mb-0 [&_ol]:!list-outside [&_ol]:!pl-5 [&_ul]:!mt-0.5 [&_ul]:!mb-0 [&_ul]:!list-outside [&_ul]:!pl-5 [&_li]:!my-[3px] [&_li]:!py-0 [&_li>p]:inline [&_code]:!text-label';
 const GUIDANCE_HEADING = 'mt-2.5 text-menu leading-5 font-medium text-foreground';
+// A `- [ ]` item's box is its marker: no bullet beside it, and wrapped lines hang under the text.
+const CHECKLIST_MARKDOWN =
+  '[&_.contains-task-list]:!pl-0 [&_.task-list-item]:list-none [&_.task-list-item]:pl-[1.125rem] [&_.task-list-item]:-indent-[1.125rem] [&_.task-list-item>input]:!m-0 [&_.task-list-item>input]:mr-1 [&_.task-list-item>input]:size-3 [&_.task-list-item>input]:align-[-1px]';
 
 /** Where the plan lives, short; the full path is on hover. Storage ids are not names. */
 function planFileName(path: string) {
@@ -103,8 +114,18 @@ function PlanPreview({
   const plan = interaction.payload?.plan_exit;
   const content = plan?.plan_content?.trim();
   const [expanded, setExpanded] = useAttentionDraft(`${interaction.id}:plan-expanded`, false);
+  // What will count as done stays in view below the glance; the full plan shows it in place.
+  const found = planSections(content).checklist;
+  const checklist = !expanded && content && found?.body ? found : undefined;
+  const checklistRef = useRef<HTMLDivElement>(null);
+  useScrollClipped(checklistRef, Boolean(checklist));
   // The glance goes from the summary straight to the numbered steps, as the spec draws.
-  const glance = expanded ? content : content?.replace(STEPS_HEADING, '');
+  const glance = expanded
+    ? content
+    : (checklist && content
+        ? content.slice(0, checklist.start) + content.slice(checklist.end)
+        : content
+      )?.replace(STEPS_HEADING, '');
   const [overflowing, setOverflowing] = useState(false);
   // Under a tight height cap the reading area can get less than a line: show none of it, not a sliver.
   const [cramped, setCramped] = useState(false);
@@ -115,16 +136,24 @@ function PlanPreview({
     const clip = clipRef.current;
     const body = bodyRef.current;
     if (!clip || !body || expanded) return;
+    const card = clip.closest<HTMLElement>('[data-slot="ask-card"]');
     const measure = () => {
       setOverflowing(body.scrollHeight > clip.clientHeight + 1);
+      if (!card) return;
+      // The room the reading area would get under the card's cap, whether it is shown or
+      // collapsed, so collapsing it never changes the answer.
+      const cap = Number.parseFloat(getComputedStyle(card).maxHeight);
       const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-      setCramped(clip.clientHeight > 0 && clip.clientHeight < 2.5 * rem);
+      const room =
+        cap - (card.offsetHeight - card.clientHeight) - (card.scrollHeight - clip.offsetHeight);
+      setCramped(Number.isFinite(room) && room < 2.5 * rem);
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
     observer.observe(body);
     observer.observe(clip);
+    if (card) observer.observe(card);
     return () => observer.disconnect();
   }, [expanded, content]);
   const opens = Boolean(artifact && onOpenArtifact);
@@ -171,7 +200,7 @@ function PlanPreview({
             : // A narrow card wraps the plan to more lines, so its glance gets more height.
               'max-h-[118px] overflow-hidden @max-[420px]/ask:max-h-[11rem]',
           clipped && '[mask-image:linear-gradient(#000_55%,transparent)]',
-          hidden && 'invisible',
+          hidden && 'hidden',
         )}
         data-plan-clipped={clipped || undefined}
         data-plan-cramped={hidden || undefined}
@@ -192,6 +221,24 @@ function PlanPreview({
           <PlanGuidance plan={plan} />
         </div>
       </div>
+      {checklist ? (
+        <section
+          aria-label={checklist.heading}
+          className={cn('min-h-0 shrink-0 border-border', !hidden && 'border-t')}
+          data-slot="plan-checklist"
+        >
+          <div
+            className="clio-scrollbar max-h-[9.5rem] overflow-y-auto px-3.5 py-2 data-clipped:[mask-image:linear-gradient(#000_calc(100%-24px),transparent)] @max-[420px]/ask:max-h-[11rem]"
+            ref={checklistRef}
+            tabIndex={0}
+          >
+            <h3 className="text-menu leading-5 font-medium text-foreground">{checklist.heading}</h3>
+            <MessageResponse className={cn(PLAN_MARKDOWN, CHECKLIST_MARKDOWN)}>
+              {checklist.body}
+            </MessageResponse>
+          </div>
+        </section>
+      ) : null}
       {hasFooter ? (
         <div
           ref={footerRef}
@@ -200,7 +247,7 @@ function PlanPreview({
           // takes its own line rather than cutting the summary short.
           className={cn(
             'flex min-h-[2.125rem] min-w-0 shrink-0 flex-wrap items-center gap-x-2.5 gap-y-1 border-border py-[0.3125rem] pr-1.5 pl-3 text-label whitespace-nowrap text-muted-foreground',
-            !hidden && 'border-t',
+            (!hidden || checklist) && 'border-t',
           )}
           data-slot="plan-preview-footer"
         >
@@ -401,6 +448,7 @@ export function PlanExitResponse({
   ownerLabel,
   responseError,
   showOwner,
+  spotterAvailability,
 }: {
   artifact?: Artifact;
   interaction: PendingInteraction;
@@ -413,6 +461,8 @@ export function PlanExitResponse({
   ownerLabel?: string;
   responseError?: Error;
   showOwner: boolean;
+  /** What the service reports about SPOTTER review; read from the service when omitted. */
+  spotterAvailability?: SpotterAvailability;
 }) {
   if (interaction.status !== 'pending')
     return (
@@ -422,23 +472,23 @@ export function PlanExitResponse({
   const actions = interaction.actions ?? [];
   const canAnswer = actions.includes('answer');
   const file = plan?.plan_file;
+  const named = planDocumentTitle(plan?.plan_content);
   return (
     <AskCard
-      // In a narrow dock the options stack and fill the cap, which would squeeze the plan down
-      // to its summary line. There the card keeps its height and the dock scrolls it instead.
-      className="@max-[420px]/dock:max-h-none"
       data-interaction-kind="plan_exit"
       icon={NotebookTextIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="plan"
       meta={
-        file ? (
+        named ? (
+          <span title={file}>{plainInlineCode(named)}</span>
+        ) : file ? (
           <span title={file}>{planFileName(file)}</span>
         ) : plan?.summary ? (
           <span title={plan.summary}>{plan.summary}</span>
         ) : undefined
       }
-      metaMono={Boolean(file)}
+      metaMono={!named && Boolean(file)}
       owner={
         showOwner ? (
           <OwnerAttribution interaction={interaction} ownerLabel={ownerLabel} show />
@@ -454,6 +504,7 @@ export function PlanExitResponse({
           disabled={disabled}
           interaction={interaction}
           onResponse={onResponse}
+          spotterAvailability={spotterAvailability}
         />
       ) : (
         <AskSection className="mt-2.5 text-meta text-muted-foreground">

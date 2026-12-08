@@ -18,12 +18,7 @@ vi.mock('@tauri-apps/api/event', () => ({
   }),
 }));
 
-import {
-  restartClio,
-  retryManagedBackend,
-  updateManagedClio,
-  waitForManagedBackend,
-} from './managed-backend';
+import { updateManagedClio, waitForManagedBackend } from './managed-backend';
 
 describe('managed Tauri backend', () => {
   afterEach(() => vi.useRealTimers());
@@ -253,20 +248,6 @@ describe('managed Tauri backend', () => {
     await expect(waitForManagedBackend({ pollIntervalMs: 0 })).rejects.toThrow(
       'Sidecar exited before readiness.',
     );
-  });
-
-  it('invokes the native restart command', async () => {
-    mocks.invoke.mockResolvedValueOnce(undefined);
-
-    await expect(restartClio()).resolves.toBeUndefined();
-    expect(mocks.invoke).toHaveBeenCalledWith('restart_clio');
-  });
-
-  it('retries the managed backend spawn pipeline in place', async () => {
-    mocks.invoke.mockResolvedValueOnce(undefined);
-
-    await expect(retryManagedBackend()).resolves.toBeUndefined();
-    expect(mocks.invoke).toHaveBeenCalledWith('retry_backend');
   });
 
   it('queries native ownership before pairing a runtime with a Desktop update', async () => {

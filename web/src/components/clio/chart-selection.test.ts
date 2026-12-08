@@ -8,7 +8,7 @@ vi.hoisted(() => {
 
 import { parse, View } from 'vega';
 import { expressionInterpreter } from 'vega-interpreter';
-import { compile, version as vegaLiteVersion } from 'vega-lite';
+import { compile } from 'vega-lite';
 import {
   bindChartSelection,
   selectionFromSignal,
@@ -82,10 +82,6 @@ afterEach(() => {
 });
 
 describe('chart selection wiring (vega-lite store format)', () => {
-  it('is pinned to the vega-lite version whose store format it writes', () => {
-    expect(vegaLiteVersion).toBe('6.4.3');
-  });
-
   it('highlights a selection written by another component', async () => {
     const view = await headlessView();
     const write = vi.fn();

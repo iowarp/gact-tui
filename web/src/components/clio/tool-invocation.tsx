@@ -23,6 +23,8 @@ import { TranscriptDiffBody, TranscriptTerminalBody } from './transcript-tool-bo
 import { ToolDetailsContent } from './tool-details-content';
 import { PresentationLink } from './presentation-link';
 import {
+  callerName,
+  getToolActionLabel,
   getToolSubject,
   getToolStatus,
   getToolFailureDetail,
@@ -42,10 +44,13 @@ import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technic
 import { useToolDuration } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryBadge } from './sandbox-boundary-notice';
+import { SendScriptToBackground } from './send-script-to-background';
+import { useOfflineArchive } from '@/providers/connection-provider';
 import { withTaskWaitInterruption } from './task-wait-presentation';
 import { withTodoPresentation } from './todo-tool-presentation';
 import { withStorageToolPresentation } from './storage-tool-presentation';
 import { withSkillPresentation } from './skill-tool-presentation';
+import { withToolSearchPresentation } from './tool-search-presentation';
 import { answeredQuestionReading, withQuestionPresentation } from './question-tool-presentation';
 import { QuestionAnswerReader } from './question-answer-reader';
 import { useQuestionAnswer } from './question-answer-context';
@@ -59,6 +64,7 @@ import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
 import { withOperationOutcome } from './tool-operation-outcome';
+import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -117,6 +123,7 @@ export function ClioToolInvocation({
   );
   const duration = useToolDuration(tool);
   const scriptRecap = useScriptCallsRecap(tool?.name === 'run_code' ? tool.id : undefined);
+  const offlineArchive = useOfflineArchive();
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
     let frame = 0;
@@ -149,20 +156,30 @@ export function ClioToolInvocation({
   );
   if (!tool) return <p className="text-sm text-muted-foreground">{t`Tool details unavailable`}</p>;
   const flow = flowToolDescriptor(tool);
+  const runHandle = tool.execution_task?.handle;
   const openFlow =
     flow?.handle && navigation?.onOpenFlow
       ? () => navigation.onOpenFlow?.(flow.handle!, t`${ph({ flow: flow.label })} run`)
-      : undefined;
+      : !flow?.handle && runHandle && navigation?.onOpenRun
+        ? () =>
+            navigation.onOpenRun?.(
+              runHandle,
+              getToolActionLabel(tool),
+              sessionId || tool.session_id || undefined,
+            )
+        : undefined;
   const presentedTool = withStoppedOutcome(
     withOperationOutcome(
       withAgentMessagePresentation(
         withQuestionPresentation(
           withMemoryPresentation(
             withResourcePresentation(
-              withSkillPresentation(
-                withTaskWaitInterruption(
-                  withTodoPresentation(
-                    withStorageToolPresentation(withPermissionDecision(tool, interactions)),
+              withToolSearchPresentation(
+                withSkillPresentation(
+                  withTaskWaitInterruption(
+                    withTodoPresentation(
+                      withStorageToolPresentation(withPermissionDecision(tool, interactions)),
+                    ),
                   ),
                 ),
               ),
@@ -180,7 +197,15 @@ export function ClioToolInvocation({
     ),
   );
   const subject = getToolSubject(presentedTool);
-  const operation = toolOperation(presentedTool, { subagents: navigation?.subagents });
+  const operation = toolOperation(presentedTool, {
+    subagents: navigation?.subagents,
+    taskName: (handle) => {
+      const startedBy = Object.values(navigation?.tools ?? {}).find(
+        (call) => call.id !== tool.id && call.execution_task?.handle === handle,
+      );
+      return startedBy ? callerName(startedBy) : undefined;
+    },
+  });
   if (flow?.handle) {
     operation.expandable =
       flowResult ||
@@ -281,6 +306,17 @@ export function ClioToolInvocation({
     !flow?.handle &&
     !waitingFor &&
     isScriptBody(contentBlocks);
+  // A running foreground script the person can send to the background (its session);
+  // an offline archive has no live agent to move it in.
+  const movableScript =
+    !offlineArchive &&
+    tool.name === 'run_code' &&
+    status === 'running' &&
+    !waitingFor &&
+    surface !== 'evidence' &&
+    !asRecord(tool.input)?.background
+      ? sessionId || tool.session_id || undefined
+      : undefined;
   const questionReading =
     surface !== 'evidence' ? answeredQuestionReading(tool, interactions) : undefined;
   return (
@@ -311,6 +347,7 @@ export function ClioToolInvocation({
           }
           // A call the sandbox blocked says so before it is opened (#1905).
           badge={boundary ? <SandboxBoundaryBadge boundary={boundary} /> : undefined}
+          control={movableScript ? <SendScriptToBackground sessionId={movableScript} /> : undefined}
           attention={
             attention ? (
               <ClioAttentionToolBadge bucket={attention.bucket} share={attention.share} />
@@ -375,48 +412,46 @@ export function ClioToolInvocation({
           </ToolDetailsContent>
         ) : expanded && !delegateOnly ? (
           <ToolDetailsContent
-              inline
-              title={t`${actionLabel}: Result`}
-              bounded={
-                !presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')
-              }
-            >
-              {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
-                <p
-                  role={stopped ? undefined : 'alert'}
-                  className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
-                >
-                  {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
-                </p>
-              ) : null}
-              {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
-                <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
-                  <OperationFlow
-                    flow={{ ...flow, handle: flow.handle }}
-                    sessionId={sessionId || tool.session_id}
-                  />
-                </Suspense>
-              ) : operation.kind !== 'declared' ? (
-                <ToolOperationResult operation={operation} tool={presentedTool} />
-              ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
-                <p className="text-muted-foreground">
-                  {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
-                </p>
-              ) : (
-                <ToolResultPresentation
-                  tool={withoutRowQuery(presentedTool, operation.query)}
-                  subjectId={subject?.id}
-                  summaryInHeader
+            inline
+            title={t`${actionLabel}: Result`}
+            bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
+          >
+            {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
+              <p
+                role={stopped ? undefined : 'alert'}
+                className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
+              >
+                {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
+              </p>
+            ) : null}
+            {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
+              <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
+                <OperationFlow
+                  flow={{ ...flow, handle: flow.handle }}
+                  sessionId={sessionId || tool.session_id}
                 />
-              )}
-              {operation.scope ? (
-                <p className="text-muted-foreground">
-                  <Trans>
-                    Scope: <PresentationLink block={operation.scope} />
-                  </Trans>
-                </p>
-              ) : null}
-            </ToolDetailsContent>
+              </Suspense>
+            ) : operation.kind !== 'declared' ? (
+              <ToolOperationResult operation={operation} tool={presentedTool} />
+            ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
+              <p className="text-muted-foreground">
+                {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
+              </p>
+            ) : (
+              <ToolResultPresentation
+                tool={withoutRowQuery(presentedTool, operation.query)}
+                subjectId={subject?.id}
+                summaryInHeader
+              />
+            )}
+            {operation.scope ? (
+              <p className="text-muted-foreground">
+                <Trans>
+                  Scope: <PresentationLink block={operation.scope} />
+                </Trans>
+              </p>
+            ) : null}
+          </ToolDetailsContent>
         ) : null}
         {/* A script's own tool calls are rows one step in under it, not repeated in its result. */}
         {expanded && delegateChild ? (
@@ -431,6 +466,7 @@ export function ClioToolInvocation({
           <NestedToolCalls parentId={tool.id} renderCall={renderNestedCall} />
         ) : null}
       </Collapsible>
+      {flowResult && !tool.parent_call_id ? <ToolJobCards tool={tool} /> : null}
       {open ? (
         <ToolTechnicalDetailsDialog
           open={open}

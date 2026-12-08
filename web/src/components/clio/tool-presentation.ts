@@ -1,5 +1,6 @@
 import { flowToolDescriptor } from './flow-tool-presentation';
 import { toolResultRecord } from './tool-result-shared';
+import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { formatDuration } from '@/lib/format';
 import type { ClioStatusValue } from './status';
@@ -66,14 +67,26 @@ const OFFER_ACTIONS: Record<string, string> = {
   List: t({ message: 'List', context: 'verb: tool action' }),
 };
 
+/** A sentence ("Describe relay, a site, or an operation") describes a tool; it does not name a call. */
+export function readsAsDescription(text: string): boolean {
+  const value = text.trim();
+  return /[,;:.!?]/u.test(value) || value.split(/\s+/u).length > 4;
+}
+
 /** Keep protocol identifiers in details and use the same operation label everywhere. */
 export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'ask_user')
-    return tool.presentation?.action === 'Answered' ? t`Answered` : t`Ask you`;
+    return tool.presentation?.action === 'Answered'
+      ? t`Answered`
+      : t({ message: 'Ask', context: 'verb: tool action' });
   if (TASK_OPERATIONS[tool.name]) return TASK_OPERATIONS[tool.name]!;
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
+  // An MCP or other undeclared tool is named by its own name, never by its title: a title
+  // reads as a description ("List the packages relay can run" is relay_packages_read) or
+  // as a label beside other calls of the same server that show their names (#65).
+  if (!TOOL_OPERATIONS[tool.name] && !tool.presentation?.action?.trim()) return tool.name;
   let action = tool.presentation?.action || tool.title || tool.name;
   const title = tool.title?.trim();
   // A family presenter must not replace a named operation (Restart agent,
@@ -287,7 +300,7 @@ const GENERIC_STOPPED = /^(?:execution )?cancell?ed\.?$/iu;
  * reason the service recorded is kept as that outcome's text.
  */
 export function withStoppedOutcome(tool: ToolInvocation): ToolInvocation {
-  if (getToolStatus(tool) !== 'cancelled') return tool;
+  if (getToolStatus(tool) !== 'cancelled' || toolDecline(tool)) return tool;
   const blocks = tool.presentation?.blocks ?? [];
   if (blocks.some((block) => block.id === 'execution-outcome')) return tool;
   const cancellation = (text?: string) =>
@@ -359,6 +372,8 @@ function failureDetail(tool: ToolInvocation): string | undefined {
   }
   if (!['failed', 'denied', 'cancelled', 'degraded'].includes(getToolStatus(tool)))
     return undefined;
+  // The person's no to what the call asked is an answer, even where a producer refused.
+  if (toolDecline(tool)) return undefined;
   const blocks = tool.presentation?.blocks ?? [];
   const errors = blocks
     .filter((block) => block.severity === 'error')

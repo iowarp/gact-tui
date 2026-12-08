@@ -1,7 +1,7 @@
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { ExternalLinkIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState, type ReactElement, type ReactNode } from 'react';
 import type { Session } from '@clio/core/v3';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,7 @@ import {
   SessionOrganizeMenuItems,
   SessionShareMenuItem,
 } from './session-management-menu';
+import { NamedTooltip } from './primitives/icon-button';
 import { TopBarEnd } from './top-bar-end';
 import { t } from '@lingui/core/macro';
 
@@ -53,6 +54,8 @@ export interface ClioSessionActionsProps {
    * that forwards props; it gets the menu's open state and `disabled`.
    */
   trigger?: (state: { disabled: boolean }) => ReactNode;
+  /** The trigger's hover name, quiet while its menu is open. */
+  triggerTooltip?: string;
   /**
    * A second trigger for the same menu at the end of the top bar (the ⋯). Alt . opens the
    * menu from it when it is there.
@@ -60,9 +63,27 @@ export interface ClioSessionActionsProps {
   more?: (state: { disabled: boolean }) => ReactNode;
 }
 
+function OptionalTooltip({
+  label,
+  quiet,
+  children,
+}: {
+  label: string | undefined;
+  quiet: boolean;
+  children: ReactElement;
+}) {
+  if (!label) return children;
+  return (
+    <NamedTooltip align="start" label={label} quiet={quiet}>
+      {children}
+    </NamedTooltip>
+  );
+}
+
 export function ClioSessionActions({
   title,
   trigger,
+  triggerTooltip,
   more,
   disabled,
   management,
@@ -179,21 +200,23 @@ export function ClioSessionActions({
         onOpenChange={(open) => setOpenMenu(open ? 'trigger' : undefined)}
         open={openMenu === 'trigger'}
       >
-        <DropdownMenuTrigger asChild>
-          {trigger ? (
-            trigger({ disabled: Boolean(disabled || pending) })
-          ) : (
-            <Button
-              aria-label={t`Actions for ${title}`}
-              className="max-sm:size-8"
-              disabled={disabled || pending}
-              size="icon-xs"
-              variant="ghost"
-            >
-              <MoreIcon aria-hidden="true" />
-            </Button>
-          )}
-        </DropdownMenuTrigger>
+        <OptionalTooltip label={triggerTooltip} quiet={openMenu === 'trigger'}>
+          <DropdownMenuTrigger asChild>
+            {trigger ? (
+              trigger({ disabled: Boolean(disabled || pending) })
+            ) : (
+              <Button
+                aria-label={t`Actions for ${title}`}
+                className="max-sm:size-8"
+                disabled={disabled || pending}
+                size="icon-xs"
+                variant="ghost"
+              >
+                <MoreIcon aria-hidden="true" />
+              </Button>
+            )}
+          </DropdownMenuTrigger>
+        </OptionalTooltip>
         <DropdownMenuContent
           align={trigger ? 'start' : 'end'}
           className="w-[290px]"

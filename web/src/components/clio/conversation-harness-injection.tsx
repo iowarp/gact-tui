@@ -6,7 +6,12 @@ import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } fro
 import { CopyAction } from './tool-compact-row';
 import { humanizeProtocolValue } from './presentation-labels';
 import { useTranscriptDisclosure } from './transcript-disclosure-context';
-import { injectionPresentation, summonServerLabel } from './injection-presentation';
+import {
+  injectionPresentation,
+  summonServerLabel,
+  taskNoticeLabel,
+} from './injection-presentation';
+import { callerName } from './tool-presentation';
 import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { ToolTerminalResult } from './tool-terminal-result';
@@ -18,6 +23,7 @@ import { PresentationNavigation } from './presentation-navigation';
 import { PresentationLink } from './presentation-link';
 import { agentMessageName } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
+import { formatList } from '@/lib/locale-format';
 import { useTranscriptPreviewLines } from '@/providers/appearance-provider';
 import { t, ph } from '@lingui/core/macro';
 
@@ -41,6 +47,7 @@ function rowMarkdown(source: string, text: string): string {
 }
 
 const INJECTION_LABELS: Record<string, string> = {
+  control: t`Assignment control`,
   goal_judgment: t`Goal judgment`,
   loop_wake: t`Loop wake`,
   scheduled_wake: t`Scheduled wake`,
@@ -52,7 +59,7 @@ const INJECTION_LABELS: Record<string, string> = {
   plan_stale: t`Plan not updated lately`,
   plan_person_edit: t`Plan edited by you`,
   explore_nudge: t`Explore suggestion`,
-  session_facts: t`Session facts`,
+  session_facts: t`Facts about this conversation`,
   child_report: t`Report instructions`,
   compaction_failed: t`Compaction failed`,
   compaction_skipped: t`Compaction skipped`,
@@ -62,6 +69,7 @@ const INJECTION_LABELS: Record<string, string> = {
   hook_defer: t`You chose to continue`,
   answer_hook: t`Hook answer`,
   mcp_elicitation: t`Question from a tool server`,
+  mcp_app_context: t`Context from a tool's view`,
   replan: t`Replanning suggestion`,
   memory: t`Memory`,
   task_results: t`Results from background tasks`,
@@ -78,6 +86,49 @@ const INJECTION_LABELS: Record<string, string> = {
   variant_drafting: t`Drafting alternatives`,
   variant_advice: t`Advice for this draft`,
 };
+
+/**
+ * A control notice by what it did, with the assignment it acted on as its argument:
+ * "Continue after restart  Load the use-relay skill…". The text is the agent's own.
+ */
+function controlNotice(text: string): {
+  label: string;
+  argument?: string;
+  note?: string;
+  assignment?: string;
+} {
+  // The recorded notice leads with its control envelope line(s); the match ignores case.
+  let body = text.replace(/^(?:\[clio:[^\]\n]*\]\s*|\[clio;[^\]]*\]\s*)+/iu, '').trim();
+  let assignment: string | undefined;
+  try {
+    const parsed: unknown = body.startsWith('{') ? JSON.parse(body) : undefined;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const fields = parsed as Record<string, unknown>;
+      body = typeof fields.text === 'string' ? fields.text.trim() : '';
+      if (typeof fields.assignment === 'string' && fields.assignment.trim())
+        assignment = fields.assignment.trim();
+    }
+  } catch {
+    // Not a recorded payload: the notice is its own text.
+  }
+  const [label, note] = /^The service restarted\b/u.test(body)
+    ? [
+        t`Continue after restart`,
+        t`The service restarted during this assignment. The agent continues from its saved context and checks what earlier operations did before retrying anything. No operation was repeated.`,
+      ]
+    : /^Resume this assignment\b/u.test(body)
+      ? [
+          t`Resume assignment`,
+          t`The assignment was resumed. The agent checks the operations still running before retrying anything.`,
+        ]
+      : /^This is a linked restart\b/u.test(body)
+        ? [
+            t`Restart assignment`,
+            t`The assignment was restarted with its saved context. The agent checks the last confirmed operations before repeating any.`,
+          ]
+        : [t`Assignment control`, body.startsWith('{') ? undefined : body || undefined];
+  return { label, argument: assignment?.split('\n')[0], note, assignment };
+}
 
 /**
  * Show a recorded harness addition, retaining the exact text the agent
@@ -114,7 +165,26 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
     navigation?.subagents,
     sessionTitle,
   );
+  // A result notice is named by the call that started its task: "relay_run: lammps finished".
+  const notice = presentation?.task;
+  const startedBy =
+    notice && navigation?.tools
+      ? Object.values(navigation.tools).find(
+          (tool) => tool.execution_task?.handle === notice.handle,
+        )
+      : undefined;
+  // An open app's context names its server as the argument: "View context  paraview".
+  const views =
+    block.source === 'mcp_app_context'
+      ? [...block.text.matchAll(/The person has the (.+?) view open \(opened by (.+?)\)/gu)]
+      : [];
+  const control = block.source === 'control' ? controlNotice(block.text) : undefined;
   const label =
+    (views.length ? t`View context` : undefined) ??
+    control?.label ??
+    (notice && startedBy
+      ? taskNoticeLabel(notice.kind, notice.status, callerName(startedBy))
+      : undefined) ??
     summonServerLabel(block) ??
     (presentation?.senderSessionId
       ? sender
@@ -154,7 +224,27 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
               {label}
             </span>
           }
-          actions={<CopyAction value={presentation?.text ?? block.text} label={t`Copy ${label}`} />}
+          argument={views.length ? formatList(views.map((view) => view[1]!)) : control?.argument}
+          argumentTitle={
+            views.length
+              ? formatList(
+                  views.map(
+                    (view) =>
+                      t`${ph({ server: view[1]! })} view, opened by ${ph({ tool: view[2]! })}`,
+                  ),
+                )
+              : undefined
+          }
+          actions={
+            <CopyAction
+              value={
+                control
+                  ? [control.note, control.assignment].filter(Boolean).join('\n\n') || block.text
+                  : (presentation?.text ?? block.text)
+              }
+              label={t`Copy ${label}`}
+            />
+          }
           elapsed={null}
           status={null}
           info={
@@ -181,7 +271,19 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
               />
             ) : (
               <BoundedResult lines={block.source === 'peer' ? previewLines : 8} title={label}>
-                {presentation?.format === 'markdown' ? (
+                {control ? (
+                  // The notice in words and the assignment it acted on; the envelope and
+                  // payload stay in Technical details.
+                  <div className="space-y-2 text-ui leading-[1.55] [overflow-wrap:anywhere]">
+                    {control.note ? <p>{control.note}</p> : null}
+                    {control.assignment ? (
+                      <div>
+                        <p className="text-meta text-muted-foreground">{t`Assignment`}</p>
+                        <p className="whitespace-pre-wrap">{control.assignment}</p>
+                      </div>
+                    ) : null}
+                  </div>
+                ) : presentation?.format === 'markdown' ? (
                   <GroundedMessageResponse mode="static" className={ROW_MARKDOWN}>
                     {presentation.text}
                   </GroundedMessageResponse>

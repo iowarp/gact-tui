@@ -10,11 +10,21 @@ import type { TakeSnapshot } from './mcp-app-look';
  * size, a few times while it settles. The probes stop at the first answer that shows
  * something, or that cannot be read; they never close, expire or reload the view
  * (rule 6). A frame that resizes, or a view that reports a new state, is looked at again.
+ *
+ * A view rendered remotely (ParaView on a cluster) can take 8–21 s for its first frame, so
+ * a blank look stays `pending` until the last probe: only a view still blank then is
+ * `blank`.
  */
 export type PaintVerdict = 'pending' | 'drawn' | 'blank' | 'unknown';
 
-/** When the host looks after `initialized`, in milliseconds: the view's settling time. */
-export const FIRST_PAINT_PROBES_MS = [800, 2500, 6000] as const;
+/**
+ * When the host looks, in milliseconds after `initialized`: soon for a local view, then
+ * every 3 s for a remote one, so a view that draws late reads Ready within about 3 s. A
+ * view still blank at the last look has drawn nothing.
+ */
+export const FIRST_PAINT_PROBES_MS = [
+  800, 2500, 6000, 10_000, 13_000, 16_000, 19_000, 22_000, 25_000, 28_000, 30_000,
+] as const;
 /** How long after a resize a view the host saw blank is looked at again. */
 export const RESIZE_RECHECK_MS = 800;
 
@@ -88,15 +98,79 @@ export async function pictureCoverage(image: string): Promise<number | undefined
   }
 }
 
-/** Watch one mounted view's first paint; returns `recheck` (on resize) and `stop`. */
+/**
+ * What a view says it shows nothing for, from the context it reported to the model: a
+ * view whose `structuredContent` carries `drawn: false` (its picture has not arrived, its
+ * service stopped) has drawn nothing whatever a look at its page finds, its toolbar and
+ * its own notice included. The words are the view's own text for the model; any later
+ * report without `drawn: false` withdraws it. Null when the view claims nothing.
+ */
+export function reportedUndrawn(context: Record<string, unknown>): string | null {
+  const structured = structuredOf(context);
+  if (structured?.drawn !== false) return null;
+  return contextText(context);
+}
+
+/**
+ * Whether the view says its service stopped or disconnected, from the same report: a
+ * `structuredContent.stopped` that is true or non-empty text. Such a view may still
+ * show its last picture (`drawn: true`), so the header must not read Ready over it.
+ * Returns the view's own words (its `stopped` text, else its text for the model, else
+ * ''), or null when it claims nothing; any later report without `stopped` withdraws it.
+ */
+export function reportedStopped(context: Record<string, unknown>): string | null {
+  const stopped = structuredOf(context)?.stopped;
+  if (typeof stopped === 'string' && stopped.trim()) return stopped.trim();
+  if (stopped === true) return contextText(context);
+  return null;
+}
+
+function structuredOf(context: Record<string, unknown>): Record<string, unknown> | null {
+  const structured = context.structuredContent;
+  return structured && typeof structured === 'object'
+    ? (structured as Record<string, unknown>)
+    : null;
+}
+
+function contextText(context: Record<string, unknown>): string {
+  const content = Array.isArray(context.content) ? context.content : [];
+  return content
+    .map((part) =>
+      part && typeof part === 'object' && typeof (part as { text?: unknown }).text === 'string'
+        ? (part as { text: string }).text
+        : '',
+    )
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+}
+
+/**
+ * Watch one mounted view's first paint; returns `recheck` (on resize or a new state) and
+ * `stop`. A recheck inside the probe window looks sooner but keeps the window, so a view
+ * that reports state before its first frame is not called blank early.
+ */
 export function watchFirstPaint(
   take: TakeSnapshot,
   onVerdict: (verdict: PaintVerdict) => void,
 ): { recheck: () => void; stop: () => void } {
+  const started = Date.now();
   let stopped = false;
   let settled = false;
+  let looking = false;
+  let again = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const look = async (remaining: readonly number[]) => {
+  const at = (offset: number) => {
+    if (timer !== undefined) clearTimeout(timer);
+    timer = setTimeout(() => void look(), Math.max(0, offset - (Date.now() - started)));
+  };
+  const nextProbe = () => {
+    const elapsed = Date.now() - started;
+    return FIRST_PAINT_PROBES_MS.find((offset) => offset > elapsed);
+  };
+  const look = async () => {
+    timer = undefined;
+    looking = true;
     let verdict: Exclude<PaintVerdict, 'pending'>;
     try {
       const snapshot = await take({ scale: 0.25, maxSide: 256 });
@@ -105,26 +179,38 @@ export function watchFirstPaint(
     } catch {
       verdict = 'unknown';
     }
+    looking = false;
     if (stopped) return;
-    if (verdict !== 'blank' || remaining.length === 0) {
-      settled = verdict !== 'blank';
+    if (verdict !== 'blank') {
+      settled = true;
       onVerdict(verdict);
       return;
     }
-    schedule(remaining);
-  };
-  const schedule = (delays: readonly number[]) => {
-    const [first, ...rest] = delays;
-    if (first === undefined || stopped) return;
-    timer = setTimeout(() => void look(rest), first);
+    const elapsed = Date.now() - started;
+    if (again) {
+      again = false;
+      at(elapsed + RESIZE_RECHECK_MS);
+      return;
+    }
+    const next = nextProbe();
+    if (next === undefined) {
+      onVerdict('blank');
+      return;
+    }
+    at(next);
   };
   onVerdict('pending');
-  schedule(FIRST_PAINT_PROBES_MS);
+  at(FIRST_PAINT_PROBES_MS[0]);
   return {
     recheck: () => {
       if (stopped || settled) return;
-      if (timer !== undefined) clearTimeout(timer);
-      schedule([RESIZE_RECHECK_MS]);
+      if (looking) {
+        again = true;
+        return;
+      }
+      const soon = Date.now() - started + RESIZE_RECHECK_MS;
+      const next = nextProbe();
+      at(next === undefined ? soon : Math.min(soon, next));
     },
     stop: () => {
       stopped = true;

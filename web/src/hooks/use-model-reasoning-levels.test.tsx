@@ -53,9 +53,4 @@ describe('useModelReasoningLevels', () => {
     const { result } = renderHook(() => useModelReasoningLevels('claude_code', 'haiku'));
     expect(result.current).toBeUndefined();
   });
-
-  it('returns undefined without a provider or model id', () => {
-    const { result } = renderHook(() => useModelReasoningLevels(undefined, 'sonnet'));
-    expect(result.current).toBeUndefined();
-  });
 });

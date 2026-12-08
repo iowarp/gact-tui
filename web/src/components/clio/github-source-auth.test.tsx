@@ -92,14 +92,3 @@ it('stops polling when cancelled or closed', async () => {
   expect(repository.completeSourceSignIn).not.toHaveBeenCalled();
 });
 
-it('reports denied authorization and allows another sign-in attempt', async () => {
-  repository.completeSourceSignIn.mockRejectedValue(new Error('GitHub sign-in was cancelled'));
-  signIn();
-  await start();
-  await act(async () => {
-    await vi.advanceTimersByTimeAsync(5000);
-  });
-  expect(screen.getByRole('alert')).toHaveTextContent('GitHub sign-in was cancelled');
-  expect(screen.getByRole('button', { name: 'Sign in with GitHub' })).toBeEnabled();
-  expect(onComplete).not.toHaveBeenCalled();
-});

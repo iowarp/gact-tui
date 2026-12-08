@@ -85,18 +85,3 @@ it('keeps bundle answers across paging and a responsive remount, then sends them
     },
   });
 });
-
-it('keeps the write-in answer when visiting an offered choice', async () => {
-  const user = userEvent.setup();
-  const onResponse = vi.fn();
-  render(<QuestionResponse interaction={bundle} showOwner={false} onResponse={onResponse} />);
-  await user.click(screen.getByRole('radio', { name: /^Plot/ }));
-  await user.click(nextQuestion());
-  await user.click(screen.getByRole('radio', { name: 'Other answer' }));
-  await user.type(screen.getByRole('textbox'), 'California');
-  await user.click(screen.getByRole('radio', { name: 'Alaska' }));
-  expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
-  await user.click(screen.getByRole('radio', { name: 'Other answer' }));
-  expect(screen.getByRole('textbox')).toHaveValue('California');
-  expect(onResponse).not.toHaveBeenCalled();
-});

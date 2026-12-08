@@ -13,11 +13,17 @@ import {
   TranscriptLoadError,
   TranscriptLoading,
   TRANSCRIPT_CONTROL_LANE_PX,
+  TRANSCRIPT_SYNC_REVEAL_MS,
   TranscriptControlLane,
+  TranscriptSyncOverlay,
 } from './transcript-inline-states';
+import { useHeldFlag } from './use-held-flag';
+import { useDialogReturnHost } from './dialog-aside-store';
 import type { ConversationDisplayMode } from '@/providers/conversation-display-provider';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import { DeferredA2UISurface } from './conversation-message-blocks';
+import { ServerSurfaceRefusalRow } from './server-surface-refusal-row';
+import { useServerSurfaceRefusals } from '@/lib/a2ui/server-surface-refusals';
 import { ClioCompactionProgress } from './conversation-summarization';
 import { ClioTurnPreparation } from './turn-preparation';
 import { ClioTurnWaitFeedback } from './turn-wait-feedback';
@@ -94,23 +100,36 @@ export function ClioConversation(props: ClioConversationProps) {
   );
 }
 
+/** A history refresh that has run for a second; shorter syncs show nothing. */
+function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
+  const fetching = useQueryFetching(queryKey);
+  return useHeldFlag(Boolean(loading || fetching), TRANSCRIPT_SYNC_REVEAL_MS);
+}
+
 /**
  * The lane above the composer, shown while the reader is away from the latest
- * message or the history is refreshing. A refresh sits in the lane at row
- * height, so it never covers a message or moves the reading position.
+ * message or a dialog waits aside. A history refresh never mounts the lane; it
+ * shows in the lane only when the lane is already there.
  */
 function TranscriptControls({
   loading,
   onJump,
   queryKey,
+  returnTo,
 }: {
   loading?: boolean;
   onJump?: () => void;
   queryKey?: QueryKey;
+  returnTo?: string;
 }) {
-  const fetching = useQueryFetching(queryKey);
-  const syncing = Boolean(loading || fetching);
-  return syncing || onJump ? <TranscriptControlLane onJump={onJump} syncing={syncing} /> : null;
+  const syncing = useTranscriptSyncing(loading, queryKey);
+  return <TranscriptControlLane onJump={onJump} returnTo={returnTo} syncing={syncing} />;
+}
+
+/** Without the lane, a long refresh floats at the top of the view and takes no space. */
+function TranscriptSyncStatus({ loading, queryKey }: { loading?: boolean; queryKey?: QueryKey }) {
+  const syncing = useTranscriptSyncing(loading, queryKey);
+  return syncing ? <TranscriptSyncOverlay /> : null;
 }
 function RoutedConversationBody(props: ClioConversationProps) {
   const location = useLocation();
@@ -252,7 +271,12 @@ function ConversationBody({
       injectionPlacement.before,
     ],
   );
-  useMcpAppLiveSet(entities.sessionId, messages, entities.mcpAppRepository);
+  useMcpAppLiveSet(
+    entities.sessionId,
+    messages,
+    entities.mcpAppRepository,
+    !loading && !awaitingFirstPage,
+  );
   const detachedSurfaces = useMemo(
     () =>
       Object.values(entities.surfaces)
@@ -267,6 +291,7 @@ function ConversationBody({
         .sort((left, right) => left.revision - right.revision),
     [entities.interactions, entities.surfaces, referencedSurfaceIds],
   );
+  const surfaceRefusals = useServerSurfaceRefusals(entities.sessionId);
   const activeStreamingIndex = messages.findLastIndex((message) =>
     message.blocks.some(
       (block) => (block.type === 'text' || block.type === 'reasoning') && block.streaming,
@@ -453,6 +478,10 @@ function ConversationBody({
     scrollRef,
     captureReadingAnchor,
   });
+  // A dialog that stepped aside for a page waits in the lane, clear of the
+  // composer, whatever the conversation shows (a surface alone included).
+  const returnTo = useDialogReturnHost();
+  const laneShown = (messages.length > 0 && jumpVisible) || returnTo !== undefined;
 
   // An empty list is only "no messages" once the transcript actually arrived.
   // A load error outranks everything, including a running turn's preparation.
@@ -491,7 +520,9 @@ function ConversationBody({
       <div
         aria-label={t`Conversation`}
         className={cn(
-          'clio-scrollbar h-full overflow-y-auto overscroll-contain [overflow-anchor:none]',
+          // A column so the control lane rests at the foot of a short
+          // transcript; its rows keep their own heights rather than shrinking.
+          'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] *:shrink-0',
           outlineGutter && 'pl-3',
         )}
         onKeyDown={(event) => {
@@ -548,10 +579,13 @@ function ConversationBody({
         role="log"
         style={{
           paddingBottom: bottomInset,
-          scrollPaddingBottom: bottomInset + (jumpVisible ? TRANSCRIPT_CONTROL_LANE_PX : 0),
+          scrollPaddingBottom: bottomInset + (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
         }}
         tabIndex={0}
       >
+        {messages.length > 0 && !laneShown ? (
+          <TranscriptSyncStatus loading={loading} queryKey={loadingQueryKey} />
+        ) : null}
         {emptyTranscript === 'error' && error ? (
           <TranscriptLoadError error={error} onRetry={onReload} />
         ) : emptyTranscript === 'loading' ? (
@@ -559,7 +593,7 @@ function ConversationBody({
         ) : emptyTranscript === 'preparing' ? null : emptyTranscript === 'empty' ? (
           <>
             {entities.forkOrigin?.message_count === 0 ? (
-              <div className="mx-auto max-w-4xl px-(--conversation-gutter)">
+              <div className="mx-auto w-full max-w-4xl px-(--conversation-gutter)">
                 <ConversationForkCheckpoint
                   origin={entities.forkOrigin}
                   workspaceId={entities.workspaceId}
@@ -645,6 +679,27 @@ function ConversationBody({
             </div>
           </>
         )}
+        {detachedSurfaces.length > 0 || surfaceRefusals.length > 0 ? (
+          <div
+            ref={autoscroll.observeContent}
+            className={`mx-auto w-full px-(--conversation-gutter) pb-4 ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
+            data-slot="trailing-surfaces"
+          >
+            {/* The message column: a view lines up with the turn's file cards. */}
+            <div className="grid w-full min-w-0 max-w-[95%] gap-4">
+              {detachedSurfaces.map((surface) => (
+                <DeferredA2UISurface
+                  actionLifecycle={entities.actionLifecycles?.[surface.id]}
+                  key={surface.id}
+                  surface={surface}
+                />
+              ))}
+              {surfaceRefusals.map((refusal) => (
+                <ServerSurfaceRefusalRow key={refusal.id} refusal={refusal} />
+              ))}
+            </div>
+          </div>
+        ) : null}
         {preparation && emptyTranscript !== 'error' && emptyTranscript !== 'loading' ? (
           <div
             className={`mx-auto w-full px-(--conversation-gutter) ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
@@ -676,25 +731,12 @@ function ConversationBody({
             ))}
           </div>
         ) : null}
-        {detachedSurfaces.length > 0 ? (
-          <div
-            ref={autoscroll.observeContent}
-            className={`mx-auto grid w-full gap-4 px-(--conversation-gutter) pb-8 ${conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}`}
-          >
-            {detachedSurfaces.map((surface) => (
-              <DeferredA2UISurface
-                actionLifecycle={entities.actionLifecycles?.[surface.id]}
-                key={surface.id}
-                surface={surface}
-              />
-            ))}
-          </div>
-        ) : null}
-        {messages.length > 0 ? (
+        {laneShown ? (
           <TranscriptControls
             loading={loading}
-            onJump={jumpVisible ? autoscroll.engage : undefined}
+            onJump={messages.length > 0 && jumpVisible ? autoscroll.engage : undefined}
             queryKey={loadingQueryKey}
+            returnTo={returnTo}
           />
         ) : null}
       </div>

@@ -7,6 +7,10 @@ import {
 } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  dispatchA2uiVisualRequestFrame,
+  notifyA2uiViewersReconnected,
+} from '@/components/clio/a2ui-viewer-reporter';
 import { recordById } from '@/lib/entities';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
@@ -97,6 +101,8 @@ export function useLiveSessionTranscript(
             if (frame.cursor) cursor = frame.cursor;
             updateEntities((base) => (base.stream === 'live' ? base : { ...base, stream: 'live' }));
             batcher.push(frame);
+            // An A2UI surface in this panel claims the capture requests named for it.
+            dispatchA2uiVisualRequestFrame(frame);
           }
         } catch (error) {
           if (controller.signal.aborted) break;
@@ -106,6 +112,7 @@ export function useLiveSessionTranscript(
         updateEntities((base) => ({ ...base, stream: 'reconnecting' }));
         await abortableDelay(controller, reconnectDelay);
         reconnectDelay = nextReconnectDelay(reconnectDelay);
+        notifyA2uiViewersReconnected();
       }
     })();
 

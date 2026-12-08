@@ -1,6 +1,6 @@
 import { DTypeClass, EntityKind, ShapeClass, type DType, type ProvidedEntity } from '@h5web/app';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { dtypeName, modeOfVis, observeView, readView, selectMode, shapeOf } from './modes';
+import { dtypeName, observeView, readView, selectMode, shapeOf } from './modes';
 
 /**
  * A stand-in for h5web's chrome with the accessible names modes.ts relies on:
@@ -60,18 +60,6 @@ function renderChrome({ vis = ['Matrix', 'Line'], selected = 'Line', inspecting 
 
 afterEach(() => {
   document.body.innerHTML = '';
-});
-
-describe('modeOfVis', () => {
-  it('groups h5web visualizations into the frame modes', () => {
-    expect(modeOfVis('NX Line')).toBe('plot');
-    expect(modeOfVis('Line')).toBe('plot');
-    expect(modeOfVis('Heatmap')).toBe('image');
-    expect(modeOfVis('NX RGB')).toBe('image');
-    expect(modeOfVis('Matrix')).toBe('table');
-    expect(modeOfVis('Scalar')).toBe('table');
-    expect(modeOfVis('Something new')).toBe('table');
-  });
 });
 
 describe('readView', () => {

@@ -23,13 +23,50 @@ export type BrowserFileTarget = { path: string } | { artifact_id: string };
  * (`browser_file_outside_roots: …`) are worded, and any other reason loses its token.
  */
 export function browserFileFailure(message: string, label: string): string {
-  const [, code = '', rest = message] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(message) ?? [];
+  const reason = serverReason(message);
+  const [, code = '', rest = reason] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(reason) ?? [];
   if (code === 'browser_file_outside_roots')
     return t`${label} is outside the folders this conversation may read, so the browser can't open it.`;
   if (code === 'browser_file_missing') return t`${label} is no longer on disk.`;
   if (code === 'browser_file_artifact_unknown') return t`No file is recorded for ${label}.`;
   const sentence = rest.trim() || t`Could not open the file in the browser.`;
   return sentence.charAt(0).toUpperCase() + sentence.slice(1);
+}
+
+/** One plain sentence for a failed page open, without the server's reason token. */
+export function browserPageFailure(message: string): string | undefined {
+  const reason = serverReason(message);
+  const [, , rest = reason] = /^([a-z][a-z0-9_]*):\s*(.*)$/su.exec(reason) ?? [];
+  const sentence = rest.trim();
+  return sentence ? sentence.charAt(0).toUpperCase() + sentence.slice(1) : undefined;
+}
+
+/**
+ * The server's own words for a failure, or nothing: the transport's stand-in
+ * for a response that gave no reason only repeats the status, in English.
+ */
+function serverReason(message: string): string {
+  return /^Request failed with \d{3}\b/u.test(message) ? '' : message;
+}
+
+/** The first-use browser download answers this while it runs; opens wait it out. */
+const BROWSER_PREPARING = 'browser_runtime_preparing';
+const PREPARING_RETRY_MS = 5_000;
+const PREPARING_LIMIT_MS = 10 * 60_000;
+
+/** Runs an open, asking again while the browser is still being downloaded. */
+export async function untilBrowserReady<T>(open: () => Promise<T>): Promise<T> {
+  const started = Date.now();
+  for (;;) {
+    try {
+      return await open();
+    } catch (reason) {
+      const text = reason instanceof Error ? reason.message : '';
+      if (!text.includes(BROWSER_PREPARING) || Date.now() - started > PREPARING_LIMIT_MS)
+        throw reason;
+      await new Promise((resolve) => setTimeout(resolve, PREPARING_RETRY_MS));
+    }
+  }
 }
 
 /** Ask the workbench to show an open browser page (the Browser surface's tab). */
@@ -39,6 +76,23 @@ export interface OpenBrowserPageDetail {
   pageId: string;
   sessionId: string;
   label: string;
+}
+
+/**
+ * A link on its way to the in-app Browser: the server can take a while (it
+ * downloads the browser the first time), so the view that will show the page
+ * says so, and says so again if the open fails.
+ */
+export const OPENING_BROWSER_PAGE_EVENT = 'clio:opening-browser-page';
+
+export interface OpeningBrowserPageDetail {
+  sessionId: string;
+  /** What is opening: the link, or for a file its name. */
+  url: string;
+  /** Set when a file is opening, so trying again opens the file. */
+  file?: { target: BrowserFileTarget; label: string };
+  status: 'opening' | 'failed';
+  error?: string;
 }
 
 /**

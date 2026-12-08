@@ -38,6 +38,8 @@ component in `web/src`, with the component gallery used for visual review.
 - Short prose.
 - Percentages over absolute sizes.
 - Keyboard shortcuts everywhere, Mac compatible (`⌘` shown on a Mac).
+- Escape never answers an ask card. It only lets go of the card, so a decline
+  takes an explicit click and its option shows no `Esc` chip.
 - Nothing wraps to two lines. Use an ellipsis instead.
 - Status, badge and action columns are aligned and fixed width, so hover never
   shifts them.

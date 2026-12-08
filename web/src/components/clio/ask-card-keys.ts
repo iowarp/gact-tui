@@ -11,7 +11,10 @@ export interface AskPager {
 /** The queue position the host supplies; each card shows it in its own header. */
 export const AskPagerContext = createContext<AskPager | undefined>(undefined);
 
-/** One key the card answers to: digits, letters, `Enter`, `Escape`, `[`, `]`. */
+/**
+ * One key the card answers to: digits, letters, `Enter`, `[`, `]`. Never `Escape`: a
+ * decline needs the person's explicit choice, so Escape only lets go of the card.
+ */
 export type AskKey = string;
 
 export function askKeyAttributes(keys: readonly AskKey[]): Record<string, string> {
@@ -23,7 +26,7 @@ export function askKeyAttributes(keys: readonly AskKey[]): Record<string, string
 }
 
 function eventKey(event: KeyboardEvent): string {
-  if (event.key === 'Enter' || event.key === 'Escape') return event.key;
+  if (event.key === 'Enter') return event.key;
   return event.key.length === 1 ? event.key.toLowerCase() : '';
 }
 
@@ -37,6 +40,13 @@ export function handleAskCardKeys(event: KeyboardEvent<HTMLElement>) {
     )
   )
     return;
+  if (event.key === 'Escape') {
+    // Escape dismisses focus and never answers; the card stays pending.
+    event.preventDefault();
+    event.stopPropagation();
+    target.blur();
+    return;
+  }
   const key = eventKey(event);
   if (!key) return;
   // A focused control answers Enter itself; ↵ picks the filled button otherwise.
@@ -58,6 +68,6 @@ export function handleAskCardKeys(event: KeyboardEvent<HTMLElement>) {
   event.preventDefault();
   event.stopPropagation();
   control.click();
-  if (key !== 'Enter' && key !== 'Escape' && document.activeElement === document.body)
+  if (key !== 'Enter' && document.activeElement === document.body)
     control.focus({ preventScroll: true });
 }

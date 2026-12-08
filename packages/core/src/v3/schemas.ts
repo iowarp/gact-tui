@@ -61,6 +61,7 @@ export const userQuestionSchema = z.object({
         label: z.string(),
         value: z.string().default(''),
         description: z.string().optional(),
+        recommended: z.boolean().optional(),
       }),
     )
     .default([]),
@@ -212,7 +213,13 @@ export const sessionSchema = z.object({
   effort: z.string().optional(),
   branch: z.string().optional(),
   parent_session_id: z.string().optional(),
-  session_kind: forwardCompatibleEnum(['conversation', 'branch', 'agent', 'lookup']).optional(),
+  session_kind: forwardCompatibleEnum([
+    'conversation',
+    'branch',
+    'agent',
+    'lookup',
+    'page',
+  ]).optional(),
   agent_id: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
   mode: forwardCompatibleEnum(['plan', 'edit', 'architect']).default('edit'),
@@ -725,6 +732,17 @@ export const a2uiSurfaceSchema = z.object({
   // revision then, with a visible, typed degradation, never silently.
   message_revisions: z.array(z.number().int().nonnegative()).optional(),
   error: z.string().optional(),
+  // Host semantics HS1: fixed at createSurface; absent means CLIO's own surface.
+  owner: z
+    .object({
+      kind: forwardCompatibleEnum(['server']),
+      plugin: z.string(),
+      /** The plugin's display name, when it declares one. */
+      plugin_title: z.string().optional(),
+      server: z.string(),
+      namespace: z.string(),
+    })
+    .optional(),
 });
 
 export { a2uiActionLifecycleSchema } from './a2ui/lifecycle.js';
