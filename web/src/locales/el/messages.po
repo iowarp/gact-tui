@@ -7192,10 +7192,6 @@ msgctxt "request state"
 msgid "approved"
 msgstr "εγκρίθηκε"
 
-#: src/components/clio/flow-run-edits.ts
-msgid "Approved"
-msgstr ""
-
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
 msgid "Approved"
