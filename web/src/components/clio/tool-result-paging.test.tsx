@@ -8,7 +8,8 @@ const { page } = vi.hoisted(() => ({ page: vi.fn() }));
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({ toolPresentationContent: page }),
 }));
-vi.mock('@/providers/connection-provider', () => ({
+vi.mock('@/providers/connection-provider', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/providers/connection-provider')>()),
   useConnectionSettings: () => ({ settings: { endpoint: 'http://127.0.0.1:8790' } }),
 }));
 // Job cards poll the service for task state; paging needs none.
