@@ -18,33 +18,17 @@ import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
-import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-refusals';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
 import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
+import { dispatchSessionUiFrames } from '@/lib/streaming/session-ui-frames';
 import { taskUpdateForFrame } from '@/lib/streaming/task-updates';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
-import {
-  dispatchMcpAppClosedFrame,
-  dispatchMcpAppShownFrame,
-} from '@/components/clio/mcp-app-live-set';
-import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
-import { dispatchMcpAppServiceClosedFrame } from '@/components/clio/mcp-app-link';
-import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
-import {
-  dispatchA2uiVisualRequestFrame,
-  notifyA2uiViewersReconnected,
-} from '@/components/clio/a2ui-viewer-reporter';
-import { dispatchMcpAppToolCallFrame } from '@/components/clio/mcp-app-view-tools';
-import {
-  dispatchPluginTabFrame,
-  pluginsUpdatedByFrame,
-  rereadPluginTabs,
-} from '@/lib/a2ui/plugin-tab-store';
+import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
+import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
-import { dispatchWorkbenchRevealFrame } from '@/lib/streaming/workbench-reveal';
 import { invalidateA2uiSessionCatalogs } from '@/lib/a2ui/processor-store';
 import { useRepository } from './use-repository';
 import { ph, t } from '@lingui/core/macro';
@@ -236,17 +220,6 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
         }),
-        // Pending asks/approvals opened while the stream was down must appear immediately.
-        queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingInteractions(settings.endpoint),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.pendingApprovals(settings.endpoint),
-        }),
-        queryClient.invalidateQueries({
-          queryKey: queryKeys.key('pending-questions', settings.endpoint),
-        }),
       ]);
     };
     const consume = async () => {
@@ -274,16 +247,7 @@ export function useSessionLiveStream({
             batcher.push(frame);
             science.push(frame);
             liveSources.push(frame);
-            dispatchMcpAppToolCallFrame(frame);
-            dispatchMcpAppLookFrame(frame);
-            dispatchFileViewLookFrame(frame);
-            dispatchA2uiVisualRequestFrame(frame);
-            dispatchMcpAppClosedFrame(frame);
-            dispatchMcpAppServiceClosedFrame(frame);
-            dispatchMcpAppShownFrame(frame);
-            dispatchPluginTabFrame(frame, sessionId);
-            dispatchWorkbenchRevealFrame(frame, sessionId);
-            dispatchServerSurfaceRefusalFrame(frame, sessionId);
+            dispatchSessionUiFrames(frame, sessionId);
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
             if (frame.eventName === 'stream.gap') {
               rereadPluginTabs(sessionId);
@@ -387,18 +351,6 @@ export function useSessionLiveStream({
           surfaces: recordById(transcript.surfaces),
           revisions: {},
         });
-        void Promise.allSettled([
-          queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingInteractions(settings.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.pendingApprovals(settings.endpoint),
-          }),
-          queryClient.invalidateQueries({
-            queryKey: queryKeys.key('pending-questions', settings.endpoint),
-          }),
-        ]);
         setStreamState('live');
       } catch (error) {
         if (controller.signal.aborted) return;

@@ -74,9 +74,7 @@ export function PluginTabView({ tab }: { tab: Extract<WorkbenchTab, { kind: 'plu
   else if (unavailable && state.surfaces.length === 0)
     body = (
       <StateView
-        detail={
-          reason && state.detail ? `${reason} (${state.detail})` : (reason ?? state.detail)
-        }
+        detail={reason ?? state.detail}
         kind="unavailable"
         size="viewer"
         title={t`${ph({ label })} is unavailable`}

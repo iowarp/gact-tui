@@ -57,7 +57,6 @@ export const pluginTabSchema = z
     resource: z.string().default(''),
     available: z.boolean().default(true),
     reason: z.string().default(''),
-    detail: z.string().default(''),
   })
   .passthrough();
 

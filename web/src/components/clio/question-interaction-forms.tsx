@@ -280,13 +280,7 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
       <QuestionFrame {...props} formDeclines={Boolean(answerPair || answerApproval)}>
         <AskError error={props.responseError} />
         {answerDescription || others.length ? (
-          <AskBody
-            className={
-              others.length
-                ? 'in-data-ask-capped:min-h-[min(var(--ask-body-content,0px),12rem)]'
-                : undefined
-            }
-          >
+          <AskBody>
             {answerDescription ? (
               <AskSection className="text-meta text-muted-foreground">
                 {answerDescription}

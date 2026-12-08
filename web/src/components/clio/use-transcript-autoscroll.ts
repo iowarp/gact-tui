@@ -188,12 +188,6 @@ export function useTranscriptAutoscroll(
     (behavior: ScrollBehavior = 'instant') => {
       const element = scrollRef.current;
       if (!element) return;
-      if (behavior === 'instant') {
-        layoutFollowUntilRef.current = Math.max(
-          layoutFollowUntilRef.current,
-          performance.now() + LAYOUT_SCROLL_WINDOW_MS,
-        );
-      }
       element.scrollTo({ behavior, top: element.scrollHeight });
       jumpingRef.current = behavior === 'smooth';
       programmaticTopRef.current = behavior === 'smooth' ? null : element.scrollTop;
