@@ -146,6 +146,9 @@ export function McpSignInDialog({
     const abort = new AbortController();
     controller.current = abort;
     browser.current?.cancel();
+    // Outside CLIO on purpose, unlike other links (`openLink`): the sign-in returns to the
+    // person's computer (Desktop) or hands back an address the person pastes, and CLIO's
+    // Browser is shared with the conversation, which never sees these codes.
     const reserved = inTauri() ? null : prepareExternalUrl();
     browser.current = reserved;
     const begin = async (redirectUri: string) => {

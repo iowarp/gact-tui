@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CLIO_WORKSPACE_CATALOG_ROW } from '@/test-fixtures/a2ui/v0_9_1/fixtures';
 import { OPEN_BROWSER_PAGE_EVENT } from '@/lib/html-in-browser';
-import { useA2uiBrowserLinkRuntime } from './browser-link-runtime';
+import { useLinkBrowserHost } from '@/lib/open-link';
 import { A2uiSurface, KERNEL_COMPONENTS, KERNEL_FUNCTIONS } from './kernel-catalog';
 
 const repository = vi.hoisted(() => ({
@@ -11,13 +11,17 @@ const repository = vi.hoisted(() => ({
   a2uiCatalogs: vi.fn(),
   a2uiCapabilities: vi.fn(),
 }));
-const external = vi.hoisted(() => ({ openExternalUrl: vi.fn() }));
+const external = vi.hoisted(() => ({ openExternalUrl: vi.fn(), prepareExternalUrl: vi.fn() }));
 
 vi.mock('@/hooks/use-repository', () => ({ useRepository: () => repository }));
 // The kernel's openUrl function opens through this bridge, not window.open
 // directly (window.open never reached the OS browser inside the desktop
 // shell — see gact-tui#<external-links>), so these tests assert against it.
-vi.mock('@/tauri/external-url', () => ({ openExternalUrl: external.openExternalUrl }));
+vi.mock('@/tauri/external-url', () => ({
+  openExternalUrl: external.openExternalUrl,
+  openExternalUrlOrToast: vi.fn(),
+  prepareExternalUrl: external.prepareExternalUrl,
+}));
 
 beforeEach(() => {
   repository.a2uiCatalogs.mockResolvedValue({ rows: [CLIO_WORKSPACE_CATALOG_ROW], rejected: [] });
@@ -134,7 +138,10 @@ describe('kernel openUrl allowlist (owner decision 11)', () => {
 
     await vi.waitFor(() =>
       expect(onError).toHaveBeenCalledWith(
-        expect.objectContaining({ code: 'VALIDATION_FAILED', message: 'The scope rejected this URL.' }),
+        expect.objectContaining({
+          code: 'VALIDATION_FAILED',
+          message: 'The scope rejected this URL.',
+        }),
       ),
     );
   });
@@ -149,17 +156,16 @@ describe('kernel openUrl allowlist (owner decision 11)', () => {
 describe('kernel openUrl loopback links', () => {
   afterEach(() => browserLinks.splice(0));
   const browserLinks: string[] = [];
+  // Stable, so the owner registers once.
+  const repositoryWithBrowser = {
+    openBrowserPage: async (_session: string, url: string) => {
+      browserLinks.push(url);
+      return { id: 'page_1', title: 'Sign in', host: '127.0.0.1' } as never;
+    },
+  };
 
   function BrowserLinkOwner({ sessionId }: { sessionId: string }) {
-    useA2uiBrowserLinkRuntime(
-      {
-        openBrowserPage: async (_session: string, url: string) => {
-          browserLinks.push(url);
-          return { id: 'page_1', title: 'Sign in', host: '127.0.0.1' } as never;
-        },
-      },
-      sessionId,
-    );
+    useLinkBrowserHost(repositoryWithBrowser, sessionId, { tabs: true });
     return null;
   }
 
@@ -209,6 +215,23 @@ describe('kernel openUrl loopback links', () => {
     expect(browserLinks).toEqual([]);
     expect(external.openExternalUrl).not.toHaveBeenCalled();
     expect(onError).toHaveBeenCalledWith(expect.objectContaining({ code: 'VALIDATION_FAILED' }));
+  });
+
+  it('opens an https: link in the in-app browser too when a conversation is on screen', async () => {
+    const shown = vi.fn();
+    window.addEventListener(OPEN_BROWSER_PAGE_EVENT, shown);
+    render(
+      <>
+        <BrowserLinkOwner sessionId="sess_1" />
+        <A2uiSurface surface={buildOpenUrlSurface('https://iowarp.ai/docs')} />
+      </>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Open' }));
+
+    await vi.waitFor(() => expect(shown).toHaveBeenCalled());
+    window.removeEventListener(OPEN_BROWSER_PAGE_EVENT, shown);
+    expect(browserLinks).toEqual(['https://iowarp.ai/docs']);
+    expect(external.openExternalUrl).not.toHaveBeenCalled();
   });
 
   it('says so when no conversation can show the page', async () => {

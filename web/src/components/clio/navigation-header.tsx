@@ -3,6 +3,7 @@ import { SearchIcon, UploadIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
+import { ExternalLink } from '@/components/ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';
 import { cn } from '@/lib/utils';
 import {
@@ -173,17 +174,15 @@ function PocketTagline() {
     'col-start-2 row-start-2 -mt-px -mb-1 truncate pt-px pb-1 text-[12px] leading-[13px] text-muted-foreground';
   if (!brand.tagline) return null;
   return brand.homeUrl ? (
-    <a
+    <ExternalLink
       className={cn(
         className,
         'outline-none hover:text-foreground hover:underline focus-visible:underline',
       )}
       href={brand.homeUrl}
-      rel="noreferrer"
-      target="_blank"
     >
       {brand.tagline}
-    </a>
+    </ExternalLink>
   ) : (
     <span className={className}>{brand.tagline}</span>
   );

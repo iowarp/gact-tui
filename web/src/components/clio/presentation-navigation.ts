@@ -15,7 +15,6 @@ type Navigation = Pick<
   | 'onOpenWork'
   | 'onOpenTasks'
   | 'onOpenToolCall'
-  | 'onOpenWebPage'
   | 'onOpenSubagent'
   | 'onOpenFlow'
   | 'onOpenRun'
@@ -73,7 +72,6 @@ export function usePresentationNavigation({
   onOpenSubagent,
   onOpenTasks,
   onOpenToolCall,
-  onOpenWebPage,
   onOpenWork,
   resources,
   sessionId,
@@ -97,7 +95,6 @@ export function usePresentationNavigation({
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,
-      onOpenWebPage,
       onOpenWork,
       resources,
       sessionId,
@@ -120,7 +117,6 @@ export function usePresentationNavigation({
       onOpenSubagent,
       onOpenTasks,
       onOpenToolCall,
-      onOpenWebPage,
       onOpenWork,
       resources,
       sessionId,

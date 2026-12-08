@@ -1,16 +1,14 @@
 import * as React from 'react';
-import { toast } from 'sonner';
+import { openLink } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
-import { openExternalUrl } from '@/tauri/external-url';
-import { inTauri } from '@/lib/transport/tauri-runtime';
-import { t } from '@lingui/core/macro';
 
 export interface ExternalLinkProps
   extends Omit<React.ComponentPropsWithoutRef<'a'>, 'target' | 'rel'> {
   href: string;
   /**
-   * Reports a failed open. Defaults to a toast; pass this to surface the
-   * error inline (e.g. next to the control that triggered it) instead.
+   * Reports a failed open outside CLIO (the in-app Browser shows its own).
+   * Defaults to a toast; pass this to surface the error inline (e.g. next to
+   * the control that triggered it) instead.
    *
    * Named `onOpenError`, not `onError`: anchors already carry a native
    * `onError` handler in React's DOM typings, and that isn't what fires here.
@@ -19,30 +17,38 @@ export interface ExternalLinkProps
 }
 
 /**
- * The one path every external link in the app goes through.
+ * The one link component for a page outside CLIO: it opens through `openLink`,
+ * in the conversation's in-app Browser on a plain click and in a new Browser
+ * tab (or the person's browser where the view has no tabs) on Shift, Ctrl or
+ * Cmd and the middle button. With no conversation on screen the person's
+ * browser opens it, with a note. The real `href` stays, so copying the link
+ * and the context menu still work.
  *
- * The desktop shell's opener plugin injects a click listener that intercepts
- * `target="_blank"` (and ctrl/shift-click) anchors and re-dispatches them
- * through its own scoped `open_url` command — a plain anchor whose click
- * this component didn't handle would otherwise silently fail whenever that
- * scope doesn't cover the URL. Handling the click ourselves and calling
- * `preventDefault` first stops that interception from ever seeing an
- * unhandled event, and `openExternalUrl` opens the link correctly on both
- * platforms: through the OS's default browser inside Tauri, and in a new
- * tab outside it.
+ * It always calls `preventDefault`: the desktop shell's opener plugin injects
+ * a click listener that intercepts `target="_blank"` (and ctrl/shift-click)
+ * anchors and re-dispatches them through its own scoped `open_url` command,
+ * and it leaves a handled event alone.
  */
 export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProps>(
-  function ExternalLink({ children, className, href, onClick, onOpenError, ...props }, ref) {
+  function ExternalLink(
+    { children, className, href, onAuxClick, onClick, onOpenError, ...props },
+    ref,
+  ) {
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
       onClick?.(event);
       if (event.defaultPrevented) return;
-      // Let browsers follow the actual anchor, retaining the user's click gesture.
-      if (!inTauri()) return;
       event.preventDefault();
-      openExternalUrl(href).catch((error: unknown) => {
-        if (onOpenError) onOpenError(error);
-        else toast.error(error instanceof Error ? error.message : t`Could not open the link.`);
+      openLink(href, {
+        newTab: event.shiftKey || event.ctrlKey || event.metaKey,
+        onOpenError,
       });
+    };
+    // The middle button asks for a new tab, as in a browser.
+    const handleAuxClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
+      onAuxClick?.(event);
+      if (event.defaultPrevented || event.button !== 1) return;
+      event.preventDefault();
+      openLink(href, { newTab: true, onOpenError });
     };
 
     return (
@@ -50,6 +56,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
         {...props}
         className={cn(className)}
         href={href}
+        onAuxClick={handleAuxClick}
         onClick={handleClick}
         ref={ref}
         rel="noreferrer"

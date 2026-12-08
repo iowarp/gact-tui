@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ProviderLoginButton } from './provider-login-button';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { t } from '@lingui/core/macro';
@@ -39,7 +39,7 @@ export function GitHubSourceAuth({
     onSettled: () => setFlow(undefined),
   });
   const start = useMutation({
-    mutationFn: async (page: ReturnType<typeof prepareExternalUrl>) => {
+    mutationFn: async (page: PreparedLink) => {
       poll.clearError();
       try {
         const next = await repository.startSourceSignIn(workspaceId, sourceId);
@@ -105,7 +105,7 @@ export function GitHubSourceAuth({
       ) : (
         <ProviderLoginButton
           disabled={start.isPending}
-          onLogIn={() => start.mutate(prepareExternalUrl())}
+          onLogIn={() => start.mutate(prepareLink())}
           label={start.isPending ? t`Opening GitHub…` : t`Sign in with GitHub`}
         />
       )}

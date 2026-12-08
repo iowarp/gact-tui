@@ -5,6 +5,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
+import { ExternalLink } from '@/components/ui/external-link';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -247,28 +248,24 @@ export function ClioMessageDraft({ kind, title, versions }: MessageDraftProps) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-60">
               <DropdownMenuItem asChild className="gap-3 whitespace-nowrap">
-                <a href={webMailHref(version, 'gmail')} rel="noopener noreferrer" target="_blank">
+                <ExternalLink href={webMailHref(version, 'gmail')}>
                   <GmailMark />
                   {/* i18n-ignore: product name */}
                   Gmail
-                </a>
+                </ExternalLink>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="gap-3 whitespace-nowrap">
-                <a href={webMailHref(version, 'outlook')} rel="noopener noreferrer" target="_blank">
+                <ExternalLink href={webMailHref(version, 'outlook')}>
                   <OutlookMark />
                   {t`Outlook work or school`}
-                </a>
+                </ExternalLink>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="gap-3 whitespace-nowrap">
-                <a
-                  href={webMailHref(version, 'outlook-personal')}
-                  rel="noopener noreferrer"
-                  target="_blank"
-                >
+                <ExternalLink href={webMailHref(version, 'outlook-personal')}>
                   <OutlookMark />
                   {/* i18n-ignore: product name */}
                   Outlook.com
-                </a>
+                </ExternalLink>
               </DropdownMenuItem>
               <DropdownMenuItem asChild className="gap-3 whitespace-nowrap">
                 <a

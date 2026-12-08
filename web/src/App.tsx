@@ -21,7 +21,7 @@ import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecyc
 import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
@@ -184,7 +184,7 @@ export default function App() {
   useMenuAction('report-problem', () => openReportProblem());
   useReportProblemRequests(openReportProblem);
   useMenuAction('help-docs', () => {
-    if (brand.homeUrl) openExternalUrlOrToast(brand.homeUrl);
+    if (brand.homeUrl) openLink(brand.homeUrl);
     else navigate('/settings/about', { state: settingsReturnState });
   });
 

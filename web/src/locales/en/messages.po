@@ -3292,6 +3292,10 @@ msgstr "{name}: running"
 msgid "{name}. Check again"
 msgstr "{name}. Check again"
 
+#: src/lib/open-link.ts
+msgid "{name}'s Browser shows pages beside a conversation. Open a conversation to keep pages in {name}."
+msgstr "{name}'s Browser shows pages beside a conversation. Open a conversation to keep pages in {name}."
+
 #: src/lib/agent-needs.ts
 msgid "{names} enabled"
 msgstr "{names} enabled"
@@ -7186,6 +7190,10 @@ msgstr "Approve once"
 msgctxt "request state"
 msgid "approved"
 msgstr "approved"
+
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr "Approved"
 
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
@@ -12776,7 +12784,7 @@ msgstr "Could not open the file in the browser."
 msgid "Could not open the folder picker"
 msgstr "Could not open the folder picker"
 
-#: src/components/ui/external-link.tsx
+#: src/lib/open-link.ts
 #: src/tauri/external-url.ts
 msgid "Could not open the link."
 msgstr "Could not open the link."
@@ -12993,6 +13001,10 @@ msgstr "Couldn't open it in the browser."
 #: src/components/clio/browser-opening-state.tsx
 msgid "Couldn't open the page"
 msgstr "Couldn't open the page"
+
+#: src/lib/open-link.ts
+msgid "Couldn't open the page in a new Browser tab"
+msgstr "Couldn't open the page in a new Browser tab"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
@@ -14281,6 +14293,7 @@ msgstr "Disconnect this source and remove it from your list. Original files, dow
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-app-frame-menu.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Disconnected"
 msgstr "Disconnected"
@@ -26146,6 +26159,8 @@ msgid "Open in the system app"
 msgstr "Open in the system app"
 
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/browser-opening-state.tsx
+#: src/lib/open-link.ts
 msgid "Open in your browser"
 msgstr "Open in your browser"
 
@@ -26461,6 +26476,10 @@ msgstr "Opened {time}"
 msgid "Opened a desktop copy of the file."
 msgstr "Opened a desktop copy of the file."
 
+#: src/lib/open-link.ts
+msgid "Opened in your browser"
+msgstr "Opened in your browser"
+
 #: src/components/clio/browser-new-page.tsx
 msgid "Opening"
 msgstr "Opening"
@@ -26569,10 +26588,6 @@ msgstr "opens a menu"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
 msgstr "Opens in a tab."
-
-#: src/components/clio/markdown-content-link.tsx
-msgid "Opens in the shared browser; shift-click opens it outside"
-msgstr "Opens in the shared browser; shift-click opens it outside"
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Opens the setup of {name}"
@@ -38294,6 +38309,14 @@ msgstr "The latest messages could not be loaded"
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service dropped. What it shows is stale until it joins again."
+msgstr "The link to the view's service dropped. What it shows is stale until it joins again."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The link to the view's service is down. What it shows is stale."
+msgstr "The link to the view's service is down. What it shows is stale."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "The link was not accepted."
 msgstr "The link was not accepted."
@@ -39453,20 +39476,12 @@ msgid "The view reported a {key} that a shared selection cannot hold."
 msgstr "The view reported a {key} that a shared selection cannot hold."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view's service stopped. What it shows no longer changes."
-msgstr "The view's service stopped. What it shows no longer changes."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service dropped. What it shows is stale until it joins again."
-msgstr "The link to the view's service dropped. What it shows is stale until it joins again."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The link to the view's service is down. What it shows is stale."
-msgstr "The link to the view's service is down. What it shows is stale."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
 msgid "The view's service did not answer again. Reload the view to try once more."
 msgstr "The view's service did not answer again. Reload the view to try once more."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "The view's service stopped. What it shows no longer changes."
+msgstr "The view's service stopped. What it shows no longer changes."
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The VTP {name} array has invalid numbers."
@@ -40185,6 +40200,10 @@ msgstr "This page is in your own browser: proceed there if you trust it."
 #: src/routes/plugin-page.tsx
 msgid "This page is not available"
 msgstr "This page is not available"
+
+#: src/lib/open-link.ts
+msgid "This page is on {name}'s computer. Open it from a conversation."
+msgstr "This page is on {name}'s computer. Open it from a conversation."
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This permanently deletes this deployment’s databases, environment cache, logs and captured evidence. Separately downloaded models are retained."

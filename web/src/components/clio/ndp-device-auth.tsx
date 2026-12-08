@@ -3,7 +3,7 @@ import { useMutation } from '@tanstack/react-query';
 import type { ClioRepository } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
@@ -64,7 +64,7 @@ export function NDPDeviceAuth({
     },
   });
   const start = useMutation({
-    mutationFn: async (page: ReturnType<typeof prepareExternalUrl>) => {
+    mutationFn: async (page: PreparedLink) => {
       const own = ++generation.current;
       poll.clearError();
       try {
@@ -110,7 +110,7 @@ export function NDPDeviceAuth({
           <Button
             variant="outline"
             disabled={start.isPending}
-            onClick={() => start.mutate(prepareExternalUrl())}
+            onClick={() => start.mutate(prepareLink())}
           >
             {start.isPending ? t`Opening NDP…` : t`Sign in to NDP`}
           </Button>

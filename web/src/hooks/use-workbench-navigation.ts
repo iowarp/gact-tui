@@ -29,7 +29,7 @@ import {
   type OpenFileInBrowserDetail,
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
-import { openFileInSharedBrowser, openUrlInSharedBrowser } from '@/lib/shared-browser-open';
+import { openFileInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,
   requestRevealKey,
@@ -183,7 +183,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
 
   useEffect(() => {
     const show = (event: Event) => {
-      const { pageId, sessionId, label } = (event as CustomEvent<OpenBrowserPageDetail>).detail;
+      const { pageId, sessionId, label, view } = (event as CustomEvent<OpenBrowserPageDetail>)
+        .detail;
+      // A window over the conversation (Settings) shows it in its own Browser view.
+      if (view) return;
       // The person went back to the dialog that asked for this page while it
       // was opening: it takes its tab without opening the canvas over them.
       revealWorkbench(
@@ -200,6 +203,7 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useEffect(() => {
     const show = (event: Event) => {
       const opening = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
+      if (opening.view) return;
       // A dialog's page that failed: the dialog says why, and the workbench
       // withdraws the tab that said it was opening.
       if (opening.status === 'failed' && dialogsOwnPageOpens()) return;
@@ -324,25 +328,15 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     [location.pathname, requestStore, searchRequest, settings.endpoint],
   );
 
-  const repository = useRepository();
-  const openWebPage = useCallback(
-    (url: string, sessionId: string) => {
-      // Its tab shows the open and any failure.
-      openUrlInSharedBrowser(repository, sessionId, url).catch(() => {});
-    },
-    [repository],
-  );
-
   const conversationNavigation = useMemo(
     () => ({
-      onOpenWebPage: openWebPage,
       onOpenArtifact: openArtifact,
       onOpenFile: openWorkspaceFile,
       onOpenFileReference: openWorkspaceFile,
       onOpenFolder: openWorkspaceFolder,
       onOpenResource: openWorkspaceResource,
     }),
-    [openArtifact, openWebPage, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
+    [openArtifact, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
   );
 
   return {

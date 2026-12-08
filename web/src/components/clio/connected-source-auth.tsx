@@ -177,6 +177,9 @@ function BrowserStorageAuth({
           {t`Your sign-in is saved on this ${ph({ agent: vocab.agent })} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation.`}
         </InfoTip>
       </div>
+      {/* Outside CLIO on purpose, unlike other links (`openLink`): the sign-in returns to
+          the person's computer (Desktop) or hands back a code the person pastes, and
+          CLIO's Browser is shared with the conversation, which never sees these codes. */}
       <ProviderLoginButton
         disabled={start.isPending}
         onLogIn={() => start.mutate(inTauri() ? undefined : prepareExternalUrl())}

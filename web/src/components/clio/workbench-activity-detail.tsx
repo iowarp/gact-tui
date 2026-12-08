@@ -12,6 +12,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { Button } from '@/components/ui/button';
+import { ExternalLink } from '@/components/ui/external-link';
 import { useNow } from '@/hooks/use-now';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
@@ -388,14 +389,9 @@ function DetailBody({
                   {
                     label: t`Link`,
                     value: (
-                      <a
-                        className="underline"
-                        href={item.source.value}
-                        rel="noreferrer"
-                        target="_blank"
-                      >
+                      <ExternalLink className="underline" href={item.source.value}>
                         {item.source.value}
-                      </a>
+                      </ExternalLink>
                     ),
                   },
                 ]
