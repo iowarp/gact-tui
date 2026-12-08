@@ -9,18 +9,8 @@ import { renderMarkdown } from '@a2ui/markdown-it';
 import { MarkdownContext } from '@a2ui/react/v0_9';
 import type { A2uiClientAction } from '@a2ui/web_core/v0_9';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { AlertTriangleIcon, Loader2Icon, PlugIcon } from 'lucide-react';
-import {
-  Component,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ErrorInfo,
-  type ReactNode,
-} from 'react';
+import { Loader2Icon, PlugIcon } from 'lucide-react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { A2uiSurface } from '@/lib/a2ui/kernel-catalog';
 import {
@@ -51,6 +41,7 @@ import { StateView } from './primitives/state-view';
 import { vocab } from '@/lib/brand-vocabulary';
 import { ClioStatus, type ClioStatusValue } from './status';
 import { TechnicalDetails } from './technical-details';
+import { SurfaceBoundary, SurfaceFailure } from './a2ui-surface-failure';
 import { a2uiSurfaceDomId, a2uiSurfaceKind } from './a2ui-presentation';
 import { A2uiRegionCaptureProvider } from './a2ui-region-capture';
 import { SurfaceAttentionProvider } from '@/lib/a2ui/attention-selection';
@@ -59,59 +50,6 @@ import { useA2uiVisualViewer } from './a2ui-visual-viewer';
 import { useQuestionAnswer } from './question-answer-context';
 import { questionTabPath, SurfaceQuestionTabs } from '@/lib/a2ui/question-navigation';
 import { t, ph } from '@lingui/core/macro';
-
-function SurfaceFailure({ detail, message }: { detail?: string; message: string }) {
-  return (
-    <section
-      aria-label={t`Interactive agent surface unavailable`}
-      className="overflow-hidden rounded-xl border border-destructive/40 bg-destructive/5"
-    >
-      <div className="flex items-center gap-2 border-b border-destructive/30 px-4 py-2 text-xs">
-        <AlertTriangleIcon aria-hidden="true" className="size-3.5 text-destructive" />
-        <span className="font-medium">{t`Interactive surface unavailable`}</span>
-        <ClioStatus className="ml-auto" label={t`Failed safely`} value="failed" />
-      </div>
-      <p className="px-4 py-3 text-xs text-muted-foreground">
-        {t`${message} The conversation remains available, and no action was taken by this view.`}
-      </p>
-      <TechnicalDetails
-        className="border-t border-destructive/20 px-4 py-2 text-xs text-muted-foreground"
-        title={t`Validation detail`}
-      >
-        <p className="mt-2 font-mono">{detail ?? message}</p>
-      </TechnicalDetails>
-    </section>
-  );
-}
-
-interface SurfaceBoundaryProps {
-  children: ReactNode;
-}
-
-interface SurfaceBoundaryState {
-  error?: Error;
-}
-
-class SurfaceBoundary extends Component<SurfaceBoundaryProps, SurfaceBoundaryState> {
-  public state: SurfaceBoundaryState = {};
-
-  public static getDerivedStateFromError(error: Error): SurfaceBoundaryState {
-    return { error };
-  }
-
-  public componentDidCatch(_error: Error, _info: ErrorInfo): void {
-    // The fallback is intentional containment; transport and validation tests
-    // retain the detailed failure without taking down the workspace route.
-  }
-
-  public render(): ReactNode {
-    return this.state.error ? (
-      <SurfaceFailure message={this.state.error.message} />
-    ) : (
-      this.props.children
-    );
-  }
-}
 
 /** Every declared surface state keeps its own honest status; none defaults to success. */
 function surfaceStatusValue(state: DomainSurface['state']): ClioStatusValue {

@@ -56,11 +56,10 @@ import {
 import {
   htmlBrowserTarget,
   OPEN_FILE_IN_BROWSER_EVENT,
-  OPENING_BROWSER_PAGE_EVENT,
   type OpenFileInBrowserDetail,
-  type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
-import { dialogsOwnPageOpens } from './dialog-aside-store';
+import { useWorkbenchListOverlay } from './use-workbench-list-overlay';
+import { useWithdrawFailedPageTab } from './use-withdraw-failed-page-tab';
 import { useWorkbenchRequest, type WorkbenchRequestSource } from '@/lib/workbench-request-store';
 import { useWorkbenchTabVisibility } from './use-workbench-tab-visibility';
 import { scienceLogTab } from './science-log-tab-state';
@@ -138,10 +137,6 @@ export interface ClioWorkbenchHandle {
   open: (request: ClioWorkbenchOpenRequest) => void;
 }
 
-// A tab's own list (a study tree) sits beside it down to the spec's laptop
-// width (a 40% panel at 1280 keeps ~280px for the tab after the strip and the
-// 36% list); narrower, it is a sheet over the tab body.
-const LIST_OVERLAY_BELOW = 440;
 // A pick in a list tab shows the item in that tab; these kinds draw a frame bar,
 // whose Back returns to the list. Anything else opens a tab of its own.
 const REPLACING_KINDS = new Set<WorkbenchTab['kind']>([
@@ -220,8 +215,6 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       latestTabs.current = { active: activeTab, tabs: orderedTabs };
     }, [activeTab, orderedTabs]);
     const [listDirectory, setListDirectory] = useState<string>();
-    // Unknown until the panel is first measured.
-    const [narrow, setNarrow] = useState<boolean>();
     const {
       maximized,
       setMaximized,
@@ -242,21 +235,9 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       asideRef,
       maximized && maximizeScope === 'section',
     );
+    const narrow = useWorkbenchListOverlay(asideRef, maximized);
     const activeTabRef = useRef<HTMLDivElement>(null);
     const tabStripRef = useRef<HTMLDivElement>(null);
-
-    useEffect(() => {
-      const aside = asideRef.current;
-      if (!aside) return;
-      const update = () => {
-        // A hidden panel measures 0: keep the last known width class.
-        if (aside.clientWidth > 0) setNarrow(aside.clientWidth < LIST_OVERLAY_BELOW);
-      };
-      update();
-      const observer = new ResizeObserver(update);
-      observer.observe(aside);
-      return () => observer.disconnect();
-    }, [maximized]);
 
     const canvasVisible = useWorkspaceCanvasVisibility();
     const canvasControl = useWorkspaceCanvasControl();
@@ -316,36 +297,12 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       canvasControl?.hide?.();
     };
     const closeTabOrCanvas = (tabId: string) => closeTabsOrCanvas([tabId]);
-    // A dialog's page that failed to open: the dialog comes back and says why,
-    // so the tab that said it was opening goes rather than repeating it.
-    const withdrawOpeningRef = useRef(closeTabOrCanvas);
-    const canvasVisibleRef = useRef(canvasVisible);
-    const hideCanvasRef = useRef(canvasControl?.hide);
-    useLayoutEffect(() => {
-      withdrawOpeningRef.current = closeTabOrCanvas;
-      canvasVisibleRef.current = canvasVisible;
-      hideCanvasRef.current = canvasControl?.hide;
+    useWithdrawFailedPageTab({
+      tabs: latestTabs,
+      closeTab: closeTabOrCanvas,
+      canvasVisible,
+      hideCanvas: canvasControl?.hide,
     });
-    useEffect(() => {
-      // Whether the canvas was already showing when a dialog's page began
-      // opening; one that opened only for it closes again if the page fails.
-      let shownBeforeOpening = true;
-      const withdraw = (event: Event) => {
-        const detail = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
-        if (!dialogsOwnPageOpens()) return;
-        if (detail.status === 'opening') {
-          shownBeforeOpening = canvasVisibleRef.current;
-          return;
-        }
-        if (detail.status !== 'failed') return;
-        const id = browserOpeningTabId(detail.sessionId);
-        if (latestTabs.current.tabs.some((tab) => tab.id === id)) withdrawOpeningRef.current(id);
-        if (!shownBeforeOpening) hideCanvasRef.current?.();
-        shownBeforeOpening = true;
-      };
-      window.addEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
-      return () => window.removeEventListener(OPENING_BROWSER_PAGE_EVENT, withdraw);
-    }, []);
     useMcpAppTabSync(orderedTabs, closeTabsOrCanvas, canvasControl?.hide);
     usePublishWorkbenchAppTabs(orderedTabs, activeTab);
 

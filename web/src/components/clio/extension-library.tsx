@@ -1,8 +1,7 @@
-import type { McpServerDefinition, PluginEntry, SavedMcpService } from '@clio/core/v3';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import type { PluginEntry, SavedMcpService } from '@clio/core/v3';
+import { useQuery } from '@tanstack/react-query';
 import { BoxIcon, CopyIcon, GlobeIcon, KeyRoundIcon, PlugIcon, SparklesIcon } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
-import { toast } from 'sonner';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
   useConnectorChanges,
@@ -63,7 +62,7 @@ import { SettingsGroupLabel } from './settings-row';
 import { MarketplaceDetailPane } from './settings-plugins';
 import { RowConfirm } from './primitives/row-confirm';
 import { RemoveSavedMcpDialog } from './settings-saved-mcp';
-import { downloadBytes } from './surface-export';
+import { useExtensionLibraryActions } from './use-extension-library-actions';
 import { ph, t } from '@lingui/core/macro';
 
 /** Each type's empty state, written whole (not composed from the type's label). */
@@ -100,7 +99,6 @@ function ExtensionLibraryContents({
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
-  const client = useQueryClient();
   const catalog = usePluginCatalog();
   const marketplaces = usePluginMarketplaces();
   const supported = useExtensionsSupported();
@@ -109,6 +107,7 @@ function ExtensionLibraryContents({
   const connectorList = useConnectors(supported !== false);
   const invalidateConnectors = useInvalidateConnectors();
   const manager = useMarketplaceManager();
+  const { exporting, exportMarketplace, invalidate, reconnect } = useExtensionLibraryActions();
   const servers = useQuery({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, initialWorkspaceId || 'global'),
     queryFn: ({ signal }) => repository.mcpServers(initialWorkspaceId || undefined, signal),
@@ -131,7 +130,6 @@ function ExtensionLibraryContents({
   );
   const [backup, setBackup] = useState(false);
   const [localDetails, setLocalDetails] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [paneRoot, paneHeight] = useWindowContentHeight();
 
   const plugins = catalog.data?.plugins ?? [];
@@ -174,47 +172,6 @@ function ExtensionLibraryContents({
     !hasLocalItems;
   const loadError = catalog.error ?? marketplaces.error;
   const loading = supported !== false && (catalog.isPending || marketplaces.isPending);
-
-  const invalidate = () =>
-    Promise.all(
-      (
-        [
-          'connectors',
-          'plugins',
-          'plugin-marketplaces',
-          'agents',
-          'agent-resolution',
-          'session-agent',
-          'mcp-configurations',
-          'mcp-servers',
-          'tools',
-        ] as const
-      ).map((key) => client.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) })),
-    );
-  const reconnect = useMutation({
-    mutationFn: (server: McpServerDefinition) => repository.reconnectMcpServer(server.id),
-    onSuccess: async (_value, server) => {
-      await client.invalidateQueries({ queryKey: queryKeys.key('mcp-servers', settings.endpoint) });
-      toast.success(t`Reconnected ${ph({ name: server.name })}`);
-    },
-    onError: (error: Error) => toast.error(t`Reconnect failed`, { description: error.message }),
-  });
-  const exportMarketplace = async () => {
-    setExporting(true);
-    try {
-      downloadBytes(
-        await repository.exportLocalMarketplace(),
-        'application/zip',
-        'private-local-marketplace.zip',
-      );
-    } catch (error) {
-      toast.error(t`Could not export marketplace`, {
-        description: error instanceof Error ? error.message : t`Try again`,
-      });
-    } finally {
-      setExporting(false);
-    }
-  };
 
   const { curated, registry, registryItems } = useDiscoverItems({
     enabled: view === 'discover' && (type === 'all' || type === 'mcp') && registrySearch === term,
