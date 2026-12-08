@@ -1,4 +1,4 @@
-import type { TransportFrame } from '@clio/core/v3';
+import { decodeEventEnvelope, type TransportFrame } from '@clio/core/v3';
 
 export type WorkbenchRevealPayload =
   | {
@@ -111,9 +111,20 @@ export function subscribeWorkbenchReveal(listener: Listener): () => void {
 /** Dispatch a `workbench.reveal` transport frame to active listeners. */
 export function dispatchWorkbenchRevealFrame(frame: TransportFrame, sessionId: string): void {
   if (frame.eventName !== 'workbench.reveal') return;
-  const payload = parseWorkbenchRevealPayload(frame.payload);
+  let rawPayload: unknown;
+  let envelopeSession: string | undefined;
+  try {
+    const envelope = decodeEventEnvelope(frame.data);
+    rawPayload = envelope.payload;
+    envelopeSession = optionalString(envelope.scope.session_id);
+  } catch {
+    const dataRecord = asRecord(frame.data);
+    rawPayload = dataRecord && 'payload' in dataRecord ? dataRecord.payload : frame.data;
+    envelopeSession = optionalString(dataRecord?.session_id);
+  }
+  const payload = parseWorkbenchRevealPayload(rawPayload);
   if (!payload) return;
-  const frameSession = optionalString(asRecord(frame.payload)?.session_id);
+  const frameSession = envelopeSession ?? optionalString(asRecord(rawPayload)?.session_id);
   if (frameSession && sessionId && frameSession !== sessionId) return;
   for (const listener of listeners) {
     listener(payload);
