@@ -6,6 +6,20 @@ UI aren't tracked.
 
 ## Unreleased
 
+## [0.15.1] - 2026-12-08
+
+### Added
+
+- A picker can show its items as a sortable table with a search box, per-column
+  filters and collapsible groups; a group opens when a search or filter matches
+  inside it. Compute's plugin dialogs pick from it.
+- A text field can wait for a choice: until it is picked, the field and its help
+  line are shaded and inert, as Compute's spending limit is.
+
+### Changed
+
+- The vendored A2UI catalog and generated types follow clio-schemas 0.9.1.
+
 ## [0.15.0] - 2026-12-07
 
 ### Added
@@ -51,6 +65,8 @@ UI aren't tracked.
 - The workbench split's grip stays clear of the canvas, and drags cross App views.
 - The draft keeps the composer's mode, effort and model across a layout remount.
 - A send whose reply could not be read is no longer called refused.
+- Testing a private host in Compute's Add endpoint dialog shows its network ask
+  inside the dialog, so it can be approved and the test finishes.
 
 ### Security
 
