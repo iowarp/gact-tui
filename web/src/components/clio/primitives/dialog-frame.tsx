@@ -378,9 +378,10 @@ export const WindowShell = memo(function WindowShell({
   onOpenChange: (open: boolean) => void;
   title: string;
   /**
-   * The section list on the left. With a `rail` it shows from 880 px and the
-   * rail takes 600-879 px; without one it shows from 600 px. Below 600 px the
-   * `picker` stands in the title's place.
+   * The section list on the left. With a `rail` it shows from 720 px (leaving
+   * ~540 px of content at 800 px) and the rail + header picker share 600–719 px;
+   * without one it shows from 600 px. Below 600 px the `picker` stands in the
+   * title's place.
    */
   navigation?: ReactNode;
   /** The section list folded to scope icons for 600-879 px. */
@@ -441,7 +442,16 @@ export const WindowShell = memo(function WindowShell({
           </DialogTitle>
           {/* The picker keeps its full label; the search beside it gives up the width
               (Settings' query field takes it back by showing a label-less picker). */}
-          {picker ? <div className="flex min-w-0 shrink-0 min-[600px]:hidden">{picker}</div> : null}
+          {picker ? (
+            <div
+              className={cn(
+                'flex min-w-0 shrink-0',
+                rail ? 'min-[720px]:hidden' : 'min-[600px]:hidden',
+              )}
+            >
+              {picker}
+            </div>
+          ) : null}
           <DialogDescription className="sr-only">{title}</DialogDescription>
           {search ? (
             <>
@@ -461,7 +471,7 @@ export const WindowShell = memo(function WindowShell({
               aria-label={t`${title} sections`}
               className={cn(
                 'hidden w-[max(14.25rem,16%)] shrink-0 overflow-y-auto border-r border-border bg-sidebar px-2 pt-2.5 pb-3.5',
-                rail ? 'min-[880px]:block' : 'min-[600px]:block',
+                rail ? 'min-[720px]:block' : 'min-[600px]:block',
               )}
             >
               {navigation}
@@ -470,7 +480,7 @@ export const WindowShell = memo(function WindowShell({
           {rail ? (
             <nav
               aria-label={t`${title} scopes`}
-              className="hidden w-11 shrink-0 flex-col items-center border-r border-border bg-sidebar pt-2.5 min-[600px]:max-[879px]:flex"
+              className="hidden w-11 shrink-0 flex-col items-center border-r border-border bg-sidebar pt-2.5 min-[600px]:max-[719px]:flex"
             >
               {rail}
             </nav>
