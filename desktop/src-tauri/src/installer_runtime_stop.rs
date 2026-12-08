@@ -103,13 +103,14 @@ pub(crate) fn path_is_under_root(candidate: &str, root: &str) -> bool {
     if root.is_empty() {
         return false;
     }
-    let candidate_lower = candidate.to_ascii_lowercase();
-    let root_lower = root.to_ascii_lowercase();
+    // `Path::join` may mix separators (`D:\CLIO/data`), so compare with one.
+    let candidate_lower = candidate.to_ascii_lowercase().replace('/', "\\");
+    let root_lower = root.to_ascii_lowercase().replace('/', "\\");
     if candidate_lower == root_lower {
         return true;
     }
     match candidate_lower.strip_prefix(root_lower.as_str()) {
-        Some(rest) => rest.starts_with('\\') || rest.starts_with('/'),
+        Some(rest) => rest.starts_with('\\'),
         None => false,
     }
 }
