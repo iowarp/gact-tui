@@ -47,8 +47,14 @@ describe('workbench-reveal stream dispatcher', () => {
     const unsubscribe = subscribeWorkbenchReveal(listener);
     try {
       const frame: TransportFrame = {
+        cursor: '1',
         eventName: 'workbench.reveal',
-        payload: { kind: 'browser', page_id: 'p4', session_id: 'sess-1', label: 'Blender' },
+        data: {
+          event_type: 'workbench.reveal',
+          session_id: 'sess-1',
+          payload: { kind: 'browser', page_id: 'p4', session_id: 'sess-1', label: 'Blender' },
+        },
+        receivedAt: '2026-12-08T00:00:00Z',
       };
       dispatchWorkbenchRevealFrame(frame, 'sess-1');
       dispatchWorkbenchRevealFrame(frame, 'sess-other');

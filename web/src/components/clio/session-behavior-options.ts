@@ -17,6 +17,8 @@ export type SessionBehaviorPatch = Partial<
 > & {
   /** SPOTTER review's fleet model (`<account>/<model>`); empty uses the conversation's. */
   spotter_model?: string;
+  provider_id?: string;
+  model_id?: string;
 };
 
 export interface SessionBehaviorOption<T extends string> {
