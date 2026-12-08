@@ -8632,6 +8632,10 @@ msgstr "call {number}"
 msgid "Call {number}"
 msgstr "Call {number}"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Call arguments"
+msgstr "Call arguments"
+
 #: src/components/clio/tool-technical-details.tsx
 msgid "Called by"
 msgstr "Called by"
@@ -8639,6 +8643,10 @@ msgstr "Called by"
 #: src/components/clio/science-log-sources.tsx
 msgid "Called in"
 msgstr "Called in"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Called with"
+msgstr "Called with"
 
 #: src/widget-gallery-demos.ts
 msgid "Callout"
@@ -9030,6 +9038,10 @@ msgstr "Capture labelled regions from the viewport and attach the image to a req
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Capture next records"
 msgstr "Capture next records"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Capture page"
+msgstr "Capture page"
 
 #: src/widget-gallery.tsx
 msgid "Capture preview"
@@ -10340,6 +10352,10 @@ msgstr "Click a table row, Shift+click another, then choose Reference this."
 msgid "Click an element to pick it."
 msgstr "Click an element to pick it."
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Click on page"
+msgstr "Click on page"
+
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click the second face. Esc cancels."
 msgstr "Click the second face. Esc cancels."
@@ -10441,6 +10457,10 @@ msgstr "Close {name}"
 #: src/components/clio/cad-tool-panel.tsx
 msgid "Close {title}"
 msgstr "Close {title}"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Close browser page"
+msgstr "Close browser page"
 
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Close capture"
@@ -17704,6 +17724,7 @@ msgid "Go"
 msgstr "Go"
 
 #: src/components/clio/reply-failure-recovery.tsx
+#: src/components/clio/tool-operation-contract.ts
 msgid "Go back"
 msgstr "Go back"
 
@@ -17718,6 +17739,10 @@ msgstr "Go back to the last reply that worked"
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back to the last reply that worked?"
 msgstr "Go back to the last reply that worked?"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Go forward"
+msgstr "Go forward"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
@@ -19155,6 +19180,10 @@ msgstr "Inspect execution environment"
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect more model calls"
 msgstr "Inspect more model calls"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Inspect page"
+msgstr "Inspect page"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Inspect reasoning"
@@ -24243,6 +24272,7 @@ msgstr "No other workspace is available."
 msgid "No outcome"
 msgstr "No outcome"
 
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "No output"
 msgstr "No output"
@@ -26031,6 +26061,10 @@ msgstr "Open attached file {label}"
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Open attached folder {label}"
 msgstr "Open attached folder {label}"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Open browser page"
+msgstr "Open browser page"
 
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Open captured response"
@@ -28039,6 +28073,10 @@ msgstr "Press / to filter"
 #: src/lib/onboarding/tour-script.ts
 msgid "Press Enter or the send button."
 msgstr "Press Enter or the send button."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Press key on page"
+msgstr "Press key on page"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -30152,6 +30190,10 @@ msgstr "Reload models"
 msgid "Reload models, updating the provider client first if needed"
 msgstr "Reload models, updating the provider client first if needed"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Reload page"
+msgstr "Reload page"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Reload sources"
 msgstr "Reload sources"
@@ -32061,6 +32103,10 @@ msgstr "Run limit: Unlimited"
 msgid "Run script"
 msgstr "Run script"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run script on page"
+msgstr "Run script on page"
+
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
 msgstr "Run this conversation on"
@@ -33044,6 +33090,10 @@ msgstr "Scroll daily forecast"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Scroll hourly forecast"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Scroll page"
+msgstr "Scroll page"
 
 #: src/components/ai-elements/code-block.tsx
 msgid "Scrollable code"
@@ -41481,6 +41531,10 @@ msgstr "Type an address first"
 msgid "Type an OpenSSH alias or address…"
 msgstr "Type an OpenSSH alias or address…"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Type on page"
+msgstr "Type on page"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Type or paste a folder path"
 msgstr "Type or paste a folder path"
@@ -43213,6 +43267,10 @@ msgstr "Wait for records (seconds)"
 msgid "Wait for tasks"
 msgstr "Wait for tasks"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Wait on page"
+msgstr "Wait on page"
+
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -43280,6 +43338,10 @@ msgstr "Waiting for nodes"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Waiting for output"
 msgstr "Waiting for output"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Waiting for output…"
+msgstr "Waiting for output…"
 
 #: src/components/clio/work-kind-status.tsx
 msgid "Waiting for permission"

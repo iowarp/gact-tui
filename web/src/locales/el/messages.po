@@ -8633,6 +8633,10 @@ msgstr "κλήση {number}"
 msgid "Call {number}"
 msgstr "Κλήση {number}"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Call arguments"
+msgstr "Ορίσματα κλήσης"
+
 #: src/components/clio/tool-technical-details.tsx
 msgid "Called by"
 msgstr "Κλήθηκε από"
@@ -8640,6 +8644,10 @@ msgstr "Κλήθηκε από"
 #: src/components/clio/science-log-sources.tsx
 msgid "Called in"
 msgstr "Κλήθηκε σε"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Called with"
+msgstr "Κλήθηκε με"
 
 #: src/widget-gallery-demos.ts
 msgid "Callout"
@@ -9031,6 +9039,10 @@ msgstr "Αποτυπώστε επισημασμένες περιοχές από 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Capture next records"
 msgstr "Καταγραφή των επόμενων εγγραφών"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Capture page"
+msgstr "Λήψη σελίδας"
 
 #: src/widget-gallery.tsx
 msgid "Capture preview"
@@ -10341,6 +10353,10 @@ msgstr "Κάντε κλικ σε μια γραμμή του πίνακα, Shift+
 msgid "Click an element to pick it."
 msgstr "Κάντε κλικ σε ένα στοιχείο για να το επιλέξετε."
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Click on page"
+msgstr "Κλικ στη σελίδα"
+
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click the second face. Esc cancels."
 msgstr "Κάντε κλικ στη δεύτερη έδρα. Το Esc ακυρώνει."
@@ -10442,6 +10458,10 @@ msgstr "Κλείσιμο {name}"
 #: src/components/clio/cad-tool-panel.tsx
 msgid "Close {title}"
 msgstr "Κλείσιμο {title}"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Close browser page"
+msgstr "Κλείσιμο σελίδας περιηγητή"
 
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Close capture"
@@ -17705,6 +17725,7 @@ msgid "Go"
 msgstr "Μετάβαση"
 
 #: src/components/clio/reply-failure-recovery.tsx
+#: src/components/clio/tool-operation-contract.ts
 msgid "Go back"
 msgstr "Πίσω"
 
@@ -17719,6 +17740,10 @@ msgstr "Επιστροφή στην τελευταία απάντηση που �
 #: src/components/clio/reply-failure-recovery.tsx
 msgid "Go back to the last reply that worked?"
 msgstr "Επιστροφή στην τελευταία απάντηση που λειτούργησε;"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Go forward"
+msgstr "Μπροστά"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Go to"
@@ -19156,6 +19181,10 @@ msgstr "Εξέταση περιβάλλοντος εκτέλεσης"
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect more model calls"
 msgstr "Επιθεώρηση περισσότερων κλήσεων μοντέλου"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Inspect page"
+msgstr "Επιθεώρηση σελίδας"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Inspect reasoning"
@@ -24244,6 +24273,7 @@ msgstr "Δεν υπάρχει άλλος διαθέσιμος χώρος εργ�
 msgid "No outcome"
 msgstr "Χωρίς έκβαση"
 
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "No output"
 msgstr "Καμία έξοδος"
@@ -26032,6 +26062,10 @@ msgstr "Άνοιγμα συνημμένου αρχείου {label}"
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Open attached folder {label}"
 msgstr "Άνοιγμα συνημμένου φακέλου {label}"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Open browser page"
+msgstr "Άνοιγμα σελίδας περιηγητή"
 
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Open captured response"
@@ -28040,6 +28074,10 @@ msgstr "Πατήστε / για φιλτράρισμα"
 #: src/lib/onboarding/tour-script.ts
 msgid "Press Enter or the send button."
 msgstr "Πατήστε Enter ή το κουμπί αποστολής."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Press key on page"
+msgstr "Πάτημα πλήκτρου στη σελίδα"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -30153,6 +30191,10 @@ msgstr "Επαναφόρτωση μοντέλων"
 msgid "Reload models, updating the provider client first if needed"
 msgstr "Επαναφόρτωση μοντέλων, με προηγούμενη ενημέρωση του πελάτη του παρόχου αν χρειάζεται"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Reload page"
+msgstr "Επαναφόρτωση σελίδας"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Reload sources"
 msgstr "Επαναφόρτωση πηγών"
@@ -32062,6 +32104,10 @@ msgstr "Όριο εκτελέσεων: Απεριόριστο"
 msgid "Run script"
 msgstr "Εκτέλεση script"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run script on page"
+msgstr "Εκτέλεση σεναρίου στη σελίδα"
+
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
 msgstr "Εκτέλεση της συνομιλίας στο"
@@ -33045,6 +33091,10 @@ msgstr "Κύλιση ημερήσιας πρόγνωσης"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Κύλιση ωριαίας πρόγνωσης"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Scroll page"
+msgstr "Κύλιση σελίδας"
 
 #: src/components/ai-elements/code-block.tsx
 msgid "Scrollable code"
@@ -41482,6 +41532,10 @@ msgstr "Πληκτρολογήστε πρώτα μια διεύθυνση"
 msgid "Type an OpenSSH alias or address…"
 msgstr "Πληκτρολογήστε ψευδώνυμο ή διεύθυνση OpenSSH…"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Type on page"
+msgstr "Πληκτρολόγηση στη σελίδα"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Type or paste a folder path"
 msgstr "Πληκτρολογήστε ή επικολλήστε τη διαδρομή ενός φακέλου"
@@ -43214,6 +43268,10 @@ msgstr "Αναμονή για εγγραφές (δευτερόλεπτα)"
 msgid "Wait for tasks"
 msgstr "Αναμονή για εργασίες"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Wait on page"
+msgstr "Αναμονή στη σελίδα"
+
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -43281,6 +43339,10 @@ msgstr "Αναμονή για κόμβους"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Waiting for output"
 msgstr "Αναμονή για έξοδο"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Waiting for output…"
+msgstr "Αναμονή για αποτέλεσμα…"
 
 #: src/components/clio/work-kind-status.tsx
 msgid "Waiting for permission"

@@ -28,11 +28,11 @@ function statusWords(task: OperationTask): string | undefined {
     : undefined;
 }
 
-/** One operation-wide readable preview, without an inner scroll viewport. */
+/** One operation-wide readable preview: a few lines with Show more opening a full-text popup. */
 function Answer({ value, markdown = false }: { value: unknown; markdown?: boolean }) {
   if (typeof value !== 'string') return <ToolOperationValue value={value} />;
   return (
-    <BoundedResult lines={8} title={t`Result`} inlineExpansion>
+    <BoundedResult lines={5} title={t`Result`} separateViewer>
       {markdown ? (
         <ContentMarkdown className="text-sm leading-6">{value}</ContentMarkdown>
       ) : (
