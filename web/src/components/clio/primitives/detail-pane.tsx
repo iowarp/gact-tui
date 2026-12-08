@@ -7,8 +7,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
-import { ArrowLeftIcon } from 'lucide-react';
-import { CloseIcon } from '@/lib/icon-vocabulary';
+import { ArrowLeftIcon, PanelRightCloseIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { IconButton } from './icon-button';
 import { t } from '@lingui/core/macro';
@@ -17,11 +16,11 @@ export interface DetailPaneProps {
   /** Glyph before the title, as in a dialog's title row. */
   icon?: ReactNode;
   title: string;
-  /** Icon buttons in the title row, before ×. */
+  /** Icon buttons in the title row, before the collapse-pane control. */
   actions?: ReactNode;
   /** A segmented control or text tabs under the title row. */
   tabs?: ReactNode;
-  /** × and Esc (with focus in the pane) call this. */
+  /** Close-pane control and Esc (with focus in the pane) call this. */
   onClose: () => void;
   children: ReactNode;
   className?: string;
@@ -87,7 +86,7 @@ export const DetailPane = memo(function DetailPane({
     >
       {/* `--detail-gutter` matches the page's when the pane replaces its list, so they line up. */}
       <div className="flex h-12 shrink-0 items-center gap-2.5 pr-[calc(var(--detail-gutter,1rem)*0.625)] pl-[var(--detail-gutter,1rem)]">
-        {/* Replacing the list, the pane offers the way back to it as well as ×. */}
+        {/* Replacing the list on narrow screens, the pane offers Back to the list instead of a collapse button. */}
         <IconButton
           className="-ms-1.5 hidden @max-[40rem]/list-detail:inline-flex"
           icon={<ArrowLeftIcon />}
@@ -107,7 +106,12 @@ export const DetailPane = memo(function DetailPane({
           {title}
         </h2>
         {actions}
-        <IconButton icon={<CloseIcon />} label={t`Close`} onClick={onClose} />
+        <IconButton
+          className="@max-[40rem]/list-detail:hidden"
+          icon={<PanelRightCloseIcon />}
+          label={t`Close details`}
+          onClick={onClose}
+        />
       </div>
       {tabs ? (
         <div className="flex min-w-0 shrink-0 px-[var(--detail-gutter,1rem)] pb-2">{tabs}</div>

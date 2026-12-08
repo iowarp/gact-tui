@@ -13,7 +13,7 @@ import { ReviewMarker } from './memory-source';
 import { MemoryErrorLine } from './memory-error-line';
 import { memoryErrorText } from './memory-document-helpers';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
 import { Tag, type TagTone } from './primitives/tag';
 import { t, ph, plural } from '@lingui/core/macro';
@@ -172,21 +172,18 @@ function ProposalRow({
         actions={
           <>
             <IconButton
-              className="relative z-10"
               disabled={busy}
               icon={<CheckIcon />}
               label={t`Accept`}
               onClick={() => accept.mutate(undefined)}
             />
             <IconButton
-              className="relative z-10"
               disabled={busy}
               icon={<EditIcon />}
               label={t`Edit`}
               onClick={() => onExpand(true)}
             />
             <IconButton
-              className="relative z-10"
               disabled={busy}
               icon={<CloseIcon />}
               label={t`Reject`}
@@ -208,15 +205,14 @@ function ProposalRow({
         title={
           <span className="flex min-w-0 items-center gap-2">
             <Tag tone={kind.tone}>{kind.label}</Tag>
-            <button
+            <ItemRowTrigger
               aria-expanded={expanded}
-              className="min-w-0 truncate text-left font-semibold outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
+              className="font-semibold"
               onClick={() => (expanded ? onCollapse() : onExpand(false))}
               title={text}
-              type="button"
             >
               {text}
-            </button>
+            </ItemRowTrigger>
           </span>
         }
       />

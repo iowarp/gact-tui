@@ -15,7 +15,7 @@ import {
 } from './memory-document-helpers';
 import { MemoryErrorLine } from './memory-error-line';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel } from './settings-row';
@@ -42,7 +42,7 @@ function DocumentRow({
   return (
     <ItemRow
       actions={
-        <span className="relative z-10 flex items-center gap-px">
+        <>
           <IconButton icon={<HistoryIcon />} label={t`History`} onClick={onHistory} size="sm" />
           <IconButton
             disabled={exporting}
@@ -52,22 +52,16 @@ function DocumentRow({
             size="sm"
           />
           <IconButton icon={<DeleteIcon />} label={t`Delete`} onClick={onDelete} size="sm" />
-        </span>
+        </>
       }
       actionsWidth={92}
       icon={createElement(memoryCategoryIcon(document.category))}
       meta={factCountLabel(liveFactCount(document))}
       selected={selected}
       title={
-        <button
-          aria-current={selected || undefined}
-          className="max-w-full truncate text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-          onClick={onOpen}
-          title={title}
-          type="button"
-        >
+        <ItemRowTrigger aria-current={selected || undefined} onClick={onOpen} title={title}>
           {title}
-        </button>
+        </ItemRowTrigger>
       }
     />
   );

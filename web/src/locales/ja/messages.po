@@ -5101,6 +5101,7 @@ msgstr "{name}について"
 msgid "About {size} to download."
 msgstr "ダウンロードサイズは約{size}です。"
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -10432,7 +10433,6 @@ msgstr "閉じる"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10474,6 +10474,10 @@ msgstr "キャプチャを閉じる"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "チェック結果を閉じる"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "詳細を閉じる"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"

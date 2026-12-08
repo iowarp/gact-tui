@@ -5101,6 +5101,7 @@ msgstr "Σχετικά με {name}"
 msgid "About {size} to download."
 msgstr "Περίπου {size} για λήψη."
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -10432,7 +10433,6 @@ msgstr "κλείσιμο"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10474,6 +10474,10 @@ msgstr "Κλείσιμο λήψης"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "Κλείσιμο λεπτομερειών"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"

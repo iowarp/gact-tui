@@ -5100,6 +5100,7 @@ msgstr "About {name}"
 msgid "About {size} to download."
 msgstr "About {size} to download."
 
+#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -10431,7 +10432,6 @@ msgstr "close"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/primitives/detail-pane.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -10473,6 +10473,10 @@ msgstr "Close capture"
 #: src/components/clio/plugin-check-report.tsx
 msgid "Close check results"
 msgstr "Close check results"
+
+#: src/components/clio/primitives/detail-pane.tsx
+msgid "Close details"
+msgstr "Close details"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"

@@ -14,9 +14,9 @@ import { t } from '@lingui/core/macro';
 /**
  * Setting row (B): label and ⓘ hint on the left, the control on the right, one
  * 44 px line. Explanation lives behind the ⓘ; `note` is a short visible state
- * under the label ("Following your system, now dark"). Rows take 60% of a
- * wide page (`fullWidth` keeps the whole width, for a wide control such as a
- * path field) and stack their control under the label when narrow.
+ * under the label ("Following your system, now dark"). Rows span the page's
+ * shared content width with a proportional control column, and stack their
+ * control under the label when narrow.
  */
 export function SettingsRow({
   title,
@@ -90,9 +90,11 @@ export function SettingsRow({
             : 'grid',
           wideControl || inlineControl
             ? null
-            : // Two columns from a 20rem row, as the spec's 322 px dialog rows are. In the
-                // Settings window the rows stack before the nav folds to a rail (< 1024 px).
-                'grid-cols-1 @xs:grid-cols-[minmax(min-content,1fr)_minmax(52%,max-content)] max-[1023px]:in-data-window-content:grid-cols-1!',
+            : // Two columns from a 20rem row, as the spec's 322 px dialog rows are. The
+              // control column grows proportionally up to 26rem (wider only when its own
+              // content needs more) so inputs stay crisp on wide windows. In the Settings
+              // window the rows stack before the nav folds to a rail (< 1024 px).
+              'grid-cols-1 @xs:grid-cols-[minmax(min-content,1fr)_minmax(min(52%,26rem),max-content)] max-[1023px]:in-data-window-content:grid-cols-1!',
           dirty &&
             'before:absolute before:top-[1.1875rem] before:-left-3.5 before:size-1.5 before:rounded-full before:bg-primary',
         )}

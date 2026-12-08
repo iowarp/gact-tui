@@ -1,7 +1,7 @@
 import type { AgentDelta, AgentResolution, PluginEntry, ResolvedPlugin } from '@clio/core/v3';
 import { BoxesIcon, EyeIcon, PackageIcon } from 'lucide-react';
 
-import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { useMemo, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import {
@@ -27,7 +27,7 @@ import {
   type PackageItems,
 } from './agent-package-items';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { AgentPackageFilter } from './agent-package-filter';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel } from './settings-row';
@@ -205,10 +205,6 @@ function PackageRow({
     category === 'all'
       ? Object.values(items).some((rows) => rows.length > 0)
       : items[category].length > 0;
-  const click = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('button, a, [role="menuitem"]')) return;
-    if (expandable) onToggle();
-  };
   const key = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' && !open && expandable) onToggle();
     if (event.key === 'ArrowLeft' && open) onToggle();
@@ -232,7 +228,6 @@ function PackageRow({
           ) : null}
         </>
       }
-      className="cursor-default"
       // Open and Remove float over the row's end on hover, so the meta keeps the row.
       floatActions
       data-agent-package={plugin.id}
@@ -255,21 +250,18 @@ function PackageRow({
           <span className="min-w-0 truncate">{meta}</span>
         </span>
       }
-      onClick={click}
       selected={open}
       title={
-        <button
+        <ItemRowTrigger
           aria-controls={open ? contentsId(plugin.id) : undefined}
           aria-expanded={expandable ? open : undefined}
-          className="max-w-full truncate rounded-[4px] text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           disabled={!expandable}
           onClick={onToggle}
           onKeyDown={key}
           title={plugin.description || plugin.id}
-          type="button"
         >
           {name}
-        </button>
+        </ItemRowTrigger>
       }
     />
   );
