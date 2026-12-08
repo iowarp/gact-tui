@@ -105,10 +105,10 @@ describe('ClioPendingInteractions', () => {
       { onResponse },
     );
 
-    await user.dblClick(screen.getByRole('button', { name: 'Allow once' }));
+    await user.dblClick(screen.getByRole('button', { name: 'Approve once' }));
     expect(onResponse).toHaveBeenCalledTimes(1);
     releaseResponse?.();
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Allow once' })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Approve once' })).toBeEnabled());
   });
 
   // The `a2ui` pending-interaction kind's own cases live in

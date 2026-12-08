@@ -7,6 +7,11 @@ const { page } = vi.hoisted(() => ({ page: vi.fn() }));
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({ toolPresentationContent: page }),
 }));
+// Job cards poll the service for task state; paging needs none.
+vi.mock('@/hooks/use-job-snapshots', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/hooks/use-job-snapshots')>()),
+  useToolJobs: () => [],
+}));
 afterEach(cleanup);
 beforeEach(() => {
   page.mockReset();

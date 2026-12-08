@@ -64,6 +64,7 @@ function renderRow(row: Session, seenRevision?: string, attention?: SessionAtten
         workspaceId="ws_ndp"
       />
     </MemoryRouter>,
+    { wrapper: TooltipProvider },
   );
 }
 

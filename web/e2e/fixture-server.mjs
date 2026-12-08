@@ -3362,6 +3362,14 @@ const server = createServer(async (request, response) => {
     sendJson(response, { connectors: [] });
     return;
   }
+  if (request.method === 'GET' && url.pathname === '/v1/plugin-pages') {
+    sendJson(response, { pages: [] });
+    return;
+  }
+  if (request.method === 'GET' && /^\/v1\/sessions\/[^/]+\/plugin-tabs$/u.test(url.pathname)) {
+    sendJson(response, { tabs: [] });
+    return;
+  }
   if (url.pathname === '/v1/plugins/offer-list') {
     if (request.method === 'PUT') {
       const body = await readJson(request);

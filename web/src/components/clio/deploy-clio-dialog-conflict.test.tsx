@@ -9,6 +9,7 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { vocab } from '@/lib/brand-vocabulary';
+import { TooltipProvider } from '@/components/ui/tooltip';
 
 const mocks = vi.hoisted(() => ({
   attachInfrastructureSshTransport: vi.fn(),
@@ -106,7 +107,9 @@ import { DeployClioDialog } from './deploy-clio-dialog';
 function renderDialog(onReady = vi.fn().mockResolvedValue(undefined)) {
   render(
     <QueryClientProvider client={new QueryClient()}>
-      <DeployClioDialog onReady={onReady} />
+      <TooltipProvider>
+        <DeployClioDialog onReady={onReady} />
+      </TooltipProvider>
     </QueryClientProvider>,
   );
   return onReady;

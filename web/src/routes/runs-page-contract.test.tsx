@@ -14,11 +14,13 @@ const repository = vi.hoisted(() => ({
   cancelTasks: vi.fn(),
 }));
 vi.mock('@/hooks/use-repository', () => ({ useRepository: () => repository }));
-vi.mock('@/components/clio/runs-navigation', () => ({ RunsNavigation: () => null }));
+vi.mock('@/hooks/use-connection-indicator-state', () => ({
+  useConnectionIndicatorState: () => 'live',
+}));
 vi.mock('@/providers/connection-provider', () => ({
   useConnectionSettings: () => ({ settings: { endpoint: 'http://localhost:8790' } }),
 }));
-import { RunsPage } from './runs-page';
+import { RunsExplorer } from '@/components/clio/runs-explorer';
 import { sessionReads } from '@/test/session-reads';
 
 const description =
@@ -97,7 +99,7 @@ function show() {
     <QueryClientProvider client={client}>
       <TooltipProvider>
         <MemoryRouter>
-          <RunsPage />
+          <RunsExplorer onSelectedChange={vi.fn()} />
         </MemoryRouter>
       </TooltipProvider>
     </QueryClientProvider>,

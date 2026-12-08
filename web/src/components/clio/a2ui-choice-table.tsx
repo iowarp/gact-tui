@@ -50,56 +50,57 @@ import { ph, t } from '@lingui/core/macro';
 const tone = z.enum(['neutral', 'positive', 'warning', 'negative']);
 const option = z
   .object({
-    value: z.string().min(1),
-    label: z.string().min(1),
-    description: z.string().optional(),
+    value: z.string().min(1).max(128),
+    label: z.string().min(1).max(120),
+    description: z.string().max(500).optional(),
     icon: z.string().optional(),
     tone: tone.optional(),
   })
   .strict();
 const column = z
   .object({
-    id: z.string().min(1),
-    title: z.string().min(1),
-    help: z.string().optional(),
+    id: z.string().min(1).max(128),
+    title: z.string().min(1).max(120),
+    help: z.string().max(500).optional(),
     editable: z.boolean().optional(),
     options: z.array(option).min(1).max(24),
   })
   .strict();
 const extraContext = z.record(z.string(), z.unknown());
+const pickedValues = z.record(z.string(), z.string().max(128));
 const menuItem = z
   .object({
-    id: z.string().min(1),
-    label: z.string().min(1),
+    id: z.string().min(1).max(128),
+    label: z.string().min(1).max(120),
     destructive: z.boolean().optional(),
     action: CommonSchemas.Action,
   })
   .strict();
 const row = z
   .object({
-    id: z.string().min(1),
-    title: z.string().min(1),
-    subtitle: z.string().optional(),
-    caption: z.string().optional(),
+    id: z.string().min(1).max(128),
+    title: z.string().min(1).max(120),
+    subtitle: z.string().max(500).optional(),
+    caption: z.string().max(500).optional(),
     icon: z.string().optional(),
-    values: z.record(z.string(), z.string()),
+    values: pickedValues,
     inherited: z.array(z.string()).optional(),
-    error: z.string().optional(),
+    error: z.string().max(500).optional(),
     context: extraContext.optional(),
     menu: z.array(menuItem).max(8).optional(),
-    options: z.record(z.string(), z.array(z.string().min(1))).optional(),
+    options: z.record(z.string(), z.array(z.string().min(1).max(128)).max(24)).optional(),
   })
   .strict();
 
 const choiceTableSchema = z
   .object({
-    label: z.string().min(1),
+    label: z.string().min(1).max(120),
     columns: z.array(column).min(1).max(6),
     rows: z.union([z.array(row).max(500), CommonSchemas.DataBinding]),
     defaults: z
       .object({
-        title: z.string().min(1),
-        values: z.record(z.string(), z.string()),
+        title: z.string().min(1).max(120),
+        values: pickedValues,
         context: extraContext.optional(),
       })
       .strict()
@@ -107,10 +108,10 @@ const choiceTableSchema = z
     onChoose: CommonSchemas.Action.optional(),
     rowMenu: z.array(menuItem).max(8).optional(),
     add: z
-      .object({ label: z.string().min(1), action: CommonSchemas.Action })
+      .object({ label: z.string().min(1).max(120), action: CommonSchemas.Action })
       .strict()
       .optional(),
-    empty: z.string().optional(),
+    empty: z.string().max(500).optional(),
     accessibility: CommonSchemas.AccessibilityAttributes.optional(),
     weight: z.number().optional(),
   })

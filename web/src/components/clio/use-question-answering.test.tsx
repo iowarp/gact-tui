@@ -24,7 +24,7 @@ const base = {
   delivery: 'start' as const,
 };
 
-function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string) {
+function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string, anchored = !mode) {
   const respond = vi.fn().mockResolvedValue(undefined);
   const send = vi.fn().mockResolvedValue(undefined);
   const hook = renderHook(() =>
@@ -35,9 +35,9 @@ function setup(toolName = 'ask_user', mode?: 'async', taskHandle?: string) {
           payload: { question_id: 'q1', response_mode: mode, task_handle: taskHandle },
         },
       ],
-      tools: mode
-        ? []
-        : [{ id: 'call_1', session_id: 'session_1', name: toolName, state: 'succeeded' }],
+      tools: anchored
+        ? [{ id: 'call_1', session_id: 'session_1', name: toolName, state: 'succeeded' }]
+        : [],
       messages: [],
       sessionId: 'session_1',
       focusComposer: vi.fn(),
@@ -93,7 +93,7 @@ describe('useQuestionAnswering.submit (#1448)', () => {
   });
 
   it('answers the one waiting question even when the service marks it async', async () => {
-    const { result, respond, send } = setup('ask_user', 'async');
+    const { result, respond, send } = setup('ask_user', 'async', undefined, true);
 
     await act(() => result.current.submit({ ...base, text: 'hello' }));
 

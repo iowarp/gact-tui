@@ -1,6 +1,7 @@
 import { ChoicePicker as BasicChoicePicker, createComponentImplementation } from '@a2ui/react/v0_9';
 import { ChoicePickerApi } from '@a2ui/web_core/v0_9/basic_catalog';
 import { useId, useState } from 'react';
+import { z } from 'zod';
 import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
@@ -16,9 +17,20 @@ import { plural, t } from '@lingui/core/macro';
 
 const INLINE_OPTION_LIMIT = 8;
 
+const upstreamOptions = ChoicePickerApi.schema.shape.options;
+// The workspace catalog bounds an option's value as the service does (1–128 characters).
+const choicePickerApi = {
+  ...ChoicePickerApi,
+  schema: ChoicePickerApi.schema.extend({
+    options: z
+      .array(upstreamOptions.element.extend({ value: z.string().min(1).max(128) }))
+      .describe(upstreamOptions.description ?? ''),
+  }),
+};
+
 /** Keep small choice groups familiar; large groups become searchable dropdowns. */
 export const ClioChoicePicker = createComponentImplementation(
-  ChoicePickerApi,
+  choicePickerApi,
   ({ props, context, buildChild }) => {
     const [open, setOpen] = useState(false);
     const popupId = useId();

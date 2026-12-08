@@ -1,4 +1,5 @@
 import { type ClioRepository, type Message as DomainMessage } from '@clio/core/v3';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ConversationDisplayProvider } from '@/providers/conversation-display-provider';
@@ -70,20 +71,23 @@ describe('ClioConversation MCP apps', () => {
     });
     const first = appMessage('message_app_1', 'app_1', '2026-09-14T12:00:00Z');
     const second = appMessage('message_app_2', 'app_2', '2026-09-14T12:01:00Z');
+    const queryClient = new QueryClient();
     const scene = (messages: DomainMessage[]) => (
-      <AppearanceProvider>
-        <ConversationDisplayProvider>
-          <ClioConversation
-            artifacts={{}}
-            mcpAppRepository={repository}
-            messages={messages}
-            subagents={{}}
-            surfaces={{}}
-            tasks={{}}
-            tools={{}}
-          />
-        </ConversationDisplayProvider>
-      </AppearanceProvider>
+      <QueryClientProvider client={queryClient}>
+        <AppearanceProvider>
+          <ConversationDisplayProvider>
+            <ClioConversation
+              artifacts={{}}
+              mcpAppRepository={repository}
+              messages={messages}
+              subagents={{}}
+              surfaces={{}}
+              tasks={{}}
+              tools={{}}
+            />
+          </ConversationDisplayProvider>
+        </AppearanceProvider>
+      </QueryClientProvider>
     );
     const view = render(scene([first]));
 
