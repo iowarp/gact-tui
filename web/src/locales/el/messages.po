@@ -4244,6 +4244,10 @@ msgstr "Εργαλεία {title}"
 msgid "{title}, last lines"
 msgstr "{title}, τελευταίες γραμμές"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "{title}: all"
+msgstr "{title}: όλα"
+
 #: src/components/clio/operation-progress.tsx
 msgid "{title}: in progress"
 msgstr "{title}: σε εξέλιξη"
@@ -22940,6 +22944,7 @@ msgstr "Η πηγή μου"
 msgid "My workspace"
 msgstr "Ο χώρος εργασίας μου"
 
+#: src/components/clio/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -25324,6 +25329,10 @@ msgstr "Τίποτα δεν ταιριάζει με «{search}»."
 msgid "Nothing matches {shown}"
 msgstr "Τίποτα δεν ταιριάζει με {shown}"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "Nothing matches these filters."
+msgstr "Τίποτα δεν ταιριάζει με αυτά τα φίλτρα."
+
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
 msgstr "Τίποτα δεν σας χρειάζεται."
@@ -26609,6 +26618,7 @@ msgstr "Προαιρετικό. Αφήστε το αμετάβλητο για ν
 msgid "Optional. The source keeps its own name without one."
 msgstr "Προαιρετικό. Χωρίς αυτό, η πηγή διατηρεί το δικό της όνομα."
 
+#: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx

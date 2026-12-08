@@ -39,8 +39,9 @@ import { ph, t } from '@lingui/core/macro';
 /*
  * `clio.choice-table.v1`: rows of things a person configures, each with a few
  * choices, drawn the way Settings › Tools draws its tools. An optional
- * defaults row sets what new rows start with; each row's picker cells open a
- * list of explained choices (only those the row offers, when it names them);
+ * defaults row, the table's last line, sets what new rows start with; each
+ * row's picker cells open a list of explained choices (only those the row
+ * offers, when it names them);
  * a row's ⋯ menu holds its actions. Column titles show even with no rows.
  * Narrower than its
  * columns need, every row folds to one summary row whose › opens all its
@@ -500,7 +501,7 @@ function DefaultsRow({
   const editable = columns.filter((column) => column.editable !== false && column.id in values);
   return (
     <div
-      className="relative grid min-h-[2.875rem] items-center gap-x-2.5 border-b border-border py-1.5"
+      className="relative -mt-px grid min-h-[2.875rem] items-center gap-x-2.5 border-t border-border py-1.5"
       data-slot="choice-table-defaults"
       onKeyDown={moveAcrossCells}
       style={{ gridTemplateColumns: template }}
@@ -706,17 +707,6 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
         role="group"
       >
         {addButton && rows.length ? <div className="flex justify-end pb-2">{addButton}</div> : null}
-        {props.defaults ? (
-          <DefaultsRow
-            columns={columns}
-            markRoom={inheritable}
-            onChoose={(columnId, value) => choose('', undefined, columnId, value)}
-            template={template}
-            title={props.defaults.title}
-            values={shown('', props.defaults.values)}
-            wide={wide}
-          />
-        ) : null}
         {wide ? (
           <div
             className="grid min-h-[34px] items-center gap-x-2.5 border-b border-border text-label text-muted-foreground"
@@ -738,6 +728,17 @@ export function ClioChoiceTable({ props, context }: { props: Props; context: Tab
           </div>
         ) : null}
         {body}
+        {props.defaults ? (
+          <DefaultsRow
+            columns={columns}
+            markRoom={inheritable}
+            onChoose={(columnId, value) => choose('', undefined, columnId, value)}
+            template={template}
+            title={props.defaults.title}
+            values={shown('', props.defaults.values)}
+            wide={wide}
+          />
+        ) : null}
       </div>
     </TooltipProvider>
   );

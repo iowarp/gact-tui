@@ -4244,6 +4244,10 @@ msgstr "{title}のツール"
 msgid "{title}, last lines"
 msgstr "{title}、最後の行"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "{title}: all"
+msgstr "{title}: すべて"
+
 #: src/components/clio/operation-progress.tsx
 msgid "{title}: in progress"
 msgstr "{title}: 進行中"
@@ -22940,6 +22944,7 @@ msgstr "マイソース"
 msgid "My workspace"
 msgstr "マイワークスペース"
 
+#: src/components/clio/a2ui-picker.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
@@ -25324,6 +25329,10 @@ msgstr "「{search}」に一致するものはありません。"
 msgid "Nothing matches {shown}"
 msgstr "{shown}と一致するものはありません"
 
+#: src/components/clio/a2ui-picker.tsx
+msgid "Nothing matches these filters."
+msgstr "このフィルターに一致するものはありません。"
+
 #: src/components/clio/attention-center.tsx
 msgid "Nothing needs you."
 msgstr "対応が必要なものはありません。"
@@ -26609,6 +26618,7 @@ msgstr "任意。サービスのデフォルトを使用する場合は変更し
 msgid "Optional. The source keeps its own name without one."
 msgstr "任意。指定しない場合、ソースは元の名前のままです。"
 
+#: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/question-answer-reader.tsx

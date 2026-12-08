@@ -32,7 +32,8 @@ import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import { formatNumber } from '@/lib/locale-format';
 import { ph, plural, t } from '@lingui/core/macro';
 
-export type ClioDataColumn = string | { key: string; label: string };
+/** `size` is a starting width in pixels, for a caller that knows its columns' content. */
+export type ClioDataColumn = string | { key: string; label: string; size?: number };
 export type ClioDataRow = Record<string, unknown>;
 
 /**
@@ -212,13 +213,16 @@ export function ClioDataTable({
             : undefined);
         const sample = rows.find((row) => row[key] !== null && row[key] !== undefined)?.[key];
         const isTime = typeof sample === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:/u.test(sample);
-        const size = isTime
-          ? 220
-          : /(?:^|_)(?:id|year)(?:$|_)/iu.test(key)
-            ? 108
-            : typeof sample === 'number'
-              ? 104
-              : 160;
+        const size =
+          typeof definition !== 'string' && definition.size
+            ? definition.size
+            : isTime
+              ? 220
+              : /(?:^|_)(?:id|year)(?:$|_)/iu.test(key)
+                ? 108
+                : typeof sample === 'number'
+                  ? 104
+                  : 160;
         const filterValue = server?.filters.get(key) ?? inlineFilters?.get(key);
         const filterNode =
           kind === 'text' ? (

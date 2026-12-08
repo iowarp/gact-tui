@@ -6,6 +6,7 @@ import { CheckIcon, ChevronsUpDownIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FieldError } from '@/components/ui/field';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { SegmentedControl } from './primitives/segmented-control';
 import {
   Command,
   CommandInput,
@@ -16,6 +17,8 @@ import {
 import { plural, t } from '@lingui/core/macro';
 
 const INLINE_OPTION_LIMIT = 8;
+// A one-of-few chip choice reads as the app's segmented control, like its other settings.
+const SEGMENTED_OPTION_LIMIT = 4;
 
 const upstreamOptions = ChoicePickerApi.schema.shape.options;
 // The workspace catalog's ChoiceOption: the service bounds a value at 1–128 characters
@@ -53,6 +56,36 @@ export const ClioChoicePicker = createComponentImplementation(
     const fieldError = errors.length ? (
       <FieldError errors={errors.map((message) => ({ message }))} />
     ) : null;
+    const values = Array.isArray(props.value)
+      ? props.value
+      : typeof props.value === 'string'
+        ? [props.value]
+        : [];
+    if (
+      props.displayStyle === 'chips' &&
+      props.variant !== 'multipleSelection' &&
+      options.length >= 2 &&
+      options.length <= SEGMENTED_OPTION_LIMIT
+    ) {
+      return (
+        <div
+          className="min-w-0 space-y-1.5"
+          data-slot="a2ui-choice-field"
+          data-invalid={errors.length ? 'true' : undefined}
+        >
+          {props.label ? <p className="text-sm leading-none font-medium">{props.label}</p> : null}
+          <SegmentedControl
+            label={props.label || t`Options`}
+            radiogroup
+            wrap
+            options={options.map((option) => ({ value: option.value, label: option.label }))}
+            value={values[0] ?? ''}
+            onValueChange={(value) => props.setValue([value])}
+          />
+          {fieldError}
+        </div>
+      );
+    }
     if (options.length <= INLINE_OPTION_LIMIT) {
       // The upstream picker ignores its failed `checks`; mark it and show them here.
       const Original = BasicChoicePicker.render;
@@ -67,11 +100,6 @@ export const ClioChoicePicker = createComponentImplementation(
         </div>
       );
     }
-    const values = Array.isArray(props.value)
-      ? props.value
-      : typeof props.value === 'string'
-        ? [props.value]
-        : [];
     const selected = options.filter((option) => values.includes(option.value));
     const label = props.label;
     const caption =
