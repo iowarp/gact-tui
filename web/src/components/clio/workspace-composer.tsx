@@ -198,12 +198,6 @@ export function WorkspaceComposer({
           pendingInteractions={hold.withCard(pendingInteractions)}
           onCommand={(value) => startingConversation(() => commands.run(value))}
           onRetryModelCatalog={(providerId) => void data.providerCatalog.refreshCatalog(providerId)}
-          onModelChange={(option) => {
-            void mutations.updateSessionBehavior.mutateAsync({
-              provider_id: option.providerId,
-              model_id: option.id,
-            });
-          }}
           onBehaviorChange={async (behavior) => {
             await mutations.updateSessionBehavior.mutateAsync(
               sessionPatchForMessageBehavior(behavior),

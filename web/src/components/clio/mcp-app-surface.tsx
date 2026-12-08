@@ -583,7 +583,7 @@ const McpAppSurfaceInstance = forwardRef<
         <McpAppFrameMenu label={displayName} onReload={props.onReload} />
       </FrameHeader>
       <FramePanel
-        className={cn('relative min-w-0 p-0', fill && 'flex min-h-0 flex-1 flex-col')}
+        className={cn('relative min-w-0 p-0', fill && 'min-h-0 flex-1')}
         style={fill ? undefined : { minHeight: frameHeight }}
       >
         {error ? (
@@ -598,33 +598,31 @@ const McpAppSurfaceInstance = forwardRef<
           <>
             {descriptor.service_refusal ? (
               <p
-                className="relative z-10 shrink-0 border-b bg-background px-3 py-2 text-xs text-muted-foreground"
+                className="relative z-10 border-b bg-background px-3 py-2 text-xs text-muted-foreground"
                 data-mcp-app-service-refusal={descriptor.service_refusal.reason}
                 role="status"
               >
                 {descriptor.service_refusal.message}
               </p>
             ) : null}
-            <div className={cn('relative min-w-0', fill && 'min-h-0 flex-1')}>
-              {/* A view that says it shows nothing explains why in its own page. */}
-              {ready && paint === 'blank' && undrawn === null && stopped === null ? (
-                <McpAppBlankNotice onReload={props.onReload} />
-              ) : null}
-              <iframe
-                className={cn(
-                  'block w-full border-0 bg-background',
-                  fill && 'absolute inset-0 h-full',
-                )}
-                data-mcp-app-iframe={props.appInstanceId}
-                ref={iframeRef}
-                referrerPolicy="origin"
-                sandbox="allow-scripts allow-same-origin"
-                src={descriptor.sandbox_url}
-                style={fill ? undefined : { height: frameHeight }}
-                title={t`${displayName}, interactive view`}
-              />
-              {comments ? <McpAppRegionLayer /> : null}
-            </div>
+            {/* A view that says it shows nothing explains why in its own page. */}
+            {ready && paint === 'blank' && undrawn === null && stopped === null ? (
+              <McpAppBlankNotice onReload={props.onReload} />
+            ) : null}
+            <iframe
+              className={cn(
+                'block w-full border-0 bg-background',
+                fill && 'absolute inset-0 h-full',
+              )}
+              data-mcp-app-iframe={props.appInstanceId}
+              ref={iframeRef}
+              referrerPolicy="origin"
+              sandbox="allow-scripts allow-same-origin"
+              src={descriptor.sandbox_url}
+              style={fill ? undefined : { height: frameHeight }}
+              title={t`${displayName}, interactive view`}
+            />
+            {comments ? <McpAppRegionLayer /> : null}
           </>
         ) : (
           <div
