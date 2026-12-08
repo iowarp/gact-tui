@@ -116,7 +116,7 @@ export function buildRows(
       cancelRequested: Boolean(run.cancellation_requested_at),
       cancellable: run.supported_actions.includes('cancel'),
       taskId: run.handle,
-      label: runName(run),
+      label: runName(run, targetSession),
       state: taskState(run),
       reportedStatus: run.raw_status || run.status,
       statusReason: conciseReason(statusDetail),
@@ -138,14 +138,31 @@ export function buildRows(
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'powershell', 'pwsh', 'cmd', 'shell']);
 
+const GENERIC_CONVERSATION_LABELS = new Set([
+  'new conversation',
+  'conversation',
+  'session',
+  'unnamed task',
+]);
+
 /**
- * A run's name as the person reads it: a shell or built-in tool reported by its
- * id ("bash", "write_file") takes its operation's name; anything else keeps
- * the label its producer gave it.
+ * A run's name as the person reads it: a conversation run uses the conversation's
+ * current title when available; a shell or built-in tool reported by its id
+ * ("bash", "write_file") takes its operation's name; anything else keeps the
+ * label its producer gave it.
  */
-function runName(run: TaskSnapshot): string {
+function runName(run: TaskSnapshot, targetSession?: Session): string {
   const label = run.label.trim();
-  if (!label) return t`Unnamed task`;
+  const sessionTitle = targetSession?.title?.trim();
+  if (
+    run.kind === 'Session' &&
+    sessionTitle &&
+    !GENERIC_CONVERSATION_LABELS.has(sessionTitle.toLowerCase()) &&
+    (!label || GENERIC_CONVERSATION_LABELS.has(label.toLowerCase()))
+  ) {
+    return sessionTitle;
+  }
+  if (!label) return sessionTitle || t`Unnamed task`;
   if (SHELLS.has(label.toLowerCase())) return t`Run command`;
   return TOOL_OPERATIONS[label]?.action ?? TOOL_OPERATIONS[`fs_${label}`]?.action ?? label;
 }

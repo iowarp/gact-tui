@@ -1,0 +1,356 @@
+import { useQuery } from '@tanstack/react-query';
+import { ArrowRightIcon, MessagesSquareIcon, XIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useRepository } from '@/hooks/use-repository';
+import { formatDuration } from '@/lib/format';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { ContentMarkdown } from './content-markdown';
+import type { FlowCommEdge, FlowCommNode } from './flow-communication-model';
+import { ClioStatus } from './status';
+import type { SubagentOpenTarget } from './subagent-card';
+import { ph, plural, t } from '@lingui/core/macro';
+
+export type FlowCommSelection =
+  | { kind: 'node'; id: string }
+  | { kind: 'edge'; id: string }
+  | undefined;
+
+function roleLabel(role: FlowCommNode['role']): string {
+  switch (role) {
+    case 'orchestrator':
+      return t`Orchestrator`;
+    case 'flow':
+      return t`Nested flow`;
+    case 'closing':
+      return t`Synthesis`;
+    default:
+      return t`Agent step`;
+  }
+}
+
+function useSelectedTaskDetail(handle: string | undefined) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  return useQuery({
+    queryKey: queryKeys.key('flow-task-record', settings.endpoint, handle),
+    enabled: Boolean(handle),
+    queryFn: ({ signal }) => repository.agentTask(handle!, signal),
+    staleTime: 15_000,
+    retry: false,
+  });
+}
+
+function formatClock(iso: string | undefined): string | undefined {
+  if (!iso) return undefined;
+  const parsed = Date.parse(iso);
+  if (Number.isNaN(parsed)) return undefined;
+  return new Date(parsed).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+}
+
+export function FlowCommunicationInspector({
+  nodes,
+  edges,
+  selection,
+  onSelect,
+  onOpenHandle,
+}: {
+  nodes: readonly FlowCommNode[];
+  edges: readonly FlowCommEdge[];
+  selection: FlowCommSelection;
+  onSelect: (next: FlowCommSelection) => void;
+  onOpenHandle: (handle: string, target?: SubagentOpenTarget) => void;
+}) {
+  const selectedNode =
+    selection?.kind === 'node' ? nodes.find((n) => n.id === selection.id) : undefined;
+  const selectedEdge =
+    selection?.kind === 'edge' ? edges.find((e) => e.id === selection.id) : undefined;
+  const activeHandle = selectedNode?.handle ?? selectedEdge?.handle;
+  const taskDetail = useSelectedTaskDetail(activeHandle);
+
+  if (selectedNode) {
+    const incoming = edges.filter((e) => e.target === selectedNode.id);
+    const outgoing = edges.filter((e) => e.source === selectedNode.id);
+    const assignment = selectedNode.assignment || undefined;
+    const resultText =
+      selectedNode.result ||
+      taskDetail.data?.answer_excerpt ||
+      taskDetail.data?.error_reason ||
+      undefined;
+    const started = formatClock(selectedNode.startedAt ?? taskDetail.data?.created_at);
+    const settled = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
+
+    return (
+      <aside
+        aria-label={t`Agent details`}
+        className="flex min-h-0 flex-col gap-3 rounded-lg border bg-card/50 p-3 text-xs"
+        data-slot="flow-comm-inspector"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted-foreground">
+              {roleLabel(selectedNode.role)}
+            </p>
+            <h3 className="truncate text-sm font-semibold text-foreground">{selectedNode.label}</h3>
+            {selectedNode.agent && selectedNode.agent !== selectedNode.label ? (
+              <p className="truncate text-xs text-muted-foreground">{selectedNode.agent}</p>
+            ) : null}
+          </div>
+          <Button
+            aria-label={t`Close details`}
+            className="shrink-0 cursor-pointer"
+            onClick={() => onSelect(undefined)}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" className="size-3.5" />
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <ClioStatus label={selectedNode.statusLabel} value={selectedNode.status} />
+          {selectedNode.elapsedMs !== undefined ? (
+            <span className="tabular-nums text-muted-foreground">
+              {formatDuration(selectedNode.elapsedMs, 'compact')}
+            </span>
+          ) : null}
+          {selectedNode.attempts ? (
+            <span className="text-muted-foreground">
+              {plural(selectedNode.attempts, { one: '# attempt', other: '# attempts' })}
+            </span>
+          ) : null}
+        </div>
+
+        {started || settled ? (
+          <dl className="grid grid-cols-2 gap-2 rounded-md border bg-background/60 px-2.5 py-1.5 text-[11px]">
+            {started ? (
+              <div>
+                <dt className="text-muted-foreground">{t`Started`}</dt>
+                <dd className="tabular-nums font-medium">{started}</dd>
+              </div>
+            ) : null}
+            {settled ? (
+              <div>
+                <dt className="text-muted-foreground">{t`Updated`}</dt>
+                <dd className="tabular-nums font-medium">{settled}</dd>
+              </div>
+            ) : null}
+          </dl>
+        ) : null}
+
+        {assignment ? (
+          <section className="grid gap-1">
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Assigned prompt`}</h4>
+            <div className="max-h-40 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+              <ContentMarkdown>{assignment}</ContentMarkdown>
+            </div>
+          </section>
+        ) : null}
+
+        {resultText ? (
+          <section className="grid gap-1">
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
+            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+              <ContentMarkdown>{resultText}</ContentMarkdown>
+            </div>
+          </section>
+        ) : null}
+
+        {incoming.length > 0 || outgoing.length > 0 ? (
+          <section className="grid gap-1.5">
+            <h4 className="text-[11px] font-medium text-muted-foreground">
+              {t`Communication links`}
+            </h4>
+            <div className="grid gap-1">
+              {incoming.map((edge) => (
+                <button
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+                  key={edge.id}
+                  onClick={() => onSelect({ kind: 'edge', id: edge.id })}
+                  type="button"
+                >
+                  <span className="truncate">
+                    {t`From ${ph({ sender: edge.sourceLabel })}`}
+                  </span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{edge.label}</span>
+                </button>
+              ))}
+              {outgoing.map((edge) => (
+                <button
+                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+                  key={edge.id}
+                  onClick={() => onSelect({ kind: 'edge', id: edge.id })}
+                  type="button"
+                >
+                  <span className="truncate">
+                    {t`To ${ph({ recipient: edge.targetLabel })}`}
+                  </span>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">{edge.label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        ) : null}
+
+        {selectedNode.handle ? (
+          <Button
+            className="w-full cursor-pointer justify-start"
+            onClick={() => onOpenHandle(selectedNode.handle!, 'canvas')}
+            size="sm"
+            variant="outline"
+          >
+            <MessagesSquareIcon aria-hidden="true" className="size-3.5" />
+            {t`Open conversation`}
+          </Button>
+        ) : null}
+      </aside>
+    );
+  }
+
+  if (selectedEdge) {
+    const targetNode = nodes.find((n) => n.id === selectedEdge.target);
+    const messageBody = selectedEdge.message || targetNode?.assignment || undefined;
+    const outcomeBody =
+      selectedEdge.result ||
+      taskDetail.data?.answer_excerpt ||
+      taskDetail.data?.error_reason ||
+      undefined;
+    const at = formatClock(selectedEdge.timestamp ?? taskDetail.data?.created_at);
+
+    return (
+      <aside
+        aria-label={t`Communication details`}
+        className="flex min-h-0 flex-col gap-3 rounded-lg border bg-card/50 p-3 text-xs"
+        data-slot="flow-comm-inspector"
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium text-muted-foreground">{selectedEdge.label}</p>
+            <h3 className="flex flex-wrap items-center gap-1 text-sm font-semibold text-foreground">
+              <span className="truncate">{selectedEdge.sourceLabel}</span>
+              <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="truncate">{selectedEdge.targetLabel}</span>
+            </h3>
+          </div>
+          <Button
+            aria-label={t`Close details`}
+            className="shrink-0 cursor-pointer"
+            onClick={() => onSelect(undefined)}
+            size="icon-xs"
+            variant="ghost"
+          >
+            <XIcon aria-hidden="true" className="size-3.5" />
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <ClioStatus label={selectedEdge.statusLabel} value={selectedEdge.status} />
+          {selectedEdge.elapsedMs !== undefined ? (
+            <span className="tabular-nums text-muted-foreground">
+              {formatDuration(selectedEdge.elapsedMs, 'compact')}
+            </span>
+          ) : null}
+          {at ? <span className="tabular-nums text-muted-foreground">{at}</span> : null}
+        </div>
+
+        {messageBody ? (
+          <section className="grid gap-1">
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Message sent`}</h4>
+            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+              <ContentMarkdown>{messageBody}</ContentMarkdown>
+            </div>
+          </section>
+        ) : (
+          <p className="text-muted-foreground">
+            {t`No message payload was recorded on this handoff.`}
+          </p>
+        )}
+
+        {outcomeBody ? (
+          <section className="grid gap-1">
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Returned result`}</h4>
+            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+              <ContentMarkdown>{outcomeBody}</ContentMarkdown>
+            </div>
+          </section>
+        ) : null}
+
+        <div className="flex flex-wrap gap-1.5">
+          <Button
+            className="cursor-pointer"
+            onClick={() => onSelect({ kind: 'node', id: selectedEdge.source })}
+            size="xs"
+            variant="outline"
+          >
+            {t`Inspect sender`}
+          </Button>
+          <Button
+            className="cursor-pointer"
+            onClick={() => onSelect({ kind: 'node', id: selectedEdge.target })}
+            size="xs"
+            variant="outline"
+          >
+            {t`Inspect recipient`}
+          </Button>
+          {selectedEdge.handle ? (
+            <Button
+              className="cursor-pointer"
+              onClick={() => onOpenHandle(selectedEdge.handle!, 'canvas')}
+              size="xs"
+              variant="outline"
+            >
+              <MessagesSquareIcon aria-hidden="true" className="size-3" />
+              {t`Open conversation`}
+            </Button>
+          ) : null}
+        </div>
+      </aside>
+    );
+  }
+
+  return (
+    <aside
+      aria-label={t`Flow communication log`}
+      className="flex min-h-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 text-xs"
+      data-slot="flow-comm-inspector"
+    >
+      <div className="flex items-baseline justify-between gap-2">
+        <h3 className="text-xs font-semibold text-foreground">{t`Delegations and messages`}</h3>
+        <span className="tabular-nums text-[11px] text-muted-foreground">
+          {plural(edges.length, { one: '# exchange', other: '# exchanges' })}
+        </span>
+      </div>
+      <p className="text-[11px] text-muted-foreground">
+        {t`Select any agent node or link in the graph to inspect its prompt, result, and timing.`}
+      </p>
+      {edges.length > 0 ? (
+        <div className="clio-scrollbar grid max-h-64 gap-1 overflow-y-auto pr-0.5">
+          {edges.map((edge) => (
+            <button
+              className="grid cursor-pointer gap-0.5 rounded-md border bg-background/80 px-2.5 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+              key={edge.id}
+              onClick={() => onSelect({ kind: 'edge', id: edge.id })}
+              type="button"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="flex min-w-0 items-center gap-1 font-medium text-foreground">
+                  <span className="truncate">{edge.sourceLabel}</span>
+                  <ArrowRightIcon aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{edge.targetLabel}</span>
+                </span>
+                <span className="shrink-0 text-[11px] text-muted-foreground">{edge.label}</span>
+              </div>
+              {edge.message ? (
+                <p className="line-clamp-1 text-[11px] text-muted-foreground">{edge.message}</p>
+              ) : null}
+            </button>
+          ))}
+        </div>
+      ) : null}
+    </aside>
+  );
+}

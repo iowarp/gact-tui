@@ -1,6 +1,6 @@
 import type { FlowRun, SubagentRun } from '@clio/core/v3';
-import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, WorkflowIcon } from 'lucide-react';
-import { useCallback, useState, type ReactNode } from 'react';
+import { Maximize2Icon, MessagesSquareIcon, Minimize2Icon, NetworkIcon, WorkflowIcon } from 'lucide-react';
+import { lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import {
@@ -45,6 +45,12 @@ import { StateView } from './primitives/state-view';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { t, ph } from '@lingui/core/macro';
+
+const FlowCommunicationView = lazy(() =>
+  import('./flow-communication-graph').then((module) => ({
+    default: module.FlowCommunicationView,
+  })),
+);
 
 /**
  * A flow run drawn from the task layer: the live workflow, council or arena as a
@@ -295,6 +301,7 @@ export function FlowRunDetails({
   args,
   presentation,
   layout,
+  initialView = 'steps',
   framed = false,
   onOpenHandle,
   onFullScreen,
@@ -307,6 +314,8 @@ export function FlowRunDetails({
   sessionId?: string;
   /** A frame bar above already names the run, its facts, Full screen and its conversation. */
   framed?: boolean;
+  /** Which visualization opens first: the step track or the communication graph. */
+  initialView?: 'steps' | 'communication';
   /** The approval questions the run asked, with the answers. */
   questions?: readonly FlowQuestion[];
   handle: string;
@@ -323,6 +332,7 @@ export function FlowRunDetails({
   const { steps, verdict, closing, runElapsed } = presentation;
   const workflow = run.view;
   const wide = layout === 'wide';
+  const [viewMode, setViewMode] = useState<'steps' | 'communication'>(initialView);
   const header = (
     <header className="grid min-w-0 gap-1">
       {/* Full screen names the run and its state in its own title bar. */}
@@ -363,20 +373,64 @@ export function FlowRunDetails({
       ) : null}
     </header>
   );
-  const track = (
-    <FlowTrack
-      className={cn('rounded-md border bg-background/60 p-2', wide && 'p-4 sm:p-6 [&_svg]:mx-auto')}
-      flow={run.flow}
-      fontSize={wide ? 14 : 12}
-      onOpenHandle={onOpenHandle}
-      presentation={presentation}
-      questions={questions}
-      scale={wide ? 1.5 : 1}
-      sessionId={sessionId}
-      usage={run.usage}
-      historyUnavailable={historyUnavailable}
-    />
+  const viewSwitcher = (
+    <div
+      aria-label={t`Flow visualization`}
+      className="flex items-center gap-1"
+      role="group"
+      data-slot="flow-view-switcher"
+    >
+      <Button
+        aria-pressed={viewMode === 'steps'}
+        className="cursor-pointer"
+        onClick={() => setViewMode('steps')}
+        size="xs"
+        variant={viewMode === 'steps' ? 'secondary' : 'ghost'}
+      >
+        <WorkflowIcon aria-hidden="true" className="size-3.5" />
+        {t`Steps`}
+      </Button>
+      <Button
+        aria-pressed={viewMode === 'communication'}
+        className="cursor-pointer"
+        onClick={() => setViewMode('communication')}
+        size="xs"
+        variant={viewMode === 'communication' ? 'secondary' : 'ghost'}
+      >
+        <NetworkIcon aria-hidden="true" className="size-3.5" />
+        {t`Communication`}
+      </Button>
+    </div>
   );
+  const track =
+    viewMode === 'communication' ? (
+      <Suspense
+        fallback={<StateView kind="loading" size="panel" title={t`Loading communication graph`} />}
+      >
+        <FlowCommunicationView
+          handle={handle}
+          label={label}
+          layout={layout}
+          onOpenHandle={onOpenHandle}
+          presentation={presentation}
+          run={run}
+          sessionId={sessionId}
+        />
+      </Suspense>
+    ) : (
+      <FlowTrack
+        className={cn('rounded-md border bg-background/60 p-2', wide && 'p-4 sm:p-6 [&_svg]:mx-auto')}
+        flow={run.flow}
+        fontSize={wide ? 14 : 12}
+        onOpenHandle={onOpenHandle}
+        presentation={presentation}
+        questions={questions}
+        scale={wide ? 1.5 : 1}
+        sessionId={sessionId}
+        usage={run.usage}
+        historyUnavailable={historyUnavailable}
+      />
+    );
   const after = (
     <>
       {!workflow && closing && run.status === 'completed' ? (
@@ -418,6 +472,7 @@ export function FlowRunDetails({
   return (
     <div className="@container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       {header}
+      {viewSwitcher}
       {run.outcome ? (
         <FlowStall
           cancelled={run.status === 'cancelled'}

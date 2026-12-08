@@ -493,7 +493,9 @@ function RunQuestions({ row, live }: { row: RunRow; live: boolean }) {
                   ? t`Answer: ${answer}`
                   : question.status === 'pending'
                     ? t`Asked ${formatDateTime(question.created_at)}`
-                    : t`No answer recorded`}
+                    : question.status === 'answered'
+                      ? t`Answered`
+                      : t`No answer recorded`}
               </p>
               {question.status === 'pending' && answerHref && row.state !== 'waiting_user' ? (
                 <Button

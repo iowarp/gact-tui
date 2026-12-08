@@ -9,13 +9,13 @@ import { t } from '@lingui/core/macro';
 const AGENT_LOOP_FLOW = 'react';
 
 /** The flow a task runs, or undefined for a plain agent task. */
-export function taskFlow(task: AsyncProcess | undefined) {
+export function taskFlow(task: Pick<AsyncProcess, 'flow'> | undefined) {
   const flow = task?.flow;
   return flow && flow.id !== AGENT_LOOP_FLOW ? flow : undefined;
 }
 
 /** Only a recorded run has a flow view to open; otherwise the task opens its conversation. */
-export function hasRecordedFlowRun(task: AsyncProcess | undefined): boolean {
+export function hasRecordedFlowRun(task: Pick<AsyncProcess, 'flow'> | undefined): boolean {
   const status = taskFlow(task)?.status;
   return Boolean(status && status !== 'unknown' && status !== 'not_run');
 }
