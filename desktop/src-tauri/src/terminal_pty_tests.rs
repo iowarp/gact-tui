@@ -76,6 +76,20 @@ impl Drop for ProcessProbe {
     }
 }
 
+/// portable-pty opens ConPTY with `PSEUDOCONSOLE_INHERIT_CURSOR`, so conhost
+/// asks the host for the cursor position (`ESC[6n`) and holds the child until
+/// it is answered. In the app, xterm.js answers; these tests have no terminal
+/// emulator, so they answer up front. Conhost reads the reply from its input
+/// while it waits for it.
+fn answer_inherited_cursor_query(writer: &mut dyn Write) {
+    if cfg!(windows) {
+        writer
+            .write_all(b"\x1b[1;1R")
+            .expect("answer the ConPTY cursor position query");
+        writer.flush().expect("flush the cursor position reply");
+    }
+}
+
 /// A `CommandBuilder` for a child that just sits there until killed, so
 /// resize/shutdown tests have something to reap instead of racing a
 /// fast-exiting process.
@@ -190,6 +204,7 @@ fn pty_open_write_read_roundtrip() {
         mut child,
         ..
     } = spawned;
+    answer_inherited_cursor_query(&mut *writer);
 
     let marker = "CLIO_PTY_ROUNDTRIP_MARKER";
     let (tx, rx) = mpsc::channel::<Vec<u8>>();
@@ -266,7 +281,8 @@ fn registry_shutdown_kills_children_and_their_descendants() {
     let registry = TerminalRegistry::new();
     let cwd = std::env::temp_dir();
 
-    let spawned = spawn_command(&cwd, 80, 24, grandchild_command()).expect("spawn pty");
+    let mut spawned = spawn_command(&cwd, 80, 24, grandchild_command()).expect("spawn pty");
+    answer_inherited_cursor_query(&mut *spawned.writer);
     registry
         .register(
             "shutdown-test".to_string(),
@@ -335,11 +351,12 @@ fn waiter_detects_a_shell_that_exits_on_its_own_within_a_few_seconds() {
     let spawned = spawn_command(&cwd, 80, 24, immediate_exit_command()).expect("spawn pty");
     let SpawnedPty {
         master,
-        writer,
+        mut writer,
         reader,
         child,
     } = spawned;
     drop(reader); // deliberately never read — see doc comment above.
+    answer_inherited_cursor_query(&mut *writer);
 
     let registry = TerminalRegistry::new();
     let handle = registry

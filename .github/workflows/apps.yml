@@ -504,7 +504,16 @@ jobs:
       - name: Start test-owned GACT fixture on the desktop attach port
         run: |
           CLIO_FIXTURE_PORT=17800 node web/e2e/fixture-server.mjs > /tmp/clio-fixture.log 2>&1 &
-          echo $! > /tmp/clio-fixture.pid
+          fixture_pid=$!
+          echo "$fixture_pid" > /tmp/clio-fixture.pid
+          # The desktop attaches only to a server that published its credential
+          # record (supervisor_attach_token.rs); the fixture enforces no token.
+          host_key="$(hostname | cut -d. -f1 | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9_-]+/-/g; s/^-+//; s/-+$//')"
+          record_dir="${XDG_STATE_HOME:-$HOME/.local/state}/clio-agent/core-hosts/${host_key:-localhost}/gact-servers"
+          mkdir -p "$record_dir"
+          chmod 700 "$record_dir"
+          printf '{"schema":1,"port":17800,"pid":%s,"bearer_token":null}\n' "$fixture_pid" > "$record_dir/17800.json"
+          chmod 600 "$record_dir/17800.json"
           for i in {1..60}; do
             if curl -fsS http://127.0.0.1:17800/v1/capabilities >/dev/null; then
               exit 0

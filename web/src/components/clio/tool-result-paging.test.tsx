@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -6,6 +7,9 @@ import { ClioToolInvocation } from './tool-invocation';
 const { page } = vi.hoisted(() => ({ page: vi.fn() }));
 vi.mock('@/hooks/use-repository', () => ({
   useRepository: () => ({ toolPresentationContent: page }),
+}));
+vi.mock('@/providers/connection-provider', () => ({
+  useConnectionSettings: () => ({ settings: { endpoint: 'http://127.0.0.1:8790' } }),
 }));
 // Job cards poll the service for task state; paging needs none.
 vi.mock('@/hooks/use-job-snapshots', async (importOriginal) => ({
@@ -28,32 +32,34 @@ beforeEach(() => {
 
 function view(resultSha256?: string) {
   return render(
-    <ClioToolInvocation
-      tool={{
-        id: 'call',
-        session_id: 'session',
-        name: 'arbitrary',
-        state: 'succeeded',
-        presentation: {
-          summary: '',
-          blocks: [
-            {
-              id: 'body',
-              type: 'text',
-              text: 'first ',
-              content_ref: {
-                session_id: 'session',
-                call_id: 'call',
-                block_id: 'body',
-                cursor: 6,
-                total_chars: 17,
-                result_sha256: resultSha256,
+    <QueryClientProvider client={new QueryClient()}>
+      <ClioToolInvocation
+        tool={{
+          id: 'call',
+          session_id: 'session',
+          name: 'arbitrary',
+          state: 'succeeded',
+          presentation: {
+            summary: '',
+            blocks: [
+              {
+                id: 'body',
+                type: 'text',
+                text: 'first ',
+                content_ref: {
+                  session_id: 'session',
+                  call_id: 'call',
+                  block_id: 'body',
+                  cursor: 6,
+                  total_chars: 17,
+                  result_sha256: resultSha256,
+                },
               },
-            },
-          ],
-        },
-      }}
-    />,
+            ],
+          },
+        }}
+      />
+    </QueryClientProvider>,
   );
 }
 

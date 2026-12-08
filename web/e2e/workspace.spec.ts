@@ -48,7 +48,7 @@ test('renders structured MCP v2 interactions and one live inline App', async ({ 
   await settleConversationAtLatest(page);
   // Activity rows are always visible; the agent's answering states read without opening anything.
   await expect(page.locator('[data-agent-question-state="answering"]')).toContainText(
-    'Agent is reading conversation context',
+    'agent is answering',
   );
   await expect(page.locator('[data-agent-question-state="answered"]')).toContainText(
     'Agent responded',
