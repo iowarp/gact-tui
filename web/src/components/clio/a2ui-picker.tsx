@@ -40,7 +40,11 @@ const pickerItem = z
   .strict();
 
 const pickerColumn = z
-  .object({ id: z.string().min(1), title: z.string().min(1), filter: z.boolean().optional() })
+  .object({
+    id: z.string().regex(/^[A-Za-z0-9_-]{1,32}$/),
+    title: z.string().min(1),
+    filter: z.boolean().optional(),
+  })
   .strict();
 
 const pickerGroup = z

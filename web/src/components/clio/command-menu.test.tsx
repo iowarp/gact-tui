@@ -38,6 +38,9 @@ vi.mock('@/store/live-store', () => ({
     selector({ entities: { artifacts: { [artifact.id]: artifact }, sessions: {} } }),
 }));
 vi.mock('@/tauri/menu-actions', () => ({ useMenuAction: () => undefined }));
+// Opening the palette preloads the assistant without awaiting it; the real module graph
+// could still be loading when this file's environment tears down.
+vi.mock('./search-assistant', () => ({ ClioSearchAssistant: () => null }));
 vi.mock('@/hooks/use-known-connections', () => ({
   useKnownConnections: () => [
     {
