@@ -3364,6 +3364,7 @@ msgstr "{percent} %"
 msgid "{percent} of attention"
 msgstr "アテンションの{percent}"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{percent} of the attention on the conversation"
 msgstr "会話へのアテンションの{percent}"
@@ -3657,6 +3658,7 @@ msgstr "{role}は開始されませんでした: {error}"
 msgid "{role} did not start: no reason was given"
 msgstr "{role}は開始されませんでした: 理由は示されていません"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{role} message {number} preview"
 msgstr "{role}のメッセージ{number}のプレビュー"
@@ -7192,6 +7194,10 @@ msgctxt "request state"
 msgid "approved"
 msgstr "承認済み"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr "承認済み"
+
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
 msgid "Approved"
@@ -7200,10 +7206,6 @@ msgstr "承認済み"
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved {actionText}"
 msgstr "承認: {actionText}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "Approved"
-msgstr "承認済み"
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved a permission request"
@@ -8446,6 +8448,10 @@ msgstr "エージェントのツールカタログを参照するか、このセ
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Browse the marketplace…"
 msgstr "マーケットプレイスを見る…"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Browse transcript landmarks"
+msgstr "会話のランドマークを閲覧"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -19961,6 +19967,7 @@ msgstr "ジャンプホストのエイリアスまたはアドレス"
 msgid "Jump hosts, in connection order"
 msgstr "ジャンプホスト（接続順）"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "Jump to {role} message {number}"
 msgstr "{role}のメッセージ{number}に移動"
@@ -21882,6 +21889,10 @@ msgstr "マーク済み（{count}）"
 #: src/components/clio/message-row-actions.tsx
 msgid "Marked message"
 msgstr "マークしたメッセージ"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Marked messages"
+msgstr "マーク済みメッセージ"
 
 #: src/widget-gallery-demos.ts
 msgid "Marked messages list"
@@ -26196,6 +26207,10 @@ msgstr "オープンナレッジ"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Open link"
 msgstr "リンクを開く"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Open marked messages ({count})"
+msgstr "マーク済みメッセージを開く ({count})"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Open model picker"
@@ -41201,6 +41216,10 @@ msgstr "このサービスが会話履歴をメモリー内で保持している
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"
 msgstr "トランスクリプトは常に含まれます"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Transcript minimap"
+msgstr "会話ミニマップ"
 
 #: src/components/clio/transcript-outline.tsx
 msgid "Transcript outline"

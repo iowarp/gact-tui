@@ -25,24 +25,30 @@ interface ClioTranscriptOutlineProps {
   markedMessageIds?: ReadonlySet<string>;
   markingMessageId?: string;
   onMarkMessage?: (messageId: string, marked: boolean) => Promise<void>;
+  /** Open filtered to marked messages only (used by the bookmark button at the top of the minimap rail). */
+  markedOnly?: boolean;
+  /** Render the trigger inline inside the minimap rail rather than floating at top-left. */
+  inRail?: boolean;
 }
 
-type NavigationProps = Omit<ClioTranscriptOutlineProps, 'attention'> & {
+type NavigationProps = Omit<ClioTranscriptOutlineProps, 'attention' | 'markedOnly' | 'inRail'> & {
   heat: ReadonlyMap<number, AttentionMinimapMark> | undefined;
   previews: ReadonlyMap<string, Preview>;
 };
 
 /**
- * The transcript outline: one small button at the conversation's top left
- * opening a list of every message, filterable to marked ones. The spec has no
- * landmark strip beside the transcript, so this is the transcript's only index;
- * in attention mode it also carries each message's share of the attention.
+ * The transcript outline popover: a button opening a virtualized list of
+ * messages, filterable to marked ones. Used at narrow widths when there is no
+ * left gutter for the minimap rail, and as the Marked bookmark button at the
+ * top of the rail when messages are bookmarked.
  */
 export function ClioTranscriptOutline({
   activeIndex,
   attention,
   messages,
   onJump,
+  markedOnly = false,
+  inRail = false,
   ...marks
 }: ClioTranscriptOutlineProps) {
   const previews = useMemo(() => transcriptMessagePreviews(messages), [messages]);
@@ -56,22 +62,39 @@ export function ClioTranscriptOutline({
     [attention, messages],
   );
   const [outlineOpen, setOutlineOpen] = useState(false);
-  const [onlyMarked, setOnlyMarked] = useState(false);
+  const [onlyMarked, setOnlyMarked] = useState(markedOnly);
   const count = messages.filter((message) => marks.markedMessageIds?.has(message.id)).length;
-  const label = t`Transcript outline`;
-  const triggerName = heat ? t`Transcript outline with attention` : label;
+  const label = markedOnly ? t`Marked messages` : t`Transcript outline`;
+  const triggerName = markedOnly
+    ? t`Open marked messages (${count})`
+    : heat
+      ? t`Transcript outline with attention`
+      : label;
   return (
     <Popover open={outlineOpen} onOpenChange={setOutlineOpen}>
       <PopoverTrigger asChild>
         <Button
-          aria-label={heat ? t`Open transcript outline with attention` : t`Open transcript outline`}
-          className="absolute top-2 left-1 z-10 rounded-full"
+          aria-label={
+            markedOnly
+              ? t`Open marked messages (${count})`
+              : heat
+                ? t`Open transcript outline with attention`
+                : t`Open transcript outline`
+          }
+          className={cn(
+            'z-10 rounded-full',
+            inRail ? 'mb-1 size-6 shrink-0' : 'absolute top-2 left-1',
+          )}
           data-attention={heat ? '' : undefined}
           size="icon-xs"
           title={triggerName}
           variant="outline"
         >
-          <ListTreeIcon aria-hidden="true" />
+          {markedOnly ? (
+            <BookmarkIcon aria-hidden="true" className="size-3" fill="currentColor" />
+          ) : (
+            <ListTreeIcon aria-hidden="true" />
+          )}
         </Button>
       </PopoverTrigger>
       <PopoverContent
@@ -86,15 +109,17 @@ export function ClioTranscriptOutline({
       >
         <div className="mb-1 flex shrink-0 items-center justify-between px-2">
           <p className="text-xs font-medium text-muted-foreground">{label}</p>
-          <Button
-            aria-pressed={onlyMarked}
-            onClick={() => setOnlyMarked(!onlyMarked)}
-            size="sm"
-            variant="ghost"
-            className="h-7 text-xs"
-          >
-            {t`Marked (${count})`}
-          </Button>
+          {!markedOnly ? (
+            <Button
+              aria-pressed={onlyMarked}
+              onClick={() => setOnlyMarked(!onlyMarked)}
+              size="sm"
+              variant="ghost"
+              className="h-7 text-xs"
+            >
+              {t`Marked (${count})`}
+            </Button>
+          ) : null}
         </div>
         <TranscriptOutlineList
           activeIndex={activeIndex}

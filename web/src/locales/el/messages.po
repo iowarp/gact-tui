@@ -3364,6 +3364,7 @@ msgstr "{percent} %"
 msgid "{percent} of attention"
 msgstr "{percent} της προσοχής"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{percent} of the attention on the conversation"
 msgstr "{percent} της προσοχής στη συνομιλία"
@@ -3657,6 +3658,7 @@ msgstr "Το {role} δεν ξεκίνησε: {error}"
 msgid "{role} did not start: no reason was given"
 msgstr "Το {role} δεν ξεκίνησε: δεν δόθηκε λόγος"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "{role} message {number} preview"
 msgstr "Προεπισκόπηση μηνύματος {number} ({role})"
@@ -7192,6 +7194,10 @@ msgctxt "request state"
 msgid "approved"
 msgstr "εγκρίθηκε"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr "Εγκρίθηκε"
+
 #: src/lib/search-source-status.ts
 msgctxt "search source state"
 msgid "Approved"
@@ -7200,10 +7206,6 @@ msgstr "Εγκρίθηκε"
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved {actionText}"
 msgstr "Εγκρίθηκε: {actionText}"
-
-#: src/components/clio/flow-run-edits.ts
-msgid "Approved"
-msgstr "Εγκρίθηκε"
 
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved a permission request"
@@ -8446,6 +8448,10 @@ msgstr "Περιηγηθείτε στον κατάλογο εργαλείων τ
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Browse the marketplace…"
 msgstr "Περιήγηση στο marketplace…"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Browse transcript landmarks"
+msgstr "Περιήγηση στα ορόσημα της συνομιλίας"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -19961,6 +19967,7 @@ msgstr "Ψευδώνυμο ή διεύθυνση ενδιάμεσου κεντρ
 msgid "Jump hosts, in connection order"
 msgstr "Ενδιάμεσοι κεντρικοί υπολογιστές, με σειρά σύνδεσης"
 
+#: src/components/clio/transcript-minimap.tsx
 #: src/components/clio/transcript-outline.tsx
 msgid "Jump to {role} message {number}"
 msgstr "Μετάβαση στο μήνυμα {number} ({role})"
@@ -21882,6 +21889,10 @@ msgstr "Επισημασμένα ({count})"
 #: src/components/clio/message-row-actions.tsx
 msgid "Marked message"
 msgstr "Σημειωμένο μήνυμα"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Marked messages"
+msgstr "Σημειωμένα μηνύματα"
 
 #: src/widget-gallery-demos.ts
 msgid "Marked messages list"
@@ -26196,6 +26207,10 @@ msgstr "Ανοιχτή γνώση"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Open link"
 msgstr "Άνοιγμα συνδέσμου"
+
+#: src/components/clio/transcript-outline.tsx
+msgid "Open marked messages ({count})"
+msgstr "Άνοιγμα σημειωμένων μηνυμάτων ({count})"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Open model picker"
@@ -41201,6 +41216,10 @@ msgstr "Τα αρχεία πρακτικών απαιτούνται όσο αυ�
 #: src/components/clio/session-export-menu.tsx
 msgid "Transcript is always included"
 msgstr "Τα πρακτικά περιλαμβάνονται πάντα"
+
+#: src/components/clio/transcript-minimap.tsx
+msgid "Transcript minimap"
+msgstr "Μικροχάρτης συνομιλίας"
 
 #: src/components/clio/transcript-outline.tsx
 msgid "Transcript outline"
