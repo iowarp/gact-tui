@@ -63,8 +63,8 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
   await page.getByRole('menuitem', { name: 'Workspace files', exact: true }).click();
   const filesList = page.getByRole('region', { name: 'Files list', exact: true });
   await expect(filesList).toBeVisible();
-  await page.getByRole('button', { name: 'Close workspace canvas' }).click();
-  await page.getByRole('button', { name: 'Open workspace canvas' }).click();
+  await page.getByRole('button', { name: 'Hide the workbench' }).click();
+  await page.getByRole('button', { name: 'Show the workbench' }).click();
   await expect(filesList).toBeVisible();
   await page
     .getByRole('toolbar', { name: 'Workbench lists', exact: true })
@@ -72,7 +72,7 @@ test('entry composer and Settings navigation never allocate sessions', async ({ 
     .click();
   await expect(page.getByRole('tab', { name: 'Agent', exact: true })).toBeVisible();
   expect(sessionCreations).toEqual([]);
-  await page.getByRole('button', { name: 'Close workspace canvas' }).click();
+  await page.getByRole('button', { name: 'Hide the workbench' }).click();
   await composer.fill('This is a temporary draft');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await page.getByRole('link', { name: 'Notifications', exact: true }).click();

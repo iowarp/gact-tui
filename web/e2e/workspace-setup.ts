@@ -48,7 +48,7 @@ export async function closeNotifications(page: Page): Promise<void> {
 export async function showWorkbenchList(page: Page, name: string): Promise<void> {
   // A closed canvas stays mounted (inert), so wait for the header toggle
   // before deciding whether to open it.
-  const toggle = page.getByRole('button', { name: /^(?:Open|Close) workspace canvas$/u });
+  const toggle = page.getByRole('button', { name: /^(?:Show|Hide) the workbench$/u });
   await expect(toggle).toBeVisible();
   if ((await toggle.getAttribute('aria-pressed')) !== 'true') await toggle.click();
   const item = page

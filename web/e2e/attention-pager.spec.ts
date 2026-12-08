@@ -114,7 +114,8 @@ for (const theme of ['light', 'dark']) {
       await expect(panel.getByText('results/stations.csv', { exact: true })).toBeVisible();
       await expect(page.getByRole('log', { name: 'Conversation', exact: true })).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath(`permission-${theme}-${width}.png`) });
-      await expect(panel.getByRole('button', { name: 'Allow for this workspace' })).toBeVisible();
+      await expect(panel.getByRole('button', { name: 'Approve once' })).toBeVisible();
+      await expect(panel.getByRole('button', { name: 'More ways to approve' })).toBeVisible();
       await panel.getByRole('button', { name: 'Next request' }).click();
       await expect(visible.getByText('2/3', { exact: true })).toBeVisible();
       const questions = panel.getByRole('navigation', { name: 'Questions', exact: true });
@@ -169,7 +170,8 @@ for (const theme of ['light', 'dark']) {
         },
       ]);
       await panel.getByRole('button', { name: 'Previous request' }).click();
-      await panel.getByRole('button', { name: 'Allow for this session' }).click();
+      await panel.getByRole('button', { name: 'More ways to approve' }).click();
+      await page.getByRole('menuitem', { name: 'Approve for this session' }).click();
       await expect(panel.getByText('1/1', { exact: true })).toHaveCount(0);
       await expect(panel.getByRole('button', { name: 'Previous request' })).toHaveCount(0);
       await expect(panel.getByRole('button', { name: 'Next request' })).toHaveCount(0);
