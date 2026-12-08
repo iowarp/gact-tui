@@ -7197,6 +7197,10 @@ msgstr "Εγκρίθηκε"
 msgid "Approved {actionText}"
 msgstr "Εγκρίθηκε: {actionText}"
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr "Εγκρίθηκε"
+
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved a permission request"
 msgstr "Εγκρίθηκε αίτημα δικαιωμάτων"

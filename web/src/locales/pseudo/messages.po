@@ -7189,6 +7189,10 @@ msgstr ""
 msgid "Approved {actionText}"
 msgstr ""
 
+#: src/components/clio/flow-run-edits.ts
+msgid "Approved"
+msgstr ""
+
 #: src/components/clio/activity-projection-labels.ts
 msgid "Approved a permission request"
 msgstr ""
