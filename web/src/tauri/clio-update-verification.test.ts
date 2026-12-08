@@ -15,7 +15,7 @@ const peers = vi.hoisted(() => ({
 vi.mock('@tauri-apps/api/app', () => ({ getVersion: peers.app }));
 vi.mock('./managed-backend', () => ({ getManagedBackend: peers.backend }));
 vi.mock('@/lib/connection', () => ({ createRepository: peers.repository }));
-import { verifyClioUpdate } from './clio-update-verification';
+import { RuntimeBehindUpdate, verifyClioUpdate } from './clio-update-verification';
 const marker = { action: 'both' as const, version: '0.9.5-beta.7.2', startedAt: 1 };
 
 beforeEach(() => {
@@ -68,6 +68,13 @@ it.each(['0.9.5b7.post1', '0.9.5b7.post3', 'unknown'])(
     await expect(verifyClioUpdate(marker)).rejects.toThrow('runtime is');
   },
 );
+
+it('types an older runtime so the relaunched app can bring it to the target', async () => {
+  peers.capabilities.mockResolvedValue({ service: { version: '0.9.5b7.post1' } });
+  await expect(verifyClioUpdate(marker)).rejects.toBeInstanceOf(RuntimeBehindUpdate);
+  peers.capabilities.mockResolvedValue({ service: { version: '0.9.5b7.post3' } });
+  await expect(verifyClioUpdate(marker)).rejects.not.toBeInstanceOf(RuntimeBehindUpdate);
+});
 
 it.each(['0.9.5-7+1', '0.9.5-7+3'])(
   'refuses an app at %s even with a matching service',

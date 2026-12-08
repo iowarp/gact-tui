@@ -53,6 +53,19 @@ export async function managedClioVersion(signal?: AbortSignal): Promise<string> 
   return version;
 }
 
+/** The app reached the update target, but the Desktop-owned runtime is still older. */
+export class RuntimeBehindUpdate extends Error {
+  readonly runtime: string;
+  readonly target: string;
+
+  constructor(runtime: string, target: string) {
+    super(t`${agent} update is incomplete: the runtime is ${runtime}, expected ${target}.`);
+    this.name = 'RuntimeBehindUpdate';
+    this.runtime = runtime;
+    this.target = target;
+  }
+}
+
 /** A reconnect is insufficient: compare every updated component with the saved release. */
 export async function verifyClioUpdate(
   marker: PendingUpdateMarker,
@@ -76,6 +89,7 @@ export async function verifyClioUpdate(
   if (marker.action !== 'desktop') {
     await waitForUpdatedRuntime(signal);
     const runtime = await managedClioVersion(signal);
+    if (compareReleaseVersions(runtime, target) < 0) throw new RuntimeBehindUpdate(runtime, target);
     if (compareReleaseVersions(runtime, target) !== 0) {
       throw new Error(
         t`${agent} update is incomplete: the runtime is ${runtime}, expected ${target}.`,
