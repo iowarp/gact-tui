@@ -233,6 +233,7 @@ export function ClioObservabilityDock(props: ClioObservabilityDockProps) {
                 interactions: props.interactions,
                 attention: props.attention,
                 seenFailed,
+                loading: props.processesPending,
               })
             }
           >
@@ -427,7 +428,9 @@ function RailButton({
           // Fixed slots, so the button keeps its width whatever it shows. A phone's
           // top bar has no room for empty slots, so an idle button is just its icon.
           toolbar && 'w-[3.25rem] justify-end gap-1 px-1.5',
-          toolbar && current.kind === 'idle' && 'max-sm:w-7 max-sm:justify-center',
+          toolbar &&
+            (current.kind === 'idle' || current.kind === 'loading') &&
+            'max-sm:w-7 max-sm:justify-center',
         )}
         data-rail-look={toolbar ? current.kind : undefined}
         size="sm"
@@ -445,6 +448,8 @@ function RailButton({
             >
               {current.kind === 'running' ? (
                 <RingSpinner className="size-[11px]" />
+              ) : current.kind === 'loading' ? (
+                <RingSpinner className="size-[11px] opacity-60" />
               ) : current.kind === 'waiting' ? (
                 <MessageCircleQuestionIcon className="size-3 text-warning" />
               ) : current.kind === 'failed' ? (
@@ -455,7 +460,7 @@ function RailButton({
               aria-hidden="true"
               className={cn(
                 'w-3.5 shrink-0 text-center text-caption tabular-nums',
-                current.kind === 'idle' && 'max-sm:hidden',
+                (current.kind === 'idle' || current.kind === 'loading') && 'max-sm:hidden',
                 current.kind === 'waiting' && 'text-warning',
                 current.kind === 'failed' && 'text-destructive-text',
                 current.kind === 'running' && 'text-foreground',

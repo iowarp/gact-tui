@@ -25,10 +25,12 @@ import {
 import { sessionArtifactEntities, sessionArtifactVersionEntities } from '@/lib/session-artifacts';
 import {
   readReloadAllSessions,
+  readReloadInteractions,
   readReloadSessions,
   readReloadTranscript,
   readReloadWorkspaces,
   writeReloadAllSessions,
+  writeReloadInteractions,
   writeReloadSessions,
   writeReloadTranscript,
   writeReloadWorkspaces,
@@ -180,6 +182,10 @@ export function useWorkspaceData({
     [hierarchySessions, sessionId],
   );
   const attendedSessionId = attendedSessionRoot.id;
+  const reloadInteractions = useMemo(
+    () => readReloadInteractions(settings.endpoint, attendedSessionId),
+    [attendedSessionId, settings.endpoint],
+  );
   const transcriptKey = useMemo(
     () => queryKeys.transcriptPage(settings.endpoint, sessionId),
     [settings.endpoint, sessionId],
@@ -278,6 +284,7 @@ export function useWorkspaceData({
       repository.pendingInteractionProjection(attendedSessionId, true, signal),
     enabled:
       Boolean(attendedSessionId) && allSessions.data !== undefined && supportsUnifiedInteractions,
+    placeholderData: (previous) => previous,
     // A conversation the service no longer has stays missing: no retry burst and
     // no 1.5 s poll of the 404. Opening it again or a live event refetches it.
     retry: (failures, error) => !sessionMissing(error) && retryRead(failures, error),
@@ -339,32 +346,70 @@ export function useWorkspaceData({
     () => legacyPendingInteractions(hierarchySessions, approvals.data ?? [], questions.data ?? []),
     [approvals.data, hierarchySessions, questions.data],
   );
-  const interactions = useMemo(
+  const legacyAttendedInteractions = useMemo(
     () =>
-      supportsUnifiedInteractions
-        ? (normalizedInteractions.data?.interactions ?? [])
-        : legacyInteractions.filter(
-            (interaction) => interaction.attended_session_id === attendedSessionId,
-          ),
-    [
-      attendedSessionId,
-      legacyInteractions,
-      normalizedInteractions.data,
-      supportsUnifiedInteractions,
-    ],
+      legacyInteractions.filter(
+        (interaction) => interaction.attended_session_id === attendedSessionId,
+      ),
+    [attendedSessionId, legacyInteractions],
   );
+  const legacyReady = approvals.isFetched || questions.isFetched;
+  // Hold cached/legacy interactions until the authoritative query resolves after
+  // reload or capability detection, so pending approvals never vanish (#7).
+  const hasNormalizedInteractions =
+    supportsUnifiedInteractions && normalizedInteractions.data !== undefined;
+  const interactions = useMemo(() => {
+    if (hasNormalizedInteractions) return normalizedInteractions.data.interactions;
+    if (legacyAttendedInteractions.length > 0 || (!supportsUnifiedInteractions && legacyReady)) {
+      return legacyAttendedInteractions;
+    }
+    return reloadInteractions ?? legacyAttendedInteractions;
+  }, [
+    hasNormalizedInteractions,
+    legacyAttendedInteractions,
+    legacyReady,
+    normalizedInteractions.data,
+    reloadInteractions,
+    supportsUnifiedInteractions,
+  ]);
   const attentionInteractions = useMemo(
     () =>
-      supportsUnifiedInteractions
+      hasNormalizedInteractions
         ? [...interactions, ...attentionInteractionQueries.interactions]
-        : legacyInteractions,
+        : legacyInteractions.length > 0 || (!supportsUnifiedInteractions && legacyReady)
+          ? legacyInteractions
+          : (reloadInteractions ?? legacyInteractions),
     [
-      supportsUnifiedInteractions,
+      hasNormalizedInteractions,
       interactions,
       attentionInteractionQueries.interactions,
       legacyInteractions,
+      legacyReady,
+      reloadInteractions,
+      supportsUnifiedInteractions,
     ],
   );
+  useEffect(() => {
+    if (!attendedSessionId) return;
+    if (hasNormalizedInteractions && !normalizedInteractions.isPlaceholderData) {
+      writeReloadInteractions(
+        settings.endpoint,
+        attendedSessionId,
+        normalizedInteractions.data.interactions,
+      );
+    } else if (!supportsUnifiedInteractions && legacyReady) {
+      writeReloadInteractions(settings.endpoint, attendedSessionId, legacyAttendedInteractions);
+    }
+  }, [
+    attendedSessionId,
+    hasNormalizedInteractions,
+    legacyAttendedInteractions,
+    legacyReady,
+    normalizedInteractions.data,
+    normalizedInteractions.isPlaceholderData,
+    settings.endpoint,
+    supportsUnifiedInteractions,
+  ]);
   const a2uiOwnerIds = useMemo(
     () => [
       ...new Set(

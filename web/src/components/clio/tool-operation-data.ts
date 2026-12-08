@@ -1,6 +1,6 @@
 import type { SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { asRecord, toolResultRecord } from './tool-result-shared';
-import { ph, select, t as tx } from '@lingui/core/macro';
+import { select, t as tx } from '@lingui/core/macro';
 
 export interface OperationContext {
   subagents?: Record<string, SubagentRun>;
@@ -44,6 +44,9 @@ export const isGenericSubject = (value?: string): boolean =>
 const specificName = (value?: string) =>
   value && !GENERIC_SUBJECT.test(value) ? value : undefined;
 
+/** Internal opaque handles that should never appear raw in user-facing copy (#70). */
+const RAW_HANDLE_ID = /^(task|op|run|job|flow|sess)_[a-z0-9_-]+$/iu;
+
 /** Resolve only exact recorded task/session identities, never answer prose. */
 export function operationSubject(
   handle: string,
@@ -62,13 +65,14 @@ export function operationSubject(
     specificName(declared?.label) ||
     context.taskName?.(handle) ||
     (declared?.text !== handle ? specificName(declared?.text) : undefined);
+  const fallbackLabel = RAW_HANDLE_ID.test(handle) ? tx`Background task` : handle;
   return {
     id: `operation-${handle}`,
     type: child?.child_session_id || declared?.uri ? 'link' : 'text',
     target: declared?.target ?? (child?.child_session_id ? 'session' : undefined),
     uri: child?.child_session_id ?? declared?.uri,
-    label: named || (/^task_/u.test(handle) ? tx`Task ${ph({ id: handle.slice(-6) })}` : handle),
-    text: named || handle,
+    label: named || fallbackLabel,
+    text: named || fallbackLabel,
   };
 }
 
