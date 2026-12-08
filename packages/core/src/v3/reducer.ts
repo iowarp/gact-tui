@@ -142,7 +142,19 @@ function upsertBlock(message: Message, block: MessageBlock): Message {
       ? candidate.tool_id === block.tool_id
       : candidate.id === block.id,
   );
-  if (index < 0) return { ...message, blocks: [...message.blocks, block] };
+  if (index < 0) {
+    if (block.sequence !== undefined) {
+      const insertAt = message.blocks.findIndex(
+        (candidate) => candidate.sequence !== undefined && candidate.sequence > block.sequence!,
+      );
+      if (insertAt >= 0) {
+        const blocks = [...message.blocks];
+        blocks.splice(insertAt, 0, block);
+        return { ...message, blocks };
+      }
+    }
+    return { ...message, blocks: [...message.blocks, block] };
+  }
   // REST keeps the first block for a tool invocation. Its result updates the
   // tool entity, not this transcript identity/sequence: steering receipts and
   // text references can already be anchored to the original call block.

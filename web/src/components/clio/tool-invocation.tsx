@@ -63,6 +63,7 @@ import { useLiveStore } from '@/store/live-store';
 import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
+import { ToolCallArguments, ToolEmptyResult } from './tool-call-details';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -207,12 +208,7 @@ export function ClioToolInvocation({
     },
   });
   if (flow?.handle) {
-    operation.expandable =
-      flowResult ||
-      Boolean(
-        tool.error ||
-          presentedTool.presentation?.blocks.some((block) => block.severity === 'error'),
-      );
+    operation.expandable = true;
     operation.subjects = [{ id: 'flow-subject', type: 'text', label: flow.label }];
   }
   // What a script called, and whether a viewed image reached the model, read from the row.
@@ -410,12 +406,15 @@ export function ClioToolInvocation({
               }
             />
           </ToolDetailsContent>
-        ) : expanded && !delegateOnly ? (
+        ) : expanded && !(delegateOnly && delegateChild) ? (
           <ToolDetailsContent
             inline
             title={t`${actionLabel}: Result`}
             bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
           >
+            {operation.kind !== 'assignments' && operation.kind !== 'message' ? (
+              <ToolCallArguments tool={presentedTool} />
+            ) : null}
             {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
               <p
                 role={stopped ? undefined : 'alert'}
@@ -437,13 +436,23 @@ export function ClioToolInvocation({
               <p className="text-muted-foreground">
                 {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
               </p>
-            ) : (
+            ) : contentBlocks.some(
+                (block) =>
+                  block.content_ref ||
+                  block.text ||
+                  block.detail ||
+                  ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
+                    block.type,
+                  ),
+              ) ? (
               <ToolResultPresentation
                 tool={withoutRowQuery(presentedTool, operation.query)}
                 subjectId={subject?.id}
                 summaryInHeader
               />
-            )}
+            ) : !failure ? (
+              <ToolEmptyResult active={active} />
+            ) : null}
             {operation.scope ? (
               <p className="text-muted-foreground">
                 <Trans>

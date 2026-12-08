@@ -299,9 +299,8 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       : declared
         ? [declared]
         : [],
-    expandable: Boolean(
-      meaningful || tool.error || (output !== undefined && !endedWithoutOutput(tool, output)),
-    ),
+    // Every running or finished tool row expands to show what was called and what came back.
+    expandable: true,
     kind: 'declared',
   };
   if (
@@ -435,7 +434,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     const tasks = assignments(tool, input, context);
     operation.tasks = tasks;
     operation.kind = 'assignments';
-    operation.expandable = tasks.some((t) => t.assignment || t.error) || Boolean(tool.error);
+    operation.expandable = true;
     if (tasks.length === 1) operation.subjects = [tasks[0].subject];
     else {
       operation.subjects = [];
@@ -451,7 +450,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     const tasks = receipt?.tasks ?? declaredResults(tool, context);
     operation.kind = 'results';
     operation.tasks = tasks;
-    operation.expandable = tasks.length > 0 || Boolean(tool.error);
+    operation.expandable = true;
     const requested = operationStrings(input.tasks);
     operation.subjects = requested.map(
       (handle) => tasks.find((t) => t.key === handle)?.subject ?? operationSubject(handle, context),
@@ -469,8 +468,6 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       });
     else if (tool.state === 'running') operation.metadata = tx`Waiting`;
   }
-  if (definition.family === 'ack' && ['succeeded', 'completed'].includes(tool.state))
-    operation.expandable = blocks.some((b) => b.severity === 'error') || Boolean(tool.error);
   if (tool.name === 'send_agent_message' && text(input.message)) {
     operation.kind = 'message';
     operation.value = input.message;
@@ -540,8 +537,5 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.kind = 'value';
     operation.value = output;
   }
-  // Submission acknowledgements do not pretend that a background result already exists.
-  if (!meaningful && result?.accepted === true && result.status === 'running')
-    operation.expandable = false;
   return operation;
 }
