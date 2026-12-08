@@ -39,10 +39,15 @@ already wired — see "What's wired in the repo" below.
 Each product owns its own feed, and a client follows only the endpoint its
 brand overlay declares:
 
-| Build                          | Published by                   | Updater endpoint                                       |
-| ------------------------------ | ------------------------------ | ------------------------------------------------------ |
-| GACT Desktop (neutral)         | gact-tui `desktop-release.yml` | gact-tui `releases/latest/download/latest.json`        |
-| CLIO Desktop, lite and bundled | clio-agent `clio-bundles.yml`  | clio-agent `releases/latest/download/latest-lite.json` |
+| Build                  | Published by                   | Updater endpoint                                  |
+| ---------------------- | ------------------------------ | ------------------------------------------------- |
+| GACT Desktop (neutral) | gact-tui `desktop-release.yml` | gact-tui `releases/latest/download/latest.json`   |
+| CLIO Desktop (bundled) | clio-agent `clio-bundles.yml`  | clio-agent `releases/latest/download/latest.json` |
+
+CLIO publishes only the bundled desktop, so both of its manifests serve the
+bundled installer for each platform: `latest.json`, and `latest-lite.json`, the
+name installations up to 0.9.7.3 request. A bundled update replaces the app and
+its runtime pack together.
 
 The gact-tui `apps.yml` release installers carry a stub runtime and no updater
 key, so they build with `src-tauri/tauri.no-updater.conf.json`
