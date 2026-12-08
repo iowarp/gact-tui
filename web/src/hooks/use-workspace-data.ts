@@ -146,9 +146,15 @@ export function useWorkspaceData({
   // waits on a person, a missed event would leave the agent blocked with nothing
   // on screen, so the read stays fast.
   const familyAwaitsPerson =
-    sessions.data?.some(
+    (sessions.data?.some(
       (item) => item.state === 'waiting_user' || item.state === 'waiting_permission',
-    ) ?? false;
+    ) ??
+      false) ||
+    Object.values(entities.tasks).some(
+      (task) =>
+        task.session_id === sessionId &&
+        (task.state === 'waiting_user' || task.state === 'waiting_permission'),
+    );
   // With no conversation open there is no stream to invalidate these, and the
   // attention feed only needs the waiting-sessions cadence.
   const interactionPollMs = !sessionId

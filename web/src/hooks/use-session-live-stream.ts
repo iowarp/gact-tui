@@ -220,6 +220,17 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
         }),
+        // Pending asks/approvals opened while the stream was down must appear immediately.
+        queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingInteractions(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingApprovals(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+        }),
       ]);
     };
     const consume = async () => {
@@ -351,6 +362,18 @@ export function useSessionLiveStream({
           surfaces: recordById(transcript.surfaces),
           revisions: {},
         });
+        void Promise.allSettled([
+          queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingInteractions(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingApprovals(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          }),
+        ]);
         setStreamState('live');
       } catch (error) {
         if (controller.signal.aborted) return;

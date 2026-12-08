@@ -211,6 +211,7 @@ export async function openPluginTab(
           surfaces: result.surfaces.map((surface) => owned(surface, owner)),
           revision: result.revision,
           reason: result.tab.reason || undefined,
+          detail: result.tab.detail || undefined,
           stale: false,
           owner,
           contextSessionId: result.context_session_id,

@@ -1,6 +1,7 @@
 import type { RunState, Session, Workspace } from '@clio/core/v3';
 import type { SessionAttention } from '@/lib/session-attention';
 import type { NotificationReads } from '@/lib/notification-reads';
+import { workspaceName } from '@/lib/workspace-labels';
 import { select, t } from '@lingui/core/macro';
 
 export type AwayTone = 'success' | 'error' | 'warning' | 'stopped';
@@ -101,9 +102,7 @@ export function awayRows(
 ): AwayRow[] {
   const since = time(reads.since);
   const readThrough = time(reads.readThrough);
-  const names = new Map(
-    workspaces.map((workspace) => [workspace.id, workspace.display_name || workspace.name]),
-  );
+  const names = new Map(workspaces.map((workspace) => [workspace.id, workspaceName(workspace)]));
   const rows: AwayRow[] = [];
   for (const session of sessions) {
     if (session.archived || session.id === activeSessionId) continue;
