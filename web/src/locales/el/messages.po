@@ -4816,6 +4816,11 @@ msgstr "<0/> για εναλλαγή"
 msgid "<0>{0}</0> {1}"
 msgstr "<0>{0}</0> {1}"
 
+#. placeholder {0}: matchedProviders[0]!.name
+#: src/components/clio/model-picker-no-match.tsx
+msgid "<0>{0}</0> has no models ready yet."
+msgstr "Το <0>{0}</0> δεν έχει ακόμα έτοιμα μοντέλα."
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "<0>{host}</0> presented a certificate this browser does not trust. Trust it only if you know this device."
 msgstr "Ο <0>{host}</0> παρουσίασε πιστοποιητικό που αυτό το πρόγραμμα περιήγησης δεν εμπιστεύεται. Εμπιστευτείτε το μόνο αν γνωρίζετε αυτή τη συσκευή."
@@ -35244,6 +35249,10 @@ msgstr "Ρύθμιση στις ρυθμίσεις παρόχου"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "Ρύθμιση προστατευμένης εκτέλεσης"
+
+#: src/components/clio/model-picker-no-match.tsx
+msgid "Set up provider"
+msgstr "Ρύθμιση παρόχου"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"

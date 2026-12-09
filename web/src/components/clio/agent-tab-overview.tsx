@@ -96,9 +96,11 @@ export function AgentUseRows({
         items={USE_ORDER.map((kind) => {
           const { text, changed } = values[kind];
           const label = AGENT_USE_LABELS[kind];
+          const wrap = kind === 'skills' || kind === 'subagents';
           return {
             label,
             title: text,
+            wrap,
             value: (
               <KeyValueRowButton
                 aria-label={
@@ -111,6 +113,7 @@ export function AgentUseRows({
                 chevron="right"
                 data-agent-use={kind}
                 onClick={() => onOpen(kind)}
+                wrap={wrap}
               >
                 {text}
               </KeyValueRowButton>

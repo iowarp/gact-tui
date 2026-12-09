@@ -51,11 +51,10 @@ function agentMeta(agent: AgentEntry, agents: readonly AgentEntry[]): string[] {
 }
 
 function MetaParts({ parts }: { parts: readonly string[] }) {
-  // The basis truncates first so the plugin count stays readable on narrow lists.
   return (
-    <span className="flex min-w-0 gap-3" title={parts.join(', ')}>
+    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5" title={parts.join(', ')}>
       {parts.map((part, index) => (
-        <span className={index ? 'shrink-0' : 'min-w-0 truncate'} key={part}>
+        <span className={index ? 'shrink-0' : 'min-w-0'} key={part}>
           {part}
         </span>
       ))}
@@ -133,10 +132,9 @@ export function AgentRow({
       onKeyDown={onKeyDown}
       selected={selected}
       slot={slot}
-      // Explore, Delete and More float over the row's end, so descriptions get the width.
-      floatActions
       tabIndex={0}
       title={<span title={name}>{name}</span>}
+      wrapMeta
       wrapTitle
       actions={
         <>

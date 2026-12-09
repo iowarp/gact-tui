@@ -4816,6 +4816,11 @@ msgstr "<0/> で切り替え"
 msgid "<0>{0}</0> {1}"
 msgstr "<0>{0}</0> {1}"
 
+#. placeholder {0}: matchedProviders[0]!.name
+#: src/components/clio/model-picker-no-match.tsx
+msgid "<0>{0}</0> has no models ready yet."
+msgstr "<0>{0}</0> には利用可能なモデルがまだありません。"
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "<0>{host}</0> presented a certificate this browser does not trust. Trust it only if you know this device."
 msgstr "<0>{host}</0> が、このブラウザーで信頼されていない証明書を提示しました。このデバイスを把握している場合にのみ信頼してください。"
@@ -35244,6 +35249,10 @@ msgstr "プロバイダーの設定でセットアップ"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "保護された実行をセットアップ"
+
+#: src/components/clio/model-picker-no-match.tsx
+msgid "Set up provider"
+msgstr "プロバイダーを設定"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"
