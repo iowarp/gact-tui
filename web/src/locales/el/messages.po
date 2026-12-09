@@ -1156,6 +1156,11 @@ msgstr "{0, plural, one {γράφει σε # φάκελο} other {γράφει �
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {Η εργασία απέτυχε} error {Σφάλμα εργασίας} denied {Η εργασία απορρίφθηκε} cancelled {Η εργασία ακυρώθηκε} other {Η εργασία διακόπηκε}}"
 
+#. placeholder {0}: session.child_count
+#: src/routes/activity-page.tsx
+msgid "{0} background tasks running"
+msgstr "{0} εργασίες παρασκηνίου σε εξέλιξη"
+
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
 msgid "{0} is now the default agent."
@@ -1166,6 +1171,11 @@ msgstr "Το {0} είναι πλέον ο προεπιλεγμένος πράκ�
 #: src/components/clio/a2ui-picker.tsx
 msgid "{0} more: {1}"
 msgstr "{0} ακόμη: {1}"
+
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0} results"
+msgstr "{0} αποτελέσματα"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -4680,6 +4690,10 @@ msgstr "{unsupported, plural, one {# αναφορά χρειάζεται νεό�
 msgid "{updates, plural, one {received # update} other {received # updates}}"
 msgstr "{updates, plural, one {έλαβε # ενημέρωση} other {έλαβε # ενημερώσεις}}"
 
+#: src/lib/compute-job-helpers.ts
+msgid "{used} of {limit}"
+msgstr "{used} από {limit}"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "{used}; last {date}"
 msgstr "{used}· τελευταία {date}"
@@ -4919,9 +4933,17 @@ msgstr "~{minutes} λεπτά"
 msgid "0s"
 msgstr "0 δευτ."
 
+#: src/routes/activity-page.tsx
+msgid "1 background task running"
+msgstr "1 εργασία παρασκηνίου σε εξέλιξη"
+
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
 msgstr "1 διακομιστής MCP"
+
+#: src/components/clio/compute-job-components.tsx
+msgid "1 result"
+msgstr "1 αποτέλεσμα"
 
 #: src/lib/model-range-scales.ts
 msgid "1 year"
@@ -5636,6 +5658,7 @@ msgstr "Πρόσβαση σε άλλες συνεδρίες"
 msgid "Access token"
 msgstr "Διακριτικό πρόσβασης"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-document-helpers.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -5666,6 +5689,11 @@ msgstr "Κωδικός πρόσβασης λογαριασμού"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Account usage: {summary}"
 msgstr "Χρήση λογαριασμού: {summary}"
+
+#. placeholder {0}: site.account
+#: src/components/clio/compute-page-view.tsx
+msgid "Account: {0}"
+msgstr "Λογαριασμός: {0}"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Account's fast model"
@@ -5766,6 +5794,7 @@ msgid "activity"
 msgstr "δραστηριότητα"
 
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/navigation-header.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -5773,6 +5802,8 @@ msgstr "δραστηριότητα"
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
+#: src/lib/global-search-commands.ts
+#: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr "Δραστηριότητα"
 
@@ -6051,6 +6082,10 @@ msgstr "Προσθέστε μία με το + στη λίστα Πηγών."
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Add options"
 msgstr "Επιλογές προσθήκης"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Add or edit sites"
+msgstr "Προσθήκη ή επεξεργασία τοποθεσιών"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Add or remove a plugin first"
@@ -6670,6 +6705,11 @@ msgstr "Ελέγχθηκαν και οι 100 εγγραφές"
 msgid "All accounts"
 msgstr "Όλοι οι λογαριασμοί"
 
+#: src/components/clio/runs-explorer.tsx
+#: src/components/clio/workbench-activity-list.tsx
+msgid "All activity"
+msgstr "Όλη η δραστηριότητα"
+
 #: src/components/clio/infrastructure-tools.tsx
 msgid "All agent tools"
 msgstr "Όλα τα εργαλεία του πράκτορα"
@@ -6723,6 +6763,11 @@ msgstr "Όλες οι GPU"
 msgid "All in Settings"
 msgstr "Όλα στις Ρυθμίσεις"
 
+#: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-activity.tsx
+msgid "All live activity"
+msgstr "Όλη η ζωντανή δραστηριότητα"
+
 #: src/components/clio/settings-usage.tsx
 msgid "All models"
 msgstr "Όλα τα μοντέλα"
@@ -6759,6 +6804,10 @@ msgstr "Όλες οι υπηρεσίες"
 #: src/lib/shortcuts/catalog.ts
 msgid "All shortcuts"
 msgstr "Όλες οι συντομεύσεις"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "All sites"
+msgstr "Όλες οι τοποθεσίες"
 
 #: src/routes/runs-page-copy.tsx
 msgid "All states"
@@ -8264,6 +8313,7 @@ msgstr "Ο αυτοματισμός δεν αποθηκεύτηκε"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/routes/activity-page.tsx
 msgid "Automations"
 msgstr "Αυτοματισμοί"
 
@@ -9822,6 +9872,10 @@ msgstr "Αλλαγή…"
 msgid "Channel"
 msgstr "Κανάλι"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Charged units"
+msgstr "Χρεωμένες μονάδες"
+
 #: src/components/clio/settings-general.tsx
 msgid "chars"
 msgstr "χαρακτήρες"
@@ -10068,6 +10122,10 @@ msgstr "Έλεγχος για ενημερώσεις…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Έλεγχος ολοκλήρωσης στόχου"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Checking live cluster status"
+msgstr "Έλεγχος ζωντανής κατάστασης συστάδας"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "checking memory"
@@ -10926,6 +10984,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/connect-frame.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -10979,6 +11038,14 @@ msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
 msgid "Close details"
 msgstr "Κλείσιμο λεπτομερειών"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Close job details"
+msgstr "Κλείσιμο λεπτομερειών εργασίας"
+
+#: src/routes/activity-page.tsx
+msgid "Close live view?"
+msgstr "Κλείσιμο ζωντανής προβολής;"
+
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
 msgstr "Κλείσιμο των άλλων"
@@ -11026,6 +11093,10 @@ msgstr "Κλείσιμο αυτής της καρτέλας"
 msgid "Close to the right"
 msgstr "Κλείσιμο προς τα δεξιά"
 
+#: src/routes/activity-page.tsx
+msgid "Close view"
+msgstr "Κλείσιμο προβολής"
+
 #: src/components/clio/app-menu.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Close window"
@@ -11061,6 +11132,7 @@ msgid "Closing relays…"
 msgstr "Κλείσιμο αναμεταδόσεων…"
 
 #: src/components/clio/document-open-menu.tsx
+#: src/routes/activity-page.tsx
 msgid "Closing…"
 msgstr "Κλείσιμο…"
 
@@ -11071,6 +11143,10 @@ msgstr "Πάροχοι cloud και συνδρομής"
 #: src/components/clio/settings-providers.tsx
 msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "Οι πάροχοι cloud και συνδρομής ρυθμίζονται από την επιλογή μοντέλου."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Clusters and computers where you can run batch jobs and services."
+msgstr "Συστάδες και υπολογιστές όπου μπορείτε να εκτελείτε εργασίες δέσμης και υπηρεσίες."
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/server-surface-refusal-row.tsx
@@ -11607,6 +11683,8 @@ msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρί
 
 #: src/components/clio/app-menu.tsx
 #: src/lib/a2ui/plugin-pages.ts
+#: src/lib/global-search-commands.ts
+#: src/routes/plugin-page.tsx
 msgid "Compute"
 msgstr "Υπολογιστές"
 
@@ -12014,6 +12092,10 @@ msgstr "Συνδεδεμένες υπηρεσίες προέλευσης"
 #: src/components/clio/settings-about.tsx
 msgid "Connected service"
 msgstr "Συνδεδεμένη υπηρεσία"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Connected sites"
+msgstr "Συνδεδεμένες τοποθεσίες"
 
 #: src/components/clio/session-rail-layout.ts
 msgid "Connected sources"
@@ -12463,6 +12545,7 @@ msgstr "Χειριστήρια"
 msgid "conversation"
 msgstr "συνομιλία"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/run-record.tsx
@@ -12470,6 +12553,7 @@ msgstr "συνομιλία"
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/composer-reference-domain.ts
+#: src/routes/activity-page.tsx
 msgid "Conversation"
 msgstr "Συνομιλία"
 
@@ -13377,6 +13461,10 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του τερματικ
 #: src/components/clio/action-card-button.tsx
 msgid "Could not open this finding."
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτού του ευρήματος."
+
+#: src/components/clio/compute-job-components.tsx
+msgid "Could not pull result."
+msgstr "Δεν ήταν δυνατή η λήψη του αποτελέσματος."
 
 #: src/components/clio/associated-application-items.tsx
 msgid "Could not read associated apps"
@@ -16908,6 +16996,7 @@ msgstr "απέτυχε"
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
 #: src/components/clio/workbench-activity-detail.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
 msgid "Failed"
 msgstr "Απέτυχε"
@@ -17463,8 +17552,13 @@ msgstr "Ολοκλήρωση με URL επιστροφής"
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Finished"
 msgstr "Ολοκληρώθηκε"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Finished and failed jobs"
+msgstr "Ολοκληρωμένες και αποτυχημένες εργασίες"
 
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
@@ -17488,6 +17582,7 @@ msgid "Finished."
 msgstr "Ολοκληρώθηκε."
 
 #: src/components/clio/job-card.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "Ολοκληρώνεται"
 
@@ -18871,6 +18966,10 @@ msgstr "Απόκρυψη παρόχων"
 #: src/components/clio/composer-queue.tsx
 msgid "Hide queued messages"
 msgstr "Απόκρυψη μηνυμάτων σε αναμονή"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Hide site setup"
+msgstr "Απόκρυψη ρύθμισης τοποθεσιών"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
@@ -20725,6 +20824,7 @@ msgstr "Εργασία"
 msgid "Job on {site}"
 msgstr "Εργασία στο {site}"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "Εργασίες"
@@ -20864,6 +20964,10 @@ msgstr "Διατήρηση"
 msgid "Keep model"
 msgstr "Διατήρηση μοντέλου"
 
+#: src/routes/activity-page.tsx
+msgid "Keep open"
+msgstr "Διατήρηση ανοιχτού"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Keep reasoning supplied by the provider with the saved response, when available."
 msgstr "Διατήρηση του συλλογισμού που παρέχει ο πάροχος μαζί με την αποθηκευμένη απάντηση, όταν υπάρχει."
@@ -20882,10 +20986,12 @@ msgid "Keep run"
 msgstr "Διατήρηση εκτέλεσης"
 
 #: src/components/clio/async-task-list.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
+#: src/routes/activity-page.tsx
 msgid "Keep running"
 msgstr "Συνέχιση εκτέλεσης"
 
@@ -21234,6 +21340,10 @@ msgstr "Φωτεινό"
 msgid "Light theme"
 msgstr "Ανοιχτό θέμα"
 
+#: src/lib/compute-job-helpers.ts
+msgid "Limit {limit}"
+msgstr "Όριο {limit}"
+
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Limit to file paths"
 msgstr "Περιορισμός σε διαδρομές αρχείων"
@@ -21463,6 +21573,10 @@ msgstr "ζωντανά"
 msgid "Live"
 msgstr "Ζωντανά"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
+msgstr "Ο ζωντανός έλεγχος συστάδας δεν μπόρεσε να επικοινωνήσει με όλες τις τοποθεσίες: {liveError}. Εμφανίζονται οι καταγεγραμμένες εργασίες."
+
 #: src/components/clio/operation-progress.tsx
 msgid "Live log"
 msgstr "Ζωντανό αρχείο καταγραφής"
@@ -21470,6 +21584,10 @@ msgstr "Ζωντανό αρχείο καταγραφής"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Ζωντανή έξοδος τερματικού"
+
+#: src/routes/activity-page.tsx
+msgid "Live view"
+msgstr "Ζωντανή προβολή"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Live, last update {last}."
@@ -21677,6 +21795,10 @@ msgstr "Φόρτωση κανόνων πρόσβασης…"
 #: src/components/clio/settings-fleet.tsx
 msgid "Loading accounts…"
 msgstr "Φόρτωση λογαριασμών…"
+
+#: src/routes/activity-page.tsx
+msgid "Loading activity"
+msgstr "Φόρτωση δραστηριότητας"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Loading activity…"
@@ -24463,6 +24585,10 @@ msgstr "Επόμενη, προηγούμενη ομάδα"
 msgid "Next, previous region"
 msgstr "Επόμενη, προηγούμενη περιοχή"
 
+#: src/routes/activity-page.tsx
+msgid "Next: {nextAt}"
+msgstr "Επόμενο: {nextAt}"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "no"
 msgstr "όχι"
@@ -24703,6 +24829,10 @@ msgstr "Δεν υπάρχει διαθέσιμο ολοκληρωμένο περ
 msgid "No completed work."
 msgstr "Δεν υπάρχει ολοκληρωμένη εργασία."
 
+#: src/components/clio/compute-page-view.tsx
+msgid "No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler."
+msgstr "Δεν υπάρχουν ακόμη συνδεδεμένες τοποθεσίες υπολογισμού. Ανοίξτε την καρτέλα Τοποθεσίες για να συνδέσετε μια συστάδα ή τοπικό χρονοπρογραμματιστή."
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "Κανένας υπολογιστής δεν ταιριάζει"
@@ -24710,6 +24840,10 @@ msgstr "Κανένας υπολογιστής δεν ταιριάζει"
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
 msgstr "Δεν υπάρχουν συνδεδεμένες πηγές."
+
+#: src/components/clio/compute-job-components.tsx
+msgid "No content returned."
+msgstr "Δεν επιστράφηκε περιεχόμενο."
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "No context snapshot is available for this agent."
@@ -24958,6 +25092,10 @@ msgstr "Δεν καταγράφηκαν διαδραστικές προβολέ�
 #: src/components/clio/tool-operation.ts
 msgid "No items"
 msgstr "Κανένα στοιχείο"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "No jobs are running or queued right now."
+msgstr "Δεν υπάρχουν εργασίες σε εξέλιξη ή στην ουρά αυτή τη στιγμή."
 
 #: src/lib/search-source-text.ts
 msgid "No key needed"
@@ -25459,6 +25597,10 @@ msgstr "Κανένα αποτέλεσμα"
 msgid "No result body was recorded."
 msgstr "Δεν καταγράφηκε σώμα αποτελέσματος."
 
+#: src/components/clio/compute-job-components.tsx
+msgid "No result files reported for this job yet."
+msgstr "Δεν έχουν αναφερθεί ακόμη αρχεία αποτελεσμάτων για αυτή την εργασία."
+
 #: src/components/clio/tool-operation.ts
 msgid "No results"
 msgstr "Κανένα αποτέλεσμα"
@@ -25577,6 +25719,10 @@ msgstr "Καμία συντόμευση δεν ταιριάζει"
 #: src/components/clio/provider-actions.ts
 msgid "No sign-in flow in progress."
 msgstr "Δεν υπάρχει σύνδεση σε εξέλιξη."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "No sites configured yet. Use Add or edit sites to connect a cluster or local computer."
+msgstr "Δεν έχουν ρυθμιστεί ακόμη τοποθεσίες. Χρησιμοποιήστε «Προσθήκη ή επεξεργασία τοποθεσιών» για να συνδέσετε μια συστάδα ή τοπικό υπολογιστή."
 
 #: src/components/clio/extension-library.tsx
 msgid "No skills yet."
@@ -26384,6 +26530,10 @@ msgstr "Τίποτα δεν εκτελείται στη διεύθυνσή το�
 msgid "Nothing is running at this address."
 msgstr "Τίποτα δεν εκτελείται σε αυτή τη διεύθυνση."
 
+#: src/routes/activity-page.tsx
+msgid "Nothing is running right now across your conversations."
+msgstr "Δεν εκτελείται τίποτα αυτή τη στιγμή στις συνομιλίες σας."
+
 #: src/components/clio/settings-schedules.tsx
 msgid "Nothing is scheduled in {title}"
 msgstr "Δεν υπάρχει τίποτα προγραμματισμένο στο {title}"
@@ -26886,6 +27036,7 @@ msgstr "ανοιχτή"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 msgid "Open"
 msgstr "Άνοιγμα"
 
@@ -27110,6 +27261,7 @@ msgid "Open complete saved output"
 msgstr "Άνοιγμα πλήρους αποθηκευμένης εξόδου"
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/routes/activity-page.tsx
 msgid "Open Compute"
 msgstr "Άνοιγμα Υπολογιστών"
 
@@ -29838,6 +29990,10 @@ msgstr "Δημοσίευση επιλεγμένων επεξεργασιών…"
 msgid "Publishing…"
 msgstr "Δημοσίευση…"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Pull"
+msgstr "Λήψη"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
 msgstr "Επανασυναρμολόγηση εξαρτημάτων"
@@ -29962,6 +30118,7 @@ msgid "Questions awaiting your answer"
 msgstr "Ερωτήσεις που περιμένουν την απάντησή σας"
 
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 #: src/hooks/use-composer-delivery.ts
 msgid "Queue"
@@ -29974,6 +30131,11 @@ msgstr "Η ουρά άλλαξε αλλού, οπότε η νέα σας σει�
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Queue is empty"
 msgstr "Η ουρά είναι κενή"
+
+#. placeholder {0}: site.queue
+#: src/components/clio/compute-page-view.tsx
+msgid "Queue: {0}"
+msgstr "Ουρά: {0}"
 
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -30001,6 +30163,7 @@ msgstr "σε αναμονή"
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Queued"
 msgstr "Σε αναμονή"
 
@@ -30774,9 +30937,17 @@ msgstr "Πρόσφατα"
 msgid "Recent conversations"
 msgstr "Πρόσφατες συνομιλίες"
 
+#: src/routes/activity-page.tsx
+msgid "Recent finished and failed"
+msgstr "Πρόσφατες ολοκληρωμένες και αποτυχημένες"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Recent invocations"
 msgstr "Πρόσφατες κλήσεις"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Recent jobs"
+msgstr "Πρόσφατες εργασίες"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Recent log"
@@ -31064,12 +31235,17 @@ msgstr "Βελτιωμένο από {forkedFromLabel}"
 msgid "Reframe"
 msgstr "Αναπλαισίωση"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/provider-panel-footer.tsx
 msgid "Refresh"
 msgstr "Ανανέωση"
+
+#: src/routes/activity-page.tsx
+msgid "Refresh activity"
+msgstr "Ανανέωση δραστηριότητας"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -32036,6 +32212,10 @@ msgstr "Λεπτομέρειες απάντησης"
 msgid "Reply, or steer the run"
 msgstr "Απαντήστε ή κατευθύνετε την εκτέλεση"
 
+#: src/routes/activity-page.tsx
+msgid "Replying"
+msgstr "Απάντηση"
+
 #: src/components/clio/settings-report-problem.tsx
 msgid "Report"
 msgstr "Αναφορά"
@@ -32660,6 +32840,7 @@ msgstr "Τύπος αποτελέσματος"
 msgid "Result: {title}"
 msgstr "Αποτέλεσμα: {title}"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/offline-review.tsx
 msgid "Results"
@@ -33413,6 +33594,7 @@ msgstr "σε εκτέλεση"
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workbench-activity-list.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/local-servers.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
@@ -33430,6 +33612,10 @@ msgstr "Εκτελείται {run} ({startup}), περίμενε {wait} για �
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
 msgstr "Εκτελείται {run}, σας περίμενε {wait}"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Running and queued jobs"
+msgstr "Εργασίες σε εξέλιξη και στην ουρά"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Running browser to connect to"
@@ -33455,9 +33641,17 @@ msgstr "Εκτελούνται σε αυτήν τη συνομιλία"
 msgid "Running in: {folder}"
 msgstr "Εκτελείται στο: {folder}"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Running jobs"
+msgstr "Εργασίες σε εξέλιξη"
+
 #: src/components/clio/managed-service-identity.tsx
 msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
 msgstr "«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον {agent}· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της."
+
+#: src/routes/activity-page.tsx
+msgid "Running now"
+msgstr "Σε εξέλιξη τώρα"
 
 #: src/hooks/use-known-connections.ts
 msgid "Running on {label}."
@@ -34182,8 +34376,13 @@ msgstr "προγραμματισμένο"
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-schedule-time.ts
+#: src/routes/activity-page.tsx
 msgid "Scheduled"
 msgstr "Προγραμματισμένο"
+
+#: src/routes/activity-page.tsx
+msgid "Scheduled turn"
+msgstr "Προγραμματισμένη ενέργεια"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Scheduled wake"
@@ -34236,9 +34435,18 @@ msgstr "Η προγραμματισμένη εργασία δεν αποθηκε
 msgid "Scheduled: {question}"
 msgstr "Προγραμματισμένο: {question}"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Scheduler"
+msgstr "Χρονοπρογραμματιστής"
+
 #: src/components/clio/job-card.tsx
 msgid "Scheduler job"
 msgstr "Εργασία χρονοπρογραμματιστή"
+
+#. placeholder {0}: site.scheduler
+#: src/components/clio/compute-page-view.tsx
+msgid "Scheduler: {0}"
+msgstr "Χρονοπρογραμματιστής: {0}"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -36739,6 +36947,7 @@ msgstr "Σύνδεση…"
 msgid "Signing out…"
 msgstr "Αποσύνδεση…"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Site"
@@ -36756,6 +36965,7 @@ msgstr "Παρέχεται από την εγκατάσταση"
 msgid "Site: {host}"
 msgstr "Ιστότοπος: {host}"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/widget-gallery.tsx
 msgid "Sites"
 msgstr "Τοποθεσίες"
@@ -37626,6 +37836,7 @@ msgstr "Πρόοδος εκκίνησης"
 msgid "Startup time"
 msgstr "Χρόνος εκκίνησης"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -37826,6 +38037,7 @@ msgstr "STL (δυαδικό)"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/ndp-sdk-stream-actions.tsx
@@ -37835,6 +38047,7 @@ msgstr "STL (δυαδικό)"
 #: src/components/clio/work-record-controls.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/shortcuts/catalog.ts
+#: src/routes/activity-page.tsx
 msgid "Stop"
 msgstr "Διακοπή"
 
@@ -37869,13 +38082,25 @@ msgstr "Διακοπή και αντικατάσταση"
 msgid "Stop answering"
 msgstr "Διακοπή απάντησης"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Stop cluster job?"
+msgstr "Διακοπή εργασίας συστάδας;"
+
 #: src/routes/connection-page.tsx
 msgid "Stop connecting"
 msgstr "Διακοπή σύνδεσης"
 
+#: src/routes/activity-page.tsx
+msgid "Stop conversation reply?"
+msgstr "Διακοπή απάντησης συνομιλίας;"
+
 #: src/components/clio/stop-children-dialog.tsx
 msgid "Stop everything"
 msgstr "Διακοπή όλων"
+
+#: src/components/clio/compute-job-components.tsx
+msgid "Stop job"
+msgstr "Διακοπή εργασίας"
 
 #: src/components/clio/ndp-sdk-stream-actions.tsx
 msgid "Stop reader"
@@ -37885,13 +38110,22 @@ msgstr "Διακοπή αναγνώστη"
 msgid "Stop replay"
 msgstr "Διακοπή αναπαραγωγής"
 
+#: src/routes/activity-page.tsx
+msgid "Stop reply and running work"
+msgstr "Διακοπή απάντησης και τρέχουσας εργασίας"
+
 #: src/components/clio/stop-children-dialog.tsx
+#: src/routes/activity-page.tsx
 msgid "Stop reply only"
 msgstr "Διακοπή μόνο της απάντησης"
 
 #: src/components/clio/rail-runs.tsx
 msgid "Stop run"
 msgstr "Διακοπή εκτέλεσης"
+
+#: src/routes/activity-page.tsx
+msgid "Stop running work?"
+msgstr "Διακοπή τρέχουσας εργασίας;"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Stop stream"
@@ -37961,6 +38195,7 @@ msgstr "σταματημένο"
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/managed-service-status.ts
 msgid "Stopped"
 msgstr "Σταματημένο"
@@ -38016,8 +38251,10 @@ msgstr "Η διακοπή ζητείται από τον κάτοχό της κ�
 msgid "Stopping the model execution"
 msgstr "Διακοπή της εκτέλεσης του μοντέλου"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/routes/activity-page.tsx
 msgid "Stopping…"
 msgstr "Διακοπή…"
 
@@ -41336,6 +41573,17 @@ msgstr "Αυτή η έκδοση δεν έχει σύστημα αναφορών
 msgid "This call did not retain a separate copy of this file."
 msgstr "Αυτή η κλήση δεν διατήρησε ξεχωριστό αντίγραφο αυτού του αρχείου."
 
+#. placeholder {0}: job.label
+#. placeholder {1}: job.site_label
+#: src/components/clio/compute-job-components.tsx
+msgid "This cancels \"{0}\" on {1}. Unsaved progress on the cluster may be lost."
+msgstr "Αυτό ακυρώνει το «{0}» στο {1}. Η μη αποθηκευμένη πρόοδος στη συστάδα ενδέχεται να χαθεί."
+
+#. placeholder {0}: job.label
+#: src/components/clio/compute-job-components.tsx
+msgid "This cancels \"{0}\". Unsaved progress on the cluster may be lost."
+msgstr "Αυτό ακυρώνει το «{0}». Η μη αποθηκευμένη πρόοδος στη συστάδα ενδέχεται να χαθεί."
+
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "This canvas item failed to render. The workspace and your draft are still available."
 msgstr "Η απόδοση αυτού του στοιχείου του καμβά απέτυχε. Ο χώρος εργασίας και το πρόχειρό σας παραμένουν διαθέσιμα."
@@ -41369,6 +41617,11 @@ msgstr "Αυτό το πρόγραμμα-πελάτης δεν μπορεί ακ
 msgid "This client cannot offer \"{value}\" yet."
 msgstr "Αυτό το πρόγραμμα-πελάτης δεν μπορεί ακόμη να προσφέρει «{value}»."
 
+#. placeholder {0}: confirmStop.view.label
+#: src/routes/activity-page.tsx
+msgid "This closes \"{0}\" and stops its backing service."
+msgstr "Αυτό κλείνει το «{0}» και διακόπτει την υποκείμενη υπηρεσία του."
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "This command cannot run."
@@ -41380,6 +41633,7 @@ msgstr "Αυτή η εντολή δεν μπορεί να εκτελεστεί."
 msgid "this computer"
 msgstr "αυτός ο υπολογιστής"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-name.ts
@@ -41441,6 +41695,10 @@ msgstr "Αυτή η συνομιλία δεν έχει ακόμη μηνύματ
 #: src/components/clio/agent-composition-view.tsx
 msgid "This conversation has no resolved agent"
 msgstr "Αυτή η συνομιλία δεν έχει επιλυμένο πράκτορα"
+
+#: src/routes/activity-page.tsx
+msgid "This conversation has running background work. Choose whether to stop only the reply or stop everything it started."
+msgstr "Αυτή η συνομιλία έχει εργασίες παρασκηνίου σε εξέλιξη. Επιλέξτε αν θέλετε να διακόψετε μόνο την απάντηση ή ό,τι ξεκίνησε."
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation isn't available"
@@ -41969,6 +42227,11 @@ msgstr "Αυτή η πηγή παραπέμπει στο {uri}, που δεν ε
 msgid "This step failed."
 msgstr "Αυτό το βήμα απέτυχε."
 
+#. placeholder {0}: confirmStop.row.label
+#: src/routes/activity-page.tsx
+msgid "This stops \"{0}\". Unsaved progress in this task may be lost."
+msgstr "Αυτό διακόπτει το «{0}». Η μη αποθηκευμένη πρόοδος σε αυτή την εργασία ενδέχεται να χαθεί."
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This stops and reinstalls the runtime on the selected host. Existing verification expires; run Verify setup again afterward."
 msgstr "Διακόπτει και επανεγκαθιστά το περιβάλλον εκτέλεσης στον επιλεγμένο κεντρικό υπολογιστή. Η υπάρχουσα επαλήθευση λήγει· εκτελέστε ξανά την Επαλήθευση ρύθμισης στη συνέχεια."
@@ -42141,6 +42404,7 @@ msgstr "Πέμπτη"
 
 #: src/components/clio/a2ui-date-time-input.tsx
 #: src/components/clio/a2ui-layered-map.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -42194,6 +42458,7 @@ msgid "Time zone: {timezone}"
 msgstr "Ζώνη ώρας: {timezone}"
 
 #: src/components/clio/use-tool-duration.ts
+#: src/lib/compute-job-helpers.ts
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Λήξη χρονικού ορίου"
@@ -43335,6 +43600,7 @@ msgstr "άγνωστο"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/status.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 msgid "Unknown"
@@ -43488,6 +43754,7 @@ msgstr "Χωρίς τίτλο"
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/workspace-route-state.ts
+#: src/routes/activity-page.tsx
 msgid "Untitled conversation"
 msgstr "Συνομιλία χωρίς τίτλο"
 
@@ -43548,6 +43815,7 @@ msgid "Upcoming"
 msgstr "Επερχόμενα"
 
 #: src/components/clio/settings-schedules.tsx
+#: src/routes/activity-page.tsx
 msgid "Upcoming scheduled work"
 msgstr "Επερχόμενη προγραμματισμένη εργασία"
 
@@ -44636,6 +44904,18 @@ msgstr "Προβολή εικόνας σε πλήρη οθόνη"
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"
 msgstr "Προβολή στα πρακτικά"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs"
+msgstr "Προβολή εργασιών"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs ({activeJobCount} active)"
+msgstr "Προβολή εργασιών ({activeJobCount} ενεργές)"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs ({jobCount})"
+msgstr "Προβολή εργασιών ({jobCount})"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx

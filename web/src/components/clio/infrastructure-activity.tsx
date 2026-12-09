@@ -1,7 +1,7 @@
 import type { InfrastructureInventory } from '@clio/core/v3';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SearchIcon } from 'lucide-react';
+import { ExternalLinkIcon, SearchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
 import { infrastructureServiceName } from '@/lib/infrastructure-service-labels';
@@ -139,6 +139,17 @@ export function InfrastructureActivity({ data }: { data: InfrastructureInventory
           },
           verb: (
             <>
+              <Button
+                asChild
+                className="h-7 shrink-0 cursor-pointer gap-1 px-2 text-caption text-muted-foreground hover:text-foreground"
+                size="xs"
+                variant="ghost"
+              >
+                <Link to="/activity">
+                  <span>{t`All live activity`}</span>
+                  <ExternalLinkIcon aria-hidden="true" className="size-3" />
+                </Link>
+              </Button>
               <InfraSearchField
                 label={SEARCH_LABEL}
                 onValueChange={setSearch}

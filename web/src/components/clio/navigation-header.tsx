@@ -1,6 +1,7 @@
 import { brand } from '@brand';
-import { SearchIcon, UploadIcon } from 'lucide-react';
+import { ActivityIcon, SearchIcon, UploadIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
@@ -45,6 +46,9 @@ export function NavigationHeader({
 }: NavigationHeaderProps) {
   // Collapsed, the toggle moves to the top bar beside the breadcrumb.
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activityActive = location.pathname === '/activity';
   const commandKeyHeld = useCommandKeyHeld();
   const desktopWindow = inTauri();
   const trailing = (
@@ -163,6 +167,23 @@ export function NavigationHeader({
               id="search"
             />
             <HeldKeyBadge id="search" side={sidebarState === 'expanded' ? 'inside-end' : 'end'} />
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="h-[30px] cursor-pointer gap-2.5 text-ui"
+            isActive={activityActive}
+            onClick={() => {
+              if (isMobile) setOpenMobile(false);
+              void navigate('/activity', {
+                state: { returnTo: `${location.pathname}${location.search}` },
+              });
+            }}
+            tooltip={t`Activity`}
+            type="button"
+          >
+            <ActivityIcon aria-hidden="true" />
+            <span className="truncate">{t`Activity`}</span>
           </SidebarMenuButton>
         </SidebarMenuItem>
         <NavigationPluginPages />

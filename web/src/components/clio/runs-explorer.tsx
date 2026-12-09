@@ -10,8 +10,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { ActivityIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
+import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
 import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
 import { FrameDivider } from '@/components/clio/primitives/frame-bar';
@@ -512,6 +513,17 @@ export function RunsExplorer({
         ]}
         value={category}
       />
+      <Button
+        asChild
+        className="h-6 shrink-0 cursor-pointer gap-1 px-1.5 text-caption text-muted-foreground hover:text-foreground"
+        size="xs"
+        variant="ghost"
+      >
+        <Link to="/activity">
+          <span>{t`All activity`}</span>
+          <ExternalLinkIcon aria-hidden="true" className="size-3" />
+        </Link>
+      </Button>
       <FilterChips
         className="hidden @[440px]/runbar:flex"
         label={t`Filter by state`}
