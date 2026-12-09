@@ -188,7 +188,7 @@ export function FlowRunView({
             <span className="tabular-nums" data-frame-position="">
               {facts.state}
             </span>
-            {[facts.kind, facts.count, facts.tally, facts.depth].filter(Boolean).map((fact) => (
+            {[facts.count, facts.tally, facts.depth].filter(Boolean).map((fact) => (
               <span className="tabular-nums" key={fact}>
                 {fact}
               </span>
@@ -260,6 +260,19 @@ export function FlowRunFullScreen({
   );
 }
 
+function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefined {
+  const raw = verdict.answer?.trim() || verdict.rationale?.trim();
+  if (!raw) return undefined;
+  const lines = raw
+    .split(/\r?\n/u)
+    .map((line) => line.replace(/^#+\s*/u, '').replace(/^[-*]\s+/u, '').trim())
+    .filter(Boolean);
+  if (lines.length === 0) return undefined;
+  const headline = lines[0];
+  const detail = lines.length > 1 && headline.length < 70 ? `${headline}: ${lines[1]}` : headline;
+  return detail.length > 220 ? `${detail.slice(0, 219).trimEnd()}…` : detail;
+}
+
 /**
  * What a run is in words: its state with how long it has run ("running 2m"),
  * then its kind, size, tally and nesting. The frame bar and the panel header
@@ -301,7 +314,7 @@ export function FlowRunDetails({
   args,
   presentation,
   layout,
-  initialView = 'steps',
+  initialView = 'communication',
   framed = false,
   onOpenHandle,
   onFullScreen,
@@ -381,6 +394,16 @@ export function FlowRunDetails({
       data-slot="flow-view-switcher"
     >
       <Button
+        aria-pressed={viewMode === 'communication'}
+        className="cursor-pointer"
+        onClick={() => setViewMode('communication')}
+        size="xs"
+        variant={viewMode === 'communication' ? 'secondary' : 'ghost'}
+      >
+        <NetworkIcon aria-hidden="true" className="size-3.5" />
+        {t`Explorer`}
+      </Button>
+      <Button
         aria-pressed={viewMode === 'steps'}
         className="cursor-pointer"
         onClick={() => setViewMode('steps')}
@@ -390,22 +413,41 @@ export function FlowRunDetails({
         <WorkflowIcon aria-hidden="true" className="size-3.5" />
         {t`Steps`}
       </Button>
-      <Button
-        aria-pressed={viewMode === 'communication'}
-        className="cursor-pointer"
-        onClick={() => setViewMode('communication')}
-        size="xs"
-        variant={viewMode === 'communication' ? 'secondary' : 'ghost'}
-      >
-        <NetworkIcon aria-hidden="true" className="size-3.5" />
-        {t`Communication`}
-      </Button>
     </div>
   );
+  const topOutcomeSummary =
+    !workflow && closing && run.status === 'completed' ? summarizeOutcome(verdict) : undefined;
+  const topOutcome =
+    !workflow && closing && run.status === 'completed' && verdict ? (
+      <details
+        className="group rounded-lg border bg-card/40 px-3 py-2 text-xs"
+        data-slot="flow-outcome-summary"
+      >
+        <summary className="flex cursor-pointer list-none items-start justify-between gap-2 [&::-webkit-details-marker]:hidden">
+          <div className="min-w-0 flex-1">
+            <span className="font-semibold text-foreground">{t`Outcome`}</span>
+            {topOutcomeSummary ? (
+              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+                {topOutcomeSummary}
+              </p>
+            ) : null}
+          </div>
+          <span className="shrink-0 text-[11px] font-medium text-primary group-open:hidden">
+            {t`Full synthesis`}
+          </span>
+          <span className="hidden shrink-0 text-[11px] font-medium text-primary group-open:inline">
+            {t`Hide synthesis`}
+          </span>
+        </summary>
+        <div className="mt-2.5 border-t pt-2.5">
+          <FlowVerdictView flow={run.flow} verdict={verdict} />
+        </div>
+      </details>
+    ) : null;
   const track =
     viewMode === 'communication' ? (
       <Suspense
-        fallback={<StateView kind="loading" size="panel" title={t`Loading communication graph`} />}
+        fallback={<StateView kind="loading" size="panel" title={t`Loading flow explorer`} />}
       >
         <FlowCommunicationView
           handle={handle}
@@ -433,9 +475,6 @@ export function FlowRunDetails({
     );
   const after = (
     <>
-      {!workflow && closing && run.status === 'completed' ? (
-        <FlowVerdictView flow={run.flow} verdict={verdict} />
-      ) : null}
       {!workflow && !closing && run.status === 'completed' && run.result !== undefined ? (
         <FlowResult result={run.result} />
       ) : null}
@@ -472,6 +511,7 @@ export function FlowRunDetails({
   return (
     <div className="@container grid min-w-0 grid-cols-[minmax(0,1fr)] gap-3">
       {header}
+      {topOutcome}
       {viewSwitcher}
       {run.outcome ? (
         <FlowStall

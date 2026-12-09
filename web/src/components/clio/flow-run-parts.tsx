@@ -17,10 +17,9 @@ import {
 import { t, ph, plural } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
-/** Each state's word in the legend, in the order the legend lists them. */
+/** Each active or notable state's word in the legend; completed nodes need no legend pill. */
 const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
   ['running', t({ message: 'running', context: 'flow step state' })],
-  ['done', t`ran`],
   ['failed', t`stopped or rejected`],
   ['waiting', t({ message: 'waiting', context: 'flow step state' })],
   ['proposed', t({ message: 'awaiting approval', context: 'flow step state' })],

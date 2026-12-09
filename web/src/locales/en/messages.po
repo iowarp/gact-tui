@@ -727,14 +727,21 @@ msgstr "{0, plural, one {# tool available. Compose a plugin to add it to an agen
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {# tool available} other {# tools available}}"
 
+#. placeholder {0}: turnToolBlocks.length
+#: src/components/clio/flow-member-transcript.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, one {# tool call} other {# tool calls}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
 msgstr "{0, plural, one {# tool loaded} other {# tools loaded}}"
 
+#. placeholder {0}: memberMetrics.toolCount
+#. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
-#. placeholder {0}: server.tools
-#. placeholder {0}: server.tools_count
+#: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/lib/extension-library-entries.ts
@@ -4362,6 +4369,7 @@ msgid "{token} (replaces {replaced})"
 msgstr "{token} (replaces {replaced})"
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -4395,6 +4403,7 @@ msgstr "{tool} on {server}"
 msgid "{toolCount, plural, one {# tool call, {failedToolCount} failed} other {# tool calls, {failedToolCount} failed}}"
 msgstr "{toolCount, plural, one {# tool call, {failedToolCount} failed} other {# tool calls, {failedToolCount} failed}}"
 
+#: src/components/clio/flow-communication-graph.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# tool call} other {# tool calls}}"
@@ -10996,17 +11005,9 @@ msgstr "Commit changes to git"
 msgid "Commit ID"
 msgstr "Commit ID"
 
-#: src/components/clio/flow-run-view.tsx
-msgid "Communication"
-msgstr "Communication"
-
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication details"
 msgstr "Communication details"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Communication graph"
-msgstr "Communication graph"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication links"
@@ -14695,6 +14696,7 @@ msgstr "done"
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -15789,6 +15791,7 @@ msgid "error"
 msgstr "error"
 
 #: src/components/clio/agent-plugin-tree.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -16077,6 +16080,10 @@ msgstr "Execution result"
 msgid "Execution time"
 msgstr "Execution time"
 
+#: src/components/clio/flow-timeline.tsx
+msgid "Execution timeline"
+msgstr "Execution timeline"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Executions"
 msgstr "Executions"
@@ -16268,6 +16275,10 @@ msgstr "Explore components"
 msgid "Explore files"
 msgstr "Explore files"
 
+#: src/components/clio/flow-run-card.tsx
+msgid "Explore flow"
+msgstr "Explore flow"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Explore suggestion"
 msgstr "Explore suggestion"
@@ -16284,6 +16295,7 @@ msgstr "Explore the results"
 msgid "Explore this agent and save a local variation."
 msgstr "Explore this agent and save a local variation."
 
+#: src/components/clio/flow-run-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Explorer"
 msgstr "Explorer"
@@ -16416,6 +16428,7 @@ msgstr "failed"
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -17778,6 +17791,10 @@ msgstr "Full schema"
 msgid "Full screen"
 msgstr "Full screen"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Full synthesis"
+msgstr "Full synthesis"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Full URL"
 msgstr "Full URL"
@@ -18356,6 +18373,10 @@ msgstr "Hide providers"
 #: src/components/clio/composer-queue.tsx
 msgid "Hide queued messages"
 msgstr "Hide queued messages"
+
+#: src/components/clio/flow-run-view.tsx
+msgid "Hide synthesis"
+msgstr "Hide synthesis"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -19266,6 +19287,7 @@ msgid "Injection {label}"
 msgstr "Injection {label}"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -21171,11 +21193,6 @@ msgstr "Loading commands…"
 msgid "Loading comments…"
 msgstr "Loading comments…"
 
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/flow-run-view.tsx
-msgid "Loading communication graph"
-msgstr "Loading communication graph"
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading compaction history…"
 msgstr "Loading compaction history…"
@@ -21281,6 +21298,10 @@ msgstr "Loading file…"
 msgid "Loading files"
 msgstr "Loading files"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Loading flow explorer"
+msgstr "Loading flow explorer"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Loading flow…"
 msgstr "Loading flow…"
@@ -21362,6 +21383,10 @@ msgstr "Loading matching source"
 #: src/components/clio/settings-tools.tsx
 msgid "Loading MCP servers…"
 msgstr "Loading MCP servers…"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Loading member transcript…"
+msgstr "Loading member transcript…"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Loading memory statistics…"
@@ -22433,6 +22458,10 @@ msgstr "member {number}"
 msgid "Member {number}"
 msgstr "Member {number}"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Member detail view"
+msgstr "Member detail view"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Members"
 msgstr "Members"
@@ -22662,9 +22691,17 @@ msgstr "Message was not sent"
 msgid "Messages"
 msgstr "Messages"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages ({count})"
+msgstr "Messages ({count})"
+
 #: src/components/clio/context-composition-model.ts
 msgid "Messages and results"
 msgstr "Messages and results"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages between participants"
+msgstr "Messages between participants"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
@@ -24243,6 +24280,10 @@ msgstr "No hooks are loaded."
 msgid "No infrastructure operations yet."
 msgstr "No infrastructure operations yet."
 
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No input or output recorded."
+msgstr "No input or output recorded."
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
 msgid "No inputs declared."
@@ -24936,6 +24977,10 @@ msgstr "No tools returned yet."
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "No tools were reported."
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No transcript messages are recorded for this participant yet."
+msgstr "No transcript messages are recorded for this participant yet."
 
 #: src/routes/infrastructure-foundation.ts
 msgid "No unexpected background work is running."
@@ -26394,6 +26439,10 @@ msgstr "Open folder {path}"
 msgid "Open full context view"
 msgstr "Open full context view"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open full conversation in a separate tab"
+msgstr "Open full conversation in a separate tab"
+
 #: src/components/clio/conversation-rail.tsx
 msgid "Open full view"
 msgstr "Open full view"
@@ -26433,6 +26482,10 @@ msgstr "Open in folder"
 msgid "Open in Mail"
 msgstr "Open in Mail"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open in new tab"
+msgstr "Open in new tab"
+
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Open in Runs"
 msgstr "Open in Runs"
@@ -26452,10 +26505,6 @@ msgstr "Open in tab"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open in the center"
 msgstr "Open in the center"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open in the side panel"
-msgstr "Open in the side panel"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in the system app"
@@ -26599,6 +26648,10 @@ msgstr "Open subagent"
 msgid "Open System Settings"
 msgstr "Open System Settings"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open tab"
+msgstr "Open tab"
+
 #: src/components/clio/science-log-take.tsx
 msgid "Open task"
 msgstr "Open task"
@@ -26614,10 +26667,6 @@ msgstr "Open terminal"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} follow-up: {title}"
 msgstr "Open the {flow} follow-up: {title}"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open the {flow} run in the side panel"
-msgstr "Open the {flow} run in the side panel"
 
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
@@ -27119,6 +27168,10 @@ msgstr "Otherwise, include this connection in a plugin and add it to selected ag
 msgid "Out of date"
 msgstr "Out of date"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Outcome"
+msgstr "Outcome"
+
 #: src/components/clio/task-flow-state.ts
 msgid "Outcome not recorded"
 msgstr "Outcome not recorded"
@@ -27148,6 +27201,7 @@ msgid "output"
 msgstr "output"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-terminal-result.tsx
@@ -27322,6 +27376,10 @@ msgstr "Papers & datasets sources"
 #: src/lib/search-source-text.ts
 msgid "Papers across fields with citation data."
 msgstr "Papers across fields with citation data."
+
+#: src/components/clio/flow-timeline.tsx
+msgid "Parallel timeline"
+msgstr "Parallel timeline"
 
 #: src/lib/model-capability-tags.ts
 msgid "Parallel tools"
@@ -28624,6 +28682,7 @@ msgstr "Project containing the model."
 
 #: src/components/clio/agent-item-details.tsx
 #: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Prompt"
 msgstr "Prompt"
@@ -29126,6 +29185,7 @@ msgid "queued"
 msgstr "queued"
 
 #: src/components/clio/conversation-message-row.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
@@ -29195,7 +29255,6 @@ msgid "Radius"
 msgstr "Radius"
 
 #: src/components/clio/artifact-lineage-layout.ts
-#: src/components/clio/flow-run-parts.tsx
 msgid "ran"
 msgstr "ran"
 
@@ -31508,6 +31567,7 @@ msgid "response"
 msgstr "response"
 
 #: src/components/clio/agent-answer-activity.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-response-settings.tsx
 msgid "Response"
@@ -32423,6 +32483,7 @@ msgstr "running"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -33357,6 +33418,10 @@ msgstr "Scripts can't call it"
 msgid "Scroll daily forecast"
 msgstr "Scroll daily forecast"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Scroll horizontally to see all participants"
+msgstr "Scroll horizontally to see all participants"
+
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Scroll hourly forecast"
@@ -33928,6 +33993,10 @@ msgstr "Select a member"
 #: src/components/clio/flow-track.tsx
 msgid "Select a member to see it"
 msgstr "Select a member to see it"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Select a message to highlight it in the graph"
+msgstr "Select a message to highlight it in the graph"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Select a plugin to see what it adds."
@@ -35004,10 +35073,6 @@ msgstr "Show beginning"
 msgid "Show browser pages"
 msgstr "Show browser pages"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Show communication graph"
-msgstr "Show communication graph"
-
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show complete raw transcript and traces"
 msgstr "Show complete raw transcript and traces"
@@ -35223,10 +35288,6 @@ msgstr "Show source"
 #: src/lib/onboarding/tour-offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Show step track"
-msgstr "Show step track"
 
 #: src/components/clio/mcp-app-card.tsx
 msgid "Show tab"
@@ -36676,10 +36737,6 @@ msgstr "Step {step} of {count}"
 msgid "Step limit"
 msgstr "Step limit"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Step track"
-msgstr "Step track"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"
 msgstr "Step weights"
@@ -37302,6 +37359,7 @@ msgid "Summarizing earlier messages…"
 msgstr "Summarizing earlier messages…"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
@@ -40004,6 +40062,7 @@ msgid "These points have no “{selectionField}” value to select by. Selecting
 msgstr "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 
 #: src/components/clio/conversation-turn-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
 #: src/components/clio/transcript-reasoning-passage.tsx
@@ -41555,9 +41614,14 @@ msgstr "Transcriber"
 msgid "Transcribers can't hold a conversation."
 msgstr "Transcribers can't hold a conversation."
 
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "Transcript"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Transcript ({turns})"
+msgstr "Transcript ({turns})"
 
 #: src/offline-review.tsx
 msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
@@ -41765,6 +41829,10 @@ msgstr "Tuesday"
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "Turn {number}"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Turn {turnNumber}"
+msgstr "Turn {turnNumber}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
@@ -42036,6 +42104,7 @@ msgstr "Undefined citation"
 msgid "Undefined reference"
 msgstr "Undefined reference"
 
+#: src/components/clio/flow-member-transcript.tsx
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr "under $0.01"

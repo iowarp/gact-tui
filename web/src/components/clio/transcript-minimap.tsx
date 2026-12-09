@@ -43,6 +43,10 @@ export function ClioTranscriptMinimap({
   ...marks
 }: ClioTranscriptMinimapProps) {
   const previews = useMemo(() => transcriptMessagePreviews(messages), [messages]);
+  const hasMarkedMessages = messages.some((message) => marks.markedMessageIds?.has(message.id));
+  if (!attention && !hasMarkedMessages && messages.length <= 5) {
+    return null;
+  }
   if (!visible) {
     return (
       <ClioTranscriptOutline
@@ -141,6 +145,7 @@ function MinimapRail({
                   aria-current={active ? 'location' : undefined}
                   className="group absolute left-0 flex w-full items-center outline-none"
                   onClick={() => onJump(row.index)}
+                  title={t`Jump to ${role} message ${number}`}
                   style={{
                     height: placed[position]?.height ?? ROW_HEIGHT,
                     // i18n-ignore: CSS transform, not copy
