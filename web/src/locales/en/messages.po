@@ -9906,6 +9906,7 @@ msgstr "Chat models can't hold a conversation."
 msgid "Check"
 msgstr "Check"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
 msgctxt "verb"
@@ -12039,6 +12040,7 @@ msgstr "Connect vault"
 msgid "Connect your account to access this data source"
 msgstr "Connect your account to access this data source"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -26328,7 +26330,6 @@ msgid "Not shown to the model"
 msgstr "Not shown to the model"
 
 #: src/components/clio/connector-need-rows.tsx
-#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr "Not signed in"
 
@@ -32451,7 +32452,7 @@ msgstr "Research was blocked"
 msgid "Researcher"
 msgstr "Researcher"
 
-#: src/components/clio/turn-provider-sign-in.tsx
+#: src/components/clio/a2ui-connect-card.tsx
 msgid "Resend"
 msgstr "Resend"
 
@@ -36699,20 +36700,19 @@ msgstr "Side panel"
 msgid "Sidebar"
 msgstr "Sidebar"
 
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr "Sign in"
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "Sign in again"
@@ -36748,6 +36748,7 @@ msgid "Sign in to {name}."
 msgstr "Sign in to {name}."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/composer-model-control.tsx
 msgid "Sign in to {provider}"
 msgstr "Sign in to {provider}"
 
@@ -36786,6 +36787,10 @@ msgstr "Sign in to Obsidian"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Sign in to use this model provider"
+msgstr "Sign in to use this model provider"
 
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
@@ -36900,7 +36905,6 @@ msgstr "Sign-in stays private. The agent receives status and approved source ref
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr "Signed in"
@@ -36916,10 +36920,6 @@ msgstr "Signed in as {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Signed in to {name}."
-
-#: src/components/clio/turn-provider-sign-in.tsx
-msgid "Signed in to {provider}."
-msgstr "Signed in to {provider}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -36937,6 +36937,7 @@ msgstr "Signed in to Obsidian, client {version}"
 msgid "Signed out"
 msgstr "Signed out"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Signing in…"
 msgstr "Signing in…"
@@ -45193,6 +45194,10 @@ msgstr "Waiting for you to approve on NDP…"
 msgid "Waiting for you to log in…"
 msgstr "Waiting for you to log in…"
 
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting for you to sign in…"
+msgstr "Waiting for you to sign in…"
+
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/flow-run-edit-list.tsx
 #: src/components/clio/question-tool-presentation.ts
@@ -45234,6 +45239,10 @@ msgstr "waiting to see the view"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Waiting to send"
 msgstr "Waiting to send"
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting…"
+msgstr "Waiting…"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Waits on"

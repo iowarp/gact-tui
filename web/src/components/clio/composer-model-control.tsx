@@ -1,7 +1,11 @@
+import { TriangleAlertIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import type { ClioModelOption } from '@/lib/model-options';
+import { ProviderConnectCard } from './a2ui-connect-card';
 import { ComposerModelButton } from './composer-model-label';
 import { ClioModelPicker } from './model-picker';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /** The composer's model chip and the picker it opens (`Ctrl '`). */
 export function ComposerModelControl({
@@ -23,30 +27,62 @@ export function ComposerModelControl({
   returnFocus?: () => void;
   selected?: ClioModelOption;
 }) {
+  const needsSignIn = Boolean(selected && !selected.available);
   return (
-    <ClioModelPicker
-      catalogStatus={catalogStatus}
-      model={selected?.id}
-      onChange={onChange}
-      onRetryCatalog={onRetryCatalog}
-      options={options}
-      provider={selected?.providerId}
-      placement="composer"
-      returnFocus={returnFocus}
-      shortcut="model-picker"
-      trigger={
-        <ComposerModelButton
-          appearance="text"
-          aria-label={t`Change model`}
-          className="max-w-56 @min-[48rem]/composer:max-w-72"
-          data-tour="model-picker"
-          option={selected}
-          problem={problem}
-          shortcut="model-picker"
-          type="button"
-          variant="ghost"
-        />
-      }
-    />
+    <div className="flex min-w-0 items-center gap-1">
+      <ClioModelPicker
+        catalogStatus={catalogStatus}
+        model={selected?.id}
+        onChange={onChange}
+        onRetryCatalog={onRetryCatalog}
+        options={options}
+        provider={selected?.providerId}
+        placement="composer"
+        returnFocus={returnFocus}
+        shortcut="model-picker"
+        trigger={
+          <ComposerModelButton
+            appearance="text"
+            aria-label={t`Change model`}
+            className="max-w-56 @min-[48rem]/composer:max-w-72"
+            data-tour="model-picker"
+            hideSignInBadge={needsSignIn}
+            option={selected}
+            problem={problem}
+            shortcut="model-picker"
+            type="button"
+            variant="ghost"
+          />
+        }
+      />
+      {needsSignIn && selected ? (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              aria-label={t`Sign in to ${ph({ provider: selected.providerName })}`}
+              className="h-5 shrink-0 gap-1 rounded bg-warning/15 px-1.5 text-[11px] font-medium leading-none text-warning hover:bg-warning/25 hover:text-warning"
+              data-slot="model-choice-auth-state"
+              size="xs"
+              type="button"
+              variant="ghost"
+            >
+              <TriangleAlertIcon aria-hidden="true" className="size-3 shrink-0" />
+              <span>{t`Sign in`}</span>
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="start" className="w-[26rem] max-w-[calc(100vw-2rem)] border-0 bg-transparent p-0 shadow-none" side="top">
+            <ProviderConnectCard
+              providers={[
+                {
+                  id: selected.providerId,
+                  label: selected.providerName,
+                  description: selected.availabilityDetail || undefined,
+                },
+              ]}
+            />
+          </PopoverContent>
+        </Popover>
+      ) : null}
+    </div>
   );
 }

@@ -3551,6 +3551,7 @@ msgstr ""
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr ""
 
+#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr ""
@@ -6964,6 +6965,10 @@ msgstr ""
 msgid "Already allowed."
 msgstr ""
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Already following {branch}"
+msgstr ""
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
 msgstr ""
@@ -7125,6 +7130,10 @@ msgstr ""
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
+msgstr ""
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Another marketplace action is running"
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
@@ -9890,6 +9899,7 @@ msgstr ""
 msgid "Check"
 msgstr ""
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
 msgctxt "verb"
@@ -12023,6 +12033,7 @@ msgstr ""
 msgid "Connect your account to access this data source"
 msgstr ""
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -16157,6 +16168,10 @@ msgstr ""
 
 #: src/components/clio/settings-general.tsx
 msgid "Enter 1 to 50."
+msgstr ""
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Enter a branch name"
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
@@ -26299,7 +26314,6 @@ msgid "Not shown to the model"
 msgstr ""
 
 #: src/components/clio/connector-need-rows.tsx
-#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr ""
 
@@ -31451,6 +31465,8 @@ msgstr ""
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr ""
@@ -31458,6 +31474,14 @@ msgstr ""
 #: src/components/clio/plugin-tab-view.tsx
 #: src/routes/plugin-page.tsx
 msgid "Reload {label}"
+msgstr ""
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Reload {name}"
+msgstr ""
+
+#: src/components/clio/extension-library.tsx
+msgid "Reload all"
 msgstr ""
 
 #: src/components/clio/settings-runtime.tsx
@@ -31491,6 +31515,8 @@ msgid "Reload workspace"
 msgstr ""
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
 msgstr ""
 
@@ -32410,7 +32436,7 @@ msgstr ""
 msgid "Researcher"
 msgstr ""
 
-#: src/components/clio/turn-provider-sign-in.tsx
+#: src/components/clio/a2ui-connect-card.tsx
 msgid "Resend"
 msgstr ""
 
@@ -36658,20 +36684,19 @@ msgstr ""
 msgid "Sidebar"
 msgstr ""
 
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr ""
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr ""
@@ -36707,6 +36732,7 @@ msgid "Sign in to {name}."
 msgstr ""
 
 #: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/composer-model-control.tsx
 msgid "Sign in to {provider}"
 msgstr ""
 
@@ -36744,6 +36770,10 @@ msgstr ""
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
+msgstr ""
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Sign in to use this model provider"
 msgstr ""
 
 #: src/lib/model-options.ts
@@ -36859,7 +36889,6 @@ msgstr ""
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr ""
@@ -36874,10 +36903,6 @@ msgstr ""
 
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
-msgstr ""
-
-#: src/components/clio/turn-provider-sign-in.tsx
-msgid "Signed in to {provider}."
 msgstr ""
 
 #: src/components/clio/marketplace-github-publish.tsx
@@ -36896,6 +36921,7 @@ msgstr ""
 msgid "Signed out"
 msgstr ""
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Signing in…"
 msgstr ""
@@ -43055,6 +43081,10 @@ msgstr ""
 msgid "Trusted certificate"
 msgstr ""
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Trusted, from {branch}"
+msgstr ""
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Trusted. Restarting the browser…"
 msgstr ""
@@ -43776,12 +43806,10 @@ msgstr ""
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Update"
 msgstr ""
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgctxt "verb"
 msgid "Update"
 msgstr ""
@@ -43801,7 +43829,6 @@ msgid "Update {label}"
 msgstr ""
 
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgid "Update {name}"
 msgstr ""
 
@@ -44022,10 +44049,8 @@ msgid "Updating your local data"
 msgstr ""
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Updating…"
 msgstr ""
 
@@ -45152,6 +45177,10 @@ msgstr ""
 msgid "Waiting for you to log in…"
 msgstr ""
 
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting for you to sign in…"
+msgstr ""
+
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/flow-run-edit-list.tsx
 #: src/components/clio/question-tool-presentation.ts
@@ -45192,6 +45221,10 @@ msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Waiting to send"
+msgstr ""
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting…"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx

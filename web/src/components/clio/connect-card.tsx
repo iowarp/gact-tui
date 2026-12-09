@@ -32,6 +32,10 @@ export interface ConnectCardItem {
   connectLabel?: string;
   /** Optional label override for the Use button (defaults to "Use"). */
   useLabel?: string;
+  /** Disable the Use button (e.g. while resending). */
+  useDisabled?: boolean;
+  /** Whether to show the Use button when connected (defaults to true). */
+  showUse?: boolean;
   /** Disable the Connect button (e.g. unavailable or still loading). */
   connectDisabled?: boolean;
   /** Start signing in. Plain click = CLIO's browser; Shift-click = person's own browser. */
@@ -48,7 +52,8 @@ export interface ConnectCardItem {
 export interface ConnectCardProps {
   /** Header text above the rows (defaults to "Connectors that could help"). Pass `null` to hide. */
   title?: string | null;
-  items: readonly ConnectCardItem[];
+  items?: readonly ConnectCardItem[];
+  children?: ReactNode;
   onDismiss?: () => void;
   onManage?: () => void;
   className?: string;
@@ -160,17 +165,19 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
         </div>
 
         {item.connected ? (
-          <Button
-            className="shrink-0 rounded-lg px-3.5 font-medium"
-            data-slot="connect-use-button"
-            disabled={!item.onUse && !sendConversationMessage}
-            onClick={handleUse}
-            size="sm"
-            type="button"
-            variant="secondary"
-          >
-            {item.useLabel ?? t`Use`}
-          </Button>
+          item.showUse === false ? null : (
+            <Button
+              className="shrink-0 rounded-lg px-3.5 font-medium"
+              data-slot="connect-use-button"
+              disabled={item.useDisabled || (!item.onUse && !sendConversationMessage)}
+              onClick={handleUse}
+              size="sm"
+              type="button"
+              variant="secondary"
+            >
+              {item.useLabel ?? t`Use`}
+            </Button>
+          )
         ) : item.onConnect ? (
           <ConnectSignInButton
             connecting={item.connecting}
@@ -194,7 +201,8 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
  */
 export function ConnectCard({
   title,
-  items,
+  items = [],
+  children,
   onDismiss,
   onManage,
   className,
@@ -246,6 +254,7 @@ export function ConnectCard({
         {items.map((item) => (
           <ConnectCardRow item={item} key={item.id} />
         ))}
+        {children}
       </div>
     </section>
   );
