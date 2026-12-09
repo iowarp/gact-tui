@@ -16,6 +16,7 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { AddIcon, CloseIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { cn } from '@/lib/utils';
 import type { ExtensionAdd } from './extension-add-dialog';
 import { InfoTip } from './info-tip';
@@ -85,16 +86,18 @@ export function ExtensionToolbar({
     >
       <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
         <TypeTabs onValueChange={onTypeChange} value={type} />
-        <SegmentedControl
-          label={t`Show`}
-          onValueChange={onViewChange}
-          options={[
-            { value: 'yours', label: t`Installed` },
-            { value: 'discover', label: t`Discover` },
-          ]}
-          value={view}
-          wrap
-        />
+        <div className="inline-flex" {...tourAnchor('extensions-show')}>
+          <SegmentedControl
+            label={t`Show`}
+            onValueChange={onViewChange}
+            options={[
+              { value: 'yours', label: t`Installed` },
+              { value: 'discover', label: t`Discover` },
+            ]}
+            value={view}
+            wrap
+          />
+        </div>
       </div>
       <ExtensionSearchField
         className="order-last basis-full @[52rem]/ext:order-none @[52rem]/ext:min-w-48 @[52rem]/ext:flex-1 @[52rem]/ext:basis-auto"
@@ -102,7 +105,10 @@ export function ExtensionToolbar({
         onSearchSubmit={onSearchSubmit}
         search={search}
       />
-      <span className="ml-auto inline-flex shrink-0 items-center gap-2">
+      <span
+        className="ml-auto inline-flex shrink-0 items-center gap-2"
+        {...tourAnchor('extensions-add')}
+      >
         {supported === false ? (
           <InfoTip label={t`Why Add is unavailable`}>
             {t`Adding or composing extensions needs a newer agent service. Existing sources can still be inspected.`}

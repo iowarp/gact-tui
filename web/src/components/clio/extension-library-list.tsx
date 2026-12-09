@@ -28,6 +28,7 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, SlotButton } from './extension-parts';
@@ -285,54 +286,57 @@ export function ExtensionLibraryYours({
             ? updateStatus.message
             : undefined;
       return (
-        <ExtensionRow
-          icon={<BoxIcon />}
-          key={entry.key}
-          meta={entry.meta}
-          name={marketplace.name}
-          needs={updateNeeds}
-          onDelete={
-            !marketplace.default && !local ? () => manager.requestUninstall(marketplace) : undefined
-          }
-          onExplore={() => onOpen(target)}
-          selected={isOpen(target)}
-          slot={
-            placeholder ? undefined : marketplaceSlot(marketplace, entry.pendingUpdates, manager)
-          }
-          aligned
-          status={entry.status}
-          title={entry.title}
-          actions={
-            <>
-              {!marketplace.default && !local ? (
-                <IconButton
-                  disabled={manager.busy}
-                  icon={<DeleteIcon />}
-                  label={t`Uninstall ${ph({ name: marketplace.name })}`}
-                  onClick={() => manager.requestUninstall(marketplace)}
+        <div key={entry.key} {...(!local ? tourAnchor('marketplace-row') : undefined)}>
+          <ExtensionRow
+            icon={<BoxIcon />}
+            meta={entry.meta}
+            name={marketplace.name}
+            needs={updateNeeds}
+            onDelete={
+              !marketplace.default && !local
+                ? () => manager.requestUninstall(marketplace)
+                : undefined
+            }
+            onExplore={() => onOpen(target)}
+            selected={isOpen(target)}
+            slot={
+              placeholder ? undefined : marketplaceSlot(marketplace, entry.pendingUpdates, manager)
+            }
+            aligned
+            status={entry.status}
+            title={entry.title}
+            actions={
+              <>
+                {!marketplace.default && !local ? (
+                  <IconButton
+                    disabled={manager.busy}
+                    icon={<DeleteIcon />}
+                    label={t`Uninstall ${ph({ name: marketplace.name })}`}
+                    onClick={() => manager.requestUninstall(marketplace)}
+                  />
+                ) : null}
+                <MarketplaceActions
+                  checking={manager.checking(marketplace.name)}
+                  exportDisabled={!hasLocalItems || exporting}
+                  name={marketplace.name}
+                  onAddRemote={local ? manager.openInstall : undefined}
+                  onBackup={local ? onBackup : undefined}
+                  onCheck={placeholder ? undefined : () => manager.check(marketplace.name)}
+                  onDetails={
+                    local
+                      ? () => {
+                          onOpen(target);
+                          onLocalDetails();
+                        }
+                      : undefined
+                  }
+                  onExport={local ? onExportMarketplace : undefined}
+                  source={local ? undefined : marketplace.source}
                 />
-              ) : null}
-              <MarketplaceActions
-                checking={manager.checking(marketplace.name)}
-                exportDisabled={!hasLocalItems || exporting}
-                name={marketplace.name}
-                onAddRemote={local ? manager.openInstall : undefined}
-                onBackup={local ? onBackup : undefined}
-                onCheck={placeholder ? undefined : () => manager.check(marketplace.name)}
-                onDetails={
-                  local
-                    ? () => {
-                        onOpen(target);
-                        onLocalDetails();
-                      }
-                    : undefined
-                }
-                onExport={local ? onExportMarketplace : undefined}
-                source={local ? undefined : marketplace.source}
-              />
-            </>
-          }
-        />
+              </>
+            }
+          />
+        </div>
       );
     }
     const target: ExtensionDetail = { kind: 'mcp', name: entry.name };

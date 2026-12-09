@@ -4,7 +4,8 @@ import { cn } from '@/lib/utils';
 
 export interface PracticeWindowProps {
   title: string;
-  stageRef: RefObject<HTMLDivElement | null>;
+  subtitle?: string;
+  stageRef: RefObject<HTMLElement | null>;
   className?: string;
   children: ReactNode;
 }
@@ -16,6 +17,7 @@ export interface PracticeWindowProps {
  */
 export function PracticeWindow({
   title,
+  subtitle,
   stageRef,
   className,
   children,
@@ -27,7 +29,7 @@ export function PracticeWindow({
       className="fixed inset-0 z-[90] flex items-center justify-center p-2 sm:p-4"
       data-school-stage-backdrop=""
     >
-      <div
+      <section
         aria-label={title}
         className={cn(
           'relative flex h-[min(820px,calc(100dvh-1rem))] w-[min(1120px,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl sm:h-[min(820px,calc(100dvh-2rem))] sm:w-[min(1120px,calc(100vw-2rem))]',
@@ -35,13 +37,16 @@ export function PracticeWindow({
         )}
         data-school-practice-window=""
         ref={stageRef}
-        role="region"
       >
+        <header className="flex shrink-0 items-baseline gap-3 border-b border-border px-4 py-2">
+          <h2 className="text-sm font-medium">{title}</h2>
+          {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
+        </header>
         <OverlayContainer.Provider value={overlayHost ?? undefined}>
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
           <div className="pointer-events-none fixed inset-0 z-[95]" ref={setOverlayHost} />
         </OverlayContainer.Provider>
-      </div>
+      </section>
     </div>
   );
 }

@@ -27,6 +27,7 @@ import {
   useFittingText,
 } from '@/components/clio/primitives/use-fitting-text';
 import { identifierInputProps } from '@/lib/identifier-input';
+import { tourAnchor } from '@/lib/school/anchors';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type SettingsDestination = ApplicationDestination;
@@ -69,7 +70,7 @@ export function SettingsNavigation({
   const current = counts ? undefined : hostSection(sections, section);
   const groups = groupedSettingsSections(sections);
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col" {...tourAnchor('settings-nav')}>
       {groups.map(({ group, items }) => (
         <section key={group} aria-label={scopeLabels[group] ?? group}>
           <h2
@@ -262,6 +263,7 @@ export function SettingsSectionPicker({
         <button
           aria-label={t`Choose settings section`}
           ref={trigger}
+          {...tourAnchor('settings-nav')}
           className={cn(
             'flex h-7 max-w-[calc(100vw-9rem)] min-w-0 shrink items-center gap-1.5 rounded-md border border-input px-2 text-ui font-medium whitespace-nowrap text-foreground outline-none',
             'hover:bg-hover focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-expanded:bg-hover',

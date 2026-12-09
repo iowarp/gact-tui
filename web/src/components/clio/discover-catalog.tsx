@@ -13,6 +13,7 @@ import {
 import type { ExtensionEntry } from '@/lib/extension-library-entries';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
+import { tourAnchor } from '@/lib/school/anchors';
 import { ConnectorLogo } from './connector-need-rows';
 import { MetaLine } from './extension-parts';
 import { IconButton } from './primitives/icon-button';
@@ -169,6 +170,7 @@ export function DiscoverCard({
       data-connector={connector.id}
       data-slot="discover-card"
       data-state={action.kind}
+      {...tourAnchor('discover-card')}
     >
       <div className="flex min-w-0 items-start gap-3">
         <span className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background">
