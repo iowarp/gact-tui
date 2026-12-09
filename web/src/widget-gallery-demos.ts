@@ -41,6 +41,7 @@ export const groups: Array<{ title: string; names: string[] }> = [
       'clio.weather.v1',
       'clio.message-draft.v1',
       'clio.steps.v1',
+      'clio.connect-card.v1',
       'clio.action-card.v1',
       'clio.approval.v1',
       'clio.workflow.v1',
@@ -56,6 +57,7 @@ export const groups: Array<{ title: string; names: string[] }> = [
       'clio.artifact.v1',
       'clio.code.v1',
       'clio.diff.v1',
+      'clio.compare.v1',
       'clio.mermaid.v1',
     ],
   },
@@ -110,6 +112,8 @@ export const labels: Record<string, string> = {
   'clio.slider.v1': t`Numeric slider`,
   'clio.weather.v1': t`Weather`,
   'clio.steps.v1': t`Steps`,
+  'clio.connect-card.v1': t`Connectors`,
+  'clio.compare.v1': t`Before / after compare`,
   'clio.metric.v1': t`Metric`,
   'clio.status.v1': t`Status`,
   'clio.progress.v1': t`Progress`,
@@ -608,6 +612,46 @@ Alex`,
 I am checking a few more records before sharing the results. Thank you for your patience.
 
 Alex`,
+          },
+        ],
+      });
+    case 'clio.compare.v1':
+      return root({
+        id: 'demo',
+        component: name,
+        title: t`Homepage layout update`,
+        caption: t`Drag the divider or use arrow keys to inspect before and after.`,
+        before: 'artifact://artifact_guide_find',
+        after: 'artifact://artifact_guide_mark',
+        beforeLabel: t`Before`,
+        afterLabel: t`After`,
+        initialPosition: 50,
+      });
+    case 'clio.connect-card.v1':
+      return root({
+        id: 'demo',
+        component: name,
+        items: [
+          {
+            id: 'google_drive',
+            kind: 'source',
+            // i18n-ignore: product brand name
+            name: 'Google Drive',
+            description: t`Access and read files and folders from Google Drive`,
+            connected: false,
+          },
+          {
+            id: 'github',
+            kind: 'source',
+            name: 'GitHub',
+            connected: true,
+          },
+          {
+            id: 'globus',
+            kind: 'source',
+            name: 'Globus',
+            description: t`Browse collections and transfer research data through Globus`,
+            connected: false,
           },
         ],
       });

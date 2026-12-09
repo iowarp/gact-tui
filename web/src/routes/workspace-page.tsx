@@ -316,11 +316,33 @@ export function WorkspacePage() {
   // Loading and unavailable keep the hydrated tree's providers and shell key, so
   // the bars stay and finishing hydration updates the shell in place instead of
   // remounting the sidebar (which would close any menu opened meanwhile).
+  const sendSimpleMessage = useCallback(
+    (text: string) => {
+      const executionMode = session?.mode === 'plan' ? 'plan' : 'execute';
+      const confirmationPolicy =
+        session?.approval_mode === 'bypass' ||
+        session?.approval_mode === 'auto-edits' ||
+        session?.approval_mode === 'ai-review' ||
+        session?.approval_mode === 'spotter-ai'
+          ? session.approval_mode
+          : 'ask';
+      void mutations.sendMessage({
+        text,
+        delivery: 'auto',
+        behavior: {
+          execution_mode: executionMode,
+          confirmation_policy: confirmationPolicy,
+        },
+      });
+    },
+    [mutations, session],
+  );
   const shellAround = (contextTitle: string, body: ReactNode, canvasLabel: string) => (
     <WorkspaceSessionProviders
       workspaceId={workspaceId}
       sessionId={sessionId}
       attention={attention.availability}
+      onSendMessage={sendSimpleMessage}
     >
       <QuestionAnswerContext.Provider value={questionAnswering.context}>
         <AttentionDraftContext.Provider value={drafts}>
@@ -421,6 +443,7 @@ export function WorkspacePage() {
       workspaceId={workspaceId}
       sessionId={sessionId}
       attention={attention.availability}
+      onSendMessage={sendSimpleMessage}
     >
       <QuestionAnswerContext.Provider value={questionAnswering.context}>
         <AttentionDraftContext.Provider value={drafts}>

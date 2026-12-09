@@ -53,6 +53,8 @@ import { ClioCarousel } from '@/components/clio/a2ui-carousel';
 import { ClioMessageDraftCatalogComponent } from '@/components/clio/a2ui-message-draft';
 import { ClioWeatherCatalogComponent } from '@/components/clio/a2ui-weather';
 import { ClioStepsCatalogComponent } from '@/components/clio/a2ui-steps';
+import { ClioCompareCatalogComponent } from '@/components/clio/a2ui-compare';
+import { ClioConnectCardCatalogComponent } from '@/components/clio/a2ui-connect-card';
 import { ClioChoiceTableCatalogComponent } from '@/components/clio/a2ui-choice-table';
 import { ClioDialogCatalogComponent } from '@/components/clio/a2ui-dialog';
 import { ClioPickerCatalogComponent } from '@/components/clio/a2ui-picker';
@@ -704,6 +706,8 @@ const KERNEL_COMPONENT_LIST: ReactComponentImplementation[] = [
   ClioMessageDraftCatalogComponent,
   ClioWeatherCatalogComponent,
   ClioStepsCatalogComponent,
+  ClioCompareCatalogComponent,
+  ClioConnectCardCatalogComponent,
   ClioChoiceTableCatalogComponent,
   ClioDialogCatalogComponent,
   ClioPickerCatalogComponent,
