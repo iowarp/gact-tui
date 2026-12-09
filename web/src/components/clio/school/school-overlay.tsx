@@ -1,0 +1,380 @@
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import { CheckIcon } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { findTourAnchor } from '@/lib/school/anchors';
+import type { Step } from '@/lib/school/types';
+import { cn } from '@/lib/utils';
+import {
+  CARD_WIDTH,
+  clearOfCard,
+  cardPosition,
+  findStepTarget,
+  openStageLayerElements,
+  SPOTLIGHT_GAP,
+  unionBox,
+  visibleBox,
+  type TourBox,
+} from './school-spotlight';
+import { ph, t } from '@lingui/core/macro';
+
+/** How long a missing anchor/focus may still be mounting before the step is reported as degraded. */
+const ANCHOR_GRACE_MS = 1500;
+/** Frames the scroller must hold still before a step's focus is scrolled into view. */
+const SETTLED_FRAMES = 6;
+
+function sameBox(a: TourBox | undefined, b: TourBox | undefined): boolean {
+  return (
+    a === b ||
+    Boolean(
+      a &&
+        b &&
+        a.top === b.top &&
+        a.left === b.left &&
+        a.width === b.width &&
+        a.height === b.height,
+    )
+  );
+}
+
+function openPopupBoxes(stage: HTMLElement | null): TourBox[] {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const boxes: TourBox[] = [];
+  for (const node of openStageLayerElements(stage)) {
+    const box = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
+    if (box) boxes.push(box);
+  }
+  return boxes;
+}
+
+/** The nearest ancestor that scrolls `element`, whose edges clip what of it shows. */
+function scrollerOf(element: HTMLElement | undefined): HTMLElement | undefined {
+  for (let node = element?.parentElement; node; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node);
+    if (overflowY === 'auto' || overflowY === 'scroll') return node;
+  }
+  return undefined;
+}
+
+function intersect(a: DOMRect | undefined, b: DOMRect | undefined): DOMRect | undefined {
+  if (!a || !b) return a ?? b;
+  const left = Math.max(a.left, b.left);
+  const top = Math.max(a.top, b.top);
+  return new DOMRect(
+    left,
+    top,
+    Math.max(0, Math.min(a.right, b.right) - left),
+    Math.max(0, Math.min(a.bottom, b.bottom) - top),
+  );
+}
+
+function accessibleName(element: HTMLElement): string {
+  const ariaLabel = element.getAttribute('aria-label')?.trim();
+  if (ariaLabel) return ariaLabel;
+  const text = element.textContent?.replace(/\s+/gu, ' ').trim();
+  return text || '';
+}
+
+interface AnchorMeasurement {
+  box?: TourBox;
+  focus?: TourBox;
+  pressLabel?: string;
+  focusMissing?: string;
+}
+
+/** Follows the step's anchor every frame, so the spotlight tracks layout, scroll and resize. */
+function useAnchorMeasurement(
+  step: Step,
+  scope: RefObject<HTMLElement | null>,
+  reduceMotion: boolean,
+): AnchorMeasurement {
+  const [state, setState] = useState<AnchorMeasurement>({});
+  useLayoutEffect(() => {
+    let frame = 0;
+    let currentBox: TourBox | undefined | null = null;
+    let currentFocus: TourBox | undefined;
+    let currentPressLabel: string | undefined;
+    let currentFocusMissing: string | undefined;
+    let scrolledHeight: number | undefined;
+    let focusScrolled = false;
+    let stillFrames = 0;
+    let lastScrollTop: number | undefined;
+    let measured: HTMLElement | undefined;
+    let scroller: HTMLElement | undefined;
+    const started = performance.now();
+    let warned = false;
+    const inStage = step.scene !== undefined;
+
+    const tick = () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const root = inStage ? (scope.current ?? undefined) : document;
+      const element = step.anchor && root ? findTourAnchor(step.anchor, root) : undefined;
+      const height = element?.offsetHeight ?? 0;
+      if (element && (scrolledHeight === undefined || height > scrolledHeight + 24)) {
+        scrolledHeight = height;
+        focusScrolled = false;
+        stillFrames = 0;
+        element.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      if (element !== measured) {
+        measured = element;
+        scroller = scrollerOf(element);
+      }
+      if (!element && step.anchor && !warned && performance.now() - started > ANCHOR_GRACE_MS) {
+        warned = true;
+        if (import.meta.env.DEV) {
+          console.warn(
+            `CLIO School: anchor "${step.anchor}" is not on screen; showing a centred card.`,
+          );
+        }
+      }
+
+      const composerElement =
+        inStage && root instanceof HTMLElement ? findTourAnchor('composer', root) : undefined;
+      const composer =
+        composerElement && element && !composerElement.contains(element)
+          ? composerElement.getBoundingClientRect()
+          : undefined;
+      const shown = intersect(
+        root instanceof HTMLElement && root !== element ? root.getBoundingClientRect() : undefined,
+        scroller?.getBoundingClientRect(),
+      );
+      const bounds =
+        shown &&
+        composer &&
+        composer.top > shown.top &&
+        composer.top < shown.bottom &&
+        composer.left < shown.right &&
+        composer.right > shown.left
+          ? new DOMRect(shown.left, shown.top, shown.width, composer.top - shown.top)
+          : shown;
+
+      const anchorBox = element
+        ? visibleBox(element.getBoundingClientRect(), bounds, vw, vh)
+        : undefined;
+      const popups = openPopupBoxes(scope.current);
+      const popupUnion = popups.length ? popups.reduce(unionBox) : undefined;
+      const nextBox = anchorBox ? popups.reduce(unionBox, anchorBox) : undefined;
+
+      const targetSelector = step.focus ?? step.press;
+      const focusElement = findStepTarget(step.focus, element, scope.current);
+      const pressElement = findStepTarget(step.press, element, scope.current);
+      const scrollTarget = focusElement ?? pressElement;
+
+      const lane = scroller?.querySelector('[data-slot="transcript-control-lane"]');
+      const laneTop = lane?.getBoundingClientRect().top;
+      const focusBounds =
+        bounds && laneTop !== undefined && laneTop > bounds.top && laneTop < bounds.bottom
+          ? new DOMRect(bounds.left, bounds.top, bounds.width, laneTop - bounds.top)
+          : bounds;
+
+      if (scrollTarget && focusBounds && scroller && !focusScrolled) {
+        stillFrames = scroller.scrollTop === lastScrollTop ? stillFrames + 1 : 0;
+        lastScrollTop = scroller.scrollTop;
+        if (stillFrames >= SETTLED_FRAMES) {
+          focusScrolled = true;
+          const rect = scrollTarget.getBoundingClientRect();
+          const above = rect.top - focusBounds.top;
+          const below = rect.bottom - focusBounds.bottom;
+          const delta = below > 0 ? Math.min(below, above) : Math.min(above, 0);
+          if (Math.abs(delta) > 1) {
+            scroller.scrollBy({ top: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+          }
+        }
+      }
+
+      const explicitFocus = scrollTarget
+        ? visibleBox(scrollTarget.getBoundingClientRect(), focusBounds, vw, vh)
+        : undefined;
+      // When an open popup/dialog is present, prioritize keeping it uncovered by the card.
+      const nextFocus = explicitFocus ?? popupUnion;
+      const nextPressLabel = pressElement ? accessibleName(pressElement) || undefined : undefined;
+      const elapsed = performance.now() - started;
+      const nextFocusMissing =
+        targetSelector && !scrollTarget && elapsed > ANCHOR_GRACE_MS ? targetSelector : undefined;
+
+      if (
+        currentBox === null ||
+        !sameBox(currentBox, nextBox) ||
+        !sameBox(currentFocus, nextFocus) ||
+        currentPressLabel !== nextPressLabel ||
+        currentFocusMissing !== nextFocusMissing
+      ) {
+        currentBox = nextBox;
+        currentFocus = nextFocus;
+        currentPressLabel = nextPressLabel;
+        currentFocusMissing = nextFocusMissing;
+        setState({
+          box: nextBox,
+          focus: nextFocus,
+          pressLabel: nextPressLabel,
+          focusMissing: nextFocusMissing,
+        });
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [step, scope, reduceMotion]);
+  return state;
+}
+
+export interface SchoolOverlayProps {
+  step: Step;
+  /** The learner did what the step asked. */
+  done: boolean;
+  index: number;
+  count: number;
+  stageRef: RefObject<HTMLElement | null>;
+  reduceMotion: boolean;
+  onBack: () => void;
+  onNext: () => void;
+  onSkip: () => void;
+}
+
+/** The one spotlight and step card every CLIO School tutorial step uses. */
+export function SchoolOverlay({
+  step,
+  done,
+  index,
+  count,
+  stageRef,
+  reduceMotion,
+  onBack,
+  onNext,
+  onSkip,
+}: SchoolOverlayProps) {
+  const { box: anchorBox, focus, pressLabel, focusMissing } = useAnchorMeasurement(
+    step,
+    stageRef,
+    reduceMotion,
+  );
+  const card = useRef<HTMLDivElement>(null);
+  const [cardHeight, setCardHeight] = useState(180);
+  useLayoutEffect(() => {
+    const element = card.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => setCardHeight(element.offsetHeight));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  useLayoutEffect(() => {
+    card.current?.focus({ preventScroll: true });
+  }, [step.id]);
+
+  const position = cardPosition(
+    anchorBox,
+    cardHeight,
+    window.innerWidth,
+    window.innerHeight,
+    focus,
+  );
+  const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus);
+  const last = index === count - 1;
+  const titleId = `tour-step-${step.id}-title`;
+  const bodyId = `tour-step-${step.id}-body`;
+  const transition = reduceMotion
+    ? undefined
+    : 'transition-[top,left,width,height] duration-200 ease-out motion-reduce:transition-none';
+  const promptText = pressLabel ? t`Press ${ph({ name: pressLabel })}.` : step.tryIt;
+
+  return (
+    <>
+      <div className="pointer-events-none fixed inset-0 z-[45]" data-tour-overlay="">
+        {box ? (
+          <>
+            <div
+              className={cn('pointer-events-auto fixed inset-x-0 top-0 bg-scrim', transition)}
+              style={{ height: Math.max(0, box.top) }}
+            />
+            <div
+              className={cn('pointer-events-auto fixed inset-x-0 bottom-0 bg-scrim', transition)}
+              style={{ top: box.top + box.height }}
+            />
+            <div
+              className={cn('pointer-events-auto fixed left-0 bg-scrim', transition)}
+              style={{ top: box.top, height: box.height, width: Math.max(0, box.left) }}
+            />
+            <div
+              className={cn('pointer-events-auto fixed right-0 bg-scrim', transition)}
+              style={{ top: box.top, height: box.height, left: box.left + box.width }}
+            />
+            <div
+              aria-hidden="true"
+              className={cn('fixed rounded-lg ring-2 ring-primary', transition)}
+              style={box}
+            />
+          </>
+        ) : (
+          <div className="pointer-events-auto fixed inset-0 bg-scrim" />
+        )}
+      </div>
+      {/* Above menus and practice dialogs (110), beside what they show. */}
+      <div
+        aria-describedby={bodyId}
+        aria-labelledby={titleId}
+        aria-modal="false"
+        className={cn(
+          'pointer-events-auto fixed z-[120] rounded-[10px] border border-border bg-popover p-4 text-ui leading-[1.45] text-popover-foreground shadow-xl outline-none',
+          position ? undefined : 'top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2',
+        )}
+        data-tour-card=""
+        {...(box ? {} : { 'data-tour-fallback': step.anchor ?? 'none' })}
+        {...(focusMissing ? { 'data-tour-focus-missing': focusMissing } : {})}
+        data-tour-step={step.id}
+        ref={card}
+        role="dialog"
+        style={position ?? { width: `min(${CARD_WIDTH}px, calc(100vw - ${SPOTLIGHT_GAP * 2}px))` }}
+        tabIndex={-1}
+      >
+        <p className="flex items-center gap-2 text-label text-muted-foreground">
+          <span>{t`Step ${ph({ step: index + 1 })} of ${count}`}</span>
+        </p>
+        <h2 className="mt-1 text-[0.875rem] font-medium" id={titleId}>
+          {step.title}
+        </h2>
+        <div id={bodyId}>
+          <p className="mt-1 text-muted-foreground">{step.body}</p>
+          {promptText && !done ? (
+            <p className="mt-2">
+              <span className="font-medium">{t`Try it:`} </span>
+              {promptText}
+            </p>
+          ) : null}
+          <p aria-live="polite" className="mt-2 flex items-center gap-1.5 empty:hidden">
+            {done ? (
+              <>
+                <CheckIcon aria-hidden="true" className="size-4 text-primary" />
+                <span className="font-medium">
+                  {step.waitFor === 'interact' || step.stay
+                    ? t`Done. Keep exploring, or press Next.`
+                    : t`Done`}
+                </span>
+              </>
+            ) : null}
+          </p>
+        </div>
+        <div className="mt-4 flex items-center justify-between gap-2">
+          {last ? (
+            <span />
+          ) : (
+            <Button onClick={onSkip} size="sm" variant="ghost">
+              {t`Skip tutorial`}
+            </Button>
+          )}
+          <div className="flex gap-2">
+            {index > 0 ? (
+              <Button onClick={onBack} size="sm" variant="outline">
+                {t`Back`}
+              </Button>
+            ) : null}
+            <Button onClick={onNext} size="sm">
+              {last ? t`Done` : t`Next`}
+            </Button>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
