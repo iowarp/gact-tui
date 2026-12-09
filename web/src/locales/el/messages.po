@@ -346,6 +346,11 @@ msgstr "{0, plural, one {# πεδίο} other {# πεδία}}"
 msgid "{0, plural, one {# file changed since you trusted it} other {# files changed since you trusted it}}"
 msgstr "{0, plural, one {# αρχείο άλλαξε από τότε που το εμπιστευτήκατε} other {# αρχεία άλλαξαν από τότε που το εμπιστευτήκατε}}"
 
+#. placeholder {0}: parseIntCount(filesMatch[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# file matches} other {# files match}}"
+msgstr "{0, plural, one {# αρχείο ταιριάζει} other {# αρχεία ταιριάζουν}}"
+
 #. placeholder {0}: files.length
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "{0, plural, one {# file, {sizeMb} MB, copied to {hostLabel}} other {# files, {sizeMb} MB, copied to {hostLabel}}}"
@@ -424,6 +429,11 @@ msgstr "{0, plural, one {# τοποθεσία} other {# τοποθεσίες}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, one {# αντιστοιχία} other {# αντιστοιχίες}}"
+
+#. placeholder {0}: parseIntCount(matchingLines[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# matching line} other {# matching lines}}"
+msgstr "{0, plural, one {# γραμμή που ταιριάζει} other {# γραμμές που ταιριάζουν}}"
 
 #. placeholder {0}: selectedNodes.length
 #: src/components/clio/a2ui-mesh-viewport.tsx
@@ -605,6 +615,11 @@ msgstr "{0, plural, one {# υποχρεωτική γραμμή είναι κεν
 msgid "{0, plural, one {# resource} other {# resources}}"
 msgstr "{0, plural, one {# πόρος} other {# πόροι}}"
 
+#. placeholder {0}: parseIntCount(collected[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result collected} other {# results collected}}"
+msgstr "{0, plural, one {# αποτέλεσμα συλλέχθηκε} other {# αποτελέσματα συλλέχθηκαν}}"
+
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/search-results-tab.tsx
@@ -704,7 +719,7 @@ msgstr "{0, plural, one {Καταγράφηκε # εγγραφή ροής δεδ
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# τρίγωνο επιφάνειας} other {# τρίγωνα επιφάνειας}}"
 
-#. placeholder {0}: Number(taskCount[1])
+#. placeholder {0}: parseIntCount(taskCount[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# εργασία} other {# εργασίες}}"
@@ -1756,6 +1771,7 @@ msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# ολοκληρώθηκε} other {# ολοκληρώθηκαν}}"
 
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# καταχώριση} other {# καταχωρίσεις}}"
 
@@ -1768,6 +1784,7 @@ msgid "{count, plural, one {# failed} other {# failed}}"
 msgstr "{count, plural, one {# απέτυχε} other {# απέτυχαν}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# αρχείο} other {# αρχεία}}"
 
@@ -1776,15 +1793,24 @@ msgstr "{count, plural, one {# αρχείο} other {# αρχεία}}"
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr "{count, plural, one {# ροή} other {# ροές}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# hit} other {# hits}}"
+msgstr "{count, plural, one {# αντιστοιχία} other {# αντιστοιχίες}}"
+
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
 msgstr "{count, plural, one {# άγκιστρο} other {# άγκιστρα}}"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workbench-file-tree.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# στοιχείο} other {# στοιχεία}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# γραμμή} other {# γραμμές}}"
 
 #: src/components/clio/knowledge-vault-stats.ts
 msgid "{count, plural, one {# link} other {# links}}"
@@ -1868,14 +1894,12 @@ msgid "{count, plural, one {# resource selected} other {# resources selected}}"
 msgstr "{count, plural, one {# πόρος επιλεγμένος} other {# πόροι επιλεγμένοι}}"
 
 #: src/components/clio/tool-operation.ts
-msgid "{count, plural, one {# result collected} other {# results collected}}"
-msgstr "{count, plural, one {# αποτέλεσμα συλλέχθηκε} other {# αποτελέσματα συλλέχθηκαν}}"
-
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# αποτέλεσμα} other {# αποτελέσματα}}"
 
 #: src/components/clio/settings-navigation.tsx
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# γραμμή} other {# γραμμές}}"
 
@@ -1947,6 +1971,14 @@ msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση} other 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
 msgstr "{count, plural, one {Εκτελείται, με # μοντέλο.} other {Εκτελείται, με # μοντέλα.}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {Line {start}–{end} of {total}} other {Lines {start}–{end} of {total}}}"
+msgstr "{count, plural, one {Γραμμή {start}–{end} από {total}} other {Γραμμές {start}–{end} από {total}}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {Line {start}–{end}} other {Lines {start}–{end}}}"
+msgstr "{count, plural, one {Γραμμή {start}–{end}} other {Γραμμές {start}–{end}}}"
 
 #: src/components/clio/injection-presentation.ts
 msgid "{count, plural, one {Loaded # tool from {server}} other {Loaded # tools from {server}}}"
@@ -4162,21 +4194,21 @@ msgstr "{subject, select, library {Αυτή η τοπική παραλλαγή �
 msgid "{subject, select, library {This local variation changes {parentName}.} draft {This new conversation will change {parentName}.} other {This conversation changes {parentName}.}}"
 msgstr "{subject, select, library {Αυτή η τοπική παραλλαγή αλλάζει το {parentName}.} draft {Αυτή η νέα συνομιλία θα αλλάξει το {parentName}.} other {Αυτή η συνομιλία αλλάζει το {parentName}.}}"
 
-#: src/components/clio/tool-operation-result.tsx
-msgid "{subject} on {model}"
-msgstr "{subject} με {model}"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "{subject} run"
 msgstr "Εκτέλεση {subject}"
 
 #: src/components/clio/tool-operation-result.tsx
-msgid "{subject} running as {agent}"
-msgstr "{subject} εκτελείται ως {agent}"
+msgid "{subject}, {agent}"
+msgstr "{subject}, {agent}"
 
 #: src/components/clio/tool-operation-result.tsx
-msgid "{subject} running as {agent} on {model}"
-msgstr "{subject} εκτελείται ως {agent} με {model}"
+msgid "{subject}, {agent}, {model}"
+msgstr "{subject}, {agent}, {model}"
+
+#: src/components/clio/tool-operation-result.tsx
+msgid "{subject}, {model}"
+msgstr "{subject}, {model}"
 
 #: src/hooks/use-plugin-change.ts
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
@@ -15612,8 +15644,17 @@ msgid "Embeddings"
 msgstr "Ενσωματώσεις"
 
 #: src/components/clio/composed-prompt-view.tsx
+#: src/components/clio/tool-operation.ts
 msgid "Empty"
 msgstr "Κενό"
+
+#: src/components/clio/tool-operation.ts
+msgid "Empty directory"
+msgstr "Κενός κατάλογος"
+
+#: src/components/clio/tool-operation.ts
+msgid "Empty file"
+msgstr "Κενό αρχείο"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "Empty text"
@@ -20883,6 +20924,14 @@ msgstr "γραμμή {line}"
 msgid "Line {line}"
 msgstr "Γραμμή {line}"
 
+#: src/components/clio/tool-operation.ts
+msgid "Line {start}"
+msgstr "Γραμμή {start}"
+
+#: src/components/clio/tool-operation.ts
+msgid "Line {start} of {total}"
+msgstr "Γραμμή {start} από {total}"
+
 #: src/components/clio/tool-call-details.tsx
 msgid "Line limit"
 msgstr "Όριο γραμμών"
@@ -24344,6 +24393,10 @@ msgstr "Δεν υπάρχουν ακόμη μοντέλα που έχουν λη
 msgid "No earlier versions."
 msgstr "Δεν υπάρχουν προηγούμενες εκδόσεις."
 
+#: src/components/clio/tool-operation.ts
+msgid "No entries"
+msgstr "Καμία καταχώριση"
+
 #: src/components/clio/science-log-tab.tsx
 msgid "No entries here yet"
 msgstr "Δεν υπάρχουν ακόμη καταχωρίσεις εδώ"
@@ -24396,6 +24449,10 @@ msgstr "Κανένα αρχείο"
 msgid "No file is recorded for {label}."
 msgstr "Δεν έχει καταγραφεί αρχείο για {label}."
 
+#: src/components/clio/tool-operation.ts
+msgid "No files"
+msgstr "Κανένα αρχείο"
+
 #: src/components/clio/workspace-directory-tree.tsx
 msgid "No files in this folder"
 msgstr "Δεν υπάρχουν αρχεία σε αυτόν τον φάκελο"
@@ -24403,6 +24460,10 @@ msgstr "Δεν υπάρχουν αρχεία σε αυτόν τον φάκελο
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "No files in this workspace"
 msgstr "Δεν υπάρχουν αρχεία σε αυτόν τον χώρο εργασίας"
+
+#: src/components/clio/tool-operation.ts
+msgid "No files match"
+msgstr "Κανένα αρχείο δεν ταιριάζει"
 
 #: src/components/ai-elements/prompt-input.tsx
 msgid "No files match the accepted types."
@@ -24448,6 +24509,10 @@ msgstr "Δεν εντοπίστηκε GPU."
 msgid "No heat"
 msgstr "Χωρίς θερμότητα"
 
+#: src/components/clio/tool-operation.ts
+msgid "No hits"
+msgstr "Καμία αντιστοιχία"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "No hooks are loaded."
 msgstr "Δεν υπάρχουν φορτωμένα άγκιστρα."
@@ -24477,6 +24542,10 @@ msgstr "Δεν αναφέρθηκαν ενσωματώσεις"
 msgid "No interactive views were recorded. Images and file references remain in the conversation."
 msgstr "Δεν καταγράφηκαν διαδραστικές προβολές. Οι εικόνες και οι αναφορές αρχείων παραμένουν στη συνομιλία."
 
+#: src/components/clio/tool-operation.ts
+msgid "No items"
+msgstr "Κανένα στοιχείο"
+
 #: src/lib/search-source-text.ts
 msgid "No key needed"
 msgstr "Δεν χρειάζεται κλειδί"
@@ -24484,6 +24553,10 @@ msgstr "Δεν χρειάζεται κλειδί"
 #: src/lib/fleet-usage.ts
 msgid "No limits"
 msgstr "Χωρίς όρια"
+
+#: src/components/clio/tool-operation.ts
+msgid "No lines"
+msgstr "Καμία γραμμή"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
@@ -24530,6 +24603,7 @@ msgid "No marketplaces yet."
 msgstr "Δεν υπάρχουν αγορές πρόσθετων ακόμη."
 
 #: src/components/clio/tool-operation-value.tsx
+#: src/components/clio/tool-operation.ts
 msgid "No matches"
 msgstr "Καμία αντιστοιχία"
 
@@ -24572,6 +24646,10 @@ msgstr "Δεν καταγράφηκε αντίστοιχη καταχώριση 
 #: src/components/clio/source-files-browser.tsx
 msgid "No matching files."
 msgstr "Δεν υπάρχουν αρχεία που να ταιριάζουν."
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching lines"
+msgstr "Καμία γραμμή δεν ταιριάζει"
 
 #: src/components/clio/a2ui-choice-picker.tsx
 msgid "No matching options."
@@ -24951,6 +25029,10 @@ msgstr "Κανένα αποτέλεσμα"
 msgid "No result body was recorded."
 msgstr "Δεν καταγράφηκε σώμα αποτελέσματος."
 
+#: src/components/clio/tool-operation.ts
+msgid "No results"
+msgstr "Κανένα αποτέλεσμα"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "No results found."
 msgstr "Δεν βρέθηκαν αποτελέσματα."
@@ -24973,6 +25055,7 @@ msgstr "Δεν καταγράφηκαν σχόλια αναθεωρητή."
 
 #: src/components/clio/chart-view-helpers.ts
 #: src/components/clio/primitives/dense-grid.tsx
+#: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "Χωρίς γραμμές"
 
@@ -27469,11 +27552,6 @@ msgstr "Μέσω SSH"
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
 msgstr "Υπερπλήρες πλαίσιο"
-
-#: src/components/clio/tool-technical-details.tsx
-#: src/components/clio/workbench-activity-detail.tsx
-msgid "overlapped approval wait"
-msgstr "συνέπεσε με την αναμονή έγκρισης"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -36800,6 +36878,11 @@ msgstr "Ξεκίνησε η ροή {target}, όπως ζητήσατε"
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Started the workflow {target} as you asked"
 msgstr "Ξεκίνησε η ροή εργασιών {target}, όπως ζητήσατε"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "started while you decided"
+msgstr "ξεκίνησε ενώ αποφασίζατε"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/job-card.tsx

@@ -346,6 +346,11 @@ msgstr "{0, plural, one {# campo} other {# campos}}"
 msgid "{0, plural, one {# file changed since you trusted it} other {# files changed since you trusted it}}"
 msgstr "{0, plural, one {# archivo cambió desde que confiaste en él} other {# archivos cambiaron desde que confiaste en él}}"
 
+#. placeholder {0}: parseIntCount(filesMatch[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# file matches} other {# files match}}"
+msgstr "{0, plural, one {# archivo coincide} other {# archivos coinciden}}"
+
 #. placeholder {0}: files.length
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "{0, plural, one {# file, {sizeMb} MB, copied to {hostLabel}} other {# files, {sizeMb} MB, copied to {hostLabel}}}"
@@ -424,6 +429,11 @@ msgstr "{0, plural, one {# ubicación} other {# ubicaciones}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# match} other {# matches}}"
 msgstr "{0, plural, one {# coincidencia} other {# coincidencias}}"
+
+#. placeholder {0}: parseIntCount(matchingLines[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# matching line} other {# matching lines}}"
+msgstr "{0, plural, one {# línea coincidente} other {# líneas coincidentes}}"
 
 #. placeholder {0}: selectedNodes.length
 #: src/components/clio/a2ui-mesh-viewport.tsx
@@ -605,6 +615,11 @@ msgstr "{0, plural, one {# fila obligatoria está vacía} other {# filas obligat
 msgid "{0, plural, one {# resource} other {# resources}}"
 msgstr "{0, plural, one {# recurso} other {# recursos}}"
 
+#. placeholder {0}: parseIntCount(collected[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result collected} other {# results collected}}"
+msgstr "{0, plural, one {# resultado recogido} other {# resultados recogidos}}"
+
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/search-results-tab.tsx
@@ -704,7 +719,7 @@ msgstr "{0, plural, one {Se capturó # registro del flujo de datos. Se guardó e
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# triángulo de superficie} other {# triángulos de superficie}}"
 
-#. placeholder {0}: Number(taskCount[1])
+#. placeholder {0}: parseIntCount(taskCount[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# tarea} other {# tareas}}"
@@ -1756,6 +1771,7 @@ msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# hecho} other {# hechos}}"
 
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# entrada} other {# entradas}}"
 
@@ -1768,6 +1784,7 @@ msgid "{count, plural, one {# failed} other {# failed}}"
 msgstr "{count, plural, one {# fallido} other {# fallidos}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# file} other {# files}}"
 msgstr "{count, plural, one {# archivo} other {# archivos}}"
 
@@ -1776,15 +1793,24 @@ msgstr "{count, plural, one {# archivo} other {# archivos}}"
 msgid "{count, plural, one {# flow} other {# flows}}"
 msgstr "{count, plural, one {# flujo} other {# flujos}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# hit} other {# hits}}"
+msgstr "{count, plural, one {# coincidencia} other {# coincidencias}}"
+
 #: src/components/clio/agent-package-items.ts
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# hook} other {# hooks}}"
 msgstr "{count, plural, one {# hook} other {# hooks}}"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workbench-file-tree.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# item} other {# items}}"
 msgstr "{count, plural, one {# elemento} other {# elementos}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# line} other {# lines}}"
+msgstr "{count, plural, one {# línea} other {# líneas}}"
 
 #: src/components/clio/knowledge-vault-stats.ts
 msgid "{count, plural, one {# link} other {# links}}"
@@ -1868,14 +1894,12 @@ msgid "{count, plural, one {# resource selected} other {# resources selected}}"
 msgstr "{count, plural, one {# recurso seleccionado} other {# recursos seleccionados}}"
 
 #: src/components/clio/tool-operation.ts
-msgid "{count, plural, one {# result collected} other {# results collected}}"
-msgstr "{count, plural, one {# resultado recogido} other {# resultados recogidos}}"
-
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# resultado} other {# resultados}}"
 
 #: src/components/clio/settings-navigation.tsx
+#: src/components/clio/tool-operation.ts
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# fila} other {# filas}}"
 
@@ -1947,6 +1971,14 @@ msgstr "{count, plural, one {# ejecución completada} other {# ejecuciones compl
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
 msgstr "{count, plural, one {Está en ejecución, con # modelo.} other {Está en ejecución, con # modelos.}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {Line {start}–{end} of {total}} other {Lines {start}–{end} of {total}}}"
+msgstr "{count, plural, one {Línea {start}–{end} de {total}} other {Líneas {start}–{end} de {total}}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {Line {start}–{end}} other {Lines {start}–{end}}}"
+msgstr "{count, plural, one {Línea {start}–{end}} other {Líneas {start}–{end}}}"
 
 #: src/components/clio/injection-presentation.ts
 msgid "{count, plural, one {Loaded # tool from {server}} other {Loaded # tools from {server}}}"
@@ -4162,21 +4194,21 @@ msgstr "{subject, select, library {Esta variación local cambia {parentName}: qu
 msgid "{subject, select, library {This local variation changes {parentName}.} draft {This new conversation will change {parentName}.} other {This conversation changes {parentName}.}}"
 msgstr "{subject, select, library {Esta variación local cambia {parentName}.} draft {Esta nueva conversación cambiará {parentName}.} other {Esta conversación cambia {parentName}.}}"
 
-#: src/components/clio/tool-operation-result.tsx
-msgid "{subject} on {model}"
-msgstr "{subject} con {model}"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "{subject} run"
 msgstr "Ejecución de {subject}"
 
 #: src/components/clio/tool-operation-result.tsx
-msgid "{subject} running as {agent}"
-msgstr "{subject} ejecutándose como {agent}"
+msgid "{subject}, {agent}"
+msgstr "{subject}, {agent}"
 
 #: src/components/clio/tool-operation-result.tsx
-msgid "{subject} running as {agent} on {model}"
-msgstr "{subject} ejecutándose como {agent} con {model}"
+msgid "{subject}, {agent}, {model}"
+msgstr "{subject}, {agent}, {model}"
+
+#: src/components/clio/tool-operation-result.tsx
+msgid "{subject}, {model}"
+msgstr "{subject}, {model}"
 
 #: src/hooks/use-plugin-change.ts
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
@@ -15612,8 +15644,17 @@ msgid "Embeddings"
 msgstr "Embeddings"
 
 #: src/components/clio/composed-prompt-view.tsx
+#: src/components/clio/tool-operation.ts
 msgid "Empty"
 msgstr "Vacío"
+
+#: src/components/clio/tool-operation.ts
+msgid "Empty directory"
+msgstr "Directorio vacío"
+
+#: src/components/clio/tool-operation.ts
+msgid "Empty file"
+msgstr "Archivo vacío"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "Empty text"
@@ -20883,6 +20924,14 @@ msgstr "línea {line}"
 msgid "Line {line}"
 msgstr "Línea {line}"
 
+#: src/components/clio/tool-operation.ts
+msgid "Line {start}"
+msgstr "Línea {start}"
+
+#: src/components/clio/tool-operation.ts
+msgid "Line {start} of {total}"
+msgstr "Línea {start} de {total}"
+
 #: src/components/clio/tool-call-details.tsx
 msgid "Line limit"
 msgstr "Límite de líneas"
@@ -24344,6 +24393,10 @@ msgstr "Aún no hay modelos descargados en este host."
 msgid "No earlier versions."
 msgstr "No hay versiones anteriores."
 
+#: src/components/clio/tool-operation.ts
+msgid "No entries"
+msgstr "Sin entradas"
+
 #: src/components/clio/science-log-tab.tsx
 msgid "No entries here yet"
 msgstr "Aún no hay entradas aquí"
@@ -24396,6 +24449,10 @@ msgstr "Ningún archivo"
 msgid "No file is recorded for {label}."
 msgstr "No hay ningún archivo registrado para {label}."
 
+#: src/components/clio/tool-operation.ts
+msgid "No files"
+msgstr "Sin archivos"
+
 #: src/components/clio/workspace-directory-tree.tsx
 msgid "No files in this folder"
 msgstr "No hay archivos en esta carpeta"
@@ -24403,6 +24460,10 @@ msgstr "No hay archivos en esta carpeta"
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "No files in this workspace"
 msgstr "No hay archivos en este espacio de trabajo"
+
+#: src/components/clio/tool-operation.ts
+msgid "No files match"
+msgstr "Ningún archivo coincide"
 
 #: src/components/ai-elements/prompt-input.tsx
 msgid "No files match the accepted types."
@@ -24448,6 +24509,10 @@ msgstr "No se detectó ninguna GPU."
 msgid "No heat"
 msgstr "Sin calor"
 
+#: src/components/clio/tool-operation.ts
+msgid "No hits"
+msgstr "Sin coincidencias"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "No hooks are loaded."
 msgstr "No hay hooks cargados."
@@ -24477,6 +24542,10 @@ msgstr "No se informaron integraciones"
 msgid "No interactive views were recorded. Images and file references remain in the conversation."
 msgstr "No se registraron vistas interactivas. Las imágenes y referencias a archivos permanecen en la conversación."
 
+#: src/components/clio/tool-operation.ts
+msgid "No items"
+msgstr "Sin elementos"
+
 #: src/lib/search-source-text.ts
 msgid "No key needed"
 msgstr "No necesita clave"
@@ -24484,6 +24553,10 @@ msgstr "No necesita clave"
 #: src/lib/fleet-usage.ts
 msgid "No limits"
 msgstr "Sin límites"
+
+#: src/components/clio/tool-operation.ts
+msgid "No lines"
+msgstr "Sin líneas"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "No locations match the current filters. Adjust Filters to see them."
@@ -24530,6 +24603,7 @@ msgid "No marketplaces yet."
 msgstr "Todavía no hay catálogos de complementos."
 
 #: src/components/clio/tool-operation-value.tsx
+#: src/components/clio/tool-operation.ts
 msgid "No matches"
 msgstr "Sin coincidencias"
 
@@ -24572,6 +24646,10 @@ msgstr "No se registró ninguna entrada correspondiente en el registro de TeX."
 #: src/components/clio/source-files-browser.tsx
 msgid "No matching files."
 msgstr "No hay archivos que coincidan."
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching lines"
+msgstr "Sin líneas coincidentes"
 
 #: src/components/clio/a2ui-choice-picker.tsx
 msgid "No matching options."
@@ -24951,6 +25029,10 @@ msgstr "Sin resultado"
 msgid "No result body was recorded."
 msgstr "No se registró ningún cuerpo de resultado."
 
+#: src/components/clio/tool-operation.ts
+msgid "No results"
+msgstr "Sin resultados"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "No results found."
 msgstr "No se encontraron resultados."
@@ -24973,6 +25055,7 @@ msgstr "No se registraron comentarios del revisor."
 
 #: src/components/clio/chart-view-helpers.ts
 #: src/components/clio/primitives/dense-grid.tsx
+#: src/components/clio/tool-operation.ts
 msgid "No rows"
 msgstr "Sin filas"
 
@@ -27469,11 +27552,6 @@ msgstr "Por SSH"
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
 msgstr "Caja sobrellenada"
-
-#: src/components/clio/tool-technical-details.tsx
-#: src/components/clio/workbench-activity-detail.tsx
-msgid "overlapped approval wait"
-msgstr "coincidió con la espera de aprobación"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -36800,6 +36878,11 @@ msgstr "Se inició el flujo {target} como pediste"
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Started the workflow {target} as you asked"
 msgstr "Se inició el flujo de trabajo {target} como pediste"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "started while you decided"
+msgstr "iniciado mientras decidías"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/job-card.tsx
