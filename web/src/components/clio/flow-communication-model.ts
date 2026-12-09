@@ -9,12 +9,11 @@ import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { compactModelName, isVendorApi } from '@/lib/model-options';
 import {
   flowRunStatus,
-  shortMemberTitle,
   THIS_AGENT,
   type FlowMember,
   type FlowStep,
 } from './flow-run-presentation';
-import { flowLabel } from './flow-tool-presentation';
+import { flowLabel, flowRunTitle } from './flow-tool-presentation';
 import type { ClioStatusValue } from './status';
 import { t } from '@lingui/core/macro';
 
@@ -107,11 +106,12 @@ function memberFullRole(
 function memberDisplayLabel(
   member: FlowMember,
   taskRecord?: AgentTaskRecord,
-  subagent?: SubagentRun,
 ): string {
   if (member.title?.trim()) return member.title.trim();
-  const full = memberFullRole(member, taskRecord, subagent);
-  return shortMemberTitle(full, member.label.trim());
+  const taskExtra = taskRecord as unknown as Record<string, unknown> | undefined;
+  const taskTitle = typeof taskExtra?.['title'] === 'string' ? taskExtra['title'].trim() : '';
+  if (taskTitle) return taskTitle;
+  return member.label.trim();
 }
 
 function capitalizeLabel(value: string): string {
@@ -268,7 +268,7 @@ export function buildFlowCommunicationModel({
   const rootTiming = effectiveRootHandle ? run.timings?.[effectiveRootHandle] : undefined;
   const rootTask = effectiveRootHandle ? agentTasks?.get(effectiveRootHandle) : undefined;
   const rootSubagent = effectiveRootHandle ? subagents?.[effectiveRootHandle] : undefined;
-  const rootLabel = label?.trim() || t`${flowLabel(run.flow)} orchestrator`;
+  const rootLabel = label?.trim() || flowRunTitle(run.flow);
   const rootAgent =
     resolveParticipantAgent({
       agentRef,
@@ -390,15 +390,15 @@ export function buildFlowCommunicationModel({
       const subagent = member.handle ? subagents?.[member.handle] : undefined;
       const question = member.handle ? questionByHandle.get(member.handle) : undefined;
       const fullRole = memberFullRole(member, taskRecord, subagent);
-      const shortLabel = memberDisplayLabel(member, taskRecord, subagent);
+      const displayLabel = memberDisplayLabel(member, taskRecord);
       const taskExtra = taskRecord as unknown as Record<string, unknown> | undefined;
       const explicitOutcome =
         typeof taskExtra?.['outcome'] === 'string' ? taskExtra['outcome'] : undefined;
       const node = registerNode({
         id: `member:${member.key}`,
         role: 'agent',
-        label: shortLabel,
-        ...(fullRole && fullRole !== shortLabel ? { fullRole } : {}),
+        label: displayLabel,
+        ...(fullRole && fullRole !== displayLabel ? { fullRole } : {}),
         ...(explicitOutcome ? { explicitOutcome } : {}),
         agent: resolveParticipantAgent({
           rawTarget: member.target,

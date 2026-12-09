@@ -1103,11 +1103,6 @@ msgstr ""
 msgid "{0} more: {1}"
 msgstr ""
 
-#. placeholder {0}: flowLabel(run.flow)
-#: src/components/clio/flow-communication-model.ts
-msgid "{0} orchestrator"
-msgstr ""
-
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
@@ -2261,20 +2256,10 @@ msgstr ""
 msgid "{flow} follow-up"
 msgstr ""
 
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/flow-run-view.tsx
-#: src/components/clio/observability-activity.tsx
-#: src/components/clio/rail-run-rows.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/tool-invocation.tsx
-#: src/components/clio/workbench-tab-icons.ts
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
-msgstr ""
-
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/workbench-tab-icons.ts
-msgid "{flow} run, restarted"
 msgstr ""
 
 #: src/components/clio/a2ui-data-table.tsx
@@ -3275,6 +3260,14 @@ msgstr ""
 
 #: src/components/clio/delegate-calls.tsx
 msgid "{name} returned"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "{name} run"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "{name} run, restarted"
 msgstr ""
 
 #: src/gallery-skill-dialog.tsx
@@ -7385,6 +7378,18 @@ msgstr ""
 
 #: src/components/clio/memory-presentation.ts
 msgid "Areas of work"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena run"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena run, restarted"
 msgstr ""
 
 #: src/components/clio/permission-response.tsx
@@ -13250,6 +13255,18 @@ msgstr ""
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council run"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council run, restarted"
 msgstr ""
 
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -22475,6 +22492,10 @@ msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Members of {id}"
+msgstr ""
+
+#: src/components/clio/flow-timeline.tsx
+msgid "Members: {duration}"
 msgstr ""
 
 #: src/components/clio/settings-memory.tsx
@@ -44426,6 +44447,7 @@ msgid "workflow"
 msgstr ""
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
+#: src/components/clio/flow-tool-presentation.ts
 #: src/lib/composer-reference-domain.ts
 #: src/widget-gallery-demos.ts
 msgid "Workflow"
@@ -44433,6 +44455,14 @@ msgstr ""
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Workflow provenance records"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Workflow run"
+msgstr ""
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Workflow run, restarted"
 msgstr ""
 
 #: src/components/clio/a2ui-workflow-catalog.tsx

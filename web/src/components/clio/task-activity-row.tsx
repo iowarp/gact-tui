@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import type { SessionEvidenceActions } from './session-evidence-types';
 import type { TaskActivity } from './task-activity';
-import { flowLabel } from './flow-tool-presentation';
+import { flowLabel, flowRunTitle } from './flow-tool-presentation';
 import { taskProgressLabel } from './task-progress-label';
 import { SubagentModel } from './subagent-model';
 import { subagentOpenTarget, SUBAGENT_OPEN_HINT } from './subagent-navigation';
@@ -172,9 +172,7 @@ export function TaskActivityRow({
               variant="link"
               size="sm"
               className="h-8 px-0"
-              onClick={() =>
-                onOpenFlow(flow.previous_handle!, t`${ph({ flow: flowLabel(flow.id) })} run`)
-              }
+              onClick={() => onOpenFlow(flow.previous_handle!, flowRunTitle(flow.id))}
             >
               {t`Open earlier flow attempt`}
             </Button>

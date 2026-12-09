@@ -36,7 +36,7 @@ import {
   stepTally,
   flowRowCount,
 } from './flow-run-presentation';
-import { flowLabel } from './flow-tool-presentation';
+import { flowLabel, flowRunTitle } from './flow-tool-presentation';
 import { FlowTrack } from './flow-track';
 import { FlowUsageSummary } from './flow-run-usage';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
@@ -211,7 +211,7 @@ export function FlowRunView({
         onOpenChange={setFullScreen}
         open={fullScreen}
         run={data}
-        title={label || t`${ph({ flow: flowLabel(data.flow) })} run`}
+        title={label || flowRunTitle(data.flow)}
       >
         {details('wide')}
       </FlowRunFullScreen>
@@ -270,20 +270,40 @@ function stripInlineMarkdown(text: string): string {
 function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefined {
   const raw = verdict.answer?.trim() || verdict.rationale?.trim();
   if (!raw) return undefined;
-  const lines = raw
-    .split(/\r?\n/u)
-    .map((line) =>
-      stripInlineMarkdown(line.replace(/^#+\s*/u, '').replace(/^[-*]\s+/u, '').trim()),
-    )
-    .filter(Boolean);
-  if (lines.length === 0) return undefined;
-  const headline = lines[0];
-  const detail = lines.length > 1 && headline.length < 70 ? `${headline}: ${lines[1]}` : headline;
-  return detail.length > 220 ? `${detail.slice(0, 219).trimEnd()}…` : detail;
+  const rawLines = raw.split(/\r?\n/u);
+  const proseParagraph: string[] = [];
+  const fallbackContent: string[] = [];
+  let collectingProse = false;
+  for (const rawLine of rawLines) {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      if (collectingProse) break;
+      continue;
+    }
+    // Skip Markdown headings and thematic breaks.
+    if (/^#{1,6}\s/u.test(trimmed) || /^[-*_]{3,}$/u.test(trimmed)) {
+      if (collectingProse) break;
+      continue;
+    }
+    const isListOrTable = /^(?:[-*+]|\d+[.)])\s+/u.test(trimmed) || trimmed.startsWith('|');
+    const cleaned = stripInlineMarkdown(
+      trimmed.replace(/^(?:[-*+]|\d+[.)])\s+/u, '').replace(/^>\s?/u, ''),
+    );
+    if (!cleaned) continue;
+    if (fallbackContent.length < 3) fallbackContent.push(cleaned);
+    if (!isListOrTable) {
+      collectingProse = true;
+      proseParagraph.push(cleaned);
+    } else if (collectingProse) {
+      break;
+    }
+  }
+  const chosen = proseParagraph.length > 0 ? proseParagraph : fallbackContent;
+  return chosen.length > 0 ? chosen.join(' ') : undefined;
 }
 
 /**
- * What a run is in words: its state with how long it has run ("running 2m"),
+ * What a run is in words: its state with how long it has run ("running 2m 5s"),
  * then its kind, size, tally and nesting. The frame bar and the panel header
  * read the same facts.
  */
@@ -303,7 +323,7 @@ function flowRunFacts(run: FlowRun, presentation: FlowPresentation) {
     : stepwise
       ? flowRowCount(steps.length, true, run.flow)
       : flowRowCount(members.length, false, run.flow);
-  const elapsed = runElapsed === undefined ? '' : formatDuration(runElapsed, 'compact');
+  const elapsed = runElapsed === undefined ? '' : formatDuration(runElapsed, 'short');
   return {
     status,
     historyUnavailable,
@@ -365,7 +385,7 @@ export function FlowRunDetails({
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight">
               <WorkflowIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-              <span className="truncate">{label || t`${ph({ flow: flowLabel(run.flow) })} run`}</span>
+              <span className="truncate">{label || flowRunTitle(run.flow)}</span>
             </h2>
             <ClioStatus label={status.label} value={status.value} />
           </div>
@@ -441,7 +461,7 @@ export function FlowRunDetails({
           <div className="min-w-0 flex-1">
             <span className="font-semibold text-foreground">{t`Outcome`}</span>
             {topOutcomeSummary ? (
-              <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
+              <p className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
                 {topOutcomeSummary}
               </p>
             ) : null}

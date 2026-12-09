@@ -5,12 +5,12 @@ import { cn } from '@/lib/utils';
 import type { FlowCommNode } from './flow-communication-model';
 import {
   formatMemberTokensAndCost,
-  inferMemberOutcome,
+  resolveMemberOutcome,
   summarizeTranscriptMetrics,
   type MemberOutcome,
 } from './flow-member-transcript';
 import { ClioStatus } from './status';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 interface TimelineEntry {
   node: FlowCommNode;
@@ -69,6 +69,17 @@ export function FlowParallelTimeline({
   const maxEnd = knownEnds.length ? Math.max(...knownEnds) : undefined;
   const totalSpan =
     minStart !== undefined && maxEnd !== undefined && maxEnd > minStart ? maxEnd - minStart : 0;
+  const hasUntimedClosing = entries.some(
+    (entry) =>
+      entry.node.role === 'closing' &&
+      (entry.startMs === undefined || (entry.endMs === undefined && entry.node.elapsedMs === undefined)),
+  );
+  const spanLabel =
+    totalSpan > 0
+      ? hasUntimedClosing
+        ? t`Members: ${ph({ duration: formatDuration(totalSpan, 'short') })}`
+        : formatDuration(totalSpan, 'short')
+      : undefined;
 
   return (
     <section
@@ -78,9 +89,9 @@ export function FlowParallelTimeline({
     >
       <div className="flex items-center justify-between gap-2 text-xs">
         <span className="font-medium text-foreground">{t`Execution timeline`}</span>
-        {totalSpan > 0 ? (
+        {spanLabel ? (
           <span className="tabular-nums text-[11px] text-muted-foreground">
-            {formatDuration(totalSpan, 'compact')}
+            {spanLabel}
           </span>
         ) : null}
       </div>
@@ -89,7 +100,7 @@ export function FlowParallelTimeline({
           const isSelected = node.id === selectedNodeId;
           const metrics = summarizeTranscriptMetrics(transcripts.get(node.id));
           const usageText = formatMemberTokensAndCost(metrics);
-          const outcome = outcomes?.get(node.id) ?? inferMemberOutcome(node.result, node.status);
+          const outcome = outcomes?.get(node.id) ?? resolveMemberOutcome(node.status, node.explicitOutcome);
           const showStatusPill = outcome.kind !== 'done';
 
           const hasTiming =
@@ -145,7 +156,7 @@ export function FlowParallelTimeline({
                 </span>
                 {node.elapsedMs !== undefined ? (
                   <span className="shrink-0 tabular-nums text-[11px] font-medium text-muted-foreground">
-                    {formatDuration(node.elapsedMs, 'compact')}
+                    {formatDuration(node.elapsedMs, 'short')}
                   </span>
                 ) : null}
                 {showStatusPill ? (
@@ -156,6 +167,15 @@ export function FlowParallelTimeline({
                   />
                 ) : null}
               </div>
+
+              {node.fullRole && node.fullRole !== node.label ? (
+                <p
+                  className="line-clamp-1 text-[11px] text-muted-foreground"
+                  title={node.fullRole}
+                >
+                  {node.fullRole}
+                </p>
+              ) : null}
 
               {hasMetaLine ? (
                 <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
@@ -211,8 +231,8 @@ export function FlowParallelTimeline({
           className="flex items-center justify-between px-2 pt-0.5 text-[10px] tabular-nums text-muted-foreground/80"
         >
           <span>{t`0s`}</span>
-          <span>{formatDuration(Math.round(totalSpan / 2), 'compact')}</span>
-          <span>{formatDuration(totalSpan, 'compact')}</span>
+          <span>{formatDuration(Math.round(totalSpan / 2), 'short')}</span>
+          <span>{formatDuration(totalSpan, 'short')}</span>
         </div>
       ) : null}
     </section>

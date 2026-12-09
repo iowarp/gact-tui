@@ -34,7 +34,7 @@ import {
   type FlowCommNode,
 } from './flow-communication-model';
 import {
-  inferMemberOutcome,
+  resolveMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMembersTranscripts,
   type MemberOutcome,
@@ -58,37 +58,54 @@ interface CommNodeData extends Record<string, unknown> {
 
 type CommFlowNode = Node<CommNodeData, 'comm'>;
 
-const NODE_WIDTH = 160;
-const NODE_HEIGHT_COMPACT = 86;
-const NODE_HEIGHT_DETAILED = 104;
+const NODE_WIDTH = 168;
 const MIN_READABLE_ZOOM = 0.72;
 const CANVAS_PAD = 12;
+
+function estimateNodeHeight(data: CommNodeData): number {
+  const { node, hideAgent, toolCount, outcome } = data;
+  const showRole = Boolean(node.fullRole && node.fullRole !== node.label);
+  const showAgent = !hideAgent && Boolean(node.agent && node.agent !== node.label);
+  const showFooter =
+    outcome.kind !== 'done' ||
+    Boolean(toolCount && toolCount > 0) ||
+    node.elapsedMs !== undefined;
+  let height = 38; // padding + 1-line title
+  if (node.label.length > 20) height += 16; // wraps to 2 lines
+  if (showRole) height += 30; // 2-line perspective subtitle
+  if (showAgent) height += 18;
+  if (showFooter) height += 24;
+  return height;
+}
 
 function layoutGraph(
   nodes: CommFlowNode[],
   edges: Edge[],
   direction: LayoutDirection,
-  nodeHeight: number,
 ): { nodes: CommFlowNode[]; width: number; height: number } {
   const graph = new dagre.graphlib.Graph();
   graph.setDefaultEdgeLabel(() => ({}));
-  graph.setGraph({ rankdir: direction, nodesep: 12, ranksep: 40 });
+  graph.setGraph({ rankdir: direction, nodesep: 12, ranksep: 38 });
+  const heights = new Map<string, number>();
   for (const node of nodes) {
-    graph.setNode(node.id, { width: NODE_WIDTH, height: nodeHeight });
+    const h = estimateNodeHeight(node.data);
+    heights.set(node.id, h);
+    graph.setNode(node.id, { width: NODE_WIDTH, height: h });
   }
   for (const edge of edges) {
     graph.setEdge(edge.source, edge.target);
   }
   dagre.layout(graph);
   const rawPositions = nodes.map((node) => {
-    const position = graph.node(node.id) ?? { x: NODE_WIDTH / 2, y: nodeHeight / 2 };
-    return { x: position.x - NODE_WIDTH / 2, y: position.y - nodeHeight / 2 };
+    const h = heights.get(node.id) ?? 44;
+    const position = graph.node(node.id) ?? { x: NODE_WIDTH / 2, y: h / 2 };
+    return { x: position.x - NODE_WIDTH / 2, y: position.y - h / 2, h };
   });
   // Preserve natural declaration order (Member 1, 2, 3 left-to-right in TB /
   // top-to-bottom in LR) for sibling nodes sharing the same dagre rank.
   const rankGroups = new Map<number, number[]>();
   rawPositions.forEach((pos, idx) => {
-    const rankKey = Math.round(direction === 'TB' ? pos.y : pos.x);
+    const rankKey = Math.round(direction === 'TB' ? pos.y + pos.h / 2 : pos.x);
     const group = rankGroups.get(rankKey);
     if (group) group.push(idx);
     else rankGroups.set(rankKey, [idx]);
@@ -108,18 +125,18 @@ function layoutGraph(
   let maxX = Number.NEGATIVE_INFINITY;
   let maxY = Number.NEGATIVE_INFINITY;
   const laidOut = nodes.map((node, index) => {
-    const { x, y } = rawPositions[index];
+    const { x, y, h } = rawPositions[index];
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     maxX = Math.max(maxX, x + NODE_WIDTH);
-    maxY = Math.max(maxY, y + nodeHeight);
+    maxY = Math.max(maxY, y + h);
     return {
       ...node,
       position: { x, y },
     };
   });
   const width = Number.isFinite(maxX - minX) ? Math.max(NODE_WIDTH, maxX - minX) : NODE_WIDTH;
-  const height = Number.isFinite(maxY - minY) ? Math.max(nodeHeight, maxY - minY) : nodeHeight;
+  const height = Number.isFinite(maxY - minY) ? Math.max(44, maxY - minY) : 44;
   return { nodes: laidOut, width, height };
 }
 
@@ -127,8 +144,11 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
   const { node, direction, selected, hideAgent, toolCount, failedToolCount, outcome } = data;
   const targetPosition = direction === 'TB' ? Position.Top : Position.Left;
   const sourcePosition = direction === 'TB' ? Position.Bottom : Position.Right;
+  const showRole = Boolean(node.fullRole && node.fullRole !== node.label);
   const showAgent = !hideAgent && Boolean(node.agent && node.agent !== node.label);
   const showStatus = outcome.kind !== 'done';
+  const showFooter =
+    showStatus || Boolean(toolCount && toolCount > 0) || node.elapsedMs !== undefined;
   const statusValue =
     outcome.kind === 'failed'
       ? 'failed'
@@ -144,8 +164,7 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
       aria-label={node.label}
       aria-pressed={selected}
       className={cn(
-        'flex w-[160px] cursor-pointer flex-col rounded-lg border bg-background px-2.5 py-2 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
-        hideAgent ? 'h-[82px]' : 'h-[100px]',
+        'flex w-[168px] cursor-pointer flex-col rounded-lg border bg-background px-2.5 py-2 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
         selected ? 'border-primary ring-2 ring-primary/25' : 'border-border',
       )}
       data-slot="flow-comm-node"
@@ -163,44 +182,54 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
       >
         {node.label}
       </p>
+      {showRole ? (
+        <p
+          className="mt-0.5 line-clamp-2 text-[11px] leading-snug text-muted-foreground"
+          title={node.fullRole}
+        >
+          {node.fullRole}
+        </p>
+      ) : null}
       {showAgent ? (
-        <p className="mt-0.5 truncate text-xs text-muted-foreground" title={node.agent}>
+        <p className="mt-0.5 truncate text-[11px] text-muted-foreground" title={node.agent}>
           {node.agent}
         </p>
       ) : null}
-      <div className="mt-auto flex items-center justify-between gap-1.5 pt-1">
-        {showStatus ? (
-          <ClioStatus className="py-0.5" label={outcome.label} value={statusValue} />
-        ) : (
-          <span />
-        )}
-        <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
-          {toolCount && toolCount > 0 ? (
-            <span
-              className="inline-flex items-center gap-0.5 tabular-nums"
-              title={
-                failedToolCount && failedToolCount > 0
-                  ? t`${plural(toolCount, { one: '# tool', other: '# tools' })}, ${plural(failedToolCount, { one: '# failed', other: '# failed' })}`
-                  : plural(toolCount, { one: '# tool call', other: '# tool calls' })
-              }
-            >
-              <WrenchIcon aria-hidden="true" className="size-3" />
-              {toolCount}
-              {failedToolCount && failedToolCount > 0 ? (
-                <span className="inline-flex items-center gap-0.5 font-medium text-warning-foreground">
-                  <AlertTriangleIcon aria-hidden="true" className="size-3 text-warning" />
-                  {failedToolCount}
-                </span>
-              ) : null}
-            </span>
-          ) : null}
-          {node.elapsedMs !== undefined ? (
-            <span className="tabular-nums">
-              {formatDuration(node.elapsedMs, 'compact')}
-            </span>
-          ) : null}
+      {showFooter ? (
+        <div className="mt-1.5 flex items-center justify-between gap-1.5">
+          {showStatus ? (
+            <ClioStatus className="py-0.5" label={outcome.label} value={statusValue} />
+          ) : (
+            <span />
+          )}
+          <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+            {toolCount && toolCount > 0 ? (
+              <span
+                className="inline-flex items-center gap-0.5 tabular-nums"
+                title={
+                  failedToolCount && failedToolCount > 0
+                    ? t`${plural(toolCount, { one: '# tool', other: '# tools' })}, ${plural(failedToolCount, { one: '# failed', other: '# failed' })}`
+                    : plural(toolCount, { one: '# tool call', other: '# tool calls' })
+                }
+              >
+                <WrenchIcon aria-hidden="true" className="size-3" />
+                {toolCount}
+                {failedToolCount && failedToolCount > 0 ? (
+                  <span className="inline-flex items-center gap-0.5 font-medium text-warning-foreground">
+                    <AlertTriangleIcon aria-hidden="true" className="size-3 text-warning" />
+                    {failedToolCount}
+                  </span>
+                ) : null}
+              </span>
+            ) : null}
+            {node.elapsedMs !== undefined ? (
+              <span className="tabular-nums">
+                {formatDuration(node.elapsedMs, 'short')}
+              </span>
+            ) : null}
+          </div>
         </div>
-      </div>
+      ) : null}
       <Handle
         className="!size-0 !border-0 !bg-transparent"
         position={sourcePosition}
@@ -405,23 +434,10 @@ export function FlowCommunicationView({
   const outcomesById = useMemo(() => {
     const map = new Map<string, MemberOutcome>();
     for (const node of model.nodes) {
-      let resultText = node.result;
-      if (!resultText) {
-        const snap = memberTranscripts.get(node.id);
-        const lastAssistant = snap?.messages
-          .filter((m) => m.role === 'assistant')
-          .at(-1);
-        if (lastAssistant) {
-          resultText = lastAssistant.blocks
-            .flatMap((b) => (b.type === 'text' ? [b.text] : []))
-            .join('\n')
-            .trim();
-        }
-      }
-      map.set(node.id, inferMemberOutcome(resultText, node.status, node.explicitOutcome));
+      map.set(node.id, resolveMemberOutcome(node.status, node.explicitOutcome));
     }
     return map;
-  }, [memberTranscripts, model.nodes]);
+  }, [model.nodes]);
 
   const inspectorRef = useRef<HTMLDivElement>(null);
   const selectAndReveal = useCallback((next: FlowCommSelection | undefined) => {
@@ -449,7 +465,6 @@ export function FlowCommunicationView({
   }, [model.edges]);
 
   const hideNodeAgent = Boolean(sharedAgent);
-  const nodeHeight = hideNodeAgent ? NODE_HEIGHT_COMPACT : NODE_HEIGHT_DETAILED;
 
   const laidOut = useMemo(
     () =>
@@ -469,15 +484,14 @@ export function FlowCommunicationView({
               failedToolCount: metric?.failedToolCount,
               outcome:
                 outcomesById.get(node.id) ??
-                inferMemberOutcome(node.result, node.status, node.explicitOutcome),
+                resolveMemberOutcome(node.status, node.explicitOutcome),
             },
           };
         }),
         rfEdges,
         direction,
-        nodeHeight,
       ),
-    [direction, hideNodeAgent, memberMetricsMap, model.nodes, nodeHeight, outcomesById, rfEdges, selection],
+    [direction, hideNodeAgent, memberMetricsMap, model.nodes, outcomesById, rfEdges, selection],
   );
 
   const rfNodes = laidOut.nodes;

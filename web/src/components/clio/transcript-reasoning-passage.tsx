@@ -68,20 +68,23 @@ export function TranscriptReasoningPassage({
   const heading = headings[0] ?? '';
   const headingTitle = headings.join('\n');
   const titled = heading.length > 0 && /^\s{0,3}(?:#{1,6}\s|\*\*|__)/u.test(firstLine);
+  const canExpand = Boolean(trimmed) && (!titled || hasDetails);
+  const bodyText =
+    titled && hasDetails ? trimmed.slice(firstLine.length).replace(/^\s+/u, '') : text;
   const name = thoughtName(duration, streaming);
   return (
     <Collapsible
-      open={open}
-      onOpenChange={setOpen}
+      open={canExpand && open}
+      onOpenChange={canExpand ? setOpen : undefined}
       aria-busy={streaming || undefined}
       data-slot="transcript-reasoning"
       className="min-w-0"
     >
       <ActivityRow
-        open={open}
-        onOpenChange={trimmed ? setOpen : undefined}
+        open={canExpand && open}
+        onOpenChange={canExpand ? setOpen : undefined}
         disclosure={
-          trimmed ? (
+          canExpand ? (
             <ActivityDisclosure
               open={open}
               label={heading ? t`Thinking: ${heading}` : t`Thinking: Details`}
@@ -108,22 +111,24 @@ export function TranscriptReasoningPassage({
         }
         info={null}
       />
-      <CollapsibleContent>
-        <ActivityBody label={t`Thinking details`} framed={false}>
-          <div
-            className="max-h-80 overflow-auto overscroll-contain text-menu leading-[1.6] text-muted-foreground"
-            data-slot="transcript-reasoning-text"
-            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable
-            tabIndex={0}
-          >
-            <TranscriptReasoning text={text} source={source}>
-              <GroundedMessageResponse className="leading-[1.6]" isAnimating={streaming}>
-                {text}
-              </GroundedMessageResponse>
-            </TranscriptReasoning>
-          </div>
-        </ActivityBody>
-      </CollapsibleContent>
+      {canExpand ? (
+        <CollapsibleContent>
+          <ActivityBody label={t`Thinking details`} framed={false}>
+            <div
+              className="max-h-80 overflow-auto overscroll-contain text-menu leading-[1.6] text-muted-foreground"
+              data-slot="transcript-reasoning-text"
+              // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region must be reachable
+              tabIndex={0}
+            >
+              <TranscriptReasoning text={bodyText} source={source}>
+                <GroundedMessageResponse className="leading-[1.6]" isAnimating={streaming}>
+                  {bodyText}
+                </GroundedMessageResponse>
+              </TranscriptReasoning>
+            </div>
+          </ActivityBody>
+        </CollapsibleContent>
+      ) : null}
     </Collapsible>
   );
 }

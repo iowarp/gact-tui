@@ -21,7 +21,7 @@ import {
   FlowMemberTranscript,
   formatMemberTokensAndCost,
   formatToolCountSummary,
-  inferMemberOutcome,
+  resolveMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMemberTranscript,
   type MemberOutcome,
@@ -157,7 +157,7 @@ export function FlowCommunicationInspector({
     const toolSummary = formatToolCountSummary(memberMetrics);
     const outcome =
       outcomes?.get(selectedNode.id) ??
-      inferMemberOutcome(resultText, selectedNode.status, selectedNode.explicitOutcome);
+      resolveMemberOutcome(selectedNode.status, selectedNode.explicitOutcome);
     const outcomeStatusValue =
       outcome.kind === 'failed'
         ? 'failed'
@@ -188,7 +188,10 @@ export function FlowCommunicationInspector({
               {selectedNode.label}
             </h3>
             {selectedNode.fullRole && selectedNode.fullRole !== selectedNode.label ? (
-              <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+              <p
+                className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground"
+                title={selectedNode.fullRole}
+              >
                 {selectedNode.fullRole}
               </p>
             ) : null}
@@ -228,7 +231,7 @@ export function FlowCommunicationInspector({
           ) : null}
           {selectedNode.elapsedMs !== undefined ? (
             <span className="tabular-nums text-muted-foreground">
-              {formatDuration(selectedNode.elapsedMs, 'compact')}
+              {formatDuration(selectedNode.elapsedMs, 'short')}
             </span>
           ) : null}
           {toolSummary ? (
@@ -412,7 +415,7 @@ export function FlowCommunicationInspector({
           <ClioStatus label={selectedEdge.statusLabel} value={selectedEdge.status} />
           {selectedEdge.elapsedMs !== undefined ? (
             <span className="tabular-nums text-muted-foreground">
-              {formatDuration(selectedEdge.elapsedMs, 'compact')}
+              {formatDuration(selectedEdge.elapsedMs, 'short')}
             </span>
           ) : null}
           {at ? <span className="tabular-nums text-muted-foreground">{at}</span> : null}

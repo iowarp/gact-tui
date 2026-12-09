@@ -71,11 +71,10 @@ export function summarizeTranscriptMetrics(
 }
 
 /**
- * Determine a participant's honest outcome rather than blindly echoing transport
- * completion when the member itself reported being blocked or partial.
+ * Resolve a participant's outcome from its explicit backend `outcome` field
+ * when present, otherwise from its real task status (never by scanning text).
  */
-export function inferMemberOutcome(
-  resultText: string | undefined,
+export function resolveMemberOutcome(
   rawStatus: string,
   explicitOutcome?: string,
 ): MemberOutcome {
@@ -91,23 +90,6 @@ export function inferMemberOutcome(
   if (rawStatus === 'running') return { kind: 'running', label: t`Running` };
   if (rawStatus === 'queued' || rawStatus === 'pending') return { kind: 'queued', label: t`Waiting` };
 
-  const head = (resultText ?? '').trim().slice(0, 360);
-  if (
-    head &&
-    /\b(?:audit\s+blocked|blocked\s+by|cannot\s+complete|unable\s+to\s+(?:complete|inspect|access|verify|audit)|could\s+not\s+(?:find|read|inspect|access)\s+any)\b/iu.test(
-      head,
-    )
-  ) {
-    return { kind: 'blocked', label: t`Blocked` };
-  }
-  if (
-    head &&
-    /\b(?:partial(?:ly)?\s+(?:completed|audited|blocked|inspected)|only\s+\d+\s+of\s+\d+\s+files?)\b/iu.test(
-      head,
-    )
-  ) {
-    return { kind: 'partial', label: t`Partial` };
-  }
   return { kind: 'done', label: t`Completed` };
 }
 
