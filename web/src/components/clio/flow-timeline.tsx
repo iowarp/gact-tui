@@ -1,5 +1,6 @@
 import type { TranscriptSnapshot } from '@clio/core/v3';
 import { AlertTriangleIcon, WrenchIcon } from 'lucide-react';
+import { formatTokens } from '@/lib/fleet-usage';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { FlowCommNode } from './flow-communication-model';
@@ -99,7 +100,11 @@ export function FlowParallelTimeline({
         {entries.map(({ node, startMs, endMs }) => {
           const isSelected = node.id === selectedNodeId;
           const metrics = summarizeTranscriptMetrics(transcripts.get(node.id));
-          const usageText = formatMemberTokensAndCost(metrics);
+          const usageText =
+            formatMemberTokensAndCost(metrics) ??
+            (node.stepUsage && node.stepUsage.totalTokens > 0
+              ? t`${ph({ tokens: formatTokens(node.stepUsage.totalTokens) })} tokens`
+              : undefined);
           const outcome = outcomes?.get(node.id) ?? resolveMemberOutcome(node.status, node.explicitOutcome);
           const showStatusPill = outcome.kind !== 'done';
 

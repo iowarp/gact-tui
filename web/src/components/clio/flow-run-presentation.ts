@@ -489,8 +489,10 @@ export interface FlowMember {
   handle?: string;
   /** The label drawn on the track, e.g. "Usability review"; `label` when absent. */
   drawnLabel?: string;
-  /** Short human title for the member (from explicit source title or condensed perspective). */
+  /** Short human title for the member from the backend source (`call.title` / args). */
   title?: string;
+  /** Structured outcome reported by the backend (`done`, `blocked`, `partial`, `failed`). */
+  outcome?: string;
   /** The arena judge picked this entry. */
   chosen: boolean;
   /** The perspective a council member was asked to answer from, when the agent named one. */
@@ -555,9 +557,22 @@ export function flowMembers(
       : Array.isArray(args?.perspectives)
         ? args.perspectives
         : [];
-  const perspectives = rawPerspectives.filter(
-    (value): value is string => typeof value === 'string' && value.trim().length > 0,
-  );
+  const perspectiveEntries = rawPerspectives
+    .map((value): { title?: string; perspective?: string } | undefined => {
+      if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed ? { perspective: trimmed } : undefined;
+      }
+      const rec = asRecord(value);
+      if (!rec) return undefined;
+      const entryTitle = typeof rec.title === 'string' ? rec.title.trim() || undefined : undefined;
+      const entryPerspective =
+        typeof rec.perspective === 'string' ? rec.perspective.trim() || undefined : undefined;
+      return entryTitle || entryPerspective
+        ? { ...(entryTitle ? { title: entryTitle } : {}), ...(entryPerspective ? { perspective: entryPerspective } : {}) }
+        : undefined;
+    })
+    .filter((entry): entry is { title?: string; perspective?: string } => entry !== undefined);
   const rawTitles = Array.isArray(options?.titles)
     ? options.titles
     : Array.isArray(inputRecord?.titles)
@@ -593,20 +608,23 @@ export function flowMembers(
               ? `${call.target} ${nth}`
               : call.target
             : t`Call ${number}`;
-    const perspective =
-      run.flow === 'council' && perspectives.length
-        ? perspectives[index % perspectives.length]
+    const entry =
+      run.flow === 'council' && perspectiveEntries.length
+        ? perspectiveEntries[index % perspectiveEntries.length]
         : undefined;
-    const callRecord = call as unknown as Record<string, unknown>;
+    const perspective = entry?.perspective;
     const explicitTitle =
-      (typeof callRecord['title'] === 'string' && callRecord['title'].trim()) ||
+      call.title?.trim() ||
+      entry?.title ||
       (run.flow === 'council' && titles.length ? titles[index % titles.length] : undefined) ||
       undefined;
+    const explicitOutcome = call.outcome?.trim() || undefined;
     const drawnLabel = explicitTitle || label;
     return {
       key: call.invocation || `${index}`,
       label,
       ...(explicitTitle ? { title: explicitTitle } : {}),
+      ...(explicitOutcome ? { outcome: explicitOutcome } : {}),
       drawnLabel,
       target: call.target,
       targetLabel: flowTargetLabel(call.target, agentRef),
