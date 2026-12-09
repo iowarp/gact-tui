@@ -1,7 +1,7 @@
 import type { AgentDelta, AgentResolution, PluginEntry, ResolvedPlugin } from '@clio/core/v3';
-import { BoxesIcon, EyeIcon, PackageIcon } from 'lucide-react';
+import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } from 'lucide-react';
 
-import { useMemo, type KeyboardEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import {
@@ -31,7 +31,7 @@ import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { AgentPackageFilter } from './agent-package-filter';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel } from './settings-row';
-import { t, ph } from '@lingui/core/macro';
+import { plural, t, ph } from '@lingui/core/macro';
 
 /** Which category the list shows and which package is open; kept by the host across item details. */
 export interface AgentPackagesView {
@@ -81,17 +81,89 @@ export function AgentPackages({
     [resolution],
   );
   const categories = presentCategories(byPlugin);
+  const agentId = resolution.agent.id;
+  const ownIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const plugin of resolution.plugins) {
+      const { source, via } = plugin.provenance;
+      if (
+        source === 'user' ||
+        source === 'connector' ||
+        (source === 'agent' && via === agentId)
+      ) {
+        ids.add(plugin.id);
+      }
+    }
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const plugin of resolution.plugins) {
+        if (ids.has(plugin.id)) continue;
+        const { source, via } = plugin.provenance;
+        if ((source === 'pack' || source === 'required') && via && ids.has(via)) {
+          ids.add(plugin.id);
+          changed = true;
+        }
+      }
+    }
+    return ids;
+  }, [agentId, resolution.plugins]);
+  const defaultCategory =
+    categories.find((info) =>
+      resolution.plugins.some(
+        (plugin) => ownIds.has(plugin.id) && (byPlugin.get(plugin.id)?.[info.value].length ?? 0) > 0,
+      ),
+    )?.value ?? categories[0]?.value;
   const category =
     view.category && categories.some((info) => info.value === view.category)
       ? view.category
-      : categories[0]?.value;
+      : defaultCategory;
   const activeMembers = (plugin: ResolvedPlugin) =>
     plugin.members.filter((member) => byPlugin.has(member)).length;
+  const [sharedOpen, setSharedOpen] = useState(false);
   const shown = resolution.plugins.filter(
     (plugin) => !category || (byPlugin.get(plugin.id)?.[category].length ?? 0) > 0,
   );
+  // Lead with this agent's own domain packages; collapse inherited/shared base packages when the agent has its own layer.
+  const ownPackages = shown.filter((plugin) => ownIds.has(plugin.id));
+  const sharedPackages = shown.filter((plugin) => !ownIds.has(plugin.id));
+  const groupShared = ownIds.size > 0 && sharedPackages.length > 0;
+  const primaryPackages = groupShared ? ownPackages : shown;
   const toggle = (id: string) =>
     onViewChange({ category, open: view.open === id ? undefined : id });
+  const renderPackage = (plugin: ResolvedPlugin) => {
+    const items = byPlugin.get(plugin.id)!;
+    const open = view.open === plugin.id;
+    return (
+      <div key={plugin.id}>
+        <PackageRow
+          category={category}
+          items={items}
+          meta={
+            category
+              ? countOf(category, items[category].length)
+              : plugin.kind === 'pack'
+                ? packMembersLabel(plugin.members.length, activeMembers(plugin))
+                : capabilitySummary(pluginContributions(resolution, plugin.id))
+          }
+          onExplore={() => onExplore(plugin)}
+          onRemove={readOnly || !plugin.removable ? undefined : () => onRemove(plugin.id)}
+          onToggle={() => toggle(plugin.id)}
+          open={open}
+          pending={pending}
+          plugin={plugin}
+        />
+        {open ? (
+          <PackageContents
+            category={category}
+            items={items}
+            onOpenItem={onOpenItem}
+            plugin={plugin.id}
+          />
+        ) : null}
+      </div>
+    );
+  };
   return (
     <section aria-labelledby="agent-packages" className="min-w-0 px-3.5">
       <SettingsGroupLabel
@@ -131,40 +203,33 @@ export function AgentPackages({
             title={!category ? t`This agent has no packages yet.` : noneBringsLabel(category)}
           />
         ) : null}
-        {shown.map((plugin) => {
-          const items = byPlugin.get(plugin.id)!;
-          const open = view.open === plugin.id;
-          return (
-            <div key={plugin.id}>
-              <PackageRow
-                category={category}
-                items={items}
-                meta={
-                  category
-                    ? countOf(category, items[category].length)
-                    : plugin.kind === 'pack'
-                      ? packMembersLabel(plugin.members.length, activeMembers(plugin))
-                      : capabilitySummary(pluginContributions(resolution, plugin.id))
-                }
-                onExplore={() => onExplore(plugin)}
-                onRemove={readOnly || !plugin.removable ? undefined : () => onRemove(plugin.id)}
-                onToggle={() => toggle(plugin.id)}
-                open={open}
-                pending={pending}
-                plugin={plugin}
-              />
-              {open ? (
-                <PackageContents
-                  category={category}
-                  items={items}
-                  onOpenItem={onOpenItem}
-                  plugin={plugin.id}
-                />
-              ) : null}
-            </div>
-          );
-        })}
+        {primaryPackages.map(renderPackage)}
       </ItemList>
+      {groupShared ? (
+        <div className="mt-3" data-slot="agent-shared-packages">
+          <button
+            aria-expanded={sharedOpen}
+            className="mb-1 flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-1 py-1 text-left text-meta font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setSharedOpen((open) => !open)}
+            type="button"
+          >
+            {sharedOpen ? (
+              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            ) : (
+              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            <span>
+              {plural(sharedPackages.length, {
+                one: 'Shared packages (#)',
+                other: 'Shared packages (#)',
+              })}
+            </span>
+          </button>
+          {sharedOpen ? (
+            <ItemList label={t`Shared packages`}>{sharedPackages.map(renderPackage)}</ItemList>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }

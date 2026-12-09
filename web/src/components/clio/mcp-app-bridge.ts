@@ -5,6 +5,7 @@ import {
   type McpAppIdentity,
   type McpAppSavedDownload,
 } from '@clio/core/v3';
+import { brand } from '@brand';
 import { formatLocale } from '@/lib/locale-format';
 import { mcpAppStyleVariables } from './mcp-app-host-styles';
 import { t } from '@lingui/core/macro';
@@ -175,7 +176,7 @@ export function initializeResult(
     protocolVersion: MCP_APPS_PROTOCOL_VERSION,
     hostCapabilities: hostCapabilities(descriptor),
     // i18n-ignore: host identity sent to the MCP App
-    hostInfo: { name: 'Agent Workspace', version: '0.11.0' },
+    hostInfo: { name: brand.name, version: '0.11.0' },
     hostContext: hostContext(iframe, placement, extra),
   };
 }

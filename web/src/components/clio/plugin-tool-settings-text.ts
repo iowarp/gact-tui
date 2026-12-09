@@ -42,7 +42,7 @@ export const OUTCOME_TITLE: Record<ToolOutcome, string> = {
   blocked: t`Blocked: hidden from the agent`,
   reviewed: t`An AI reviewer approves each call or asks you`,
   covered: t`Covered by the script's approval`,
-  unavailable: t`Not available: its I/O leaves this caller out`,
+  unavailable: t`Not available: this caller is not allowed for this tool`,
 };
 
 export const OUTCOME_TONE: Record<ToolOutcome, StatusTone> = {

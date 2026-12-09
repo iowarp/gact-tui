@@ -233,7 +233,7 @@ function TypeTabs({
   };
   return (
     <>
-      <div className="hidden min-w-0 @[46.25rem]/ext:flex" data-fold="full">
+      <div className="hidden min-w-0 @[32rem]/ext:flex" data-fold="full">
         <SegmentedControl
           label={t`Extension type`}
           onValueChange={onValueChange}
@@ -241,7 +241,7 @@ function TypeTabs({
           value={value}
         />
       </div>
-      <div className="hidden min-w-0 @[35rem]/ext:flex @[46.25rem]/ext:hidden" data-fold="icons">
+      <div className="hidden min-w-0 @[22rem]/ext:flex @[32rem]/ext:hidden" data-fold="icons">
         <SegmentedControl
           iconOnly="others"
           label={t`Extension type`}
@@ -251,7 +251,7 @@ function TypeTabs({
         />
       </div>
       <div
-        className="flex min-w-0 items-center gap-px @[35rem]/ext:hidden"
+        className="flex min-w-0 items-center gap-px @[22rem]/ext:hidden"
         data-fold="current"
         onKeyDown={step}
       >

@@ -1,25 +1,30 @@
 import type { PluginEntry, ToolSetting, ToolSettings } from '@clio/core/v3';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
+import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import { scrollParent, useSeenInView } from '@/hooks/use-seen-in-view';
-import { useAgentPluginsSupported, usePluginCatalog } from '@/hooks/use-session-agent';
+import {
+  useAgentPluginsSupported,
+  usePluginCatalog,
+  usePluginMarketplaces,
+} from '@/hooks/use-session-agent';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { connectionScope } from '@/lib/connection-scope';
+import { isShippedPlugin } from '@/lib/extension-library-entries';
+import { serviceEntryTitle } from '@/lib/mcp-service-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ListDetailLayout } from './primitives/detail-pane';
 import { StateView } from './primitives/state-view';
 import { ToolDetailPane } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
-import {
-  DefaultLegend,
-  OutcomeModeField,
-  ToolFilterField,
-  ToolTableFooter,
-} from './settings-tools-picker';
+import { OutcomeModeField, ToolFilterField } from './settings-tools-picker';
 import { ToolSettingsTable, type ToolTableSection } from './settings-tools-table';
 import { plural, t, ph } from '@lingui/core/macro';
+
+type ToolOriginGroup = 'clio' | 'marketplace' | 'external';
 
 function toolCount(count: number): string {
   return plural(count, { one: '# tool', other: '# tools' });
@@ -52,12 +57,13 @@ function matches(text: string, term: string): boolean {
 /** One group of the table: an installed plugin, or one of the person's own MCP servers. */
 interface ToolSource {
   id: string;
+  origin: ToolOriginGroup;
   title: string;
   hint: string;
   /** What is known before its settings are read. */
   catalog: string;
   count: number;
-  read: (signal: AbortSignal) => Promise<ToolSettings>;
+  read: (signal: AbortSignal, options?: { refresh?: boolean }) => Promise<ToolSettings>;
   /** A person's or workspace's server; an agent that can't read it leaves it out. */
   own?: boolean;
 }
@@ -66,8 +72,9 @@ function pluginSection(
   source: ToolSource,
   settings: ToolSettings,
   term: string,
+  onRetry: () => void,
 ): ToolTableSection | undefined {
-  const pluginHit = !term || matches(source.title, term);
+  const pluginHit = !term || matches(source.title, term) || matches(source.hint, term);
   const tools = pluginHit
     ? settings.tools
     : settings.tools.filter(
@@ -93,6 +100,25 @@ function pluginSection(
       tools,
     };
   }
+  const serverErrors = Object.entries(settings.server_errors ?? {});
+  if (serverErrors.length && pluginHit) {
+    const errorDetail = serverErrors.map(([, message]) => message).join(' ');
+    return {
+      id: source.id,
+      title: source.title,
+      hint: source.hint,
+      bulkLabel: t`All ${ph({ title: source.title })} tools`,
+      bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+      tools: [],
+      notice: {
+        text: errorDetail,
+        title: errorDetail,
+        status: t`Couldn’t start`,
+        tone: 'error',
+        retry: onRetry,
+      },
+    };
+  }
   if (settings.servers_not_loaded.length && pluginHit) {
     return {
       id: source.id,
@@ -102,10 +128,11 @@ function pluginSection(
       bulkPhrase: t`all ${ph({ title: source.title })} tools`,
       tools: [],
       notice: {
-        text: t`Tools appear once a conversation connects its server`,
-        title: t`Tools of ${ph({ servers: settings.servers_not_loaded.join(', ') })} appear once a conversation connects the server.`,
-        status: t`Loads on first use`,
+        text: t`No tools returned yet.`,
+        title: t`No tools returned from ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
+        status: t`Unavailable`,
         tone: 'idle',
+        retry: onRetry,
       },
     };
   }
@@ -121,111 +148,149 @@ function catalogMeta(plugin: PluginEntry): string {
 }
 
 /**
- * Settings › Tools and MCP servers › Tools: only the tools belonging to added
- * MCP servers and their owning plugins (matching the MCP servers tab).
- * A group's tool settings are read when it comes into view, or for every group
- * while a filter searches tool names.
+ * Settings › Tools and MCP servers › Tools: every tool the agent can call
+ * (CLIO's own built-in tools, installed CLIO Marketplace plugins, and added
+ * External MCP servers/plugins), grouped by origin with eager tools/list loading.
  */
 export function ToolPermissionsSettings() {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
+  const brandName = useSettingsBrandName();
   const supported = useAgentPluginsSupported();
   const catalog = usePluginCatalog();
+  const marketplaces = usePluginMarketplaces();
   const saved = useSavedMcpServices();
   const servers = useQuery({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, 'global'),
     queryFn: ({ signal }) => repository.mcpServers(undefined, signal),
     enabled: supported !== false,
   });
-  // Match the MCP servers tab: include only plugins whose servers are added/active,
-  // plus any saved or added MCP servers not already represented by a matched plugin.
+  const [groupOpen, setGroupOpen] = useState<Record<ToolOriginGroup, boolean>>({
+    clio: true,
+    marketplace: false,
+    external: true,
+  });
+  const toggleGroup = useCallback((group: ToolOriginGroup) => {
+    setGroupOpen((current) => ({ ...current, [group]: !current[group] }));
+  }, []);
+
+  // List every tool the agent can actually call, grouped by origin metadata:
+  // - CLIO: in-process built-in servers (source === 'builtin')
+  // - CLIO Marketplace: installed shipped plugins with tools or MCP servers
+  // - External: added external MCP servers and external installed plugins
+  // Uninstalled catalog items are never in catalog.data.plugins.
   const sources = useMemo<ToolSource[]>(() => {
+    const installedMarketplaces = marketplaces.data ?? [];
     const activeServers = servers.data ?? [];
-    const activeServerNames = new Set(activeServers.map((server) => server.name));
-    const activePluginRefs = new Set(
-      activeServers.map((server) => server.plugin).filter((name): name is string => Boolean(name)),
-    );
+    const savedByName = new Map((saved.data ?? []).map((service) => [service.name, service]));
     const plugins = (catalog.data?.plugins ?? []).filter(
-      (plugin) =>
-        (plugin.tools.length > 0 || plugin.mcp_servers.length > 0) &&
-        (activePluginRefs.has(plugin.id) ||
-          activePluginRefs.has(plugin.ref) ||
-          plugin.mcp_servers.some((name) => activeServerNames.has(name))),
+      (plugin) => plugin.tools.length > 0 || plugin.mcp_servers.length > 0,
     );
     const coveredServers = new Set(plugins.flatMap((plugin) => plugin.mcp_servers));
     const extraServerNames = new Set<string>();
-    const result: ToolSource[] = plugins.map(
-      (plugin): ToolSource => ({
-        id: plugin.ref,
-        title: plugin.id,
-        hint: plugin.description || plugin.ref,
-        catalog: catalogMeta(plugin),
-        count: plugin.tools.length,
-        read: (signal) => repository.toolSettings(plugin.ref, signal),
-      }),
-    );
+    const result: ToolSource[] = [];
+
+    for (const server of activeServers) {
+      if (coveredServers.has(server.name) || extraServerNames.has(server.name)) continue;
+      extraServerNames.add(server.name);
+      const savedService = savedByName.get(server.name);
+      const isBuiltin =
+        !savedService && (server.source === 'builtin' || server.transport === 'in_process');
+      result.push({
+        id: `server:${server.name}`,
+        origin: isBuiltin ? 'clio' : 'external',
+        title: serviceEntryTitle({ name: server.name, server, saved: savedService }),
+        hint: server.name,
+        catalog: t`${ph({ name: server.name })} server`,
+        count: server.tools_count,
+        read: (signal, options) => repository.serverToolSettings(server.name, signal, options),
+        own: true,
+      });
+    }
     for (const service of saved.data ?? []) {
       if (coveredServers.has(service.name) || extraServerNames.has(service.name)) continue;
       extraServerNames.add(service.name);
       result.push({
         id: `server:${service.name}`,
-        title: service.name,
-        hint: t`Your MCP server`,
+        origin: 'external',
+        title: serviceEntryTitle({ name: service.name, saved: service }),
+        hint: service.name,
         catalog: t`${ph({ name: service.name })} server`,
         count: 0,
-        read: (signal) => repository.serverToolSettings(service.name, signal),
+        read: (signal, options) => repository.serverToolSettings(service.name, signal, options),
         own: true,
       });
     }
-    for (const server of activeServers) {
-      if (coveredServers.has(server.name) || extraServerNames.has(server.name)) continue;
-      extraServerNames.add(server.name);
+    for (const plugin of plugins) {
+      const shipped = isShippedPlugin(plugin, installedMarketplaces);
       result.push({
-        id: `server:${server.name}`,
-        title: server.name,
-        hint: server.source === 'user' ? t`Your MCP server` : server.name,
-        catalog: t`${ph({ name: server.name })} server`,
-        count: server.tools_count,
-        read: (signal) => repository.serverToolSettings(server.name, signal),
-        own: true,
+        id: plugin.ref,
+        origin: shipped ? 'marketplace' : 'external',
+        title: plugin.id,
+        hint: plugin.description || plugin.ref,
+        catalog: catalogMeta(plugin),
+        count: plugin.tools.length,
+        read: (signal, options) => repository.toolSettings(plugin.ref, signal, options),
       });
     }
     return result;
-  }, [catalog.data?.plugins, repository, saved.data, servers.data]);
+  }, [catalog.data?.plugins, marketplaces.data, repository, saved.data, servers.data]);
   const editor = useToolSettingsEditor();
   const [filter, setFilter] = useState('');
   const [mode, setMode] = useState('');
   // The field answers each key at once; the table, its reads and the layout key follow.
   const term = useDeferredValue(filter).trim().toLocaleLowerCase();
   const container = useRef<HTMLDivElement>(null);
-  // Groups (`data-tool-group`) are replaced when the sources or the filter change.
+  const isGroupVisible = useCallback(
+    (origin: ToolOriginGroup) => Boolean(term) || groupOpen[origin],
+    [groupOpen, term],
+  );
+  // Groups (`data-tool-group`) are replaced when the sources, expanded origin groups, or filter change.
   const seen = useSeenInView(
     container,
     'data-tool-group',
-    `${sources.map((source) => source.id).join('\n')}\n${term}`,
+    `${sources.map((source) => source.id).join('\n')}\n${groupOpen.clio}:${groupOpen.marketplace}:${groupOpen.external}\n${term}`,
   );
   const results = useQueries({
     queries: sources.map((source) => ({
       queryKey: ['tool-settings', scope, source.id],
       queryFn: ({ signal }: { signal: AbortSignal }) => source.read(signal),
-      enabled: Boolean(term) || seen.has(source.id),
+      enabled:
+        isGroupVisible(source.origin) &&
+        (Boolean(term) || source.origin !== 'marketplace' || seen.has(source.id)),
       // Every plugin's tool list is the heaviest cache in Settings; leaving Tools lets it go.
       gcTime: SECTION_CACHE_MS,
-      // An agent without per-server settings answers 404 or 422 at once.
-      retry: source.own ? false : undefined,
+      retry: false,
     })),
   });
+  const retrySource = useCallback(
+    (source: ToolSource) => {
+      const key = ['tool-settings', scope, source.id];
+      void queryClient.fetchQuery({
+        queryKey: key,
+        queryFn: ({ signal }) => source.read(signal, { refresh: true }),
+      });
+    },
+    [queryClient, scope],
+  );
   const loaded = results.flatMap((result) => (result.data ? [result.data] : []));
   const modes = loaded[0]?.approval_modes ?? ['ask'];
   const shown = mode && modes.includes(mode) ? mode : (modes[0] ?? 'ask');
-  const sections = sources.flatMap((source, index): ToolTableSection[] => {
-    const result = results[index];
-    if (result && !result.data && !result.error) {
-      // Not read yet: while filtering, only a group whose name matches holds its place.
-      if (term && !matches(source.title, term)) return [];
-      return [
-        {
+  const sectionsByOrigin = useMemo(() => {
+    const grouped: Record<ToolOriginGroup, ToolTableSection[]> = {
+      clio: [],
+      marketplace: [],
+      external: [],
+    };
+    sources.forEach((source, index) => {
+      const result = results[index];
+      const bucket = grouped[source.origin];
+      if (!isGroupVisible(source.origin)) return;
+      if (result && !result.data && !result.error) {
+        if (term && !matches(source.title, term) && !matches(source.hint, term)) return;
+        bucket.push({
           id: source.id,
           title: source.title,
           hint: source.hint,
@@ -234,36 +299,48 @@ export function ToolPermissionsSettings() {
           tools: [],
           notice: { text: source.catalog, status: t`Loading`, tone: 'running' },
           reserveRows: source.count,
-        },
-      ];
-    }
-    if (result?.error) {
-      if (source.own || (term && !matches(source.title, term))) return [];
-      return [
-        {
+        });
+        return;
+      }
+      if (result?.error) {
+        if (term && !matches(source.title, term) && !matches(source.hint, term)) return;
+        bucket.push({
           id: source.id,
           title: source.title,
+          hint: source.hint,
           bulkLabel: t`All ${ph({ title: source.title })} tools`,
           bulkPhrase: t`all ${ph({ title: source.title })} tools`,
           tools: [],
           notice: {
-            text: t`Tool settings couldn’t be loaded.`,
+            text: result.error.message || t`Tool settings couldn’t be loaded.`,
             title: result.error.message,
-            status: t`Not loaded`,
+            status: t`Couldn’t load`,
             tone: 'error',
-            retry: () => void result.refetch(),
+            retry: () => retrySource(source),
           },
-        },
-      ];
-    }
-    if (!result?.data) return [];
-    const section = pluginSection(source, result.data, term);
-    return section ? [section] : [];
-  });
-  const anyTools = sources.some((_, index) => {
-    const data = results[index]?.data;
-    return Boolean(data && (data.tools.length || data.servers_not_loaded.length));
-  });
+        });
+        return;
+      }
+      if (!result?.data) return;
+      const section = pluginSection(source, result.data, term, () => retrySource(source));
+      if (section) bucket.push(section);
+    });
+    return grouped;
+  }, [isGroupVisible, results, retrySource, sources, term]);
+  const countsByOrigin = useMemo(
+    () => ({
+      clio: sources.filter((source) => source.origin === 'clio').length,
+      marketplace: sources.filter((source) => source.origin === 'marketplace').length,
+      external: sources.filter((source) => source.origin === 'external').length,
+    }),
+    [sources],
+  );
+  const allSections = [
+    ...sectionsByOrigin.clio,
+    ...sectionsByOrigin.marketplace,
+    ...sectionsByOrigin.external,
+  ];
+  const anySources = sources.length > 0;
 
   // A tool's details beside the table. Under 40rem the pane replaces the table, which
   // loses its scroll; closing returns to the same row.
@@ -345,10 +422,10 @@ export function ToolPermissionsSettings() {
     );
   } else if (catalog.isPending || servers.isPending) {
     body = <StateView kind="loading" size="row" title={t`Loading plugin tools…`} />;
-  } else if (term && !sections.length && results.some((result) => result.isPending)) {
+  } else if (term && !allSections.length && results.some((result) => result.isPending)) {
     toolbar = true;
     body = <StateView kind="loading" size="row" title={t`Searching plugin tools…`} />;
-  } else if (!anyTools && !sections.length) {
+  } else if (!anySources) {
     body = (
       <StateView
         kind="empty"
@@ -356,7 +433,7 @@ export function ToolPermissionsSettings() {
         title={t`No plugin tools yet. Extensions that bring tools list them here.`}
       />
     );
-  } else if (!sections.length) {
+  } else if (term && !allSections.length) {
     toolbar = true;
     body = (
       <StateView
@@ -368,18 +445,84 @@ export function ToolPermissionsSettings() {
     );
   } else {
     toolbar = true;
+    const originGroups: {
+      id: ToolOriginGroup;
+      heading: string;
+      count: number;
+      sections: ToolTableSection[];
+      emptyText?: string;
+    }[] = [
+      {
+        id: 'clio',
+        heading: plural(countsByOrigin.clio, {
+          one: `${brandName} (#)`,
+          other: `${brandName} (#)`,
+        }),
+        count: countsByOrigin.clio,
+        sections: sectionsByOrigin.clio,
+      },
+      {
+        id: 'marketplace',
+        heading: plural(countsByOrigin.marketplace, {
+          one: `${brandName} Marketplace (#)`,
+          other: `${brandName} Marketplace (#)`,
+        }),
+        count: countsByOrigin.marketplace,
+        sections: sectionsByOrigin.marketplace,
+      },
+      {
+        id: 'external',
+        heading: plural(countsByOrigin.external, {
+          one: 'External (#)',
+          other: 'External (#)',
+        }),
+        count: countsByOrigin.external,
+        sections: sectionsByOrigin.external,
+        emptyText: t`No external MCP servers or plugins added yet.`,
+      },
+    ];
+    const visibleGroups = originGroups.filter((group) => {
+      if (term) return group.sections.length > 0;
+      if (group.id === 'external') return true;
+      return group.count > 0;
+    });
     body = (
-      <>
-        <ToolSettingsTable
-          editor={editor}
-          label={t`Plugin tools`}
-          mode={shown}
-          onOpenTool={onOpenTool}
-          openTool={detail?.tool.name}
-          sections={sections}
-        />
-        <ToolTableFooter />
-      </>
+      <div className="space-y-4">
+        {visibleGroups.map((group) => {
+          const expanded = isGroupVisible(group.id);
+          return (
+            <section data-slot={`tools-origin-${group.id}`} key={group.id}>
+              <button
+                aria-expanded={expanded}
+                className="mb-1.5 flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-1 py-1 text-left text-meta font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                onClick={() => toggleGroup(group.id)}
+                type="button"
+              >
+                {expanded ? (
+                  <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                ) : (
+                  <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+                )}
+                <span>{group.heading}</span>
+              </button>
+              {expanded ? (
+                group.sections.length ? (
+                  <ToolSettingsTable
+                    editor={editor}
+                    label={group.heading}
+                    mode={shown}
+                    onOpenTool={onOpenTool}
+                    openTool={detail?.tool.name}
+                    sections={group.sections}
+                  />
+                ) : group.emptyText ? (
+                  <p className="px-2 py-2 text-xs text-muted-foreground">{group.emptyText}</p>
+                ) : null
+              ) : null}
+            </section>
+          );
+        })}
+      </div>
     );
   }
   const list = (
@@ -392,9 +535,6 @@ export function ToolPermissionsSettings() {
             value={filter}
           />
           <span className="flex-1 @max-[36rem]/page:hidden" />
-          <span className="hidden @min-[36rem]/page:inline-flex">
-            <DefaultLegend />
-          </span>
           <OutcomeModeField modes={modes} onChange={setMode} value={shown} />
         </div>
       ) : null}

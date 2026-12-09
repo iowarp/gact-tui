@@ -4,6 +4,21 @@ import { isLoopbackAddress } from '@/lib/local-servers';
 import { t } from '@lingui/core/macro';
 
 /**
+ * The bare product/agent name for Settings groups (e.g. "CLIO" matching "CLIO local"):
+ * the connected default agent's name, falling back to the brand's agent noun.
+ */
+export function agentBaseName({
+  defaultAgentRef,
+  agents,
+}: {
+  defaultAgentRef?: string;
+  agents?: readonly AgentEntry[];
+}): string {
+  const agent = defaultAgentRef ? agents?.find((row) => row.ref === defaultAgentRef) : undefined;
+  return agent?.name || vocab.agent;
+}
+
+/**
  * The agent an Agent-scope Settings page applies to: the connection's own
  * label, or the service's default agent and where it runs ("CLIO local",
  * "CLIO on gpu-01"). Falls back to the brand's agent noun.
@@ -20,8 +35,7 @@ export function agentScopeName({
   agents?: readonly AgentEntry[];
 }): string {
   if (label) return label;
-  const agent = defaultAgentRef ? agents?.find((row) => row.ref === defaultAgentRef) : undefined;
-  const name = agent?.name || vocab.agent;
+  const name = agentBaseName({ defaultAgentRef, agents });
   if (isLoopbackAddress(endpoint)) return t`${name} local`;
   try {
     return `${name} on ${new URL(endpoint).hostname}`;

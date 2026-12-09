@@ -286,10 +286,10 @@ export const ToolRow = memo(function ToolRow({
           icon={callersIcon}
           isDefault={callers.isDefault && Boolean(callers.value)}
           label={callersLabel}
-          name={t`I/O: ${ph({ name: tool.name })}`}
+          name={t`Called by: ${ph({ name: tool.name })}`}
           onChoose={chooseCallers}
           options={callersOptions(callersDefault)}
-          search={t`I/O for ${ph({ name: tool.name })}`}
+          search={t`Called by for ${ph({ name: tool.name })}`}
           selected={callers.value || undefined}
           title={
             callers.value
@@ -313,13 +313,13 @@ export const ToolRow = memo(function ToolRow({
               onChoose: (value) => choosePermission(value as ToolPermission),
             },
             {
-              heading: t`I/O`,
+              heading: t`Called by`,
               options: callersOptions(callersDefault),
               selected: callers.value || undefined,
               onChoose: (value) => chooseCallers(value as ToolCallers),
             },
           ]}
-          name={t`Permission and I/O: ${ph({ name: tool.name })}`}
+          name={t`Permission and callers: ${ph({ name: tool.name })}`}
           search={t`Choices for ${ph({ name: tool.name })}`}
         />
       ) : null}

@@ -166,7 +166,7 @@ export function ToolDetailBody({
       <SettingsRow
         fullWidth
         note={callers.value ? CALLERS_TEXT[callers.value].detail : undefined}
-        title={t`I/O`}
+        title={t`Called by`}
       >
         <ChoicePicker
           chosen={!callers.isDefault}
@@ -174,12 +174,12 @@ export function ToolDetailBody({
           icon={callers.value ? CALLERS_ICON[callers.value] : ArrowLeftRightIcon}
           isDefault={callers.isDefault && Boolean(callers.value)}
           label={callersLabel}
-          name={t`I/O for ${ph({ name: tool.name })}`}
+          name={t`Called by for ${ph({ name: tool.name })}`}
           onChoose={(value: ToolCallers) =>
             editor.save({ tools: [tool.name], callers: value === callersDefault ? null : value })
           }
           options={callersOptions(callersDefault)}
-          search={t`I/O for ${ph({ name: tool.name })}`}
+          search={t`Called by for ${ph({ name: tool.name })}`}
           selected={callers.value || undefined}
           title={
             callers.value

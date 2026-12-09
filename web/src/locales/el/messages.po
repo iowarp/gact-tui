@@ -137,6 +137,18 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμο. Να ετοιμαστεί;} other {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμα. Να ετοιμαστούν;}}"
 
+#. placeholder {0}: countsByOrigin.clio
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+
+#. placeholder {0}: builtInPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
+msgstr "{0, plural, one {Αγορά {brandName} (#)} other {Αγορά {brandName} (#)}}"
+
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -878,6 +890,13 @@ msgstr "{0, plural, one {Εισαγάγετε έως # χαρακτήρα.} othe
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {Εξαίρεση # επιλεγμένου προφίλ} other {Εξαίρεση # επιλεγμένων προφίλ}}"
 
+#. placeholder {0}: countsByOrigin.external
+#. placeholder {0}: externalPlugins.length
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (#)} other {External (#)}}"
+msgstr "{0, plural, one {Εξωτερικά (#)} other {Εξωτερικά (#)}}"
+
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
 msgid "{0, plural, one {Found # new model after updating the client.} other {Found # new models after updating the client.}}"
@@ -978,6 +997,11 @@ msgstr "{0, plural, one {Σε εκτέλεση, με # μοντέλο.} other {�
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Ίδια κλίμακα με τη συνδεδεμένη προβολή} other {Ίδια κλίμακα με # συνδεδεμένες προβολές}}"
 
+#. placeholder {0}: sharedPackages.length
+#: src/components/clio/agent-packages.tsx
+msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
+msgstr "{0, plural, one {Κοινόχρηστα πακέτα (#)} other {Κοινόχρηστα πακέτα (#)}}"
+
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
@@ -1062,6 +1086,11 @@ msgstr "{0, plural, one {γράφει σε # φάκελο} other {γράφει �
 #: src/components/clio/tool-operation-data.ts
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {Η εργασία απέτυχε} error {Σφάλμα εργασίας} denied {Η εργασία απορρίφθηκε} cancelled {Η εργασία ακυρώθηκε} other {Η εργασία διακόπηκε}}"
+
+#. placeholder {0}: agent.name || agent.id
+#: src/components/clio/settings-agents.tsx
+msgid "{0} is now the default agent."
+msgstr "Το {0} είναι πλέον ο προεπιλεγμένος πράκτορας."
 
 #. placeholder {0}: hidden.length
 #. placeholder {1}: hidden.map((item) => item.title).join(', ')
@@ -1881,10 +1910,6 @@ msgstr "{count, plural, one {# σε αναμονή} other {# σε αναμονή
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {Προσθήκη # επισήμανσης στο μήνυμα} other {Προσθήκη # επισημάνσεων στο μήνυμα}}"
 
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr "{count, plural, one {Ενσωματωμένο (#)} other {Ενσωματωμένα (#)}}"
-
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση, τελευταία {last}} other {Ολοκληρώθηκαν # εκτελέσεις, τελευταία {last}}}"
@@ -1892,10 +1917,6 @@ msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση, τελ
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
 msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση} other {Ολοκληρώθηκαν # εκτελέσεις}}"
-
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
-msgstr "{count, plural, one {Περιλαμβάνεται στο {product} (#)} other {Περιλαμβάνονται στο {product} (#)}}"
 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
@@ -5080,8 +5101,8 @@ msgid "a tool result"
 msgstr "ένα αποτέλεσμα εργαλείου"
 
 #: src/components/clio/plugin-tool-settings.tsx
-msgid "A tool's read-only flag and its own I/O default are known once a conversation has used it. Until then it is listed as a write tool."
-msgstr "Η ένδειξη μόνο ανάγνωσης ενός εργαλείου και η προεπιλεγμένη Ε/Ε του γίνονται γνωστές όταν μια συνομιλία το έχει χρησιμοποιήσει. Μέχρι τότε εμφανίζεται ως εργαλείο εγγραφής."
+msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
+msgstr "Η σήμανση μόνο για ανάγνωση και οι προεπιλεγμένοι καλούντες ενός εργαλείου γίνονται γνωστοί μόλις το χρησιμοποιήσει μια συνομιλία. Μέχρι τότε εμφανίζεται ως εργαλείο εγγραφής."
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -8708,9 +8729,34 @@ msgstr "Κλήση {number}"
 msgid "Call arguments"
 msgstr "Ορίσματα κλήσης"
 
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/settings-tools-header.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Called by"
 msgstr "Κλήθηκε από"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by for {group}"
+msgstr "Κλήση από για {group}"
+
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by for {name}"
+msgstr "Κλήση από για {name}"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {callersLabel}"
+msgstr "Κλήση από: {callersLabel}"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {group}"
+msgstr "Κλήση από: {group}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by: {name}"
+msgstr "Κλήση από: {name}"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Called in"
@@ -9829,10 +9875,6 @@ msgstr "Επιλογές για {group}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Choices for {name}"
 msgstr "Επιλογές για {name}"
-
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
-msgstr "Οι επιλογές αποθηκεύονται αμέσως. Ένα ✓ εμφανίζεται για 2 s, ένα σφάλμα παραμένει στη γραμμή."
 
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
@@ -13110,6 +13152,10 @@ msgstr "Δεν ήταν δυνατή η εισαγωγή του {name}"
 msgid "Couldn't list this folder"
 msgstr "Δεν ήταν δυνατή η παράθεση αυτού του φακέλου"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t load"
+msgstr "Αδύνατη η φόρτωση"
+
 #: src/components/clio/settings-permissions.tsx
 msgid "Couldn’t load the access rules."
 msgstr "Δεν ήταν δυνατή η φόρτωση των κανόνων πρόσβασης."
@@ -13168,9 +13214,17 @@ msgstr "Δεν ήταν δυνατή η επανάληψη της εκτέλεσ
 msgid "Couldn't send your answer"
 msgstr "Δεν ήταν δυνατή η αποστολή της απάντησής σας"
 
+#: src/components/clio/settings-agents.tsx
+msgid "Couldn’t set default agent."
+msgstr "Δεν ήταν δυνατός ο ορισμός του προεπιλεγμένου πράκτορα."
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
 msgstr "Δεν ήταν δυνατή η αποσύνδεση. Δοκιμάστε ξανά."
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t start"
+msgstr "Αδύνατη η εκκίνηση"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
@@ -13477,7 +13531,6 @@ msgid "Cut short"
 msgstr "Περικόπηκε"
 
 #: src/components/clio/a2ui-choice-table.tsx
-#: src/components/clio/settings-tools-picker.tsx
 msgid "D marks a default value. Choose a value to override it."
 msgstr "Το D δηλώνει μια προεπιλεγμένη τιμή. Επιλέξτε μια τιμή για να την παρακάμψετε."
 
@@ -13693,6 +13746,7 @@ msgstr "Αποκωδικοποιημένος κεντρικός υπολογισ
 msgid "Deep research"
 msgstr "Σε βάθος έρευνα"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
@@ -16255,6 +16309,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των επεκτάσεω
 msgid "External"
 msgstr "Εξωτερικό"
 
+#: src/components/clio/extension-library.tsx
+msgid "External plugins"
+msgstr "Εξωτερικά πρόσθετα"
+
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Extra high"
@@ -18556,34 +18614,6 @@ msgstr "Τροχιές τυφώνων"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "Υπόθεση"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-group-row.tsx
-#: src/components/clio/settings-tools-header.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O"
-msgstr "Ε/Ε"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O for {group}"
-msgstr "Ε/Ε για {group}"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O for {name}"
-msgstr "Ε/Ε για {name}"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {callersLabel}"
-msgstr "Ε/Ε: {callersLabel}"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {group}"
-msgstr "Ε/Ε: {group}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O: {name}"
-msgstr "Ε/Ε: {name}"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -21666,7 +21696,6 @@ msgstr "Φόρτωση…"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Loads on first use"
 msgstr "Φορτώνει στην πρώτη χρήση"
 
@@ -24096,6 +24125,14 @@ msgstr "Καμία επέκταση δεν ταιριάζει με «{term}»."
 msgid "No extensions yet."
 msgstr "Δεν υπάρχουν επεκτάσεις ακόμη."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No external MCP servers or plugins added yet."
+msgstr "Δεν έχουν προστεθεί ακόμα εξωτερικοί διακομιστές MCP ή πρόσθετα."
+
+#: src/components/clio/extension-library.tsx
+msgid "No external plugins installed yet. Add a marketplace to install your own."
+msgstr "Δεν έχουν εγκατασταθεί ακόμα εξωτερικά πρόσθετα. Προσθέστε μια αγορά για να εγκαταστήσετε τα δικά σας."
+
 #: src/components/clio/memory-fact-changes.tsx
 msgid "No fact changes."
 msgstr "Δεν υπάρχουν αλλαγές γεγονότων."
@@ -24862,6 +24899,14 @@ msgstr "Κανένα εργαλείο δεν ταιριάζει με «{filter}�
 msgid "No tools match “{query}”."
 msgstr "Κανένα εργαλείο δεν ταιριάζει με «{query}»."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned from {servers}."
+msgstr "Δεν επιστράφηκαν εργαλεία από {servers}."
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned yet."
+msgstr "Δεν επιστράφηκαν ακόμα εργαλεία."
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "Δεν αναφέρθηκαν εργαλεία."
@@ -25086,8 +25131,8 @@ msgid "Not available on this agent"
 msgstr "Μη διαθέσιμο σε αυτόν τον πράκτορα"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Not available: its I/O leaves this caller out"
-msgstr "Μη διαθέσιμο: η είσοδος/έξοδός του αφήνει εκτός αυτόν τον καλούντα"
+msgid "Not available: this caller is not allowed for this tool"
+msgstr "Μη διαθέσιμο: αυτός ο καλών δεν επιτρέπεται για αυτό το εργαλείο"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"
@@ -25194,10 +25239,6 @@ msgstr "Δεν έχει εγκατασταθεί"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "Χωρίς διασύνδεση"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded"
-msgstr "Δεν φορτώθηκε"
 
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
@@ -27235,6 +27276,7 @@ msgid "Paper outline"
 msgstr "Διάρθρωση εργασίας"
 
 #: src/components/clio/latex-frame-controls.tsx
+#: src/components/clio/latex-workspace.tsx
 msgid "Paper views"
 msgstr "Προβολές εργασίας"
 
@@ -27568,16 +27610,16 @@ msgid "Permission"
 msgstr "Δικαίωμα"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {group}"
-msgstr "Δικαίωμα και Ε/Ε: {group}"
+msgid "Permission and callers: {group}"
+msgstr "Άδεια και καλούντες: {group}"
 
 #: src/components/clio/settings-tools-tool-row.tsx
-msgid "Permission and I/O: {name}"
-msgstr "Δικαίωμα και Ε/Ε: {name}"
+msgid "Permission and callers: {name}"
+msgstr "Άδεια και καλούντες: {name}"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {permissionLabel}"
-msgstr "Δικαίωμα και Ε/Ε: {permissionLabel}"
+msgid "Permission and callers: {permissionLabel}"
+msgstr "Άδεια και καλούντες: {permissionLabel}"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission for {group}"
@@ -27964,10 +28006,6 @@ msgid "Plugin source"
 msgstr "Πηγή πρόσθετου"
 
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "Plugin tools"
-msgstr "Εργαλεία πρόσθετων"
-
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Plugin tools couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των εργαλείων πρόσθετων."
 
@@ -27985,10 +28023,6 @@ msgstr "πρόσθετα"
 #: src/lib/extension-library-entries.ts
 msgid "Plugins"
 msgstr "Πρόσθετα"
-
-#: src/components/clio/offer-list-dialog.tsx
-msgid "Plugins {agent} can offer"
-msgstr "Πρόσθετα που μπορεί να προτείνει: {agent}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Plugins and connectors"
@@ -28018,10 +28052,6 @@ msgstr "Πρόσθετα στην κατηγορία"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
 msgstr "Πρόσθετα σε αυτό το πακέτο"
-
-#: src/components/clio/extension-library.tsx
-msgid "Plugins included with {product}"
-msgstr "Πρόσθετα που περιλαμβάνονται στο {product}"
 
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Plugins that leave too"
@@ -34566,6 +34596,10 @@ msgstr "Οι συνεδρίες και τα εργαλεία εκτελούντ�
 msgid "Sessions could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση των συνεδριών"
 
+#: src/components/clio/agent-library-row.tsx
+msgid "Set as default"
+msgstr "Ορισμός ως προεπιλογή"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Ορίζεται από τη διαμόρφωση χώρου εργασίας της συνδεδεμένης υπηρεσίας."
@@ -34660,6 +34694,10 @@ msgstr "Ρύθμιση προστατευμένης εκτέλεσης…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "Ρύθμιση συνεδρίας"
+
+#: src/components/clio/agent-library-row.tsx
+msgid "Setting…"
+msgstr "Ορισμός…"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
@@ -34777,6 +34815,10 @@ msgstr "Κοινόχρηστη κρυφή μνήμη"
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
 msgstr "Κοινόχρηστη κρυφή μνήμη, με διαχείριση εκτός {agent}"
+
+#: src/components/clio/agent-packages.tsx
+msgid "Shared packages"
+msgstr "Κοινόχρηστα πακέτα"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
@@ -36563,10 +36605,6 @@ msgstr "Η κατάσταση δεν είναι διαθέσιμη"
 msgid "Status unknown"
 msgstr "Άγνωστη κατάσταση"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Stays at the top while the list scrolls"
-msgstr "Παραμένει στην κορυφή ενώ η λίστα κάνει κύλιση"
-
 #: src/components/clio/settings-profile.tsx
 msgid "Stays local. Saved only on this computer."
 msgstr "Παραμένει τοπικά. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή."
@@ -36768,6 +36806,7 @@ msgid "Stop waiting"
 msgstr "Διακοπή αναμονής"
 
 #: src/components/clio/ask-code.tsx
+#: src/components/clio/file-source-view.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "Διακοπή αναδίπλωσης μεγάλων γραμμών"
@@ -37206,6 +37245,7 @@ msgstr "Προτείνεται από {first}, {second} και {more} ακόμη
 msgid "Suggested from your conversations"
 msgstr "Προτείνεται από τις συνομιλίες σας"
 
+#: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/offer-list-row.tsx
 msgid "Suggested plugins"
 msgstr "Προτεινόμενα πρόσθετα"
@@ -40077,8 +40117,8 @@ msgid "This agent doesn’t offer {parts} or {last}."
 msgstr "Αυτός ο πράκτορας δεν προσφέρει {parts} ή {last}."
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
-msgid "This agent doesn’t report permission and I/O for this server’s tools."
-msgstr "Αυτός ο πράκτορας δεν αναφέρει δικαιώματα και Ε/Ε για τα εργαλεία αυτού του διακομιστή."
+msgid "This agent doesn’t report permission and caller settings for this server’s tools."
+msgstr "Αυτός ο πράκτορας δεν αναφέρει ρυθμίσεις αδειών και καλούντων για τα εργαλεία αυτού του διακομιστή."
 
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "This agent has no {items}."
@@ -41359,9 +41399,8 @@ msgid "Tools and MCP servers"
 msgstr "Εργαλεία και διακομιστές MCP"
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools appear once a conversation connects its server"
-msgstr "Τα εργαλεία εμφανίζονται μόλις μια συνομιλία συνδέσει τον διακομιστή τους"
+msgid "Tools appear once a conversation connects their server."
+msgstr "Τα εργαλεία εμφανίζονται μόλις μια συνομιλία συνδέσει τον διακομιστή τους."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
@@ -41382,10 +41421,6 @@ msgstr "Εργαλεία του {plugin}"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Tools of {servers} appear here once a conversation has connected the server."
 msgstr "Τα εργαλεία του {servers} εμφανίζονται εδώ μόλις μια συνομιλία συνδέσει τον διακομιστή."
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools of {servers} appear once a conversation connects the server."
-msgstr "Τα εργαλεία του {servers} εμφανίζονται μόλις μια συνομιλία συνδέσει τον διακομιστή."
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tools.tsx
@@ -41922,6 +41957,7 @@ msgstr "μη διαθέσιμο"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -44851,10 +44887,6 @@ msgstr "Το κλειδί σας, πληρωμένο πρόγραμμα"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Your machines"
 msgstr "Τα μηχανήματά σας"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Your MCP server"
-msgstr "Ο διακομιστής MCP σας"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "your message"

@@ -1,4 +1,3 @@
-import { brand } from '@brand';
 import type { PluginEntry, PluginPage, SavedMcpService } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -21,6 +20,7 @@ import {
 } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { useWindowContentHeight } from '@/hooks/use-window-content-height';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import {
@@ -38,7 +38,6 @@ import {
   copyReference,
   defaultAdd,
   extensionEntries,
-  isBuiltinPlugin,
   isShippedPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
@@ -130,7 +129,7 @@ function ExtensionLibraryContents({
   });
   const [type, setType] = useState<ExtensionType>('plugins');
   const [view, setView] = useState<ExtensionView>('yours');
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({});
+  const [builtInOpen, setBuiltInOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [registrySearch, setRegistrySearch] = useState('');
   const [cursor, setCursor] = useState('');
@@ -629,39 +628,39 @@ function ExtensionLibraryContents({
   const yoursEntries = entries.filter(
     (entry) => entry.kind !== 'connector' || listedInYours(entry.connector),
   );
-  // Group everything shipped with the product (built-in or default marketplace) into
-  // collapsed groups with counts; keep user-added extensions first and open (#79).
-  const shippedMap = new Map<string, ExtensionEntry[]>();
+  // Group plugins by origin: external plugins (added by the user from non-shipped
+  // marketplaces/sources) in an External section (visible even when empty so the
+  // user sees where their own sources go), and everything shipped with the product
+  // (built-in or default marketplace) in ONE collapsed group with a count (#79).
   const primaryEntries: ExtensionEntry[] = [];
+  const externalPlugins: ExtensionEntry[] = [];
+  const builtInPlugins: ExtensionEntry[] = [];
   for (const entry of yoursEntries) {
-    if (entry.kind === 'plugin' && isShippedPlugin(entry.plugin, installed)) {
-      const key = entry.plugin.marketplace;
-      const bucket = shippedMap.get(key) ?? [];
-      bucket.push(entry);
-      shippedMap.set(key, bucket);
+    if (entry.kind === 'plugin') {
+      if (isShippedPlugin(entry.plugin, installed)) {
+        builtInPlugins.push(entry);
+      } else {
+        externalPlugins.push(entry);
+      }
     } else {
       primaryEntries.push(entry);
     }
   }
-  const shippedGroups = Array.from(shippedMap.entries())
-    .sort(([a], [b]) => {
-      const aBuiltin = isBuiltinPlugin({ marketplace: a }) ? 0 : 1;
-      const bBuiltin = isBuiltinPlugin({ marketplace: b }) ? 0 : 1;
-      return aBuiltin - bBuiltin || a.localeCompare(b);
-    })
-    .map(([key, items]) => {
-      const builtin = isBuiltinPlugin({ marketplace: key });
-      const count = items.length;
-      const product = brand.name;
-      const heading = builtin
-        ? plural(count, { one: 'Built-in (#)', other: 'Built-in (#)' })
-        : plural(count, {
-            one: `Included with ${product} (#)`,
-            other: `Included with ${product} (#)`,
-          });
-      const listLabel = builtin ? t`Built-in plugins` : t`Plugins included with ${product}`;
-      return { key, items, heading, listLabel };
-    });
+  builtInPlugins.sort((a, b) =>
+    a.kind === 'plugin' && b.kind === 'plugin' ? a.plugin.id.localeCompare(b.plugin.id) : 0,
+  );
+  const brandName = useSettingsBrandName();
+  const showExternalGroup =
+    externalPlugins.length > 0 || (type === 'plugins' && !term);
+  const builtInExpanded = builtInOpen || Boolean(term);
+  const builtInHeading = plural(builtInPlugins.length, {
+    one: `${brandName} Marketplace (#)`,
+    other: `${brandName} Marketplace (#)`,
+  });
+  const externalHeading = plural(externalPlugins.length, {
+    one: 'External (#)',
+    other: 'External (#)',
+  });
   const yours = loadError ? (
     <div title={loadError.message}>
       <StateView
@@ -691,37 +690,48 @@ function ExtensionLibraryContents({
     <>
       {primaryEntries.length ? (
         <ItemList label={t`Extensions`}>{primaryEntries.map(row)}</ItemList>
-      ) : !shippedGroups.length ? (
+      ) : !showExternalGroup && !builtInPlugins.length ? (
         <StateView
           kind="empty"
           size="row"
           title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
         />
       ) : null}
-      {shippedGroups.map((group, index) => {
-        const expanded = Boolean(openGroups[group.key]) || Boolean(term);
-        return (
-          <div className={primaryEntries.length || index > 0 ? 'mt-4' : ''} key={group.key}>
-            <button
-              aria-expanded={expanded}
-              className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-              data-slot="shipped-plugins-toggle"
-              onClick={() =>
-                setOpenGroups((current) => ({ ...current, [group.key]: !current[group.key] }))
-              }
-              type="button"
-            >
-              {expanded ? (
-                <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              ) : (
-                <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
-              )}
-              <span>{group.heading}</span>
-            </button>
-            {expanded ? <ItemList label={group.listLabel}>{group.items.map(row)}</ItemList> : null}
+      {showExternalGroup ? (
+        <div className={primaryEntries.length ? 'mt-4' : ''} data-slot="external-plugins-group">
+          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
+            {externalHeading}
           </div>
-        );
-      })}
+          {externalPlugins.length ? (
+            <ItemList label={t`External plugins`}>{externalPlugins.map(row)}</ItemList>
+          ) : (
+            <p className="px-1 py-2 text-xs text-muted-foreground">
+              {t`No external plugins installed yet. Add a marketplace to install your own.`}
+            </p>
+          )}
+        </div>
+      ) : null}
+      {builtInPlugins.length ? (
+        <div className={primaryEntries.length || showExternalGroup ? 'mt-4' : ''}>
+          <button
+            aria-expanded={builtInExpanded}
+            className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+            data-slot="shipped-plugins-toggle"
+            onClick={() => setBuiltInOpen((open) => !open)}
+            type="button"
+          >
+            {builtInExpanded ? (
+              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            ) : (
+              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            <span>{builtInHeading}</span>
+          </button>
+          {builtInExpanded ? (
+            <ItemList label={t`Built-in plugins`}>{builtInPlugins.map(row)}</ItemList>
+          ) : null}
+        </div>
+      ) : null}
     </>
   );
   const shownCurated = curated.filter(matches);

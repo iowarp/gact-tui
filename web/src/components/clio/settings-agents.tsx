@@ -65,6 +65,15 @@ export function AgentSettings() {
     onError: (error: Error) =>
       toast.error(t`Could not delete the agent: ${ph({ message: error.message })}`),
   });
+  const setDefault = useMutation({
+    mutationFn: (agent: AgentEntry) => repository.updateSessionDefaults({ agent_ref: agent.ref }),
+    onSuccess: (updated, agent) => {
+      queryClient.setQueryData(queryKeys.key('session-defaults', settings.endpoint), updated);
+      toast.success(t`${agent.name || agent.id} is now the default agent.`);
+    },
+    onError: (error: Error) =>
+      toast.error(t`Couldn’t set default agent.`, { description: error.message }),
+  });
   const heading = (
     <SettingsSectionHeading
       description={t`Explore an agent’s plugins and prompt, change its composition, and save your own local variation.`}
@@ -173,12 +182,15 @@ export function AgentSettings() {
           previewing ? (
             <AgentPreviewPane
               agent={previewing}
+              isDefault={previewing.ref === defaultRef}
               key={`${previewing.ref}:${naming}`}
               naming={naming > 0}
               onClose={() => {
                 setPreviewRef(undefined);
                 setNaming(0);
               }}
+              onSetDefault={() => setDefault.mutate(previewing)}
+              settingDefault={setDefault.isPending}
             />
           ) : undefined
         }

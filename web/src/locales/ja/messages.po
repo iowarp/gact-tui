@@ -137,6 +137,18 @@ msgstr "{0, plural, other {{agent} は {names} を使いますが、有効にな
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備ができていません。準備しますか?}}"
 
+#. placeholder {0}: countsByOrigin.clio
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+
+#. placeholder {0}: builtInPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
+msgstr "{0, plural, one {{brandName} マーケットプレイス (#)} other {{brandName} マーケットプレイス (#)}}"
+
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -878,6 +890,13 @@ msgstr "{0, plural, one {#文字以内で入力してください。} other {#�
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {選択したプロファイル # 件を除外}}"
 
+#. placeholder {0}: countsByOrigin.external
+#. placeholder {0}: externalPlugins.length
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (#)} other {External (#)}}"
+msgstr "{0, plural, one {外部 (#)} other {外部 (#)}}"
+
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
 msgid "{0, plural, one {Found # new model after updating the client.} other {Found # new models after updating the client.}}"
@@ -978,6 +997,11 @@ msgstr "{0, plural, one {実行中、モデル#個。} other {実行中、モデ
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {リンクされたビューと同じスケール} other {#個のリンクされたビューと同じスケール}}"
 
+#. placeholder {0}: sharedPackages.length
+#: src/components/clio/agent-packages.tsx
+msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
+msgstr "{0, plural, one {共有パッケージ (#)} other {共有パッケージ (#)}}"
+
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
@@ -1062,6 +1086,11 @@ msgstr "{0, plural, one {#個のフォルダーに書き込み} other {#個の�
 #: src/components/clio/tool-operation-data.ts
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {タスクが失敗しました} error {タスクエラー} denied {タスクが拒否されました} cancelled {タスクがキャンセルされました} other {タスクが中断されました}}"
+
+#. placeholder {0}: agent.name || agent.id
+#: src/components/clio/settings-agents.tsx
+msgid "{0} is now the default agent."
+msgstr "{0} を既定のエージェントに設定しました。"
 
 #. placeholder {0}: hidden.length
 #. placeholder {1}: hidden.map((item) => item.title).join(', ')
@@ -1881,10 +1910,6 @@ msgstr "{count, plural, one {# 件待機中} other {# 件待機中}}"
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {#件のマークをメッセージに追加} other {#件のマークをメッセージに追加}}"
 
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr "{count, plural, other {組み込み (#)}}"
-
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {#回の実行が完了、最終{last}} other {#回の実行が完了、最終{last}}}"
@@ -1892,10 +1917,6 @@ msgstr "{count, plural, one {#回の実行が完了、最終{last}} other {#回�
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
 msgstr "{count, plural, one {#回の実行が完了} other {#回の実行が完了}}"
-
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
-msgstr "{count, plural, other {{product} に同梱 (#)}}"
 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
@@ -5080,8 +5101,8 @@ msgid "a tool result"
 msgstr "ツールの結果"
 
 #: src/components/clio/plugin-tool-settings.tsx
-msgid "A tool's read-only flag and its own I/O default are known once a conversation has used it. Until then it is listed as a write tool."
-msgstr "ツールの読み取り専用フラグと独自のI/O既定値は、会話でそのツールが使われた時点で判明します。それまでは書き込みツールとして表示されます。"
+msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
+msgstr "ツールの読み取り専用フラグと既定の呼び出し元は、会話で使用されたときに判明します。それまでは書き込みツールとして表示されます。"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -8708,9 +8729,34 @@ msgstr "呼び出し{number}"
 msgid "Call arguments"
 msgstr "呼び出し引数"
 
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/settings-tools-header.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Called by"
 msgstr "呼び出し元"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by for {group}"
+msgstr "{group} の呼び出し元"
+
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by for {name}"
+msgstr "{name} の呼び出し元"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {callersLabel}"
+msgstr "呼び出し元: {callersLabel}"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {group}"
+msgstr "呼び出し元: {group}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by: {name}"
+msgstr "呼び出し元: {name}"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Called in"
@@ -9829,10 +9875,6 @@ msgstr "{group}の選択肢"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Choices for {name}"
 msgstr "{name}の選択肢"
-
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
-msgstr "選択はすぐに保存されます。✓が2 s表示され、エラーは行に残ります。"
 
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
@@ -13110,6 +13152,10 @@ msgstr "{name}をインポートできませんでした"
 msgid "Couldn't list this folder"
 msgstr "このフォルダーの一覧を取得できませんでした"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t load"
+msgstr "読み込めませんでした"
+
 #: src/components/clio/settings-permissions.tsx
 msgid "Couldn’t load the access rules."
 msgstr "アクセスルールを読み込めませんでした。"
@@ -13168,9 +13214,17 @@ msgstr "実行を再試行できませんでした"
 msgid "Couldn't send your answer"
 msgstr "回答を送信できませんでした"
 
+#: src/components/clio/settings-agents.tsx
+msgid "Couldn’t set default agent."
+msgstr "既定のエージェントを設定できませんでした。"
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度試してください。"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t start"
+msgstr "起動できませんでした"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
@@ -13477,7 +13531,6 @@ msgid "Cut short"
 msgstr "途中で打ち切り"
 
 #: src/components/clio/a2ui-choice-table.tsx
-#: src/components/clio/settings-tools-picker.tsx
 msgid "D marks a default value. Choose a value to override it."
 msgstr "Dは既定値を示します。上書きするには値を選択してください。"
 
@@ -13693,6 +13746,7 @@ msgstr "デコードされたホスト"
 msgid "Deep research"
 msgstr "ディープリサーチ"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
@@ -16255,6 +16309,10 @@ msgstr "拡張機能を読み込めませんでした。"
 msgid "External"
 msgstr "外部"
 
+#: src/components/clio/extension-library.tsx
+msgid "External plugins"
+msgstr "外部プラグイン"
+
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Extra high"
@@ -18556,34 +18614,6 @@ msgstr "ハリケーンの経路"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "仮説"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-group-row.tsx
-#: src/components/clio/settings-tools-header.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O"
-msgstr "I/O"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O for {group}"
-msgstr "{group}のI/O"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O for {name}"
-msgstr "{name}のI/O"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {callersLabel}"
-msgstr "I/O：{callersLabel}"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {group}"
-msgstr "I/O：{group}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O: {name}"
-msgstr "I/O：{name}"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -21666,7 +21696,6 @@ msgstr "読み込み中…"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Loads on first use"
 msgstr "初回使用時に読み込み"
 
@@ -24096,6 +24125,14 @@ msgstr "「{term}」に一致する拡張機能はありません。"
 msgid "No extensions yet."
 msgstr "拡張機能はまだありません。"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No external MCP servers or plugins added yet."
+msgstr "外部 MCP サーバーやプラグインはまだ追加されていません。"
+
+#: src/components/clio/extension-library.tsx
+msgid "No external plugins installed yet. Add a marketplace to install your own."
+msgstr "外部プラグインはまだインストールされていません。マーケットプレイスを追加してインストールしてください。"
+
 #: src/components/clio/memory-fact-changes.tsx
 msgid "No fact changes."
 msgstr "事実の変更はありません。"
@@ -24862,6 +24899,14 @@ msgstr "「{filter}」に一致するツールはありません。"
 msgid "No tools match “{query}”."
 msgstr "「{query}」に一致するツールはありません。"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned from {servers}."
+msgstr "{servers} からツールが返されませんでした。"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned yet."
+msgstr "ツールはまだ返されていません。"
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "報告されたツールはありません。"
@@ -25086,8 +25131,8 @@ msgid "Not available on this agent"
 msgstr "このエージェントでは利用できません"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Not available: its I/O leaves this caller out"
-msgstr "利用不可: その入出力はこの呼び出し元を対象外にしています"
+msgid "Not available: this caller is not allowed for this tool"
+msgstr "利用不可: この呼び出し元はこのツールで許可されていません"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"
@@ -25194,10 +25239,6 @@ msgstr "未インストール"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "未リンク"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded"
-msgstr "未読み込み"
 
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
@@ -27235,6 +27276,7 @@ msgid "Paper outline"
 msgstr "論文のアウトライン"
 
 #: src/components/clio/latex-frame-controls.tsx
+#: src/components/clio/latex-workspace.tsx
 msgid "Paper views"
 msgstr "論文の表示"
 
@@ -27568,16 +27610,16 @@ msgid "Permission"
 msgstr "権限"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {group}"
-msgstr "権限とI/O：{group}"
+msgid "Permission and callers: {group}"
+msgstr "権限と呼び出し元: {group}"
 
 #: src/components/clio/settings-tools-tool-row.tsx
-msgid "Permission and I/O: {name}"
-msgstr "権限とI/O：{name}"
+msgid "Permission and callers: {name}"
+msgstr "権限と呼び出し元: {name}"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {permissionLabel}"
-msgstr "権限とI/O：{permissionLabel}"
+msgid "Permission and callers: {permissionLabel}"
+msgstr "権限と呼び出し元: {permissionLabel}"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission for {group}"
@@ -27964,10 +28006,6 @@ msgid "Plugin source"
 msgstr "プラグインのソース"
 
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "Plugin tools"
-msgstr "プラグインのツール"
-
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Plugin tools couldn’t be loaded."
 msgstr "プラグインのツールを読み込めませんでした。"
 
@@ -27985,10 +28023,6 @@ msgstr "プラグイン"
 #: src/lib/extension-library-entries.ts
 msgid "Plugins"
 msgstr "プラグイン"
-
-#: src/components/clio/offer-list-dialog.tsx
-msgid "Plugins {agent} can offer"
-msgstr "{agent}が提案できるプラグイン"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Plugins and connectors"
@@ -28018,10 +28052,6 @@ msgstr "カテゴリのプラグイン"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
 msgstr "このパックのプラグイン"
-
-#: src/components/clio/extension-library.tsx
-msgid "Plugins included with {product}"
-msgstr "{product} に同梱されているプラグイン"
 
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Plugins that leave too"
@@ -34566,6 +34596,10 @@ msgstr "セッションとツールはここで実行されます。"
 msgid "Sessions could not be loaded"
 msgstr "セッションを読み込めませんでした"
 
+#: src/components/clio/agent-library-row.tsx
+msgid "Set as default"
+msgstr "既定に設定"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "接続中のサービスのワークスペース構成で設定されています。"
@@ -34660,6 +34694,10 @@ msgstr "保護された実行をセットアップ中…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "セッションをセットアップ中"
+
+#: src/components/clio/agent-library-row.tsx
+msgid "Setting…"
+msgstr "設定中…"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
@@ -34777,6 +34815,10 @@ msgstr "共有キャッシュ"
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
 msgstr "共有キャッシュ ({agent}の外部で管理)"
+
+#: src/components/clio/agent-packages.tsx
+msgid "Shared packages"
+msgstr "共有パッケージ"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
@@ -36563,10 +36605,6 @@ msgstr "状態を取得できません"
 msgid "Status unknown"
 msgstr "状態不明"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Stays at the top while the list scrolls"
-msgstr "リストをスクロールしても上部に固定されます"
-
 #: src/components/clio/settings-profile.tsx
 msgid "Stays local. Saved only on this computer."
 msgstr "ローカルに保持されます。このコンピューターにのみ保存されます。"
@@ -36768,6 +36806,7 @@ msgid "Stop waiting"
 msgstr "待機を中止"
 
 #: src/components/clio/ask-code.tsx
+#: src/components/clio/file-source-view.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "長い行を折り返さない"
@@ -37206,6 +37245,7 @@ msgstr "{first}、{second}ほか{more}件からの提案"
 msgid "Suggested from your conversations"
 msgstr "あなたの会話からの提案"
 
+#: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/offer-list-row.tsx
 msgid "Suggested plugins"
 msgstr "提案するプラグイン"
@@ -40077,8 +40117,8 @@ msgid "This agent doesn’t offer {parts} or {last}."
 msgstr "このエージェントは{parts}や{last}を提供していません。"
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
-msgid "This agent doesn’t report permission and I/O for this server’s tools."
-msgstr "このエージェントは、このサーバーのツールの権限とI/Oを報告しません。"
+msgid "This agent doesn’t report permission and caller settings for this server’s tools."
+msgstr "このエージェントは、このサーバーのツールの権限と呼び出し元設定を報告しません。"
 
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "This agent has no {items}."
@@ -41359,9 +41399,8 @@ msgid "Tools and MCP servers"
 msgstr "ツールとMCPサーバー"
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools appear once a conversation connects its server"
-msgstr "会話がサーバーに接続するとツールが表示されます"
+msgid "Tools appear once a conversation connects their server."
+msgstr "会話がサーバーに接続するとツールが表示されます。"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
@@ -41382,10 +41421,6 @@ msgstr "{plugin}のツール"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Tools of {servers} appear here once a conversation has connected the server."
 msgstr "会話がサーバーに接続すると、{servers}のツールがここに表示されます。"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools of {servers} appear once a conversation connects the server."
-msgstr "{servers}のツールは、会話がサーバーに接続すると表示されます。"
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tools.tsx
@@ -41922,6 +41957,7 @@ msgstr "利用不可"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -44851,10 +44887,6 @@ msgstr "あなたのキー(有料プラン)"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Your machines"
 msgstr "あなたのマシン"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Your MCP server"
-msgstr "あなたのMCPサーバー"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "your message"

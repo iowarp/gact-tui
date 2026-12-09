@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useSaveOfferList } from '@/hooks/use-offer-list';
-import { vocab } from '@/lib/brand-vocabulary';
+import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { cn } from '@/lib/utils';
 import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -125,7 +125,7 @@ export function OfferListDialog({
     });
   const count = ticked.size;
   const total = list.entries.length;
-  const { agent } = vocab;
+  const agent = useSettingsBrandName();
   const atDefault = sameSet(ticked, defaults);
   return (
     <DialogFrame
@@ -158,7 +158,7 @@ export function OfferListDialog({
       icon={<BoxesIcon />}
       onOpenChange={onOpenChange}
       open={open}
-      title={t`Plugins ${agent} can offer`}
+      title={t`Suggested plugins`}
     >
       <div className="grid min-w-0 gap-2 pb-1">
         <p aria-live="polite" className="text-menu font-medium" data-slot="offer-list-count">

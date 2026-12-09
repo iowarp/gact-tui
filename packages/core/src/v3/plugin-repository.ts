@@ -147,19 +147,31 @@ export class PluginRepository extends SessionObservabilityRepository {
     });
   }
   /** One plugin's tools with their permission and I/O settings (the tools page). */
-  public toolSettings(ref: string, signal?: AbortSignal): Promise<ToolSettings> {
+  public toolSettings(
+    ref: string,
+    signal?: AbortSignal,
+    options?: { refresh?: boolean },
+  ): Promise<ToolSettings> {
+    const params = new URLSearchParams({ ref });
+    if (options?.refresh) params.set('refresh', '1');
     return this.transport.request({
       method: 'GET',
-      path: `/v1/settings/tools?${new URLSearchParams({ ref })}`,
+      path: `/v1/settings/tools?${params}`,
       signal,
       decode: (value) => toolSettingsSchema.parse(value),
     });
   }
   /** The same page for one MCP server by name, for a server no plugin brings. */
-  public serverToolSettings(server: string, signal?: AbortSignal): Promise<ToolSettings> {
+  public serverToolSettings(
+    server: string,
+    signal?: AbortSignal,
+    options?: { refresh?: boolean },
+  ): Promise<ToolSettings> {
+    const params = new URLSearchParams({ server });
+    if (options?.refresh) params.set('refresh', '1');
     return this.transport.request({
       method: 'GET',
-      path: `/v1/settings/tools?${new URLSearchParams({ server })}`,
+      path: `/v1/settings/tools?${params}`,
       signal,
       decode: (value) => toolSettingsSchema.parse(value),
     });

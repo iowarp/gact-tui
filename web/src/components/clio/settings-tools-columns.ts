@@ -33,7 +33,7 @@ export const CALLERS = ['direct', 'code', 'both'] as const;
  * carries the outcomes a narrower table folds away.
  */
 export const COLUMNS =
-  'grid items-center gap-x-2.5 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_11rem_7.5rem_24px] @min-[44rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_11rem_7.5rem_24px] @min-[56rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_8rem_11rem_7.5rem_24px]';
+  'grid items-center gap-x-2.5 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_12.5rem_9rem_24px] @min-[44rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_12.5rem_9rem_24px] @min-[56rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_8rem_12.5rem_9rem_24px]';
 export const MODE_CELL = 'hidden min-w-0 @min-[44rem]/tools:flex';
 /** Cells a summary row (below 32rem) folds into its sub line and picker. */
 export const WIDE = 'hidden @min-[32rem]/tools:flex';
