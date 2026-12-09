@@ -50,14 +50,14 @@ export function FileSourceView({
   );
   useFileViewerActions(actions);
   const large = useMemo(() => isLargeSource(content), [content]);
-  // Long lines wrap unless the reader turns it off; a standalone source has no toggle.
-  const wrap = options?.wrap ?? true;
+  // Keep tabular logs and code aligned by default; the reader can toggle wrapping.
+  const wrap = options?.wrap ?? false;
   const wrapToggle =
     options && toolbar ? (
       <ViewerToolbarContent>
         <ToolbarAction
           aria-pressed={options.wrap}
-          label={t`Wrap long lines`}
+          label={options.wrap ? t`Stop wrapping long lines` : t`Wrap long lines`}
           onClick={() => options.setWrap(!options.wrap)}
         >
           <WrapTextIcon aria-hidden="true" />

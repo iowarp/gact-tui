@@ -322,7 +322,7 @@ export function WorkbenchTabRow({
       // On the desktop the row is the right end of the window's top band: its empty
       // space moves the window. The window's buttons sit over the view strip's band
       // cell and the row's end, which leaves room for whatever they overhang.
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background/80 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.375rem)] pl-1.5 select-none [contain:size_layout_style]"
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)] pl-1.5 select-none [contain:size_layout_style]"
       data-slot="canvas-header"
       data-tauri-drag-region="deep"
       ref={headerRef}

@@ -130,8 +130,8 @@ export function FileViewerShell({
   lineage?: ReactNode;
 }) {
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
-  // Long source lines wrap by default; the reader can turn wrapping off.
-  const [wrap, setWrap] = useState(true);
+  // Keep tabular logs and code aligned by default; the reader can toggle wrapping in the toolbar.
+  const [wrap, setWrap] = useState(false);
   const sourceOptions = useMemo(() => ({ wrap, setWrap }), [wrap]);
   const identity = fileViewerIdentity(source);
   // The selection menu quotes a passage with its file: the workspace path, else the name.

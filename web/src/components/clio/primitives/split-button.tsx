@@ -135,22 +135,24 @@ export const SplitButton = memo(function SplitButton({
             <ChevronDownIcon aria-hidden="true" />
           </Button>
         ) : (
-          <Button
-            aria-label={menuLabel}
-            data-slot="split-chevron"
-            variant={variant}
-            size="icon"
-            disabled={menuDisabled}
-            className={cn(
-              'rounded-l-none [&_svg:not([class*=size-])]:size-[11px]',
-              variant === 'default'
-                ? 'w-5 border-l border-primary-foreground/25 text-primary-foreground/80 hover:text-primary-foreground'
-                : 'w-[15px] text-faint hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
-            )}
-          >
-            <ChevronDownIcon aria-hidden="true" />
-            {menuKey ? <HeldKeyBadge id="split-menu" /> : null}
-          </Button>
+          <NamedTooltip label={menuLabel} quiet={open}>
+            <Button
+              aria-label={menuLabel}
+              data-slot="split-chevron"
+              variant={variant}
+              size="icon"
+              disabled={menuDisabled}
+              className={cn(
+                'rounded-l-none [&_svg:not([class*=size-])]:size-[11px]',
+                variant === 'default'
+                  ? 'w-5 border-l border-primary-foreground/25 text-primary-foreground/80 hover:text-primary-foreground'
+                  : 'w-[15px] text-faint hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
+              )}
+            >
+              <ChevronDownIcon aria-hidden="true" />
+              {menuKey ? <HeldKeyBadge id="split-menu" /> : null}
+            </Button>
+          </NamedTooltip>
         )}
       </DropdownMenuTrigger>
       <DropdownMenuContent
