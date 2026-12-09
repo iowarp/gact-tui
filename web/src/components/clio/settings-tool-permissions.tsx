@@ -229,7 +229,10 @@ function pluginSection(
           title: t`Not started yet: ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
           status: t`Starts when used`,
           tone: 'idle',
-          retry: onRetry,
+          action: {
+            label: t`Load tools`,
+            onClick: onRetry,
+          },
         },
       };
     }
@@ -432,6 +435,7 @@ export function ToolPermissionsSettings() {
       void queryClient.fetchQuery({
         queryKey: key,
         queryFn: ({ signal }) => source.read(signal, { refresh: true }),
+        staleTime: 0,
       });
     },
     [queryClient, scope],
@@ -506,6 +510,24 @@ export function ToolPermissionsSettings() {
         return;
       }
       if (!result?.data) return;
+      if (result.fetchStatus === 'fetching' && !result.data.tools.length) {
+        if (term && !matches(source.title, term) && !matches(source.hint, term)) return;
+        bucket.push({
+          id: source.id,
+          title: source.title,
+          hint: source.hint,
+          bulkLabel: t`All ${ph({ title: source.title })} tools`,
+          bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+          tools: [],
+          notice: {
+            text: source.catalog,
+            status: t`Loading`,
+            tone: 'running',
+          },
+          reserveRows: source.count,
+        });
+        return;
+      }
       const section = pluginSection(
         source,
         result.data,

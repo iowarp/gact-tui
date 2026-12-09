@@ -21173,6 +21173,7 @@ msgstr "Load the view again. What it shows is kept by its service."
 msgid "Load tool"
 msgstr "Load tool"
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"
