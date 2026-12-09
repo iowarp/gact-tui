@@ -30,10 +30,11 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
           {
             id: 'earth-tracks',
             ref: 'earth-plugins/earth-tracks',
-            name: 'Earth Tracks',
+            name: /* i18n-ignore: sample marketplace plugin fixture */ 'Earth Tracks',
             marketplace: 'earth-plugins',
             version: '1.2.0',
-            description: 'Inspect storm tracks and geospatial datasets.',
+            description:
+              /* i18n-ignore: sample marketplace plugin fixture */ 'Inspect storm tracks and geospatial datasets.',
             enabled: true,
             trusted: true,
             skills: [],

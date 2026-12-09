@@ -85,7 +85,7 @@ export function createPracticeDesktopHost({
         session_id: 'practice-ssh-test',
         state: 'connected',
         reused: false,
-        output: 'Connected to practice host.\n',
+        output: /* i18n-ignore: scripted SSH transport log */ 'Connected to practice host.\n',
       },
     }),
     closeSshConnectionTest: async () => {},
@@ -93,7 +93,7 @@ export function createPracticeDesktopHost({
       session_id: 'practice-ssh-session',
       state: 'connected',
       reused: false,
-      output: 'Connected to practice host.\n',
+      output: /* i18n-ignore: scripted SSH transport log */ 'Connected to practice host.\n',
     }),
     sshTransportStatus: async (sessionId) => ({
       session_id: sessionId,
@@ -103,7 +103,8 @@ export function createPracticeDesktopHost({
     }),
     writeSshTransport: async () => {},
     cancelSshTransport: async () => {},
-    sshTransportLog: async () => 'Practice SSH session log.\n',
+    sshTransportLog: async () =>
+      /* i18n-ignore: scripted SSH transport log */ 'Practice SSH session log.\n',
     closeInfrastructureSshTransport: async () => {},
     listenSshState: async () => () => {},
     listenSshStep: async () => () => {},

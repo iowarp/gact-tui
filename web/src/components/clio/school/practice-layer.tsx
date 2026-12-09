@@ -16,7 +16,7 @@ const NOOP_BROWSER_OPENER: Pick<ClioRepository, 'openBrowserPage'> = {
   openBrowserPage: async () =>
     ({
       id: 'practice-browser-page',
-      title: 'Practice',
+      title: /* i18n-ignore: unused practice stub */ 'Practice',
       url: PRACTICE_ENDPOINT,
       status: 'ready',
     }) as never,

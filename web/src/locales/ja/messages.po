@@ -138,7 +138,7 @@ msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it rea
 msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備ができていません。準備しますか?}}"
 
 #. placeholder {0}: operationalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# プラグイン)} other {{brandName} (# プラグイン)}}"
 
@@ -837,7 +837,7 @@ msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {#件の未公開の編集} other {#件の未公開の編集}}"
 
 #. placeholder {0}: updatableMarketplaces.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {# update} other {# updates}}"
 msgstr "{0, plural, other {# 件の更新}}"
 
@@ -957,7 +957,7 @@ msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profil
 msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {選択したプロファイル # 件を除外}}"
 
 #. placeholder {0}: externalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {外部 (# プラグイン)} other {外部 (# プラグイン)}}"
 
@@ -1012,7 +1012,7 @@ msgid "{0, plural, one {Optional (# plugin with tools)} other {Optional (# plugi
 msgstr "{0, plural, one {オプション（ツール付きプラグイン #件）} other {オプション（ツール付きプラグイン #件）}}"
 
 #. placeholder {0}: allOptionalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
 msgstr "{0, plural, one {オプション（# プラグイン）} other {オプション（# プラグイン）}}"
 
@@ -1671,6 +1671,11 @@ msgstr "{bounds}。追加されたステップには承認が必要です。"
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
 msgstr "{brand}（{count}）"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/application-destinations.ts
+msgid "{brandName} School"
+msgstr "{brandName}スクール"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
@@ -5224,7 +5229,15 @@ msgstr "{kinds}を含むプラグインです。会話に追加すると両方�
 msgid "A plugin's view was not shown"
 msgstr "プラグインのビューは表示されませんでした"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/providers.ts
+msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
+msgstr "練習用のGPUノードアドレスが入力済みです。追加すると接続を確認し、提供されているモデルを一覧表示します。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "A practice password is prefilled for the SSH prompt. Submit it and watch each stage complete until the tunnel connects."
+msgstr "SSHプロンプトに練習用パスワードが入力済みです。送信して、トンネルが接続されるまで各段階の完了を確認しましょう。"
+
+#: src/lib/school/tutorials/basics.ts
 msgid "A practice request is already typed in."
 msgstr "練習用のリクエストが入力済みです。"
 
@@ -5264,6 +5277,10 @@ msgstr "リポジトリのURL、またはエージェントホスト上のフォ
 msgid "A restart keeps the steps that finished."
 msgstr "再開しても、完了したステップは保持されます。"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "A sample repository URL is prefilled. Installing fetches the metadata; plugins do not load until you trust it."
+msgstr "サンプルのリポジトリURLが入力済みです。インストールするとメタデータを取得しますが、信頼するまでプラグインは読み込まれません。"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr "保存済みの SSH ホスト、または独自のエンドポイント"
@@ -5291,10 +5308,6 @@ msgstr "「{trimmed}」という名前のサービスは既に存在します。
 #: src/widget-gallery.tsx
 msgid "A short notice for a result, warning, or next step that deserves attention."
 msgstr "注目すべき結果、警告、次のステップについての短いお知らせです。"
-
-#: src/components/clio/settings-general.tsx
-msgid "A short walkthrough with a practice conversation. Nothing in it is sent or saved."
-msgstr "練習用の会話を使った短いチュートリアル。内容は送信も保存もされません。"
 
 #: src/lib/connector-presentation.ts
 msgid "a sign-in"
@@ -5862,6 +5875,10 @@ msgstr "アクティビティは最初のメッセージから始まります"
 msgid "Activity timeline"
 msgstr "アクティビティのタイムライン"
 
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Activity timeline for the practice session."
+msgstr "練習セッションのアクティビティ一覧。"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Activity views"
 msgstr "アクティビティビュー"
@@ -5951,13 +5968,25 @@ msgid "Add a local MCP"
 msgstr "ローカルMCPを追加"
 
 #: src/components/clio/extension-discover.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Add a marketplace"
 msgstr "マーケットプレイスを追加"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Add a model server"
+msgstr "モデルサーバーを追加"
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "このコンピューター、別のマシン、またはクラスターノード上のモデルサーバーを追加します。"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Add a plugin marketplace"
+msgstr "プラグインマーケットプレイスを追加"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Add a practice API key"
+msgstr "練習用APIキーを追加"
 
 #: src/components/clio/composer-add-context-button.tsx
 msgid "Add a reference"
@@ -5966,6 +5995,10 @@ msgstr "参照を追加"
 #: src/components/clio/relay-settings.tsx
 msgid "Add a remote MCP server by URL"
 msgstr "URLでリモートMCPサーバーを追加"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Add a remote server by URL"
+msgstr "URLでリモートサーバーを追加"
 
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "Add a title first"
@@ -6047,7 +6080,7 @@ msgstr "うまくいった点や改善できる点の詳細を追加…"
 msgid "Add feedback comment"
 msgstr "フィードバックコメントを追加"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Add files and data"
 msgstr "ファイルとデータを追加"
 
@@ -6629,6 +6662,7 @@ msgstr "このリリースで提供されたエージェント、ツール、ア
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/private-local-details.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/tool-domain-labels.ts
@@ -6814,6 +6848,10 @@ msgstr "すべての結果"
 #: src/components/clio/managed-service-inventory.tsx
 msgid "All services"
 msgstr "すべてのサービス"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "All set"
+msgstr "準備完了"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "All shortcuts"
@@ -7319,7 +7357,7 @@ msgstr "回答中:"
 msgid "Answers"
 msgstr "回答"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Answers can include maps, charts and tables."
 msgstr "回答には地図、グラフ、表を含めることができます。"
 
@@ -7376,6 +7414,7 @@ msgstr "API URL"
 msgid "API version"
 msgstr "APIバージョン"
 
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/lib/global-search-commands.ts
 #: src/routes/settings-window.tsx
@@ -7823,7 +7862,7 @@ msgstr "発見事項について質問するか、フォローアップを送信
 msgid "Ask about conversations, messages, and files…"
 msgstr "会話、メッセージ、ファイルについて質問…"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Ask about your selection"
 msgstr "選択内容について質問する"
 
@@ -7851,7 +7890,7 @@ msgstr "先に確認"
 msgid "Ask for a visual response"
 msgstr "ビジュアルな回答を依頼する"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Ask for data"
 msgstr "データを依頼する"
 
@@ -8009,7 +8048,7 @@ msgstr "最後のノートです"
 msgid "Atlantic hurricane tracks"
 msgstr "大西洋のハリケーン経路"
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Atlantic hurricane tracks, 2017 and 2019"
 msgstr "大西洋のハリケーン経路（2017年と2019年）"
 
@@ -8221,6 +8260,10 @@ msgstr "{host}の音声は読み込まれていません"
 msgid "Audio unavailable"
 msgstr "音声を利用できません"
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Authenticate and watch stages"
+msgstr "認証して進行を確認"
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Authenticating"
 msgstr "認証中"
@@ -8358,6 +8401,10 @@ msgstr "この過去の添付ファイルの利用可否を検証できません
 msgid "Available"
 msgstr "利用可能"
 
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Available agents"
+msgstr "利用可能なエージェント"
+
 #: src/components/clio/ndp-action-picker.tsx
 msgid "Available endpoint actions"
 msgstr "利用可能なアドレスのアクション"
@@ -8421,8 +8468,8 @@ msgstr "Azure OpenAIのAPIバージョン。"
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/question-bundle-response.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -8724,7 +8771,7 @@ msgstr "{minimum}～{maximum}トークン。"
 msgid "Between {minimum} tokens."
 msgstr "{minimum}トークンの範囲。"
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "BKL1 rose about 4.7 mm over 90 days, with most of the uplift between days 45 and 70."
 msgstr "BKL1は90日間で約4.7 mm隆起し、その大部分は45日目から70日目の間に起きました。"
 
@@ -8897,7 +8944,7 @@ msgstr "保存した下書きを復元"
 msgid "Bring in {name}"
 msgstr "{name}を含める"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Bring in tools"
 msgstr "ツールを追加する"
 
@@ -8947,6 +8994,10 @@ msgstr "Globus でコレクションを閲覧し研究データを転送する"
 msgid "Browse data"
 msgstr "データを参照"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Browse Discover"
+msgstr "見つけるを閲覧"
+
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Browse extensions"
 msgstr "拡張機能を参照"
@@ -8970,6 +9021,10 @@ msgstr "マーケットプレイスを見る…"
 #: src/components/clio/transcript-minimap.tsx
 msgid "Browse transcript landmarks"
 msgstr "会話のランドマークを閲覧"
+
+#: src/lib/school/catalog.ts
+msgid "Browse workspace files, open artifacts, switch tabs, and inspect conversation activity beside your chat."
+msgstr "チャットの横でワークスペースのファイルを閲覧し、成果物を開き、タブを切り替え、会話のアクティビティを確認します。"
 
 #: src/components/clio/host-path-picker.tsx
 msgid "Browse…"
@@ -9114,6 +9169,10 @@ msgstr "同梱の{name}"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Bundled Chromium"
 msgstr "同梱のChromium"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Buttons on a plugin page send structured actions directly to the server and update the view in place."
+msgstr "プラグインページのボタンは構造化アクションをサーバーへ直接送信し、その場で表示を更新します。"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
@@ -9960,6 +10019,10 @@ msgstr "{label}の状態を確認"
 msgid "Check again"
 msgstr "再確認"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Check and save the address"
+msgstr "アドレスを確認して保存"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Check both host forms before opening this link."
 msgstr "このリンクを開く前に、両方の形式のホストを確認してください。"
@@ -10005,7 +10068,7 @@ msgstr "{hook}によるチェック：合格"
 msgid "Check passed, by {hook} on the original answer"
 msgstr "元の回答に対する{hook}のチェック：合格"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-actions.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Check plugins"
@@ -10147,7 +10210,7 @@ msgstr "アップデートを確認中"
 msgid "Checking for updates"
 msgstr "アップデートを確認中"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Checking for updates…"
 msgstr "更新を確認中…"
 
@@ -10373,6 +10436,10 @@ msgstr "このルールを有効にするには、{workspace}を1つ選ぶか、
 msgid "Choose a cataloged stream"
 msgstr "カタログ登録済みのストリームを選択"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Choose a cloud provider and save its key."
+msgstr "クラウドプロバイダーを選び、キーを保存します。"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Choose a commit"
 msgstr "コミットを選択"
@@ -10443,7 +10510,7 @@ msgstr "別のエージェントを開始するには、より小さいポート
 
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Choose a model"
 msgstr "モデルを選択"
 
@@ -10574,7 +10641,7 @@ msgstr "1 MB未満のSSHキーファイルを選択してください。"
 msgid "Choose an SSH private key"
 msgstr "SSH秘密キーを選択"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Choose another model."
 msgstr "別のモデルを選択してください。"
 
@@ -10669,6 +10736,10 @@ msgstr "保管庫のリストまたはノートグラフから選択してくだ
 msgid "Choose options"
 msgstr "オプションを選択"
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose Remote host"
+msgstr "リモートホストを選択"
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose request budgets and recovery behavior."
 msgstr "リクエストの予算と回復時の動作を選択します。"
@@ -10736,6 +10807,14 @@ msgstr "次のステップを選ぶ"
 #: src/widget-gallery-demos.ts
 msgid "Choose the next step for this station report."
 msgstr "この観測点レポートの次のステップを選んでください。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose the practice host Lab cluster from the SSH host selector. You can also manage saved SSH hosts and jump routes here."
+msgstr "SSHホスト選択から練習用ホストLab clusterを選びます。保存済みSSHホストや踏み台経路もここで管理できます。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose the remote port and whether the agent should keep running after you close the app."
+msgstr "リモートポートと、アプリを閉じた後もエージェントを実行し続けるかどうかを選びます。"
 
 #: src/components/reui/time-picker.tsx
 msgid "Choose time"
@@ -10922,7 +11001,11 @@ msgstr "ポイントをクリックすると選択されます。{primary}+ク�
 msgid "Click a round edge, such as the rim of a hole."
 msgstr "穴の縁のような円形のエッジをクリックしてください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Click a tab in the header."
+msgstr "ヘッダーのタブをクリックします。"
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Click a table row, Shift+click another, then choose Reference this."
 msgstr "表の行をクリックし、別の行をShift+クリックしてから「これを参照」を選択してください。"
 
@@ -10965,6 +11048,10 @@ msgstr "対角の 2 点をクリックします。"
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click two points. Vertices and edges snap."
 msgstr "2 点をクリックしてください。頂点とエッジにスナップします。"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Clicking a file opens it right in the panel. Shift+click opens it in a separate tab."
+msgstr "ファイルをクリックするとパネル内に開きます。Shift+クリックで別タブに開きます。"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Client {version} is managed by {agent}."
@@ -11048,7 +11135,7 @@ msgid "Close"
 msgstr "閉じる"
 
 #: src/components/clio/flow-step-details.tsx
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Close {name}"
 msgstr "{name}を閉じる"
 
@@ -11174,6 +11261,10 @@ msgstr "リレーを閉じています…"
 #: src/routes/activity-page.tsx
 msgid "Closing…"
 msgstr "閉じています…"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Cloud accounts like OpenAI and Anthropic are configured right inside the model picker."
+msgstr "OpenAIやAnthropicなどのクラウドアカウントは、モデル選択メニュー内から設定できます。"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Cloud and subscription providers"
@@ -11662,6 +11753,7 @@ msgstr "完了"
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
+#: src/components/clio/settings-school.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
@@ -11726,6 +11818,7 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "圧縮されたVTP配列はサポートされていません。非圧縮のASCII PolyDataをエクスポートしてください。"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
 #: src/lib/global-search-commands.ts
 #: src/routes/plugin-page.tsx
@@ -11877,7 +11970,7 @@ msgid "Confirm this code on NDP:"
 msgstr "NDPでこのコードを確認してください:"
 
 #: src/components/clio/plan-decision-controls.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Confirmation policy"
 msgstr "確認ポリシー"
 
@@ -11965,6 +12058,10 @@ msgstr "SFTPを使用してSSHホスト上のフォルダーを接続します�
 msgid "Connect a folder to browse and attach its files."
 msgstr "フォルダーを接続して、そのファイルを参照・添付します。"
 
+#: src/lib/school/catalog.ts
+msgid "Connect a local or cluster model server, add a cloud API key, and switch your default model."
+msgstr "ローカルやクラスターのモデルサーバーを接続し、クラウドAPIキーを追加して既定モデルを切り替えます。"
+
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Connect a machine"
@@ -11978,6 +12075,10 @@ msgstr "マシンを接続…"
 #: src/tauri/native-copy.ts
 msgid "Connect a Machine…"
 msgstr "マシンに接続…"
+
+#: src/lib/school/catalog.ts
+msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
+msgstr "URLでリモートツールサーバーを接続し、Computeページで計算エンドポイントを追加・テストします。"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -12011,6 +12112,10 @@ msgstr "推論プロバイダーを接続"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "Connect an NDP endpoint with streaming first"
 msgstr "先にストリーミング対応のNDPアドレスを接続してください"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
+msgstr "研究室のマシンやクラスターノードで動くvLLMやllama.cppなどのOpenAI互換サーバーを接続します。"
 
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
@@ -12093,6 +12198,7 @@ msgstr "このデータソースにアクセスするにはアカウントを接
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
 msgstr "接続済み"
@@ -12157,6 +12263,10 @@ msgstr "{agent}に接続済み"
 #: src/components/clio/connection-announcer.tsx
 msgid "Connected to {agent} again"
 msgstr "{agent}に再接続しました"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Connected to your remote agent"
+msgstr "リモートエージェントに接続完了"
 
 #: src/routes/infrastructure-foundation.ts
 msgid "Connected tools are available to agents."
@@ -12333,7 +12443,11 @@ msgstr "追加したコネクター"
 msgid "Connectors"
 msgstr "コネクター"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Connectors add ready-made integrations without writing configuration by hand."
+msgstr "コネクターを使うと、手動で設定を書かずに既製の連携機能を追加できます。"
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
 msgstr "コネクターとプラグインは会話にツールを追加します。頼むだけで、このカードのように{agent}が合うものを提案します。設定の「見つける」から探すこともできます。"
 
@@ -13006,7 +13120,7 @@ msgstr "タイトル付きでリンクをコピー"
 msgid "Copy a screenshot"
 msgstr "スクリーンショットをコピー"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Copy address"
@@ -13039,7 +13153,7 @@ msgstr "割り当てをコピー"
 msgid "Copy code"
 msgstr "コードをコピー"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Copy command"
@@ -13156,7 +13270,7 @@ msgid "Copy prompt"
 msgstr "プロンプトをコピー"
 
 #: src/components/clio/agent-library-row.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Copy reference"
 msgstr "参照をコピー"
@@ -14250,7 +14364,7 @@ msgstr "減衰の開始位置"
 msgid "Decayed maximum"
 msgstr "減衰後の最大値"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Decide what {agent} may do without asking you first. Ask first is the safest choice."
 msgstr "{agent}が事前に確認せずに行えることを決めてください。「最初に確認」が最も安全な選択です。"
 
@@ -14669,6 +14783,7 @@ msgid "Deny"
 msgstr "拒否"
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
 msgid "Deploy {agent}"
 msgstr "{agent}をデプロイ"
@@ -14676,6 +14791,18 @@ msgstr "{agent}をデプロイ"
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploy and connect"
 msgstr "デプロイして接続"
+
+#: src/lib/school/catalog.ts
+msgid "Deploy and connect an agent over SSH on a cluster or remote workstation."
+msgstr "クラスターやリモートワークステーションにSSH経由でエージェントをデプロイして接続します。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Deploy installs an agent on a lab workstation or cluster login node over SSH and connects through a private tunnel."
+msgstr "デプロイすると、研究室の端末やクラスターのログインノードにSSH経由でエージェントを導入し、専用トンネルで接続します。"
+
+#: src/lib/school/catalog.ts
+msgid "Deploy to a remote machine"
+msgstr "リモートマシンへデプロイ"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploying to {host}…"
@@ -15108,8 +15235,8 @@ msgstr "切断しました。ダウンロードしたコピーは保持されま
 msgid "Disconnecting…"
 msgstr "切断中…"
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-toolbar.tsx
-#: src/components/clio/extension-library.tsx
 msgid "Discover"
 msgstr "見つける"
 
@@ -15291,8 +15418,8 @@ msgstr "完了"
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -15309,7 +15436,7 @@ msgstr "CLIO が完了"
 msgid "done in {time}"
 msgstr "{time}で完了"
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
 msgstr "完了です。引き続き操作するか、「次へ」を押してください。"
 
@@ -15612,10 +15739,6 @@ msgstr "ツールをダウンロードします"
 msgid "Downloads its tools when you enable it"
 msgstr "有効にするとツールをダウンロードします"
 
-#: src/components/clio/onboarding/tour-overlay.tsx
-msgid "Draft"
-msgstr "下書き"
-
 #: src/lib/variant-runs.ts
 msgid "Draft {number}"
 msgstr "下書き{number}"
@@ -15771,6 +15894,10 @@ msgstr "所要時間：{seconds}秒"
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
 msgstr "ここで個別に選択しない限り、各ヘルパーは高速モデルで実行されます。"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Each icon opens a list in the side panel: Activity, Runs, Files, Artifacts and more."
+msgstr "各アイコンからサイドパネルの一覧を開けます：アクティビティ、実行、ファイル、成果物など。"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Each part moves out from the assembly's centre."
@@ -16123,7 +16250,7 @@ msgstr "空のテキスト"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/discover-catalog.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Enable"
 msgstr "有効にする"
 
@@ -16138,7 +16265,7 @@ msgstr "{0} を有効にする"
 msgid "Enable {count}"
 msgstr "{count} 件を有効にする"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Enable {name}"
 msgstr "{name} を有効にする"
 
@@ -16149,6 +16276,10 @@ msgstr "{name}を有効にすると、必要な会話に追加できます。"
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Enable {plugin} in Extensions to use its tools."
 msgstr "ツールを使うには、拡張機能で {plugin} を有効にしてください。"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Enable a connector"
+msgstr "コネクターを有効化"
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
@@ -16168,6 +16299,10 @@ msgstr "有効です。{name}はプラグインから会話に追加します。
 #: src/lib/agent-needs.ts
 msgid "Enabling {names}…"
 msgstr "{names} を有効にしています…"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Enabling a connector turns its tools on for your conversations."
+msgstr "コネクターを有効にすると、会話でそのツールが使えるようになります。"
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Enabling needs a newer agent service"
@@ -16487,7 +16622,7 @@ msgstr "すべてのエージェントにコアプラグインが含まれます
 msgid "Every available package is staged."
 msgstr "利用可能なパッケージはすべてステージ済みです。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Every command, file edit and search gets its own row."
 msgstr "コマンド、ファイル編集、検索はそれぞれ個別の行に表示されます。"
 
@@ -16622,7 +16757,7 @@ msgstr "サンプルデータ"
 msgid "Example forecast"
 msgstr "予測の例"
 
-#: src/components/clio/onboarding/tour-offer-card.tsx
+#: src/components/clio/school/school-offer-card.tsx
 msgid "Example offer"
 msgstr "提案の例"
 
@@ -16911,7 +17046,7 @@ msgstr "探索の提案"
 msgid "Explore the result. Point to what matters."
 msgstr "結果を探索し、重要な部分を指し示しましょう。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Explore the results"
 msgstr "結果を確認する"
 
@@ -16962,8 +17097,8 @@ msgstr "式{cron}"
 msgid "Extension type"
 msgstr "拡張機能の種類"
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-toolbar.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/extension-scope-heading.tsx
 msgid "Extensions"
 msgstr "拡張機能"
@@ -16972,7 +17107,15 @@ msgstr "拡張機能"
 msgid "Extensions and connectors"
 msgstr "拡張機能とコネクター"
 
-#: src/components/clio/extension-library.tsx
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Extensions and connectors has two views: Installed shows what is active now, and Discover browses available connectors. Everything here is scripted."
+msgstr "拡張機能とコネクターには2つの表示があります。インストール済みは現在の有効項目、見つけるは利用可能なコネクター一覧です。ここはすべて練習用の模擬データです。"
+
+#: src/lib/school/catalog.ts
+msgid "Extensions and marketplaces"
+msgstr "拡張機能とマーケットプレイス"
+
+#: src/components/clio/extension-library-list.tsx
 msgid "Extensions couldn’t be loaded."
 msgstr "拡張機能を読み込めませんでした。"
 
@@ -17147,6 +17290,10 @@ msgstr "渡す"
 #: src/components/clio/tool-presentation.ts
 msgid "Fetch page"
 msgstr "ページを取得"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Fetch the marketplace"
+msgstr "マーケットプレイスを取得"
 
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
@@ -17340,11 +17487,11 @@ msgstr "関係するファイル"
 msgid "Files is not open here"
 msgstr "ここではファイルパネルが開いていません"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files it creates"
 msgstr "作成されるファイル"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files open beside the conversation"
 msgstr "ファイルは会話の横に開きます"
 
@@ -17364,9 +17511,13 @@ msgstr "エージェントが作成したファイル"
 msgid "Files up to {size} can be attached."
 msgstr "{size}までのファイルを添付できます。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files, artifacts and activity open as tabs in a panel on the right. The button at the top right shows or hides it."
 msgstr "ファイル、成果物、アクティビティは右側のパネルにタブとして開きます。右上のボタンでパネルの表示と非表示を切り替えます。"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
+msgstr "ファイル、成果物、実行、アクティビティが会話の横に開くため、作業を見失わずに確認できます。このパネルはサンプルデータです。"
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "Fill"
@@ -18838,7 +18989,7 @@ msgstr "ハンドル"
 msgid "Hands off"
 msgstr "引き継ぎ"
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Harvey, Maria and Dorian, 212 observations. The map and table share one selection."
 msgstr "Harvey、Maria、Dorianの212件の観測。地図と表は同じ選択を共有します。"
 
@@ -19107,7 +19258,7 @@ msgstr "高"
 msgid "High risk"
 msgstr "高リスク"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Higher effort takes longer and suits harder problems. Lower effort answers sooner."
 msgstr "強度を上げると時間がかかり、難しい問題に向いています。強度を下げると早く回答します。"
 
@@ -20095,6 +20246,10 @@ msgstr "再調査"
 msgid "Inspect answer"
 msgstr "回答を調べる"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Inspect artifacts"
+msgstr "成果物を確認"
+
 #: src/components/clio/source-review-panel.tsx
 msgid "Inspect changes"
 msgstr "変更を確認"
@@ -20241,6 +20396,10 @@ msgstr "マーケットプレイスをインストール"
 msgid "Install a marketplace, plugin or Agent Skills folder. The original source stays unchanged."
 msgstr "マーケットプレイス、プラグイン、またはAgent Skillsフォルダーをインストールします。元のソースは変更されません。"
 
+#: src/lib/school/catalog.ts
+msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
+msgstr "プラグインマーケットプレイスをインストールして信頼し、見つけるからコネクターを有効化します。"
+
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service"
 msgstr "サービスをインストール"
@@ -20318,6 +20477,10 @@ msgstr "インストール済みの{name}"
 #: src/components/clio/settings-agents.tsx
 msgid "Installed agents"
 msgstr "インストール済みのエージェント"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Installed and Discover"
+msgstr "インストール済みと見つける"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
@@ -20489,6 +20652,10 @@ msgstr "インタラクティブツールを利用できません"
 #: src/offline-review.tsx
 msgid "Interactive views could not start ({reason}). The conversation, tool activity and saved evidence remain readable below."
 msgstr "インタラクティブビューを開始できませんでした（{reason}）。会話、ツールのアクティビティ、保存されたエビデンスは以下で引き続き読めます。"
+
+#: src/components/clio/settings-school.tsx
+msgid "Interactive walkthroughs in a practice space. Nothing you do in a tutorial changes your real workspace, settings, or keys."
+msgstr "練習空間での対話型ガイドです。チュートリアル内の操作で実際のワークスペースや設定、キーが変更されることはありません。"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/settings-connection.tsx
@@ -20820,7 +20987,7 @@ msgstr "独自のウェブインデックス。日付、サイト、除外サイ
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr "独自のウェブインデックス。日付、サイト、種類 (論文、ニュース、PDF) で絞り込めます。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Its page is currently unavailable."
 msgstr "このページは現在利用できません。"
 
@@ -20857,7 +21024,7 @@ msgstr "このホスト上のそのポート"
 msgid "its preference"
 msgstr "その優先設定"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
 msgstr "返信はあらかじめ用意されたものです。実際の会話もこれと同じ場所に開きます。"
 
@@ -21067,6 +21234,10 @@ msgstr "保持する"
 msgid "Keep model"
 msgstr "モデルを保持"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Keep multiple tabs open"
+msgstr "複数タブを開いたままにする"
+
 #: src/routes/activity-page.tsx
 msgid "Keep open"
 msgstr "開いたままにする"
@@ -21207,6 +21378,10 @@ msgstr "ナレッジソース"
 #: src/widget-gallery-demos.ts
 msgid "Lab"
 msgstr "ラボ"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
+msgstr "lab-relayがリモートMCPサーバーに追加され、会話やプラグインページでツールを使えるようになりました。"
 
 #: src/components/clio/settings-language.tsx
 #: src/lib/global-search-commands.ts
@@ -22073,7 +22248,7 @@ msgstr "以前の出力を読み込み中"
 msgid "Loading evidence sources"
 msgstr "エビデンスのソースを読み込み中"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Loading extensions…"
 msgstr "拡張機能を読み込み中…"
 
@@ -22818,6 +22993,10 @@ msgstr "主な手順"
 msgid "Make central"
 msgstr "中央に表示"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Make it your default"
+msgstr "既定モデルに設定"
+
 #: src/lib/model-capability-tags.ts
 msgid "Makes {modality}"
 msgstr "{modality}を生成"
@@ -22944,7 +23123,7 @@ msgstr "地図を利用できません"
 msgid "Mapping availability for {label}"
 msgstr "{label}の利用可否を確認中"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Maps, charts and tables work right in the conversation. Hover for values, scroll to zoom and drag to pan."
 msgstr "地図、グラフ、表は会話の中でそのまま操作できます。ポインターを合わせると値が表示され、スクロールでズーム、ドラッグで移動できます。"
 
@@ -23045,6 +23224,10 @@ msgstr "マーケットプレイス…"
 #: src/lib/extension-library-entries.ts
 msgid "Marketplaces"
 msgstr "マーケットプレイス"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Marketplaces bundle plugins from a git repository or folder so your lab can share tools."
+msgstr "マーケットプレイスはGitリポジトリやフォルダーのプラグインをまとめ、研究室でツールを共有できるようにします。"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Mass stays comparable"
@@ -23720,6 +23903,10 @@ msgstr "新しい作業用のモデル。サービスのデフォルトでもあ
 msgid "Model providers"
 msgstr "モデルプロバイダー"
 
+#: src/lib/school/catalog.ts
+msgid "Model providers and servers"
+msgstr "モデルプロバイダーとサーバー"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Model request timeout"
 msgstr "モデルリクエストのタイムアウト"
@@ -23740,6 +23927,10 @@ msgstr "モデルサーバー"
 #: src/lib/settings-search-rows.ts
 msgid "Model servers"
 msgstr "モデルサーバー"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Model servers and cloud providers"
+msgstr "モデルサーバーとクラウドプロバイダー"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Model servers on this computer or your own machines."
@@ -23808,9 +23999,9 @@ msgstr "Hugging Faceのモデル"
 msgid "Models unavailable"
 msgstr "モデルは利用できません"
 
-#: src/lib/onboarding/tour-script.ts
-msgid "Models, connections and appearance are in Settings. To take this tour again, open Settings, then General."
-msgstr "モデル、接続、外観は設定にあります。このツアーをもう一度行うには、設定を開いて「一般」を選択してください。"
+#: src/lib/school/tutorials/basics.ts
+msgid "Models, connections and appearance are in Settings. To replay any tutorial, open Settings, then {brandName} School."
+msgstr "モデル、接続、外観は設定にあります。チュートリアルをやり直すには、設定から{brandName}スクールを開いてください。"
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Moderate"
@@ -24577,7 +24768,7 @@ msgid "Newest entry"
 msgstr "最新のエントリー"
 
 #: src/components/clio/a2ui-steps.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -25059,11 +25250,11 @@ msgstr "グラフにするエントリーはまだありません"
 msgid "No entries yet."
 msgstr "エントリーはまだありません。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
 msgstr "「{term}」に一致する拡張機能はありません。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No extensions yet."
 msgstr "拡張機能はまだありません。"
 
@@ -25071,7 +25262,7 @@ msgstr "拡張機能はまだありません。"
 msgid "No external MCP servers or plugins added yet."
 msgstr "外部 MCP サーバーやプラグインはまだ追加されていません。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No external plugins installed yet. Add a marketplace to install your own."
 msgstr "外部プラグインはまだインストールされていません。マーケットプレイスを追加してインストールしてください。"
 
@@ -25252,7 +25443,7 @@ msgstr "{hostLabel}に管理対象のサービスはありません"
 msgid "No marked messages yet. Use the bookmark beside a message or in its rail preview."
 msgstr "マークしたメッセージはまだありません。メッセージの横またはレールのプレビューにあるブックマークを使ってください。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No marketplaces yet."
 msgstr "マーケットプレイスはまだありません。"
 
@@ -25342,7 +25533,7 @@ msgstr "一致するタスクはありません。"
 msgid "No matching tools"
 msgstr "一致するツールはありません"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No MCP connections yet."
 msgstr "MCP接続はまだありません。"
 
@@ -25590,7 +25781,7 @@ msgstr "ツールを追加するプラグインはありません"
 msgid "No plugin tools yet. Extensions that bring tools list them here."
 msgstr "プラグインのツールはまだありません。ツールを提供する拡張機能はここに表示されます。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/installed-plugin-list.tsx
 msgid "No plugins yet."
 msgstr "プラグインはまだありません。"
@@ -25827,7 +26018,7 @@ msgstr "進行中のサインインはありません。"
 msgid "No sites configured yet. Use Add or edit sites to connect a cluster or local computer."
 msgstr "設定済みのサイトはまだありません。「サイトを追加または編集」からクラスターやローカルコンピューターを接続してください。"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr "スキルはまだありません。"
 
@@ -26321,6 +26512,10 @@ msgstr "このエージェントでは提供されていません"
 msgid "Not offered by this source"
 msgstr "このソースでは提供されていません"
 
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Not part of this tutorial"
+msgstr "このチュートリアルの対象外"
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
 msgstr "保護なし"
@@ -26441,6 +26636,7 @@ msgstr "未サインイン"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/settings-school.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Not started"
 msgstr "未開始"
@@ -26959,7 +27155,7 @@ msgstr "OK"
 msgid "Older"
 msgstr "それ以前"
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
 
@@ -27033,6 +27229,14 @@ msgstr "オン、<0>{roots}</0> へのアクセスをブロックしました"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Once"
 msgstr "1回"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Once a host is selected, press Deploy to begin authenticating and installing over SSH."
+msgstr "ホストを選んだら、デプロイを押してSSHでの認証とインストールを開始します。"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Once a server is reachable, you can switch to it with one click."
+msgstr "サーバーに到達できると、1クリックで切り替えられます。"
 
 #: src/widget-gallery-demos.ts
 msgid "Once the row shows Connected, press Use to send Google Drive to the conversation."
@@ -27318,6 +27522,10 @@ msgstr "コメントするにはページを開いてください"
 msgid "Open a PDF copy in {name}"
 msgstr "{name}でPDFのコピーを開く"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Open a plugin page"
+msgstr "プラグインページを開く"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Open a terminal"
 msgstr "ターミナルを開く"
@@ -27330,6 +27538,10 @@ msgstr "エージェントへのトンネルを開く"
 msgid "Open a website in the shared browser"
 msgstr "共有ブラウザーでウェブサイトを開く"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open a workspace file"
+msgstr "ワークスペースのファイルを開く"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr "エージェントを開く"
@@ -27337,6 +27549,10 @@ msgstr "エージェントを開く"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Open artifact"
 msgstr "成果物を開く"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open Artifacts in the strip and click bkl1-vertical.png."
+msgstr "ストリップで成果物を開き、bkl1-vertical.pngをクリックします。"
 
 #: src/components/clio/composer-source-attachments.tsx
 msgid "Open attached file {label}"
@@ -27400,6 +27616,10 @@ msgstr "ダウンロードを開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "以前のフローの試行を開く"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open files, artifacts and lists stay in the tab bar so you can jump back and forth."
+msgstr "開いたファイル、成果物、一覧はタブバーに残り、すばやく行き来できます。"
 
 #: src/widget-gallery-scenarios.ts
 msgid "Open flagged records"
@@ -27618,6 +27838,10 @@ msgstr "保存したデータを開く"
 msgid "Open scheduled work"
 msgstr "スケジュール済みの作業を開く"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open scripts/plot_bkl1.py."
+msgstr "scripts/plot_bkl1.pyを開きます。"
+
 #: src/components/clio/settings-results.tsx
 msgid "Open section"
 msgstr "セクションを開く"
@@ -27672,6 +27896,10 @@ msgstr "{flow}のフォローアップを開く：{title}"
 msgid "Open the {flow} run: {title}"
 msgstr "{flow}の実行を開く：{title}"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Open the Add menu and choose Marketplace."
+msgstr "追加メニューを開き、マーケットプレイスを選びます。"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Open the cancelled step"
 msgstr "キャンセルされたステップを開く"
@@ -27691,6 +27919,10 @@ msgstr "所属する会話を開きます。"
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Open the conversation rail"
 msgstr "会話レールを開く"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Open the Deploy dialog"
+msgstr "デプロイダイアログを開く"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -27732,11 +27964,11 @@ msgstr "出力をブラウザーのタブで開く"
 msgid "Open the plan file"
 msgstr "計画ファイルを開く"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Open the plot."
 msgstr "グラフを開いてください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Open the row to see the script and its output."
 msgstr "行を開くと、スクリプトとその出力が表示されます。"
 
@@ -27948,6 +28180,10 @@ msgstr "既定のメールアプリを開いています"
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "メニューを開きます"
+
+#: src/components/clio/settings-school.tsx
+msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "初めて開く画面で短いガイドを表示します。下のリストからいつでも開始・再実行できます。"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -28352,7 +28588,7 @@ msgstr "{pageNumber}/{pageCount}ページ"
 msgid "page {pageNumber}, x {xRange}, y {yRange}"
 msgstr "{pageNumber}ページ、x {xRange}、y {yRange}"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Page unavailable"
 msgstr "ページ利用不可"
 
@@ -28833,11 +29069,11 @@ msgstr "下書きを選択"
 msgid "Pick a height in the same illustrative field, then use Reference this."
 msgstr "同じ説明用の場で高さを選び、「これを参照」を使ってください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
 msgstr "レベルを選んでください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Pick a policy."
 msgstr "ポリシーを選んでください。"
 
@@ -28848,6 +29084,14 @@ msgstr "先にツリーでリソースを選択してください"
 #: src/components/clio/variant-pick-card.tsx
 msgid "Pick a try"
 msgstr "試行を選択"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Pick an SSH host"
+msgstr "SSHホストを選択"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Pick OpenAI or Anthropic in the left column. A practice key is prefilled so nothing leaves this browser."
+msgstr "左列でOpenAIまたはAnthropicを選びます。練習用キーが入力済みのため、ブラウザー外へ送信されません。"
 
 #: src/components/clio/flow-diagram-source.ts
 msgid "picked entry {winner}"
@@ -29078,12 +29322,16 @@ msgstr "解説を再生"
 msgid "Plot"
 msgstr "グラフ"
 
-#: src/lib/onboarding/tour-practice-data.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Plot the vertical displacement at station BKL1."
 msgstr "観測点BKL1の鉛直変位をグラフにしてください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Plots, tables and reports created during a conversation are grouped under Artifacts."
+msgstr "会話中に生成されたグラフ、表、レポートは成果物にまとまります。"
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Plots, tables and reports show up as file cards in the conversation."
 msgstr "グラフ、表、レポートは会話内にファイルカードとして表示されます。"
 
@@ -29260,6 +29508,10 @@ msgstr "この表示の PNG 画像"
 msgid "PNG snapshot"
 msgstr "PNGスナップショット"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Point {product} at a remote MCP endpoint to bring its tools into your workspace."
+msgstr "{product}をリモートMCPエンドポイントに向けると、そのツールをワークスペースに取り込めます。"
+
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
 msgstr "レール上のメッセージにポインターを合わせるとタイトルとコンテキストが表示され、そこから開けます。"
@@ -29288,6 +29540,10 @@ msgstr "ポート{port}"
 msgid "port {port} on this host"
 msgstr "このホスト上のポート{port}"
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Port and lifecycle options"
+msgstr "ポートとライフサイクル設定"
+
 #: src/components/clio/managed-service-form.tsx
 msgid "Ports and storage use this computer’s defaults. Open Advanced settings to change them."
 msgstr "ポートとストレージには、このコンピューターのデフォルトが使用されます。変更するには詳細設定を開いてください。"
@@ -29308,10 +29564,34 @@ msgstr "正の値にすると、モデルが新しい話題に向かいやすく
 msgid "PowerPoint deck"
 msgstr "PowerPointプレゼンテーション"
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice agent"
+msgstr "練習用エージェント"
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice agent, scripted. Nothing is saved."
+msgstr "練習用エージェント（模擬動作）。保存されません。"
+
+#: src/components/clio/school/stages/conversation-stage.tsx
+#: src/lib/school/tutorials/basics.ts
 msgid "Practice conversation"
 msgstr "練習用の会話"
+
+#: src/providers/connection-provider.tsx
+msgid "Practice service"
+msgstr "練習用サービス"
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice settings"
+msgstr "練習用設定"
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice settings sections"
+msgstr "練習用設定セクション"
+
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Practice side panel"
+msgstr "練習用サイドパネル"
 
 #: src/components/clio/memory-presentation.ts
 msgid "Preferences"
@@ -29441,21 +29721,69 @@ msgstr "プレゼンテーション"
 msgid "Presentation skill"
 msgstr "プレゼンテーションスキル"
 
+#: src/components/clio/school/school-overlay.tsx
+msgid "Press {name}."
+msgstr "{name}を押します。"
+
 #: src/components/clio/settings-tools-picker.tsx
 msgid "Press / to filter"
 msgstr "/ を押して絞り込み"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/relay.ts
+msgid "Press Add to connect the practice relay server."
+msgstr "追加を押して練習用リレーサーバーを接続します。"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Add, then Done."
+msgstr "追加を押してから完了を押します。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Press Continue on the password prompt."
+msgstr "パスワード入力欄で続行を押します。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Press Deploy to open the deployment dialog."
+msgstr "デプロイを押してデプロイダイアログを開きます。"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press Enable on the Geo connector card."
+msgstr "Geoコネクターのカードで有効化を押します。"
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."
 msgstr "Enterキーまたは送信ボタンを押してください。"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press Install."
+msgstr "インストールを押します。"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "ページ上でキーを押す"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Open model picker."
+msgstr "モデル選択を開くを押します。"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Press Refresh site status on the Compute page."
+msgstr "Computeページでサイト状態を更新を押します。"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press the + button next to Model servers."
+msgstr "モデルサーバー横の+ボタンを押します。"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Press the + button on Remote MCP servers."
+msgstr "リモートMCPサーバーの+ボタンを押します。"
+
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
 msgstr "使用を押す"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Use on GPU node."
+msgstr "GPU nodeで使用を押します。"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -30039,9 +30367,13 @@ msgstr "プロバイダーとモデル"
 msgid "Providers and models column"
 msgstr "プロバイダーとモデルの列"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Providers are on the left and their models on the right. Type to search all of them."
 msgstr "左側にプロバイダー、右側にそのモデルが表示されます。入力するとすべてを検索できます。"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
+msgstr "プロバイダーにはローカルやクラスターのモデルサーバーが並び、クラウドアカウント用のモデル選択も開けます。ここはすべて模擬データです。"
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
@@ -30476,6 +30808,10 @@ msgstr "{hops} 経由で {destination} に接続"
 msgid "Reach the agent already running there through the SSH route, over a tunnel. The agent port stays closed to the network."
 msgstr "SSH ルートのトンネル経由で、そこですでに動作しているエージェントに接続します。エージェントのポートはネットワークに公開されません。"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Reach tools on another machine"
+msgstr "別のマシンのツールを利用"
+
 #: src/lib/provider-availability.ts
 msgid "Reachable"
 msgstr "到達可能"
@@ -30903,6 +31239,10 @@ msgstr "準備完了・稼働中"
 msgid "Ready locally"
 msgstr "ローカルで準備完了"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Ready to switch anytime"
+msgstr "いつでも切り替え可能"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Ready to use"
 msgstr "使用可能"
@@ -30954,7 +31294,7 @@ msgstr "次のアクションを推論中"
 #: src/components/clio/reasoning-level-segmented.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-session-defaults.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/settings-search-rows.ts
 msgid "Reasoning effort"
 msgstr "推論の強度"
@@ -31101,8 +31441,8 @@ msgid "Recompute this selection from its existing capture."
 msgstr "既存のキャプチャからこの選択を再計算します。"
 
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-services.tsx
@@ -31115,7 +31455,7 @@ msgstr "再接続"
 msgid "Reconnect {label}"
 msgstr "{label}に再接続"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Reconnect {title}"
@@ -31321,7 +31661,7 @@ msgid "Reference selected text in your message"
 msgstr "選択したテキストをメッセージで参照"
 
 #: src/components/clio/data-reference-this-button.tsx
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 #: src/hooks/use-reference-this-selection-action.ts
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
@@ -31602,7 +31942,7 @@ msgstr "過去6か月以内のリリース"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
@@ -31618,7 +31958,7 @@ msgstr "{label} を再読み込み"
 msgid "Reload {name}"
 msgstr "{name} を再読み込み"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Reload all"
 msgstr "すべて再読み込み"
 
@@ -31652,7 +31992,7 @@ msgstr "ビューを再読み込み"
 msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
@@ -31746,9 +32086,17 @@ msgstr "リモートMCPサーバー"
 msgid "Remote MCP servers couldn’t be listed."
 msgstr "リモートMCPサーバーを一覧表示できませんでした。"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
+msgstr "リモートMCPサーバーは、研究室サーバーやクラスターログインノード、リレーゲートウェイ上のツールをHTTPS経由で公開します。"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
 msgstr "リモートプラットフォーム"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote server connected"
+msgstr "リモートサーバーに接続しました"
 
 #: src/components/clio/relay-settings.tsx
 msgid "Remote server disconnected"
@@ -31767,16 +32115,25 @@ msgstr "リモートサービス"
 msgid "Remote service"
 msgstr "リモートサービス"
 
+#: src/components/clio/school/stages/relay-stage.tsx
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/lib/application-destinations.ts
 msgid "Remote tools"
 msgstr "リモートツール"
 
+#: src/lib/school/catalog.ts
+msgid "Remote tools and Relay Compute"
+msgstr "リモートツールとRelay Compute"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote tools ready"
+msgstr "リモートツールの準備完了"
+
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/environment-table.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -31847,11 +32204,11 @@ msgstr "{name}をこのワークスペースから削除しますか？"
 msgid "Remove {name}?"
 msgstr "{name}を削除しますか？"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}"
 msgstr "{title}を削除"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}?"
 msgstr "{title}を削除しますか？"
 
@@ -32137,7 +32494,7 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "ランタイムを削除しても、これらのフォルダーは保持されます。保持されたデータの削除は別の操作です。"
 
 #: src/components/clio/connected-source-actions.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
@@ -32295,18 +32652,13 @@ msgstr "ワークスペースのファイル内の正確なテキストを置き
 msgid "Replanning suggestion"
 msgstr "再計画の提案"
 
-#: src/components/clio/settings-general.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Replay"
 msgstr "再生"
 
 #: src/components/clio/a2ui-steps.tsx
 msgid "Replay assembly"
 msgstr "組み立てを再生"
-
-#: src/components/clio/settings-general.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Replay tutorial"
-msgstr "チュートリアルを再生"
 
 #: src/components/clio/settings-models-form.ts
 msgid "Replies at once"
@@ -32655,7 +33007,7 @@ msgstr "ファイルツリーのサイズを変更"
 msgid "Resize interactive surface"
 msgstr "インタラクティブサーフェスのサイズを変更"
 
-#: src/components/clio/app-shell.tsx
+#: src/components/clio/app-shell-navigation-layout.tsx
 msgid "Resize navigation"
 msgstr "ナビゲーションのサイズを変更"
 
@@ -33074,7 +33426,7 @@ msgstr "検索取得"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
 #: src/components/clio/delegate-calls.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
@@ -33152,7 +33504,7 @@ msgstr "再試行"
 msgid "Retry {label}"
 msgstr "{label}を再試行"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Retry {name}"
 msgstr "{name} を再試行"
 
@@ -33413,6 +33765,10 @@ msgstr "未使用メモリーの確認までの期間"
 msgid "Reviewing"
 msgstr "レビュー中"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Reviewing and trusting a third-party marketplace allows its plugins to load."
+msgstr "サードパーティ製マーケットプレイスを確認して信頼すると、プラグインを読み込めます。"
+
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
 msgstr "このセッションをレビュー中"
@@ -33559,6 +33915,10 @@ msgstr "実行{id}"
 msgid "Run {method} {path} on {name}? This can change remote state."
 msgstr "{name}で{method} {path}を実行しますか？リモートの状態が変更される可能性があります。"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Run a live page action"
+msgstr "ページアクションを実行"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Run a script in a web page"
 msgstr "ウェブページでスクリプトを実行"
@@ -33568,6 +33928,10 @@ msgstr "ウェブページでスクリプトを実行"
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Run actions"
 msgstr "実行の操作"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Run agents on remote machines"
+msgstr "リモートマシンでエージェントを実行"
 
 #: src/widget-gallery-demos.ts
 msgid "Run analysis"
@@ -33636,7 +34000,8 @@ msgid "Run Python"
 msgstr "Python を実行"
 
 #: src/components/clio/permission-response.tsx
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
+#: src/lib/school/tutorials/data/side-panel-data.ts
 msgid "Run script"
 msgstr "スクリプトを実行"
 
@@ -34020,6 +34385,10 @@ msgstr "URLからCSVをサンプリング"
 msgid "Sample duration (seconds)"
 msgstr "サンプリング時間（秒）"
 
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Sample files and artifacts. Nothing is saved."
+msgstr "サンプルのファイルと成果物です。保存されません。"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Sample limits"
 msgstr "サンプリングの上限"
@@ -34039,6 +34408,10 @@ msgstr "サンプルサイズ"
 #: src/widget-gallery-demos.ts
 msgid "Sample spectra"
 msgstr "サンプルスペクトル"
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Sample workspace"
+msgstr "サンプルワークスペース"
 
 #: src/components/clio/settings-response-settings.tsx
 msgid "Sampling"
@@ -34217,6 +34590,10 @@ msgstr "サービスの上書きを保存"
 #: src/lib/shortcuts/catalog.ts
 msgid "Save the draft for later"
 msgstr "下書きを後で使うために保存"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Save the practice relay"
+msgstr "練習用リレーを保存"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Save this new prompt before rendering it against live context"
@@ -34678,7 +35055,16 @@ msgstr "スクリプトで実行"
 msgid "Script: AI reviews"
 msgstr "スクリプト：AIがレビュー"
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Scripted. No SSH connections are opened."
+msgstr "模擬動作です。SSH接続は開きません。"
+
+#: src/components/clio/school/stages/relay-stage.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Scripted. Nothing is saved."
+msgstr "模擬動作です。何も保存されません。"
+
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Scripted. Nothing is sent or saved."
 msgstr "台本どおりの内容です。何も送信・保存されません。"
 
@@ -35223,7 +35609,7 @@ msgstr "すべて表示"
 msgid "See conversation"
 msgstr "会話を見る"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "See each step"
 msgstr "各ステップを確認する"
 
@@ -35354,7 +35740,7 @@ msgstr "内容を選択"
 msgid "Select content for attention"
 msgstr "アテンション用の内容を選択"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Select data"
 msgstr "データを選択する"
 
@@ -35374,6 +35760,14 @@ msgstr "日付を選択..."
 msgid "Select files"
 msgstr "ファイルを選択"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Select Files in the strip."
+msgstr "ストリップでファイルを選びます。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Select Lab cluster if not already selected, then press Deploy."
+msgstr "未選択ならLab clusterを選び、デプロイを押します。"
+
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Select more transcript passages to combine them. Overlapping captured tokens count once. Heat is a measurement, not evidence of intent or poisoning."
 msgstr "トランスクリプトの箇所をさらに選択すると結合できます。重複するキャプチャ済みトークンは1回だけ数えられます。ヒートは測定値であり、意図やポイズニングのエビデンスではありません。"
@@ -35389,6 +35783,10 @@ msgstr "選択するとワークスペースのタブで開きます。Shiftキ�
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
 msgstr "{title}の領域を選択"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Select Remote host."
+msgstr "リモートホストを選びます。"
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -35530,7 +35928,7 @@ msgstr "このエージェントとの作業を続けるには、フォローア
 msgid "Send a follow-up to steer this agent while it works."
 msgstr "作業中のこのエージェントを導くには、フォローアップを送信してください。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Send a message"
 msgstr "メッセージを送信する"
 
@@ -35575,7 +35973,7 @@ msgstr "今すぐ送信"
 msgid "Send response"
 msgstr "応答を送信"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Send this request too."
 msgstr "このリクエストも送信してください。"
 
@@ -36022,6 +36420,10 @@ msgstr "{name}を設定"
 msgid "Set up {providerName} to use its models."
 msgstr "{providerName}のモデルを使うには、セットアップしてください。"
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Set up a cloud provider"
+msgstr "クラウドプロバイダーを設定"
+
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Set up a service"
 msgstr "サービスをセットアップ"
@@ -36093,7 +36495,7 @@ msgstr "設定中…"
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/global-search-commands.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/shortcuts/catalog.ts
 #: src/routes/settings-window.tsx
 msgid "Settings"
@@ -36562,6 +36964,10 @@ msgstr "ツールを追加するプラグインのみ表示"
 msgid "Show open terminals"
 msgstr "開いているターミナルを表示"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Show or hide anytime"
+msgstr "いつでも表示・非表示"
+
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Show outline"
 msgstr "アウトラインを表示"
@@ -36599,7 +37005,7 @@ msgstr "選択項目を表示（{count}）"
 msgid "Show source"
 msgstr "ソースを表示"
 
-#: src/lib/onboarding/tour-offer.ts
+#: src/lib/school/tutorials/data/offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "GeoJSON の観測点、地域、フットプリント、軌跡をインタラクティブな 3D 地球儀に表示し、地図画像を作成し、地名で場所を検索します。"
 
@@ -36611,8 +37017,8 @@ msgstr "タブを表示"
 msgid "Show the {flow} run full screen"
 msgstr "{flow}の実行を全画面で表示"
 
-#: src/lib/onboarding/tour-practice-data.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Show the 2017 and 2019 Atlantic hurricane tracks."
 msgstr "2017年と2019年の大西洋のハリケーン経路を表示してください。"
 
@@ -36811,7 +37217,8 @@ msgstr "Python スクリプトの結果とともに、次のステップでモ�
 msgid "Side by side"
 msgstr "左右に並べて表示"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/side-panel.ts
 msgid "Side panel"
 msgstr "サイドパネル"
 
@@ -36940,8 +37347,8 @@ msgstr "自分のアカウントでサインインしてください。コミッ
 msgid "Sign in with your own account. Public repositories do not need sign-in."
 msgstr "ご自身のアカウントでサインインしてください。公開リポジトリにはサインインは不要です。"
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 msgid "Sign in…"
 msgstr "サインイン…"
 
@@ -37179,9 +37586,9 @@ msgctxt "answer to an ask"
 msgid "Skip"
 msgstr "スキップ"
 
-#: src/components/clio/onboarding/tour-overlay.tsx
-msgid "Skip tour"
-msgstr "ツアーをスキップ"
+#: src/components/clio/school/school-overlay.tsx
+msgid "Skip tutorial"
+msgstr "チュートリアルをスキップ"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -37192,6 +37599,7 @@ msgstr "スキップ"
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Skipped"
 msgstr "スキップ"
 
@@ -37305,6 +37713,10 @@ msgstr "一部のファイル（{files}）を読み取れなかったため、�
 #: src/components/clio/observability-provenance.tsx
 msgid "Some records may be missing"
 msgstr "一部のレコードが欠落している可能性があります"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Some remote servers and plugins provide interactive pages—like Compute—for inspecting queues and running actions."
+msgstr "一部のリモートサーバーやプラグインは、キュー確認や操作ができるComputeのような対話型ページを提供します。"
 
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Some responses could not be read"
@@ -37679,6 +38091,7 @@ msgstr "標準ビュー"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Start"
 msgstr "開始"
 
@@ -37707,6 +38120,10 @@ msgstr "{name}を起動"
 #: src/components/ai-elements/conversation.tsx
 msgid "Start a conversation to see messages here"
 msgstr "会話を開始すると、ここにメッセージが表示されます"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
+msgstr "エージェント一覧から新しいデプロイを開始します。このガイドの操作はすべて模擬動作です。"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start a new one"
@@ -37777,6 +38194,10 @@ msgstr "同期を開始"
 msgid "Start the agent"
 msgstr "エージェントを起動"
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Start the deployment"
+msgstr "デプロイを開始"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
 msgstr "Dockerサービスを開始してから、もう一度確認してください。"
@@ -37784,6 +38205,11 @@ msgstr "Dockerサービスを開始してから、もう一度確認してくだ
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
 msgstr "開始時刻"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Start tutorials automatically on first visit"
+msgstr "初回訪問時にチュートリアルを自動開始"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"
@@ -38098,7 +38524,7 @@ msgstr "ステップ"
 msgid "step {step}"
 msgstr "ステップ{step}"
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Step {step} of {count}"
 msgstr "ステップ{step}/{count}"
 
@@ -38831,6 +39257,14 @@ msgstr "切り替え"
 msgid "Switch agent"
 msgstr "エージェントを切り替え"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch back to Installed anytime to inspect, update, or turn off plugins and connectors."
+msgstr "いつでもインストール済みに戻って、プラグインやコネクターの確認・更新・無効化ができます。"
+
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Switch between this computer and remote hosts running {agent}."
+msgstr "このコンピューターと{agent}が動くリモートホストを切り替えます。"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
 msgstr "マシンを切り替え"
@@ -38842,6 +39276,10 @@ msgstr "マシンを切り替え…"
 #: src/tauri/native-copy.ts
 msgid "Switch Machine…"
 msgstr "マシンを切り替え…"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch Show to Discover."
+msgstr "表示を見つけるに切り替えます。"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
@@ -38883,6 +39321,14 @@ msgstr "ダークモードに切り替え"
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "ライトモードに切り替え"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch to Marketplaces if needed, press Trust on earth-plugins, and confirm."
+msgstr "必要に応じてマーケットプレイスに切り替え、earth-pluginsで信頼を押して確定します。"
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Switch views from the strip"
+msgstr "ストリップから表示を切り替え"
 
 #: src/components/clio/transcript-divider.tsx
 msgid "Switched to {model}"
@@ -39583,6 +40029,10 @@ msgstr "MCPが応答を受け入れる前に、自動回答の処理が停止し
 msgid "The average over all of its tokens, counting the ones the capture did not keep as zero"
 msgstr "すべてのトークンの平均 (キャプチャで保持されなかったものは0として数える)"
 
+#: src/lib/school/catalog.ts
+msgid "The basics"
+msgstr "基本操作"
+
 #: src/components/clio/tool-operation-paging.ts
 msgid "The beginning of this recorded result was not retained."
 msgstr "この記録された結果の先頭は保持されませんでした。"
@@ -40144,7 +40594,7 @@ msgstr "前回のインストールが完了していません。使用するに
 msgid "The latest messages could not be loaded"
 msgstr "最新のメッセージを読み込めませんでした"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr "左側のバーにはワークスペースと会話が一覧表示されます。上部から新しい会話を開始したり検索したりできます。"
 
@@ -40237,7 +40687,7 @@ msgstr "管理対象の{agent}サービスが{host}で実行されていませ�
 msgid "The managed {agent} service is unavailable."
 msgstr "管理対象の{agent}サービスは利用できません。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
 msgstr "地図と表は1つの選択を共有します。"
 
@@ -40305,6 +40755,10 @@ msgstr "最新の変換がキャンセルされたため、この構造はその
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
 msgstr "1回の応答で使えるトークンの最大数です。"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "The name and URL are prefilled for practice so nothing leaves this browser."
+msgstr "名前とURLは練習用に入力済みのため、ブラウザー外へ送信されません。"
 
 #: src/components/clio/known-service-actions.tsx
 msgid "The name shown for this service on this device."
@@ -40451,7 +40905,7 @@ msgstr "プラグインの既定値は、会話がツールを読み込むとわ
 msgid "The plugin's review could not be loaded, so it can't be checked here."
 msgstr "プラグインのレビューを読み込めなかったため、ここでは確認できません。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "選択したポイントは次のメッセージとともに送られるため、{agent}はまさにそのポイントを使って作業します。"
 
@@ -40690,7 +41144,7 @@ msgstr "ランタイムは{runtime}です。アプリとランタイムを同じ
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr "サーバーが対応していれば、同じシードと設定で同じ応答が再現されます。"
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "The sample catalog did not load."
 msgstr "サンプルカタログを読み込めませんでした。"
 
@@ -41088,6 +41542,10 @@ msgstr "サイド会話は開いていません。"
 #: src/hooks/use-more-details.ts
 msgid "The side conversation was not closed"
 msgstr "サイド会話は閉じられませんでした"
+
+#: src/lib/school/catalog.ts
+msgid "The side panel"
+msgstr "サイドパネル"
 
 #: src/tauri/oauth.ts
 msgid "The sign-in service did not return a sign-in state."
@@ -42408,9 +42866,9 @@ msgstr "このツールには宣言された入力がありません。"
 msgid "This turn"
 msgstr "このターン"
 
-#: src/lib/onboarding/tour-script.ts
-msgid "This two-minute tour uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
-msgstr "この2分間のツアーでは練習用の会話を使用するため、ここでの操作は送信も保存もされません。Escを押すといつでも終了できます。"
+#: src/lib/school/tutorials/basics.ts
+msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
+msgstr "この2分間のガイドは練習用の会話を使うため、入力や操作は送信・保存されません。Escキーでいつでも終了できます。"
 
 #: src/lib/connector-presentation.ts
 msgid "This version can’t read the connector’s state"
@@ -43173,7 +43631,7 @@ msgstr "{name}を信頼"
 msgid "Trust {name}?"
 msgstr "{name}を信頼しますか？"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Trust {name}…"
 msgstr "{name}を信頼…"
 
@@ -43192,6 +43650,10 @@ msgstr "マーケットプレイスを信頼"
 #: src/components/clio/marketplace-manager.tsx
 msgid "Trust step failed"
 msgstr "信頼の手順に失敗しました"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Trust the marketplace"
+msgstr "マーケットプレイスを信頼"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Trust the update from {marketplace}"
@@ -43217,7 +43679,7 @@ msgstr "このホストキーを信頼しますか？"
 msgid "Trust update"
 msgstr "アップデートを信頼"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Trust update…"
 msgstr "アップデートを信頼…"
 
@@ -43283,7 +43745,7 @@ msgstr "サービスタブからもう一度試してから、インストール
 msgid "Try again."
 msgstr "もう一度お試しください。"
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Try it:"
 msgstr "試してみましょう:"
 
@@ -43692,7 +44154,7 @@ msgstr "一様平均"
 msgid "Uninstall"
 msgstr "アンインストール"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Uninstall {name}"
 msgstr "{name}をアンインストール"
 
@@ -43942,7 +44404,7 @@ msgstr "UTF-8ファイル128個まで、非圧縮で2 MiBまで。"
 msgid "up to date"
 msgstr "最新"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -43987,7 +44449,7 @@ msgstr "{agent}をアップデート"
 msgid "Update {label}"
 msgstr "{label}を更新"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update {name}"
 msgstr "{name}をアップデート"
 
@@ -44033,12 +44495,12 @@ msgstr "アップデートに失敗しました。{kept}を維持しました。
 msgid "Update held for {name}"
 msgstr "{name} の更新を保留しました"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Update held: requires a newer CLIO version"
 msgstr "更新を保留中: より新しいバージョンの CLIO が必要です"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Update held: requires CLIO {version}"
 msgstr "更新を保留中: CLIO {version} が必要です"
@@ -44080,11 +44542,11 @@ msgstr "アップデートの準備完了"
 msgid "Update rejected: signature mismatch"
 msgstr "アップデートが拒否されました：署名が一致しません"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update requires a newer CLIO version"
 msgstr "更新にはより新しいバージョンの CLIO が必要です"
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update requires CLIO {version}"
 msgstr "更新には CLIO {version} が必要です"
 
@@ -44261,7 +44723,7 @@ msgstr "アップロードに失敗しました"
 msgid "Upload files"
 msgstr "ファイルをアップロード"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Upload files from this computer or add data from a connected source. To mention a workspace file, type @ in your message."
 msgstr "このコンピューターからファイルをアップロードするか、接続されたソースからデータを追加します。ワークスペースのファイルに言及するには、メッセージに @ と入力してください。"
 
@@ -44565,6 +45027,10 @@ msgstr "右矢印キーで次の列を開き、左矢印キーで戻ります。
 msgid "Use the Settings default for supervised review"
 msgstr "監督レビューに「設定」の既定値を使う"
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation."
+msgstr "会話を広く使いたいときは、右上のサイドパネルボタンまたはキーボードショートカットでパネルを折りたためます。"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Use the SSH agent or OpenSSH configuration"
 msgstr "SSHエージェントまたはOpenSSHの構成を使用"
@@ -44832,6 +45298,10 @@ msgstr "検証済み"
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Verified and registered"
 msgstr "検証・登録済み"
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Verified cloud models and local servers both appear in the conversation model picker whenever you want to switch."
+msgstr "確認済みのクラウドモデルとローカルサーバーはどちらも会話のモデル選択に表示され、いつでも切り替えられます。"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Verified progress"
@@ -45390,6 +45860,10 @@ msgstr "待機中…"
 msgid "Waits on"
 msgstr "待機対象"
 
+#: src/lib/school/catalog.ts
+msgid "Walk through a conversation: pick a model, send a prompt, inspect tool runs, and explore interactive results."
+msgstr "会話の流れを体験します：モデル選択、プロンプト送信、ツール実行の確認、対話型結果の探索。"
+
 #: src/widget-gallery-demos.ts
 msgid "Warm"
 msgstr "温める"
@@ -45531,9 +46005,9 @@ msgstr "平日{time}"
 msgid "Weight normalization"
 msgstr "重みの正規化"
 
-#: src/lib/onboarding/tour-script.ts
-msgid "Welcome to {name}"
-msgstr "{name}へようこそ"
+#: src/lib/school/tutorials/basics.ts
+msgid "Welcome to {brandName}"
+msgstr "{brandName}へようこそ"
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "What a call does"
@@ -46181,7 +46655,7 @@ msgstr "ワークスペース：未選択"
 msgid "Workspaces"
 msgstr "ワークスペース"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Workspaces and conversations"
 msgstr "ワークスペースと会話"
 
@@ -46344,6 +46818,10 @@ msgstr "移譲済み"
 msgid "You"
 msgstr "あなた"
 
+#: src/lib/school/tutorials/relay.ts
+msgid "You added a remote MCP server by URL and ran an interactive plugin page action—all without touching your real setup."
+msgstr "実際の設定を変更せずに、URLでリモートMCPサーバーを追加し、プラグインページの対話アクションを実行しました。"
+
 #: src/lib/plugin-presentation.ts
 msgid "You added this plugin to the conversation."
 msgstr "このプラグインを会話に追加しました。"
@@ -46376,7 +46854,7 @@ msgstr "このメッセージで{target}をリクエストしました"
 msgid "You asked for changes. The agent stays in plan mode and revises the plan."
 msgstr "変更を依頼しました。エージェントはプランモードのままプランを修正します。"
 
-#: src/lib/onboarding/tour-offer.ts
+#: src/lib/school/tutorials/data/offer.ts
 msgid "You asked for hurricane tracks; this shows them on an interactive 3D globe."
 msgstr "ハリケーンの進路を求められたので、これでインタラクティブな 3D 地球儀に表示できます。"
 
@@ -46399,6 +46877,10 @@ msgstr "あなたがブロックしました"
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
 msgstr "このページを離れても進行は続きます。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "You can start the bundled local agent or deploy onto a remote machine reached over SSH."
+msgstr "内蔵のローカルエージェントを起動するか、SSHで到達できるリモートマシンへデプロイできます。"
 
 #: src/components/clio/resource-states.tsx
 msgid "You can still @ it, comment on it, copy it, or open it in another app. {agentName} reads it with its own tools."
@@ -46529,7 +47011,7 @@ msgstr "あなたのコメント: <0>{0}</0>"
 msgid "Your connected sources"
 msgstr "接続済みのソース"
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
 msgstr "{agent}との会話はここに表示されます。"
 
@@ -46568,6 +47050,10 @@ msgstr "あなたのメッセージ"
 #: src/components/clio/composer-store-refusal.tsx
 msgid "Your message was not saved."
 msgstr "メッセージは保存されませんでした。"
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
+msgstr "新しくデプロイしたリモートエージェントが一覧に接続済みとして表示され、リモートホスト上でツールを直接実行できます。"
 
 #: src/lib/search-source-text.ts
 msgid "Your own monthly allowance, and deeper search modes."
@@ -46689,7 +47175,7 @@ msgstr "拡大、縮小"
 msgid "Zoom in. Scroll over the diagram to zoom, drag to pan"
 msgstr "拡大。図の上でスクロールしてズーム、ドラッグして移動します"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Zoom or pan the map."
 msgstr "地図をズームまたは移動してください。"
 
@@ -46721,7 +47207,7 @@ msgstr "選択範囲にズーム"
 msgid "Zoom unavailable: selected rows have no numeric x and y values."
 msgstr "ズームできません：選択した行に数値のxとyの値がありません。"
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Zoom, comment and download from the toolbar. More has the rest."
 msgstr "ツールバーからズーム、コメント、ダウンロードができます。その他の操作は「その他」にあります。"
 

@@ -5,6 +5,7 @@ const DEFAULT_SERVERS: SavedServer[] = [
   {
     id: 'ollama',
     preset_id: 'ollama',
+    // i18n-ignore: model provider fixture
     label: 'Ollama',
     address: 'http://localhost:11434',
     custom: false,
@@ -33,6 +34,7 @@ const INITIAL_LM_CONFIG = {
       id: 'ollama',
       provider_id: 'ollama',
       provider: 'ollama',
+      // i18n-ignore: model provider fixture
       label: 'Ollama',
       api_base: 'http://localhost:11434',
       suggested_model: 'qwen3:32b',
@@ -43,6 +45,7 @@ const INITIAL_LM_CONFIG = {
       id: 'custom_server',
       provider_id: 'openai',
       provider: 'openai',
+      // i18n-ignore: model provider fixture
       label: 'Other',
       api_base: '',
       suggested_model: '',
@@ -53,6 +56,7 @@ const INITIAL_LM_CONFIG = {
       id: 'openai',
       provider_id: 'openai',
       provider: 'openai',
+      // i18n-ignore: model provider fixture
       label: 'OpenAI',
       api_base: 'https://api.openai.com/v1',
       suggested_model: 'gpt-5',
@@ -63,6 +67,7 @@ const INITIAL_LM_CONFIG = {
       id: 'anthropic',
       provider_id: 'anthropic',
       provider: 'anthropic',
+      // i18n-ignore: model provider fixture
       label: 'Anthropic',
       api_base: 'https://api.anthropic.com',
       suggested_model: 'claude-sonnet-4-5',
@@ -106,6 +111,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         models: keyedProviders.has('openai')
           ? [
               { id: 'gpt-5', label: 'GPT-5', available: true },
+              // i18n-ignore: model name fixture
               { id: 'gpt-5-mini', label: 'GPT-5 mini', available: true },
             ]
           : [],
@@ -121,7 +127,9 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         health: keyedProviders.has('anthropic') ? 'healthy' : 'unconfigured',
         models: keyedProviders.has('anthropic')
           ? [
+              // i18n-ignore: model name fixture
               { id: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5', available: true },
+              // i18n-ignore: model name fixture
               { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5', available: true },
             ]
           : [],
@@ -170,6 +178,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
           label?: string;
           preset_id?: string;
         };
+        // i18n-ignore: practice server fixture
         const label = body.label?.trim() || 'GPU node';
         const added: SavedServer = {
           id: `custom_${servers.length + 1}`,

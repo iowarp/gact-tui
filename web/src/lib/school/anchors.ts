@@ -27,8 +27,7 @@ export const TOUR_ANCHORS = [
   'side-panel-area',
   'side-panel-list',
   'side-panel-tabs',
-  // Providers (4)
-  'settings-nav',
+  // Providers (3)
   'provider-servers',
   'provider-cloud',
   'provider-add-server',
@@ -42,11 +41,10 @@ export const TOUR_ANCHORS = [
   'remote-tools',
   'remote-add',
   'plugin-page',
-  // Remote deploy (8)
+  // Remote deploy (7)
   'agent-list',
   'deploy-open',
   'deploy-target',
-  'deploy-name',
   'deploy-host',
   'deploy-options',
   'deploy-submit',

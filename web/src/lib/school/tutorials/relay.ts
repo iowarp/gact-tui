@@ -1,5 +1,6 @@
-import { t } from '@lingui/core/macro';
+import { t, ph } from '@lingui/core/macro';
 import { RelayStage } from '@/components/clio/school/stages/relay-stage';
+import { vocab } from '@/lib/brand-vocabulary';
 import type { Step, Tutorial } from '../types';
 
 const steps: readonly Step[] = [
@@ -14,7 +15,7 @@ const steps: readonly Step[] = [
     anchor: 'remote-tools',
     waitFor: 'press',
     title: t`Add a remote server by URL`,
-    body: t`Point CLIO at a remote MCP endpoint to bring its tools into your workspace.`,
+    body: t`Point ${ph({ product: vocab.product })} at a remote MCP endpoint to bring its tools into your workspace.`,
     tryIt: t`Press the + button on Remote MCP servers.`,
   },
   {

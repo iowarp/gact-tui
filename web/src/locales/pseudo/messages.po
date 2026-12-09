@@ -137,7 +137,7 @@ msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it rea
 msgstr ""
 
 #. placeholder {0}: operationalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr ""
 
@@ -836,7 +836,7 @@ msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr ""
 
 #. placeholder {0}: updatableMarketplaces.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {# update} other {# updates}}"
 msgstr ""
 
@@ -956,7 +956,7 @@ msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profil
 msgstr ""
 
 #. placeholder {0}: externalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr ""
 
@@ -1011,7 +1011,7 @@ msgid "{0, plural, one {Optional (# plugin with tools)} other {Optional (# plugi
 msgstr ""
 
 #. placeholder {0}: allOptionalPlugins.length
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
 msgstr ""
 
@@ -1669,6 +1669,11 @@ msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
+msgstr ""
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/application-destinations.ts
+msgid "{brandName} School"
 msgstr ""
 
 #: src/components/clio/task-progress-label.ts
@@ -5216,7 +5221,15 @@ msgstr ""
 msgid "A plugin's view was not shown"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/providers.ts
+msgid "A practice GPU node address is prefilled. Adding it verifies connectivity and lists the models served there."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "A practice password is prefilled for the SSH prompt. Submit it and watch each stage complete until the tunnel connects."
+msgstr ""
+
+#: src/lib/school/tutorials/basics.ts
 msgid "A practice request is already typed in."
 msgstr ""
 
@@ -5256,6 +5269,10 @@ msgstr ""
 msgid "A restart keeps the steps that finished."
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "A sample repository URL is prefilled. Installing fetches the metadata; plugins do not load until you trust it."
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr ""
@@ -5282,10 +5299,6 @@ msgstr ""
 
 #: src/widget-gallery.tsx
 msgid "A short notice for a result, warning, or next step that deserves attention."
-msgstr ""
-
-#: src/components/clio/settings-general.tsx
-msgid "A short walkthrough with a practice conversation. Nothing in it is sent or saved."
 msgstr ""
 
 #: src/lib/connector-presentation.ts
@@ -5854,6 +5867,10 @@ msgstr ""
 msgid "Activity timeline"
 msgstr ""
 
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Activity timeline for the practice session."
+msgstr ""
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Activity views"
 msgstr ""
@@ -5943,12 +5960,24 @@ msgid "Add a local MCP"
 msgstr ""
 
 #: src/components/clio/extension-discover.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Add a marketplace"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Add a model server"
 msgstr ""
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Add a model server on this computer, another machine or a cluster node."
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Add a plugin marketplace"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Add a practice API key"
 msgstr ""
 
 #: src/components/clio/composer-add-context-button.tsx
@@ -5957,6 +5986,10 @@ msgstr ""
 
 #: src/components/clio/relay-settings.tsx
 msgid "Add a remote MCP server by URL"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Add a remote server by URL"
 msgstr ""
 
 #: src/components/clio/machines/machine-report-view.tsx
@@ -6039,7 +6072,7 @@ msgstr ""
 msgid "Add feedback comment"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Add files and data"
 msgstr ""
 
@@ -6621,6 +6654,7 @@ msgstr ""
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/private-local-details.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/tool-domain-labels.ts
@@ -6805,6 +6839,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
 msgid "All services"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "All set"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -7311,7 +7349,7 @@ msgstr ""
 msgid "Answers"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Answers can include maps, charts and tables."
 msgstr ""
 
@@ -7368,6 +7406,7 @@ msgstr ""
 msgid "API version"
 msgstr ""
 
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/lib/global-search-commands.ts
 #: src/routes/settings-window.tsx
@@ -7815,7 +7854,7 @@ msgstr ""
 msgid "Ask about conversations, messages, and files…"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Ask about your selection"
 msgstr ""
 
@@ -7843,7 +7882,7 @@ msgstr ""
 msgid "Ask for a visual response"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Ask for data"
 msgstr ""
 
@@ -8001,7 +8040,7 @@ msgstr ""
 msgid "Atlantic hurricane tracks"
 msgstr ""
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Atlantic hurricane tracks, 2017 and 2019"
 msgstr ""
 
@@ -8213,6 +8252,10 @@ msgstr ""
 msgid "Audio unavailable"
 msgstr ""
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Authenticate and watch stages"
+msgstr ""
+
 #: src/components/clio/deploy-progress-model.ts
 msgid "Authenticating"
 msgstr ""
@@ -8350,6 +8393,10 @@ msgstr ""
 msgid "Available"
 msgstr ""
 
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Available agents"
+msgstr ""
+
 #: src/components/clio/ndp-action-picker.tsx
 msgid "Available endpoint actions"
 msgstr ""
@@ -8413,8 +8460,8 @@ msgstr ""
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/question-bundle-response.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-edit-form.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -8716,7 +8763,7 @@ msgstr ""
 msgid "Between {minimum} tokens."
 msgstr ""
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "BKL1 rose about 4.7 mm over 90 days, with most of the uplift between days 45 and 70."
 msgstr ""
 
@@ -8889,7 +8936,7 @@ msgstr ""
 msgid "Bring in {name}"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Bring in tools"
 msgstr ""
 
@@ -8939,6 +8986,10 @@ msgstr ""
 msgid "Browse data"
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Browse Discover"
+msgstr ""
+
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Browse extensions"
 msgstr ""
@@ -8961,6 +9012,10 @@ msgstr ""
 
 #: src/components/clio/transcript-minimap.tsx
 msgid "Browse transcript landmarks"
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "Browse workspace files, open artifacts, switch tabs, and inspect conversation activity beside your chat."
 msgstr ""
 
 #: src/components/clio/host-path-picker.tsx
@@ -9105,6 +9160,10 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Bundled Chromium"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Buttons on a plugin page send structured actions directly to the server and update the view in place."
 msgstr ""
 
 #: src/components/clio/flow-run-view.tsx
@@ -9952,6 +10011,10 @@ msgstr ""
 msgid "Check again"
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Check and save the address"
+msgstr ""
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Check both host forms before opening this link."
 msgstr ""
@@ -9997,7 +10060,7 @@ msgstr ""
 msgid "Check passed, by {hook} on the original answer"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-actions.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Check plugins"
@@ -10139,7 +10202,7 @@ msgstr ""
 msgid "Checking for updates"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Checking for updates…"
 msgstr ""
 
@@ -10365,6 +10428,10 @@ msgstr ""
 msgid "Choose a cataloged stream"
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Choose a cloud provider and save its key."
+msgstr ""
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Choose a commit"
 msgstr ""
@@ -10435,7 +10502,7 @@ msgstr ""
 
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/model-picker.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Choose a model"
 msgstr ""
 
@@ -10566,7 +10633,7 @@ msgstr ""
 msgid "Choose an SSH private key"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Choose another model."
 msgstr ""
 
@@ -10661,6 +10728,10 @@ msgstr ""
 msgid "Choose options"
 msgstr ""
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose Remote host"
+msgstr ""
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose request budgets and recovery behavior."
 msgstr ""
@@ -10727,6 +10798,14 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Choose the next step for this station report."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose the practice host Lab cluster from the SSH host selector. You can also manage saved SSH hosts and jump routes here."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Choose the remote port and whether the agent should keep running after you close the app."
 msgstr ""
 
 #: src/components/reui/time-picker.tsx
@@ -10914,7 +10993,11 @@ msgstr ""
 msgid "Click a round edge, such as the rim of a hole."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Click a tab in the header."
+msgstr ""
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Click a table row, Shift+click another, then choose Reference this."
 msgstr ""
 
@@ -10956,6 +11039,10 @@ msgstr ""
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click two points. Vertices and edges snap."
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Clicking a file opens it right in the panel. Shift+click opens it in a separate tab."
 msgstr ""
 
 #: src/components/clio/obsidian-account-settings.tsx
@@ -11040,7 +11127,7 @@ msgid "Close"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Close {name}"
 msgstr ""
 
@@ -11165,6 +11252,10 @@ msgstr ""
 #: src/components/clio/document-open-menu.tsx
 #: src/routes/activity-page.tsx
 msgid "Closing…"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Cloud accounts like OpenAI and Anthropic are configured right inside the model picker."
 msgstr ""
 
 #: src/components/clio/settings-providers.tsx
@@ -11654,6 +11745,7 @@ msgstr ""
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
+#: src/components/clio/settings-school.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-plan-tab.tsx
@@ -11718,6 +11810,7 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr ""
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
 #: src/lib/global-search-commands.ts
 #: src/routes/plugin-page.tsx
@@ -11869,7 +11962,7 @@ msgid "Confirm this code on NDP:"
 msgstr ""
 
 #: src/components/clio/plan-decision-controls.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Confirmation policy"
 msgstr ""
 
@@ -11957,6 +12050,10 @@ msgstr ""
 msgid "Connect a folder to browse and attach its files."
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "Connect a local or cluster model server, add a cloud API key, and switch your default model."
+msgstr ""
+
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Connect a machine"
@@ -11969,6 +12066,10 @@ msgstr ""
 
 #: src/tauri/native-copy.ts
 msgid "Connect a Machine…"
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
 msgstr ""
 
 #: src/components/clio/source-provider-info.tsx
@@ -12002,6 +12103,10 @@ msgstr ""
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "Connect an NDP endpoint with streaming first"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr ""
 
 #: src/routes/connection-page.tsx
@@ -12085,6 +12190,7 @@ msgstr ""
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
 msgstr ""
@@ -12148,6 +12254,10 @@ msgstr ""
 
 #: src/components/clio/connection-announcer.tsx
 msgid "Connected to {agent} again"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Connected to your remote agent"
 msgstr ""
 
 #: src/routes/infrastructure-foundation.ts
@@ -12325,7 +12435,11 @@ msgstr ""
 msgid "Connectors"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Connectors add ready-made integrations without writing configuration by hand."
+msgstr ""
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
 msgstr ""
 
@@ -12998,7 +13112,7 @@ msgstr ""
 msgid "Copy a screenshot"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Copy address"
@@ -13031,7 +13145,7 @@ msgstr ""
 msgid "Copy code"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Copy command"
@@ -13148,7 +13262,7 @@ msgid "Copy prompt"
 msgstr ""
 
 #: src/components/clio/agent-library-row.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Copy reference"
 msgstr ""
@@ -14242,7 +14356,7 @@ msgstr ""
 msgid "Decayed maximum"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Decide what {agent} may do without asking you first. Ask first is the safest choice."
 msgstr ""
 
@@ -14661,12 +14775,25 @@ msgid "Deny"
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
 msgid "Deploy {agent}"
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploy and connect"
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "Deploy and connect an agent over SSH on a cluster or remote workstation."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Deploy installs an agent on a lab workstation or cluster login node over SSH and connects through a private tunnel."
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "Deploy to a remote machine"
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
@@ -15100,8 +15227,8 @@ msgstr ""
 msgid "Disconnecting…"
 msgstr ""
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-toolbar.tsx
-#: src/components/clio/extension-library.tsx
 msgid "Discover"
 msgstr ""
 
@@ -15283,8 +15410,8 @@ msgstr ""
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -15301,7 +15428,7 @@ msgstr ""
 msgid "done in {time}"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
 msgstr ""
 
@@ -15604,10 +15731,6 @@ msgstr ""
 msgid "Downloads its tools when you enable it"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-overlay.tsx
-msgid "Draft"
-msgstr ""
-
 #: src/lib/variant-runs.ts
 msgid "Draft {number}"
 msgstr ""
@@ -15762,6 +15885,10 @@ msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Each helper runs on the fast model unless you choose one for it here."
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Each icon opens a list in the side panel: Activity, Runs, Files, Artifacts and more."
 msgstr ""
 
 #: src/components/clio/cad-tool-panels.tsx
@@ -16115,7 +16242,7 @@ msgstr ""
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/discover-catalog.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Enable"
 msgstr ""
 
@@ -16130,7 +16257,7 @@ msgstr ""
 msgid "Enable {count}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Enable {name}"
 msgstr ""
 
@@ -16140,6 +16267,10 @@ msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Enable {plugin} in Extensions to use its tools."
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Enable a connector"
 msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
@@ -16159,6 +16290,10 @@ msgstr ""
 
 #: src/lib/agent-needs.ts
 msgid "Enabling {names}…"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Enabling a connector turns its tools on for your conversations."
 msgstr ""
 
 #: src/components/clio/discover-catalog.tsx
@@ -16479,7 +16614,7 @@ msgstr ""
 msgid "Every available package is staged."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Every command, file edit and search gets its own row."
 msgstr ""
 
@@ -16614,7 +16749,7 @@ msgstr ""
 msgid "Example forecast"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-offer-card.tsx
+#: src/components/clio/school/school-offer-card.tsx
 msgid "Example offer"
 msgstr ""
 
@@ -16903,7 +17038,7 @@ msgstr ""
 msgid "Explore the result. Point to what matters."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Explore the results"
 msgstr ""
 
@@ -16954,8 +17089,8 @@ msgstr ""
 msgid "Extension type"
 msgstr ""
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-toolbar.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/extension-scope-heading.tsx
 msgid "Extensions"
 msgstr ""
@@ -16964,7 +17099,15 @@ msgstr ""
 msgid "Extensions and connectors"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Extensions and connectors has two views: Installed shows what is active now, and Discover browses available connectors. Everything here is scripted."
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "Extensions and marketplaces"
+msgstr ""
+
+#: src/components/clio/extension-library-list.tsx
 msgid "Extensions couldn’t be loaded."
 msgstr ""
 
@@ -17138,6 +17281,10 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Fetch page"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Fetch the marketplace"
 msgstr ""
 
 #: src/components/clio/table-query-rows.ts
@@ -17332,11 +17479,11 @@ msgstr ""
 msgid "Files is not open here"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files it creates"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files open beside the conversation"
 msgstr ""
 
@@ -17356,8 +17503,12 @@ msgstr ""
 msgid "Files up to {size} can be attached."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Files, artifacts and activity open as tabs in a panel on the right. The button at the top right shows or hides it."
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
 msgstr ""
 
 #: src/components/clio/composer-command-menu.tsx
@@ -18830,7 +18981,7 @@ msgstr ""
 msgid "Hands off"
 msgstr ""
 
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Harvey, Maria and Dorian, 212 observations. The map and table share one selection."
 msgstr ""
 
@@ -19090,7 +19241,7 @@ msgstr ""
 msgid "High risk"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Higher effort takes longer and suits harder problems. Lower effort answers sooner."
 msgstr ""
 
@@ -20078,6 +20229,10 @@ msgstr ""
 msgid "Inspect answer"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Inspect artifacts"
+msgstr ""
+
 #: src/components/clio/source-review-panel.tsx
 msgid "Inspect changes"
 msgstr ""
@@ -20224,6 +20379,10 @@ msgstr ""
 msgid "Install a marketplace, plugin or Agent Skills folder. The original source stays unchanged."
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
+msgstr ""
+
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service"
 msgstr ""
@@ -20300,6 +20459,10 @@ msgstr ""
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-agents.tsx
 msgid "Installed agents"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Installed and Discover"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -20471,6 +20634,10 @@ msgstr ""
 
 #: src/offline-review.tsx
 msgid "Interactive views could not start ({reason}). The conversation, tool activity and saved evidence remain readable below."
+msgstr ""
+
+#: src/components/clio/settings-school.tsx
+msgid "Interactive walkthroughs in a practice space. Nothing you do in a tutorial changes your real workspace, settings, or keys."
 msgstr ""
 
 #: src/components/clio/a2ui-presentation.ts
@@ -20803,7 +20970,7 @@ msgstr ""
 msgid "Its own web index; filters by date, site and kind (papers, news, PDF)."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Its page is currently unavailable."
 msgstr ""
 
@@ -20840,7 +21007,7 @@ msgstr ""
 msgid "its preference"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Its replies are scripted. Your real conversations open in this same space."
 msgstr ""
 
@@ -21050,6 +21217,10 @@ msgstr ""
 msgid "Keep model"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Keep multiple tabs open"
+msgstr ""
+
 #: src/routes/activity-page.tsx
 msgid "Keep open"
 msgstr ""
@@ -21189,6 +21360,10 @@ msgstr ""
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
 msgid "Lab"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "lab-relay now appears in Remote MCP servers with its tools ready for conversations and plugin pages."
 msgstr ""
 
 #: src/components/clio/settings-language.tsx
@@ -22056,7 +22231,7 @@ msgstr ""
 msgid "Loading evidence sources"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Loading extensions…"
 msgstr ""
 
@@ -22801,6 +22976,10 @@ msgstr ""
 msgid "Make central"
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Make it your default"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "Makes {modality}"
 msgstr ""
@@ -22927,7 +23106,7 @@ msgstr ""
 msgid "Mapping availability for {label}"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Maps, charts and tables work right in the conversation. Hover for values, scroll to zoom and drag to pan."
 msgstr ""
 
@@ -23027,6 +23206,10 @@ msgstr ""
 
 #: src/lib/extension-library-entries.ts
 msgid "Marketplaces"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Marketplaces bundle plugins from a git repository or folder so your lab can share tools."
 msgstr ""
 
 #: src/components/clio/attention-profile-editor.tsx
@@ -23703,6 +23886,10 @@ msgstr ""
 msgid "Model providers"
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "Model providers and servers"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Model request timeout"
 msgstr ""
@@ -23722,6 +23909,10 @@ msgstr ""
 #: src/components/clio/settings-providers.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Model servers"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Model servers and cloud providers"
 msgstr ""
 
 #: src/components/clio/settings-providers.tsx
@@ -23791,8 +23982,8 @@ msgstr ""
 msgid "Models unavailable"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
-msgid "Models, connections and appearance are in Settings. To take this tour again, open Settings, then General."
+#: src/lib/school/tutorials/basics.ts
+msgid "Models, connections and appearance are in Settings. To replay any tutorial, open Settings, then {brandName} School."
 msgstr ""
 
 #: src/components/clio/managed-service-form.tsx
@@ -24560,7 +24751,7 @@ msgid "Newest entry"
 msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
 #: src/components/clio/tool-operation-value.tsx
@@ -25042,11 +25233,11 @@ msgstr ""
 msgid "No entries yet."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No extensions yet."
 msgstr ""
 
@@ -25054,7 +25245,7 @@ msgstr ""
 msgid "No external MCP servers or plugins added yet."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No external plugins installed yet. Add a marketplace to install your own."
 msgstr ""
 
@@ -25235,7 +25426,7 @@ msgstr ""
 msgid "No marked messages yet. Use the bookmark beside a message or in its rail preview."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No marketplaces yet."
 msgstr ""
 
@@ -25325,7 +25516,7 @@ msgstr ""
 msgid "No matching tools"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No MCP connections yet."
 msgstr ""
 
@@ -25573,7 +25764,7 @@ msgstr ""
 msgid "No plugin tools yet. Extensions that bring tools list them here."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/installed-plugin-list.tsx
 msgid "No plugins yet."
 msgstr ""
@@ -25810,7 +26001,7 @@ msgstr ""
 msgid "No sites configured yet. Use Add or edit sites to connect a cluster or local computer."
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "No skills yet."
 msgstr ""
 
@@ -26304,6 +26495,10 @@ msgstr ""
 msgid "Not offered by this source"
 msgstr ""
 
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Not part of this tutorial"
+msgstr ""
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
 msgstr ""
@@ -26424,6 +26619,7 @@ msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/settings-school.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Not started"
 msgstr ""
@@ -26942,7 +27138,7 @@ msgstr ""
 msgid "Older"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr ""
 
@@ -27015,6 +27211,14 @@ msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Once"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Once a host is selected, press Deploy to begin authenticating and installing over SSH."
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Once a server is reachable, you can switch to it with one click."
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -27301,6 +27505,10 @@ msgstr ""
 msgid "Open a PDF copy in {name}"
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Open a plugin page"
+msgstr ""
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Open a terminal"
 msgstr ""
@@ -27313,12 +27521,20 @@ msgstr ""
 msgid "Open a website in the shared browser"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open a workspace file"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr ""
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Open artifact"
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open Artifacts in the strip and click bkl1-vertical.png."
 msgstr ""
 
 #: src/components/clio/composer-source-attachments.tsx
@@ -27382,6 +27598,10 @@ msgstr ""
 
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open files, artifacts and lists stay in the tab bar so you can jump back and forth."
 msgstr ""
 
 #: src/widget-gallery-scenarios.ts
@@ -27601,6 +27821,10 @@ msgstr ""
 msgid "Open scheduled work"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Open scripts/plot_bkl1.py."
+msgstr ""
+
 #: src/components/clio/settings-results.tsx
 msgid "Open section"
 msgstr ""
@@ -27655,6 +27879,10 @@ msgstr ""
 msgid "Open the {flow} run: {title}"
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Open the Add menu and choose Marketplace."
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Open the cancelled step"
 msgstr ""
@@ -27673,6 +27901,10 @@ msgstr ""
 
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Open the conversation rail"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Open the Deploy dialog"
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -27715,11 +27947,11 @@ msgstr ""
 msgid "Open the plan file"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Open the plot."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Open the row to see the script and its output."
 msgstr ""
 
@@ -27930,6 +28162,10 @@ msgstr ""
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
+msgstr ""
+
+#: src/components/clio/settings-school.tsx
+msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
@@ -28335,7 +28571,7 @@ msgstr ""
 msgid "page {pageNumber}, x {xRange}, y {yRange}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Page unavailable"
 msgstr ""
 
@@ -28816,11 +29052,11 @@ msgstr ""
 msgid "Pick a height in the same illustrative field, then use Reference this."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Pick a policy."
 msgstr ""
 
@@ -28830,6 +29066,14 @@ msgstr ""
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Pick a try"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Pick an SSH host"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Pick OpenAI or Anthropic in the left column. A practice key is prefilled so nothing leaves this browser."
 msgstr ""
 
 #: src/components/clio/flow-diagram-source.ts
@@ -29061,12 +29305,16 @@ msgstr ""
 msgid "Plot"
 msgstr ""
 
-#: src/lib/onboarding/tour-practice-data.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Plot the vertical displacement at station BKL1."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Plots, tables and reports created during a conversation are grouped under Artifacts."
+msgstr ""
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Plots, tables and reports show up as file cards in the conversation."
 msgstr ""
 
@@ -29243,6 +29491,10 @@ msgstr ""
 msgid "PNG snapshot"
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Point {product} at a remote MCP endpoint to bring its tools into your workspace."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
 msgstr ""
@@ -29271,6 +29523,10 @@ msgstr ""
 msgid "port {port} on this host"
 msgstr ""
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Port and lifecycle options"
+msgstr ""
+
 #: src/components/clio/managed-service-form.tsx
 msgid "Ports and storage use this computer’s defaults. Open Advanced settings to change them."
 msgstr ""
@@ -29291,9 +29547,33 @@ msgstr ""
 msgid "PowerPoint deck"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice agent"
+msgstr ""
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice agent, scripted. Nothing is saved."
+msgstr ""
+
+#: src/components/clio/school/stages/conversation-stage.tsx
+#: src/lib/school/tutorials/basics.ts
 msgid "Practice conversation"
+msgstr ""
+
+#: src/providers/connection-provider.tsx
+msgid "Practice service"
+msgstr ""
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice settings"
+msgstr ""
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Practice settings sections"
+msgstr ""
+
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Practice side panel"
 msgstr ""
 
 #: src/components/clio/memory-presentation.ts
@@ -29424,20 +29704,68 @@ msgstr ""
 msgid "Presentation skill"
 msgstr ""
 
+#: src/components/clio/school/school-overlay.tsx
+msgid "Press {name}."
+msgstr ""
+
 #: src/components/clio/settings-tools-picker.tsx
 msgid "Press / to filter"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/relay.ts
+msgid "Press Add to connect the practice relay server."
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Add, then Done."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Press Continue on the password prompt."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Press Deploy to open the deployment dialog."
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press Enable on the Geo connector card."
+msgstr ""
+
+#: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press Install."
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Open model picker."
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Press Refresh site status on the Compute page."
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press the + button next to Model servers."
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Press the + button on Remote MCP servers."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Press Use on GPU node."
 msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
@@ -30022,8 +30350,12 @@ msgstr ""
 msgid "Providers and models column"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Providers are on the left and their models on the right. Type to search all of them."
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
 msgstr ""
 
 #: src/components/clio/source-s3-fields.tsx
@@ -30459,6 +30791,10 @@ msgstr ""
 msgid "Reach the agent already running there through the SSH route, over a tunnel. The agent port stays closed to the network."
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Reach tools on another machine"
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "Reachable"
 msgstr ""
@@ -30886,6 +31222,10 @@ msgstr ""
 msgid "Ready locally"
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Ready to switch anytime"
+msgstr ""
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "Ready to use"
 msgstr ""
@@ -30937,7 +31277,7 @@ msgstr ""
 #: src/components/clio/reasoning-level-segmented.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-session-defaults.tsx
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/settings-search-rows.ts
 msgid "Reasoning effort"
 msgstr ""
@@ -31084,8 +31424,8 @@ msgid "Recompute this selection from its existing capture."
 msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-services.tsx
@@ -31098,7 +31438,7 @@ msgstr ""
 msgid "Reconnect {label}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Reconnect {title}"
@@ -31304,7 +31644,7 @@ msgid "Reference selected text in your message"
 msgstr ""
 
 #: src/components/clio/data-reference-this-button.tsx
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 #: src/hooks/use-reference-this-selection-action.ts
 #: src/widget-gallery.tsx
 #: src/widget-preview-app.tsx
@@ -31585,7 +31925,7 @@ msgstr ""
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
@@ -31601,7 +31941,7 @@ msgstr ""
 msgid "Reload {name}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Reload all"
 msgstr ""
 
@@ -31635,7 +31975,7 @@ msgstr ""
 msgid "Reload workspace"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
@@ -31729,8 +32069,16 @@ msgstr ""
 msgid "Remote MCP servers couldn’t be listed."
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
+msgstr ""
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote server connected"
 msgstr ""
 
 #: src/components/clio/relay-settings.tsx
@@ -31750,16 +32098,25 @@ msgstr ""
 msgid "Remote service"
 msgstr ""
 
+#: src/components/clio/school/stages/relay-stage.tsx
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/lib/application-destinations.ts
 msgid "Remote tools"
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "Remote tools and Relay Compute"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Remote tools ready"
+msgstr ""
+
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/environment-table.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -31830,11 +32187,11 @@ msgstr ""
 msgid "Remove {name}?"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}?"
 msgstr ""
 
@@ -32120,7 +32477,7 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr ""
 
 #: src/components/clio/connected-source-actions.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
@@ -32278,17 +32635,12 @@ msgstr ""
 msgid "Replanning suggestion"
 msgstr ""
 
-#: src/components/clio/settings-general.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Replay"
 msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
 msgid "Replay assembly"
-msgstr ""
-
-#: src/components/clio/settings-general.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Replay tutorial"
 msgstr ""
 
 #: src/components/clio/settings-models-form.ts
@@ -32638,7 +32990,7 @@ msgstr ""
 msgid "Resize interactive surface"
 msgstr ""
 
-#: src/components/clio/app-shell.tsx
+#: src/components/clio/app-shell-navigation-layout.tsx
 msgid "Resize navigation"
 msgstr ""
 
@@ -33057,7 +33409,7 @@ msgstr ""
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
 #: src/components/clio/delegate-calls.tsx
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-registry-section.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/host-storage-settings.tsx
@@ -33135,7 +33487,7 @@ msgstr ""
 msgid "Retry {label}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Retry {name}"
 msgstr ""
 
@@ -33396,6 +33748,10 @@ msgstr ""
 msgid "Reviewing"
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Reviewing and trusting a third-party marketplace allows its plugins to load."
+msgstr ""
+
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
 msgstr ""
@@ -33542,6 +33898,10 @@ msgstr ""
 msgid "Run {method} {path} on {name}? This can change remote state."
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "Run a live page action"
+msgstr ""
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Run a script in a web page"
 msgstr ""
@@ -33550,6 +33910,10 @@ msgstr ""
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Run actions"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Run agents on remote machines"
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -33619,7 +33983,8 @@ msgid "Run Python"
 msgstr ""
 
 #: src/components/clio/permission-response.tsx
-#: src/lib/onboarding/tour-practice-data.ts
+#: src/lib/school/tutorials/data/basics-data.ts
+#: src/lib/school/tutorials/data/side-panel-data.ts
 msgid "Run script"
 msgstr ""
 
@@ -34003,6 +34368,10 @@ msgstr ""
 msgid "Sample duration (seconds)"
 msgstr ""
 
+#: src/components/clio/school/stages/side-panel-stage.tsx
+msgid "Sample files and artifacts. Nothing is saved."
+msgstr ""
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Sample limits"
 msgstr ""
@@ -34021,6 +34390,10 @@ msgstr ""
 
 #: src/widget-gallery-demos.ts
 msgid "Sample spectra"
+msgstr ""
+
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Sample workspace"
 msgstr ""
 
 #: src/components/clio/settings-response-settings.tsx
@@ -34199,6 +34572,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Save the draft for later"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Save the practice relay"
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
@@ -34661,7 +35038,16 @@ msgstr ""
 msgid "Script: AI reviews"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Scripted. No SSH connections are opened."
+msgstr ""
+
+#: src/components/clio/school/stages/relay-stage.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
+msgid "Scripted. Nothing is saved."
+msgstr ""
+
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Scripted. Nothing is sent or saved."
 msgstr ""
 
@@ -35206,7 +35592,7 @@ msgstr ""
 msgid "See conversation"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "See each step"
 msgstr ""
 
@@ -35337,7 +35723,7 @@ msgstr ""
 msgid "Select content for attention"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Select data"
 msgstr ""
 
@@ -35357,6 +35743,14 @@ msgstr ""
 msgid "Select files"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Select Files in the strip."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Select Lab cluster if not already selected, then press Deploy."
+msgstr ""
+
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Select more transcript passages to combine them. Overlapping captured tokens count once. Heat is a measurement, not evidence of intent or poisoning."
 msgstr ""
@@ -35371,6 +35765,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Select Remote host."
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -35513,7 +35911,7 @@ msgstr ""
 msgid "Send a follow-up to steer this agent while it works."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Send a message"
 msgstr ""
 
@@ -35558,7 +35956,7 @@ msgstr ""
 msgid "Send response"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Send this request too."
 msgstr ""
 
@@ -36005,6 +36403,10 @@ msgstr ""
 msgid "Set up {providerName} to use its models."
 msgstr ""
 
+#: src/lib/school/tutorials/providers.ts
+msgid "Set up a cloud provider"
+msgstr ""
+
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Set up a service"
 msgstr ""
@@ -36076,7 +36478,7 @@ msgstr ""
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/global-search-commands.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/shortcuts/catalog.ts
 #: src/routes/settings-window.tsx
 msgid "Settings"
@@ -36545,6 +36947,10 @@ msgstr ""
 msgid "Show open terminals"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Show or hide anytime"
+msgstr ""
+
 #: src/components/clio/latex-frame-controls.tsx
 msgid "Show outline"
 msgstr ""
@@ -36582,7 +36988,7 @@ msgstr ""
 msgid "Show source"
 msgstr ""
 
-#: src/lib/onboarding/tour-offer.ts
+#: src/lib/school/tutorials/data/offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr ""
 
@@ -36594,8 +37000,8 @@ msgstr ""
 msgid "Show the {flow} run full screen"
 msgstr ""
 
-#: src/lib/onboarding/tour-practice-data.ts
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/data/basics-data.ts
 msgid "Show the 2017 and 2019 Atlantic hurricane tracks."
 msgstr ""
 
@@ -36794,7 +37200,8 @@ msgstr ""
 msgid "Side by side"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
+#: src/lib/school/tutorials/side-panel.ts
 msgid "Side panel"
 msgstr ""
 
@@ -36923,8 +37330,8 @@ msgstr ""
 msgid "Sign in with your own account. Public repositories do not need sign-in."
 msgstr ""
 
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
-#: src/components/clio/extension-library.tsx
 msgid "Sign in…"
 msgstr ""
 
@@ -37162,8 +37569,8 @@ msgctxt "answer to an ask"
 msgid "Skip"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-overlay.tsx
-msgid "Skip tour"
+#: src/components/clio/school/school-overlay.tsx
+msgid "Skip tutorial"
 msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
@@ -37175,6 +37582,7 @@ msgstr ""
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Skipped"
 msgstr ""
 
@@ -37287,6 +37695,10 @@ msgstr ""
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Some records may be missing"
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Some remote servers and plugins provide interactive pages—like Compute—for inspecting queues and running actions."
 msgstr ""
 
 #: src/components/clio/pending-interaction-notices.tsx
@@ -37661,6 +38073,7 @@ msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/settings-school.tsx
 msgid "Start"
 msgstr ""
 
@@ -37688,6 +38101,10 @@ msgstr ""
 
 #: src/components/ai-elements/conversation.tsx
 msgid "Start a conversation to see messages here"
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Start a new deployment from the agents list. Everything in this walkthrough is scripted."
 msgstr ""
 
 #: src/components/clio/remote-agent-conflict.tsx
@@ -37759,12 +38176,21 @@ msgstr ""
 msgid "Start the agent"
 msgstr ""
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Start the deployment"
+msgstr ""
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
 msgstr ""
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
+msgstr ""
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Start tutorials automatically on first visit"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
@@ -38080,7 +38506,7 @@ msgstr ""
 msgid "step {step}"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Step {step} of {count}"
 msgstr ""
 
@@ -38813,6 +39239,14 @@ msgstr ""
 msgid "Switch agent"
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch back to Installed anytime to inspect, update, or turn off plugins and connectors."
+msgstr ""
+
+#: src/components/clio/school/stages/deploy-stage.tsx
+msgid "Switch between this computer and remote hosts running {agent}."
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
 msgstr ""
@@ -38823,6 +39257,10 @@ msgstr ""
 
 #: src/tauri/native-copy.ts
 msgid "Switch Machine…"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch Show to Discover."
 msgstr ""
 
 #: src/components/clio/settings-web-search.tsx
@@ -38864,6 +39302,14 @@ msgstr ""
 
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch to Marketplaces if needed, press Trust on earth-plugins, and confirm."
+msgstr ""
+
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Switch views from the strip"
 msgstr ""
 
 #: src/components/clio/transcript-divider.tsx
@@ -39565,6 +40011,10 @@ msgstr ""
 msgid "The average over all of its tokens, counting the ones the capture did not keep as zero"
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "The basics"
+msgstr ""
+
 #: src/components/clio/tool-operation-paging.ts
 msgid "The beginning of this recorded result was not retained."
 msgstr ""
@@ -40126,7 +40576,7 @@ msgstr ""
 msgid "The latest messages could not be loaded"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The left bar lists your workspaces and conversations. Start a new conversation or search from the top."
 msgstr ""
 
@@ -40219,7 +40669,7 @@ msgstr ""
 msgid "The managed {agent} service is unavailable."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
 msgstr ""
 
@@ -40286,6 +40736,10 @@ msgstr ""
 
 #: src/components/clio/settings-models-form.ts
 msgid "The most tokens one reply may use."
+msgstr ""
+
+#: src/lib/school/tutorials/relay.ts
+msgid "The name and URL are prefilled for practice so nothing leaves this browser."
 msgstr ""
 
 #: src/components/clio/known-service-actions.tsx
@@ -40433,7 +40887,7 @@ msgstr ""
 msgid "The plugin's review could not be loaded, so it can't be checked here."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr ""
 
@@ -40672,7 +41126,7 @@ msgstr ""
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr ""
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "The sample catalog did not load."
 msgstr ""
 
@@ -41069,6 +41523,10 @@ msgstr ""
 
 #: src/hooks/use-more-details.ts
 msgid "The side conversation was not closed"
+msgstr ""
+
+#: src/lib/school/catalog.ts
+msgid "The side panel"
 msgstr ""
 
 #: src/tauri/oauth.ts
@@ -42390,8 +42848,8 @@ msgstr ""
 msgid "This turn"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
-msgid "This two-minute tour uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
+#: src/lib/school/tutorials/basics.ts
+msgid "This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time."
 msgstr ""
 
 #: src/lib/connector-presentation.ts
@@ -43155,7 +43613,7 @@ msgstr ""
 msgid "Trust {name}?"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Trust {name}…"
 msgstr ""
 
@@ -43173,6 +43631,10 @@ msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Trust step failed"
+msgstr ""
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Trust the marketplace"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -43199,7 +43661,7 @@ msgstr ""
 msgid "Trust update"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Trust update…"
 msgstr ""
 
@@ -43265,7 +43727,7 @@ msgstr ""
 msgid "Try again."
 msgstr ""
 
-#: src/components/clio/onboarding/tour-overlay.tsx
+#: src/components/clio/school/school-overlay.tsx
 msgid "Try it:"
 msgstr ""
 
@@ -43674,7 +44136,7 @@ msgstr ""
 msgid "Uninstall"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Uninstall {name}"
 msgstr ""
 
@@ -43924,7 +44386,7 @@ msgstr ""
 msgid "up to date"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -43969,7 +44431,7 @@ msgstr ""
 msgid "Update {label}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update {name}"
 msgstr ""
 
@@ -44015,12 +44477,12 @@ msgstr ""
 msgid "Update held for {name}"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Update held: requires a newer CLIO version"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
 msgid "Update held: requires CLIO {version}"
 msgstr ""
@@ -44062,11 +44524,11 @@ msgstr ""
 msgid "Update rejected: signature mismatch"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update requires a newer CLIO version"
 msgstr ""
 
-#: src/components/clio/extension-library.tsx
+#: src/components/clio/extension-library-list.tsx
 msgid "Update requires CLIO {version}"
 msgstr ""
 
@@ -44243,7 +44705,7 @@ msgstr ""
 msgid "Upload files"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Upload files from this computer or add data from a connected source. To mention a workspace file, type @ in your message."
 msgstr ""
 
@@ -44547,6 +45009,10 @@ msgstr ""
 msgid "Use the Settings default for supervised review"
 msgstr ""
 
+#: src/lib/school/tutorials/side-panel.ts
+msgid "Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation."
+msgstr ""
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Use the SSH agent or OpenSSH configuration"
 msgstr ""
@@ -44813,6 +45279,10 @@ msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Verified and registered"
+msgstr ""
+
+#: src/lib/school/tutorials/providers.ts
+msgid "Verified cloud models and local servers both appear in the conversation model picker whenever you want to switch."
 msgstr ""
 
 #: src/components/clio/work-record-controls.tsx
@@ -45372,6 +45842,10 @@ msgstr ""
 msgid "Waits on"
 msgstr ""
 
+#: src/lib/school/catalog.ts
+msgid "Walk through a conversation: pick a model, send a prompt, inspect tool runs, and explore interactive results."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Warm"
 msgstr ""
@@ -45513,8 +45987,8 @@ msgstr ""
 msgid "Weight normalization"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
-msgid "Welcome to {name}"
+#: src/lib/school/tutorials/basics.ts
+msgid "Welcome to {brandName}"
 msgstr ""
 
 #: src/components/clio/settings-tool-detail.tsx
@@ -46163,7 +46637,7 @@ msgstr ""
 msgid "Workspaces"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Workspaces and conversations"
 msgstr ""
 
@@ -46326,6 +46800,10 @@ msgstr ""
 msgid "You"
 msgstr ""
 
+#: src/lib/school/tutorials/relay.ts
+msgid "You added a remote MCP server by URL and ran an interactive plugin page action—all without touching your real setup."
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "You added this plugin to the conversation."
 msgstr ""
@@ -46358,7 +46836,7 @@ msgstr ""
 msgid "You asked for changes. The agent stays in plan mode and revises the plan."
 msgstr ""
 
-#: src/lib/onboarding/tour-offer.ts
+#: src/lib/school/tutorials/data/offer.ts
 msgid "You asked for hurricane tracks; this shows them on an interactive 3D globe."
 msgstr ""
 
@@ -46380,6 +46858,10 @@ msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
 msgid "You can leave this page; progress continues."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "You can start the bundled local agent or deploy onto a remote machine reached over SSH."
 msgstr ""
 
 #: src/components/clio/resource-states.tsx
@@ -46511,7 +46993,7 @@ msgstr ""
 msgid "Your connected sources"
 msgstr ""
 
-#: src/components/clio/onboarding/tour-practice-stage.tsx
+#: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
 msgstr ""
 
@@ -46549,6 +47031,10 @@ msgstr ""
 
 #: src/components/clio/composer-store-refusal.tsx
 msgid "Your message was not saved."
+msgstr ""
+
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host."
 msgstr ""
 
 #: src/lib/search-source-text.ts
@@ -46671,7 +47157,7 @@ msgstr ""
 msgid "Zoom in. Scroll over the diagram to zoom, drag to pan"
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Zoom or pan the map."
 msgstr ""
 
@@ -46703,7 +47189,7 @@ msgstr ""
 msgid "Zoom unavailable: selected rows have no numeric x and y values."
 msgstr ""
 
-#: src/lib/onboarding/tour-script.ts
+#: src/lib/school/tutorials/basics.ts
 msgid "Zoom, comment and download from the toolbar. More has the rest."
 msgstr ""
 

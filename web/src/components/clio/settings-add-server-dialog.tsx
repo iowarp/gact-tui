@@ -37,7 +37,9 @@ export function SettingsAddServerDialog({
 }) {
   const inPractice = usePracticeLayer();
   const [kind, setKind] = useState(OTHER);
-  const [label, setLabel] = useState(() => (inPractice ? 'GPU node' : ''));
+  const [label, setLabel] = useState(() =>
+    inPractice ? /* i18n-ignore: practice server prefill */ 'GPU node' : '',
+  );
   const [draft, setDraft] = useState(() => (inPractice ? 'http://gpu-node.example:8000/v1' : ''));
   const { save } = useSavedServers();
   const runtime = runtimes.find((preset) => preset.id === kind);
@@ -54,7 +56,7 @@ export function SettingsAddServerDialog({
     onOpenChange(nextOpen);
     if (!nextOpen) {
       setKind(OTHER);
-      setLabel(inPractice ? 'GPU node' : '');
+      setLabel(inPractice ? /* i18n-ignore: practice server prefill */ 'GPU node' : '');
       setDraft(inPractice ? 'http://gpu-node.example:8000/v1' : '');
       save.reset();
     }

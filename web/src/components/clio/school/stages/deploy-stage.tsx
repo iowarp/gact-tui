@@ -24,7 +24,7 @@ interface PracticeAgentRow {
 const INITIAL_AGENTS: readonly PracticeAgentRow[] = [
   {
     id: 'local-default',
-    label: 'This computer',
+    label: /* i18n-ignore: sample local agent row */ 'This computer',
     location: 'Local',
     endpoint: 'http://127.0.0.1:8100',
     source: 'managed',
@@ -57,13 +57,16 @@ export function DeployStage({ onEvent, stageRef }: StageProps) {
   const [deployOpen, setDeployOpen] = useState(false);
 
   const handleReady = async (settings: ConnectionSettings) => {
-    const label = settings.label?.trim() || settings.location || 'Lab cluster';
+    const label =
+      settings.label?.trim() ||
+      settings.location ||
+      /* i18n-ignore: sample SSH host profile name */ 'Lab cluster';
     setAgents((current) => [
       ...current.map((row) => ({ ...row, connected: false })),
       {
         id: `remote-${Date.now()}`,
         label,
-        location: settings.location || 'Lab cluster',
+        location: settings.location || /* i18n-ignore: sample SSH host profile name */ 'Lab cluster',
         endpoint: settings.endpoint,
         source: 'ssh',
         connected: true,
@@ -115,8 +118,9 @@ export function DeployStage({ onEvent, stageRef }: StageProps) {
                     <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium">{agent.label}</div>
-                      <div className="truncate text-xs text-muted-foreground">
-                        {agent.location} · {agent.endpoint}
+                      <div className="flex items-center gap-2 truncate text-xs text-muted-foreground">
+                        <span>{agent.location}</span>
+                        <span className="truncate">{agent.endpoint}</span>
                       </div>
                     </div>
                   </div>

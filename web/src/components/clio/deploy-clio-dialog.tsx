@@ -173,7 +173,7 @@ export function DeployClioDialog({
             />
           </RadioGroup>
 
-          <Field data-invalid={Boolean(nameError) || undefined} {...tourAnchor('deploy-name')}>
+          <Field data-invalid={Boolean(nameError) || undefined}>
             <FieldLabel htmlFor="deploy-clio-name">{t`Name`}</FieldLabel>
             <Input
               aria-invalid={Boolean(nameError)}

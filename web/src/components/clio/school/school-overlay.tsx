@@ -125,7 +125,7 @@ function useAnchorMeasurement(
         warned = true;
         if (import.meta.env.DEV) {
           console.warn(
-            `CLIO School: anchor "${step.anchor}" is not on screen; showing a centred card.`,
+            `School: anchor "${step.anchor}" is not on screen; showing a centred card.`,
           );
         }
       }

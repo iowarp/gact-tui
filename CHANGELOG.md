@@ -6,6 +6,19 @@ UI aren't tracked.
 
 ## Unreleased
 
+### Added
+
+- CLIO School adds interactive walkthroughs in an isolated practice space: The
+  basics, The side panel, Model providers and servers, Extensions and
+  marketplaces, Remote tools and Relay Compute, and (in Desktop) Deploy to a
+  remote machine. Tutorials open automatically once on first visit to each
+  feature and can be replayed or toggled in Settings > CLIO School.
+
+### Changed
+
+- Tutorial replay and auto-start controls moved from Settings > General to
+  Settings > CLIO School.
+
 ## [0.15.1] - 2026-12-08
 
 ### Added

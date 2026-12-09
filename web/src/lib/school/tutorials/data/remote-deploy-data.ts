@@ -12,6 +12,7 @@ import { createPracticeDesktopHost } from '../../practice/practice-desktop-host'
 export const PRACTICE_SSH_PROFILES: readonly SshProfile[] = [
   {
     name: 'lab-cluster',
+    // i18n-ignore: sample SSH host profile name
     label: 'Lab cluster',
     hostname: 'cluster.example.edu',
     user: 'researcher',
@@ -27,6 +28,7 @@ export const PRACTICE_SSH_PROFILES: readonly SshProfile[] = [
 const SESSION_ID = 'practice-deploy-ssh';
 
 function buildTarget(id: string, body: Record<string, unknown>): InfrastructureTarget {
+  // i18n-ignore: sample SSH host profile name
   const label = typeof body.label === 'string' && body.label ? body.label : 'Lab cluster';
   const ssh = (body.ssh ?? {}) as Record<string, unknown>;
   return {
@@ -61,6 +63,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
     session_id: SESSION_ID,
     state: 'reauthentication_required',
     reused: false,
+    // i18n-ignore: scripted SSH transport log
     output: 'OpenSSH connecting to researcher@cluster.example.edu...\n',
     prompt: {
       kind: 'password',
@@ -138,6 +141,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           kind: 'probe',
           phase: 'done',
           exit_code: 0,
+          // i18n-ignore: scripted SSH transport step detail
           detail: 'Linux x86_64 ready',
           started_at_ms: Date.now() - 120,
           ended_at_ms: Date.now(),
@@ -148,7 +152,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           kind: 'install',
           phase: 'running',
           exit_code: null,
-          detail: 'Installing CLIO agent on Lab cluster',
+          // i18n-ignore: scripted SSH transport step detail
+          detail: 'Installing remote agent on Lab cluster',
           started_at_ms: Date.now(),
         });
         return {
@@ -157,8 +162,10 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           target_id: targets[0]?.id ?? 'practice-target-1',
           action: 'install',
           state: 'running',
-          progress: 'Installing CLIO agent on Lab cluster',
-          logs: 'Installing CLIO agent on Lab cluster\n',
+          // i18n-ignore: scripted deployment progress log
+          progress: 'Installing remote agent on Lab cluster',
+          // i18n-ignore: scripted deployment progress log
+          logs: 'Installing remote agent on Lab cluster\n',
         };
       },
     },
@@ -175,7 +182,9 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             target_id: targets[0]?.id ?? 'practice-target-1',
             action: 'install',
             state: 'cancelled',
+            // i18n-ignore: scripted deployment progress log
             progress: 'Deployment cancelled.',
+            // i18n-ignore: scripted deployment progress log
             logs: 'Deployment cancelled.\n',
           };
         }
@@ -186,7 +195,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             kind: 'install',
             phase: 'done',
             exit_code: 0,
-            detail: 'CLIO runtime installed',
+            // i18n-ignore: scripted SSH transport step detail
+            detail: 'Runtime installed',
             ended_at_ms: Date.now(),
           });
           emitStep({
@@ -195,7 +205,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             kind: 'start',
             phase: 'running',
             exit_code: null,
-            detail: 'Starting remote CLIO agent',
+            // i18n-ignore: scripted SSH transport step detail
+            detail: 'Starting remote agent',
             started_at_ms: Date.now(),
           });
           return {
@@ -204,8 +215,10 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             target_id: targets[0]?.id ?? 'practice-target-1',
             action: 'install',
             state: 'running',
-            progress: 'Starting remote CLIO agent',
-            logs: 'Starting remote CLIO agent\n',
+            // i18n-ignore: scripted deployment progress log
+            progress: 'Starting remote agent',
+            // i18n-ignore: scripted deployment progress log
+            logs: 'Starting remote agent\n',
           };
         }
         if (opPollCount >= 2) {
@@ -215,6 +228,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             kind: 'start',
             phase: 'done',
             exit_code: 0,
+            // i18n-ignore: scripted SSH transport step detail
             detail: 'Remote agent listening on port 8100',
             ended_at_ms: Date.now(),
           });
@@ -224,6 +238,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             kind: 'tunnel',
             phase: 'done',
             exit_code: 0,
+            // i18n-ignore: scripted SSH transport step detail
             detail: 'Private tunnel ready',
             started_at_ms: Date.now() - 80,
             ended_at_ms: Date.now(),
@@ -236,8 +251,10 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           target_id: targets[0]?.id ?? 'practice-target-1',
           action: 'install',
           state: opState,
-          progress: 'CLIO agent is running on Lab cluster.',
-          logs: 'CLIO agent is running on Lab cluster.\n',
+          // i18n-ignore: scripted deployment progress log
+          progress: 'Remote agent is running on Lab cluster.',
+          // i18n-ignore: scripted deployment progress log
+          logs: 'Remote agent is running on Lab cluster.\n',
         };
       },
     },
@@ -253,7 +270,9 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           target_id: targets[0]?.id ?? 'practice-target-1',
           action: 'install',
           state: 'cancelled',
+          // i18n-ignore: scripted deployment progress log
           progress: 'Deployment cancelled.',
+          // i18n-ignore: scripted deployment progress log
           logs: 'Deployment cancelled.\n',
         };
       },
@@ -266,6 +285,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
         return {
           facts: {
             target_id: targetId,
+            // i18n-ignore: sample SSH host profile name
             label: 'Lab cluster',
             os: 'linux',
             arch: 'x86_64',
@@ -279,8 +299,10 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             {
               id: 'clio_agent',
               category: 'remote_access',
-              label: 'CLIO Agent',
-              description: 'Remote CLIO agent over SSH tunnel',
+              // i18n-ignore: sample remote service fixture
+              label: 'Remote Agent',
+              // i18n-ignore: sample remote service fixture
+              description: 'Remote agent over SSH tunnel',
               recommended_variant: 'uv',
               variants: [],
               state: 'running',
@@ -315,6 +337,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           session_id: SESSION_ID,
           state: 'connected',
           reused: false,
+          // i18n-ignore: scripted SSH transport log
           output: 'Authenticated to researcher@cluster.example.edu.\n',
         };
         emitState({
