@@ -77,7 +77,6 @@ export function LatexSourcePane({
             aria-pressed={wrap}
             label={wrap ? t`Stop wrapping long lines` : t`Wrap long lines`}
             onClick={toggleWrap}
-            primary
           >
             <WrapTextIcon aria-hidden="true" />
           </ToolbarAction>

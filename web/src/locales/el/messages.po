@@ -24413,6 +24413,10 @@ msgstr "Δεν υπάρχουν συνομιλίες που να ταιριάζ�
 msgid "No matching datasets. Try another name or file format."
 msgstr "Κανένα σύνολο δεδομένων δεν ταιριάζει. Δοκιμάστε άλλο όνομα ή μορφή αρχείου."
 
+#: src/components/clio/latex-list.tsx
+msgid "No matching entry was recorded in the TeX log."
+msgstr "Δεν καταγράφηκε αντίστοιχη καταχώριση στο αρχείο καταγραφής του TeX."
+
 #: src/components/clio/source-files-browser.tsx
 msgid "No matching files."
 msgstr "Δεν υπάρχουν αρχεία που να ταιριάζουν."

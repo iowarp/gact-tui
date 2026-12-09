@@ -7,6 +7,7 @@ import {
   ExternalLinkIcon,
   FileTextIcon,
   LoaderCircleIcon,
+  MessageSquareIcon,
 } from 'lucide-react';
 import {
   Fragment,
@@ -429,13 +430,26 @@ export function FrameTalkTake({
 }) {
   const [fold, setFold] = useState<{
     talk: boolean;
+    comments: { label: string; button: HTMLButtonElement } | null;
+    download: boolean;
     copy: boolean;
     open: boolean;
     modes: FrameModesEntry[];
     tools: FrameToolEntry[];
     letters: string[];
-  }>({ talk: false, copy: false, open: false, modes: [], tools: [], letters: [] });
+  }>({
+    talk: false,
+    comments: null,
+    download: false,
+    copy: false,
+    open: false,
+    modes: [],
+    tools: [],
+    letters: [],
+  });
   const talkRef = useRef<HTMLSpanElement>(null);
+  const commentsRef = useRef<HTMLSpanElement>(null);
+  const downloadRef = useRef<HTMLSpanElement>(null);
   const copyRef = useRef<HTMLSpanElement>(null);
   const openRef = useRef<HTMLSpanElement>(null);
   const menuRef = useRef<HTMLSpanElement>(null);
@@ -461,7 +475,12 @@ export function FrameTalkTake({
     row?.focus();
   }, [drill, moves]);
   const busy = pending || Boolean(open?.busy);
-  const anyFolded = fold.talk || fold.copy || fold.open;
+  const foldedDownloadRows =
+    fold.download && open
+      ? open.rows.filter((row) => row.id === 'download' || isExportRow(row))
+      : [];
+  const anyFolded =
+    fold.talk || Boolean(fold.comments) || foldedDownloadRows.length > 0 || fold.copy || fold.open;
   return (
     <>
       {addToMessage ? (
@@ -476,13 +495,21 @@ export function FrameTalkTake({
           />
         </span>
       ) : null}
-      {comments}
+      {comments ? (
+        <span ref={commentsRef} className="contents group-data-[fold-comments]/frame:hidden">
+          {comments}
+        </span>
+      ) : null}
       {copy ? (
         <span ref={copyRef} className="contents group-data-[fold-copy]/frame:hidden">
           <FrameCopyButton take={copy} />
         </span>
       ) : null}
-      {open ? <FrameDownloadButton take={open} /> : null}
+      {open ? (
+        <span ref={downloadRef} className="contents group-data-[fold-download]/frame:hidden">
+          <FrameDownloadButton take={open} />
+        </span>
+      ) : null}
       {open ? (
         <span ref={openRef} className="contents group-data-[fold-open]/frame:hidden">
           <FrameOpenButton take={open} />
@@ -494,8 +521,18 @@ export function FrameTalkTake({
           if (!next) return;
           const modes = foldedFrameModes(menuRef.current);
           const tools = foldedFrameTools(menuRef.current);
+          const commentsBtn = folded(commentsRef.current)
+            ? commentsRef.current?.querySelector<HTMLButtonElement>('button')
+            : null;
           setFold({
             talk: folded(talkRef.current),
+            comments: commentsBtn
+              ? {
+                  label: commentsBtn.getAttribute('aria-label') || t`Comments`,
+                  button: commentsBtn,
+                }
+              : null,
+            download: folded(downloadRef.current),
             copy: folded(copyRef.current),
             open: folded(openRef.current),
             modes,
@@ -517,8 +554,8 @@ export function FrameTalkTake({
           className={
             menu
               ? 'contents'
-              : // Shown once something has folded into it: the Format icons, else Open.
-                'hidden group-data-[fold-open]/frame:contents [[data-fold-tools]:has([data-slot=frame-format-host]:not(.hidden)_[data-frame-tool])_&]:contents'
+              : // Shown once something has folded into it: Open, Comments, Download, or Format icons.
+                'hidden group-data-[fold-open]/frame:contents group-data-[fold-comments]/frame:contents group-data-[fold-download]/frame:contents [[data-fold-tools]:has([data-slot=frame-format-host]:not(.hidden)_[data-frame-tool])_&]:contents'
           }
         >
           <DropdownMenuTrigger asChild>
@@ -635,6 +672,12 @@ export function FrameTalkTake({
                   />
                 </DropdownMenuItem>
               ) : null}
+              {fold.comments ? (
+                <DropdownMenuItem onSelect={() => fold.comments?.button.click()}>
+                  <MenuRow icon={<MessageSquareIcon />} label={fold.comments.label} />
+                </DropdownMenuItem>
+              ) : null}
+              {foldedDownloadRows.length > 0 ? <TakeMenuRows rows={foldedDownloadRows} /> : null}
               <FoldedTakeRows
                 copy={fold.copy ? copy : undefined}
                 open={fold.open ? open : undefined}

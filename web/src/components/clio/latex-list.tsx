@@ -115,7 +115,6 @@ export function LatexListSections({
               const severity = problem.severity === 'error' ? 'Error' : 'Warning';
               const Icon = problem.severity === 'error' ? CircleAlertIcon : TriangleAlertIcon;
               const go = () => onProblem(problem);
-              const fullLog = problem.log || problem.detail;
               const logOpen = openLogs.has(index);
               return (
                 // oxlint-disable-next-line react/no-array-index-key -- problems repeat their text
@@ -130,7 +129,7 @@ export function LatexListSections({
                     aria-disabled={problem.file ? undefined : true}
                     aria-label={`${severity}: ${problem.title}${where ? `, ${where}` : ''}${problem.snippet ? `, ${problem.snippet}` : ''}`}
                     className={cn(
-                      'flex flex-col gap-0.5 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60',
+                      'flex flex-col gap-1 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60',
                       problem.file ? 'cursor-pointer' : 'cursor-default',
                     )}
                     onClick={problem.file ? go : undefined}
@@ -150,7 +149,18 @@ export function LatexListSections({
                         {problem.title}
                       </span>
                     </div>
-                    <div className="flex min-w-0 items-center gap-1.5 pl-5">
+                    {problem.snippet ? (
+                      <div className="min-w-0 pl-5">
+                        <code
+                          className="inline-block max-w-full whitespace-pre-wrap break-all rounded-xs bg-muted/60 px-1 py-0.5 font-mono text-meta leading-snug text-foreground/85"
+                          data-slot="latex-problem-snippet"
+                          title={problem.snippet}
+                        >
+                          {problem.snippet}
+                        </code>
+                      </div>
+                    ) : null}
+                    <div className="flex min-w-0 items-center justify-between gap-1.5 pl-5">
                       {where ? (
                         <span
                           className="shrink-0 text-meta tabular-nums text-muted-foreground"
@@ -158,47 +168,45 @@ export function LatexListSections({
                         >
                           {where}
                         </span>
-                      ) : null}
-                      {problem.snippet ? (
-                        <code
-                          className="min-w-0 flex-1 truncate rounded-xs bg-muted/60 px-1 font-mono text-meta text-foreground/85"
-                          data-slot="latex-problem-snippet"
-                          title={problem.snippet}
-                        >
-                          {problem.snippet}
-                        </code>
                       ) : (
-                        <span className="flex-1" />
+                        <span />
                       )}
-                      {fullLog ? (
-                        <button
-                          aria-expanded={logOpen}
-                          aria-label={logOpen ? t`Hide full log` : t`Show full log`}
-                          className="inline-flex shrink-0 items-center gap-0.5 rounded-xs px-1 py-0.5 text-meta text-muted-foreground hover:bg-muted hover:text-foreground"
-                          data-slot="latex-problem-log-toggle"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            toggleLog(index);
-                          }}
-                          type="button"
-                        >
-                          {logOpen ? (
-                            <ChevronDownIcon aria-hidden="true" className="size-3" />
-                          ) : (
-                            <ChevronRightIcon aria-hidden="true" className="size-3" />
-                          )}
-                          <span>{t`Log`}</span>
-                        </button>
-                      ) : null}
+                      <button
+                        aria-expanded={logOpen}
+                        aria-label={logOpen ? t`Hide full log` : t`Show full log`}
+                        className="inline-flex shrink-0 items-center gap-0.5 rounded-xs px-1 py-0.5 text-meta text-muted-foreground hover:bg-muted hover:text-foreground"
+                        data-slot="latex-problem-log-toggle"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          toggleLog(index);
+                        }}
+                        type="button"
+                      >
+                        {logOpen ? (
+                          <ChevronDownIcon aria-hidden="true" className="size-3" />
+                        ) : (
+                          <ChevronRightIcon aria-hidden="true" className="size-3" />
+                        )}
+                        <span>{t`Log`}</span>
+                      </button>
                     </div>
                   </div>
-                  {logOpen && fullLog ? (
-                    <pre
-                      className="mx-1.5 mb-1.5 mt-0.5 max-h-40 overflow-auto rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap break-words text-muted-foreground"
-                      data-slot="latex-problem-log"
-                    >
-                      {fullLog}
-                    </pre>
+                  {logOpen ? (
+                    problem.log ? (
+                      <pre
+                        className="mx-1.5 mb-1.5 mt-0.5 max-h-40 overflow-auto rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap break-words text-muted-foreground"
+                        data-slot="latex-problem-log"
+                      >
+                        {problem.log}
+                      </pre>
+                    ) : (
+                      <p
+                        className="mx-1.5 mb-1.5 mt-0.5 rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 text-meta text-muted-foreground"
+                        data-slot="latex-problem-log"
+                      >
+                        {t`No matching entry was recorded in the TeX log.`}
+                      </p>
+                    )
                   ) : null}
                 </div>
               );

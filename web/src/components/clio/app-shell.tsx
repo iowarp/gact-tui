@@ -601,7 +601,7 @@ export function ClioAppShell({
   const sessionSurface = (
     <ConversationRailDockContext.Provider value={railDock}>
       <section
-        className="flex h-full min-w-0 flex-col bg-background"
+        className="isolate flex h-full min-w-0 flex-col bg-background"
         aria-label={t`Conversation workspace`}
         data-keyboard-region=""
         data-slot="conversation-surface"
@@ -813,7 +813,7 @@ export function ClioAppShell({
       {hasWorkbench ? (
         <div
           className={cn(
-            'fixed outline-none',
+            'fixed outline-none [body[data-canvas-maximized]_&]:z-40',
             !desktopWorkbench && 'z-50',
             (!workbenchShown || splitDragging) && 'pointer-events-none',
             !workbenchShown && 'invisible',

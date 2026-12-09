@@ -56,6 +56,8 @@ const FRAME_FOLDS = [
   'open',
   'copy',
   'talk',
+  'comments',
+  'download',
   'tools',
   'facts',
   'rules',
@@ -65,20 +67,20 @@ const FRAME_FOLDS = [
   'name',
   'zoom',
   'modes-menu',
-  'position',
   'icon',
   'readout',
   'where',
+  'position',
 ] as const;
 
 /** How narrow the name may truncate (its full path is the hover name) before a group folds. */
-const FRAME_NAME_MIN = 96;
+const FRAME_NAME_MIN = 56;
 
 /**
  * How narrow the name may truncate, its icon gone, while it keeps a readout beside it
  * (about a dozen characters): the page you are on outranks the name's last letters.
  */
-const FRAME_NAME_BESIDE_READOUT = 80;
+const FRAME_NAME_BESIDE_READOUT = 56;
 const FRAME_ICON_FOLDED = FRAME_FOLDS.indexOf('icon') + 1;
 
 /**
@@ -254,7 +256,7 @@ export const FrameBar = memo(function FrameBar({
             data-frame-fit=""
             data-slot="frame-facts"
             ref={factsRef}
-            className="flex min-w-0 items-center gap-2 overflow-hidden text-caption text-muted-foreground group-data-[fold-position]/frame:hidden [&>:not([data-frame-position])]:group-data-[fold-facts]/frame:hidden"
+            className="flex shrink-0 items-center gap-2 overflow-hidden text-caption text-muted-foreground group-data-[fold-position]/frame:hidden [&>:not([data-frame-position])]:group-data-[fold-facts]/frame:hidden"
           >
             {what}
           </div>
