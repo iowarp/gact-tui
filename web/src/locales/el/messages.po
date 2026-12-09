@@ -36013,6 +36013,10 @@ msgstr "Φάκελος πηγής"
 msgid "Source installed"
 msgstr "Η πηγή εγκαταστάθηκε"
 
+#: src/components/clio/latex-source-pane.tsx
+msgid "Source is unavailable for this file."
+msgstr "Ο πηγαίος κώδικας δεν είναι διαθέσιμος για αυτό το αρχείο."
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Source name"
 msgstr "Όνομα πηγής"

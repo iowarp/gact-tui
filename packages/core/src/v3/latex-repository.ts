@@ -72,6 +72,7 @@ const reportSchema = z.object({
     .nullable(),
   files: z.array(z.string()).default([]),
   texts: z.record(z.string(), z.string()).default({}),
+  omitted_large: z.array(z.string()).default([]),
   page_sizes: z.array(z.array(z.number())).default([]),
 });
 const locateSchema = z.object({
