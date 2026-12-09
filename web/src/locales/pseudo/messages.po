@@ -5942,6 +5942,10 @@ msgstr ""
 msgid "Add subject"
 msgstr ""
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Add this folder to message"
 msgstr ""
@@ -11477,6 +11481,7 @@ msgstr ""
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 msgid "Connect"
 msgstr ""
 
@@ -23556,6 +23561,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Needs a {agent} this app manages"
+msgstr ""
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Needs a connection"
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -43153,10 +43162,6 @@ msgstr ""
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
-msgstr ""
-
-#: src/components/clio/permission-operation-labels.ts
-msgid "Use {tool}"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx

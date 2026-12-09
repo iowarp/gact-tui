@@ -3,7 +3,6 @@ import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { formatDuration } from '@/lib/format';
-import { humanizeToolName } from '@/lib/tool-names';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
@@ -123,7 +122,7 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const title = tool.title?.trim();
   const presented = tool.presentation?.action?.trim();
   const declaredTitle = title && title !== tool.name && !readsAsDescription(title) ? title : undefined;
-  let action = declaredTitle || presented || humanizeToolName(tool.name);
+  let action = declaredTitle || presented || tool.name;
   // A family presenter must not replace a named operation (Restart agent,
   // Observe tasks, Run flow...) with an unrelated bare verb. For matching
   // verbs, a declared subject can supply the object without repeating it.

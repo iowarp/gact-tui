@@ -5950,6 +5950,10 @@ msgstr "Προσθήκη κεντρικού υπολογιστή SSH"
 msgid "Add subject"
 msgstr "Προσθήκη θέματος"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
+msgstr "Προσθέστε τη σύνδεση «{connection}» στις Επεκτάσεις για να χρησιμοποιήσετε τα εργαλεία αυτού του πρόσθετου."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Add this folder to message"
 msgstr "Προσθήκη αυτού του φακέλου στο μήνυμα"
@@ -11485,6 +11489,7 @@ msgstr "Σύγκρουση"
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 msgid "Connect"
 msgstr "Σύνδεση"
 
@@ -23574,6 +23579,10 @@ msgstr "Χρειάζεται {size}· διαθέσιμα μόνο {free}."
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Needs a {agent} this app manages"
 msgstr "Απαιτεί {agent} που διαχειρίζεται αυτή η εφαρμογή"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Needs a connection"
+msgstr "Χρειάζεται σύνδεση"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Needs a newer agent service"
@@ -43172,10 +43181,6 @@ msgstr "Χρήση {label}"
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
 msgstr "Χρήση του {source}"
-
-#: src/components/clio/permission-operation-labels.ts
-msgid "Use {tool}"
-msgstr "Χρήση {tool}"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Use * as a wildcard. Add :port to match one port, like github.com:22 or [::1]:8080; without a port, every port matches."

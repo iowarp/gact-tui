@@ -46,7 +46,6 @@ import { McpServiceIcon, McpServiceList } from './settings-mcp-services';
 import { McpServerToolSettings } from './settings-mcp-tool-settings';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { SchemaSection } from './tool-schema-section';
-import { humanizeToolName } from './tool-presentation';
 import { ph, t } from '@lingui/core/macro';
 
 function workspaceTitle(workspace: Workspace) {
@@ -528,7 +527,7 @@ function inventoryTitle(row: Record<string, unknown>) {
   const name = rowText(row, 'name');
   return (
     rowText(row, 'title') ||
-    (name ? humanizeToolName(name) : '') ||
+    name ||
     rowText(row, 'uri') ||
     rowText(row, 'id') ||
     t`Untitled item`
