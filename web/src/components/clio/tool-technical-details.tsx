@@ -516,7 +516,7 @@ export function ToolTechnicalDetailsDialog({
                       </span>
                       {overlapped ? (
                         <span className="text-muted-foreground">
-                          {t`overlapped approval wait`}
+                          {t`started while you decided`}
                         </span>
                       ) : null}
                       <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">

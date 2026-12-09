@@ -278,6 +278,42 @@ export function ClioToolInvocation({
       }
       return undefined;
     },
+    taskAgent: (handle) => {
+      const tools = Object.values(navigation?.tools ?? {});
+      for (const call of tools) {
+        if (call.id === tool.id) continue;
+        const inp = operationInput(call);
+        const out = asRecord(operationOutput(call));
+        const blocks = call.presentation?.blocks ?? [];
+        const singleMatch =
+          out?.handle === handle ||
+          out?.task_id === handle ||
+          blocks.some((b) => b.detail === handle || b.uri === handle);
+        if (singleMatch && typeof inp.agent === 'string' && inp.agent.trim()) {
+          return inp.agent.trim();
+        }
+        if (!out) continue;
+        const rawList = Array.isArray(out.tasks)
+          ? out.tasks
+          : Array.isArray(out.results)
+            ? out.results
+            : [];
+        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
+        const idx = rawList.findIndex((item) => {
+          const rec = asRecord(item);
+          return rec?.handle === handle || rec?.task_id === handle;
+        });
+        if (idx >= 0) {
+          const matched = asRecord(rawList[idx]);
+          const matchedAgent =
+            (typeof matched?.agent === 'string' && matched.agent.trim()) ||
+            (typeof asRecord(inputTasks[idx])?.agent === 'string' &&
+              String(asRecord(inputTasks[idx])?.agent).trim());
+          if (matchedAgent) return matchedAgent;
+        }
+      }
+      return undefined;
+    },
   });
   if (flow?.handle) {
     operation.expandable = true;

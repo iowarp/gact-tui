@@ -7,6 +7,8 @@ export interface OperationContext {
   resources?: Record<string, { name?: string; filename?: string }>;
   /** The call that started a background task, named as its row reads ("relay_run: lammps"). */
   taskName?: (handle: string) => string | undefined;
+  /** The declared agent id for a spawned background task handle. */
+  taskAgent?: (handle: string) => string | undefined;
 }
 export interface OperationTask {
   key: string;
@@ -214,6 +216,19 @@ export function operationWaitTasks(
       (b) =>
         b.id.startsWith('wait-task-') && (b.label === handle || b.label?.startsWith(`${handle}:`)),
     );
+    const child =
+      context.subagents?.[handle] ??
+      Object.values(context.subagents ?? {}).find(
+        (sub) =>
+          sub.id === handle ||
+          sub.child_session_id === handle ||
+          (typeof row.session_id === 'string' && sub.child_session_id === row.session_id),
+      );
+    const agent =
+      (typeof row.agent === 'string' && row.agent.trim() ? row.agent.trim() : undefined) ??
+      (typeof row.agent_id === 'string' && row.agent_id.trim() ? row.agent_id.trim() : undefined) ??
+      child?.agent_id ??
+      context.taskAgent?.(handle);
     tasks.push({
       key,
       subject: operationSubject(
@@ -222,7 +237,8 @@ export function operationWaitTasks(
         block,
         label ?? (report?.title !== handle ? report?.title : undefined),
       ),
-      model: report?.model,
+      agent,
+      model: report?.model ?? child?.model_choice?.ran.model_id,
       status: typeof row.status === 'string' ? row.status : undefined,
       value: answer,
       error,

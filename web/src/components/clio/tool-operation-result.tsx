@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { ToolInvocation } from '@clio/core/v3';
+import type { AgentEntry, ToolInvocation } from '@clio/core/v3';
+import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ContentMarkdown } from './content-markdown';
@@ -131,27 +132,43 @@ function formatTaskModel(raw: string): string {
   return compactModelName(trimmed, trimmed);
 }
 
-/** The assigned task's subject link, with the agent and model it runs as when known. */
+function resolveAgentDisplayName(
+  raw: string,
+  agents: readonly AgentEntry[] | undefined,
+): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const name = trimmed.split('@', 1)[0]!;
+  const id = name.split('/').at(-1) ?? name;
+  const byId = agents?.filter((row) => row.id === id) ?? [];
+  const declared =
+    agents?.find((row) => row.ref === name) ?? (byId.length === 1 ? byId[0] : undefined);
+  if (declared?.name) return declared.name;
+  return formatAgentRole(trimmed);
+}
+
+/** The assigned task's subject link, with the agent's display name and model when known. */
 function TaskSubjectLine({ task }: { task: OperationTask }) {
-  const agent = task.agent ? formatAgentRole(task.agent) : '';
+  const { data: agents } = useInstalledAgents();
+  const agent = task.agent ? resolveAgentDisplayName(task.agent, agents) : '';
   const model = task.model ? formatTaskModel(task.model) : '';
   const subject = <PresentationLink block={task.subject} />;
   if (agent && model)
     return (
       <Trans>
-        {subject} running as {agent} on {model}
+        {subject}, {agent}, {model}
       </Trans>
     );
   if (agent)
     return (
       <Trans>
-        {subject} running as {agent}
+        {subject}, {agent}
       </Trans>
     );
   if (model)
     return (
       <Trans>
-        {subject} on {model}
+        {subject}, {model}
       </Trans>
     );
   return subject;

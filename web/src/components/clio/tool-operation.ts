@@ -47,16 +47,93 @@ const SINGULAR: Record<string, string> = {
   entries: 'entry',
 };
 
-/** A producer's count recap as row metadata, localized for counts like "1 task" or "1 result collected". */
+const parseIntCount = (raw: string): number => Number(raw.replace(/,/gu, ''));
+
+/** A producer's count or range recap as row metadata, localized with plural-safe catalog messages. */
 function countSummary(summary: string): string {
-  const collected = summary.match(/^(\d+)\s+results?\s+collected$/iu);
-  if (collected) {
-    const count = Number(collected[1]);
-    return plural(count, { one: '# result collected', other: '# results collected' });
+  const lineRangeOf = summary.match(
+    /^Lines?\s+(\d[\d,]*)\s*[–-]\s*(\d[\d,]*)\s+of\s+(\d[\d,]*)$/iu,
+  );
+  if (lineRangeOf) {
+    const start = parseIntCount(lineRangeOf[1]!);
+    const end = parseIntCount(lineRangeOf[2]!);
+    const total = parseIntCount(lineRangeOf[3]!);
+    if (start === end) return tx`Line ${start} of ${total}`;
+    const count = Math.max(1, end - start + 1);
+    return plural(count, {
+      one: `Line ${start}–${end} of ${total}`,
+      other: `Lines ${start}–${end} of ${total}`,
+    });
   }
-  const taskCount = summary.match(/^(\d+)\s+tasks?$/iu);
+  const lineRange = summary.match(/^Lines?\s+(\d[\d,]*)\s*[–-]\s*(\d[\d,]*)$/iu);
+  if (lineRange) {
+    const start = parseIntCount(lineRange[1]!);
+    const end = parseIntCount(lineRange[2]!);
+    if (start === end) return tx`Line ${start}`;
+    const count = Math.max(1, end - start + 1);
+    return plural(count, {
+      one: `Line ${start}–${end}`,
+      other: `Lines ${start}–${end}`,
+    });
+  }
+  const singleLineOf = summary.match(/^Line\s+(\d[\d,]*)\s+of\s+(\d[\d,]*)$/iu);
+  if (singleLineOf) {
+    const start = parseIntCount(singleLineOf[1]!);
+    const total = parseIntCount(singleLineOf[2]!);
+    return tx`Line ${start} of ${total}`;
+  }
+  if (/^Empty file$/iu.test(summary)) return tx`Empty file`;
+  if (/^Empty directory$/iu.test(summary)) return tx`Empty directory`;
+  if (/^Empty$/iu.test(summary)) return tx`Empty`;
+  if (/^No files? match(?:es)?(?:\s+\S.*)?$/iu.test(summary)) return tx`No files match`;
+  const filesMatch = summary.match(/^(\d[\d,]*)\s+files?\s+match(?:es)?(?:\s+\S.*)?$/iu);
+  if (filesMatch) {
+    return plural(parseIntCount(filesMatch[1]!), {
+      one: '# file matches',
+      other: '# files match',
+    });
+  }
+  if (/^No matching lines?$/iu.test(summary)) return tx`No matching lines`;
+  if (/^No matches$/iu.test(summary)) return tx`No matches`;
+  if (/^No results$/iu.test(summary)) return tx`No results`;
+  if (/^No entries$/iu.test(summary)) return tx`No entries`;
+  if (/^No items$/iu.test(summary)) return tx`No items`;
+  if (/^No rows$/iu.test(summary)) return tx`No rows`;
+  if (/^No files$/iu.test(summary)) return tx`No files`;
+  if (/^No lines$/iu.test(summary)) return tx`No lines`;
+  if (/^No hits$/iu.test(summary)) return tx`No hits`;
+  const collected = summary.match(/^(\d[\d,]*)\s+results?\s+collected$/iu);
+  if (collected) {
+    return plural(parseIntCount(collected[1]!), {
+      one: '# result collected',
+      other: '# results collected',
+    });
+  }
+  const matchingLines = summary.match(/^(\d[\d,]*)\s+matching\s+lines?$/iu);
+  if (matchingLines) {
+    return plural(parseIntCount(matchingLines[1]!), {
+      one: '# matching line',
+      other: '# matching lines',
+    });
+  }
+  const taskCount = summary.match(/^(\d[\d,]*)\s+tasks?$/iu);
   if (taskCount) {
-    return plural(Number(taskCount[1]), { one: '# task', other: '# tasks' });
+    return plural(parseIntCount(taskCount[1]!), { one: '# task', other: '# tasks' });
+  }
+  const counted = summary.match(
+    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies))$/iu,
+  );
+  if (counted) {
+    const count = parseIntCount(counted[1]!);
+    const noun = counted[2]!.toLowerCase();
+    if (noun.startsWith('file')) return plural(count, { one: '# file', other: '# files' });
+    if (noun.startsWith('line')) return plural(count, { one: '# line', other: '# lines' });
+    if (noun.startsWith('match')) return plural(count, { one: '# match', other: '# matches' });
+    if (noun.startsWith('result')) return plural(count, { one: '# result', other: '# results' });
+    if (noun.startsWith('hit')) return plural(count, { one: '# hit', other: '# hits' });
+    if (noun.startsWith('item')) return plural(count, { one: '# item', other: '# items' });
+    if (noun.startsWith('row')) return plural(count, { one: '# row', other: '# rows' });
+    if (noun.startsWith('entr')) return plural(count, { one: '# entry', other: '# entries' });
   }
   return (
     summary
@@ -205,6 +282,14 @@ function assignments(
 
 function declaredResults(tool: ToolInvocation, context: OperationContext): OperationTask[] {
   const blocks = tool.presentation?.blocks ?? [];
+  const subagents = context.subagents ?? {};
+  const findChild = (handle: string, sessionId?: string) =>
+    subagents[handle] ??
+    Object.values(subagents).find(
+      (row) =>
+        row.child_session_id === handle ||
+        (sessionId !== undefined && row.child_session_id === sessionId),
+    );
   const fromBlocks = blocks
     .filter(
       (block) =>
@@ -214,6 +299,7 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
     )
     .map((block) => {
       const handle = block.uri || block.label?.split(': ')[0] || block.id;
+      const child = findChild(handle);
       return {
         key: block.id,
         subject: operationSubject(
@@ -222,7 +308,8 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
           block,
           block.title !== handle ? block.title : undefined,
         ),
-        model: block.model,
+        agent: child?.agent_id || context.taskAgent?.(handle),
+        model: block.model || child?.model_choice?.ran.model_id,
         status: block.status,
         blocks: [block],
       };
@@ -234,6 +321,7 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
     const item = asRecord(entry);
     if (!item) return [];
     const handle = text(item.handle) || text(item.task_id) || `wait-outcome-${index}`;
+    const child = findChild(handle, text(item.session_id));
     const resObj = asRecord(item.result);
     const body =
       text(resObj?.answer) ||
@@ -246,10 +334,14 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
     const resultBlocks: ToolPresentationBlock[] = body
       ? [{ id: `wait-outcome-${index}`, type: 'markdown', text: body }]
       : [];
+    const modelObj = asRecord(item.model);
+    const ranModel = asRecord(modelObj?.ran);
     return [
       {
         key: handle,
         subject: operationSubject(handle, context),
+        agent: text(item.agent) || text(item.agent_id) || child?.agent_id || context.taskAgent?.(handle),
+        model: text(ranModel?.model_id) || text(item.model) || child?.model_choice?.ran.model_id,
         status: text(item.status),
         error,
         blocks: resultBlocks.length > 0 ? resultBlocks : undefined,
@@ -437,7 +529,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   if (!definition) {
     if (!operation.subjects.length) operation.subjects = argumentSubjects(input);
     const summary = tool.presentation?.summary?.trim();
-    if (summary && /^(?:\d|No\b|Lines\b|Empty\b)/u.test(summary))
+    if (summary && /^(?:\d|No\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);
     if (!meaningful && output !== undefined && !endedWithoutOutput(tool, output)) {
       operation.kind = 'value';
@@ -647,7 +739,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   // Counts and extents (a read range, an empty file) and refusals are row metadata; other recaps are not.
   if (
     !operation.metadata &&
-    /^(?:\d|No\b|Lines\b|Empty\b|rejected:|unavailable:|denied:)/iu.test(
+    /^(?:\d|No\b|Lines?\b|Empty\b|rejected:|unavailable:|denied:)/iu.test(
       tool.presentation?.summary?.trim() ?? '',
     )
   )

@@ -558,7 +558,7 @@ function ToolDetail({
                     {formatStartupLabel(startup)}
                   </span>
                   {overlapped ? (
-                    <span className="text-muted-foreground">{t`overlapped approval wait`}</span>
+                    <span className="text-muted-foreground">{t`started while you decided`}</span>
                   ) : null}
                   <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
                     {formatTimingSpan(startup.duration_ms)}
