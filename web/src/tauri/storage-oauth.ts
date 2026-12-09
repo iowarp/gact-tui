@@ -8,10 +8,12 @@ export async function signInToStorage(
   sourceId: string,
   provider: string,
   signal: AbortSignal,
+  options?: { external?: boolean },
 ): Promise<void> {
   await receiveBrowserSignIn({
     provider,
     signal,
+    external: options?.external,
     start: (redirectUri) => repository.startSourceSignIn(workspaceId, sourceId, redirectUri),
     complete: async (flow, callback) => {
       await repository.completeSourceSignIn(workspaceId, sourceId, flow.flow_id, callback);

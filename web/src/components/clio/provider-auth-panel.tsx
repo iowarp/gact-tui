@@ -3,6 +3,8 @@ import { CopyIcon, ExternalLinkIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';
 import { t } from '@lingui/core/macro';
 
@@ -60,30 +62,49 @@ export function ProviderAuthPanel({
           >
             <CopyIcon aria-hidden="true" />
           </Button>
-          <Button asChild size="sm" variant="outline">
-            <ExternalLink href={device.verification_url}>
-              <ExternalLinkIcon data-icon="inline-start" />
-              {t`Enter the code`}
-            </ExternalLink>
-          </Button>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild size="sm" variant="outline">
+                  <ExternalLink signIn href={device.verification_url}>
+                    <ExternalLinkIcon data-icon="inline-start" />
+                    {t`Enter the code`}
+                  </ExternalLink>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs text-xs">
+                {signInBrowserTooltip()}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       ) : null}
       {browser ? (
         <div className="flex items-center gap-1.5">
-          <Button asChild size="sm" variant="outline">
-            <ExternalLink
-              href={browser.authorization_url}
-              onClick={() => onLaunchError('')}
-              onOpenError={(error) =>
-                onLaunchError(
-                  error instanceof Error ? error.message : t`Could not open the sign-in page.`,
-                )
-              }
-            >
-              <ExternalLinkIcon data-icon="inline-start" />
-              {t`Open sign-in page`}
-            </ExternalLink>
-          </Button>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild size="sm" variant="outline">
+                  <ExternalLink
+                    signIn
+                    href={browser.authorization_url}
+                    onClick={() => onLaunchError('')}
+                    onOpenError={(error) =>
+                      onLaunchError(
+                        error instanceof Error ? error.message : t`Could not open the sign-in page.`,
+                      )
+                    }
+                  >
+                    <ExternalLinkIcon data-icon="inline-start" />
+                    {t`Open sign-in page`}
+                  </ExternalLink>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs text-xs">
+                {signInBrowserTooltip()}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           {browser.loopback_unavailable_reason ? (
             <InfoTip label={t`Automatic sign-in unavailable`}>
               {t`Automatic sign-in isn't available right now (the local port is busy). Paste the redirect URL below once you finish in the browser.`}

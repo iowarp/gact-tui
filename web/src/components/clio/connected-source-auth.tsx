@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ExternalLink } from '@/components/ui/external-link';
 import { InfoTip } from './info-tip';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -112,14 +112,22 @@ function BrowserStorageAuth({
     onSettled: () => setFlow(undefined),
   });
   const start = useMutation({
-    mutationFn: async (browserPage?: ReturnType<typeof prepareExternalUrl>) => {
+    mutationFn: async ({
+      browserPage,
+      external,
+    }: {
+      browserPage?: PreparedLink;
+      external?: boolean;
+    }) => {
       poll.clearError();
       setFlow(undefined);
       if (inTauri()) {
         active.current?.abort();
         const controller = new AbortController();
         active.current = controller;
-        await signInToStorage(repository, workspaceId, sourceId, provider, controller.signal);
+        await signInToStorage(repository, workspaceId, sourceId, provider, controller.signal, {
+          external,
+        });
         if (!controller.signal.aborted) onComplete();
         return;
       }
@@ -177,12 +185,15 @@ function BrowserStorageAuth({
           {t`Your sign-in is saved on this ${ph({ agent: vocab.agent })} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation.`}
         </InfoTip>
       </div>
-      {/* Outside CLIO on purpose, unlike other links (`openLink`): the sign-in returns to
-          the person's computer (Desktop) or hands back a code the person pastes, and
-          CLIO's Browser is shared with the conversation, which never sees these codes. */}
       <ProviderLoginButton
         disabled={start.isPending}
-        onLogIn={() => start.mutate(inTauri() ? undefined : prepareExternalUrl())}
+        onLogIn={(event) => {
+          const external = event.shiftKey;
+          start.mutate({
+            external,
+            browserPage: inTauri() ? undefined : prepareLink({ external }),
+          });
+        }}
         label={
           start.isPending
             ? t`Waiting for browser sign-in…`
@@ -199,7 +210,7 @@ function BrowserStorageAuth({
         </Button>
       )}
       {flow && (
-        <ExternalLink className="block text-sm underline" href={flow.authorization_url}>
+        <ExternalLink className="block text-sm underline" signIn href={flow.authorization_url}>
           {t`Open sign-in page`}
         </ExternalLink>
       )}

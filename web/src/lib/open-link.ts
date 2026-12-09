@@ -158,8 +158,43 @@ function openBehind(host: LinkBrowserHost, url: string) {
 export interface OpenLinkOptions {
   /** The person asked for a new tab (Shift, Ctrl or Cmd, or the middle button). */
   newTab?: boolean;
+  /** Open explicitly in the person's own system browser (e.g. Shift-click on sign-in). */
+  external?: boolean;
   /** Reports a failed open outside CLIO; defaults to a toast. */
   onOpenError?: (error: unknown) => void;
+}
+
+/** Plain-language hover hint for ordinary links (plain click = CLIO Browser, Shift-click = own browser). */
+export function linkBrowserTooltip(): string {
+  return t`Shift-click to open in your own browser.`;
+}
+
+/** Plain-language hover hint shared by Connect and sign-in controls. */
+export function signInBrowserTooltip(): string {
+  return t`Shift-click to open in your own browser, with your saved passwords.`;
+}
+
+let pendingShiftExternal = false;
+
+/**
+ * Forward a Shift-click through a parameterless action callback (such as A2UI's
+ * `Button` -> `openUrl`) so sign-in buttons open in the person's own browser.
+ */
+export function withShiftExternalLink<T>(external: boolean, run: () => T): T {
+  const previous = pendingShiftExternal;
+  pendingShiftExternal = external;
+  try {
+    return run();
+  } finally {
+    pendingShiftExternal = previous;
+  }
+}
+
+/** Consume the active Shift-click external-browser flag, if any. */
+export function consumeShiftExternalLink(): boolean {
+  const value = pendingShiftExternal;
+  pendingShiftExternal = false;
+  return value;
 }
 
 /**
@@ -171,6 +206,10 @@ export interface OpenLinkOptions {
 export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestination {
   const host = activeLinkBrowserHost();
   const loopback = isA2uiLoopbackLink(url);
+  if (options.external && !loopback) {
+    openExternalUrl(url).catch((error: unknown) => reportOpenError(error, options.onOpenError));
+    return 'outside';
+  }
   if (host && (loopback || isWebLink(url))) {
     if (options.newTab && host.tabs) {
       openBehind(host, url);
@@ -194,7 +233,7 @@ export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestin
     return 'unavailable';
   }
   openExternalUrl(url).catch((error: unknown) => reportOpenError(error, options.onOpenError));
-  if (!host && !options.newTab && isWebLink(url)) noteOpenedOutside();
+  if (!host && !options.newTab && !options.external && isWebLink(url)) noteOpenedOutside();
   return 'outside';
 }
 
@@ -206,12 +245,14 @@ export interface PreparedLink {
 
 /**
  * `openLink` for a page whose address arrives after an await. Call it during
- * the person's click: with no conversation on screen in Web it reserves the
- * tab the page will open in, which a browser only allows during the click.
- * Opening in CLIO's Browser resolves at once; that view shows any failure.
+ * the person's click: with no conversation on screen in Web (or when `external`
+ * is true, such as Shift-clicking a sign-in button) it reserves the tab the
+ * page will open in, which a browser only allows during the click. Opening in
+ * CLIO's Browser resolves at once; that view shows any failure.
  */
-export function prepareLink(): PreparedLink {
-  if (activeLinkBrowserHost()) {
+export function prepareLink(options?: { external?: boolean }): PreparedLink {
+  const forceExternal = Boolean(options?.external);
+  if (!forceExternal && activeLinkBrowserHost()) {
     let settled = false;
     return {
       open: async (url) => {
@@ -228,7 +269,7 @@ export function prepareLink(): PreparedLink {
   return {
     open: async (url) => {
       await page.open(url);
-      if (isWebLink(url)) noteOpenedOutside();
+      if (!forceExternal && isWebLink(url)) noteOpenedOutside();
     },
     cancel: page.cancel,
   };

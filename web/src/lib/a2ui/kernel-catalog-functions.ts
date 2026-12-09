@@ -9,7 +9,7 @@ import type { FunctionImplementation } from '@a2ui/web_core/v0_9';
 import { checkA2uiUrlScheme, isA2uiLoopbackLink } from '@clio/core/v3';
 import { z } from 'zod';
 import type { SelectionState } from '@/components/clio/selection-state';
-import { activeLinkBrowserHost, openLink } from '@/lib/open-link';
+import { activeLinkBrowserHost, consumeShiftExternalLink, openLink } from '@/lib/open-link';
 import { boundedRegexTest } from './bounded-regex';
 import { activeA2uiOpenArtifactRuntime } from './kernel-runtime';
 import { activeA2uiOpenViewRuntime } from './open-view';
@@ -93,7 +93,8 @@ const openUrlFunction = createFunctionImplementation(OpenUrlApi, (args, context)
   // The Browser view the page opens in shows a failure, with Try again, and a
   // dialog that asked for it says so when it returns; a second line in the
   // surface would only repeat the raw error.
-  openLink(args.url, { onOpenError: fail });
+  const external = consumeShiftExternalLink();
+  openLink(args.url, { external, onOpenError: fail });
 });
 
 /**

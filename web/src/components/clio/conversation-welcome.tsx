@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { useConversationWidth } from '@/providers/appearance-provider';
 import { cn } from '@/lib/utils';
 import { conversationColumnClassName } from './use-conversation-column';
-import { useLingui } from '@lingui/react';
+import { useLingui } from '@/i18n/react';
 import { t, ph } from '@lingui/core/macro';
 
 export interface ClioConversationWelcomeProps {

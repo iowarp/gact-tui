@@ -3,7 +3,8 @@ import { useMutation } from '@tanstack/react-query';
 import type { ClioRepository } from '@clio/core/v3';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
-import { type PreparedLink, prepareLink } from '@/lib/open-link';
+import { type PreparedLink, prepareLink, signInBrowserTooltip } from '@/lib/open-link';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useStorageSignInPoll } from './use-storage-sign-in-poll';
 import { vocab } from '@/lib/brand-vocabulary';
 import { t } from '@lingui/core/macro';
@@ -95,7 +96,7 @@ export function NDPDeviceAuth({
           >
             {flow.user_code}
           </output>
-          <ExternalLink href={flow.authorization_url} className="text-sm underline">
+          <ExternalLink signIn href={flow.authorization_url} className="text-sm underline">
             {t`Open NDP sign-in`}
           </ExternalLink>
           <p role="status" className="text-sm text-muted-foreground">
@@ -107,13 +108,22 @@ export function NDPDeviceAuth({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <Button
-            variant="outline"
-            disabled={start.isPending}
-            onClick={() => start.mutate(prepareLink())}
-          >
-            {start.isPending ? t`Opening NDP…` : t`Sign in to NDP`}
-          </Button>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="outline"
+                  disabled={start.isPending}
+                  onClick={(event) => start.mutate(prepareLink({ external: event.shiftKey }))}
+                >
+                  {start.isPending ? t`Opening NDP…` : t`Sign in to NDP`}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs text-xs">
+                {signInBrowserTooltip()}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           <p className="text-xs text-muted-foreground">
             {t`Connect ${agent} using your existing NDP login. Reused across workspaces.`}
           </p>

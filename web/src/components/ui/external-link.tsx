@@ -1,10 +1,15 @@
 import * as React from 'react';
-import { openLink } from '@/lib/open-link';
+import { linkBrowserTooltip, openLink, signInBrowserTooltip } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
 
 export interface ExternalLinkProps
   extends Omit<React.ComponentPropsWithoutRef<'a'>, 'target' | 'rel'> {
   href: string;
+  /**
+   * Sign-in links show hover text mentioning saved passwords when explaining
+   * Shift-click to open in the person's own browser.
+   */
+  signIn?: boolean;
   /**
    * Reports a failed open outside CLIO (the in-app Browser shows its own).
    * Defaults to a toast; pass this to surface the error inline (e.g. next to
@@ -18,11 +23,11 @@ export interface ExternalLinkProps
 
 /**
  * The one link component for a page outside CLIO: it opens through `openLink`,
- * in the conversation's in-app Browser on a plain click and in a new Browser
- * tab (or the person's browser where the view has no tabs) on Shift, Ctrl or
- * Cmd and the middle button. With no conversation on screen the person's
- * browser opens it, with a note. The real `href` stays, so copying the link
- * and the context menu still work.
+ * in the conversation's in-app Browser on a plain click, in the person's own
+ * browser on Shift-click, and in a new Browser tab (or the person's browser
+ * where the view has no tabs) on Ctrl/Cmd-click and the middle button. With no
+ * conversation on screen the person's browser opens it, with a note. The real
+ * `href` stays, so copying the link and the context menu still work.
  *
  * It always calls `preventDefault`: the desktop shell's opener plugin injects
  * a click listener that intercepts `target="_blank"` (and ctrl/shift-click)
@@ -31,15 +36,19 @@ export interface ExternalLinkProps
  */
 export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProps>(
   function ExternalLink(
-    { children, className, href, onAuxClick, onClick, onOpenError, ...props },
+    { children, className, href, onAuxClick, onClick, onOpenError, signIn, title, ...props },
     ref,
   ) {
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
       onClick?.(event);
       if (event.defaultPrevented) return;
       event.preventDefault();
+      if (event.shiftKey) {
+        openLink(href, { external: true, onOpenError });
+        return;
+      }
       openLink(href, {
-        newTab: event.shiftKey || event.ctrlKey || event.metaKey,
+        newTab: event.ctrlKey || event.metaKey,
         onOpenError,
       });
     };
@@ -50,6 +59,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
       event.preventDefault();
       openLink(href, { newTab: true, onOpenError });
     };
+    const hoverTitle = title ?? (signIn ? signInBrowserTooltip() : linkBrowserTooltip());
 
     return (
       <a
@@ -61,6 +71,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
         ref={ref}
         rel="noreferrer"
         target="_blank"
+        title={hoverTitle}
       >
         {children}
       </a>
