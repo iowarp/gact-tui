@@ -59,6 +59,7 @@ export const toolSettingsSchema = z.object({
   covering_modes: z.array(z.string()).default([]),
   tools: z.array(toolSettingSchema),
   servers_not_loaded: z.array(z.string()).default([]),
+  server_errors: z.record(z.string(), z.string()).default({}),
 });
 export type ToolSettings = z.infer<typeof toolSettingsSchema>;
 

@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronRightIcon, SearchIcon } from 'lucide-react';
+import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -450,29 +450,5 @@ export function ToolFilterField({
         <KeyCap>/</KeyCap>
       </span>
     </label>
-  );
-}
-
-/** What the D on a value means. */
-export function DefaultLegend() {
-  return (
-    <span
-      className="inline-flex shrink-0 items-center gap-[7px] text-xs whitespace-nowrap text-muted-foreground"
-      title={t`D marks a default value. Choose a value to override it.`}
-    >
-      <ValueMark className="text-faint" icon={HelpIcon} isDefault />
-      {t`Default`}
-    </span>
-  );
-}
-
-export function ToolTableFooter() {
-  return (
-    <p className="flex h-9 min-w-0 items-center gap-2.5 text-xs whitespace-nowrap text-muted-foreground">
-      <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="truncate">
-        {t`Choices save at once. A ✓ shows for 2 s, an error stays on the row.`}
-      </span>
-    </p>
   );
 }

@@ -478,6 +478,13 @@ export function copyReference(reference: string) {
  * What a skill or command file says it does: its front matter `description:`,
  * else its first line of prose after the headings.
  */
+function plainOneLine(raw: string): string {
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  if (!cleaned) return '';
+  const sentence = cleaned.match(/^.+?[.!?](?=\s|$)/u)?.[0] ?? cleaned;
+  return sentence.length > 140 ? `${sentence.slice(0, 139).trimEnd()}…` : sentence;
+}
+
 export function markdownSummary(text: string | undefined): string {
   if (!text) return '';
   const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u);
@@ -492,15 +499,15 @@ export function markdownSummary(text: string | undefined): string {
       .map((row) => row.trim())
       .filter(Boolean)
       .join(' ');
-    if (folded) return folded;
-  } else if (line) return line.replace(/^(['"])(.*)\1$/u, '$2');
+    if (folded) return plainOneLine(folded);
+  } else if (line) return plainOneLine(line.replace(/^(['"])(.*)\1$/u, '$2'));
   const body = front ? text.slice(front[0].length) : text;
-  return (
+  const first =
     body
       .split(/\r?\n/u)
       .map((row) => row.trim())
-      .find((row) => row && !row.startsWith('#') && !row.startsWith('```')) ?? ''
-  );
+      .find((row) => row && !row.startsWith('#') && !row.startsWith('```')) ?? '';
+  return plainOneLine(first);
 }
 
 export function copyAddress(address: string) {

@@ -137,6 +137,18 @@ msgstr "{0, plural, one {{agent} usa {names}, que no está activado. ¿Activarlo
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {{agent} usa {names}, que aún no está listo. ¿Prepararlo?} other {{agent} usa {names}, que aún no están listos. ¿Prepararlos?}}"
 
+#. placeholder {0}: countsByOrigin.clio
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+
+#. placeholder {0}: builtInPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
+msgstr "{0, plural, one {Mercado de {brandName} (#)} other {Mercado de {brandName} (#)}}"
+
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -878,6 +890,13 @@ msgstr "{0, plural, one {Introduce como máximo # carácter.} other {Introduce c
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {Excluir # perfil elegido} other {Excluir # perfiles elegidos}}"
 
+#. placeholder {0}: countsByOrigin.external
+#. placeholder {0}: externalPlugins.length
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (#)} other {External (#)}}"
+msgstr "{0, plural, one {Externos (#)} other {Externos (#)}}"
+
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
 msgid "{0, plural, one {Found # new model after updating the client.} other {Found # new models after updating the client.}}"
@@ -978,6 +997,11 @@ msgstr "{0, plural, one {En ejecución, con # modelo.} other {En ejecución, con
 msgid "{0, plural, one {Same scale as the linked view} other {Same scale as # linked views}}"
 msgstr "{0, plural, one {Misma escala que la vista vinculada} other {Misma escala que # vistas vinculadas}}"
 
+#. placeholder {0}: sharedPackages.length
+#: src/components/clio/agent-packages.tsx
+msgid "{0, plural, one {Shared packages (#)} other {Shared packages (#)}}"
+msgstr "{0, plural, one {Paquetes compartidos (#)} other {Paquetes compartidos (#)}}"
+
 #. placeholder {0}: Math.min(RESOURCE_PAGE_SIZE, remaining)
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
@@ -1062,6 +1086,11 @@ msgstr "{0, plural, one {escribe en # carpeta} other {escribe en # carpetas}}"
 #: src/components/clio/tool-operation-data.ts
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {La tarea falló} error {Error en la tarea} denied {Tarea denegada} cancelled {Tarea cancelada} other {Tarea interrumpida}}"
+
+#. placeholder {0}: agent.name || agent.id
+#: src/components/clio/settings-agents.tsx
+msgid "{0} is now the default agent."
+msgstr "{0} es ahora el agente predeterminado."
 
 #. placeholder {0}: hidden.length
 #. placeholder {1}: hidden.map((item) => item.title).join(', ')
@@ -1881,10 +1910,6 @@ msgstr "{count, plural, one {# en espera} other {# en espera}}"
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {Añadir # marca al mensaje} other {Añadir # marcas al mensaje}}"
 
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr "{count, plural, one {Integrado (#)} other {Integrados (#)}}"
-
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {# ejecución completada, la última {last}} other {# ejecuciones completadas, la última {last}}}"
@@ -1892,10 +1917,6 @@ msgstr "{count, plural, one {# ejecución completada, la última {last}} other {
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
 msgstr "{count, plural, one {# ejecución completada} other {# ejecuciones completadas}}"
-
-#: src/components/clio/extension-library.tsx
-msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
-msgstr "{count, plural, one {Incluido con {product} (#)} other {Incluidos con {product} (#)}}"
 
 #: src/lib/local-servers.ts
 msgid "{count, plural, one {It is running, with # model.} other {It is running, with # models.}}"
@@ -5080,8 +5101,8 @@ msgid "a tool result"
 msgstr "un resultado de herramienta"
 
 #: src/components/clio/plugin-tool-settings.tsx
-msgid "A tool's read-only flag and its own I/O default are known once a conversation has used it. Until then it is listed as a write tool."
-msgstr "La marca de solo lectura de una herramienta y su E/S predeterminada se conocen cuando una conversación la ha usado. Hasta entonces figura como herramienta de escritura."
+msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
+msgstr "El indicador de solo lectura y los llamadores predeterminados de una herramienta se conocen cuando una conversación la ha usado. Hasta entonces figura como herramienta de escritura."
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -8708,9 +8729,34 @@ msgstr "Llamada {number}"
 msgid "Call arguments"
 msgstr "Argumentos de la llamada"
 
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/settings-tools-header.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Called by"
 msgstr "Llamado por"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by for {group}"
+msgstr "Llamado por para {group}"
+
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by for {name}"
+msgstr "Llamado por para {name}"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {callersLabel}"
+msgstr "Llamado por: {callersLabel}"
+
+#: src/components/clio/settings-tools-group-row.tsx
+msgid "Called by: {group}"
+msgstr "Llamado por: {group}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Called by: {name}"
+msgstr "Llamado por: {name}"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Called in"
@@ -9829,10 +9875,6 @@ msgstr "Opciones de {group}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Choices for {name}"
 msgstr "Opciones de {name}"
-
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Choices save at once. A ✓ shows for 2 s, an error stays on the row."
-msgstr "Las opciones se guardan al instante. Un ✓ se muestra durante 2 s; un error permanece en la fila."
 
 #: src/components/clio/settings-tools-picker.tsx
 msgctxt "menu key hint"
@@ -13110,6 +13152,10 @@ msgstr "No se pudo importar {name}"
 msgid "Couldn't list this folder"
 msgstr "No se pudo listar esta carpeta"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t load"
+msgstr "No se pudo cargar"
+
 #: src/components/clio/settings-permissions.tsx
 msgid "Couldn’t load the access rules."
 msgstr "No se pudieron cargar las reglas de acceso."
@@ -13168,9 +13214,17 @@ msgstr "No se pudo reintentar la ejecución"
 msgid "Couldn't send your answer"
 msgstr "No se pudo enviar tu respuesta"
 
+#: src/components/clio/settings-agents.tsx
+msgid "Couldn’t set default agent."
+msgstr "No se pudo establecer el agente predeterminado."
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "Couldn’t sign out. Try again."
 msgstr "No se pudo cerrar sesión. Vuelve a intentarlo."
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Couldn’t start"
+msgstr "No se pudo iniciar"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
@@ -13477,7 +13531,6 @@ msgid "Cut short"
 msgstr "Recortado"
 
 #: src/components/clio/a2ui-choice-table.tsx
-#: src/components/clio/settings-tools-picker.tsx
 msgid "D marks a default value. Choose a value to override it."
 msgstr "D marca un valor predeterminado. Elige un valor para sustituirlo."
 
@@ -13693,6 +13746,7 @@ msgstr "Host decodificado"
 msgid "Deep research"
 msgstr "Investigación profunda"
 
+#: src/components/clio/agent-library-row.tsx
 #: src/components/clio/associated-application-items.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/new-conversation-chips.tsx
@@ -16255,6 +16309,10 @@ msgstr "No se pudieron cargar las extensiones."
 msgid "External"
 msgstr "Externo"
 
+#: src/components/clio/extension-library.tsx
+msgid "External plugins"
+msgstr "Complementos externos"
+
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Extra high"
@@ -18556,34 +18614,6 @@ msgstr "Trayectorias de huracanes"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "Hipótesis"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-group-row.tsx
-#: src/components/clio/settings-tools-header.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O"
-msgstr "E/S"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O for {group}"
-msgstr "E/S de {group}"
-
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O for {name}"
-msgstr "E/S de {name}"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {callersLabel}"
-msgstr "E/S: {callersLabel}"
-
-#: src/components/clio/settings-tools-group-row.tsx
-msgid "I/O: {group}"
-msgstr "E/S: {group}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "I/O: {name}"
-msgstr "E/S: {name}"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -21666,7 +21696,6 @@ msgstr "Cargando…"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Loads on first use"
 msgstr "Se carga al primer uso"
 
@@ -24096,6 +24125,14 @@ msgstr "Ninguna extensión coincide con “{term}”."
 msgid "No extensions yet."
 msgstr "Todavía no hay extensiones."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No external MCP servers or plugins added yet."
+msgstr "Aún no hay servidores MCP ni complementos externos añadidos."
+
+#: src/components/clio/extension-library.tsx
+msgid "No external plugins installed yet. Add a marketplace to install your own."
+msgstr "Aún no hay complementos externos instalados. Añade un mercado para instalar los tuyos."
+
 #: src/components/clio/memory-fact-changes.tsx
 msgid "No fact changes."
 msgstr "No hay cambios en los datos."
@@ -24862,6 +24899,14 @@ msgstr "Ninguna herramienta coincide con “{filter}”."
 msgid "No tools match “{query}”."
 msgstr "Ninguna herramienta coincide con “{query}”."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned from {servers}."
+msgstr "{servers} no devolvió ninguna herramienta."
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "No tools returned yet."
+msgstr "Aún no se devolvieron herramientas."
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "No se informó de ninguna herramienta."
@@ -25086,8 +25131,8 @@ msgid "Not available on this agent"
 msgstr "No disponible en este agente"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Not available: its I/O leaves this caller out"
-msgstr "No disponible: su E/S deja fuera a este llamador"
+msgid "Not available: this caller is not allowed for this tool"
+msgstr "No disponible: este llamador no está permitido para esta herramienta"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"
@@ -25194,10 +25239,6 @@ msgstr "No instalado"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "Sin vincular"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Not loaded"
-msgstr "No cargado"
 
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
@@ -27235,6 +27276,7 @@ msgid "Paper outline"
 msgstr "Esquema del artículo"
 
 #: src/components/clio/latex-frame-controls.tsx
+#: src/components/clio/latex-workspace.tsx
 msgid "Paper views"
 msgstr "Vistas del artículo"
 
@@ -27568,16 +27610,16 @@ msgid "Permission"
 msgstr "Permiso"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {group}"
-msgstr "Permiso y E/S: {group}"
+msgid "Permission and callers: {group}"
+msgstr "Permiso y llamadores: {group}"
 
 #: src/components/clio/settings-tools-tool-row.tsx
-msgid "Permission and I/O: {name}"
-msgstr "Permiso y E/S: {name}"
+msgid "Permission and callers: {name}"
+msgstr "Permiso y llamadores: {name}"
 
 #: src/components/clio/settings-tools-group-row.tsx
-msgid "Permission and I/O: {permissionLabel}"
-msgstr "Permiso y E/S: {permissionLabel}"
+msgid "Permission and callers: {permissionLabel}"
+msgstr "Permiso y llamadores: {permissionLabel}"
 
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission for {group}"
@@ -27964,10 +28006,6 @@ msgid "Plugin source"
 msgstr "Código fuente del complemento"
 
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "Plugin tools"
-msgstr "Herramientas de complementos"
-
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "Plugin tools couldn’t be loaded."
 msgstr "No se pudieron cargar las herramientas de complementos."
 
@@ -27985,10 +28023,6 @@ msgstr "complementos"
 #: src/lib/extension-library-entries.ts
 msgid "Plugins"
 msgstr "Complementos"
-
-#: src/components/clio/offer-list-dialog.tsx
-msgid "Plugins {agent} can offer"
-msgstr "Plugins que puede ofrecer {agent}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "Plugins and connectors"
@@ -28018,10 +28052,6 @@ msgstr "Plugins en"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
 msgstr "Complementos de este paquete"
-
-#: src/components/clio/extension-library.tsx
-msgid "Plugins included with {product}"
-msgstr "Complementos incluidos con {product}"
 
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Plugins that leave too"
@@ -34566,6 +34596,10 @@ msgstr "Las sesiones y las herramientas se ejecutan aquí."
 msgid "Sessions could not be loaded"
 msgstr "No se pudieron cargar las sesiones"
 
+#: src/components/clio/agent-library-row.tsx
+msgid "Set as default"
+msgstr "Usar como predeterminado"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Lo define la configuración del espacio de trabajo del servicio conectado."
@@ -34660,6 +34694,10 @@ msgstr "Configurando la ejecución protegida…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "Configurando la sesión"
+
+#: src/components/clio/agent-library-row.tsx
+msgid "Setting…"
+msgstr "Guardando…"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
@@ -34777,6 +34815,10 @@ msgstr "Caché compartida"
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
 msgstr "Caché compartida, gestionada fuera de {agent}"
+
+#: src/components/clio/agent-packages.tsx
+msgid "Shared packages"
+msgstr "Paquetes compartidos"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Shared workspace files"
@@ -36563,10 +36605,6 @@ msgstr "Estado no disponible"
 msgid "Status unknown"
 msgstr "Estado desconocido"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Stays at the top while the list scrolls"
-msgstr "Permanece arriba mientras la lista se desplaza"
-
 #: src/components/clio/settings-profile.tsx
 msgid "Stays local. Saved only on this computer."
 msgstr "Se queda en local. Solo se guarda en este equipo."
@@ -36768,6 +36806,7 @@ msgid "Stop waiting"
 msgstr "Dejar de esperar"
 
 #: src/components/clio/ask-code.tsx
+#: src/components/clio/file-source-view.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "No ajustar líneas largas"
@@ -37206,6 +37245,7 @@ msgstr "Sugerido a partir de {first}, {second} y {more} más"
 msgid "Suggested from your conversations"
 msgstr "Sugerido a partir de tus conversaciones"
 
+#: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/offer-list-row.tsx
 msgid "Suggested plugins"
 msgstr "Complementos sugeridos"
@@ -40077,8 +40117,8 @@ msgid "This agent doesn’t offer {parts} or {last}."
 msgstr "Este agente no ofrece {parts} ni {last}."
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
-msgid "This agent doesn’t report permission and I/O for this server’s tools."
-msgstr "Este agente no informa de los permisos ni de la E/S de las herramientas de este servidor."
+msgid "This agent doesn’t report permission and caller settings for this server’s tools."
+msgstr "Este agente no informa los ajustes de permisos y llamadores de las herramientas de este servidor."
 
 #: src/components/clio/agent-tab-drill-in.tsx
 msgid "This agent has no {items}."
@@ -41359,9 +41399,8 @@ msgid "Tools and MCP servers"
 msgstr "Herramientas y servidores MCP"
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools appear once a conversation connects its server"
-msgstr "Las herramientas aparecen cuando una conversación conecta su servidor"
+msgid "Tools appear once a conversation connects their server."
+msgstr "Las herramientas aparecen cuando una conversación conecta su servidor."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
@@ -41382,10 +41421,6 @@ msgstr "Herramientas de {plugin}"
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Tools of {servers} appear here once a conversation has connected the server."
 msgstr "Las herramientas de {servers} aparecen aquí cuando una conversación ha conectado el servidor."
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Tools of {servers} appear once a conversation connects the server."
-msgstr "Las herramientas de {servers} aparecen cuando una conversación conecta el servidor."
 
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tools.tsx
@@ -41922,6 +41957,7 @@ msgstr "no disponible"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -44851,10 +44887,6 @@ msgstr "Tu clave, plan de pago"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Your machines"
 msgstr "Tus máquinas"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "Your MCP server"
-msgstr "Tu servidor MCP"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "your message"

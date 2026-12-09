@@ -189,7 +189,7 @@ export const GroupRow = memo(function GroupRow({
                   icon={permissionIcon}
                   isDefault={false}
                   label={permissionLabel}
-                  title={t`Permission and I/O: ${permissionLabel}`}
+                  title={t`Permission and callers: ${permissionLabel}`}
                 />
               ) : summary ? (
                 <>
@@ -207,7 +207,7 @@ export const GroupRow = memo(function GroupRow({
                     icon={callersIcon}
                     isDefault={false}
                     label={callersLabel}
-                    title={t`I/O: ${callersLabel}`}
+                    title={t`Called by: ${callersLabel}`}
                   />
                 </>
               ) : null}
@@ -251,10 +251,10 @@ export const GroupRow = memo(function GroupRow({
             disabled={busy}
             icon={callersIcon}
             label={callersLabel}
-            name={t`I/O: ${ph({ group: section.bulkLabel })}`}
+            name={t`Called by: ${ph({ group: section.bulkLabel })}`}
             onChoose={chooseCallers}
             options={[PER_TOOL, ...callersOptions()]}
-            search={t`I/O for ${ph({ group: section.bulkPhrase })}`}
+            search={t`Called by for ${ph({ group: section.bulkPhrase })}`}
             selected={callers === 'mixed' ? undefined : callers}
             title={bulkTitle(callers, callersLabel)}
           />
@@ -293,13 +293,13 @@ export const GroupRow = memo(function GroupRow({
                 onChoose: (value) => choosePermission(value as ToolPermission | 'default'),
               },
               {
-                heading: t`I/O`,
+                heading: t`Called by`,
                 options: [PER_TOOL, ...callersOptions()],
                 selected: callers === 'mixed' ? undefined : callers,
                 onChoose: (value) => chooseCallers(value as ToolCallers | 'default'),
               },
             ]}
-            name={t`Permission and I/O: ${ph({ group: section.bulkLabel })}`}
+            name={t`Permission and callers: ${ph({ group: section.bulkLabel })}`}
             search={t`Choices for ${ph({ group: section.bulkPhrase })}`}
           />
         </>

@@ -2,6 +2,7 @@ import type { AgentEntry } from '@clio/core/v3';
 import { BotIcon, CopyIcon, EyeIcon, FileIcon } from 'lucide-react';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ import { IconButton } from './primitives/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';
+import { Tag } from './primitives/tag';
 import { plural, t } from '@lingui/core/macro';
 
 /**
@@ -189,17 +191,51 @@ function useAgentDraft(agent: AgentEntry) {
 /** An agent's resolved plugins, prompt and provenance, beside the list (detail pane). */
 export function AgentPreviewPane({
   agent,
+  isDefault = false,
   naming = false,
   onClose,
+  onSetDefault,
+  settingDefault = false,
 }: {
   agent: AgentEntry;
+  isDefault?: boolean;
   /** Opened by New agent: the save dialog starts open to name the variation. */
   naming?: boolean;
   onClose: () => void;
+  onSetDefault?: () => void;
+  settingDefault?: boolean;
 }) {
   const [draft, setDraft] = useAgentDraft(agent);
   return (
-    <DetailPane icon={<BotIcon />} onClose={onClose} title={agent.name || agent.id}>
+    <DetailPane
+      actions={
+        isDefault ? (
+          <Tag
+            className="h-[22px] rounded-[7px] bg-hover px-2 text-xs font-normal text-foreground"
+            tone="chip"
+            width="auto"
+          >
+            {t`Default`}
+          </Tag>
+        ) : onSetDefault ? (
+          <Button
+            disabled={settingDefault}
+            onClick={onSetDefault}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            {settingDefault ? t`Setting…` : t`Set as default`}
+          </Button>
+        ) : undefined
+      }
+      icon={<BotIcon />}
+      onClose={onClose}
+      title={agent.name || agent.id}
+    >
+      {agent.description ? (
+        <p className="mb-3 text-ui leading-5 text-muted-foreground">{agent.description}</p>
+      ) : null}
       <DraftAgentCompositionView
         draft={draft}
         embedded

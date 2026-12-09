@@ -1,4 +1,3 @@
-import { LockIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
@@ -65,14 +64,7 @@ export function HeaderRow({ mode }: { mode: string }) {
       )}
       data-slot="tools-table-header"
     >
-      <span
-        aria-label={t`Stays at the top while the list scrolls`}
-        className="grid place-items-center text-faint"
-        role="img"
-        title={t`Stays at the top while the list scrolls`}
-      >
-        <LockIcon className="size-3" />
-      </span>
+      <span aria-hidden="true" />
       <ColumnTitle help={COLUMN_HELP.tool} title={t`Tool`} />
       <span className={MODE_CELL}>
         <ColumnTitle
@@ -84,7 +76,7 @@ export function HeaderRow({ mode }: { mode: string }) {
         <ColumnTitle help={COLUMN_HELP.script} title={t`In scripts`} />
       </span>
       <ColumnTitle help={COLUMN_HELP.permission} title={t`Permission`} />
-      <ColumnTitle help={<IoHelp />} title={t`I/O`} />
+      <ColumnTitle help={<IoHelp />} title={t`Called by`} />
       <span />
     </div>
   );
