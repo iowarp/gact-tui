@@ -928,8 +928,8 @@ msgstr "{0, plural, one {ここで圧縮、#件のメッセージを要約} othe
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
-msgstr "{0, plural, one {接続済み、#個のツールが利用可能} other {接続済み、#個のツールが利用可能}}"
+msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
+msgstr "{0, plural, other {接続済み · # 個のツールが利用可能}}"
 
 #. placeholder {0}: names.length
 #: src/components/clio/script-run-body.tsx
@@ -1630,6 +1630,10 @@ msgstr "{author}、まだ信頼されていません"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "{axis} at {position}"
 msgstr "{axis} = {position}"
+
+#: src/components/clio/a2ui-compare.tsx
+msgid "{beforeLabel} vs {afterLabel}"
+msgstr "{beforeLabel} と {afterLabel}"
 
 #: src/components/clio/composer-queue.tsx
 msgid "{below} more"
@@ -3862,6 +3866,10 @@ msgstr "{root}：空き{free}、書き込み不可"
 msgid "{root}: {free} free, writable"
 msgstr "{root}：空き{free}、書き込み可能"
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
+msgstr "{beforeLabel} {rounded}%、{afterLabel} {afterRounded}%"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "{rule} for {path}"
 msgstr "{path}に対して{rule}"
@@ -4443,6 +4451,10 @@ msgstr "{title}のツール"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{title}, last lines"
 msgstr "{title}、最後の行"
+
+#: src/components/clio/a2ui-compare.tsx
+msgid "{title}: {beforeLabel} vs {afterLabel}"
+msgstr "{title}: {beforeLabel} と {afterLabel}"
 
 #: src/components/clio/a2ui-picker.tsx
 msgid "{title}: all"
@@ -5561,6 +5573,11 @@ msgstr "承認された提案"
 msgid "Access"
 msgstr "アクセス"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/widget-gallery-demos.ts
+msgid "Access and read files and folders from Google Drive"
+msgstr "Google Drive のファイルやフォルダーにアクセスして読み取る"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Access key"
 msgstr "アクセスキー"
@@ -5568,6 +5585,10 @@ msgstr "アクセスキー"
 #: src/components/clio/source-s3-fields.tsx
 msgid "Access key ID"
 msgstr "アクセスキーID"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Access repositories, files, and pull requests on GitHub"
+msgstr "GitHub のリポジトリ、ファイル、プルリクエストにアクセスする"
 
 #: src/components/clio/settings-permissions.tsx
 msgid "Access rules"
@@ -6305,6 +6326,11 @@ msgstr "この下書きへのアドバイス"
 msgctxt "date filter"
 msgid "after"
 msgstr "より後"
+
+#: src/components/clio/a2ui-compare.tsx
+#: src/widget-gallery-demos.ts
+msgid "After"
+msgstr "変更後"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "After a run of searches and reads, remind the agent that Explore can take over the search. It is a suggestion; the agent decides."
@@ -8084,6 +8110,10 @@ msgstr "認証: {0}"
 msgid "Authored by {agent}"
 msgstr "作成者：{agent}"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Authorization code or redirect URL"
+msgstr "認証コードまたはリダイレクト URL"
+
 #: src/components/clio/connected-source-auth.tsx
 msgid "Authorization code or return URL"
 msgstr "認可コードまたは戻り先URL"
@@ -8425,6 +8455,15 @@ msgctxt "date filter"
 msgid "before"
 msgstr "より前"
 
+#: src/components/clio/a2ui-compare.tsx
+#: src/widget-gallery-demos.ts
+msgid "Before"
+msgstr "変更前"
+
+#: src/widget-gallery-demos.ts
+msgid "Before / after compare"
+msgstr "変更前後の比較"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Before a tool runs"
 msgstr "ツールの実行前"
@@ -8707,6 +8746,11 @@ msgstr "子の会話を参照"
 #: src/components/clio/source-provider-info.tsx
 msgid "Browse collections and transfer data through Globus. Sign in to your account, then connect a collection or folder to a workspace."
 msgstr "Globusでコレクションを参照し、データを転送します。アカウントにサインインしてから、コレクションまたはフォルダーをワークスペースに接続してください。"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/widget-gallery-demos.ts
+msgid "Browse collections and transfer research data through Globus"
+msgstr "Globus でコレクションを閲覧し研究データを転送する"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Browse data"
@@ -9199,6 +9243,7 @@ msgstr "スケジュールをキャンセル"
 msgid "Cancel schedule: {question}"
 msgstr "スケジュールをキャンセル: {question}"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/github-source-auth.tsx
 #: src/components/clio/ndp-device-auth.tsx
@@ -11289,6 +11334,10 @@ msgstr "エージェントの次のステップの前に会話を圧縮し、そ
 msgid "Compacts the conversation now; the change goes in with it."
 msgstr "今すぐ会話を圧縮し、その際に変更を反映します。"
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "Compare {beforeLabel} and {afterLabel}"
+msgstr "{beforeLabel} と {afterLabel} を比較"
+
 #: src/widget-gallery-demos.ts
 msgid "Compare by"
 msgstr "比較の基準"
@@ -11594,10 +11643,12 @@ msgstr "確認設定を更新しました"
 msgid "Conflict"
 msgstr "矛盾"
 
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
@@ -11722,6 +11773,10 @@ msgstr "アドレスを接続"
 msgid "Connect files and folders from Google Drive. Sign in to access your account, then choose the data to connect to a workspace."
 msgstr "Google Driveのファイルとフォルダーを接続します。サインインしてアカウントにアクセスし、ワークスペースに接続するデータを選択してください。"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connect folders on an SSH host using SFTP"
+msgstr "SFTP を使って SSH ホスト上のフォルダーに接続する"
+
 #: src/components/clio/source-ssh-target.tsx
 msgid "Connect host"
 msgstr "ホストを接続"
@@ -11770,7 +11825,12 @@ msgstr "先にサービスに接続してください。"
 msgid "Connect vault"
 msgstr "保管庫を接続"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connect your account to access this data source"
+msgstr "このデータソースにアクセスするにはアカウントを接続してください"
+
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -11780,6 +11840,11 @@ msgstr "保管庫を接続"
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
 msgstr "接続済み"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected · {account}"
+msgstr "接続済み · {account}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -11896,6 +11961,7 @@ msgid "Connecting..."
 msgstr "接続中..."
 
 #: src/components/clio/composer-toolbar-status.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -11997,7 +12063,9 @@ msgid "Connector you added"
 msgstr "追加したコネクター"
 
 #: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/connect-card.tsx
 #: src/lib/extension-library-entries.ts
+#: src/widget-gallery-demos.ts
 msgid "Connectors"
 msgstr "コネクター"
 
@@ -12008,6 +12076,10 @@ msgstr "コネクターとプラグインは会話にツールを追加します
 #: src/lib/plugin-presentation.ts
 msgid "Connectors changed"
 msgstr "コネクタが変更されました"
+
+#: src/components/clio/connect-card.tsx
+msgid "Connectors that could help"
+msgstr "役に立つコネクター"
 
 #: src/components/clio/extension-scope-heading.tsx
 msgid "Connectors, plugins, marketplaces and skills for your agents."
@@ -14758,6 +14830,7 @@ msgstr "接続されたサービスからプロバイダーとモデルを検出
 msgid "Discuss"
 msgstr "話し合う"
 
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -15293,6 +15366,10 @@ msgstr "ビューの上をドラッグして領域をマークするか、点を
 #: src/components/clio/comments/comment-session.tsx
 msgid "Drag over the view to mark a region."
 msgstr "ビュー上をドラッグして領域をマークします。"
+
+#: src/widget-gallery-demos.ts
+msgid "Drag the divider or use arrow keys to inspect before and after."
+msgstr "区切り線をドラッグするか矢印キーで変更前後を比較します。"
 
 #: src/components/clio/comments/comment-capture.tsx
 msgid "Drag to mark a region"
@@ -15953,6 +16030,10 @@ msgstr "サーバーを起動するコマンドを入力してください"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "MCPサーバーのURLを入力してください"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Enter this code on {provider}:"
+msgstr "{provider} でこのコードを入力してください:"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "Enter this code on GitHub:"
@@ -17127,6 +17208,10 @@ msgstr "アクションを検索"
 msgid "Find an organization…"
 msgstr "組織を探す…"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Find and download datasets from National Data Platform catalogs"
+msgstr "National Data Platform カタログからデータセットを検索してダウンロードする"
+
 #: src/lib/application-destinations.ts
 msgid "Find and download models, inspect their capabilities, and manage storage."
 msgstr "モデルを検索・ダウンロードし、機能を確認して、ストレージを管理します。"
@@ -17181,6 +17266,7 @@ msgstr "モデルを検索中…"
 msgid "Finding the release to install"
 msgstr "インストールするリリースを検索中"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finish"
 msgstr "完了"
@@ -17204,6 +17290,10 @@ msgstr "サインインを完了"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish signing in in the browser window."
 msgstr "ブラウザーウィンドウでサインインを完了してください。"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
+msgstr "{provider} でのサインインを完了してください。戻ると {agent} が自動的に接続します。"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
@@ -18717,6 +18807,10 @@ msgstr "ホーム"
 msgid "Homelab"
 msgstr "Homelab"
 
+#: src/widget-gallery-demos.ts
+msgid "Homepage layout update"
+msgstr "ホームページのレイアウト更新"
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -18976,6 +19070,7 @@ msgstr "画像（{type}）"
 msgid "image {digest}"
 msgstr "イメージ{digest}"
 
+#: src/components/clio/a2ui-compare.tsx
 #: src/components/clio/a2ui-media.tsx
 msgid "Image blocked"
 msgstr "画像がブロックされました"
@@ -21491,6 +21586,10 @@ msgstr "コメントを読み込み中…"
 msgid "Loading compaction history…"
 msgstr "圧縮の履歴を読み込み中…"
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "Loading comparison images…"
+msgstr "比較画像を読み込んでいます…"
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Loading complete content…"
 msgstr "すべての内容を読み込み中…"
@@ -22353,6 +22452,10 @@ msgstr "コンピューターを管理"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Manage connections"
 msgstr "接続を管理"
+
+#: src/components/clio/connect-card.tsx
+msgid "Manage connectors"
+msgstr "コネクターを管理"
 
 #: src/lib/application-destinations.ts
 msgid "Manage inference, web research, and remote execution on the host you choose."
@@ -27018,6 +27121,7 @@ msgstr "セクションを開く"
 msgid "Open session Work"
 msgstr "セッションの作業を開く"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Open sign-in page"
@@ -27138,6 +27242,10 @@ msgstr "実行を開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the run record: {title}"
 msgstr "実行の記録を開く: {title}"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Open the sign-in page first"
+msgstr "先にサインインページを開いてください"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Open the SPOTTER review conversation"
@@ -27908,6 +28016,10 @@ msgstr "アクセストークンを貼り付け"
 #: src/lib/settings-search-rows.ts
 msgid "Paste as source after"
 msgstr "ソースとして貼り付ける文字数"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Paste the code or redirect URL"
+msgstr "コードまたはリダイレクト URL を貼り付け"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Paste the commit ID"
@@ -29882,6 +29994,10 @@ msgstr "読んで回答"
 msgid "Read and answer question {number}"
 msgstr "質問{number}を読んで回答"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Read and organize notes from an Obsidian vault"
+msgstr "Obsidian 保管庫のノートを読み取り整理する"
+
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/settings-folders.tsx
 msgid "Read and write"
@@ -31029,6 +31145,11 @@ msgstr "リモートホスト"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Remote MCP"
 msgstr "リモートMCP"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/mcp-sign-in.tsx
+msgid "Remote MCP connector"
+msgstr "リモート MCP コネクター"
 
 #: src/components/clio/relay-settings.tsx
 msgid "Remote MCP servers"
@@ -36034,7 +36155,6 @@ msgstr "サイドバー"
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
-#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
 msgstr "サインイン"
@@ -36177,6 +36297,10 @@ msgstr "サインイン"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Sign-in cancelled"
 msgstr "サインインがキャンセルされました"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Sign-in code"
+msgstr "サインインコード"
 
 #: src/components/clio/use-storage-sign-in-poll.ts
 msgid "Sign-in could not finish. Try again."
@@ -43457,6 +43581,7 @@ msgid "Usage settings"
 msgstr "使用量の設定"
 
 #: src/components/clio/agent-subagent-facts.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Use"
 msgstr "使用"
@@ -43465,6 +43590,13 @@ msgstr "使用"
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Use {label}"
 msgstr "{label}を使用"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/connect-card.tsx
+#: src/components/clio/mcp-sign-in.tsx
+msgid "Use {name}."
+msgstr "{name} を使ってください。"
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"

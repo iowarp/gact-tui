@@ -928,8 +928,8 @@ msgstr "{0, plural, one {Συμπυκνώθηκε εδώ, συνοψίστηκε
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
-msgstr "{0, plural, one {Συνδέθηκε, # εργαλείο διαθέσιμο} other {Συνδέθηκε, # εργαλεία διαθέσιμα}}"
+msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
+msgstr "{0, plural, one {Συνδεδεμένο · # διαθέσιμο εργαλείο} other {Συνδεδεμένο · # διαθέσιμα εργαλεία}}"
 
 #. placeholder {0}: names.length
 #: src/components/clio/script-run-body.tsx
@@ -1630,6 +1630,10 @@ msgstr "{author}, δεν είναι ακόμη αξιόπιστος"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "{axis} at {position}"
 msgstr "{axis} στο {position}"
+
+#: src/components/clio/a2ui-compare.tsx
+msgid "{beforeLabel} vs {afterLabel}"
+msgstr "{beforeLabel} έναντι {afterLabel}"
 
 #: src/components/clio/composer-queue.tsx
 msgid "{below} more"
@@ -3862,6 +3866,10 @@ msgstr "{root}: {free} ελεύθερα, χωρίς δικαίωμα εγγρα�
 msgid "{root}: {free} free, writable"
 msgstr "{root}: {free} ελεύθερα, με δικαίωμα εγγραφής"
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
+msgstr "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
+
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "{rule} for {path}"
 msgstr "{rule} για {path}"
@@ -4443,6 +4451,10 @@ msgstr "Εργαλεία {title}"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{title}, last lines"
 msgstr "{title}, τελευταίες γραμμές"
+
+#: src/components/clio/a2ui-compare.tsx
+msgid "{title}: {beforeLabel} vs {afterLabel}"
+msgstr "{title}: {beforeLabel} έναντι {afterLabel}"
 
 #: src/components/clio/a2ui-picker.tsx
 msgid "{title}: all"
@@ -5561,6 +5573,11 @@ msgstr "Αποδεκτή πρόταση"
 msgid "Access"
 msgstr "Πρόσβαση"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/widget-gallery-demos.ts
+msgid "Access and read files and folders from Google Drive"
+msgstr "Πρόσβαση και ανάγνωση αρχείων και φακέλων από το Google Drive"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Access key"
 msgstr "Κλειδί πρόσβασης"
@@ -5568,6 +5585,10 @@ msgstr "Κλειδί πρόσβασης"
 #: src/components/clio/source-s3-fields.tsx
 msgid "Access key ID"
 msgstr "Αναγνωριστικό κλειδιού πρόσβασης"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Access repositories, files, and pull requests on GitHub"
+msgstr "Πρόσβαση σε αποθετήρια, αρχεία και αιτήματα ενσωμάτωσης στο GitHub"
 
 #: src/components/clio/settings-permissions.tsx
 msgid "Access rules"
@@ -6305,6 +6326,11 @@ msgstr "Συμβουλές για αυτό το προσχέδιο"
 msgctxt "date filter"
 msgid "after"
 msgstr "μετά"
+
+#: src/components/clio/a2ui-compare.tsx
+#: src/widget-gallery-demos.ts
+msgid "After"
+msgstr "Μετά"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "After a run of searches and reads, remind the agent that Explore can take over the search. It is a suggestion; the agent decides."
@@ -8084,6 +8110,10 @@ msgstr "Έλεγχος ταυτότητας: {0}"
 msgid "Authored by {agent}"
 msgstr "Δημιουργήθηκε από {agent}"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Authorization code or redirect URL"
+msgstr "Κωδικός εξουσιοδότησης ή URL ανακατεύθυνσης"
+
 #: src/components/clio/connected-source-auth.tsx
 msgid "Authorization code or return URL"
 msgstr "Κωδικός εξουσιοδότησης ή URL επιστροφής"
@@ -8425,6 +8455,15 @@ msgctxt "date filter"
 msgid "before"
 msgstr "πριν"
 
+#: src/components/clio/a2ui-compare.tsx
+#: src/widget-gallery-demos.ts
+msgid "Before"
+msgstr "Πριν"
+
+#: src/widget-gallery-demos.ts
+msgid "Before / after compare"
+msgstr "Σύγκριση πριν / μετά"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Before a tool runs"
 msgstr "Πριν από την εκτέλεση ενός εργαλείου"
@@ -8707,6 +8746,11 @@ msgstr "Περιήγηση στις θυγατρικές συνομιλίες"
 #: src/components/clio/source-provider-info.tsx
 msgid "Browse collections and transfer data through Globus. Sign in to your account, then connect a collection or folder to a workspace."
 msgstr "Περιηγηθείτε σε συλλογές και μεταφέρετε δεδομένα μέσω Globus. Συνδεθείτε στον λογαριασμό σας και, στη συνέχεια, συνδέστε μια συλλογή ή έναν φάκελο σε έναν χώρο εργασίας."
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/widget-gallery-demos.ts
+msgid "Browse collections and transfer research data through Globus"
+msgstr "Περιήγηση σε συλλογές και μεταφορά ερευνητικών δεδομένων μέσω Globus"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Browse data"
@@ -9199,6 +9243,7 @@ msgstr "Ακύρωση χρονοπρογραμματισμού"
 msgid "Cancel schedule: {question}"
 msgstr "Ακύρωση χρονοπρογραμματισμού: {question}"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/github-source-auth.tsx
 #: src/components/clio/ndp-device-auth.tsx
@@ -11289,6 +11334,10 @@ msgstr "Συμπυκνώνει τη συνομιλία πριν από το επ
 msgid "Compacts the conversation now; the change goes in with it."
 msgstr "Συμπυκνώνει τη συνομιλία τώρα· η αλλαγή εφαρμόζεται μαζί της."
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "Compare {beforeLabel} and {afterLabel}"
+msgstr "Σύγκριση {beforeLabel} και {afterLabel}"
+
 #: src/widget-gallery-demos.ts
 msgid "Compare by"
 msgstr "Σύγκριση κατά"
@@ -11594,10 +11643,12 @@ msgstr "Οι επιβεβαιώσεις ενημερώθηκαν"
 msgid "Conflict"
 msgstr "Σύγκρουση"
 
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
@@ -11722,6 +11773,10 @@ msgstr "Σύνδεση διεύθυνσης"
 msgid "Connect files and folders from Google Drive. Sign in to access your account, then choose the data to connect to a workspace."
 msgstr "Συνδέστε αρχεία και φακέλους από το Google Drive. Συνδεθείτε για πρόσβαση στον λογαριασμό σας και, στη συνέχεια, επιλέξτε τα δεδομένα που θα συνδέσετε σε έναν χώρο εργασίας."
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connect folders on an SSH host using SFTP"
+msgstr "Σύνδεση φακέλων σε κεντρικό υπολογιστή SSH μέσω SFTP"
+
 #: src/components/clio/source-ssh-target.tsx
 msgid "Connect host"
 msgstr "Σύνδεση κεντρικού υπολογιστή"
@@ -11770,7 +11825,12 @@ msgstr "Συνδεθείτε πρώτα στην υπηρεσία."
 msgid "Connect vault"
 msgstr "Σύνδεση θησαυροφυλακίου"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connect your account to access this data source"
+msgstr "Συνδέστε τον λογαριασμό σας για πρόσβαση σε αυτή την πηγή δεδομένων"
+
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -11780,6 +11840,11 @@ msgstr "Σύνδεση θησαυροφυλακίου"
 #: src/lib/infrastructure-service-labels.ts
 msgid "Connected"
 msgstr "Συνδεδεμένο"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected · {account}"
+msgstr "Συνδεδεμένο · {account}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -11896,6 +11961,7 @@ msgid "Connecting..."
 msgstr "Σύνδεση..."
 
 #: src/components/clio/composer-toolbar-status.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -11997,7 +12063,9 @@ msgid "Connector you added"
 msgstr "Σύνδεσμος που προσθέσατε"
 
 #: src/components/clio/agent-plugin-menu.tsx
+#: src/components/clio/connect-card.tsx
 #: src/lib/extension-library-entries.ts
+#: src/widget-gallery-demos.ts
 msgid "Connectors"
 msgstr "Σύνδεσμοι"
 
@@ -12008,6 +12076,10 @@ msgstr "Οι σύνδεσμοι και τα πρόσθετα προσθέτου�
 #: src/lib/plugin-presentation.ts
 msgid "Connectors changed"
 msgstr "Οι σύνδεσμοι άλλαξαν"
+
+#: src/components/clio/connect-card.tsx
+msgid "Connectors that could help"
+msgstr "Συνδέσεις που μπορούν να βοηθήσουν"
 
 #: src/components/clio/extension-scope-heading.tsx
 msgid "Connectors, plugins, marketplaces and skills for your agents."
@@ -14758,6 +14830,7 @@ msgstr "Εντοπισμός παρόχων και μοντέλων από τη 
 msgid "Discuss"
 msgstr "Συζήτηση"
 
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -15293,6 +15366,10 @@ msgstr "Σύρετε πάνω στην προβολή για να σημειώσ
 #: src/components/clio/comments/comment-session.tsx
 msgid "Drag over the view to mark a region."
 msgstr "Σύρετε πάνω στην προβολή για να επισημάνετε μια περιοχή."
+
+#: src/widget-gallery-demos.ts
+msgid "Drag the divider or use arrow keys to inspect before and after."
+msgstr "Σύρετε το διαχωριστικό ή χρησιμοποιήστε τα βέλη για να ελέγξετε το πριν και το μετά."
 
 #: src/components/clio/comments/comment-capture.tsx
 msgid "Drag to mark a region"
@@ -15953,6 +16030,10 @@ msgstr "Εισαγάγετε την εντολή που εκκινεί τον δ
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Enter the MCP server URL"
 msgstr "Εισαγάγετε το URL του διακομιστή MCP"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Enter this code on {provider}:"
+msgstr "Εισαγάγετε αυτόν τον κωδικό στο {provider}:"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "Enter this code on GitHub:"
@@ -17127,6 +17208,10 @@ msgstr "Εύρεση ενεργειών"
 msgid "Find an organization…"
 msgstr "Εύρεση οργανισμού…"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Find and download datasets from National Data Platform catalogs"
+msgstr "Εύρεση και λήψη συνόλων δεδομένων από καταλόγους του National Data Platform"
+
 #: src/lib/application-destinations.ts
 msgid "Find and download models, inspect their capabilities, and manage storage."
 msgstr "Βρείτε και κατεβάστε μοντέλα, ελέγξτε τις δυνατότητές τους και διαχειριστείτε την αποθήκευση."
@@ -17181,6 +17266,7 @@ msgstr "Εύρεση μοντέλων…"
 msgid "Finding the release to install"
 msgstr "Εύρεση της έκδοσης προς εγκατάσταση"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finish"
 msgstr "Ολοκλήρωση"
@@ -17204,6 +17290,10 @@ msgstr "Ολοκλήρωση σύνδεσης"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Finish signing in in the browser window."
 msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο του προγράμματος περιήγησης."
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
+msgstr "Ολοκληρώστε τη σύνδεση με {provider}. Το {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε."
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
@@ -18717,6 +18807,10 @@ msgstr "Αρχικός κατάλογος"
 msgid "Homelab"
 msgstr "Homelab"
 
+#: src/widget-gallery-demos.ts
+msgid "Homepage layout update"
+msgstr "Ενημέρωση διάταξης αρχικής σελίδας"
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/settings-health-views.tsx
@@ -18976,6 +19070,7 @@ msgstr "Εικόνα ({type})"
 msgid "image {digest}"
 msgstr "εικόνα {digest}"
 
+#: src/components/clio/a2ui-compare.tsx
 #: src/components/clio/a2ui-media.tsx
 msgid "Image blocked"
 msgstr "Η εικόνα αποκλείστηκε"
@@ -21491,6 +21586,10 @@ msgstr "Φόρτωση σχολίων…"
 msgid "Loading compaction history…"
 msgstr "Φόρτωση ιστορικού συμπύκνωσης…"
 
+#: src/components/clio/a2ui-compare.tsx
+msgid "Loading comparison images…"
+msgstr "Φόρτωση εικόνων σύγκρισης…"
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Loading complete content…"
 msgstr "Φόρτωση πλήρους περιεχομένου…"
@@ -22352,6 +22451,10 @@ msgstr "Διαχείριση υπολογιστών"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Manage connections"
+msgstr "Διαχείριση συνδέσεων"
+
+#: src/components/clio/connect-card.tsx
+msgid "Manage connectors"
 msgstr "Διαχείριση συνδέσεων"
 
 #: src/lib/application-destinations.ts
@@ -27018,6 +27121,7 @@ msgstr "Άνοιγμα ενότητας"
 msgid "Open session Work"
 msgstr "Άνοιγμα Εργασίας συνεδρίας"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/connected-source-auth.tsx
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Open sign-in page"
@@ -27138,6 +27242,10 @@ msgstr "Άνοιγμα της εκτέλεσης"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the run record: {title}"
 msgstr "Άνοιγμα της εγγραφής εκτέλεσης: {title}"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Open the sign-in page first"
+msgstr "Ανοίξτε πρώτα τη σελίδα σύνδεσης"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Open the SPOTTER review conversation"
@@ -27908,6 +28016,10 @@ msgstr "Επικόλληση διακριτικού πρόσβασης"
 #: src/lib/settings-search-rows.ts
 msgid "Paste as source after"
 msgstr "Επικόλληση ως πηγή μετά από"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Paste the code or redirect URL"
+msgstr "Επικολλήστε τον κωδικό ή το URL ανακατεύθυνσης"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Paste the commit ID"
@@ -29882,6 +29994,10 @@ msgstr "Ανάγνωση και απάντηση"
 msgid "Read and answer question {number}"
 msgstr "Ανάγνωση και απάντηση στην ερώτηση {number}"
 
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Read and organize notes from an Obsidian vault"
+msgstr "Ανάγνωση και οργάνωση σημειώσεων από θησαυροφυλάκιο Obsidian"
+
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/settings-folders.tsx
 msgid "Read and write"
@@ -31029,6 +31145,11 @@ msgstr "Απομακρυσμένος κεντρικός υπολογιστής"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Remote MCP"
 msgstr "Απομακρυσμένο MCP"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/mcp-sign-in.tsx
+msgid "Remote MCP connector"
+msgstr "Απομακρυσμένη σύνδεση MCP"
 
 #: src/components/clio/relay-settings.tsx
 msgid "Remote MCP servers"
@@ -36034,7 +36155,6 @@ msgstr "Πλευρική στήλη"
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
-#: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
 msgstr "Σύνδεση"
@@ -36177,6 +36297,10 @@ msgstr "Σύνδεση"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Sign-in cancelled"
 msgstr "Η σύνδεση ακυρώθηκε"
+
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Sign-in code"
+msgstr "Κωδικός σύνδεσης"
 
 #: src/components/clio/use-storage-sign-in-poll.ts
 msgid "Sign-in could not finish. Try again."
@@ -43457,6 +43581,7 @@ msgid "Usage settings"
 msgstr "Ρυθμίσεις χρήσης"
 
 #: src/components/clio/agent-subagent-facts.tsx
+#: src/components/clio/connect-card.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Use"
 msgstr "Χρήση"
@@ -43465,6 +43590,13 @@ msgstr "Χρήση"
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Use {label}"
 msgstr "Χρήση {label}"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/connect-card.tsx
+#: src/components/clio/mcp-sign-in.tsx
+msgid "Use {name}."
+msgstr "Χρησιμοποίησε το {name}."
 
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"

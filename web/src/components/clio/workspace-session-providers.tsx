@@ -4,6 +4,10 @@ import { A2uiSourceSignInHost } from './a2ui-source-sign-in';
 import { TranscriptDisclosures } from './transcript-disclosures';
 import type { AttentionSessionAvailability } from '@clio/core/v3';
 import { AttentionAvailabilityContext, hasAttentionCaptures } from '@/lib/attention-availability';
+import {
+  ConversationMessageSenderContext,
+  type ConversationMessageSender,
+} from '@/lib/conversation-message-sender';
 
 /**
  * Keep session state above the shell's desktop/mobile layout remounts. The shell and
@@ -15,11 +19,13 @@ export function WorkspaceSessionProviders({
   sessionId,
   workspaceId,
   attention,
+  onSendMessage,
 }: {
   children: ReactNode;
   sessionId: string;
   workspaceId: string;
   attention?: AttentionSessionAvailability;
+  onSendMessage?: ConversationMessageSender;
 }) {
   const { settings } = useConnectionSettings();
   return (
@@ -27,9 +33,11 @@ export function WorkspaceSessionProviders({
       <AttentionAvailabilityContext.Provider
         value={{ sessionId, available: hasAttentionCaptures(attention) }}
       >
-        <A2uiSourceSignInHost scope={`${settings.endpoint}:${sessionId}`} workspaceId={workspaceId}>
-          {children}
-        </A2uiSourceSignInHost>
+        <ConversationMessageSenderContext.Provider value={onSendMessage}>
+          <A2uiSourceSignInHost scope={`${settings.endpoint}:${sessionId}`} workspaceId={workspaceId}>
+            {children}
+          </A2uiSourceSignInHost>
+        </ConversationMessageSenderContext.Provider>
       </AttentionAvailabilityContext.Provider>
     </TranscriptDisclosures>
   );
