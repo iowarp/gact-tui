@@ -197,6 +197,8 @@ export const flowRunSchema = z.object({
     })
     .nullable(),
   result: z.unknown().optional(),
+  /** Short 1–2 plain-sentence verdict answering the question directly, when recorded. */
+  verdict: z.string().nullish(),
   /** The newest restart that continues this run, when it was restarted. */
   restarted_as: z.string().nullish(),
   /** Which models the run used, with token shares, account windows and each call's model. */

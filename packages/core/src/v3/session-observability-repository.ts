@@ -105,6 +105,7 @@ const asyncProcessSchema = z
           .nullish(),
         previous_handle: z.string().optional(),
         detail: z.string().optional(),
+        verdict: z.string().nullish(),
       })
       .nullish()
       .transform((value) => value ?? undefined),
