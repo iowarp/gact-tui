@@ -21174,6 +21174,7 @@ msgstr "ビューを再読み込みします。表示内容はサービス側に
 msgid "Load tool"
 msgstr "ツールを読み込む"
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"

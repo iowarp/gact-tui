@@ -21174,6 +21174,7 @@ msgstr "Φορτώστε ξανά την προβολή. Όσα δείχνει �
 msgid "Load tool"
 msgstr "Φόρτωση εργαλείου"
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"

@@ -21157,6 +21157,7 @@ msgstr ""
 msgid "Load tool"
 msgstr ""
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"
