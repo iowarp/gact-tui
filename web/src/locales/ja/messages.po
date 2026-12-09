@@ -13954,6 +13954,10 @@ msgstr "ツールの既定のタイムアウト"
 msgid "Default: {defaultBranch}"
 msgstr "デフォルト：{defaultBranch}"
 
+#: src/components/clio/tool-schema-section.tsx
+msgid "Default: {formattedDefault}."
+msgstr "既定値: {formattedDefault}。"
+
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default: {permission}"
 msgstr "デフォルト: {permission}"
@@ -25225,14 +25229,6 @@ msgstr "「{filter}」に一致するツールはありません。"
 msgid "No tools match “{query}”."
 msgstr "「{query}」に一致するツールはありません。"
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned from {servers}."
-msgstr "{servers} からツールが返されませんでした。"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned yet."
-msgstr "ツールはまだ返されていません。"
-
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "報告されたツールはありません。"
@@ -27308,6 +27304,10 @@ msgstr "オプションの選択肢"
 #: src/components/clio/question-tool-presentation.ts
 msgid "Options:"
 msgstr "選択肢:"
+
+#: src/components/clio/tool-schema-section.tsx
+msgid "Options: {options}."
+msgstr "選択肢: {options}。"
 
 #: src/components/clio/primitives/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
@@ -42506,7 +42506,6 @@ msgstr "利用不可"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
