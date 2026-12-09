@@ -1,5 +1,6 @@
 import type { PendingInteraction, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { isVariantPickInteraction } from '@/lib/variant-runs';
+import { permissionTitle } from './permission-operation-labels';
 import { t } from '@lingui/core/macro';
 
 /** True for an MCP request the server first addressed to an agent. */
@@ -106,28 +107,61 @@ function declinedConnectorSetup(tool: ToolInvocation): boolean {
   return typeof tool.error === 'string' && tool.error.startsWith(`${CONNECTOR_DECLINED}:`);
 }
 
+function linkedPermissionForTool(
+  interactions: readonly PendingInteraction[] | undefined,
+  tool: ToolInvocation,
+  waitingFor?: PendingInteraction,
+): PendingInteraction | undefined {
+  if (waitingFor?.kind === 'permission') return waitingFor;
+  const pending = permissionInteractionForTool(interactions, tool);
+  if (pending) return pending;
+  return (interactions ?? []).find((interaction) => {
+    if (interaction.kind !== 'permission') return false;
+    if (interaction.source.invocation_id) return interaction.source.invocation_id === tool.id;
+    const call = interaction.payload?.tool_call;
+    const name = interaction.source.tool_name ?? call?.tool_name;
+    return name === tool.name && argumentsCover(call?.input, tool.input);
+  });
+}
+
+function withPermissionTitle(
+  tool: ToolInvocation,
+  interactions: readonly PendingInteraction[] | undefined,
+  waitingFor?: PendingInteraction,
+): ToolInvocation {
+  const existing = tool.title?.trim();
+  if (existing && existing !== tool.name) return tool;
+  const linked = linkedPermissionForTool(interactions, tool, waitingFor);
+  if (!linked) return tool;
+  const resolved = permissionTitle(linked, tool.name).trim();
+  if (!resolved || resolved === tool.name) return tool;
+  return { ...tool, title: resolved };
+}
+
 /** The call as the person decided it: a refused call is denied, not failed. */
 export function withPermissionDecision(
   tool: ToolInvocation,
   interactions: readonly PendingInteraction[] | undefined,
+  waitingFor?: PendingInteraction,
 ): ToolInvocation {
+  const titled = withPermissionTitle(tool, interactions, waitingFor);
   // The person declined the connector's setup, not the call's approval: say which.
-  if (declinedConnectorSetup(tool)) return asDenied(tool, 'connector setup declined');
+  if (declinedConnectorSetup(titled)) return asDenied(titled, 'connector setup declined');
   // The call's own projection decides the wording, so it never changes when the
   // service later drops the resolved approval record. Since the server projects a
   // refused call `denied`, the record only adds detail.
-  if (tool.state === 'denied' || tool.presentation?.status === 'denied') {
-    return tool.state === 'denied' && tool.presentation?.status === 'denied'
-      ? withoutRefusal(tool)
-      : asDenied(tool, 'you denied it');
+  if (titled.state === 'denied' || titled.presentation?.status === 'denied') {
+    return titled.state === 'denied' && titled.presentation?.status === 'denied'
+      ? withoutRefusal(titled)
+      : asDenied(titled, 'you denied it');
   }
   // Sessions recorded before that projection: the call's own refusal reason is
   // durable but cannot tell a person's refusal from a rule's, so it reads
   // "not approved" with or without the record. Only a call without that reason
   // falls back to the linked record.
-  if (tool.state === 'failed' && refusedForApproval(tool)) return asDenied(tool, 'not approved');
-  if (!deniedPermissionForTool(interactions, tool)) return tool;
-  return asDenied(tool, 'you denied it');
+  if (titled.state === 'failed' && refusedForApproval(titled)) return asDenied(titled, 'not approved');
+  if (!deniedPermissionForTool(interactions, titled)) return titled;
+  return asDenied(titled, 'you denied it');
 }
 
 function asDenied(tool: ToolInvocation, wording: string): ToolInvocation {

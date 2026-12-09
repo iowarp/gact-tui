@@ -505,6 +505,11 @@ msgstr "{0, plural, one {# παρατήρηση} other {# παρατηρήσει
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 msgstr "{0, plural, one {# από {catalogTotal} σύνολα δεδομένων} other {# από {catalogTotal} σύνολα δεδομένων}}"
 
+#. placeholder {0}: parseIntCount(otherVersions[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# other version} other {# other versions}}"
+msgstr "{0, plural, one {# άλλη έκδοση} other {# άλλες εκδόσεις}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -641,6 +646,11 @@ msgstr "{0, plural, one {# αποτέλεσμα από {source}} other {# απο
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# αποτέλεσμα} other {# αποτελέσματα}}"
 
+#. placeholder {0}: parseIntCount(retainedItems[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# retained item} other {# retained items}}"
+msgstr "{0, plural, one {# διατηρημένο στοιχείο} other {# διατηρημένα στοιχεία}}"
+
 #. placeholder {0}: sections.risks
 #: src/components/clio/plan-outline.ts
 msgid "{0, plural, one {# risk} other {# risks}}"
@@ -738,6 +748,11 @@ msgstr "{0, plural, one {# τρίγωνο επιφάνειας} other {# τρί�
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# εργασία} other {# εργασίες}}"
+
+#. placeholder {0}: parseIntCount(todosChanged[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# todo changed} other {# todos changed}}"
+msgstr "{0, plural, one {# εργασία ενημερώθηκε} other {# εργασίες ενημερώθηκαν}}"
 
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
@@ -1786,6 +1801,10 @@ msgstr "{count, plural, one {# σύνολο δεδομένων} other {# σύν�
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# ημέρα} other {# ημέρες}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# document} other {# documents}}"
+msgstr "{count, plural, one {# έγγραφο} other {# έγγραφα}}"
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# ολοκληρώθηκε} other {# ολοκληρώθηκαν}}"
@@ -1883,6 +1902,7 @@ msgstr "{count, plural, one {# οργανισμός} other {# οργανισμο
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, one {# πακέτο είναι προετοιμασμένο: {list}} other {# πακέτα είναι προετοιμασμένα: {list}}}"
 
+#: src/components/clio/tool-operation.ts
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# σελίδα} other {# σελίδες}}"
@@ -1926,6 +1946,10 @@ msgstr "{count, plural, one {# γραμμή} other {# γραμμές}}"
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# running} other {# running}}"
 msgstr "{count, plural, one {# σε εξέλιξη} other {# σε εξέλιξη}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# section} other {# sections}}"
+msgstr "{count, plural, one {# ενότητα} other {# ενότητες}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
@@ -1971,6 +1995,10 @@ msgstr "{count, plural, one {# εκκρεμότητα άλλαξε} other {# ε�
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {# εργαλείο} other {# εργαλεία}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# version} other {# versions}}"
+msgstr "{count, plural, one {# έκδοση} other {# εκδόσεις}}"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
@@ -24419,6 +24447,10 @@ msgstr "Δεν σχεδιάστηκε διάγραμμα για αυτήν τη 
 msgid "No document structure"
 msgstr "Δεν υπάρχει δομή εγγράφου"
 
+#: src/components/clio/tool-operation.ts
+msgid "No documents"
+msgstr "Κανένα έγγραφο"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "No downloaded copy in this workspace."
 msgstr "Δεν υπάρχει αντίγραφο που έχει ληφθεί σε αυτόν τον χώρο εργασίας."
@@ -24918,6 +24950,10 @@ msgstr "Κανένα πακέτο δεν φέρνει εργαλεία."
 msgid "No packages are staged."
 msgstr "Κανένα πακέτο δεν είναι προετοιμασμένο."
 
+#: src/components/clio/tool-operation.ts
+msgid "No pages"
+msgstr "Καμία σελίδα"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "No paper or dataset sources are available on this service."
 msgstr "Δεν υπάρχουν πηγές άρθρων ή συνόλων δεδομένων σε αυτή την υπηρεσία."
@@ -25092,6 +25128,10 @@ msgstr "Δεν βρέθηκαν αποτελέσματα."
 msgid "No retained context"
 msgstr "Δεν υπάρχει διατηρημένο πλαίσιο"
 
+#: src/components/clio/tool-operation.ts
+msgid "No retained context items"
+msgstr "Κανένα διατηρημένο στοιχείο πλαισίου"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No retained excerpts"
 msgstr "Κανένα διατηρημένο απόσπασμα"
@@ -25145,6 +25185,10 @@ msgstr "Δεν υπάρχουν ακόμη δεδομένα ενοτήτων."
 #: src/components/clio/settings-navigation.tsx
 msgid "No section matches"
 msgstr "Καμία ενότητα δεν ταιριάζει"
+
+#: src/components/clio/tool-operation.ts
+msgid "No sections"
+msgstr "Καμία ενότητα"
 
 #: src/components/clio/session-rail.tsx
 msgid "No sections to show. Add sections with Customize."
@@ -25959,6 +26003,10 @@ msgstr "Τίποτα στις συνομιλίες δεν ταιριάζει μ�
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in files matches {shown}"
 msgstr "Τίποτα στα αρχεία δεν ταιριάζει με {shown}"
+
+#: src/components/clio/tool-operation.ts
+msgid "Nothing in memory"
+msgstr "Τίποτα στη μνήμη"
 
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in more matches {shown}"
