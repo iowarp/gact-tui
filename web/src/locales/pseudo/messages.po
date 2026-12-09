@@ -18330,6 +18330,10 @@ msgstr ""
 msgid "Hide finished work"
 msgstr ""
 
+#: src/components/clio/latex-list.tsx
+msgid "Hide full log"
+msgstr ""
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Hide header {number} value"
 msgstr ""
@@ -21823,6 +21827,7 @@ msgid "Locations saved for new deployments."
 msgstr ""
 
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/science-log-take.tsx
@@ -35113,6 +35118,10 @@ msgstr ""
 msgid "Show finished work"
 msgstr ""
 
+#: src/components/clio/latex-list.tsx
+msgid "Show full log"
+msgstr ""
+
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr ""
@@ -36875,6 +36884,7 @@ msgstr ""
 
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr ""
@@ -44622,6 +44632,7 @@ msgstr ""
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Wrap long lines"
 msgstr ""

@@ -18347,6 +18347,10 @@ msgstr "Ocultar ejemplo"
 msgid "Hide finished work"
 msgstr "Ocultar trabajo terminado"
 
+#: src/components/clio/latex-list.tsx
+msgid "Hide full log"
+msgstr "Ocultar registro completo"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Hide header {number} value"
 msgstr "Ocultar el valor del encabezado {number}"
@@ -21840,6 +21844,7 @@ msgid "Locations saved for new deployments."
 msgstr "Ubicaciones guardadas para nuevas implementaciones."
 
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/science-log-take.tsx
@@ -35130,6 +35135,10 @@ msgstr "Mostrar menos"
 msgid "Show finished work"
 msgstr "Mostrar trabajo terminado"
 
+#: src/components/clio/latex-list.tsx
+msgid "Show full log"
+msgstr "Mostrar registro completo"
+
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "Mostrar la pregunta completa"
@@ -36893,6 +36902,7 @@ msgstr "Dejar de esperar"
 
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "No ajustar líneas largas"
@@ -44640,6 +44650,7 @@ msgstr "No se listaron los espacios de trabajo. Reintentar"
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Wrap long lines"
 msgstr "Ajustar líneas largas"

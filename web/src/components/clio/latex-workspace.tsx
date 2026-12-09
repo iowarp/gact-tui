@@ -18,7 +18,11 @@ import type { PdfHighlight } from './document-pdf-viewer';
 import { FileModeControls } from './file-mode-controls';
 import { FileViewerModeSlotContext } from './file-viewer-modes';
 import { FileViewerInformationHost } from './file-viewer-context';
-import { FileViewerFactsRegistry, useFileViewerTitle } from './file-viewer-facts';
+import {
+  FileViewerFactsRegistry,
+  errorFact,
+  useFileViewerTitle,
+} from './file-viewer-facts';
 import { LatexFacts, LatexFormat, LatexFrame } from './latex-frame-controls';
 import { LatexListSections } from './latex-list';
 import {
@@ -136,6 +140,7 @@ export function LatexWorkspace({
   // The report is built on request: fetching it again is the rebuild.
   const rebuild = sessionId ? () => void report.refetch() : undefined;
   const now = useSharedNow(Boolean(data) && !building, { periodMs: 30_000 });
+  const buildFailed = !building && data?.build.status === 'failed';
   const fact = building
     ? 'building'
     : data
@@ -143,6 +148,7 @@ export function LatexWorkspace({
       : fallback && sessionId
         ? 'not built'
         : '';
+  const frameFact = buildFailed ? errorFact(fact) : fact;
 
   const showPlace = (page: number, rect: number[]) => {
     const size = data?.page_sizes[page - 1];
@@ -329,7 +335,7 @@ export function LatexWorkspace({
       ref={setSection}
     >
       {/* First, so the build's time leads the PDF's page among the frame's facts. */}
-      {!ownFrame && facts ? <LatexFacts facts={fact ? [fact] : []} /> : null}
+      {!ownFrame && facts ? <LatexFacts facts={frameFact ? [frameFact] : []} /> : null}
       <span className="sr-only" role="status">
         {building ? t`Building…` : ''}
       </span>
@@ -341,6 +347,7 @@ export function LatexWorkspace({
         <LatexFrame
           crumbs={data ? latexCrumbs(data.entry) : fallback ? latexCrumbs(fallback.name) : []}
           fact={fact}
+          factError={buildFailed}
           factInFormat={!ownFrame && !facts}
           format={format}
           onHost={setOwnHost}

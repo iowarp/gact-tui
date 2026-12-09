@@ -29,6 +29,8 @@ import {
   FILE_SIZE_FACT,
   FileViewerFactsRegistry,
   FileViewerTitleRegistry,
+  factText,
+  isErrorFact,
   type FileViewerTitle,
 } from './file-viewer-facts';
 import { fileViewerReference } from './file-viewer-location';
@@ -337,11 +339,14 @@ export function FileViewerShell({
                                 what={what.map((fact, index) => (
                                   <span
                                     key={`${index}:${fact}`}
-                                    className="tabular-nums"
+                                    className={cn(
+                                      'tabular-nums',
+                                      isErrorFact(fact) && 'font-medium text-destructive',
+                                    )}
                                     // The renderer's first fact says where you are; it outlasts the rest.
                                     data-frame-position={index === 0 && positioned ? '' : undefined}
                                   >
-                                    {fact}
+                                    {factText(fact)}
                                   </span>
                                 ))}
                                 format={

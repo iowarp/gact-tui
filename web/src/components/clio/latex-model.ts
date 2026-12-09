@@ -17,6 +17,10 @@ export interface LatexProblem {
   title: string;
   /** The longer explanation, on hover. */
   detail: string;
+  /** Offending token or source excerpt (e.g. \undefinedcontrolseq). */
+  snippet?: string;
+  /** Full TeX log entry for one-click disclosure. */
+  log?: string;
   file: string;
   line?: number;
 }
@@ -61,18 +65,50 @@ function withoutLine(message: string, line: number | undefined): string {
   return message.replace(new RegExp(`[,;]?\\s*(?:(?:on|at)\\s+)?line\\s+${line}\\.?$`, 'iu'), '');
 }
 
+/** Extracts the offending command or source snippet from a diagnostic's log or source line. */
+function problemSnippet(
+  rawLog: string | undefined,
+  texts: Record<string, string>,
+  file: string,
+  line: number | undefined,
+): string | undefined {
+  if (rawLog) {
+    const lineMatch = /^l\.\d+\s+(.+)$/mu.exec(rawLog);
+    const context = lineMatch?.[1]?.trim();
+    if (context) {
+      const cmdMatch = /(\\[a-zA-Z@]+)\s*$/u.exec(context);
+      return cmdMatch?.[1] ?? context;
+    }
+  }
+  if (file && line && line > 0) {
+    const source = texts[file];
+    if (source !== undefined) {
+      const sourceLine = source.split('\n')[line - 1]?.trim();
+      if (sourceLine) {
+        const cmdMatch = /(\\[a-zA-Z@]+)\s*$/u.exec(sourceLine);
+        return cmdMatch?.[1] ?? sourceLine;
+      }
+    }
+  }
+  return undefined;
+}
+
 /** The build's problems: failing diagnostics and failed checks are errors, the rest warnings. */
 export function latexProblems(report: LatexReport): LatexProblem[] {
   const build = report.build;
   return [
     ...build.diagnostics.map((item): LatexProblem => {
       const message = withoutLine(item.message, item.line);
+      const line = item.line || undefined;
+      const rawLog = item.detail?.trim() || undefined;
       return {
         severity: LATEX_WARNING_KINDS.has(item.kind) ? 'warning' : 'error',
         title: message || latexKindLabel(item.kind),
         detail: `${latexKindLabel(item.kind)}: ${message}`,
+        snippet: problemSnippet(rawLog, report.texts, item.file, line),
+        log: rawLog,
         file: item.file,
-        line: item.line || undefined,
+        line,
       };
     }),
     ...(build.venue?.checks ?? [])
@@ -82,6 +118,8 @@ export function latexProblems(report: LatexReport): LatexProblem[] {
           severity: check.status === 'failed' ? 'error' : 'warning',
           title: check.rule,
           detail: check.message || check.rule,
+          snippet: problemSnippet(undefined, report.texts, check.file, check.line || undefined),
+          log: check.message || undefined,
           file: check.file,
           line: check.line || undefined,
         }),
