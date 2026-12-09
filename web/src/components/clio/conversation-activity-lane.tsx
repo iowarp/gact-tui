@@ -160,7 +160,8 @@ function ActivityLaneView({
     (sum, item) => sum + item.activity.filter((entry) => entry.kind !== 'diff').length,
     0,
   );
-  const collapses = runsFold && !turnLive && headCalls > 0 && runSettled(group, interactions);
+  // Group only when there are multiple calls; a single tool call renders directly as its own row.
+  const collapses = runsFold && !turnLive && headCalls > 1 && runSettled(group, interactions);
   // A call that waits on the person says so on its own row; the run gains no row
   // for it while the turn works. Only a run left waiting after its turn shows one.
   const waiting =
