@@ -5,19 +5,8 @@ import type {
   SavedMcpService,
 } from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  BoxIcon,
-  ChevronDownIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  GlobeIcon,
-  KeyRoundIcon,
-  PlugIcon,
-  SparklesIcon,
-} from 'lucide-react';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
   useConnectorActions,
   useConnectorChanges,
@@ -26,14 +15,11 @@ import {
 } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
 import { useRepository } from '@/hooks/use-repository';
-import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { useWindowContentHeight } from '@/hooks/use-window-content-height';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import {
-  isOperationalPlugin,
   useExtensionsSupported,
   useInstalledAgents,
-  useOperationalPluginIds,
   usePluginCatalog,
   usePluginMarketplaces,
   usePluginMarketplaceUpdates,
@@ -43,22 +29,15 @@ import { connectionScope } from '@/lib/connection-scope';
 import { bundlingPlugin } from '@/lib/connector-plugin';
 import { anyConnectorStarting } from '@/lib/connector-presentation';
 import {
-  copyAddress,
-  copyReference,
   defaultAdd,
   extensionEntries,
-  isShippedPlugin,
   LOCAL_MARKETPLACE,
   LOCAL_PLACEHOLDER,
-  type ExtensionEntry,
   type ExtensionType,
 } from '@/lib/extension-library-entries';
-import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { newItemKey } from '@/lib/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { ConnectorLogo } from './connector-need-rows';
 import { ConnectorPane } from './connector-pane';
 import { ExtensionAddDialog, type ExtensionAdd } from './extension-add-dialog';
 import { ExtensionScopeHeading } from './extension-scope-heading';
@@ -69,38 +48,22 @@ import { BackupDialog, DiscoverPane, McpConnectionPane } from './extension-libra
 import { McpRegistrySection } from './extension-registry-section';
 import { ExtensionToolbar, type ExtensionView } from './extension-library-toolbar';
 import { ExtensionRow, SlotButton } from './extension-parts';
-import { PluginIcon } from './installed-plugin-list';
-import { marketplaceSlot, useMarketplaceManager } from './marketplace-manager';
-import { MarketplaceActions } from './marketplace-actions';
+import { useMarketplaceManager } from './marketplace-manager';
 import { McpSignInDialog } from './mcp-sign-in';
 import { PluginDetailPane } from './plugin-explorer';
 import { OfferListRow } from './offer-list-row';
 import { ListDetailLayout } from './primitives/detail-pane';
-import { IconButton } from './primitives/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
 import { PrivateLocalLibrary } from './private-local-library';
 import { SettingsGroupLabel } from './settings-row';
 import { MarketplaceDetailPane } from './settings-plugins';
-import { RowConfirm } from './primitives/row-confirm';
 import { RemoveSavedMcpDialog } from './settings-saved-mcp';
 import { useExtensionLibraryActions } from './use-extension-library-actions';
-import { ph, plural, t } from '@lingui/core/macro';
+import { ExtensionLibraryYours, type ExtensionDetail } from './extension-library-list';
+import { ph, t } from '@lingui/core/macro';
 
-/** Each type's empty state, written whole (not composed from the type's label). */
-const EMPTY_TITLES: Record<ExtensionType, string> = {
-  plugins: t`No plugins yet.`,
-  marketplaces: t`No marketplaces yet.`,
-  mcp: t`No MCP connections yet.`,
-  skills: t`No skills yet.`,
-};
-
-type Detail =
-  | { kind: 'connector'; id: string }
-  | { kind: 'plugin'; ref: string; pending: boolean; skill?: string }
-  | { kind: 'marketplace'; name: string }
-  | { kind: 'mcp'; name: string }
-  | { kind: 'discover'; key: string };
+type Detail = ExtensionDetail;
 
 /** Connectors, plugins, marketplaces and skills: one list, one pane beside it. */
 export function ExtensionLibrary(props: {
@@ -425,272 +388,6 @@ function ExtensionLibraryContents({
     void pluginPages.refetch();
   };
 
-  const row = (entry: ExtensionEntry) => {
-    if (entry.kind === 'connector') {
-      const target: Detail = { kind: 'connector', id: entry.connector.id };
-      const canEnable = !entry.connector.enabled && entry.connector.state.status !== 'starting';
-      return (
-        <ExtensionRow
-          icon={<ConnectorLogo className="size-5 text-[9px]" connector={entry.connector} />}
-          key={entry.key}
-          meta={entry.meta}
-          description={entry.description}
-          needs={entry.needs}
-          name={entry.title}
-          onExplore={() => open(target)}
-          selected={isOpen(target)}
-          slot={
-            canEnable ? (
-              <SlotButton
-                disabled={connectorActions.enable.isPending}
-                label={t`Enable ${ph({ name: entry.title })}`}
-                onClick={() => connectorActions.enable.mutate(entry.connector.id)}
-              >
-                {t`Enable`}
-              </SlotButton>
-            ) : undefined
-          }
-          aligned
-          status={entry.status}
-        />
-      );
-    }
-    if (entry.kind === 'plugin') {
-      const { plugin } = entry;
-      const marketplace = marketplaceFor(plugin.marketplace);
-      const target: Detail = { kind: 'plugin', ref: plugin.ref, pending: plugin.pending_trust };
-      const unavailablePage =
-        unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
-      return (
-        <ExtensionRow
-          description={entry.description}
-          icon={<PluginIcon kind={plugin.kind} />}
-          key={entry.key}
-          meta={entry.meta}
-          name={entry.title}
-          needs={
-            unavailablePage
-              ? unavailablePage.reason || t`Its page is currently unavailable.`
-              : undefined
-          }
-          onExplore={() => open(target)}
-          selected={isOpen(target)}
-          aligned
-          slot={
-            unavailablePage ? (
-              <SlotButton
-                disabled={pluginPages.isFetching}
-                label={t`Retry ${ph({ name: entry.title })}`}
-                onClick={retryPluginPages}
-              >
-                {t`Retry`}
-              </SlotButton>
-            ) : undefined
-          }
-          status={
-            unavailablePage
-              ? { tone: 'error', label: t`Page unavailable` }
-              : entry.status
-          }
-          actions={
-            marketplace && marketplace.name !== LOCAL_MARKETPLACE ? (
-              <IconButton
-                disabled={manager.busy}
-                icon={<RefreshIcon />}
-                label={t`Update ${ph({ name: marketplace.name })}`}
-                onClick={() => manager.update(marketplace.name)}
-              />
-            ) : null
-          }
-          menu={
-            <>
-              {marketplace && (plugin.pending_trust || !plugin.trusted) ? (
-                <DropdownMenuItem onSelect={() => manager.requestTrust(marketplace)}>
-                  {plugin.pending_trust
-                    ? t`Trust update…`
-                    : t`Trust ${ph({ name: marketplace.name })}…`}
-                </DropdownMenuItem>
-              ) : null}
-              {marketplace ? (
-                <DropdownMenuItem onSelect={() => manager.check(marketplace.name)}>
-                  {t`Check plugins`}
-                </DropdownMenuItem>
-              ) : null}
-              <DropdownMenuItem onSelect={() => copyReference(plugin.ref)}>
-                <CopyIcon aria-hidden="true" />
-                {t`Copy reference`}
-              </DropdownMenuItem>
-            </>
-          }
-        />
-      );
-    }
-    if (entry.kind === 'skill') {
-      const target: Detail = {
-        kind: 'plugin',
-        ref: entry.plugin.ref,
-        pending: entry.plugin.pending_trust,
-        skill: entry.skill,
-      };
-      return (
-        <ExtensionRow
-          icon={<SparklesIcon />}
-          key={entry.key}
-          meta={entry.meta}
-          name={entry.skill}
-          onExplore={() => open(target)}
-          selected={isOpen(target)}
-          aligned
-          status={entry.status}
-        />
-      );
-    }
-    if (entry.kind === 'marketplace') {
-      const { marketplace } = entry;
-      const local = marketplace.name === LOCAL_MARKETPLACE;
-      const placeholder = marketplace === LOCAL_PLACEHOLDER;
-      const target: Detail = { kind: 'marketplace', name: marketplace.name };
-      const updateStatus = marketplaceUpdateMap.get(marketplace.name);
-      const updateNeeds =
-        updateStatus?.status === 'incompatible'
-          ? updateStatus.min_clio_version
-            ? t`Update requires CLIO ${ph({ version: updateStatus.min_clio_version })}`
-            : t`Update requires a newer CLIO version`
-          : updateStatus?.status === 'error' && updateStatus.message
-            ? updateStatus.message
-            : undefined;
-      return (
-        <ExtensionRow
-          icon={<BoxIcon />}
-          key={entry.key}
-          meta={entry.meta}
-          name={marketplace.name}
-          needs={updateNeeds}
-          onDelete={
-            !marketplace.default && !local ? () => manager.requestUninstall(marketplace) : undefined
-          }
-          onExplore={() => open(target)}
-          selected={isOpen(target)}
-          slot={
-            placeholder ? undefined : marketplaceSlot(marketplace, entry.pendingUpdates, manager)
-          }
-          aligned
-          status={entry.status}
-          title={entry.title}
-          actions={
-            <>
-              {!marketplace.default && !local ? (
-                <IconButton
-                  disabled={manager.busy}
-                  icon={<DeleteIcon />}
-                  label={t`Uninstall ${ph({ name: marketplace.name })}`}
-                  onClick={() => manager.requestUninstall(marketplace)}
-                />
-              ) : null}
-              <MarketplaceActions
-                checking={manager.checking(marketplace.name)}
-                exportDisabled={!hasLocalItems || exporting}
-                name={marketplace.name}
-                onAddRemote={local ? manager.openInstall : undefined}
-                onBackup={local ? () => setBackup(true) : undefined}
-                onCheck={placeholder ? undefined : () => manager.check(marketplace.name)}
-                onDetails={
-                  local
-                    ? () => {
-                        open(target);
-                        setLocalDetails(true);
-                      }
-                    : undefined
-                }
-                onExport={local ? () => void exportMarketplace() : undefined}
-                source={local ? undefined : marketplace.source}
-              />
-            </>
-          }
-        />
-      );
-    }
-    const target: Detail = { kind: 'mcp', name: entry.name };
-    const address = serviceTarget({ saved: entry.saved, server: entry.server });
-    // An unavailable connection offers its retry in the slot; otherwise it waits in the hover column.
-    const retry = entry.server && entry.status?.tone === 'error' ? entry.server : undefined;
-    return (
-      <ExtensionRow
-        icon={entry.remote ? <GlobeIcon /> : <PlugIcon />}
-        key={entry.key}
-        meta={entry.meta}
-        name={entry.title}
-        onDelete={entry.saved ? () => setAskingRemove(entry.key) : undefined}
-        onExplore={() => open(target)}
-        selected={isOpen(target)}
-        aligned
-        status={entry.status}
-        confirm={
-          entry.saved && askingRemove === entry.key ? (
-            <RowConfirm
-              action={t`Remove`}
-              busyAction={t`Removing…`}
-              onConfirm={() => removeSaved.mutateAsync(entry.saved!)}
-              onKeep={() => setAskingRemove('')}
-              question={t`Remove ${ph({ title: entry.title })}?`}
-            />
-          ) : undefined
-        }
-        slot={
-          retry ? (
-            <SlotButton
-              disabled={reconnect.isPending}
-              label={t`Reconnect ${ph({ title: entry.title })}`}
-              onClick={() => reconnect.mutate(retry)}
-            >
-              {t`Reconnect`}
-            </SlotButton>
-          ) : undefined
-        }
-        actions={
-          <>
-            {entry.server && !retry ? (
-              <IconButton
-                disabled={reconnect.isPending}
-                icon={<RefreshIcon />}
-                label={t`Reconnect ${ph({ title: entry.title })}`}
-                onClick={() => reconnect.mutate(entry.server!)}
-              />
-            ) : null}
-            {entry.saved ? (
-              <IconButton
-                icon={<DeleteIcon />}
-                label={t`Remove ${ph({ title: entry.title })}`}
-                onClick={() => setAskingRemove(entry.key)}
-              />
-            ) : null}
-          </>
-        }
-        menu={
-          entry.saved?.transport !== undefined && entry.remote ? (
-            <>
-              <DropdownMenuItem onSelect={() => setSigning(entry.name)}>
-                <KeyRoundIcon aria-hidden="true" />
-                {t`Sign in…`}
-              </DropdownMenuItem>
-              {address ? (
-                <DropdownMenuItem onSelect={() => copyAddress(address.full)}>
-                  <CopyIcon aria-hidden="true" />
-                  {t`Copy address`}
-                </DropdownMenuItem>
-              ) : null}
-            </>
-          ) : address ? (
-            <DropdownMenuItem onSelect={() => copyAddress(address.full)}>
-              <CopyIcon aria-hidden="true" />
-              {entry.remote ? t`Copy address` : t`Copy command`}
-            </DropdownMenuItem>
-          ) : undefined
-        }
-      />
-    );
-  };
-
   const discoverRow = (item: DiscoverItem) => {
     const target: Detail = { kind: 'discover', key: item.key };
     return (
@@ -729,212 +426,54 @@ function ExtensionLibraryContents({
   const yoursEntries = entries.filter(
     (entry) => entry.kind !== 'connector' || listedInYours(entry.connector),
   );
-  const operationalIds = useOperationalPluginIds(supported === true);
-  // Split installed plugins by role rather than source:
-  // 1) CLIO's own operational plugins (clio-builtin + default agent layers), collapsed by default;
-  // 2) Optional / domain plugins (connector-backed first, then optional shipped plugins);
-  // 3) External plugins from marketplaces the person added (always visible on Plugins tab).
-  const operationalPlugins: ExtensionEntry[] = [];
-  const optionalConnectors: ExtensionEntry[] = [];
-  const optionalPlugins: ExtensionEntry[] = [];
-  const externalPlugins: ExtensionEntry[] = [];
-  const nonPluginEntries: ExtensionEntry[] = [];
-  for (const entry of yoursEntries) {
-    if (type !== 'plugins') {
-      nonPluginEntries.push(entry);
-    } else if (entry.kind === 'plugin') {
-      if (!isShippedPlugin(entry.plugin, installed)) {
-        externalPlugins.push(entry);
-      } else if (isOperationalPlugin(entry.plugin, operationalIds)) {
-        operationalPlugins.push(entry);
-      } else {
-        optionalPlugins.push(entry);
-      }
-    } else {
-      optionalConnectors.push(entry);
-    }
-  }
-  operationalPlugins.sort((a, b) =>
-    a.kind === 'plugin' && b.kind === 'plugin' ? a.plugin.id.localeCompare(b.plugin.id) : 0,
-  );
-  optionalPlugins.sort((a, b) =>
-    a.kind === 'plugin' && b.kind === 'plugin' ? a.plugin.id.localeCompare(b.plugin.id) : 0,
-  );
-  const allOptionalPlugins = [...optionalConnectors, ...optionalPlugins];
-  const brandName = useSettingsBrandName();
-  const showExternalGroup =
-    externalPlugins.length > 0 || (type === 'plugins' && !term);
-  const operationalExpanded = builtInOpen || Boolean(term);
-  const operationalHeading = plural(operationalPlugins.length, {
-    one: `${brandName} (# plugin)`,
-    other: `${brandName} (# plugins)`,
-  });
-  const optionalHeading = plural(allOptionalPlugins.length, {
-    one: 'Optional (# plugin)',
-    other: 'Optional (# plugins)',
-  });
-  const externalHeading = plural(externalPlugins.length, {
-    one: 'External (# plugin)',
-    other: 'External (# plugins)',
-  });
-  const marketplaceUpdateBar =
-    type === 'marketplaces' ? (
-      <div
-        className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs"
-        data-slot="marketplace-updates-bar"
-      >
-        <div className="min-w-0 flex-1 text-muted-foreground">
-          {marketplaceUpdatesQuery.isFetching && !marketplaceUpdatesQuery.data ? (
-            <span>{t`Checking for updates…`}</span>
-          ) : marketplaceUpdatesQuery.isError ? (
-            <span className="truncate" title={marketplaceUpdatesQuery.error.message}>
-              {marketplaceUpdatesQuery.error.message}
-            </span>
-          ) : updatableMarketplaces.length > 0 ? (
-            <span className="font-medium text-foreground">
-              {plural(updatableMarketplaces.length, {
-                one: '# update',
-                other: '# updates',
-              })}
-            </span>
-          ) : incompatibleMarketplace ? (
-            <span>
-              {incompatibleRequiredVersion
-                ? t`Update held: requires CLIO ${ph({ version: incompatibleRequiredVersion })}`
-                : t`Update held: requires a newer CLIO version`}
-            </span>
-          ) : failedMarketplaceCheck ? (
-            <span className="truncate" title={failedMarketplaceMessage}>
-              {failedMarketplaceMessage}
-            </span>
-          ) : (
-            <span>{t`Up to date`}</span>
-          )}
-        </div>
-        <button
-          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
-          data-slot="marketplace-reload-button"
-          disabled={manager.busy || marketplaceUpdatesQuery.isFetching}
-          onClick={() => {
-            if (updatableMarketplaces.length > 0) {
-              void manager.reloadMany(updatableMarketplaces);
-            } else {
-              void marketplaceUpdatesQuery.refetch();
-            }
-          }}
-          type="button"
-        >
-          <RefreshIcon aria-hidden="true" className="size-3.5" />
-          <span>
-            {manager.reloading
-              ? t`Reloading…`
-              : updatableMarketplaces.length > 0
-                ? t`Reload all`
-                : t`Reload`}
-          </span>
-        </button>
-      </div>
-    ) : null;
-
-  const yours = loadError ? (
-    <div title={loadError.message}>
-      <StateView
-        action={{
-          label: t`Retry`,
-          onClick: () => {
-            void catalog.refetch();
-            void marketplaces.refetch();
-          },
-        }}
-        kind="error"
-        size="row"
-        title={t`Extensions couldn’t be loaded.`}
-      />
-    </div>
-  ) : loading ? (
-    <StateView kind="loading" size="row" title={t`Loading extensions…`} />
-  ) : nothingInstalled && !term ? (
-    <StateView
-      action={{ label: t`Add a marketplace`, onClick: manager.openInstall }}
-      kind="empty"
-      secondaryAction={{ label: t`Discover`, onClick: () => changeView('discover') }}
-      size="row"
-      title={t`No extensions yet.`}
+  const yours = (
+    <ExtensionLibraryYours
+      askingRemove={askingRemove}
+      builtInOpen={builtInOpen}
+      enablingConnector={connectorActions.enable.isPending}
+      entries={yoursEntries}
+      exporting={exporting}
+      failedMarketplaceCheck={failedMarketplaceCheck}
+      failedMarketplaceMessage={failedMarketplaceMessage}
+      hasLocalItems={hasLocalItems}
+      incompatibleMarketplace={incompatibleMarketplace}
+      incompatibleRequiredVersion={incompatibleRequiredVersion}
+      installed={installed}
+      isOpen={isOpen}
+      loadError={loadError}
+      loading={loading}
+      manager={manager}
+      marketplaceFor={marketplaceFor}
+      marketplaceUpdateMap={marketplaceUpdateMap}
+      marketplaceUpdatesError={marketplaceUpdatesQuery.error}
+      marketplaceUpdatesFetching={marketplaceUpdatesQuery.isFetching}
+      marketplaceUpdatesHasData={Boolean(marketplaceUpdatesQuery.data)}
+      nothingInstalled={nothingInstalled}
+      onAskRemove={setAskingRemove}
+      onBackup={() => setBackup(true)}
+      onChangeToDiscover={() => changeView('discover')}
+      onEnableConnector={(id) => connectorActions.enable.mutate(id)}
+      onExportMarketplace={() => void exportMarketplace()}
+      onLocalDetails={() => setLocalDetails(true)}
+      onOpen={open}
+      onReconnectServer={(server) => reconnect.mutate(server)}
+      onRefetchMarketplaceUpdates={() => void marketplaceUpdatesQuery.refetch()}
+      onRemoveSaved={(saved) => removeSaved.mutateAsync(saved)}
+      onRetryLoad={() => {
+        void catalog.refetch();
+        void marketplaces.refetch();
+      }}
+      onRetryPluginPages={retryPluginPages}
+      onSignIn={setSigning}
+      onToggleBuiltInOpen={() => setBuiltInOpen((open) => !open)}
+      pluginPagesFetching={pluginPages.isFetching}
+      reconnecting={reconnect.isPending}
+      supported={supported}
+      term={term}
+      type={type}
+      unavailablePageByPlugin={unavailablePageByPlugin}
+      updatableMarketplaces={updatableMarketplaces}
     />
-  ) : type !== 'plugins' ? (
-    nonPluginEntries.length ? (
-      <>
-        {marketplaceUpdateBar}
-        <ItemList label={t`Extensions`}>{nonPluginEntries.map(row)}</ItemList>
-      </>
-    ) : (
-      <>
-        {marketplaceUpdateBar}
-        <StateView
-          kind="empty"
-          size="row"
-          title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
-        />
-      </>
-    )
-  ) : !operationalPlugins.length && !allOptionalPlugins.length && !showExternalGroup ? (
-    <StateView
-      kind="empty"
-      size="row"
-      title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
-    />
-  ) : (
-    <>
-      {operationalPlugins.length ? (
-        <div data-slot="operational-plugins-group">
-          <button
-            aria-expanded={operationalExpanded}
-            className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
-            data-slot="shipped-plugins-toggle"
-            onClick={() => setBuiltInOpen((open) => !open)}
-            type="button"
-          >
-            {operationalExpanded ? (
-              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            ) : (
-              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
-            )}
-            <span>{operationalHeading}</span>
-          </button>
-          {operationalExpanded ? (
-            <ItemList label={operationalHeading}>{operationalPlugins.map(row)}</ItemList>
-          ) : null}
-        </div>
-      ) : null}
-      {allOptionalPlugins.length ? (
-        <div
-          className={operationalPlugins.length ? 'mt-4' : ''}
-          data-slot="optional-plugins-group"
-        >
-          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
-            {optionalHeading}
-          </div>
-          <ItemList label={optionalHeading}>{allOptionalPlugins.map(row)}</ItemList>
-        </div>
-      ) : null}
-      {showExternalGroup ? (
-        <div
-          className={operationalPlugins.length || allOptionalPlugins.length ? 'mt-4' : ''}
-          data-slot="external-plugins-group"
-        >
-          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
-            {externalHeading}
-          </div>
-          {externalPlugins.length ? (
-            <ItemList label={externalHeading}>{externalPlugins.map(row)}</ItemList>
-          ) : (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
-              {t`No external plugins installed yet. Add a marketplace to install your own.`}
-            </p>
-          )}
-        </div>
-      ) : null}
-    </>
   );
   const shownCurated = curated.filter(matches);
   const catalogHeading =
