@@ -255,58 +255,6 @@ export function FlowRunFullScreen({
   );
 }
 
-function stripInlineMarkdown(text: string): string {
-  return text
-    .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
-    .replace(/`([^`]+)`/gu, '$1')
-    .replace(/\*\*([^*]+)\*\*/gu, '$1')
-    .replace(/__([^_]+)__/gu, '$1')
-    .replace(/(^|\s)\*([^*]+)\*(?=\s|[.,;:!?]|$)/gu, '$1$2')
-    .replace(/(^|\s)_([^_]+)_(?=\s|[.,;:!?]|$)/gu, '$1$2')
-    .replace(/\s+/gu, ' ')
-    .trim();
-}
-
-function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefined {
-  const raw = verdict.answer?.trim() || verdict.rationale?.trim();
-  if (!raw) return undefined;
-  const rawLines = raw.split(/\r?\n/u);
-  const proseParagraph: string[] = [];
-  const fallbackContent: string[] = [];
-  let collectingProse = false;
-  for (const rawLine of rawLines) {
-    const trimmed = rawLine.trim();
-    if (!trimmed) {
-      if (collectingProse) break;
-      continue;
-    }
-    // Skip Markdown headings and thematic breaks.
-    if (/^#{1,6}\s/u.test(trimmed) || /^[-*_]{3,}$/u.test(trimmed)) {
-      if (collectingProse) break;
-      continue;
-    }
-    const isListOrTable = /^(?:[-*+]|\d+[.)])\s+/u.test(trimmed) || trimmed.startsWith('|');
-    const cleaned = stripInlineMarkdown(
-      trimmed.replace(/^(?:[-*+]|\d+[.)])\s+/u, '').replace(/^>\s?/u, ''),
-    );
-    if (!cleaned) continue;
-    // Skip bare section labels like "Members:" or "Summary:" that carry no content on their own.
-    if (!isListOrTable && /:\s*$/u.test(cleaned)) {
-      if (collectingProse) break;
-      continue;
-    }
-    if (fallbackContent.length < 3) fallbackContent.push(cleaned);
-    if (!isListOrTable) {
-      collectingProse = true;
-      proseParagraph.push(cleaned);
-    } else if (collectingProse) {
-      break;
-    }
-  }
-  const chosen = proseParagraph.length > 0 ? proseParagraph : fallbackContent;
-  return chosen.length > 0 ? chosen.join(' ') : undefined;
-}
-
 /**
  * What a run is in words: its state with how long it has run ("running 2m 5s"),
  * then its kind, size, tally and nesting. The frame bar and the panel header
@@ -454,9 +402,11 @@ export function FlowRunDetails({
       </Button>
     </div>
   ) : null;
-  const topOutcomeSummary =
+  const topOutcomeMarkdown =
     !workflow && closing && run.status === 'completed'
-      ? summarizeOutcome(verdict) || facts.tally || undefined
+      ? (run.flow === 'arena'
+          ? verdict.rationale?.trim() || verdict.answer?.trim()
+          : verdict.answer?.trim() || verdict.rationale?.trim()) || undefined
       : undefined;
   const topOutcome =
     !workflow && closing && run.status === 'completed' && verdict ? (
@@ -466,11 +416,22 @@ export function FlowRunDetails({
       >
         <summary className="flex cursor-pointer list-none items-start justify-between gap-2 [&::-webkit-details-marker]:hidden">
           <div className="min-w-0 flex-1">
-            <span className="font-semibold text-foreground">{t`Outcome`}</span>
-            {topOutcomeSummary ? (
-              <p className="mt-0.5 line-clamp-3 text-xs leading-relaxed text-muted-foreground">
-                {topOutcomeSummary}
-              </p>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <span className="font-semibold text-foreground">{t`Outcome`}</span>
+              {facts.tally ? (
+                <span className="text-[11px] text-muted-foreground">{facts.tally}</span>
+              ) : null}
+            </div>
+            {topOutcomeMarkdown ? (
+              <div className="relative mt-1.5 max-h-[5.5rem] overflow-hidden text-xs leading-5 text-muted-foreground group-open:hidden">
+                <ContentMarkdown className="text-xs leading-5 [&_h1]:text-xs [&_h1]:font-semibold [&_h2]:text-xs [&_h2]:font-semibold [&_h3]:text-xs [&_h3]:font-semibold [&_h4]:text-xs [&_h4]:font-semibold [&_ol]:my-0.5 [&_p]:my-0.5 [&_ul]:my-0.5">
+                  {topOutcomeMarkdown}
+                </ContentMarkdown>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-card/95 to-transparent"
+                />
+              </div>
             ) : null}
           </div>
           <span className="shrink-0 text-[11px] font-medium text-primary group-open:hidden">
