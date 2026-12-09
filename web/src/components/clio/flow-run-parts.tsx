@@ -20,6 +20,8 @@ import { Trans } from '@lingui/react/macro';
 /** Each active or notable state's word in the legend; completed nodes need no legend pill. */
 const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
   ['running', t({ message: 'running', context: 'flow step state' })],
+  ['partial', t({ message: 'partial', context: 'flow step state' })],
+  ['blocked', t({ message: 'blocked', context: 'flow step state' })],
   ['failed', t`stopped or rejected`],
   ['waiting', t({ message: 'waiting', context: 'flow step state' })],
   ['proposed', t({ message: 'awaiting approval', context: 'flow step state' })],
@@ -31,6 +33,8 @@ const TONE_WORDS: readonly (readonly [FlowTone, string])[] = [
 const TONE_SWATCH: Record<FlowTone, string> = {
   running: 'border-dashed border-status-running-foreground bg-status-running',
   done: 'border-status-supported-foreground bg-status-supported',
+  partial: 'border-dashed border-warning bg-warning/15',
+  blocked: 'border-warning bg-warning/15',
   failed: 'border-destructive bg-destructive/10',
   waiting: 'border-dashed border-muted-foreground',
   proposed: 'border-dashed border-warning bg-warning/10',

@@ -308,9 +308,9 @@ function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefi
  * read the same facts.
  */
 function flowRunFacts(run: FlowRun, presentation: FlowPresentation) {
-  const status = flowRunStatus(run);
   const { steps, members, runElapsed } = presentation;
   const stepwise = Boolean(run.view || run.execution?.length);
+  const status = flowRunStatus(run, stepwise ? steps : members);
   const historyUnavailable = flowTaskHistoryUnavailable(
     run,
     stepwise ? steps.length : members.length,

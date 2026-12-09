@@ -273,7 +273,8 @@ export function buildFlowCommunicationModel({
     return node;
   };
 
-  const rootStatus = flowRunStatus(run);
+  const stepwise = Boolean(run.view || run.execution?.length);
+  const rootStatus = flowRunStatus(run, stepwise ? presentation.steps : presentation.members);
   const effectiveRootHandle = rootHandle || run.root_handle || undefined;
   const rootTiming = effectiveRootHandle ? run.timings?.[effectiveRootHandle] : undefined;
   const rootTask = effectiveRootHandle ? agentTasks?.get(effectiveRootHandle) : undefined;
@@ -303,8 +304,6 @@ export function buildFlowCommunicationModel({
         ? run.result
         : run.outcome?.message || formatPayload(run.result),
   });
-
-  const stepwise = Boolean(run.view || run.execution?.length);
 
   if (stepwise) {
     const stepNodeIds = new Map<string, string>();

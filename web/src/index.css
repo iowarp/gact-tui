@@ -1576,6 +1576,21 @@ html[data-clio-motion='reduced'] *::after {
 .clio-flow-diagram .st-done text {
   fill: var(--status-supported-foreground);
 }
+.clio-flow-diagram .st-partial > :is(rect, polygon, path) {
+  fill: color-mix(in oklab, var(--warning) 14%, var(--card));
+  stroke: var(--warning);
+  stroke-width: 1.75px;
+  stroke-dasharray: 5 3;
+}
+.clio-flow-diagram .st-blocked > :is(rect, polygon, path) {
+  fill: color-mix(in oklab, var(--warning) 14%, var(--card));
+  stroke: var(--warning);
+  stroke-width: 1.75px;
+}
+.clio-flow-diagram .st-partial text,
+.clio-flow-diagram .st-blocked text {
+  fill: var(--warning-foreground);
+}
 .clio-flow-diagram .st-running > :is(rect, polygon, path) {
   fill: var(--status-running);
   stroke: var(--status-running-foreground);

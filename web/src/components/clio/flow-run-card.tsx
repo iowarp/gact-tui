@@ -111,9 +111,9 @@ function FlowRunCardBody({
   useEffect(() => {
     if (awaitingCheckpoint) void refetchRun();
   }, [awaitingCheckpoint, task.dataUpdatedAt, refetchRun]);
-  const status = data ? flowRunStatus(data) : ended;
   const { steps, members, verdict, closing, runElapsed } = presentation;
   const rows = data?.view || data?.execution?.length ? steps : members;
+  const status = data ? flowRunStatus(data, rows) : ended;
   const historyUnavailable = data ? flowTaskHistoryUnavailable(data, rows.length) : false;
   const stepwise = Boolean(data?.view || data?.execution?.length);
   const summary = data
