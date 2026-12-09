@@ -6,7 +6,7 @@ import type {
   ToolInvocation,
   WorkspaceResource,
 } from '@clio/core/v3';
-import { lazy, Suspense, useContext, useEffect, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
 import { Collapsible } from '@/components/ui/collapsible';
 import { ClioAttentionToolBadge } from './attention-tool-badge';
 import { ToolResultPresentation } from './tool-result-presentation';
@@ -39,6 +39,7 @@ import { WaitingForYou } from './agent-answer-activity';
 import { useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
+import { ActivityInfoButton } from './activity-row';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
 import { useToolDuration } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
@@ -63,6 +64,7 @@ import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
 import { ToolCallArguments, ToolEmptyResult } from './tool-call-details';
+import { operationInput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -106,18 +108,13 @@ export function ClioToolInvocation({
     (state) => state.entities.sessions[sentMessage?.sessionId ?? sentMessage?.target ?? '']?.title,
   );
   const [open, setOpen] = useState(false);
-  const technicalDetailsButton = (
-    <div className="pt-1">
-      <button
-        type="button"
-        data-slot="tool-technical-details-trigger"
-        onClick={() => setOpen(true)}
-        className="text-caption text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-      >
-        {t`Technical details`}
-      </button>
-    </div>
-  );
+  const infoRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+  // The dialog has no Radix trigger, so closing it returns focus to the ⓘ that opened it.
+  useEffect(() => {
+    if (wasOpen.current && !open) infoRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
   // A script's call starts closed wherever it first paints: it may mount as a lone row
   // before its script's row claims it, and must not flash its result open on the way.
   const [resultOpen, setResultOpen] = useState(
@@ -355,12 +352,33 @@ export function ClioToolInvocation({
           }
         />
         {expanded && questionReading ? (
-          <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            flush
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             <QuestionAnswerReader reading={questionReading} />
-            <div className="px-2.5 pb-1.5">{technicalDetailsButton}</div>
           </ToolDetailsContent>
         ) : expanded && compactBody ? (
-          <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            flush
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             {compactBody.kind === 'diff' ? (
               <TranscriptDiffBody block={compactBody.block} subject={subject} />
             ) : compactBody.kind === 'file' &&
@@ -389,10 +407,19 @@ export function ClioToolInvocation({
                 stopped={status === 'cancelled'}
               />
             )}
-            <div className="px-2.5 pb-1.5">{technicalDetailsButton}</div>
           </ToolDetailsContent>
         ) : expanded && scriptBody ? (
-          <ToolDetailsContent inline title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             <ScriptRunBody
               blocks={contentBlocks}
               failure={failure}
@@ -404,64 +431,80 @@ export function ClioToolInvocation({
                   : undefined
               }
             />
-            {technicalDetailsButton}
           </ToolDetailsContent>
         ) : expanded && !(delegateOnly && delegateChild) ? (
-          <ToolDetailsContent
-            inline
-            title={t`${actionLabel}: Result`}
-            bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
-          >
-            {operation.kind !== 'assignments' && operation.kind !== 'message' ? (
-              <ToolCallArguments tool={presentedTool} />
-            ) : null}
-            {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
-              <p
-                role={stopped ? undefined : 'alert'}
-                className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
-              >
-                {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
-              </p>
-            ) : null}
-            {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
-              <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
-                <OperationFlow
-                  flow={{ ...flow, handle: flow.handle }}
-                  sessionId={sessionId || tool.session_id}
-                />
-              </Suspense>
-            ) : operation.kind !== 'declared' ? (
-              <ToolOperationResult operation={operation} tool={presentedTool} />
-            ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
-              <p className="text-muted-foreground">
-                {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
-              </p>
-            ) : contentBlocks.some(
-                (block) =>
-                  block.content_ref ||
-                  block.text ||
-                  block.detail ||
-                  ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
-                    block.type,
-                  ),
-              ) ? (
-              <ToolResultPresentation
-                tool={withoutRowQuery(presentedTool, operation.query)}
-                subjectId={subject?.id}
-                summaryInHeader
+          (() => {
+            const showArguments =
+              operation.kind !== 'assignments' &&
+              operation.kind !== 'message' &&
+              Object.entries(operationInput(presentedTool)).some(
+                ([key, value]) => !key.startsWith('_') && value !== undefined,
+              );
+            const infoButton = (
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
               />
-            ) : !failure ? (
-              <ToolEmptyResult active={active} />
-            ) : null}
-            {operation.scope ? (
-              <p className="text-muted-foreground">
-                <Trans>
-                  Scope: <PresentationLink block={operation.scope} />
-                </Trans>
-              </p>
-            ) : null}
-            {technicalDetailsButton}
-          </ToolDetailsContent>
+            );
+            return (
+              <ToolDetailsContent
+                inline
+                title={t`${actionLabel}: Result`}
+                bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
+                headerAction={showArguments ? undefined : infoButton}
+              >
+                {showArguments ? (
+                  <ToolCallArguments tool={presentedTool} info={infoButton} />
+                ) : null}
+                {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
+                  <p
+                    role={stopped ? undefined : 'alert'}
+                    className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
+                  >
+                    {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
+                  </p>
+                ) : null}
+                {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
+                  <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
+                    <OperationFlow
+                      flow={{ ...flow, handle: flow.handle }}
+                      sessionId={sessionId || tool.session_id}
+                    />
+                  </Suspense>
+                ) : operation.kind !== 'declared' ? (
+                  <ToolOperationResult operation={operation} tool={presentedTool} />
+                ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
+                  <p className="text-muted-foreground">
+                    {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
+                  </p>
+                ) : contentBlocks.some(
+                    (block) =>
+                      block.content_ref ||
+                      block.text ||
+                      block.detail ||
+                      ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
+                        block.type,
+                      ),
+                  ) ? (
+                  <ToolResultPresentation
+                    tool={withoutRowQuery(presentedTool, operation.query)}
+                    subjectId={subject?.id}
+                    summaryInHeader
+                  />
+                ) : !failure ? (
+                  <ToolEmptyResult active={active} />
+                ) : null}
+                {operation.scope ? (
+                  <p className="text-muted-foreground">
+                    <Trans>
+                      Scope: <PresentationLink block={operation.scope} />
+                    </Trans>
+                  </p>
+                ) : null}
+              </ToolDetailsContent>
+            );
+          })()
         ) : null}
         {/* A script's own tool calls are rows one step in under it, not repeated in its result. */}
         {expanded && delegateChild ? (

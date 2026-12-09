@@ -1,8 +1,11 @@
 import { brand } from '@brand';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useConversationWidth } from '@/providers/appearance-provider';
+import { cn } from '@/lib/utils';
 import { BrandIcon } from './brand-icon';
 import { NamedTooltip } from './primitives/icon-button';
+import { conversationColumnClassName } from './use-conversation-column';
 import { WorkspaceCrumbMark } from './workspace-mark';
 import { t, ph } from '@lingui/core/macro';
 
@@ -53,10 +56,14 @@ export function NewConversationDraft({
   /** The composer. */
   children: ReactNode;
 }) {
+  const conversationWidth = useConversationWidth();
   return (
     <section
       aria-label={t`${ph({ name: brand.name })} new conversation`}
-      className="@container/draft mx-auto flex w-full max-w-2xl flex-col items-center"
+      className={cn(
+        '@container/draft flex min-w-0 flex-col items-center',
+        conversationColumnClassName(conversationWidth),
+      )}
     >
       <BrandIcon className="size-[22px] text-primary" />
       <h1 className="mt-2.5 text-center font-heading text-welcome leading-6 font-medium text-balance">

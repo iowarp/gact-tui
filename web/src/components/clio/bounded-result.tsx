@@ -139,7 +139,7 @@ export function BoundedResult({
           {expanded ? t`Show less` : t`Show more`}
         </Button>
       ) : null}
-      {!running && (separate || open) ? (
+      {!running && ((hidden && separate) || open) ? (
         <Dialog
           open={open}
           onOpenChange={(value) => {
