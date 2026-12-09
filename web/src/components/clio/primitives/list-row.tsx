@@ -245,7 +245,7 @@ export const ListRow = memo(
               'min-w-0 truncate text-foreground',
               // The name is the row's lead: never quieter than the argument beside it.
               variant === 'activity' && 'font-medium',
-              titleHolds ? 'max-w-[50%] shrink-0' : 'shrink',
+              titleHolds ? 'max-w-[50%] shrink-0' : 'max-w-[45%] shrink-0',
               titleCollapses && '@max-[280px]/activity:sr-only',
             )}
           >
@@ -279,8 +279,9 @@ export const ListRow = memo(
           ) : null}
           {meta !== undefined ? (
             <span
+              title={typeof meta === 'string' ? meta : undefined}
               className={cn(
-                'block min-w-11 shrink-0 truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
                 metaYields && '@max-[480px]/activity:hidden',
                 meta === null && '@max-[600px]/activity:hidden',
               )}

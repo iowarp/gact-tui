@@ -704,6 +704,11 @@ msgstr "{0, plural, one {Καταγράφηκε # εγγραφή ροής δεδ
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# τρίγωνο επιφάνειας} other {# τρίγωνα επιφάνειας}}"
 
+#. placeholder {0}: Number(taskCount[1])
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# task} other {# tasks}}"
+msgstr "{0, plural, one {# εργασία} other {# εργασίες}}"
+
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{0, plural, one {# token} other {# tokens}}"
@@ -4048,6 +4053,14 @@ msgstr "Αρχείο {spelled}"
 msgid "{stage} status: {status}"
 msgstr "Κατάσταση {stage}: {status}"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting {target}"
+msgstr "{startup} εκκίνηση {target}"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting up"
+msgstr "{startup} εκκίνηση"
+
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {Στάλθηκε μήνυμα σε {recipient}} sending {Αποστολή μηνύματος σε {recipient}} other {Αποστολή μηνύματος σε {recipient}}}"
@@ -7292,6 +7305,7 @@ msgid "Approval questions"
 msgstr "Ερωτήσεις έγκρισης"
 
 #: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 msgid "Approval waits"
 msgstr "Αναμονές έγκρισης"
 
@@ -8637,6 +8651,7 @@ msgstr "Περιήγηση…"
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-open-request.ts
 #: src/lib/application-destinations.ts
@@ -21587,6 +21602,12 @@ msgstr "Φόρτωση οργανισμών"
 msgid "Loading organizations…"
 msgstr "Φόρτωση οργανισμών…"
 
+#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-terminal-result.tsx
+#: src/components/clio/transcript-tool-bodies.tsx
+msgid "Loading output…"
+msgstr "Φόρτωση εξόδου…"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading pages"
 msgstr "Φόρτωση σελίδων"
@@ -27448,6 +27469,11 @@ msgstr "Μέσω SSH"
 msgid "Overfull box"
 msgstr "Υπερπλήρες πλαίσιο"
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "overlapped approval wait"
+msgstr "συνέπεσε με την αναμονή έγκρισης"
+
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
 msgstr "Παράκαμψη μεμονωμένων φακέλων"
@@ -29245,6 +29271,10 @@ msgstr "Επανασυναρμολόγηση εξαρτημάτων"
 msgid "Python"
 msgstr "Python"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Python kernel"
+msgstr "Πυρήνας Python"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Τ1"
@@ -29461,6 +29491,14 @@ msgstr "εκτελέστηκε"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "Εκτέλεσε"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup})"
+msgstr "Εκτελέστηκε {run} ({startup})"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup}), waited {wait} for you"
+msgstr "Εκτελέστηκε {run} ({startup}), περίμενε {wait} για εσάς"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -32739,6 +32777,14 @@ msgstr "σε εκτέλεση"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "Σε εκτέλεση"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup})"
+msgstr "Εκτελείται {run} ({startup})"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup}), waited {wait} for you"
+msgstr "Εκτελείται {run} ({startup}), περίμενε {wait} για εσάς"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
@@ -36869,6 +36915,15 @@ msgstr "Ξεκινά σε"
 msgid "Starts when used"
 msgstr "Ξεκινά κατά τη χρήση"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "startup"
+msgstr "εκκίνηση"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Startup"
+msgstr "Εκκίνηση"
+
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup details"
 msgstr "Λεπτομέρειες εκκίνησης"
@@ -36876,6 +36931,10 @@ msgstr "Λεπτομέρειες εκκίνησης"
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup progress"
 msgstr "Πρόοδος εκκίνησης"
+
+#: src/components/clio/tool-technical-details.tsx
+msgid "Startup time"
+msgstr "Χρόνος εκκίνησης"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx

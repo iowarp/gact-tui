@@ -206,6 +206,7 @@ export function formatDuration(milliseconds: number, style: DurationStyle = 'uni
     case 'short':
       return narrowReading(Math.round(seconds));
     case 'elapsed':
+      if (elapsed < 100) return spelled.milliseconds(Math.round(elapsed));
       return seconds < 9.95
         ? narrow.seconds(oneDecimal(seconds))
         : narrowReading(

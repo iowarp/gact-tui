@@ -6,6 +6,7 @@ import {
   RelativeTimeZoneDisplay,
 } from '@/components/kibo-ui/relative-time';
 import { formatFullTimestamp } from '@/lib/full-timestamp';
+import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { formatLocale } from '@/lib/locale-format';
 import { t } from '@lingui/core/macro';
@@ -107,24 +108,16 @@ function subscribeClock(listener: () => void): () => void {
   };
 }
 
-function compactUnit(value: number, unit: 'minute' | 'hour'): string {
-  return new Intl.NumberFormat(formatLocale(), {
-    style: 'unit',
-    unit,
-    unitDisplay: 'narrow',
-  }).format(value);
-}
-
 function compactTimestamp(time: Date, nowMs: number): string {
   const now = new Date(nowMs);
   const elapsedMilliseconds = Math.max(0, now.getTime() - time.getTime());
   const elapsedMinutes = Math.floor(elapsedMilliseconds / 60_000);
   if (elapsedMinutes < 1) return t`Now`;
-  // The reader's language abbreviates the unit: "11m" in English, "11 λ" in Greek.
-  if (elapsedMinutes < 60) return compactUnit(elapsedMinutes, 'minute');
+  // Share the app's localized duration formatter so sidebar and transcript units match.
+  if (elapsedMinutes < 60) return formatDuration(elapsedMinutes * 60_000, 'compact');
 
   const elapsedHours = Math.floor(elapsedMinutes / 60);
-  if (elapsedHours < 24) return compactUnit(elapsedHours, 'hour');
+  if (elapsedHours < 24) return formatDuration(elapsedHours * 3_600_000, 'compact');
 
   // Within the past week the spec names the weekday; calendar days keep last week's
   // same weekday from reading as today.

@@ -1,4 +1,4 @@
-import { toolResultRecord, asRecord } from './tool-result-shared';
+import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
 import { isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
@@ -136,9 +136,18 @@ export function ClioToolInvocation({
   const repository = useRepository();
   const hydrateSid = sessionId || tool?.session_id;
   const bodyRefKey = tool?.body ? `${tool.id}:${tool.body.revision ?? tool.body.message_id}` : '';
+  const canHydrate = typeof repository.sessionTools === 'function';
+  const [hydrationDoneKey, setHydrationDoneKey] = useState('');
+  const hydrating = Boolean(
+    canHydrate &&
+      bodyRefKey &&
+      (resultOpen || open) &&
+      !offlineArchive &&
+      hydrationDoneKey !== bodyRefKey,
+  );
   useEffect(() => {
     if ((!resultOpen && !open) || !bodyRefKey || offlineArchive || !hydrateSid || !tool) return;
-    if (typeof repository.sessionTools !== 'function') return;
+    if (!canHydrate) return;
     const controller = new AbortController();
     void repository
       .sessionTools(hydrateSid, [tool.id], controller.signal)
@@ -149,9 +158,12 @@ export function ClioToolInvocation({
       })
       .catch(() => {
         // Leave the slim row visible; the user can retry or inspect technical details.
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setHydrationDoneKey(bodyRefKey);
       });
     return () => controller.abort();
-  }, [resultOpen, open, bodyRefKey, offlineArchive, hydrateSid, tool, repository]);
+  }, [resultOpen, open, bodyRefKey, offlineArchive, hydrateSid, tool, repository, canHydrate]);
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
     let frame = 0;
@@ -314,7 +326,11 @@ export function ClioToolInvocation({
   const contentBlocks = blocks.filter((block) => block.id !== subject?.id);
   // In the transcript a file change or a command reads as the spec's compact body.
   const terminalBlocks = contentBlocks.filter((block) => block.type === 'terminal');
-  const terminalOutput = terminalBlocks[0]?.text ?? '';
+  const terminalOutput =
+    terminalBlocks[0]?.text ||
+    presentedTool.output_stream ||
+    shellOutputText(presentedTool.output)?.combined ||
+    '';
   const outputCarries = (text?: string) =>
     !text?.trim() || terminalOutput.includes(text.trim().split('\n').at(-1)!.trim());
   // A failed command keeps its command and output; its error shows only when the output lacks it.
@@ -462,6 +478,7 @@ export function ClioToolInvocation({
                 tool={presentedTool}
                 block={compactBody.block}
                 live={active}
+                hydrating={hydrating}
                 failure={terminalFailure}
                 failed={status === 'failed'}
                 stopped={status === 'cancelled'}
@@ -598,10 +615,11 @@ export function ClioToolInvocation({
                       subjectId={subject?.id}
                       summaryInHeader
                       hideCommand={hideResultCommand}
+                      hydrating={hydrating}
                     />
                   </div>
                 ) : !failure ? (
-                  <ToolEmptyResult active={active} />
+                  <ToolEmptyResult active={active} hydrating={hydrating} />
                 ) : null}
                 {operation.scope ? (
                   <p className="text-muted-foreground">

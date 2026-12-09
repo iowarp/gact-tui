@@ -55,16 +55,24 @@ export function ToolTerminalResult({
   lines,
   running,
   hideCommand = false,
+  fallbackOutput,
+  hydrating = false,
 }: {
   block: ToolPresentationBlock;
   saved: readonly ToolPresentationBlock[];
   lines: number;
   running: boolean;
   hideCommand?: boolean;
+  /** Fallback text from tool.output when block.text is empty. */
+  fallbackOutput?: string;
+  /** True while the full tool body is still hydrating on demand. */
+  hydrating?: boolean;
 }) {
   const excerpts = running ? [] : saved.filter((item) => item.text || item.content_ref);
   const folder = terminalWorkingFolder(block);
-  const outputBlocks = [block, ...excerpts];
+  const effectiveBlock =
+    !block.text?.trim() && fallbackOutput?.trim() ? { ...block, text: fallbackOutput } : block;
+  const outputBlocks = [effectiveBlock, ...excerpts];
   const renderOutput = (item: ToolPresentationBlock, text: string) => (
     <div className="min-w-0">
       {item.id !== block.id && item.detail ? (
@@ -80,7 +88,7 @@ export function ToolTerminalResult({
   );
   return (
     <Terminal
-      output={block.text ?? ''}
+      output={effectiveBlock.text ?? ''}
       autoScroll={false}
       isStreaming={running}
       // The spec's command block sits on the conversation's own surface in either theme.
@@ -122,7 +130,7 @@ export function ToolTerminalResult({
           <BoundedResult lines={lines} running={running} title={t`Output`}>
             {!running && !outputBlocks.some((item) => item.text) ? (
               <p className="px-3 pb-2.5 text-xs text-terminal-muted">
-                {t`No stdout or stderr was recorded.`}
+                {hydrating ? t`Loading output…` : t`No stdout or stderr was recorded.`}
               </p>
             ) : null}
             {outputBlocks.map((item) => (

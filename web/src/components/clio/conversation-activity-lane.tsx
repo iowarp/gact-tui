@@ -206,7 +206,7 @@ function ActivityLaneView({
     ? aggregateToolTiming(group.flatMap((item) => item.tools))
     : undefined;
   const groupElapsed =
-    groupTiming && groupTiming.waitMs > 0
+    groupTiming && (groupTiming.waitMs > 0 || groupTiming.startupMs > 0)
       ? formatToolElapsed(groupTiming, false)
       : undefined;
   return (

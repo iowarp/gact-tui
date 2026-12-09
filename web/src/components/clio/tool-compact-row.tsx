@@ -319,7 +319,7 @@ export function ToolCompactRow({
           <span
             data-slot="tool-duration"
             title={
-              timing?.waitMs
+              timing?.waitMs || timing?.startupMs
                 ? label
                 : active
                   ? t`Elapsed time; updates while running`

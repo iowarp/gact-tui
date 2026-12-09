@@ -19,7 +19,9 @@ import { CopyAction } from './tool-compact-row';
 import {
   formatApprovalGrant,
   formatApprovalTarget,
+  formatStartupLabel,
   formatTimingSpan,
+  startupOverlappedWait,
   type ToolTiming,
 } from './use-tool-duration';
 import { toolResultRecord } from './tool-result-shared';
@@ -388,7 +390,7 @@ export function ToolTechnicalDetailsDialog({
   const items: KeyValueItem[] = [
     { label: t`Tool`, value: tool.name, mono: true },
     ...(parent ? [{ label: t`Called by`, value: callerName(parent), title: parent.name }] : []),
-    ...(timing?.waitMs
+    ...(timing?.waitMs || timing?.startupMs
       ? [
           ...(timing.runMs !== undefined
             ? [
@@ -400,16 +402,28 @@ export function ToolTechnicalDetailsDialog({
                 },
               ]
             : []),
-          {
-            label: t`Waiting for you`,
-            value: formatTimingSpan(timing.waitMs),
-          },
-          ...(timing.totalMs !== undefined
+          ...(timing.startupMs > 0
             ? [
                 {
-                  label: t`Total time`,
-                  value: formatTimingSpan(timing.totalMs),
+                  label: t`Startup time`,
+                  value: formatTimingSpan(timing.startupMs),
                 },
+              ]
+            : []),
+          ...(timing.waitMs > 0
+            ? [
+                {
+                  label: t`Waiting for you`,
+                  value: formatTimingSpan(timing.waitMs),
+                },
+                ...(timing.totalMs !== undefined
+                  ? [
+                      {
+                        label: t`Total time`,
+                        value: formatTimingSpan(timing.totalMs),
+                      },
+                    ]
+                  : []),
               ]
             : []),
         ]
@@ -487,6 +501,33 @@ export function ToolTechnicalDetailsDialog({
       >
         <TooltipProvider delayDuration={200}>
           <TechnicalDetailsFacts items={items} />
+          {timing && timing.startups.length > 0 ? (
+            <DetailsSection title={t`Startup`} label={t`Startup`}>
+              <ul className="divide-y divide-border/50 text-menu" data-slot="tool-startups-list">
+                {timing.startups.map((startup, index) => {
+                  const overlapped = startupOverlappedWait(startup, timing.waits);
+                  return (
+                    <li
+                      key={`${startup.component}-${startup.started_at ?? index}`}
+                      className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0"
+                    >
+                      <span className="font-medium text-foreground">
+                        {formatStartupLabel(startup)}
+                      </span>
+                      {overlapped ? (
+                        <span className="text-muted-foreground">
+                          {t`overlapped approval wait`}
+                        </span>
+                      ) : null}
+                      <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
+                        {formatTimingSpan(startup.duration_ms)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </DetailsSection>
+          ) : null}
           {timing && timing.waits.length > 0 ? (
             <DetailsSection title={t`Approval waits`} label={t`Approval waits`}>
               <ul className="divide-y divide-border/50 text-menu" data-slot="approval-waits-list">

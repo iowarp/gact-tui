@@ -14,6 +14,8 @@ import { ToolOperationSearch } from './tool-operation-search';
 import { useRepository } from '@/hooks/use-repository';
 import { readOperationPages } from './tool-operation-paging';
 import { copyText } from '@/lib/clipboard';
+import { compactModelName, isVendorApi } from '@/lib/model-options';
+import { modelRouteName } from '@/lib/provider-presentation';
 import { clioStatusLabel, type ClioStatusValue } from './status';
 import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -114,10 +116,25 @@ function formatAgentRole(raw: string): string {
   }
 }
 
+function formatTaskModel(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const slash = trimmed.indexOf('/');
+  if (slash > 0) {
+    const providerId = trimmed.slice(0, slash).trim();
+    const modelId = trimmed.slice(slash + 1).trim();
+    const compact = compactModelName(modelId, modelId);
+    return isVendorApi(providerId, modelId)
+      ? compact
+      : `${modelRouteName(providerId, providerId)} / ${compact}`;
+  }
+  return compactModelName(trimmed, trimmed);
+}
+
 /** The assigned task's subject link, with the agent and model it runs as when known. */
 function TaskSubjectLine({ task }: { task: OperationTask }) {
   const agent = task.agent ? formatAgentRole(task.agent) : '';
-  const model = task.model ?? '';
+  const model = task.model ? formatTaskModel(task.model) : '';
   const subject = <PresentationLink block={task.subject} />;
   if (agent && model)
     return (

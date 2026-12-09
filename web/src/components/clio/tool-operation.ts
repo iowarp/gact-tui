@@ -47,12 +47,16 @@ const SINGULAR: Record<string, string> = {
   entries: 'entry',
 };
 
-/** A producer's count recap as row metadata, reading "1 file matches" rather than "1 files match". */
+/** A producer's count recap as row metadata, localized for counts like "1 task" or "1 result collected". */
 function countSummary(summary: string): string {
   const collected = summary.match(/^(\d+)\s+results?\s+collected$/iu);
   if (collected) {
     const count = Number(collected[1]);
     return plural(count, { one: '# result collected', other: '# results collected' });
+  }
+  const taskCount = summary.match(/^(\d+)\s+tasks?$/iu);
+  if (taskCount) {
+    return plural(Number(taskCount[1]), { one: '# task', other: '# tasks' });
   }
   return (
     summary

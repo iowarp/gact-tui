@@ -348,10 +348,10 @@ export function toolDurationMs(tool: ToolInvocation): number | undefined {
   return timing.runMs;
 }
 
-/** Flow and activity fact text: work time alone when no wait, or both times in plain words. */
+/** Flow and activity fact text: work time alone when no wait or startup, or plain words. */
 export function toolTimingFact(tool: ToolInvocation): string | undefined {
   const timing = toolTiming(tool, Date.now());
-  if (timing.waitMs > 0) {
+  if (timing.waitMs > 0 || timing.startupMs > 0) {
     return formatToolElapsed(timing, ['pending', 'running'].includes(tool.state));
   }
   return timing.runMs === undefined ? undefined : compactDuration(timing.runMs);
@@ -366,7 +366,7 @@ function toolRow(tool: ToolInvocation, group: ActivityGroup): ActivityItem {
   const isSearch = TOOL_OPERATIONS[tool.name]?.family === 'search';
   const timing = toolTiming(tool, Date.now());
   const duration =
-    timing.waitMs > 0
+    timing.waitMs > 0 || timing.startupMs > 0
       ? (formatToolElapsed(timing, running) ?? '')
       : timing.runMs !== undefined
         ? formatToolDuration(timing.runMs)

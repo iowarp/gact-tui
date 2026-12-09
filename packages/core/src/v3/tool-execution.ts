@@ -59,6 +59,8 @@ export function mergeToolInvocation(
     run_duration_ms: candidate.run_duration_ms ?? previous.run_duration_ms,
     wait_duration_ms: candidate.wait_duration_ms ?? previous.wait_duration_ms,
     approval_waits: candidate.approval_waits ?? previous.approval_waits,
+    startup_duration_ms: candidate.startup_duration_ms ?? previous.startup_duration_ms,
+    startups: candidate.startups ?? previous.startups,
   };
   if (candidate.execution_problem) return { ...merged, execution_task: candidate.execution_task };
   const older = previous.execution_task;

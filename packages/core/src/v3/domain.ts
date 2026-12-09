@@ -232,6 +232,14 @@ export interface ToolApprovalWait {
   host?: string;
 }
 
+export interface ToolStartupSpan {
+  component: string;
+  label?: string;
+  started_at?: string;
+  completed_at?: string;
+  duration_ms: number;
+}
+
 export interface ToolInvocation {
   id: string;
   session_id: string;
@@ -257,6 +265,10 @@ export interface ToolInvocation {
   wait_duration_ms?: number;
   /** Individual human approval waits attributed to this call. */
   approval_waits?: ToolApprovalWait[];
+  /** Cold-start time included in run_duration_ms (net of approval-wait overlap). */
+  startup_duration_ms?: number;
+  /** Individual cold-start phases (e.g. Python kernel, Browser) attributed to this call. */
+  startups?: ToolStartupSpan[];
   error?: string;
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id?: string;
