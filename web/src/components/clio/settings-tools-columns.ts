@@ -32,7 +32,7 @@ export const CALLERS = ['direct', 'code', 'both'] as const;
  * row with › opening one picker for both choices.
  */
 export const COLUMNS =
-  'grid items-center gap-x-2 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_12.5rem_8.5rem_24px] @min-[48rem]/tools:gap-x-2.5 @min-[48rem]/tools:grid-cols-[20px_minmax(0,1fr)_15.5rem_11rem_24px]';
+  'grid items-center gap-x-2 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_13.5rem_10.5rem_24px] @min-[48rem]/tools:gap-x-2.5 @min-[48rem]/tools:grid-cols-[20px_minmax(0,1fr)_17rem_11.5rem_24px]';
 /** Cells a summary row (below 32rem) folds into its sub line and picker. */
 export const WIDE = 'hidden @min-[32rem]/tools:flex';
 /** Parts of the sub line only a summary row shows. */

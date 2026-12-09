@@ -32722,12 +32722,16 @@ msgstr "実行中ですが、モデルはまだ読み込まれていません。
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/memory-creation-log.tsx
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/global-search-commands.ts
+msgid "Runs"
+msgstr "実行"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgctxt "tool-outcome"
 msgid "Runs"
 msgstr "実行"
 

@@ -156,7 +156,7 @@ export function ChoicePicker<Value extends string>({
         <SettingsSelectField
           aria-label={name}
           className={cn(
-            'h-7 gap-[7px] pr-[7px] pl-2',
+            'min-h-7 gap-[7px] py-1 pr-[7px] pl-2',
             bulk && 'border-dashed bg-transparent',
             className,
           )}
@@ -183,6 +183,7 @@ export function ChoicePicker<Value extends string>({
               {isDefault ? <span className="sr-only">{t`, default`}</span> : null}
             </span>
           }
+          wrap
         />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[19.5rem] gap-0 overflow-hidden p-0" ref={content}>

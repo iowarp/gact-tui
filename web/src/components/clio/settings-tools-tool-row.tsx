@@ -378,7 +378,7 @@ function RowSlot({
   editor: RowEditor;
 }) {
   return (
-    <span className="relative hidden size-6 place-items-center @min-[44rem]/tools:grid">
+    <span className="relative hidden size-6 place-items-center @min-[32rem]/tools:grid">
       {status?.kind === 'saved' ? (
         <span
           aria-label={t`Saved`}

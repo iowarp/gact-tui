@@ -135,9 +135,11 @@ export function ToolsSettings({
       queryClient.invalidateQueries({ queryKey: queryKeys.key('mcp-servers', settings.endpoint) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.key('tools', settings.endpoint) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.key('agents', settings.endpoint) }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.key('plugins', settings.endpoint) }),
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-configurations', settings.endpoint),
       }),
+      queryClient.invalidateQueries({ queryKey: ['tool-settings'] }),
     ]);
   };
   const reconnect = useMutation({

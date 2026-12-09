@@ -88,7 +88,7 @@ export const DetailPane = memo(function DetailPane({
       <div className="flex h-12 shrink-0 items-center gap-2.5 pr-[calc(var(--detail-gutter,1rem)*0.625)] pl-[var(--detail-gutter,1rem)]">
         {/* Replacing the list on narrow screens, the pane offers Back to the list instead of a collapse button. */}
         <IconButton
-          className="-ms-1.5 hidden @max-[60rem]/list-detail:inline-flex"
+          className="-ms-1.5 hidden @max-[60rem]/list-detail:inline-flex [[data-narrow-behavior=overlay]_&]:hidden"
           icon={<ArrowLeftIcon />}
           label={t`Back to the list`}
           onClick={onClose}
@@ -107,7 +107,7 @@ export const DetailPane = memo(function DetailPane({
         </h2>
         {actions}
         <IconButton
-          className="@max-[60rem]/list-detail:hidden"
+          className="@max-[60rem]/list-detail:hidden [[data-narrow-behavior=overlay]_&]:inline-flex"
           icon={<PanelRightCloseIcon />}
           label={t`Close details`}
           onClick={onClose}
@@ -134,22 +134,51 @@ export const DetailPane = memo(function DetailPane({
 export function ListDetailLayout({
   list,
   detail,
+  narrowBehavior = 'replace',
+  onCloseDetail,
   className,
 }: {
   list: ReactNode;
   /** The open `DetailPane`, or nothing. */
   detail?: ReactNode;
+  /**
+   * Under 60rem, either replace the list (`replace`, default) or float the
+   * detail pane as a right-side overlay over the list (`overlay`) so tables
+   * stay visible underneath.
+   */
+  narrowBehavior?: 'replace' | 'overlay';
+  /** Called when clicking outside the overlay detail pane on narrow screens. */
+  onCloseDetail?: () => void;
   className?: string;
 }) {
   const open = Boolean(detail);
+  const overlay = narrowBehavior === 'overlay';
   return (
     <div
-      className={cn('@container/list-detail flex min-h-0 min-w-0', className)}
+      className={cn('@container/list-detail relative flex min-h-0 min-w-0', className)}
+      data-narrow-behavior={narrowBehavior}
       data-slot="list-detail"
     >
-      <div className={cn('min-w-0 flex-1', open && '@max-[60rem]/list-detail:hidden')}>{list}</div>
+      <div className={cn('min-w-0 flex-1', open && !overlay && '@max-[60rem]/list-detail:hidden')}>
+        {list}
+      </div>
+      {open && overlay && onCloseDetail ? (
+        <div
+          aria-hidden="true"
+          className="fixed inset-0 z-30 hidden bg-background/40 @max-[60rem]/list-detail:block"
+          data-slot="list-detail-backdrop"
+          onClick={onCloseDetail}
+        />
+      ) : null}
       {open ? (
-        <div className="-me-[var(--settings-gutter,0px)] flex w-[42%] max-w-[30rem] min-w-0 shrink-0 border-l border-border @max-[60rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[60rem]/list-detail:w-auto @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:flex-1 @max-[60rem]/list-detail:border-l-0 @max-[60rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]">
+        <div
+          className={cn(
+            '-me-[var(--settings-gutter,0px)] flex w-[42%] max-w-[30rem] min-w-0 shrink-0 border-l border-border',
+            overlay
+              ? '@max-[60rem]/list-detail:fixed @max-[60rem]/list-detail:inset-y-0 @max-[60rem]/list-detail:right-0 @max-[60rem]/list-detail:z-40 @max-[60rem]/list-detail:me-0 @max-[60rem]/list-detail:w-[min(28rem,calc(100vw-2rem))] @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:bg-background @max-[60rem]/list-detail:shadow-xl'
+              : '@max-[60rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[60rem]/list-detail:w-auto @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:flex-1 @max-[60rem]/list-detail:border-l-0 @max-[60rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]',
+          )}
+        >
           {detail}
         </div>
       ) : null}

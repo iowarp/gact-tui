@@ -90,11 +90,29 @@ function useToolInputs(tool: ToolSetting) {
   };
 }
 
-/** Renders inline code spans (`code` or ``code``) cleanly inside a tool description. */
-function ToolDescriptionText({ text }: { text: string }) {
+/** Joins soft-wrapped lines inside a paragraph while keeping bullet/numbered lines intact. */
+function unwrapParagraphLines(paragraph: string): string[] {
+  const lines = paragraph
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const blocks: string[] = [];
+  for (const line of lines) {
+    const isListItem = /^(?:[-*•]|\d+[.)])\s/u.test(line);
+    if (isListItem || blocks.length === 0) {
+      blocks.push(line);
+    } else {
+      blocks[blocks.length - 1] = `${blocks[blocks.length - 1]} ${line}`;
+    }
+  }
+  return blocks;
+}
+
+/** Renders inline code spans (`code` or ``code``) cleanly inside a paragraph. */
+function InlineCodeText({ text }: { text: string }) {
   const parts = text.split(/(``[^`]+``|`[^`]+`)/gu);
   return (
-    <p className="pb-2 text-ui leading-relaxed whitespace-pre-line text-muted-foreground">
+    <>
       {parts.map((part, index) => {
         if (part.startsWith('``') && part.endsWith('``') && part.length > 4) {
           return (
@@ -118,7 +136,24 @@ function ToolDescriptionText({ text }: { text: string }) {
         }
         return part;
       })}
-    </p>
+    </>
+  );
+}
+
+/** Renders a tool description with unwrapped paragraphs and inline code spans. */
+function ToolDescriptionText({ text }: { text: string }) {
+  const paragraphs = text
+    .trim()
+    .split(/\r?\n\s*\r?\n+/u)
+    .flatMap(unwrapParagraphLines);
+  return (
+    <div className="space-y-2 pb-2 text-ui leading-relaxed text-muted-foreground">
+      {paragraphs.map((paragraph, index) => (
+        <p key={index}>
+          <InlineCodeText text={paragraph} />
+        </p>
+      ))}
+    </div>
   );
 }
 
