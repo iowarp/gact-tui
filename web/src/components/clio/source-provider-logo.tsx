@@ -1,5 +1,7 @@
 import globusDark from '../../../../branding/provider-logos/globus-dark.png';
 import globusLight from '../../../../branding/provider-logos/globus-light.png';
+import globusMarkDark from '../../../../branding/provider-logos/globus-mark-dark.png';
+import globusMarkLight from '../../../../branding/provider-logos/globus-mark-light.png';
 import driveLogo from '../../../../branding/provider-logos/google-drive.png';
 import githubBlack from '../../../../branding/provider-logos/github-black.svg';
 import githubWhite from '../../../../branding/provider-logos/github-white.svg';
@@ -52,14 +54,25 @@ export function SourceProviderLogo({
       {provider === 'google_drive' ? (
         <img alt="" src={driveLogo} className={cn('object-contain', mark)} />
       ) : provider === 'globus' ? (
-        <>
-          <img alt="" src={globusLight} className={cn('object-contain dark:hidden', wordmark)} />
-          <img
-            alt=""
-            src={globusDark}
-            className={cn('hidden object-contain dark:block', wordmark)}
-          />
-        </>
+        card || icon ? (
+          <>
+            <img alt="" src={globusMarkLight} className={cn('object-contain dark:hidden', mark)} />
+            <img
+              alt=""
+              src={globusMarkDark}
+              className={cn('hidden object-contain dark:block', mark)}
+            />
+          </>
+        ) : (
+          <>
+            <img alt="" src={globusLight} className={cn('object-contain dark:hidden', wordmark)} />
+            <img
+              alt=""
+              src={globusDark}
+              className={cn('hidden object-contain dark:block', wordmark)}
+            />
+          </>
+        )
       ) : provider === 'github' ? (
         <>
           <img alt="" src={githubBlack} className={cn('object-contain dark:hidden', mark)} />

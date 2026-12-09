@@ -621,8 +621,8 @@ Alex`,
         component: name,
         title: t`Homepage layout update`,
         caption: t`Drag the divider or use arrow keys to inspect before and after.`,
-        before: 'artifact://artifact_guide_find',
-        after: 'artifact://artifact_guide_mark',
+        before: 'artifact://artifact_compare_before',
+        after: 'artifact://artifact_compare_after',
         beforeLabel: t`Before`,
         afterLabel: t`After`,
         initialPosition: 50,
@@ -656,43 +656,125 @@ Alex`,
         ],
       });
     case 'clio.steps.v1':
-      return root({
-        id: 'demo',
-        component: name,
-        title: t`Simple tomato pasta`,
-        baseAmount: 2,
-        scaleLabel: t`Servings`,
-        ingredients: [
-          { name: t`Dried pasta`, quantity: 180, unit: 'g' },
-          { name: t`Olive oil`, quantity: 1, unit: 'tbsp' },
-          { name: t`Garlic`, quantity: 2, unit: 'clove', unitPlural: 'cloves' },
-          { name: t`Crushed tomatoes`, quantity: 400, unit: 'g' },
-        ],
-        steps: [
-          { id: 'prep', title: t`Prep`, detail: t`Mince garlic and bring salted water to a boil.` },
-          {
-            id: 'sauce',
-            title: t`Start the sauce`,
-            detail: t`Warm oil, add garlic until fragrant, then stir in tomatoes.`,
-          },
-          {
-            id: 'simmer',
-            title: t`Simmer sauce`,
-            durationSeconds: 900,
-            detail: t`Stir occasionally until slightly thickened.`,
-          },
-          {
-            id: 'pasta',
-            title: t`Cook pasta`,
-            detail: t`Cook until al dente and reserve a splash of water.`,
-          },
-          {
-            id: 'serve',
-            title: t`Combine and serve`,
-            detail: t`Toss pasta with sauce, adding reserved water as needed.`,
-          },
-        ],
-      });
+      return [
+        {
+          id: 'root',
+          component: 'Column',
+          children: ['cad_guide', 'click_guide'],
+        },
+        {
+          id: 'cad_guide',
+          component: name,
+          title: t`Assemble the L-bracket`,
+          progress: JSON.stringify({ completed: ['base'], deadlines: {} }),
+          steps: [
+            {
+              id: 'base',
+              title: t`Place the base plate`,
+              actor: 'agent',
+              detail: t`CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane.`,
+              visual: {
+                kind: 'model',
+                meshUri: 'artifact://artifact_bracket_assembly',
+                format: 'glb',
+                highlight: ['base_plate'],
+                assemble: true,
+              },
+            },
+            {
+              id: 'flange',
+              title: t`Attach the vertical flange`,
+              actor: 'person',
+              detail: t`Align the 40 mm upright wall flush with the rear edge of the base plate.`,
+              visual: {
+                kind: 'model',
+                meshUri: 'artifact://artifact_bracket_assembly',
+                format: 'glb',
+                highlight: ['vertical_flange'],
+                assemble: true,
+              },
+            },
+            {
+              id: 'gussets',
+              title: t`Seat the reinforcement gussets`,
+              actor: 'person',
+              detail: t`Slide both triangular gusset ribs into the inner corner to stiffen the joint.`,
+              visual: {
+                kind: 'model',
+                meshUri: 'artifact://artifact_bracket_assembly',
+                format: 'glb',
+                highlight: ['gusset_rib'],
+                assemble: true,
+              },
+            },
+            {
+              id: 'bolts',
+              title: t`Fasten the four mounting bolts`,
+              actor: 'person',
+              detail: t`Seat the M6 hex heads on the base and upright faces and torque evenly.`,
+              visual: {
+                kind: 'model',
+                meshUri: 'artifact://artifact_bracket_assembly',
+                format: 'glb',
+                highlight: ['mounting_bolts'],
+                assemble: true,
+              },
+            },
+          ],
+        },
+        {
+          id: 'click_guide',
+          component: name,
+          title: t`Connect a source in Settings`,
+          steps: [
+            {
+              id: 'open_sources',
+              title: t`Open the Sources tab`,
+              actor: 'person',
+              detail: t`Select Sources in the Settings sidebar to see available cloud storage providers.`,
+              visual: {
+                kind: 'image',
+                uri: 'artifact://artifact_settings_step_1',
+                marks: [{ shape: 'point', x: 0.12, y: 0.37, label: t`Click Sources` }],
+              },
+            },
+            {
+              id: 'click_connect',
+              title: t`Start Google Drive sign-in`,
+              actor: 'person',
+              detail: t`Click Connect on the Google Drive row, or Shift-click to use your own browser.`,
+              visual: {
+                kind: 'image',
+                uri: 'artifact://artifact_settings_step_2',
+                marks: [
+                  { shape: 'box', x: 0.28, y: 0.18, w: 0.67, h: 0.14, label: t`Google Drive` },
+                  { shape: 'point', x: 0.88, y: 0.25, label: t`Connect` },
+                ],
+              },
+            },
+            {
+              id: 'use_source',
+              title: t`Ask CLIO to use the connected source`,
+              actor: 'person',
+              detail: t`Once the row shows Connected, press Use to send Google Drive to the conversation.`,
+              visual: {
+                kind: 'image',
+                uri: 'artifact://artifact_settings_step_3',
+                marks: [
+                  {
+                    shape: 'arrow',
+                    x: 0.56,
+                    y: 0.27,
+                    toX: 0.85,
+                    toY: 0.25,
+                    label: t`Press Use`,
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      ];
     case 'clio.metric.v1':
       return root({
         id: 'demo',

@@ -141,11 +141,6 @@ msgstr "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it re
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 
-#. placeholder {0}: steps.length
-#: src/components/clio/a2ui-steps.tsx
-msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
-msgstr "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
-
 #. placeholder {0}: progress.completed
 #: src/components/clio/task-progress-label.ts
 msgid "{0, plural, one {{doneText} iteration} other {{doneText} iterations}}"
@@ -4623,6 +4618,10 @@ msgstr "{total}, {failed}"
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
+msgstr "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
+
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
 msgstr "{trimmed} Nothing in the file changed."
@@ -6609,6 +6608,10 @@ msgstr "ALCF inference"
 msgid "Alerts"
 msgstr "Alerts"
 
+#: src/widget-gallery-demos.ts
+msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
+msgstr "Align the 40 mm upright wall flush with the rear edge of the base plate."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -6728,6 +6731,10 @@ msgstr "All shortcuts"
 #: src/routes/runs-page-copy.tsx
 msgid "All states"
 msgstr "All states"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "All steps"
+msgstr "All steps"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -7716,6 +7723,10 @@ msgstr "Ask an existing session to continue once or on a repeating schedule. Eac
 msgid "Ask before edits or commands."
 msgstr "Ask before edits or commands."
 
+#: src/widget-gallery-demos.ts
+msgid "Ask CLIO to use the connected source"
+msgstr "Ask CLIO to use the connected source"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
 msgstr "Ask every time"
@@ -7819,6 +7830,10 @@ msgstr "Asks you before each call"
 msgid "asks you to sign in when first used"
 msgstr "asks you to sign in when first used"
 
+#: src/widget-gallery-demos.ts
+msgid "Assemble the L-bracket"
+msgstr "Assemble the L-bracket"
+
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Assigned prompt"
 msgstr "Assigned prompt"
@@ -7905,6 +7920,10 @@ msgstr "Attach files"
 #: src/components/clio/folder-attach-form.tsx
 msgid "Attach folder"
 msgstr "Attach folder"
+
+#: src/widget-gallery-demos.ts
+msgid "Attach the vertical flange"
+msgstr "Attach the vertical flange"
 
 #: src/components/clio/study-views.tsx
 msgid "Attached as a conversation view before study views were dashboards; shown as it is."
@@ -8219,6 +8238,7 @@ msgstr "AWS region"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAI API version."
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
@@ -10714,9 +10734,17 @@ msgstr "Click a table row, Shift+click another, then choose Reference this."
 msgid "Click an element to pick it."
 msgstr "Click an element to pick it."
 
+#: src/widget-gallery-demos.ts
+msgid "Click Connect on the Google Drive row, or Shift-click to use your own browser."
+msgstr "Click Connect on the Google Drive row, or Shift-click to use your own browser."
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Click on page"
 msgstr "Click on page"
+
+#: src/widget-gallery-demos.ts
+msgid "Click Sources"
+msgstr "Click Sources"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click the second face. Esc cancels."
@@ -10769,6 +10797,18 @@ msgstr "Client updated and catalog refreshed."
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Client updated; no new models found. New models may need an official {company} client update."
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO"
+msgstr "CLIO"
+
+#: src/widget-gallery-demos.ts
+msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO step"
+msgstr "CLIO step"
 
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
@@ -11073,10 +11113,6 @@ msgstr "Colour scale from {low} to {high} {unit}, {stops} stops"
 msgid "Columns"
 msgstr "Columns"
 
-#: src/widget-gallery-demos.ts
-msgid "Combine and serve"
-msgstr "Combine and serve"
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Combine installed capabilities and saved connections. Credentials stay with their connection."
@@ -11362,10 +11398,6 @@ msgstr "Complete"
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Complete {providerLabel} sign-in"
 msgstr "Complete {providerLabel} sign-in"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "Complete {title}"
-msgstr "Complete {title}"
 
 #. placeholder {0}: page + 1
 #: src/lib/session-export/archive-timeline.tsx
@@ -11653,6 +11685,7 @@ msgstr "Conflict"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "Connect"
 
@@ -11730,6 +11763,10 @@ msgstr "Connect a Machine…"
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
 msgstr "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
+
+#: src/widget-gallery-demos.ts
+msgid "Connect a source in Settings"
+msgstr "Connect a source in Settings"
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Connect an API or a model server on any host."
@@ -12587,14 +12624,6 @@ msgstr "Conversion status"
 #: src/components/clio/resource-availability.ts
 msgid "Converting"
 msgstr "Converting"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook pasta"
-msgstr "Cook pasta"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook until al dente and reserve a splash of water."
-msgstr "Cook until al dente and reserve a splash of water."
 
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
@@ -13690,10 +13719,6 @@ msgstr "Critical risk"
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
 msgstr "Crossref and OpenAlex answer faster when a search names a contact."
 
-#: src/widget-gallery-demos.ts
-msgid "Crushed tomatoes"
-msgstr "Crushed tomatoes"
-
 #: src/components/clio/a2ui-chart.tsx
 #: src/components/clio/a2ui-map-data-source.tsx
 msgid "CSV (current view)"
@@ -13738,6 +13763,7 @@ msgstr "Curator conversation"
 msgid "Curator model"
 msgstr "Curator model"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/global-search-results.tsx
 msgid "Current"
@@ -14980,6 +15006,7 @@ msgctxt "run state"
 msgid "done"
 msgstr "done"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -14998,6 +15025,10 @@ msgstr "done"
 #: src/lib/plan-status.ts
 msgid "Done"
 msgstr "Done"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Done by CLIO"
+msgstr "Done by CLIO"
 
 #: src/components/clio/run-list-row.tsx
 msgid "done in {time}"
@@ -15425,10 +15456,6 @@ msgstr "Drawing the diagram…"
 #: src/hooks/use-flow-presentation.ts
 msgid "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
 msgstr "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
-
-#: src/widget-gallery-demos.ts
-msgid "Dried pasta"
-msgstr "Dried pasta"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Drop a plugin ZIP here, or click to choose"
@@ -16811,6 +16838,10 @@ msgstr "Failed: {error}"
 msgid "Fast model"
 msgstr "Fast model"
 
+#: src/widget-gallery-demos.ts
+msgid "Fasten the four mounting bolts"
+msgstr "Fasten the four mounting bolts"
+
 #: src/components/clio/response-rating.tsx
 msgid "Feedback saved"
 msgstr "Feedback saved"
@@ -18139,10 +18170,6 @@ msgstr "Gap recovery failed: {reason}"
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "Gap recovery failed: authoritative snapshot unavailable"
 
-#: src/widget-gallery-demos.ts
-msgid "Garlic"
-msgstr "Garlic"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway or alice@gateway.example.edu:2222"
@@ -18399,6 +18426,10 @@ msgstr "Google Cloud location"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Google Cloud project"
 msgstr "Google Cloud project"
+
+#: src/widget-gallery-demos.ts
+msgid "Google Drive"
+msgstr "Google Drive"
 
 #: src/components/clio/source-fields.tsx
 msgid "Google Drive folder link"
@@ -19002,6 +19033,10 @@ msgstr "Hurricane tracks"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "Hypothesis"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "I did this"
+msgstr "I did this"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -23157,10 +23192,6 @@ msgstr "Min"
 msgid "Min P"
 msgstr "Min P"
 
-#: src/widget-gallery-demos.ts
-msgid "Mince garlic and bring salted water to a boil."
-msgstr "Mince garlic and bring salted water to a boil."
-
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Minimal"
@@ -24142,6 +24173,7 @@ msgstr "Newer"
 msgid "Newest entry"
 msgstr "Newest entry"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -26467,10 +26499,6 @@ msgstr "OK"
 msgid "Older"
 msgstr "Older"
 
-#: src/widget-gallery-demos.ts
-msgid "Olive oil"
-msgstr "Olive oil"
-
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama (this computer)"
@@ -26545,6 +26573,10 @@ msgstr "On, blocked access to <0>{roots}</0>"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Once"
 msgstr "Once"
+
+#: src/widget-gallery-demos.ts
+msgid "Once the row shows Connected, press Use to send Google Drive to the conversation."
+msgstr "Once the row shows Connected, press Use to send Google Drive to the conversation."
 
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "One band per source line"
@@ -27245,6 +27277,10 @@ msgstr "Open the run record: {title}"
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Open the sign-in page first"
 msgstr "Open the sign-in page first"
+
+#: src/widget-gallery-demos.ts
+msgid "Open the Sources tab"
+msgstr "Open the Sources tab"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Open the SPOTTER review conversation"
@@ -28392,6 +28428,10 @@ msgstr "Pinned, in last request"
 msgid "Place a point"
 msgstr "Place a point"
 
+#: src/widget-gallery-demos.ts
+msgid "Place the base plate"
+msgstr "Place the base plate"
+
 #: src/components/clio/run-record.tsx
 msgid "Placement"
 msgstr "Placement"
@@ -28784,10 +28824,6 @@ msgstr "Practice conversation"
 msgid "Preferences"
 msgstr "Preferences"
 
-#: src/widget-gallery-demos.ts
-msgid "Prep"
-msgstr "Prep"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Prepare document tools"
 msgstr "Prepare document tools"
@@ -28923,6 +28959,10 @@ msgstr "Press Enter or the send button."
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "Press key on page"
+
+#: src/widget-gallery-demos.ts
+msgid "Press Use"
+msgstr "Press Use"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -31711,6 +31751,10 @@ msgstr "Replanning suggestion"
 msgid "Replay"
 msgstr "Replay"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Replay assembly"
+msgstr "Replay assembly"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Replay tutorial"
@@ -34490,6 +34534,14 @@ msgstr "Searching..."
 msgid "Searching…"
 msgstr "Searching…"
 
+#: src/widget-gallery-demos.ts
+msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
+msgstr "Seat the M6 hex heads on the base and upright faces and torque evenly."
+
+#: src/widget-gallery-demos.ts
+msgid "Seat the reinforcement gussets"
+msgstr "Seat the reinforcement gussets"
+
 #: src/components/reui/time-picker.tsx
 msgid "Second"
 msgstr "Second"
@@ -34713,6 +34765,10 @@ msgstr "Select one to open a workspace tab. Shift-click to open it in the center
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
 msgstr "Select regions on {title}"
+
+#: src/widget-gallery-demos.ts
+msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
+msgstr "Select Sources in the Settings sidebar to see available cloud storage providers."
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Select text to mark it."
@@ -35176,10 +35232,6 @@ msgstr "Services results"
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Services you can connect"
 msgstr "Services you can connect"
-
-#: src/widget-gallery-demos.ts
-msgid "Servings"
-msgstr "Servings"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/run-presentation.ts
@@ -36386,14 +36438,6 @@ msgstr "Signing in…"
 msgid "Signing out…"
 msgstr "Signing out…"
 
-#: src/widget-gallery-demos.ts
-msgid "Simmer sauce"
-msgstr "Simmer sauce"
-
-#: src/widget-gallery-demos.ts
-msgid "Simple tomato pasta"
-msgstr "Simple tomato pasta"
-
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Site"
@@ -36524,6 +36568,10 @@ msgstr "Skips a run while the last is still going"
 #: src/lib/shortcuts/catalog.ts
 msgid "Slide a filter"
 msgstr "Slide a filter"
+
+#: src/widget-gallery-demos.ts
+msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
+msgstr "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
 
 #: src/lib/artifact-categories.ts
 msgid "Slides"
@@ -37054,6 +37102,10 @@ msgstr "Start flow"
 msgid "Start goal"
 msgstr "Start goal"
 
+#: src/widget-gallery-demos.ts
+msgid "Start Google Drive sign-in"
+msgstr "Start Google Drive sign-in"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Start in this folder from now on"
 msgstr "Start in this folder from now on"
@@ -37094,10 +37146,6 @@ msgstr "Start the agent"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
 msgstr "Start the Docker service, then check again."
-
-#: src/widget-gallery-demos.ts
-msgid "Start the sauce"
-msgstr "Start the sauce"
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
@@ -37418,6 +37466,10 @@ msgstr "step {step}"
 msgid "Step {step} of {count}"
 msgstr "Step {step} of {count}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Step {stepNumber} of {totalSteps}"
+msgstr "Step {stepNumber} of {totalSteps}"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "Step limit"
@@ -37469,10 +37521,6 @@ msgstr "Still waiting. This is taking longer than expected. Check {agent} direct
 #: src/components/clio/flow-step-details.tsx
 msgid "Still working."
 msgstr "Still working."
-
-#: src/widget-gallery-demos.ts
-msgid "Stir occasionally until slightly thickened."
-msgstr "Stir occasionally until slightly thickened."
 
 #: src/components/clio/cad-model-view.tsx
 msgid "STL (binary)"
@@ -42257,10 +42305,6 @@ msgstr "Topic"
 msgid "Topics"
 msgstr "Topics"
 
-#: src/widget-gallery-demos.ts
-msgid "Toss pasta with sauce, adding reserved water as needed."
-msgstr "Toss pasta with sauce, adding reserved water as needed."
-
 #: src/components/clio/settings-usage.tsx
 msgid "Total"
 msgstr "Total"
@@ -43147,6 +43191,10 @@ msgstr "Untitled view"
 #: src/components/clio/composer-references.tsx
 msgid "Up"
 msgstr "Up"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Up next"
+msgstr "Up next"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Up one level"
@@ -44579,10 +44627,6 @@ msgstr "Warm events over a month"
 #: src/components/clio/settings-appearance.tsx
 msgid "Warm ink with verdigris accents."
 msgstr "Warm ink with verdigris accents."
-
-#: src/widget-gallery-demos.ts
-msgid "Warm oil, add garlic until fragrant, then stir in tomatoes."
-msgstr "Warm oil, add garlic until fragrant, then stir in tomatoes."
 
 #: src/components/clio/action-alert-card.tsx
 #: src/components/clio/agent-plugin-tree.tsx
