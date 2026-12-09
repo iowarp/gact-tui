@@ -142,11 +142,11 @@ export function LatexWorkspace({
   const now = useSharedNow(Boolean(data) && !building, { periodMs: 30_000 });
   const buildFailed = !building && data?.build.status === 'failed';
   const fact = building
-    ? 'building'
+    ? t`building`
     : data
       ? builtAgo(report.dataUpdatedAt, now, data.build.status === 'failed' ? 'failed' : 'built')
       : fallback && sessionId
-        ? 'not built'
+        ? t`not built`
         : '';
   const frameFact = buildFailed ? errorFact(fact) : fact;
 

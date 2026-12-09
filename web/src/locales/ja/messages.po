@@ -8673,6 +8673,10 @@ msgid "Build this paper"
 msgstr "この論文をビルド"
 
 #: src/components/clio/latex-workspace.tsx
+msgid "building"
+msgstr "ビルド中"
+
+#: src/components/clio/latex-workspace.tsx
 msgid "Building the paper…"
 msgstr "論文をビルド中…"
 
@@ -25311,6 +25315,10 @@ msgstr "このエージェントでは利用できません"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Not available: this caller is not allowed for this tool"
 msgstr "利用不可: この呼び出し元はこのツールで許可されていません"
+
+#: src/components/clio/latex-workspace.tsx
+msgid "not built"
+msgstr "未ビルド"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"

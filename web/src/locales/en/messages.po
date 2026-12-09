@@ -8672,6 +8672,10 @@ msgid "Build this paper"
 msgstr "Build this paper"
 
 #: src/components/clio/latex-workspace.tsx
+msgid "building"
+msgstr "building"
+
+#: src/components/clio/latex-workspace.tsx
 msgid "Building the paper…"
 msgstr "Building the paper…"
 
@@ -25310,6 +25314,10 @@ msgstr "Not available on this agent"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Not available: this caller is not allowed for this tool"
 msgstr "Not available: this caller is not allowed for this tool"
+
+#: src/components/clio/latex-workspace.tsx
+msgid "not built"
+msgstr "not built"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"
