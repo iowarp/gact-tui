@@ -10,7 +10,7 @@ import { cn } from '@/lib/utils';
 import { drawsWindowControls } from '@/tauri/window-chrome';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
 export type WorkbenchListView =

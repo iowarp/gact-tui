@@ -15,6 +15,7 @@ import { ProvidersSettings } from '@/components/clio/settings-providers';
 import { DataSourceSettings } from '@/components/clio/settings-data-sources';
 import { WebSearchSettings } from '@/components/clio/settings-web-search';
 import { GeneralSettings } from '@/components/clio/settings-general';
+import { SchoolSettings } from '@/components/clio/settings-school';
 import { AboutSettings } from '@/components/clio/settings-about';
 import { ReportProblemSettingsRoute } from '@/components/clio/settings-report-problem';
 import { PromptsCommandsSettings } from '@/components/clio/settings-prompts';
@@ -77,6 +78,7 @@ export function SettingsSection({
   if (section === 'profile') return <ProfileSettings />;
   if (section === 'system') return <SystemSettings />;
   if (section === 'notifications') return <NotificationSettings />;
+  if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;

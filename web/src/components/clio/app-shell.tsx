@@ -54,7 +54,9 @@ import {
   workbenchWidth,
 } from './app-shell-layout';
 import { DesktopNavigationLayout } from './app-shell-navigation-layout';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { t } from '@lingui/core/macro';
 
 /** The left bar carries its hide control while open; collapsed, or as a phone sheet, the top bar shows it. */
@@ -241,10 +243,14 @@ export function ClioAppShell({
     [desktopWorkbench, workbenchRevealKey],
   );
 
-  const toggleWorkbench = useCallback(
-    () => setWorkbenchOpen(!workbenchOpen),
-    [setWorkbenchOpen, workbenchOpen],
-  );
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  const toggleWorkbench = useCallback(() => {
+    if (!workbenchOpen && !inPractice && school.intercept('side-panel', () => setWorkbenchOpen(true))) {
+      return;
+    }
+    setWorkbenchOpen(!workbenchOpen);
+  }, [inPractice, school, setWorkbenchOpen, workbenchOpen]);
   // A drag on the separator ends here: remember the new width as a share of the
   // window, or follow a drag that collapsed the panel. The size is read two
   // frames after the release, once the group has applied the drag's last move;

@@ -31,7 +31,7 @@ import { downloadSessionExport } from './session-export-download';
 import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-route-memory';
 import { connectionScope } from '@/lib/connection-scope';
 import type { SessionAttention } from '@/lib/session-attention';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { NEW_WORKSPACE_EVENT } from '@/lib/clio-menu-request';
 import { t, ph } from '@lingui/core/macro';
 

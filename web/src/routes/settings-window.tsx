@@ -42,6 +42,8 @@ import {
   workspaceIdFromRoute,
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { plural, t } from '@lingui/core/macro';
 
 // Only the sections load lazily. The window itself mounts once, with the
@@ -211,6 +213,18 @@ export function SettingsWindow() {
     sectionsLoaded,
     showResults,
   ]);
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  useEffect(() => {
+    if (inPractice) return;
+    if (section !== 'providers' && section !== 'plugins') return;
+    const tutorialId = section === 'providers' ? 'providers' : 'marketplace';
+    if (school.intercept(tutorialId, { to: `/settings/${section}`, state: location.state })) {
+      const step = settingsCloseStep(openedAt, historyIndex());
+      if (step !== undefined) void navigate(step);
+      else void navigate(background ?? workspaceRoute, { replace: true });
+    }
+  }, [background, inPractice, location.state, navigate, openedAt, school, section, workspaceRoute]);
   if (section === 'desktop') {
     return <Navigate replace to={`/settings/general${location.search}`} state={location.state} />;
   }

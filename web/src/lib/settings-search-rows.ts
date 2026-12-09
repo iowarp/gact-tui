@@ -1,5 +1,4 @@
 import { RESPONSE_SETTING_LABELS } from '@/components/clio/settings-models-form';
-import { ONBOARDING_TOUR_ENABLED } from './onboarding/tour-flag';
 import { t } from '@lingui/core/macro';
 
 /** A current value that global search can show at the right of a setting's row. */
@@ -42,15 +41,11 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
       keywords: 'preview lines transcript',
     },
     { label: t`Hide dot files and folders`, section: 'general', keywords: 'hidden dotfiles files' },
-    ...(ONBOARDING_TOUR_ENABLED
-      ? [
-          {
-            label: t`Replay tutorial`,
-            section: 'general',
-            keywords: 'tour onboarding introduction help',
-          },
-        ]
-      : []),
+    {
+      label: t`Start tutorials automatically on first visit`,
+      section: 'school',
+      keywords: 'school tour tutorial onboarding walkthrough introduction help',
+    },
     {
       label: t`Language`,
       section: 'appearance',

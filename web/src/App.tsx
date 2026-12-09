@@ -35,7 +35,7 @@ import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
-import { OnboardingTourProvider } from '@/components/clio/onboarding/onboarding-tour';
+import { SchoolProvider } from '@/components/clio/school/school-provider';
 import {
   installRoutePrefetch,
   loadedRouteChunk,
@@ -192,7 +192,7 @@ export default function App() {
   if (location.pathname === '/oauth/mcp') return <McpOAuthReturn />;
 
   const appContent = (
-    <OnboardingTourProvider>
+    <SchoolProvider>
       <ProviderCatalogWarmup />
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
@@ -241,7 +241,7 @@ export default function App() {
       <UpdateRestartOverlay />
       {/* One toolbar for every selectable surface; actions register per page. */}
       <ClioSelectionActionToolbar />
-    </OnboardingTourProvider>
+    </SchoolProvider>
   );
 
   if (!desktopHost) return appContent;
