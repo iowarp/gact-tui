@@ -25,7 +25,7 @@ import {
   runLook,
   runStateLabel,
 } from '@/components/clio/run-presentation';
-import { sourceLabels, type RunRow, type RunSource } from '@/routes/runs-rows';
+import { runSourceLabel, type RunRow, type RunSource } from '@/routes/runs-rows';
 import { formatLocale } from '@/lib/locale-format';
 import { ph, t } from '@lingui/core/macro';
 
@@ -306,7 +306,9 @@ export const RunListRow = memo(function RunListRow({
       : row.terminalAt) ?? row.updatedAt;
   const where = row.source === 'flow' ? row.placement : row.host || t`Host unavailable`;
   const source =
-    row.source === 'flow' ? sourceLabels.flow : `${sourceLabels[row.source]} on ${where}`;
+    row.source === 'flow'
+      ? runSourceLabel('flow')
+      : t`${ph({ source: runSourceLabel(row.source) })} on ${ph({ where })}`;
   const select = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (!event.currentTarget.contains(target)) return;

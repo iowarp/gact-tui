@@ -4144,6 +4144,10 @@ msgstr "Το {source} δοκιμάζεται πλέον πρώτο."
 msgid "{source} key saved."
 msgstr "Το κλειδί του {source} αποθηκεύτηκε."
 
+#: src/components/clio/run-list-row.tsx
+msgid "{source} on {where}"
+msgstr "{source} σε {where}"
+
 #: src/components/clio/settings-about.tsx
 msgid "{source}, default ref, installed {commit}"
 msgstr "{source}, προεπιλεγμένο ref, εγκατεστημένο commit {commit}"
@@ -6881,6 +6885,10 @@ msgstr "Να επιτρέπεται για {workspace}"
 msgid "Allow for session"
 msgstr "Να επιτρέπεται για τη συνεδρία"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allow for workspace"
+msgstr "Να επιτρέπεται στον χώρο εργασίας"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
 msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτή την εφαρμογή στις Ρυθμίσεις συστήματος › Ειδοποιήσεις."
@@ -6956,6 +6964,10 @@ msgstr "Επιτρέπεται για {workspace}"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for session"
 msgstr "Επιτρέπεται για τη συνεδρία"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allowed for workspace"
+msgstr "Επιτρέπεται στον χώρο εργασίας"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Allowed in one conversation"
@@ -7320,6 +7332,11 @@ msgstr "Οποιαδήποτε συνομιλία"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any session"
 msgstr "Οποιαδήποτε συνεδρία"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Any workspace"
+msgstr "Οποιοσδήποτε χώρος εργασίας"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Anyone who can reach {where} can use it, with no key."
@@ -12256,6 +12273,10 @@ msgstr "Συνδέσεις"
 msgid "Connections from this client to the agent and managed computers"
 msgstr "Συνδέσεις από αυτόν τον πελάτη προς τον πράκτορα και τους διαχειριζόμενους υπολογιστές"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Connections to the Compute sites you added, often on a private network"
+msgstr "Συνδέσεις στους υπολογιστικούς ιστότοπους που προσθέσατε, συχνά σε ιδιωτικό δίκτυο"
+
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/lib/agent-needs.ts
@@ -12683,6 +12704,10 @@ msgstr "Σχέσεις συνομιλιών"
 #: src/components/clio/conversation-relationships.tsx
 msgid "Conversation relationships are unavailable."
 msgstr "Οι σχέσεις συνομιλιών δεν είναι διαθέσιμες."
+
+#: src/routes/runs-rows.ts
+msgid "Conversation reply"
+msgstr "Απάντηση συνομιλίας"
 
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Conversation search failed. {message}"
@@ -16488,6 +16513,11 @@ msgstr "Κάθε εβδομάδα"
 msgid "Every weekday"
 msgstr "Κάθε εργάσιμη"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Every workspace"
+msgstr "Κάθε χώρος εργασίας"
+
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
 #: src/components/clio/science-log-model.ts
@@ -18469,13 +18499,33 @@ msgstr "Λάβετε ειδοποίηση όταν ο {agent} σας χρειά�
 msgid "Ghost others"
 msgstr "Διαφάνεια στα άλλα"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over HTTPS to GitHub repositories"
+msgstr "git και gh μέσω HTTPS προς αποθετήρια GitHub"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over SSH to GitHub repositories"
+msgstr "git και gh μέσω SSH προς αποθετήρια GitHub"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git over SSH to GitHub through port 443, where port 22 is blocked"
+msgstr "git μέσω SSH προς GitHub από τη θύρα 443, όπου η θύρα 22 είναι αποκλεισμένη"
+
 #: src/components/clio/extension-discover.tsx
 msgid "Git repository or host folder"
 msgstr "Αποθετήριο Git ή φάκελος κεντρικού υπολογιστή"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub archive downloads used to install plugins and skills"
+msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση προσθέτων και δεξιοτήτων"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
 msgstr "Το GitHub δεν επέστρεψε κωδικό σύνδεσης. Δοκιμάστε ξανά."
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub release assets and git LFS objects"
+msgstr "Στοιχεία εκδόσεων GitHub και αντικείμενα git LFS"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub sign in"
@@ -25885,6 +25935,10 @@ msgstr "Δεν έχει καταγραφεί εργασία"
 msgid "No workspace"
 msgstr "Χωρίς χώρο εργασίας"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "No workspace chosen"
+msgstr "Δεν έχει επιλεγεί χώρος εργασίας"
+
 #: src/components/clio/composer-references.tsx
 msgid "No workspace context matches."
 msgstr "Κανένα πλαίσιο του χώρου εργασίας δεν ταιριάζει."
@@ -26692,6 +26746,10 @@ msgstr "Τώρα"
 #: src/components/clio/machines/use-machines.ts
 msgid "Now on {where}"
 msgstr "Τώρα στο {where}"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "npm package installs for skills and tools"
+msgstr "Εγκαταστάσεις πακέτων npm για δεξιότητες και εργαλεία"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -30006,6 +30064,10 @@ msgstr "Python"
 #: src/components/clio/use-tool-duration.ts
 msgid "Python kernel"
 msgstr "Πυρήνας Python"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Python package downloads from PyPI"
+msgstr "Λήψεις πακέτων Python από το PyPI"
 
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
@@ -36902,6 +36964,10 @@ msgstr "Η σύνδεση γίνεται ιδιωτικά στο πρόγραμ�
 msgid "Sign-in stays private. The agent receives status and approved source references."
 msgstr "Η σύνδεση παραμένει ιδιωτική. Ο πράκτορας λαμβάνει την κατάσταση και τις εγκεκριμένες αναφορές πηγών."
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "sign-in tokens and API keys"
+msgstr "διακριτικά σύνδεσης και κλειδιά API"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -39918,6 +39984,10 @@ msgstr "Το όνομα του φακέλου ή του θησαυροφυλακ
 msgid "The full conversation-memory service is available."
 msgstr "Η πλήρης υπηρεσία μνήμης συνομιλίας είναι διαθέσιμη."
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the GitHub API used by gh and {agent} storage"
+msgstr "το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του {agent}"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "Το αρχείο GLB δεν έχει έγκυρη κεφαλίδα glTF."
@@ -40381,6 +40451,10 @@ msgstr "ο τύπος API του παρόχου"
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
 msgstr "η λίστα μοντέλων του παρόχου"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the Python package index used by uv and pip"
+msgstr "το ευρετήριο πακέτων Python που χρησιμοποιούν τα uv και pip"
 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "The quarantine was not lifted"
@@ -42846,6 +42920,10 @@ msgstr "Εργαλεία του {title}"
 msgid "Tools pages"
 msgstr "Σελίδες Εργαλείων"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "tools read anywhere on this computer"
+msgstr "τα εργαλεία διαβάζουν οπουδήποτε σε αυτόν τον υπολογιστή"
+
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Tools that leave"
 msgstr "Εργαλεία που φεύγουν"
@@ -43685,7 +43763,6 @@ msgstr "Χωρίς όνομα"
 msgid "unnamed file"
 msgstr "αρχείο χωρίς όνομα"
 
-#: src/components/clio/rail-run-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
 msgstr "Εργασία χωρίς όνομα"
@@ -43719,6 +43796,10 @@ msgstr "Μη προσβάσιμο"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Unregistered {workspace}"
 msgstr "Μη καταχωρισμένο {workspace}"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Unregistered workspace"
+msgstr "Μη καταχωρισμένος χώρος εργασίας"
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Unregisters the {workspace} and removes its conversations from the service. Files on disk are not deleted."

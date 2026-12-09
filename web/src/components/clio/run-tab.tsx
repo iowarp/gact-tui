@@ -21,7 +21,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
-import { sourceLabels, type RunRow } from '@/routes/runs-rows';
+import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -299,7 +299,7 @@ export function RunTab({
               <span className="shrink-0" data-frame-position="">
                 <RunStateWord row={row} stateLabel={stateLabel} />
               </span>
-              <span>{row.taskKind ? runKindName(row.taskKind) : sourceLabels[row.source]}</span>
+              <span>{row.taskKind ? runKindName(row.taskKind) : runSourceLabel(row.source)}</span>
             </>
           }
           where={

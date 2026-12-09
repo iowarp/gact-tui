@@ -25,8 +25,8 @@ import { RunActions } from '@/components/clio/run-actions';
 import { RunListRow } from '@/components/clio/run-list-row';
 import { RunTab } from '@/components/clio/run-tab';
 import {
-  RUN_GROUP_LABELS,
   runGroup,
+  runGroupLabel,
   runStateLabel,
   type RunGroup,
 } from '@/components/clio/run-presentation';
@@ -58,10 +58,10 @@ import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { ph, plural, t } from '@lingui/core/macro';
 import {
-  SOURCE_CHIPS,
-  STATE_OPTIONS,
   cancelDescription,
   flowFooterNote,
+  runSourceChips,
+  runStateOptions,
   totalNote,
 } from '@/routes/runs-page-copy';
 
@@ -455,7 +455,7 @@ export function RunsExplorer({
   // Counts are exact only for what is loaded: the active views load active runs.
   const stateCount = (value: string) =>
     rows.filter((row) => matchesRunState(row.state, value)).length;
-  const stateOptions = STATE_OPTIONS.map((option) => ({
+  const stateOptions = runStateOptions().map((option) => ({
     ...option,
     count:
       option.value === 'active' || option.value === 'waiting_user'
@@ -578,7 +578,7 @@ export function RunsExplorer({
             label={t`Filter by execution type`}
             none="all"
             onValueChange={setSourceFilter}
-            options={SOURCE_CHIPS}
+            options={runSourceChips()}
             value={sourceFilter}
           />
         </>
@@ -666,7 +666,7 @@ export function RunsExplorer({
                 className="flex h-6 items-center gap-2 px-2 text-caption font-semibold text-muted-foreground"
                 id={`runs-group-${group}`}
               >
-                <span>{RUN_GROUP_LABELS[group]}</span>
+                <span>{runGroupLabel(group)}</span>
                 <span className="font-normal tabular-nums">{groupRows.length}</span>
               </h2>
               {groupRows.map((row) => (

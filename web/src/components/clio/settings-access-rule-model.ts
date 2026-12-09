@@ -30,38 +30,75 @@ export const emptyDraft: PolicyDraft = {
   events: '',
 };
 
-/** Decisions as offered in the dialog. */
-export const actionLabels: Record<string, string> = {
-  ask: t`Ask every time`,
-  allow: t`Allow`,
-  allow_session: t`Allow for session`,
-  allow_workspace: t`Allow for ${ph({ workspace: vocab.workspace })}`,
-  deny: t`Block`,
-};
+const isDefaultWorkspaceNoun = () => vocab.workspace.trim().toLowerCase() === 'workspace';
 
-/** Decisions as a rule's status word. */
-const actionStatus: Record<string, { label: string; tone: StatusTone }> = {
-  ask: { label: t`Ask every time`, tone: 'warning' },
-  allow: { label: t`Allowed`, tone: 'success' },
-  allow_session: { label: t`Allowed for session`, tone: 'success' },
-  allow_workspace: { label: t`Allowed for ${ph({ workspace: vocab.workspace })}`, tone: 'success' },
-  deny: { label: t`Blocked`, tone: 'error' },
-};
-
-export function ruleStatus(action: string): { label: string; tone: StatusTone } {
-  return actionStatus[action] ?? { label: action, tone: 'info' };
+/** Decisions as offered in the dialog (evaluated in the active locale). */
+export function getActionLabels(): Record<string, string> {
+  return {
+    ask: t`Ask every time`,
+    allow: t`Allow`,
+    allow_session: t`Allow for session`,
+    allow_workspace: isDefaultWorkspaceNoun()
+      ? t`Allow for workspace`
+      : t`Allow for ${ph({ workspace: vocab.workspace })}`,
+    deny: t`Block`,
+  };
 }
 
-export const kindLabels: Record<PolicyKind, string> = {
-  tool: t`Tool action`,
-  domain: t`Internet domain`,
-  fs_root: t`File location`,
-  fs_read: t({ message: 'File read', context: 'access rule kind' }),
-  plan_acl: t`Planning mode action`,
-  hook: t`Tool lifecycle event`,
-  browser_host: t`Website in the shared browser`,
-  browser_certificate: t`Trusted certificate`,
-};
+/** Decisions as a rule's status word (evaluated in the active locale). */
+export function ruleStatus(action: string): { label: string; tone: StatusTone } {
+  switch (action) {
+    case 'ask':
+      return { label: t`Ask every time`, tone: 'warning' };
+    case 'allow':
+      return { label: t`Allowed`, tone: 'success' };
+    case 'allow_session':
+      return { label: t`Allowed for session`, tone: 'success' };
+    case 'allow_workspace':
+      return {
+        label: isDefaultWorkspaceNoun()
+          ? t`Allowed for workspace`
+          : t`Allowed for ${ph({ workspace: vocab.workspace })}`,
+        tone: 'success',
+      };
+    case 'deny':
+      return { label: t`Blocked`, tone: 'error' };
+    default:
+      return { label: action, tone: 'info' };
+  }
+}
+
+const ALL_POLICY_KINDS: readonly PolicyKind[] = [
+  'tool',
+  'domain',
+  'fs_root',
+  'fs_read',
+  'plan_acl',
+  'hook',
+  'browser_host',
+  'browser_certificate',
+];
+
+export function kindLabel(kind: PolicyKind): string {
+  switch (kind) {
+    case 'tool':
+      return t`Tool action`;
+    case 'domain':
+      return t`Internet domain`;
+    case 'fs_root':
+      return t`File location`;
+    case 'fs_read':
+      return t({ message: 'File read', context: 'access rule kind' });
+    case 'plan_acl':
+      return t`Planning mode action`;
+    case 'hook':
+      return t`Tool lifecycle event`;
+    case 'browser_host':
+      return t`Website in the shared browser`;
+    case 'browser_certificate':
+      return t`Trusted certificate`;
+  }
+}
 
 /** Rules the person makes from the shared browser itself: they can be removed, not edited. */
 export const BROWSER_KINDS: ReadonlySet<PolicyKind> = new Set([
@@ -69,9 +106,7 @@ export const BROWSER_KINDS: ReadonlySet<PolicyKind> = new Set([
   'browser_certificate',
 ]);
 
-export const editableKinds = (Object.keys(kindLabels) as PolicyKind[]).filter(
-  (kind) => !BROWSER_KINDS.has(kind),
-);
+export const editableKinds = ALL_POLICY_KINDS.filter((kind) => !BROWSER_KINDS.has(kind));
 
 /** Shared by every rule row so status words and actions line up. */
 export const RULE_COLUMNS = { statusWidth: 158, actionsWidth: 96 } as const;
@@ -89,22 +124,26 @@ export const isPathKind = (kind: PolicyKind) => kind === 'fs_root' || kind === '
 export const STORED_SECRETS = ':stored_secrets';
 
 /** Read-rule subjects the service names rather than matches as a path, in words. */
-export const NAMED_READ_SUBJECTS: Readonly<Record<string, string>> = {
-  [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
-};
+export function getNamedReadSubjects(): Readonly<Record<string, string>> {
+  return {
+    [STORED_SECRETS]: t`Stored sign-in tokens and API keys`,
+  };
+}
 
 /** The network-rule subject the service expands to the hosts of the person's relay sites. */
 export const RELAY_SITES = ':relay_sites';
 
 /** Network-rule subjects the service names rather than matches as a host, in words. */
-export const NAMED_HOST_SUBJECTS: Readonly<Record<string, string>> = {
-  [RELAY_SITES]: t`Compute sites you added`,
-};
+function getNamedHostSubjects(): Readonly<Record<string, string>> {
+  return {
+    [RELAY_SITES]: t`Compute sites you added`,
+  };
+}
 
 /** A named subject's words (`kind` and `subject` of a rule or draft); `undefined` otherwise. */
 export function namedSubjectFor(kind: PolicyKind, subject: string): string | undefined {
-  if (kind === 'fs_read') return NAMED_READ_SUBJECTS[subject];
-  if (kind === 'domain') return NAMED_HOST_SUBJECTS[subject.trim().toLowerCase()];
+  if (kind === 'fs_read') return getNamedReadSubjects()[subject];
+  if (kind === 'domain') return getNamedHostSubjects()[subject.trim().toLowerCase()];
   return undefined;
 }
 
@@ -145,17 +184,39 @@ export function ruleScope(policy: PermissionPolicy, workspaces?: readonly Worksp
     return { label: policy.scope_id ? t`One conversation` : t`Any conversation` };
   }
   if (policy.scope_id === EVERY_WORKSPACE) {
-    return { label: t`Every ${ph({ workspace: vocab.workspace })}` };
+    return {
+      label: isDefaultWorkspaceNoun()
+        ? t`Every workspace`
+        : t`Every ${ph({ workspace: vocab.workspace })}`,
+    };
   }
   // The service never applies a domain rule without a workspace.
   if (!policy.scope_id && inferredKind(policy) === 'domain') {
-    return { label: t`No ${ph({ workspace: vocab.workspace })} chosen` };
+    return {
+      label: isDefaultWorkspaceNoun()
+        ? t`No workspace chosen`
+        : t`No ${ph({ workspace: vocab.workspace })} chosen`,
+    };
   }
-  if (!policy.scope_id) return { label: t`Any ${ph({ scope: policy.scope || vocab.workspace })}` };
+  if (!policy.scope_id) {
+    if (!policy.scope || policy.scope === 'workspace') {
+      return {
+        label: isDefaultWorkspaceNoun()
+          ? t`Any workspace`
+          : t`Any ${ph({ scope: vocab.workspace })}`,
+      };
+    }
+    return { label: t`Any ${ph({ scope: policy.scope })}` };
+  }
   const workspace = workspaces?.find((entry) => entry.id === policy.scope_id);
   return workspace
     ? { label: workspaceName(workspace) }
-    : { label: t`Unregistered ${ph({ workspace: vocab.workspace })}`, missingId: policy.scope_id };
+    : {
+        label: isDefaultWorkspaceNoun()
+          ? t`Unregistered workspace`
+          : t`Unregistered ${ph({ workspace: vocab.workspace })}`,
+        missingId: policy.scope_id,
+      };
 }
 
 function isWildcard(value?: string): boolean {
@@ -198,13 +259,48 @@ export interface ShippedRule {
 const text = (value: unknown) =>
   typeof value === 'string' && value.trim() ? value.trim() : undefined;
 
+/** Localized descriptions for every built-in rule seeded by clio-agent (`metadata.default_id`). */
+function shippedRuleReason(defaultId: string | undefined, fallback: string | undefined): string | undefined {
+  switch (defaultId) {
+    case 'github-ssh':
+      return t`git and gh over SSH to GitHub repositories`;
+    case 'github-ssh-443':
+      return t`git over SSH to GitHub through port 443, where port 22 is blocked`;
+    case 'github-https':
+      return t`git and gh over HTTPS to GitHub repositories`;
+    case 'github-api':
+      return t`the GitHub API used by gh and ${ph({ agent: vocab.agent })} storage`;
+    case 'github-codeload':
+      return t`GitHub archive downloads used to install plugins and skills`;
+    case 'github-objects':
+      return t`GitHub release assets and git LFS objects`;
+    case 'pypi':
+      return t`the Python package index used by uv and pip`;
+    case 'pypi-files':
+      return t`Python package downloads from PyPI`;
+    case 'npm-registry':
+      return t`npm package installs for skills and tools`;
+    case 'relay-sites':
+      return t`Connections to the Compute sites you added, often on a private network`;
+    case 'read-anywhere':
+      return t`tools read anywhere on this computer`;
+    case 'read-stored-secrets':
+      return t`sign-in tokens and API keys`;
+    default:
+      return fallback;
+  }
+}
+
 /** A rule CLIO seeded (`metadata.source` `clio_default`), which the person may edit or remove. */
 export function shippedRule(policy: PermissionPolicy): ShippedRule | undefined {
   const metadata = policy.metadata ?? {};
   if (metadata.source !== 'clio_default') return undefined;
   // A read rule's "file read" protocol repeats its kind.
   const protocol = inferredKind(policy) === 'fs_read' ? undefined : text(metadata.protocol);
-  return { protocol: protocol?.toUpperCase(), reason: text(metadata.reason) };
+  return {
+    protocol: protocol?.toUpperCase(),
+    reason: shippedRuleReason(text(metadata.default_id), text(metadata.reason)),
+  };
 }
 
 /** The shipped-rule facts on the meta line: the source, the traffic, then the reason (long). */

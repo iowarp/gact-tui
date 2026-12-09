@@ -17,7 +17,7 @@ import { RuleKindIcon } from './settings-access-rule-dialog';
 import {
   BROWSER_KINDS,
   inferredKind,
-  kindLabels,
+  kindLabel,
   namedSubject,
   RULE_COLUMNS,
   ruleDetails,
@@ -112,7 +112,7 @@ export function AccessRuleRow({
   const showScope = !details.length || policy.scope_id || kind === 'domain' || kind === 'fs_root';
   // A path or key runs long, so it goes last, where truncation leaves the scope and priority readable.
   const parts = [
-    kindLabels[kind],
+    kindLabel(kind),
     ...details.filter((detail) => !detail.long).map((detail) => detail.text),
     ...(showScope ? [scope.label] : []),
     // Read rules have no order: Block always wins.

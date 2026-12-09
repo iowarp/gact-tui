@@ -4144,6 +4144,10 @@ msgstr "{source}を最初に試すようになりました。"
 msgid "{source} key saved."
 msgstr "{source}のキーを保存しました。"
 
+#: src/components/clio/run-list-row.tsx
+msgid "{source} on {where}"
+msgstr "{where} の {source}"
+
 #: src/components/clio/settings-about.tsx
 msgid "{source}, default ref, installed {commit}"
 msgstr "{source}、デフォルトのref、インストール済みコミット{commit}"
@@ -6881,6 +6885,10 @@ msgstr "{workspace}で許可"
 msgid "Allow for session"
 msgstr "セッションで許可"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allow for workspace"
+msgstr "このワークスペースで許可"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
 msgstr "「システム設定」›「通知」で、このアプリの通知を許可してください。"
@@ -6956,6 +6964,10 @@ msgstr "{workspace}で許可済み"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for session"
 msgstr "セッションで許可済み"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allowed for workspace"
+msgstr "このワークスペースで許可済み"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Allowed in one conversation"
@@ -7320,6 +7332,11 @@ msgstr "任意の会話"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any session"
 msgstr "任意のセッション"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Any workspace"
+msgstr "すべてのワークスペース"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Anyone who can reach {where} can use it, with no key."
@@ -12256,6 +12273,10 @@ msgstr "接続"
 msgid "Connections from this client to the agent and managed computers"
 msgstr "このクライアントからエージェントおよび管理対象コンピューターへの接続"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Connections to the Compute sites you added, often on a private network"
+msgstr "追加した計算サイトへの接続（プライベートネットワーク上にあることが多い）"
+
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/lib/agent-needs.ts
@@ -12683,6 +12704,10 @@ msgstr "会話の関係"
 #: src/components/clio/conversation-relationships.tsx
 msgid "Conversation relationships are unavailable."
 msgstr "会話の関係を利用できません。"
+
+#: src/routes/runs-rows.ts
+msgid "Conversation reply"
+msgstr "会話の応答"
 
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Conversation search failed. {message}"
@@ -16488,6 +16513,11 @@ msgstr "毎週"
 msgid "Every weekday"
 msgstr "平日毎日"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Every workspace"
+msgstr "すべてのワークスペース"
+
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
 #: src/components/clio/science-log-model.ts
@@ -18469,13 +18499,33 @@ msgstr "{agent}の対応が必要なときに通知を受け取る"
 msgid "Ghost others"
 msgstr "他を半透明に"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over HTTPS to GitHub repositories"
+msgstr "GitHub リポジトリへの HTTPS 経由の git および gh"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over SSH to GitHub repositories"
+msgstr "GitHub リポジトリへの SSH 経由の git および gh"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git over SSH to GitHub through port 443, where port 22 is blocked"
+msgstr "ポート 22 がブロックされている場合のポート 443 経由の GitHub 向け SSH git"
+
 #: src/components/clio/extension-discover.tsx
 msgid "Git repository or host folder"
 msgstr "Gitリポジトリまたはホストのフォルダー"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub archive downloads used to install plugins and skills"
+msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
 msgstr "GitHubからサインインコードが返されませんでした。もう一度お試しください。"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub release assets and git LFS objects"
+msgstr "GitHub リリースアセットおよび git LFS オブジェクト"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub sign in"
@@ -25885,6 +25935,10 @@ msgstr "記録された作業はありません"
 msgid "No workspace"
 msgstr "ワークスペースなし"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "No workspace chosen"
+msgstr "ワークスペース未選択"
+
 #: src/components/clio/composer-references.tsx
 msgid "No workspace context matches."
 msgstr "一致するワークスペースのコンテキストはありません。"
@@ -26692,6 +26746,10 @@ msgstr "現在"
 #: src/components/clio/machines/use-machines.ts
 msgid "Now on {where}"
 msgstr "{where} に切り替えました"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "npm package installs for skills and tools"
+msgstr "スキルやツール用の npm パッケージのインストール"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -30006,6 +30064,10 @@ msgstr "Python"
 #: src/components/clio/use-tool-duration.ts
 msgid "Python kernel"
 msgstr "Python カーネル"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Python package downloads from PyPI"
+msgstr "PyPI からの Python パッケージのダウンロード"
 
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
@@ -36902,6 +36964,10 @@ msgstr "サインインはエージェントとの会話の外で、ブラウザ
 msgid "Sign-in stays private. The agent receives status and approved source references."
 msgstr "サインイン情報は非公開のままです。エージェントが受け取るのはステータスと承認されたソース参照のみです。"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "sign-in tokens and API keys"
+msgstr "サインイントークンと API キー"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -39918,6 +39984,10 @@ msgstr "フォルダーまたは保管庫の名前"
 msgid "The full conversation-memory service is available."
 msgstr "完全な会話メモリーサービスが利用可能です。"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the GitHub API used by gh and {agent} storage"
+msgstr "gh および {agent} ストレージが使用する GitHub API"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "GLBファイルに有効なglTFヘッダーがありません。"
@@ -40381,6 +40451,10 @@ msgstr "プロバイダーのAPIの種類"
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
 msgstr "プロバイダーのモデル一覧"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the Python package index used by uv and pip"
+msgstr "uv および pip が使用する Python パッケージインデックス"
 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "The quarantine was not lifted"
@@ -42846,6 +42920,10 @@ msgstr "{title}のツール"
 msgid "Tools pages"
 msgstr "ツールのページ"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "tools read anywhere on this computer"
+msgstr "ツールはこのコンピューター上の任意の場所を読み取ります"
+
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Tools that leave"
 msgstr "削除されるツール"
@@ -43685,7 +43763,6 @@ msgstr "名前なし"
 msgid "unnamed file"
 msgstr "名前のないファイル"
 
-#: src/components/clio/rail-run-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
 msgstr "名前のないタスク"
@@ -43719,6 +43796,10 @@ msgstr "接続できません"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Unregistered {workspace}"
 msgstr "未登録の{workspace}"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Unregistered workspace"
+msgstr "未登録のワークスペース"
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Unregisters the {workspace} and removes its conversations from the service. Files on disk are not deleted."

@@ -29,7 +29,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { sourceLabels, type RunRow } from '@/routes/runs-rows';
+import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { t } from '@lingui/core/macro';
 
 /** How often a live run's log, questions and conversation are read again. */
@@ -601,7 +601,10 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const place = ranOn && ranOn !== 'clio' ? ranOn : row.source === 'flow' ? '' : undefined;
   const tool = row.task?.tool ? toolOperationLabel(row.task.tool) : '';
   const facts: KeyValueItem[] = [
-    { label: t`Kind`, value: row.taskKind ? runKindName(row.taskKind) : sourceLabels[row.source] },
+    {
+      label: t`Kind`,
+      value: row.taskKind ? runKindName(row.taskKind) : runSourceLabel(row.source),
+    },
     ...(place === undefined
       ? []
       : [

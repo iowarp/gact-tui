@@ -43,12 +43,18 @@ export function runKindName(kind: string): string {
 
 export type RunGroup = 'needs-you' | 'running' | 'queued' | 'earlier';
 
-export const RUN_GROUP_LABELS: Record<RunGroup, string> = {
-  'needs-you': t`Needs you`,
-  running: t`Running`,
-  queued: t`Queued`,
-  earlier: t`Earlier`,
-};
+export function runGroupLabel(group: RunGroup): string {
+  switch (group) {
+    case 'needs-you':
+      return t`Needs you`;
+    case 'running':
+      return t`Running`;
+    case 'queued':
+      return t`Queued`;
+    case 'earlier':
+      return t`Earlier`;
+  }
+}
 
 const SETTLED: readonly RunState[] = ['completed', 'failed', 'cancelled', 'interrupted'];
 
@@ -96,36 +102,44 @@ export function runStateLabel(row: Pick<RunRow, 'state'>, cancelRequested: boole
     : clioStatusLabel(row.state);
 }
 
-/**
- * Develop's states folded onto a status mark and one plain word in a fixed
- * column: a spinner while working, a ring when queued, a dot for an outcome.
- */
-const LOOK: Partial<Record<RunState, { tone: StatusTone; word: string }>> = {
-  running: { tone: 'running', word: t({ message: 'running', context: 'run state' }) },
-  recovering: { tone: 'running', word: t({ message: 'recovering', context: 'run state' }) },
-  stopping: { tone: 'running', word: t({ message: 'stopping', context: 'run state' }) },
-  cancellation_requested: {
-    tone: 'running',
-    word: t({ message: 'stopping', context: 'run state' }),
-  },
-  pause_requested: { tone: 'waiting', word: t({ message: 'pausing', context: 'run state' }) },
-  paused: { tone: 'stopped', word: t({ message: 'paused', context: 'run state' }) },
-  queued: { tone: 'idle', word: t({ message: 'queued', context: 'run state' }) },
-  waiting_user: { tone: 'waiting', word: t({ message: 'reply', context: 'run state' }) },
-  waiting_permission: { tone: 'waiting', word: t({ message: 'approve', context: 'run state' }) },
-  task_state_uncertain: { tone: 'warning', word: t({ message: 'inspect', context: 'run state' }) },
-  recovery_required: { tone: 'warning', word: t({ message: 'inspect', context: 'run state' }) },
-  completed: { tone: 'success', word: t({ message: 'done', context: 'run state' }) },
-  failed: { tone: 'error', word: t({ message: 'failed', context: 'run state' }) },
-  cancelled: { tone: 'stopped', word: t({ message: 'cancelled', context: 'run state' }) },
-  interrupted: { tone: 'stopped', word: t({ message: 'halted', context: 'run state' }) },
-  stopped: { tone: 'stopped', word: t({ message: 'stopped', context: 'run state' }) },
-  yielded: { tone: 'idle', word: t({ message: 'idle', context: 'run state' }) },
-};
-
-/** The mark tone and the one word a run's state column shows. */
+/** The mark tone and the one word a run's state column shows, resolved in the active locale. */
 export function runLook(row: Pick<RunRow, 'state'>): { tone: StatusTone; word: string } {
-  return LOOK[row.state] ?? { tone: 'info', word: row.state };
+  switch (row.state) {
+    case 'running':
+      return { tone: 'running', word: t({ message: 'running', context: 'run state' }) };
+    case 'recovering':
+      return { tone: 'running', word: t({ message: 'recovering', context: 'run state' }) };
+    case 'stopping':
+    case 'cancellation_requested':
+      return { tone: 'running', word: t({ message: 'stopping', context: 'run state' }) };
+    case 'pause_requested':
+      return { tone: 'waiting', word: t({ message: 'pausing', context: 'run state' }) };
+    case 'paused':
+      return { tone: 'stopped', word: t({ message: 'paused', context: 'run state' }) };
+    case 'queued':
+      return { tone: 'idle', word: t({ message: 'queued', context: 'run state' }) };
+    case 'waiting_user':
+      return { tone: 'waiting', word: t({ message: 'reply', context: 'run state' }) };
+    case 'waiting_permission':
+      return { tone: 'waiting', word: t({ message: 'approve', context: 'run state' }) };
+    case 'task_state_uncertain':
+    case 'recovery_required':
+      return { tone: 'warning', word: t({ message: 'inspect', context: 'run state' }) };
+    case 'completed':
+      return { tone: 'success', word: t({ message: 'done', context: 'run state' }) };
+    case 'failed':
+      return { tone: 'error', word: t({ message: 'failed', context: 'run state' }) };
+    case 'cancelled':
+      return { tone: 'stopped', word: t({ message: 'cancelled', context: 'run state' }) };
+    case 'interrupted':
+      return { tone: 'stopped', word: t({ message: 'halted', context: 'run state' }) };
+    case 'stopped':
+      return { tone: 'stopped', word: t({ message: 'stopped', context: 'run state' }) };
+    case 'yielded':
+      return { tone: 'idle', word: t({ message: 'idle', context: 'run state' }) };
+    default:
+      return { tone: 'info', word: clioStatusLabel(row.state) };
+  }
 }
 
 /** States in which a run is working now. */
