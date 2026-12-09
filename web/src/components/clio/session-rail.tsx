@@ -70,7 +70,9 @@ export function SessionRail({
           ))}
           {!groups.length ? (
             <p className="px-2 py-4 text-xs text-muted-foreground">
-              {t`No sections to show. Add sections with Customize.`}
+              {layout.hidden.length > 0 && items.length > 0
+                ? t`No sections to show. Add sections with Customize.`
+                : t`Active work, questions, files, and context usage appear here as this conversation runs.`}
             </p>
           ) : null}
         </div>

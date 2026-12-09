@@ -5518,6 +5518,10 @@ msgstr "Ενεργό μοντέλο"
 msgid "Active plugins"
 msgstr "Ενεργά πρόσθετα"
 
+#: src/components/clio/session-rail.tsx
+msgid "Active work, questions, files, and context usage appear here as this conversation runs."
+msgstr "Η ενεργή εργασία, οι ερωτήσεις, τα αρχεία και η χρήση πλαισίου εμφανίζονται εδώ καθώς εξελίσσεται αυτή η συνομιλία."
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "activity"
 msgstr "δραστηριότητα"
@@ -37576,6 +37580,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -37587,10 +37592,6 @@ msgstr "Τεχνικές λεπτομέρειες"
 #: src/components/clio/subagent-card.tsx
 msgid "Technical details for {action}"
 msgstr "Τεχνικές λεπτομέρειες για {action}"
-
-#: src/components/clio/tool-invocation.tsx
-msgid "Technical details for {actionLabel}"
-msgstr "Τεχνικές λεπτομέρειες για {actionLabel}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Technical details for {label}"

@@ -5518,6 +5518,10 @@ msgstr "アクティブなモデル"
 msgid "Active plugins"
 msgstr "有効なプラグイン"
 
+#: src/components/clio/session-rail.tsx
+msgid "Active work, questions, files, and context usage appear here as this conversation runs."
+msgstr "この会話が進むにつれて、実行中の作業、質問、ファイル、コンテキスト使用量がここに表示されます。"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "activity"
 msgstr "アクティビティ"
@@ -37576,6 +37580,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -37587,10 +37592,6 @@ msgstr "技術的な詳細"
 #: src/components/clio/subagent-card.tsx
 msgid "Technical details for {action}"
 msgstr "{action}の技術的な詳細"
-
-#: src/components/clio/tool-invocation.tsx
-msgid "Technical details for {actionLabel}"
-msgstr "{actionLabel}の技術的な詳細"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Technical details for {label}"

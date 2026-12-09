@@ -5517,6 +5517,10 @@ msgstr "Active model"
 msgid "Active plugins"
 msgstr "Active plugins"
 
+#: src/components/clio/session-rail.tsx
+msgid "Active work, questions, files, and context usage appear here as this conversation runs."
+msgstr "Active work, questions, files, and context usage appear here as this conversation runs."
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "activity"
 msgstr "activity"
@@ -37575,6 +37579,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -37586,10 +37591,6 @@ msgstr "Technical details"
 #: src/components/clio/subagent-card.tsx
 msgid "Technical details for {action}"
 msgstr "Technical details for {action}"
-
-#: src/components/clio/tool-invocation.tsx
-msgid "Technical details for {actionLabel}"
-msgstr "Technical details for {actionLabel}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Technical details for {label}"

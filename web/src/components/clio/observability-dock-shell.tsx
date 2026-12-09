@@ -425,12 +425,13 @@ function RailButton({
         onClick={(event) => (!open && event.detail === 0 ? openIntoRail() : setOpen(!open))}
         className={cn(
           'h-7 min-w-0 gap-1.5 rounded-md px-1.5 text-xs text-muted-foreground hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
-          // Fixed slots, so the button keeps its width whatever it shows. A phone's
-          // top bar has no room for empty slots, so an idle button is just its icon.
-          toolbar && 'w-[3.25rem] justify-end gap-1 px-1.5',
+          // Idle shows only the icon (no empty ghost box beside it); active/waiting/failed
+          // states widen cleanly to hold the indicator and count.
           toolbar &&
-            (current.kind === 'idle' || current.kind === 'loading') &&
-            'max-sm:w-7 max-sm:justify-center',
+            (current.kind === 'idle'
+              ? 'w-7 justify-center px-0'
+              : 'w-[3.25rem] justify-end gap-1 px-1.5'),
+          toolbar && current.kind === 'loading' && 'max-sm:w-7 max-sm:justify-center',
         )}
         data-rail-look={toolbar ? current.kind : undefined}
         size="sm"
@@ -439,35 +440,33 @@ function RailButton({
       >
         {toolbar ? (
           <>
-            <span
-              aria-hidden="true"
-              className={cn(
-                'flex size-3 shrink-0 items-center justify-center',
-                current.kind === 'idle' && 'max-sm:hidden',
-              )}
-            >
-              {current.kind === 'running' ? (
-                <RingSpinner className="size-[11px]" />
-              ) : current.kind === 'loading' ? (
-                <RingSpinner className="size-[11px] opacity-60" />
-              ) : current.kind === 'waiting' ? (
-                <MessageCircleQuestionIcon className="size-3 text-warning" />
-              ) : current.kind === 'failed' ? (
-                <TriangleAlertIcon className="size-3 text-destructive-text" />
-              ) : null}
-            </span>
-            <span
-              aria-hidden="true"
-              className={cn(
-                'w-3.5 shrink-0 text-center text-caption tabular-nums',
-                (current.kind === 'idle' || current.kind === 'loading') && 'max-sm:hidden',
-                current.kind === 'waiting' && 'text-warning',
-                current.kind === 'failed' && 'text-destructive-text',
-                current.kind === 'running' && 'text-foreground',
-              )}
-            >
-              {current.count ? (current.count > 99 ? '99+' : current.count) : ''}
-            </span>
+            {current.kind !== 'idle' ? (
+              <span aria-hidden="true" className="flex size-3 shrink-0 items-center justify-center">
+                {current.kind === 'running' ? (
+                  <RingSpinner className="size-[11px]" />
+                ) : current.kind === 'loading' ? (
+                  <RingSpinner className="size-[11px] opacity-60" />
+                ) : current.kind === 'waiting' ? (
+                  <MessageCircleQuestionIcon className="size-3 text-warning" />
+                ) : current.kind === 'failed' ? (
+                  <TriangleAlertIcon className="size-3 text-destructive-text" />
+                ) : null}
+              </span>
+            ) : null}
+            {current.kind !== 'idle' ? (
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'w-3.5 shrink-0 text-center text-caption tabular-nums',
+                  current.kind === 'loading' && 'max-sm:hidden',
+                  current.kind === 'waiting' && 'text-warning',
+                  current.kind === 'failed' && 'text-destructive-text',
+                  current.kind === 'running' && 'text-foreground',
+                )}
+              >
+                {current.count ? (current.count > 99 ? '99+' : current.count) : ''}
+              </span>
+            ) : null}
             <span className="sr-only" id={describedBy}>
               {current.label}
             </span>

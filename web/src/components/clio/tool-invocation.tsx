@@ -6,7 +6,7 @@ import type {
   ToolInvocation,
   WorkspaceResource,
 } from '@clio/core/v3';
-import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useContext, useEffect, useState } from 'react';
 import { Collapsible } from '@/components/ui/collapsible';
 import { ClioAttentionToolBadge } from './attention-tool-badge';
 import { ToolResultPresentation } from './tool-result-presentation';
@@ -39,7 +39,6 @@ import { WaitingForYou } from './agent-answer-activity';
 import { useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
-import { ActivityInfoButton } from './activity-row';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
 import { useToolDuration } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
@@ -107,13 +106,18 @@ export function ClioToolInvocation({
     (state) => state.entities.sessions[sentMessage?.sessionId ?? sentMessage?.target ?? '']?.title,
   );
   const [open, setOpen] = useState(false);
-  const infoRef = useRef<HTMLButtonElement>(null);
-  const wasOpen = useRef(false);
-  // The dialog has no Radix trigger, so closing it returns focus to the ⓘ that opened it.
-  useEffect(() => {
-    if (wasOpen.current && !open) infoRef.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
+  const technicalDetailsButton = (
+    <div className="pt-1">
+      <button
+        type="button"
+        data-slot="tool-technical-details-trigger"
+        onClick={() => setOpen(true)}
+        className="text-caption text-muted-foreground underline-offset-2 hover:text-foreground hover:underline focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+      >
+        {t`Technical details`}
+      </button>
+    </div>
+  );
   // A script's call starts closed wherever it first paints: it may mount as a lone row
   // before its script's row claims it, and must not flash its result open on the way.
   const [resultOpen, setResultOpen] = useState(
@@ -349,17 +353,11 @@ export function ClioToolInvocation({
               <ClioAttentionToolBadge bucket={attention.bucket} share={attention.share} />
             ) : null
           }
-          info={
-            <ActivityInfoButton
-              ref={infoRef}
-              label={t`Technical details for ${actionLabel}`}
-              onClick={() => setOpen(true)}
-            />
-          }
         />
         {expanded && questionReading ? (
           <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
             <QuestionAnswerReader reading={questionReading} />
+            <div className="px-2.5 pb-1.5">{technicalDetailsButton}</div>
           </ToolDetailsContent>
         ) : expanded && compactBody ? (
           <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
@@ -391,6 +389,7 @@ export function ClioToolInvocation({
                 stopped={status === 'cancelled'}
               />
             )}
+            <div className="px-2.5 pb-1.5">{technicalDetailsButton}</div>
           </ToolDetailsContent>
         ) : expanded && scriptBody ? (
           <ToolDetailsContent inline title={t`${actionLabel}: Result`}>
@@ -405,6 +404,7 @@ export function ClioToolInvocation({
                   : undefined
               }
             />
+            {technicalDetailsButton}
           </ToolDetailsContent>
         ) : expanded && !(delegateOnly && delegateChild) ? (
           <ToolDetailsContent
@@ -460,6 +460,7 @@ export function ClioToolInvocation({
                 </Trans>
               </p>
             ) : null}
+            {technicalDetailsButton}
           </ToolDetailsContent>
         ) : null}
         {/* A script's own tool calls are rows one step in under it, not repeated in its result. */}
