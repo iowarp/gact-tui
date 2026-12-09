@@ -183,6 +183,11 @@ function quantityUnit(amount: number, singular?: string, plural?: string): strin
   return `${singular}s`;
 }
 
+function stripLeadingStepNumber(title: string): string {
+  const stripped = title.replace(/^\s*\d+[.):]\s+/, '');
+  return stripped.length > 0 ? stripped : title;
+}
+
 function StepImageMarksOverlay({ marks }: { marks: readonly StepImageMark[] }) {
   const arrowMarkerId = useId();
   const arrows = marks
@@ -225,6 +230,8 @@ function StepImageMarksOverlay({ marks }: { marks: readonly StepImageMark[] }) {
         if (mark.shape === 'box') {
           const width = Math.max(mark.w ?? 0.12, 0.02);
           const height = Math.max(mark.h ?? 0.08, 0.02);
+          const labelBelow = mark.y < 0.14;
+          const labelRightAligned = mark.x + width > 0.72;
           return (
             <div
               className="absolute rounded-md border-2 border-primary bg-primary/10 shadow-sm"
@@ -240,7 +247,13 @@ function StepImageMarksOverlay({ marks }: { marks: readonly StepImageMark[] }) {
                 {num}
               </span>
               {mark.label ? (
-                <span className="absolute left-3 -top-2.5 max-w-44 truncate rounded bg-primary px-1.5 py-0.5 text-[11px] font-medium text-primary-foreground shadow">
+                <span
+                  className={cn(
+                    'absolute max-w-44 truncate whitespace-nowrap rounded bg-primary px-1.5 py-0.5 text-[11px] font-medium text-primary-foreground shadow',
+                    labelBelow ? 'top-[calc(100%+6px)]' : 'bottom-[calc(100%+6px)]',
+                    labelRightAligned ? 'right-0' : 'left-0',
+                  )}
+                >
                   {mark.label}
                 </span>
               ) : null}
@@ -248,35 +261,47 @@ function StepImageMarksOverlay({ marks }: { marks: readonly StepImageMark[] }) {
           );
         }
         if (mark.shape === 'arrow') {
+          const placeLeft = mark.x > 0.65 || (mark.toX !== undefined && mark.toX > mark.x);
           return (
             <div
-              className="absolute -translate-x-1/2 -translate-y-1/2"
+              className="absolute size-0"
               key={`mark-${index}`}
               style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%` }}
             >
-              <span className="inline-flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground shadow">
+              <span className="absolute left-0 top-0 inline-flex size-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-[11px] font-semibold text-primary-foreground shadow">
                 {num}
               </span>
               {mark.label ? (
-                <span className="ms-1.5 inline-block max-w-40 truncate rounded bg-primary px-1.5 py-0.5 text-[11px] font-medium text-primary-foreground shadow">
+                <span
+                  className={cn(
+                    'absolute top-0 max-w-40 -translate-y-1/2 truncate whitespace-nowrap rounded bg-primary px-1.5 py-0.5 text-[11px] font-medium text-primary-foreground shadow',
+                    placeLeft ? 'right-4' : 'left-4',
+                  )}
+                >
                   {mark.label}
                 </span>
               ) : null}
             </div>
           );
         }
+        const placeLeft = mark.x > 0.65;
         return (
           <div
-            className="absolute -translate-x-1/2 -translate-y-1/2"
+            className="absolute size-0"
             key={`mark-${index}`}
             style={{ left: `${mark.x * 100}%`, top: `${mark.y * 100}%` }}
           >
-            <span className="absolute -inset-2 rounded-full border-2 border-primary/70 motion-safe:animate-ping" />
-            <span className="relative inline-flex size-6 items-center justify-center rounded-full border-2 border-background bg-primary text-[11px] font-semibold text-primary-foreground shadow">
+            <span className="absolute left-0 top-0 size-10 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary/70 motion-safe:animate-ping" />
+            <span className="absolute left-0 top-0 inline-flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-background bg-primary text-[11px] font-semibold text-primary-foreground shadow">
               {num}
             </span>
             {mark.label ? (
-              <span className="ms-1.5 inline-block max-w-44 truncate rounded bg-background/90 px-1.5 py-0.5 text-[11px] font-medium text-foreground shadow-sm ring-1 ring-border/70">
+              <span
+                className={cn(
+                  'absolute top-0 max-w-44 -translate-y-1/2 truncate whitespace-nowrap rounded bg-background/95 px-2 py-0.5 text-[11px] font-medium text-foreground shadow-sm ring-1 ring-border/70',
+                  placeLeft ? 'right-5' : 'left-5',
+                )}
+              >
                 {mark.label}
               </span>
             ) : null}
@@ -288,56 +313,55 @@ function StepImageMarksOverlay({ marks }: { marks: readonly StepImageMark[] }) {
 }
 
 function StepImageVisual({
+  componentId,
+  stepIndex,
   visual,
   stepTitle,
 }: {
+  componentId: string;
+  stepIndex: number;
   visual: StepImageVisualProps;
   stepTitle: string;
 }) {
   const isRef = isClioReference(visual.uri);
-  const resolved = useA2uiReference(isRef ? visual.uri : '');
-  const guard = useA2uiUrlGuard(visual.uri, 'image', 'clio.steps.v1');
-  const [aspectState, setAspectState] = useState<{ uri: string; ratio: number } | undefined>();
+  const guard = useA2uiUrlGuard(componentId, `steps/${stepIndex}/visual/uri`, visual.uri);
+  const resolved = useA2uiReference(visual.uri, { enabled: isRef && guard.ok });
   const [failedSrc, setFailedSrc] = useState<string | undefined>();
-  const naturalAspect = aspectState?.uri === visual.uri ? aspectState.ratio : undefined;
 
-  if (!isRef && !guard.ok) {
+  if (!guard.ok) {
+    return (
+      <A2uiMediaNotice failure={{ code: 'url_blocked', message: guard.message }} kind="image" />
+    );
+  }
+  if (!isRef) {
     return <A2uiExternalMedia kind="image" url={visual.uri} />;
   }
-  const src = isRef ? resolved.objectUrl : visual.uri;
+  const src = resolved.objectUrl;
   const failure =
-    (isRef ? resolved.failure : undefined) ??
+    resolved.failure ??
     (failedSrc && src && failedSrc === src ? referenceFailure('undisplayable') : undefined);
   if (failure) {
     return <A2uiMediaNotice failure={failure} kind="image" />;
   }
-  if ((isRef && resolved.pending) || !src) {
+  if (resolved.pending || !src) {
     return <Skeleton className="h-64 w-full rounded-lg" />;
   }
 
   return (
     <div
-      className="relative mx-auto w-full overflow-hidden rounded-lg border border-border/70 bg-muted/20"
+      className="flex w-full justify-center overflow-hidden rounded-lg border border-border/70 bg-muted/20"
       data-slot="a2ui-steps-image-visual"
-      style={{
-        aspectRatio: naturalAspect ? String(naturalAspect) : '16 / 10',
-        maxHeight: '26rem',
-      }}
     >
-      <img
-        alt={stepTitle}
-        className="absolute inset-0 size-full object-contain"
-        decoding="async"
-        onError={() => setFailedSrc(src)}
-        onLoad={(event) => {
-          const img = event.currentTarget;
-          if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-            setAspectState({ uri: visual.uri, ratio: img.naturalWidth / img.naturalHeight });
-          }
-        }}
-        src={src}
-      />
-      {visual.marks?.length ? <StepImageMarksOverlay marks={visual.marks} /> : null}
+      <div className="relative inline-block max-w-full">
+        <img
+          alt={stepTitle}
+          className="block max-h-[26rem] w-auto max-w-full"
+          decoding="async"
+          onError={() => setFailedSrc(src)}
+          src={src}
+        />
+        {visual.marks?.length ? <StepImageMarksOverlay marks={visual.marks} /> : null}
+      </div>
     </div>
   );
 }
@@ -351,8 +375,13 @@ export function ClioSteps({
   baseAmount = 1,
   progress,
   setProgress,
+  componentId = 'clio.steps.v1',
   storageId,
-}: GuideProps & { storageId: string; setProgress?: (value: string) => void }) {
+}: GuideProps & {
+  componentId?: string;
+  storageId: string;
+  setProgress?: (value: string) => void;
+}) {
   const [local, setLocal] = useState<GuideProgress>(() => {
     if (progress) return readProgress(progress);
     try {
@@ -465,13 +494,14 @@ export function ClioSteps({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className={cn('text-base font-semibold', fullscreen && 'sr-only')}>{title}</h3>
-              <p className="text-xs text-muted-foreground">
-                {t`Step ${stepNumber} of ${totalSteps}`}
-                {' · '}
-                {plural(totalSteps, {
-                  one: `${completedCount}/# step complete`,
-                  other: `${completedCount}/# steps complete`,
-                })}
+              <p className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+                <span>{t`Step ${stepNumber} of ${totalSteps}`}</span>
+                <span>
+                  {plural(totalSteps, {
+                    one: `${completedCount}/# step complete`,
+                    other: `${completedCount}/# steps complete`,
+                  })}
+                </span>
               </p>
             </div>
             <div className="ms-auto flex items-center gap-2">
@@ -542,7 +572,12 @@ export function ClioSteps({
             ) : null}
           </div>
         ) : currentStep.visual?.kind === 'image' ? (
-          <StepImageVisual stepTitle={currentStep.title} visual={currentStep.visual} />
+          <StepImageVisual
+            componentId={componentId}
+            stepIndex={safeIndex}
+            stepTitle={stripLeadingStepNumber(currentStep.title)}
+            visual={currentStep.visual}
+          />
         ) : null}
 
         {/* Current step text & action */}
@@ -550,13 +585,15 @@ export function ClioSteps({
           className="space-y-3 rounded-lg border border-border/60 bg-muted/20 px-4 py-3.5"
           data-slot="a2ui-steps-current"
         >
-          <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-primary/15 text-xs font-semibold tabular-nums text-primary">
                   {stepNumber}
                 </span>
-                <h4 className="text-sm font-semibold text-foreground">{currentStep.title}</h4>
+                <h4 className="text-sm font-semibold text-foreground">
+                  {stripLeadingStepNumber(currentStep.title)}
+                </h4>
                 {currentStep.quantity !== undefined ? (
                   <span className="text-xs tabular-nums text-muted-foreground">
                     {new Intl.NumberFormat(formatLocale(), {
@@ -616,7 +653,7 @@ export function ClioSteps({
                   type="button"
                   variant={isCompleted ? 'secondary' : 'default'}
                 >
-                  <CheckIcon aria-hidden="true" className="size-4" />
+                  {isCompleted ? <CheckIcon aria-hidden="true" className="size-4" /> : null}
                   {isCompleted ? t`Done` : t`I did this`}
                 </Button>
               )}
@@ -671,8 +708,8 @@ export function ClioSteps({
         </div>
 
         {/* Walkthrough navigation + collapsible overview toggle */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
             <Button
               disabled={safeIndex === 0}
               onClick={() => goTo(safeIndex - 1)}
@@ -755,7 +792,7 @@ export function ClioSteps({
                         {done ? <CheckIcon aria-hidden="true" className="size-3" /> : index + 1}
                       </span>
                       <span className={cn('truncate', done && 'text-muted-foreground line-through')}>
-                        {step.title}
+                        {stripLeadingStepNumber(step.title)}
                       </span>
                     </span>
                     <span className="shrink-0 text-xs text-muted-foreground">{statusLabel}</span>
@@ -810,6 +847,7 @@ export const ClioStepsCatalogComponent = createComponentImplementation(
   ({ props, context }) => (
     <ClioSteps
       {...props}
+      componentId={context.componentModel.id}
       storageId={`${context.componentModel.id}:${props.title}:${props.steps.map((step) => step.id).join(',')}`}
       setProgress={props.setProgress as ((value: string) => void) | undefined}
     />
