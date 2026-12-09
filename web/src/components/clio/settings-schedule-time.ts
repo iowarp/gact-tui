@@ -2,9 +2,19 @@ import type { ScheduledTurn } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
 
+function formatDisabledReason(reason?: string): string {
+  if (!reason) return '';
+  if (reason === 'user_stopped' || reason === 'user_paused') return '';
+  return reason;
+}
+
 export function scheduleStatus(schedule: ScheduledTurn) {
   if (!schedule.enabled)
-    return { tone: 'stopped' as const, label: t`Paused`, detail: schedule.disabled_reason };
+    return {
+      tone: 'stopped' as const,
+      label: t`Paused`,
+      detail: formatDisabledReason(schedule.disabled_reason),
+    };
   if (schedule.last_error)
     return { tone: 'warning' as const, label: t`Last run failed`, detail: schedule.last_error };
   return { tone: 'success' as const, label: t`Scheduled`, detail: '' };
