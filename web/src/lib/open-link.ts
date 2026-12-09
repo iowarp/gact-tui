@@ -25,7 +25,8 @@ import { ph, t } from '@lingui/core/macro';
  *   Browser: the person's browser may run elsewhere and could not reach it.
  */
 
-type BrowserOpener = Pick<ClioRepository, 'openBrowserPage'>;
+type BrowserOpener = Pick<ClioRepository, 'openBrowserPage'> &
+  Partial<Pick<ClioRepository, 'browserPages'>>;
 
 interface ConversationEntry {
   id: symbol;

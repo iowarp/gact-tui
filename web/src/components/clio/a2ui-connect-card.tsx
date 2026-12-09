@@ -200,8 +200,10 @@ export function ProviderConnectRow({
     connectLabel: isOauthOrSubscription ? t`Sign in` : t({ message: 'Check', context: 'verb' }),
     onConnect: ({ external }) => {
       if (isOauthOrSubscription) {
+        if (actions.authenticate.isPending) return;
         actions.authenticate.mutate({ method: 'browser', external });
       } else {
+        if (actions.handshake.isPending) return;
         actions.handshake.mutate();
       }
     },
