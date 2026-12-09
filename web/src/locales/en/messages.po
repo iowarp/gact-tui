@@ -279,6 +279,11 @@ msgstr "{0, plural, one {# cell} other {# cells}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# change saved} other {# changes saved}}"
 
+#. placeholder {0}: parseIntCount(citedBy[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# cited by} other {# cited by}}"
+msgstr "{0, plural, one {# cited by} other {# cited by}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1927,6 +1932,10 @@ msgstr "{count, plural, one {# question} other {# questions}}"
 #: src/components/clio/composer-run-announcer.tsx
 msgid "{count, plural, one {# queued message} other {# queued messages}}"
 msgstr "{count, plural, one {# queued message} other {# queued messages}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# reference} other {# references}}"
+msgstr "{count, plural, one {# reference} other {# references}}"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{count, plural, one {# resource selected} other {# resources selected}}"
