@@ -7,7 +7,13 @@ import type {
 } from '@clio/core/v3';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
 import { compactModelName, isVendorApi } from '@/lib/model-options';
-import { flowRunStatus, THIS_AGENT, type FlowMember, type FlowStep } from './flow-run-presentation';
+import {
+  flowRunStatus,
+  shortMemberTitle,
+  THIS_AGENT,
+  type FlowMember,
+  type FlowStep,
+} from './flow-run-presentation';
 import { flowLabel } from './flow-tool-presentation';
 import type { ClioStatusValue } from './status';
 import { t } from '@lingui/core/macro';
@@ -18,6 +24,10 @@ export interface FlowCommNode {
   id: string;
   role: FlowCommNodeRole;
   label: string;
+  /** Full role/perspective description when `label` is a shortened title. */
+  fullRole?: string;
+  /** Structured outcome reported by the backend harness, if available. */
+  explicitOutcome?: string;
   agent: string;
   status: ClioStatusValue;
   statusLabel: string;
@@ -83,15 +93,25 @@ function isGenericTaskLabel(value: string | undefined): boolean {
   return /^(agent|member|entry|call|step)\s*#?\d+$/iu.test(trimmed);
 }
 
+function memberFullRole(
+  member: FlowMember,
+  taskRecord?: AgentTaskRecord,
+  subagent?: SubagentRun,
+): string | undefined {
+  if (member.perspective?.trim()) return member.perspective.trim();
+  if (!isGenericTaskLabel(taskRecord?.run_label)) return taskRecord!.run_label.trim();
+  if (!isGenericTaskLabel(subagent?.title)) return subagent!.title.trim();
+  return undefined;
+}
+
 function memberDisplayLabel(
   member: FlowMember,
   taskRecord?: AgentTaskRecord,
   subagent?: SubagentRun,
 ): string {
-  if (member.perspective?.trim()) return member.perspective.trim();
-  if (!isGenericTaskLabel(taskRecord?.run_label)) return taskRecord!.run_label.trim();
-  if (!isGenericTaskLabel(subagent?.title)) return subagent!.title.trim();
-  return member.label.trim();
+  if (member.title?.trim()) return member.title.trim();
+  const full = memberFullRole(member, taskRecord, subagent);
+  return shortMemberTitle(full, member.label.trim());
 }
 
 function capitalizeLabel(value: string): string {
@@ -369,10 +389,17 @@ export function buildFlowCommunicationModel({
       const taskRecord = member.handle ? agentTasks?.get(member.handle) : undefined;
       const subagent = member.handle ? subagents?.[member.handle] : undefined;
       const question = member.handle ? questionByHandle.get(member.handle) : undefined;
+      const fullRole = memberFullRole(member, taskRecord, subagent);
+      const shortLabel = memberDisplayLabel(member, taskRecord, subagent);
+      const taskExtra = taskRecord as unknown as Record<string, unknown> | undefined;
+      const explicitOutcome =
+        typeof taskExtra?.['outcome'] === 'string' ? taskExtra['outcome'] : undefined;
       const node = registerNode({
         id: `member:${member.key}`,
         role: 'agent',
-        label: memberDisplayLabel(member, taskRecord, subagent),
+        label: shortLabel,
+        ...(fullRole && fullRole !== shortLabel ? { fullRole } : {}),
+        ...(explicitOutcome ? { explicitOutcome } : {}),
         agent: resolveParticipantAgent({
           rawTarget: member.target,
           targetLabel: member.targetLabel,

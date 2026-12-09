@@ -193,14 +193,9 @@ export function FlowRunView({
                 {fact}
               </span>
             ))}
+            <FlowUsageSummary inline usage={data.usage} />
           </>,
           <>
-            <IconButton
-              icon={<Maximize2Icon />}
-              label={t`Full screen`}
-              onClick={() => setFullScreen(true)}
-              size="sm"
-            />
             <IconButton
               icon={<MessagesSquareIcon />}
               label={t`See conversation`}
@@ -260,12 +255,26 @@ export function FlowRunFullScreen({
   );
 }
 
+function stripInlineMarkdown(text: string): string {
+  return text
+    .replace(/\[([^\]]+)\]\([^)]+\)/gu, '$1')
+    .replace(/`([^`]+)`/gu, '$1')
+    .replace(/\*\*([^*]+)\*\*/gu, '$1')
+    .replace(/__([^_]+)__/gu, '$1')
+    .replace(/(^|\s)\*([^*]+)\*(?=\s|[.,;:!?]|$)/gu, '$1$2')
+    .replace(/(^|\s)_([^_]+)_(?=\s|[.,;:!?]|$)/gu, '$1$2')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefined {
   const raw = verdict.answer?.trim() || verdict.rationale?.trim();
   if (!raw) return undefined;
   const lines = raw
     .split(/\r?\n/u)
-    .map((line) => line.replace(/^#+\s*/u, '').replace(/^[-*]\s+/u, '').trim())
+    .map((line) =>
+      stripInlineMarkdown(line.replace(/^#+\s*/u, '').replace(/^[-*]\s+/u, '').trim()),
+    )
     .filter(Boolean);
   if (lines.length === 0) return undefined;
   const headline = lines[0];
@@ -345,48 +354,53 @@ export function FlowRunDetails({
   const { steps, verdict, closing, runElapsed } = presentation;
   const workflow = run.view;
   const wide = layout === 'wide';
-  const [viewMode, setViewMode] = useState<'steps' | 'communication'>(initialView);
-  const header = (
-    <header className="grid min-w-0 gap-1">
-      {/* Full screen names the run and its state in its own title bar. */}
-      {wide || framed ? null : (
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight">
-            <WorkflowIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
-            <span className="truncate">{label || t`${ph({ flow: flowLabel(run.flow) })} run`}</span>
-          </h2>
-          <ClioStatus label={status.label} value={status.value} />
-        </div>
-      )}
-      {framed ? null : (
-        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-          <p className="min-w-0 text-xs text-muted-foreground">
-            {[facts.kind, facts.count, facts.tally, rowDuration(runElapsed), facts.depth]
-              .filter(Boolean)
-              .join(', ')}
-          </p>
-          <div className="ml-auto flex items-center gap-1">
-            {onFullScreen ? (
-              <Button onClick={onFullScreen} size="xs" variant="ghost">
-                <Maximize2Icon aria-hidden="true" /> {t`Full screen`}
-              </Button>
-            ) : null}
-            <Button onClick={() => onOpenHandle(handle)} size="xs" variant="ghost">
-              {t`See conversation`}
-            </Button>
-          </div>
-        </div>
-      )}
-      <FlowUsageSummary usage={run.usage} />
-      {workflow ? <WorkflowBounds view={workflow} /> : null}
-      {openError ? (
-        <p className="text-sm text-destructive" role="alert">
-          {openError}
-        </p>
-      ) : null}
-    </header>
+  const [viewMode, setViewMode] = useState<'steps' | 'communication'>(
+    workflow ? initialView : 'communication',
   );
-  const viewSwitcher = (
+  const header =
+    framed && !workflow && !openError ? null : (
+      <header className="grid min-w-0 gap-1">
+        {/* Full screen names the run and its state in its own title bar. */}
+        {wide || framed ? null : (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <h2 className="flex min-w-0 items-center gap-2 text-base font-semibold tracking-tight">
+              <WorkflowIcon aria-hidden="true" className="size-4 shrink-0 text-primary" />
+              <span className="truncate">{label || t`${ph({ flow: flowLabel(run.flow) })} run`}</span>
+            </h2>
+            <ClioStatus label={status.label} value={status.value} />
+          </div>
+        )}
+        {framed ? null : (
+          <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="min-w-0 text-xs text-muted-foreground">
+              {[facts.kind, facts.count, facts.tally, rowDuration(runElapsed), facts.depth]
+                .filter(Boolean)
+                .join(', ')}
+            </p>
+            <FlowUsageSummary inline usage={run.usage} />
+            <div className="ml-auto flex items-center gap-1">
+              {onFullScreen ? (
+                <Button onClick={onFullScreen} size="xs" variant="ghost">
+                  <Maximize2Icon aria-hidden="true" /> {t`Full screen`}
+                </Button>
+              ) : null}
+              <Button onClick={() => onOpenHandle(handle)} size="xs" variant="ghost">
+                {t`See conversation`}
+              </Button>
+            </div>
+          </div>
+        )}
+        {workflow ? <WorkflowBounds view={workflow} /> : null}
+        {openError ? (
+          <p className="text-sm text-destructive" role="alert">
+            {openError}
+          </p>
+        ) : null}
+      </header>
+    );
+  // Councils/arenas keep their compact railroad on the inline card and use the
+  // unified Explorer here; only scripted workflows keep the separate Steps DAG tab.
+  const viewSwitcher = workflow ? (
     <div
       aria-label={t`Flow visualization`}
       className="flex items-center gap-1"
@@ -414,7 +428,7 @@ export function FlowRunDetails({
         {t`Steps`}
       </Button>
     </div>
-  );
+  ) : null;
   const topOutcomeSummary =
     !workflow && closing && run.status === 'completed' ? summarizeOutcome(verdict) : undefined;
   const topOutcome =

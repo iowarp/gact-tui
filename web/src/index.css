@@ -1558,7 +1558,7 @@ html[data-clio-motion='reduced'] *::after {
   --pele-border: var(--border);
   --pele-accent: var(--primary);
   --pele-font: var(--font-sans);
-  --pele-font-mono: var(--font-mono);
+  --pele-font-mono: var(--font-sans);
 }
 .clio-flow-diagram svg {
   display: block;

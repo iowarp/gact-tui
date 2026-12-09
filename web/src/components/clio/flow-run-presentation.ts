@@ -487,8 +487,10 @@ export interface FlowMember {
   targetLabel: string;
   status: FlowState;
   handle?: string;
-  /** The label drawn on the track, e.g. "member 1"; `label` lower-cased when absent. */
+  /** The label drawn on the track, e.g. "Usability review"; `label` when absent. */
   drawnLabel?: string;
+  /** Short human title for the member (from explicit source title or condensed perspective). */
+  title?: string;
   /** The arena judge picked this entry. */
   chosen: boolean;
   /** The perspective a council member was asked to answer from, when the agent named one. */
@@ -556,6 +558,16 @@ export function flowMembers(
   const perspectives = rawPerspectives.filter(
     (value): value is string => typeof value === 'string' && value.trim().length > 0,
   );
+  const rawTitles = Array.isArray(options?.titles)
+    ? options.titles
+    : Array.isArray(inputRecord?.titles)
+      ? inputRecord.titles
+      : Array.isArray(args?.titles)
+        ? args.titles
+        : [];
+  const titles = rawTitles.filter(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  );
   const verdict = flowVerdict(run);
   const calls = memberCalls(
     run,
@@ -585,18 +597,20 @@ export function flowMembers(
       run.flow === 'council' && perspectives.length
         ? perspectives[index % perspectives.length]
         : undefined;
-    const drawnLabel = perspective
-      ? truncateRailroadLabel(perspective)
-      : run.flow === 'council'
-        ? t`member ${number}`
-        : run.flow === 'arena'
-          ? t`entry ${number}`
-          : named(call)
-            ? label.toLowerCase()
-            : t`call ${number}`;
+    const callRecord = call as unknown as Record<string, unknown>;
+    const explicitTitle =
+      (typeof callRecord['title'] === 'string' && callRecord['title'].trim()) ||
+      (run.flow === 'council' && titles.length ? titles[index % titles.length] : undefined) ||
+      undefined;
+    const title = shortMemberTitle(perspective, label, explicitTitle);
+    const drawnLabel =
+      explicitTitle || perspective
+        ? truncateRailroadLabel(title)
+        : label;
     return {
       key: call.invocation || `${index}`,
       label,
+      title,
       drawnLabel,
       target: call.target,
       targetLabel: flowTargetLabel(call.target, agentRef),
@@ -612,14 +626,53 @@ export function flowMembers(
   });
 }
 
+/**
+ * Derive a short, distinguishable human title for a council member.
+ * Prefers an explicit short title from the flow when present; otherwise
+ * strips prompt-instruction boilerplate ("Perform an independent …") and
+ * trailing clauses from a long perspective sentence.
+ */
+export function shortMemberTitle(
+  rawRole: string | undefined,
+  fallback: string,
+  explicitTitle?: string,
+): string {
+  const explicit = explicitTitle?.trim().replace(/\s+/gu, ' ');
+  if (explicit) return explicit;
+  const raw = rawRole?.trim().replace(/\s+/gu, ' ');
+  if (!raw) return fallback;
+  // Strip leading "Member N:" if it came from a backend call label.
+  let cleaned = raw.replace(/^member\s+\d+\s*:\s*/iu, '');
+  // Strip leading imperative prompt verbs + articles.
+  cleaned = cleaned.replace(
+    /^(?:perform|conduct|execute|run|do|write|provide|give|act\s+as|be|answer\s+(?:independently\s+)?as|review\s+as|evaluate\s+as)\s+/iu,
+    '',
+  );
+  cleaned = cleaned.replace(/^(?:an?\s+)?(?:independent\s+)?(?:the\s+)?/iu, '');
+  // Keep only the leading noun phrase before punctuation or clause boundaries.
+  const clauseMatch = cleaned.match(
+    /^(.+?)(?:\s*[,.;:]|\s+[—–-]\s+|\s+(?:emphasizing|focusing|focused|looking\s+for|across|verifying|verify|using|with\s+focus|to\s+ensure|that)\b)/iu,
+  );
+  if (clauseMatch?.[1] && clauseMatch[1].trim().length >= 4) {
+    cleaned = clauseMatch[1].trim();
+  }
+  cleaned = cleaned.replace(/[,.;:]+$/u, '').trim();
+  if (!cleaned) return fallback;
+  // Capitalize the first letter without mangling acronyms.
+  cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  return truncateRailroadLabel(cleaned, 36);
+}
+
 /** Truncate a role/perspective name for a railroad node pill; full text stays in the tooltip. */
 function truncateRailroadLabel(value: string, maxLength = 26): string {
   const trimmed = value.trim().replace(/\s+/gu, ' ');
   if (trimmed.length <= maxLength) return trimmed;
   const slice = trimmed.slice(0, maxLength - 1);
   const lastSpace = slice.lastIndexOf(' ');
-  const cut = lastSpace >= Math.floor(maxLength * 0.55) ? slice.slice(0, lastSpace) : slice;
-  return `${cut.trimEnd()}…`;
+  const cut = (lastSpace >= Math.floor(maxLength * 0.55) ? slice.slice(0, lastSpace) : slice)
+    .replace(/[,.;:\s]+$/u, '')
+    .trimEnd();
+  return `${cut}…`;
 }
 
 /**
