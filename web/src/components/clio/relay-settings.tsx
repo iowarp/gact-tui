@@ -16,6 +16,7 @@ import { McpSignInDialog } from './mcp-sign-in';
 import { StateView } from './primitives/state-view';
 import { McpServiceList } from './settings-mcp-services';
 import { SettingsGroupLabel } from './settings-row';
+import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
 const GROUP = t`Remote MCP servers`;
@@ -107,6 +108,7 @@ export function RelaySettings() {
       aria-label={GROUP}
       className="grid min-w-0 grid-cols-1"
       onKeyDown={newItemKey(() => setAdding(true))}
+      {...tourAnchor('remote-tools')}
     >
       <SettingsGroupLabel
         addLabel={t`Add a remote MCP server by URL`}

@@ -1,0 +1,72 @@
+{
+  "surfaceId": "practice-relay-compute",
+  "components": [
+    {
+      "id": "root",
+      "component": "Column",
+      "children": ["heading", "summary", "sites-card", "action-row"]
+    },
+    {
+      "id": "heading",
+      "component": "Text",
+      "text": "Compute sites",
+      "usageHint": "h2"
+    },
+    {
+      "id": "summary",
+      "component": "Text",
+      "text": { "path": "/statusLine" }
+    },
+    {
+      "id": "sites-card",
+      "component": "Card",
+      "child": "sites-col"
+    },
+    {
+      "id": "sites-col",
+      "component": "Column",
+      "children": ["site-1", "site-2"]
+    },
+    {
+      "id": "site-1",
+      "component": "Text",
+      "text": { "path": "/site1" }
+    },
+    {
+      "id": "site-2",
+      "component": "Text",
+      "text": { "path": "/site2" }
+    },
+    {
+      "id": "action-row",
+      "component": "Row",
+      "children": ["probe-btn"]
+    },
+    {
+      "id": "probe-btn",
+      "component": "Button",
+      "child": "probe-label",
+      "action": {
+        "event": {
+          "name": "probe-sites",
+          "context": {}
+        }
+      }
+    },
+    {
+      "id": "probe-label",
+      "component": "Text",
+      "text": "Refresh site status"
+    }
+  ],
+  "initialData": {
+    "statusLine": "Connected through lab-relay (2 compute sites available).",
+    "site1": "ares-login.example.edu — Slurm queue: 14 idle GPU nodes",
+    "site2": "polaris-gateway.example.edu — PBS queue: 8 idle CPU nodes"
+  },
+  "refreshedData": {
+    "statusLine": "Checked 2 compute sites just now — all queues healthy.",
+    "site1": "ares-login.example.edu — Slurm queue: 16 idle GPU nodes (verified)",
+    "site2": "polaris-gateway.example.edu — PBS queue: 9 idle CPU nodes (verified)"
+  }
+}

@@ -44,6 +44,7 @@ import {
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { tourAnchor } from '@/lib/school/anchors';
 import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioA2UISurface } from './a2ui-surface';
 import {
@@ -381,6 +382,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
       className="flex h-full min-h-0 flex-col bg-background"
       data-plugin={page.plugin}
       data-slot="plugin-page"
+      {...tourAnchor('plugin-page')}
     >
       <div className="clio-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6">

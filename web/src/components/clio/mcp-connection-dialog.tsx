@@ -34,6 +34,8 @@ import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { SettingsRow } from './settings-row';
 import { identifierInputProps } from '@/lib/identifier-input';
+import { tourAnchor } from '@/lib/school/anchors';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type McpConnectionKind = 'remote' | 'local';
@@ -175,6 +177,7 @@ export function McpConnectionDialog({
 }) {
   const repository = useRepository();
   const supported = useExtensionsSupported();
+  const inPractice = usePracticeLayer();
   const ids = useId();
   const initialTransportKind: McpConnectionKind = editing
     ? editing.transport === 'stdio'
@@ -188,8 +191,14 @@ export function McpConnectionDialog({
   const editingArgs = Array.isArray(editingSpec?.args)
     ? editingSpec.args.filter((item): item is string => typeof item === 'string')
     : undefined;
-  const [name, setName] = useState(editing?.name ?? initial?.title ?? '');
-  const [url, setUrl] = useState(editingUrl ?? initial?.url ?? '');
+  const [name, setName] = useState(
+    editing?.name ?? initial?.title ?? (inPractice && initialKind === 'remote' ? 'lab-relay' : ''),
+  );
+  const [url, setUrl] = useState(
+    editingUrl ??
+      initial?.url ??
+      (inPractice && initialKind === 'remote' ? 'https://relay.example.edu/mcp' : ''),
+  );
   const [command, setCommand] = useState(editingCommand || initial?.command || 'uvx');
   const [args, setArgs] = useState(formatCommandArguments(editingArgs ?? initial?.args));
   const [environment, setEnvironment] = useState('');
@@ -349,6 +358,7 @@ export function McpConnectionDialog({
     >
       <div
         className="-mx-[18px] -mt-3 max-h-[min(62dvh,34rem)] overflow-y-auto px-[18px] pt-1"
+        {...tourAnchor('remote-add')}
         title={
           supported === false
             ? t`Update the connected agent service to add MCP connections`

@@ -1,0 +1,248 @@
+import type {
+  A2UISurface,
+  McpServerDefinition,
+  PluginPage,
+  SavedMcpService,
+} from '@clio/core/v3';
+import { dispatchPluginTabFrame } from '@/lib/a2ui/plugin-tab-store';
+import { PracticeTransport } from '../../practice/practice-transport';
+import { createPracticeRepository } from '../../practice/practice-repository';
+import computeFixture from './relay-compute-page.json';
+
+const BASIC_A2UI_CATALOG_ID =
+  'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json';
+
+export const PRACTICE_RELAY_PAGE_ID = 'practice-compute';
+export const PRACTICE_RELAY_CONTEXT_SESSION_ID = 'practice-relay-ctx';
+
+export const PRACTICE_RELAY_PAGE: PluginPage = {
+  id: PRACTICE_RELAY_PAGE_ID,
+  plugin: 'clio-relay',
+  plugin_title: 'CLIO Relay',
+  title: 'Compute',
+  icon: 'server',
+  server: 'lab-relay',
+  resource: 'ui://relay/compute',
+  available: true,
+  reason: '',
+  detail: 'Manage compute sites and queued jobs through lab-relay.',
+  page: 'compute',
+  placement: 'sidebar',
+  context_session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
+};
+
+function buildSurface(revision: number, refreshed: boolean): A2UISurface {
+  const data = refreshed ? computeFixture.refreshedData : computeFixture.initialData;
+  const surfaceId = computeFixture.surfaceId;
+  return {
+    id: surfaceId,
+    session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
+    catalog_id: BASIC_A2UI_CATALOG_ID,
+    protocol_version: '0.9.1',
+    state: 'ready',
+    revision,
+    part_id: 'practice-relay-part-1',
+    messages: [
+      {
+        version: 'v0.9.1',
+        createSurface: { surfaceId, catalogId: BASIC_A2UI_CATALOG_ID },
+      },
+      {
+        version: 'v0.9.1',
+        updateDataModel: { surfaceId, path: '/', value: data },
+      },
+      {
+        version: 'v0.9.1',
+        updateComponents: { surfaceId, components: computeFixture.components },
+      },
+    ],
+  };
+}
+
+export function createRelayPractice(onEvent: (name: string) => void) {
+  let servers: McpServerDefinition[] = [];
+  let savedServices: SavedMcpService[] = [];
+  let revision = 1;
+  let refreshed = false;
+
+  const addRemoteServer = (name: string, url: string) => {
+    const id = `mcp-${name}`;
+    const server: McpServerDefinition = {
+      id,
+      name,
+      transport: 'http',
+      status: 'ready',
+      tools_count: 6,
+      tools: ['list_sites', 'submit_job', 'job_status'],
+      source: 'user',
+      enabled: true,
+      spec: { url },
+    };
+    const saved: SavedMcpService = {
+      name,
+      label: name,
+      transport: 'http',
+      always_load: false,
+      spec: { url, authentication: 'auto' },
+    };
+    servers = [...servers.filter((s) => s.name !== name), server];
+    savedServices = [...savedServices.filter((s) => s.name !== name), saved];
+    onEvent('remote-added');
+    return { server, saved };
+  };
+
+  const transport = new PracticeTransport([
+    {
+      method: 'GET',
+      pattern: '/v1/mcp/servers',
+      handle: () => ({ servers }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/mcp/configurations',
+      handle: () => ({ configurations: savedServices }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/extensions/connectors',
+      handle: () => ({ connectors: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/extensions',
+      handle: () => ({ extensions: [], catalogs: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/tools',
+      handle: () => ({ tools: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/v1\/sessions\/[^/]+\/a2ui\/catalogs$/u,
+      handle: () => ({ catalogs: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/v1\/sessions\/[^/]+\/interactions$/u,
+      handle: () => ({ interactions: [] }),
+    },
+    {
+      method: 'POST',
+      pattern: '/v1/extensions/connectors',
+      handle: (request) => {
+        const input = (request.body ?? {}) as { name?: string; url?: string };
+        const name = (input.name ?? 'lab-relay').trim() || 'lab-relay';
+        const url = (input.url ?? 'https://relay.example.edu/mcp').trim();
+        addRemoteServer(name, url);
+        return {
+          id: `connector:${name}`,
+          name,
+          title: name,
+          kind: 'connector',
+          source: 'user',
+          enabled: true,
+          url,
+          transport: 'http',
+          tools_count: 6,
+          needs: [],
+          state: { status: 'ready' },
+        };
+      },
+    },
+    {
+      method: 'PUT',
+      pattern: /^\/v1\/mcp\/configurations\/([^/]+)$/u,
+      handle: (request, match) => {
+        const input = (request.body ?? {}) as { url?: string };
+        const name = decodeURIComponent(match?.[1] ?? 'lab-relay');
+        const url = (input.url ?? 'https://relay.example.edu/mcp').trim();
+        addRemoteServer(name, url);
+        return {
+          name,
+          status: 'ready',
+          tools_count: 6,
+        };
+      },
+    },
+    {
+      method: 'POST',
+      pattern: /^\/v1\/mcp\/servers\/([^/]+)\/reconnect$/u,
+      handle: (_request, match) => ({
+        id: decodeURIComponent(match?.[1] ?? ''),
+        status: 'ready',
+        tools_count: 6,
+      }),
+    },
+    {
+      method: 'DELETE',
+      pattern: /^\/v1\/mcp\/servers\/([^/]+)$/u,
+      handle: (_request, match) => {
+        const id = decodeURIComponent(match?.[1] ?? '');
+        servers = servers.filter((s) => s.id !== id);
+        return { deleted: true };
+      },
+    },
+    {
+      method: 'DELETE',
+      pattern: /^\/v1\/mcp\/configurations\/([^/]+)$/u,
+      handle: (_request, match) => {
+        const name = decodeURIComponent(match?.[1] ?? '');
+        savedServices = savedServices.filter((s) => s.name !== name);
+        servers = servers.filter((s) => s.name !== name);
+        return { deleted: true };
+      },
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/plugin-pages',
+      handle: () => ({ pages: [PRACTICE_RELAY_PAGE] }),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/v1\/plugin-pages\/[^/]+\/open$/u,
+      handle: () => ({
+        page: PRACTICE_RELAY_PAGE,
+        surfaces: [buildSurface(revision, refreshed)],
+        revision,
+      }),
+    },
+    {
+      method: 'POST',
+      pattern: /^\/v1\/plugin-pages\/[^/]+\/actions$/u,
+      handle: () => {
+        refreshed = true;
+        revision += 1;
+        const surface = buildSurface(revision, refreshed);
+        dispatchPluginTabFrame(
+          {
+            eventName: 'plugin_page.surface.upserted',
+            data: {
+              event_id: `practice-relay-ev-${revision}`,
+              session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
+              type: 'plugin_page.surface.upserted',
+              timestamp: new Date().toISOString(),
+              payload: {
+                page_id: PRACTICE_RELAY_PAGE_ID,
+                revision,
+                surface,
+              },
+            },
+          },
+          PRACTICE_RELAY_CONTEXT_SESSION_ID,
+        );
+        onEvent('page-action');
+        return {
+          status: 'ok',
+          outcome: 'applied',
+          surface_ids: [computeFixture.surfaceId],
+        };
+      },
+    },
+  ]);
+
+  return {
+    repository: createPracticeRepository(transport),
+    page: PRACTICE_RELAY_PAGE,
+  };
+}
