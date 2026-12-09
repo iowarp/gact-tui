@@ -278,7 +278,9 @@ function subjectFromInput(
           },
     );
   }
-  return declared && declared.id !== 'wait-targets' ? [declared] : [];
+  return declared && !isGenericSubject(declared.label) && declared.id !== 'wait-targets'
+    ? [declared]
+    : [];
 }
 
 function assignments(
@@ -582,7 +584,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
         : definition?.action || presentedAction,
     subjects: definition
       ? subjectFromInput(definition, input, context, declared)
-      : declared
+      : declared && !isGenericSubject(declared.label)
         ? [declared]
         : [],
     // Every running or finished tool row expands to show what was called and what came back.
