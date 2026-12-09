@@ -33,6 +33,7 @@ import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatResourceSize } from '@/lib/format';
 import { AddIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { cn } from '@/lib/utils';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { IconButton } from './primitives/icon-button';
@@ -267,6 +268,7 @@ function WorkbenchListTabSection({ title, children }: { title: string; children:
       aria-label={t`${title} list`}
       data-slot="workbench-list-tab"
       className="flex h-full min-h-0 flex-col bg-background"
+      {...tourAnchor('side-panel-list')}
     >
       {children}
     </section>

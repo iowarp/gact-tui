@@ -481,6 +481,7 @@ export function ClioAppShell({
       className="h-full min-h-0 w-full flex-1"
       data-slot="workbench-slot"
       ref={setWorkbenchSlot}
+      {...tourAnchor('side-panel-area')}
     />
   );
   const workbenchShown = workbenchOpen && Boolean(workbenchSlotBounds?.width);

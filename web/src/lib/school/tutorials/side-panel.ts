@@ -1,7 +1,57 @@
-import type { Tutorial } from '../types';
+import { SidePanelStage } from '@/components/clio/school/stages/side-panel-stage';
+import type { Step, Tutorial } from '../types';
+import { t } from '@lingui/core/macro';
+
+const steps: readonly Step[] = [
+  {
+    id: 'intro',
+    anchor: 'side-panel-area',
+    title: t`Side panel`,
+    body: t`Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data.`,
+  },
+  {
+    id: 'open-files',
+    anchor: 'workbench-lists',
+    waitFor: 'press',
+    title: t`Switch views from the strip`,
+    body: t`Each icon opens a list in the side panel: Activity, Runs, Files, Artifacts and more.`,
+    tryIt: t`Select Files in the strip.`,
+  },
+  {
+    id: 'open-script',
+    anchor: 'side-panel-list',
+    waitFor: 'file-opened',
+    title: t`Open a workspace file`,
+    body: t`Clicking a file opens it right in the panel. Shift+click opens it in a separate tab.`,
+    tryIt: t`Open scripts/plot_bkl1.py.`,
+  },
+  {
+    id: 'tabs',
+    anchor: 'side-panel-tabs',
+    waitFor: 'tab-switched',
+    title: t`Keep multiple tabs open`,
+    body: t`Open files, artifacts and lists stay in the tab bar so you can jump back and forth.`,
+    tryIt: t`Click a tab in the header.`,
+  },
+  {
+    id: 'artifacts',
+    anchor: 'side-panel-area',
+    waitFor: 'artifact-opened',
+    title: t`Inspect artifacts`,
+    body: t`Plots, tables and reports created during a conversation are grouped under Artifacts.`,
+    tryIt: t`Open Artifacts in the strip and click bkl1-vertical.png.`,
+  },
+  {
+    id: 'toggle-shortcut',
+    anchor: 'workbench-lists',
+    title: t`Show or hide anytime`,
+    body: t`Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation.`,
+  },
+];
 
 export const tutorial: Tutorial = {
   id: 'side-panel',
   placement: 'side-panel',
-  steps: [],
+  stage: SidePanelStage,
+  steps,
 };

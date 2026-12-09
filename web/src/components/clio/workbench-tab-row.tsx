@@ -38,6 +38,7 @@ import {
   useComposerReferenceAvailable,
 } from '@/lib/composer-reference-requests';
 import { CloseIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { useVariantTryTabLabels } from '@/lib/variant-try-tabs';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
@@ -326,6 +327,7 @@ export function WorkbenchTabRow({
       data-slot="canvas-header"
       data-tauri-drag-region="deep"
       ref={headerRef}
+      {...tourAnchor('side-panel-tabs')}
     >
       {/* Non-modal: a modal menu restyles <body> (scroll lock, pointer
           events), which recalculates style for the whole page on open. */}
