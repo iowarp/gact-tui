@@ -14,7 +14,7 @@ import {
   type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowDownIcon, ArrowRightIcon, WrenchIcon } from 'lucide-react';
+import { AlertTriangleIcon, ArrowDownIcon, ArrowRightIcon, WrenchIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
@@ -34,8 +34,10 @@ import {
   type FlowCommNode,
 } from './flow-communication-model';
 import {
+  inferMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMembersTranscripts,
+  type MemberOutcome,
 } from './flow-member-transcript';
 import { FlowParallelTimeline } from './flow-timeline';
 import { ClioStatus } from './status';
@@ -50,6 +52,8 @@ interface CommNodeData extends Record<string, unknown> {
   selected: boolean;
   hideAgent: boolean;
   toolCount?: number;
+  failedToolCount?: number;
+  outcome: MemberOutcome;
 }
 
 type CommFlowNode = Node<CommNodeData, 'comm'>;
@@ -120,17 +124,28 @@ function layoutGraph(
 }
 
 function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
-  const { node, direction, selected, hideAgent, toolCount } = data;
+  const { node, direction, selected, hideAgent, toolCount, failedToolCount, outcome } = data;
   const targetPosition = direction === 'TB' ? Position.Top : Position.Left;
   const sourcePosition = direction === 'TB' ? Position.Bottom : Position.Right;
   const showAgent = !hideAgent && Boolean(node.agent && node.agent !== node.label);
+  const showStatus = outcome.kind !== 'done';
+  const statusValue =
+    outcome.kind === 'failed'
+      ? 'failed'
+      : outcome.kind === 'blocked' || outcome.kind === 'partial'
+        ? 'waiting_user'
+        : outcome.kind === 'running'
+          ? 'running'
+          : outcome.kind === 'queued'
+            ? 'queued'
+            : 'completed';
   return (
     <div
       aria-label={node.label}
       aria-pressed={selected}
       className={cn(
         'flex w-[160px] cursor-pointer flex-col rounded-lg border bg-background px-2.5 py-2 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
-        hideAgent ? 'h-[86px]' : 'h-[104px]',
+        hideAgent ? 'h-[82px]' : 'h-[100px]',
         selected ? 'border-primary ring-2 ring-primary/25' : 'border-border',
       )}
       data-slot="flow-comm-node"
@@ -142,7 +157,10 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
         position={targetPosition}
         type="target"
       />
-      <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground" title={node.label}>
+      <p
+        className="line-clamp-2 text-sm font-semibold leading-snug text-foreground"
+        title={node.fullRole || node.label}
+      >
         {node.label}
       </p>
       {showAgent ? (
@@ -151,15 +169,29 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
         </p>
       ) : null}
       <div className="mt-auto flex items-center justify-between gap-1.5 pt-1">
-        <ClioStatus className="py-0.5" label={node.statusLabel} value={node.status} />
+        {showStatus ? (
+          <ClioStatus className="py-0.5" label={outcome.label} value={statusValue} />
+        ) : (
+          <span />
+        )}
         <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
           {toolCount && toolCount > 0 ? (
             <span
               className="inline-flex items-center gap-0.5 tabular-nums"
-              title={plural(toolCount, { one: '# tool call', other: '# tool calls' })}
+              title={
+                failedToolCount && failedToolCount > 0
+                  ? t`${plural(toolCount, { one: '# tool', other: '# tools' })}, ${plural(failedToolCount, { one: '# failed', other: '# failed' })}`
+                  : plural(toolCount, { one: '# tool call', other: '# tool calls' })
+              }
             >
               <WrenchIcon aria-hidden="true" className="size-3" />
               {toolCount}
+              {failedToolCount && failedToolCount > 0 ? (
+                <span className="inline-flex items-center gap-0.5 font-medium text-warning-foreground">
+                  <AlertTriangleIcon aria-hidden="true" className="size-3 text-warning" />
+                  {failedToolCount}
+                </span>
+              ) : null}
             </span>
           ) : null}
           {node.elapsedMs !== undefined ? (
@@ -290,11 +322,15 @@ export function FlowCommunicationView({
     () =>
       model.edges.map((edge) => {
         const isSelected = selection?.kind === 'edge' && selection.id === edge.id;
+        // Standard delegation/result edges are explained once in the header legend
+        // instead of repeating "Delegates" / "Returns" on every edge.
+        const showInlineLabel =
+          isSelected || (edge.kind !== 'delegation' && edge.kind !== 'result');
         return {
           id: edge.id,
           source: edge.source,
           target: edge.target,
-          label: edge.label,
+          ...(showInlineLabel ? { label: edge.label } : {}),
           animated: edge.running,
           selected: isSelected,
           markerEnd: {
@@ -329,6 +365,14 @@ export function FlowCommunicationView({
     return distinct.size === 1 ? [...distinct][0] : undefined;
   }, [model.nodes]);
 
+  const edgeLegend = useMemo(() => {
+    const kinds = new Set(model.edges.map((edge) => edge.kind));
+    if (kinds.has('delegation') && kinds.has('result')) return t`Delegates → Returns`;
+    if (kinds.has('delegation')) return t`Delegates`;
+    if (kinds.has('result')) return t`Returns`;
+    return undefined;
+  }, [model.edges]);
+
   const memberTranscriptRequests = useMemo(
     () =>
       model.nodes.map((node) => {
@@ -344,14 +388,50 @@ export function FlowCommunicationView({
 
   const memberTranscripts = useFlowMembersTranscripts(memberTranscriptRequests);
 
-  const memberToolCounts = useMemo(() => {
-    const counts = new Map<string, number>();
+  const memberMetricsMap = useMemo(() => {
+    const map = new Map<string, { toolCount: number; failedToolCount: number }>();
     for (const [nodeId, snapshot] of memberTranscripts) {
       const metrics = summarizeTranscriptMetrics(snapshot);
-      if (metrics && metrics.toolCount > 0) counts.set(nodeId, metrics.toolCount);
+      if (metrics && metrics.toolCount > 0) {
+        map.set(nodeId, {
+          toolCount: metrics.toolCount,
+          failedToolCount: metrics.failedToolCount,
+        });
+      }
     }
-    return counts;
+    return map;
   }, [memberTranscripts]);
+
+  const outcomesById = useMemo(() => {
+    const map = new Map<string, MemberOutcome>();
+    for (const node of model.nodes) {
+      let resultText = node.result;
+      if (!resultText) {
+        const snap = memberTranscripts.get(node.id);
+        const lastAssistant = snap?.messages
+          .filter((m) => m.role === 'assistant')
+          .at(-1);
+        if (lastAssistant) {
+          resultText = lastAssistant.blocks
+            .flatMap((b) => (b.type === 'text' ? [b.text] : []))
+            .join('\n')
+            .trim();
+        }
+      }
+      map.set(node.id, inferMemberOutcome(resultText, node.status, node.explicitOutcome));
+    }
+    return map;
+  }, [memberTranscripts, model.nodes]);
+
+  const inspectorRef = useRef<HTMLDivElement>(null);
+  const selectAndReveal = useCallback((next: FlowCommSelection | undefined) => {
+    setSelection(next);
+    if (next) {
+      requestAnimationFrame(() => {
+        inspectorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
+    }
+  }, []);
 
   const chronologicalEdges = useMemo(() => {
     const withIndex = model.edges.map((edge, index) => ({
@@ -374,23 +454,30 @@ export function FlowCommunicationView({
   const laidOut = useMemo(
     () =>
       layoutGraph(
-        model.nodes.map((node) => ({
-          id: node.id,
-          type: 'comm' as const,
-          position: { x: 0, y: 0 },
-          data: {
-            node,
-            direction,
-            selected: selection?.kind === 'node' && selection.id === node.id,
-            hideAgent: hideNodeAgent,
-            toolCount: memberToolCounts.get(node.id),
-          },
-        })),
+        model.nodes.map((node) => {
+          const metric = memberMetricsMap.get(node.id);
+          return {
+            id: node.id,
+            type: 'comm' as const,
+            position: { x: 0, y: 0 },
+            data: {
+              node,
+              direction,
+              selected: selection?.kind === 'node' && selection.id === node.id,
+              hideAgent: hideNodeAgent,
+              toolCount: metric?.toolCount,
+              failedToolCount: metric?.failedToolCount,
+              outcome:
+                outcomesById.get(node.id) ??
+                inferMemberOutcome(node.result, node.status, node.explicitOutcome),
+            },
+          };
+        }),
         rfEdges,
         direction,
         nodeHeight,
       ),
-    [direction, hideNodeAgent, memberToolCounts, model.nodes, nodeHeight, rfEdges, selection],
+    [direction, hideNodeAgent, memberMetricsMap, model.nodes, nodeHeight, outcomesById, rfEdges, selection],
   );
 
   const rfNodes = laidOut.nodes;
@@ -451,7 +538,8 @@ export function FlowCommunicationView({
     >
       <FlowParallelTimeline
         nodes={model.nodes}
-        onSelectNode={(nodeId) => setSelection({ kind: 'node', id: nodeId })}
+        onSelectNode={(nodeId) => selectAndReveal({ kind: 'node', id: nodeId })}
+        outcomes={outcomesById}
         selectedNodeId={selection?.kind === 'node' ? selection.id : undefined}
         transcripts={memberTranscripts}
       />
@@ -462,6 +550,9 @@ export function FlowCommunicationView({
             {plural(model.nodes.length, { one: '# participant', other: '# participants' })},{' '}
             {plural(model.edges.length, { one: '# exchange', other: '# exchanges' })}
           </span>
+          {edgeLegend ? (
+            <span className="text-muted-foreground/80">{edgeLegend}</span>
+          ) : null}
           {sharedAgent ? (
             <span className="truncate text-muted-foreground/85" title={sharedAgent}>
               {sharedAgent}
@@ -521,12 +612,12 @@ export function FlowCommunicationView({
                   nodesConnectable={false}
                   nodesDraggable={false}
                   nodeTypes={NODE_TYPES}
-                  onEdgeClick={(_event, edge) => setSelection({ kind: 'edge', id: edge.id })}
+                  onEdgeClick={(_event, edge) => selectAndReveal({ kind: 'edge', id: edge.id })}
                   onInit={(instance) => {
                     rfInstanceRef.current = instance;
                     fitGraph();
                   }}
-                  onNodeClick={(_event, node) => setSelection({ kind: 'node', id: node.id })}
+                  onNodeClick={(_event, node) => selectAndReveal({ kind: 'node', id: node.id })}
                   onPaneClick={() => setSelection(undefined)}
                   proOptions={{ hideAttribution: true }}
                   style={
@@ -558,15 +649,18 @@ export function FlowCommunicationView({
           ) : null}
         </div>
 
-        <FlowCommunicationInspector
-          edges={model.edges}
-          nodes={model.nodes}
-          onOpenHandle={onOpenHandle}
-          onSelect={setSelection}
-          selection={selection}
-          sessionId={sessionId}
-          transcripts={memberTranscripts}
-        />
+        <div className="min-w-0" ref={inspectorRef}>
+          <FlowCommunicationInspector
+            edges={model.edges}
+            nodes={model.nodes}
+            onOpenHandle={onOpenHandle}
+            onSelect={selectAndReveal}
+            outcomes={outcomesById}
+            selection={selection}
+            sessionId={sessionId}
+            transcripts={memberTranscripts}
+          />
+        </div>
       </div>
 
       {chronologicalEdges.length > 0 ? (
@@ -602,7 +696,7 @@ export function FlowCommunicationView({
                           ? 'border-primary/40 bg-primary/4'
                           : 'border-transparent bg-background/60',
                     )}
-                    onClick={() => setSelection({ kind: 'edge', id: edge.id })}
+                    onClick={() => selectAndReveal({ kind: 'edge', id: edge.id })}
                     type="button"
                   >
                     <div className="flex min-w-0 items-center justify-between gap-2">

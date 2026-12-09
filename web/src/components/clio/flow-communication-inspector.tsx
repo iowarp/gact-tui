@@ -20,8 +20,11 @@ import type { FlowCommEdge, FlowCommNode } from './flow-communication-model';
 import {
   FlowMemberTranscript,
   formatMemberTokensAndCost,
+  formatToolCountSummary,
+  inferMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMemberTranscript,
+  type MemberOutcome,
 } from './flow-member-transcript';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -55,12 +58,50 @@ function formatClock(iso: string | undefined): string | undefined {
   });
 }
 
+function FoldableMarkdown({
+  content,
+  previewChars = 420,
+}: {
+  content: string;
+  previewChars?: number;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const trimmed = content.trim();
+  const needsFold = trimmed.length > previewChars || trimmed.split(/\r?\n/u).length > 6;
+  const shown =
+    !needsFold || expanded
+      ? trimmed
+      : (() => {
+          const lines = trimmed.split(/\r?\n/u);
+          let head = lines.slice(0, 6).join('\n');
+          if (head.length > previewChars) {
+            head = head.slice(0, previewChars).trimEnd();
+          }
+          return `${head}…`;
+        })();
+  return (
+    <div className="grid gap-1.5 rounded-md border bg-background p-2 text-xs leading-relaxed">
+      <ContentMarkdown>{shown}</ContentMarkdown>
+      {needsFold ? (
+        <button
+          className="justify-self-start cursor-pointer text-[11px] font-medium text-primary hover:underline"
+          onClick={() => setExpanded((prev) => !prev)}
+          type="button"
+        >
+          {expanded ? t`Show less` : t`Show more`}
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
 export function FlowCommunicationInspector({
   nodes,
   edges,
   selection,
   sessionId,
   transcripts,
+  outcomes,
   onSelect,
   onOpenHandle,
 }: {
@@ -69,6 +110,7 @@ export function FlowCommunicationInspector({
   selection: FlowCommSelection;
   sessionId?: string;
   transcripts?: ReadonlyMap<string, TranscriptSnapshot>;
+  outcomes?: ReadonlyMap<string, MemberOutcome>;
   onSelect: (next: FlowCommSelection) => void;
   onOpenHandle: (handle: string, target?: SubagentOpenTarget) => void;
 }) {
@@ -112,7 +154,27 @@ export function FlowCommunicationInspector({
     const started = formatClock(selectedNode.startedAt ?? taskDetail.data?.created_at);
     const settledAt = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
     const usageText = formatMemberTokensAndCost(memberMetrics);
+    const toolSummary = formatToolCountSummary(memberMetrics);
+    const outcome =
+      outcomes?.get(selectedNode.id) ??
+      inferMemberOutcome(resultText, selectedNode.status, selectedNode.explicitOutcome);
+    const outcomeStatusValue =
+      outcome.kind === 'failed'
+        ? 'failed'
+        : outcome.kind === 'blocked' || outcome.kind === 'partial'
+          ? 'waiting_user'
+          : outcome.kind === 'running'
+            ? 'running'
+            : outcome.kind === 'queued'
+              ? 'queued'
+              : 'completed';
     const canShowTranscript = Boolean(childSessionId || memberTranscript);
+    const transcriptTabLabel =
+      memberMetrics && memberMetrics.toolCount > 0
+        ? t`Transcript (${plural(memberMetrics.toolCount, { one: '# tool call', other: '# tool calls' })})`
+        : memberMetrics && memberMetrics.turnCount > 0
+          ? t`Transcript (${plural(memberMetrics.turnCount, { one: '# turn', other: '# turns' })})`
+          : t`Transcript`;
 
     return (
       <aside
@@ -125,6 +187,11 @@ export function FlowCommunicationInspector({
             <h3 className="text-sm font-semibold leading-snug text-foreground">
               {selectedNode.label}
             </h3>
+            {selectedNode.fullRole && selectedNode.fullRole !== selectedNode.label ? (
+              <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
+                {selectedNode.fullRole}
+              </p>
+            ) : null}
             {selectedNode.agent && selectedNode.agent !== selectedNode.label ? (
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{selectedNode.agent}</p>
             ) : null}
@@ -156,16 +223,18 @@ export function FlowCommunicationInspector({
         </div>
 
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-          <ClioStatus label={selectedNode.statusLabel} value={selectedNode.status} />
+          {outcome.kind !== 'done' ? (
+            <ClioStatus label={outcome.label} value={outcomeStatusValue} />
+          ) : null}
           {selectedNode.elapsedMs !== undefined ? (
             <span className="tabular-nums text-muted-foreground">
               {formatDuration(selectedNode.elapsedMs, 'compact')}
             </span>
           ) : null}
-          {memberMetrics && memberMetrics.toolCount > 0 ? (
+          {toolSummary ? (
             <span className="inline-flex items-center gap-1 text-muted-foreground">
               <WrenchIcon aria-hidden="true" className="size-3" />
-              {plural(memberMetrics.toolCount, { one: '# tool', other: '# tools' })}
+              {toolSummary}
             </span>
           ) : null}
           {usageText ? (
@@ -204,20 +273,17 @@ export function FlowCommunicationInspector({
               variant={nodeTab === 'transcript' ? 'secondary' : 'ghost'}
             >
               <MessagesSquareIcon aria-hidden="true" className="size-3" />
-              {memberMetrics && memberMetrics.turnCount > 0
-                ? t`Transcript (${ph({ turns: memberMetrics.turnCount })})`
-                : t`Transcript`}
+              {transcriptTabLabel}
             </Button>
           </div>
         ) : null}
 
         {nodeTab === 'transcript' && canShowTranscript ? (
-          <div className="clio-scrollbar max-h-[32rem] overflow-y-auto pr-0.5">
-            <FlowMemberTranscript
-              isLoading={!memberTranscript && liveTranscript.isPending}
-              snapshot={memberTranscript}
-            />
-          </div>
+          <FlowMemberTranscript
+            isLoading={!memberTranscript && liveTranscript.isPending}
+            sessionId={childSessionId}
+            snapshot={memberTranscript}
+          />
         ) : (
           <>
             {started || settledAt ? (
@@ -230,7 +296,9 @@ export function FlowCommunicationInspector({
                 ) : null}
                 {settledAt ? (
                   <div>
-                    <dt className="text-muted-foreground">{t`Updated`}</dt>
+                    <dt className="text-muted-foreground">
+                      {settled ? t`Finished` : t`Updated`}
+                    </dt>
                     <dd className="tabular-nums font-medium">{settledAt}</dd>
                   </div>
                 ) : null}
@@ -242,18 +310,14 @@ export function FlowCommunicationInspector({
                 <h4 className="text-[11px] font-medium text-muted-foreground">
                   {t`Assigned prompt`}
                 </h4>
-                <div className="max-h-40 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-                  <ContentMarkdown>{assignment}</ContentMarkdown>
-                </div>
+                <FoldableMarkdown content={assignment} />
               </section>
             ) : null}
 
             {resultText ? (
               <section className="grid gap-1">
                 <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
-                <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-                  <ContentMarkdown>{resultText}</ContentMarkdown>
-                </div>
+                <FoldableMarkdown content={resultText} />
               </section>
             ) : null}
 
@@ -357,18 +421,14 @@ export function FlowCommunicationInspector({
         {messageBody ? (
           <section className="grid gap-1">
             <h4 className="text-[11px] font-medium text-muted-foreground">{t`Prompt`}</h4>
-            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-              <ContentMarkdown>{messageBody}</ContentMarkdown>
-            </div>
+            <FoldableMarkdown content={messageBody} />
           </section>
         ) : null}
 
         {outcomeBody ? (
           <section className="grid gap-1">
             <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
-            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-              <ContentMarkdown>{outcomeBody}</ContentMarkdown>
-            </div>
+            <FoldableMarkdown content={outcomeBody} />
           </section>
         ) : null}
 

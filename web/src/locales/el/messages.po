@@ -340,6 +340,12 @@ msgstr "{0, plural, one {# συμβάν} other {# συμβάντα}}"
 msgid "{0, plural, one {# exchange} other {# exchanges}}"
 msgstr "{0, plural, one {# ανταλλαγή} other {# ανταλλαγές}}"
 
+#. placeholder {0}: metrics.failedToolCount
+#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-timeline.tsx
+msgid "{0, plural, one {# failed} other {# failed}}"
+msgstr "{0, plural, one {# απέτυχε} other {# απέτυχαν}}"
+
 #. placeholder {0}: runtime.degradations.length
 #: src/components/clio/settings-connection.tsx
 msgid "{0, plural, one {# feature} other {# features}}"
@@ -738,10 +744,10 @@ msgstr "{0, plural, one {# κλήση εργαλείου} other {# κλήσει�
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
 msgstr "{0, plural, one {Φορτώθηκε # εργαλείο} other {Φορτώθηκαν # εργαλεία}}"
 
-#. placeholder {0}: memberMetrics.toolCount
 #. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
-#: src/components/clio/flow-communication-inspector.tsx
+#. placeholder {0}: server.tools
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
@@ -2423,6 +2429,10 @@ msgstr "{hidden} ακόμη"
 #: src/components/clio/global-search-results.tsx
 msgid "{hidden} more {noun}"
 msgstr "{hidden} ακόμη {noun}"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "{hiddenCount, plural, one {Show # more item} other {Show # more items}}"
+msgstr "{hiddenCount, plural, one {Εμφάνιση # ακόμα στοιχείου} other {Εμφάνιση # ακόμα στοιχείων}}"
 
 #: src/components/clio/settings-health-views.tsx
 msgid "{hits} hits and {misses} misses"
@@ -4409,6 +4419,10 @@ msgstr "{toolCount, plural, one {# κλήση εργαλείου, {failedToolCou
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}}"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "{toolCount, plural, one {# tool} other {# tools}}, {failedToolCount, plural, one {# failed} other {# failed}}"
+msgstr "{toolCount, plural, one {# εργαλείο} other {# εργαλεία}}, {failedToolCount, plural, one {# απέτυχε} other {# απέτυχαν}}"
+
 #: src/components/clio/agent-tab-values.ts
 msgid "{toolCount} of {setupToolCount}"
 msgstr "{toolCount} από {setupToolCount}"
@@ -4498,6 +4512,10 @@ msgstr "{total, plural, one {η τρέχουσα φιλτραρισμένη πρ
 #: src/routes/runs-page-copy.tsx
 msgid "{total} in total. Search covers loaded runs."
 msgstr "{total} συνολικά. Η αναζήτηση καλύπτει τις φορτωμένες εκτελέσεις."
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "{total}, {failed}"
+msgstr "{total}, {failed}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -4768,6 +4786,10 @@ msgstr "<0>Αναμονή για την εκκίνηση της υπηρεσία
 #: src/components/clio/install-expectation-model.ts
 msgid "~{minutes} min"
 msgstr "~{minutes} λεπτά"
+
+#: src/components/clio/flow-timeline.tsx
+msgid "0s"
+msgstr "0 δευτ."
 
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
@@ -6198,6 +6220,10 @@ msgstr "Μετά από κάθε ολοκληρωμένο γύρο"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "After existing rules"
 msgstr "Μετά τους υπάρχοντες κανόνες"
+
+#: src/components/clio/flow-timeline.tsx
+msgid "After members, timing not recorded"
+msgstr "Μετά τα μέλη, δεν καταγράφηκε χρόνος"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "After optimization"
@@ -8342,6 +8368,7 @@ msgstr "Κενή σελίδα"
 msgid "Block"
 msgstr "Αποκλεισμός"
 
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -8740,10 +8767,6 @@ msgid "Call"
 msgstr "Κλήση"
 
 #: src/components/clio/flow-run-presentation.ts
-msgid "call {number}"
-msgstr "κλήση {number}"
-
-#: src/components/clio/flow-run-presentation.ts
 msgid "Call {number}"
 msgstr "Κλήση {number}"
 
@@ -9107,6 +9130,7 @@ msgstr "ακυρώθηκε"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -11170,6 +11194,7 @@ msgid "completed"
 msgstr "ολοκληρώθηκε"
 
 #: src/components/clio/flow-diagram-source.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -13912,9 +13937,14 @@ msgstr "Ανατέθηκε στο {label}"
 msgid "Delegated work"
 msgstr "Εργασία που ανατέθηκε"
 
+#: src/components/clio/flow-communication-graph.tsx
 #: src/components/clio/flow-communication-model.ts
 msgid "Delegates"
 msgstr "Αναθέτει"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Delegates → Returns"
+msgstr "Αναθέτει → Επιστρέφει"
 
 #: src/components/clio/settings-fleet.tsx
 #: src/lib/settings-search-rows.ts
@@ -14697,7 +14727,6 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/deploy-progress.tsx
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -15764,10 +15793,6 @@ msgid "entry {id}"
 msgstr "καταχώριση {id}"
 
 #: src/components/clio/flow-run-presentation.ts
-msgid "entry {number}"
-msgstr "καταχώριση {number}"
-
-#: src/components/clio/flow-run-presentation.ts
 msgid "Entry {number}"
 msgstr "Καταχώριση {number}"
 
@@ -15792,7 +15817,6 @@ msgid "error"
 msgstr "σφάλμα"
 
 #: src/components/clio/agent-plugin-tree.tsx
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -16979,6 +17003,7 @@ msgid "Finish with a return URL"
 msgstr "Ολοκλήρωση με URL επιστροφής"
 
 #: src/components/clio/composer-run-announcer.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/operation-progress.tsx
 msgid "Finished"
@@ -19292,7 +19317,6 @@ msgid "Injection {label}"
 msgstr "Έγχυση {label}"
 
 #: src/components/clio/artifact-card.tsx
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -20215,8 +20239,8 @@ msgid "JSON data"
 msgstr "Δεδομένα JSON"
 
 #: src/components/clio/flow-diagram-source.ts
-msgid "judge"
-msgstr "κριτής"
+msgid "Judge"
+msgstr "Κριτής"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Judge guidance"
@@ -22457,10 +22481,6 @@ msgid "Medium risk"
 msgstr "Μέτριος κίνδυνος"
 
 #: src/components/clio/flow-run-presentation.ts
-msgid "member {number}"
-msgstr "μέλος {number}"
-
-#: src/components/clio/flow-run-presentation.ts
 msgid "Member {number}"
 msgstr "Μέλος {number}"
 
@@ -24285,10 +24305,6 @@ msgstr "Δεν υπάρχουν φορτωμένα άγκιστρα."
 #: src/components/clio/infrastructure-activity.tsx
 msgid "No infrastructure operations yet."
 msgstr "Δεν υπάρχουν ακόμη λειτουργίες υποδομής."
-
-#: src/components/clio/flow-member-transcript.tsx
-msgid "No input or output recorded."
-msgstr "Δεν καταγράφηκε είσοδος ή έξοδος."
 
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
@@ -27207,7 +27223,6 @@ msgid "output"
 msgstr "έξοδος"
 
 #: src/components/clio/artifact-card.tsx
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-terminal-result.tsx
@@ -27436,6 +27451,10 @@ msgstr "Τμήμα {number}"
 #: src/components/clio/reply-failure.ts
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
 msgstr "Ένα μέρος του αποθηκευμένου ιστορικού αυτής της συνομιλίας δεν μπορεί να διαβαστεί, οπότε ο πράκτορας δεν μπορεί να συνεχίσει από αυτό."
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Partial"
+msgstr "Μερικό"
 
 #: src/hooks/use-execution-provenance.ts
 msgid "Partial {provider} provenance: {reasons}."
@@ -29192,7 +29211,6 @@ msgid "queued"
 msgstr "σε αναμονή"
 
 #: src/components/clio/conversation-message-row.tsx
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
@@ -32119,6 +32137,7 @@ msgid "Returned task results"
 msgstr "Αποτελέσματα εργασιών που επιστράφηκαν"
 
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/flow-communication-graph.tsx
 #: src/components/clio/flow-communication-model.ts
 msgid "Returns"
 msgstr "Επιστρέφει"
@@ -35132,6 +35151,7 @@ msgid "Show exactly as sent"
 msgstr "Προβολή ακριβώς όπως στάλθηκε"
 
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/knowledge-note-body.tsx
 #: src/components/clio/layered-map-category-legend.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -35194,6 +35214,7 @@ msgstr "Εμφάνιση πλήκτρων στην οθόνη"
 #: src/components/clio/bounded-result.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/comments/comment-thread-list.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/ndp-dataset-row.tsx
 #: src/components/clio/open-question-list.tsx
@@ -35217,6 +35238,7 @@ msgid "Show locations list"
 msgstr "Εμφάνιση λίστας τοποθεσιών"
 
 #: src/components/clio/bounded-result.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/ndp-dataset-row.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/question-prompt.tsx
@@ -37569,9 +37591,6 @@ msgid "Syntax Error"
 msgstr "Συντακτικό σφάλμα"
 
 #: src/components/clio/flow-diagram-source.ts
-msgid "synthesis"
-msgstr "σύνθεση"
-
 #: src/components/clio/flow-run-parts.tsx
 msgid "Synthesis"
 msgstr "Σύνθεση"
@@ -40090,7 +40109,6 @@ msgid "These points have no “{selectionField}” value to select by. Selecting
 msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}» για επιλογή. Η επιλογή ενός σημείου εδώ δεν έχει αποτέλεσμα."
 
 #: src/components/clio/conversation-turn-model.ts
-#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
 #: src/components/clio/transcript-reasoning-passage.tsx
@@ -41183,6 +41201,10 @@ msgstr "Χρονολόγιο"
 msgid "Timer finished"
 msgstr "Το χρονόμετρο ολοκληρώθηκε"
 
+#: src/components/clio/flow-timeline.tsx
+msgid "Timing not recorded"
+msgstr "Δεν καταγράφηκε χρόνος"
+
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
@@ -41648,9 +41670,15 @@ msgstr "Τα μοντέλα μεταγραφής δεν μπορούν να κά
 msgid "Transcript"
 msgstr "Πρακτικά"
 
+#. placeholder {0}: memberMetrics.toolCount
 #: src/components/clio/flow-communication-inspector.tsx
-msgid "Transcript ({turns})"
-msgstr "Μεταγραφή ({turns})"
+msgid "Transcript ({0, plural, one {# tool call} other {# tool calls}})"
+msgstr "Καταγραφή ({0, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}})"
+
+#. placeholder {0}: memberMetrics.turnCount
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Transcript ({0, plural, one {# turn} other {# turns}})"
+msgstr "Καταγραφή ({0, plural, one {# γύρος} other {# γύροι}})"
 
 #: src/offline-review.tsx
 msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
@@ -43696,6 +43724,7 @@ msgstr "σε αναμονή"
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts

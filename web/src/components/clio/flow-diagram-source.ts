@@ -120,7 +120,7 @@ export function closingStep(
   members: readonly FlowMember[],
   verdict: FlowVerdict,
 ): { label: string; state: FlowState } {
-  const label = flow === 'arena' ? t`judge` : t`synthesis`;
+  const label = flow === 'arena' ? t`Judge` : t`Synthesis`;
   if (runStatus === 'completed') {
     const word =
       flow === 'arena' && verdict.winner !== undefined

@@ -1,11 +1,13 @@
 import type { TranscriptSnapshot } from '@clio/core/v3';
-import { WrenchIcon } from 'lucide-react';
+import { AlertTriangleIcon, WrenchIcon } from 'lucide-react';
 import { formatDuration } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { FlowCommNode } from './flow-communication-model';
 import {
   formatMemberTokensAndCost,
+  inferMemberOutcome,
   summarizeTranscriptMetrics,
+  type MemberOutcome,
 } from './flow-member-transcript';
 import { ClioStatus } from './status';
 import { plural, t } from '@lingui/core/macro';
@@ -22,21 +24,31 @@ function parseMs(iso?: string): number | undefined {
   return Number.isNaN(parsed) ? undefined : parsed;
 }
 
+function outcomeStatusValue(kind: MemberOutcome['kind']): 'failed' | 'running' | 'queued' | 'waiting_user' | 'completed' {
+  if (kind === 'failed') return 'failed';
+  if (kind === 'blocked' || kind === 'partial') return 'waiting_user';
+  if (kind === 'running') return 'running';
+  if (kind === 'queued') return 'queued';
+  return 'completed';
+}
+
 /**
  * Proportional parallel timeline of participants in the flow: shows at a glance
- * which members ran in parallel, how long each took, how many tools they called,
- * and their token/cost footprint. Clicking any row focuses that member in the
- * Flow Explorer.
+ * which members ran in parallel, how long each took, how many tools they called
+ * (and failed), and their token/cost footprint. Clicking any row focuses that
+ * member in the Flow Explorer.
  */
 export function FlowParallelTimeline({
   nodes,
   selectedNodeId,
   transcripts,
+  outcomes,
   onSelectNode,
 }: {
   nodes: readonly FlowCommNode[];
   selectedNodeId?: string;
   transcripts: ReadonlyMap<string, TranscriptSnapshot>;
+  outcomes?: ReadonlyMap<string, MemberOutcome>;
   onSelectNode: (nodeId: string) => void;
 }) {
   const participants = nodes.filter((node) => node.role !== 'orchestrator');
@@ -77,76 +89,132 @@ export function FlowParallelTimeline({
           const isSelected = node.id === selectedNodeId;
           const metrics = summarizeTranscriptMetrics(transcripts.get(node.id));
           const usageText = formatMemberTokensAndCost(metrics);
-          const leftPct =
-            totalSpan > 0 && startMs !== undefined && minStart !== undefined
-              ? Math.max(0, Math.min(94, ((startMs - minStart) / totalSpan) * 100))
-              : 0;
+          const outcome = outcomes?.get(node.id) ?? inferMemberOutcome(node.result, node.status);
+          const showStatusPill = outcome.kind !== 'done';
+
+          const hasTiming =
+            totalSpan > 0 &&
+            startMs !== undefined &&
+            minStart !== undefined &&
+            (endMs !== undefined || node.elapsedMs !== undefined);
+          const leftPct = hasTiming
+            ? Math.max(0, Math.min(94, ((startMs - minStart) / totalSpan) * 100))
+            : 0;
+          const durationMs =
+            startMs !== undefined && endMs !== undefined
+              ? Math.max(0, endMs - startMs)
+              : node.elapsedMs;
           const widthPct =
-            totalSpan > 0 && startMs !== undefined && endMs !== undefined
-              ? Math.max(4, Math.min(100 - leftPct, ((endMs - startMs) / totalSpan) * 100))
-              : node.elapsedMs !== undefined && totalSpan > 0
-                ? Math.max(4, Math.min(100, (node.elapsedMs / totalSpan) * 100))
-                : 100;
+            hasTiming && durationMs !== undefined
+              ? Math.max(4, Math.min(100 - leftPct, (durationMs / totalSpan) * 100))
+              : 0;
 
           const barTone =
-            node.status === 'failed'
+            outcome.kind === 'failed'
               ? 'bg-destructive/75'
-              : node.status === 'running'
-                ? 'bg-status-running-foreground/75'
-                : node.role === 'closing'
-                  ? 'bg-primary/80'
-                  : 'bg-status-supported-foreground/75';
+              : outcome.kind === 'blocked' || outcome.kind === 'partial'
+                ? 'bg-warning/80'
+                : outcome.kind === 'running'
+                  ? 'bg-status-running-foreground/75'
+                  : node.role === 'closing'
+                    ? 'bg-primary/80'
+                    : 'bg-status-supported-foreground/75';
+
+          const hasMetaLine = Boolean(
+            (metrics && metrics.toolCount > 0) || usageText || !hasTiming,
+          );
 
           return (
             <button
               aria-pressed={isSelected}
               className={cn(
-                'grid cursor-pointer gap-1 rounded-md border px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover/60',
+                'grid min-w-0 cursor-pointer gap-1 rounded-md border px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover/60',
                 isSelected ? 'border-primary bg-hover/50 ring-1 ring-primary/20' : 'border-transparent bg-background/60',
               )}
               key={node.id}
               onClick={() => onSelectNode(node.id)}
               type="button"
             >
-              <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-                <span className="min-w-[11rem] flex-1 truncate font-medium text-foreground" title={node.label}>
+              {/* Uniform top row: title + duration + non-normal status pill */}
+              <div className="flex min-w-0 items-center gap-2 text-xs">
+                <span
+                  className="min-w-0 flex-1 truncate font-medium text-foreground"
+                  title={node.fullRole || node.label}
+                >
                   {node.label}
                 </span>
-                {metrics && metrics.toolCount > 0 ? (
-                  <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-muted-foreground">
-                    <WrenchIcon aria-hidden="true" className="size-3" />
-                    {plural(metrics.toolCount, { one: '# tool', other: '# tools' })}
-                  </span>
-                ) : null}
-                {usageText ? (
-                  <span className="shrink-0 tabular-nums text-[11px] text-muted-foreground">
-                    {usageText}
-                  </span>
-                ) : null}
                 {node.elapsedMs !== undefined ? (
-                  <span className="shrink-0 tabular-nums text-[11px] font-medium text-foreground">
+                  <span className="shrink-0 tabular-nums text-[11px] font-medium text-muted-foreground">
                     {formatDuration(node.elapsedMs, 'compact')}
                   </span>
                 ) : null}
-                <ClioStatus
-                  className="shrink-0 py-0 text-[10px]"
-                  label={node.statusLabel}
-                  value={node.status}
-                />
+                {showStatusPill ? (
+                  <ClioStatus
+                    className="shrink-0 py-0 text-[10px]"
+                    label={outcome.label}
+                    value={outcomeStatusValue(outcome.kind)}
+                  />
+                ) : null}
               </div>
-              <div
-                aria-hidden="true"
-                className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60"
-              >
-                <span
-                  className={cn('absolute inset-y-0 rounded-full transition-all', barTone)}
-                  style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
-                />
-              </div>
+
+              {hasMetaLine ? (
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-0.5 text-[11px] text-muted-foreground">
+                  {metrics && metrics.toolCount > 0 ? (
+                    <span className="inline-flex shrink-0 items-center gap-1">
+                      <WrenchIcon aria-hidden="true" className="size-3" />
+                      <span>
+                        {plural(metrics.toolCount, { one: '# tool', other: '# tools' })}
+                      </span>
+                      {metrics.failedToolCount > 0 ? (
+                        <span className="inline-flex items-center gap-0.5 font-medium text-warning-foreground">
+                          <AlertTriangleIcon aria-hidden="true" className="size-3 text-warning" />
+                          {plural(metrics.failedToolCount, {
+                            one: '# failed',
+                            other: '# failed',
+                          })}
+                        </span>
+                      ) : null}
+                    </span>
+                  ) : null}
+                  {usageText ? <span className="shrink-0 tabular-nums">{usageText}</span> : null}
+                  {!hasTiming ? (
+                    <span className="italic text-muted-foreground/80">
+                      {node.role === 'closing'
+                        ? t`After members, timing not recorded`
+                        : t`Timing not recorded`}
+                    </span>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {hasTiming ? (
+                <div
+                  aria-hidden="true"
+                  className="relative h-1.5 w-full overflow-hidden rounded-full bg-muted/60"
+                >
+                  <span
+                    className="absolute inset-y-0 left-1/2 w-px bg-border/60"
+                  />
+                  <span
+                    className={cn('absolute inset-y-0 rounded-full transition-all', barTone)}
+                    style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+                  />
+                </div>
+              ) : null}
             </button>
           );
         })}
       </div>
+      {totalSpan > 0 ? (
+        <div
+          aria-hidden="true"
+          className="flex items-center justify-between px-2 pt-0.5 text-[10px] tabular-nums text-muted-foreground/80"
+        >
+          <span>{t`0s`}</span>
+          <span>{formatDuration(Math.round(totalSpan / 2), 'compact')}</span>
+          <span>{formatDuration(totalSpan, 'compact')}</span>
+        </div>
+      ) : null}
     </section>
   );
 }
