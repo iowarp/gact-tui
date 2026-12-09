@@ -56,7 +56,7 @@
   max-width: 100%;
 }
 
-.gallery-page [data-slot="a2ui-mesh-viewport"] [role="img"] {
+.gallery-page [data-slot="a2ui-mesh-viewport"] [data-slot="a2ui-mesh-canvas"] {
   height: clamp(20rem, 48vw, 34rem);
 }
 
@@ -144,7 +144,7 @@
 
 .gallery-intro-panel-heading h3 { font-size: 0.95rem; font-weight: 650; }
 .gallery-intro-panel-heading p { margin-top: 0.2rem; color: var(--muted-foreground); font-size: 0.78rem; line-height: 1.4; }
-.gallery-intro-panel [data-slot="a2ui-mesh-viewport"] [role="img"] { height: clamp(20rem, 35vw, 27rem); }
+.gallery-intro-panel [data-slot="a2ui-mesh-viewport"] [data-slot="a2ui-mesh-canvas"] { height: clamp(20rem, 35vw, 27rem); }
 .gallery-intro-note { margin-top: 0.8rem; color: var(--muted-foreground); font-size: 0.7rem; line-height: 1.45; }
 .gallery-intro-note a { color: var(--foreground); text-decoration: underline; text-underline-offset: 2px; }
 

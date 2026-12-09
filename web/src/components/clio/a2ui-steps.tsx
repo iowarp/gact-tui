@@ -553,7 +553,6 @@ export function ClioSteps({
               highlight={currentStep.visual.highlight}
               meshUri={currentStep.visual.meshUri}
               setCamera={setPersistedCamera}
-              syncGroup={`steps:${storageId}`}
               title={currentStep.title}
             />
             {currentStep.visual.assemble ? (

@@ -723,6 +723,7 @@ export function ClioMeshViewport({
                       ? 'relative overflow-hidden'
                       : 'relative h-80 min-h-64 overflow-hidden'
                 }
+                data-slot="a2ui-mesh-canvas"
                 style={!fullscreen && height ? { height } : undefined}
                 onPointerLeave={() => setProbe(undefined)}
                 onPointerMove={onPointerMove}
