@@ -93,6 +93,11 @@ function countSummary(summary: string): string {
       other: '# files match',
     });
   }
+  if (/^No matching tools$/iu.test(summary)) return tx`No matching tools`;
+  if (/^No matching sessions$/iu.test(summary)) return tx`No matching sessions`;
+  if (/^No matching passages$/iu.test(summary)) return tx`No matching passages`;
+  if (/^No provider results$/iu.test(summary)) return tx`No provider results`;
+  if (/^No workspace resources$/iu.test(summary)) return tx`No workspace resources`;
   if (/^No matching lines?$/iu.test(summary)) return tx`No matching lines`;
   if (/^No matches$/iu.test(summary)) return tx`No matches`;
   if (/^No results$/iu.test(summary)) return tx`No results`;
@@ -102,6 +107,36 @@ function countSummary(summary: string): string {
   if (/^No files$/iu.test(summary)) return tx`No files`;
   if (/^No lines$/iu.test(summary)) return tx`No lines`;
   if (/^No hits$/iu.test(summary)) return tx`No hits`;
+  const resultsFrom = summary.match(/^(\d[\d,]*)\s+results?\s+from\s+(.+)$/iu);
+  if (resultsFrom) {
+    const source = resultsFrom[2]!.trim();
+    return plural(parseIntCount(resultsFrom[1]!), {
+      one: `# result from ${source}`,
+      other: `# results from ${source}`,
+    });
+  }
+  const worksFrom = summary.match(/^(\d[\d,]*)\s+works?\s+from\s+(.+)$/iu);
+  if (worksFrom) {
+    const source = worksFrom[2]!.trim();
+    return plural(parseIntCount(worksFrom[1]!), {
+      one: `# work from ${source}`,
+      other: `# works from ${source}`,
+    });
+  }
+  const forecastDays = summary.match(/^(\d[\d,]*)\s+forecast\s+days?$/iu);
+  if (forecastDays) {
+    return plural(parseIntCount(forecastDays[1]!), {
+      one: '# forecast day',
+      other: '# forecast days',
+    });
+  }
+  const providerResults = summary.match(/^(\d[\d,]*)\s+provider\s+results?$/iu);
+  if (providerResults) {
+    return plural(parseIntCount(providerResults[1]!), {
+      one: '# provider result',
+      other: '# provider results',
+    });
+  }
   const collected = summary.match(/^(\d[\d,]*)\s+results?\s+collected$/iu);
   if (collected) {
     return plural(parseIntCount(collected[1]!), {
@@ -173,9 +208,28 @@ function receiptMetadata(counts: {
 }
 
 const CODE_SUBJECT_KEYS = new Set(['command', 'cmd', 'code', 'script']);
-const PATH_SUBJECT_KEYS = new Set(['path', 'file_path', 'file', 'filename']);
+const PATH_SUBJECT_KEYS = new Set(['path', 'file_path', 'file', 'filename', 'directory', 'dir']);
+const PATH_KEY_SUFFIX = /(?:_path|_file|_filename|_dir|_directory|filepath|dirpath)$/iu;
 const BOILERPLATE_CODE_LINE =
   /^(?:#!|set\s+[-+][a-zA-Z]|shopt\s+|import\s+|from\s+\S+\s+import\b|using\s+|package\s+|#include\b|require\s*\(|(?:#|\/\/)\s*[-=*_~#/]*$)/u;
+
+function isPathSubjectKey(key: string): boolean {
+  return PATH_SUBJECT_KEYS.has(key) || PATH_KEY_SUFFIX.test(key);
+}
+
+function looksLikeFilePath(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    /^[a-zA-Z]:[\\/]/u.test(trimmed) ||
+    /^\\\\[^\\]+\\/u.test(trimmed) ||
+    /^\/[^/\s]+\/[^/\s]+/u.test(trimmed)
+  );
+}
+
+function basenameOfPath(value: string): string {
+  const cleaned = value.trim().replace(/[\\/]+$/u, '');
+  return cleaned.split(/[\\/]/u).at(-1) || value.trim();
+}
 
 /**
  * Pick the first line of a script or shell command that says what it does:
@@ -195,7 +249,7 @@ export function meaningfulCodeLine(source: string): string | undefined {
 
 function formatSubjectValue(key: string, value: string): string {
   if (CODE_SUBJECT_KEYS.has(key)) return meaningfulCodeLine(value) ?? value.slice(0, 100);
-  if (PATH_SUBJECT_KEYS.has(key)) return value.split(/[\\/]/u).at(-1) || value;
+  if (isPathSubjectKey(key) || looksLikeFilePath(value)) return basenameOfPath(value);
   const firstLine = value.trim().split('\n')[0]!.trim();
   return firstLine.length > 100 ? `${firstLine.slice(0, 99)}…` : firstLine;
 }
@@ -454,7 +508,7 @@ const IDENTIFYING_ARGUMENT_KEYS = [
 /**
  * An undeclared (MCP or plugin) call's target: prefers the single key argument that
  * identifies the call (description, path, url, query, meaningful code line, name, etc.)
- * without noisy `key=` prefixes; falls back to up to two scalar `key=value` settings.
+ * without noisy `key=` prefixes; falls back to human values with full text on hover.
  */
 export function argumentSubjects(input: Record<string, unknown>): ToolPresentationBlock[] {
   for (const key of IDENTIFYING_ARGUMENT_KEYS) {
@@ -470,12 +524,27 @@ export function argumentSubjects(input: Record<string, unknown>): ToolPresentati
       ];
     }
   }
+  for (const [key, raw] of Object.entries(input)) {
+    if (key.startsWith('_') || CALL_CONTROL_ARGUMENT.test(key)) continue;
+    if (typeof raw === 'string' && raw.trim() && (isPathSubjectKey(key) || looksLikeFilePath(raw))) {
+      return [
+        {
+          id: `operation-${key}`,
+          type: 'text' as const,
+          text: raw,
+          label: basenameOfPath(raw),
+        },
+      ];
+    }
+  }
   return Object.entries(input)
     .filter(([key]) => !key.startsWith('_') && !CALL_CONTROL_ARGUMENT.test(key))
     .flatMap(([key, value]) => {
-      const shown = argumentText(value);
+      if (typeof value === 'boolean') return [];
+      const raw = typeof value === 'string' ? value.trim() : undefined;
+      const shown = raw ? formatSubjectValue(key, raw) : argumentText(value);
       return shown
-        ? [{ id: `argument-${key}`, type: 'text' as const, label: `${key}=${shown}` }]
+        ? [{ id: `argument-${key}`, type: 'text' as const, text: raw ?? shown, label: shown }]
         : [];
     })
     .slice(0, 2);

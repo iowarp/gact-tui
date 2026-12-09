@@ -99,7 +99,12 @@ export function permissionTitle(
     const builtin = localizedBuiltinToolTitle(named, declaredToolTitle);
     if (builtin) return builtin;
     if (declaredToolTitle && !readsAsDescription(declaredToolTitle)) return declaredToolTitle;
-    return permissionOperationTitle(named, named === toolName ? fields : {}) ?? named;
+    return (
+      permissionOperationTitle(named, named === toolName ? fields : {}) ??
+      operationFromArguments(named, named === toolName ? fields : {}) ??
+      declaredToolTitle ??
+      named
+    );
   }
   const title = interaction.title?.trim() ?? '';
   const generic = /^permission required$/iu.test(title);
@@ -115,12 +120,15 @@ export function permissionTitle(
   if (curated) return curated;
   // A tool's description ("List, read, write, delete and stage files on a site") is not
   // what this call does, and the agent's stock "Permission required" says nothing: the
-  // operation is named from the tool and its arguments instead.
+  // operation is named from the tool and its arguments instead. If neither supplies a
+  // narrower name, keep the declared title rather than falling back to a raw tool id.
   if (!toolName || (title && !generic && !readsAsDescription(title))) return interaction.title;
   if (declaredToolTitle && !readsAsDescription(declaredToolTitle)) return declaredToolTitle;
   return (
     permissionOperationTitle(toolName, fields) ??
     operationFromArguments(toolName, fields) ??
+    declaredToolTitle ??
+    (title && !generic ? title : undefined) ??
     toolName
   );
 }

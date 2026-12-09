@@ -368,6 +368,11 @@ msgstr "{0, plural, one {#個のファイル} other {#個のファイル}}"
 msgid "{0, plural, one {# flow} other {# flows}}"
 msgstr "{0, plural, one {#件のフロー} other {#件のフロー}}"
 
+#. placeholder {0}: parseIntCount(forecastDays[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# forecast day} other {# forecast days}}"
+msgstr "{0, plural, other {#日間の予報}}"
+
 #. placeholder {0}: all.length
 #. placeholder {1}: sections.length
 #. placeholder {2}: sections.length
@@ -563,6 +568,11 @@ msgstr "{0, plural, one {#個のプロンプト部分} other {#個のプロン�
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr "{0, plural, one {プロンプトの警告#件} other {プロンプトの警告#件}}"
 
+#. placeholder {0}: parseIntCount(providerResults[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# provider result} other {# provider results}}"
+msgstr "{0, plural, other {プロバイダーの結果 # 件}}"
+
 #. placeholder {0}: search.emptyProviders
 #: src/components/clio/model-picker-catalog.tsx
 msgid "{0, plural, one {# provider with no matches} other {# providers with no matches}}"
@@ -619,6 +629,11 @@ msgstr "{0, plural, one {#件のリソース} other {#件のリソース}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# result collected} other {# results collected}}"
 msgstr "{0, plural, other {#件の結果を収集}}"
+
+#. placeholder {0}: parseIntCount(resultsFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result from {source}} other {# results from {source}}}"
+msgstr "{0, plural, other {{source} からの結果 # 件}}"
 
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
@@ -800,6 +815,11 @@ msgstr "{0, plural, one {対応付けのないブロック#個} other {対応付
 #: src/components/clio/source-review-panel.tsx
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {#件の未公開の編集} other {#件の未公開の編集}}"
+
+#. placeholder {0}: parseIntCount(worksFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
+msgstr "{0, plural, other {{source} からの文献 # 件}}"
 
 #. placeholder {0}: resources.length
 #: src/components/clio/tool-invocation.tsx
@@ -8737,6 +8757,10 @@ msgstr "ビルド"
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Markdownのノート、リンク、タグ、エイリアスからナレッジグラフを構築します。{agent}で新しい保管庫を作成するか、既存のノートフォルダーを接続してください。Obsidianのインストールやアカウントは不要です。Obsidianは人気のナレッジアプリで、同じ保管庫とグラフを開いて確認するのに使用できます。オプションの有料デバイス間同期サービスであるSyncも{agent}で管理できます。"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Build LaTeX paper"
+msgstr "LaTeX 論文をビルド"
+
 #: src/components/clio/latex-list.tsx
 msgid "Build problems"
 msgstr "ビルドの問題"
@@ -12829,6 +12853,7 @@ msgid "Corner resize handle"
 msgstr "角のサイズ変更ハンドル"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Correct"
 msgstr "修正"
@@ -13424,6 +13449,10 @@ msgstr "会話を作成して開く"
 #: src/components/clio/connection-empty-service.tsx
 msgid "Create another workspace"
 msgstr "別のワークスペースを作成"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Create artifact"
+msgstr "成果物を作成"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -17545,6 +17574,7 @@ msgid "Forget"
 msgstr "忘れる"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Forget"
 msgstr "忘れる"
@@ -22134,6 +22164,10 @@ msgstr "ファイルの中を見る"
 msgid "Look up"
 msgstr "照会"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Look up a paper"
+msgstr "論文を調べる"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Look-alike address warning"
 msgstr "類似アドレスの警告"
@@ -24667,6 +24701,7 @@ msgstr "一致する組織はありません。"
 msgid "No matching organizations."
 msgstr "一致する組織がありません。"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No matching passages"
 msgstr "一致する箇所はありません"
@@ -24679,9 +24714,17 @@ msgstr "一致する問題はありません。"
 msgid "No matching sections."
 msgstr "一致するセクションはありません。"
 
+#: src/components/clio/tool-operation.ts
+msgid "No matching sessions"
+msgstr "一致するセッションはありません"
+
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No matching task."
 msgstr "一致するタスクはありません。"
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching tools"
+msgstr "一致するツールはありません"
 
 #: src/components/clio/extension-library.tsx
 msgid "No MCP connections yet."
@@ -24955,6 +24998,10 @@ msgstr "この表示にはプロンプトファミリーがありません。"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "No prompt or result was recorded for this step."
 msgstr "このステップの指示または結果は記録されていません。"
+
+#: src/components/clio/tool-operation.ts
+msgid "No provider results"
+msgstr "プロバイダーの結果はありません"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "No readable source files were found."
@@ -25307,6 +25354,7 @@ msgstr "一致するワークスペースのコンテキストはありません
 msgid "No workspace matches"
 msgstr "一致するワークスペースはありません"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workspace-resource-browser.tsx
 msgid "No workspace resources"
 msgstr "ワークスペースのリソースはありません"
@@ -27476,6 +27524,10 @@ msgstr "古い: バージョン{headVersion}でこの部分が変更されまし
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "アウトライン"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Outline LaTeX paper"
+msgstr "LaTeX 論文の構成を作成"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Outlook work or school"
@@ -29839,6 +29891,7 @@ msgid "Read full description"
 msgstr "説明全文を読む"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Read memory"
 msgstr "メモリーを読み取り"
 
@@ -30850,6 +30903,7 @@ msgid "Remember"
 msgstr "記憶"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Remember"
 msgstr "記憶"
@@ -33995,6 +34049,7 @@ msgid "Search memories"
 msgstr "メモリーを検索"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "メモリーを検索"
 
@@ -34127,6 +34182,10 @@ msgstr "タスクを検索"
 #: src/lib/shortcuts/catalog.ts
 msgid "Search the list"
 msgstr "リストを検索"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Search the literature"
+msgstr "文献を検索"
 
 #: src/components/clio/extension-registry-section.tsx
 msgid "Search the MCP Registry for “{query}”"
@@ -35536,6 +35595,10 @@ msgstr "ファイルで表示"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "ログで表示"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Show in workbench"
+msgstr "ワークベンチに表示"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"
@@ -44365,6 +44428,10 @@ msgstr "天気"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather for {location}"
 msgstr "{location}の天気"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Weather forecast"
+msgstr "天気予報"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"

@@ -368,6 +368,11 @@ msgstr "{0, plural, one {# archivo} other {# archivos}}"
 msgid "{0, plural, one {# flow} other {# flows}}"
 msgstr "{0, plural, one {# flujo} other {# flujos}}"
 
+#. placeholder {0}: parseIntCount(forecastDays[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# forecast day} other {# forecast days}}"
+msgstr "{0, plural, one {# día de pronóstico} other {# días de pronóstico}}"
+
 #. placeholder {0}: all.length
 #. placeholder {1}: sections.length
 #. placeholder {2}: sections.length
@@ -563,6 +568,11 @@ msgstr "{0, plural, one {# parte de la instrucción} other {# partes de la instr
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr "{0, plural, one {# advertencia de la instrucción} other {# advertencias de la instrucción}}"
 
+#. placeholder {0}: parseIntCount(providerResults[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# provider result} other {# provider results}}"
+msgstr "{0, plural, one {# resultado del proveedor} other {# resultados del proveedor}}"
+
 #. placeholder {0}: search.emptyProviders
 #: src/components/clio/model-picker-catalog.tsx
 msgid "{0, plural, one {# provider with no matches} other {# providers with no matches}}"
@@ -619,6 +629,11 @@ msgstr "{0, plural, one {# recurso} other {# recursos}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# result collected} other {# results collected}}"
 msgstr "{0, plural, one {# resultado recogido} other {# resultados recogidos}}"
+
+#. placeholder {0}: parseIntCount(resultsFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result from {source}} other {# results from {source}}}"
+msgstr "{0, plural, one {# resultado de {source}} other {# resultados de {source}}}"
 
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
@@ -800,6 +815,11 @@ msgstr "{0, plural, one {# bloque sin correspondencia} other {# bloques sin corr
 #: src/components/clio/source-review-panel.tsx
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {# edición sin publicar} other {# ediciones sin publicar}}"
+
+#. placeholder {0}: parseIntCount(worksFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
+msgstr "{0, plural, one {# publicación de {source}} other {# publicaciones de {source}}}"
 
 #. placeholder {0}: resources.length
 #: src/components/clio/tool-invocation.tsx
@@ -8737,6 +8757,10 @@ msgstr "Compilar"
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Crea un grafo de conocimiento a partir de notas Markdown, enlaces, etiquetas y alias. Crea una bóveda nueva en {agent} o conecta una carpeta de notas existente; no se necesita instalar Obsidian ni tener una cuenta. Obsidian es una aplicación de conocimiento popular que puedes usar para abrir y revisar la misma bóveda y el mismo grafo. {agent} también puede gestionar su servicio opcional de pago Sync entre dispositivos."
 
+#: src/components/clio/tool-presentation.ts
+msgid "Build LaTeX paper"
+msgstr "Compilar artículo LaTeX"
+
 #: src/components/clio/latex-list.tsx
 msgid "Build problems"
 msgstr "Problemas de compilación"
@@ -12829,6 +12853,7 @@ msgid "Corner resize handle"
 msgstr "Control de cambio de tamaño de la esquina"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Correct"
 msgstr "Corregir"
@@ -13424,6 +13449,10 @@ msgstr "Crear y abrir conversación"
 #: src/components/clio/connection-empty-service.tsx
 msgid "Create another workspace"
 msgstr "Crear otro espacio de trabajo"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Create artifact"
+msgstr "Crear artefacto"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -17071,7 +17100,7 @@ msgstr "Busca conjuntos de datos en los catálogos de la National Data Platform 
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Find files"
-msgstr "Buscar archivos"
+msgstr "Encontrar archivos"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Find models"
@@ -17545,6 +17574,7 @@ msgid "Forget"
 msgstr "Olvidar"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Forget"
 msgstr "Olvidar"
@@ -22134,6 +22164,10 @@ msgstr "Ver el interior de un archivo"
 msgid "Look up"
 msgstr "Consultar"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Look up a paper"
+msgstr "Consultar artículo"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Look-alike address warning"
 msgstr "Advertencia de dirección similar"
@@ -24667,6 +24701,7 @@ msgstr "Ninguna organización coincide."
 msgid "No matching organizations."
 msgstr "No hay organizaciones que coincidan."
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No matching passages"
 msgstr "No hay pasajes coincidentes"
@@ -24679,9 +24714,17 @@ msgstr "No hay problemas que coincidan."
 msgid "No matching sections."
 msgstr "No hay secciones que coincidan."
 
+#: src/components/clio/tool-operation.ts
+msgid "No matching sessions"
+msgstr "Sin sesiones coincidentes"
+
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No matching task."
 msgstr "Ninguna tarea coincide."
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching tools"
+msgstr "Sin herramientas coincidentes"
 
 #: src/components/clio/extension-library.tsx
 msgid "No MCP connections yet."
@@ -24955,6 +24998,10 @@ msgstr "No hay familias de instrucciones en esta vista."
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "No prompt or result was recorded for this step."
 msgstr "No se registró ninguna instrucción ni resultado para este paso."
+
+#: src/components/clio/tool-operation.ts
+msgid "No provider results"
+msgstr "Sin resultados del proveedor"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "No readable source files were found."
@@ -25307,6 +25354,7 @@ msgstr "Ningún contexto del espacio de trabajo coincide."
 msgid "No workspace matches"
 msgstr "Ningún espacio de trabajo coincide"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workspace-resource-browser.tsx
 msgid "No workspace resources"
 msgstr "No hay recursos en el espacio de trabajo"
@@ -27476,6 +27524,10 @@ msgstr "Obsoleto: la versión {headVersion} cambió esta parte"
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "Esquema"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Outline LaTeX paper"
+msgstr "Esbozar artículo LaTeX"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Outlook work or school"
@@ -29839,6 +29891,7 @@ msgid "Read full description"
 msgstr "Leer la descripción completa"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Read memory"
 msgstr "Leer memoria"
 
@@ -30850,6 +30903,7 @@ msgid "Remember"
 msgstr "Memorizar"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Remember"
 msgstr "Memorizar"
@@ -33995,6 +34049,7 @@ msgid "Search memories"
 msgstr "Buscar memorias"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "Buscar en la memoria"
 
@@ -34127,6 +34182,10 @@ msgstr "Buscar tareas"
 #: src/lib/shortcuts/catalog.ts
 msgid "Search the list"
 msgstr "Buscar en la lista"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Search the literature"
+msgstr "Buscar bibliografía"
 
 #: src/components/clio/extension-registry-section.tsx
 msgid "Search the MCP Registry for “{query}”"
@@ -35536,6 +35595,10 @@ msgstr "Mostrar en Archivos"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Mostrar en el registro"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Show in workbench"
+msgstr "Mostrar en el espacio de trabajo"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"
@@ -44365,6 +44428,10 @@ msgstr "Tiempo en"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather for {location}"
 msgstr "Tiempo en {location}"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Weather forecast"
+msgstr "Pronóstico del tiempo"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"

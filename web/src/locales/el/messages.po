@@ -368,6 +368,11 @@ msgstr "{0, plural, one {# αρχείο} other {# αρχεία}}"
 msgid "{0, plural, one {# flow} other {# flows}}"
 msgstr "{0, plural, one {# ροή} other {# ροές}}"
 
+#. placeholder {0}: parseIntCount(forecastDays[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# forecast day} other {# forecast days}}"
+msgstr "{0, plural, one {# ημέρα πρόγνωσης} other {# ημέρες πρόγνωσης}}"
+
 #. placeholder {0}: all.length
 #. placeholder {1}: sections.length
 #. placeholder {2}: sections.length
@@ -563,6 +568,11 @@ msgstr "{0, plural, one {# τμήμα προτροπής} other {# τμήματ�
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr "{0, plural, one {# προειδοποίηση προτροπής} other {# προειδοποιήσεις προτροπής}}"
 
+#. placeholder {0}: parseIntCount(providerResults[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# provider result} other {# provider results}}"
+msgstr "{0, plural, one {# αποτέλεσμα παρόχου} other {# αποτελέσματα παρόχου}}"
+
 #. placeholder {0}: search.emptyProviders
 #: src/components/clio/model-picker-catalog.tsx
 msgid "{0, plural, one {# provider with no matches} other {# providers with no matches}}"
@@ -619,6 +629,11 @@ msgstr "{0, plural, one {# πόρος} other {# πόροι}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# result collected} other {# results collected}}"
 msgstr "{0, plural, one {# αποτέλεσμα συλλέχθηκε} other {# αποτελέσματα συλλέχθηκαν}}"
+
+#. placeholder {0}: parseIntCount(resultsFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result from {source}} other {# results from {source}}}"
+msgstr "{0, plural, one {# αποτέλεσμα από {source}} other {# αποτελέσματα από {source}}}"
 
 #. placeholder {0}: counts.all
 #: src/components/clio/command-menu.tsx
@@ -800,6 +815,11 @@ msgstr "{0, plural, one {# μη αντιστοιχισμένο μπλοκ} other
 #: src/components/clio/source-review-panel.tsx
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {# μη δημοσιευμένη επεξεργασία} other {# μη δημοσιευμένες επεξεργασίες}}"
+
+#. placeholder {0}: parseIntCount(worksFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
+msgstr "{0, plural, one {# δημοσίευση από {source}} other {# δημοσιεύσεις από {source}}}"
 
 #. placeholder {0}: resources.length
 #: src/components/clio/tool-invocation.tsx
@@ -8737,6 +8757,10 @@ msgstr "Μεταγλώττιση"
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον {agent} ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο {agent} μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών."
 
+#: src/components/clio/tool-presentation.ts
+msgid "Build LaTeX paper"
+msgstr "Μεταγλώττιση άρθρου LaTeX"
+
 #: src/components/clio/latex-list.tsx
 msgid "Build problems"
 msgstr "Προβλήματα μεταγλώττισης"
@@ -12829,6 +12853,7 @@ msgid "Corner resize handle"
 msgstr "Λαβή αλλαγής μεγέθους γωνίας"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Correct"
 msgstr "Διόρθωση"
@@ -13424,6 +13449,10 @@ msgstr "Δημιουργία και άνοιγμα συνομιλίας"
 #: src/components/clio/connection-empty-service.tsx
 msgid "Create another workspace"
 msgstr "Δημιουργία άλλου χώρου εργασίας"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Create artifact"
+msgstr "Δημιουργία τεχνουργήματος"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -17545,6 +17574,7 @@ msgid "Forget"
 msgstr "Διαγραφή από τη μνήμη"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Forget"
 msgstr "Διαγραφή από τη μνήμη"
@@ -22134,6 +22164,10 @@ msgstr "Προβολή του εσωτερικού ενός αρχείου"
 msgid "Look up"
 msgstr "Αναζήτηση στοιχείων"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Look up a paper"
+msgstr "Αναζήτηση άρθρου"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Look-alike address warning"
 msgstr "Προειδοποίηση παρόμοιας διεύθυνσης"
@@ -24667,6 +24701,7 @@ msgstr "Κανένας οργανισμός δεν ταιριάζει."
 msgid "No matching organizations."
 msgstr "Κανένας οργανισμός δεν ταιριάζει."
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No matching passages"
 msgstr "Κανένα αντίστοιχο απόσπασμα"
@@ -24679,9 +24714,17 @@ msgstr "Δεν υπάρχουν προβλήματα που να ταιριάζ�
 msgid "No matching sections."
 msgstr "Δεν υπάρχουν ενότητες που να ταιριάζουν."
 
+#: src/components/clio/tool-operation.ts
+msgid "No matching sessions"
+msgstr "Καμία συνεδρία που να ταιριάζει"
+
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No matching task."
 msgstr "Καμία εργασία δεν ταιριάζει."
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching tools"
+msgstr "Κανένα εργαλείο που να ταιριάζει"
 
 #: src/components/clio/extension-library.tsx
 msgid "No MCP connections yet."
@@ -24955,6 +24998,10 @@ msgstr "Δεν υπάρχουν οικογένειες προτροπών σε �
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "No prompt or result was recorded for this step."
 msgstr "Δεν καταγράφηκε οδηγία ή αποτέλεσμα για αυτό το βήμα."
+
+#: src/components/clio/tool-operation.ts
+msgid "No provider results"
+msgstr "Κανένα αποτέλεσμα παρόχου"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "No readable source files were found."
@@ -25307,6 +25354,7 @@ msgstr "Κανένα πλαίσιο του χώρου εργασίας δεν τ
 msgid "No workspace matches"
 msgstr "Κανένας χώρος εργασίας δεν ταιριάζει"
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workspace-resource-browser.tsx
 msgid "No workspace resources"
 msgstr "Δεν υπάρχουν πόροι χώρου εργασίας"
@@ -27476,6 +27524,10 @@ msgstr "Παρωχημένο: η έκδοση {headVersion} άλλαξε αυτ�
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
 msgstr "Διάρθρωση"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Outline LaTeX paper"
+msgstr "Διάρθρωση άρθρου LaTeX"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Outlook work or school"
@@ -29839,6 +29891,7 @@ msgid "Read full description"
 msgstr "Ανάγνωση πλήρους περιγραφής"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Read memory"
 msgstr "Ανάγνωση μνήμης"
 
@@ -30850,6 +30903,7 @@ msgid "Remember"
 msgstr "Απομνημόνευση"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Remember"
 msgstr "Απομνημόνευση"
@@ -33995,6 +34049,7 @@ msgid "Search memories"
 msgstr "Αναζήτηση μνημών"
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "Αναζήτηση στη μνήμη"
 
@@ -34127,6 +34182,10 @@ msgstr "Αναζήτηση εργασιών"
 #: src/lib/shortcuts/catalog.ts
 msgid "Search the list"
 msgstr "Αναζήτηση στη λίστα"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Search the literature"
+msgstr "Αναζήτηση βιβλιογραφίας"
 
 #: src/components/clio/extension-registry-section.tsx
 msgid "Search the MCP Registry for “{query}”"
@@ -35536,6 +35595,10 @@ msgstr "Εμφάνιση στα Αρχεία"
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Εμφάνιση στο ημερολόγιο"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Show in workbench"
+msgstr "Εμφάνιση στον χώρο εργασίας"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "Show it"
@@ -44365,6 +44428,10 @@ msgstr "Καιρός για"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather for {location}"
 msgstr "Καιρός για {location}"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Weather forecast"
+msgstr "Πρόγνωση καιρού"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"

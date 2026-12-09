@@ -102,6 +102,23 @@ export function localizedBuiltinToolTitle(
     fs_git_commit: t`Commit changes`,
     web_search: t`Search web`,
     web_fetch: t`Fetch page`,
+    create_memory: t({ message: 'Remember', context: 'verb: tool action' }),
+    update_memory: t({ message: 'Correct', context: 'verb: tool action' }),
+    forget_memory: t({ message: 'Forget', context: 'verb: tool action' }),
+    memory_search: t`Search memory`,
+    memory_read: t`Read memory`,
+    create_artifact: t`Create artifact`,
+    literature_search: t`Search the literature`,
+    literature_lookup: t`Look up a paper`,
+    latex_build: t`Build LaTeX paper`,
+    latex_outline: t`Outline LaTeX paper`,
+    create_a2ui_surface: t`Generate widget`,
+    update_a2ui_components: t`Update widget`,
+    update_a2ui_data_model: t`Update widget`,
+    delete_a2ui_surface: t`Delete widget`,
+    inspect_a2ui_surface: t`Inspect widget`,
+    get_weather_forecast: t`Weather forecast`,
+    show_in_workbench: t`Show in workbench`,
   };
   return builtins[name];
 }
@@ -119,10 +136,11 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const builtinTitle = localizedBuiltinToolTitle(tool.name, tool.title);
   if (builtinTitle) return builtinTitle;
 
-  const title = tool.title?.trim();
+  const title = tool.title?.replace(/\s+/gu, ' ').trim();
+  const validTitle = title && title !== tool.name ? title : undefined;
+  const declaredTitle = validTitle && !readsAsDescription(validTitle) ? validTitle : undefined;
   const presented = tool.presentation?.action?.trim();
-  const declaredTitle = title && title !== tool.name && !readsAsDescription(title) ? title : undefined;
-  let action = declaredTitle || presented || tool.name;
+  let action = declaredTitle || presented || validTitle || tool.name;
   // A family presenter must not replace a named operation (Restart agent,
   // Observe tasks, Run flow...) with an unrelated bare verb. For matching
   // verbs, a declared subject can supply the object without repeating it.
@@ -138,23 +156,6 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'search_tools') {
     if (action === 'Load tool') return t`Load tool`;
     if (action === 'Load tools') return t`Load tools`;
-  }
-  if (
-    [
-      'create_a2ui_surface',
-      'update_a2ui_components',
-      'update_a2ui_data_model',
-      'delete_a2ui_surface',
-      'inspect_a2ui_surface',
-    ].includes(tool.name)
-  ) {
-    const legacy: Record<string, string> = {
-      'Generate UI element': t`Generate widget`,
-      'Update UI element': t`Update widget`,
-      'Delete UI element': t`Delete widget`,
-      'Inspect UI element': t`Inspect widget`,
-    };
-    return legacy[action] ?? action;
   }
   return action;
 }

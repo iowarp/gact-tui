@@ -367,6 +367,11 @@ msgstr ""
 msgid "{0, plural, one {# flow} other {# flows}}"
 msgstr ""
 
+#. placeholder {0}: parseIntCount(forecastDays[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# forecast day} other {# forecast days}}"
+msgstr ""
+
 #. placeholder {0}: all.length
 #. placeholder {1}: sections.length
 #. placeholder {2}: sections.length
@@ -562,6 +567,11 @@ msgstr ""
 msgid "{0, plural, one {# prompt warning} other {# prompt warnings}}"
 msgstr ""
 
+#. placeholder {0}: parseIntCount(providerResults[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# provider result} other {# provider results}}"
+msgstr ""
+
 #. placeholder {0}: search.emptyProviders
 #: src/components/clio/model-picker-catalog.tsx
 msgid "{0, plural, one {# provider with no matches} other {# providers with no matches}}"
@@ -617,6 +627,11 @@ msgstr ""
 #. placeholder {0}: parseIntCount(collected[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# result collected} other {# results collected}}"
+msgstr ""
+
+#. placeholder {0}: parseIntCount(resultsFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# result from {source}} other {# results from {source}}}"
 msgstr ""
 
 #. placeholder {0}: counts.all
@@ -798,6 +813,11 @@ msgstr ""
 #. placeholder {0}: source.pending_edits
 #: src/components/clio/source-review-panel.tsx
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
+msgstr ""
+
+#. placeholder {0}: parseIntCount(worksFrom[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
 msgstr ""
 
 #. placeholder {0}: resources.length
@@ -8729,6 +8749,10 @@ msgstr ""
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr ""
 
+#: src/components/clio/tool-presentation.ts
+msgid "Build LaTeX paper"
+msgstr ""
+
 #: src/components/clio/latex-list.tsx
 msgid "Build problems"
 msgstr ""
@@ -12821,6 +12845,7 @@ msgid "Corner resize handle"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Correct"
 msgstr ""
@@ -13415,6 +13440,10 @@ msgstr ""
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Create another workspace"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgid "Create artifact"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-browser.tsx
@@ -17537,6 +17566,7 @@ msgid "Forget"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Forget"
 msgstr ""
@@ -22117,6 +22147,10 @@ msgstr ""
 msgid "Look up"
 msgstr ""
 
+#: src/components/clio/tool-presentation.ts
+msgid "Look up a paper"
+msgstr ""
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Look-alike address warning"
 msgstr ""
@@ -24650,6 +24684,7 @@ msgstr ""
 msgid "No matching organizations."
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No matching passages"
 msgstr ""
@@ -24662,8 +24697,16 @@ msgstr ""
 msgid "No matching sections."
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
+msgid "No matching sessions"
+msgstr ""
+
 #: src/components/clio/model-picker-anchors.tsx
 msgid "No matching task."
+msgstr ""
+
+#: src/components/clio/tool-operation.ts
+msgid "No matching tools"
 msgstr ""
 
 #: src/components/clio/extension-library.tsx
@@ -24937,6 +24980,10 @@ msgstr ""
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "No prompt or result was recorded for this step."
+msgstr ""
+
+#: src/components/clio/tool-operation.ts
+msgid "No provider results"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -25290,6 +25337,7 @@ msgstr ""
 msgid "No workspace matches"
 msgstr ""
 
+#: src/components/clio/tool-operation.ts
 #: src/components/clio/workspace-resource-browser.tsx
 msgid "No workspace resources"
 msgstr ""
@@ -27458,6 +27506,10 @@ msgstr ""
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Outline"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgid "Outline LaTeX paper"
 msgstr ""
 
 #: src/components/clio/a2ui-message-draft.tsx
@@ -29822,6 +29874,7 @@ msgid "Read full description"
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Read memory"
 msgstr ""
 
@@ -30833,6 +30886,7 @@ msgid "Remember"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
 msgid "Remember"
 msgstr ""
@@ -33978,6 +34032,7 @@ msgid "Search memories"
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr ""
 
@@ -34109,6 +34164,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Search the list"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgid "Search the literature"
 msgstr ""
 
 #: src/components/clio/extension-registry-section.tsx
@@ -35518,6 +35577,10 @@ msgstr ""
 
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgid "Show in workbench"
 msgstr ""
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
@@ -44346,6 +44409,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather for {location}"
+msgstr ""
+
+#: src/components/clio/tool-presentation.ts
+msgid "Weather forecast"
 msgstr ""
 
 #: src/components/clio/a2ui-weather.tsx
