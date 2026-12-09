@@ -10991,6 +10991,7 @@ msgid "Comment threads"
 msgstr "コメントスレッド"
 
 #: src/components/clio/comments/frame-comments.tsx
+#: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Comments"
 msgstr "コメント"
@@ -13258,7 +13259,9 @@ msgstr "既定のエージェントを設定できませんでした。"
 msgid "Couldn’t sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度試してください。"
 
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "起動できませんでした"
 
@@ -18423,6 +18426,10 @@ msgstr "待機中のメッセージを非表示"
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
 msgstr "統合結果を隠す"
+
+#: src/components/clio/settings-mcp-tool-settings.tsx
+msgid "Hide technical details"
+msgstr "技術詳細を隠す"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -32048,6 +32055,7 @@ msgstr "検索取得"
 #: src/components/clio/settings-fleet.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-health-load-error.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-models.tsx
@@ -32088,6 +32096,7 @@ msgstr "{name} を再試行"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Retry {title}"
 msgstr "{title}を再試行"
 
@@ -32147,6 +32156,7 @@ msgid "Retrying response"
 msgstr "応答を再試行中"
 
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "再試行中…"
 
@@ -33131,6 +33141,10 @@ msgstr "{name}をワークスペースに保存しました"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Saved {name}, but it couldn’t connect"
 msgstr "{name}を保存しましたが、接続できませんでした"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Saved {name}, but it couldn’t start"
+msgstr "{name} を保存しましたが、起動できませんでした"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved <0>{savedCopy}</0> in your Private local marketplace. Your repository and current conversation are unchanged."
@@ -36711,6 +36725,7 @@ msgstr "起動中、{elapsed}"
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
+#: src/lib/mcp-service-presentation.ts
 msgid "Starting…"
 msgstr "開始中…"
 
@@ -37864,6 +37879,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-tools-group-row.tsx
@@ -41599,7 +41615,6 @@ msgid "Tool settings are available once this plugin is installed and trusted."
 msgstr "ツールの設定は、このプラグインがインストールされて信頼されると利用できます。"
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Tool settings couldn’t be loaded."
 msgstr "ツール設定を読み込めませんでした。"
@@ -42227,7 +42242,6 @@ msgstr "利用不可"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
-#: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"

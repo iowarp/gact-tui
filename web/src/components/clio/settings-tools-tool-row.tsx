@@ -210,7 +210,7 @@ export const ToolRow = memo(function ToolRow({
           // outcomes only when they actually differ from the Permission choice.
           <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground">
             {shows(1) ? (
-              <span className="hidden shrink-0 @min-[44rem]/tools:inline">{flagText(tool)}</span>
+              <span className="hidden shrink-0 @min-[32rem]/tools:inline">{flagText(tool)}</span>
             ) : null}
             {shows(0, 1) ? (
               <ValueSummary
@@ -252,7 +252,7 @@ export const ToolRow = memo(function ToolRow({
             ) : null}
             {provenance && shows(1) ? (
               <span
-                className="hidden max-w-full min-w-0 truncate @min-[44rem]/tools:inline"
+                className="hidden max-w-full min-w-0 truncate @min-[32rem]/tools:inline"
                 title={provenance}
               >
                 {provenance}

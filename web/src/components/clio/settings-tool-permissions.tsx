@@ -24,6 +24,7 @@ import { ToolDetailPane } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
 import { OutcomeModeField, ToolFilterField } from './settings-tools-picker';
 import { ToolSettingsTable, type ToolTableSection } from './settings-tools-table';
+import { splitErrorNotice } from './settings-tools-section';
 import { plural, t, ph } from '@lingui/core/macro';
 
 type ToolOriginGroup = 'clio' | 'marketplace' | 'external';
@@ -70,15 +71,6 @@ function originUnitSummary(items: readonly ToolSource[]): string {
  * so the row leads with the plain sentence while keeping the full raw string
  * one click away under Technical details, without rewriting the text.
  */
-function splitErrorNotice(raw: string): { text: string; technical?: string } {
-  const trimmed = raw.trim();
-  const match = /^(?:[A-Z][A-Za-z0-9_]*Error:\s+)?(?:[a-z][a-z0-9_]+:\s+)+(.+)$/su.exec(trimmed);
-  if (match && match[1]?.trim()) {
-    return { text: match[1].trim(), technical: trimmed };
-  }
-  return { text: trimmed };
-}
-
 function matches(text: string, term: string): boolean {
   return text.toLocaleLowerCase().includes(term);
 }

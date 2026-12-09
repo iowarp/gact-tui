@@ -11,6 +11,7 @@ import {
   DropdownMenuRadioItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { useConnectors } from '@/hooks/use-connectors';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import { useExtensionsSupported } from '@/hooks/use-session-agent';
@@ -388,10 +389,15 @@ function McpServerDetailPane({
     queryFn: ({ signal }) => repository.mcpServerInventory(id, 'resources', signal),
   });
   const server = detail.data ?? entry.server;
+  const connectors = useConnectors();
+  const connectorName = entry.saved?.name ?? server?.name ?? entry.name;
+  const connector = connectors.data?.find(
+    (item) => item.name === connectorName || item.id === connectorName,
+  );
   const status =
     live && detail.isPending
       ? { label: t`Checking`, tone: 'running' as const }
-      : serviceStatus(server);
+      : serviceStatus(server, connector);
   const toolRows: Array<Record<string, unknown>> = toolInventory.data?.length
     ? toolInventory.data
     : entry.tools.length

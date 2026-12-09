@@ -29,3 +29,17 @@ export interface ToolTableSection {
   /** While its tools load: how many rows to hold space for, so the page doesn't jump. */
   reserveRows?: number;
 }
+
+/**
+ * Splits a raw backend error like "PrepareError: mcp_prepare_launcher_missing: 'foo' is not on PATH"
+ * so the UI leads with the plain sentence while keeping the full raw string
+ * one click away under Technical details, without rewriting the text.
+ */
+export function splitErrorNotice(raw: string): { text: string; technical?: string } {
+  const trimmed = raw.trim();
+  const match = /^(?:[A-Z][A-Za-z0-9_]*Error:\s+)?(?:[a-z][a-z0-9_]+:\s+)+(.+)$/su.exec(trimmed);
+  if (match && match[1]?.trim()) {
+    return { text: match[1].trim(), technical: trimmed };
+  }
+  return { text: trimmed };
+}

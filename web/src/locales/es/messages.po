@@ -10991,6 +10991,7 @@ msgid "Comment threads"
 msgstr "Hilos de comentarios"
 
 #: src/components/clio/comments/frame-comments.tsx
+#: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Comments"
 msgstr "Comentarios"
@@ -13258,7 +13259,9 @@ msgstr "No se pudo establecer el agente predeterminado."
 msgid "Couldn’t sign out. Try again."
 msgstr "No se pudo cerrar sesión. Vuelve a intentarlo."
 
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "No se pudo iniciar"
 
@@ -18423,6 +18426,10 @@ msgstr "Ocultar los mensajes en cola"
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
 msgstr "Ocultar síntesis"
+
+#: src/components/clio/settings-mcp-tool-settings.tsx
+msgid "Hide technical details"
+msgstr "Ocultar detalles técnicos"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -32048,6 +32055,7 @@ msgstr "Recuperación"
 #: src/components/clio/settings-fleet.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-health-load-error.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-models.tsx
@@ -32088,6 +32096,7 @@ msgstr "Reintentar {name}"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Retry {title}"
 msgstr "Reintentar {title}"
 
@@ -32147,6 +32156,7 @@ msgid "Retrying response"
 msgstr "Reintentando respuesta"
 
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Reintentando…"
 
@@ -33131,6 +33141,10 @@ msgstr "{name} se guardó en el espacio de trabajo"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Saved {name}, but it couldn’t connect"
 msgstr "{name} se guardó, pero no pudo conectarse"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Saved {name}, but it couldn’t start"
+msgstr "Se guardó {name}, pero no pudo iniciarse"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved <0>{savedCopy}</0> in your Private local marketplace. Your repository and current conversation are unchanged."
@@ -36711,6 +36725,7 @@ msgstr "Iniciando, {elapsed}"
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
+#: src/lib/mcp-service-presentation.ts
 msgid "Starting…"
 msgstr "Iniciando…"
 
@@ -37864,6 +37879,7 @@ msgstr "Tareas y procesos"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-tools-group-row.tsx
@@ -41599,7 +41615,6 @@ msgid "Tool settings are available once this plugin is installed and trusted."
 msgstr "Los ajustes de herramientas estarán disponibles cuando este complemento esté instalado y sea de confianza."
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Tool settings couldn’t be loaded."
 msgstr "No se pudieron cargar los ajustes de herramientas."
@@ -42227,7 +42242,6 @@ msgstr "no disponible"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
-#: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"

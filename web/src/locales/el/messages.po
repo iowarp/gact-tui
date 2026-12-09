@@ -10991,6 +10991,7 @@ msgid "Comment threads"
 msgstr "Νήματα σχολίων"
 
 #: src/components/clio/comments/frame-comments.tsx
+#: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Comments"
 msgstr "Σχόλια"
@@ -13258,7 +13259,9 @@ msgstr "Δεν ήταν δυνατός ο ορισμός του προεπιλε
 msgid "Couldn’t sign out. Try again."
 msgstr "Δεν ήταν δυνατή η αποσύνδεση. Δοκιμάστε ξανά."
 
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "Αδύνατη η εκκίνηση"
 
@@ -18423,6 +18426,10 @@ msgstr "Απόκρυψη μηνυμάτων σε αναμονή"
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
 msgstr "Απόκρυψη σύνθεσης"
+
+#: src/components/clio/settings-mcp-tool-settings.tsx
+msgid "Hide technical details"
+msgstr "Απόκρυψη τεχνικών λεπτομερειών"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -32048,6 +32055,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/settings-fleet.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-health-load-error.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-models.tsx
@@ -32088,6 +32096,7 @@ msgstr "Επανάληψη {name}"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Retry {title}"
 msgstr "Επανάληψη: {title}"
 
@@ -32147,6 +32156,7 @@ msgid "Retrying response"
 msgstr "Επανάληψη απόκρισης σε εξέλιξη"
 
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Νέα προσπάθεια…"
 
@@ -33131,6 +33141,10 @@ msgstr "Αποθηκεύτηκε στον χώρο εργασίας: {name}"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Saved {name}, but it couldn’t connect"
 msgstr "Το {name} αποθηκεύτηκε, αλλά δεν ήταν δυνατή η σύνδεση"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Saved {name}, but it couldn’t start"
+msgstr "Αποθηκεύτηκε το {name}, αλλά δεν μπόρεσε να ξεκινήσει"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved <0>{savedCopy}</0> in your Private local marketplace. Your repository and current conversation are unchanged."
@@ -36711,6 +36725,7 @@ msgstr "Εκκίνηση, {elapsed}"
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
+#: src/lib/mcp-service-presentation.ts
 msgid "Starting…"
 msgstr "Εκκίνηση…"
 
@@ -37864,6 +37879,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-tools-group-row.tsx
@@ -41599,7 +41615,6 @@ msgid "Tool settings are available once this plugin is installed and trusted."
 msgstr "Οι ρυθμίσεις εργαλείων είναι διαθέσιμες μόλις αυτό το πρόσθετο εγκατασταθεί και γίνει αξιόπιστο."
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Tool settings couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των ρυθμίσεων εργαλείων."
@@ -42227,7 +42242,6 @@ msgstr "μη διαθέσιμο"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
-#: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"

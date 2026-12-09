@@ -11,7 +11,7 @@
  * a deployment names a server something else, and it silently relabels a
  * service the reader may be relying on the page to identify honestly.
  */
-import type { McpServerDefinition, SavedMcpService, ToolCatalogItem } from '@clio/core/v3';
+import type { Connector, McpServerDefinition, SavedMcpService, ToolCatalogItem } from '@clio/core/v3';
 import { humanizeToolName } from '@/components/clio/tool-presentation';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { truncate } from '@/lib/format';
@@ -20,17 +20,25 @@ import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import { t, ph } from '@lingui/core/macro';
 
 /**
- * The two services every deployment has. They are part of the agent rather than
- * something an operator installed, so the client owns their prose — there is no
- * external service to ask.
+ * The services every deployment has. Evaluated at call time so locale switches
+ * update their labels immediately.
  */
-const BUILTIN_TITLES: Record<string, string> = {
-  fs: t`Workspace files`,
-  filesystem: t`Workspace files`,
-  shell: t`Local commands`,
-  literature: t`Literature`,
-  web: t`Web`,
-};
+function builtinTitle(name: string | undefined): string | undefined {
+  switch (name) {
+    case 'fs':
+    case 'filesystem':
+    case 'workspace':
+      return t`Workspace files`;
+    case 'shell':
+      return t`Local commands`;
+    case 'literature':
+      return t`Literature`;
+    case 'web':
+      return t`Web`;
+    default:
+      return undefined;
+  }
+}
 
 function specString(server: McpServerDefinition, key: string): string | undefined {
   const value = server.spec[key];
@@ -53,9 +61,9 @@ export function serviceEntryTitle(entry: {
     if (own) return own;
     if (server.transport === 'in_process')
       return (
-        BUILTIN_TITLES[server.name] ?? BUILTIN_TITLES[server.id] ?? humanizeToolName(server.name)
+        builtinTitle(server.name) ?? builtinTitle(server.id) ?? humanizeToolName(server.name)
       );
-    const builtin = BUILTIN_TITLES[server.name] ?? BUILTIN_TITLES[server.id];
+    const builtin = builtinTitle(server.name) ?? builtinTitle(server.id);
     if (builtin && !entry.saved) return builtin;
   }
   return entry.saved?.label?.trim() || entry.name || server?.id || t`MCP server`;
@@ -153,18 +161,34 @@ function shortCommand(full: string): string {
  * collapsing to a generic one: the service reported something specific, and
  * replacing it throws away the only detail that says what actually happened.
  */
-export function serviceStatus(server: McpServerDefinition | undefined): {
+export function serviceStatus(
+  server: McpServerDefinition | undefined,
+  connector?: Connector,
+): {
   label: string;
   tone: StatusTone;
+  reason?: string;
 } {
-  if (!server || server.status === 'stopped') return { label: t`Not started`, tone: 'stopped' };
-  if (server.status === 'ready') return { label: t`Running`, tone: 'success' };
-  const preparation = mcpServerPreparation(server);
+  if (server?.status === 'ready') return { label: t`Running`, tone: 'success' };
+  const preparation = server ? mcpServerPreparation(server) : undefined;
   if (preparation?.state === 'preparing') return { label: preparation.label, tone: 'running' };
-  if (preparation?.state === 'failed') return { label: t`Unavailable`, tone: 'error' };
+  if (preparation?.state === 'failed')
+    return {
+      label: t`Couldn’t start`,
+      tone: 'error',
+      reason: preparation.detail ?? preparation.sentence,
+    };
+  if (server?.status === 'error' || server?.status === 'degraded')
+    return { label: t`Couldn’t start`, tone: 'error', reason: server.error ?? undefined };
+  if (connector?.state.status === 'starting') return { label: t`Starting…`, tone: 'running' };
+  if (connector?.state.status === 'unreachable')
+    return {
+      label: t`Couldn’t start`,
+      tone: 'error',
+      reason: connector.state.reason || undefined,
+    };
+  if (!server || server.status === 'stopped') return { label: t`Not started`, tone: 'stopped' };
   if (server.status === 'available') return { label: t`Starts when used`, tone: 'idle' };
-  if (server.status === 'error' || server.status === 'degraded')
-    return { label: t`Unavailable`, tone: 'error' };
   return { label: humanizeStatus(server.status), tone: 'warning' };
 }
 
