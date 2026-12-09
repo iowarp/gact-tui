@@ -119,20 +119,33 @@ export const ScheduleRow = memo(function ScheduleRow({
       setMenuOpen(true);
     }
   };
-  const meta = (
+  const nextLabel = nextFire
+    ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
+    : !schedule.enabled
+      ? t`Paused`
+      : '';
+  const meta = compact ? (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="min-w-0 truncate">
+        {place}
+        {place ? <MetaGap /> : null}
+        <ScheduleWords schedule={schedule} />
+      </span>
+      {nextLabel ? (
+        <span className="min-w-0 truncate" title={nextLabel}>
+          {nextLabel}
+        </span>
+      ) : null}
+    </span>
+  ) : (
     <>
       {place}
       {place ? <MetaGap /> : null}
       <ScheduleWords schedule={schedule} />
-      {nextFire ? (
+      {nextLabel ? (
         <>
           <MetaGap />
-          <span>{t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`}</span>
-        </>
-      ) : !schedule.enabled ? (
-        <>
-          <MetaGap />
-          <span>{t`Paused`}</span>
+          <span className="whitespace-nowrap">{nextLabel}</span>
         </>
       ) : null}
     </>
