@@ -16,6 +16,10 @@ import type { MeshBounds, MeshCameraState } from './mesh-viewport-sync';
 export type MeshUpAxis = 'x' | 'y' | 'z';
 
 const NEUTRAL = new THREE.Color(0.72, 0.75, 0.79);
+const HIGHLIGHT_ACCENT = new THREE.Color(0.055, 0.647, 0.914);
+const DIMMED_NEUTRAL = new THREE.Color(0.45, 0.48, 0.53);
+const DIMMED_PART_OPACITY = 0.26;
+const ASSEMBLE_DURATION_MS = 750;
 const UP: Record<MeshUpAxis, THREE.Vector3> = {
   x: new THREE.Vector3(1, 0, 0),
   y: new THREE.Vector3(0, 1, 0),
@@ -278,14 +282,27 @@ export class MeshViewportScene {
     const colors = geometry.getAttribute('color') as THREE.BufferAttribute;
     const color = view.color;
     if (!color) {
-      for (let v = 0; v < colors.count; v += 1) {
-        const base = data.baseColors;
-        colors.setXYZ(
-          v,
-          base?.[v * 3] ?? NEUTRAL.r,
-          base?.[v * 3 + 1] ?? NEUTRAL.g,
-          base?.[v * 3 + 2] ?? NEUTRAL.b,
-        );
+      const highlighted = view.highlightParts;
+      if (highlighted?.size && data.parts?.length) {
+        for (let v = 0; v < colors.count; v += 1) {
+          colors.setXYZ(v, DIMMED_NEUTRAL.r, DIMMED_NEUTRAL.g, DIMMED_NEUTRAL.b);
+        }
+        data.parts.forEach((part, partIndex) => {
+          if (!highlighted.has(partIndex)) return;
+          for (let v = part.vertexStart; v < part.vertexStart + part.vertexCount; v += 1) {
+            colors.setXYZ(v, HIGHLIGHT_ACCENT.r, HIGHLIGHT_ACCENT.g, HIGHLIGHT_ACCENT.b);
+          }
+        });
+      } else {
+        for (let v = 0; v < colors.count; v += 1) {
+          const base = data.baseColors;
+          colors.setXYZ(
+            v,
+            base?.[v * 3] ?? NEUTRAL.r,
+            base?.[v * 3 + 1] ?? NEUTRAL.g,
+            base?.[v * 3 + 2] ?? NEUTRAL.b,
+          );
+        }
       }
     } else {
       const span = color.max > color.min ? color.max - color.min : 1;
@@ -306,7 +323,17 @@ export class MeshViewportScene {
       }
     }
     colors.needsUpdate = true;
-    this.applyPartOpacity(data, selection, view.partOpacity);
+    let effectiveOpacity = view.partOpacity;
+    if (view.highlightParts?.size && data.parts?.length) {
+      const merged = new Map<number, number>(view.partOpacity);
+      data.parts.forEach((_part, index) => {
+        if (!view.highlightParts!.has(index) && !merged.has(index)) {
+          merged.set(index, DIMMED_PART_OPACITY);
+        }
+      });
+      effectiveOpacity = merged;
+    }
+    this.applyPartOpacity(data, selection, effectiveOpacity);
     // Feature edges belong to the whole surface; hide them while a threshold cuts it.
     this.edges.forEach((edges, part) => {
       edges.visible = this.edgesShown && !view.threshold && !view.hiddenParts?.has(part);
@@ -590,8 +617,122 @@ export class MeshViewportScene {
     });
   }
 
+  private assembleFrame = 0;
+
+  /** Slide highlighted parts into place from an exploded offset (honors reduced motion). */
+  public playAssemble(partIndices: ReadonlySet<number> | undefined, enabled: boolean): void {
+    if (this.assembleFrame) {
+      cancelAnimationFrame(this.assembleFrame);
+      this.assembleFrame = 0;
+    }
+    const data = this.data;
+    const geometry = this.geometry;
+    if (!data || !geometry) return;
+    const posAttr = geometry.getAttribute('position') as THREE.BufferAttribute | undefined;
+    if (!posAttr) return;
+    const array = posAttr.array as Float32Array;
+    array.set(data.positions);
+    for (const edges of this.edges) edges.position.set(0, 0, 0);
+
+    const reducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (!enabled || reducedMotion || !partIndices?.size || !data.parts?.length) {
+      posAttr.needsUpdate = true;
+      this.requestRender();
+      return;
+    }
+
+    const min = data.bounds.min;
+    const max = data.bounds.max;
+    const modelCenter = new THREE.Vector3(
+      (min[0] + max[0]) / 2,
+      (min[1] + max[1]) / 2,
+      (min[2] + max[2]) / 2,
+    );
+    const radius = Math.max(
+      new THREE.Vector3(...min).distanceTo(new THREE.Vector3(...max)) / 2,
+      1e-3,
+    );
+    const offsets: Array<{
+      partIndex: number;
+      vertexStart: number;
+      vertexCount: number;
+      dx: number;
+      dy: number;
+      dz: number;
+    }> = [];
+    data.parts.forEach((part, partIndex) => {
+      if (!partIndices.has(partIndex) || part.vertexCount <= 0) return;
+      let cx = 0;
+      let cy = 0;
+      let cz = 0;
+      for (let v = part.vertexStart; v < part.vertexStart + part.vertexCount; v += 1) {
+        cx += data.positions[v * 3]!;
+        cy += data.positions[v * 3 + 1]!;
+        cz += data.positions[v * 3 + 2]!;
+      }
+      cx /= part.vertexCount;
+      cy /= part.vertexCount;
+      cz /= part.vertexCount;
+      const dir = new THREE.Vector3(
+        cx - modelCenter.x,
+        cy - modelCenter.y,
+        cz - modelCenter.z,
+      );
+      if (dir.lengthSq() < 1e-6) {
+        dir.set(0, 1, 0);
+      } else {
+        dir.normalize();
+      }
+      const dist = radius * 0.45;
+      offsets.push({
+        partIndex,
+        vertexStart: part.vertexStart,
+        vertexCount: part.vertexCount,
+        dx: dir.x * dist,
+        dy: dir.y * dist,
+        dz: dir.z * dist,
+      });
+    });
+    if (!offsets.length) {
+      posAttr.needsUpdate = true;
+      this.requestRender();
+      return;
+    }
+
+    const start = performance.now();
+    const tick = (now: number) => {
+      const raw = Math.min(1, Math.max(0, (now - start) / ASSEMBLE_DURATION_MS));
+      const eased = 1 - (1 - raw) ** 3;
+      const factor = 1 - eased;
+      for (const item of offsets) {
+        const ox = item.dx * factor;
+        const oy = item.dy * factor;
+        const oz = item.dz * factor;
+        for (let v = item.vertexStart; v < item.vertexStart + item.vertexCount; v += 1) {
+          const i = v * 3;
+          array[i] = data.positions[i]! + ox;
+          array[i + 1] = data.positions[i + 1]! + oy;
+          array[i + 2] = data.positions[i + 2]! + oz;
+        }
+        const edge = this.edges[item.partIndex];
+        if (edge) edge.position.set(ox, oy, oz);
+      }
+      posAttr.needsUpdate = true;
+      this.renderer.render(this.scene, this.camera);
+      if (raw < 1) {
+        this.assembleFrame = requestAnimationFrame(tick);
+      } else {
+        this.assembleFrame = 0;
+      }
+    };
+    this.assembleFrame = requestAnimationFrame(tick);
+  }
+
   public dispose(): void {
     if (this.frame) cancelAnimationFrame(this.frame);
+    if (this.assembleFrame) cancelAnimationFrame(this.assembleFrame);
     this.resize.disconnect();
     this.controls.dispose();
     this.clearMesh();

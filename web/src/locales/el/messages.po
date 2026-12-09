@@ -142,11 +142,6 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# πρόσθετο)} other {{brandName} (# πρόσθετα)}}"
 
-#. placeholder {0}: steps.length
-#: src/components/clio/a2ui-steps.tsx
-msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
-msgstr "{0, plural, one {{count}/# βήμα ολοκληρώθηκε} other {{count}/# βήματα ολοκληρώθηκαν}}"
-
 #. placeholder {0}: progress.completed
 #: src/components/clio/task-progress-label.ts
 msgid "{0, plural, one {{doneText} iteration} other {{doneText} iterations}}"
@@ -4624,6 +4619,10 @@ msgstr "{total}, {failed}"
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{totalRows, plural, one {η τρέχουσα φιλτραρισμένη προβολή (# γραμμή)} other {η τρέχουσα φιλτραρισμένη προβολή (# γραμμές)}}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
+msgstr "{totalSteps, plural, one {{completedCount}/# βήμα ολοκληρώθηκε} other {{completedCount}/# βήματα ολοκληρώθηκαν}}"
+
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
 msgstr "{trimmed} Τίποτα στο αρχείο δεν άλλαξε."
@@ -6610,6 +6609,10 @@ msgstr "Συμπερασμός ALCF"
 msgid "Alerts"
 msgstr "Ειδοποιήσεις"
 
+#: src/widget-gallery-demos.ts
+msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
+msgstr "Ευθυγραμμίστε το κάθετο τοίχωμα 40 mm στο ίδιο επίπεδο με το πίσω άκρο της πλάκας βάσης."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -6729,6 +6732,10 @@ msgstr "Όλες οι συντομεύσεις"
 #: src/routes/runs-page-copy.tsx
 msgid "All states"
 msgstr "Όλες οι καταστάσεις"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "All steps"
+msgstr "Όλα τα βήματα"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -7717,6 +7724,10 @@ msgstr "Ζητήστε από μια υπάρχουσα συνεδρία να σ
 msgid "Ask before edits or commands."
 msgstr "Ερώτηση πριν από επεξεργασίες ή εντολές."
 
+#: src/widget-gallery-demos.ts
+msgid "Ask CLIO to use the connected source"
+msgstr "Ζητήστε από το CLIO να χρησιμοποιήσει τη συνδεδεμένη πηγή"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
 msgstr "Ερώτηση κάθε φορά"
@@ -7820,6 +7831,10 @@ msgstr "Σας ρωτά πριν από κάθε κλήση"
 msgid "asks you to sign in when first used"
 msgstr "ζητά σύνδεση την πρώτη φορά"
 
+#: src/widget-gallery-demos.ts
+msgid "Assemble the L-bracket"
+msgstr "Συναρμολογήστε τη γωνιακή βάση L"
+
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Assigned prompt"
 msgstr "Ανατεθειμένη εντολή"
@@ -7906,6 +7921,10 @@ msgstr "Επισύναψη αρχείων"
 #: src/components/clio/folder-attach-form.tsx
 msgid "Attach folder"
 msgstr "Επισύναψη φακέλου"
+
+#: src/widget-gallery-demos.ts
+msgid "Attach the vertical flange"
+msgstr "Τοποθετήστε την κατακόρυφη φλάντζα"
 
 #: src/components/clio/study-views.tsx
 msgid "Attached as a conversation view before study views were dashboards; shown as it is."
@@ -8220,6 +8239,7 @@ msgstr "Περιοχή AWS"
 msgid "Azure OpenAI API version."
 msgstr "Έκδοση του API του Azure OpenAI."
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
@@ -10715,9 +10735,17 @@ msgstr "Κάντε κλικ σε μια γραμμή του πίνακα, Shift+
 msgid "Click an element to pick it."
 msgstr "Κάντε κλικ σε ένα στοιχείο για να το επιλέξετε."
 
+#: src/widget-gallery-demos.ts
+msgid "Click Connect on the Google Drive row, or Shift-click to use your own browser."
+msgstr "Κάντε κλικ στο Σύνδεση στη γραμμή Google Drive ή Shift+κλικ για το δικό σας πρόγραμμα περιήγησης."
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Click on page"
 msgstr "Κλικ στη σελίδα"
+
+#: src/widget-gallery-demos.ts
+msgid "Click Sources"
+msgstr "Κλικ στις Πηγές"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click the second face. Esc cancels."
@@ -10770,6 +10798,18 @@ msgstr "Ο πελάτης ενημερώθηκε και ο κατάλογος α
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Ο πελάτης ενημερώθηκε· δεν βρέθηκαν νέα μοντέλα. Τα νέα μοντέλα ίσως χρειάζονται επίσημη ενημέρωση του πελάτη {company}."
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO"
+msgstr "CLIO"
+
+#: src/widget-gallery-demos.ts
+msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "Το CLIO δημιουργεί την πλάκα βάσης 60 × 40 × 6 mm ευθυγραμμισμένη στο επίπεδο XY."
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO step"
+msgstr "Βήμα CLIO"
 
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
@@ -11074,10 +11114,6 @@ msgstr "Χρωματική κλίμακα από {low} έως {high} {unit}, {st
 msgid "Columns"
 msgstr "Στήλες"
 
-#: src/widget-gallery-demos.ts
-msgid "Combine and serve"
-msgstr "Ανακατέψτε και σερβίρετε"
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Συνδυάστε εγκατεστημένες δυνατότητες και αποθηκευμένες συνδέσεις. Τα διαπιστευτήρια παραμένουν στη σύνδεσή τους."
@@ -11363,10 +11399,6 @@ msgstr "Ολοκληρώθηκε"
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Complete {providerLabel} sign-in"
 msgstr "Ολοκλήρωση σύνδεσης στο {providerLabel}"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "Complete {title}"
-msgstr "Ολοκλήρωση {title}"
 
 #. placeholder {0}: page + 1
 #: src/lib/session-export/archive-timeline.tsx
@@ -11654,6 +11686,7 @@ msgstr "Σύγκρουση"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "Σύνδεση"
 
@@ -11731,6 +11764,10 @@ msgstr "Σύνδεση μηχανήματος…"
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
 msgstr "Συνδέστε έναν φάκελο αποθετηρίου σε επιλεγμένο κλάδο, ετικέτα ή commit. Τα δημόσια αποθετήρια λειτουργούν χωρίς σύνδεση· συνδεθείτε για ιδιωτικά αποθετήρια."
+
+#: src/widget-gallery-demos.ts
+msgid "Connect a source in Settings"
+msgstr "Σύνδεση πηγής στις Ρυθμίσεις"
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Connect an API or a model server on any host."
@@ -12588,14 +12625,6 @@ msgstr "Κατάσταση μετατροπής"
 #: src/components/clio/resource-availability.ts
 msgid "Converting"
 msgstr "Μετατροπή"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook pasta"
-msgstr "Βράστε τα ζυμαρικά"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook until al dente and reserve a splash of water."
-msgstr "Βράστε μέχρι να γίνουν al dente και κρατήστε λίγο από το νερό."
 
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
@@ -13691,10 +13720,6 @@ msgstr "Κρίσιμος κίνδυνος"
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
 msgstr "Το Crossref και το OpenAlex απαντούν γρηγορότερα όταν μια αναζήτηση δηλώνει επαφή."
 
-#: src/widget-gallery-demos.ts
-msgid "Crushed tomatoes"
-msgstr "Θρυμματισμένες ντομάτες"
-
 #: src/components/clio/a2ui-chart.tsx
 #: src/components/clio/a2ui-map-data-source.tsx
 msgid "CSV (current view)"
@@ -13739,6 +13764,7 @@ msgstr "Συνομιλία επιμελητή"
 msgid "Curator model"
 msgstr "Μοντέλο επιμελητή"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/global-search-results.tsx
 msgid "Current"
@@ -14981,6 +15007,7 @@ msgctxt "run state"
 msgid "done"
 msgstr "ολοκληρώθηκε"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -14999,6 +15026,10 @@ msgstr "ολοκληρώθηκε"
 #: src/lib/plan-status.ts
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Done by CLIO"
+msgstr "Ολοκληρώθηκε από το CLIO"
 
 #: src/components/clio/run-list-row.tsx
 msgid "done in {time}"
@@ -15426,10 +15457,6 @@ msgstr "Σχεδίαση του διαγράμματος…"
 #: src/hooks/use-flow-presentation.ts
 msgid "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
 msgstr "Σχεδιάστηκε ως γράφος: ορισμένα βήματα αναμένουν μόνο μέρος μιας παράλληλης ομάδας, επομένως η ροή εργασιών δεν μπορεί να διαταχθεί ως μία διαδρομή ακολουθιών και παράλληλων κλάδων."
-
-#: src/widget-gallery-demos.ts
-msgid "Dried pasta"
-msgstr "Ξερά ζυμαρικά"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Drop a plugin ZIP here, or click to choose"
@@ -16812,6 +16839,10 @@ msgstr "Απέτυχε: {error}"
 msgid "Fast model"
 msgstr "Γρήγορο μοντέλο"
 
+#: src/widget-gallery-demos.ts
+msgid "Fasten the four mounting bolts"
+msgstr "Σφίξτε τα τέσσερα μπουλόνια στερέωσης"
+
 #: src/components/clio/response-rating.tsx
 msgid "Feedback saved"
 msgstr "Τα σχόλια αποθηκεύτηκαν"
@@ -18140,10 +18171,6 @@ msgstr "Η ανάκτηση του κενού απέτυχε: {reason}"
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "Η ανάκτηση του κενού απέτυχε: το έγκυρο στιγμιότυπο δεν είναι διαθέσιμο"
 
-#: src/widget-gallery-demos.ts
-msgid "Garlic"
-msgstr "Σκόρδο"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway ή alice@gateway.example.edu:2222"
@@ -18400,6 +18427,10 @@ msgstr "Τοποθεσία Google Cloud"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Google Cloud project"
 msgstr "Έργο Google Cloud"
+
+#: src/widget-gallery-demos.ts
+msgid "Google Drive"
+msgstr "Google Drive"
 
 #: src/components/clio/source-fields.tsx
 msgid "Google Drive folder link"
@@ -19003,6 +19034,10 @@ msgstr "Τροχιές τυφώνων"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "Υπόθεση"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "I did this"
+msgstr "Το έκανα"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -23158,10 +23193,6 @@ msgstr "Ελάχ."
 msgid "Min P"
 msgstr "Min P"
 
-#: src/widget-gallery-demos.ts
-msgid "Mince garlic and bring salted water to a boil."
-msgstr "Ψιλοκόψτε το σκόρδο και βάλτε αλατισμένο νερό να βράσει."
-
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Minimal"
@@ -24143,6 +24174,7 @@ msgstr "Νεότερα"
 msgid "Newest entry"
 msgstr "Πιο πρόσφατη καταχώριση"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -26468,10 +26500,6 @@ msgstr "OK"
 msgid "Older"
 msgstr "Παλαιότερα"
 
-#: src/widget-gallery-demos.ts
-msgid "Olive oil"
-msgstr "Ελαιόλαδο"
-
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama (αυτός ο υπολογιστής)"
@@ -26546,6 +26574,10 @@ msgstr "Ενεργό, απέκλεισε πρόσβαση στο <0>{roots}</0>"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Once"
 msgstr "Μία φορά"
+
+#: src/widget-gallery-demos.ts
+msgid "Once the row shows Connected, press Use to send Google Drive to the conversation."
+msgstr "Μόλις η γραμμή εμφανίσει Συνδεδεμένο, πατήστε Χρήση για να στείλετε το Google Drive στη συνομιλία."
 
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "One band per source line"
@@ -27246,6 +27278,10 @@ msgstr "Άνοιγμα της εγγραφής εκτέλεσης: {title}"
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Open the sign-in page first"
 msgstr "Ανοίξτε πρώτα τη σελίδα σύνδεσης"
+
+#: src/widget-gallery-demos.ts
+msgid "Open the Sources tab"
+msgstr "Ανοίξτε την καρτέλα Πηγές"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Open the SPOTTER review conversation"
@@ -28393,6 +28429,10 @@ msgstr "Καρφιτσωμένο, στο τελευταίο αίτημα"
 msgid "Place a point"
 msgstr "Τοποθέτηση σημείου"
 
+#: src/widget-gallery-demos.ts
+msgid "Place the base plate"
+msgstr "Τοποθετήστε την πλάκα βάσης"
+
 #: src/components/clio/run-record.tsx
 msgid "Placement"
 msgstr "Τοποθέτηση"
@@ -28785,10 +28825,6 @@ msgstr "Συνομιλία εξάσκησης"
 msgid "Preferences"
 msgstr "Προτιμήσεις"
 
-#: src/widget-gallery-demos.ts
-msgid "Prep"
-msgstr "Προετοιμασία"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Prepare document tools"
 msgstr "Προετοιμασία εργαλείων εγγράφων"
@@ -28924,6 +28960,10 @@ msgstr "Πατήστε Enter ή το κουμπί αποστολής."
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "Πάτημα πλήκτρου στη σελίδα"
+
+#: src/widget-gallery-demos.ts
+msgid "Press Use"
+msgstr "Πατήστε Χρήση"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -31712,6 +31752,10 @@ msgstr "Πρόταση επανασχεδιασμού"
 msgid "Replay"
 msgstr "Επανάληψη"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Replay assembly"
+msgstr "Επανάληψη συναρμολόγησης"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Replay tutorial"
@@ -34491,6 +34535,14 @@ msgstr "Αναζήτηση σε εξέλιξη..."
 msgid "Searching…"
 msgstr "Αναζήτηση…"
 
+#: src/widget-gallery-demos.ts
+msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
+msgstr "Τοποθετήστε τις εξαγωνικές κεφαλές M6 στη βάση και την κάθετη πλευρά και σφίξτε ομοιόμορφα."
+
+#: src/widget-gallery-demos.ts
+msgid "Seat the reinforcement gussets"
+msgstr "Τοποθετήστε τις τριγωνικές ενισχύσεις"
+
 #: src/components/reui/time-picker.tsx
 msgid "Second"
 msgstr "Δευτερόλεπτο"
@@ -34714,6 +34766,10 @@ msgstr "Επιλέξτε μία για να ανοίξει σε καρτέλα �
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
 msgstr "Επιλογή περιοχών στο {title}"
+
+#: src/widget-gallery-demos.ts
+msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
+msgstr "Επιλέξτε Πηγές στην πλαϊνή γραμμή των Ρυθμίσεων για να δείτε τους διαθέσιμους παρόχους αποθήκευσης cloud."
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Select text to mark it."
@@ -35177,10 +35233,6 @@ msgstr "Αποτελέσματα υπηρεσιών"
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Services you can connect"
 msgstr "Υπηρεσίες που μπορείτε να συνδέσετε"
-
-#: src/widget-gallery-demos.ts
-msgid "Servings"
-msgstr "Μερίδες"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/run-presentation.ts
@@ -36387,14 +36439,6 @@ msgstr "Σύνδεση…"
 msgid "Signing out…"
 msgstr "Αποσύνδεση…"
 
-#: src/widget-gallery-demos.ts
-msgid "Simmer sauce"
-msgstr "Σιγοβράστε τη σάλτσα"
-
-#: src/widget-gallery-demos.ts
-msgid "Simple tomato pasta"
-msgstr "Απλά ζυμαρικά με ντομάτα"
-
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Site"
@@ -36525,6 +36569,10 @@ msgstr "Παραλείπει μια εκτέλεση ενώ η προηγούμ�
 #: src/lib/shortcuts/catalog.ts
 msgid "Slide a filter"
 msgstr "Ολίσθηση φίλτρου"
+
+#: src/widget-gallery-demos.ts
+msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
+msgstr "Σύρετε και τις δύο τριγωνικές νευρώσεις στην εσωτερική γωνία για να ενισχύσετε τη σύνδεση."
 
 #: src/lib/artifact-categories.ts
 msgid "Slides"
@@ -37055,6 +37103,10 @@ msgstr "Έναρξη ροής"
 msgid "Start goal"
 msgstr "Έναρξη στόχου"
 
+#: src/widget-gallery-demos.ts
+msgid "Start Google Drive sign-in"
+msgstr "Έναρξη σύνδεσης Google Drive"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Start in this folder from now on"
 msgstr "Έναρξη σε αυτόν τον φάκελο από εδώ και πέρα"
@@ -37095,10 +37147,6 @@ msgstr "Εκκίνηση πράκτορα"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
 msgstr "Εκκινήστε την υπηρεσία Docker και ελέγξτε ξανά."
-
-#: src/widget-gallery-demos.ts
-msgid "Start the sauce"
-msgstr "Ξεκινήστε τη σάλτσα"
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
@@ -37419,6 +37467,10 @@ msgstr "βήμα {step}"
 msgid "Step {step} of {count}"
 msgstr "Βήμα {step} από {count}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Step {stepNumber} of {totalSteps}"
+msgstr "Βήμα {stepNumber} από {totalSteps}"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "Όριο βημάτων"
@@ -37470,10 +37522,6 @@ msgstr "Ακόμη σε αναμονή. Αυτό διαρκεί περισσότ
 #: src/components/clio/flow-step-details.tsx
 msgid "Still working."
 msgstr "Ακόμη σε εξέλιξη."
-
-#: src/widget-gallery-demos.ts
-msgid "Stir occasionally until slightly thickened."
-msgstr "Ανακατεύετε κατά διαστήματα μέχρι να πήξει ελαφρώς."
 
 #: src/components/clio/cad-model-view.tsx
 msgid "STL (binary)"
@@ -42258,10 +42306,6 @@ msgstr "Θέμα"
 msgid "Topics"
 msgstr "Θέματα"
 
-#: src/widget-gallery-demos.ts
-msgid "Toss pasta with sauce, adding reserved water as needed."
-msgstr "Ανακατέψτε τα ζυμαρικά με τη σάλτσα, προσθέτοντας από το νερό που κρατήσατε όσο χρειάζεται."
-
 #: src/components/clio/settings-usage.tsx
 msgid "Total"
 msgstr "Σύνολο"
@@ -43148,6 +43192,10 @@ msgstr "Προβολή χωρίς τίτλο"
 #: src/components/clio/composer-references.tsx
 msgid "Up"
 msgstr "Επάνω"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Up next"
+msgstr "Επόμενο"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Up one level"
@@ -44580,10 +44628,6 @@ msgstr "Θερμά συμβάντα σε έναν μήνα"
 #: src/components/clio/settings-appearance.tsx
 msgid "Warm ink with verdigris accents."
 msgstr "Ζεστό μελάνι με πινελιές πατίνας."
-
-#: src/widget-gallery-demos.ts
-msgid "Warm oil, add garlic until fragrant, then stir in tomatoes."
-msgstr "Ζεστάνετε το λάδι, προσθέστε το σκόρδο μέχρι να μυρίσει και, στη συνέχεια, ανακατέψτε τις ντομάτες."
 
 #: src/components/clio/action-alert-card.tsx
 #: src/components/clio/agent-plugin-tree.tsx

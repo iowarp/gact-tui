@@ -3,6 +3,12 @@ import gallerySampleLightUrl from '../../tests/fixtures/gallery-sample-light.png
 import guideFindUrl from '../../tests/fixtures/docs-media/docs-message-preview.png';
 import guideMarkUrl from '../../tests/fixtures/docs-media/docs-marked-messages.png';
 import guideExportUrl from '../../tests/fixtures/docs-media/docs-session-export.mp4';
+import compareWebsiteBeforeUrl from '../../tests/fixtures/docs-media/compare-website-before.svg';
+import compareWebsiteAfterUrl from '../../tests/fixtures/docs-media/compare-website-after.svg';
+import bracketAssemblyUrl from '../../tests/fixtures/docs-media/bracket-assembly.glb?url';
+import settingsStep1Url from '../../tests/fixtures/docs-media/settings-step-1.svg';
+import settingsStep2Url from '../../tests/fixtures/docs-media/settings-step-2.svg';
+import settingsStep3Url from '../../tests/fixtures/docs-media/settings-step-3.svg';
 import type {
   ArtifactRasterQueryRequest,
   ArtifactRasterQueryResult,
@@ -43,6 +49,42 @@ const guideMedia: Record<
     media_type: 'video/mp4',
     size_bytes: 719141,
     url: guideExportUrl,
+  },
+  artifact_compare_before: {
+    name: 'compare-website-before.svg',
+    media_type: 'image/svg+xml',
+    size_bytes: 3400,
+    url: compareWebsiteBeforeUrl,
+  },
+  artifact_compare_after: {
+    name: 'compare-website-after.svg',
+    media_type: 'image/svg+xml',
+    size_bytes: 3600,
+    url: compareWebsiteAfterUrl,
+  },
+  artifact_bracket_assembly: {
+    name: 'bracket-assembly.glb',
+    media_type: 'model/gltf-binary',
+    size_bytes: 7512,
+    url: bracketAssemblyUrl,
+  },
+  artifact_settings_step_1: {
+    name: 'settings-step-1.svg',
+    media_type: 'image/svg+xml',
+    size_bytes: 1200,
+    url: settingsStep1Url,
+  },
+  artifact_settings_step_2: {
+    name: 'settings-step-2.svg',
+    media_type: 'image/svg+xml',
+    size_bytes: 1400,
+    url: settingsStep2Url,
+  },
+  artifact_settings_step_3: {
+    name: 'settings-step-3.svg',
+    media_type: 'image/svg+xml',
+    size_bytes: 1200,
+    url: settingsStep3Url,
   },
 };
 
@@ -214,6 +256,12 @@ export function createGalleryRepository(
       }
       if (property === 'readArtifactBytes') {
         return async (artifactId: string, fetchPath?: string, signal?: AbortSignal) => {
+          const media = guideMedia[artifactId];
+          if (media) {
+            const response = await fetch(media.url, { signal });
+            if (!response.ok) throw new Error(`Gallery media unavailable (${response.status}).`);
+            return new Uint8Array(await response.arrayBuffer());
+          }
           if (
             artifactId !== 'artifact_gallery_terrain_glb' &&
             artifactId !== 'artifact_gallery_load_specimen_glb'

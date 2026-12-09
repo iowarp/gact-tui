@@ -98,6 +98,7 @@ export function CompareImageStage({
 }: CompareViewProps) {
   const [position, setPosition] = useState(() => clampPercent(initialPosition));
   const [dragging, setDragging] = useState(false);
+  const [aspectRatio, setAspectRatio] = useState<number>(16 / 10);
   const stageRef = useRef<HTMLDivElement | null>(null);
   const horizontal = orientation === 'horizontal';
 
@@ -196,32 +197,36 @@ export function CompareImageStage({
       <div
         ref={stageRef}
         className={cn(
-          'relative overflow-hidden rounded-lg border border-border/70 bg-muted/30 select-none touch-none',
+          'relative mx-auto overflow-hidden rounded-lg border border-border/70 bg-muted/30 select-none touch-none',
           horizontal ? 'cursor-ew-resize' : 'cursor-ns-resize',
-          fullscreen ? 'mx-auto max-h-full max-w-full' : 'w-full',
+          fullscreen
+            ? 'h-full max-h-[82vh] w-full max-w-full'
+            : 'w-full max-h-[min(480px,58vh)]',
         )}
         data-slot="a2ui-compare-stage"
         onPointerCancel={onPointerUp}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        style={{ aspectRatio: String(aspectRatio) }}
       >
         <img
           alt={afterLabel}
-          className={cn(
-            'block w-full object-contain',
-            fullscreen ? 'max-h-[82vh]' : 'max-h-[min(480px,58vh)]',
-          )}
+          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
           draggable={false}
           onDragStart={(event) => event.preventDefault()}
           onError={() => onImageError?.('after')}
+          onLoad={(event) => {
+            const { naturalWidth, naturalHeight } = event.currentTarget;
+            if (naturalWidth > 0 && naturalHeight > 0) {
+              setAspectRatio(naturalWidth / naturalHeight);
+            }
+          }}
           src={afterSrc}
         />
         <img
           alt={beforeLabel}
-          className={cn(
-            'pointer-events-none absolute inset-0 h-full w-full object-contain',
-          )}
+          className="pointer-events-none absolute inset-0 h-full w-full object-contain"
           draggable={false}
           onDragStart={(event) => event.preventDefault()}
           onError={() => onImageError?.('before')}

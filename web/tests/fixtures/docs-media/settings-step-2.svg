@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <rect width="960" height="560" fill="#0f172a"/>
+  <rect x="0" y="0" width="228" height="560" fill="#111827"/>
+  <line x1="228" y1="0" x2="228" y2="560" stroke="#1f2937" stroke-width="1"/>
+  <text x="36" y="54" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Settings</text>
+  <rect x="24" y="104" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="127" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">General</text><rect x="24" y="148" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="171" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">Providers</text><rect x="24" y="192" width="180" height="36" rx="8" fill="#1e293b"/><text x="42" y="215" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#f8fafc">Sources</text><rect x="24" y="236" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="259" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">About</text>
+  
+  <text x="272" y="64" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f8fafc">Connected sources</text>
+  <rect x="272" y="102" width="640" height="76" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="296" y="136" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#f8fafc">Google Drive</text>
+  <text x="296" y="158" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Browse documents, slides, and shared folders</text>
+  <rect x="794" y="122" width="96" height="36" rx="8" fill="#0ea5e9"/>
+  <text x="815" y="145" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#082f49">Connect</text>
+  <rect x="272" y="196" width="640" height="76" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="296" y="230" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#f8fafc">Globus</text>
+  <text x="296" y="252" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Transfer and browse research collections</text>
+  <rect x="794" y="216" width="96" height="36" rx="8" fill="#334155"/>
+  <text x="815" y="239" font-family="system-ui,sans-serif" font-size="13" font-weight="600" fill="#f8fafc">Connect</text>
+
+</svg>

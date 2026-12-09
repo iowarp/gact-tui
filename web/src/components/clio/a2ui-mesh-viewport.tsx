@@ -31,7 +31,7 @@ import { formatFieldValue } from './mesh-viewport-colormap';
 import { MeshLegend, type MeshLegendState } from './mesh-viewport-legend';
 import { composeSnapshot } from './mesh-viewport-snapshot';
 import { parsedMeshCache } from './mesh-viewport-cache';
-import { partOpacityByName, type MeshField } from './mesh-viewport-mesh';
+import { highlightPartsByName, partOpacityByName, type MeshField } from './mesh-viewport-mesh';
 import { parseMeshArtifact, type MeshFormat } from './mesh-viewport-formats';
 import { meshPartCenters, MeshViewportScene, type MeshUpAxis } from './mesh-viewport-scene';
 import {
@@ -76,6 +76,12 @@ export interface ClioMeshViewportProps {
   height?: number;
   /** Opacity (0 to 1) per named node, e.g. a see-through case over a board. */
   nodeOpacity?: Readonly<Record<string, number>>;
+  /** Named parts or nodes to emphasize in the accent colour while dimming the rest. */
+  highlight?: readonly string[];
+  /** Animate highlighted parts sliding into place from an exploded offset. */
+  assemble?: boolean;
+  /** Increment to replay the assembly animation. */
+  assembleReplayKey?: number;
 }
 
 const STAGE_LABEL: Record<string, string> = {
@@ -118,6 +124,9 @@ export function ClioMeshViewport({
   weight,
   height,
   nodeOpacity,
+  highlight,
+  assemble = false,
+  assembleReplayKey = 0,
 }: ClioMeshViewportProps) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
@@ -193,6 +202,10 @@ export function ClioMeshViewport({
     () => partOpacityByName(parsed?.parts, nodeOpacity),
     [parsed?.parts, nodeOpacity],
   );
+  const highlightParts = useMemo(
+    () => highlightPartsByName(parsed?.parts, highlight),
+    [parsed?.parts, highlight],
+  );
   const frameCount = parsed?.frames.length ?? 0;
   const frameIndex = Math.min(Math.max(0, Math.round(frame)), Math.max(0, frameCount - 1));
   const inputs = useMemo<ViewInputs>(
@@ -207,8 +220,9 @@ export function ClioMeshViewport({
         : undefined,
       frame: frameIndex,
       partOpacity: faded.opacity,
+      highlightParts,
     }),
-    [colorField, cutField, faded, frameIndex, showField, thresholdMax, thresholdMin],
+    [colorField, cutField, faded, frameIndex, highlightParts, showField, thresholdMax, thresholdMin],
   );
   const inputsRef = useRef<ViewInputs>({ frame: 0 });
   const memberRef = useRef<MeshSyncMember | undefined>(undefined);
@@ -302,6 +316,7 @@ export function ClioMeshViewport({
         threshold: current.threshold,
         frame: current.frame,
         partOpacity: current.partOpacity,
+        highlightParts: current.highlightParts,
       });
       setVisibleCells(current.threshold ? selection?.visibleCells : undefined);
       setLegend(
@@ -378,6 +393,10 @@ export function ClioMeshViewport({
   useEffect(() => {
     sceneRef.current?.highlightNodes(selectedNodes);
   }, [fullscreen, inputs, parsed, selectedNodes]);
+
+  useEffect(() => {
+    sceneRef.current?.playAssemble(highlightParts, assemble);
+  }, [assemble, assembleReplayKey, fullscreen, highlightParts, parsed]);
 
   // A camera written into the data model by the producer (or another view) moves this view.
   useEffect(() => {

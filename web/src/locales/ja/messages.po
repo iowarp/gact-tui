@@ -142,11 +142,6 @@ msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# プラグイン)} other {{brandName} (# プラグイン)}}"
 
-#. placeholder {0}: steps.length
-#: src/components/clio/a2ui-steps.tsx
-msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
-msgstr "{0, plural, one {{count}/#ステップ完了} other {{count}/#ステップ完了}}"
-
 #. placeholder {0}: progress.completed
 #: src/components/clio/task-progress-label.ts
 msgid "{0, plural, one {{doneText} iteration} other {{doneText} iterations}}"
@@ -4624,6 +4619,10 @@ msgstr "{total}、{failed}"
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
 msgstr "{totalRows, plural, one {フィルター適用後の現在の表示（#行）} other {フィルター適用後の現在の表示（#行）}}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
+msgstr "{totalSteps, plural, one {{completedCount}/# ステップ完了} other {{completedCount}/# ステップ完了}}"
+
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."
 msgstr "{trimmed}ファイルは何も変更されていません。"
@@ -6610,6 +6609,10 @@ msgstr "ALCF推論"
 msgid "Alerts"
 msgstr "アラート"
 
+#: src/widget-gallery-demos.ts
+msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
+msgstr "40 mm の垂直壁をベースプレートの後端にぴったり合わせます。"
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -6729,6 +6732,10 @@ msgstr "すべてのショートカット"
 #: src/routes/runs-page-copy.tsx
 msgid "All states"
 msgstr "すべての状態"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "All steps"
+msgstr "すべての手順"
 
 #: src/components/clio/plugin-tool-settings.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -7717,6 +7724,10 @@ msgstr "既存のセッションに、1回または繰り返しのスケジュ�
 msgid "Ask before edits or commands."
 msgstr "編集やコマンドの前に確認します。"
 
+#: src/widget-gallery-demos.ts
+msgid "Ask CLIO to use the connected source"
+msgstr "接続済みのソースを使うよう CLIO に依頼"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
 msgstr "毎回確認"
@@ -7820,6 +7831,10 @@ msgstr "呼び出しのたびに確認する"
 msgid "asks you to sign in when first used"
 msgstr "初回利用時にサインインを求めます"
 
+#: src/widget-gallery-demos.ts
+msgid "Assemble the L-bracket"
+msgstr "L字ブラケットを組み立てる"
+
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Assigned prompt"
 msgstr "割り当てられたプロンプト"
@@ -7906,6 +7921,10 @@ msgstr "ファイルを添付"
 #: src/components/clio/folder-attach-form.tsx
 msgid "Attach folder"
 msgstr "フォルダーを添付"
+
+#: src/widget-gallery-demos.ts
+msgid "Attach the vertical flange"
+msgstr "垂直フランジを取り付ける"
 
 #: src/components/clio/study-views.tsx
 msgid "Attached as a conversation view before study views were dashboards; shown as it is."
@@ -8220,6 +8239,7 @@ msgstr "AWSリージョン"
 msgid "Azure OpenAI API version."
 msgstr "Azure OpenAIのAPIバージョン。"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/command-menu.tsx
@@ -10715,9 +10735,17 @@ msgstr "表の行をクリックし、別の行をShift+クリックしてから
 msgid "Click an element to pick it."
 msgstr "要素をクリックして選択します。"
 
+#: src/widget-gallery-demos.ts
+msgid "Click Connect on the Google Drive row, or Shift-click to use your own browser."
+msgstr "Google Drive の行で「接続」をクリック、または Shift+クリックで既定のブラウザーを使います。"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Click on page"
 msgstr "ページ上をクリック"
+
+#: src/widget-gallery-demos.ts
+msgid "Click Sources"
+msgstr "ソースをクリック"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Click the second face. Esc cancels."
@@ -10770,6 +10798,18 @@ msgstr "クライアントをアップデートし、カタログを更新しま
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "クライアントをアップデートしました。新しいモデルは見つかりませんでした。新しいモデルには公式の{company}クライアントのアップデートが必要な場合があります。"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO"
+msgstr "CLIO"
+
+#: src/widget-gallery-demos.ts
+msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "CLIO が XY 平面上に整列した 60 × 40 × 6 mm のベースプレートを生成します。"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "CLIO step"
+msgstr "CLIO の手順"
 
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
@@ -11074,10 +11114,6 @@ msgstr "カラースケール {low} から {high} {unit}、{stops} 段階"
 msgid "Columns"
 msgstr "列"
 
-#: src/widget-gallery-demos.ts
-msgid "Combine and serve"
-msgstr "合わせて盛り付ける"
-
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "インストール済みの機能と保存済みの接続を組み合わせます。認証情報はそれぞれの接続に保持されます。"
@@ -11363,10 +11399,6 @@ msgstr "完了"
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Complete {providerLabel} sign-in"
 msgstr "{providerLabel}のサインインを完了"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "Complete {title}"
-msgstr "{title}を完了"
 
 #. placeholder {0}: page + 1
 #: src/lib/session-export/archive-timeline.tsx
@@ -11654,6 +11686,7 @@ msgstr "矛盾"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "接続"
 
@@ -11731,6 +11764,10 @@ msgstr "マシンに接続…"
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
 msgstr "選択したブランチ、タグ、またはコミットのリポジトリフォルダーを接続します。公開リポジトリはサインインなしで使用できます。プライベートリポジトリにはサインインしてください。"
+
+#: src/widget-gallery-demos.ts
+msgid "Connect a source in Settings"
+msgstr "設定でソースを接続"
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Connect an API or a model server on any host."
@@ -12588,14 +12625,6 @@ msgstr "変換の状態"
 #: src/components/clio/resource-availability.ts
 msgid "Converting"
 msgstr "変換中"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook pasta"
-msgstr "パスタをゆでる"
-
-#: src/widget-gallery-demos.ts
-msgid "Cook until al dente and reserve a splash of water."
-msgstr "アルデンテになるまでゆで、ゆで汁を少し取っておきます。"
 
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
@@ -13691,10 +13720,6 @@ msgstr "重大なリスク"
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
 msgstr "検索に連絡先を付けると、CrossrefとOpenAlexの応答が速くなります。"
 
-#: src/widget-gallery-demos.ts
-msgid "Crushed tomatoes"
-msgstr "クラッシュトマト"
-
 #: src/components/clio/a2ui-chart.tsx
 #: src/components/clio/a2ui-map-data-source.tsx
 msgid "CSV (current view)"
@@ -13739,6 +13764,7 @@ msgstr "キュレーターの会話"
 msgid "Curator model"
 msgstr "キュレーターモデル"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/global-search-results.tsx
 msgid "Current"
@@ -14981,6 +15007,7 @@ msgctxt "run state"
 msgid "done"
 msgstr "完了"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
@@ -14999,6 +15026,10 @@ msgstr "完了"
 #: src/lib/plan-status.ts
 msgid "Done"
 msgstr "完了"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Done by CLIO"
+msgstr "CLIO が完了"
 
 #: src/components/clio/run-list-row.tsx
 msgid "done in {time}"
@@ -15426,10 +15457,6 @@ msgstr "図を描画中…"
 #: src/hooks/use-flow-presentation.ts
 msgid "Drawn as a graph: some steps wait on only part of a parallel group, so the workflow can't be laid out as one track of sequences and parallel branches."
 msgstr "グラフとして描画: 一部のステップが並列グループの一部だけを待機しているため、このワークフローは順次処理と並列ブランチからなる1本のトラックとして配置できません。"
-
-#: src/widget-gallery-demos.ts
-msgid "Dried pasta"
-msgstr "乾燥パスタ"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Drop a plugin ZIP here, or click to choose"
@@ -16812,6 +16839,10 @@ msgstr "失敗：{error}"
 msgid "Fast model"
 msgstr "高速モデル"
 
+#: src/widget-gallery-demos.ts
+msgid "Fasten the four mounting bolts"
+msgstr "4 本の取り付けボルトを締める"
+
 #: src/components/clio/response-rating.tsx
 msgid "Feedback saved"
 msgstr "フィードバックを保存しました"
@@ -18140,10 +18171,6 @@ msgstr "欠落部分の復旧に失敗しました: {reason}"
 msgid "Gap recovery failed: authoritative snapshot unavailable"
 msgstr "欠落部分の復旧に失敗しました: 正式なスナップショットを利用できません"
 
-#: src/widget-gallery-demos.ts
-msgid "Garlic"
-msgstr "ニンニク"
-
 #: src/components/clio/ssh-jump-host-list.tsx
 msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gatewayまたはalice@gateway.example.edu:2222"
@@ -18400,6 +18427,10 @@ msgstr "Google Cloudのロケーション"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Google Cloud project"
 msgstr "Google Cloudプロジェクト"
+
+#: src/widget-gallery-demos.ts
+msgid "Google Drive"
+msgstr "Google Drive"
 
 #: src/components/clio/source-fields.tsx
 msgid "Google Drive folder link"
@@ -19003,6 +19034,10 @@ msgstr "ハリケーンの経路"
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
 msgstr "仮説"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "I did this"
+msgstr "完了しました"
 
 #: src/components/clio/settings-folders.tsx
 #: src/lib/a2ui/kernel-catalog-icon.tsx
@@ -23158,10 +23193,6 @@ msgstr "最小"
 msgid "Min P"
 msgstr "Min P"
 
-#: src/widget-gallery-demos.ts
-msgid "Mince garlic and bring salted water to a boil."
-msgstr "ニンニクをみじん切りにし、塩を入れた湯を沸かします。"
-
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
 msgid "Minimal"
@@ -24143,6 +24174,7 @@ msgstr "新しい順"
 msgid "Newest entry"
 msgstr "最新のエントリー"
 
+#: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/onboarding/tour-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -26468,10 +26500,6 @@ msgstr "OK"
 msgid "Older"
 msgstr "それ以前"
 
-#: src/widget-gallery-demos.ts
-msgid "Olive oil"
-msgstr "オリーブオイル"
-
 #: src/components/clio/onboarding/tour-practice-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
@@ -26546,6 +26574,10 @@ msgstr "オン、<0>{roots}</0> へのアクセスをブロックしました"
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Once"
 msgstr "1回"
+
+#: src/widget-gallery-demos.ts
+msgid "Once the row shows Connected, press Use to send Google Drive to the conversation."
+msgstr "「接続済み」と表示されたら「使用」を押して会話に Google Drive を送ります。"
 
 #: src/components/clio/attention-heat-view-controls.tsx
 msgid "One band per source line"
@@ -27246,6 +27278,10 @@ msgstr "実行の記録を開く: {title}"
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Open the sign-in page first"
 msgstr "先にサインインページを開いてください"
+
+#: src/widget-gallery-demos.ts
+msgid "Open the Sources tab"
+msgstr "ソースタブを開く"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Open the SPOTTER review conversation"
@@ -28393,6 +28429,10 @@ msgstr "固定、前回のリクエストに含む"
 msgid "Place a point"
 msgstr "点を置く"
 
+#: src/widget-gallery-demos.ts
+msgid "Place the base plate"
+msgstr "ベースプレートを配置"
+
 #: src/components/clio/run-record.tsx
 msgid "Placement"
 msgstr "配置"
@@ -28785,10 +28825,6 @@ msgstr "練習用の会話"
 msgid "Preferences"
 msgstr "好み"
 
-#: src/widget-gallery-demos.ts
-msgid "Prep"
-msgstr "下準備"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Prepare document tools"
 msgstr "ドキュメントツールを準備"
@@ -28924,6 +28960,10 @@ msgstr "Enterキーまたは送信ボタンを押してください。"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "ページ上でキーを押す"
+
+#: src/widget-gallery-demos.ts
+msgid "Press Use"
+msgstr "使用を押す"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -31712,6 +31752,10 @@ msgstr "再計画の提案"
 msgid "Replay"
 msgstr "再生"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Replay assembly"
+msgstr "組み立てを再生"
+
 #: src/components/clio/settings-general.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Replay tutorial"
@@ -34491,6 +34535,14 @@ msgstr "検索中..."
 msgid "Searching…"
 msgstr "検索中…"
 
+#: src/widget-gallery-demos.ts
+msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
+msgstr "M6 六角ボルトを底面と垂直面に収め、均等に締め付けます。"
+
+#: src/widget-gallery-demos.ts
+msgid "Seat the reinforcement gussets"
+msgstr "補強ガセットを取り付ける"
+
 #: src/components/reui/time-picker.tsx
 msgid "Second"
 msgstr "秒"
@@ -34714,6 +34766,10 @@ msgstr "選択するとワークスペースのタブで開きます。Shiftキ�
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
 msgstr "{title}の領域を選択"
+
+#: src/widget-gallery-demos.ts
+msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
+msgstr "設定サイドバーで「ソース」を選ぶと、利用可能なクラウドストレージが表示されます。"
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "Select text to mark it."
@@ -35177,10 +35233,6 @@ msgstr "サービスの結果"
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Services you can connect"
 msgstr "接続できるサービス"
-
-#: src/widget-gallery-demos.ts
-msgid "Servings"
-msgstr "人数分"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/run-presentation.ts
@@ -36387,14 +36439,6 @@ msgstr "サインイン中…"
 msgid "Signing out…"
 msgstr "サインアウト中…"
 
-#: src/widget-gallery-demos.ts
-msgid "Simmer sauce"
-msgstr "ソースを煮込む"
-
-#: src/widget-gallery-demos.ts
-msgid "Simple tomato pasta"
-msgstr "シンプルなトマトパスタ"
-
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Site"
@@ -36525,6 +36569,10 @@ msgstr "前回の実行中は次の実行をスキップします"
 #: src/lib/shortcuts/catalog.ts
 msgid "Slide a filter"
 msgstr "フィルターをスライド"
+
+#: src/widget-gallery-demos.ts
+msgid "Slide both triangular gusset ribs into the inner corner to stiffen the joint."
+msgstr "2 枚の三角リブを内側の角に差し込み、接合部を補強します。"
 
 #: src/lib/artifact-categories.ts
 msgid "Slides"
@@ -37055,6 +37103,10 @@ msgstr "フローを開始"
 msgid "Start goal"
 msgstr "目標を開始"
 
+#: src/widget-gallery-demos.ts
+msgid "Start Google Drive sign-in"
+msgstr "Google Drive のサインインを開始"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Start in this folder from now on"
 msgstr "今後はこのフォルダーで開始"
@@ -37095,10 +37147,6 @@ msgstr "エージェントを起動"
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start the Docker service, then check again."
 msgstr "Dockerサービスを開始してから、もう一度確認してください。"
-
-#: src/widget-gallery-demos.ts
-msgid "Start the sauce"
-msgstr "ソースを作り始める"
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
@@ -37419,6 +37467,10 @@ msgstr "ステップ{step}"
 msgid "Step {step} of {count}"
 msgstr "ステップ{step}/{count}"
 
+#: src/components/clio/a2ui-steps.tsx
+msgid "Step {stepNumber} of {totalSteps}"
+msgstr "ステップ {stepNumber} / {totalSteps}"
+
 #: src/components/clio/agent-subagent-facts.tsx
 msgid "Step limit"
 msgstr "ステップ上限"
@@ -37470,10 +37522,6 @@ msgstr "まだ待機中です。想定より時間がかかっています。{ag
 #: src/components/clio/flow-step-details.tsx
 msgid "Still working."
 msgstr "まだ処理中です。"
-
-#: src/widget-gallery-demos.ts
-msgid "Stir occasionally until slightly thickened."
-msgstr "少しとろみがつくまで、ときどき混ぜます。"
 
 #: src/components/clio/cad-model-view.tsx
 msgid "STL (binary)"
@@ -42258,10 +42306,6 @@ msgstr "トピック"
 msgid "Topics"
 msgstr "トピック"
 
-#: src/widget-gallery-demos.ts
-msgid "Toss pasta with sauce, adding reserved water as needed."
-msgstr "パスタをソースとあえ、必要に応じて取っておいたゆで汁を加えます。"
-
 #: src/components/clio/settings-usage.tsx
 msgid "Total"
 msgstr "合計"
@@ -43148,6 +43192,10 @@ msgstr "無題のビュー"
 #: src/components/clio/composer-references.tsx
 msgid "Up"
 msgstr "上へ"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "Up next"
+msgstr "次の手順"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Up one level"
@@ -44580,10 +44628,6 @@ msgstr "1 か月間の高温イベント"
 #: src/components/clio/settings-appearance.tsx
 msgid "Warm ink with verdigris accents."
 msgstr "緑青のアクセントを効かせた温かみのあるインク。"
-
-#: src/widget-gallery-demos.ts
-msgid "Warm oil, add garlic until fragrant, then stir in tomatoes."
-msgstr "オイルを温め、ニンニクを香りが立つまで炒めてから、トマトを加えて混ぜます。"
 
 #: src/components/clio/action-alert-card.tsx
 #: src/components/clio/agent-plugin-tree.tsx
