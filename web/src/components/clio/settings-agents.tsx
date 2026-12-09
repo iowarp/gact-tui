@@ -116,6 +116,7 @@ export function AgentSettings() {
     <AgentRow
       agent={agent}
       agents={all}
+      compact={Boolean(previewing)}
       key={agent.ref}
       onDelete={agent.kind === 'user' ? () => remove.mutateAsync(agent) : undefined}
       onPreview={() => preview(agent.ref)}
@@ -178,6 +179,7 @@ export function AgentSettings() {
       {heading}
       <ListDetailLayout
         className="min-h-[24rem]"
+        compactList
         detail={
           previewing ? (
             <AgentPreviewPane

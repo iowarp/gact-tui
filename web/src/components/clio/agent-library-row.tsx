@@ -75,6 +75,7 @@ export function AgentRow({
   onViewSource,
   metadata,
   selected = false,
+  compact = false,
   slot,
 }: {
   agent: AgentEntry;
@@ -85,6 +86,8 @@ export function AgentRow({
   onViewSource?: () => void;
   metadata?: ReactNode;
   selected?: boolean;
+  /** Names-only compact row when a detail pane is open beside the list. */
+  compact?: boolean;
   /** Right column (the Default tag). Pass `null` to keep the column empty but aligned. */
   slot?: ReactNode;
 }) {
@@ -109,6 +112,29 @@ export function AgentRow({
       setAsking(true);
     }
   };
+  if (compact) {
+    return (
+      <ItemRow
+        aria-current={selected || undefined}
+        className="target:bg-primary/10"
+        data-agent-ref={agent.ref}
+        icon={<BotIcon />}
+        id={agentSearchTarget(agent.ref)}
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onPreview();
+          }
+        }}
+        selected={selected}
+        size="line"
+        tabIndex={0}
+        title={<span title={name}>{name}</span>}
+      />
+    );
+  }
   return (
     <ItemRow
       aria-current={selected || undefined}
