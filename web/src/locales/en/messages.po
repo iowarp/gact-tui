@@ -4337,6 +4337,10 @@ msgstr "{title}: all"
 msgid "{title}: in progress"
 msgstr "{title}: in progress"
 
+#: src/components/clio/permission-response.tsx
+msgid "{title}: Technical details"
+msgstr "{title}: Technical details"
+
 #: src/components/clio/goal-notice.tsx
 msgid "{title}. Open Work"
 msgstr "{title}. Open Work"
@@ -5417,6 +5421,7 @@ msgstr "Accept"
 msgid "acceptance checklist"
 msgstr "acceptance checklist"
 
+#: src/components/clio/tool-operation-result.tsx
 #: src/lib/provider-availability.ts
 msgid "Accepted"
 msgstr "Accepted"
@@ -11007,6 +11012,10 @@ msgstr "Comments, revision history and editing are unavailable: its registered r
 msgid "Commit"
 msgstr "Commit"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Commit changes"
+msgstr "Commit changes"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Commit changes to git"
 msgstr "Commit changes to git"
@@ -15338,6 +15347,7 @@ msgstr "Edit feedback comment"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Edit file"
 msgstr "Edit file"
 
@@ -16536,6 +16546,10 @@ msgstr "Feedback saved"
 msgid "Feeds"
 msgstr "Feeds"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Fetch page"
+msgstr "Fetch page"
+
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
 msgstr "fewer"
@@ -16572,6 +16586,7 @@ msgstr "Figure from cell {cell}"
 #: src/components/clio/memory-import-dialog.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 #: src/lib/transcript-message-preview.ts
@@ -16932,6 +16947,7 @@ msgid "Find datasets in National Data Platform catalogs, then download a copy or
 msgstr "Find datasets in National Data Platform catalogs, then download a copy or link selected resources. NDP originals cannot be changed through this connection. Sign in for protected data."
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Find files"
 msgstr "Find files"
 
@@ -17233,6 +17249,7 @@ msgstr "Focused"
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/components/clio/source-fields.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
 msgid "Folder"
@@ -19858,9 +19875,35 @@ msgstr "Interrupted by a stop request"
 msgid "Interrupted by mail"
 msgstr "Interrupted by mail"
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; no result"
+msgstr "Interrupted by restart; no result"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; no result."
+msgstr "Interrupted by restart; no result."
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; output was captured"
+msgstr "Interrupted by restart; output was captured"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; output was captured."
+msgstr "Interrupted by restart; output was captured."
+
 #: src/components/clio/task-wait-presentation.ts
 msgid "Interrupted by session cancellation"
 msgstr "Interrupted by session cancellation"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; no result"
+msgstr "interrupted; no result"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; output captured"
+msgstr "interrupted; output captured"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Interval (seconds)"
@@ -20594,6 +20637,10 @@ msgstr "LaTeX source"
 msgid "LaTeX workspace"
 msgstr "LaTeX workspace"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Launch result"
+msgstr "Launch result"
+
 #: src/widget-gallery-demos.ts
 msgid "Layered map"
 msgstr "Layered map"
@@ -20754,6 +20801,10 @@ msgstr "line {line}"
 msgid "Line {line}"
 msgstr "Line {line}"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Line limit"
+msgstr "Line limit"
+
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -20877,6 +20928,10 @@ msgstr "Linux / macOS shell"
 msgctxt "verb: tool action"
 msgid "List"
 msgstr "List"
+
+#: src/components/clio/tool-presentation.ts
+msgid "List directory"
+msgstr "List directory"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "List files"
@@ -24097,10 +24152,6 @@ msgstr "No completed content is available."
 msgid "No completed work."
 msgstr "No completed work."
 
-#: src/components/clio/tool-presentation.ts
-msgid "No completion was recorded. Inspect the captured output before running this action again."
-msgstr "No completion was recorded. Inspect the captured output before running this action again."
-
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "No computer matches"
@@ -25091,10 +25142,6 @@ msgstr "No workspace resources"
 #: src/hooks/use-settings-workspace-name.ts
 msgid "No workspace yet"
 msgstr "No workspace yet"
-
-#: src/components/clio/workspace-navigation.tsx
-msgid "No workspaces yet"
-msgstr "No workspaces yet"
 
 #: src/components/clio/settings-folders.tsx
 msgid "No workspaces yet."
@@ -27247,7 +27294,9 @@ msgstr "output"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
+#: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/tool-terminal-result.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -27593,6 +27642,10 @@ msgstr "Paths are on {hostLabel}. New deployments inherit these locations."
 #: src/components/clio/host-storage-settings.tsx
 msgid "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 msgstr "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Pattern"
+msgstr "Pattern"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Patterns use the service's exact matching rules."
@@ -29131,6 +29184,7 @@ msgid "Quarter"
 msgstr "Quarter"
 
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Query"
 msgstr "Query"
 
@@ -29387,10 +29441,6 @@ msgstr "Rated good response"
 msgid "Rating removed"
 msgstr "Rating removed"
 
-#: src/components/clio/permission-response.tsx
-msgid "raw arguments, as the agent sent them"
-msgstr "raw arguments, as the agent sent them"
-
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
 msgstr "Raw input"
@@ -29549,6 +29599,7 @@ msgstr "Read document"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Read file"
 msgstr "Read file"
 
@@ -32449,14 +32500,21 @@ msgstr "Run analysis"
 msgid "Run and save response"
 msgstr "Run and save response"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run Bash"
+msgstr "Run Bash"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Run categories"
 msgstr "Run categories"
 
-#: src/components/clio/permission-operation-labels.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "Run command"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Command Prompt"
+msgstr "Run Command Prompt"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Run failed"
@@ -32466,6 +32524,10 @@ msgstr "Run failed"
 msgid "Run flow"
 msgstr "Run flow"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Run in background"
+msgstr "Run in background"
+
 #: src/components/clio/session-work.tsx
 msgid "Run limit: {max_fires}"
 msgstr "Run limit: {max_fires}"
@@ -32474,7 +32536,12 @@ msgstr "Run limit: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "Run limit: Unlimited"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run PowerShell"
+msgstr "Run PowerShell"
+
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Run Python"
 
@@ -32490,6 +32557,10 @@ msgstr "Run script on page"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run shell"
 msgstr "Run shell"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Shell"
+msgstr "Run Shell"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
@@ -33633,6 +33704,7 @@ msgstr "Search extensions"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/source-files-browser.tsx
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Search files"
 msgstr "Search files"
@@ -33834,6 +33906,7 @@ msgid "Search uses Hugging Face tags. Capability filters also check the evidence
 msgstr "Search uses Hugging Face tags. Capability filters also check the evidence in loaded results; unknown capabilities are not assumed. Counts refer to loaded results. Load more to continue searching."
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Search web"
 msgstr "Search web"
 
@@ -35986,6 +36059,10 @@ msgid "Some background work is no longer attached to this service and may contin
 msgstr "Some background work is no longer attached to this service and may continue after the service stops."
 
 #: src/components/clio/conversation-activity-lane.tsx
+msgid "Some calls need attention"
+msgstr "Some calls need attention"
+
+#: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls were denied"
 msgstr "Some calls were denied"
 
@@ -36469,6 +36546,10 @@ msgstr "Start in this folder from now on"
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start it and connect ({version})"
 msgstr "Start it and connect ({version})"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Start line"
+msgstr "Start line"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
@@ -37776,6 +37857,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
+#: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -41270,7 +41352,6 @@ msgid "To year for {label}"
 msgstr "To year for {label}"
 
 #: src/components/clio/conversation-day-groups.ts
-#: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/reui/date-selector.tsx
 msgid "Today"
 msgstr "Today"
@@ -42347,7 +42428,6 @@ msgstr "unknown"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/status.tsx
-#: src/components/clio/tool-compact-row.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 msgid "Unknown"
@@ -42722,6 +42802,10 @@ msgid "Updated {name}"
 msgstr "Updated {name}"
 
 #: src/components/clio/transcript-activity-summary.ts
+msgid "updated context"
+msgstr "updated context"
+
+#: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "updated memory"
 
@@ -42924,6 +43008,10 @@ msgstr "Uploads couldn't be listed"
 #: src/components/clio/settings-health-views.tsx
 msgid "Uptime"
 msgstr "Uptime"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "URL"
+msgstr "URL"
 
 #: src/components/clio/agent-answer-domain.ts
 msgid "URL consent request"
@@ -44124,6 +44212,11 @@ msgstr "What should change?"
 msgid "What should the agent notice here?"
 msgstr "What should the agent notice here?"
 
+#: src/components/clio/conversation-welcome.tsx
+#: src/components/clio/new-conversation-draft.tsx
+msgid "What should we investigate?"
+msgstr "What should we investigate?"
+
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow does"
 msgstr "What the {id} flow does"
@@ -44508,6 +44601,7 @@ msgstr "Working copy closed. Its saved revisions remain."
 
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Working folder"
 msgstr "Working folder"
 
@@ -44750,6 +44844,7 @@ msgstr "Write and delete tools"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Write file"
 msgstr "Write file"
 
@@ -44833,6 +44928,7 @@ msgstr "yes"
 #: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Yes"
 msgstr "Yes"

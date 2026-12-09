@@ -8,6 +8,8 @@ import { t } from '@lingui/core/macro';
 export interface NoticeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** What the notice is about, for the expand control's name. */
   subject: string;
+  /** Keep the full notice open by default (e.g. pending asks that need room to read). */
+  defaultExpanded?: boolean;
   children: (expanded: boolean) => ReactNode;
 }
 
@@ -16,9 +18,15 @@ export interface NoticeFrameProps extends Omit<HTMLAttributes<HTMLDivElement>, '
  * (the app-wide truncation hint); while anything is cut, a chevron under the
  * icon also opens the whole notice in place, and closes it again.
  */
-export function NoticeFrame({ subject, children, className, ...rest }: NoticeFrameProps) {
+export function NoticeFrame({
+  subject,
+  defaultExpanded = false,
+  children,
+  className,
+  ...rest
+}: NoticeFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const cut = useHasTruncatedText(ref, expanded);
   return (
     <div
@@ -28,7 +36,7 @@ export function NoticeFrame({ subject, children, className, ...rest }: NoticeFra
       {...rest}
     >
       {children(expanded)}
-      {expanded || cut ? (
+      {!defaultExpanded && (expanded || cut) ? (
         <IconButton
           aria-expanded={expanded}
           className="absolute top-[25px] left-[5px] size-5 text-faint hover:bg-menu-highlight"

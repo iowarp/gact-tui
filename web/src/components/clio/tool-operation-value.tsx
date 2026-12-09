@@ -12,7 +12,7 @@ import { CopyAction } from './tool-compact-row';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const AnsiRenderer = resolveAnsiComponent(Ansi);
-const STREAM_OUTPUT_KEYS = new Set(['stdout', 'stderr', 'output']);
+const STREAM_OUTPUT_KEYS = new Set(['stdout', 'stderr', 'output', 'content', 'file_content']);
 const EXIT_CODE_KEYS = new Set(['exit_code', 'exitCode', 'return_code', 'returncode']);
 const OUTPUT_FOLD_THRESHOLD = 10;
 const OUTPUT_HEAD_LINES = 5;
@@ -273,7 +273,7 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
               STREAM_OUTPUT_KEYS.has(key) && typeof item === 'string' && item.trim().length > 0,
           )
           .sort(([a], [b]) => {
-            const order = ['stdout', 'output', 'stderr'];
+            const order = ['stdout', 'output', 'content', 'file_content', 'stderr'];
             return order.indexOf(a) - order.indexOf(b);
           })
       : [];

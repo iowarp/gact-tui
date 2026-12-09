@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
-import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import { BotIcon, FileCode2Icon, InfoIcon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
 import { answerWord } from '@/lib/binary-answers';
 import { cn } from '@/lib/utils';
-import { AskBody, AskCard, AskDetails, AskError, AskSection, type AskFact } from './ask-card';
+import { AskBody, AskCard, AskError, AskSection, type AskFact } from './ask-card';
+import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
 import { FlowTrustDetails } from './flow-trust-details';
@@ -12,6 +15,7 @@ import type { ClioPendingInteractionsProps } from './pending-interactions';
 import { PermissionOperationDetails, PermissionPaths } from './permission-operation-details';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
+import { IconButton } from './primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList } from '@/lib/locale-format';
@@ -248,9 +252,28 @@ export function PermissionResponse({
       : []),
     ...(parts?.facts ?? []),
   ];
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const hasTechnicalDetails = Boolean(
+    toolName || toolCall?.input !== undefined || interaction.payload?.access?.paths.length,
+  );
   return (
+    <>
     <AskCard
       data-interaction-kind="permission"
+      headerActions={
+        hasTechnicalDetails ? (
+          <IconButton
+            {...askKeyAttributes(['d'])}
+            aria-expanded={detailsOpen}
+            className="text-muted-foreground hover:text-foreground"
+            data-slot="permission-info-button"
+            icon={<InfoIcon />}
+            label={t`Technical details`}
+            onClick={() => setDetailsOpen(true)}
+            size="sm"
+          />
+        ) : undefined
+      }
       icon={ShieldQuestionIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="permission"
@@ -301,13 +324,28 @@ export function PermissionResponse({
         />
       ) : null}
       <AskError error={responseError} />
-      {toolName || toolCall?.input !== undefined || interaction.payload?.access?.paths.length ? (
-        <AskDetails hint={t`raw arguments, as the agent sent them`}>
-          <div className="grid gap-2.5">
+      <ApprovalDecision
+        disabled={disabled}
+        label={t`Decision`}
+        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
+        scopes={approvals}
+        unavailable={(interaction.actions ?? [])
+          .filter((action) => !KNOWN_ACTIONS.has(action))
+          .map((action) => ({
+            label: action,
+            title: t`This client cannot offer "${action}" yet.`,
+          }))}
+      />
+    </AskCard>
+    {hasTechnicalDetails ? (
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="max-h-[82vh] max-w-2xl overflow-y-auto clio-scrollbar">
+          <DialogHeader>
+            <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
             {detailFacts.length ? (
               <div data-slot="ask-details-facts">
-                {/* The facts' own 110px label column, so details values share their x;
-                    labels stay as words when narrow (details rows carry no icons). */}
                 <KeyValueGrid
                   className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
                   items={detailFacts}
@@ -349,21 +387,10 @@ export function PermissionResponse({
               />
             )}
           </div>
-        </AskDetails>
-      ) : null}
-      <ApprovalDecision
-        disabled={disabled}
-        label={t`Decision`}
-        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
-        scopes={approvals}
-        unavailable={(interaction.actions ?? [])
-          .filter((action) => !KNOWN_ACTIONS.has(action))
-          .map((action) => ({
-            label: action,
-            title: t`This client cannot offer "${action}" yet.`,
-          }))}
-      />
-    </AskCard>
+        </DialogContent>
+      </Dialog>
+    ) : null}
+    </>
   );
 }
 

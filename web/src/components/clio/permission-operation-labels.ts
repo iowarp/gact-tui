@@ -1,14 +1,13 @@
 import type { PendingInteraction } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
-import { readsAsDescription } from './tool-presentation';
+import { localizedBuiltinToolTitle, readsAsDescription } from './tool-presentation';
 
 const OPERATIONS: Record<string, string> = {
   fs_read_file: t`Read file`,
   fs_write_file: t`Write file`,
   fs_edit_file: t`Edit file`,
   fs_git_commit: t`Commit changes to git`,
-  shell_bash: t`Run command`,
   'workspace.read': t`Read file`,
   'workspace.write': t`Write file`,
   'workspace.move': t`Move file`,
@@ -83,14 +82,33 @@ export function permissionTitle(
   toolName: string | undefined = interaction.payload?.tool_call?.tool_name ??
     interaction.source.tool_name,
 ): string {
-  const input = interaction.payload?.tool_call?.input;
+  const toolCall = interaction.payload?.tool_call as
+    | { tool_name?: string; title?: string; tool_title?: string; input?: unknown }
+    | undefined;
+  const declaredToolTitle =
+    (typeof toolCall?.title === 'string' && toolCall.title.trim()) ||
+    (typeof toolCall?.tool_title === 'string' && toolCall.tool_title.trim()) ||
+    undefined;
+  const input = toolCall?.input;
   const fields =
     input && typeof input === 'object'
       ? (input as Record<string, unknown>)
       : ({} as Record<string, unknown>);
   const named = legacyToolCallName(interaction.title);
-  if (named !== undefined)
+  if (named !== undefined) {
+    const builtin = localizedBuiltinToolTitle(named, declaredToolTitle);
+    if (builtin) return builtin;
+    if (declaredToolTitle && !readsAsDescription(declaredToolTitle)) return declaredToolTitle;
     return permissionOperationTitle(named, named === toolName ? fields : {}) ?? toolAction(named);
+  }
+  const title = interaction.title?.trim() ?? '';
+  const generic = /^permission required$/iu.test(title);
+  // Built-in tools (including shell_bash with its OS-declared title like "Run PowerShell")
+  // localize through the same table as the transcript.
+  const builtin = toolName
+    ? localizedBuiltinToolTitle(toolName, declaredToolTitle ?? (generic ? undefined : title))
+    : undefined;
+  if (builtin) return builtin;
   // The agent's curated title for an operation named here ("Write file") is the same
   // action in English only; the translated name reads in the person's language.
   const curated = toolName ? permissionOperationLabel(toolName, fields) : undefined;
@@ -98,9 +116,8 @@ export function permissionTitle(
   // A tool's description ("List, read, write, delete and stage files on a site") is not
   // what this call does, and the agent's stock "Permission required" says nothing: the
   // operation is named from the tool and its arguments instead.
-  const title = interaction.title?.trim() ?? '';
-  const generic = /^permission required$/iu.test(title);
   if (!toolName || (title && !generic && !readsAsDescription(title))) return interaction.title;
+  if (declaredToolTitle && !readsAsDescription(declaredToolTitle)) return declaredToolTitle;
   return (
     permissionOperationTitle(toolName, fields) ??
     operationFromArguments(toolName, fields) ??
@@ -108,15 +125,21 @@ export function permissionTitle(
   );
 }
 
+const VERB_LED_ACTION =
+  /^(?:run|read|write|edit|list|search|find|delete|remove|create|start|stop|cancel|open|fetch|download|upload|send|check|inspect|view|delegate|spawn|schedule|execute|commit|connect|stage|install|pause|resume|restart|wait|get|set|update|move|copy)\b/iu;
+
 /**
- * The action an unknown tool takes, in words rather than its id: relay_run reads
- * "Use relay run". A title is never a bare tool id.
+ * The action an unknown tool takes, in words rather than its id: `run_shell` reads
+ * "Run shell", while a noun-led tool like `relay` reads "Use relay". A title is never
+ * a bare tool id.
  */
 function toolAction(toolName: string): string {
   const words = toolName
     .replace(/^mcp__/u, '')
     .replace(/[_.:-]+|__/gu, ' ')
     .trim();
+  if (words && VERB_LED_ACTION.test(words))
+    return words.charAt(0).toLocaleUpperCase() + words.slice(1);
   return t`Use ${ph({ tool: words || toolName })}`;
 }
 

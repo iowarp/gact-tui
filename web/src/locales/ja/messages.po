@@ -4338,6 +4338,10 @@ msgstr "{title}: すべて"
 msgid "{title}: in progress"
 msgstr "{title}: 進行中"
 
+#: src/components/clio/permission-response.tsx
+msgid "{title}: Technical details"
+msgstr "{title}: 技術詳細"
+
 #: src/components/clio/goal-notice.tsx
 msgid "{title}. Open Work"
 msgstr "{title}。作業を開く"
@@ -5418,6 +5422,7 @@ msgstr "承認"
 msgid "acceptance checklist"
 msgstr "受け入れ条件のチェックリスト"
 
+#: src/components/clio/tool-operation-result.tsx
 #: src/lib/provider-availability.ts
 msgid "Accepted"
 msgstr "承認済み"
@@ -11008,6 +11013,10 @@ msgstr "コメント、リビジョン履歴、編集は利用できません: �
 msgid "Commit"
 msgstr "コミット"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Commit changes"
+msgstr "変更をコミット"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Commit changes to git"
 msgstr "変更を git にコミット"
@@ -15339,6 +15348,7 @@ msgstr "フィードバックコメントを編集"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Edit file"
 msgstr "ファイルを編集"
 
@@ -16537,6 +16547,10 @@ msgstr "フィードバックを保存しました"
 msgid "Feeds"
 msgstr "渡す"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Fetch page"
+msgstr "ページを取得"
+
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
 msgstr "減らす"
@@ -16573,6 +16587,7 @@ msgstr "セル{cell}の図"
 #: src/components/clio/memory-import-dialog.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 #: src/lib/transcript-message-preview.ts
@@ -16933,6 +16948,7 @@ msgid "Find datasets in National Data Platform catalogs, then download a copy or
 msgstr "National Data Platformのカタログでデータセットを探し、コピーをダウンロードするか、選択したリソースをリンクします。この接続ではNDPの元データは変更できません。保護されたデータにはサインインしてください。"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Find files"
 msgstr "ファイルを検索"
 
@@ -17234,6 +17250,7 @@ msgstr "集中"
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/components/clio/source-fields.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
 msgid "Folder"
@@ -19859,9 +19876,35 @@ msgstr "停止リクエストにより中断"
 msgid "Interrupted by mail"
 msgstr "メールにより中断"
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; no result"
+msgstr "再起動により中断されました（結果なし）"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; no result."
+msgstr "再起動により中断されました（結果なし）。"
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; output was captured"
+msgstr "再起動により中断されました（出力は記録済み）"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; output was captured."
+msgstr "再起動により中断されました（出力は記録済み）。"
+
 #: src/components/clio/task-wait-presentation.ts
 msgid "Interrupted by session cancellation"
 msgstr "セッションのキャンセルにより中断"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; no result"
+msgstr "中断（結果なし）"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; output captured"
+msgstr "中断（出力あり）"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Interval (seconds)"
@@ -20595,6 +20638,10 @@ msgstr "LaTeXソース"
 msgid "LaTeX workspace"
 msgstr "LaTeXワークスペース"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Launch result"
+msgstr "起動結果"
+
 #: src/widget-gallery-demos.ts
 msgid "Layered map"
 msgstr "レイヤーマップ"
@@ -20755,6 +20802,10 @@ msgstr "{line}行目"
 msgid "Line {line}"
 msgstr "{line}行目"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Line limit"
+msgstr "行数上限"
+
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -20878,6 +20929,10 @@ msgstr "Linux / macOSシェル"
 msgctxt "verb: tool action"
 msgid "List"
 msgstr "一覧表示"
+
+#: src/components/clio/tool-presentation.ts
+msgid "List directory"
+msgstr "フォルダ一覧"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "List files"
@@ -24098,10 +24153,6 @@ msgstr "完了した内容はありません。"
 msgid "No completed work."
 msgstr "完了した作業はありません。"
 
-#: src/components/clio/tool-presentation.ts
-msgid "No completion was recorded. Inspect the captured output before running this action again."
-msgstr "完了が記録されていません。このアクションを再実行する前に、キャプチャされた出力を確認してください。"
-
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "一致するコンピューターはありません"
@@ -25091,10 +25142,6 @@ msgstr "ワークスペースのリソースはありません"
 
 #: src/hooks/use-settings-workspace-name.ts
 msgid "No workspace yet"
-msgstr "ワークスペースはまだありません"
-
-#: src/components/clio/workspace-navigation.tsx
-msgid "No workspaces yet"
 msgstr "ワークスペースはまだありません"
 
 #: src/components/clio/settings-folders.tsx
@@ -27248,7 +27295,9 @@ msgstr "出力"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
+#: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/tool-terminal-result.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -27594,6 +27643,10 @@ msgstr "パスは{hostLabel}上にあります。新しいデプロイはこれ�
 #: src/components/clio/host-storage-settings.tsx
 msgid "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 msgstr "パスは選択したホスト上にあります。新しいデプロイはこれらの場所を引き継ぎ、既存のデプロイは記録されたパスを維持します。DockerとPodmanのイメージストレージは、コンテナーエンジンで個別に設定します。"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Pattern"
+msgstr "パターン"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Patterns use the service's exact matching rules."
@@ -29132,6 +29185,7 @@ msgid "Quarter"
 msgstr "四半期"
 
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Query"
 msgstr "クエリ"
 
@@ -29388,10 +29442,6 @@ msgstr "良い応答として評価済み"
 msgid "Rating removed"
 msgstr "評価を削除しました"
 
-#: src/components/clio/permission-response.tsx
-msgid "raw arguments, as the agent sent them"
-msgstr "エージェントが送信したままの生の引数"
-
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
 msgstr "未加工の入力"
@@ -29550,6 +29600,7 @@ msgstr "ドキュメントを読む"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Read file"
 msgstr "ファイルを読み取る"
 
@@ -32450,14 +32501,21 @@ msgstr "分析を実行"
 msgid "Run and save response"
 msgstr "実行して応答を保存"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run Bash"
+msgstr "Bash を実行"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Run categories"
 msgstr "実行のカテゴリ"
 
-#: src/components/clio/permission-operation-labels.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "コマンドを実行"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Command Prompt"
+msgstr "コマンドプロンプトを実行"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Run failed"
@@ -32467,6 +32525,10 @@ msgstr "実行に失敗しました"
 msgid "Run flow"
 msgstr "フローを実行"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Run in background"
+msgstr "バックグラウンドで実行"
+
 #: src/components/clio/session-work.tsx
 msgid "Run limit: {max_fires}"
 msgstr "実行回数の上限: {max_fires}"
@@ -32475,7 +32537,12 @@ msgstr "実行回数の上限: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "実行回数の上限: 無制限"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run PowerShell"
+msgstr "PowerShell を実行"
+
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Python を実行"
 
@@ -32490,6 +32557,10 @@ msgstr "ページ上でスクリプトを実行"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run shell"
+msgstr "シェルを実行"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Shell"
 msgstr "シェルを実行"
 
 #: src/components/clio/new-conversation-chips.tsx
@@ -33634,6 +33705,7 @@ msgstr "拡張機能を検索"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/source-files-browser.tsx
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Search files"
 msgstr "ファイルを検索"
@@ -33835,6 +33907,7 @@ msgid "Search uses Hugging Face tags. Capability filters also check the evidence
 msgstr "検索にはHugging Faceのタグを使用します。機能フィルターは読み込まれた結果のエビデンスも確認します。不明な機能は想定されません。件数は読み込まれた結果に基づきます。検索を続けるにはさらに読み込んでください。"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Search web"
 msgstr "ウェブを検索"
 
@@ -35987,6 +36060,10 @@ msgid "Some background work is no longer attached to this service and may contin
 msgstr "一部のバックグラウンド処理はこのサービスに接続されておらず、サービス停止後も続行する可能性があります。"
 
 #: src/components/clio/conversation-activity-lane.tsx
+msgid "Some calls need attention"
+msgstr "一部の呼び出しに確認が必要です"
+
+#: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls were denied"
 msgstr "一部の呼び出しが拒否されました"
 
@@ -36470,6 +36547,10 @@ msgstr "今後はこのフォルダーで開始"
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start it and connect ({version})"
 msgstr "起動して接続（{version}）"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Start line"
+msgstr "開始行"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
@@ -37777,6 +37858,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
+#: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -41271,7 +41353,6 @@ msgid "To year for {label}"
 msgstr "{label}の終了年"
 
 #: src/components/clio/conversation-day-groups.ts
-#: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/reui/date-selector.tsx
 msgid "Today"
 msgstr "今日"
@@ -42348,7 +42429,6 @@ msgstr "不明"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/status.tsx
-#: src/components/clio/tool-compact-row.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 msgid "Unknown"
@@ -42723,6 +42803,10 @@ msgid "Updated {name}"
 msgstr "{name}をアップデートしました"
 
 #: src/components/clio/transcript-activity-summary.ts
+msgid "updated context"
+msgstr "コンテキストを更新"
+
+#: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "メモリーを更新しました"
 
@@ -42925,6 +43009,10 @@ msgstr "アップロードを一覧表示できませんでした"
 #: src/components/clio/settings-health-views.tsx
 msgid "Uptime"
 msgstr "稼働時間"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "URL"
+msgstr "URL"
 
 #: src/components/clio/agent-answer-domain.ts
 msgid "URL consent request"
@@ -44125,6 +44213,11 @@ msgstr "何を変更しますか？"
 msgid "What should the agent notice here?"
 msgstr "ここでエージェントに何に気付いてほしいですか？"
 
+#: src/components/clio/conversation-welcome.tsx
+#: src/components/clio/new-conversation-draft.tsx
+msgid "What should we investigate?"
+msgstr "何を調査しましょうか？"
+
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow does"
 msgstr "{id}フローが行うこと"
@@ -44509,6 +44602,7 @@ msgstr "作業コピーを閉じました。保存されたリビジョンは残
 
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Working folder"
 msgstr "作業フォルダー"
 
@@ -44751,6 +44845,7 @@ msgstr "書き込み・削除ツール"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Write file"
 msgstr "ファイルを書き込む"
 
@@ -44834,6 +44929,7 @@ msgstr "はい"
 #: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Yes"
 msgstr "はい"
