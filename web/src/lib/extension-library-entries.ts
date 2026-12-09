@@ -150,7 +150,7 @@ export function pluginContents(plugin: PluginEntry): string {
       [plugin.skills.length, (n: number) => plural(n, { one: '# skill', other: '# skills' })],
       [
         plugin.mcp_servers.length,
-        (n: number) => plural(n, { one: '# server', other: '# servers' }),
+        (n: number) => plural(n, { one: '# MCP server', other: '# MCP servers' }),
       ],
       [plugin.tools.length, (n: number) => plural(n, { one: '# tool', other: '# tools' })],
       [plugin.commands.length, (n: number) => plural(n, { one: '# command', other: '# commands' })],
@@ -181,12 +181,17 @@ function problems(diagnostics: readonly { severity: string }[]): number {
 }
 
 export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
-  if (plugin.pending_trust) return { tone: 'warning', label: t`Update waits for trust` };
-  if (!plugin.trusted) return { tone: 'warning', label: t`Not trusted` };
+  if (!plugin.trusted) return { tone: 'warning', label: t`Not enabled` };
   const errors = problems(plugin.diagnostics);
   if (errors)
     return { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) };
-  return { tone: 'success', label: t`Trusted` };
+  if (plugin.pending_trust) return { tone: 'warning', label: t`Enabled` };
+  return { tone: 'success', label: t`Enabled` };
+}
+
+export function pluginTrustLabel(plugin: Pick<PluginEntry, 'trusted' | 'pending_trust'>): string {
+  if (plugin.pending_trust) return t`Update waits for trust`;
+  return plugin.trusted ? t`Trusted` : t`Not trusted`;
 }
 
 export function pluginDisplayName(plugin: Pick<PluginEntry, 'id' | 'title' | 'connector'>): string {
@@ -207,6 +212,7 @@ export function pluginRow(
     meta: [
       { text: plugin.kind === 'pack' ? t`Pack` : t`Plugin` },
       { text: pluginContents(plugin) },
+      { text: pluginTrustLabel(plugin) },
       ...(showSource ? [{ text: sourceName(plugin.marketplace) }] : []),
     ],
     status: pluginStatus(plugin),

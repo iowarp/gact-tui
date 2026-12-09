@@ -81,7 +81,9 @@ export function callersChoice(tool: ToolSetting): CallersChoice {
 
 /** The tool's flags, in words. */
 export function flagText(tool: ToolSetting): string {
-  if (!tool.flags_known) return t`Loads on first use`;
+  if (!tool.flags_known) {
+    return tool.server ? t`Not declared by the server` : t`Not reported yet`;
+  }
   if (tool.read_only) return t`Read-only`;
   return tool.destructive ? t`Destructive` : t`Writes or acts`;
 }

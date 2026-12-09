@@ -19,12 +19,19 @@ import { ph, plural, t } from '@lingui/core/macro';
  * requirement of another plugin, the person's own addition, or (from an older
  * service) a connector the person enabled.
  */
-export function provenanceLabel(provenance: PluginProvenance): string {
+export function provenanceLabel(
+  provenance: PluginProvenance,
+  resolveAgentName?: (id: string) => string,
+): string {
   switch (provenance.source) {
     case 'core':
       return t`Built in`;
-    case 'agent':
-      return provenance.via ? t`From ${ph({ via: provenance.via })}` : t`From the agent`;
+    case 'agent': {
+      const via = provenance.via
+        ? (resolveAgentName?.(provenance.via) ?? provenance.via)
+        : '';
+      return via ? t`From ${ph({ via })}` : t`From the agent`;
+    }
     case 'pack':
       return provenance.via ? t`In pack ${ph({ via: provenance.via })}` : t`In a pack`;
     case 'required':
@@ -54,8 +61,9 @@ export function resolvedPluginName(
  */
 export function resolvedPluginOrigin(
   plugin: Pick<ResolvedPlugin, 'id' | 'provenance' | 'connector'>,
+  resolveAgentName?: (id: string) => string,
 ) {
-  const label = provenanceLabel(plugin.provenance);
+  const label = provenanceLabel(plugin.provenance, resolveAgentName);
   if (!plugin.connector || !plugin.id.startsWith(CONNECTOR_CARRIER_PREFIX)) return label;
   return plugin.provenance.source === 'user'
     ? t`Connector you added`

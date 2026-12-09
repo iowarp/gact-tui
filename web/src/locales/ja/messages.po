@@ -941,10 +941,13 @@ msgstr "{0, plural, other {後で: {agent} はこれらなしで動作し、後�
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 msgstr "{0, plural, other {{named}と一緒にさらに#件のプラグインが外れます:}}"
 
-#. placeholder {0}: allOptionalPlugins.length
 #. placeholder {0}: countsByOrigin.marketplace
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {Optional (# plugin with tools)} other {Optional (# plugins with tools)}}"
+msgstr "{0, plural, one {オプション（ツール付きプラグイン #件）} other {オプション（ツール付きプラグイン #件）}}"
+
+#. placeholder {0}: allOptionalPlugins.length
+#: src/components/clio/extension-library.tsx
 msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
 msgstr "{0, plural, one {オプション（# プラグイン）} other {オプション（# プラグイン）}}"
 
@@ -3027,6 +3030,7 @@ msgstr "{n, plural, one {#個のフロー} other {#個のフロー}}"
 msgid "{n, plural, one {# hook} other {# hooks}}"
 msgstr "{n, plural, one {#個のフック} other {#個のフック}}"
 
+#: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{n, plural, other {MCPサーバー#個}}"
@@ -3051,10 +3055,6 @@ msgstr "{n, plural, one {#個のプロンプトフラグメント} other {#個�
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# question} other {# questions}}"
 msgstr "{n, plural, one {#件の質問} other {#件の質問}}"
-
-#: src/lib/extension-library-entries.ts
-msgid "{n, plural, one {# server} other {# servers}}"
-msgstr "{n, plural, one {#台のサーバー} other {#台のサーバー}}"
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
@@ -3906,10 +3906,6 @@ msgstr "{title}の{server}サーバー"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
 msgstr "{server} のビュー（{tool} が開いた）"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{servers, plural, one {# server} other {# servers}}"
-msgstr "{servers, plural, one {# サーバー} other {# サーバー}}"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{service} {method} variant"
@@ -15574,6 +15570,7 @@ msgstr "すべて有効にする"
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/settings-health-views.tsx
+#: src/lib/extension-library-entries.ts
 msgid "Enabled"
 msgstr "有効"
 
@@ -17132,14 +17129,6 @@ msgstr "収まります: {free}。"
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
 msgstr "保存する前に検証エラーを修正してください。"
-
-#: src/components/clio/settings-tool-detail.tsx
-msgid "Flags"
-msgstr "フラグ"
-
-#: src/components/clio/settings-tools-options.ts
-msgid "Flags not loaded yet"
-msgstr "フラグはまだ読み込まれていません"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Fleet"
@@ -21788,7 +21777,6 @@ msgstr "読み込み中..."
 msgid "Loading…"
 msgstr "読み込み中…"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Loads on first use"
 msgstr "初回使用時に読み込み"
@@ -25299,9 +25287,15 @@ msgstr "未接続"
 msgid "Not connected to {agent}"
 msgstr "{agent}に未接続"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/settings-tools-options.ts
+msgid "Not declared by the server"
+msgstr "サーバーから宣言されていません"
+
 #: src/components/clio/connector-offer-response.tsx
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
+#: src/lib/extension-library-entries.ts
 msgid "Not enabled"
 msgstr "無効"
 
@@ -25454,6 +25448,13 @@ msgstr "未報告"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Not reported"
 msgstr "報告なし"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-options.ts
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Not reported yet"
+msgstr "まだ報告されていません"
 
 #: src/components/clio/resource-availability.ts
 #: src/lib/provider-availability.ts
@@ -37783,6 +37784,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
+#: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
@@ -42345,8 +42347,6 @@ msgstr "不明"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/lib/mcp-service-presentation.ts

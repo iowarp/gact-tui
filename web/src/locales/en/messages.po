@@ -940,10 +940,13 @@ msgstr "{0, plural, one {Not now: {agent} works without it and can offer it late
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 msgstr "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 
-#. placeholder {0}: allOptionalPlugins.length
 #. placeholder {0}: countsByOrigin.marketplace
-#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {Optional (# plugin with tools)} other {Optional (# plugins with tools)}}"
+msgstr "{0, plural, one {Optional (# plugin with tools)} other {Optional (# plugins with tools)}}"
+
+#. placeholder {0}: allOptionalPlugins.length
+#: src/components/clio/extension-library.tsx
 msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
 msgstr "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
 
@@ -3026,6 +3029,7 @@ msgstr "{n, plural, one {# flow} other {# flows}}"
 msgid "{n, plural, one {# hook} other {# hooks}}"
 msgstr "{n, plural, one {# hook} other {# hooks}}"
 
+#: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{n, plural, one {# MCP server} other {# MCP servers}}"
@@ -3050,10 +3054,6 @@ msgstr "{n, plural, one {# prompt fragment} other {# prompt fragments}}"
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# question} other {# questions}}"
 msgstr "{n, plural, one {# question} other {# questions}}"
-
-#: src/lib/extension-library-entries.ts
-msgid "{n, plural, one {# server} other {# servers}}"
-msgstr "{n, plural, one {# server} other {# servers}}"
 
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
@@ -3905,10 +3905,6 @@ msgstr "{server} server, from {title}"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
 msgstr "{server} view, opened by {tool}"
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{servers, plural, one {# server} other {# servers}}"
-msgstr "{servers, plural, one {# server} other {# servers}}"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{service} {method} variant"
@@ -15573,6 +15569,7 @@ msgstr "Enable all"
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/discover-catalog.tsx
 #: src/components/clio/settings-health-views.tsx
+#: src/lib/extension-library-entries.ts
 msgid "Enabled"
 msgstr "Enabled"
 
@@ -17131,14 +17128,6 @@ msgstr "Fits: {free}."
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
 msgstr "Fix the validation errors before saving."
-
-#: src/components/clio/settings-tool-detail.tsx
-msgid "Flags"
-msgstr "Flags"
-
-#: src/components/clio/settings-tools-options.ts
-msgid "Flags not loaded yet"
-msgstr "Flags not loaded yet"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Fleet"
@@ -21787,7 +21776,6 @@ msgstr "Loading..."
 msgid "Loading…"
 msgstr "Loading…"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "Loads on first use"
 msgstr "Loads on first use"
@@ -25298,9 +25286,15 @@ msgstr "Not connected"
 msgid "Not connected to {agent}"
 msgstr "Not connected to {agent}"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/settings-tools-options.ts
+msgid "Not declared by the server"
+msgstr "Not declared by the server"
+
 #: src/components/clio/connector-offer-response.tsx
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
+#: src/lib/extension-library-entries.ts
 msgid "Not enabled"
 msgstr "Not enabled"
 
@@ -25453,6 +25447,13 @@ msgstr "not reported"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Not reported"
 msgstr "Not reported"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+#: src/components/clio/settings-tool-detail.tsx
+#: src/components/clio/settings-tools-options.ts
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Not reported yet"
+msgstr "Not reported yet"
 
 #: src/components/clio/resource-availability.ts
 #: src/lib/provider-availability.ts
@@ -37782,6 +37783,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
+#: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
@@ -42344,8 +42346,6 @@ msgstr "unknown"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
-#: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-tool-row.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/lib/mcp-service-presentation.ts

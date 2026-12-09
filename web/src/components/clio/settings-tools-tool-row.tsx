@@ -141,7 +141,7 @@ export const ToolRow = memo(function ToolRow({
   const permissionControlTitle = permission.isDefault
     ? t`Default in ${ph({ mode: modeLabel(mode) })}: ${ph({ permission: permissionLabel })}. Choose a value to override it.`
     : valueTitle(permissionLabel, false);
-  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Unknown`;
+  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Not reported yet`;
   const permissionIcon = PERMISSION_ICON[permission.value];
   const callersIcon = callers.value ? CALLERS_ICON[callers.value] : ArrowLeftRightIcon;
   const displayName = toolDisplayName(tool);

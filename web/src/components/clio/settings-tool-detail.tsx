@@ -14,7 +14,6 @@ import {
   defaultPermission,
   effectiveCallers,
   effectivePermission,
-  flagText,
   modeLabel,
   ruleText,
   savedRules,
@@ -118,7 +117,7 @@ export function ToolDetailBody({
   const kind = toolKind(tool);
   const rules = savedRules(tool);
   const permissionLabel = PERMISSION_TEXT[permission.value].label;
-  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Unknown`;
+  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Not reported yet`;
   const customized = Boolean(tool.permission || tool.configured_callers);
   return (
     <div className="grid min-w-0" data-slot="tool-detail">
@@ -244,9 +243,6 @@ export function ToolDetailBody({
           <kind.icon aria-hidden="true" className="size-3.5 shrink-0" />
           <span className="truncate">{kind.label}</span>
         </span>
-      </SettingsRow>
-      <SettingsRow fullWidth inlineControl title={t`Flags`}>
-        <span className="truncate text-muted-foreground">{flagText(tool)}</span>
       </SettingsRow>
       {origin || tool.server ? (
         <SettingsRow fullWidth inlineControl title={t`Source`}>

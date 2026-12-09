@@ -1,6 +1,6 @@
 import type { ToolCallers, ToolPermission } from '@clio/core/v3';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -98,6 +98,7 @@ export const GroupRow = memo(function GroupRow({
   const chooseCallers = (value: ToolCallers | 'default') =>
     editor.save({ tools: names, callers: value === 'default' ? null : value });
   const summary = hasTools && !section.notice;
+  const [showTechnical, setShowTechnical] = useState(false);
   return (
     <div
       // Padding, not margin, above the group: a windowed table measures each row's box.
@@ -212,16 +213,36 @@ export const GroupRow = memo(function GroupRow({
             </span>
           ) : null}
         </span>
-        {section.notice?.retry ? (
-          <Button
-            className="shrink-0 rounded-[7px] border-input text-foreground"
-            onClick={section.notice.retry}
-            size="xs"
-            variant="outline"
-          >
-            <RetryIcon aria-hidden="true" className="size-3.5" />
-            {t`Retry`}
-          </Button>
+        {section.notice?.technical || section.notice?.retry ? (
+          <span className="flex shrink-0 items-center gap-1.5">
+            {section.notice?.technical ? (
+              <Button
+                aria-expanded={showTechnical}
+                className="shrink-0 text-muted-foreground"
+                onClick={() => setShowTechnical((current) => !current)}
+                size="xs"
+                variant="ghost"
+              >
+                {t`Technical details`}
+              </Button>
+            ) : null}
+            {section.notice?.retry ? (
+              <Button
+                className="shrink-0 rounded-[7px] border-input text-foreground"
+                onClick={section.notice.retry}
+                size="xs"
+                variant="outline"
+              >
+                <RetryIcon aria-hidden="true" className="size-3.5" />
+                {t`Retry`}
+              </Button>
+            ) : null}
+          </span>
+        ) : null}
+        {showTechnical && section.notice?.technical ? (
+          <p className="w-full break-words font-mono text-[11px] text-muted-foreground">
+            {section.notice.technical}
+          </p>
         ) : null}
       </span>
       {section.notice ? null : hasTools ? (
