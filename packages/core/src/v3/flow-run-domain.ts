@@ -71,8 +71,11 @@ export const flowCallSchema = z.object({
   invocation: z.string(),
   kind: z.string().default(''),
   target: z.string().default(''),
+  label: z.string().optional(),
+  title: z.string().optional(),
   handle: z.string().default(''),
   status: z.string().default(''),
+  outcome: z.string().optional(),
   /** Calls started together (one gather) share the first one's invocation; empty alone. */
   together: z.string().default(''),
   /** That gather's own bound on how many of its calls run at once; 0 for none. */
@@ -82,6 +85,30 @@ export const flowCallSchema = z.object({
 });
 
 export type FlowCall = z.infer<typeof flowCallSchema>;
+
+export const flowStepUsageSchema = z
+  .object({
+    model: z.string().default(''),
+    tokens_input: z.number().int().nonnegative().default(0),
+    tokens_output: z.number().int().nonnegative().default(0),
+    tokens_cached: z.number().int().nonnegative().default(0),
+    total_tokens: z.number().int().nonnegative().default(0),
+  })
+  .passthrough();
+
+export type FlowStepUsage = z.infer<typeof flowStepUsageSchema>;
+
+export const flowRecordedStepSchema = z
+  .object({
+    invocation: z.string(),
+    name: z.string().default(''),
+    started_at: z.string().optional(),
+    completed_at: z.string().optional(),
+    usage: flowStepUsageSchema.optional(),
+  })
+  .passthrough();
+
+export type FlowRecordedStep = z.infer<typeof flowRecordedStepSchema>;
 
 /** A typed outcome: why a run ended without a result (for example `flow_stall`). */
 export const flowOutcomeSchema = z
@@ -127,6 +154,7 @@ export const flowRunSchema = z.object({
     })
     .nullable(),
   calls: z.array(flowCallSchema).default([]),
+  steps: z.array(flowRecordedStepSchema).optional(),
   /** Canonical task timestamps supplied with the flow; no per-node detail fetch required. */
   timings: z
     .record(
@@ -211,6 +239,7 @@ export const flowRunSchema = z.object({
           }),
         )
         .default({}),
+      steps: z.record(z.string(), flowStepUsageSchema).optional(),
     })
     .optional(),
 });

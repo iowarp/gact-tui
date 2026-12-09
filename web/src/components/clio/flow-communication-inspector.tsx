@@ -12,6 +12,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
+import { formatTokens } from '@/lib/fleet-usage';
 import { formatDuration } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -153,7 +154,11 @@ export function FlowCommunicationInspector({
       undefined;
     const started = formatClock(selectedNode.startedAt ?? taskDetail.data?.created_at);
     const settledAt = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
-    const usageText = formatMemberTokensAndCost(memberMetrics);
+    const usageText =
+      formatMemberTokensAndCost(memberMetrics) ??
+      (selectedNode.stepUsage && selectedNode.stepUsage.totalTokens > 0
+        ? t`${ph({ tokens: formatTokens(selectedNode.stepUsage.totalTokens) })} tokens`
+        : undefined);
     const toolSummary = formatToolCountSummary(memberMetrics);
     const outcome =
       outcomes?.get(selectedNode.id) ??

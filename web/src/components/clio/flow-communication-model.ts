@@ -19,6 +19,14 @@ import { t } from '@lingui/core/macro';
 
 export type FlowCommNodeRole = 'orchestrator' | 'agent' | 'flow' | 'closing';
 
+export interface FlowCommNodeStepUsage {
+  totalTokens: number;
+  tokensInput?: number;
+  tokensOutput?: number;
+  tokensCached?: number;
+  model?: string;
+}
+
 export interface FlowCommNode {
   id: string;
   role: FlowCommNodeRole;
@@ -27,6 +35,8 @@ export interface FlowCommNode {
   fullRole?: string;
   /** Structured outcome reported by the backend harness, if available. */
   explicitOutcome?: string;
+  /** Token usage recorded on an in-process flow step (e.g. Council._synthesis). */
+  stepUsage?: FlowCommNodeStepUsage;
   agent: string;
   status: ClioStatusValue;
   statusLabel: string;
@@ -393,7 +403,8 @@ export function buildFlowCommunicationModel({
       const displayLabel = memberDisplayLabel(member, taskRecord);
       const taskExtra = taskRecord as unknown as Record<string, unknown> | undefined;
       const explicitOutcome =
-        typeof taskExtra?.['outcome'] === 'string' ? taskExtra['outcome'] : undefined;
+        member.outcome ||
+        (typeof taskExtra?.['outcome'] === 'string' ? taskExtra['outcome'] : undefined);
       const node = registerNode({
         id: `member:${member.key}`,
         role: 'agent',
@@ -438,6 +449,53 @@ export function buildFlowCommunicationModel({
     }
 
     if (presentation.closing && memberNodes.length > 0) {
+      const synthesisStep = (run.steps ?? []).find(
+        (step) =>
+          step.name === 'Council._synthesis' ||
+          step.name.endsWith('._synthesis') ||
+          step.name.toLowerCase().includes('synthesis'),
+      );
+      const memberHandles = new Set(memberNodes.map((m) => m.handle).filter(Boolean));
+      const synthesisCall = run.calls.find(
+        (call) =>
+          call.kind !== 'ask' &&
+          (!call.handle || !memberHandles.has(call.handle)) &&
+          (call.title?.toLowerCase() === 'synthesis' || call.label?.toLowerCase() === 'synthesis'),
+      );
+      const synthesisTiming = synthesisStep?.invocation
+        ? run.timings?.[synthesisStep.invocation]
+        : synthesisCall?.handle
+          ? run.timings?.[synthesisCall.handle]
+          : undefined;
+      const synthesisTask = synthesisCall?.handle
+        ? agentTasks?.get(synthesisCall.handle)
+        : undefined;
+      const closingStartedAt =
+        synthesisStep?.started_at ?? synthesisTiming?.created_at ?? synthesisTask?.created_at;
+      const closingSettledAt =
+        synthesisStep?.completed_at ??
+        synthesisTiming?.terminal_at ??
+        synthesisTiming?.updated_at ??
+        synthesisTask?.updated_at;
+      const startMs = closingStartedAt ? Date.parse(closingStartedAt) : NaN;
+      const endMs = closingSettledAt ? Date.parse(closingSettledAt) : NaN;
+      const closingElapsedMs =
+        Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs
+          ? endMs - startMs
+          : undefined;
+      const rawStepUsage =
+        synthesisStep?.usage ??
+        (synthesisStep?.invocation ? run.usage?.steps?.[synthesisStep.invocation] : undefined);
+      const closingStepUsage =
+        rawStepUsage && rawStepUsage.total_tokens > 0
+          ? {
+              totalTokens: rawStepUsage.total_tokens,
+              tokensInput: rawStepUsage.tokens_input,
+              tokensOutput: rawStepUsage.tokens_output,
+              tokensCached: rawStepUsage.tokens_cached,
+              ...(rawStepUsage.model ? { model: rawStepUsage.model } : {}),
+            }
+          : undefined;
       const closingNode = registerNode({
         id: 'flow:closing',
         role: 'closing',
@@ -445,6 +503,11 @@ export function buildFlowCommunicationModel({
         agent: rootAgent,
         status: presentation.closing.state.value,
         statusLabel: presentation.closing.state.label,
+        ...(synthesisCall?.handle ? { handle: synthesisCall.handle } : {}),
+        ...(closingElapsedMs !== undefined ? { elapsedMs: closingElapsedMs } : {}),
+        ...(closingStartedAt ? { startedAt: closingStartedAt } : {}),
+        ...(closingSettledAt ? { settledAt: closingSettledAt } : {}),
+        ...(closingStepUsage ? { stepUsage: closingStepUsage } : {}),
         result: presentation.verdict.answer || presentation.verdict.rationale || undefined,
       });
       for (const memberNode of memberNodes) {
