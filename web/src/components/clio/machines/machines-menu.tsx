@@ -396,7 +396,7 @@ function MachineRow({
       <span className="flex min-w-0 flex-1 flex-col" data-truncation-scope="">
         <span className="truncate text-menu font-medium text-foreground">{where}</span>
         <span className="truncate text-caption text-muted-foreground">
-          {t`Agent ${ph({ agent })}`}
+          {/^agent(\b|$)/iu.test(agent.trim()) ? agent : t`Agent ${ph({ agent })}`}
         </span>
       </span>
       <MachineStatusWord status={machine.rowStatus} />
