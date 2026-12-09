@@ -88,7 +88,7 @@ export const DetailPane = memo(function DetailPane({
       <div className="flex h-12 shrink-0 items-center gap-2.5 pr-[calc(var(--detail-gutter,1rem)*0.625)] pl-[var(--detail-gutter,1rem)]">
         {/* Replacing the list on narrow screens, the pane offers Back to the list instead of a collapse button. */}
         <IconButton
-          className="-ms-1.5 hidden @max-[60rem]/list-detail:inline-flex [[data-narrow-behavior=overlay]_&]:hidden"
+          className="-ms-1.5 hidden @max-[60rem]/list-detail:group-data-[list-mode=default]/list-detail:inline-flex @max-[40rem]/list-detail:group-data-[list-mode=compact]/list-detail:inline-flex [[data-narrow-behavior=overlay]_&]:hidden"
           icon={<ArrowLeftIcon />}
           label={t`Back to the list`}
           onClick={onClose}
@@ -107,7 +107,7 @@ export const DetailPane = memo(function DetailPane({
         </h2>
         {actions}
         <IconButton
-          className="@max-[60rem]/list-detail:hidden [[data-narrow-behavior=overlay]_&]:inline-flex"
+          className="@max-[60rem]/list-detail:group-data-[list-mode=default]/list-detail:hidden @max-[40rem]/list-detail:group-data-[list-mode=compact]/list-detail:hidden [[data-narrow-behavior=overlay]_&]:inline-flex"
           icon={<PanelRightCloseIcon />}
           label={t`Close details`}
           onClick={onClose}
@@ -135,6 +135,7 @@ export function ListDetailLayout({
   list,
   detail,
   narrowBehavior = 'replace',
+  compactList = false,
   onCloseDetail,
   className,
 }: {
@@ -147,19 +148,38 @@ export function ListDetailLayout({
    * stay visible underneath.
    */
   narrowBehavior?: 'replace' | 'overlay';
+  /**
+   * When true and a detail pane is open, the list narrows to a compact rail
+   * (e.g. names only) and the detail pane takes the remaining width, staying
+   * side-by-side down to 40rem.
+   */
+  compactList?: boolean;
   /** Called when clicking outside the overlay detail pane on narrow screens. */
   onCloseDetail?: () => void;
   className?: string;
 }) {
   const open = Boolean(detail);
   const overlay = narrowBehavior === 'overlay';
+  const compact = compactList && open;
   return (
     <div
-      className={cn('@container/list-detail relative flex min-h-0 min-w-0', className)}
+      className={cn(
+        'group/list-detail @container/list-detail relative flex min-h-0 min-w-0',
+        className,
+      )}
+      data-list-mode={compactList ? 'compact' : 'default'}
       data-narrow-behavior={narrowBehavior}
       data-slot="list-detail"
     >
-      <div className={cn('min-w-0 flex-1', open && !overlay && '@max-[60rem]/list-detail:hidden')}>
+      <div
+        className={cn(
+          'min-w-0',
+          compact ? 'w-[13.5rem] shrink-0 pe-3' : 'flex-1',
+          open &&
+            !overlay &&
+            (compactList ? '@max-[40rem]/list-detail:hidden' : '@max-[60rem]/list-detail:hidden'),
+        )}
+      >
         {list}
       </div>
       {open && overlay && onCloseDetail ? (
@@ -173,10 +193,13 @@ export function ListDetailLayout({
       {open ? (
         <div
           className={cn(
-            '-me-[var(--settings-gutter,0px)] flex w-[42%] max-w-[30rem] min-w-0 shrink-0 border-l border-border',
+            '-me-[var(--settings-gutter,0px)] flex min-w-0 border-l border-border',
+            compact ? 'flex-1' : 'w-[42%] max-w-[30rem] shrink-0',
             overlay
               ? '@max-[60rem]/list-detail:fixed @max-[60rem]/list-detail:top-[var(--window-header-height,0px)] @max-[60rem]/list-detail:right-0 @max-[60rem]/list-detail:bottom-0 @max-[60rem]/list-detail:z-40 @max-[60rem]/list-detail:me-0 @max-[60rem]/list-detail:w-[min(23rem,calc(100%-1.5rem))] @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:bg-background @max-[60rem]/list-detail:shadow-xl'
-              : '@max-[60rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[60rem]/list-detail:w-auto @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:flex-1 @max-[60rem]/list-detail:border-l-0 @max-[60rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]',
+              : compactList
+                ? '@max-[40rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[40rem]/list-detail:w-auto @max-[40rem]/list-detail:max-w-none @max-[40rem]/list-detail:flex-1 @max-[40rem]/list-detail:border-l-0 @max-[40rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]'
+                : '@max-[60rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[60rem]/list-detail:w-auto @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:flex-1 @max-[60rem]/list-detail:border-l-0 @max-[60rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]',
           )}
         >
           {detail}
