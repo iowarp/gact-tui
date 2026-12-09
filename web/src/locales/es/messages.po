@@ -10710,7 +10710,6 @@ msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "Los proveedores en la nube y por suscripción se configuran desde el selector de modelos."
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
@@ -14254,6 +14253,7 @@ msgstr "Detalle"
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
 msgstr "Detalles"
@@ -18936,12 +18936,12 @@ msgid "In a pack"
 msgstr "En un paquete"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, each call asks you, one at a time."
-msgstr "En un script de run_code, cada llamada te pregunta, una por una."
+msgid "In a Python script, each call asks you, one at a time."
+msgstr "En un script de Python, cada llamada te pregunta de una en una."
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, the script's approval covers its calls."
-msgstr "En un script de run_code, la aprobación del script cubre sus llamadas."
+msgid "In a Python script, the script's approval covers its calls."
+msgstr "En un script de Python, la aprobación del script cubre sus llamadas."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -26126,8 +26126,8 @@ msgid "Only part of the plan reached this review. Execution needs the complete p
 msgstr "Solo una parte del plan llegó a esta revisión. La ejecución necesita el plan completo."
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Only run_code scripts. Its schema stays out of the prompt."
-msgstr "Solo scripts de run_code. Su esquema no entra en la instrucción."
+msgid "Only Python scripts. Its schema stays out of the prompt."
+msgstr "Solo scripts de Python. Su esquema queda fuera del prompt."
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
@@ -29047,6 +29047,7 @@ msgstr "Publicando…"
 msgid "Put the parts back together"
 msgstr "Volver a montar las piezas"
 
+#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -32412,7 +32413,6 @@ msgid "Run categories"
 msgstr "Categorías de ejecución"
 
 #: src/components/clio/permission-operation-labels.ts
-#: src/components/clio/tool-operation-contract.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "Ejecutar comando"
@@ -32433,8 +32433,11 @@ msgstr "Límite de ejecuciones: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "Límite de ejecuciones: ilimitado"
 
-#: src/components/clio/permission-response.tsx
 #: src/components/clio/tool-operation-contract.ts
+msgid "Run Python"
+msgstr "Ejecutar Python"
+
+#: src/components/clio/permission-response.tsx
 #: src/lib/onboarding/tour-practice-data.ts
 msgid "Run script"
 msgstr "Ejecutar script"
@@ -32442,6 +32445,10 @@ msgstr "Ejecutar script"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run script on page"
 msgstr "Ejecutar script en la página"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run shell"
+msgstr "Ejecutar shell"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
@@ -35500,8 +35507,8 @@ msgstr "Se mostró al modelo en su siguiente paso, como resultado de esta llamad
 
 #: src/components/clio/image-reach.ts
 #: src/components/clio/script-run-body.tsx
-msgid "Shown to the model on its next step, with the run_code script’s result."
-msgstr "Se mostró al modelo en su siguiente paso, con el resultado del script de run_code."
+msgid "Shown to the model on its next step, with the Python script’s result."
+msgstr "Mostrado al modelo en su siguiente paso, con el resultado del script de Python."
 
 #: src/components/clio/latex-model.ts
 msgid "Side by side"
@@ -35999,6 +36006,10 @@ msgstr "Algunas herramientas difieren de su valor predeterminado. Elige un valor
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Puede que falten algunas actualizaciones"
+
+#: src/lib/friendly-error.ts
+msgid "Something went wrong while contacting the service."
+msgstr "Algo salió mal al contactar con el servicio."
 
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
@@ -37734,6 +37745,7 @@ msgstr "Tareas y procesos"
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Technical details"
 msgstr "Detalles técnicos"
@@ -38093,16 +38105,16 @@ msgid "The agent places it"
 msgstr "El agente la coloca"
 
 #: src/components/clio/reply-ending.ts
-msgid "The agent service restarted before this reply finished. It continued below."
-msgstr "El servicio del agente se reinició antes de que terminara esta respuesta. Continuó más abajo."
-
-#: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. It is continuing on its own."
 msgstr "El servicio del agente se reinició antes de que terminara esta respuesta. Está continuando por sí solo."
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. Your request was kept, so you can retry it."
 msgstr "El servicio del agente se reinició antes de que terminara esta respuesta. Se conservó tu solicitud, así que puedes reintentarla."
+
+#: src/components/clio/conversation-message-row.tsx
+msgid "The agent service restarted during this reply; it resumed and finished"
+msgstr "El servicio del agente se reinició durante esta respuesta; se reanudó y terminó"
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service stopped before this reply finished. Your request was kept."
@@ -39593,6 +39605,11 @@ msgstr "El servicio se reinició durante esta asignación. El agente continúa d
 msgid "The service returned a partial artifact registry."
 msgstr "El servicio devolvió un registro de artefactos parcial."
 
+#: src/hooks/use-variant-run-hydration.ts
+#: src/lib/friendly-error.ts
+msgid "The service returned data this version could not read."
+msgstr "El servicio devolvió datos que esta versión no pudo leer."
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "The service returned no catalog result for this provider."
 msgstr "El servicio no devolvió ningún resultado de catálogo para este proveedor."
@@ -40355,6 +40372,7 @@ msgstr "este equipo"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
+#: src/lib/workspace-labels.ts
 msgid "This computer"
 msgstr "Este equipo"
 

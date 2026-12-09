@@ -21,7 +21,7 @@ export const PERMISSION_TEXT: Record<ToolPermission, { label: string; detail: st
 
 export const CALLERS_TEXT: Record<ToolCallers, { label: string; detail: string }> = {
   direct: { label: t`Direct`, detail: t`The agent calls it. Its scripts can't.` },
-  code: { label: t`Code`, detail: t`Only run_code scripts. Its schema stays out of the prompt.` },
+  code: { label: t`Python`, detail: t`Only Python scripts. Its schema stays out of the prompt.` },
   both: { label: t`Both`, detail: t`The agent and its scripts.` },
 };
 
@@ -89,9 +89,9 @@ export function groupModeText(group: 'read' | 'write', mode: string, covering: s
     return t`Without a rule, read-only tools run without asking in every approval mode.`;
   }
   const script = covering.includes(mode)
-    ? t`In a run_code script, the script's approval covers its calls.`
+    ? t`In a Python script, the script's approval covers its calls.`
     : mode === 'ask'
-      ? t`In a run_code script, each call asks you, one at a time.`
+      ? t`In a Python script, each call asks you, one at a time.`
       : '';
   const base: Record<string, string> = {
     ask: t`Without a rule, each write or command asks you.`,

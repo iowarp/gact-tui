@@ -42,6 +42,7 @@ function knownReason(code: string): string | undefined {
     case 'hook_deny':
       return t`Blocked by a hook`;
     case 'run_code_script_grant':
+    case 'run_python_script_grant':
       return t`Covered by its script’s approval`;
     default:
       return undefined;

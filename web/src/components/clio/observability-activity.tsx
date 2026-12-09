@@ -699,7 +699,7 @@ export function ActivityGlyph({
       return <FilePlusIcon {...props} />;
     if (item.toolName && TOOL_OPERATIONS[item.toolName]?.family === 'search')
       return <SearchIcon {...props} />;
-    if (/(?:^|_)(?:bash|shell|command|exec|run_code)(?:$|_)/u.test(name))
+    if (/(?:^|_)(?:bash|shell|command|exec|run_code|run_python)(?:$|_)/u.test(name))
       return <SquareTerminalIcon {...props} />;
     return createElement(toolKindIcon(name), props);
   }

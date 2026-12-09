@@ -359,12 +359,17 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       ['media', 'workspace_file', 'check', 'terminal', 'item', 'link'].includes(b.type),
   );
   const presentedAction = getToolActionLabel(tool);
+  const hasDeclaredTitle = Boolean(
+    tool.title?.trim() && tool.title.trim() !== tool.name && !tool.title.includes('\n'),
+  );
   const operation: ToolOperation = {
-    action: definition?.presentedAction
-      ? presentedAction === tool.name
-        ? definition.action
-        : presentedAction
-      : definition?.action || presentedAction,
+    action: hasDeclaredTitle
+      ? presentedAction
+      : definition?.presentedAction
+        ? presentedAction === tool.name
+          ? definition.action
+          : presentedAction
+        : definition?.action || presentedAction,
     subjects: definition
       ? subjectFromInput(definition, input, context, declared)
       : declared

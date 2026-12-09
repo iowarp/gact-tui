@@ -236,20 +236,13 @@ export function ReplyErrorLine({
         kind={kind}
         secondaryAction={report}
         size="row"
-        title={
-          <>
-            {title}
-            {/* The alert announces the reason; the visible line below repeats it. */}
-            {reason ? <span className="sr-only">: {reason}</span> : null}
-          </>
-        }
+        title={title}
       />
       {reason || children || technical ? (
         // Aligned under the line's text, past its icon.
         <div className="flex min-w-0 flex-col gap-1.5 pb-1 pl-[30px] pr-2 text-menu">
           {reason ? (
             <p
-              aria-hidden="true"
               className="text-muted-foreground [overflow-wrap:anywhere]"
               data-slot="reply-error-reason"
             >

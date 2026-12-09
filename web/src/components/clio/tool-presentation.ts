@@ -3,6 +3,7 @@ import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { formatDuration } from '@/lib/format';
+import { humanizeToolName } from '@/lib/tool-names';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
@@ -73,7 +74,7 @@ export function readsAsDescription(text: string): boolean {
   return /[,;:.!?]/u.test(value) || value.split(/\s+/u).length > 4;
 }
 
-/** Keep protocol identifiers in details and use the same operation label everywhere. */
+/** Keep protocol identifiers in details and use each tool's declared title with a humanized fallback. */
 export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'ask_user')
     return tool.presentation?.action === 'Answered'
@@ -83,20 +84,19 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
-  // An MCP or other undeclared tool is named by its own name, never by its title: a title
-  // reads as a description ("List the packages relay can run" is relay_packages_read) or
-  // as a label beside other calls of the same server that show their names (#65).
-  if (!TOOL_OPERATIONS[tool.name] && !tool.presentation?.action?.trim()) return tool.name;
-  let action = tool.presentation?.action || tool.title || tool.name;
+
   const title = tool.title?.trim();
+  const presented = tool.presentation?.action?.trim();
+  const declaredTitle = title && title !== tool.name && !readsAsDescription(title) ? title : undefined;
+  let action = declaredTitle || presented || humanizeToolName(tool.name);
   // A family presenter must not replace a named operation (Restart agent,
   // Observe tasks, Run flow...) with an unrelated bare verb. For matching
   // verbs, a declared subject can supply the object without repeating it.
-  if (title && /^\S+$/u.test(action.trim()) && /\s/u.test(title)) {
-    const titleVerb = title.split(/\s/u, 1)[0].toLocaleLowerCase();
+  if (declaredTitle && presented && /^\S+$/u.test(presented) && /\s/u.test(declaredTitle)) {
+    const titleVerb = declaredTitle.split(/\s/u, 1)[0].toLocaleLowerCase();
     const subject = getToolSubject(tool);
-    if (action.toLocaleLowerCase() !== titleVerb || !(subject?.label || subject?.text))
-      action = title;
+    if (presented.toLocaleLowerCase() !== titleVerb || !(subject?.label || subject?.text))
+      action = declaredTitle;
   }
   if (tool.name === 'prepare_execution_runtime' && action === 'Prepare execution runtime')
     return t`Get execution environment`;
@@ -440,10 +440,7 @@ export function toolOperationLabel(name: string): string {
   return operation.standalone ?? operation.action;
 }
 
-/** An undeclared tool keeps its actual identifier as the fallback label. */
-export function humanizeToolName(name: string): string {
-  return name;
-}
+export { humanizeToolName } from '@/lib/tool-names';
 
 export function formatToolDuration(durationMs: number): string {
   return formatDuration(durationMs);

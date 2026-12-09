@@ -11,8 +11,9 @@ import { CopyAction } from './tool-compact-row';
 import { operationInput } from './tool-operation-data';
 import { plural, t } from '@lingui/core/macro';
 
-/** Primary multi-line call fields rendered directly as code/text rather than escaped JSON. */
-const PRIMARY_TEXT_KEYS = ['code', 'script', 'command', 'content', 'prompt', 'message', 'query'];
+/** Primary multi-line/code call fields rendered as framed code rather than plain key-value rows. */
+const CODE_ARGUMENT_KEYS = ['code', 'script', 'command', 'cmd', 'sql'];
+const TEXT_BLOCK_KEYS = ['content', 'prompt', 'message', 'query'];
 const LANGUAGE_KEYS = ['language', 'lang'];
 const SHELL_TOOL_NAMES = new Set([
   'run_bash',
@@ -23,6 +24,7 @@ const SHELL_TOOL_NAMES = new Set([
   'exec',
   'execute_command',
 ]);
+const PYTHON_TOOL_NAMES = new Set(['run_python', 'run_code', 'execute_script']);
 
 /** Short scripts render whole; longer scripts fold with head + tail and a Show more popup. */
 const CODE_FOLD_THRESHOLD = 10;
@@ -65,9 +67,14 @@ function detectCodeLanguage(
       caption: explicitLabel,
     };
   }
-  if (primaryKey === 'command' || SHELL_TOOL_NAMES.has(tool.name.toLowerCase())) {
+  if (PYTHON_TOOL_NAMES.has(tool.name.toLowerCase())) {
     // i18n-ignore: programming language identifier
-    return { language: resolveCodeLanguage('bash') ?? PLAIN_TEXT_LANGUAGE, caption: 'bash' };
+    return { language: resolveCodeLanguage('python') ?? PLAIN_TEXT_LANGUAGE, caption: 'python' };
+  }
+  if (primaryKey === 'command' || SHELL_TOOL_NAMES.has(tool.name.toLowerCase())) {
+    const isPowerShell = /\bpowershell\b/iu.test(tool.title ?? '');
+    const langId = isPowerShell ? 'powershell' : 'bash';
+    return { language: resolveCodeLanguage(langId) ?? PLAIN_TEXT_LANGUAGE, caption: langId };
   }
   const firstLine = text.trimStart().split(/\r?\n/u, 1)[0] ?? '';
   if (/^#!.*\b(?:bash|sh|zsh)\b/u.test(firstLine)) {
@@ -178,18 +185,19 @@ export function ToolCallArguments({ tool, info }: { tool: ToolInvocation; info?:
   const entries = visibleCallArguments(tool);
   if (!entries.length) return null;
 
-  const primaryEntry =
-    entries.length === 1 && typeof entries[0]![1] === 'string'
-      ? entries[0]
-      : entries.find(
-          ([key, value]) =>
-            PRIMARY_TEXT_KEYS.includes(key) && typeof value === 'string' && value.trim().length > 0,
-        );
-  const restEntries = primaryEntry
-    ? entries.filter(([key]) => key !== primaryEntry[0])
-    : entries;
+  // Render a framed, line-numbered code block only for actual code/script/command
+  // arguments or multi-line text blocks. Short single-line arguments (like a file
+  // path in Read file) read as plain text beside their name.
+  const codeEntry = entries.find(
+    ([key, value]) =>
+      typeof value === 'string' &&
+      value.trim().length > 0 &&
+      (CODE_ARGUMENT_KEYS.includes(key) ||
+        (TEXT_BLOCK_KEYS.includes(key) && value.includes('\n'))),
+  );
+  const restEntries = codeEntry ? entries.filter(([key]) => key !== codeEntry[0]) : entries;
 
-  const languageEntry = primaryEntry
+  const languageEntry = codeEntry
     ? restEntries.find(
         ([key, value]) =>
           LANGUAGE_KEYS.includes(key) && typeof value === 'string' && value.trim().length > 0,
@@ -200,36 +208,38 @@ export function ToolCallArguments({ tool, info }: { tool: ToolInvocation; info?:
     ? restEntries.filter(([key]) => key !== languageEntry[0])
     : restEntries;
 
-  const primaryText = primaryEntry
-    ? String(primaryEntry[1])
-    : extraEntries.map(([key, value]) => `${key}: ${formatArgumentValue(value)}`).join('\n');
-
-  const { language, caption } = detectCodeLanguage(
-    tool,
-    primaryEntry?.[0],
-    explicitLanguage,
-    primaryText,
-  );
+  const detected = codeEntry
+    ? detectCodeLanguage(tool, codeEntry[0], explicitLanguage, String(codeEntry[1]))
+    : undefined;
 
   return (
     <div className="min-w-0 space-y-1.5" data-slot="tool-call-arguments">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium text-muted-foreground">{t`Called with`}</p>
         <div className="flex items-center gap-1.5">
-          {caption ? (
+          {detected?.caption ? (
             <span
               className="font-mono text-[11px] text-muted-foreground"
               data-slot="tool-call-language"
             >
-              {caption}
+              {detected.caption}
             </span>
           ) : null}
           {info}
         </div>
       </div>
-      <FramedToolCode code={primaryText} language={language} title={t`Call arguments`} />
-      {primaryEntry && extraEntries.length > 0 ? (
-        <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs">
+      {codeEntry && detected ? (
+        <FramedToolCode
+          code={String(codeEntry[1])}
+          language={detected.language}
+          title={t`Call arguments`}
+        />
+      ) : null}
+      {extraEntries.length > 0 ? (
+        <dl
+          className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-0.5 text-xs"
+          data-slot="tool-call-plain-args"
+        >
           {extraEntries.map(([key, value]) => (
             <div key={key} className="contents">
               <dt className="font-mono text-muted-foreground">{key}</dt>

@@ -150,7 +150,7 @@ function ShownToModel({ blocks }: { blocks: readonly ToolPresentationBlock[] }) 
   );
   const others = blocks.filter((block) => !images.some((image) => image.block === block));
   // The agent's `detail` is English; the client's own sentence says the same in the reader's language.
-  const detail = t`Shown to the model on its next step, with the run_code script’s result.`;
+  const detail = t`Shown to the model on its next step, with the Python script’s result.`;
   return (
     <DetailsSection
       title={t`Shown to the model`}

@@ -108,7 +108,7 @@ export function imageReach(tool: ToolInvocation): ImageReach | undefined {
       label: t`Shown to the model`,
       detail:
         delivery === 'script_result'
-          ? t`Shown to the model on its next step, with the run_code script’s result.`
+          ? t`Shown to the model on its next step, with the Python script’s result.`
           : t`Shown to the model on its next step, as this call’s result.`,
     };
   }
