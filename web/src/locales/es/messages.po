@@ -1706,12 +1706,20 @@ msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# día} other {# días}}"
 
 #: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# done} other {# done}}"
+msgstr "{count, plural, one {# hecho} other {# hechos}}"
+
+#: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {# entrada} other {# entradas}}"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {# dato} other {# datos}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# failed} other {# failed}}"
+msgstr "{count, plural, one {# fallido} other {# fallidos}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# file} other {# files}}"
@@ -1816,6 +1824,10 @@ msgstr "{count, plural, one {# resultado} other {# resultados}}"
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {# fila} other {# filas}}"
 
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# running} other {# running}}"
+msgstr "{count, plural, one {# en ejecución} other {# en ejecución}}"
+
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
 msgstr "{count, plural, one {# servicio} other {# servicios}}"
@@ -1860,6 +1872,10 @@ msgstr "{count, plural, one {# pendiente cambiado} other {# pendientes cambiados
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {# herramienta} other {# herramientas}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# waiting} other {# waiting}}"
+msgstr "{count, plural, one {# en espera} other {# en espera}}"
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
@@ -1929,10 +1945,11 @@ msgstr "{count, plural, one {Versión {version}, # comentario} other {Versión {
 msgid "{count} ({detail})"
 msgstr "{count} ({detail})"
 
-#. A count of steps and their state, e.g. "3 done"
+#. A count of steps and their state, e.g. "3 skipped"
+#. placeholder {0}: state.word
 #: src/components/clio/flow-run-presentation.ts
-msgid "{count} {word}"
-msgstr "{count} {word}"
+msgid "{count} {0}"
+msgstr "{count} {0}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} awaiting review"
@@ -2215,11 +2232,13 @@ msgstr "Seguimiento de {flow}"
 #: src/components/clio/rail-run-rows.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/workbench-tab-icons.ts
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
 msgstr "Ejecución de {flow}"
 
 #: src/components/clio/flow-run-card.tsx
+#: src/components/clio/workbench-tab-icons.ts
 msgid "{flow} run, restarted"
 msgstr "Ejecución de {flow}, reiniciada"
 
@@ -6302,10 +6321,6 @@ msgstr "Ejecuciones de agentes"
 #: src/components/clio/settings-about.tsx
 msgid "Agent service version"
 msgstr "Versión del servicio de agentes"
-
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Agent step"
-msgstr "Paso del agente"
 
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
@@ -20892,6 +20907,7 @@ msgstr "Cargar más trabajo"
 
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Load skill"
 msgstr "Cargar habilidad"
 
@@ -20907,10 +20923,12 @@ msgstr "Cargar el resto"
 msgid "Load the view again. What it shows is kept by its service."
 msgstr "Carga la vista de nuevo. Lo que muestra lo conserva su servicio."
 
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tool"
 msgstr "Cargar herramienta"
 
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"
 msgstr "Cargar herramientas"
@@ -21362,6 +21380,10 @@ msgstr "Cargando vista previa"
 #: src/components/clio/composer-attachments.tsx
 msgid "Loading preview…"
 msgstr "Cargando la vista previa…"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Loading prompt and result…"
+msgstr "Cargando instrucción y resultado…"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Loading prompt families…"
@@ -22356,6 +22378,10 @@ msgstr "miembro {number}"
 msgid "Member {number}"
 msgstr "Miembro {number}"
 
+#: src/components/clio/flow-run-parts.tsx
+msgid "Members"
+msgstr "Participantes"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Members of {id}"
 msgstr "Miembros de {id}"
@@ -22559,7 +22585,6 @@ msgstr "Vista previa del carril de mensajes"
 msgid "Message search"
 msgstr "Búsqueda de mensajes"
 
-#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Message sent"
 msgstr "Mensaje enviado"
@@ -23452,10 +23477,6 @@ msgstr "Necesita tu respuesta: {needs}"
 msgid "nested {depth} flows deep"
 msgstr "anidado a {depth} flujos de profundidad"
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Nested flow"
-msgstr "Flujo anidado"
-
 #: src/components/clio/ndp-station-filters.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Network"
@@ -24329,10 +24350,6 @@ msgstr "Aún no hay memorias guardadas"
 msgid "No memory creation runs recorded yet"
 msgstr "Aún no se han registrado ejecuciones de creación de memorias"
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "No message payload was recorded on this handoff."
-msgstr "No se registró contenido de mensaje en esta transferencia."
-
 #: src/components/clio/flow-run-parts.tsx
 msgid "No message was recorded."
 msgstr "No se registró ningún mensaje."
@@ -24572,6 +24589,10 @@ msgstr "No hay perfiles en esta tabla."
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
 msgstr "No hay familias de instrucciones en esta vista."
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "No prompt or result was recorded for this step."
+msgstr "No se registró ninguna instrucción ni resultado para este paso."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "No readable source files were found."
@@ -26917,10 +26938,6 @@ msgstr "Orbita, sondea el campo y selecciona con un recuadro parte de la probeta
 msgid "Orbiting here moves every linked view, and they share one color scale."
 msgstr "Orbitar aquí mueve todas las vistas vinculadas, y comparten una sola escala de color."
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Orchestrator"
-msgstr "Orquestador"
-
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Organization"
@@ -28553,6 +28570,7 @@ msgid "Project containing the model."
 msgstr "Proyecto que contiene el modelo."
 
 #: src/components/clio/agent-item-details.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Prompt"
 msgstr "Instrucción"
@@ -31975,10 +31993,6 @@ msgstr "Devuelto después de que se detuviera el flujo"
 msgctxt "flow step state"
 msgid "returned after stop"
 msgstr "devuelto tras detenerse"
-
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Returned result"
-msgstr "Resultado devuelto"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Returned task results"
@@ -37410,7 +37424,6 @@ msgstr "Error de sintaxis"
 msgid "synthesis"
 msgstr "síntesis"
 
-#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
 msgid "Synthesis"
 msgstr "Síntesis"

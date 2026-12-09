@@ -1,11 +1,13 @@
 import type {
+  AgentTaskRecord,
   ExecutionProvenanceResult,
   FlowRun,
   SubagentRun,
   ToolInvocation,
 } from '@clio/core/v3';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
-import { flowRunStatus, type FlowMember, type FlowStep } from './flow-run-presentation';
+import { compactModelName, isVendorApi } from '@/lib/model-options';
+import { flowRunStatus, THIS_AGENT, type FlowMember, type FlowStep } from './flow-run-presentation';
 import { flowLabel } from './flow-tool-presentation';
 import type { ClioStatusValue } from './status';
 import { t } from '@lingui/core/macro';
@@ -71,11 +73,84 @@ function stepAssignment(step: FlowStep): string | undefined {
 }
 
 function stepDisplayLabel(step: FlowStep): string {
-  return step.label?.trim() || step.id.replaceAll(/[_-]+/gu, ' ').trim() || step.targetLabel;
+  return step.label?.trim() || step.id.replaceAll(/[_-]+/gu, ' ').trim() || step.target;
 }
 
-function memberDisplayLabel(member: FlowMember): string {
-  return member.label.trim() || member.targetLabel;
+function isGenericTaskLabel(value: string | undefined): boolean {
+  if (!value) return true;
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  return /^(agent|member|entry|call|step)\s*#?\d+$/iu.test(trimmed);
+}
+
+function memberDisplayLabel(
+  member: FlowMember,
+  taskRecord?: AgentTaskRecord,
+  subagent?: SubagentRun,
+): string {
+  if (member.perspective?.trim()) return member.perspective.trim();
+  if (!isGenericTaskLabel(taskRecord?.run_label)) return taskRecord!.run_label.trim();
+  if (!isGenericTaskLabel(subagent?.title)) return subagent!.title.trim();
+  return member.label.trim();
+}
+
+function capitalizeLabel(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
+}
+
+function formatModelRef(
+  model: { provider_id?: string; model_id?: string } | undefined,
+): string | undefined {
+  const rawModel = model?.model_id?.trim();
+  const rawProvider = model?.provider_id?.trim();
+  if (rawModel) {
+    const slash = rawModel.indexOf('/');
+    const providerId = rawProvider || (slash > 0 ? rawModel.slice(0, slash).trim() : '');
+    const modelId = slash > 0 ? rawModel.slice(slash + 1).trim() : rawModel;
+    const compact = compactModelName(modelId, modelId);
+    if (providerId && !isVendorApi(providerId, modelId)) return `${providerId} / ${compact}`;
+    return compact;
+  }
+  if (rawProvider) return rawProvider;
+  return undefined;
+}
+
+function resolveParticipantAgent({
+  rawTarget,
+  targetLabel,
+  agentRef,
+  taskRecord,
+  subagent,
+  sessionAgentName,
+  sessionModel,
+}: {
+  rawTarget?: string;
+  targetLabel?: string;
+  agentRef?: string;
+  taskRecord?: AgentTaskRecord;
+  subagent?: SubagentRun;
+  sessionAgentName?: string;
+  sessionModel?: string;
+}): string {
+  const target = rawTarget?.trim() ?? '';
+  const isSelf = !target || target === 'self' || (Boolean(agentRef) && target === agentRef);
+  const agentName =
+    (!isSelf ? target : undefined) ||
+    taskRecord?.expert_id?.trim() ||
+    subagent?.agent_id?.trim() ||
+    sessionAgentName?.trim() ||
+    agentRef?.trim() ||
+    (targetLabel && targetLabel !== THIS_AGENT ? targetLabel.trim() : undefined);
+  const modelName =
+    formatModelRef(taskRecord?.model_choice?.ran) ||
+    formatModelRef(subagent?.model_choice?.ran) ||
+    (sessionModel?.trim() ? formatModelRef({ model_id: sessionModel.trim() }) : undefined);
+  if (agentName && modelName && !agentName.includes(modelName)) {
+    return `${agentName} (${modelName})`;
+  }
+  return agentName || modelName || '';
 }
 
 function edgeKindLabel(kind: FlowCommEdgeKind): string {
@@ -137,6 +212,10 @@ export function buildFlowCommunicationModel({
   provenance,
   subagents,
   tools,
+  agentTasks,
+  sessionAgentName,
+  sessionModel,
+  agentRef,
 }: {
   run: FlowRun;
   presentation: FlowPresentation;
@@ -145,6 +224,10 @@ export function buildFlowCommunicationModel({
   provenance?: ExecutionProvenanceResult;
   subagents?: Readonly<Record<string, SubagentRun>>;
   tools?: Readonly<Record<string, ToolInvocation>>;
+  agentTasks?: ReadonlyMap<string, AgentTaskRecord>;
+  sessionAgentName?: string;
+  sessionModel?: string;
+  agentRef?: string;
 }): FlowCommunicationModel {
   const nodes: FlowCommNode[] = [];
   const edges: FlowCommEdge[] = [];
@@ -161,16 +244,27 @@ export function buildFlowCommunicationModel({
   };
 
   const rootStatus = flowRunStatus(run);
-  const rootTiming = rootHandle ? run.timings?.[rootHandle] : undefined;
+  const effectiveRootHandle = rootHandle || run.root_handle || undefined;
+  const rootTiming = effectiveRootHandle ? run.timings?.[effectiveRootHandle] : undefined;
+  const rootTask = effectiveRootHandle ? agentTasks?.get(effectiveRootHandle) : undefined;
+  const rootSubagent = effectiveRootHandle ? subagents?.[effectiveRootHandle] : undefined;
   const rootLabel = label?.trim() || t`${flowLabel(run.flow)} orchestrator`;
+  const rootAgent =
+    resolveParticipantAgent({
+      agentRef,
+      taskRecord: rootTask,
+      subagent: rootSubagent,
+      sessionAgentName,
+      sessionModel,
+    }) || flowLabel(run.flow);
   const rootNode = registerNode({
     id: 'flow:root',
     role: 'orchestrator',
     label: rootLabel,
-    agent: flowLabel(run.flow),
+    agent: rootAgent,
     status: rootStatus.value,
     statusLabel: rootStatus.label,
-    handle: rootHandle || run.root_handle || undefined,
+    handle: effectiveRootHandle,
     elapsedMs: presentation.runElapsed,
     startedAt: rootTiming?.created_at,
     settledAt: rootTiming?.terminal_at ?? rootTiming?.updated_at,
@@ -186,21 +280,32 @@ export function buildFlowCommunicationModel({
     const stepNodeIds = new Map<string, string>();
     for (const step of presentation.steps) {
       const timing = step.handle ? run.timings?.[step.handle] : undefined;
+      const taskRecord = step.handle ? agentTasks?.get(step.handle) : undefined;
+      const subagent = step.handle ? subagents?.[step.handle] : undefined;
       const nodeId = `step:${step.id}`;
       stepNodeIds.set(step.id, nodeId);
       registerNode({
         id: nodeId,
         role: step.kind === 'flow' ? 'flow' : 'agent',
         label: stepDisplayLabel(step),
-        agent: step.targetLabel,
+        agent: resolveParticipantAgent({
+          rawTarget: step.target,
+          targetLabel: step.targetLabel,
+          agentRef,
+          taskRecord,
+          subagent,
+          sessionAgentName,
+          sessionModel,
+        }),
         status: step.status.value,
         statusLabel: step.status.label,
         handle: step.handle,
         elapsedMs: presentation.elapsed.get(step.id),
-        startedAt: timing?.created_at,
-        settledAt: timing?.terminal_at ?? timing?.updated_at,
+        startedAt: timing?.created_at ?? taskRecord?.created_at,
+        settledAt: timing?.terminal_at ?? timing?.updated_at ?? taskRecord?.updated_at,
         assignment: stepAssignment(step),
         note: step.note,
+        result: taskRecord?.answer_excerpt || taskRecord?.error_reason || undefined,
         attempts: step.attempts > 1 ? step.attempts : undefined,
       });
     }
@@ -253,20 +358,38 @@ export function buildFlowCommunicationModel({
       }
     }
   } else {
+    const questionByHandle = new Map(
+      (run.questions ?? [])
+        .filter((q) => q.handle && q.question.trim())
+        .map((q) => [q.handle, q.question.trim()] as const),
+    );
     const memberNodes: FlowCommNode[] = [];
     for (const member of presentation.members) {
       const timing = member.handle ? run.timings?.[member.handle] : undefined;
+      const taskRecord = member.handle ? agentTasks?.get(member.handle) : undefined;
+      const subagent = member.handle ? subagents?.[member.handle] : undefined;
+      const question = member.handle ? questionByHandle.get(member.handle) : undefined;
       const node = registerNode({
         id: `member:${member.key}`,
         role: 'agent',
-        label: memberDisplayLabel(member),
-        agent: member.targetLabel,
+        label: memberDisplayLabel(member, taskRecord, subagent),
+        agent: resolveParticipantAgent({
+          rawTarget: member.target,
+          targetLabel: member.targetLabel,
+          agentRef,
+          taskRecord,
+          subagent,
+          sessionAgentName,
+          sessionModel,
+        }),
         status: member.status.value,
         statusLabel: member.status.label,
         handle: member.handle,
         elapsedMs: presentation.elapsed.get(member.key),
-        startedAt: timing?.created_at,
-        settledAt: timing?.terminal_at ?? timing?.updated_at,
+        startedAt: timing?.created_at ?? taskRecord?.created_at,
+        settledAt: timing?.terminal_at ?? timing?.updated_at ?? taskRecord?.updated_at,
+        assignment: question,
+        result: taskRecord?.answer_excerpt || taskRecord?.error_reason || undefined,
       });
       memberNodes.push(node);
       edges.push({
@@ -277,6 +400,7 @@ export function buildFlowCommunicationModel({
         targetLabel: node.label,
         kind: 'delegation',
         label: edgeKindLabel('delegation'),
+        message: question,
         status: node.status,
         statusLabel: node.statusLabel,
         elapsedMs: node.elapsedMs,
@@ -290,8 +414,8 @@ export function buildFlowCommunicationModel({
       const closingNode = registerNode({
         id: 'flow:closing',
         role: 'closing',
-        label: presentation.closing.label,
-        agent: flowLabel(run.flow),
+        label: capitalizeLabel(presentation.closing.label),
+        agent: rootAgent,
         status: presentation.closing.state.value,
         statusLabel: presentation.closing.state.label,
         result: presentation.verdict.answer || presentation.verdict.rationale || undefined,

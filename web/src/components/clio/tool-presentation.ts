@@ -100,6 +100,11 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   }
   if (tool.name === 'prepare_execution_runtime' && action === 'Prepare execution runtime')
     return t`Get execution environment`;
+  if (tool.name === 'load_skill' && (!action || action === 'Load skill')) return t`Load skill`;
+  if (tool.name === 'search_tools') {
+    if (action === 'Load tool') return t`Load tool`;
+    if (action === 'Load tools') return t`Load tools`;
+  }
   if (
     [
       'create_a2ui_surface',

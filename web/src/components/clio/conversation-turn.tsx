@@ -163,6 +163,7 @@ function withWaitingCalls(
 
 /** Shared Full and Chain projection of the same authoritative iteration objects. */
 export function ConversationTurn({
+  answerStarted = false,
   followLiveActivity = false,
   turnLive = false,
   turnRunning = false,
@@ -304,6 +305,7 @@ export function ConversationTurn({
               flow={section.flow}
               key={`flow:${section.id}`}
               sessionId={section.sessionId}
+              suppressSynthesis={answerStarted}
             />
           ) : section.kind === 'jobs' ? (
             <JobCards jobs={section.jobs} key={`jobs:${section.id}`} toolId={section.id} />

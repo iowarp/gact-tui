@@ -56,11 +56,16 @@ const FlowCommunicationView = lazy(() =>
 export function FlowRunCard({
   flow,
   sessionId,
+  suppressSynthesis = false,
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
+  /** Omit the inline synthesis block when the assistant reply right below already presents it. */
+  suppressSynthesis?: boolean;
 }) {
-  return <FlowRunCardBody flow={flow} sessionId={sessionId} />;
+  return (
+    <FlowRunCardBody flow={flow} sessionId={sessionId} suppressSynthesis={suppressSynthesis} />
+  );
 }
 
 /** How a card that follows a restart links back to the run that was stopped. */
@@ -77,10 +82,12 @@ function FlowRunCardBody({
   flow,
   sessionId,
   restartOf,
+  suppressSynthesis = false,
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
   restartOf?: RestartLink;
+  suppressSynthesis?: boolean;
 }) {
   const [showStopped, setShowStopped] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
@@ -271,7 +278,7 @@ function FlowRunCardBody({
               </p>
             ) : null}
             <FlowEdits onOpenHandle={openHandle} questions={questions} run={data} steps={steps} />
-            {closing && data.status === 'completed' ? (
+            {closing && data.status === 'completed' && (!suppressSynthesis || data.flow === 'arena') ? (
               <FlowVerdictView clamp flow={data.flow} verdict={verdict} />
             ) : null}
             <FlowScript args={flow.args} run={data} steps={steps} />

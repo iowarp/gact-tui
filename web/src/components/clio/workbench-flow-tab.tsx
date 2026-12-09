@@ -3,6 +3,7 @@ import { useLiveStore } from '@/store/live-store';
 import { FlowRunView } from './flow-run-view';
 import type { SubagentOpenTarget } from './subagent-card';
 import type { WorkbenchTab } from './workbench-shared';
+import { localizeFlowTabLabel } from './workbench-tab-icons';
 
 /**
  * A flow run as a workbench tab: the conversation it ran in › its name, then
@@ -16,13 +17,12 @@ export function WorkbenchFlowTab({
   onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
 }) {
   const conversation = useLiveStore((state) => state.entities.sessions[tab.sessionId]?.title);
+  const label = localizeFlowTabLabel(tab.label);
   return (
     <FlowRunView
-      crumbs={
-        conversation ? [{ label: conversation }, { label: tab.label }] : [{ label: tab.label }]
-      }
+      crumbs={conversation ? [{ label: conversation }, { label }] : [{ label }]}
       handle={tab.handle}
-      label={tab.label}
+      label={label}
       onOpenSubagent={onOpenSubagent}
       sessionId={tab.sessionId}
     />
