@@ -2533,6 +2533,7 @@ msgid "{hours} h {minutes} min"
 msgstr "{hours} 時間 {minutes} 分"
 
 #. Hours in a narrow column, like "10h"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
@@ -2543,6 +2544,10 @@ msgstr "{hours}時間"
 #: src/lib/format.ts
 msgid "{hours}h {minutes}m"
 msgstr "{hours}時間{minutes}分"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{hours}h {remMinutes}m"
+msgstr "{hours}時間{remMinutes}分"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3066,11 +3071,16 @@ msgid "{minutes} min timer"
 msgstr "{minutes}分のタイマー"
 
 #. Minutes in a narrow column, like "23m"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes}分"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{minutes}m {remSeconds}s"
+msgstr "{minutes}分{remSeconds}秒"
 
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
 #: src/lib/format.ts
@@ -3929,6 +3939,7 @@ msgid "{seconds} sec timer"
 msgstr "{seconds}秒のタイマー"
 
 #. Seconds in a narrow column, like "41s"
+#: src/components/clio/automations-explorer.tsx
 #: src/lib/format.ts
 msgid "{seconds}s"
 msgstr "{seconds}秒"
@@ -4813,6 +4824,10 @@ msgstr "{x} × {y} × {z} mm"
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{x}に対する{y}"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "< 1s"
+msgstr "1秒未満"
 
 #: src/components/clio/model-picker-quick-strip.tsx
 msgid "<0/> drops the last filter"
@@ -13793,6 +13808,10 @@ msgstr "クレジット"
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Critical risk"
 msgstr "重大なリスク"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Cron"
+msgstr "Cron"
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
@@ -27290,6 +27309,10 @@ msgstr "保持された要約を会話で開く"
 #: src/components/clio/tool-technical-details.tsx
 msgid "Open run"
 msgstr "実行を開く"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Open run in conversation"
+msgstr "会話内で実行を開く"
 
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"

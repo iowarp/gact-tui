@@ -2532,6 +2532,7 @@ msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
 
 #. Hours in a narrow column, like "10h"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
@@ -2542,6 +2543,10 @@ msgstr "{hours}h"
 #: src/lib/format.ts
 msgid "{hours}h {minutes}m"
 msgstr "{hours}h {minutes}m"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{hours}h {remMinutes}m"
+msgstr "{hours}h {remMinutes}m"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3065,11 +3070,16 @@ msgid "{minutes} min timer"
 msgstr "{minutes} min timer"
 
 #. Minutes in a narrow column, like "23m"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes}m"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{minutes}m {remSeconds}s"
+msgstr "{minutes}m {remSeconds}s"
 
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
 #: src/lib/format.ts
@@ -3928,6 +3938,7 @@ msgid "{seconds} sec timer"
 msgstr "{seconds} sec timer"
 
 #. Seconds in a narrow column, like "41s"
+#: src/components/clio/automations-explorer.tsx
 #: src/lib/format.ts
 msgid "{seconds}s"
 msgstr "{seconds}s"
@@ -4812,6 +4823,10 @@ msgstr "{x} × {y} × {z} mm"
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
 msgstr "{y} against {x}"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "< 1s"
+msgstr "< 1s"
 
 #: src/components/clio/model-picker-quick-strip.tsx
 msgid "<0/> drops the last filter"
@@ -13792,6 +13807,10 @@ msgstr "Credit"
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Critical risk"
 msgstr "Critical risk"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Cron"
+msgstr "Cron"
 
 #: src/components/clio/search-contact-email.tsx
 msgid "Crossref and OpenAlex answer faster when a search names a contact."
@@ -27289,6 +27308,10 @@ msgstr "Open retained summary in conversation"
 #: src/components/clio/tool-technical-details.tsx
 msgid "Open run"
 msgstr "Open run"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Open run in conversation"
+msgstr "Open run in conversation"
 
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"

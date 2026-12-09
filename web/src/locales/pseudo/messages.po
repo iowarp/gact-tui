@@ -2532,6 +2532,7 @@ msgid "{hours} h {minutes} min"
 msgstr ""
 
 #. Hours in a narrow column, like "10h"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
@@ -2541,6 +2542,10 @@ msgstr ""
 #. Hours and minutes in a narrow column; keep it as short as "1h 4m"
 #: src/lib/format.ts
 msgid "{hours}h {minutes}m"
+msgstr ""
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{hours}h {remMinutes}m"
 msgstr ""
 
 #: src/components/clio/agent-package-item-detail.tsx
@@ -3065,10 +3070,15 @@ msgid "{minutes} min timer"
 msgstr ""
 
 #. Minutes in a narrow column, like "23m"
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
 #: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
+msgstr ""
+
+#: src/components/clio/automations-explorer.tsx
+msgid "{minutes}m {remSeconds}s"
 msgstr ""
 
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
@@ -3921,6 +3931,7 @@ msgid "{seconds} sec timer"
 msgstr ""
 
 #. Seconds in a narrow column, like "41s"
+#: src/components/clio/automations-explorer.tsx
 #: src/lib/format.ts
 msgid "{seconds}s"
 msgstr ""
@@ -4804,6 +4815,10 @@ msgstr ""
 
 #: src/components/clio/dashboard-presentation.ts
 msgid "{y} against {x}"
+msgstr ""
+
+#: src/components/clio/automations-explorer.tsx
+msgid "< 1s"
 msgstr ""
 
 #: src/components/clio/model-picker-quick-strip.tsx
@@ -13784,6 +13799,10 @@ msgstr ""
 
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Critical risk"
+msgstr ""
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Cron"
 msgstr ""
 
 #: src/components/clio/search-contact-email.tsx
@@ -27272,6 +27291,10 @@ msgstr ""
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
 msgid "Open run"
+msgstr ""
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Open run in conversation"
 msgstr ""
 
 #: src/components/clio/run-tab.tsx

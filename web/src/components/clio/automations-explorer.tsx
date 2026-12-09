@@ -666,7 +666,10 @@ function AutomationDetail({
                 </div>
               ) : null}
               {schedule.recurring && schedule.cron ? (
-                <div className="font-mono text-[11px] text-muted-foreground">{schedule.cron}</div>
+                <div className="flex flex-wrap items-baseline gap-1.5 text-muted-foreground">
+                  <span>{t`Cron`}</span>
+                  <span className="font-mono text-[11px]">{schedule.cron}</span>
+                </div>
               ) : null}
               <div className="text-muted-foreground">
                 {schedule.overlap_policy === 'skip'
@@ -755,6 +758,24 @@ function AutomationDetail({
   );
 }
 
+function formatRunDuration(firedAt: string, completedAt?: string): string {
+  if (!firedAt || !completedAt) return '';
+  const start = Date.parse(firedAt);
+  const end = Date.parse(completedAt);
+  if (Number.isNaN(start) || Number.isNaN(end) || end < start) return '';
+  const seconds = Math.round((end - start) / 1000);
+  if (seconds < 1) return t`< 1s`;
+  if (seconds < 60) return t`${seconds}s`;
+  const minutes = Math.floor(seconds / 60);
+  const remSeconds = seconds % 60;
+  if (minutes < 60) {
+    return remSeconds ? t`${minutes}m ${remSeconds}s` : t`${minutes}m`;
+  }
+  const hours = Math.floor(minutes / 60);
+  const remMinutes = minutes % 60;
+  return remMinutes ? t`${hours}h ${remMinutes}m` : t`${hours}h`;
+}
+
 function ScheduleRunRow({
   run,
   timezone,
@@ -766,12 +787,15 @@ function ScheduleRunRow({
 }) {
   const outcome = runOutcomePresentation(run.outcome);
   const when = run.fired_at ? formatDateTime(run.fired_at, timezone) : '';
+  const duration = formatRunDuration(run.fired_at, run.completed_at);
+  const hasTurnLink = Boolean(run.reply_message_id || run.message_id);
   const body = run.error || run.summary;
 
   return (
     <button
       className="flex w-full cursor-pointer flex-col gap-1 rounded-md border border-border/60 bg-background px-2.5 py-2 text-left transition-colors hover:bg-muted/60"
       onClick={onOpen}
+      title={hasTurnLink ? t`Open run in conversation` : undefined}
       type="button"
     >
       <div className="flex flex-wrap items-center justify-between gap-1.5">
@@ -779,10 +803,23 @@ function ScheduleRunRow({
           <StatusIndicator label={outcome.label} tone={outcome.tone} />
           {run.manual ? <Tag width="auto">{t`Manual`}</Tag> : null}
         </div>
-        {when ? <span className="text-[11px] text-muted-foreground">{when}</span> : null}
+        <div className="flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+          {duration ? <span>{duration}</span> : null}
+          {when ? <span>{when}</span> : null}
+          {hasTurnLink ? (
+            <ArrowUpRightIcon aria-hidden="true" className="size-3 shrink-0" />
+          ) : null}
+        </div>
       </div>
       {body ? (
-        <p className="line-clamp-2 text-xs text-muted-foreground break-words">{body}</p>
+        <p
+          className={cn(
+            'line-clamp-2 text-xs break-words',
+            run.outcome === 'failed' ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {body}
+        </p>
       ) : null}
     </button>
   );
