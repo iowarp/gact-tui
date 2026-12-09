@@ -68,6 +68,7 @@ export const LOCAL_PLACEHOLDER: PluginMarketplace = {
   ref: '',
   pinned: false,
   commit: '',
+  floor_commit: '',
   min_clio_version: '',
   format: '',
   trusted: true,

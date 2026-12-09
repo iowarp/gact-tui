@@ -264,12 +264,10 @@ export function marketplaceSlot(
   return (
     <SlotButton
       disabled={manager.busy}
-      label={t`Update ${ph({ name: marketplace.name })}`}
+      label={t`Reload ${ph({ name: marketplace.name })}`}
       onClick={() => manager.update(marketplace.name)}
     >
-      {manager.updating(marketplace.name)
-        ? t`Updating…`
-        : t({ message: 'Update', context: 'verb' })}
+      {manager.updating(marketplace.name) ? t`Reloading…` : t`Reload`}
     </SlotButton>
   );
 }

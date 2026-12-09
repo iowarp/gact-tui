@@ -64,8 +64,42 @@ export function MarketplaceDetailPane({
   const name = marketplace.name;
   const [branchEdit, setBranchEdit] = useState<string | null>(null);
   const branchDraft = branchEdit ?? (marketplace.ref || 'main');
+  const trimmedBranch = branchDraft.trim();
   const isGitMarketplace = !local && !placeholder && Boolean(marketplace.source);
-  const branchChanged = branchDraft.trim() !== (marketplace.ref || '') || marketplace.pinned;
+  const branchChanged = trimmedBranch !== (marketplace.ref || '') || marketplace.pinned;
+  const followDisabled = manager.busy || !trimmedBranch || !branchChanged;
+  const followDisabledReason = manager.busy
+    ? t`Another marketplace action is running`
+    : !trimmedBranch
+      ? t`Enter a branch name`
+      : !branchChanged
+        ? t`Already following ${ph({ branch: marketplace.ref || 'main' })}`
+        : undefined;
+  const onShippedCommit =
+    marketplaceShipped(marketplace) &&
+    (!marketplace.floor_commit ||
+      !marketplace.commit ||
+      marketplace.commit === marketplace.floor_commit);
+  const trustStatus: { label: string; tone: 'success' | 'warning' } = !marketplace.trusted
+    ? { label: t`Not trusted`, tone: 'warning' }
+    : pendingUpdates > 0
+      ? {
+          label: plural(pendingUpdates, {
+            one: '# update waits for trust',
+            other: '# updates wait for trust',
+          }),
+          tone: 'warning',
+        }
+      : local
+        ? { label: t`On this host`, tone: 'success' }
+        : onShippedCommit
+          ? { label: t`Shipped with the service`, tone: 'success' }
+          : !marketplace.pinned && marketplace.ref
+            ? {
+                label: t`Trusted, from ${ph({ branch: marketplace.ref })}`,
+                tone: 'success',
+              }
+            : { label: t`Trusted by you`, tone: 'success' };
   return (
     <DetailPane
       className={className}
@@ -78,7 +112,7 @@ export function MarketplaceDetailPane({
             <IconButton
               disabled={manager.busy}
               icon={<RefreshIcon />}
-              label={manager.updating(name) ? t`Updating…` : t`Update`}
+              label={manager.updating(name) ? t`Reloading…` : t`Reload`}
               onClick={() => manager.update(name)}
             />
           ) : null}
@@ -166,16 +200,8 @@ export function MarketplaceDetailPane({
               value: (
                 <StatusIndicator
                   className="justify-end"
-                  label={
-                    !marketplace.trusted
-                      ? t`Not trusted`
-                      : marketplaceShipped(marketplace)
-                        ? t`Shipped with the service`
-                        : local
-                          ? t`On this host`
-                          : t`Trusted by you`
-                  }
-                  tone={marketplace.trusted ? 'success' : 'warning'}
+                  label={trustStatus.label}
+                  tone={trustStatus.tone}
                 />
               ),
             },
@@ -204,13 +230,24 @@ export function MarketplaceDetailPane({
               type="text"
               value={branchDraft}
             />
-            <button
-              className="h-7 cursor-pointer rounded-md border border-border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={manager.busy || !branchDraft.trim() || !branchChanged}
-              type="submit"
+            <span
+              className="inline-flex"
+              title={followDisabled ? followDisabledReason : undefined}
             >
-              {manager.configuring(name) ? t`Saving…` : t`Follow branch`}
-            </button>
+              <button
+                aria-label={
+                  followDisabled && followDisabledReason
+                    ? `${t`Follow branch`} (${followDisabledReason})`
+                    : undefined
+                }
+                className="h-7 cursor-pointer rounded-md border border-border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={followDisabled}
+                title={followDisabled ? followDisabledReason : undefined}
+                type="submit"
+              >
+                {manager.configuring(name) ? t`Saving…` : t`Follow branch`}
+              </button>
+            </span>
           </form>
         ) : null}
         {marketplace.diagnostics.length ? (
