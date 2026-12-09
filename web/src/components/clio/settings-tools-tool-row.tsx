@@ -145,6 +145,14 @@ export const ToolRow = memo(function ToolRow({
   const permissionIcon = PERMISSION_ICON[permission.value];
   const callersIcon = callers.value ? CALLERS_ICON[callers.value] : ArrowLeftRightIcon;
   const displayName = toolDisplayName(tool);
+  const hoverTitle =
+    displayName !== tool.name
+      ? tool.description
+        ? `${displayName} (${tool.name}): ${tool.description}`
+        : `${displayName} (${tool.name})`
+      : tool.description
+        ? `${tool.name}: ${tool.description}`
+        : tool.name;
   const provenance = sourceText(tool);
   const directDiffers = Boolean(
     outcome && (!permissionMatchesOutcome(permission.value, outcome.direct) || byRule),
@@ -179,24 +187,24 @@ export const ToolRow = memo(function ToolRow({
       >
         <kind.icon className="size-4" />
       </span>
-      <span className="grid min-w-0 gap-0.5">
+      <span className="grid min-w-0 overflow-hidden gap-0.5">
         {onOpen ? (
           <button
             aria-current={selected || undefined}
             aria-label={t`Details for ${ph({ tool: displayName })}`}
             // Above the narrow picker's row-wide hit area, so the name still opens details.
-            className="relative z-10 min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
+            className="relative z-10 max-w-full min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             data-tool-open=""
             onClick={() => onOpen(tool)}
-            title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
+            title={hoverTitle}
             type="button"
           >
             {displayName}
           </button>
         ) : (
           <span
-            className="truncate text-menu font-medium text-foreground"
-            title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
+            className="max-w-full min-w-0 truncate text-menu font-medium text-foreground"
+            title={hoverTitle}
           >
             {displayName}
           </span>
