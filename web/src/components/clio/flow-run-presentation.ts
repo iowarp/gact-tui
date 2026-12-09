@@ -562,15 +562,30 @@ export interface FlowVerdict {
   rationale?: string;
   /** The flow's answer: a council's synthesis, an arena's winning entry with the verdict. */
   answer?: string;
+  /** Short 1–2 plain-sentence verdict answering the question directly. */
+  verdict?: string;
 }
 
 export function flowVerdict(run: FlowRun): FlowVerdict {
   const result = asRecord(run.result);
-  if (!result) return typeof run.result === 'string' ? { answer: run.result } : {};
+  const topVerdict =
+    typeof run.verdict === 'string' && run.verdict.trim() ? run.verdict.trim() : undefined;
+  if (!result) {
+    return {
+      ...(typeof run.result === 'string' ? { answer: run.result } : {}),
+      ...(topVerdict ? { verdict: topVerdict } : {}),
+    };
+  }
+  const resultVerdict =
+    typeof result.verdict === 'string' && result.verdict.trim()
+      ? result.verdict.trim()
+      : undefined;
+  const shortVerdict = topVerdict ?? resultVerdict;
   return {
     ...(typeof result.winner === 'number' ? { winner: result.winner } : {}),
     ...(typeof result.rationale === 'string' ? { rationale: result.rationale } : {}),
     ...(typeof result.answer === 'string' ? { answer: result.answer } : {}),
+    ...(shortVerdict ? { verdict: shortVerdict } : {}),
   };
 }
 

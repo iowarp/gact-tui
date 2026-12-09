@@ -460,8 +460,12 @@ export function FlowRunDetails({
       </Button>
     </div>
   ) : null;
-  const topOutcomeMarkdown =
+  const topOutcomeVerdict =
     !workflow && closing && run.status === 'completed'
+      ? verdict.verdict?.trim() || undefined
+      : undefined;
+  const topOutcomeMarkdown =
+    !workflow && closing && run.status === 'completed' && !topOutcomeVerdict
       ? openingProseMarkdown(
           run.flow === 'arena'
             ? verdict.rationale?.trim() || verdict.answer?.trim()
@@ -482,7 +486,11 @@ export function FlowRunDetails({
                 <span className="text-[11px] text-muted-foreground">{facts.tally}</span>
               ) : null}
             </div>
-            {topOutcomeMarkdown ? (
+            {topOutcomeVerdict ? (
+              <p className="mt-1.5 text-xs leading-5 text-muted-foreground group-open:hidden">
+                {topOutcomeVerdict}
+              </p>
+            ) : topOutcomeMarkdown ? (
               <div className="relative mt-1.5 max-h-[5.5rem] overflow-hidden text-xs leading-5 text-muted-foreground group-open:hidden">
                 <ContentMarkdown
                   className="text-xs leading-5 [&_h1]:text-xs [&_h1]:font-semibold [&_h2]:text-xs [&_h2]:font-semibold [&_h3]:text-xs [&_h3]:font-semibold [&_h4]:text-xs [&_h4]:font-semibold [&_ol]:my-0.5 [&_p]:my-0.5 [&_ul]:my-0.5"
