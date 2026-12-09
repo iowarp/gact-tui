@@ -830,6 +830,11 @@ msgstr "{0, plural, one {# unmapped block} other {# unmapped blocks}}"
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 
+#. placeholder {0}: updatableMarketplaces.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {# update} other {# updates}}"
+msgstr "{0, plural, one {# update} other {# updates}}"
+
 #. placeholder {0}: parseIntCount(worksFrom[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
@@ -8742,6 +8747,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "Box selection is unavailable for this chart."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/components/clio/study-tree.tsx
 msgid "Branch"
 msgstr "Branch"
@@ -10023,6 +10029,10 @@ msgstr "checking for updates"
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Checking for updates"
 msgstr "Checking for updates"
+
+#: src/components/clio/extension-library.tsx
+msgid "Checking for updates…"
+msgstr "Checking for updates…"
 
 #: src/components/clio/goal-check-feedback.tsx
 #: src/components/clio/session-work.tsx
@@ -13454,6 +13464,10 @@ msgstr "Could not switch. That agent did not answer."
 msgid "Could not trust source"
 msgstr "Could not trust source"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Could not update marketplace settings"
+msgstr "Could not update marketplace settings"
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
 msgstr "Could not update the provider client."
@@ -14161,6 +14175,7 @@ msgid "Default agents aren’t installed"
 msgstr "Default agents aren’t installed"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Default branch"
 msgstr "Default branch"
 
@@ -17718,6 +17733,10 @@ msgstr "Folders the agent may write"
 msgid "Folders: {path}"
 msgstr "Folders: {path}"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Follow branch"
+msgstr "Follow branch"
+
 #: src/lib/application-destinations.ts
 msgid "Follow deployments, downloads, and lifecycle operations."
 msgstr "Follow deployments, downloads, and lifecycle operations."
@@ -17742,6 +17761,18 @@ msgstr "Follow-up sent"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Follow-up will join the running conversation"
 msgstr "Follow-up will join the running conversation"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Followed branch"
+msgstr "Followed branch"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Following branch {branch}."
+msgstr "Following branch {branch}."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Following default branch."
+msgstr "Following default branch."
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Following your system, now dark"
@@ -23274,6 +23305,10 @@ msgstr "milliseconds"
 msgid "Min"
 msgstr "Min"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Min CLIO"
+msgstr "Min CLIO"
+
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
 msgstr "Min P"
@@ -24037,6 +24072,10 @@ msgstr "Needs inspection"
 #: src/lib/provider-availability.ts
 msgid "Needs install"
 msgstr "Needs install"
+
+#: src/lib/extension-library-entries.ts
+msgid "Needs newer CLIO"
+msgstr "Needs newer CLIO"
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
@@ -28523,6 +28562,7 @@ msgid "Pinned"
 msgstr "Pinned"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Pinned commit"
 msgstr "Pinned commit"
 
@@ -28534,6 +28574,10 @@ msgstr "Pinned source"
 #: src/components/clio/session-evidence-projection.ts
 msgid "Pinned to context"
 msgstr "Pinned to context"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Pinned to current commit."
+msgstr "Pinned to current commit."
 
 #: src/components/clio/context-sources.tsx
 msgid "Pinned, attached to agent"
@@ -31192,6 +31236,7 @@ msgstr "Released in the last 6 months"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/extension-library.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "Reload"
@@ -31230,6 +31275,10 @@ msgstr "Reload view"
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "Reload workspace"
+
+#: src/components/clio/extension-library.tsx
+msgid "Reloading…"
+msgstr "Reloading…"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Remaining"
@@ -32115,9 +32164,17 @@ msgstr "requires {because}"
 msgid "Requires {plugins}"
 msgstr "Requires {plugins}"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires a newer CLIO version."
+msgstr "Requires a newer CLIO version."
+
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
 msgstr "Requires access"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires CLIO {required} (installed: {current})."
+msgstr "Requires CLIO {required} (installed: {current})."
 
 #: src/lib/model-capability-tags.ts
 msgid "Reranker"
@@ -34013,6 +34070,7 @@ msgstr "Saving your key…"
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/search-text-setting.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -39562,6 +39620,10 @@ msgstr "The input could not be loaded: {message}"
 msgid "The install failed."
 msgstr "The install failed."
 
+#: src/components/clio/settings-plugins.tsx
+msgid "The installed version stays active until CLIO is updated."
+msgstr "The installed version stays active until CLIO is updated."
+
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool resource did not match its message."
 msgstr "The interactive tool resource did not match its message."
@@ -43367,6 +43429,7 @@ msgstr "Up to 128 UTF-8 files, 2 MiB uncompressed."
 msgid "up to date"
 msgstr "up to date"
 
+#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -43427,6 +43490,7 @@ msgstr "Update and connect"
 
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/lib/extension-library-entries.ts
 msgid "Update available"
 msgstr "Update available"
 
@@ -43453,6 +43517,20 @@ msgstr "Update failed."
 #: src/components/clio/provider-component-status.tsx
 msgid "Update failed. Kept {kept}."
 msgstr "Update failed. Kept {kept}."
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Update held for {name}"
+msgstr "Update held for {name}"
+
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-plugins.tsx
+msgid "Update held: requires a newer CLIO version"
+msgstr "Update held: requires a newer CLIO version"
+
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-plugins.tsx
+msgid "Update held: requires CLIO {version}"
+msgstr "Update held: requires CLIO {version}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
@@ -43490,6 +43568,14 @@ msgstr "Update ready"
 #: src/tauri/desktop-updater.ts
 msgid "Update rejected: signature mismatch"
 msgstr "Update rejected: signature mismatch"
+
+#: src/components/clio/extension-library.tsx
+msgid "Update requires a newer CLIO version"
+msgstr "Update requires a newer CLIO version"
+
+#: src/components/clio/extension-library.tsx
+msgid "Update requires CLIO {version}"
+msgstr "Update requires CLIO {version}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
@@ -43554,6 +43640,10 @@ msgstr "updated context"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "updated memory"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated settings for {name}"
+msgstr "Updated settings for {name}"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Updates"

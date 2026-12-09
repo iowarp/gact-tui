@@ -138,6 +138,24 @@ export function usePluginMarketplaces(enabled = true) {
   });
 }
 
+/** Async background check for newer commits on followed marketplace branches. */
+export function usePluginMarketplaceUpdates(enabled = true) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const supported = useAgentPluginsSupported();
+  return useQuery({
+    queryKey: queryKeys.key(
+      'plugin-marketplace-updates',
+      settings.endpoint,
+      connectionScope(settings),
+    ),
+    enabled: enabled && supported === true,
+    queryFn: ({ signal }) => repository.checkPluginMarketplaceUpdates(undefined, signal),
+    staleTime: 30_000,
+    retry: false,
+  });
+}
+
 /** Installed agents and the person's saved agents. */
 export function useInstalledAgents(enabled = true) {
   const repository = useRepository();

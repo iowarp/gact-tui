@@ -141,7 +141,10 @@ export type DefaultMarketplaceRetry = z.infer<typeof defaultMarketplaceRetrySche
 export const pluginMarketplaceSchema = z.object({
   name: z.string(),
   source: z.string().default(''),
+  ref: z.string().default(''),
+  pinned: z.boolean().default(false),
   commit: z.string().default(''),
+  min_clio_version: z.string().default(''),
   format: z.string().default(''),
   trusted: z.boolean().default(false),
   trust_reason: z.string().default(''),
@@ -153,6 +156,46 @@ export const pluginMarketplaceSchema = z.object({
 
 export type PluginMarketplace = z.infer<typeof pluginMarketplaceSchema>;
 
+/** Per-marketplace result of an async update check (`GET /v1/plugins/marketplaces/updates`). */
+export const marketplaceUpdateStatusSchema = z
+  .object({
+    name: z.string(),
+    source: z.string().default(''),
+    ref: z.string().default(''),
+    pinned: z.boolean().default(false),
+    installed_commit: z.string().default(''),
+    latest_commit: z.string().default(''),
+    remote_commit: z.string().default(''),
+    candidate_commit: z.string().default(''),
+    status: forwardCompatibleEnum([
+      'up_to_date',
+      'update_available',
+      'incompatible',
+      'pinned',
+      'local',
+      'error',
+    ]).default('up_to_date'),
+    update_available: z.boolean().default(false),
+    min_clio_version: z.string().default(''),
+    required_clio_version: z.string().default(''),
+    compatible_commit: z.string().default(''),
+    reason: z.string().default(''),
+    error: z.string().default(''),
+    message: z.string().default(''),
+  })
+  .passthrough();
+
+export type MarketplaceUpdateStatus = z.infer<typeof marketplaceUpdateStatusSchema>;
+
+export const marketplaceUpdatesResponseSchema = z.object({
+  clio_version: z.string().default(''),
+  checked_at: z.string().default(''),
+  updates_available: z.number().int().default(0),
+  marketplaces: z.array(marketplaceUpdateStatusSchema).default([]),
+});
+
+export type MarketplaceUpdatesResponse = z.infer<typeof marketplaceUpdatesResponseSchema>;
+
 /** What an install, update or trust step applied, and what still waits for trust. */
 export const marketplaceSummarySchema = z
   .object({
@@ -163,6 +206,11 @@ export const marketplaceSummarySchema = z
     pending_trust: strings,
     agents: strings,
     diagnostics,
+    updated: z.boolean().optional(),
+    held_reason: z.string().optional(),
+    required_clio_version: z.string().optional(),
+    clio_version: z.string().optional(),
+    message: z.string().optional(),
   })
   .passthrough();
 

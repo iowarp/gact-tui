@@ -5,6 +5,7 @@
  */
 import type {
   Connector,
+  MarketplaceUpdateStatus,
   McpServerDefinition,
   PluginEntry,
   PluginMarketplace,
@@ -64,7 +65,10 @@ export const LOCAL_MARKETPLACE = 'private-local';
 export const LOCAL_PLACEHOLDER: PluginMarketplace = {
   name: LOCAL_MARKETPLACE,
   source: '',
+  ref: '',
+  pinned: false,
   commit: '',
+  min_clio_version: '',
   format: '',
   trusted: true,
   trust_reason: 'local',
@@ -269,6 +273,7 @@ export function marketplaceTitle(marketplace: Pick<PluginMarketplace, 'name'>): 
 export function marketplaceRow(
   marketplace: PluginMarketplace,
   plugins: readonly PluginEntry[],
+  updateStatus?: MarketplaceUpdateStatus,
 ): ExtensionEntry {
   const pendingUpdates = plugins.filter(
     (plugin) => plugin.pending_trust && plugin.marketplace === marketplace.name,
@@ -286,7 +291,11 @@ export function marketplaceRow(
         }
       : errors
         ? { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) }
-        : { tone: 'success', label: t`Trusted` };
+        : updateStatus?.status === 'incompatible'
+          ? { tone: 'warning', label: t`Needs newer CLIO` }
+          : updateStatus?.status === 'update_available'
+            ? { tone: 'warning', label: t`Update available` }
+            : { tone: 'success', label: t`Trusted` };
   const meta: ExtensionMetaPart[] = [{ text: t`Marketplace` }];
   // Your library is a collection, not a source: its format and folder stay in its details.
   if (marketplace.name === LOCAL_MARKETPLACE) meta.push({ text: t`On this host` });
@@ -297,6 +306,9 @@ export function marketplaceRow(
         ? { text: t`Shipped` }
         : { text: shortSource(marketplace.source), mono: true },
     );
+    if (!marketplace.pinned && marketplace.ref) {
+      meta.push({ text: marketplace.ref, mono: true });
+    }
   }
   if (marketplace.parent) meta.push({ text: t`Via ${ph({ parent: marketplace.parent })}` });
   if (errors && status.tone !== 'error')
@@ -424,6 +436,7 @@ export function extensionEntries({
   servers,
   connectors = [],
   changes,
+  marketplaceUpdates,
   now,
   term = '',
 }: {
@@ -435,6 +448,8 @@ export function extensionEntries({
   connectors?: readonly Connector[];
   /** Connectors with an Enable or Turn off still running (CN3). */
   changes?: ReadonlyMap<string, ConnectorChange>;
+  /** Background update check status per marketplace name. */
+  marketplaceUpdates?: ReadonlyMap<string, MarketplaceUpdateStatus>;
   /** The time a check in flight is counted to (the shared clock while one runs). */
   now?: number;
   term?: string;
@@ -467,7 +482,7 @@ export function extensionEntries({
   }
   if (type === 'marketplaces') {
     const listed = shippedLast(marketplaces, marketplaceShipped).map((row) =>
-      marketplaceRow(row, plugins),
+      marketplaceRow(row, plugins, marketplaceUpdates?.get(row.name)),
     );
     rows.push(...listed.filter((row) => !query || entryText(row).includes(query)));
   }

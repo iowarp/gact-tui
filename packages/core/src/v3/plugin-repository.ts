@@ -11,6 +11,7 @@ import {
   defaultMarketplaceRetrySchema,
   type DefaultMarketplaceRetry,
   marketplaceSummarySchema,
+  marketplaceUpdatesResponseSchema,
   pluginCatalogSchema,
   pluginInspectionSchema,
   pluginCheckReportSchema,
@@ -21,6 +22,7 @@ import {
   type AgentEntry,
   type AgentResolution,
   type MarketplaceSummary,
+  type MarketplaceUpdatesResponse,
   type PluginCatalog,
   type PluginInspection,
   type PluginCheckReport,
@@ -254,6 +256,39 @@ export class PluginRepository extends SessionObservabilityRepository {
       signal,
     });
     return result.marketplaces;
+  }
+
+  /** Check git-backed marketplaces for newer commits without blocking startup. */
+  public checkPluginMarketplaceUpdates(
+    name?: string,
+    signal?: AbortSignal,
+  ): Promise<MarketplaceUpdatesResponse> {
+    const query = name ? `?${new URLSearchParams({ name })}` : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugins/marketplaces/updates${query}`,
+      decode: (value) => marketplaceUpdatesResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Configure a marketplace's followed branch or pin lock. */
+  public async configurePluginMarketplace(
+    name: string,
+    input: { ref?: string; pinned?: boolean },
+    signal?: AbortSignal,
+  ): Promise<PluginMarketplace> {
+    const result = await this.transport.request({
+      method: 'PATCH',
+      path: `/v1/plugins/marketplaces/${encodeURIComponent(name)}`,
+      body: {
+        ...(input.ref !== undefined ? { ref: input.ref } : {}),
+        ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),
+      },
+      decode: (value) => z.object({ marketplace: pluginMarketplaceSchema }).parse(value),
+      signal,
+    });
+    return result.marketplace;
   }
 
   /** Install a marketplace from a git URL or folder. Untrusted sources wait for {@link trustPluginMarketplace}. */
