@@ -98,6 +98,7 @@ export const GroupRow = memo(function GroupRow({
   const chooseCallers = (value: ToolCallers | 'default') =>
     editor.save({ tools: names, callers: value === 'default' ? null : value });
   const summary = hasTools && !section.notice;
+  const technicalText = section.notice?.technical ?? section.technical;
   const [showTechnical, setShowTechnical] = useState(false);
   return (
     <div
@@ -167,18 +168,31 @@ export const GroupRow = memo(function GroupRow({
                   ) : null}
                 </>
               ) : (
-                meta.map((part, index) => (
-                  <span
-                    className={cn(
-                      // The count stays whole; a long server name gives way first.
-                      index === 0 && meta.length > 1 ? 'max-w-full min-w-0 truncate' : 'shrink-0',
-                    )}
-                    key={part}
-                    title={part}
-                  >
-                    {part}
-                  </span>
-                ))
+                <>
+                  {meta.map((part, index) => (
+                    <span
+                      className={cn(
+                        // The count stays whole; a long server name gives way first.
+                        index === 0 && meta.length > 1 ? 'max-w-full min-w-0 truncate' : 'shrink-0',
+                      )}
+                      key={part}
+                      title={part}
+                    >
+                      {part}
+                    </span>
+                  ))}
+                  {section.technical ? (
+                    <Button
+                      aria-expanded={showTechnical}
+                      className="h-auto shrink-0 px-1 py-0 text-xs text-muted-foreground"
+                      onClick={() => setShowTechnical((current) => !current)}
+                      size="xs"
+                      variant="ghost"
+                    >
+                      {t`Technical details`}
+                    </Button>
+                  ) : null}
+                </>
               )}
               {summary && permissionLabel === callersLabel ? (
                 // Both settings read the same ("Per tool", "Mixed"): one summary, not a repeat.
@@ -249,10 +263,10 @@ export const GroupRow = memo(function GroupRow({
             ) : null}
           </span>
         ) : null}
-        {showTechnical && section.notice?.technical ? (
-          <p className="w-full break-words font-mono text-[11px] text-muted-foreground">
-            {section.notice.technical}
-          </p>
+        {showTechnical && technicalText ? (
+          <pre className="w-full whitespace-pre-wrap break-words font-mono text-[11px] text-muted-foreground">
+            {technicalText}
+          </pre>
         ) : null}
       </span>
       {section.notice ? null : hasTools ? (

@@ -15,6 +15,8 @@ export interface ToolTableSection {
   /** The same group in the middle of a sentence ("all hdf5 tools"). */
   bulkPhrase: string;
   tools: ToolSetting[];
+  /** Plain-text technical details for a loaded section (e.g. live list vs tools.json diff). */
+  technical?: string;
   /** Instead of tools: why there are none yet ("Not loaded yet"). */
   notice?: {
     text: string;
