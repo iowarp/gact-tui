@@ -34,7 +34,7 @@ import {
 import { FlowUsageSummary } from './flow-run-usage';
 import { FlowRunDetails, FlowRunFullScreen } from './flow-run-view';
 import { FlowTrack } from './flow-track';
-import type { FlowToolDescriptor } from './flow-tool-presentation';
+import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -98,9 +98,7 @@ function FlowRunCardBody({
   const agentRef = useSessionAgentRef(sessionId);
   const presentation = useFlowPresentation(run.data, agentRef, flow.args, sessionId, near);
   const [fullScreen, setFullScreen] = useState(false);
-  const title = restartOf
-    ? t`${ph({ flow: flow.label })} run, restarted`
-    : t`${ph({ flow: flow.label })} run`;
+  const title = flowRunTitle(flow.flow, Boolean(restartOf));
   const data = run.data;
   const questions = useFlowQuestions(sessionId, data, near || fullScreen);
   // No checkpoint: a flow that ended before writing one reads from its task, not as unstarted.

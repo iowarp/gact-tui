@@ -1,11 +1,11 @@
 import type { AsyncProcess, RunState, SubagentRun } from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
 import { conciseReason, type RunRow } from '@/routes/runs-rows';
-import { flowLabel } from './flow-tool-presentation';
+import { flowRunTitle } from './flow-tool-presentation';
 import { runGroup, type RunGroup } from './run-presentation';
 import { taskActivity, type TaskActivity } from './task-activity';
 import { taskFlow } from './task-flow-state';
-import { ph, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 /** One run of this conversation: the shared run row plus the records its actions need. */
 export interface RailRun {
@@ -54,7 +54,7 @@ export function railRuns(
         label:
           task?.title ||
           child?.title ||
-          (flow ? t`${ph({ flow: flowLabel(flow.id) })} run` : t`Unnamed task`),
+          (flow ? flowRunTitle(flow.id) : t`Unnamed task`),
         assignment: task?.description || child?.task,
         progress: task?.progress,
         cancelRequested,

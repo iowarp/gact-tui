@@ -602,15 +602,11 @@ export function flowMembers(
       (typeof callRecord['title'] === 'string' && callRecord['title'].trim()) ||
       (run.flow === 'council' && titles.length ? titles[index % titles.length] : undefined) ||
       undefined;
-    const title = shortMemberTitle(perspective, label, explicitTitle);
-    const drawnLabel =
-      explicitTitle || perspective
-        ? truncateRailroadLabel(title)
-        : label;
+    const drawnLabel = explicitTitle || label;
     return {
       key: call.invocation || `${index}`,
       label,
-      title,
+      ...(explicitTitle ? { title: explicitTitle } : {}),
       drawnLabel,
       target: call.target,
       targetLabel: flowTargetLabel(call.target, agentRef),
@@ -624,55 +620,6 @@ export function flowMembers(
       ...(perspective ? { perspective } : {}),
     };
   });
-}
-
-/**
- * Derive a short, distinguishable human title for a council member.
- * Prefers an explicit short title from the flow when present; otherwise
- * strips prompt-instruction boilerplate ("Perform an independent …") and
- * trailing clauses from a long perspective sentence.
- */
-export function shortMemberTitle(
-  rawRole: string | undefined,
-  fallback: string,
-  explicitTitle?: string,
-): string {
-  const explicit = explicitTitle?.trim().replace(/\s+/gu, ' ');
-  if (explicit) return explicit;
-  const raw = rawRole?.trim().replace(/\s+/gu, ' ');
-  if (!raw) return fallback;
-  // Strip leading "Member N:" if it came from a backend call label.
-  let cleaned = raw.replace(/^member\s+\d+\s*:\s*/iu, '');
-  // Strip leading imperative prompt verbs + articles.
-  cleaned = cleaned.replace(
-    /^(?:perform|conduct|execute|run|do|write|provide|give|act\s+as|be|answer\s+(?:independently\s+)?as|review\s+as|evaluate\s+as)\s+/iu,
-    '',
-  );
-  cleaned = cleaned.replace(/^(?:an?\s+)?(?:independent\s+)?(?:the\s+)?/iu, '');
-  // Keep only the leading noun phrase before punctuation or clause boundaries.
-  const clauseMatch = cleaned.match(
-    /^(.+?)(?:\s*[,.;:]|\s+[—–-]\s+|\s+(?:emphasizing|focusing|focused|looking\s+for|across|verifying|verify|using|with\s+focus|to\s+ensure|that)\b)/iu,
-  );
-  if (clauseMatch?.[1] && clauseMatch[1].trim().length >= 4) {
-    cleaned = clauseMatch[1].trim();
-  }
-  cleaned = cleaned.replace(/[,.;:]+$/u, '').trim();
-  if (!cleaned) return fallback;
-  // Capitalize the first letter without mangling acronyms.
-  cleaned = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-  return truncateRailroadLabel(cleaned, 36);
-}
-
-/** Truncate a role/perspective name for a railroad node pill; full text stays in the tooltip. */
-function truncateRailroadLabel(value: string, maxLength = 26): string {
-  const trimmed = value.trim().replace(/\s+/gu, ' ');
-  if (trimmed.length <= maxLength) return trimmed;
-  const slice = trimmed.slice(0, maxLength - 1);
-  const lastSpace = slice.lastIndexOf(' ');
-  const cut = (lastSpace >= Math.floor(maxLength * 0.55) ? slice.slice(0, lastSpace) : slice)
-    .replace(/[,.;:\s]+$/u, '')
-    .trimEnd();
-  return `${cut}…`;
 }
 
 /**

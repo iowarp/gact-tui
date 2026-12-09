@@ -1104,11 +1104,6 @@ msgstr "{0} es ahora el agente predeterminado."
 msgid "{0} more: {1}"
 msgstr "{0} más: {1}"
 
-#. placeholder {0}: flowLabel(run.flow)
-#: src/components/clio/flow-communication-model.ts
-msgid "{0} orchestrator"
-msgstr "Orquestador de {0}"
-
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
@@ -2262,21 +2257,11 @@ msgstr "{flags}. {source}."
 msgid "{flow} follow-up"
 msgstr "Seguimiento de {flow}"
 
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/flow-run-view.tsx
-#: src/components/clio/observability-activity.tsx
-#: src/components/clio/rail-run-rows.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/tool-invocation.tsx
-#: src/components/clio/workbench-tab-icons.ts
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
 msgstr "Ejecución de {flow}"
-
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/workbench-tab-icons.ts
-msgid "{flow} run, restarted"
-msgstr "Ejecución de {flow}, reiniciada"
 
 #: src/components/clio/a2ui-data-table.tsx
 msgid "{format} (current view)"
@@ -3283,6 +3268,14 @@ msgstr "Se solicitó {name}"
 #: src/components/clio/delegate-calls.tsx
 msgid "{name} returned"
 msgstr "{name} respondió"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "{name} run"
+msgstr "Ejecución de {name}"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "{name} run, restarted"
+msgstr "Ejecución de {name}, reiniciada"
 
 #: src/gallery-skill-dialog.tsx
 msgid "{name} schema"
@@ -7394,6 +7387,18 @@ msgstr "Los archivos archivados se pueden muestrear o reproducir; sus mediciones
 #: src/components/clio/memory-presentation.ts
 msgid "Areas of work"
 msgstr "Áreas de trabajo"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena"
+msgstr "Arena"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena run"
+msgstr "Ejecución de la arena"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Arena run, restarted"
+msgstr "Ejecución de la arena, reiniciada"
 
 #: src/components/clio/permission-response.tsx
 msgid "Argument {key}"
@@ -13259,6 +13264,18 @@ msgstr "No se pudo empezar a añadir cómputo"
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
 msgstr "No se pudo verificar la clave de API de {provider}."
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council"
+msgstr "Consejo"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council run"
+msgstr "Ejecución del consejo"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Council run, restarted"
+msgstr "Ejecución del consejo, reiniciada"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Covered"
@@ -22493,6 +22510,10 @@ msgstr "Participantes"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Members of {id}"
 msgstr "Miembros de {id}"
+
+#: src/components/clio/flow-timeline.tsx
+msgid "Members: {duration}"
+msgstr "Miembros: {duration}"
 
 #: src/components/clio/settings-memory.tsx
 msgid "Memories"
@@ -44444,6 +44465,7 @@ msgid "workflow"
 msgstr "flujo de trabajo"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
+#: src/components/clio/flow-tool-presentation.ts
 #: src/lib/composer-reference-domain.ts
 #: src/widget-gallery-demos.ts
 msgid "Workflow"
@@ -44452,6 +44474,14 @@ msgstr "Flujo de trabajo"
 #: src/components/clio/provenance-connections.tsx
 msgid "Workflow provenance records"
 msgstr "Registros de procedencia de flujos de trabajo"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Workflow run"
+msgstr "Ejecución del flujo de trabajo"
+
+#: src/components/clio/flow-tool-presentation.ts
+msgid "Workflow run, restarted"
+msgstr "Ejecución del flujo de trabajo, reiniciada"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Workflow steps"

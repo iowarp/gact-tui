@@ -337,7 +337,7 @@ export function flowDiagrams(
   };
 }
 
-/** A duration as the panel shows it: "42 s", "3 min 5 s". */
+/** A duration as the flow surfaces show it: "42s", "2m 46s". */
 export function rowDuration(milliseconds: number | undefined): string {
-  return milliseconds === undefined ? '' : formatDuration(milliseconds);
+  return milliseconds === undefined ? '' : formatDuration(milliseconds, 'short');
 }

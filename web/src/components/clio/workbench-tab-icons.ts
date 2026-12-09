@@ -22,9 +22,9 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
+import { flowRunTitle } from './flow-tool-presentation';
 import { isChangedPath, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
-import { ph, t } from '@lingui/core/macro';
 
 export const workbenchTabIcons = {
   knowledge: BookIcon,
@@ -131,9 +131,9 @@ export function overflowTabs(
 
 export function localizeFlowTabLabel(label: string): string {
   const restarted = /^(.+) run, restarted$/iu.exec(label.trim());
-  if (restarted) return t`${ph({ flow: restarted[1] })} run, restarted`;
+  if (restarted) return flowRunTitle(restarted[1], true);
   const plain = /^(.+) run$/iu.exec(label.trim());
-  if (plain) return t`${ph({ flow: plain[1] })} run`;
+  if (plain) return flowRunTitle(plain[1]);
   return label;
 }
 

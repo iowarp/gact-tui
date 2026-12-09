@@ -72,7 +72,7 @@ export function seriesParallel(
 export function stepWord(state: FlowState, elapsedMs?: number): string {
   return elapsedMs === undefined
     ? state.word
-    : `${state.word} ${formatDuration(elapsedMs, 'compact')}`;
+    : `${state.word} ${formatDuration(elapsedMs, 'short')}`;
 }
 
 /** The full workflow graph: every step with its state, dependencies reduced to the direct ones. */

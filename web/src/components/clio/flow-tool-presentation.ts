@@ -109,10 +109,35 @@ export function startedFlowsForTool(
   return owned;
 }
 
-/** A person-facing name for a flow id. */
+/** A person-facing localized name for a flow id. */
 export function flowLabel(flow: string): string {
   if (!flow) return t`Flow`;
-  return flow.charAt(0).toUpperCase() + flow.slice(1).replaceAll(/[-_]/gu, ' ');
+  switch (flow.toLowerCase()) {
+    case 'council':
+      return t`Council`;
+    case 'arena':
+      return t`Arena`;
+    case 'workflow':
+      return t`Workflow`;
+    default:
+      return flow.charAt(0).toUpperCase() + flow.slice(1).replaceAll(/[-_]/gu, ' ');
+  }
+}
+
+/** A natural localized title for a run of a given flow (e.g. "Council run" / "Ejecución del consejo"). */
+export function flowRunTitle(flow: string, restarted = false): string {
+  const normalized = flow.toLowerCase();
+  if (normalized === 'council') {
+    return restarted ? t`Council run, restarted` : t`Council run`;
+  }
+  if (normalized === 'arena') {
+    return restarted ? t`Arena run, restarted` : t`Arena run`;
+  }
+  if (normalized === 'workflow') {
+    return restarted ? t`Workflow run, restarted` : t`Workflow run`;
+  }
+  const name = flowLabel(flow);
+  return restarted ? t`${name} run, restarted` : t`${name} run`;
 }
 
 function findAcceptance(value: unknown, depth = 0): Record<string, unknown> | undefined {
