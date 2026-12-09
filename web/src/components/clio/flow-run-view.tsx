@@ -255,6 +255,64 @@ export function FlowRunFullScreen({
   );
 }
 
+const TABLE_DELIMITER_RE = /^\|?(?:\s*:?-{3,}:?\s*\|)+\s*:?-{3,}:?\s*\|?$/u;
+
+function isTableStart(lines: readonly string[], index: number): boolean {
+  const line = lines[index]?.trim() ?? '';
+  if (!line) return false;
+  if (line.startsWith('|')) return true;
+  const next = lines[index + 1]?.trim() ?? '';
+  return line.includes('|') && TABLE_DELIMITER_RE.test(next);
+}
+
+/**
+ * Leading prose of a synthesis for the compact Outcome preview. Stops before
+ * any table or code block so non-prose blocks are never cropped mid-frame;
+ * returns undefined when the synthesis opens with a non-prose block so the
+ * Outcome box shows the member tally and "Full synthesis" cleanly.
+ */
+function openingProseMarkdown(raw: string | undefined): string | undefined {
+  if (!raw?.trim()) return undefined;
+  const lines = raw.split(/\r?\n/u);
+  const kept: string[] = [];
+  let hasProse = false;
+  for (let i = 0; i < lines.length; i += 1) {
+    const rawLine = lines[i] ?? '';
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      if (kept.length > 0) kept.push('');
+      continue;
+    }
+    if (
+      isTableStart(lines, i) ||
+      /^(?:`{3,}|~{3,})/u.test(trimmed) ||
+      /^(?: {4}|\t)/u.test(rawLine) ||
+      /^<(?:table|pre|div|details|svg)\b/iu.test(trimmed)
+    ) {
+      break;
+    }
+    if (/^(?:[-*_]\s*){3,}$/u.test(trimmed)) {
+      if (hasProse) break;
+      continue;
+    }
+    kept.push(rawLine);
+    if (!/^#{1,6}\s/u.test(trimmed)) {
+      hasProse = true;
+    }
+  }
+  if (!hasProse) return undefined;
+  while (kept.length > 0) {
+    const last = kept[kept.length - 1]?.trim() ?? '';
+    if (!last || /^#{1,6}\s/u.test(last)) {
+      kept.pop();
+    } else {
+      break;
+    }
+  }
+  const result = kept.join('\n').trim();
+  return result || undefined;
+}
+
 /**
  * What a run is in words: its state with how long it has run ("running 2m 5s"),
  * then its kind, size, tally and nesting. The frame bar and the panel header
@@ -404,9 +462,11 @@ export function FlowRunDetails({
   ) : null;
   const topOutcomeMarkdown =
     !workflow && closing && run.status === 'completed'
-      ? (run.flow === 'arena'
-          ? verdict.rationale?.trim() || verdict.answer?.trim()
-          : verdict.answer?.trim() || verdict.rationale?.trim()) || undefined
+      ? openingProseMarkdown(
+          run.flow === 'arena'
+            ? verdict.rationale?.trim() || verdict.answer?.trim()
+            : verdict.answer?.trim() || verdict.rationale?.trim(),
+        )
       : undefined;
   const topOutcome =
     !workflow && closing && run.status === 'completed' && verdict ? (
@@ -424,7 +484,10 @@ export function FlowRunDetails({
             </div>
             {topOutcomeMarkdown ? (
               <div className="relative mt-1.5 max-h-[5.5rem] overflow-hidden text-xs leading-5 text-muted-foreground group-open:hidden">
-                <ContentMarkdown className="text-xs leading-5 [&_h1]:text-xs [&_h1]:font-semibold [&_h2]:text-xs [&_h2]:font-semibold [&_h3]:text-xs [&_h3]:font-semibold [&_h4]:text-xs [&_h4]:font-semibold [&_ol]:my-0.5 [&_p]:my-0.5 [&_ul]:my-0.5">
+                <ContentMarkdown
+                  className="text-xs leading-5 [&_h1]:text-xs [&_h1]:font-semibold [&_h2]:text-xs [&_h2]:font-semibold [&_h3]:text-xs [&_h3]:font-semibold [&_h4]:text-xs [&_h4]:font-semibold [&_ol]:my-0.5 [&_p]:my-0.5 [&_ul]:my-0.5"
+                  controls={false}
+                >
                   {topOutcomeMarkdown}
                 </ContentMarkdown>
                 <div
