@@ -1,7 +1,13 @@
-import { useContext, useMemo } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { WrapTextIcon } from 'lucide-react';
 import { CodeBlock, HANGING_SOURCE_WRAP } from '@/components/ai-elements/code-block';
 import { languageForPath } from '@/lib/code-language';
+import {
+  defaultSourceWrap,
+  readRememberedWrap,
+  sourceWrapTypeKey,
+  writeRememberedWrap,
+} from '@/lib/source-wrap';
 import { cn } from '@/lib/utils';
 import { FileSourceOptions } from './file-viewer-context';
 import { useFileViewerActions } from './file-viewer-action-context';
@@ -31,6 +37,17 @@ export function FileSourceView({
 }) {
   const headerRow = DELIMITED.test(name);
   const options = useContext(FileSourceOptions);
+  const typeKey = useMemo(() => sourceWrapTypeKey(name), [name]);
+  const [override, setOverride] = useState<{ key: string; wrap: boolean } | null>(null);
+  const wrap =
+    (override?.key === typeKey ? override.wrap : readRememberedWrap(typeKey)) ??
+    defaultSourceWrap();
+  const toggleWrap = useCallback(() => {
+    const next = !wrap;
+    writeRememberedWrap(typeKey, next);
+    setOverride({ key: typeKey, wrap: next });
+    options?.setWrap(next);
+  }, [options, typeKey, wrap]);
   // In a frame bar, Wrap is a visible Format toggle (frame-bar 05); elsewhere it joins the menu.
   const toolbar = useContext(ViewerToolbarHost);
   const actions = useMemo(
@@ -41,24 +58,23 @@ export function FileSourceView({
               kind: 'view' as const,
               label: t`Wrap long lines`,
               icon: WrapTextIcon,
-              selected: options.wrap,
-              onSelect: () => options.setWrap(!options.wrap),
+              selected: wrap,
+              onSelect: toggleWrap,
             },
           ]
         : [],
-    [options, toolbar],
+    [options, toolbar, toggleWrap, wrap],
   );
   useFileViewerActions(actions);
   const large = useMemo(() => isLargeSource(content), [content]);
-  // Keep tabular logs and code aligned by default; the reader can toggle wrapping.
-  const wrap = options?.wrap ?? false;
   const wrapToggle =
     options && toolbar ? (
       <ViewerToolbarContent>
         <ToolbarAction
-          aria-pressed={options.wrap}
-          label={options.wrap ? t`Stop wrapping long lines` : t`Wrap long lines`}
-          onClick={() => options.setWrap(!options.wrap)}
+          aria-pressed={wrap}
+          label={wrap ? t`Stop wrapping long lines` : t`Wrap long lines`}
+          onClick={toggleWrap}
+          primary
         >
           <WrapTextIcon aria-hidden="true" />
         </ToolbarAction>

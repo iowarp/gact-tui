@@ -47,7 +47,6 @@ export function LatexFacts({ facts }: { facts: readonly string[] }) {
 function ProblemsButton({
   problems,
   onClick,
-  besideList = false,
 }: {
   problems: readonly LatexProblem[];
   onClick: () => void;
@@ -77,11 +76,7 @@ function ProblemsButton({
       <NamedTooltip label={label}>
         <button
           aria-label={label}
-          className={cn(
-            'inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring',
-            besideList && 'group-data-[fold-modes]/frame:hidden',
-          )}
-          data-frame-tool=""
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring"
           data-slot="latex-problems"
           onClick={onClick}
           ref={button}
@@ -189,6 +184,7 @@ export function LatexFormat({
       label={t`Rebuild`}
       data-slot="latex-rebuild"
       onClick={onRebuild}
+      primary
     >
       <RefreshIcon aria-hidden="true" className={building ? 'motion-safe:animate-spin' : ''} />
     </ToolbarAction>

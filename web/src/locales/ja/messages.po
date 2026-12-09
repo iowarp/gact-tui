@@ -36013,6 +36013,10 @@ msgstr "ソースフォルダー"
 msgid "Source installed"
 msgstr "ソースをインストールしました"
 
+#: src/components/clio/latex-source-pane.tsx
+msgid "Source is unavailable for this file."
+msgstr "このファイルのソースは表示できません。"
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Source name"
 msgstr "ソース名"

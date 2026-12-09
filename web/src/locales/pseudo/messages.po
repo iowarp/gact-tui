@@ -35996,6 +35996,10 @@ msgstr ""
 msgid "Source installed"
 msgstr ""
 
+#: src/components/clio/latex-source-pane.tsx
+msgid "Source is unavailable for this file."
+msgstr ""
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Source name"
 msgstr ""

@@ -240,6 +240,7 @@ export function LatexWorkspace({
       activeLine={chosen?.file === file ? chosen.line : undefined}
       diagnostics={data?.build.diagnostics ?? []}
       file={file}
+      omittedLarge={data?.omitted_large}
       onLine={(line) => void sourceToPdf(line)}
       texts={texts}
     />

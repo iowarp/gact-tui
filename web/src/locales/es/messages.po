@@ -36013,6 +36013,10 @@ msgstr "Carpeta de origen"
 msgid "Source installed"
 msgstr "Fuente instalada"
 
+#: src/components/clio/latex-source-pane.tsx
+msgid "Source is unavailable for this file."
+msgstr "El código fuente no está disponible para este archivo."
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Source name"
 msgstr "Nombre de la fuente"

@@ -13,12 +13,14 @@ import { t } from '@lingui/core/macro';
  */
 export function LatexSourcePane({
   texts,
+  omittedLarge,
   file,
   diagnostics,
   activeLine,
   onLine,
 }: {
   texts: Record<string, string>;
+  omittedLarge?: readonly string[];
   file: string;
   diagnostics: LatexDiagnostic[];
   activeLine?: number;
@@ -26,6 +28,7 @@ export function LatexSourcePane({
 }) {
   const scroller = useRef<HTMLDivElement>(null);
   const text = texts[file];
+  const isTooLarge = Boolean(file && omittedLarge?.includes(file));
   const lines = useMemo(() => (text ?? '').split('\n'), [text]);
   const byLine = useMemo(() => {
     const found = new Map<number, LatexDiagnostic[]>();
@@ -49,9 +52,11 @@ export function LatexSourcePane({
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-slot="latex-source">
       {text === undefined ? (
         <p className="p-4 text-sm text-muted-foreground">
-          {file
-            ? t`This file is too large to show here; it is still part of the build.`
-            : t`Choose a source file.`}
+          {!file
+            ? t`Choose a source file.`
+            : isTooLarge
+              ? t`This file is too large to show here; it is still part of the build.`
+              : t`Source is unavailable for this file.`}
         </p>
       ) : (
         <CommentCapture className="min-h-0 flex-1" sourcePath={file}>
@@ -61,7 +66,7 @@ export function LatexSourcePane({
             ref={scroller}
             role="region"
           >
-            <ol className="min-w-max py-1">
+            <ol className="py-1">
               {lines.map((content, index) => {
                 const number = index + 1;
                 const problems = byLine.get(number) ?? [];
@@ -120,7 +125,9 @@ export function LatexSourcePane({
                         {number}
                       </span>
                     </span>
-                    <span className="whitespace-pre pr-4">{content || ' '}</span>
+                    <span className="min-w-0 whitespace-pre-wrap break-words pr-4">
+                      {content || ' '}
+                    </span>
                   </li>
                 );
               })}

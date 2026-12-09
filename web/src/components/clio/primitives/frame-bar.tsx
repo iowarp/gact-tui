@@ -53,19 +53,19 @@ import { t, ph } from '@lingui/core/macro';
  * bar's `data-fold-*` flags (`group-data-[fold-open]/frame:hidden`).
  */
 const FRAME_FOLDS = [
-  'facts',
-  'position',
   'open',
   'copy',
   'talk',
   'tools',
-  'folders',
-  'modes',
-  'name',
-  'modes-menu',
+  'facts',
   'rules',
-  'zoom',
   'zoom-fact',
+  'position',
+  'modes',
+  'folders',
+  'name',
+  'zoom',
+  'modes-menu',
   'icon',
   'readout',
   'where',
@@ -82,12 +82,11 @@ const FRAME_NAME_BESIDE_READOUT = 80;
 const FRAME_ICON_FOLDED = FRAME_FOLDS.indexOf('icon') + 1;
 
 /**
- * The name keeps its full width until everything else that folds has folded:
- * facts, folders, the Format icons, Open, Copy, @, the modes, the folders' …, the modes into the
- * … menu, the rules, zoom and the zoom % (workbench-lineage: "Name and comments stay").
- * Only then may it truncate, and below `FRAME_NAME_MIN` it goes (`where`).
+ * The name keeps its full width until secondary actions, facts, status, compact modes, and
+ * parent folders have folded. Only then may it truncate (down to `FRAME_NAME_MIN`), keeping
+ * zoom and the compact mode switcher visible instead of folding them into `…`.
  */
-const FRAME_NAME_KEEPS_UNTIL = FRAME_FOLDS.indexOf('zoom-fact') + 1;
+const FRAME_NAME_KEEPS_UNTIL = FRAME_FOLDS.indexOf('name') + 1;
 
 /**
  * Where the modes went at a width holds while the bar's content changes at
