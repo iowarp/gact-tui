@@ -137,17 +137,20 @@ msgstr "{0, plural, one {{agent} usa {names}, que no está activado. ¿Activarlo
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {{agent} usa {names}, que aún no está listo. ¿Prepararlo?} other {{agent} usa {names}, que aún no están listos. ¿Prepararlos?}}"
 
+#. placeholder {0}: operationalPlugins.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
+msgstr "{0, plural, one {{brandName} (# complemento)} other {{brandName} (# complementos)}}"
+
 #. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
-msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
+msgstr "{0, plural, one {{brandName} (# servidor)} other {{brandName} (# servidores)}}"
 
-#. placeholder {0}: builtInPlugins.length
-#. placeholder {0}: countsByOrigin.marketplace
-#: src/components/clio/extension-library.tsx
+#. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
-msgstr "{0, plural, one {Mercado de {brandName} (#)} other {Mercado de {brandName} (#)}}"
+msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
+msgstr "{0, plural, one {{brandName} (# fuente)} other {{brandName} (# fuentes)}}"
 
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
@@ -894,8 +897,18 @@ msgstr "{0, plural, one {Excluir # perfil elegido} other {Excluir # perfiles ele
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (#)} other {External (#)}}"
-msgstr "{0, plural, one {Externos (#)} other {Externos (#)}}"
+msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
+msgstr "{0, plural, one {Externos (# complemento)} other {Externos (# complementos)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
+msgstr "{0, plural, one {Externos (# servidor)} other {Externos (# servidores)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
+msgstr "{0, plural, one {Externos (# fuente)} other {Externos (# fuentes)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -941,6 +954,13 @@ msgstr "{0, plural, one {Ahora no: {agent} funciona sin él y puede ofrecerlo m�
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 msgstr "{0, plural, one {Un plugin más sale junto con {named}:} other {# plugins más salen junto con {named}:}}"
+
+#. placeholder {0}: allOptionalPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
+msgstr "{0, plural, one {Complementos opcionales (# complemento)} other {Complementos opcionales (# complementos)}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -3393,10 +3413,6 @@ msgstr "{opened} Los guardados estables se convierten en revisiones inmutables."
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {# comentario en otras versiones} other {# comentarios en otras versiones}}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "{outcome} by a rule"
-msgstr "{outcome} por una regla"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "{page} of {listPageCount}"
@@ -6724,10 +6740,6 @@ msgstr "Siempre"
 msgid "Always allow"
 msgstr "Permitir siempre"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
-msgstr "Permitir siempre, Requiere aprobación o Bloqueada. Los valores atenuados usan el predeterminado."
-
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
 msgstr "Siempre activado"
@@ -7909,10 +7921,6 @@ msgstr "Autorizar colección"
 msgid "Auto-execute"
 msgstr "Ejecución automática"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Automatic"
-msgstr "Automático"
-
 #: src/components/clio/settings-fleet.tsx
 msgid "Automatic approvals"
 msgstr "Aprobaciones automáticas"
@@ -8672,10 +8680,6 @@ msgstr "Integrado"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Registros integrados de {agent}"
-
-#: src/components/clio/extension-library.tsx
-msgid "Built-in plugins"
-msgstr "Complementos integrados"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -13793,6 +13797,10 @@ msgstr "Los agentes predeterminados no están instalados"
 msgid "Default branch"
 msgstr "Rama predeterminada"
 
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default in {mode}: {permission}. Choose a value to override it."
+msgstr "Por defecto en {mode}: {permission}. Elige un valor para anularlo."
+
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "Aplicación de correo predeterminada"
@@ -13810,6 +13818,10 @@ msgstr "Tiempo de espera predeterminado de herramientas"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
 msgstr "Predeterminada: {defaultBranch}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default: {permission}"
+msgstr "Por defecto: {permission}"
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Default: {tokens} tokens"
@@ -14419,13 +14431,17 @@ msgstr "Directa"
 msgid "Direct address"
 msgstr "Dirección directa"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Direct call"
-msgstr "Llamada directa"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
 msgstr "URL directa"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome}"
+msgstr "Directo: {outcome}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome} by a rule"
+msgstr "Directo: {outcome} según una regla"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Directory"
@@ -16327,10 +16343,6 @@ msgstr "No se pudieron cargar las extensiones."
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "Externo"
-
-#: src/components/clio/extension-library.tsx
-msgid "External plugins"
-msgstr "Complementos externos"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18986,10 +18998,6 @@ msgstr "En curso"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "En curso, cantidad desconocida"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "In scripts"
-msgstr "En scripts"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -39752,8 +39760,8 @@ msgid "The tool answered with an error."
 msgstr "La herramienta respondió con un error."
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, what it does, and what a call does in the mode chosen above."
-msgstr "La herramienta, qué hace y qué ocurre al llamarla en el modo elegido arriba."
+msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
+msgstr "La herramienta, qué hace y cualquier excepción a su permiso en el modo elegido arriba."
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43912,10 +43920,6 @@ msgstr "Te damos la bienvenida a {name}"
 msgid "What a call does"
 msgstr "Qué hace una llamada"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in {mode}."
-msgstr "Qué hace una llamada directa en {mode}."
-
 #: src/components/clio/settings-tools.tsx
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
 msgstr "Lo que recibe una conversación nueva en este espacio de trabajo: los servicios integrados, los servicios que aportan los complementos de su agente y los tuyos."
@@ -43932,10 +43936,6 @@ msgstr "Qué pasó"
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
 msgstr "Lo que ocurrió, en orden ({count})"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What happens when a script calls this tool."
-msgstr "Qué ocurre cuando un script llama a esta herramienta."
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -44109,6 +44109,10 @@ msgstr "Dónde se ejecutan los servicios y modelos de esta pestaña."
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
 msgstr "Dónde empiezan las conversaciones de este espacio de trabajo y qué otras carpetas pueden cambiar sus comandos. El color y el icono se guardan en este dispositivo."
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
+msgstr "Si el agente ejecuta esta herramienta sin preguntar en {mode}. Elige un valor para anular el valor por defecto."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"

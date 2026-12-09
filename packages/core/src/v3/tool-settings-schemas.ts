@@ -28,6 +28,7 @@ export type ToolRule = z.infer<typeof toolRuleSchema>;
 
 export const toolSettingSchema = z.object({
   name: z.string(),
+  title: z.string().default(''),
   kind: z.string(),
   server: z.string().default(''),
   description: z.string().default(''),

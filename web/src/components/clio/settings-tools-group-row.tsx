@@ -23,10 +23,8 @@ import { ChoicePicker, SummaryPicker } from './settings-tools-picker';
 import {
   CALLERS_ICON,
   COLUMNS,
-  MODE_CELL,
   NARROW_ONLY,
   PERMISSION_ICON,
-  SCRIPT_CELL,
   WIDE,
 } from './settings-tools-columns';
 import { callersOptions, permissionOptions, type RowEditor } from './settings-tools-options';
@@ -228,8 +226,6 @@ export const GroupRow = memo(function GroupRow({
       </span>
       {section.notice ? null : hasTools ? (
         <>
-          <span className={MODE_CELL} />
-          <span className={SCRIPT_CELL} />
           <ChoicePicker<ToolPermission | 'default'>
             bulk
             chosen={permission !== 'mixed' && permission !== 'default'}

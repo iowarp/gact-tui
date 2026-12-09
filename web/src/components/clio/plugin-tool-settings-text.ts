@@ -141,7 +141,53 @@ export function savedRules(tool: ToolSetting): ToolRule[] {
   return tool.rules.filter((rule) => rule.where !== 'everywhere' || rule.path_pattern);
 }
 
-/** Where the tool's values come from, in a few words. */
+/** Whether an outcome simply repeats the tool's effective permission. */
+export function permissionMatchesOutcome(
+  permission: ToolPermission,
+  outcome: ToolOutcome,
+): boolean {
+  return (
+    (permission === 'allow' && outcome === 'runs') ||
+    (permission === 'ask' && outcome === 'asks') ||
+    (permission === 'deny' && outcome === 'blocked')
+  );
+}
+
+/**
+ * A tool's display name: its declared MCP title when present; otherwise the
+ * tool name with its server prefix stripped (the group header already shows it).
+ */
+export function toolDisplayName(
+  tool: Pick<ToolSetting, 'name' | 'server'> & { title?: string },
+): string {
+  const declared = tool.title?.trim();
+  if (declared) return declared;
+  let leaf = tool.name.includes('.') ? (tool.name.split('.').at(-1) ?? tool.name) : tool.name;
+  const server = tool.server?.trim();
+  if (server) {
+    const candidates = [
+      server,
+      server.replaceAll('-', '_'),
+      server.replaceAll('_', '-'),
+    ];
+    const lower = leaf.toLowerCase();
+    for (const prefix of candidates) {
+      const p = prefix.toLowerCase();
+      if (lower.startsWith(`${p}_`) || lower.startsWith(`${p}-`)) {
+        const rest = leaf.slice(prefix.length + 1);
+        if (rest) {
+          leaf = rest;
+          break;
+        }
+      }
+    }
+  }
+  const spaced = leaf.replace(/[_-]+/gu, ' ').trim();
+  if (!spaced) return tool.name;
+  return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+}
+
+/** Where the tool's values come from, when something overrides the default. */
 export function sourceText(tool: ToolSetting): string {
   if (tool.permission === 'deny') return t`Blocked by you`;
   if (tool.permission === 'allow') return t`Allowed by you`;
@@ -155,7 +201,7 @@ export function sourceText(tool: ToolSetting): string {
   if (effectiveCallers(tool).value === 'code')
     return t`Code only: its schema stays out of the prompt`;
   if (tool.configured_permission) return t`Set by this deployment`;
-  return tool.plugin_permission_source === 'plugin' ? t`Plugin default` : t`Automatic`;
+  return tool.plugin_permission_source === 'plugin' ? t`Plugin default` : '';
 }
 
 /** The permission a tool has now in ``mode``, and whether it comes from a default. */

@@ -2,14 +2,12 @@ import type { ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import { CALLERS_TEXT, modeLabel } from './plugin-tool-settings-text';
-import { CALLERS, CALLERS_ICON, COLUMNS, MODE_CELL, SCRIPT_CELL } from './settings-tools-columns';
+import { CALLERS, CALLERS_ICON, COLUMNS } from './settings-tools-columns';
 import { ValueMark } from './settings-tools-picker';
 import { ph, t } from '@lingui/core/macro';
 
 const COLUMN_HELP = {
-  tool: t`The tool, what it does, and what a call does in the mode chosen above.`,
-  script: t`What happens when a script calls this tool.`,
-  permission: t`Always allow, Needs approval, or Blocked. Muted values use the default.`,
+  tool: t`The tool, what it does, and any exception to its permission in the mode chosen above.`,
 };
 
 function IoHelp() {
@@ -66,16 +64,10 @@ export function HeaderRow({ mode }: { mode: string }) {
     >
       <span aria-hidden="true" />
       <ColumnTitle help={COLUMN_HELP.tool} title={t`Tool`} />
-      <span className={MODE_CELL}>
-        <ColumnTitle
-          help={t`What a direct call does in ${ph({ mode: modeLabel(mode) })}.`}
-          title={t`Direct call`}
-        />
-      </span>
-      <span className={SCRIPT_CELL}>
-        <ColumnTitle help={COLUMN_HELP.script} title={t`In scripts`} />
-      </span>
-      <ColumnTitle help={COLUMN_HELP.permission} title={t`Permission`} />
+      <ColumnTitle
+        help={t`Whether the agent runs this tool without asking in ${ph({ mode: modeLabel(mode) })}. Choose a value to override the default.`}
+        title={t`Permission`}
+      />
       <ColumnTitle help={<IoHelp />} title={t`Called by`} />
       <span />
     </div>

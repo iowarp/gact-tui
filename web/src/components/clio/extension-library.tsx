@@ -24,8 +24,10 @@ import { useSettingsBrandName } from '@/hooks/use-settings-agent-name';
 import { useWindowContentHeight } from '@/hooks/use-window-content-height';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import {
+  isOperationalPlugin,
   useExtensionsSupported,
   useInstalledAgents,
+  useOperationalPluginIds,
   usePluginCatalog,
   usePluginMarketplaces,
 } from '@/hooks/use-session-agent';
@@ -628,38 +630,53 @@ function ExtensionLibraryContents({
   const yoursEntries = entries.filter(
     (entry) => entry.kind !== 'connector' || listedInYours(entry.connector),
   );
-  // Group plugins by origin: external plugins (added by the user from non-shipped
-  // marketplaces/sources) in an External section (visible even when empty so the
-  // user sees where their own sources go), and everything shipped with the product
-  // (built-in or default marketplace) in ONE collapsed group with a count (#79).
-  const primaryEntries: ExtensionEntry[] = [];
+  const operationalIds = useOperationalPluginIds(supported === true);
+  // Split installed plugins by role rather than source:
+  // 1) CLIO's own operational plugins (clio-builtin + default agent layers), collapsed by default;
+  // 2) Optional / domain plugins (connector-backed first, then optional shipped plugins);
+  // 3) External plugins from marketplaces the person added (always visible on Plugins tab).
+  const operationalPlugins: ExtensionEntry[] = [];
+  const optionalConnectors: ExtensionEntry[] = [];
+  const optionalPlugins: ExtensionEntry[] = [];
   const externalPlugins: ExtensionEntry[] = [];
-  const builtInPlugins: ExtensionEntry[] = [];
+  const nonPluginEntries: ExtensionEntry[] = [];
   for (const entry of yoursEntries) {
-    if (entry.kind === 'plugin') {
-      if (isShippedPlugin(entry.plugin, installed)) {
-        builtInPlugins.push(entry);
-      } else {
+    if (type !== 'plugins') {
+      nonPluginEntries.push(entry);
+    } else if (entry.kind === 'plugin') {
+      if (!isShippedPlugin(entry.plugin, installed)) {
         externalPlugins.push(entry);
+      } else if (isOperationalPlugin(entry.plugin, operationalIds)) {
+        operationalPlugins.push(entry);
+      } else {
+        optionalPlugins.push(entry);
       }
     } else {
-      primaryEntries.push(entry);
+      optionalConnectors.push(entry);
     }
   }
-  builtInPlugins.sort((a, b) =>
+  operationalPlugins.sort((a, b) =>
     a.kind === 'plugin' && b.kind === 'plugin' ? a.plugin.id.localeCompare(b.plugin.id) : 0,
   );
+  optionalPlugins.sort((a, b) =>
+    a.kind === 'plugin' && b.kind === 'plugin' ? a.plugin.id.localeCompare(b.plugin.id) : 0,
+  );
+  const allOptionalPlugins = [...optionalConnectors, ...optionalPlugins];
   const brandName = useSettingsBrandName();
   const showExternalGroup =
     externalPlugins.length > 0 || (type === 'plugins' && !term);
-  const builtInExpanded = builtInOpen || Boolean(term);
-  const builtInHeading = plural(builtInPlugins.length, {
-    one: `${brandName} Marketplace (#)`,
-    other: `${brandName} Marketplace (#)`,
+  const operationalExpanded = builtInOpen || Boolean(term);
+  const operationalHeading = plural(operationalPlugins.length, {
+    one: `${brandName} (# plugin)`,
+    other: `${brandName} (# plugins)`,
+  });
+  const optionalHeading = plural(allOptionalPlugins.length, {
+    one: 'Optional plugins (# plugin)',
+    other: 'Optional plugins (# plugins)',
   });
   const externalHeading = plural(externalPlugins.length, {
-    one: 'External (#)',
-    other: 'External (#)',
+    one: 'External (# plugin)',
+    other: 'External (# plugins)',
   });
   const yours = loadError ? (
     <div title={loadError.message}>
@@ -686,50 +703,71 @@ function ExtensionLibraryContents({
       size="row"
       title={t`No extensions yet.`}
     />
+  ) : type !== 'plugins' ? (
+    nonPluginEntries.length ? (
+      <ItemList label={t`Extensions`}>{nonPluginEntries.map(row)}</ItemList>
+    ) : (
+      <StateView
+        kind="empty"
+        size="row"
+        title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
+      />
+    )
+  ) : !operationalPlugins.length && !allOptionalPlugins.length && !showExternalGroup ? (
+    <StateView
+      kind="empty"
+      size="row"
+      title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
+    />
   ) : (
     <>
-      {primaryEntries.length ? (
-        <ItemList label={t`Extensions`}>{primaryEntries.map(row)}</ItemList>
-      ) : !showExternalGroup && !builtInPlugins.length ? (
-        <StateView
-          kind="empty"
-          size="row"
-          title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
-        />
-      ) : null}
-      {showExternalGroup ? (
-        <div className={primaryEntries.length ? 'mt-4' : ''} data-slot="external-plugins-group">
-          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
-            {externalHeading}
-          </div>
-          {externalPlugins.length ? (
-            <ItemList label={t`External plugins`}>{externalPlugins.map(row)}</ItemList>
-          ) : (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
-              {t`No external plugins installed yet. Add a marketplace to install your own.`}
-            </p>
-          )}
-        </div>
-      ) : null}
-      {builtInPlugins.length ? (
-        <div className={primaryEntries.length || showExternalGroup ? 'mt-4' : ''}>
+      {operationalPlugins.length ? (
+        <div data-slot="operational-plugins-group">
           <button
-            aria-expanded={builtInExpanded}
+            aria-expanded={operationalExpanded}
             className="mb-1 inline-flex cursor-pointer items-center gap-1.5 rounded-md px-1 py-1 text-meta font-medium text-muted-foreground transition-colors hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
             data-slot="shipped-plugins-toggle"
             onClick={() => setBuiltInOpen((open) => !open)}
             type="button"
           >
-            {builtInExpanded ? (
+            {operationalExpanded ? (
               <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
             ) : (
               <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
             )}
-            <span>{builtInHeading}</span>
+            <span>{operationalHeading}</span>
           </button>
-          {builtInExpanded ? (
-            <ItemList label={t`Built-in plugins`}>{builtInPlugins.map(row)}</ItemList>
+          {operationalExpanded ? (
+            <ItemList label={operationalHeading}>{operationalPlugins.map(row)}</ItemList>
           ) : null}
+        </div>
+      ) : null}
+      {allOptionalPlugins.length ? (
+        <div
+          className={operationalPlugins.length ? 'mt-4' : ''}
+          data-slot="optional-plugins-group"
+        >
+          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
+            {optionalHeading}
+          </div>
+          <ItemList label={optionalHeading}>{allOptionalPlugins.map(row)}</ItemList>
+        </div>
+      ) : null}
+      {showExternalGroup ? (
+        <div
+          className={operationalPlugins.length || allOptionalPlugins.length ? 'mt-4' : ''}
+          data-slot="external-plugins-group"
+        >
+          <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
+            {externalHeading}
+          </div>
+          {externalPlugins.length ? (
+            <ItemList label={externalHeading}>{externalPlugins.map(row)}</ItemList>
+          ) : (
+            <p className="px-1 py-2 text-xs text-muted-foreground">
+              {t`No external plugins installed yet. Add a marketplace to install your own.`}
+            </p>
+          )}
         </div>
       ) : null}
     </>

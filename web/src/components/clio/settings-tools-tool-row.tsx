@@ -25,9 +25,11 @@ import {
   effectivePermission,
   flagText,
   modeLabel,
+  permissionMatchesOutcome,
   ruleText,
   savedRules,
   sourceText,
+  toolDisplayName,
 } from './plugin-tool-settings-text';
 import { StatusIndicator } from './primitives/status-indicator';
 import { statusWordClass } from './primitives/status-word-tone';
@@ -36,10 +38,8 @@ import { ChoicePicker, SummaryPicker, type PickerAction } from './settings-tools
 import {
   CALLERS_ICON,
   COLUMNS,
-  MODE_CELL,
   NARROW_ONLY,
   PERMISSION_ICON,
-  SCRIPT_CELL,
   WIDE,
   type ToolsFold,
 } from './settings-tools-columns';
@@ -81,20 +81,15 @@ function OutcomeMark({
 }) {
   return (
     <span className={cn('flex min-w-0', className)} title={OUTCOME_TITLE[value]}>
-      <StatusIndicator
-        className={cn('text-xs', !statusWordClass(OUTCOME_TONE[value]) && 'text-muted-foreground')}
-        label={text}
-        tone={OUTCOME_TONE[value]}
-      />
+      <span className={cn('text-xs', !statusWordClass(OUTCOME_TONE[value]) && 'text-muted-foreground')}>
+        <StatusIndicator
+          className={cn('text-xs', !statusWordClass(OUTCOME_TONE[value]) && 'text-muted-foreground')}
+          label={text}
+          tone={OUTCOME_TONE[value]}
+        />
+      </span>
     </span>
   );
-}
-
-function humanizeToolName(name: string): string {
-  const leaf = name.includes('.') ? (name.split('.').at(-1) ?? name) : name;
-  const spaced = leaf.replace(/[_-]+/gu, ' ').trim();
-  if (!spaced) return name;
-  return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
 }
 
 export const ToolRow = memo(function ToolRow({
@@ -140,9 +135,23 @@ export const ToolRow = memo(function ToolRow({
   const kind = toolKind(tool);
   const byRule = !tool.permission && savedRules(tool).length > 0;
   const permissionLabel = PERMISSION_TEXT[permission.value].label;
+  const permissionControlLabel = permission.isDefault
+    ? t`Default: ${ph({ permission: permissionLabel })}`
+    : permissionLabel;
+  const permissionControlTitle = permission.isDefault
+    ? t`Default in ${ph({ mode: modeLabel(mode) })}: ${ph({ permission: permissionLabel })}. Choose a value to override it.`
+    : valueTitle(permissionLabel, false);
   const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Unknown`;
   const permissionIcon = PERMISSION_ICON[permission.value];
   const callersIcon = callers.value ? CALLERS_ICON[callers.value] : ArrowLeftRightIcon;
+  const displayName = toolDisplayName(tool);
+  const provenance = sourceText(tool);
+  const directDiffers = Boolean(
+    outcome && (!permissionMatchesOutcome(permission.value, outcome.direct) || byRule),
+  );
+  const scriptDiffers = Boolean(
+    outcome && !permissionMatchesOutcome(permission.value, outcome.script),
+  );
   const choosePermission = (value: ToolPermission) =>
     editor.save({ tools: [tool.name], permission: value === permissionDefault ? null : value });
   const chooseCallers = (value: ToolCallers) =>
@@ -174,7 +183,7 @@ export const ToolRow = memo(function ToolRow({
         {onOpen ? (
           <button
             aria-current={selected || undefined}
-            aria-label={t`Details for ${ph({ tool: humanizeToolName(tool.name) })}`}
+            aria-label={t`Details for ${ph({ tool: displayName })}`}
             // Above the narrow picker's row-wide hit area, so the name still opens details.
             className="relative z-10 min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             data-tool-open=""
@@ -182,14 +191,14 @@ export const ToolRow = memo(function ToolRow({
             title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
             type="button"
           >
-            {humanizeToolName(tool.name)}
+            {displayName}
           </button>
         ) : (
           <span
             className="truncate text-menu font-medium text-foreground"
             title={tool.description ? `${tool.name}: ${tool.description}` : tool.name}
           >
-            {humanizeToolName(tool.name)}
+            {displayName}
           </span>
         )}
         {status?.kind === 'error' ? (
@@ -197,12 +206,11 @@ export const ToolRow = memo(function ToolRow({
             {status.message}
           </span>
         ) : (
-          // The values (summary rows only), the outcomes the columns fold away,
-          // then the reason. Each part stays whole and moves to a line of its
-          // own when the ones before it leave no room, so no label is cut.
+          // Show the tool's effect flag, any override provenance, and direct/script
+          // outcomes only when they actually differ from the Permission choice.
           <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground">
-            {shows(2) ? (
-              <span className="hidden shrink-0 @min-[44rem]/tools:inline">{flagText(tool)}</span>
+            {shows(1) ? (
+              <span className="hidden shrink-0 @min-[32rem]/tools:inline">{flagText(tool)}</span>
             ) : null}
             {shows(0, 1) ? (
               <ValueSummary
@@ -222,42 +230,36 @@ export const ToolRow = memo(function ToolRow({
                 label={callersLabel}
               />
             ) : null}
-            {outcome && shows(0, 2) ? (
+            {outcome && directDiffers ? (
               <OutcomeMark
-                className="shrink-0 @min-[44rem]/tools:hidden"
+                className="shrink-0"
                 text={
                   outcome.direct === 'unavailable'
                     ? t`Agent can't call it`
                     : byRule
-                      ? t`${ph({ outcome: OUTCOME_TEXT[outcome.direct] })} by a rule`
-                      : OUTCOME_TEXT[outcome.direct]
+                      ? t`Direct: ${ph({ outcome: OUTCOME_TEXT[outcome.direct] })} by a rule`
+                      : t`Direct: ${ph({ outcome: OUTCOME_TEXT[outcome.direct] })}`
                 }
                 value={outcome.direct}
               />
             ) : null}
-            {outcome && shows(0, 3) ? (
+            {outcome && scriptDiffers ? (
               <OutcomeMark
-                className="max-w-full shrink-0 @min-[56rem]/tools:hidden"
+                className="max-w-full shrink-0"
                 text={SCRIPT_OUTCOME_TEXT[outcome.script]}
                 value={outcome.script}
               />
             ) : null}
-            {shows(2) ? (
+            {provenance && shows(1) ? (
               <span
-                className="hidden max-w-full min-w-0 truncate @min-[44rem]/tools:inline"
-                title={sourceText(tool)}
+                className="hidden max-w-full min-w-0 truncate @min-[32rem]/tools:inline"
+                title={provenance}
               >
-                {sourceText(tool)}
+                {provenance}
               </span>
             ) : null}
           </span>
         )}
-      </span>
-      <span className={MODE_CELL}>
-        {outcome && shows(2) ? <Outcome value={outcome.direct} /> : null}
-      </span>
-      <span className={SCRIPT_CELL}>
-        {outcome && shows(3) ? <Outcome value={outcome.script} /> : null}
       </span>
       {shows(1) ? (
         <ChoicePicker
@@ -269,13 +271,13 @@ export const ToolRow = memo(function ToolRow({
             permission.isDefault && permission.value === 'deny' ? 'text-destructive' : undefined
           }
           isDefault={permission.isDefault}
-          label={permissionLabel}
-          name={t`Permission: ${ph({ name: tool.name })}`}
+          label={permissionControlLabel}
+          name={t`Permission: ${ph({ name: displayName })}`}
           onChoose={choosePermission}
           options={permissionOptions(permissionDefault)}
-          search={t`Permission for ${ph({ name: tool.name })}`}
+          search={t`Permission for ${ph({ name: displayName })}`}
           selected={permission.value}
-          title={valueTitle(permissionLabel, permission.isDefault)}
+          title={permissionControlTitle}
         />
       ) : null}
       {shows(1) ? (

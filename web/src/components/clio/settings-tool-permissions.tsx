@@ -6,7 +6,9 @@ import { useRepository } from '@/hooks/use-repository';
 import { useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import { scrollParent, useSeenInView } from '@/hooks/use-seen-in-view';
 import {
+  isOperationalPlugin,
   useAgentPluginsSupported,
+  useOperationalPluginIds,
   usePluginCatalog,
   usePluginMarketplaces,
 } from '@/hooks/use-session-agent';
@@ -167,8 +169,9 @@ export function ToolPermissionsSettings() {
     queryFn: ({ signal }) => repository.mcpServers(undefined, signal),
     enabled: supported !== false,
   });
+  const operationalIds = useOperationalPluginIds(supported === true);
   const [groupOpen, setGroupOpen] = useState<Record<ToolOriginGroup, boolean>>({
-    clio: true,
+    clio: false,
     marketplace: false,
     external: true,
   });
@@ -225,10 +228,11 @@ export function ToolPermissionsSettings() {
     }
     for (const plugin of plugins) {
       const shipped = isShippedPlugin(plugin, installedMarketplaces);
+      const operational = shipped && isOperationalPlugin(plugin, operationalIds);
       result.push({
         id: plugin.ref,
-        origin: shipped ? 'marketplace' : 'external',
-        title: plugin.id,
+        origin: !shipped ? 'external' : operational ? 'clio' : 'marketplace',
+        title: plugin.connector?.name || plugin.id,
         hint: plugin.description || plugin.ref,
         catalog: catalogMeta(plugin),
         count: plugin.tools.length,
@@ -236,7 +240,14 @@ export function ToolPermissionsSettings() {
       });
     }
     return result;
-  }, [catalog.data?.plugins, marketplaces.data, repository, saved.data, servers.data]);
+  }, [
+    catalog.data?.plugins,
+    marketplaces.data,
+    operationalIds,
+    repository,
+    saved.data,
+    servers.data,
+  ]);
   const editor = useToolSettingsEditor();
   const [filter, setFilter] = useState('');
   const [mode, setMode] = useState('');
@@ -445,6 +456,36 @@ export function ToolPermissionsSettings() {
     );
   } else {
     toolbar = true;
+    const clioSources = sources.filter((source) => source.origin === 'clio');
+    const clioAllServers = clioSources.length > 0 && clioSources.every((source) => source.own);
+    const clioHeading = clioAllServers
+      ? plural(countsByOrigin.clio, {
+          one: `${brandName} (# server)`,
+          other: `${brandName} (# servers)`,
+        })
+      : plural(countsByOrigin.clio, {
+          one: `${brandName} (# source)`,
+          other: `${brandName} (# sources)`,
+        });
+    const externalSources = sources.filter((source) => source.origin === 'external');
+    const externalAllServers =
+      externalSources.length > 0 && externalSources.every((source) => source.own);
+    const externalAllPlugins =
+      externalSources.length > 0 && externalSources.every((source) => !source.own);
+    const externalHeading = externalAllServers
+      ? plural(countsByOrigin.external, {
+          one: 'External (# server)',
+          other: 'External (# servers)',
+        })
+      : externalAllPlugins
+        ? plural(countsByOrigin.external, {
+            one: 'External (# plugin)',
+            other: 'External (# plugins)',
+          })
+        : plural(countsByOrigin.external, {
+            one: 'External (# source)',
+            other: 'External (# sources)',
+          });
     const originGroups: {
       id: ToolOriginGroup;
       heading: string;
@@ -454,28 +495,22 @@ export function ToolPermissionsSettings() {
     }[] = [
       {
         id: 'clio',
-        heading: plural(countsByOrigin.clio, {
-          one: `${brandName} (#)`,
-          other: `${brandName} (#)`,
-        }),
+        heading: clioHeading,
         count: countsByOrigin.clio,
         sections: sectionsByOrigin.clio,
       },
       {
         id: 'marketplace',
         heading: plural(countsByOrigin.marketplace, {
-          one: `${brandName} Marketplace (#)`,
-          other: `${brandName} Marketplace (#)`,
+          one: 'Optional plugins (# plugin)',
+          other: 'Optional plugins (# plugins)',
         }),
         count: countsByOrigin.marketplace,
         sections: sectionsByOrigin.marketplace,
       },
       {
         id: 'external',
-        heading: plural(countsByOrigin.external, {
-          one: 'External (#)',
-          other: 'External (#)',
-        }),
+        heading: externalHeading,
         count: countsByOrigin.external,
         sections: sectionsByOrigin.external,
         emptyText: t`No external MCP servers or plugins added yet.`,
