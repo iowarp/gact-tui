@@ -108,6 +108,7 @@ function pluginSection(
           matches(tool.name, term) || matches(tool.description, term) || matches(tool.server, term),
       );
   if (tools.length) {
+    const manifestDiffs = Object.values(settings.server_manifest_diffs ?? {}).filter(Boolean);
     return {
       id: source.id,
       title: source.title,
@@ -124,6 +125,7 @@ function pluginSection(
           : toolCount(settings.tools.length),
       ],
       tools,
+      technical: manifestDiffs.length ? manifestDiffs.join('\n\n') : undefined,
     };
   }
   const serverErrors = Object.entries(settings.server_errors ?? {});
@@ -216,26 +218,6 @@ function pluginSection(
         },
       };
     }
-    if (!source.own) {
-      return {
-        id: source.id,
-        title: source.title,
-        hint: source.hint,
-        bulkLabel: t`All ${ph({ title: source.title })} tools`,
-        bulkPhrase: t`all ${ph({ title: source.title })} tools`,
-        tools: [],
-        notice: {
-          text: t`Tools appear once this server starts.`,
-          title: t`Not started yet: ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
-          status: t`Starts when used`,
-          tone: 'idle',
-          action: {
-            label: t`Load tools`,
-            onClick: onRetry,
-          },
-        },
-      };
-    }
     return {
       id: source.id,
       title: source.title,
@@ -244,11 +226,14 @@ function pluginSection(
       bulkPhrase: t`all ${ph({ title: source.title })} tools`,
       tools: [],
       notice: {
-        text: t`No tools returned yet.`,
-        title: t`No tools returned from ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
-        status: t`Unavailable`,
+        text: t`Tools appear once this server starts.`,
+        title: t`Not started yet: ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
+        status: t`Starts when used`,
         tone: 'idle',
-        retry: onRetry,
+        action: {
+          label: t`Load tools`,
+          onClick: onRetry,
+        },
       },
     };
   }

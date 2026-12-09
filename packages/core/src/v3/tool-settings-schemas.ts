@@ -63,6 +63,7 @@ export const toolSettingsSchema = z.object({
   servers_not_loaded: z.array(z.string()).default([]),
   server_errors: z.record(z.string(), z.string()).default({}),
   server_error_details: z.record(z.string(), structuredErrorSchema).default({}),
+  server_manifest_diffs: z.record(z.string(), z.string()).default({}),
 });
 export type ToolSettings = z.infer<typeof toolSettingsSchema>;
 
