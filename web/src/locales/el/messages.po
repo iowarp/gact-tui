@@ -8673,6 +8673,10 @@ msgid "Build this paper"
 msgstr "Μεταγλώττιση αυτής της εργασίας"
 
 #: src/components/clio/latex-workspace.tsx
+msgid "building"
+msgstr "μεταγλώττιση"
+
+#: src/components/clio/latex-workspace.tsx
 msgid "Building the paper…"
 msgstr "Μεταγλώττιση της εργασίας…"
 
@@ -25311,6 +25315,10 @@ msgstr "Μη διαθέσιμο σε αυτόν τον πράκτορα"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Not available: this caller is not allowed for this tool"
 msgstr "Μη διαθέσιμο: αυτός ο καλών δεν επιτρέπεται για αυτό το εργαλείο"
+
+#: src/components/clio/latex-workspace.tsx
+msgid "not built"
+msgstr "δεν έχει μεταγλωττιστεί"
 
 #: src/components/clio/latex-workspace.tsx
 msgid "Not built yet"

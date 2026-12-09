@@ -109,7 +109,7 @@ function problemSnippet(
 /** The build's problems: failing diagnostics and failed checks are errors, the rest warnings. */
 export function latexProblems(report: LatexReport): LatexProblem[] {
   const build = report.build;
-  return [
+  const problems: LatexProblem[] = [
     ...build.diagnostics.map((item): LatexProblem => {
       const message = withoutLine(item.message, item.line);
       const line = item.line || undefined;
@@ -138,6 +138,17 @@ export function latexProblems(report: LatexReport): LatexProblem[] {
         }),
       ),
   ];
+  if (problems.length === 0 && build.status === 'failed' && build.error?.trim()) {
+    const error = build.error.trim();
+    problems.push({
+      severity: 'error',
+      title: error,
+      detail: error,
+      log: error,
+      file: '',
+    });
+  }
+  return problems;
 }
 
 /** What the LaTeX tab shows: the PDF (Render), the .tex (Source), or both side by side. */
