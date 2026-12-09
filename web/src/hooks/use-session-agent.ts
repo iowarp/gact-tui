@@ -1,11 +1,13 @@
 import {
   agentPluginsSupported,
+  emptyAgentDelta,
   TransportError,
   type AgentDelta,
   type CapabilityNegotiation,
   type PluginChangeApply,
   type SessionAgent,
 } from '@clio/core/v3';
+import { useMemo } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useConnectorCheckRefetch } from '@/hooks/use-connectors';
 import { useRepository } from '@/hooks/use-repository';
@@ -146,4 +148,44 @@ export function useInstalledAgents(enabled = true) {
     enabled: enabled && supported === true,
     queryFn: ({ signal }) => repository.agents(signal),
   });
+}
+
+/**
+ * IDs of plugins required by the default agent's operational layers
+ * (`core`, `agent`, `pack`, `required` — never `user` or `connector`).
+ * Used by Extensions and Tools to separate CLIO's operational plugins
+ * from optional domain plugins without a hardcoded name list.
+ */
+export function useOperationalPluginIds(enabled = true): ReadonlySet<string> {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const supported = useAgentPluginsSupported();
+  const defaults = useQuery({
+    queryKey: queryKeys.key('session-defaults', settings.endpoint),
+    enabled: enabled && supported === true,
+    queryFn: ({ signal }) => repository.sessionDefaults(signal),
+  });
+  const defaultRef = defaults.data?.default_agent_ref || defaults.data?.agent_ref || '';
+  const resolution = useQuery({
+    queryKey: queryKeys.key('agent-resolution', settings.endpoint, defaultRef),
+    enabled: enabled && supported === true && Boolean(defaultRef),
+    queryFn: ({ signal }) => repository.resolveAgent(defaultRef, emptyAgentDelta, signal),
+  });
+  return useMemo(() => {
+    const ids = new Set<string>();
+    for (const plugin of resolution.data?.plugins ?? []) {
+      if (plugin.provenance.source !== 'user' && plugin.provenance.source !== 'connector') {
+        ids.add(plugin.id);
+      }
+    }
+    return ids;
+  }, [resolution.data?.plugins]);
+}
+
+/** Whether an installed plugin is part of CLIO's own operational set. */
+export function isOperationalPlugin(
+  plugin: { id: string; marketplace?: string },
+  operationalIds: ReadonlySet<string>,
+): boolean {
+  return plugin.marketplace === 'clio-builtin' || operationalIds.has(plugin.id);
 }

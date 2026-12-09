@@ -19,6 +19,7 @@ import {
   ruleText,
   savedRules,
   sourceText,
+  toolDisplayName,
 } from './plugin-tool-settings-text';
 import { StateView } from './primitives/state-view';
 import { DetailPane } from './primitives/detail-pane';
@@ -143,7 +144,7 @@ export function ToolDetailBody({
       >
         {t`Settings`}
       </SettingsGroupLabel>
-      <SettingsRow fullWidth note={sourceText(tool)} title={t`Permission`}>
+      <SettingsRow fullWidth note={sourceText(tool) || undefined} title={t`Permission`}>
         <ChoicePicker
           chosen={!permission.isDefault}
           disabled={busy}
@@ -309,7 +310,7 @@ export function ToolDetailPane({
       ref={frame}
       style={height ? { height } : undefined}
     >
-      <DetailPane icon={<kind.icon />} onClose={onClose} title={body.tool.name}>
+      <DetailPane icon={<kind.icon />} onClose={onClose} title={toolDisplayName(body.tool)}>
         <ToolDetailBody {...body} />
       </DetailPane>
     </div>

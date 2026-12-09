@@ -137,17 +137,20 @@ msgstr "{0, plural, other {{agent} は {names} を使いますが、有効にな
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備ができていません。準備しますか?}}"
 
+#. placeholder {0}: operationalPlugins.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
+msgstr "{0, plural, one {{brandName} (# プラグイン)} other {{brandName} (# プラグイン)}}"
+
 #. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
-msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
+msgstr "{0, plural, one {{brandName} (# サーバー)} other {{brandName} (# サーバー)}}"
 
-#. placeholder {0}: builtInPlugins.length
-#. placeholder {0}: countsByOrigin.marketplace
-#: src/components/clio/extension-library.tsx
+#. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
-msgstr "{0, plural, one {{brandName} マーケットプレイス (#)} other {{brandName} マーケットプレイス (#)}}"
+msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
+msgstr "{0, plural, one {{brandName} (# ソース)} other {{brandName} (# ソース)}}"
 
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
@@ -894,8 +897,18 @@ msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {�
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (#)} other {External (#)}}"
-msgstr "{0, plural, one {外部 (#)} other {外部 (#)}}"
+msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
+msgstr "{0, plural, one {外部 (# プラグイン)} other {外部 (# プラグイン)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
+msgstr "{0, plural, one {外部 (# サーバー)} other {外部 (# サーバー)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
+msgstr "{0, plural, one {外部 (# ソース)} other {外部 (# ソース)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -941,6 +954,13 @@ msgstr "{0, plural, other {後で: {agent} はこれらなしで動作し、後�
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 msgstr "{0, plural, other {{named}と一緒にさらに#件のプラグインが外れます:}}"
+
+#. placeholder {0}: allOptionalPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
+msgstr "{0, plural, one {オプションのプラグイン (# プラグイン)} other {オプションのプラグイン (# プラグイン)}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -3393,10 +3413,6 @@ msgstr "{opened}安定した保存は変更不可のリビジョンになりま�
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {他のバージョンに#件のコメント} other {他のバージョンに#件のコメント}}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "{outcome} by a rule"
-msgstr "ルールにより{outcome}"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "{page} of {listPageCount}"
@@ -6724,10 +6740,6 @@ msgstr "常に"
 msgid "Always allow"
 msgstr "常に許可"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
-msgstr "常に許可、承認が必要、またはブロック。薄い表示の値は既定値を使用します。"
-
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
 msgstr "常にオン"
@@ -7909,10 +7921,6 @@ msgstr "コレクションを認可"
 msgid "Auto-execute"
 msgstr "自動実行"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Automatic"
-msgstr "自動"
-
 #: src/components/clio/settings-fleet.tsx
 msgid "Automatic approvals"
 msgstr "自動承認"
@@ -8672,10 +8680,6 @@ msgstr "組み込み"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agent}の組み込みレコード"
-
-#: src/components/clio/extension-library.tsx
-msgid "Built-in plugins"
-msgstr "組み込みプラグイン"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -13793,6 +13797,10 @@ msgstr "既定のエージェントがインストールされていません"
 msgid "Default branch"
 msgstr "デフォルトのブランチ"
 
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default in {mode}: {permission}. Choose a value to override it."
+msgstr "{mode}でのデフォルト: {permission}。上書きするには値を選択してください。"
+
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "既定のメールアプリ"
@@ -13810,6 +13818,10 @@ msgstr "ツールの既定のタイムアウト"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
 msgstr "デフォルト：{defaultBranch}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default: {permission}"
+msgstr "デフォルト: {permission}"
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Default: {tokens} tokens"
@@ -14419,13 +14431,17 @@ msgstr "直接"
 msgid "Direct address"
 msgstr "直接アドレス"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Direct call"
-msgstr "直接呼び出し"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
 msgstr "直接URL"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome}"
+msgstr "直接: {outcome}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome} by a rule"
+msgstr "直接: ルールにより{outcome}"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Directory"
@@ -16327,10 +16343,6 @@ msgstr "拡張機能を読み込めませんでした。"
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "外部"
-
-#: src/components/clio/extension-library.tsx
-msgid "External plugins"
-msgstr "外部プラグイン"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18986,10 +18998,6 @@ msgstr "処理中"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "進行中（量は不明）"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "In scripts"
-msgstr "スクリプト内"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -39752,8 +39760,8 @@ msgid "The tool answered with an error."
 msgstr "ツールはエラーを返しました。"
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, what it does, and what a call does in the mode chosen above."
-msgstr "ツール、その機能、および上で選んだモードでの呼び出し時の動作。"
+msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
+msgstr "ツールの名前、機能、および上で選択したモードでの権限の例外。"
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43912,10 +43920,6 @@ msgstr "{name}へようこそ"
 msgid "What a call does"
 msgstr "呼び出しの動作"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in {mode}."
-msgstr "{mode} での直接呼び出しの動作。"
-
 #: src/components/clio/settings-tools.tsx
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
 msgstr "このワークスペースの新しい会話で利用できるもの：組み込みサービス、エージェントのプラグインが提供するサービス、そしてあなたのサービスです。"
@@ -43932,10 +43936,6 @@ msgstr "何が起きたか"
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
 msgstr "発生した出来事（順番、{count}件）"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What happens when a script calls this tool."
-msgstr "スクリプトからこのツールを呼び出したときの動作。"
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -44109,6 +44109,10 @@ msgstr "このタブのサービスとモデルが実行される場所です。
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
 msgstr "このワークスペースの会話を開始する場所と、そのコマンドが変更できる他のフォルダー。色とアイコンはこのデバイスに保存されます。"
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
+msgstr "{mode}でエージェントが確認なしでこのツールを実行するかどうか。デフォルトを上書きするには値を選択してください。"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"

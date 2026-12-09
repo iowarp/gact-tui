@@ -137,17 +137,20 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμο. Να ετοιμαστεί;} other {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμα. Να ετοιμαστούν;}}"
 
+#. placeholder {0}: operationalPlugins.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
+msgstr "{0, plural, one {{brandName} (# πρόσθετο)} other {{brandName} (# πρόσθετα)}}"
+
 #. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
-msgstr "{0, plural, one {{brandName} (#)} other {{brandName} (#)}}"
+msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
+msgstr "{0, plural, one {{brandName} (# διακομιστής)} other {{brandName} (# διακομιστές)}}"
 
-#. placeholder {0}: builtInPlugins.length
-#. placeholder {0}: countsByOrigin.marketplace
-#: src/components/clio/extension-library.tsx
+#. placeholder {0}: countsByOrigin.clio
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} Marketplace (#)} other {{brandName} Marketplace (#)}}"
-msgstr "{0, plural, one {Αγορά {brandName} (#)} other {Αγορά {brandName} (#)}}"
+msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
+msgstr "{0, plural, one {{brandName} (# πηγή)} other {{brandName} (# πηγές)}}"
 
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
@@ -894,8 +897,18 @@ msgstr "{0, plural, one {Εξαίρεση # επιλεγμένου προφίλ}
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (#)} other {External (#)}}"
-msgstr "{0, plural, one {Εξωτερικά (#)} other {Εξωτερικά (#)}}"
+msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
+msgstr "{0, plural, one {Εξωτερικά (# πρόσθετο)} other {Εξωτερικά (# πρόσθετα)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
+msgstr "{0, plural, one {Εξωτερικά (# διακομιστής)} other {Εξωτερικά (# διακομιστές)}}"
+
+#. placeholder {0}: countsByOrigin.external
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
+msgstr "{0, plural, one {Εξωτερικά (# πηγή)} other {Εξωτερικά (# πηγές)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -941,6 +954,13 @@ msgstr "{0, plural, one {Όχι τώρα: το {agent} λειτουργεί χω
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "{0, plural, one {One more plugin leaves with {named}:} other {# more plugins leave with {named}:}}"
 msgstr "{0, plural, one {Ένα ακόμη πρόσθετο φεύγει μαζί με: {named}} other {# ακόμη πρόσθετα φεύγουν μαζί με: {named}}}"
+
+#. placeholder {0}: allOptionalPlugins.length
+#. placeholder {0}: countsByOrigin.marketplace
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
+msgstr "{0, plural, one {Προαιρετικά πρόσθετα (# πρόσθετο)} other {Προαιρετικά πρόσθετα (# πρόσθετα)}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -3393,10 +3413,6 @@ msgstr "{opened} Οι σταθερές αποθηκεύσεις γίνονται
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "{others, plural, one {# comment on other versions} other {# comments on other versions}}"
 msgstr "{others, plural, one {# σχόλιο σε άλλες εκδόσεις} other {# σχόλια σε άλλες εκδόσεις}}"
-
-#: src/components/clio/settings-tools-tool-row.tsx
-msgid "{outcome} by a rule"
-msgstr "{outcome} από κανόνα"
 
 #: src/components/clio/a2ui-map.tsx
 msgid "{page} of {listPageCount}"
@@ -6724,10 +6740,6 @@ msgstr "Πάντα"
 msgid "Always allow"
 msgstr "Να επιτρέπεται πάντα"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Always allow, Needs approval, or Blocked. Muted values use the default."
-msgstr "Πάντα να επιτρέπεται, Απαιτεί έγκριση ή Αποκλεισμένο. Οι αχνές τιμές χρησιμοποιούν την προεπιλογή."
-
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
 msgstr "Πάντα ενεργό"
@@ -7909,10 +7921,6 @@ msgstr "Εξουσιοδότηση συλλογής"
 msgid "Auto-execute"
 msgstr "Αυτόματη εκτέλεση"
 
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Automatic"
-msgstr "Αυτόματα"
-
 #: src/components/clio/settings-fleet.tsx
 msgid "Automatic approvals"
 msgstr "Αυτόματες εγκρίσεις"
@@ -8672,10 +8680,6 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Ενσωματωμένες εγγραφές του {agent}"
-
-#: src/components/clio/extension-library.tsx
-msgid "Built-in plugins"
-msgstr "Ενσωματωμένα πρόσθετα"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -13793,6 +13797,10 @@ msgstr "Οι προεπιλεγμένοι πράκτορες δεν έχουν �
 msgid "Default branch"
 msgstr "Προεπιλεγμένος κλάδος"
 
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default in {mode}: {permission}. Choose a value to override it."
+msgstr "Προεπιλογή στη λειτουργία {mode}: {permission}. Επιλέξτε μια τιμή για παράκαμψη."
+
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "Προεπιλεγμένη εφαρμογή αλληλογραφίας"
@@ -13810,6 +13818,10 @@ msgstr "Προεπιλεγμένο χρονικό όριο εργαλείων"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
 msgstr "Προεπιλογή: {defaultBranch}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Default: {permission}"
+msgstr "Προεπιλογή: {permission}"
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Default: {tokens} tokens"
@@ -14419,13 +14431,17 @@ msgstr "Απευθείας"
 msgid "Direct address"
 msgstr "Άμεση διεύθυνση"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "Direct call"
-msgstr "Άμεση κλήση"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Direct URL"
 msgstr "Άμεση URL"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome}"
+msgstr "Άμεσα: {outcome}"
+
+#: src/components/clio/settings-tools-tool-row.tsx
+msgid "Direct: {outcome} by a rule"
+msgstr "Άμεσα: {outcome} από κανόνα"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Directory"
@@ -16327,10 +16343,6 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των επεκτάσεω
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "Εξωτερικό"
-
-#: src/components/clio/extension-library.tsx
-msgid "External plugins"
-msgstr "Εξωτερικά πρόσθετα"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -18986,10 +18998,6 @@ msgstr "Σε εξέλιξη"
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
 msgstr "Σε εξέλιξη, άγνωστη ποσότητα"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "In scripts"
-msgstr "Σε σενάρια"
 
 #: src/components/clio/tool-operation.ts
 msgid "in the background"
@@ -39752,8 +39760,8 @@ msgid "The tool answered with an error."
 msgstr "Το εργαλείο απάντησε με σφάλμα."
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "The tool, what it does, and what a call does in the mode chosen above."
-msgstr "Το εργαλείο, τι κάνει και τι συμβαίνει όταν καλείται στη λειτουργία που επιλέχθηκε παραπάνω."
+msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
+msgstr "Το εργαλείο, τι κάνει και τυχόν εξαίρεση στην άδειά του στη λειτουργία που επιλέχθηκε παραπάνω."
 
 #: src/components/clio/use-remote-deployment.ts
 msgid "The transport log is unavailable: {reason}"
@@ -43912,10 +43920,6 @@ msgstr "Καλώς ήρθατε στο {name}"
 msgid "What a call does"
 msgstr "Τι κάνει μια κλήση"
 
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in {mode}."
-msgstr "Τι κάνει μια άμεση κλήση σε {mode}."
-
 #: src/components/clio/settings-tools.tsx
 msgid "What a new conversation in this workspace gets: the built-in services, the services its agent’s plugins bring, and yours."
 msgstr "Τι λαμβάνει μια νέα συνομιλία σε αυτόν τον χώρο εργασίας: τις ενσωματωμένες υπηρεσίες, τις υπηρεσίες που φέρνουν τα πρόσθετα του πράκτορά της και τις δικές σας."
@@ -43932,10 +43936,6 @@ msgstr "Τι συνέβη"
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
 msgstr "Τι συνέβη, με τη σειρά ({count})"
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What happens when a script calls this tool."
-msgstr "Τι συμβαίνει όταν ένα σενάριο καλεί αυτό το εργαλείο."
 
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
@@ -44109,6 +44109,10 @@ msgstr "Πού εκτελούνται οι υπηρεσίες και τα μον
 #: src/components/clio/settings-folders.tsx
 msgid "Where this workspace’s conversations start and which other folders their commands may change. Colour and icon are kept on this device."
 msgstr "Πού ξεκινούν οι συνομιλίες αυτού του χώρου εργασίας και ποιους άλλους φακέλους μπορούν να αλλάξουν οι εντολές τους. Το χρώμα και το εικονίδιο διατηρούνται σε αυτή τη συσκευή."
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Whether the agent runs this tool without asking in {mode}. Choose a value to override the default."
+msgstr "Αν ο πράκτορας εκτελεί αυτό το εργαλείο χωρίς ερώτηση στη λειτουργία {mode}. Επιλέξτε μια τιμή για παράκαμψη της προεπιλογής."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"
