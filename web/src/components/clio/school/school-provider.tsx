@@ -1,0 +1,236 @@
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
+import { useRepository } from '@/hooks/use-repository';
+import { PRIMARY_SESSION_KINDS } from '@/lib/recent-sessions';
+import { findCatalogEntry } from '@/lib/school/catalog';
+import { SchoolContext, type StartTutorialOptions } from '@/lib/school/context';
+import {
+  ensureSchoolRecord,
+  firstRunStep,
+  isTriggerDue,
+  markExistingInstall,
+  readSchoolRecord,
+  recordTutorialOutcome,
+  subscribeSchoolRecord,
+  updateSchoolAutoStart,
+} from '@/lib/school/record';
+import type { Placement, Resume, SchoolRecord, Tutorial, TutorialId, TutorialStatus } from '@/lib/school/types';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { inTauri } from '@/lib/transport/tauri-runtime';
+
+const loadSchoolSession = () => import('./school-session');
+const SchoolSession = lazy(() =>
+  loadSchoolSession().then((module) => ({ default: module.SchoolSession })),
+);
+
+/** Poll interval while another dialog or Settings window is still closing. */
+const WAIT_MS = 250;
+
+interface PendingRequest {
+  id: TutorialId;
+  resume?: Resume;
+}
+
+/**
+ * Survives detached Settings window remounts: closing a Settings window with no
+ * workspace behind it remounts the app, so the request outlives this provider.
+ */
+let pendingRequest: PendingRequest | undefined;
+
+export function SchoolProvider({ children }: { children: ReactNode }) {
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [record, setRecord] = useState<SchoolRecord>(() => ensureSchoolRecord());
+  const [pending, setPendingState] = useState<PendingRequest | undefined>(() => pendingRequest);
+  const [activeTutorial, setActiveTutorial] = useState<Tutorial>();
+  const [activeResume, setActiveResume] = useState<Resume>();
+  const [activePlacement, setActivePlacement] = useState<Placement>();
+  const [index, setIndex] = useState<number>();
+  const [deciding, setDeciding] = useState(
+    () => firstRunStep(readSchoolRecord()) === 'check-service',
+  );
+  const loadingIdRef = useRef<TutorialId | undefined>(undefined);
+
+  useEffect(() => {
+    return subscribeSchoolRecord(() => {
+      setRecord(ensureSchoolRecord());
+    });
+  }, []);
+
+  const setPending = useCallback((next: PendingRequest | undefined) => {
+    pendingRequest = next;
+    setPendingState(next);
+  }, []);
+
+  const active = activeTutorial !== undefined && index !== undefined;
+
+  const start = useCallback(
+    (id: TutorialId, options?: StartTutorialOptions) => {
+      const entry = findCatalogEntry(id);
+      if (!entry) return;
+      void loadSchoolSession();
+      void entry.load();
+      setActiveTutorial(undefined);
+      setActivePlacement(undefined);
+      setIndex(undefined);
+      setPending({ id, resume: options?.resume });
+    },
+    [setPending],
+  );
+
+  const intercept = useCallback(
+    (id: TutorialId, resume?: Resume): boolean => {
+      if (active || pendingRequest) return false;
+      const entry = findCatalogEntry(id);
+      if (!entry) return false;
+      const latest = ensureSchoolRecord();
+      if (!isTriggerDue(latest, id, inTauri(), entry.requires)) return false;
+      start(id, { resume });
+      return true;
+    },
+    [active, start],
+  );
+
+  const setAutoStart = useCallback((autoStart: boolean) => {
+    setRecord(updateSchoolAutoStart(autoStart));
+  }, []);
+
+  const decided = useCallback(() => setDeciding(false), []);
+  useFirstRunStart(
+    useCallback(() => start('basics'), [start]),
+    decided,
+    active || Boolean(pending),
+  );
+
+  const onWorkspace = location.pathname.startsWith('/workspaces/');
+
+  useEffect(() => {
+    if (!pending) return;
+    const entry = findCatalogEntry(pending.id);
+    if (!entry) return;
+    const needsWorkspace = entry.placement !== 'window';
+    if (needsWorkspace && !onWorkspace) return;
+
+    const timer = window.setInterval(() => {
+      if (document.querySelector('[data-slot="dialog-content"], [role="alertdialog"]')) return;
+      window.clearInterval(timer);
+      if (loadingIdRef.current === entry.id) return;
+      loadingIdRef.current = entry.id;
+      const request = pending;
+      setPending(undefined);
+      void entry
+        .load()
+        .then(({ tutorial }) => {
+          loadingIdRef.current = undefined;
+          setActiveTutorial(tutorial);
+          setActivePlacement(tutorial.placement);
+          setActiveResume(() => request.resume);
+          setIndex(0);
+        })
+        .catch(() => {
+          loadingIdRef.current = undefined;
+        });
+    }, WAIT_MS);
+    return () => window.clearInterval(timer);
+  }, [onWorkspace, pending, setPending]);
+
+  const finish = useCallback(
+    (status: TutorialStatus) => {
+      if (!activeTutorial) return;
+      const resume = activeResume;
+      setRecord(recordTutorialOutcome(activeTutorial.id, status));
+      toast.dismiss();
+      setActiveTutorial(undefined);
+      setActivePlacement(undefined);
+      setActiveResume(undefined);
+      setIndex(undefined);
+      if (resume) {
+        if (typeof resume === 'function') {
+          resume();
+        } else {
+          void navigate(resume.to, { state: resume.state });
+        }
+      }
+    },
+    [activeResume, activeTutorial, navigate],
+  );
+
+  // Navigating away from a workspace closes a workspace-hosted tutorial so its
+  // overlay never floats over a different route.
+  useEffect(() => {
+    if (!active || activePlacement === 'window' || onWorkspace) return;
+    const timer = window.setTimeout(() => finish('dismissed'), 0);
+    return () => window.clearTimeout(timer);
+  }, [active, activePlacement, finish, onWorkspace]);
+
+  const holdPrompts = active || Boolean(pending) || deciding;
+  const controls = useMemo(
+    () => ({
+      record,
+      active,
+      activeId: activeTutorial?.id,
+      holdPrompts,
+      start,
+      intercept,
+      setAutoStart,
+    }),
+    [active, activeTutorial?.id, holdPrompts, intercept, record, setAutoStart, start],
+  );
+
+  return (
+    <SchoolContext.Provider value={controls}>
+      {children}
+      {active && activeTutorial ? (
+        <Suspense fallback={null}>
+          <SchoolSession
+            index={index}
+            onFinish={finish}
+            onIndex={setIndex}
+            onPlacementChange={setActivePlacement}
+            tutorial={activeTutorial}
+          />
+        </Suspense>
+      ) : null}
+    </SchoolContext.Provider>
+  );
+}
+
+/**
+ * Starts `basics` once on a fresh install: no prior app data on this device
+ * (`install === 'new'`) and zero conversations on the connected service,
+ * independent of the `autoStart` switch.
+ */
+function useFirstRunStart(startBasics: () => void, decided: () => void, busy: boolean) {
+  const { credentialsReady } = useConnectionSettings();
+  const repository = useRepository();
+  const location = useLocation();
+  const onWorkspace = location.pathname.startsWith('/workspaces/');
+  const checked = useRef(false);
+
+  useEffect(() => {
+    if (checked.current || busy || !credentialsReady || !onWorkspace) return;
+    checked.current = true;
+    if (firstRunStep(readSchoolRecord()) !== 'check-service') {
+      decided();
+      return;
+    }
+    repository
+      .sessionPage({ kinds: PRIMARY_SESSION_KINDS, limit: 1 })
+      .then((page) => {
+        if (page.sessions.length > 0) markExistingInstall();
+        else startBasics();
+      })
+      .catch(() => undefined)
+      .finally(decided);
+  }, [busy, credentialsReady, decided, onWorkspace, repository, startBasics]);
+}

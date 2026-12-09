@@ -1,0 +1,313 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useReducedMotionConfig } from 'motion/react';
+import { toast } from 'sonner';
+import { useOverlayContainer } from '@/components/ui/overlay-container';
+import { findTourAnchor } from '@/lib/school/anchors';
+import type { Placement, Tutorial, TutorialStatus } from '@/lib/school/types';
+import { SchoolOverlay } from './school-overlay';
+import { findStepTarget, openStageLayerElements } from './school-spotlight';
+
+/** How often a step looks for its anchor and checks its wait. */
+const POLL_MS = 250;
+/** Lets the spotlight arrive before the step opens its menu. */
+const OPEN_DELAY_MS = 450;
+const OPEN_TIMEOUT_MS = 4000;
+/** Pause on a finished action before the next step. */
+const ADVANCE_MS = 900;
+const ADVANCE_REDUCED_MS = 400;
+
+const TABBABLE_SELECTOR = [
+  'a[href]',
+  'button:not([disabled])',
+  'input:not([disabled]):not([type="hidden"])',
+  'select:not([disabled])',
+  'textarea:not([disabled])',
+  '[tabindex]:not([tabindex="-1"])',
+  '[contenteditable="true"]',
+].join(',');
+
+/** What a step's `change` wait compares: the anchor's name, text and open disclosures. */
+function anchorSignature(element: HTMLElement): string {
+  return [
+    element.getAttribute('aria-label') ?? '',
+    element.textContent ?? '',
+    element.querySelectorAll('[aria-expanded="true"], [data-state="open"]').length,
+  ].join('\u0000');
+}
+
+/**
+ * Opens the menu or picker a step teaches, the way a press would. Only
+ * popup triggers are pressed, so the tutorial can never start an upload or a send.
+ */
+function openTrigger(element: HTMLElement): boolean {
+  if (!element.hasAttribute('aria-haspopup')) return false;
+  if (element.getAttribute('aria-expanded') === 'true') return true;
+  element.dispatchEvent(
+    new PointerEvent('pointerdown', { bubbles: true, cancelable: true, button: 0 }),
+  );
+  requestAnimationFrame(() => {
+    if (element.getAttribute('aria-expanded') !== 'true') element.click();
+  });
+  return true;
+}
+
+function collectTabbable(containers: readonly HTMLElement[]): HTMLElement[] {
+  const result: HTMLElement[] = [];
+  const seen = new Set<HTMLElement>();
+  for (const container of containers) {
+    for (const node of container.querySelectorAll<HTMLElement>(TABBABLE_SELECTOR)) {
+      if (seen.has(node)) continue;
+      const rect = node.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      const style = getComputedStyle(node);
+      if (style.visibility === 'hidden' || style.display === 'none') continue;
+      seen.add(node);
+      result.push(node);
+    }
+  }
+  return result;
+}
+
+export interface SchoolSessionProps {
+  tutorial: Tutorial;
+  index: number;
+  onIndex: (index: number) => void;
+  onFinish: (status: TutorialStatus) => void;
+  onPlacementChange?: (placement: Placement) => void;
+}
+
+export function SchoolSession({
+  tutorial,
+  index,
+  onIndex,
+  onFinish,
+  onPlacementChange,
+}: SchoolSessionProps) {
+  const overlay = useOverlayContainer();
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.clioTour = '';
+    return () => {
+      delete root.dataset.clioTour;
+    };
+  }, []);
+
+  const reduceMotion = Boolean(useReducedMotionConfig());
+  const stageRef = useRef<HTMLDivElement>(null);
+  const step = tutorial.steps[index]!;
+  const last = index === tutorial.steps.length - 1;
+  const inStage = step.scene !== undefined;
+  const [doneStep, setDoneStep] = useState<string>();
+  const done = doneStep === step.id;
+  const openSettledRef = useRef(!step.open);
+
+  const next = useCallback(
+    () => (last ? onFinish('completed') : onIndex(index + 1)),
+    [index, last, onFinish, onIndex],
+  );
+
+  // The app behind the tutorial is look-only: focus and clicks stay in the tutorial.
+  useLayoutEffect(() => {
+    const root = document.getElementById('root');
+    if (!root || root.hasAttribute('inert')) return;
+    root.setAttribute('inert', '');
+    return () => root.removeAttribute('inert');
+  }, []);
+
+  const scope = useCallback(
+    (): ParentNode | null => (inStage ? stageRef.current : document),
+    [inStage],
+  );
+
+  const allowedFocusContainers = useCallback((): HTMLElement[] => {
+    const containers: HTMLElement[] = [];
+    const card = document.querySelector<HTMLElement>('[data-tour-card]');
+    if (card) containers.push(card);
+    if (inStage && step.anchor && stageRef.current) {
+      const anchorEl = findTourAnchor(step.anchor, stageRef.current);
+      if (anchorEl) containers.push(anchorEl);
+    }
+    for (const layer of openStageLayerElements(stageRef.current)) {
+      if (!containers.some((c) => c.contains(layer))) containers.push(layer);
+    }
+    return containers;
+  }, [inStage, step.anchor]);
+
+  // Esc hierarchy: close open stage layers first; otherwise dismiss the tutorial.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (openStageLayerElements(stageRef.current).length > 0) return;
+      event.preventDefault();
+      event.stopPropagation();
+      toast.dismiss();
+      onFinish('dismissed');
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onFinish]);
+
+  // Focus containment: keep Tab and focusin strictly within card + lit anchor + open stage layers.
+  useEffect(() => {
+    const onFocusIn = (event: FocusEvent) => {
+      const target = event.target;
+      if (!(target instanceof HTMLElement)) return;
+      const containers = allowedFocusContainers();
+      if (containers.some((container) => container.contains(target))) return;
+      const card = document.querySelector<HTMLElement>('[data-tour-card]');
+      card?.focus({ preventScroll: true });
+    };
+    const onTab = (event: KeyboardEvent) => {
+      if (event.key !== 'Tab' || event.defaultPrevented) return;
+      const containers = allowedFocusContainers();
+      const tabbable = collectTabbable(containers);
+      if (!tabbable.length) return;
+      const active = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+      const currentIdx = active ? tabbable.indexOf(active) : -1;
+      event.preventDefault();
+      const nextIdx =
+        currentIdx === -1
+          ? event.shiftKey
+            ? tabbable.length - 1
+            : 0
+          : (currentIdx + (event.shiftKey ? -1 : 1) + tabbable.length) % tabbable.length;
+      tabbable[nextIdx]?.focus({ preventScroll: true });
+    };
+    document.addEventListener('focusin', onFocusIn, true);
+    window.addEventListener('keydown', onTab, true);
+    return () => {
+      document.removeEventListener('focusin', onFocusIn, true);
+      window.removeEventListener('keydown', onTab, true);
+    };
+  }, [allowedFocusContainers]);
+
+  // Open what the step teaches once the spotlight has arrived.
+  useEffect(() => {
+    openSettledRef.current = !step.open;
+    if (!step.open || !step.anchor) return;
+    const anchor = step.anchor;
+    const started = performance.now();
+    let settleTimer = 0;
+    let timer = window.setTimeout(function tryOpen() {
+      const root = scope();
+      const element = root ? findTourAnchor(anchor, root) : undefined;
+      if (element) {
+        openTrigger(element);
+        settleTimer = window.setTimeout(() => {
+          openSettledRef.current = true;
+        }, 120);
+      } else if (performance.now() - started < OPEN_TIMEOUT_MS) {
+        timer = window.setTimeout(tryOpen, POLL_MS);
+      } else {
+        openSettledRef.current = true;
+      }
+    }, OPEN_DELAY_MS);
+    return () => {
+      window.clearTimeout(timer);
+      window.clearTimeout(settleTimer);
+    };
+  }, [step, scope]);
+
+  // `press` completion: clicking the single named control marks the step done.
+  useEffect(() => {
+    if (!step.press || !step.anchor) return;
+    const anchor = step.anchor;
+    const pressSelector = step.press;
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Node)) return;
+      const root = scope();
+      const anchorEl = root ? findTourAnchor(anchor, root) : undefined;
+      const target = findStepTarget(pressSelector, anchorEl, stageRef.current);
+      if (target && target.contains(event.target)) {
+        setDoneStep(step.id);
+      }
+    };
+    window.addEventListener('click', onClick, true);
+    return () => window.removeEventListener('click', onClick, true);
+  }, [step, scope]);
+
+  // `change` and `interact` waits.
+  useEffect(() => {
+    const wait = step.waitFor;
+    const anchor = step.anchor;
+    if (!anchor || (wait !== 'change' && wait !== 'interact')) return;
+    let initial: string | undefined;
+    let watched: HTMLElement | undefined;
+    const interacted = () => setDoneStep(step.id);
+    const timer = window.setInterval(() => {
+      const root = scope();
+      const element = root ? findTourAnchor(anchor, root) : undefined;
+      if (!element) return;
+      if (wait === 'interact') {
+        if (watched === element) return;
+        watched?.removeEventListener('wheel', interacted, true);
+        watched?.removeEventListener('pointerdown', interacted, true);
+        watched = element;
+        element.addEventListener('wheel', interacted, { capture: true, passive: true });
+        element.addEventListener('pointerdown', interacted, true);
+        return;
+      }
+      if (!openSettledRef.current) return;
+      const layersOpen = openStageLayerElements(stageRef.current).length > 0;
+      const signature = anchorSignature(element);
+      if (initial === undefined) {
+        if (!layersOpen || step.open) initial = signature;
+      } else if (signature !== initial && !layersOpen) {
+        window.clearInterval(timer);
+        setDoneStep(step.id);
+      }
+    }, POLL_MS);
+    return () => {
+      window.clearInterval(timer);
+      watched?.removeEventListener('wheel', interacted, true);
+      watched?.removeEventListener('pointerdown', interacted, true);
+    };
+  }, [step, scope]);
+
+  const onStageEvent = useCallback(
+    (event: string) => {
+      if (event === step.waitFor) setDoneStep(step.id);
+    },
+    [step],
+  );
+
+  // A finished action moves on by itself; exploring or `stay` steps wait for Next.
+  useEffect(() => {
+    if (!done || step.waitFor === 'interact' || step.stay) return;
+    const timer = window.setTimeout(next, reduceMotion ? ADVANCE_REDUCED_MS : ADVANCE_MS);
+    return () => window.clearTimeout(timer);
+  }, [done, next, reduceMotion, step.waitFor, step.stay]);
+
+  const Stage = tutorial.stage;
+  const content = (
+    <>
+      {inStage && Stage ? (
+        <Stage
+          onEvent={onStageEvent}
+          onPlacementChange={onPlacementChange}
+          stageRef={stageRef}
+          step={step}
+        />
+      ) : null}
+      <SchoolOverlay
+        count={tutorial.steps.length}
+        done={done}
+        index={index}
+        onBack={() => {
+          setDoneStep(undefined);
+          onIndex(Math.max(0, index - 1));
+        }}
+        onNext={next}
+        onSkip={() => {
+          toast.dismiss();
+          onFinish('dismissed');
+        }}
+        reduceMotion={reduceMotion}
+        stageRef={stageRef}
+        step={step}
+      />
+    </>
+  );
+  return overlay ? createPortal(content, overlay) : content;
+}
