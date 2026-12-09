@@ -208,17 +208,6 @@ export function ClioToolInvocation({
               sessionId || tool.session_id || undefined,
             )
         : undefined;
-  const siblingTitle =
-    !tool.title?.trim() || tool.title.trim() === tool.name
-      ? Object.values(navigation?.tools ?? {}).find(
-          (candidate) =>
-            candidate.id !== tool.id &&
-            candidate.name === tool.name &&
-            candidate.title?.trim() &&
-            candidate.title.trim() !== tool.name,
-        )?.title
-      : undefined;
-  const titledTool = siblingTitle ? { ...tool, title: siblingTitle } : tool;
   const presentedTool = withStoppedOutcome(
     withOperationOutcome(
       withAgentMessagePresentation(
@@ -229,9 +218,7 @@ export function ClioToolInvocation({
                 withSkillPresentation(
                   withTaskWaitInterruption(
                     withTodoPresentation(
-                      withStorageToolPresentation(
-                        withPermissionDecision(titledTool, interactions, waitingFor),
-                      ),
+                      withStorageToolPresentation(withPermissionDecision(tool, interactions)),
                     ),
                   ),
                 ),
