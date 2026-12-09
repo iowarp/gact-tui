@@ -50,6 +50,7 @@ export function mergeToolInvocation(
   const merged = {
     ...previous,
     ...candidate,
+    title: candidate.title || previous.title,
     output: keepHydratedBody ? previous.output : (candidate.output ?? previous.output),
     presentation: keepHydratedBody
       ? previous.presentation

@@ -120,6 +120,7 @@ function withWaitingCalls(
   iterations: readonly ConversationIteration[],
   interactions: readonly PendingInteraction[] | undefined,
   sessionId: string | undefined,
+  allTools: Readonly<Record<string, ToolInvocation>> | undefined,
 ): readonly ConversationIteration[] {
   const last = iterations.at(-1);
   if (!last || !sessionId || !interactions?.length) return iterations;
@@ -136,13 +137,17 @@ function withWaitingCalls(
       return [];
     const invocation = interaction.source.invocation_id;
     if (invocation && tools.some((tool) => tool.id === invocation)) return [];
-    const standIn: ToolInvocation = {
-      id: invocation || `waiting:${interaction.id}`,
-      session_id: sessionId,
-      name,
-      state: 'pending',
-      input: call?.input,
-    };
+    const projected = invocation ? allTools?.[invocation] : undefined;
+    const standIn: ToolInvocation = projected
+      ? { ...projected, state: 'pending' }
+      : {
+          id: invocation || `waiting:${interaction.id}`,
+          session_id: sessionId,
+          name,
+          ...(interaction.title ? { title: interaction.title } : {}),
+          state: 'pending',
+          input: call?.input,
+        };
     return tools.some((tool) => permissionInteractionForTool([interaction], tool) === interaction)
       ? []
       : [standIn];
@@ -195,6 +200,7 @@ export function ConversationTurn({
     withoutRestatedAnswers(recordedIterations, interactions),
     holdsWaitingCalls ? interactions : undefined,
     effectiveSessionId || undefined,
+    allTools,
   );
   if (iterations.length === 0) return null;
   // Plan decisions are conversation boundaries, not details of hidden activity.
