@@ -704,6 +704,11 @@ msgstr "{0, plural, one {#件のストリームレコードを取得しました
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {#個の表面三角形} other {#個の表面三角形}}"
 
+#. placeholder {0}: Number(taskCount[1])
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# task} other {# tasks}}"
+msgstr "{0, plural, one {# タスク} other {# タスク}}"
+
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{0, plural, one {# token} other {# tokens}}"
@@ -4048,6 +4053,14 @@ msgstr "{spelled}ファイル"
 msgid "{stage} status: {status}"
 msgstr "{stage}の状態：{status}"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting {target}"
+msgstr "{target}の起動に{startup}"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting up"
+msgstr "起動に{startup}"
+
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {{recipient}にメッセージを送信しました} sending {{recipient}にメッセージを送信中} other {{recipient}にメッセージを送信}}"
@@ -7292,6 +7305,7 @@ msgid "Approval questions"
 msgstr "承認の質問"
 
 #: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 msgid "Approval waits"
 msgstr "承認待ち"
 
@@ -8637,6 +8651,7 @@ msgstr "参照…"
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-open-request.ts
 #: src/lib/application-destinations.ts
@@ -21587,6 +21602,12 @@ msgstr "組織を読み込み中"
 msgid "Loading organizations…"
 msgstr "組織を読み込み中…"
 
+#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-terminal-result.tsx
+#: src/components/clio/transcript-tool-bodies.tsx
+msgid "Loading output…"
+msgstr "出力を読み込み中…"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading pages"
 msgstr "ページを読み込み中"
@@ -27448,6 +27469,11 @@ msgstr "SSH 経由"
 msgid "Overfull box"
 msgstr "Overfull box"
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "overlapped approval wait"
+msgstr "承認待ちと重複"
+
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
 msgstr "個別のフォルダーを上書き"
@@ -29245,6 +29271,10 @@ msgstr "部品を元の位置に戻す"
 msgid "Python"
 msgstr "Python"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Python kernel"
+msgstr "Python カーネル"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Q1"
@@ -29461,6 +29491,14 @@ msgstr "実行"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "実行内容"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup})"
+msgstr "実行 {run}（{startup}）"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup}), waited {wait} for you"
+msgstr "実行 {run}（{startup}）、承認待ち {wait}"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -32739,6 +32777,14 @@ msgstr "実行中"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "実行中"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup})"
+msgstr "実行中 {run}（{startup}）"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup}), waited {wait} for you"
+msgstr "実行中 {run}（{startup}）、承認待ち {wait}"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
@@ -36869,6 +36915,15 @@ msgstr "開始まで"
 msgid "Starts when used"
 msgstr "使用時に起動"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "startup"
+msgstr "起動"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Startup"
+msgstr "起動"
+
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup details"
 msgstr "起動の詳細"
@@ -36876,6 +36931,10 @@ msgstr "起動の詳細"
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup progress"
 msgstr "起動の進行状況"
+
+#: src/components/clio/tool-technical-details.tsx
+msgid "Startup time"
+msgstr "起動時間"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx

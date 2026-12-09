@@ -10,6 +10,7 @@ import { NamedTooltip } from './primitives/icon-button';
 import { PresentationLink } from './presentation-link';
 import { useHighlightedTokens } from './source-highlight';
 import { CopyAction } from './tool-compact-row';
+import { shellOutputText } from './tool-result-shared';
 import { plural, ph, t } from '@lingui/core/macro';
 
 const MONO = 'font-mono text-label leading-4.5';
@@ -240,6 +241,7 @@ export function TranscriptTerminalBody({
   tool,
   block,
   live,
+  hydrating = false,
   failure,
   failed = true,
   stopped = false,
@@ -247,6 +249,8 @@ export function TranscriptTerminalBody({
   tool: ToolInvocation;
   block: ToolPresentationBlock;
   live: boolean;
+  /** True while the full tool body is still being hydrated from the backend. */
+  hydrating?: boolean;
   /** Why the command failed, when its output does not already say. */
   failure?: string;
   /** A stopped command's reason reads muted, not as a failure. */
@@ -256,7 +260,9 @@ export function TranscriptTerminalBody({
 }) {
   const command = block.command || inputText(tool, 'command') || '';
   const where = [inputText(tool, 'host'), inputText(tool, 'cwd')].filter(Boolean).join(' ');
-  const output = block.text ?? '';
+  const output = block.text?.trim()
+    ? block.text
+    : (tool.output_stream ?? shellOutputText(tool.output)?.combined ?? '');
   return (
     <div data-slot="transcript-terminal" className="min-w-0">
       {command ? (
@@ -296,7 +302,7 @@ export function TranscriptTerminalBody({
         </Terminal>
       ) : (
         <p className="px-3 py-1.5 text-label text-muted-foreground">
-          {live ? t`Waiting for output` : t`No output`}
+          {hydrating ? t`Loading output…` : live ? t`Waiting for output` : t`No output`}
         </p>
       )}
       {failure && !failed && stopped ? (

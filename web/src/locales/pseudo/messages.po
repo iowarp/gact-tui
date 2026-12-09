@@ -703,6 +703,11 @@ msgstr ""
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr ""
 
+#. placeholder {0}: Number(taskCount[1])
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# task} other {# tasks}}"
+msgstr ""
+
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{0, plural, one {# token} other {# tokens}}"
@@ -4040,6 +4045,14 @@ msgstr ""
 msgid "{stage} status: {status}"
 msgstr ""
 
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting {target}"
+msgstr ""
+
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting up"
+msgstr ""
+
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr ""
@@ -7284,6 +7297,7 @@ msgid "Approval questions"
 msgstr ""
 
 #: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 msgid "Approval waits"
 msgstr ""
 
@@ -8629,6 +8643,7 @@ msgstr ""
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-open-request.ts
 #: src/lib/application-destinations.ts
@@ -21570,6 +21585,12 @@ msgstr ""
 msgid "Loading organizations…"
 msgstr ""
 
+#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-terminal-result.tsx
+#: src/components/clio/transcript-tool-bodies.tsx
+msgid "Loading output…"
+msgstr ""
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading pages"
 msgstr ""
@@ -27431,6 +27452,11 @@ msgstr ""
 msgid "Overfull box"
 msgstr ""
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "overlapped approval wait"
+msgstr ""
+
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
 msgstr ""
@@ -29228,6 +29254,10 @@ msgstr ""
 msgid "Python"
 msgstr ""
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Python kernel"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr ""
@@ -29443,6 +29473,14 @@ msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
+msgstr ""
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup})"
+msgstr ""
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup}), waited {wait} for you"
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts
@@ -32721,6 +32759,14 @@ msgstr ""
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
+msgstr ""
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup})"
+msgstr ""
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup}), waited {wait} for you"
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts
@@ -36851,12 +36897,25 @@ msgstr ""
 msgid "Starts when used"
 msgstr ""
 
+#: src/components/clio/use-tool-duration.ts
+msgid "startup"
+msgstr ""
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Startup"
+msgstr ""
+
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup details"
 msgstr ""
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup progress"
+msgstr ""
+
+#: src/components/clio/tool-technical-details.tsx
+msgid "Startup time"
 msgstr ""
 
 #: src/components/clio/settings-report-problem-preview.tsx

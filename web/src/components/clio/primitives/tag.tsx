@@ -77,15 +77,16 @@ export const MetaValue = memo(function MetaValue({
   return (
     <span
       data-slot="meta-value"
+      title={typeof children === 'string' ? children : undefined}
       className={cn(
-        'shrink-0 text-right font-mono text-caption text-muted-foreground tabular-nums',
+        'text-right font-mono text-caption text-muted-foreground tabular-nums',
         width === 'auto'
-          ? 'min-w-[52px] whitespace-nowrap'
+          ? 'min-w-[52px] max-w-[55%] shrink truncate'
           : width === 44
-            ? 'w-11 truncate'
+            ? 'w-11 shrink-0 truncate'
             : width === 52
-              ? 'w-[52px] truncate'
-              : 'w-16 truncate',
+              ? 'w-[52px] shrink-0 truncate'
+              : 'w-16 shrink-0 truncate',
         className,
       )}
     >

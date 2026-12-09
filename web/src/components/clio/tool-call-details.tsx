@@ -303,10 +303,16 @@ export function ToolCallArguments({ tool, info }: { tool: ToolInvocation; info?:
 }
 
 /** Shown when a tool row expands and has no recorded result content yet. */
-export function ToolEmptyResult({ active }: { active: boolean }) {
+export function ToolEmptyResult({
+  active,
+  hydrating = false,
+}: {
+  active: boolean;
+  hydrating?: boolean;
+}) {
   return (
     <p className="text-xs text-muted-foreground" data-slot="tool-empty-result">
-      {active ? t`Waiting for output…` : t`No output`}
+      {hydrating ? t`Loading output…` : active ? t`Waiting for output…` : t`No output`}
     </p>
   );
 }

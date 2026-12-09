@@ -623,6 +623,14 @@ export const toolApprovalWaitSchema = z.object({
   host: z.string().optional(),
 });
 
+export const toolStartupSpanSchema = z.object({
+  component: z.string(),
+  label: z.string().optional(),
+  started_at: z.string().optional(),
+  completed_at: z.string().optional(),
+  duration_ms: z.number(),
+});
+
 export const toolInvocationSchema = z.object({
   submission: toolSubmissionSchema.optional(),
   execution_task: toolExecutionTaskSchema.optional(),
@@ -665,6 +673,8 @@ export const toolInvocationSchema = z.object({
     .nullish()
     .transform((value) => value ?? undefined),
   approval_waits: z.array(toolApprovalWaitSchema).optional(),
+  startup_duration_ms: z.number().optional(),
+  startups: z.array(toolStartupSpanSchema).optional(),
   error: z.string().optional(),
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id: z.string().optional(),

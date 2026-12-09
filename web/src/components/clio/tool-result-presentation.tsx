@@ -27,7 +27,7 @@ import {
   ResourceSearchResults,
   ResourceStructureResult,
 } from './tool-result-resource-memory';
-import { isProvenanceBlock } from './tool-result-shared';
+import { isProvenanceBlock, shellOutputText } from './tool-result-shared';
 import { linkedMatchRuns } from './tool-result-linked-matches';
 import { ToolOperationSearch } from './tool-operation-search';
 import { WorkspaceFilePresentationBlock } from './tool-result-workspace-file';
@@ -62,6 +62,7 @@ export function ToolResultPresentation(props: {
   subjectId?: string;
   summaryInHeader?: boolean;
   hideCommand?: boolean;
+  hydrating?: boolean;
 }) {
   // A call that failed at the sandbox says so above its result (#1905).
   const boundary = toolSandboxBoundary(props.tool);
@@ -80,11 +81,13 @@ function ToolResultBody({
   subjectId,
   summaryInHeader = false,
   hideCommand = false,
+  hydrating = false,
 }: {
   tool: ToolInvocation;
   subjectId?: string;
   summaryInHeader?: boolean;
   hideCommand?: boolean;
+  hydrating?: boolean;
 }) {
   const navigation = useContext(PresentationNavigation);
   const interactions = useQuestionAnswer()?.interactions ?? navigation?.interactions;
@@ -433,6 +436,8 @@ function ToolResultBody({
               lines={budget}
               running={running}
               hideCommand={hideCommand}
+              fallbackOutput={tool.output_stream ?? shellOutputText(tool.output)?.combined}
+              hydrating={hydrating}
             />
           );
         const boxed =

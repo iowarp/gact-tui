@@ -43,12 +43,14 @@ import {
   type WorkbenchActivitySource,
 } from './workbench-activity-source';
 import { tabForOpenRequest } from './workbench-open-request';
-import { callerName, getToolSubject } from './tool-presentation';
+import { callerName, getToolActionLabel, getToolSubject } from './tool-presentation';
 import {
   formatApprovalGrant,
   formatApprovalTarget,
+  formatStartupLabel,
   formatTimingSpan,
   formatToolElapsed,
+  startupOverlappedWait,
   toolTiming,
 } from './use-tool-duration';
 import { ScriptRunBody } from './script-run-body';
@@ -140,11 +142,11 @@ function startedAt(item: ActivityItem): string | undefined {
   return item.tool?.started_at ?? item.process?.created_at ?? item.run?.started_at ?? item.at;
 }
 
-/** How long it has run, or ran: "2 min 14 s", or "Ran 44s, waited 8m 7s for you". */
+/** How long it has run, or ran: "2 min 14 s", or "Ran 44s (4.3s starting Browser), waited 8m 7s for you". */
 function elapsed(item: ActivityItem, now: number): string | undefined {
   if (item.tool) {
     const timing = toolTiming(item.tool, now);
-    if (timing.waitMs > 0) return formatToolElapsed(timing, item.running);
+    if (timing.waitMs > 0 || timing.startupMs > 0) return formatToolElapsed(timing, item.running);
     if (timing.runMs !== undefined && !item.running) return formatDuration(timing.runMs);
   }
   const known = item.tool?.duration_ms ?? item.subagent?.duration_ms ?? item.run?.elapsed_ms;
@@ -520,6 +522,9 @@ function ToolDetail({
       </Section>
     </>
   );
+  const now = useNow(running);
+  const timing = toolTiming(tool, now);
+  const actionTitle = getToolActionLabel(tool);
   return (
     <>
       {script ? (
@@ -539,6 +544,51 @@ function ToolDetail({
       ) : (
         raw
       )}
+      {timing.startups.length > 0 ? (
+        <Section title={t`Startup`}>
+          <ul className="divide-y divide-border/50 text-menu" data-slot="activity-startups-list">
+            {timing.startups.map((startup, index) => {
+              const overlapped = startupOverlappedWait(startup, timing.waits);
+              return (
+                <li
+                  key={`${startup.component}-${startup.started_at ?? index}`}
+                  className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0"
+                >
+                  <span className="font-medium text-foreground">
+                    {formatStartupLabel(startup)}
+                  </span>
+                  {overlapped ? (
+                    <span className="text-muted-foreground">{t`overlapped approval wait`}</span>
+                  ) : null}
+                  <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
+                    {formatTimingSpan(startup.duration_ms)}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </Section>
+      ) : null}
+      {timing.waits.length > 0 ? (
+        <Section title={t`Approval waits`}>
+          <ul className="divide-y divide-border/50 text-menu" data-slot="activity-waits-list">
+            {timing.waits.map((wait, index) => (
+              <li
+                key={wait.permission_id || `${wait.opened_at}-${index}`}
+                className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0"
+              >
+                <span className="font-medium text-foreground">
+                  {formatApprovalTarget(wait, actionTitle)}
+                </span>
+                <span className="text-muted-foreground">{formatApprovalGrant(wait.grant)}</span>
+                <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
+                  {formatTimingSpan(wait.wait_ms)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ) : null}
       <Section title={t`Ran by`}>
         <KeyValueGrid items={ranBy} />
       </Section>

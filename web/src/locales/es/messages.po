@@ -704,6 +704,11 @@ msgstr "{0, plural, one {Se capturó # registro del flujo de datos. Se guardó e
 msgid "{0, plural, one {# surface triangle} other {# surface triangles}}"
 msgstr "{0, plural, one {# triángulo de superficie} other {# triángulos de superficie}}"
 
+#. placeholder {0}: Number(taskCount[1])
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# task} other {# tasks}}"
+msgstr "{0, plural, one {# tarea} other {# tareas}}"
+
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
 msgid "{0, plural, one {# token} other {# tokens}}"
@@ -4048,6 +4053,14 @@ msgstr "Archivo {spelled}"
 msgid "{stage} status: {status}"
 msgstr "Estado de {stage}: {status}"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting {target}"
+msgstr "{startup} iniciando {target}"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "{startup} starting up"
+msgstr "{startup} iniciando"
+
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {Mensaje enviado a {recipient}} sending {Enviando mensaje a {recipient}} other {Enviar mensaje a {recipient}}}"
@@ -7292,6 +7305,7 @@ msgid "Approval questions"
 msgstr "Preguntas de aprobación"
 
 #: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 msgid "Approval waits"
 msgstr "Esperas de aprobación"
 
@@ -8637,6 +8651,7 @@ msgstr "Explorar…"
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-open-request.ts
 #: src/lib/application-destinations.ts
@@ -21587,6 +21602,12 @@ msgstr "Cargando organizaciones"
 msgid "Loading organizations…"
 msgstr "Cargando organizaciones…"
 
+#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-terminal-result.tsx
+#: src/components/clio/transcript-tool-bodies.tsx
+msgid "Loading output…"
+msgstr "Cargando salida…"
+
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading pages"
 msgstr "Cargando páginas"
@@ -27448,6 +27469,11 @@ msgstr "Por SSH"
 msgid "Overfull box"
 msgstr "Caja sobrellenada"
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "overlapped approval wait"
+msgstr "coincidió con la espera de aprobación"
+
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
 msgstr "Sustituir carpetas individuales"
@@ -29245,6 +29271,10 @@ msgstr "Volver a montar las piezas"
 msgid "Python"
 msgstr "Python"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Python kernel"
+msgstr "Núcleo de Python"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "T1"
@@ -29461,6 +29491,14 @@ msgstr "se ejecutó"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "Ejecutó"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup})"
+msgstr "Ejecutó {run} ({startup})"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run} ({startup}), waited {wait} for you"
+msgstr "Ejecutó {run} ({startup}), esperó {wait} por ti"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -32739,6 +32777,14 @@ msgstr "en ejecución"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "En ejecución"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup})"
+msgstr "Ejecutando {run} ({startup})"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run} ({startup}), waited {wait} for you"
+msgstr "Ejecutando {run} ({startup}), esperó {wait} por ti"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
@@ -36869,6 +36915,15 @@ msgstr "Empieza en"
 msgid "Starts when used"
 msgstr "Se inicia al usarse"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "startup"
+msgstr "inicio"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Startup"
+msgstr "Inicio"
+
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup details"
 msgstr "Detalles del inicio"
@@ -36876,6 +36931,10 @@ msgstr "Detalles del inicio"
 #: src/components/clio/local-startup-steps.tsx
 msgid "Startup progress"
 msgstr "Progreso del inicio"
+
+#: src/components/clio/tool-technical-details.tsx
+msgid "Startup time"
+msgstr "Tiempo de inicio"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx
@@ -44359,7 +44418,7 @@ msgstr "¿Qué debería notar el agente aquí?"
 #: src/components/clio/conversation-welcome.tsx
 #: src/components/clio/new-conversation-draft.tsx
 msgid "What should we investigate?"
-msgstr "¿Qué deberíamos investigar?"
+msgstr "¿Qué investigamos?"
 
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow does"
