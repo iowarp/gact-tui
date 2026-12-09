@@ -1,4 +1,9 @@
-import type { PluginEntry, PluginPage, SavedMcpService } from '@clio/core/v3';
+import type {
+  MarketplaceUpdateStatus,
+  PluginEntry,
+  PluginPage,
+  SavedMcpService,
+} from '@clio/core/v3';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BoxIcon,
@@ -31,6 +36,7 @@ import {
   useOperationalPluginIds,
   usePluginCatalog,
   usePluginMarketplaces,
+  usePluginMarketplaceUpdates,
 } from '@/hooks/use-session-agent';
 import { invalidatePluginPages, usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
 import { connectionScope } from '@/lib/connection-scope';
@@ -214,6 +220,27 @@ function ExtensionLibraryContents({
     navigate,
   ]);
   const connectorChanges = useConnectorChanges();
+  // Async background check whenever the Marketplaces tab is open; never blocks rendering.
+  const marketplaceUpdatesQuery = usePluginMarketplaceUpdates(
+    type === 'marketplaces' && view === 'yours',
+  );
+  const marketplaceUpdateMap = new Map<string, MarketplaceUpdateStatus>();
+  for (const item of marketplaceUpdatesQuery.data?.marketplaces ?? []) {
+    marketplaceUpdateMap.set(item.name, item);
+  }
+  const updatableMarketplaces = (marketplaceUpdatesQuery.data?.marketplaces ?? [])
+    .filter((item) => item.status === 'update_available' || item.update_available)
+    .map((item) => item.name);
+  const incompatibleMarketplace = (marketplaceUpdatesQuery.data?.marketplaces ?? []).find(
+    (item) => item.status === 'incompatible',
+  );
+  const incompatibleRequiredVersion =
+    incompatibleMarketplace?.required_clio_version || incompatibleMarketplace?.min_clio_version || '';
+  const failedMarketplaceCheck = (marketplaceUpdatesQuery.data?.marketplaces ?? []).find(
+    (item) => item.status === 'error' && Boolean(item.message || item.error),
+  );
+  const failedMarketplaceMessage =
+    failedMarketplaceCheck?.message || failedMarketplaceCheck?.error || '';
   // A check in flight counts its time here, between the service's connector.changed events.
   const now = useNow(anyConnectorStarting(connectors.map((row) => row.state)));
   const serverRows = servers.data ?? [];
@@ -238,6 +265,7 @@ function ExtensionLibraryContents({
     servers: serverRows,
     connectors,
     changes: connectorChanges,
+    marketplaceUpdates: marketplaceUpdateMap,
     now,
     term,
   });
@@ -339,6 +367,7 @@ function ExtensionLibraryContents({
           }
           manager={manager}
           marketplace={marketplace}
+          updateStatus={marketplaceUpdateMap.get(marketplace.name)}
           onBackup={() => setBackup(true)}
           onClose={close}
           onExplorePlugin={(plugin) =>
@@ -521,12 +550,22 @@ function ExtensionLibraryContents({
       const local = marketplace.name === LOCAL_MARKETPLACE;
       const placeholder = marketplace === LOCAL_PLACEHOLDER;
       const target: Detail = { kind: 'marketplace', name: marketplace.name };
+      const updateStatus = marketplaceUpdateMap.get(marketplace.name);
+      const updateNeeds =
+        updateStatus?.status === 'incompatible'
+          ? updateStatus.min_clio_version
+            ? t`Update requires CLIO ${ph({ version: updateStatus.min_clio_version })}`
+            : t`Update requires a newer CLIO version`
+          : updateStatus?.status === 'error' && updateStatus.message
+            ? updateStatus.message
+            : undefined;
       return (
         <ExtensionRow
           icon={<BoxIcon />}
           key={entry.key}
           meta={entry.meta}
           name={marketplace.name}
+          needs={updateNeeds}
           onDelete={
             !marketplace.default && !local ? () => manager.requestUninstall(marketplace) : undefined
           }
@@ -738,6 +777,59 @@ function ExtensionLibraryContents({
     one: 'External (# plugin)',
     other: 'External (# plugins)',
   });
+  const marketplaceUpdateBar =
+    type === 'marketplaces' ? (
+      <div
+        className="mb-2 flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs"
+        data-slot="marketplace-updates-bar"
+      >
+        <div className="min-w-0 flex-1 text-muted-foreground">
+          {marketplaceUpdatesQuery.isFetching && !marketplaceUpdatesQuery.data ? (
+            <span>{t`Checking for updates…`}</span>
+          ) : marketplaceUpdatesQuery.isError ? (
+            <span className="truncate" title={marketplaceUpdatesQuery.error.message}>
+              {marketplaceUpdatesQuery.error.message}
+            </span>
+          ) : updatableMarketplaces.length > 0 ? (
+            <span className="font-medium text-foreground">
+              {plural(updatableMarketplaces.length, {
+                one: '# update',
+                other: '# updates',
+              })}
+            </span>
+          ) : incompatibleMarketplace ? (
+            <span>
+              {incompatibleRequiredVersion
+                ? t`Update held: requires CLIO ${ph({ version: incompatibleRequiredVersion })}`
+                : t`Update held: requires a newer CLIO version`}
+            </span>
+          ) : failedMarketplaceCheck ? (
+            <span className="truncate" title={failedMarketplaceMessage}>
+              {failedMarketplaceMessage}
+            </span>
+          ) : (
+            <span>{t`Up to date`}</span>
+          )}
+        </div>
+        <button
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+          data-slot="marketplace-reload-button"
+          disabled={manager.busy || marketplaceUpdatesQuery.isFetching}
+          onClick={() => {
+            if (updatableMarketplaces.length > 0) {
+              void manager.reloadMany(updatableMarketplaces);
+            } else {
+              void marketplaceUpdatesQuery.refetch();
+            }
+          }}
+          type="button"
+        >
+          <RefreshIcon aria-hidden="true" className="size-3.5" />
+          <span>{manager.reloading ? t`Reloading…` : t`Reload`}</span>
+        </button>
+      </div>
+    ) : null;
+
   const yours = loadError ? (
     <div title={loadError.message}>
       <StateView
@@ -765,13 +857,19 @@ function ExtensionLibraryContents({
     />
   ) : type !== 'plugins' ? (
     nonPluginEntries.length ? (
-      <ItemList label={t`Extensions`}>{nonPluginEntries.map(row)}</ItemList>
+      <>
+        {marketplaceUpdateBar}
+        <ItemList label={t`Extensions`}>{nonPluginEntries.map(row)}</ItemList>
+      </>
     ) : (
-      <StateView
-        kind="empty"
-        size="row"
-        title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
-      />
+      <>
+        {marketplaceUpdateBar}
+        <StateView
+          kind="empty"
+          size="row"
+          title={term ? t`No extensions match “${term}”.` : EMPTY_TITLES[type]}
+        />
+      </>
     )
   ) : !operationalPlugins.length && !allOptionalPlugins.length && !showExternalGroup ? (
     <StateView

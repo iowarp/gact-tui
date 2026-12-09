@@ -831,6 +831,11 @@ msgstr "{0, plural, one {対応付けのないブロック#個} other {対応付
 msgid "{0, plural, one {# unpublished edit} other {# unpublished edits}}"
 msgstr "{0, plural, one {#件の未公開の編集} other {#件の未公開の編集}}"
 
+#. placeholder {0}: updatableMarketplaces.length
+#: src/components/clio/extension-library.tsx
+msgid "{0, plural, one {# update} other {# updates}}"
+msgstr "{0, plural, other {# 件の更新}}"
+
 #. placeholder {0}: parseIntCount(worksFrom[1]!)
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# work from {source}} other {# works from {source}}}"
@@ -8743,6 +8748,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "このグラフでは範囲選択を利用できません。"
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/components/clio/study-tree.tsx
 msgid "Branch"
 msgstr "ブランチ"
@@ -10024,6 +10030,10 @@ msgstr "アップデートを確認中"
 #: src/components/clio/update-restart-overlay.tsx
 msgid "Checking for updates"
 msgstr "アップデートを確認中"
+
+#: src/components/clio/extension-library.tsx
+msgid "Checking for updates…"
+msgstr "更新を確認中…"
 
 #: src/components/clio/goal-check-feedback.tsx
 #: src/components/clio/session-work.tsx
@@ -13455,6 +13465,10 @@ msgstr "切り替えられませんでした。そのエージェントは応答
 msgid "Could not trust source"
 msgstr "ソースを信頼できませんでした"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Could not update marketplace settings"
+msgstr "マーケットプレイスの設定を更新できませんでした"
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "Could not update the provider client."
 msgstr "プロバイダーのクライアントをアップデートできませんでした。"
@@ -14162,6 +14176,7 @@ msgid "Default agents aren’t installed"
 msgstr "既定のエージェントがインストールされていません"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Default branch"
 msgstr "デフォルトのブランチ"
 
@@ -17719,6 +17734,10 @@ msgstr "エージェントが書き込めるフォルダー"
 msgid "Folders: {path}"
 msgstr "フォルダー：{path}"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Follow branch"
+msgstr "ブランチを追跡"
+
 #: src/lib/application-destinations.ts
 msgid "Follow deployments, downloads, and lifecycle operations."
 msgstr "デプロイ、ダウンロード、ライフサイクル操作を追跡します。"
@@ -17743,6 +17762,18 @@ msgstr "フォローアップを送信しました"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Follow-up will join the running conversation"
 msgstr "フォローアップは実行中の会話に追加されます"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Followed branch"
+msgstr "追跡ブランチ"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Following branch {branch}."
+msgstr "ブランチ {branch} を追跡しています。"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Following default branch."
+msgstr "既定のブランチを追跡しています。"
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Following your system, now dark"
@@ -23275,6 +23306,10 @@ msgstr "ミリ秒"
 msgid "Min"
 msgstr "最小"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Min CLIO"
+msgstr "最小 CLIO"
+
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
 msgstr "Min P"
@@ -24038,6 +24073,10 @@ msgstr "要確認"
 #: src/lib/provider-availability.ts
 msgid "Needs install"
 msgstr "インストールが必要"
+
+#: src/lib/extension-library-entries.ts
+msgid "Needs newer CLIO"
+msgstr "新しい CLIO が必要"
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
@@ -28524,6 +28563,7 @@ msgid "Pinned"
 msgstr "ピン留め"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Pinned commit"
 msgstr "固定されたコミット"
 
@@ -28535,6 +28575,10 @@ msgstr "固定されたソース"
 #: src/components/clio/session-evidence-projection.ts
 msgid "Pinned to context"
 msgstr "コンテキストに固定"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Pinned to current commit."
+msgstr "現在のコミットに固定されています。"
 
 #: src/components/clio/context-sources.tsx
 msgid "Pinned, attached to agent"
@@ -31193,6 +31237,7 @@ msgstr "過去6か月以内のリリース"
 
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
+#: src/components/clio/extension-library.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "再読み込み"
@@ -31231,6 +31276,10 @@ msgstr "ビューを再読み込み"
 #: src/lib/shortcuts/catalog.ts
 msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
+
+#: src/components/clio/extension-library.tsx
+msgid "Reloading…"
+msgstr "再読み込み中…"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Remaining"
@@ -32116,9 +32165,17 @@ msgstr "{because}が必要"
 msgid "Requires {plugins}"
 msgstr "{plugins}が必要"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires a newer CLIO version."
+msgstr "より新しいバージョンの CLIO が必要です。"
+
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
 msgstr "アクセスが必要"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires CLIO {required} (installed: {current})."
+msgstr "CLIO {required} が必要です（現在: {current}）。"
 
 #: src/lib/model-capability-tags.ts
 msgid "Reranker"
@@ -34014,6 +34071,7 @@ msgstr "キーを保存中…"
 #: src/components/clio/search-source-key-dialog.tsx
 #: src/components/clio/search-text-setting.tsx
 #: src/components/clio/settings-models.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -39563,6 +39621,10 @@ msgstr "入力を読み込めませんでした: {message}"
 msgid "The install failed."
 msgstr "インストールに失敗しました。"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "The installed version stays active until CLIO is updated."
+msgstr "CLIO が更新されるまで、インストール済みのバージョンが維持されます。"
+
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool resource did not match its message."
 msgstr "インタラクティブツールのリソースがメッセージと一致しませんでした。"
@@ -43368,6 +43430,7 @@ msgstr "UTF-8ファイル128個まで、非圧縮で2 MiBまで。"
 msgid "up to date"
 msgstr "最新"
 
+#: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Up to date"
@@ -43428,6 +43491,7 @@ msgstr "アップデートして接続"
 
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/lib/extension-library-entries.ts
 msgid "Update available"
 msgstr "アップデートがあります"
 
@@ -43454,6 +43518,20 @@ msgstr "アップデートに失敗しました。"
 #: src/components/clio/provider-component-status.tsx
 msgid "Update failed. Kept {kept}."
 msgstr "アップデートに失敗しました。{kept}を維持しました。"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Update held for {name}"
+msgstr "{name} の更新を保留しました"
+
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-plugins.tsx
+msgid "Update held: requires a newer CLIO version"
+msgstr "更新を保留中: より新しいバージョンの CLIO が必要です"
+
+#: src/components/clio/extension-library.tsx
+#: src/components/clio/settings-plugins.tsx
+msgid "Update held: requires CLIO {version}"
+msgstr "更新を保留中: CLIO {version} が必要です"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
@@ -43491,6 +43569,14 @@ msgstr "アップデートの準備完了"
 #: src/tauri/desktop-updater.ts
 msgid "Update rejected: signature mismatch"
 msgstr "アップデートが拒否されました：署名が一致しません"
+
+#: src/components/clio/extension-library.tsx
+msgid "Update requires a newer CLIO version"
+msgstr "更新にはより新しいバージョンの CLIO が必要です"
+
+#: src/components/clio/extension-library.tsx
+msgid "Update requires CLIO {version}"
+msgstr "更新には CLIO {version} が必要です"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
@@ -43555,6 +43641,10 @@ msgstr "コンテキストを更新"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "メモリーを更新しました"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Updated settings for {name}"
+msgstr "{name} の設定を更新しました"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Updates"

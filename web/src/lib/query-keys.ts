@@ -115,6 +115,7 @@ export type ClioQueryNamespace =
   | 'spotter-availability'
   | 'pending-steers'
   | 'plugin-marketplaces'
+  | 'plugin-marketplace-updates'
   | 'plugins'
   | 'queued-messages'
   | 'tools'
