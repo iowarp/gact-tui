@@ -1,11 +1,8 @@
 import type { ClioRepository, InfrastructureTarget } from '@clio/core/v3';
 import type { ConnectionSettings } from '@/lib/connection';
 import type { SshHost } from '@/lib/ssh-hosts';
-import {
-  attachInfrastructureSshTransport,
-  sshTransportStatus,
-  type SshTransportStatus,
-} from '@/tauri/ssh-infrastructure-transport';
+import { defaultDesktopHost, type DesktopHost } from '@/providers/desktop-host-context';
+import type { SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';
 import {
   abortableDelay,
   sshTargetDefinition,
@@ -35,10 +32,18 @@ export async function connectSshTarget(
   target: InfrastructureTarget,
   signal: AbortSignal,
   observe: (status: SshTransportStatus) => void,
+  desktopHost: Pick<
+    DesktopHost,
+    'attachInfrastructureSshTransport' | 'sshTransportStatus'
+  > = defaultDesktopHost,
 ): Promise<SshTransportStatus> {
   signal.throwIfAborted();
   // Durable target state is not proof this Desktop has attached its execution bridge.
-  let status = await attachInfrastructureSshTransport(settings.endpoint, settings.token, target);
+  let status = await desktopHost.attachInfrastructureSshTransport(
+    settings.endpoint,
+    settings.token,
+    target,
+  );
   signal.throwIfAborted();
   observe(status);
   while (status.state !== 'connected') {
@@ -49,12 +54,16 @@ export async function connectSshTarget(
       );
     }
     await abortableDelay(250, signal);
-    status = await sshTransportStatus(status.session_id);
+    status = await desktopHost.sshTransportStatus(status.session_id);
     signal.throwIfAborted();
     observe(status);
   }
   // Authentication and WebSocket admission are distinct. Folder browsing needs both.
-  status = await attachInfrastructureSshTransport(settings.endpoint, settings.token, target);
+  status = await desktopHost.attachInfrastructureSshTransport(
+    settings.endpoint,
+    settings.token,
+    target,
+  );
   signal.throwIfAborted();
   if (status.state !== 'connected') throw new Error(`SSH connection to ${target.label} was lost.`);
   await repository.setInfrastructureTransportState(target.id, 'connected');

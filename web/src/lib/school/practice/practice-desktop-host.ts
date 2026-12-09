@@ -112,6 +112,14 @@ export function createPracticeDesktopHost({
       bearer_token: 'practice-token',
       status: { kind: 'ready' },
     }),
+    retryManagedBackend: async () => {},
+    waitForManagedBackend: async () => ({
+      url: PRACTICE_ENDPOINT,
+      bearer_token: 'practice-token',
+      status: { kind: 'ready' },
+    }),
+    desktopDeploymentOwner: async () => 'practice-desktop',
+    checkRemoteHealth: async () => {},
     openExternalUrl: async () => {},
     prepareExternalUrl: () => ({
       open: async () => {},

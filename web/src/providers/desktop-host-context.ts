@@ -3,8 +3,13 @@ import type { ClioRepository } from '@clio/core/v3';
 import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { openExternalUrl, prepareExternalUrl } from '@/tauri/external-url';
-import { getManagedBackend } from '@/tauri/managed-backend';
+import {
+  getManagedBackend,
+  retryManagedBackend,
+  waitForManagedBackend,
+} from '@/tauri/managed-backend';
 import { receiveBrowserSignIn } from '@/tauri/oauth';
+import { TauriClioTransport } from '@/lib/transport/tauri-transport';
 import {
   deleteConnectionCredential,
   deleteProviderCredential,
@@ -64,6 +69,10 @@ export interface DesktopHost {
   listenSshState: (handler: (event: SshStateEvent) => void) => Promise<UnlistenFn>;
   listenSshStep: (handler: (event: SshStepEvent) => void) => Promise<UnlistenFn>;
   getManagedBackend: typeof getManagedBackend;
+  retryManagedBackend: typeof retryManagedBackend;
+  waitForManagedBackend: typeof waitForManagedBackend;
+  desktopDeploymentOwner: () => Promise<string>;
+  checkRemoteHealth: (endpoint: string, signal: AbortSignal) => Promise<void>;
   openExternalUrl: typeof openExternalUrl;
   prepareExternalUrl: typeof prepareExternalUrl;
   receiveBrowserSignIn: typeof receiveBrowserSignIn;
@@ -108,6 +117,22 @@ export const defaultDesktopHost: DesktopHost = {
   listenSshState: (handler) => listenTauriEvent<SshStateEvent>('clio:ssh-transport-state', handler),
   listenSshStep: (handler) => listenTauriEvent<SshStepEvent>('clio:ssh-transport-step', handler),
   getManagedBackend,
+  retryManagedBackend,
+  waitForManagedBackend,
+  desktopDeploymentOwner: async () => {
+    const { invoke } = await import('@tauri-apps/api/core');
+    return invoke<string>('desktop_deployment_owner');
+  },
+  checkRemoteHealth: async (endpoint, signal) => {
+    const transport = new TauriClioTransport({ endpoint });
+    await transport.request<unknown>({
+      method: 'GET',
+      path: '/v1/health',
+      acceptStatuses: [503],
+      decode: (value) => value,
+      signal,
+    });
+  },
   openExternalUrl,
   prepareExternalUrl,
   receiveBrowserSignIn,

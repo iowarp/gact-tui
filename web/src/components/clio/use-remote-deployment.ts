@@ -1,20 +1,11 @@
 import { brand } from '@brand';
-import { TransportError, type InfrastructureTarget } from '@clio/core/v3';
+import { TransportError, type ClioRepository, type InfrastructureTarget } from '@clio/core/v3';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { vocab } from '@/lib/brand-vocabulary';
-import { createRepository, type ConnectionSettings } from '@/lib/connection';
+import type { ConnectionSettings } from '@/lib/connection';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { TauriClioTransport } from '@/lib/transport/tauri-transport';
-import { waitForManagedBackend } from '@/tauri/managed-backend';
-import {
-  attachInfrastructureSshTransport,
-  cancelSshTransport,
-  sshTransportLog,
-  writeSshTransport,
-  type SshStateEvent,
-  type SshStepEvent,
-  type SshTransportStatus,
-} from '@/tauri/ssh-infrastructure-transport';
+import { useDesktopHost, type DesktopHost } from '@/providers/desktop-host-context';
+import type { SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';
 import {
   infrastructureRecovery,
   waitForInfrastructureRecovery,
@@ -74,7 +65,8 @@ export type RemoteDeployment = {
 export function useRemoteDeployment(
   onReady: (settings: ConnectionSettings) => Promise<void>,
 ): RemoteDeployment {
-  const activeRepository = useRef<ReturnType<typeof createRepository> | undefined>(undefined);
+  const desktopHost = useDesktopHost();
+  const activeRepository = useRef<ClioRepository | undefined>(undefined);
   const [progress, dispatch] = useReducer(deployProgressReducer, initialDeployProgress);
   const [phase, setPhase] = useState<RemoteDeploymentPhase>('idle');
   const [transport, setTransport] = useState<SshTransportStatus>();
@@ -93,24 +85,22 @@ export function useRemoteDeployment(
 
   /** Subscribe to the desktop's transport events once a deployment starts. */
   const listen = useCallback(() => {
-    listening.current ??= import('@tauri-apps/api/event').then(({ listen: subscribe }) =>
-      Promise.all([
-        subscribe<SshStepEvent>('clio:ssh-transport-step', ({ payload }) => {
-          if (payload.session_id !== session.current) return;
-          dispatch({ type: 'step', step: payload, at: Date.now() });
-        }),
-        subscribe<SshStateEvent>('clio:ssh-transport-state', ({ payload }) => {
-          if (payload.session_id !== session.current) return;
-          setTransport((current) =>
-            current ? { ...current, state: payload.state, prompt: payload.prompt } : current,
-          );
-          if (payload.prompt) dispatch({ type: 'prompt', at: Date.now() });
-          if (payload.state === 'connected') dispatch({ type: 'connected', at: Date.now() });
-        }),
-      ]),
-    );
+    listening.current ??= Promise.all([
+      desktopHost.listenSshStep((payload) => {
+        if (payload.session_id !== session.current) return;
+        dispatch({ type: 'step', step: payload, at: Date.now() });
+      }),
+      desktopHost.listenSshState((payload) => {
+        if (payload.session_id !== session.current) return;
+        setTransport((current) =>
+          current ? { ...current, state: payload.state, prompt: payload.prompt } : current,
+        );
+        if (payload.prompt) dispatch({ type: 'prompt', at: Date.now() });
+        if (payload.state === 'connected') dispatch({ type: 'connected', at: Date.now() });
+      }),
+    ]);
     return listening.current;
-  }, []);
+  }, [desktopHost]);
 
   useEffect(
     () => () => {
@@ -135,7 +125,7 @@ export function useRemoteDeployment(
    */
   const runInstallToCompletion = useCallback(
     (
-      repository: ReturnType<typeof createRepository>,
+      repository: ClioRepository,
       registered: InfrastructureTarget,
       signal: AbortSignal,
       configuration: Record<string, string>,
@@ -183,16 +173,22 @@ export function useRemoteDeployment(
         await listen();
         // Infrastructure always belongs to this Desktop's local controller,
         // even while the active conversation is connected to a remote agent.
-        const handle = await waitForManagedBackend({});
+        const handle = await desktopHost.waitForManagedBackend({});
         const settings = { endpoint: handle.url, token: handle.bearer_token || undefined };
-        const repository = createRepository(settings);
-        const { invoke } = await import('@tauri-apps/api/core');
-        const desktopId = await invoke<string>('desktop_deployment_owner');
+        const repository = desktopHost.createRepository(settings);
+        const desktopId = await desktopHost.desktopDeploymentOwner();
         activeRepository.current = repository;
         let deployedHost = host;
         let port = options.port;
         let registered = await registerSshTarget(repository, deployedHost);
-        await connectSshTarget(repository, settings, registered, controller.signal, observe);
+        await connectSshTarget(
+          repository,
+          settings,
+          registered,
+          controller.signal,
+          observe,
+          desktopHost,
+        );
         for (;;) {
           try {
             await runInstallToCompletion(repository, registered, controller.signal, {
@@ -214,7 +210,11 @@ export function useRemoteDeployment(
               sshTargetDefinition(deployedHost),
             );
             observe(
-              await attachInfrastructureSshTransport(settings.endpoint, settings.token, registered),
+              await desktopHost.attachInfrastructureSshTransport(
+                settings.endpoint,
+                settings.token,
+                registered,
+              ),
             );
           }
         }
@@ -225,7 +225,7 @@ export function useRemoteDeployment(
           throw new Error(`The deployed ${vocab.agent} did not publish a connection address.`);
         if (service.state !== 'running')
           throw new Error(`${vocab.agent} on ${host.label} is not running (${service.state}).`);
-        await checkHealth(service.connection_url, controller.signal);
+        await checkHealth(desktopHost, service.connection_url, controller.signal);
         await onReady({
           endpoint: service.connection_url,
           label: name,
@@ -247,7 +247,7 @@ export function useRemoteDeployment(
         const message = error instanceof Error ? error.message : String(error);
         dispatch({ type: 'fail', reason: oneLineReason(message), at: Date.now() });
         const log = session.current
-          ? await sshTransportLog(session.current).catch(
+          ? await desktopHost.sshTransportLog(session.current).catch(
               (reason: unknown) =>
                 t`The transport log is unavailable: ${ph({ reason: String(reason) })}`,
             )
@@ -257,7 +257,7 @@ export function useRemoteDeployment(
         setPhase('failed');
       }
     },
-    [listen, observe, onReady, runInstallToCompletion],
+    [desktopHost, listen, observe, onReady, runInstallToCompletion],
   );
 
   /**
@@ -275,7 +275,7 @@ export function useRemoteDeployment(
     const sessionId = session.current;
     if (sessionId && operation.current) {
       // Ctrl-C to the remote shell's foreground command; the shell itself stays.
-      await writeSshTransport(sessionId, '\u0003').catch((error: unknown) =>
+      await desktopHost.writeSshTransport(sessionId, '\u0003').catch((error: unknown) =>
         problems.push(
           t`The remote command could not be interrupted: ${ph({ error: String(error) })}`,
         ),
@@ -291,13 +291,13 @@ export function useRemoteDeployment(
         );
     }
     if (sessionId) {
-      await cancelSshTransport(sessionId).catch((error: unknown) =>
+      await desktopHost.cancelSshTransport(sessionId).catch((error: unknown) =>
         problems.push(t`OpenSSH could not be stopped: ${ph({ error: String(error) })}`),
       );
     }
     setPhase('cancelled');
     if (problems.length) setDetails(problems.join('\n'));
-  }, []);
+  }, [desktopHost]);
 
   return { phase, progress, transport, details, conflict, resolveConflict, deploy, cancel };
 }
@@ -312,16 +312,13 @@ export function useRemoteDeployment(
  * port and CLIO sends no CORS headers for it, so the browser discards the
  * answer and reports "Failed to fetch" even when CLIO replied (#1528).
  */
-async function checkHealth(endpoint: string, signal: AbortSignal): Promise<void> {
-  const transport = new TauriClioTransport({ endpoint });
+async function checkHealth(
+  desktopHost: Pick<DesktopHost, 'checkRemoteHealth'>,
+  endpoint: string,
+  signal: AbortSignal,
+): Promise<void> {
   try {
-    await transport.request<unknown>({
-      method: 'GET',
-      path: '/v1/health',
-      acceptStatuses: [503],
-      decode: (value) => value,
-      signal,
-    });
+    await desktopHost.checkRemoteHealth(endpoint, signal);
   } catch (error) {
     if (signal.aborted) throw error;
     if (error instanceof TransportError && error.status !== undefined)
