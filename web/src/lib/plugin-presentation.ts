@@ -40,9 +40,11 @@ export function provenanceLabel(provenance: PluginProvenance): string {
   }
 }
 
-/** How an active plugin is named: a connector's plugin by its connector (CN10). */
-export function resolvedPluginName(plugin: Pick<ResolvedPlugin, 'id' | 'connector'>): string {
-  return plugin.connector?.name || plugin.id;
+/** How an active plugin is named: its manifest title, its connector, or its id. */
+export function resolvedPluginName(
+  plugin: Pick<ResolvedPlugin, 'id' | 'connector'> & { title?: string },
+): string {
+  return plugin.title || plugin.connector?.name || plugin.id;
 }
 
 /**
@@ -354,7 +356,7 @@ export function humanizePluginId(id: string): string {
  * as words.
  */
 export function pluginNameResolver(
-  plugins: readonly Pick<PluginEntry, 'id' | 'follows'>[] | undefined,
+  plugins: readonly (Pick<PluginEntry, 'id' | 'follows'> & { title?: string })[] | undefined,
   connectors: readonly Pick<Connector, 'id' | 'name' | 'plugin'>[] | undefined,
   fallback: (id: string) => string = humanizePluginId,
 ): (id: string) => string {
@@ -364,6 +366,7 @@ export function pluginNameResolver(
     if (connector.plugin) names.set(connector.plugin, connector.name);
   }
   for (const plugin of plugins ?? []) {
+    if (plugin.title) names.set(plugin.id, plugin.title);
     const followed = connectors?.find((connector) => connector.id === plugin.follows);
     if (followed) names.set(plugin.id, followed.name);
   }

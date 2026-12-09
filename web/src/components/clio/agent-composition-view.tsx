@@ -190,7 +190,7 @@ function AgentComposition({
     const resolved = resolution?.plugins.find((row) => row.id === id);
     if (resolved) return resolvedPluginName(resolved);
     const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
-    return entry?.connector?.name || id;
+    return entry?.title || entry?.connector?.name || id;
   };
   const add = (plugin: string) => {
     const name = pluginName(plugin);

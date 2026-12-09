@@ -375,10 +375,11 @@ function ExtensionLibraryContents({
         unavailablePageByPlugin.get(plugin.id) ?? unavailablePageByPlugin.get(plugin.ref);
       return (
         <ExtensionRow
+          description={entry.description}
           icon={<PluginIcon kind={plugin.kind} />}
           key={entry.key}
           meta={entry.meta}
-          name={plugin.id}
+          name={entry.title}
           needs={
             unavailablePage
               ? unavailablePage.reason || t`Its page is currently unavailable.`
@@ -391,7 +392,7 @@ function ExtensionLibraryContents({
             unavailablePage ? (
               <SlotButton
                 disabled={pluginPages.isFetching}
-                label={t`Retry ${ph({ name: plugin.id })}`}
+                label={t`Retry ${ph({ name: entry.title })}`}
                 onClick={retryPluginPages}
               >
                 {t`Retry`}
@@ -671,8 +672,8 @@ function ExtensionLibraryContents({
     other: `${brandName} (# plugins)`,
   });
   const optionalHeading = plural(allOptionalPlugins.length, {
-    one: 'Optional plugins (# plugin)',
-    other: 'Optional plugins (# plugins)',
+    one: 'Optional (# plugin)',
+    other: 'Optional (# plugins)',
   });
   const externalHeading = plural(externalPlugins.length, {
     one: 'External (# plugin)',

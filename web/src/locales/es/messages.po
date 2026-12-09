@@ -142,16 +142,6 @@ msgstr "{0, plural, one {{agent} usa {names}, que aún no está listo. ¿Prepara
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# complemento)} other {{brandName} (# complementos)}}"
 
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
-msgstr "{0, plural, one {{brandName} (# servidor)} other {{brandName} (# servidores)}}"
-
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
-msgstr "{0, plural, one {{brandName} (# fuente)} other {{brandName} (# fuentes)}}"
-
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -176,11 +166,6 @@ msgstr "{0, plural, one {{label}: # modelo} other {{label}: # modelos}}"
 #: src/components/clio/model-picker-quick-strip.tsx
 msgid "{0, plural, one {{name}: # model} other {{name}: # models}}"
 msgstr "{0, plural, one {{name}: # modelo} other {{name}: # modelos}}"
-
-#. placeholder {0}: servers.length
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{names} server} other {{names} servers}}"
-msgstr "{0, plural, one {servidor {names}} other {servidores {names}}}"
 
 #. placeholder {0}: artifacts.length
 #: src/components/clio/workbench-list-column.tsx
@@ -906,22 +891,10 @@ msgstr "{0, plural, one {Introduce como máximo # carácter.} other {Introduce c
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {Excluir # perfil elegido} other {Excluir # perfiles elegidos}}"
 
-#. placeholder {0}: countsByOrigin.external
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {Externos (# complemento)} other {Externos (# complementos)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
-msgstr "{0, plural, one {Externos (# servidor)} other {Externos (# servidores)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
-msgstr "{0, plural, one {Externos (# fuente)} other {Externos (# fuentes)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -972,8 +945,8 @@ msgstr "{0, plural, one {Un plugin más sale junto con {named}:} other {# plugin
 #. placeholder {0}: countsByOrigin.marketplace
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
-msgstr "{0, plural, one {Complementos opcionales (# complemento)} other {Complementos opcionales (# complementos)}}"
+msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
+msgstr "{0, plural, one {Opcionales (# complemento)} other {Opcionales (# complementos)}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -1613,6 +1586,10 @@ msgstr "{bounds}."
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}. Los pasos añadidos necesitan tu aprobación."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{brand} ({count})"
+msgstr "{brand} ({count})"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} de salida"
@@ -1815,6 +1792,7 @@ msgid "{count, plural, one {# matching row} other {# matching rows}}"
 msgstr "{count, plural, one {# fila coincidente} other {# filas coincidentes}}"
 
 #: src/components/clio/agent-package-items.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{count, plural, one {# servidor MCP} other {# servidores MCP}}"
@@ -3314,10 +3292,6 @@ msgstr "Esquema de {name}"
 msgid "{name} search"
 msgstr "Búsqueda de {name}"
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{name} server"
-msgstr "Servidor {name}"
-
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} start"
 msgstr "Iniciar {name}"
@@ -3550,6 +3524,10 @@ msgstr "Subagentes de {plugin}"
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} tools"
 msgstr "Herramientas de {plugin}"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{plugins, plural, one {# plugin} other {# plugins}}"
+msgstr "{plugins, plural, one {# complemento} other {# complementos}}"
 
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "{position} of {count}"
@@ -3935,6 +3913,10 @@ msgstr "Servidor {server}, de {title}"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
 msgstr "Vista de {server}, abierta por {tool}"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{servers, plural, one {# server} other {# servers}}"
+msgstr "{servers, plural, one {# servidor} other {# servidores}}"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{service} {method} variant"
@@ -6274,6 +6256,10 @@ msgstr "Agente {name}"
 msgid "Agent acting"
 msgstr "Agente actuando"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent and scripts"
+msgstr "Agente y scripts"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Agent answer attempt"
 msgstr "Intento de respuesta del agente"
@@ -6360,6 +6346,10 @@ msgstr "Nombre del agente"
 #: src/components/clio/pending-interactions.tsx
 msgid "Agent needs your attention"
 msgstr "El agente necesita tu atención"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent only"
+msgstr "Solo el agente"
 
 #: src/lib/extension-library-entries.ts
 msgid "Agent Plugins format"
@@ -8433,10 +8423,6 @@ msgstr "Azul"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "Cuerpo del borrador {draft}"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Both"
-msgstr "Ambos"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
@@ -13796,7 +13782,7 @@ msgstr "Investigación profunda"
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-tools-picker.tsx
 msgid "Default"
-msgstr "Predeterminada"
+msgstr "Predeterminado"
 
 #: src/lib/reasoning-levels.ts
 msgid "Default ({level})"
@@ -14443,7 +14429,6 @@ msgstr "Difusión: paso {step}"
 msgid "Diffusion"
 msgstr "Difusión"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/widget-gallery-demos.ts
 msgid "Direct"
 msgstr "Directo"
@@ -16379,6 +16364,14 @@ msgstr "No se pudieron cargar las extensiones."
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "Externo"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External ({count})"
+msgstr "Externos ({count})"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External (0)"
+msgstr "Externos (0)"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -20916,6 +20909,10 @@ msgstr "Aparece en Artefactos"
 msgid "Listing notes"
 msgstr "Listando notas"
 
+#: src/lib/mcp-service-presentation.ts
+msgid "Literature"
+msgstr "Literatura"
+
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"
 msgid "Literature"
@@ -22351,6 +22348,7 @@ msgstr "Servidores de MCP Registry"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/connector-plugin-contents.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "MCP server"
 msgstr "Servidor MCP"
@@ -29066,7 +29064,6 @@ msgstr "Publicando…"
 msgid "Put the parts back together"
 msgstr "Volver a montar las piezas"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -33445,6 +33442,10 @@ msgstr "Scripts"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Scripts can't call it"
 msgstr "Los scripts no pueden llamarla"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Scripts only"
+msgstr "Solo scripts"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
@@ -43970,6 +43971,10 @@ msgstr "Tiempo en {location}"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"
 msgstr "Tiempo no disponible: {error}"
+
+#: src/lib/mcp-service-presentation.ts
+msgid "Web"
+msgstr "Web"
 
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"
