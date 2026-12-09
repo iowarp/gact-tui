@@ -832,11 +832,6 @@ msgstr ""
 msgid "{0, plural, one {Artifact} other {# artifacts}}"
 msgstr ""
 
-#. placeholder {0}: builtinEntries.length
-#: src/components/clio/extension-library.tsx
-msgid "{0, plural, one {Built-in (#)} other {Built-in (#)}}"
-msgstr ""
-
 #. placeholder {0}: repeat.count
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{0, plural, one {Called # time, {span}} other {Called # times, {span}}}"
@@ -1440,8 +1435,6 @@ msgid "{agent} running; {inspectionLabel}"
 msgstr ""
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
-#: src/lib/settings-search-rows.ts
 msgid "{agent} Search"
 msgstr ""
 
@@ -1667,11 +1660,11 @@ msgid "{count, plural, one {{plugin} brings this tool} other {{plugin} brings th
 msgstr ""
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in, chosen by you} other {# brought in, chosen by you}}"
+msgid "{count, plural, one {# available to suggest, chosen by you} other {# available to suggest, chosen by you}}"
 msgstr ""
 
 #: src/components/clio/offer-list-row.tsx
-msgid "{count, plural, one {# brought in} other {# brought in}}"
+msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
@@ -1871,12 +1864,20 @@ msgstr ""
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr ""
 
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Built-in (#)} other {Built-in (#)}}"
+msgstr ""
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr ""
 
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run} other {Completed # runs}}"
+msgstr ""
+
+#: src/components/clio/extension-library.tsx
+msgid "{count, plural, one {Included with {product} (#)} other {Included with {product} (#)}}"
 msgstr ""
 
 #: src/lib/local-servers.ts
@@ -5115,7 +5116,6 @@ msgstr ""
 msgid "About {size} to download."
 msgstr ""
 
-#: src/components/clio/offer-list-row.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/settings-row.tsx
 #: src/components/clio/settings-section-heading.tsx
@@ -5508,6 +5508,10 @@ msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
+msgstr ""
+
+#: src/components/clio/session-rail.tsx
+msgid "Active work, questions, files, and context usage appear here as this conversation runs."
 msgstr ""
 
 #: src/components/clio/transcript-activity-summary.ts
@@ -6367,7 +6371,6 @@ msgstr ""
 msgid "Alerts"
 msgstr ""
 
-#: src/components/clio/agent-package-filter.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
@@ -7857,6 +7860,10 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Automatic approvals"
+msgstr ""
+
 #: src/components/clio/context-compaction-controls.tsx
 msgid "Automatic compaction"
 msgstr ""
@@ -7884,10 +7891,6 @@ msgstr ""
 
 #: src/components/clio/settings-operations.tsx
 msgid "Automation that runs before or after tools, and what it recently did."
-msgstr ""
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Automode permissions"
 msgstr ""
 
 #: src/lib/tool-domain-labels.ts
@@ -9824,7 +9827,6 @@ msgid "Choose {0}"
 msgstr ""
 
 #: src/components/clio/search-assistant.tsx
-#: src/components/clio/settings-fleet.tsx
 msgid "Choose {agent} Search model"
 msgstr ""
 
@@ -9837,7 +9839,7 @@ msgid "Choose {setting} preset"
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
-msgid "Choose {title} judge"
+msgid "Choose {title} model"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx
@@ -10164,6 +10166,10 @@ msgstr ""
 msgid "Choose SPOTTER model"
 msgstr ""
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Choose suggested plugins"
+msgstr ""
+
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose the browser that shows the pages {agent} opens. It runs on the computer {agent} runs on."
 msgstr ""
@@ -10208,10 +10214,6 @@ msgstr ""
 msgid "Choose the next step for this station report."
 msgstr ""
 
-#: src/components/clio/offer-list-row.tsx
-msgid "Choose the plugins {agent} can offer"
-msgstr ""
-
 #: src/components/reui/time-picker.tsx
 msgid "Choose time"
 msgstr ""
@@ -10238,6 +10240,10 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
+msgstr ""
+
+#: src/components/clio/settings-fleet.tsx
+msgid "Choose workspace search model"
 msgstr ""
 
 #: src/components/clio/question-form-shapes.ts
@@ -10285,10 +10291,6 @@ msgstr ""
 
 #: src/lib/model-filter-tokens.ts
 msgid "Classifiers can't hold a conversation."
-msgstr ""
-
-#: src/components/clio/settings-fleet.tsx
-msgid "Classifies operation risk. High risk requires your approval."
 msgstr ""
 
 #: src/lib/extension-library-entries.ts
@@ -13601,6 +13603,10 @@ msgstr ""
 msgid "Decide: {request}"
 msgstr ""
 
+#: src/components/clio/settings-fleet.tsx
+msgid "Decides whether an action is low risk or needs your approval."
+msgstr ""
+
 #: src/components/clio/a2ui-action-lifecycle.tsx
 #: src/components/clio/agent-answer-domain.ts
 #: src/components/clio/agent-needs-response.tsx
@@ -14323,6 +14329,10 @@ msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Direct address"
+msgstr ""
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "Direct call"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-editor.tsx
@@ -15397,6 +15407,7 @@ msgstr ""
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/extension-library.tsx
 msgid "Enable"
 msgstr ""
 
@@ -15409,6 +15420,10 @@ msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable {count}"
+msgstr ""
+
+#: src/components/clio/extension-library.tsx
+msgid "Enable {name}"
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
@@ -17512,7 +17527,6 @@ msgid "From a plugin"
 msgstr ""
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "From a script"
 msgstr ""
 
@@ -18755,7 +18769,6 @@ msgid "in {delay}"
 msgstr ""
 
 #: src/components/clio/settings-tool-detail.tsx
-#: src/components/clio/settings-tools-header.tsx
 msgid "In {mode}"
 msgstr ""
 
@@ -18891,6 +18904,10 @@ msgstr ""
 
 #: src/components/clio/operation-progress.tsx
 msgid "In progress, amount unknown"
+msgstr ""
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "In scripts"
 msgstr ""
 
 #: src/components/clio/tool-operation.ts
@@ -27009,10 +27026,6 @@ msgstr ""
 msgid "Outcome unknown"
 msgstr ""
 
-#: src/components/clio/settings-tools-picker.tsx
-msgid "Outcomes in"
-msgstr ""
-
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Outdated: version {artifact_version} is no longer available"
 msgstr ""
@@ -27940,7 +27953,6 @@ msgid "Plugins"
 msgstr ""
 
 #: src/components/clio/offer-list-dialog.tsx
-#: src/components/clio/offer-list-row.tsx
 msgid "Plugins {agent} can offer"
 msgstr ""
 
@@ -27971,6 +27983,10 @@ msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugins in this pack"
+msgstr ""
+
+#: src/components/clio/extension-library.tsx
+msgid "Plugins included with {product}"
 msgstr ""
 
 #: src/components/clio/plugin-removal-cascade.tsx
@@ -37158,6 +37174,10 @@ msgstr ""
 msgid "Suggested from your conversations"
 msgstr ""
 
+#: src/components/clio/offer-list-row.tsx
+msgid "Suggested plugins"
+msgstr ""
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/ui/command.tsx
@@ -37542,6 +37562,7 @@ msgstr ""
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -37552,10 +37573,6 @@ msgstr ""
 
 #: src/components/clio/subagent-card.tsx
 msgid "Technical details for {action}"
-msgstr ""
-
-#: src/components/clio/tool-invocation.tsx
-msgid "Technical details for {actionLabel}"
 msgstr ""
 
 #: src/components/clio/conversation-harness-injection.tsx
@@ -43805,11 +43822,7 @@ msgid "What a call does"
 msgstr ""
 
 #: src/components/clio/settings-tools-header.tsx
-msgid "What a call from a run_code script does."
-msgstr ""
-
-#: src/components/clio/settings-tools-header.tsx
-msgid "What a direct call does in the approval mode chosen above."
+msgid "What a direct call does in {mode}."
 msgstr ""
 
 #: src/components/clio/settings-tools.tsx
@@ -43827,6 +43840,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-view.tsx
 msgid "What happened, in order ({count})"
+msgstr ""
+
+#: src/components/clio/settings-tools-header.tsx
+msgid "What happens when a script calls this tool."
 msgstr ""
 
 #: src/components/clio/connector-plugin-contents.tsx
@@ -44007,7 +44024,7 @@ msgid "Which browser"
 msgstr ""
 
 #: src/components/clio/offer-list-row.tsx
-msgid "Which plugins and connectors {agent} is told about, so it can offer one a conversation does not have."
+msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
@@ -44382,6 +44399,11 @@ msgstr ""
 
 #: src/components/clio/settings-folders.tsx
 msgid "Workspace saved"
+msgstr ""
+
+#: src/components/clio/settings-fleet.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Workspace search"
 msgstr ""
 
 #: src/components/clio/settings-health-labels.ts

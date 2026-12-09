@@ -5,7 +5,6 @@ import { Maximize2Icon } from 'lucide-react';
 import { useEvidenceDisclosure } from '@/hooks/use-evidence-disclosures';
 import { Popover, PopoverAnchor, PopoverContent } from '@/components/ui/popover';
 import { IconButton } from '@/components/clio/primitives/icon-button';
-import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ConnectedSourcePicker } from './connected-source-picker';
 import { useConversationRailDock } from './conversation-rail-dock';
 import { SessionRailContent } from './session-rail-content';
@@ -119,7 +118,6 @@ export function ConversationRail({
           <h2 className="mr-auto truncate text-meta font-normal text-muted-foreground">
             {t`This conversation`}
           </h2>
-          <ShortcutKeys id="conversation-runs" variant="caps" />
           {customize}
           {evidence.onOpenCanvas ? (
             <IconButton

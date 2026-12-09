@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { artifactDeliverables } from '@/lib/artifact-presentation';
 import { openHumanQuestions } from '@/lib/inline-question';
 import type { ClioObservabilityDockProps } from './observability-dock-shell';
-import { contextUsedSummary } from './context-composition-model';
+import { contextComposition, contextUsedSummary } from './context-composition-model';
 import { ContextCompositionBar, ContextUsage } from './context-usage';
 import { railRuns } from './rail-run-rows';
 import { RailRuns } from './rail-runs';
@@ -125,19 +125,31 @@ export function SessionRailContent({
         }
       : { ...item, defaultOpen: false },
   );
+  const hasContext = Boolean(
+    contextComposition(evidence.context, evidence.messages).measured || evidence.contextError,
+  );
   const inventory: SessionRailItem[] = [
-    {
-      id: 'context',
-      summary: contextUsedSummary(evidence.context, evidence.messages),
-      defaultOpen: false,
-      below: <ContextCompositionBar context={evidence.context} messages={evidence.messages} />,
-      content: (
-        <>
-          <ContextUsage compact bare context={evidence.context} messages={evidence.messages} />
-          <SessionUsageReadout sessionId={evidence.sessionId} usage={evidence.usage} />
-          {evidence.contextError ? <p role="alert">{evidence.contextError}</p> : null}
-          {evidence.onOpenCanvas ? (
-            <Button
+    ...(hasContext
+      ? [
+          {
+            id: 'context' as const,
+            summary: contextUsedSummary(evidence.context, evidence.messages),
+            defaultOpen: false,
+            below: (
+              <ContextCompositionBar context={evidence.context} messages={evidence.messages} />
+            ),
+            content: (
+              <>
+                <ContextUsage
+                  compact
+                  bare
+                  context={evidence.context}
+                  messages={evidence.messages}
+                />
+                <SessionUsageReadout sessionId={evidence.sessionId} usage={evidence.usage} />
+                {evidence.contextError ? <p role="alert">{evidence.contextError}</p> : null}
+                {evidence.onOpenCanvas ? (
+                  <Button
               variant="link"
               size="sm"
               className="mt-1 h-6 px-0 text-xs"
@@ -149,7 +161,9 @@ export function SessionRailContent({
           ) : null}
         </>
       ),
-    },
+          },
+        ]
+      : []),
   ];
   if (sources.length || connected.error)
     inventory.push({
