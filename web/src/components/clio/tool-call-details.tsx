@@ -47,12 +47,15 @@ function formatArgumentValue(value: unknown): string {
 
 /** Internal or technical schema parameters kept behind (i) Technical details rather than cluttering Called with. */
 const TECHNICAL_ARGUMENT_KEYS = new Set([
+  'label',
   'timeout_s',
   'timeout',
   'max_output_bytes',
   'access_paths',
   'access_reason',
   'outside_sandbox',
+  'return_when',
+  'interrupt_on_mail',
 ]);
 
 function isDefaultOrEmptyArgument(key: string, value: unknown): boolean {

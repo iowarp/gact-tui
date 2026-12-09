@@ -44,6 +44,13 @@ import {
 } from './workbench-activity-source';
 import { tabForOpenRequest } from './workbench-open-request';
 import { callerName, getToolSubject } from './tool-presentation';
+import {
+  formatApprovalGrant,
+  formatApprovalTarget,
+  formatTimingSpan,
+  formatToolElapsed,
+  toolTiming,
+} from './use-tool-duration';
 import { ScriptRunBody } from './script-run-body';
 import { isScriptBody, scriptLabel } from './script-run';
 import { TechnicalDetails } from './technical-details';
@@ -133,8 +140,13 @@ function startedAt(item: ActivityItem): string | undefined {
   return item.tool?.started_at ?? item.process?.created_at ?? item.run?.started_at ?? item.at;
 }
 
-/** How long it has run, or ran: "2 min 14 s". */
+/** How long it has run, or ran: "2 min 14 s", or "Ran 44s, waited 8m 7s for you". */
 function elapsed(item: ActivityItem, now: number): string | undefined {
+  if (item.tool) {
+    const timing = toolTiming(item.tool, now);
+    if (timing.waitMs > 0) return formatToolElapsed(timing, item.running);
+    if (timing.runMs !== undefined && !item.running) return formatDuration(timing.runMs);
+  }
   const known = item.tool?.duration_ms ?? item.subagent?.duration_ms ?? item.run?.elapsed_ms;
   if (known !== undefined && !item.running) return formatDuration(known);
   const start = startedAt(item);
@@ -619,9 +631,28 @@ function TaskDetail({
           },
         ]
       : []),
-    ...(item.tool?.duration_ms
-      ? [{ label: t`Took`, value: compactDuration(item.tool.duration_ms) }]
-      : []),
+    ...(() => {
+      if (!item.tool) return [];
+      const timing = toolTiming(item.tool, Date.now());
+      if (timing.waitMs > 0) {
+        return [
+          ...(timing.runMs !== undefined
+            ? [{ label: t`Run time`, value: formatTimingSpan(timing.runMs) }]
+            : []),
+          { label: t`Waiting for you`, value: formatTimingSpan(timing.waitMs) },
+          ...(timing.totalMs !== undefined
+            ? [{ label: t`Total time`, value: formatTimingSpan(timing.totalMs) }]
+            : []),
+          ...timing.waits.map((wait) => ({
+            label: formatApprovalTarget(wait, item.name),
+            value: `${formatApprovalGrant(wait.grant)}, ${formatTimingSpan(wait.wait_ms)}`,
+          })),
+        ];
+      }
+      return timing.runMs !== undefined
+        ? [{ label: t`Took`, value: compactDuration(timing.runMs) }]
+        : [];
+    })(),
   ].filter((fact) => fact.value !== '');
   const log = [process?.activity, process?.error_reason].filter(Boolean).join('\n');
   const result = process?.result?.answer ?? process?.result?.answer_excerpt ?? subagent?.result;

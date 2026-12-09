@@ -100,8 +100,17 @@ function ToolResultBody({
   if (INLINE_MEMORY_TOOLS.has(tool.name) && getToolStatus(tool) === 'succeeded')
     return <MemoryToolResult tool={tool} />;
   const subject = tool.presentation?.blocks.find((block) => block.id === subjectId);
+  const fileReadTool = ['fs_read_file', 'read_file'].includes(tool.name.toLowerCase());
   const resourceDocument =
     tool.name === 'workspace_resource_read' && subject?.target === 'resource';
+  const readStartLine = (() => {
+    const input =
+      tool.input && typeof tool.input === 'object' && !Array.isArray(tool.input)
+        ? (tool.input as Record<string, unknown>)
+        : undefined;
+    const raw = input?.offset ?? input?.start_line;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 1;
+  })();
   const subjectPath =
     subject?.target === 'file'
       ? subject.uri || subject.label || ''
@@ -120,6 +129,18 @@ function ToolResultBody({
       if (block.id === STRUCTURED_RESULT_BLOCK && block.type === 'markdown') {
         const reading = structuredResultReading(tool, block);
         return reading ? { ...block, text: reading } : block;
+      }
+      if (
+        fileReadTool &&
+        !block.severity &&
+        ['text', 'markdown', 'code'].includes(block.type)
+      ) {
+        return {
+          ...block,
+          type: 'code' as const,
+          language: block.language || languageForPath(subjectPath) || 'text',
+          start_line: block.start_line ?? readStartLine,
+        };
       }
       if (resourceDocument && block.type === 'text')
         return { ...block, type: 'code' as const, language: languageForPath(subjectPath) };

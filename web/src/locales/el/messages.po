@@ -1862,6 +1862,10 @@ msgstr "{count, plural, one {# μήνυμα σε αναμονή} other {# μην
 msgid "{count, plural, one {# resource selected} other {# resources selected}}"
 msgstr "{count, plural, one {# πόρος επιλεγμένος} other {# πόροι επιλεγμένοι}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# result collected} other {# results collected}}"
+msgstr "{count, plural, one {# αποτέλεσμα συλλέχθηκε} other {# αποτελέσματα συλλέχθηκαν}}"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# αποτέλεσμα} other {# αποτελέσματα}}"
@@ -6769,6 +6773,10 @@ msgstr "Πάντα"
 msgid "Always allow"
 msgstr "Να επιτρέπεται πάντα"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Always approved"
+msgstr "Πάντα εγκεκριμένο"
+
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
 msgstr "Πάντα ενεργό"
@@ -7017,6 +7025,7 @@ msgstr "απαντήθηκε"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
+#: src/components/clio/use-tool-duration.ts
 msgid "Answered"
 msgstr "Απαντήθηκε"
 
@@ -7278,6 +7287,10 @@ msgstr "Ερώτηση έγκρισης"
 msgid "Approval questions"
 msgstr "Ερωτήσεις έγκρισης"
 
+#: src/components/clio/tool-technical-details.tsx
+msgid "Approval waits"
+msgstr "Αναμονές έγκρισης"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "Approvals"
 msgstr "Εγκρίσεις"
@@ -7348,11 +7361,16 @@ msgstr "Εγκρίθηκε αίτημα δικαιωμάτων"
 msgid "Approved for the rest of this script"
 msgstr "Εγκρίθηκε για το υπόλοιπο αυτού του σεναρίου"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Approved for this conversation"
+msgstr "Εγκρίθηκε για αυτή τη συνομιλία"
+
 #: src/components/clio/flow-run-edits.ts
 msgid "Approved for this session"
 msgstr "Εγκρίθηκε για αυτή τη συνεδρία"
 
 #: src/components/clio/flow-run-edits.ts
+#: src/components/clio/use-tool-duration.ts
 msgid "Approved for this workspace"
 msgstr "Εγκρίθηκε για αυτόν τον χώρο εργασίας"
 
@@ -7363,6 +7381,10 @@ msgstr "Εγκρίθηκε με {mode}"
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Approved in {mode}, context cleared"
 msgstr "Εγκρίθηκε με {mode}, το πλαίσιο εκκαθαρίστηκε"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Approved once"
+msgstr "Εγκρίθηκε μία φορά"
 
 #: src/lib/plan-status.ts
 msgid "Approved, being worked on"
@@ -9153,6 +9175,7 @@ msgstr "ακυρώθηκε"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/status.tsx
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
 msgid "Cancelled"
@@ -14125,6 +14148,7 @@ msgstr "απορρίφθηκε"
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/use-tool-duration.ts
 msgid "Denied"
 msgstr "Απορρίφθηκε"
 
@@ -16358,6 +16382,7 @@ msgstr "Εξερευνήστε αυτόν τον πράκτορα και απο�
 
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
+#: src/components/clio/tool-operation-result.tsx
 msgid "Explorer"
 msgstr "Εξερεύνηση"
 
@@ -17893,6 +17918,7 @@ msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway ή alice@gateway.example.edu:2222"
 
 #: src/components/clio/settings-general.tsx
+#: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
@@ -28120,6 +28146,10 @@ msgstr "Επίπεδο στο {axis} = {position}, διατηρείται η κ�
 msgid "Planned stations"
 msgstr "Προγραμματισμένοι σταθμοί"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Planner"
+msgstr "Σχεδιαστής"
+
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/lib/tool-domain-labels.ts
 msgid "Planning"
@@ -29406,6 +29436,10 @@ msgstr "εκτελέστηκε"
 msgid "Ran"
 msgstr "Εκτέλεσε"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run}, waited {wait} for you"
+msgstr "Εκτελέστηκε {run}, σας περίμενε {wait}"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Ran by"
 msgstr "Εκτελέστηκε από"
@@ -29432,7 +29466,6 @@ msgid "Ran on"
 msgstr "Εκτελέστηκε σε"
 
 #: src/components/clio/report-tabs.tsx
-#: src/components/clio/tool-operation-result.tsx
 msgid "Ran on {model}"
 msgstr "Εκτελέστηκε στο {model}"
 
@@ -31554,6 +31587,10 @@ msgstr "Τα μοντέλα επανακατάταξης δεν μπορούν �
 msgid "Research was blocked"
 msgstr "Η έρευνα μπλοκαρίστηκε"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Researcher"
+msgstr "Ερευνητής"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -32612,6 +32649,11 @@ msgstr "Εκτέλεση κελύφους"
 msgid "Run this conversation on"
 msgstr "Εκτέλεση της συνομιλίας στο"
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Run time"
+msgstr "Χρόνος εκτέλεσης"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Run unavailable"
 msgstr "Η εκτέλεση δεν είναι διαθέσιμη"
@@ -32671,6 +32713,10 @@ msgstr "σε εκτέλεση"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "Σε εκτέλεση"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run}, waited {wait} for you"
+msgstr "Εκτελείται {run}, σας περίμενε {wait}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Running browser to connect to"
@@ -36511,6 +36557,10 @@ msgstr "Στασιμότητα"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stalled"
 msgstr "Κόλλησε"
+
+#: src/components/clio/tool-operation-result.tsx
+msgid "Standard"
+msgstr "Τυπικό"
 
 #: src/gallery-skill-dialog.tsx
 msgid "Standard agent"
@@ -41353,6 +41403,7 @@ msgstr "Ζώνη ώρας"
 msgid "Time zone: {timezone}"
 msgstr "Ζώνη ώρας: {timezone}"
 
+#: src/components/clio/use-tool-duration.ts
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Λήξη χρονικού ορίου"
@@ -41795,6 +41846,11 @@ msgstr "Συνολική χρήση μοντέλου"
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "Total parameters, as the model's sources state them"
 msgstr "Συνολικές παράμετροι, όπως τις αναφέρουν οι πηγές του μοντέλου"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Total time"
+msgstr "Συνολικός χρόνος"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Total usage"
@@ -43843,11 +43899,16 @@ msgstr "Οπτικό αποτέλεσμα"
 msgid "Visual selection"
 msgstr "Οπτική επιλογή"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Visual view suggestion"
+msgstr "Πρόταση οπτικής προβολής"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Voice input"
 msgstr "Φωνητική είσοδος"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Wait for"
 msgstr "Αναμονή για"
 
@@ -44005,6 +44066,8 @@ msgstr "σε αναμονή για εσάς"
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"

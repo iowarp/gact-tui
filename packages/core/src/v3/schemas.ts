@@ -613,6 +613,16 @@ export const contextStateSchema = z.object({
     .default([]),
 });
 
+export const toolApprovalWaitSchema = z.object({
+  permission_id: z.string(),
+  opened_at: z.string(),
+  answered_at: z.string(),
+  wait_ms: z.number(),
+  grant: z.string(),
+  kind: z.string().optional(),
+  host: z.string().optional(),
+});
+
 export const toolInvocationSchema = z.object({
   submission: toolSubmissionSchema.optional(),
   execution_task: toolExecutionTaskSchema.optional(),
@@ -646,9 +656,26 @@ export const toolInvocationSchema = z.object({
     .number()
     .nullish()
     .transform((value) => value ?? undefined),
+  run_duration_ms: z
+    .number()
+    .nullish()
+    .transform((value) => value ?? undefined),
+  wait_duration_ms: z
+    .number()
+    .nullish()
+    .transform((value) => value ?? undefined),
+  approval_waits: z.array(toolApprovalWaitSchema).optional(),
   error: z.string().optional(),
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id: z.string().optional(),
+  /** Set when `/messages` omitted a large tool body; hydrated from `GET /v1/sessions/{sid}/tools`. */
+  body: z
+    .object({
+      message_id: z.string(),
+      revision: z.string().optional(),
+    })
+    .nullish()
+    .transform((value) => value ?? undefined),
 });
 
 export const taskSchema = z.object({

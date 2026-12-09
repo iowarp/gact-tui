@@ -70,16 +70,22 @@ export const MetaValue = memo(function MetaValue({
   className,
 }: {
   children: ReactNode;
-  /** Column width in px; every row of a list uses the same value. */
-  width?: 44 | 52 | 64;
+  /** Column width in px; every row of a list uses the same value. `'auto'` grows to fit split timings. */
+  width?: 44 | 52 | 64 | 'auto';
   className?: string;
 }) {
   return (
     <span
       data-slot="meta-value"
       className={cn(
-        'shrink-0 truncate text-right font-mono text-caption text-muted-foreground tabular-nums',
-        width === 44 ? 'w-11' : width === 52 ? 'w-[52px]' : 'w-16',
+        'shrink-0 text-right font-mono text-caption text-muted-foreground tabular-nums',
+        width === 'auto'
+          ? 'min-w-[52px] whitespace-nowrap'
+          : width === 44
+            ? 'w-11 truncate'
+            : width === 52
+              ? 'w-[52px] truncate'
+              : 'w-16 truncate',
         className,
       )}
     >

@@ -16,6 +16,7 @@ import { transcriptRunSummary } from './transcript-activity-summary';
 import { ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ActivityRunsFold, useTranscriptDisclosure } from './transcript-disclosure-context';
+import { aggregateToolTiming, formatToolElapsed } from './use-tool-duration';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList, listSeparator } from '@/lib/locale-format';
 
@@ -201,6 +202,13 @@ function ActivityLaneView({
   const stoppedText = run?.interrupted
     ? plural(run.interrupted, { one: '# stopped', other: '# stopped' })
     : '';
+  const groupTiming = run
+    ? aggregateToolTiming(group.flatMap((item) => item.tools))
+    : undefined;
+  const groupElapsed =
+    groupTiming && groupTiming.waitMs > 0
+      ? formatToolElapsed(groupTiming, false)
+      : undefined;
   return (
     <div
       role="group"
@@ -279,6 +287,13 @@ function ActivityLaneView({
           }
           outcomeTitle={formatList([deniedText, stoppedText].filter(Boolean)) || undefined}
           outcomeTone="muted"
+          elapsed={
+            groupElapsed ? (
+              <span data-slot="group-duration" title={groupElapsed}>
+                {groupElapsed}
+              </span>
+            ) : undefined
+          }
           status={<StatusIndicator display="column" mark="glyph" {...runStatus(run, turnEnd)} />}
         />
       ) : null}

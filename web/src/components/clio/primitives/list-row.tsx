@@ -280,7 +280,7 @@ export const ListRow = memo(
           {meta !== undefined ? (
             <span
               className={cn(
-                'block w-11 shrink-0 truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                'block min-w-11 shrink-0 truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
                 metaYields && '@max-[480px]/activity:hidden',
                 meta === null && '@max-[600px]/activity:hidden',
               )}

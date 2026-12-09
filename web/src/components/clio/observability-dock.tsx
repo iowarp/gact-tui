@@ -17,7 +17,7 @@ import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-prove
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ClioStatus } from './status';
 import { getToolStatus, getToolSummary } from './tool-presentation';
-import { compactDuration, toolActivityName, toolDurationMs } from './workbench-activity-model';
+import { compactDuration, toolActivityName, toolTimingFact } from './workbench-activity-model';
 import type { SubagentOpenTarget } from './subagent-card';
 
 import type { ObservabilityView } from './observability-view-storage';
@@ -166,7 +166,7 @@ export function ClioObservabilityView({
         ) {
           return [];
         }
-        const duration = toolDurationMs(tool);
+        const timingFact = toolTimingFact(tool);
         return [
           {
             id: tool.id,
@@ -174,7 +174,7 @@ export function ClioObservabilityView({
             toolName: tool.name,
             label: toolActivityName(tool),
             detail: getToolSummary(tool),
-            fact: duration === undefined ? undefined : compactDuration(duration),
+            fact: timingFact,
             state: getToolStatus(tool),
             at: eventAt ?? turnContext?.at,
             groupId: turnContext?.turnId,

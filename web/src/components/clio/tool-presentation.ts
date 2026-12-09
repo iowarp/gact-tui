@@ -49,6 +49,7 @@ const TASK_OPERATIONS: Record<string, string> = {
   run_flow: t`Start flow`,
   run_workflow: t`Start workflow`,
   spawn_agent_task: t`Delegate`,
+  wait_tasks: t`Wait for`,
   observe_tasks: t`Check task status`,
   task_result: t`Read task result`,
   get_task_result: t`Read task result`,

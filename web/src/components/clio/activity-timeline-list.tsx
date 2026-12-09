@@ -529,7 +529,7 @@ const TimelineRow = memo(function TimelineRow({
                 {status}
               </span>
             ) : null}
-            <MetaValue width={52}>{when}</MetaValue>
+            <MetaValue width={when.length > 10 ? 'auto' : 52}>{when}</MetaValue>
           </>
         }
         data-lifecycle={item.lifecycle}
