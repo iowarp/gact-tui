@@ -3539,6 +3539,7 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {#件一時停止} other {#件一時停止}}"
 
+#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {#件のアップデートが信頼待ち} other {#件のアップデートが信頼待ち}}"
@@ -6899,6 +6900,10 @@ msgstr "許可中…"
 msgid "Already allowed."
 msgstr "すでに許可されています。"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Already following {branch}"
+msgstr "すでに {branch} を追従中です"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
 msgstr "別の形式でも利用可能"
@@ -7065,6 +7070,10 @@ msgstr "ほかのコンピューターまたはアドレス"
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
 msgstr "別の連絡先メールアドレス(任意)"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Another marketplace action is running"
+msgstr "別のマーケットプレイス操作が実行中です"
 
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
@@ -16056,6 +16065,10 @@ msgstr "0以上を入力してください。"
 #: src/components/clio/settings-general.tsx
 msgid "Enter 1 to 50."
 msgstr "1〜50を入力してください。"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Enter a branch name"
+msgstr "ブランチ名を入力してください"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a commit ID…"
@@ -31238,6 +31251,8 @@ msgstr "過去6か月以内のリリース"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "再読み込み"
@@ -31246,6 +31261,14 @@ msgstr "再読み込み"
 #: src/routes/plugin-page.tsx
 msgid "Reload {label}"
 msgstr "{label} を再読み込み"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Reload {name}"
+msgstr "{name} を再読み込み"
+
+#: src/components/clio/extension-library.tsx
+msgid "Reload all"
+msgstr "すべて再読み込み"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Reload current settings"
@@ -31278,6 +31301,8 @@ msgid "Reload workspace"
 msgstr "ワークスペースを再読み込み"
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
 msgstr "再読み込み中…"
 
@@ -42734,6 +42759,10 @@ msgstr "あなたが信頼済み"
 msgid "Trusted certificate"
 msgstr "信頼済み証明書"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Trusted, from {branch}"
+msgstr "信頼済み（{branch}）"
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Trusted. Restarting the browser…"
 msgstr "信頼しました。ブラウザーを再起動しています…"
@@ -43452,12 +43481,10 @@ msgstr "今後のスケジュール作業"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Update"
 msgstr "アップデート"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgctxt "verb"
 msgid "Update"
 msgstr "アップデート"
@@ -43477,7 +43504,6 @@ msgid "Update {label}"
 msgstr "{label}を更新"
 
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgid "Update {name}"
 msgstr "{name}をアップデート"
 
@@ -43698,10 +43724,8 @@ msgid "Updating your local data"
 msgstr "ローカルデータを更新中"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Updating…"
 msgstr "アップデート中…"
 

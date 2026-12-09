@@ -703,7 +703,7 @@ function AutomationDetail({
               </span>
               <span className="flex shrink-0 items-center gap-1">
                 {isCurrentConversation ? (
-                  <Tag>{t`This conversation`}</Tag>
+                  <Tag width="auto">{t`This conversation`}</Tag>
                 ) : (
                   <ArrowUpRightIcon
                     aria-hidden="true"
@@ -777,7 +777,7 @@ function ScheduleRunRow({
       <div className="flex flex-wrap items-center justify-between gap-1.5">
         <div className="flex items-center gap-1.5">
           <StatusIndicator label={outcome.label} tone={outcome.tone} />
-          {run.manual ? <Tag>{t`Manual`}</Tag> : null}
+          {run.manual ? <Tag width="auto">{t`Manual`}</Tag> : null}
         </div>
         {when ? <span className="text-[11px] text-muted-foreground">{when}</span> : null}
       </div>

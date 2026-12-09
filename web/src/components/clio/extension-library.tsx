@@ -825,7 +825,13 @@ function ExtensionLibraryContents({
           type="button"
         >
           <RefreshIcon aria-hidden="true" className="size-3.5" />
-          <span>{manager.reloading ? t`Reloading…` : t`Reload`}</span>
+          <span>
+            {manager.reloading
+              ? t`Reloading…`
+              : updatableMarketplaces.length > 0
+                ? t`Reload all`
+                : t`Reload`}
+          </span>
         </button>
       </div>
     ) : null;

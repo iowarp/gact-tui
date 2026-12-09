@@ -3539,6 +3539,7 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {# σε παύση} other {# σε παύση}}"
 
+#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {# ενημέρωση αναμένει εμπιστοσύνη} other {# ενημερώσεις αναμένουν εμπιστοσύνη}}"
@@ -6899,6 +6900,10 @@ msgstr "Παραχώρηση άδειας…"
 msgid "Already allowed."
 msgstr "Επιτρέπεται ήδη."
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Already following {branch}"
+msgstr "Ακολουθεί ήδη τον κλάδο {branch}"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
 msgstr "Διαθέσιμο επίσης ως"
@@ -7065,6 +7070,10 @@ msgstr "Άλλος υπολογιστής ή διεύθυνση"
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
 msgstr "Άλλο email επικοινωνίας (προαιρετικό)"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Another marketplace action is running"
+msgstr "Εκτελείται άλλη ενέργεια αγοράς"
 
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
@@ -16056,6 +16065,10 @@ msgstr "Εισαγάγετε 0 ή περισσότερο."
 #: src/components/clio/settings-general.tsx
 msgid "Enter 1 to 50."
 msgstr "Εισαγάγετε από 1 έως 50."
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Enter a branch name"
+msgstr "Εισαγάγετε όνομα κλάδου"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a commit ID…"
@@ -31238,6 +31251,8 @@ msgstr "Κυκλοφόρησε τους τελευταίους 6 μήνες"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "Επαναφόρτωση"
@@ -31246,6 +31261,14 @@ msgstr "Επαναφόρτωση"
 #: src/routes/plugin-page.tsx
 msgid "Reload {label}"
 msgstr "Επαναφόρτωση {label}"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Reload {name}"
+msgstr "Επαναφόρτωση {name}"
+
+#: src/components/clio/extension-library.tsx
+msgid "Reload all"
+msgstr "Επαναφόρτωση όλων"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Reload current settings"
@@ -31278,6 +31301,8 @@ msgid "Reload workspace"
 msgstr "Επαναφόρτωση χώρου εργασίας"
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
 msgstr "Επαναφόρτωση…"
 
@@ -42734,6 +42759,10 @@ msgstr "Αξιόπιστο κατά την επιλογή σας"
 msgid "Trusted certificate"
 msgstr "Αξιόπιστο πιστοποιητικό"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Trusted, from {branch}"
+msgstr "Αξιόπιστο, από {branch}"
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Trusted. Restarting the browser…"
 msgstr "Έγινε έμπιστο. Επανεκκίνηση του προγράμματος περιήγησης…"
@@ -43452,12 +43481,10 @@ msgstr "Επερχόμενη προγραμματισμένη εργασία"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Update"
 msgstr "Ενημέρωση"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgctxt "verb"
 msgid "Update"
 msgstr "Ενημέρωση"
@@ -43477,7 +43504,6 @@ msgid "Update {label}"
 msgstr "Ενημέρωση {label}"
 
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgid "Update {name}"
 msgstr "Ενημέρωση {name}"
 
@@ -43698,10 +43724,8 @@ msgid "Updating your local data"
 msgstr "Ενημέρωση των τοπικών σας δεδομένων"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Updating…"
 msgstr "Ενημέρωση…"
 

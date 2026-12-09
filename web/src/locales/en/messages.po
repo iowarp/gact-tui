@@ -3538,6 +3538,7 @@ msgstr "{path}\n"
 msgid "{paused, plural, one {# paused} other {# paused}}"
 msgstr "{paused, plural, one {# paused} other {# paused}}"
 
+#: src/components/clio/settings-plugins.tsx
 #: src/lib/extension-library-entries.ts
 msgid "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
 msgstr "{pendingUpdates, plural, one {# update waits for trust} other {# updates wait for trust}}"
@@ -6898,6 +6899,10 @@ msgstr "Allowing…"
 msgid "Already allowed."
 msgstr "Already allowed."
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Already following {branch}"
+msgstr "Already following {branch}"
+
 #: src/components/clio/settings-prompts.tsx
 msgid "Also available as"
 msgstr "Also available as"
@@ -7064,6 +7069,10 @@ msgstr "Another computer or address"
 #: src/components/clio/search-contact-email.tsx
 msgid "Another contact email (optional)"
 msgstr "Another contact email (optional)"
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Another marketplace action is running"
+msgstr "Another marketplace action is running"
 
 #: src/lib/plugin-presentation.ts
 msgid "Another plugin needs this plugin. Removing it also removes what needs it."
@@ -16055,6 +16064,10 @@ msgstr "Enter 0 or more."
 #: src/components/clio/settings-general.tsx
 msgid "Enter 1 to 50."
 msgstr "Enter 1 to 50."
+
+#: src/components/clio/settings-plugins.tsx
+msgid "Enter a branch name"
+msgstr "Enter a branch name"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a commit ID…"
@@ -31237,6 +31250,8 @@ msgstr "Released in the last 6 months"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 #: src/tauri/native-copy.ts
 msgid "Reload"
 msgstr "Reload"
@@ -31245,6 +31260,14 @@ msgstr "Reload"
 #: src/routes/plugin-page.tsx
 msgid "Reload {label}"
 msgstr "Reload {label}"
+
+#: src/components/clio/marketplace-manager.tsx
+msgid "Reload {name}"
+msgstr "Reload {name}"
+
+#: src/components/clio/extension-library.tsx
+msgid "Reload all"
+msgstr "Reload all"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Reload current settings"
@@ -31277,6 +31300,8 @@ msgid "Reload workspace"
 msgstr "Reload workspace"
 
 #: src/components/clio/extension-library.tsx
+#: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/settings-plugins.tsx
 msgid "Reloading…"
 msgstr "Reloading…"
 
@@ -42733,6 +42758,10 @@ msgstr "Trusted by you"
 msgid "Trusted certificate"
 msgstr "Trusted certificate"
 
+#: src/components/clio/settings-plugins.tsx
+msgid "Trusted, from {branch}"
+msgstr "Trusted, from {branch}"
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "Trusted. Restarting the browser…"
 msgstr "Trusted. Restarting the browser…"
@@ -43451,12 +43480,10 @@ msgstr "Upcoming scheduled work"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/plugin-explorer.tsx
 #: src/components/clio/provider-update-button.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Update"
 msgstr "Update"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgctxt "verb"
 msgid "Update"
 msgstr "Update"
@@ -43476,7 +43503,6 @@ msgid "Update {label}"
 msgstr "Update {label}"
 
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/marketplace-manager.tsx
 msgid "Update {name}"
 msgstr "Update {name}"
 
@@ -43697,10 +43723,8 @@ msgid "Updating your local data"
 msgstr "Updating your local data"
 
 #: src/components/clio/marketplace-actions.tsx
-#: src/components/clio/marketplace-manager.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-plugins.tsx
 msgid "Updating…"
 msgstr "Updating…"
 

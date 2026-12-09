@@ -144,6 +144,7 @@ export const pluginMarketplaceSchema = z.object({
   ref: z.string().default(''),
   pinned: z.boolean().default(false),
   commit: z.string().default(''),
+  floor_commit: z.string().default(''),
   min_clio_version: z.string().default(''),
   format: z.string().default(''),
   trusted: z.boolean().default(false),
