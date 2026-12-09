@@ -14,6 +14,7 @@ export interface OperationTask {
   agent?: string;
   model?: string;
   assignment?: string;
+  handle?: string;
   value?: unknown;
   blocks?: ToolPresentationBlock[];
   error?: string;

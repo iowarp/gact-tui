@@ -452,7 +452,7 @@ export function ClioAttentionCenter({
       <PopoverContent
         align="start"
         alignOffset={-6}
-        className="w-[420px] max-w-[calc(100vw-16px)] gap-0 p-0"
+        className="w-[460px] max-w-[calc(100vw-16px)] gap-0 p-0"
         collisionPadding={8}
         onOpenAutoFocus={(event) => {
           // Start on the first notification, not the header's controls; an
@@ -532,6 +532,7 @@ export function ClioAttentionCenter({
                   <NoticeFrame
                     className={rowFrame}
                     data-slot="attention-request"
+                    defaultExpanded
                     key={row.key}
                     subject={attentionSentence(row.kind.verb, session.title)}
                   >
@@ -678,6 +679,7 @@ export function ClioAttentionCenter({
                 <NoticeFrame
                   className={cn(rowFrame, 'hover:bg-transparent')}
                   data-slot="attention-notification-ask"
+                  defaultExpanded
                   subject="the notification ask"
                 >
                   {(expanded) => (

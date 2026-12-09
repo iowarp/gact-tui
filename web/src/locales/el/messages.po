@@ -4338,6 +4338,10 @@ msgstr "{title}: όλα"
 msgid "{title}: in progress"
 msgstr "{title}: σε εξέλιξη"
 
+#: src/components/clio/permission-response.tsx
+msgid "{title}: Technical details"
+msgstr "{title}: Τεχνικές λεπτομέρειες"
+
 #: src/components/clio/goal-notice.tsx
 msgid "{title}. Open Work"
 msgstr "{title}. Άνοιγμα Εργασιών"
@@ -5418,6 +5422,7 @@ msgstr "Αποδοχή"
 msgid "acceptance checklist"
 msgstr "λίστα κριτηρίων αποδοχής"
 
+#: src/components/clio/tool-operation-result.tsx
 #: src/lib/provider-availability.ts
 msgid "Accepted"
 msgstr "Αποδεκτό"
@@ -11008,6 +11013,10 @@ msgstr "Τα σχόλια, το ιστορικό αναθεωρήσεων και
 msgid "Commit"
 msgstr "Commit"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Commit changes"
+msgstr "Καταχώριση αλλαγών"
+
 #: src/components/clio/permission-operation-labels.ts
 msgid "Commit changes to git"
 msgstr "Καταχώριση αλλαγών στο git"
@@ -15339,6 +15348,7 @@ msgstr "Επεξεργασία σχολίου"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Edit file"
 msgstr "Επεξεργασία αρχείου"
 
@@ -16537,6 +16547,10 @@ msgstr "Τα σχόλια αποθηκεύτηκαν"
 msgid "Feeds"
 msgstr "Τροφοδοτεί"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Fetch page"
+msgstr "Ανάκτηση σελίδας"
+
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
 msgstr "λιγότερα"
@@ -16573,6 +16587,7 @@ msgstr "Εικόνα από το κελί {cell}"
 #: src/components/clio/memory-import-dialog.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/reui/file-type.tsx
 #: src/lib/media-types.ts
 #: src/lib/transcript-message-preview.ts
@@ -16933,6 +16948,7 @@ msgid "Find datasets in National Data Platform catalogs, then download a copy or
 msgstr "Βρείτε σύνολα δεδομένων στους καταλόγους της National Data Platform και, στη συνέχεια, κάντε λήψη ενός αντιγράφου ή συνδέστε επιλεγμένους πόρους. Τα πρωτότυπα του NDP δεν μπορούν να αλλάξουν μέσω αυτής της σύνδεσης. Συνδεθείτε για προστατευμένα δεδομένα."
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Find files"
 msgstr "Εύρεση αρχείων"
 
@@ -17234,6 +17250,7 @@ msgstr "Εστιασμένο"
 #: src/components/clio/settings-folders-dialogs.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/components/clio/source-fields.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/reui/file-type.tsx
 msgid "Folder"
@@ -19859,9 +19876,35 @@ msgstr "Διακόπηκε από αίτημα διακοπής"
 msgid "Interrupted by mail"
 msgstr "Διακόπηκε από αλληλογραφία"
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; no result"
+msgstr "Διακόπηκε από επανεκκίνηση· χωρίς αποτέλεσμα"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; no result."
+msgstr "Διακόπηκε από επανεκκίνηση· χωρίς αποτέλεσμα."
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "Interrupted by restart; output was captured"
+msgstr "Διακόπηκε από επανεκκίνηση· η έξοδος καταγράφηκε"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Interrupted by restart; output was captured."
+msgstr "Διακόπηκε από επανεκκίνηση· η έξοδος καταγράφηκε."
+
 #: src/components/clio/task-wait-presentation.ts
 msgid "Interrupted by session cancellation"
 msgstr "Διακόπηκε λόγω ακύρωσης της συνεδρίας"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; no result"
+msgstr "διακόπηκε· χωρίς αποτέλεσμα"
+
+#: src/components/clio/tool-compact-row.tsx
+msgctxt "tool outcome"
+msgid "interrupted; output captured"
+msgstr "διακόπηκε· καταγράφηκε έξοδος"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Interval (seconds)"
@@ -20595,6 +20638,10 @@ msgstr "Πηγαίος κώδικας LaTeX"
 msgid "LaTeX workspace"
 msgstr "Χώρος εργασίας LaTeX"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Launch result"
+msgstr "Αποτέλεσμα εκκίνησης"
+
 #: src/widget-gallery-demos.ts
 msgid "Layered map"
 msgstr "Χάρτης επιπέδων"
@@ -20755,6 +20802,10 @@ msgstr "γραμμή {line}"
 msgid "Line {line}"
 msgstr "Γραμμή {line}"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Line limit"
+msgstr "Όριο γραμμών"
+
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
@@ -20878,6 +20929,10 @@ msgstr "Κέλυφος Linux / macOS"
 msgctxt "verb: tool action"
 msgid "List"
 msgstr "Λίστα"
+
+#: src/components/clio/tool-presentation.ts
+msgid "List directory"
+msgstr "Περιεχόμενα φακέλου"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "List files"
@@ -24098,10 +24153,6 @@ msgstr "Δεν υπάρχει διαθέσιμο ολοκληρωμένο περ
 msgid "No completed work."
 msgstr "Δεν υπάρχει ολοκληρωμένη εργασία."
 
-#: src/components/clio/tool-presentation.ts
-msgid "No completion was recorded. Inspect the captured output before running this action again."
-msgstr "Δεν καταγράφηκε ολοκλήρωση. Εξετάστε την έξοδο που καταγράφηκε πριν εκτελέσετε ξανά αυτήν την ενέργεια."
-
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "Κανένας υπολογιστής δεν ταιριάζει"
@@ -25092,10 +25143,6 @@ msgstr "Δεν υπάρχουν πόροι χώρου εργασίας"
 #: src/hooks/use-settings-workspace-name.ts
 msgid "No workspace yet"
 msgstr "Δεν υπάρχει ακόμη χώρος εργασίας"
-
-#: src/components/clio/workspace-navigation.tsx
-msgid "No workspaces yet"
-msgstr "Δεν υπάρχουν ακόμη χώροι εργασίας"
 
 #: src/components/clio/settings-folders.tsx
 msgid "No workspaces yet."
@@ -27248,7 +27295,9 @@ msgstr "έξοδος"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-value.tsx
+#: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/tool-terminal-result.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -27594,6 +27643,10 @@ msgstr "Υπολογιστής διαδρομών: {hostLabel}. Οι νέες α
 #: src/components/clio/host-storage-settings.tsx
 msgid "Paths are on the selected host. New deployments inherit these locations; existing deployments keep their recorded paths. Docker and Podman image storage is configured separately in the container engine."
 msgstr "Οι διαδρομές βρίσκονται στον επιλεγμένο κεντρικό υπολογιστή. Οι νέες αναπτύξεις κληρονομούν αυτές τις τοποθεσίες. Οι υπάρχουσες διατηρούν τις καταγεγραμμένες διαδρομές τους. Η αποθήκευση εικόνων Docker και Podman ρυθμίζεται ξεχωριστά στη μηχανή κοντέινερ."
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Pattern"
+msgstr "Μοτίβο"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Patterns use the service's exact matching rules."
@@ -29132,6 +29185,7 @@ msgid "Quarter"
 msgstr "Τρίμηνο"
 
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Query"
 msgstr "Ερώτημα"
 
@@ -29388,10 +29442,6 @@ msgstr "Αξιολογήθηκε ως καλή απόκριση"
 msgid "Rating removed"
 msgstr "Η αξιολόγηση αφαιρέθηκε"
 
-#: src/components/clio/permission-response.tsx
-msgid "raw arguments, as the agent sent them"
-msgstr "ακατέργαστα ορίσματα, όπως τα έστειλε ο πράκτορας"
-
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
 msgstr "Ακατέργαστη είσοδος"
@@ -29550,6 +29600,7 @@ msgstr "Ανάγνωση εγγράφου"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Read file"
 msgstr "Ανάγνωση αρχείου"
 
@@ -32450,14 +32501,21 @@ msgstr "Εκτέλεση ανάλυσης"
 msgid "Run and save response"
 msgstr "Εκτέλεση και αποθήκευση απόκρισης"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run Bash"
+msgstr "Εκτέλεση Bash"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Run categories"
 msgstr "Κατηγορίες εκτελέσεων"
 
-#: src/components/clio/permission-operation-labels.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "Εκτέλεση εντολής"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Command Prompt"
+msgstr "Εκτέλεση γραμμής εντολών"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Run failed"
@@ -32467,6 +32525,10 @@ msgstr "Η εκτέλεση απέτυχε"
 msgid "Run flow"
 msgstr "Εκτέλεση ροής"
 
+#: src/components/clio/tool-call-details.tsx
+msgid "Run in background"
+msgstr "Εκτέλεση στο παρασκήνιο"
+
 #: src/components/clio/session-work.tsx
 msgid "Run limit: {max_fires}"
 msgstr "Όριο εκτελέσεων: {max_fires}"
@@ -32475,7 +32537,12 @@ msgstr "Όριο εκτελέσεων: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "Όριο εκτελέσεων: Απεριόριστο"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run PowerShell"
+msgstr "Εκτέλεση PowerShell"
+
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Εκτέλεση Python"
 
@@ -32490,6 +32557,10 @@ msgstr "Εκτέλεση σεναρίου στη σελίδα"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run shell"
+msgstr "Εκτέλεση κελύφους"
+
+#: src/components/clio/tool-presentation.ts
+msgid "Run Shell"
 msgstr "Εκτέλεση κελύφους"
 
 #: src/components/clio/new-conversation-chips.tsx
@@ -33634,6 +33705,7 @@ msgstr "Αναζήτηση επεκτάσεων"
 
 #: src/components/clio/ndp-endpoint-data.ts
 #: src/components/clio/source-files-browser.tsx
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Search files"
 msgstr "Αναζήτηση αρχείων"
@@ -33835,6 +33907,7 @@ msgid "Search uses Hugging Face tags. Capability filters also check the evidence
 msgstr "Η αναζήτηση χρησιμοποιεί τις ετικέτες του Hugging Face. Τα φίλτρα δυνατοτήτων ελέγχουν επίσης τα τεκμήρια στα φορτωμένα αποτελέσματα· οι άγνωστες δυνατότητες δεν θεωρούνται δεδομένες. Οι αριθμοί αφορούν τα φορτωμένα αποτελέσματα. Φορτώστε περισσότερα για να συνεχίσετε την αναζήτηση."
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Search web"
 msgstr "Αναζήτηση στον ιστό"
 
@@ -35987,6 +36060,10 @@ msgid "Some background work is no longer attached to this service and may contin
 msgstr "Ορισμένες εργασίες παρασκηνίου δεν συνδέονται πλέον με αυτή την υπηρεσία και ενδέχεται να συνεχίσουν μετά τη διακοπή της."
 
 #: src/components/clio/conversation-activity-lane.tsx
+msgid "Some calls need attention"
+msgstr "Ορισμένες κλήσεις χρειάζονται προσοχή"
+
+#: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls were denied"
 msgstr "Ορισμένες κλήσεις απορρίφθηκαν"
 
@@ -36470,6 +36547,10 @@ msgstr "Έναρξη σε αυτόν τον φάκελο από εδώ και π
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Start it and connect ({version})"
 msgstr "Εκκίνηση και σύνδεση ({version})"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "Start line"
+msgstr "Γραμμή έναρξης"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
@@ -37777,6 +37858,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
+#: src/components/clio/permission-response.tsx
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -41271,7 +41353,6 @@ msgid "To year for {label}"
 msgstr "Έτος λήξης για {label}"
 
 #: src/components/clio/conversation-day-groups.ts
-#: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/reui/date-selector.tsx
 msgid "Today"
 msgstr "Σήμερα"
@@ -42348,7 +42429,6 @@ msgstr "άγνωστο"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/status.tsx
-#: src/components/clio/tool-compact-row.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 msgid "Unknown"
@@ -42723,6 +42803,10 @@ msgid "Updated {name}"
 msgstr "Το {name} ενημερώθηκε"
 
 #: src/components/clio/transcript-activity-summary.ts
+msgid "updated context"
+msgstr "ενημερωμένο πλαίσιο"
+
+#: src/components/clio/transcript-activity-summary.ts
 msgid "updated memory"
 msgstr "ενημέρωσε τη μνήμη"
 
@@ -42925,6 +43009,10 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας μεταφ
 #: src/components/clio/settings-health-views.tsx
 msgid "Uptime"
 msgstr "Χρόνος λειτουργίας"
+
+#: src/components/clio/tool-call-details.tsx
+msgid "URL"
+msgstr "URL"
 
 #: src/components/clio/agent-answer-domain.ts
 msgid "URL consent request"
@@ -44125,6 +44213,11 @@ msgstr "Τι πρέπει να αλλάξει;"
 msgid "What should the agent notice here?"
 msgstr "Τι πρέπει να προσέξει εδώ ο πράκτορας;"
 
+#: src/components/clio/conversation-welcome.tsx
+#: src/components/clio/new-conversation-draft.tsx
+msgid "What should we investigate?"
+msgstr "Τι να διερευνήσουμε;"
+
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow does"
 msgstr "Τι κάνει η ροή {id}"
@@ -44509,6 +44602,7 @@ msgstr "Το αντίγραφο εργασίας έκλεισε. Οι αποθη
 
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/permission-response.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Working folder"
 msgstr "Φάκελος εργασίας"
 
@@ -44751,6 +44845,7 @@ msgstr "Εργαλεία εγγραφής και διαγραφής"
 
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Write file"
 msgstr "Εγγραφή αρχείου"
 
@@ -44834,6 +44929,7 @@ msgstr "ναι"
 #: src/components/clio/question-schema-field.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/settings-report-problem-preview.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Yes"
 msgstr "Ναι"

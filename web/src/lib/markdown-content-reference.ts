@@ -137,15 +137,21 @@ interface MarkdownNode {
   children?: MarkdownNode[];
 }
 
-/** A path-relative link (`notes/plan.md`, `./a.md`), which has no page to open here. */
-function pathRelative(url: string): boolean {
-  return !/^[a-z][a-z\d+.-]*:|^[/\\#?]/iu.test(url) || /^\.\.?\//u.test(url);
+/** Links that Streamdown's rehype-harden accepts without injecting a literal "[blocked]" suffix. */
+function isAllowedMarkdownLink(url: string): boolean {
+  return (
+    url.startsWith(CONTENT_REFERENCE_PATH) ||
+    /^https?:\/\//iu.test(url) ||
+    /^mailto:/iu.test(url) ||
+    url.startsWith('#')
+  );
 }
 
 /**
- * Preserve supported link schemes before generic Markdown URL sanitization. A
- * path-relative link keeps its words as plain text rather than a "[blocked]" mark
- * or a link to nowhere; explicit references and bundle links are rewritten first.
+ * Preserve supported link schemes before generic Markdown URL sanitization. Any
+ * link that rehype-harden would otherwise reject (path-relative links, rooted
+ * filesystem paths, Windows drive paths, or unsupported schemes) keeps its words
+ * as plain text rather than getting a literal "[blocked]" mark injected.
  */
 export function remarkContentReferences() {
   return (tree: MarkdownNode) => {
@@ -158,10 +164,15 @@ export function remarkContentReferences() {
           node.url = CONTENT_REFERENCE_PATH;
         }
       }
-      if (node.children?.some((child) => child.type === 'link' && pathRelative(child.url ?? '')))
+      if (
+        node.children?.some((child) => child.type === 'link' && !isAllowedMarkdownLink(child.url ?? ''))
+      ) {
         node.children = node.children.flatMap((child) =>
-          child.type === 'link' && pathRelative(child.url ?? '') ? (child.children ?? []) : [child],
+          child.type === 'link' && !isAllowedMarkdownLink(child.url ?? '')
+            ? (child.children ?? [])
+            : [child],
         );
+      }
       node.children?.forEach(visit);
     };
     visit(tree);

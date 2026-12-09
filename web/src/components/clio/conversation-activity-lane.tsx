@@ -301,13 +301,14 @@ function ActivityLaneView({
  * every call in the run succeeded; a turn that recovered from a failed call does.
  */
 function runStatus(
-  run: { denied: number; interrupted: number },
+  run: { denied: number; interrupted: number; warnings: number },
   turnEnd: TurnEnd | undefined,
 ): { label: string; tone: 'error' | 'stopped' | 'warning' | 'success' } {
   if (turnEnd === 'failed') return { label: t`Didn’t finish`, tone: 'error' };
   if (turnEnd === 'interrupted') return { label: t`Didn’t finish`, tone: 'stopped' };
   if (turnEnd === 'stopped') return { label: t`Stopped`, tone: 'stopped' };
   if (run.denied) return { label: t`Some calls were denied`, tone: 'warning' };
+  if (run.warnings) return { label: t`Some calls need attention`, tone: 'warning' };
   if (run.interrupted) return { label: t`Stopped`, tone: 'stopped' };
   return { label: t`Done`, tone: 'success' };
 }

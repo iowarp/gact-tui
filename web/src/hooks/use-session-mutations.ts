@@ -648,6 +648,35 @@ export function useSessionMutations({
           repository.a2uiAction(ownerSessionId, message, correlation),
       });
     },
+    onMutate: async ({ interaction, response }) => {
+      // Immediately mark the interaction answered/denied in the local cache so the tool row
+      // leaves its amber "waiting for you" state as soon as the user approves or denies.
+      const key = queryKeys.pendingInteractions(settings.endpoint, interactionRootSessionId);
+      await queryClient.cancelQueries({ queryKey: key });
+      const nextStatus: PendingInteraction['status'] =
+        response.action === 'deny' ? 'denied' : 'answered';
+      queryClient.setQueryData(key, (current: unknown) => {
+        if (Array.isArray(current)) {
+          return current.map((item: PendingInteraction) =>
+            item.id === interaction.id ? { ...item, status: nextStatus } : item,
+          );
+        }
+        if (
+          current &&
+          typeof current === 'object' &&
+          Array.isArray((current as { interactions?: unknown }).interactions)
+        ) {
+          const snapshot = current as { interactions: PendingInteraction[] };
+          return {
+            ...snapshot,
+            interactions: snapshot.interactions.map((item) =>
+              item.id === interaction.id ? { ...item, status: nextStatus } : item,
+            ),
+          };
+        }
+        return current;
+      });
+    },
     onSuccess: async (_result, { interaction, response }) => {
       const folderWorkspace = interaction.payload?.access?.workspace_id;
       if (!folderWorkspace || response.action !== 'allow_workspace') return;

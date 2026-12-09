@@ -13,6 +13,7 @@ import {
   getToolFailureDetail,
   getToolStatus,
   getToolInterruptionDetail,
+  hasCapturedToolOutput,
 } from './tool-presentation';
 import { PresentationLink } from './presentation-link';
 import { toolDecline } from './tool-declined';
@@ -99,9 +100,13 @@ export function ToolCompactRow({
           ? failure || clioStatusLabel(status)
           : cancelled
             ? t`Stopped`
-            : failureText
-              ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
-              : clioStatusLabel(status);
+            : status === 'unknown'
+              ? hasCapturedToolOutput(tool)
+                ? t`Interrupted by restart; output was captured`
+                : t`Interrupted by restart; no result`
+              : failureText
+                ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
+                : clioStatusLabel(status);
   const tone: StatusTone = waiting
     ? 'running'
     : interrupted || cancelled || denied || declined
@@ -188,7 +193,7 @@ export function ToolCompactRow({
     !(status === 'degraded' && operation.metadata)
       ? cancelled
         ? t({ message: 'stopped', context: 'tool outcome' })
-        : (exitCodeOf(tool) ?? outcomeWord(status))
+        : (exitCodeOf(tool) ?? outcomeWord(status, tool))
       : undefined;
   const outcome =
     waiting || failureWord || denied || declined || control ? (
@@ -379,9 +384,13 @@ function exitCodeOf(tool: ToolInvocation): string | undefined {
   return typeof code === 'number' && code !== 0 ? t`exit ${code}` : undefined;
 }
 
-/** A failed call's status as the lower-case outcome word; an unrecognized one reads as reported. */
-function outcomeWord(status: string): string {
-  if (status === 'unknown') return t`Unknown`;
+/** A failed call's status as plain words; never expose raw protocol state tokens. */
+function outcomeWord(status: string, tool: ToolInvocation): string {
+  if (status === 'unknown') {
+    return hasCapturedToolOutput(tool)
+      ? t({ message: 'interrupted; output captured', context: 'tool outcome' })
+      : t({ message: 'interrupted; no result', context: 'tool outcome' });
+  }
   if (status === 'failed') return t({ message: 'failed', context: 'tool outcome' });
   if (status === 'degraded') return t({ message: 'degraded', context: 'tool outcome' });
   if (status === 'denied') return t({ message: 'denied', context: 'tool outcome' });

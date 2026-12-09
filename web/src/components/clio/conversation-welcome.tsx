@@ -24,7 +24,9 @@ export function ClioConversationWelcome({ children, context }: ClioConversationW
       <div className="flex flex-col items-center gap-2.5 pb-3 text-center text-muted-foreground">
         <BrandIcon className="size-[22px] text-primary" />
         <h3 className="font-heading text-welcome leading-6 font-medium text-foreground">
-          {brand.workspace.greeting}
+          {brand.workspace.greeting === 'What should we investigate?'
+            ? t`What should we investigate?`
+            : brand.workspace.greeting}
         </h3>
       </div>
       {context ? (

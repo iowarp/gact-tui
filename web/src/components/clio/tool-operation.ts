@@ -157,11 +157,9 @@ function assignments(
     const args = asRecord(value);
     if (!args) return [];
     const receipt = asRecord(outputs[index]);
-    const handle =
-      text(receipt?.handle) ||
-      text(receipt?.task_id) ||
-      text(receipt?.session_id) ||
-      `assignment-${index}`;
+    const realHandle =
+      text(receipt?.handle) || text(receipt?.task_id) || text(receipt?.session_id);
+    const handle = realHandle || `assignment-${index}`;
     const sessionId = text(receipt?.session_id);
     const block = tool.presentation?.blocks.find(
       (b) => b.target === 'session' && (!sessionId || b.uri === sessionId),
@@ -171,11 +169,23 @@ function assignments(
       Object.values(context.subagents ?? {}).find((row) => row.child_session_id === sessionId);
     const model = asRecord(receipt?.model);
     const ran = asRecord(model?.ran);
+    const launchStatus =
+      text(receipt?.status) || (receipt?.accepted === true ? 'accepted' : undefined);
     return [
       {
         key: handle,
         subject: operationSubject(handle, context, block, text(args.name) || child?.title),
-        assignment: text(args.task) || text(receipt?.assignment),
+        assignment:
+          text(args.task) ||
+          text(args.prompt) ||
+          text(args.instruction) ||
+          text(args.message) ||
+          text(args.goal) ||
+          text(args.objective) ||
+          text(args.description) ||
+          text(receipt?.assignment),
+        handle: realHandle,
+        status: launchStatus,
         agent: text(args.agent) || child?.agent_id,
         model: text(ran?.model_id) || child?.model_choice?.ran.model_id || text(args.model),
         error: text(receipt?.error),
@@ -607,8 +617,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.kind === 'declared' &&
     definition.family !== 'memory' &&
     output !== undefined &&
-    !endedWithoutOutput(tool, output) &&
-    !(result?.accepted === true && result.status === 'running')
+    !endedWithoutOutput(tool, output)
   ) {
     operation.kind = 'value';
     operation.value = output;

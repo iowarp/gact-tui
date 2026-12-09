@@ -303,8 +303,6 @@ export function WorkspaceNavigation({
             </>
           ) : workspacesState?.loading ? (
             <RailState kind="loading" title={t`Loading workspaces…`} />
-          ) : listedWorkspaceCount === 0 ? (
-            <RailState kind="empty" title={t`No workspaces yet`} />
           ) : null}
           {listedWorkspaceCount > VISIBLE_WORKSPACE_LIMIT ? (
             <ShowMoreRow

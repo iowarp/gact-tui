@@ -67,7 +67,9 @@ export function NewConversationDraft({
     >
       <BrandIcon className="size-[22px] text-primary" />
       <h1 className="mt-2.5 text-center font-heading text-welcome leading-6 font-medium text-balance">
-        {brand.workspace.greeting}
+        {brand.workspace.greeting === 'What should we investigate?'
+          ? t`What should we investigate?`
+          : brand.workspace.greeting}
       </h1>
       <div className="mt-3 flex max-w-full min-w-0 items-center gap-1.5 text-menu whitespace-nowrap text-muted-foreground">
         {setup}

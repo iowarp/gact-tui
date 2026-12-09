@@ -120,15 +120,12 @@ export function LooseConversations({
         {t`Conversations`}
       </ListGroupLabel>
       <SidebarGroupContent className="grid min-w-0 gap-px">
-        {draft && !draftOpensToday ? (
-          <>
-            <ConversationDayLabel>{t`Today`}</ConversationDayLabel>
-            <DraftConversationRow topLevel />
-          </>
-        ) : null}
+        {draft && !draftOpensToday ? <DraftConversationRow topLevel /> : null}
         {groups.map((group, index) => (
           <Fragment key={group.label}>
-            <ConversationDayLabel>{DAY_LABEL_TEXT[group.label]}</ConversationDayLabel>
+            {group.label !== 'Today' ? (
+              <ConversationDayLabel>{DAY_LABEL_TEXT[group.label]}</ConversationDayLabel>
+            ) : null}
             {index === 0 && draftOpensToday ? <DraftConversationRow topLevel /> : null}
             {group.rows.map(({ session, depth }) => renderSession(session, true, depth))}
           </Fragment>

@@ -74,6 +74,38 @@ export function readsAsDescription(text: string): boolean {
   return /[,;:.!?]/u.test(value) || value.split(/\s+/u).length > 4;
 }
 
+/**
+ * Localized titles for CLIO's own built-in tools. Third-party MCP tools are not
+ * listed here so their server-declared titles reach the person untouched.
+ */
+export function localizedBuiltinToolTitle(
+  toolName: string,
+  declaredTitle?: string,
+): string | undefined {
+  const name = toolName.toLowerCase();
+  if (name === 'run_python' || name === 'run_code') return t`Run Python`;
+  if (name === 'shell_bash') {
+    const declared = declaredTitle?.trim();
+    if (declared === 'Run PowerShell') return t`Run PowerShell`;
+    if (declared === 'Run Bash') return t`Run Bash`;
+    if (declared === 'Run Command Prompt') return t`Run Command Prompt`;
+    if (declared === 'Run Shell' || declared === 'Run shell') return t`Run Shell`;
+    return undefined;
+  }
+  const builtins: Record<string, string> = {
+    fs_read_file: t`Read file`,
+    fs_write_file: t`Write file`,
+    fs_edit_file: t`Edit file`,
+    fs_list_directory: t`List directory`,
+    fs_search_text: t`Search files`,
+    fs_glob: t`Find files`,
+    fs_git_commit: t`Commit changes`,
+    web_search: t`Search web`,
+    web_fetch: t`Fetch page`,
+  };
+  return builtins[name];
+}
+
 /** Keep protocol identifiers in details and use each tool's declared title with a humanized fallback. */
 export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'ask_user')
@@ -84,6 +116,8 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
+  const builtinTitle = localizedBuiltinToolTitle(tool.name, tool.title);
+  if (builtinTitle) return builtinTitle;
 
   const title = tool.title?.trim();
   const presented = tool.presentation?.action?.trim();
@@ -383,12 +417,41 @@ function withNonzeroExitCode(detail: string, exitCode: number | undefined): stri
   return t`${detail} (exit code ${ph({ code: exitCode })})`;
 }
 
+/** True when a tool call has captured output or rendered result content, even if interrupted. */
+export function hasCapturedToolOutput(tool: ToolInvocation): boolean {
+  const output = tool.output;
+  if (typeof output === 'string' && output.trim().length > 0) return true;
+  if (Array.isArray(output) && output.length > 0) return true;
+  if (output !== null && typeof output === 'object' && Object.keys(output as object).length > 0)
+    return true;
+  const blocks = tool.presentation?.blocks ?? [];
+  return blocks.some(
+    (block) =>
+      block.severity !== 'error' &&
+      block.id !== 'request' &&
+      block.id !== 'permission-decision' &&
+      Boolean(
+        block.text?.trim() ||
+          block.content_ref ||
+          block.type === 'terminal' ||
+          block.type === 'diff' ||
+          block.type === 'workspace_file' ||
+          block.type === 'media' ||
+          block.type === 'code' ||
+          block.type === 'markdown',
+      ),
+  );
+}
+
 function failureDetail(tool: ToolInvocation): string | undefined {
   if (getToolStatus(tool) === 'unknown') {
-    return (
-      tool.error?.trim() ||
-      t`No completion was recorded. Inspect the captured output before running this action again.`
-    );
+    const rawError = tool.error?.trim();
+    if (rawError && !/^Execution outcome unavailable\b/iu.test(rawError)) {
+      return rawError;
+    }
+    return hasCapturedToolOutput(tool)
+      ? t`Interrupted by restart; output was captured.`
+      : t`Interrupted by restart; no result.`;
   }
   if (!['failed', 'denied', 'cancelled', 'degraded'].includes(getToolStatus(tool)))
     return undefined;

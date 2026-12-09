@@ -64,7 +64,11 @@ import { useLiveStore } from '@/store/live-store';
 import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
-import { ToolCallArguments, ToolEmptyResult } from './tool-call-details';
+import {
+  ToolCallArguments,
+  ToolEmptyResult,
+  toolCallShowsCommand,
+} from './tool-call-details';
 import { operationInput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
@@ -433,10 +437,13 @@ export function ClioToolInvocation({
               }
             />
           </ToolDetailsContent>
-        ) : expanded && !(delegateOnly && delegateChild) ? (
+        ) : expanded ? (
           (() => {
+            const hasAssignmentText =
+              operation.kind === 'assignments' &&
+              Boolean(operation.tasks?.some((task) => Boolean(task.assignment)));
             const showArguments =
-              operation.kind !== 'assignments' &&
+              !hasAssignmentText &&
               operation.kind !== 'message' &&
               Object.entries(operationInput(presentedTool)).some(
                 ([key, value]) => !key.startsWith('_') && value !== undefined,
@@ -448,11 +455,29 @@ export function ClioToolInvocation({
                 onClick={() => setOpen(true)}
               />
             );
+            const hasTerminalBlock = Boolean(
+              presentedTool.presentation?.blocks.some((block) => block.type === 'terminal'),
+            );
+            const hideResultCommand = showArguments && toolCallShowsCommand(presentedTool);
+            const hasDeclaredContent = contentBlocks.some(
+              (block) =>
+                block.content_ref ||
+                block.text ||
+                block.detail ||
+                ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
+                  block.type,
+                ),
+            );
+            const needsOutputHeader =
+              showArguments &&
+              !hasTerminalBlock &&
+              !(flowResult && flow?.handle && (sessionId || tool.session_id)) &&
+              (operation.kind !== 'declared' || hasDeclaredContent);
             return (
               <ToolDetailsContent
                 inline
                 title={t`${actionLabel}: Result`}
-                bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
+                bounded={!hasTerminalBlock}
                 headerAction={showArguments ? undefined : infoButton}
               >
                 {showArguments ? (
@@ -474,25 +499,28 @@ export function ClioToolInvocation({
                     />
                   </Suspense>
                 ) : operation.kind !== 'declared' ? (
-                  <ToolOperationResult operation={operation} tool={presentedTool} />
+                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
+                    {needsOutputHeader ? (
+                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
+                    ) : null}
+                    <ToolOperationResult operation={operation} tool={presentedTool} />
+                  </div>
                 ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
                   <p className="text-muted-foreground">
                     {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
                   </p>
-                ) : contentBlocks.some(
-                    (block) =>
-                      block.content_ref ||
-                      block.text ||
-                      block.detail ||
-                      ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
-                        block.type,
-                      ),
-                  ) ? (
-                  <ToolResultPresentation
-                    tool={withoutRowQuery(presentedTool, operation.query)}
-                    subjectId={subject?.id}
-                    summaryInHeader
-                  />
+                ) : hasDeclaredContent ? (
+                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
+                    {needsOutputHeader ? (
+                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
+                    ) : null}
+                    <ToolResultPresentation
+                      tool={withoutRowQuery(presentedTool, operation.query)}
+                      subjectId={subject?.id}
+                      summaryInHeader
+                      hideCommand={hideResultCommand}
+                    />
+                  </div>
                 ) : !failure ? (
                   <ToolEmptyResult active={active} />
                 ) : null}

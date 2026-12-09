@@ -54,11 +54,13 @@ export function ToolTerminalResult({
   saved,
   lines,
   running,
+  hideCommand = false,
 }: {
   block: ToolPresentationBlock;
   saved: readonly ToolPresentationBlock[];
   lines: number;
   running: boolean;
+  hideCommand?: boolean;
 }) {
   const excerpts = running ? [] : saved.filter((item) => item.text || item.content_ref);
   const folder = terminalWorkingFolder(block);
@@ -84,7 +86,7 @@ export function ToolTerminalResult({
       // The spec's command block sits on the conversation's own surface in either theme.
       className="[--terminal-accent:var(--accent-foreground)] [--terminal-border:var(--border)] [--terminal-foreground:var(--foreground)] [--terminal-muted:var(--muted-foreground)] [--terminal:var(--background)]"
     >
-      {block.command ? (
+      {block.command && !hideCommand ? (
         <section aria-label={t`Input command`} data-slot="run-command">
           <TerminalHeader className="min-h-8 border-b-0 px-3 pb-1 pt-1.5 text-xs text-terminal-muted">
             <span>{t`Command`}</span>
@@ -103,7 +105,7 @@ export function ToolTerminalResult({
       ) : null}
       <section
         aria-label={t`Command output`}
-        className={block.command ? 'border-t border-terminal-border' : ''}
+        className={block.command && !hideCommand ? 'border-t border-terminal-border' : ''}
         data-slot="run-output"
       >
         <TerminalHeader className="min-h-8 border-b-0 px-3 pb-1 pt-1.5 text-xs text-terminal-muted">

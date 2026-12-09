@@ -131,8 +131,25 @@ function TaskContent({
           </p>
           {task.assignment ? (
             <div>
-              <p className="mb-1 text-sm font-medium">{t`Assignment`}</p>
+              <p className="mb-1 text-xs font-medium text-muted-foreground">{t`Assignment`}</p>
               <Answer value={task.assignment} />
+            </div>
+          ) : null}
+          {task.status || task.handle ? (
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">{t`Launch result`}</p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                {task.status ? (
+                  <span>
+                    {task.status === 'accepted'
+                      ? t`Accepted`
+                      : clioStatusLabel(task.status as ClioStatusValue)}
+                  </span>
+                ) : null}
+                {task.handle ? (
+                  <code className="font-mono text-foreground">{task.handle}</code>
+                ) : null}
+              </div>
             </div>
           ) : null}
         </>
