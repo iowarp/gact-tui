@@ -525,7 +525,7 @@ function scriptStandIn(
   return {
     id: parentId,
     session_id: first.session_id,
-    name: 'run_code',
+    name: 'run_python',
     // A script's outcome is its own; its calls ending is all that is known here.
     state: running ? 'running' : 'succeeded',
     started_at: children[0]?.started_at ?? first.started_at,

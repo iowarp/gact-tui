@@ -85,9 +85,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     errorMessage: emptyResponseErrorMessage,
     cancelledByPerson: emptyResponseWasClientCancelled,
     interruptedByService,
+    resumedAndFinished,
     failureReason,
     retryable: canRetry,
-  } = replyEnding(message, resumedBy);
+  } = replyEnding(message, resumedBy, { active });
   const signInProvider = turnSignInProvider(message.error_info);
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
@@ -152,7 +153,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
       turn.iterations.some((iteration) => iteration.id === liveActivityId));
   // A turn that ended without finishing marks its last run so, never as done.
   const turnEnd: TurnEnd | undefined =
-    message.role !== 'assistant' || turnLive
+    message.role !== 'assistant' || turnLive || resumedAndFinished
       ? undefined
       : emptyResponseWasClientCancelled
         ? 'stopped'
@@ -301,23 +302,27 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <ReplyErrorLine
                       icon={emptyResponseWasClientCancelled ? CircleSlashIcon : undefined}
-                      kind={emptyResponseWasClientCancelled ? 'marker' : 'error'}
+                      kind={
+                        emptyResponseWasClientCancelled || resumedAndFinished ? 'marker' : 'error'
+                      }
                       reason={
-                        emptyResponseWasClientCancelled
+                        emptyResponseWasClientCancelled || resumedAndFinished
                           ? undefined
                           : (failureReason ?? t`No response content was recorded for this turn.`)
                       }
                       technical={emptyResponseWasClientCancelled ? undefined : message.error_info}
                       onRetry={retryReply}
-                      reportSessionId={message.session_id}
+                      reportSessionId={resumedAndFinished ? undefined : message.session_id}
                       action={continuedAt}
                       retrying={entities.retryingMessageId === message.id}
                       title={
                         emptyResponseWasClientCancelled
                           ? t`Reply cancelled`
-                          : interruptedByService
-                            ? t`This reply was interrupted`
-                            : t`This reply didn’t load`
+                          : resumedAndFinished
+                            ? t`The agent service restarted during this reply; it resumed and finished`
+                            : interruptedByService
+                              ? t`This reply was interrupted`
+                              : t`This reply didn’t load`
                       }
                     >
                       {replyRecovery ? (
@@ -483,16 +488,19 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 !emptyResponseWasClientCancelled &&
                 !message.blocks.some((block) => block.type === 'error') ? (
                   <ReplyErrorLine
-                    reason={failureReason}
+                    kind={resumedAndFinished ? 'marker' : 'error'}
+                    reason={resumedAndFinished ? undefined : failureReason}
                     technical={message.error_info}
                     onRetry={retryReply}
-                    reportSessionId={message.session_id}
+                    reportSessionId={resumedAndFinished ? undefined : message.session_id}
                     action={continuedAt}
                     retrying={entities.retryingMessageId === message.id}
                     title={
-                      interruptedByService
-                        ? t`This reply was interrupted`
-                        : t`This reply didn’t finish`
+                      resumedAndFinished
+                        ? t`The agent service restarted during this reply; it resumed and finished`
+                        : interruptedByService
+                          ? t`This reply was interrupted`
+                          : t`This reply didn’t finish`
                     }
                   />
                 ) : null}

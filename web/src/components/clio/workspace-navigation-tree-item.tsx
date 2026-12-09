@@ -138,6 +138,7 @@ export function WorkspaceTreeItem({
             onExpandedChange={onExpandedChange}
             workspaceExpanded={expanded}
             workspaceId={workspace.id}
+            workspacePath={workspace.path}
           />
         }
       />
@@ -178,6 +179,7 @@ export function WorkspaceTreeItem({
 interface WorkspaceDisclosureButtonProps {
   label: WorkspaceDisplayLabel;
   workspaceId: string;
+  workspacePath?: string;
   workspaceExpanded: boolean;
   onExpandedChange: (open: boolean) => void;
 }
@@ -185,12 +187,14 @@ interface WorkspaceDisclosureButtonProps {
 function WorkspaceDisclosureButton({
   label,
   workspaceId,
+  workspacePath,
   workspaceExpanded,
   onExpandedChange,
 }: WorkspaceDisclosureButtonProps) {
   const labelText = workspaceLabelText(label);
+  const detail = workspacePath?.trim() || undefined;
   return (
-    <NamedTooltip align="start" label={labelText} side="right">
+    <NamedTooltip align="start" detail={detail} label={labelText} side="right">
       <button
         aria-expanded={workspaceExpanded}
         aria-label={

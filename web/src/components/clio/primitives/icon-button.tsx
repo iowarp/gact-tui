@@ -18,6 +18,8 @@ import { t } from '@lingui/core/macro';
 interface NamedTooltipProps {
   /** The control's name, shown on hover and focus. */
   label: string;
+  /** Optional secondary line (for example a workspace's full path). */
+  detail?: string;
   /** Catalog id of the key that does the same thing. */
   shortcut?: string;
   /** One key of a range shortcut (`strip-position` at 3). */
@@ -39,6 +41,7 @@ interface NamedTooltipProps {
  */
 export function NamedTooltip({
   label,
+  detail,
   shortcut,
   shortcutPosition,
   keys,
@@ -81,7 +84,12 @@ export function NamedTooltip({
         sideOffset={4}
         data-name-tooltip=""
       >
-        <span>{label}</span>
+        <span className={detail ? 'flex flex-col gap-0.5' : undefined}>
+          <span>{label}</span>
+          {detail ? (
+            <span className="max-w-72 break-all font-mono text-[11px] opacity-80">{detail}</span>
+          ) : null}
+        </span>
         {alternatives.length > 0 ? (
           <span className="inline-flex shrink-0 items-center gap-1 justify-self-end">
             {alternatives.map((text, index) => (

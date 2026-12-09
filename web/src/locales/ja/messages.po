@@ -10710,7 +10710,6 @@ msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "クラウドおよびサブスクリプションのプロバイダーは、モデル選択から設定します。"
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
@@ -14254,6 +14253,7 @@ msgstr "詳細"
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
 msgstr "詳細"
@@ -18936,12 +18936,12 @@ msgid "In a pack"
 msgstr "パックに含まれる"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, each call asks you, one at a time."
-msgstr "run_codeスクリプト内では、呼び出しごとに1件ずつ確認します。"
+msgid "In a Python script, each call asks you, one at a time."
+msgstr "Python スクリプト内では、各呼び出しごとに確認します。"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, the script's approval covers its calls."
-msgstr "run_codeスクリプト内では、スクリプトの承認がその呼び出しに適用されます。"
+msgid "In a Python script, the script's approval covers its calls."
+msgstr "Python スクリプト内では、スクリプトの承認がその呼び出しにも適用されます。"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -26126,8 +26126,8 @@ msgid "Only part of the plan reached this review. Execution needs the complete p
 msgstr "このレビューに届いたのはプランの一部だけです。実行にはプラン全体が必要です。"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Only run_code scripts. Its schema stays out of the prompt."
-msgstr "run_codeスクリプトのみ。スキーマはプロンプトに含まれません。"
+msgid "Only Python scripts. Its schema stays out of the prompt."
+msgstr "Python スクリプトのみ。スキーマはプロンプトに含めません。"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
@@ -29047,6 +29047,7 @@ msgstr "公開しています…"
 msgid "Put the parts back together"
 msgstr "部品を元の位置に戻す"
 
+#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -32412,7 +32413,6 @@ msgid "Run categories"
 msgstr "実行のカテゴリ"
 
 #: src/components/clio/permission-operation-labels.ts
-#: src/components/clio/tool-operation-contract.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "コマンドを実行"
@@ -32433,8 +32433,11 @@ msgstr "実行回数の上限: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "実行回数の上限: 無制限"
 
-#: src/components/clio/permission-response.tsx
 #: src/components/clio/tool-operation-contract.ts
+msgid "Run Python"
+msgstr "Python を実行"
+
+#: src/components/clio/permission-response.tsx
 #: src/lib/onboarding/tour-practice-data.ts
 msgid "Run script"
 msgstr "スクリプトを実行"
@@ -32442,6 +32445,10 @@ msgstr "スクリプトを実行"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run script on page"
 msgstr "ページ上でスクリプトを実行"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run shell"
+msgstr "シェルを実行"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
@@ -35500,8 +35507,8 @@ msgstr "次のステップで、この呼び出しの結果としてモデルに
 
 #: src/components/clio/image-reach.ts
 #: src/components/clio/script-run-body.tsx
-msgid "Shown to the model on its next step, with the run_code script’s result."
-msgstr "次のステップで、run_codeスクリプトの結果と一緒にモデルに表示されました。"
+msgid "Shown to the model on its next step, with the Python script’s result."
+msgstr "Python スクリプトの結果とともに、次のステップでモデルに表示されます。"
 
 #: src/components/clio/latex-model.ts
 msgid "Side by side"
@@ -35999,6 +36006,10 @@ msgstr "一部のツールが既定値と異なります。値を選択すると
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "一部の更新が欠けている可能性があります"
+
+#: src/lib/friendly-error.ts
+msgid "Something went wrong while contacting the service."
+msgstr "サービスへの接続中に問題が発生しました。"
 
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
@@ -37734,6 +37745,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Technical details"
 msgstr "技術的な詳細"
@@ -38093,16 +38105,16 @@ msgid "The agent places it"
 msgstr "エージェントが配置"
 
 #: src/components/clio/reply-ending.ts
-msgid "The agent service restarted before this reply finished. It continued below."
-msgstr "この返信が終わる前にエージェントサービスが再起動しました。下で続きを実行しました。"
-
-#: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. It is continuing on its own."
 msgstr "この返信が終わる前にエージェントサービスが再起動しました。自動的に続きを実行しています。"
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. Your request was kept, so you can retry it."
 msgstr "この返信が終わる前にエージェントサービスが再起動しました。リクエストは保持されているため、再試行できます。"
+
+#: src/components/clio/conversation-message-row.tsx
+msgid "The agent service restarted during this reply; it resumed and finished"
+msgstr "この返答の途中でエージェントサービスが再起動しましたが、再開して完了しました"
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service stopped before this reply finished. Your request was kept."
@@ -39593,6 +39605,11 @@ msgstr "この割り当ての途中でサービスが再起動しました。エ
 msgid "The service returned a partial artifact registry."
 msgstr "サービスが部分的な成果物レジストリを返しました。"
 
+#: src/hooks/use-variant-run-hydration.ts
+#: src/lib/friendly-error.ts
+msgid "The service returned data this version could not read."
+msgstr "サービスからこのバージョンで読み取れないデータが返されました。"
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "The service returned no catalog result for this provider."
 msgstr "サービスはこのプロバイダーのカタログ結果を返しませんでした。"
@@ -40355,6 +40372,7 @@ msgstr "このコンピューター"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
+#: src/lib/workspace-labels.ts
 msgid "This computer"
 msgstr "このコンピューター"
 

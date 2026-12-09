@@ -36,7 +36,7 @@ export const TOOL_KIND_ICONS: ReadonlyArray<readonly [RegExp, LucideIcon]> = [
     /^(spawn_agent|spawn_agents|subagent|send_agent_message|pause_agent|resume_agent|restart_agent)/u,
     BotIcon,
   ],
-  [/^run_code$/u, FileCodeIcon],
+  [/^(?:run_python|run_code)$/u, FileCodeIcon],
   [/^(shell_|run_command)/u, SquareTerminalIcon],
   [/^(run_flow|run_workflow)/u, WorkflowIcon],
   [/^(fs_edit|edit_)/u, EditIcon],

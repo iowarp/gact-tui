@@ -10709,7 +10709,6 @@ msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "Cloud and subscription providers are set up from the model picker."
 
 #: src/components/clio/a2ui-presentation.ts
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-folders-model.ts
 #: src/widget-gallery-demos.ts
@@ -14253,6 +14252,7 @@ msgstr "Detail"
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
 msgstr "Details"
@@ -18935,12 +18935,12 @@ msgid "In a pack"
 msgstr "In a pack"
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, each call asks you, one at a time."
-msgstr "In a run_code script, each call asks you, one at a time."
+msgid "In a Python script, each call asks you, one at a time."
+msgstr "In a Python script, each call asks you, one at a time."
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "In a run_code script, the script's approval covers its calls."
-msgstr "In a run_code script, the script's approval covers its calls."
+msgid "In a Python script, the script's approval covers its calls."
+msgstr "In a Python script, the script's approval covers its calls."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workspace-actions-menu.tsx
@@ -26125,8 +26125,8 @@ msgid "Only part of the plan reached this review. Execution needs the complete p
 msgstr "Only part of the plan reached this review. Execution needs the complete plan."
 
 #: src/components/clio/plugin-tool-settings-text.ts
-msgid "Only run_code scripts. Its schema stays out of the prompt."
-msgstr "Only run_code scripts. Its schema stays out of the prompt."
+msgid "Only Python scripts. Its schema stays out of the prompt."
+msgstr "Only Python scripts. Its schema stays out of the prompt."
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Only the final answer is kept."
@@ -29046,6 +29046,7 @@ msgstr "Publishing…"
 msgid "Put the parts back together"
 msgstr "Put the parts back together"
 
+#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -32411,7 +32412,6 @@ msgid "Run categories"
 msgstr "Run categories"
 
 #: src/components/clio/permission-operation-labels.ts
-#: src/components/clio/tool-operation-contract.ts
 #: src/routes/runs-rows.ts
 msgid "Run command"
 msgstr "Run command"
@@ -32432,8 +32432,11 @@ msgstr "Run limit: {max_fires}"
 msgid "Run limit: Unlimited"
 msgstr "Run limit: Unlimited"
 
-#: src/components/clio/permission-response.tsx
 #: src/components/clio/tool-operation-contract.ts
+msgid "Run Python"
+msgstr "Run Python"
+
+#: src/components/clio/permission-response.tsx
 #: src/lib/onboarding/tour-practice-data.ts
 msgid "Run script"
 msgstr "Run script"
@@ -32441,6 +32444,10 @@ msgstr "Run script"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run script on page"
 msgstr "Run script on page"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run shell"
+msgstr "Run shell"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
@@ -35499,8 +35506,8 @@ msgstr "Shown to the model on its next step, as this call’s result."
 
 #: src/components/clio/image-reach.ts
 #: src/components/clio/script-run-body.tsx
-msgid "Shown to the model on its next step, with the run_code script’s result."
-msgstr "Shown to the model on its next step, with the run_code script’s result."
+msgid "Shown to the model on its next step, with the Python script’s result."
+msgstr "Shown to the model on its next step, with the Python script’s result."
 
 #: src/components/clio/latex-model.ts
 msgid "Side by side"
@@ -35998,6 +36005,10 @@ msgstr "Some tools differ from their default. Choose a value to set them all."
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Some updates may be missing"
 msgstr "Some updates may be missing"
+
+#: src/lib/friendly-error.ts
+msgid "Something went wrong while contacting the service."
+msgstr "Something went wrong while contacting the service."
 
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
@@ -37733,6 +37744,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/hooks/use-variant-run-hydration.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Technical details"
 msgstr "Technical details"
@@ -38092,16 +38104,16 @@ msgid "The agent places it"
 msgstr "The agent places it"
 
 #: src/components/clio/reply-ending.ts
-msgid "The agent service restarted before this reply finished. It continued below."
-msgstr "The agent service restarted before this reply finished. It continued below."
-
-#: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. It is continuing on its own."
 msgstr "The agent service restarted before this reply finished. It is continuing on its own."
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. Your request was kept, so you can retry it."
 msgstr "The agent service restarted before this reply finished. Your request was kept, so you can retry it."
+
+#: src/components/clio/conversation-message-row.tsx
+msgid "The agent service restarted during this reply; it resumed and finished"
+msgstr "The agent service restarted during this reply; it resumed and finished"
 
 #: src/components/clio/reply-ending.ts
 msgid "The agent service stopped before this reply finished. Your request was kept."
@@ -39592,6 +39604,11 @@ msgstr "The service restarted during this assignment. The agent continues from i
 msgid "The service returned a partial artifact registry."
 msgstr "The service returned a partial artifact registry."
 
+#: src/hooks/use-variant-run-hydration.ts
+#: src/lib/friendly-error.ts
+msgid "The service returned data this version could not read."
+msgstr "The service returned data this version could not read."
+
 #: src/components/clio/provider-model-refresh.ts
 msgid "The service returned no catalog result for this provider."
 msgstr "The service returned no catalog result for this provider."
@@ -40354,6 +40371,7 @@ msgstr "this computer"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
+#: src/lib/workspace-labels.ts
 msgid "This computer"
 msgstr "This computer"
 

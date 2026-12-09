@@ -468,11 +468,11 @@ function ToolDetail({
     },
     { label: t`Tool`, value: tool.name, mono: true },
   ];
-  const subjectId = tool.name === 'run_code' ? getToolSubject(tool)?.id : undefined;
-  const scriptBlocks =
-    tool.name === 'run_code'
-      ? (tool.presentation?.blocks ?? []).filter((block) => block.id !== subjectId)
-      : [];
+  const isPythonScript = tool.name === 'run_python' || tool.name === 'run_code';
+  const subjectId = isPythonScript ? getToolSubject(tool)?.id : undefined;
+  const scriptBlocks = isPythonScript
+    ? (tool.presentation?.blocks ?? []).filter((block) => block.id !== subjectId)
+    : [];
   const script = scriptBlocks.length > 0 && isScriptBody(scriptBlocks);
   const raw = (
     <>

@@ -1,4 +1,5 @@
 import { toolResultRecord, asRecord } from './tool-result-shared';
+import { isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
   PendingInteraction,
@@ -124,7 +125,7 @@ export function ClioToolInvocation({
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
   );
   const duration = useToolDuration(tool);
-  const scriptRecap = useScriptCallsRecap(tool?.name === 'run_code' ? tool.id : undefined);
+  const scriptRecap = useScriptCallsRecap(isRunPythonTool(tool?.name) ? tool?.id : undefined);
   const offlineArchive = useOfflineArchive();
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
@@ -298,7 +299,7 @@ export function ClioToolInvocation({
     : undefined;
   // A script shows its source and what came back; its calls follow as rows one step in.
   const scriptBody =
-    tool.name === 'run_code' &&
+    isRunPythonTool(tool.name) &&
     operation.kind === 'declared' &&
     !flow?.handle &&
     !waitingFor &&
@@ -307,7 +308,7 @@ export function ClioToolInvocation({
   // an offline archive has no live agent to move it in.
   const movableScript =
     !offlineArchive &&
-    tool.name === 'run_code' &&
+    isRunPythonTool(tool.name) &&
     status === 'running' &&
     !waitingFor &&
     surface !== 'evidence' &&
@@ -334,7 +335,7 @@ export function ClioToolInvocation({
           duration={duration}
           surface={surface}
           recapTitle={recapTitle}
-          recapLeads={Boolean(scriptRecap || reach || tool.name === 'run_code')}
+          recapLeads={Boolean(scriptRecap || reach || isRunPythonTool(tool.name))}
           waiting={
             waitingFor || tool.state === 'pending' ? (
               <WaitingForYou interaction={waitingFor} />

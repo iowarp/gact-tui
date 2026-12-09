@@ -97,7 +97,8 @@ function permissionScript(
 ): { code: string; call_id?: string } | undefined {
   if (interaction.payload?.script) return interaction.payload.script;
   const input = interaction.payload?.tool_call?.input;
-  if (toolName !== 'run_code' || !input || typeof input !== 'object') return undefined;
+  if ((toolName !== 'run_python' && toolName !== 'run_code') || !input || typeof input !== 'object')
+    return undefined;
   const code = (input as Record<string, unknown>).code;
   return typeof code === 'string' && code.trim() ? { code } : undefined;
 }
@@ -221,7 +222,8 @@ export function PermissionResponse({
   const parts = argumentParts(args, script?.code);
   const argsLanguage = (args as { language?: unknown } | undefined)?.language;
   const codeLanguage =
-    argsLanguage === 'python' || (toolName === 'run_code' && argsLanguage === undefined)
+    argsLanguage === 'python' ||
+    ((toolName === 'run_python' || toolName === 'run_code') && argsLanguage === undefined)
       ? 'python'
       : undefined;
   const detailFacts: KeyValueItem[] = [
