@@ -64,27 +64,62 @@ function useToolInputs(tool: ToolSetting) {
   const { settings } = useConnectionSettings();
   const own =
     tool.input_schema && Object.keys(tool.input_schema).length > 0 ? tool.input_schema : undefined;
+  const needCatalog = !own || !tool.description;
   const live = useQuery({
-    enabled: !own,
+    enabled: needCatalog,
     queryKey: queryKeys.key('tools', settings.endpoint),
     queryFn: ({ signal }) => repository.tools(signal),
     staleTime: SCHEMA_FRESH_MS,
   });
   const inLive = catalogMatch(tool, live.data);
   const catalog = useQuery({
-    enabled: !own && !live.isPending && !inLive,
+    enabled: needCatalog && !live.isPending && !inLive,
     queryKey: queryKeys.key('tools', settings.endpoint, 'catalog'),
     queryFn: ({ signal }) => repository.catalogTools(signal),
     staleTime: SCHEMA_FRESH_MS,
   });
-  if (own) return { schema: own, pending: false, error: undefined, retry: () => undefined };
   const row = inLive ?? catalogMatch(tool, catalog.data);
+  const description = tool.description || row?.description;
+  if (own) return { schema: own, description, pending: false, error: undefined, retry: () => undefined };
   return {
     schema: row?.input_schema,
+    description,
     pending: !row && (live.isPending || catalog.isPending),
     error: !row && catalog.error ? catalog.error : undefined,
     retry: () => void catalog.refetch(),
   };
+}
+
+/** Renders inline code spans (`code` or ``code``) cleanly inside a tool description. */
+function ToolDescriptionText({ text }: { text: string }) {
+  const parts = text.split(/(``[^`]+``|`[^`]+`)/gu);
+  return (
+    <p className="pb-2 text-ui leading-relaxed whitespace-pre-line text-muted-foreground">
+      {parts.map((part, index) => {
+        if (part.startsWith('``') && part.endsWith('``') && part.length > 4) {
+          return (
+            <code
+              className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem] text-foreground"
+              key={index}
+            >
+              {part.slice(2, -2)}
+            </code>
+          );
+        }
+        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+          return (
+            <code
+              className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem] text-foreground"
+              key={index}
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+        return part;
+      })}
+    </p>
+  );
 }
 
 /**
@@ -121,11 +156,7 @@ export function ToolDetailBody({
   const customized = Boolean(tool.permission || tool.configured_callers);
   return (
     <div className="grid min-w-0" data-slot="tool-detail">
-      {tool.description ? (
-        <p className="pb-2 text-ui leading-relaxed whitespace-pre-line text-muted-foreground">
-          {tool.description}
-        </p>
-      ) : null}
+      {inputs.description ? <ToolDescriptionText text={inputs.description} /> : null}
       <SettingsGroupLabel
         actions={
           customized ? (

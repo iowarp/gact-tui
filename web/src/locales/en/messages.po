@@ -10990,6 +10990,7 @@ msgid "Comment threads"
 msgstr "Comment threads"
 
 #: src/components/clio/comments/frame-comments.tsx
+#: src/components/clio/file-viewer-take.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Comments"
 msgstr "Comments"
@@ -13257,7 +13258,9 @@ msgstr "Couldn’t set default agent."
 msgid "Couldn’t sign out. Try again."
 msgstr "Couldn’t sign out. Try again."
 
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "Couldn’t start"
 
@@ -18422,6 +18425,10 @@ msgstr "Hide queued messages"
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
 msgstr "Hide synthesis"
+
+#: src/components/clio/settings-mcp-tool-settings.tsx
+msgid "Hide technical details"
+msgstr "Hide technical details"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -32047,6 +32054,7 @@ msgstr "Retrieval"
 #: src/components/clio/settings-fleet.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-health-load-error.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-models.tsx
@@ -32087,6 +32095,7 @@ msgstr "Retry {name}"
 
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Retry {title}"
 msgstr "Retry {title}"
 
@@ -32146,6 +32155,7 @@ msgid "Retrying response"
 msgstr "Retrying response"
 
 #: src/components/clio/default-agents-banner.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
 msgstr "Retrying…"
 
@@ -33130,6 +33140,10 @@ msgstr "Saved {name} to the workspace"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Saved {name}, but it couldn’t connect"
 msgstr "Saved {name}, but it couldn’t connect"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Saved {name}, but it couldn’t start"
+msgstr "Saved {name}, but it couldn’t start"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved <0>{savedCopy}</0> in your Private local marketplace. Your repository and current conversation are unchanged."
@@ -36710,6 +36724,7 @@ msgstr "Starting, {elapsed}"
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
+#: src/lib/mcp-service-presentation.ts
 msgid "Starting…"
 msgstr "Starting…"
 
@@ -37863,6 +37878,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-tools-group-row.tsx
@@ -41598,7 +41614,6 @@ msgid "Tool settings are available once this plugin is installed and trusted."
 msgstr "Tool settings are available once this plugin is installed and trusted."
 
 #: src/components/clio/plugin-tool-settings.tsx
-#: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Tool settings couldn’t be loaded."
 msgstr "Tool settings couldn’t be loaded."
@@ -42226,7 +42241,6 @@ msgstr "unavailable"
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
 #: src/components/clio/workspace-resource-view.tsx
-#: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
