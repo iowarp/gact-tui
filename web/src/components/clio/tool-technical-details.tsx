@@ -16,6 +16,12 @@ import { PresentationNavigation } from './presentation-navigation';
 import { PagedBlock } from './tool-result-primitives';
 import { ToolAttentionField } from './tool-attention-fields';
 import { CopyAction } from './tool-compact-row';
+import {
+  formatApprovalGrant,
+  formatApprovalTarget,
+  formatTimingSpan,
+  type ToolTiming,
+} from './use-tool-duration';
 import { toolResultRecord } from './tool-result-shared';
 import { callerName } from './tool-presentation';
 import type { SandboxBoundary } from './sandbox-boundary';
@@ -348,6 +354,7 @@ export function ToolTechnicalDetailsDialog({
   tool,
   title,
   duration,
+  timing,
   active,
   boundary,
   link,
@@ -360,6 +367,7 @@ export function ToolTechnicalDetailsDialog({
   tool: ToolInvocation;
   title: string;
   duration?: number;
+  timing?: ToolTiming;
   active: boolean;
   boundary?: SandboxBoundary;
   /** A compact row's subject or flow, reachable from the dialog. */
@@ -380,17 +388,42 @@ export function ToolTechnicalDetailsDialog({
   const items: KeyValueItem[] = [
     { label: t`Tool`, value: tool.name, mono: true },
     ...(parent ? [{ label: t`Called by`, value: callerName(parent), title: parent.name }] : []),
-    ...(duration !== undefined
+    ...(timing?.waitMs
       ? [
+          ...(timing.runMs !== undefined
+            ? [
+                {
+                  label: active ? t`Elapsed time` : t`Run time`,
+                  value: started
+                    ? t`${ph({ duration: formatTimingSpan(timing.runMs) })}, started ${started}`
+                    : formatTimingSpan(timing.runMs),
+                },
+              ]
+            : []),
           {
-            label: active ? t`Elapsed time` : t`Execution time`,
-            // The same reading as the row's elapsed column, so 820 ms reads 0.8s in both.
-            value: started
-              ? t`${ph({ duration: formatDuration(duration, 'elapsed') })}, started ${started}`
-              : formatDuration(duration, 'elapsed'),
+            label: t`Waiting for you`,
+            value: formatTimingSpan(timing.waitMs),
           },
+          ...(timing.totalMs !== undefined
+            ? [
+                {
+                  label: t`Total time`,
+                  value: formatTimingSpan(timing.totalMs),
+                },
+              ]
+            : []),
         ]
-      : []),
+      : duration !== undefined
+        ? [
+            {
+              label: active ? t`Elapsed time` : t`Execution time`,
+              // The same reading as the row's elapsed column, so 820 ms reads 0.8s in both.
+              value: started
+                ? t`${ph({ duration: formatDuration(duration, 'elapsed') })}, started ${started}`
+                : formatDuration(duration, 'elapsed'),
+            },
+          ]
+        : []),
     ...(boundary
       ? [
           {
@@ -454,6 +487,28 @@ export function ToolTechnicalDetailsDialog({
       >
         <TooltipProvider delayDuration={200}>
           <TechnicalDetailsFacts items={items} />
+          {timing && timing.waits.length > 0 ? (
+            <DetailsSection title={t`Approval waits`} label={t`Approval waits`}>
+              <ul className="divide-y divide-border/50 text-menu" data-slot="approval-waits-list">
+                {timing.waits.map((wait, index) => (
+                  <li
+                    key={wait.permission_id || `${wait.opened_at}-${index}`}
+                    className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 py-1.5 first:pt-0 last:pb-0"
+                  >
+                    <span className="font-medium text-foreground">
+                      {formatApprovalTarget(wait, title)}
+                    </span>
+                    <span className="text-muted-foreground">
+                      {formatApprovalGrant(wait.grant)}
+                    </span>
+                    <span className="ml-auto font-mono text-caption text-muted-foreground tabular-nums">
+                      {formatTimingSpan(wait.wait_ms)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </DetailsSection>
+          ) : null}
           {link}
           {catalogContent.length ? (
             <DetailsSection title={t`Loaded content`} label={t`Loaded widget catalog`}>

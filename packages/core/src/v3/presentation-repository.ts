@@ -1,5 +1,7 @@
 import { z } from 'zod';
 import { McpAppRepository } from './mcp-app-repository.js';
+import type { ToolInvocation } from './domain.js';
+import { toolInvocationSchema } from './schemas.js';
 import { sessionWorkSchema, type SessionWork } from './work-state.js';
 
 const pageSchema = z.object({
@@ -7,6 +9,11 @@ const pageSchema = z.object({
   cursor: z.number().int().nonnegative(),
   next_cursor: z.number().int().nonnegative().nullable(),
   total_chars: z.number().int().nonnegative(),
+});
+
+const sessionToolsSchema = z.object({
+  tools: z.array(toolInvocationSchema).default([]),
+  missing: z.array(z.string()).default([]),
 });
 
 /** On-demand semantic content transport; independent of model observations. */
@@ -44,6 +51,21 @@ export class PresentationRepository extends McpAppRepository {
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/tools/${encodeURIComponent(callId)}/presentation/${encodeURIComponent(blockId)}?cursor=${cursor}${resultSha256 ? `&result_sha256=${encodeURIComponent(resultSha256)}` : ''}`,
       decode: (value) => pageSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Hydrate full tool invocations whose bodies were omitted from a paged `/messages` response. */
+  public sessionTools(
+    sessionId: string,
+    ids: readonly string[],
+    signal?: AbortSignal,
+  ): Promise<{ tools: ToolInvocation[]; missing: string[] }> {
+    const query = ids.map(encodeURIComponent).join(',');
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/sessions/${encodeURIComponent(sessionId)}/tools?ids=${query}`,
+      decode: (value) => sessionToolsSchema.parse(value),
       signal,
     });
   }

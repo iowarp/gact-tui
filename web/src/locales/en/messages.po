@@ -1861,6 +1861,10 @@ msgstr "{count, plural, one {# queued message} other {# queued messages}}"
 msgid "{count, plural, one {# resource selected} other {# resources selected}}"
 msgstr "{count, plural, one {# resource selected} other {# resources selected}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# result collected} other {# results collected}}"
+msgstr "{count, plural, one {# result collected} other {# results collected}}"
+
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "{count, plural, one {# result} other {# results}}"
 msgstr "{count, plural, one {# result} other {# results}}"
@@ -6768,6 +6772,10 @@ msgstr "Always"
 msgid "Always allow"
 msgstr "Always allow"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Always approved"
+msgstr "Always approved"
+
 #: src/components/clio/settings-reminders.tsx
 msgid "Always on"
 msgstr "Always on"
@@ -7016,6 +7024,7 @@ msgstr "answered"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
+#: src/components/clio/use-tool-duration.ts
 msgid "Answered"
 msgstr "Answered"
 
@@ -7277,6 +7286,10 @@ msgstr "Approval question"
 msgid "Approval questions"
 msgstr "Approval questions"
 
+#: src/components/clio/tool-technical-details.tsx
+msgid "Approval waits"
+msgstr "Approval waits"
+
 #: src/components/clio/workbench-activity-model.ts
 msgid "Approvals"
 msgstr "Approvals"
@@ -7347,11 +7360,16 @@ msgstr "Approved a permission request"
 msgid "Approved for the rest of this script"
 msgstr "Approved for the rest of this script"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Approved for this conversation"
+msgstr "Approved for this conversation"
+
 #: src/components/clio/flow-run-edits.ts
 msgid "Approved for this session"
 msgstr "Approved for this session"
 
 #: src/components/clio/flow-run-edits.ts
+#: src/components/clio/use-tool-duration.ts
 msgid "Approved for this workspace"
 msgstr "Approved for this workspace"
 
@@ -7362,6 +7380,10 @@ msgstr "Approved in {mode}"
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Approved in {mode}, context cleared"
 msgstr "Approved in {mode}, context cleared"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Approved once"
+msgstr "Approved once"
 
 #: src/lib/plan-status.ts
 msgid "Approved, being worked on"
@@ -9152,6 +9174,7 @@ msgstr "cancelled"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/status.tsx
+#: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
 msgid "Cancelled"
@@ -14124,6 +14147,7 @@ msgstr "denied"
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/use-tool-duration.ts
 msgid "Denied"
 msgstr "Denied"
 
@@ -16357,6 +16381,7 @@ msgstr "Explore this agent and save a local variation."
 
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
+#: src/components/clio/tool-operation-result.tsx
 msgid "Explorer"
 msgstr "Explorer"
 
@@ -17892,6 +17917,7 @@ msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway or alice@gateway.example.edu:2222"
 
 #: src/components/clio/settings-general.tsx
+#: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
@@ -28119,6 +28145,10 @@ msgstr "Plane at {axis} = {position}, keeping the side below. Cut faces are fill
 msgid "Planned stations"
 msgstr "Planned stations"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Planner"
+msgstr "Planner"
+
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/lib/tool-domain-labels.ts
 msgid "Planning"
@@ -29405,6 +29435,10 @@ msgstr "ran"
 msgid "Ran"
 msgstr "Ran"
 
+#: src/components/clio/use-tool-duration.ts
+msgid "Ran {run}, waited {wait} for you"
+msgstr "Ran {run}, waited {wait} for you"
+
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Ran by"
 msgstr "Ran by"
@@ -29431,7 +29465,6 @@ msgid "Ran on"
 msgstr "Ran on"
 
 #: src/components/clio/report-tabs.tsx
-#: src/components/clio/tool-operation-result.tsx
 msgid "Ran on {model}"
 msgstr "Ran on {model}"
 
@@ -31553,6 +31586,10 @@ msgstr "Rerankers can't hold a conversation."
 msgid "Research was blocked"
 msgstr "Research was blocked"
 
+#: src/components/clio/tool-operation-result.tsx
+msgid "Researcher"
+msgstr "Researcher"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -32611,6 +32648,11 @@ msgstr "Run Shell"
 msgid "Run this conversation on"
 msgstr "Run this conversation on"
 
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Run time"
+msgstr "Run time"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Run unavailable"
 msgstr "Run unavailable"
@@ -32670,6 +32712,10 @@ msgstr "running"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "Running"
+
+#: src/components/clio/use-tool-duration.ts
+msgid "Running {run}, waited {wait} for you"
+msgstr "Running {run}, waited {wait} for you"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Running browser to connect to"
@@ -36510,6 +36556,10 @@ msgstr "Stall"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Stalled"
 msgstr "Stalled"
+
+#: src/components/clio/tool-operation-result.tsx
+msgid "Standard"
+msgstr "Standard"
 
 #: src/gallery-skill-dialog.tsx
 msgid "Standard agent"
@@ -41352,6 +41402,7 @@ msgstr "Time zone"
 msgid "Time zone: {timezone}"
 msgstr "Time zone: {timezone}"
 
+#: src/components/clio/use-tool-duration.ts
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Timed out"
@@ -41794,6 +41845,11 @@ msgstr "Total model usage"
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "Total parameters, as the model's sources state them"
 msgstr "Total parameters, as the model's sources state them"
+
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
+msgid "Total time"
+msgstr "Total time"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Total usage"
@@ -43842,11 +43898,16 @@ msgstr "Visual result"
 msgid "Visual selection"
 msgstr "Visual selection"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Visual view suggestion"
+msgstr "Visual view suggestion"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Voice input"
 msgstr "Voice input"
 
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Wait for"
 msgstr "Wait for"
 
@@ -44004,6 +44065,8 @@ msgstr "waiting for you"
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
+#: src/components/clio/tool-technical-details.tsx
+#: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/runs-page-copy.tsx
 msgid "Waiting for you"

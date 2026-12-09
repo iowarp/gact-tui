@@ -15,7 +15,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { readOperationPages } from './tool-operation-paging';
 import { copyText } from '@/lib/clipboard';
 import { clioStatusLabel, type ClioStatusValue } from './status';
-import { t, ph } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
 const STATUS_WORDS = new Set(['failed', 'cancelled', 'interrupted', 'denied']);
@@ -87,9 +87,36 @@ function PinnedAnswer({ task, sessionId }: { task: OperationTask; sessionId: str
   );
 }
 
+function formatAgentRole(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const id = trimmed.split('@', 1)[0]!.split('/').at(-1) ?? trimmed;
+  switch (id.toLowerCase()) {
+    case 'explore':
+      return t`Explorer`;
+    case 'standard':
+      return t`Standard`;
+    case 'plan':
+      return t`Planner`;
+    case 'research':
+      return t`Researcher`;
+    case 'general':
+      return t`General`;
+    default:
+      if (/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u.test(id)) {
+        return id
+          .split(/[-_]+/u)
+          .filter(Boolean)
+          .map((part) => `${part[0]!.toUpperCase()}${part.slice(1)}`)
+          .join(' ');
+      }
+      return id;
+  }
+}
+
 /** The assigned task's subject link, with the agent and model it runs as when known. */
 function TaskSubjectLine({ task }: { task: OperationTask }) {
-  const agent = task.agent ?? '';
+  const agent = task.agent ? formatAgentRole(task.agent) : '';
   const model = task.model ?? '';
   const subject = <PresentationLink block={task.subject} />;
   if (agent && model)
@@ -154,8 +181,10 @@ function TaskContent({
           ) : null}
         </>
       ) : null}
-      {!assignment && task.model ? (
-        <p className="text-xs text-muted-foreground">{t`Ran on ${ph({ model: task.model })}`}</p>
+      {!assignment ? (
+        <p className="text-sm font-medium text-foreground">
+          <TaskSubjectLine task={task} />
+        </p>
       ) : null}
       {task.error ? (
         <p className="whitespace-pre-wrap text-sm text-destructive" role="alert">

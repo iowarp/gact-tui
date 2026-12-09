@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { CollapsibleTrigger } from '@/components/ui/collapsible';
 import { copyText } from '@/lib/clipboard';
 import { formatDuration } from '@/lib/format';
+import { formatToolElapsed, type ToolTiming } from './use-tool-duration';
 import { listSeparator } from '@/lib/locale-format';
 import { toolKindIcon } from '@/lib/tool-kind-icons';
 import { cn } from '@/lib/utils';
@@ -38,6 +39,7 @@ export function ToolCompactRow({
   attention,
   badge,
   duration,
+  timing,
   expanded,
   surface = 'transcript',
   onOpenFlow,
@@ -62,6 +64,7 @@ export function ToolCompactRow({
   /** The 58px badge column: Sandbox or Blocked. */
   badge?: ReactNode;
   duration?: number;
+  timing?: ToolTiming;
   expanded: boolean;
   surface?: 'transcript' | 'evidence';
   onOpenFlow?: () => void;
@@ -305,16 +308,28 @@ export function ToolCompactRow({
           </>
         ) : null
       }
-      elapsed={
-        duration !== undefined ? (
+      elapsed={(() => {
+        const label = timing
+          ? formatToolElapsed(timing, active)
+          : duration !== undefined
+            ? formatDuration(duration, 'elapsed')
+            : undefined;
+        if (!label) return null;
+        return (
           <span
             data-slot="tool-duration"
-            title={active ? t`Elapsed time; updates while running` : t`Execution time`}
+            title={
+              timing?.waitMs
+                ? label
+                : active
+                  ? t`Elapsed time; updates while running`
+                  : t`Execution time`
+            }
           >
-            {formatDuration(duration, 'elapsed')}
+            {label}
           </span>
-        ) : null
-      }
+        );
+      })()}
       status={
         <StatusIndicator
           tone={tone}

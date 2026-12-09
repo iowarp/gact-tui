@@ -49,6 +49,11 @@ const SINGULAR: Record<string, string> = {
 
 /** A producer's count recap as row metadata, reading "1 file matches" rather than "1 files match". */
 function countSummary(summary: string): string {
+  const collected = summary.match(/^(\d+)\s+results?\s+collected$/iu);
+  if (collected) {
+    const count = Number(collected[1]);
+    return plural(count, { one: '# result collected', other: '# results collected' });
+  }
   return (
     summary
       // "7 files match **/contract.yaml": the pattern is the call's argument, the count its result.
@@ -196,10 +201,11 @@ function assignments(
 
 function declaredResults(tool: ToolInvocation, context: OperationContext): OperationTask[] {
   const blocks = tool.presentation?.blocks ?? [];
-  return blocks
+  const fromBlocks = blocks
     .filter(
       (block) =>
         block.result_kind === 'completion' ||
+        (block.id.startsWith('wait-task-') && Boolean(block.text?.trim() || block.content_ref)) ||
         (block.severity === 'error' && block.id.startsWith('wait-')),
     )
     .map((block) => {
@@ -217,6 +223,35 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
         blocks: [block],
       };
     });
+  if (fromBlocks.length > 0) return fromBlocks;
+  const output = asRecord(operationOutput(tool));
+  const outcomes = Array.isArray(output?.outcomes) ? output.outcomes : [];
+  return outcomes.flatMap((entry, index): OperationTask[] => {
+    const item = asRecord(entry);
+    if (!item) return [];
+    const handle = text(item.handle) || text(item.task_id) || `wait-outcome-${index}`;
+    const resObj = asRecord(item.result);
+    const body =
+      text(resObj?.answer) ||
+      text(resObj?.output) ||
+      text(resObj?.summary) ||
+      text(resObj?.text) ||
+      text(item.result);
+    const error = text(item.error) || text(asRecord(resObj?.error_info)?.message);
+    if (!body && !error) return [];
+    const resultBlocks: ToolPresentationBlock[] = body
+      ? [{ id: `wait-outcome-${index}`, type: 'markdown', text: body }]
+      : [];
+    return [
+      {
+        key: handle,
+        subject: operationSubject(handle, context),
+        status: text(item.status),
+        error,
+        blocks: resultBlocks.length > 0 ? resultBlocks : undefined,
+      },
+    ];
+  });
 }
 
 /** Read complete native task records whose semantic fields are already individually declared. */
@@ -533,7 +568,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     else if (tool.state === 'running' && tool.presentation?.summary === 'Waiting for your answer')
       operation.action = tx`Waiting for your answer`;
     const receipt = operationWaitTasks(tool, context);
-    const tasks = receipt?.tasks ?? declaredResults(tool, context);
+    const tasks = receipt?.tasks.length ? receipt.tasks : declaredResults(tool, context);
     operation.kind = 'results';
     operation.tasks = tasks;
     operation.expandable = true;
@@ -552,6 +587,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
         attention: receipt.attention,
         unavailable: receipt.unavailable,
       });
+    else if (tasks.length) operation.metadata = receiptMetadata({ returned: tasks.length });
     else if (tool.state === 'running') operation.metadata = tx`Waiting`;
   }
   if (tool.name === 'send_agent_message' && text(input.message)) {

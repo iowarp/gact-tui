@@ -208,7 +208,10 @@ export function formatDuration(milliseconds: number, style: DurationStyle = 'uni
     case 'elapsed':
       return seconds < 9.95
         ? narrow.seconds(oneDecimal(seconds))
-        : narrowReading(Math.round(seconds), ELAPSED_COLUMN_CHARACTERS);
+        : narrowReading(
+            Math.round(seconds),
+            seconds < 600 ? Number.POSITIVE_INFINITY : ELAPSED_COLUMN_CHARACTERS,
+          );
     case 'trailing':
       if (elapsed < MILLISECONDS_PER_SECOND) return narrow.milliseconds(Math.round(elapsed));
       return seconds < 10 ? narrow.seconds(formatNumber(seconds, 1)) : singleNarrowUnit(elapsed);

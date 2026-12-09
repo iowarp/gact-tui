@@ -42,11 +42,23 @@ export function mergeToolInvocation(
   candidate: ToolInvocation,
 ): ToolInvocation {
   if (!previous) return candidate;
+  const keepHydratedBody =
+    Boolean(candidate.body) &&
+    !previous.body &&
+    (previous.output !== undefined ||
+      (previous.presentation?.blocks.length ?? 0) > (candidate.presentation?.blocks.length ?? 0));
   const merged = {
     ...previous,
     ...candidate,
-    presentation: candidate.presentation ?? previous.presentation,
+    output: keepHydratedBody ? previous.output : (candidate.output ?? previous.output),
+    presentation: keepHydratedBody
+      ? previous.presentation
+      : (candidate.presentation ?? previous.presentation),
+    body: keepHydratedBody ? undefined : candidate.body,
     parent_call_id: candidate.parent_call_id ?? previous.parent_call_id,
+    run_duration_ms: candidate.run_duration_ms ?? previous.run_duration_ms,
+    wait_duration_ms: candidate.wait_duration_ms ?? previous.wait_duration_ms,
+    approval_waits: candidate.approval_waits ?? previous.approval_waits,
   };
   if (candidate.execution_problem) return { ...merged, execution_task: candidate.execution_task };
   const older = previous.execution_task;
@@ -67,6 +79,9 @@ export function mergeToolInvocation(
     error: execution.error,
     completed_at: execution.completed_at,
     duration_ms: execution.duration_ms,
+    run_duration_ms: execution.run_duration_ms ?? merged.run_duration_ms,
+    wait_duration_ms: execution.wait_duration_ms ?? merged.wait_duration_ms,
+    approval_waits: execution.approval_waits ?? merged.approval_waits,
     execution_task: execution.execution_task,
     execution_problem: execution.execution_problem,
     submission:

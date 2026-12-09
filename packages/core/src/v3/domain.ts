@@ -222,6 +222,16 @@ export interface OperationalRun {
   };
 }
 
+export interface ToolApprovalWait {
+  permission_id: string;
+  opened_at: string;
+  answered_at: string;
+  wait_ms: number;
+  grant: string;
+  kind?: string;
+  host?: string;
+}
+
 export interface ToolInvocation {
   id: string;
   session_id: string;
@@ -241,6 +251,12 @@ export interface ToolInvocation {
   started_at?: string;
   completed_at?: string;
   duration_ms?: number;
+  /** Execution time excluding human approval waits. */
+  run_duration_ms?: number;
+  /** Time spent waiting for human approval (including nested asks). */
+  wait_duration_ms?: number;
+  /** Individual human approval waits attributed to this call. */
+  approval_waits?: ToolApprovalWait[];
   error?: string;
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id?: string;
@@ -263,6 +279,8 @@ export interface ToolInvocation {
     result_sha256: string | null;
   };
   execution_problem?: string;
+  /** Reference set when `/messages` omitted a large tool body; read whole from `/tools?ids=...`. */
+  body?: { message_id: string; revision?: string };
 }
 
 export interface ApprovalRequest {

@@ -42,7 +42,7 @@ import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
 import { ActivityInfoButton } from './activity-row';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
-import { useToolDuration } from './use-tool-duration';
+import { useToolTiming } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryBadge } from './sandbox-boundary-notice';
 import { SendScriptToBackground } from './send-script-to-background';
@@ -61,6 +61,7 @@ import {
   withAgentMessagePresentation,
 } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
+import { useRepository } from '@/hooks/use-repository';
 import { tourAnchor } from '@/lib/onboarding/tour-anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
@@ -69,7 +70,7 @@ import {
   ToolEmptyResult,
   toolCallShowsCommand,
 } from './tool-call-details';
-import { operationInput } from './tool-operation-data';
+import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -128,9 +129,29 @@ export function ClioToolInvocation({
         !tool?.parent_call_id &&
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
   );
-  const duration = useToolDuration(tool);
+  const timing = useToolTiming(tool);
+  const duration = timing.runMs;
   const scriptRecap = useScriptCallsRecap(isRunPythonTool(tool?.name) ? tool?.id : undefined);
   const offlineArchive = useOfflineArchive();
+  const repository = useRepository();
+  const hydrateSid = sessionId || tool?.session_id;
+  const bodyRefKey = tool?.body ? `${tool.id}:${tool.body.revision ?? tool.body.message_id}` : '';
+  useEffect(() => {
+    if ((!resultOpen && !open) || !bodyRefKey || offlineArchive || !hydrateSid || !tool) return;
+    if (typeof repository.sessionTools !== 'function') return;
+    const controller = new AbortController();
+    void repository
+      .sessionTools(hydrateSid, [tool.id], controller.signal)
+      .then((response) => {
+        if (controller.signal.aborted || !response.tools.length) return;
+        const tools = Object.fromEntries(response.tools.map((entry) => [entry.id, entry]));
+        useLiveStore.getState().addSnapshots({ tools });
+      })
+      .catch(() => {
+        // Leave the slim row visible; the user can retry or inspect technical details.
+      });
+    return () => controller.abort();
+  }, [resultOpen, open, bodyRefKey, offlineArchive, hydrateSid, tool, repository]);
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
     let frame = 0;
@@ -207,10 +228,43 @@ export function ClioToolInvocation({
   const operation = toolOperation(presentedTool, {
     subagents: navigation?.subagents,
     taskName: (handle) => {
-      const startedBy = Object.values(navigation?.tools ?? {}).find(
+      const tools = Object.values(navigation?.tools ?? {});
+      const startedBy = tools.find(
         (call) => call.id !== tool.id && call.execution_task?.handle === handle,
       );
-      return startedBy ? callerName(startedBy) : undefined;
+      if (startedBy) return callerName(startedBy);
+      for (const call of tools) {
+        if (call.id === tool.id) continue;
+        const out = asRecord(operationOutput(call));
+        if (!out) continue;
+        const inp = operationInput(call);
+        if (
+          (out.handle === handle || out.task_id === handle) &&
+          typeof inp.name === 'string' &&
+          inp.name.trim()
+        ) {
+          return inp.name.trim();
+        }
+        const rawList = Array.isArray(out.tasks)
+          ? out.tasks
+          : Array.isArray(out.results)
+            ? out.results
+            : [];
+        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
+        const idx = rawList.findIndex((item) => {
+          const rec = asRecord(item);
+          return rec?.handle === handle || rec?.task_id === handle;
+        });
+        if (idx >= 0) {
+          const matched = asRecord(rawList[idx]);
+          const matchedName =
+            (typeof matched?.name === 'string' && matched.name.trim()) ||
+            (typeof asRecord(inputTasks[idx])?.name === 'string' &&
+              String(asRecord(inputTasks[idx])?.name).trim());
+          if (matchedName) return matchedName;
+        }
+      }
+      return undefined;
     },
   });
   if (flow?.handle) {
@@ -337,6 +391,7 @@ export function ClioToolInvocation({
           expanded={resultOpen}
           onExpandedChange={setResultOpen}
           duration={duration}
+          timing={timing}
           surface={surface}
           recapTitle={recapTitle}
           recapLeads={Boolean(scriptRecap || reach || isRunPythonTool(tool.name))}
@@ -442,8 +497,11 @@ export function ClioToolInvocation({
             const hasAssignmentText =
               operation.kind === 'assignments' &&
               Boolean(operation.tasks?.some((task) => Boolean(task.assignment)));
+            const hasWaitResults =
+              operation.kind === 'results' && Boolean(operation.tasks?.length);
             const showArguments =
               !hasAssignmentText &&
+              !hasWaitResults &&
               operation.kind !== 'message' &&
               Object.entries(operationInput(presentedTool)).some(
                 ([key, value]) => !key.startsWith('_') && value !== undefined,
@@ -468,11 +526,22 @@ export function ClioToolInvocation({
                   block.type,
                 ),
             );
+            const hasOnlyOutcomeBlocks =
+              contentBlocks.length > 0 &&
+              contentBlocks.every(
+                (block) =>
+                  block.severity === 'error' ||
+                  ((stopped || status === 'unknown') && block.severity === 'warning'),
+              );
+            const hasOperationOutput =
+              operation.kind === 'declared'
+                ? hasDeclaredContent && !hasOnlyOutcomeBlocks
+                : Boolean(operation.tasks?.length || operation.value !== undefined);
             const needsOutputHeader =
               showArguments &&
               !hasTerminalBlock &&
               !(flowResult && flow?.handle && (sessionId || tool.session_id)) &&
-              (operation.kind !== 'declared' || hasDeclaredContent);
+              hasOperationOutput;
             return (
               <ToolDetailsContent
                 inline
@@ -508,6 +577,16 @@ export function ClioToolInvocation({
                 ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
                   <p className="text-muted-foreground">
                     {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
+                  </p>
+                ) : hasOnlyOutcomeBlocks ? (
+                  <p
+                    role={stopped ? undefined : 'alert'}
+                    className={`whitespace-pre-wrap text-sm [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
+                  >
+                    {contentBlocks
+                      .map((block) => block.text?.trim() || block.title?.trim())
+                      .filter(Boolean)
+                      .join('\n')}
                   </p>
                 ) : hasDeclaredContent ? (
                   <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
@@ -556,6 +635,7 @@ export function ClioToolInvocation({
           tool={tool}
           title={t`${actionLabel}: Technical details`}
           duration={duration}
+          timing={timing}
           active={active}
           boundary={boundary}
           link={

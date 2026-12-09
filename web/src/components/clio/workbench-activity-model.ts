@@ -25,6 +25,7 @@ import {
   getToolStatus,
   getToolSubject,
 } from './tool-presentation';
+import { formatToolElapsed, toolTiming } from './use-tool-duration';
 import { fileName } from './workbench-shared';
 import { plural, ph, t } from '@lingui/core/macro';
 
@@ -341,14 +342,19 @@ export function toolActivityName(tool: ToolInvocation): string {
   return t`${action} ${subject}`;
 }
 
-/** How long a finished call took, from its reported duration or its timestamps. */
+/** How long a finished call worked, excluding human approval waits when recorded. */
 export function toolDurationMs(tool: ToolInvocation): number | undefined {
-  if (tool.duration_ms !== undefined) return tool.duration_ms;
-  const started = tool.started_at ? Date.parse(tool.started_at) : NaN;
-  const completed = tool.completed_at ? Date.parse(tool.completed_at) : NaN;
-  return Number.isFinite(started) && Number.isFinite(completed) && completed >= started
-    ? completed - started
-    : undefined;
+  const timing = toolTiming(tool, Date.now());
+  return timing.runMs;
+}
+
+/** Flow and activity fact text: work time alone when no wait, or both times in plain words. */
+export function toolTimingFact(tool: ToolInvocation): string | undefined {
+  const timing = toolTiming(tool, Date.now());
+  if (timing.waitMs > 0) {
+    return formatToolElapsed(timing, ['pending', 'running'].includes(tool.state));
+  }
+  return timing.runMs === undefined ? undefined : compactDuration(timing.runMs);
 }
 
 function toolRow(tool: ToolInvocation, group: ActivityGroup): ActivityItem {
@@ -358,8 +364,14 @@ function toolRow(tool: ToolInvocation, group: ActivityGroup): ActivityItem {
   const path = inputPath(tool);
   const verb = toolVerb(tool.name);
   const isSearch = TOOL_OPERATIONS[tool.name]?.family === 'search';
-  const duration = tool.duration_ms !== undefined ? formatToolDuration(tool.duration_ms) : '';
-  const brief = tool.duration_ms !== undefined ? compactDuration(tool.duration_ms) : '';
+  const timing = toolTiming(tool, Date.now());
+  const duration =
+    timing.waitMs > 0
+      ? (formatToolElapsed(timing, running) ?? '')
+      : timing.runMs !== undefined
+        ? formatToolDuration(timing.runMs)
+        : '';
+  const brief = timing.runMs !== undefined ? compactDuration(timing.runMs) : '';
   const trailing = running
     ? (percent(tool.progress, tool.progress_total) ?? liveChipWord(status))
     : failed
