@@ -48,12 +48,18 @@ export interface RunRow {
   task?: TaskSnapshot;
 }
 
-export const sourceLabels: Record<RunSource, string> = {
-  agent_task: t`Agent`,
-  mcp_task: t`Tool`,
-  unknown: t`Unknown source`,
-  flow: t`Flow`,
-};
+export function runSourceLabel(source: RunSource): string {
+  switch (source) {
+    case 'agent_task':
+      return t`Agent`;
+    case 'mcp_task':
+      return t`Tool`;
+    case 'flow':
+      return t`Flow`;
+    case 'unknown':
+      return t`Unknown source`;
+  }
+}
 
 /** One readable line from a server-authored failure reason (JSON or text). */
 export function conciseReason(reason: string | undefined): string | undefined {
@@ -145,6 +151,52 @@ const GENERIC_CONVERSATION_LABELS = new Set([
   'unnamed task',
 ]);
 
+const RAW_SESSION_ID_PATTERN = /^(?:session[\s_:-]+[a-z0-9_-]{4,}|sess_[a-z0-9_-]+)$/iu;
+
+function isGenericOrRawSessionLabel(value: string): boolean {
+  const normalized = value.trim();
+  if (!normalized) return true;
+  return (
+    GENERIC_CONVERSATION_LABELS.has(normalized.toLowerCase()) ||
+    RAW_SESSION_ID_PATTERN.test(normalized)
+  );
+}
+
+/**
+ * Resolve a human-readable run name: prefer the conversation's title or what
+ * the run did over raw session identifiers like "session 909ac8".
+ */
+export function humanRunLabel(
+  rawLabel: string | undefined,
+  options: {
+    kind?: string;
+    sessionTitle?: string;
+    description?: string;
+    fallback?: string;
+  } = {},
+): string {
+  const label = (rawLabel ?? '').trim();
+  const sessionTitle = options.sessionTitle?.trim();
+  const description = options.description?.trim();
+  const isSessionLike = options.kind === 'Session' || RAW_SESSION_ID_PATTERN.test(label);
+
+  if (isSessionLike && isGenericOrRawSessionLabel(label)) {
+    if (sessionTitle && !isGenericOrRawSessionLabel(sessionTitle)) return sessionTitle;
+    if (description && !isGenericOrRawSessionLabel(description)) {
+      return truncate(description, 80);
+    }
+    return options.fallback ?? t`Conversation reply`;
+  }
+
+  if (!label) {
+    if (sessionTitle && !isGenericOrRawSessionLabel(sessionTitle)) return sessionTitle;
+    if (description && !isGenericOrRawSessionLabel(description)) return truncate(description, 80);
+    return options.fallback ?? t`Unnamed task`;
+  }
+  if (SHELLS.has(label.toLowerCase())) return t`Run command`;
+  return TOOL_OPERATIONS[label]?.action ?? TOOL_OPERATIONS[`fs_${label}`]?.action ?? label;
+}
+
 /**
  * A run's name as the person reads it: a conversation run uses the conversation's
  * current title when available; a shell or built-in tool reported by its id
@@ -152,19 +204,11 @@ const GENERIC_CONVERSATION_LABELS = new Set([
  * label its producer gave it.
  */
 function runName(run: TaskSnapshot, targetSession?: Session): string {
-  const label = run.label.trim();
-  const sessionTitle = targetSession?.title?.trim();
-  if (
-    run.kind === 'Session' &&
-    sessionTitle &&
-    !GENERIC_CONVERSATION_LABELS.has(sessionTitle.toLowerCase()) &&
-    (!label || GENERIC_CONVERSATION_LABELS.has(label.toLowerCase()))
-  ) {
-    return sessionTitle;
-  }
-  if (!label) return sessionTitle || t`Unnamed task`;
-  if (SHELLS.has(label.toLowerCase())) return t`Run command`;
-  return TOOL_OPERATIONS[label]?.action ?? TOOL_OPERATIONS[`fs_${label}`]?.action ?? label;
+  return humanRunLabel(run.label, {
+    kind: run.kind,
+    sessionTitle: targetSession?.title,
+    description: run.description_missing ? undefined : (run.description ?? undefined),
+  });
 }
 
 function taskState(task: TaskSnapshot): RunState {

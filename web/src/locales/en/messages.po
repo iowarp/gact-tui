@@ -4143,6 +4143,10 @@ msgstr "{source} is now tried first."
 msgid "{source} key saved."
 msgstr "{source} key saved."
 
+#: src/components/clio/run-list-row.tsx
+msgid "{source} on {where}"
+msgstr "{source} on {where}"
+
 #: src/components/clio/settings-about.tsx
 msgid "{source}, default ref, installed {commit}"
 msgstr "{source}, default ref, installed {commit}"
@@ -6880,6 +6884,10 @@ msgstr "Allow for {workspace}"
 msgid "Allow for session"
 msgstr "Allow for session"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allow for workspace"
+msgstr "Allow for workspace"
+
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this app in System Settings › Notifications."
 msgstr "Allow notifications for this app in System Settings › Notifications."
@@ -6955,6 +6963,10 @@ msgstr "Allowed for {workspace}"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for session"
 msgstr "Allowed for session"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Allowed for workspace"
+msgstr "Allowed for workspace"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Allowed in one conversation"
@@ -7319,6 +7331,11 @@ msgstr "Any conversation"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any session"
 msgstr "Any session"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Any workspace"
+msgstr "Any workspace"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Anyone who can reach {where} can use it, with no key."
@@ -12255,6 +12272,10 @@ msgstr "Connections"
 msgid "Connections from this client to the agent and managed computers"
 msgstr "Connections from this client to the agent and managed computers"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Connections to the Compute sites you added, often on a private network"
+msgstr "Connections to the Compute sites you added, often on a private network"
+
 #: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/lib/agent-needs.ts
@@ -12682,6 +12703,10 @@ msgstr "Conversation relationships"
 #: src/components/clio/conversation-relationships.tsx
 msgid "Conversation relationships are unavailable."
 msgstr "Conversation relationships are unavailable."
+
+#: src/routes/runs-rows.ts
+msgid "Conversation reply"
+msgstr "Conversation reply"
 
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Conversation search failed. {message}"
@@ -16487,6 +16512,11 @@ msgstr "Every week"
 msgid "Every weekday"
 msgstr "Every weekday"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Every workspace"
+msgstr "Every workspace"
+
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
 #: src/components/clio/science-log-model.ts
@@ -18468,13 +18498,33 @@ msgstr "Get notified when {agent} needs you"
 msgid "Ghost others"
 msgstr "Ghost others"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over HTTPS to GitHub repositories"
+msgstr "git and gh over HTTPS to GitHub repositories"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git and gh over SSH to GitHub repositories"
+msgstr "git and gh over SSH to GitHub repositories"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "git over SSH to GitHub through port 443, where port 22 is blocked"
+msgstr "git over SSH to GitHub through port 443, where port 22 is blocked"
+
 #: src/components/clio/extension-discover.tsx
 msgid "Git repository or host folder"
 msgstr "Git repository or host folder"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub archive downloads used to install plugins and skills"
+msgstr "GitHub archive downloads used to install plugins and skills"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
 msgstr "GitHub did not return a sign-in code. Try again."
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "GitHub release assets and git LFS objects"
+msgstr "GitHub release assets and git LFS objects"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub sign in"
@@ -25884,6 +25934,10 @@ msgstr "No work recorded"
 msgid "No workspace"
 msgstr "No workspace"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "No workspace chosen"
+msgstr "No workspace chosen"
+
 #: src/components/clio/composer-references.tsx
 msgid "No workspace context matches."
 msgstr "No workspace context matches."
@@ -26691,6 +26745,10 @@ msgstr "Now"
 #: src/components/clio/machines/use-machines.ts
 msgid "Now on {where}"
 msgstr "Now on {where}"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "npm package installs for skills and tools"
+msgstr "npm package installs for skills and tools"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -30005,6 +30063,10 @@ msgstr "Python"
 #: src/components/clio/use-tool-duration.ts
 msgid "Python kernel"
 msgstr "Python kernel"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Python package downloads from PyPI"
+msgstr "Python package downloads from PyPI"
 
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
@@ -36901,6 +36963,10 @@ msgstr "Sign-in runs privately in your browser, outside the agent conversation. 
 msgid "Sign-in stays private. The agent receives status and approved source references."
 msgstr "Sign-in stays private. The agent receives status and approved source references."
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "sign-in tokens and API keys"
+msgstr "sign-in tokens and API keys"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -39917,6 +39983,10 @@ msgstr "The folder or vault name"
 msgid "The full conversation-memory service is available."
 msgstr "The full conversation-memory service is available."
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the GitHub API used by gh and {agent} storage"
+msgstr "the GitHub API used by gh and {agent} storage"
+
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The GLB file has no valid glTF header."
 msgstr "The GLB file has no valid glTF header."
@@ -40380,6 +40450,10 @@ msgstr "the provider's API type"
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
 msgstr "the provider's model list"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "the Python package index used by uv and pip"
+msgstr "the Python package index used by uv and pip"
 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "The quarantine was not lifted"
@@ -42845,6 +42919,10 @@ msgstr "Tools of {title}"
 msgid "Tools pages"
 msgstr "Tools pages"
 
+#: src/components/clio/settings-access-rule-model.ts
+msgid "tools read anywhere on this computer"
+msgstr "tools read anywhere on this computer"
+
 #: src/components/clio/plugin-removal-cascade.tsx
 msgid "Tools that leave"
 msgstr "Tools that leave"
@@ -43684,7 +43762,6 @@ msgstr "Unnamed"
 msgid "unnamed file"
 msgstr "unnamed file"
 
-#: src/components/clio/rail-run-rows.ts
 #: src/routes/runs-rows.ts
 msgid "Unnamed task"
 msgstr "Unnamed task"
@@ -43718,6 +43795,10 @@ msgstr "Unreachable"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Unregistered {workspace}"
 msgstr "Unregistered {workspace}"
+
+#: src/components/clio/settings-access-rule-model.ts
+msgid "Unregistered workspace"
+msgstr "Unregistered workspace"
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Unregisters the {workspace} and removes its conversations from the service. Files on disk are not deleted."
