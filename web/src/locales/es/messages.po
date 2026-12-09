@@ -24413,6 +24413,10 @@ msgstr "No hay conversaciones que coincidan"
 msgid "No matching datasets. Try another name or file format."
 msgstr "No hay conjuntos de datos que coincidan. Prueba con otro nombre o formato de archivo."
 
+#: src/components/clio/latex-list.tsx
+msgid "No matching entry was recorded in the TeX log."
+msgstr "No se registró ninguna entrada correspondiente en el registro de TeX."
+
 #: src/components/clio/source-files-browser.tsx
 msgid "No matching files."
 msgstr "No hay archivos que coincidan."

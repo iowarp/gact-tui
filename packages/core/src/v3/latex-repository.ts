@@ -8,6 +8,7 @@ const diagnosticSchema = z.object({
   line: z.number().int().default(0),
   page: z.number().int().default(0),
   detail: z.string().default(''),
+  log_entry: z.string().default(''),
 });
 const checkSchema = z.object({
   rule: z.string(),

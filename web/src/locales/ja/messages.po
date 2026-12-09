@@ -24413,6 +24413,10 @@ msgstr "一致する会話はありません"
 msgid "No matching datasets. Try another name or file format."
 msgstr "一致するデータセットがありません。別の名前やファイル形式を試してください。"
 
+#: src/components/clio/latex-list.tsx
+msgid "No matching entry was recorded in the TeX log."
+msgstr "TeX ログに該当するエントリは記録されていません。"
+
 #: src/components/clio/source-files-browser.tsx
 msgid "No matching files."
 msgstr "一致するファイルはありません。"
