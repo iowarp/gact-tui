@@ -5215,7 +5215,7 @@ msgstr "Un reinicio conserva los pasos que terminaron."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
-msgstr "Un host SSH guardado o tu propio endpoint"
+msgstr "Un host SSH guardado o tu propio punto de conexión"
 
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script"
@@ -5224,6 +5224,10 @@ msgstr "Un script"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "A script, {caller}"
 msgstr "Un script, {caller}"
+
+#: src/components/clio/session-behavior-options.ts
+msgid "A second AI agent reviews tool calls."
+msgstr "Un segundo agente de IA revisa las llamadas a herramientas."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "A separate browser"
@@ -5596,6 +5600,7 @@ msgid "Access repositories, files, and pull requests on GitHub"
 msgstr "Accede a repositorios, archivos y solicitudes de cambio en GitHub"
 
 #: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
 msgstr "Reglas de acceso"
 
@@ -6829,6 +6834,10 @@ msgstr "¿Permitir la escritura en {folder}?"
 msgid "Allow writing to a folder?"
 msgstr "¿Permitir escribir en una carpeta?"
 
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Allow, ask first, or block specific tools, paths, commands, and sites across sessions."
+msgstr "Permite, pide confirmación o bloquea herramientas, rutas, comandos y sitios específicos en todas las sesiones."
+
 #: src/lib/search-source-status.ts
 msgid "Allowance used up until {time}"
 msgstr "Cuota agotada hasta las {time}"
@@ -6991,10 +7000,6 @@ msgstr "Un agente respondió: {answer}"
 #: src/components/clio/flow-run-parts.tsx
 msgid "An agent stopped this run"
 msgstr "Un agente detuvo esta ejecución"
-
-#: src/components/clio/session-behavior-options.ts
-msgid "An AI agent watches the session."
-msgstr "Un agente de IA supervisa la sesión."
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "An AI reviewer approves each call or asks you"
@@ -10560,6 +10565,10 @@ msgstr "Elegir opciones"
 msgid "Choose request budgets and recovery behavior."
 msgstr "Elige los presupuestos de solicitudes y el comportamiento de recuperación."
 
+#: src/components/clio/composer-spotter-model.tsx
+msgid "Choose review model"
+msgstr "Elegir modelo de revisión"
+
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose service"
 msgstr "Elegir servicio"
@@ -10571,10 +10580,6 @@ msgstr "Elige Carpeta de servicios con Podman para guardar las imágenes y las d
 #: src/components/clio/settings-navigation.tsx
 msgid "Choose settings section"
 msgstr "Elegir sección de ajustes"
-
-#: src/components/clio/composer-spotter-model.tsx
-msgid "Choose SPOTTER model"
-msgstr "Elegir el modelo de SPOTTER"
 
 #: src/components/clio/offer-list-row.tsx
 msgid "Choose suggested plugins"
@@ -11734,19 +11739,12 @@ msgstr "Confirma que {agent} y los componentes de los que depende están listos.
 msgid "Confirm this code on NDP:"
 msgstr "Confirma este código en NDP:"
 
-#: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/lib/onboarding/tour-script.ts
 msgid "Confirmation policy"
 msgstr "Política de confirmación"
 
-#: src/components/clio/composer-behavior-controls.tsx
-msgid "Confirmation policy: {approvalLabel}"
-msgstr "Política de confirmación: {approvalLabel}"
-
 #: src/components/clio/agent-tab-run-settings.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/settings-search-rows.ts
 msgid "Confirmations"
 msgstr "Confirmaciones"
 
@@ -14203,6 +14201,10 @@ msgstr "Aplicación de correo predeterminada"
 msgid "Default model"
 msgstr "Modelo predeterminado"
 
+#: src/components/clio/settings-permissions.tsx
+msgid "Default permission policy"
+msgstr "Política de permisos predeterminada"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "Tiempo de espera predeterminado de herramientas"
@@ -15668,6 +15670,7 @@ msgstr "Arista"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Edit"
 msgstr "Editar"
@@ -22580,6 +22583,7 @@ msgid "Making a copy…"
 msgstr "Creando una copia…"
 
 #: src/components/clio/managed-service-inventory.tsx
+#: src/components/clio/settings-profile.tsx
 msgid "Manage"
 msgstr "Gestionar"
 
@@ -22600,6 +22604,14 @@ msgstr "Gestionar {name} en {hostName}"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Manage access"
 msgstr "Gestionar acceso"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Manage access rules"
+msgstr "Administrar reglas de acceso"
+
+#: src/components/clio/composer-behavior-controls.tsx
+msgid "Manage access rules…"
+msgstr "Administrar reglas de acceso…"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -24237,6 +24249,10 @@ msgstr "Nueva conversación en {workspace}"
 #: src/components/clio/settings-saved-mcp.tsx
 msgid "New conversations no longer get its tools. A conversation using it now keeps it until its turn ends."
 msgstr "Las conversaciones nuevas ya no reciben sus herramientas. Una conversación que lo esté usando lo conserva hasta que termine su turno."
+
+#: src/components/clio/settings-permissions.tsx
+msgid "New conversations start with the default permission policy. You can also change it per conversation from the composer toolbar."
+msgstr "Las nuevas conversaciones comienzan con la política de permisos predeterminada. También puedes cambiarla en cada conversación desde la barra del compositor."
 
 #: src/components/clio/connector-need-rows.tsx
 msgid "New conversations use it too."
@@ -26148,6 +26164,7 @@ msgid "Not shown to the model"
 msgstr "No se mostró al modelo"
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr "Sin iniciar sesión"
 
@@ -28461,6 +28478,16 @@ msgstr "requiere permiso"
 msgid "Permission needed"
 msgstr "Se necesita permiso"
 
+#: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Permission policy"
+msgstr "Política de permisos"
+
+#: src/components/clio/composer-behavior-controls.tsx
+msgid "Permission policy: {approvalLabel}"
+msgstr "Política de permisos: {approvalLabel}"
+
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission: {group}"
 msgstr "Permiso: {group}"
@@ -29685,6 +29712,10 @@ msgstr "Ajustes del proveedor"
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Provider setup"
 msgstr "Configuración del proveedor"
+
+#: src/components/clio/settings-profile.tsx
+msgid "Provider sign-in"
+msgstr "Inicio de sesión de proveedores"
 
 #: src/components/clio/provider-heartbeat.tsx
 msgid "Provider status"
@@ -32218,6 +32249,10 @@ msgstr "La investigación se bloqueó"
 msgid "Researcher"
 msgstr "Investigador"
 
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Resend"
+msgstr "Reenviar"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -33003,6 +33038,10 @@ msgstr "Revisar el plan de ejecución"
 #: src/widget-gallery-scenarios.ts
 msgid "Review flagged sites"
 msgstr "Revisar los sitios marcados"
+
+#: src/components/clio/composer-spotter-model.tsx
+msgid "Review model: {label}"
+msgstr "Modelo de revisión: {label}"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Review new campaign results and summarize material changes."
@@ -35502,6 +35541,7 @@ msgstr "Artefactos de la sesión"
 msgid "Session behavior was not changed"
 msgstr "No se cambió el comportamiento de la sesión"
 
+#: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/lib/application-destinations.ts
 msgid "Session defaults"
@@ -36429,10 +36469,13 @@ msgstr "Panel lateral"
 msgid "Sidebar"
 msgstr "Barra lateral"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-profile.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
@@ -36455,6 +36498,10 @@ msgstr "Inicia sesión para datos privados"
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in for private datasets and your groups."
 msgstr "Inicia sesión para acceder a conjuntos de datos privados y a tus grupos."
+
+#: src/components/clio/composer-model-label.tsx
+msgid "Sign in required"
+msgstr "Se requiere iniciar sesión"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Sign in through your browser"
@@ -36623,6 +36670,7 @@ msgstr "El inicio de sesión es privado. El agente recibe el estado y las refere
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr "Sesión iniciada"
@@ -36638,6 +36686,10 @@ msgstr "Sesión iniciada como {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Sesión iniciada en {name}."
+
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Signed in to {provider}."
+msgstr "Sesión iniciada en {provider}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -37126,12 +37178,7 @@ msgstr "SPOTTER detectó un peligro"
 msgid "SPOTTER model was not changed"
 msgstr "No se cambió el modelo de SPOTTER"
 
-#: src/components/clio/composer-spotter-model.tsx
-msgid "SPOTTER model: {label}"
-msgstr "Modelo de SPOTTER: {label}"
-
 #: src/components/clio/permission-request-text.ts
-#: src/components/clio/session-behavior-options.ts
 msgid "SPOTTER review"
 msgstr "Revisión de SPOTTER"
 
@@ -38367,6 +38414,10 @@ msgstr "Reemplazado"
 msgid "Superseded by your next message"
 msgstr "Reemplazado por tu siguiente mensaje"
 
+#: src/components/clio/session-behavior-options.ts
+msgid "Supervised review"
+msgstr "Revisión supervisada"
+
 #: src/components/clio/science-log-model.ts
 msgid "supported"
 msgstr "respaldada"
@@ -38914,6 +38965,10 @@ msgstr "El complemento {plugin}"
 msgid "The {via} agent layer selects this plugin."
 msgstr "La capa de agente {via} selecciona este complemento."
 
+#: src/components/clio/settings-notifications.tsx
+msgid "The <0/> button in the notifications bell opens this page."
+msgstr "El botón <0/> de la campana de notificaciones abre esta página."
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "The account this conversation runs on is not connected."
 msgstr "La cuenta en la que se ejecuta esta conversación no está conectada."
@@ -39144,10 +39199,6 @@ msgstr "El promedio de todos sus tokens, contando como cero los que la captura n
 #: src/components/clio/tool-operation-paging.ts
 msgid "The beginning of this recorded result was not retained."
 msgstr "No se conservó el comienzo de este resultado registrado."
-
-#: src/components/clio/settings-notifications.tsx
-msgid "The bell’s<0/>opens this page."
-msgstr "El <0/> de la campana abre esta página."
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The blocked command is not run again. Ask the agent to try again."
@@ -44078,8 +44129,8 @@ msgid "Use the Right Arrow key to open the next column and the Left Arrow key to
 msgstr "Usa la tecla Flecha derecha para abrir la columna siguiente y la tecla Flecha izquierda para volver."
 
 #: src/components/clio/composer-spotter-model.tsx
-msgid "Use the Settings default for SPOTTER"
-msgstr "Usar el predeterminado de ajustes para SPOTTER"
+msgid "Use the Settings default for supervised review"
+msgstr "Usar el valor predeterminado de Configuración para la revisión supervisada"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Use the SSH agent or OpenSSH configuration"

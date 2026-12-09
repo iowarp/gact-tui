@@ -32,9 +32,14 @@ function deviceLanguages(): readonly string[] {
 export function LanguageSetting() {
   const [preference] = useState<LocalePreference>(currentLocalePreference);
   const active = interfaceLanguage(i18n.locale);
-  const systemName = interfaceLanguage(systemLocale(deviceLanguages())).nativeName;
+  const systemResolved = systemLocale(deviceLanguages());
+  const systemName = interfaceLanguage(systemResolved).nativeName;
+  const overriddenByQuery = preference === 'system' && active.locale !== systemResolved;
+  const selectedValue = overriddenByQuery ? active.locale : preference;
   const value =
-    preference === 'system' ? t`System (${systemName})` : interfaceLanguage(preference).nativeName;
+    selectedValue === 'system'
+      ? t`System (${systemName})`
+      : interfaceLanguage(selectedValue).nativeName;
   return (
     <SettingsRow
       htmlFor="interface-language"
@@ -50,9 +55,9 @@ export function LanguageSetting() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="max-w-80">
           <DropdownMenuRadioGroup
-            value={preference}
+            value={selectedValue}
             onValueChange={(next) => {
-              if (next !== preference) changeLocalePreference(next);
+              if (next !== selectedValue) changeLocalePreference(next);
             }}
           >
             <DropdownMenuRadioItem value="system">

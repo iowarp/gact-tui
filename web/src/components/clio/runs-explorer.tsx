@@ -153,8 +153,9 @@ export function RunsExplorer({
   const [requestedCancellation, setRequestedCancellation] = useState<Set<string>>(new Set());
   const [flowScanLimit, setFlowScanLimit] = useState(FLOW_SCAN_BATCH);
   const [search, setSearch] = useState('');
-  // A link to one run must load it whatever its state, so it opens on all states.
-  const [stateFilter, setStateFilter] = useState(() => (selectedHandle ? 'all' : 'active'));
+  // Show recent runs across all states (including failed ones) by default so
+  // a run that just failed is never hidden when opening Runs.
+  const [stateFilter, setStateFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [confirmedAction, setConfirmedAction] = useState<ConfirmedRunAction>();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -517,6 +518,7 @@ export function RunsExplorer({
         none="all"
         onValueChange={setStateFilter}
         options={stateChips}
+        showLabels
         value={stateFilter}
       />
       <DropdownMenu modal={false}>
@@ -529,13 +531,14 @@ export function RunsExplorer({
                   : t`Filter by state: ${stateLabel}, ${stateCountShown}`
               }
               className={cn(
-                'h-6 w-[46px] shrink-0 gap-1 rounded-[12px] border border-border px-0 text-label font-medium text-muted-foreground @[440px]/runbar:hidden [&_svg:not([class*=size-])]:size-[13px]',
+                'h-6 w-auto shrink-0 gap-1 rounded-[12px] border border-border px-2 text-label font-medium text-muted-foreground @[440px]/runbar:hidden [&_svg:not([class*=size-])]:size-[13px]',
                 stateFilter !== 'all' && 'border-accent-border bg-accent text-accent-foreground',
               )}
               size="sm"
               variant="ghost"
             >
               {currentState.icon}
+              <span>{currentState.label}</span>
               {currentState.count === undefined ? null : (
                 <span className="tabular-nums">{currentState.count}</span>
               )}

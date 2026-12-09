@@ -1,4 +1,4 @@
-import { CircleAlertIcon } from 'lucide-react';
+import { CircleAlertIcon, TriangleAlertIcon } from 'lucide-react';
 import type { ComponentProps } from 'react';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import { Button } from '@/components/ui/button';
@@ -39,9 +39,14 @@ export function ComposerModelButton({
   const text = appearance === 'text';
   const presentation = useShortcutPresentation(shortcut);
   const route = option && !isVendorApi(option.providerId, option.id);
-  const fullName = option
+  const needsSignIn = Boolean(option && !option.available);
+  const baseName = option
     ? `${option.providerName} / ${option.label}${option.label === option.id ? '' : ` (${option.id})`}`
     : (problem?.detail ?? t`Choose the model this conversation uses`);
+  const fullName =
+    option && needsSignIn
+      ? `${baseName} — ${option.availabilityDetail || t`Sign in required`}`
+      : baseName;
   return (
     <TooltipProvider delayDuration={450}>
       <Tooltip>
@@ -116,6 +121,15 @@ export function ComposerModelButton({
                     {compactModelName(option.id, option.label)}
                   </span>
                 </span>
+                {needsSignIn ? (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-1 rounded bg-warning/15 px-1 py-0.5 text-[11px] font-medium leading-none text-warning"
+                    data-slot="model-choice-auth-state"
+                  >
+                    <TriangleAlertIcon aria-hidden="true" className="size-3 shrink-0" />
+                    <span>{t`Sign in`}</span>
+                  </span>
+                ) : null}
               </>
             ) : problem ? (
               <>

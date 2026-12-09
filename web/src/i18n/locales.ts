@@ -48,7 +48,9 @@ function offered(language: InterfaceLanguage, development: boolean): boolean {
 
 /** Languages a user can pick in this build. */
 export function availableLanguages(
-  development: boolean = import.meta.env.DEV,
+  development: boolean = Boolean(
+    import.meta.env.DEV && import.meta.env.VITE_PSEUDO_LOCALE === 'true',
+  ),
 ): readonly InterfaceLanguage[] {
   return INTERFACE_LANGUAGES.filter((language) => offered(language, development));
 }

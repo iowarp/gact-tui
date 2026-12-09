@@ -183,13 +183,29 @@ export function AccessRuleRow({
       actions={
         <>
           {editable ? (
-            <IconButton icon={<EditIcon />} label={t`Edit rule ${position}`} onClick={onEdit} />
+            <Button
+              aria-label={t`Edit rule ${position}`}
+              className="h-7 px-2 text-xs"
+              onClick={onEdit}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <EditIcon aria-hidden="true" className="size-3.5" />
+              <span>{t`Edit`}</span>
+            </Button>
           ) : null}
-          <IconButton
-            icon={<DeleteIcon />}
-            label={t`Remove rule ${position}`}
+          <Button
+            aria-label={t`Remove rule ${position}`}
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
             onClick={onAskRemove}
-          />
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <DeleteIcon aria-hidden="true" className="size-3.5" />
+            <span>{t`Remove`}</span>
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton icon={<MoreIcon />} label={t`More for rule ${position}`} />

@@ -5225,6 +5225,10 @@ msgstr "スクリプト"
 msgid "A script, {caller}"
 msgstr "スクリプト（{caller}）"
 
+#: src/components/clio/session-behavior-options.ts
+msgid "A second AI agent reviews tool calls."
+msgstr "別の AI エージェントがツール呼び出しを確認します。"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "A separate browser"
 msgstr "別のブラウザー"
@@ -5596,6 +5600,7 @@ msgid "Access repositories, files, and pull requests on GitHub"
 msgstr "GitHub のリポジトリ、ファイル、プルリクエストにアクセスする"
 
 #: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
 msgid "Access rules"
 msgstr "アクセスルール"
 
@@ -6829,6 +6834,10 @@ msgstr "{folder}への書き込みを許可しますか？"
 msgid "Allow writing to a folder?"
 msgstr "フォルダーへの書き込みを許可しますか？"
 
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Allow, ask first, or block specific tools, paths, commands, and sites across sessions."
+msgstr "セッション全体で特定のツール、パス、コマンド、サイトの許可・事前確認・ブロックを設定します。"
+
 #: src/lib/search-source-status.ts
 msgid "Allowance used up until {time}"
 msgstr "{time}まで無料枠を使い切りました"
@@ -6991,10 +7000,6 @@ msgstr "エージェントの回答：{answer}"
 #: src/components/clio/flow-run-parts.tsx
 msgid "An agent stopped this run"
 msgstr "エージェントがこの実行を停止しました"
-
-#: src/components/clio/session-behavior-options.ts
-msgid "An AI agent watches the session."
-msgstr "AIエージェントがセッションを監視します。"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "An AI reviewer approves each call or asks you"
@@ -10560,6 +10565,10 @@ msgstr "オプションを選択"
 msgid "Choose request budgets and recovery behavior."
 msgstr "リクエストの予算と回復時の動作を選択します。"
 
+#: src/components/clio/composer-spotter-model.tsx
+msgid "Choose review model"
+msgstr "レビュー用モデルを選択"
+
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Choose service"
 msgstr "サービスを選択"
@@ -10571,10 +10580,6 @@ msgstr "Podmanでサービスフォルダーを選択すると、イメージと
 #: src/components/clio/settings-navigation.tsx
 msgid "Choose settings section"
 msgstr "設定のセクションを選択"
-
-#: src/components/clio/composer-spotter-model.tsx
-msgid "Choose SPOTTER model"
-msgstr "SPOTTERのモデルを選択"
 
 #: src/components/clio/offer-list-row.tsx
 msgid "Choose suggested plugins"
@@ -11734,19 +11739,12 @@ msgstr "{agent}自体と、それが依存するコンポーネントの準備�
 msgid "Confirm this code on NDP:"
 msgstr "NDPでこのコードを確認してください:"
 
-#: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/plan-decision-controls.tsx
 #: src/lib/onboarding/tour-script.ts
 msgid "Confirmation policy"
 msgstr "確認ポリシー"
 
-#: src/components/clio/composer-behavior-controls.tsx
-msgid "Confirmation policy: {approvalLabel}"
-msgstr "確認ポリシー: {approvalLabel}"
-
 #: src/components/clio/agent-tab-run-settings.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/settings-search-rows.ts
 msgid "Confirmations"
 msgstr "確認"
 
@@ -14203,6 +14201,10 @@ msgstr "既定のメールアプリ"
 msgid "Default model"
 msgstr "デフォルトモデル"
 
+#: src/components/clio/settings-permissions.tsx
+msgid "Default permission policy"
+msgstr "既定の権限ポリシー"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "ツールの既定のタイムアウト"
@@ -15668,6 +15670,7 @@ msgstr "エッジ"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
+#: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Edit"
 msgstr "編集"
@@ -22580,6 +22583,7 @@ msgid "Making a copy…"
 msgstr "コピーを作成しています…"
 
 #: src/components/clio/managed-service-inventory.tsx
+#: src/components/clio/settings-profile.tsx
 msgid "Manage"
 msgstr "管理"
 
@@ -22600,6 +22604,14 @@ msgstr "{hostName}の{name}を管理"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Manage access"
 msgstr "アクセスを管理"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Manage access rules"
+msgstr "アクセスルールを管理"
+
+#: src/components/clio/composer-behavior-controls.tsx
+msgid "Manage access rules…"
+msgstr "アクセスルールを管理…"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Manage agents…"
@@ -24237,6 +24249,10 @@ msgstr "{workspace}で新しい会話"
 #: src/components/clio/settings-saved-mcp.tsx
 msgid "New conversations no longer get its tools. A conversation using it now keeps it until its turn ends."
 msgstr "新しい会話ではそのツールを使用できなくなります。現在使用中の会話は、そのターンが終わるまで保持します。"
+
+#: src/components/clio/settings-permissions.tsx
+msgid "New conversations start with the default permission policy. You can also change it per conversation from the composer toolbar."
+msgstr "新しい会話は既定の権限ポリシーで開始されます。入力欄のツールバーから会話ごとに変更することもできます。"
 
 #: src/components/clio/connector-need-rows.tsx
 msgid "New conversations use it too."
@@ -26148,6 +26164,7 @@ msgid "Not shown to the model"
 msgstr "モデルに表示されていません"
 
 #: src/components/clio/connector-need-rows.tsx
+#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr "未サインイン"
 
@@ -28461,6 +28478,16 @@ msgstr "権限が必要"
 msgid "Permission needed"
 msgstr "権限が必要です"
 
+#: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Permission policy"
+msgstr "権限ポリシー"
+
+#: src/components/clio/composer-behavior-controls.tsx
+msgid "Permission policy: {approvalLabel}"
+msgstr "権限ポリシー: {approvalLabel}"
+
 #: src/components/clio/settings-tools-group-row.tsx
 msgid "Permission: {group}"
 msgstr "権限：{group}"
@@ -29685,6 +29712,10 @@ msgstr "プロバイダーの設定"
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Provider setup"
 msgstr "プロバイダーのセットアップ"
+
+#: src/components/clio/settings-profile.tsx
+msgid "Provider sign-in"
+msgstr "プロバイダーへのサインイン"
 
 #: src/components/clio/provider-heartbeat.tsx
 msgid "Provider status"
@@ -32218,6 +32249,10 @@ msgstr "調査がブロックされました"
 msgid "Researcher"
 msgstr "リサーチャー"
 
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Resend"
+msgstr "再送信"
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -33003,6 +33038,10 @@ msgstr "実行計画を確認"
 #: src/widget-gallery-scenarios.ts
 msgid "Review flagged sites"
 msgstr "フラグ付きの地点を確認"
+
+#: src/components/clio/composer-spotter-model.tsx
+msgid "Review model: {label}"
+msgstr "レビュー用モデル: {label}"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Review new campaign results and summarize material changes."
@@ -35502,6 +35541,7 @@ msgstr "セッションの成果物"
 msgid "Session behavior was not changed"
 msgstr "セッションの動作は変更されませんでした"
 
+#: src/components/clio/settings-permissions.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/lib/application-destinations.ts
 msgid "Session defaults"
@@ -36429,10 +36469,13 @@ msgstr "サイドパネル"
 msgid "Sidebar"
 msgstr "サイドバー"
 
+#: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-profile.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr "サインイン"
 
@@ -36455,6 +36498,10 @@ msgstr "非公開データを使うにはサインイン"
 #: src/components/clio/connected-source-form.tsx
 msgid "Sign in for private datasets and your groups."
 msgstr "非公開のデータセットやグループにアクセスするにはサインインしてください。"
+
+#: src/components/clio/composer-model-label.tsx
+msgid "Sign in required"
+msgstr "サインインが必要です"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Sign in through your browser"
@@ -36623,6 +36670,7 @@ msgstr "サインイン情報は非公開のままです。エージェントが
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
+#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr "サインイン済み"
@@ -36638,6 +36686,10 @@ msgstr "{account}としてサインイン済み"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "{name}にサインインしました。"
+
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Signed in to {provider}."
+msgstr "{provider} にサインインしました。"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -37126,12 +37178,7 @@ msgstr "SPOTTERが危険を検出しました"
 msgid "SPOTTER model was not changed"
 msgstr "SPOTTERのモデルは変更されませんでした"
 
-#: src/components/clio/composer-spotter-model.tsx
-msgid "SPOTTER model: {label}"
-msgstr "SPOTTERのモデル: {label}"
-
 #: src/components/clio/permission-request-text.ts
-#: src/components/clio/session-behavior-options.ts
 msgid "SPOTTER review"
 msgstr "SPOTTERレビュー"
 
@@ -38367,6 +38414,10 @@ msgstr "置き換え済み"
 msgid "Superseded by your next message"
 msgstr "次のメッセージで置き換えられました"
 
+#: src/components/clio/session-behavior-options.ts
+msgid "Supervised review"
+msgstr "監督レビュー"
+
 #: src/components/clio/science-log-model.ts
 msgid "supported"
 msgstr "支持"
@@ -38914,6 +38965,10 @@ msgstr "{plugin}プラグイン"
 msgid "The {via} agent layer selects this plugin."
 msgstr "{via}エージェントレイヤーがこのプラグインを選択しています。"
 
+#: src/components/clio/settings-notifications.tsx
+msgid "The <0/> button in the notifications bell opens this page."
+msgstr "通知ベル内の <0/> ボタンからこのページを開けます。"
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "The account this conversation runs on is not connected."
 msgstr "この会話が実行されているアカウントは接続されていません。"
@@ -39144,10 +39199,6 @@ msgstr "すべてのトークンの平均 (キャプチャで保持されなか�
 #: src/components/clio/tool-operation-paging.ts
 msgid "The beginning of this recorded result was not retained."
 msgstr "この記録された結果の先頭は保持されませんでした。"
-
-#: src/components/clio/settings-notifications.tsx
-msgid "The bell’s<0/>opens this page."
-msgstr "ベルの<0/>からこのページを開けます。"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "The blocked command is not run again. Ask the agent to try again."
@@ -44078,8 +44129,8 @@ msgid "Use the Right Arrow key to open the next column and the Left Arrow key to
 msgstr "右矢印キーで次の列を開き、左矢印キーで戻ります。"
 
 #: src/components/clio/composer-spotter-model.tsx
-msgid "Use the Settings default for SPOTTER"
-msgstr "SPOTTERに設定の既定値を使用"
+msgid "Use the Settings default for supervised review"
+msgstr "監督レビューに「設定」の既定値を使う"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Use the SSH agent or OpenSSH configuration"
