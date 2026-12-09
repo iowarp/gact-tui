@@ -18347,6 +18347,10 @@ msgstr "例を非表示"
 msgid "Hide finished work"
 msgstr "終了した作業を非表示"
 
+#: src/components/clio/latex-list.tsx
+msgid "Hide full log"
+msgstr "完全なログを非表示"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Hide header {number} value"
 msgstr "ヘッダー{number}の値を隠す"
@@ -21840,6 +21844,7 @@ msgid "Locations saved for new deployments."
 msgstr "新しいデプロイ用に場所を保存しました。"
 
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/science-log-take.tsx
@@ -35130,6 +35135,10 @@ msgstr "表示を減らす"
 msgid "Show finished work"
 msgstr "終了した作業を表示"
 
+#: src/components/clio/latex-list.tsx
+msgid "Show full log"
+msgstr "完全なログを表示"
+
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "質問全体を表示"
@@ -36893,6 +36902,7 @@ msgstr "待機を中止"
 
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "長い行を折り返さない"
@@ -44640,6 +44650,7 @@ msgstr "ワークスペースを一覧表示できません。再試行"
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Wrap long lines"
 msgstr "長い行を折り返す"

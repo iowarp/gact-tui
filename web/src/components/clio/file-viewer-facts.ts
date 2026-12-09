@@ -12,6 +12,21 @@ export const FileViewerFactsRegistry = createContext<
 /** A renderer fact the shell replaces with the file's size, for bars drawn as "412 rows 38 KB". */
 export const FILE_SIZE_FACT = '\u0001size';
 
+/** Prefix marking a fact with error emphasis (e.g. a failed build status). */
+export const FILE_ERROR_FACT_PREFIX = '\u0001error:';
+
+export function errorFact(text: string): string {
+  return text ? `${FILE_ERROR_FACT_PREFIX}${text}` : '';
+}
+
+export function isErrorFact(fact: string): boolean {
+  return fact.startsWith(FILE_ERROR_FACT_PREFIX);
+}
+
+export function factText(fact: string): string {
+  return isErrorFact(fact) ? fact.slice(FILE_ERROR_FACT_PREFIX.length) : fact;
+}
+
 /** Registers a renderer's facts with the enclosing frame bar; changes by content, not identity. */
 export function useFileViewerFacts(facts: readonly string[] | undefined) {
   const register = useContext(FileViewerFactsRegistry);

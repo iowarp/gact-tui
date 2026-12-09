@@ -114,7 +114,10 @@ function SourceFileMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <ToolbarAction label={t`Source file: ${file}`}>
+        <ToolbarAction
+          className="group-data-[fold-tools]/frame:hidden"
+          label={t`Source file: ${file}`}
+        >
           <FileCode2Icon aria-hidden="true" />
         </ToolbarAction>
       </DropdownMenuTrigger>
@@ -184,7 +187,6 @@ export function LatexFormat({
       label={t`Rebuild`}
       data-slot="latex-rebuild"
       onClick={onRebuild}
-      primary
     >
       <RefreshIcon aria-hidden="true" className={building ? 'motion-safe:animate-spin' : ''} />
     </ToolbarAction>
@@ -253,6 +255,7 @@ export function LatexFrame({
   ownFrame,
   crumbs,
   fact,
+  factError = false,
   factInFormat,
   format,
   onHost,
@@ -260,6 +263,7 @@ export function LatexFrame({
   ownFrame: boolean;
   crumbs: readonly string[];
   fact: string;
+  factError?: boolean;
   /** No frame takes the fact (a document's own row): it leads the Format instead. */
   factInFormat: boolean;
   format: ReactNode;
@@ -272,7 +276,10 @@ export function LatexFrame({
         label={t`Paper`}
         where={<FrameCrumbs parts={crumbs.map((label) => ({ label }))} />}
         what={
-          <span className="tabular-nums" data-frame-position="">
+          <span
+            className={cn('tabular-nums', factError && 'font-medium text-destructive')}
+            data-frame-position=""
+          >
             {fact}
           </span>
         }
@@ -291,7 +298,12 @@ export function LatexFrame({
   return (
     <ViewerToolbarContent>
       {factInFormat ? (
-        <span className="shrink-0 px-1 text-caption text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            'shrink-0 px-1 text-caption tabular-nums',
+            factError ? 'font-medium text-destructive' : 'text-muted-foreground',
+          )}
+        >
           {fact}
         </span>
       ) : null}

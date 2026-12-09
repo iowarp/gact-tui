@@ -60,12 +60,12 @@ const FRAME_FOLDS = [
   'facts',
   'rules',
   'zoom-fact',
-  'position',
   'modes',
   'folders',
   'name',
   'zoom',
   'modes-menu',
+  'position',
   'icon',
   'readout',
   'where',
@@ -106,10 +106,6 @@ const FrameFactsContext = createContext('');
  */
 function frameOverflows(bar: HTMLElement, fold: number) {
   if (bar.scrollWidth > bar.clientWidth + 1) return true;
-  const facts = bar.querySelector<HTMLElement>('[data-slot=frame-facts]');
-  const factShown = Array.from(facts?.children ?? []).some(
-    (fact) => (fact as HTMLElement).offsetParent !== null,
-  );
   const range = document.createRange();
   for (const part of bar.querySelectorAll<HTMLElement>('[data-frame-fit]')) {
     if (part.offsetParent === null || part.scrollWidth < part.clientWidth) continue;
@@ -120,7 +116,6 @@ function frameOverflows(bar: HTMLElement, fold: number) {
     if (
       part.dataset.frameFit === 'name' &&
       fold >= FRAME_NAME_KEEPS_UNTIL &&
-      !factShown &&
       width >=
         (fold === FRAME_ICON_FOLDED && readoutShown(bar)
           ? FRAME_NAME_BESIDE_READOUT

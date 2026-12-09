@@ -18347,6 +18347,10 @@ msgstr "Απόκρυψη παραδείγματος"
 msgid "Hide finished work"
 msgstr "Απόκρυψη ολοκληρωμένης εργασίας"
 
+#: src/components/clio/latex-list.tsx
+msgid "Hide full log"
+msgstr "Απόκρυψη πλήρους αρχείου καταγραφής"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Hide header {number} value"
 msgstr "Απόκρυψη τιμής κεφαλίδας {number}"
@@ -21840,6 +21844,7 @@ msgid "Locations saved for new deployments."
 msgstr "Οι τοποθεσίες αποθηκεύτηκαν για νέες αναπτύξεις."
 
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/science-log-take.tsx
@@ -35130,6 +35135,10 @@ msgstr "Εμφάνιση λιγότερων"
 msgid "Show finished work"
 msgstr "Εμφάνιση ολοκληρωμένης εργασίας"
 
+#: src/components/clio/latex-list.tsx
+msgid "Show full log"
+msgstr "Εμφάνιση πλήρους αρχείου καταγραφής"
+
 #: src/components/clio/open-question-list.tsx
 msgid "Show full question"
 msgstr "Εμφάνιση ολόκληρης της ερώτησης"
@@ -36893,6 +36902,7 @@ msgstr "Διακοπή αναμονής"
 
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Stop wrapping long lines"
 msgstr "Διακοπή αναδίπλωσης μεγάλων γραμμών"
@@ -44640,6 +44650,7 @@ msgstr "Οι χώροι εργασίας δεν εμφανίστηκαν. Επα
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
 #: src/components/clio/file-text-view.tsx
+#: src/components/clio/latex-source-pane.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Wrap long lines"
 msgstr "Αναδίπλωση μεγάλων γραμμών"

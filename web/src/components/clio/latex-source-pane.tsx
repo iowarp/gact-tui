@@ -1,8 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { CircleAlertIcon, TriangleAlertIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { CircleAlertIcon, TriangleAlertIcon, WrapTextIcon } from 'lucide-react';
 import type { LatexDiagnostic } from '@clio/core/v3';
+import {
+  defaultSourceWrap,
+  readRememberedWrap,
+  sourceWrapTypeKey,
+  writeRememberedWrap,
+} from '@/lib/source-wrap';
 import { cn } from '@/lib/utils';
 import { CommentCapture } from './comments/comment-capture';
+import { ToolbarAction, ViewerToolbarContent } from './viewer-toolbar';
 import { LATEX_WARNING_KINDS, latexKindLabel } from '@/lib/latex-diagnostics';
 import { t } from '@lingui/core/macro';
 
@@ -27,6 +34,20 @@ export function LatexSourcePane({
   onLine: (line: number) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const wrapKey = sourceWrapTypeKey(file);
+  const [wrapChoice, setWrapChoice] = useState<{ key: string; wrap: boolean }>(() => ({
+    key: wrapKey,
+    wrap: readRememberedWrap(wrapKey) ?? defaultSourceWrap(),
+  }));
+  const wrap =
+    wrapChoice.key === wrapKey
+      ? wrapChoice.wrap
+      : (readRememberedWrap(wrapKey) ?? defaultSourceWrap());
+  const toggleWrap = () => {
+    const next = !wrap;
+    writeRememberedWrap(wrapKey, next);
+    setWrapChoice({ key: wrapKey, wrap: next });
+  };
   const text = texts[file];
   const isTooLarge = Boolean(file && omittedLarge?.includes(file));
   const lines = useMemo(() => (text ?? '').split('\n'), [text]);
@@ -50,6 +71,18 @@ export function LatexSourcePane({
 
   return (
     <div className="flex h-full min-h-0 min-w-0 flex-col" data-slot="latex-source">
+      {text !== undefined ? (
+        <ViewerToolbarContent>
+          <ToolbarAction
+            aria-pressed={wrap}
+            label={wrap ? t`Stop wrapping long lines` : t`Wrap long lines`}
+            onClick={toggleWrap}
+            primary
+          >
+            <WrapTextIcon aria-hidden="true" />
+          </ToolbarAction>
+        </ViewerToolbarContent>
+      ) : null}
       {text === undefined ? (
         <p className="p-4 text-sm text-muted-foreground">
           {!file
@@ -66,7 +99,7 @@ export function LatexSourcePane({
             ref={scroller}
             role="region"
           >
-            <ol className="py-1">
+            <ol className={wrap ? 'py-1' : 'min-w-max py-1'}>
               {lines.map((content, index) => {
                 const number = index + 1;
                 const problems = byLine.get(number) ?? [];
@@ -125,7 +158,13 @@ export function LatexSourcePane({
                         {number}
                       </span>
                     </span>
-                    <span className="min-w-0 whitespace-pre-wrap break-words pr-4">
+                    <span
+                      className={
+                        wrap
+                          ? 'min-w-0 whitespace-pre-wrap break-words pr-4'
+                          : 'whitespace-pre pr-4'
+                      }
+                    >
                       {content || ' '}
                     </span>
                   </li>

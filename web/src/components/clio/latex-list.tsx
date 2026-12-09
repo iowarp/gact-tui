@@ -1,33 +1,15 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { CircleAlertIcon, TriangleAlertIcon } from 'lucide-react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import {
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+  TriangleAlertIcon,
+} from 'lucide-react';
 import type { LatexOutlineNode } from '@clio/core/v3';
+import { cn } from '@/lib/utils';
 import type { LatexOutlineRow, LatexPlace, LatexProblem } from './latex-model';
 import { ListGroupLabel, ListRow } from './primitives/list-row';
 import { t, ph } from '@lingui/core/macro';
-
-/**
- * Where a problem is: its line in the entry file, or its file and line elsewhere.
- * The message comes first: when both do not fit, the place drops whole.
- */
-function ProblemPlace({ problem, entry }: { problem: LatexProblem; entry: string }) {
-  const file = problem.file && problem.file !== entry ? problem.file : '';
-  const line = problem.line ? t`line ${ph({ line: problem.line })}` : '';
-  if (!file && !line) return null;
-  return (
-    <span
-      className="flex items-baseline text-meta text-muted-foreground"
-      data-slot="latex-problem-place"
-    >
-      {file ? (
-        <span>
-          {file}
-          {line ? ',\u00a0' : ''}
-        </span>
-      ) : null}
-      {line ? <span className="shrink-0 tabular-nums">{line}</span> : null}
-    </span>
-  );
-}
 
 function problemPlace(problem: LatexProblem, entry: string): string {
   const file = problem.file && problem.file !== entry ? problem.file : '';
@@ -81,9 +63,18 @@ export function LatexListSections({
   onProblem: (problem: LatexProblem) => void;
 }) {
   const problemsRef = useRef<HTMLElement>(null);
+  const [openLogs, setOpenLogs] = useState<ReadonlySet<number>>(() => new Set());
   useEffect(() => {
     if (revealProblems) problemsRef.current?.scrollIntoView({ block: 'start' });
   }, [revealProblems]);
+  const toggleLog = (index: number) => {
+    setOpenLogs((current) => {
+      const next = new Set(current);
+      if (next.has(index)) next.delete(index);
+      else next.add(index);
+      return next;
+    });
+  };
   const current = currentSection(rows, place);
   return (
     <div className="flex flex-col p-1" data-slot="latex-list">
@@ -118,34 +109,97 @@ export function LatexListSections({
       <section aria-label={t`Problems`} className="scroll-mt-1" ref={problemsRef}>
         <ListGroupLabel className="mt-1.5">{t`Problems`}</ListGroupLabel>
         {problems.length ? (
-          <div aria-label={t`Build problems`} role="list">
+          <div aria-label={t`Build problems`} className="flex flex-col gap-0.5" role="list">
             {problems.map((problem, index) => {
               const where = problemPlace(problem, entry);
               const severity = problem.severity === 'error' ? 'Error' : 'Warning';
               const Icon = problem.severity === 'error' ? CircleAlertIcon : TriangleAlertIcon;
               const go = () => onProblem(problem);
+              const fullLog = problem.log || problem.detail;
+              const logOpen = openLogs.has(index);
               return (
                 // oxlint-disable-next-line react/no-array-index-key -- problems repeat their text
-                <div key={index} role="listitem" title={`${severity}: ${problem.detail}`}>
-                  <ListRow
+                <div
+                  key={index}
+                  className="rounded-sm"
+                  data-slot="latex-problem-item"
+                  role="listitem"
+                  title={`${severity}: ${problem.detail}`}
+                >
+                  <div
                     aria-disabled={problem.file ? undefined : true}
-                    aria-label={`${severity}: ${problem.title}${where ? `, ${where}` : ''}`}
-                    className={problem.file ? 'cursor-pointer' : 'cursor-default'}
-                    columns={<ProblemPlace entry={entry} problem={problem} />}
-                    icon={
-                      <Icon
-                        className={
-                          problem.severity === 'error' ? 'text-destructive' : 'text-warning'
-                        }
-                      />
-                    }
+                    aria-label={`${severity}: ${problem.title}${where ? `, ${where}` : ''}${problem.snippet ? `, ${problem.snippet}` : ''}`}
+                    className={cn(
+                      'flex flex-col gap-0.5 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60',
+                      problem.file ? 'cursor-pointer' : 'cursor-default',
+                    )}
                     onClick={problem.file ? go : undefined}
                     onKeyDown={problem.file ? activateOnKey(go) : undefined}
                     role="button"
                     tabIndex={0}
-                    title={problem.title}
-                    titleFirst
-                  />
+                  >
+                    <div className="flex min-w-0 items-start gap-1.5">
+                      <Icon
+                        aria-hidden="true"
+                        className={cn(
+                          'mt-0.5 size-3.5 shrink-0',
+                          problem.severity === 'error' ? 'text-destructive' : 'text-warning',
+                        )}
+                      />
+                      <span className="min-w-0 flex-1 text-menu leading-snug text-foreground">
+                        {problem.title}
+                      </span>
+                    </div>
+                    <div className="flex min-w-0 items-center gap-1.5 pl-5">
+                      {where ? (
+                        <span
+                          className="shrink-0 text-meta tabular-nums text-muted-foreground"
+                          data-slot="latex-problem-place"
+                        >
+                          {where}
+                        </span>
+                      ) : null}
+                      {problem.snippet ? (
+                        <code
+                          className="min-w-0 flex-1 truncate rounded-xs bg-muted/60 px-1 font-mono text-meta text-foreground/85"
+                          data-slot="latex-problem-snippet"
+                          title={problem.snippet}
+                        >
+                          {problem.snippet}
+                        </code>
+                      ) : (
+                        <span className="flex-1" />
+                      )}
+                      {fullLog ? (
+                        <button
+                          aria-expanded={logOpen}
+                          aria-label={logOpen ? t`Hide full log` : t`Show full log`}
+                          className="inline-flex shrink-0 items-center gap-0.5 rounded-xs px-1 py-0.5 text-meta text-muted-foreground hover:bg-muted hover:text-foreground"
+                          data-slot="latex-problem-log-toggle"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleLog(index);
+                          }}
+                          type="button"
+                        >
+                          {logOpen ? (
+                            <ChevronDownIcon aria-hidden="true" className="size-3" />
+                          ) : (
+                            <ChevronRightIcon aria-hidden="true" className="size-3" />
+                          )}
+                          <span>{t`Log`}</span>
+                        </button>
+                      ) : null}
+                    </div>
+                  </div>
+                  {logOpen && fullLog ? (
+                    <pre
+                      className="mx-1.5 mb-1.5 mt-0.5 max-h-40 overflow-auto rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap break-words text-muted-foreground"
+                      data-slot="latex-problem-log"
+                    >
+                      {fullLog}
+                    </pre>
+                  ) : null}
                 </div>
               );
             })}
