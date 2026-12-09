@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { LockIcon } from 'lucide-react';
 import { useState } from 'react';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useRepository } from '@/hooks/use-repository';
@@ -12,8 +11,8 @@ import { providerDisplayName } from '@/lib/provider-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { ProviderConnectCard } from './a2ui-connect-card';
 import { SaveBar } from './primitives/save-bar';
-import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { type LocalProfile, useLocalProfile } from './settings-profile-store';
@@ -28,6 +27,7 @@ const { agent } = vocab;
 
 export function ProfileSettings() {
   const repository = useRepository();
+  const navigate = useNavigate();
   const { settings } = useConnectionSettings();
   const { profile, save } = useLocalProfile();
   const [draft, setDraft] = useState<Partial<LocalProfile>>({});
@@ -106,25 +106,16 @@ export function ProfileSettings() {
       {signInProviders.length > 0 ? (
         <section aria-label={t`Provider sign-in`} data-slot="profile-provider-sign-in">
           <SettingsGroupLabel>{t`Provider sign-in`}</SettingsGroupLabel>
-          {signInProviders.map((preset) => {
-            const label = providerDisplayName(preset, preset.label);
-            const signedIn = Boolean(preset.is_authenticated);
-            return (
-              <SettingsRow key={preset.id} title={label}>
-                <div className="flex flex-wrap items-center justify-end gap-2">
-                  <StatusIndicator
-                    label={signedIn ? t`Signed in` : t`Not signed in`}
-                    tone={signedIn ? 'success' : 'warning'}
-                  />
-                  <Button asChild size="sm" variant="outline">
-                    <Link to="/settings/providers">
-                      {signedIn ? t`Manage` : t`Sign in`}
-                    </Link>
-                  </Button>
-                </div>
-              </SettingsRow>
-            );
-          })}
+          <ProviderConnectCard
+            className="mt-2"
+            providers={signInProviders.map((preset) => ({
+              id: preset.id,
+              label: providerDisplayName(preset, preset.label),
+              preset,
+              connectedActionLabel: t`Manage`,
+              onConnectedAction: () => void navigate('/settings/providers'),
+            }))}
+          />
         </section>
       ) : null}
       <SaveBar

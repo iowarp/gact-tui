@@ -1,16 +1,6 @@
-import { useEffect, useRef, useState, type ComponentProps } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { Button } from '@/components/ui/button';
-import { useRepository } from '@/hooks/use-repository';
-import { RetryIcon } from '@/lib/icon-vocabulary';
-import { queryKeys } from '@/lib/query-keys';
-import { useConnectionSettings } from '@/providers/connection-provider';
-import { useProviderActions } from './provider-actions';
-import type { ProviderActionFlow } from './provider-action-flows';
-import { ProviderSetupAction } from './provider-setup-action';
-import { providerActionError } from './provider-setup-state';
+import type { ComponentProps } from 'react';
+import { ProviderConnectCard } from './a2ui-connect-card';
 import { TurnModelExhausted } from './turn-model-exhausted';
-import { ph, t } from '@lingui/core/macro';
 
 interface TurnProviderSignInProps {
   providerId: string;
@@ -20,12 +10,10 @@ interface TurnProviderSignInProps {
 }
 
 /**
- * The failed turn's own way back in: the SAME provider action the model
- * picker offers (shared action hook + setup control). A subscription or OAuth
- * provider -- Copilot, Codex, ALCF, and Claude Code, whose own CLI sign-in
- * the service drives -- gets "Sign in" (or "Sign in again" when already
- * signed in); anything else gets the provider check. Once sign-in finishes,
- * offers Resend directly.
+ * The failed turn's own way back in: the one shared Connect Card
+ * (`a2ui-connect-card.tsx`), showing the provider's icon, name and live
+ * status, running sign-in in place (inline device code, click/Shift-click
+ * links), flipping to Connected, and offering Resend.
  */
 export function TurnProviderSignIn({
   providerId,
@@ -33,76 +21,18 @@ export function TurnProviderSignIn({
   onResend,
   resending = false,
 }: TurnProviderSignInProps) {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const configuration = useQuery({
-    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
-    queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
-  });
-  const preset = configuration.data?.presets.find((row) => row.id === providerId);
-  const actions = useProviderActions({
-    presetId: providerId,
-    apiBase: preset?.api_base ?? '',
-    preset,
-  });
-  const [signedInHere, setSignedInHere] = useState(false);
-  const wasWaiting = useRef(false);
-  const flow: ProviderActionFlow =
-    preset?.auth_method === 'subscription' || preset?.auth_method === 'oauth' ? 'sign_in' : 'check';
-  const authState = actions.authStatus.data?.state;
-  const isWaiting = Boolean(actions.authFlow || actions.stage);
-
-  useEffect(() => {
-    if (isWaiting) {
-      wasWaiting.current = true;
-    }
-    if (
-      authState === 'complete' ||
-      (wasWaiting.current && !isWaiting && preset?.is_authenticated)
-    ) {
-      setSignedInHere(true);
-    }
-  }, [authState, isWaiting, preset?.is_authenticated]);
-
-  // No catalog row here: the provider is named, and its failure stands.
-  const failure = actions.stage ? undefined : providerActionError(actions, { name: providerLabel });
-  const loginLabel = preset?.is_authenticated ? t`Sign in again` : t`Sign in`;
-
   return (
-    <div className="mt-2 flex flex-col gap-1.5" data-slot="turn-provider-sign-in">
-      {signedInHere && onResend ? (
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm text-foreground">
-            {t`Signed in to ${ph({ provider: providerLabel })}.`}
-          </span>
-          <Button
-            disabled={resending}
-            onClick={onResend}
-            size="sm"
-            type="button"
-            variant="default"
-          >
-            <RetryIcon aria-hidden="true" className="size-3.5" />
-            {t`Resend`}
-          </Button>
-        </div>
-      ) : (
-        <ProviderSetupAction
-          actions={actions}
-          align="start"
-          failed={Boolean(failure)}
-          flow={flow}
-          loginLabel={loginLabel}
-          offerCode={preset?.provider === 'codex'}
-          preset={preset}
-          providerLabel={providerLabel}
-        />
-      )}
-      {failure ? (
-        <p className="text-sm text-destructive" role="alert">
-          {failure}
-        </p>
-      ) : null}
+    <div className="mt-2 max-w-lg" data-slot="turn-provider-sign-in">
+      <ProviderConnectCard
+        providers={[
+          {
+            id: providerId,
+            label: providerLabel,
+            onResend,
+            resending,
+          },
+        ]}
+      />
     </div>
   );
 }

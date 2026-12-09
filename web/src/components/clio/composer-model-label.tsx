@@ -24,6 +24,7 @@ export function ComposerModelButton({
   problem,
   appearance = 'pill',
   shortcut,
+  hideSignInBadge = false,
   className,
   children,
   ...props
@@ -35,6 +36,8 @@ export function ComposerModelButton({
   appearance?: 'pill' | 'text';
   /** Catalog id of the key that opens the picker: its tooltip and held-key badge show it. */
   shortcut?: string;
+  /** Hide the inline badge when an adjacent interactive Sign in control handles it. */
+  hideSignInBadge?: boolean;
 }) {
   const text = appearance === 'text';
   const presentation = useShortcutPresentation(shortcut);
@@ -121,7 +124,7 @@ export function ComposerModelButton({
                     {compactModelName(option.id, option.label)}
                   </span>
                 </span>
-                {needsSignIn ? (
+                {needsSignIn && !hideSignInBadge ? (
                   <span
                     className="inline-flex shrink-0 items-center gap-1 rounded bg-warning/15 px-1 py-0.5 text-[11px] font-medium leading-none text-warning"
                     data-slot="model-choice-auth-state"

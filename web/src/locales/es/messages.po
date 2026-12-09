@@ -9907,6 +9907,7 @@ msgstr "Los modelos de chat no pueden mantener una conversación."
 msgid "Check"
 msgstr "Comprobar"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
 msgctxt "verb"
@@ -12040,6 +12041,7 @@ msgstr "Conectar bóveda"
 msgid "Connect your account to access this data source"
 msgstr "Conecta tu cuenta para acceder a esta fuente de datos"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -26329,7 +26331,6 @@ msgid "Not shown to the model"
 msgstr "No se mostró al modelo"
 
 #: src/components/clio/connector-need-rows.tsx
-#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr "Sin iniciar sesión"
 
@@ -32452,7 +32453,7 @@ msgstr "La investigación se bloqueó"
 msgid "Researcher"
 msgstr "Investigador"
 
-#: src/components/clio/turn-provider-sign-in.tsx
+#: src/components/clio/a2ui-connect-card.tsx
 msgid "Resend"
 msgstr "Reenviar"
 
@@ -36700,20 +36701,19 @@ msgstr "Panel lateral"
 msgid "Sidebar"
 msgstr "Barra lateral"
 
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr "Iniciar sesión"
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "Volver a iniciar sesión"
@@ -36749,6 +36749,7 @@ msgid "Sign in to {name}."
 msgstr "Inicia sesión en {name}."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/composer-model-control.tsx
 msgid "Sign in to {provider}"
 msgstr "Iniciar sesión en {provider}"
 
@@ -36787,6 +36788,10 @@ msgstr "Iniciar sesión en Obsidian"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Inicia sesión en los servicios que requieren una cuenta y luego conecta sus datos a un espacio de trabajo o crea una nueva bóveda de conocimiento. Las cuentas se comparten entre los espacios de trabajo de este servicio. Iniciar sesión no adjunta datos ni concede a un agente acceso a un conjunto de datos. Gestiona las fuentes adjuntas en la vista Archivos del espacio de trabajo."
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Sign in to use this model provider"
+msgstr "Inicia sesión para usar este proveedor de modelos"
 
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
@@ -36901,7 +36906,6 @@ msgstr "El inicio de sesión es privado. El agente recibe el estado y las refere
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr "Sesión iniciada"
@@ -36917,10 +36921,6 @@ msgstr "Sesión iniciada como {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Sesión iniciada en {name}."
-
-#: src/components/clio/turn-provider-sign-in.tsx
-msgid "Signed in to {provider}."
-msgstr "Sesión iniciada en {provider}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -36938,6 +36938,7 @@ msgstr "Sesión iniciada en Obsidian, cliente {version}"
 msgid "Signed out"
 msgstr "Sesión cerrada"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Signing in…"
 msgstr "Iniciando sesión…"
@@ -45194,6 +45195,10 @@ msgstr "Esperando a que apruebes en NDP…"
 msgid "Waiting for you to log in…"
 msgstr "Esperando a que inicies sesión…"
 
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting for you to sign in…"
+msgstr "Esperando a que inicies sesión…"
+
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/flow-run-edit-list.tsx
 #: src/components/clio/question-tool-presentation.ts
@@ -45235,6 +45240,10 @@ msgstr "esperando para ver la vista"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Waiting to send"
 msgstr "Esperando para enviar"
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting…"
+msgstr "Esperando…"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Waits on"

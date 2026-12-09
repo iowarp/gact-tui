@@ -9907,6 +9907,7 @@ msgstr "Τα μοντέλα συνομιλίας δεν μπορούν να δι
 msgid "Check"
 msgstr "Έλεγχος"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-setup-action.tsx
 msgctxt "verb"
@@ -12040,6 +12041,7 @@ msgstr "Σύνδεση θησαυροφυλακίου"
 msgid "Connect your account to access this data source"
 msgstr "Συνδέστε τον λογαριασμό σας για πρόσβαση σε αυτή την πηγή δεδομένων"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
@@ -26329,7 +26331,6 @@ msgid "Not shown to the model"
 msgstr "Δεν εμφανίστηκε στο μοντέλο"
 
 #: src/components/clio/connector-need-rows.tsx
-#: src/components/clio/settings-profile.tsx
 msgid "Not signed in"
 msgstr "Χωρίς σύνδεση"
 
@@ -32452,7 +32453,7 @@ msgstr "Η έρευνα μπλοκαρίστηκε"
 msgid "Researcher"
 msgstr "Ερευνητής"
 
-#: src/components/clio/turn-provider-sign-in.tsx
+#: src/components/clio/a2ui-connect-card.tsx
 msgid "Resend"
 msgstr "Εκ νέου αποστολή"
 
@@ -36700,20 +36701,19 @@ msgstr "Πλαϊνός πίνακας"
 msgid "Sidebar"
 msgstr "Πλευρική στήλη"
 
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 msgid "Sign in"
 msgstr "Σύνδεση"
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/provider-connect-state.tsx
-#: src/components/clio/turn-provider-sign-in.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sign in again"
 msgstr "Συνδεθείτε ξανά"
@@ -36749,6 +36749,7 @@ msgid "Sign in to {name}."
 msgstr "Συνδεθείτε στο {name}."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
+#: src/components/clio/composer-model-control.tsx
 msgid "Sign in to {provider}"
 msgstr "Σύνδεση σε {provider}"
 
@@ -36787,6 +36788,10 @@ msgstr "Σύνδεση στο Obsidian"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Συνδεθείτε στις υπηρεσίες που απαιτούν λογαριασμό και, στη συνέχεια, συνδέστε τα δεδομένα τους σε έναν χώρο εργασίας ή δημιουργήστε ένα νέο θησαυροφυλάκιο γνώσης. Οι λογαριασμοί είναι κοινόχρηστοι μεταξύ των χώρων εργασίας αυτής της υπηρεσίας. Η σύνδεση δεν επισυνάπτει δεδομένα ούτε παραχωρεί σε πράκτορα πρόσβαση σε σύνολο δεδομένων. Διαχειριστείτε τις επισυναπτόμενες πηγές στην προβολή Αρχεία του χώρου εργασίας."
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Sign in to use this model provider"
+msgstr "Συνδεθείτε για να χρησιμοποιήσετε αυτόν τον πάροχο μοντέλων"
 
 #: src/lib/model-options.ts
 #: src/lib/provider-availability.ts
@@ -36901,7 +36906,6 @@ msgstr "Η σύνδεση παραμένει ιδιωτική. Ο πράκτορ
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/settings-data-sources.tsx
-#: src/components/clio/settings-profile.tsx
 #: src/lib/provider-availability.ts
 msgid "Signed in"
 msgstr "Συνδεδεμένος"
@@ -36917,10 +36921,6 @@ msgstr "Συνδεδεμένος ως {account}"
 #: src/components/clio/provider-connect-state.tsx
 msgid "Signed in to {name}."
 msgstr "Συνδεθήκατε στο {name}."
-
-#: src/components/clio/turn-provider-sign-in.tsx
-msgid "Signed in to {provider}."
-msgstr "Συνδεθήκατε στο {provider}."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Signed in to GitHub as {account}."
@@ -36938,6 +36938,7 @@ msgstr "Συνδεδεμένοι στο Obsidian, πρόγραμμα-πελάτ�
 msgid "Signed out"
 msgstr "Αποσυνδεθήκατε"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Signing in…"
 msgstr "Σύνδεση…"
@@ -45194,6 +45195,10 @@ msgstr "Αναμονή για την έγκρισή σας στο NDP…"
 msgid "Waiting for you to log in…"
 msgstr "Αναμονή για τη σύνδεσή σας…"
 
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting for you to sign in…"
+msgstr "Αναμονή για τη σύνδεσή σας…"
+
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/flow-run-edit-list.tsx
 #: src/components/clio/question-tool-presentation.ts
@@ -45235,6 +45240,10 @@ msgstr "αναμονή για να δει την προβολή"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "Waiting to send"
 msgstr "Αναμονή για αποστολή"
+
+#: src/components/clio/a2ui-connect-card.tsx
+msgid "Waiting…"
+msgstr "Αναμονή…"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Waits on"
