@@ -1,5 +1,6 @@
 import type { Artifact, SessionDiff, SubagentRun, ToolInvocation } from '@clio/core/v3';
-import { ListFilterIcon, SearchIcon } from 'lucide-react';
+import { ExternalLinkIcon, ListFilterIcon, SearchIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   memo,
   useCallback,
@@ -214,6 +215,17 @@ function ActivityColumn({
   const history = source?.workPages?.history;
   const header = renderHeader(
     <>
+      <Button
+        asChild
+        className="h-6 cursor-pointer gap-1 px-1.5 text-caption text-muted-foreground hover:text-foreground"
+        size="xs"
+        variant="ghost"
+      >
+        <Link to="/activity">
+          <span>{t`All activity`}</span>
+          <ExternalLinkIcon aria-hidden="true" className="size-3" />
+        </Link>
+      </Button>
       <IconButton
         aria-pressed={searching}
         icon={<SearchIcon />}

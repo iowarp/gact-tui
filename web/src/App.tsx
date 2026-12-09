@@ -76,6 +76,7 @@ const WorkspacePage = lazyRoute('workspace', (module) => module.WorkspacePage);
 const NewConversationPage = lazyRoute('newConversation', (module) => module.NewConversationPage);
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
+const ActivityPage = lazyRoute('activity', (module) => module.ActivityPage);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
@@ -207,8 +208,10 @@ export default function App() {
                 path="/workspaces/:workspaceId/sessions/:sessionId"
               />
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
+              <Route element={<ActivityPage />} path="/activity" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
+              <Route element={<PluginPageRoute />} path="/compute" />
               <Route element={<PluginPageRoute />} path="/plugins/:plugin/:page" />
               {/* Settings is a window over the app; without a workspace behind it the
                   app area stays empty. */}

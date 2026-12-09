@@ -1155,6 +1155,11 @@ msgstr "{0, plural, one {writes to # folder} other {writes to # folders}}"
 msgid "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 msgstr "{0, select, failed {Task failed} error {Task error} denied {Task denied} cancelled {Task cancelled} other {Task interrupted}}"
 
+#. placeholder {0}: session.child_count
+#: src/routes/activity-page.tsx
+msgid "{0} background tasks running"
+msgstr "{0} background tasks running"
+
 #. placeholder {0}: agent.name || agent.id
 #: src/components/clio/settings-agents.tsx
 msgid "{0} is now the default agent."
@@ -1165,6 +1170,11 @@ msgstr "{0} is now the default agent."
 #: src/components/clio/a2ui-picker.tsx
 msgid "{0} more: {1}"
 msgstr "{0} more: {1}"
+
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0} results"
+msgstr "{0} results"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -4679,6 +4689,10 @@ msgstr "{unsupported, plural, one {# reference needs a newer version of this app
 msgid "{updates, plural, one {received # update} other {received # updates}}"
 msgstr "{updates, plural, one {received # update} other {received # updates}}"
 
+#: src/lib/compute-job-helpers.ts
+msgid "{used} of {limit}"
+msgstr "{used} of {limit}"
+
 #: src/components/clio/memory-document-dialog.tsx
 msgid "{used}; last {date}"
 msgstr "{used}; last {date}"
@@ -4918,9 +4932,17 @@ msgstr "~{minutes} min"
 msgid "0s"
 msgstr "0s"
 
+#: src/routes/activity-page.tsx
+msgid "1 background task running"
+msgstr "1 background task running"
+
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
 msgstr "1 MCP server"
+
+#: src/components/clio/compute-job-components.tsx
+msgid "1 result"
+msgstr "1 result"
 
 #: src/lib/model-range-scales.ts
 msgid "1 year"
@@ -5635,6 +5657,7 @@ msgstr "Access to other sessions"
 msgid "Access token"
 msgstr "Access token"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-document-helpers.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -5665,6 +5688,11 @@ msgstr "Account password"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Account usage: {summary}"
 msgstr "Account usage: {summary}"
+
+#. placeholder {0}: site.account
+#: src/components/clio/compute-page-view.tsx
+msgid "Account: {0}"
+msgstr "Account: {0}"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Account's fast model"
@@ -5765,6 +5793,7 @@ msgid "activity"
 msgstr "activity"
 
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/navigation-header.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -5772,6 +5801,8 @@ msgstr "activity"
 #: src/components/clio/workbench-list-column.tsx
 #: src/components/clio/workbench-tab-storage.ts
 #: src/lib/application-destinations.ts
+#: src/lib/global-search-commands.ts
+#: src/routes/activity-page.tsx
 msgid "Activity"
 msgstr "Activity"
 
@@ -6050,6 +6081,10 @@ msgstr "Add one with + in the Sources list."
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Add options"
 msgstr "Add options"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Add or edit sites"
+msgstr "Add or edit sites"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Add or remove a plugin first"
@@ -6669,6 +6704,11 @@ msgstr "All 100 records checked"
 msgid "All accounts"
 msgstr "All accounts"
 
+#: src/components/clio/runs-explorer.tsx
+#: src/components/clio/workbench-activity-list.tsx
+msgid "All activity"
+msgstr "All activity"
+
 #: src/components/clio/infrastructure-tools.tsx
 msgid "All agent tools"
 msgstr "All agent tools"
@@ -6722,6 +6762,11 @@ msgstr "All GPUs"
 msgid "All in Settings"
 msgstr "All in Settings"
 
+#: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-activity.tsx
+msgid "All live activity"
+msgstr "All live activity"
+
 #: src/components/clio/settings-usage.tsx
 msgid "All models"
 msgstr "All models"
@@ -6758,6 +6803,10 @@ msgstr "All services"
 #: src/lib/shortcuts/catalog.ts
 msgid "All shortcuts"
 msgstr "All shortcuts"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "All sites"
+msgstr "All sites"
 
 #: src/routes/runs-page-copy.tsx
 msgid "All states"
@@ -8263,6 +8312,7 @@ msgstr "Automation was not saved"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/routes/activity-page.tsx
 msgid "Automations"
 msgstr "Automations"
 
@@ -9821,6 +9871,10 @@ msgstr "Changing…"
 msgid "Channel"
 msgstr "Channel"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Charged units"
+msgstr "Charged units"
+
 #: src/components/clio/settings-general.tsx
 msgid "chars"
 msgstr "chars"
@@ -10067,6 +10121,10 @@ msgstr "Checking for updates…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Checking goal completion"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Checking live cluster status"
+msgstr "Checking live cluster status"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "checking memory"
@@ -10925,6 +10983,7 @@ msgstr "close"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/connect-frame.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -10978,6 +11037,14 @@ msgstr "Close check results"
 msgid "Close details"
 msgstr "Close details"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Close job details"
+msgstr "Close job details"
+
+#: src/routes/activity-page.tsx
+msgid "Close live view?"
+msgstr "Close live view?"
+
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
 msgstr "Close others"
@@ -11025,6 +11092,10 @@ msgstr "Close this tab"
 msgid "Close to the right"
 msgstr "Close to the right"
 
+#: src/routes/activity-page.tsx
+msgid "Close view"
+msgstr "Close view"
+
 #: src/components/clio/app-menu.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Close window"
@@ -11060,6 +11131,7 @@ msgid "Closing relays…"
 msgstr "Closing relays…"
 
 #: src/components/clio/document-open-menu.tsx
+#: src/routes/activity-page.tsx
 msgid "Closing…"
 msgstr "Closing…"
 
@@ -11070,6 +11142,10 @@ msgstr "Cloud and subscription providers"
 #: src/components/clio/settings-providers.tsx
 msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "Cloud and subscription providers are set up from the model picker."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Clusters and computers where you can run batch jobs and services."
+msgstr "Clusters and computers where you can run batch jobs and services."
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/server-surface-refusal-row.tsx
@@ -11606,6 +11682,8 @@ msgstr "Compressed VTP arrays are not supported; export uncompressed ASCII PolyD
 
 #: src/components/clio/app-menu.tsx
 #: src/lib/a2ui/plugin-pages.ts
+#: src/lib/global-search-commands.ts
+#: src/routes/plugin-page.tsx
 msgid "Compute"
 msgstr "Compute"
 
@@ -12013,6 +12091,10 @@ msgstr "Connected provenance services"
 #: src/components/clio/settings-about.tsx
 msgid "Connected service"
 msgstr "Connected service"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Connected sites"
+msgstr "Connected sites"
 
 #: src/components/clio/session-rail-layout.ts
 msgid "Connected sources"
@@ -12462,6 +12544,7 @@ msgstr "Controls"
 msgid "conversation"
 msgstr "conversation"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/run-record.tsx
@@ -12469,6 +12552,7 @@ msgstr "conversation"
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
 #: src/lib/composer-reference-domain.ts
+#: src/routes/activity-page.tsx
 msgid "Conversation"
 msgstr "Conversation"
 
@@ -13376,6 +13460,10 @@ msgstr "Could not open the workspace terminal"
 #: src/components/clio/action-card-button.tsx
 msgid "Could not open this finding."
 msgstr "Could not open this finding."
+
+#: src/components/clio/compute-job-components.tsx
+msgid "Could not pull result."
+msgstr "Could not pull result."
 
 #: src/components/clio/associated-application-items.tsx
 msgid "Could not read associated apps"
@@ -16907,6 +16995,7 @@ msgstr "failed"
 #: src/components/clio/status.tsx
 #: src/components/clio/task-flow-state.ts
 #: src/components/clio/workbench-activity-detail.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
 msgid "Failed"
 msgstr "Failed"
@@ -17462,8 +17551,13 @@ msgstr "Finish with a return URL"
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Finished"
 msgstr "Finished"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Finished and failed jobs"
+msgstr "Finished and failed jobs"
 
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
@@ -17487,6 +17581,7 @@ msgid "Finished."
 msgstr "Finished."
 
 #: src/components/clio/job-card.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "Finishing"
 
@@ -18870,6 +18965,10 @@ msgstr "Hide providers"
 #: src/components/clio/composer-queue.tsx
 msgid "Hide queued messages"
 msgstr "Hide queued messages"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Hide site setup"
+msgstr "Hide site setup"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "Hide synthesis"
@@ -20724,6 +20823,7 @@ msgstr "Job"
 msgid "Job on {site}"
 msgstr "Job on {site}"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "Jobs"
@@ -20863,6 +20963,10 @@ msgstr "Keep it"
 msgid "Keep model"
 msgstr "Keep model"
 
+#: src/routes/activity-page.tsx
+msgid "Keep open"
+msgstr "Keep open"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Keep reasoning supplied by the provider with the saved response, when available."
 msgstr "Keep reasoning supplied by the provider with the saved response, when available."
@@ -20881,10 +20985,12 @@ msgid "Keep run"
 msgstr "Keep run"
 
 #: src/components/clio/async-task-list.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/rail-runs.tsx
 #: src/components/clio/source-operation-status.tsx
 #: src/components/clio/workbench-activity-detail.tsx
+#: src/routes/activity-page.tsx
 msgid "Keep running"
 msgstr "Keep running"
 
@@ -21233,6 +21339,10 @@ msgstr "Light"
 msgid "Light theme"
 msgstr "Light theme"
 
+#: src/lib/compute-job-helpers.ts
+msgid "Limit {limit}"
+msgstr "Limit {limit}"
+
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Limit to file paths"
 msgstr "Limit to file paths"
@@ -21462,6 +21572,10 @@ msgstr "live"
 msgid "Live"
 msgstr "Live"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
+msgstr "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
+
 #: src/components/clio/operation-progress.tsx
 msgid "Live log"
 msgstr "Live log"
@@ -21469,6 +21583,10 @@ msgstr "Live log"
 #: src/components/clio/bounded-result.tsx
 msgid "Live terminal output"
 msgstr "Live terminal output"
+
+#: src/routes/activity-page.tsx
+msgid "Live view"
+msgstr "Live view"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Live, last update {last}."
@@ -21676,6 +21794,10 @@ msgstr "Loading access rules…"
 #: src/components/clio/settings-fleet.tsx
 msgid "Loading accounts…"
 msgstr "Loading accounts…"
+
+#: src/routes/activity-page.tsx
+msgid "Loading activity"
+msgstr "Loading activity"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Loading activity…"
@@ -24462,6 +24584,10 @@ msgstr "Next, previous group"
 msgid "Next, previous region"
 msgstr "Next, previous region"
 
+#: src/routes/activity-page.tsx
+msgid "Next: {nextAt}"
+msgstr "Next: {nextAt}"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "no"
 msgstr "no"
@@ -24702,6 +24828,10 @@ msgstr "No completed content is available."
 msgid "No completed work."
 msgstr "No completed work."
 
+#: src/components/clio/compute-page-view.tsx
+msgid "No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler."
+msgstr "No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler."
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "No computer matches"
 msgstr "No computer matches"
@@ -24709,6 +24839,10 @@ msgstr "No computer matches"
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
 msgstr "No connected sources."
+
+#: src/components/clio/compute-job-components.tsx
+msgid "No content returned."
+msgstr "No content returned."
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "No context snapshot is available for this agent."
@@ -24957,6 +25091,10 @@ msgstr "No interactive views were recorded. Images and file references remain in
 #: src/components/clio/tool-operation.ts
 msgid "No items"
 msgstr "No items"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "No jobs are running or queued right now."
+msgstr "No jobs are running or queued right now."
 
 #: src/lib/search-source-text.ts
 msgid "No key needed"
@@ -25458,6 +25596,10 @@ msgstr "No result"
 msgid "No result body was recorded."
 msgstr "No result body was recorded."
 
+#: src/components/clio/compute-job-components.tsx
+msgid "No result files reported for this job yet."
+msgstr "No result files reported for this job yet."
+
 #: src/components/clio/tool-operation.ts
 msgid "No results"
 msgstr "No results"
@@ -25576,6 +25718,10 @@ msgstr "No shortcut matches"
 #: src/components/clio/provider-actions.ts
 msgid "No sign-in flow in progress."
 msgstr "No sign-in flow in progress."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "No sites configured yet. Use Add or edit sites to connect a cluster or local computer."
+msgstr "No sites configured yet. Use Add or edit sites to connect a cluster or local computer."
 
 #: src/components/clio/extension-library.tsx
 msgid "No skills yet."
@@ -26383,6 +26529,10 @@ msgstr "Nothing is running at its address right now."
 msgid "Nothing is running at this address."
 msgstr "Nothing is running at this address."
 
+#: src/routes/activity-page.tsx
+msgid "Nothing is running right now across your conversations."
+msgstr "Nothing is running right now across your conversations."
+
 #: src/components/clio/settings-schedules.tsx
 msgid "Nothing is scheduled in {title}"
 msgstr "Nothing is scheduled in {title}"
@@ -26885,6 +27035,7 @@ msgstr "open"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/routes/activity-page.tsx
 msgid "Open"
 msgstr "Open"
 
@@ -27109,6 +27260,7 @@ msgid "Open complete saved output"
 msgstr "Open complete saved output"
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/routes/activity-page.tsx
 msgid "Open Compute"
 msgstr "Open Compute"
 
@@ -29837,6 +29989,10 @@ msgstr "Publishing selected edits…"
 msgid "Publishing…"
 msgstr "Publishing…"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Pull"
+msgstr "Pull"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
 msgstr "Put the parts back together"
@@ -29961,6 +30117,7 @@ msgid "Questions awaiting your answer"
 msgstr "Questions awaiting your answer"
 
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 #: src/hooks/use-composer-delivery.ts
 msgid "Queue"
@@ -29973,6 +30130,11 @@ msgstr "Queue changed elsewhere, so your new order was not applied"
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Queue is empty"
 msgstr "Queue is empty"
+
+#. placeholder {0}: site.queue
+#: src/components/clio/compute-page-view.tsx
+msgid "Queue: {0}"
+msgstr "Queue: {0}"
 
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -30000,6 +30162,7 @@ msgstr "queued"
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
+#: src/lib/compute-job-helpers.ts
 msgid "Queued"
 msgstr "Queued"
 
@@ -30773,9 +30936,17 @@ msgstr "Recent"
 msgid "Recent conversations"
 msgstr "Recent conversations"
 
+#: src/routes/activity-page.tsx
+msgid "Recent finished and failed"
+msgstr "Recent finished and failed"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Recent invocations"
 msgstr "Recent invocations"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Recent jobs"
+msgstr "Recent jobs"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Recent log"
@@ -31063,12 +31234,17 @@ msgstr "Refined from {forkedFromLabel}"
 msgid "Reframe"
 msgstr "Reframe"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/knowledge-vault-actions.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/provider-panel-footer.tsx
 msgid "Refresh"
 msgstr "Refresh"
+
+#: src/routes/activity-page.tsx
+msgid "Refresh activity"
+msgstr "Refresh activity"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -32035,6 +32211,10 @@ msgstr "Reply details"
 msgid "Reply, or steer the run"
 msgstr "Reply, or steer the run"
 
+#: src/routes/activity-page.tsx
+msgid "Replying"
+msgstr "Replying"
+
 #: src/components/clio/settings-report-problem.tsx
 msgid "Report"
 msgstr "Report"
@@ -32659,6 +32839,7 @@ msgstr "Result type"
 msgid "Result: {title}"
 msgstr "Result: {title}"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/offline-review.tsx
 msgid "Results"
@@ -33412,6 +33593,7 @@ msgstr "running"
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workbench-activity-list.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/local-servers.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
@@ -33429,6 +33611,10 @@ msgstr "Running {run} ({startup}), waited {wait} for you"
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
 msgstr "Running {run}, waited {wait} for you"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Running and queued jobs"
+msgstr "Running and queued jobs"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Running browser to connect to"
@@ -33454,9 +33640,17 @@ msgstr "Running in this conversation"
 msgid "Running in: {folder}"
 msgstr "Running in: {folder}"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Running jobs"
+msgstr "Running jobs"
+
 #: src/components/clio/managed-service-identity.tsx
 msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
 msgstr "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
+
+#: src/routes/activity-page.tsx
+msgid "Running now"
+msgstr "Running now"
 
 #: src/hooks/use-known-connections.ts
 msgid "Running on {label}."
@@ -34181,8 +34375,13 @@ msgstr "scheduled"
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-schedule-time.ts
+#: src/routes/activity-page.tsx
 msgid "Scheduled"
 msgstr "Scheduled"
+
+#: src/routes/activity-page.tsx
+msgid "Scheduled turn"
+msgstr "Scheduled turn"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Scheduled wake"
@@ -34235,9 +34434,18 @@ msgstr "Scheduled work was not saved"
 msgid "Scheduled: {question}"
 msgstr "Scheduled: {question}"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Scheduler"
+msgstr "Scheduler"
+
 #: src/components/clio/job-card.tsx
 msgid "Scheduler job"
 msgstr "Scheduler job"
+
+#. placeholder {0}: site.scheduler
+#: src/components/clio/compute-page-view.tsx
+msgid "Scheduler: {0}"
+msgstr "Scheduler: {0}"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -36738,6 +36946,7 @@ msgstr "Signing in…"
 msgid "Signing out…"
 msgstr "Signing out…"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Site"
@@ -36755,6 +36964,7 @@ msgstr "Site-provided"
 msgid "Site: {host}"
 msgstr "Site: {host}"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/widget-gallery.tsx
 msgid "Sites"
 msgstr "Sites"
@@ -37625,6 +37835,7 @@ msgstr "Startup progress"
 msgid "Startup time"
 msgstr "Startup time"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/transcript-task-row.tsx
@@ -37825,6 +38036,7 @@ msgstr "STL (binary)"
 
 #: src/components/clio/a2ui-dialog.tsx
 #: src/components/clio/composer-submit-controls.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/ndp-sdk-stream-actions.tsx
@@ -37834,6 +38046,7 @@ msgstr "STL (binary)"
 #: src/components/clio/work-record-controls.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/shortcuts/catalog.ts
+#: src/routes/activity-page.tsx
 msgid "Stop"
 msgstr "Stop"
 
@@ -37868,13 +38081,25 @@ msgstr "Stop and replace"
 msgid "Stop answering"
 msgstr "Stop answering"
 
+#: src/components/clio/compute-job-components.tsx
+msgid "Stop cluster job?"
+msgstr "Stop cluster job?"
+
 #: src/routes/connection-page.tsx
 msgid "Stop connecting"
 msgstr "Stop connecting"
 
+#: src/routes/activity-page.tsx
+msgid "Stop conversation reply?"
+msgstr "Stop conversation reply?"
+
 #: src/components/clio/stop-children-dialog.tsx
 msgid "Stop everything"
 msgstr "Stop everything"
+
+#: src/components/clio/compute-job-components.tsx
+msgid "Stop job"
+msgstr "Stop job"
 
 #: src/components/clio/ndp-sdk-stream-actions.tsx
 msgid "Stop reader"
@@ -37884,13 +38109,22 @@ msgstr "Stop reader"
 msgid "Stop replay"
 msgstr "Stop replay"
 
+#: src/routes/activity-page.tsx
+msgid "Stop reply and running work"
+msgstr "Stop reply and running work"
+
 #: src/components/clio/stop-children-dialog.tsx
+#: src/routes/activity-page.tsx
 msgid "Stop reply only"
 msgstr "Stop reply only"
 
 #: src/components/clio/rail-runs.tsx
 msgid "Stop run"
 msgstr "Stop run"
+
+#: src/routes/activity-page.tsx
+msgid "Stop running work?"
+msgstr "Stop running work?"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Stop stream"
@@ -37960,6 +38194,7 @@ msgstr "stopped"
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/transcript-tool-bodies.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/managed-service-status.ts
 msgid "Stopped"
 msgstr "Stopped"
@@ -38015,8 +38250,10 @@ msgstr "Stopping is requested from its owner and may take time to finish."
 msgid "Stopping the model execution"
 msgstr "Stopping the model execution"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/routes/activity-page.tsx
 msgid "Stopping…"
 msgstr "Stopping…"
 
@@ -41335,6 +41572,17 @@ msgstr "This build has no issue tracker"
 msgid "This call did not retain a separate copy of this file."
 msgstr "This call did not retain a separate copy of this file."
 
+#. placeholder {0}: job.label
+#. placeholder {1}: job.site_label
+#: src/components/clio/compute-job-components.tsx
+msgid "This cancels \"{0}\" on {1}. Unsaved progress on the cluster may be lost."
+msgstr "This cancels \"{0}\" on {1}. Unsaved progress on the cluster may be lost."
+
+#. placeholder {0}: job.label
+#: src/components/clio/compute-job-components.tsx
+msgid "This cancels \"{0}\". Unsaved progress on the cluster may be lost."
+msgstr "This cancels \"{0}\". Unsaved progress on the cluster may be lost."
+
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "This canvas item failed to render. The workspace and your draft are still available."
 msgstr "This canvas item failed to render. The workspace and your draft are still available."
@@ -41368,6 +41616,11 @@ msgstr "This client cannot offer \"{action}\" yet."
 msgid "This client cannot offer \"{value}\" yet."
 msgstr "This client cannot offer \"{value}\" yet."
 
+#. placeholder {0}: confirmStop.view.label
+#: src/routes/activity-page.tsx
+msgid "This closes \"{0}\" and stops its backing service."
+msgstr "This closes \"{0}\" and stops its backing service."
+
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "This command cannot run."
@@ -41379,6 +41632,7 @@ msgstr "This command cannot run."
 msgid "this computer"
 msgstr "this computer"
 
+#: src/components/clio/compute-page-view.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-name.ts
@@ -41440,6 +41694,10 @@ msgstr "This conversation has no messages yet, so nothing is cached and the chan
 #: src/components/clio/agent-composition-view.tsx
 msgid "This conversation has no resolved agent"
 msgstr "This conversation has no resolved agent"
+
+#: src/routes/activity-page.tsx
+msgid "This conversation has running background work. Choose whether to stop only the reply or stop everything it started."
+msgstr "This conversation has running background work. Choose whether to stop only the reply or stop everything it started."
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation isn't available"
@@ -41968,6 +42226,11 @@ msgstr "This source points at {uri}, which is not a workspace resource or a web 
 msgid "This step failed."
 msgstr "This step failed."
 
+#. placeholder {0}: confirmStop.row.label
+#: src/routes/activity-page.tsx
+msgid "This stops \"{0}\". Unsaved progress in this task may be lost."
+msgstr "This stops \"{0}\". Unsaved progress in this task may be lost."
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "This stops and reinstalls the runtime on the selected host. Existing verification expires; run Verify setup again afterward."
 msgstr "This stops and reinstalls the runtime on the selected host. Existing verification expires; run Verify setup again afterward."
@@ -42140,6 +42403,7 @@ msgstr "Thursday"
 
 #: src/components/clio/a2ui-date-time-input.tsx
 #: src/components/clio/a2ui-layered-map.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -42193,6 +42457,7 @@ msgid "Time zone: {timezone}"
 msgstr "Time zone: {timezone}"
 
 #: src/components/clio/use-tool-duration.ts
+#: src/lib/compute-job-helpers.ts
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Timed out"
@@ -43334,6 +43599,7 @@ msgstr "unknown"
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/status.tsx
+#: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/model-options.ts
 msgid "Unknown"
@@ -43487,6 +43753,7 @@ msgstr "Untitled"
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/workspace-route-state.ts
+#: src/routes/activity-page.tsx
 msgid "Untitled conversation"
 msgstr "Untitled conversation"
 
@@ -43547,6 +43814,7 @@ msgid "Upcoming"
 msgstr "Upcoming"
 
 #: src/components/clio/settings-schedules.tsx
+#: src/routes/activity-page.tsx
 msgid "Upcoming scheduled work"
 msgstr "Upcoming scheduled work"
 
@@ -44635,6 +44903,18 @@ msgstr "View image fullscreen"
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"
 msgstr "View in transcript"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs"
+msgstr "View jobs"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs ({activeJobCount} active)"
+msgstr "View jobs ({activeJobCount} active)"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "View jobs ({jobCount})"
+msgstr "View jobs ({jobCount})"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx

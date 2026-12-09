@@ -1,0 +1,387 @@
+import type { ComputeJob, ComputeJobResultItem } from '@clio/core/v3';
+import { t } from '@lingui/core/macro';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import {
+  DownloadIcon,
+  ExternalLinkIcon,
+  FolderOpenIcon,
+  Loader2Icon,
+  SquareIcon,
+  XIcon,
+} from 'lucide-react';
+import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Button } from '@/components/ui/button';
+import { JobCard } from '@/components/clio/job-card';
+import { RunProgressBar, RunStatusMark } from '@/components/clio/run-list-row';
+import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
+import { useRepository } from '@/hooks/use-repository';
+import {
+  computeJobRunState,
+  computeJobStateLabel,
+  formatChargedUnits,
+  formatJobTimeUsage,
+  isComputeJobActive,
+} from '@/lib/compute-job-helpers';
+import { readJob } from '@/lib/job-snapshot';
+import { cn } from '@/lib/utils';
+
+function conversationHref(job: ComputeJob): string | null {
+  if (!job.workspace_id || !job.session_id) return null;
+  return `/workspaces/${encodeURIComponent(job.workspace_id)}/sessions/${encodeURIComponent(job.session_id)}`;
+}
+
+export function StopComputeJobButton({
+  job,
+  size = 'xs',
+  onStopped,
+}: {
+  job: ComputeJob;
+  size?: 'xs' | 'sm';
+  onStopped?: () => void;
+}) {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const [confirmOpen, setConfirmOpen] = useState(false);
+
+  const cancelMutation = useMutation({
+    mutationFn: () =>
+      repository.cancelComputeJob(job.operation_id, {
+        site: job.site_id || undefined,
+        job_id: job.job_id || undefined,
+        handle: job.handle || undefined,
+      }),
+    onSuccess: () => {
+      setConfirmOpen(false);
+      void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
+      void queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      onStopped?.();
+    },
+  });
+
+  if (!isComputeJobActive(job)) return null;
+
+  return (
+    <>
+      <Button
+        className="cursor-pointer gap-1 text-destructive-text hover:bg-destructive/10 hover:text-destructive-text"
+        disabled={cancelMutation.isPending}
+        onClick={(event) => {
+          event.stopPropagation();
+          setConfirmOpen(true);
+        }}
+        size={size === 'xs' ? 'xs' : 'sm'}
+        type="button"
+        variant="ghost"
+      >
+        {cancelMutation.isPending ? (
+          <Loader2Icon aria-hidden="true" className="size-3.5 animate-spin" />
+        ) : (
+          <SquareIcon aria-hidden="true" className="size-3" />
+        )}
+        <span>{t`Stop`}</span>
+      </Button>
+      <AlertDialog onOpenChange={setConfirmOpen} open={confirmOpen}>
+        <AlertDialogContent onClick={(event) => event.stopPropagation()}>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t`Stop cluster job?`}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {job.site_label
+                ? t`This cancels "${job.label}" on ${job.site_label}. Unsaved progress on the cluster may be lost.`
+                : t`This cancels "${job.label}". Unsaved progress on the cluster may be lost.`}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="cursor-pointer">{t`Keep running`}</AlertDialogCancel>
+            <AlertDialogAction
+              className="cursor-pointer bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              disabled={cancelMutation.isPending}
+              onClick={() => cancelMutation.mutate()}
+            >
+              {cancelMutation.isPending ? t`Stopping…` : t`Stop job`}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}
+
+export function ComputeJobRow({
+  job,
+  selected = false,
+  showSite = true,
+  showConversation = true,
+  onSelect,
+}: {
+  job: ComputeJob;
+  selected?: boolean;
+  showSite?: boolean;
+  showConversation?: boolean;
+  onSelect: (job: ComputeJob) => void;
+}) {
+  const runState = computeJobRunState(job.state);
+  const stateLabel = computeJobStateLabel(job.state);
+  const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
+  const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
+  const active = isComputeJobActive(job);
+
+  return (
+    <div
+      className={cn(
+        'group flex min-w-0 cursor-pointer flex-col gap-1.5 rounded-md border border-transparent px-3 py-2.5 transition-colors hover:bg-hover',
+        selected && 'border-border bg-accent/50',
+      )}
+      onClick={() => onSelect(job)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          onSelect(job);
+        }
+      }}
+      role="button"
+      tabIndex={0}
+    >
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+        <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
+        <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">
+          {job.label}
+        </span>
+        <span
+          className={cn(
+            'shrink-0 text-meta font-medium',
+            active
+              ? 'text-accent-foreground'
+              : job.state === 'failed' || job.state === 'timed_out'
+                ? 'text-destructive-text'
+                : 'text-muted-foreground',
+          )}
+        >
+          {stateLabel}
+        </span>
+        <StopComputeJobButton job={job} />
+      </div>
+
+      <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
+        {showSite && job.site_label ? (
+          <span className="truncate">{job.site_label}</span>
+        ) : null}
+        {showConversation && job.session_title ? (
+          <span className="truncate">{job.session_title}</span>
+        ) : null}
+        {timeUsage ? <span className="tabular-nums">{timeUsage}</span> : null}
+        {units ? <span className="tabular-nums">{units}</span> : null}
+        {job.results.length > 0 ? (
+          <span>
+            {job.results.length === 1
+              ? t`1 result`
+              : t`${job.results.length} results`}
+          </span>
+        ) : null}
+      </div>
+
+      {job.progress ? (
+        <div className="flex items-center gap-2 pl-6">
+          <RunProgressBar className="max-w-44 flex-1" percent={job.progress.percent} />
+          <span className="text-caption text-muted-foreground tabular-nums">
+            {job.progress.percent}%
+          </span>
+          {job.step ? (
+            <span className="min-w-0 truncate text-caption text-muted-foreground">{job.step}</span>
+          ) : null}
+        </div>
+      ) : job.step ? (
+        <div className="truncate pl-6 text-caption text-muted-foreground">{job.step}</div>
+      ) : null}
+    </div>
+  );
+}
+
+export function ComputeJobDetail({
+  job,
+  onClose,
+}: {
+  job: ComputeJob;
+  onClose?: () => void;
+}) {
+  const repository = useRepository();
+  const [pulledResult, setPulledResult] = useState<{
+    label: string;
+    content: string;
+  } | null>(null);
+  const [pullError, setPullError] = useState<string | null>(null);
+
+  const pullMutation = useMutation({
+    mutationFn: (item: ComputeJobResultItem) =>
+      repository.pullComputeJobResults(job.operation_id, {
+        site: job.site_id || undefined,
+        path: item.path || undefined,
+        job_id: job.job_id || undefined,
+        handle: job.handle || undefined,
+      }),
+    onSuccess: (response, item) => {
+      setPullError(null);
+      const text =
+        response.content ??
+        (response.structured ? JSON.stringify(response.structured, null, 2) : t`No content returned.`);
+      setPulledResult({ label: item.label, content: text });
+    },
+    onError: (err) => {
+      setPullError(err instanceof Error ? err.message : t`Could not pull result.`);
+    },
+  });
+
+  const snapshot = job.snapshot ? readJob(job.snapshot) : null;
+  const href = conversationHref(job);
+  const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
+  const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
+
+  const facts: KeyValueItem[] = [
+    { label: t`State`, value: computeJobStateLabel(job.state) },
+    ...(job.site_label ? [{ label: t`Site`, value: job.site_label }] : []),
+    ...(job.scheduler ? [{ label: t`Scheduler`, value: job.scheduler }] : []),
+    ...(job.partition ? [{ label: t`Queue`, value: job.partition }] : []),
+    ...(job.account ? [{ label: t`Account`, value: job.account }] : []),
+    ...(timeUsage ? [{ label: t`Time`, value: timeUsage }] : []),
+    ...(units ? [{ label: t`Charged units`, value: units }] : []),
+  ];
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-4">
+      <div className="flex items-start justify-between gap-2 pb-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2">
+            <RunStatusMark
+              cancelRequested={false}
+              className="size-4 shrink-0"
+              row={{ state: computeJobRunState(job.state) }}
+            />
+            <h2 className="truncate font-heading text-h2 font-semibold text-foreground">
+              {job.label}
+            </h2>
+          </div>
+          {job.step ? (
+            <p className="mt-1 text-caption text-muted-foreground">{job.step}</p>
+          ) : null}
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5">
+          <StopComputeJobButton job={job} size="sm" />
+          {href ? (
+            <Button asChild className="cursor-pointer gap-1" size="sm" variant="outline">
+              <Link to={href}>
+                <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+                <span>{t`Conversation`}</span>
+              </Link>
+            </Button>
+          ) : null}
+          {onClose ? (
+            <Button
+              aria-label={t`Close job details`}
+              className="cursor-pointer"
+              onClick={onClose}
+              size="icon-sm"
+              type="button"
+              variant="ghost"
+            >
+              <XIcon aria-hidden="true" className="size-4" />
+            </Button>
+          ) : null}
+        </div>
+      </div>
+
+      {snapshot ? (
+        <div className="mb-4">
+          <JobCard job={snapshot} />
+        </div>
+      ) : null}
+
+      <div className="mb-4">
+        <KeyValueGrid items={facts} />
+      </div>
+
+      <section className="grid gap-2">
+        <h3 className="font-heading text-h3 font-semibold text-foreground">{t`Results`}</h3>
+        {job.results.length === 0 ? (
+          <p className="text-caption text-muted-foreground">
+            {t`No result files reported for this job yet.`}
+          </p>
+        ) : (
+          <ul className="grid gap-1.5">
+            {job.results.map((item) => (
+              <li
+                className="flex min-w-0 items-center justify-between gap-2 rounded-md border px-3 py-2"
+                key={item.artifact_id || item.path || item.label}
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <FolderOpenIcon
+                    aria-hidden="true"
+                    className="size-4 shrink-0 text-muted-foreground"
+                  />
+                  <div className="min-w-0">
+                    <div className="truncate text-ui font-medium text-foreground">{item.label}</div>
+                    {item.path && item.path !== item.label ? (
+                      <div className="truncate text-caption text-muted-foreground">{item.path}</div>
+                    ) : null}
+                  </div>
+                </div>
+                {item.pullable ? (
+                  <Button
+                    className="shrink-0 cursor-pointer gap-1.5"
+                    disabled={pullMutation.isPending}
+                    onClick={() => pullMutation.mutate(item)}
+                    size="xs"
+                    type="button"
+                    variant="outline"
+                  >
+                    {pullMutation.isPending ? (
+                      <Loader2Icon aria-hidden="true" className="size-3 animate-spin" />
+                    ) : (
+                      <DownloadIcon aria-hidden="true" className="size-3" />
+                    )}
+                    <span>{t`Pull`}</span>
+                  </Button>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {pullError ? (
+          <p className="text-caption text-destructive-text" role="alert">
+            {pullError}
+          </p>
+        ) : null}
+        {pulledResult ? (
+          <div className="mt-2 rounded-md border bg-muted/40 p-3">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="truncate text-caption font-medium text-foreground">
+                {pulledResult.label}
+              </span>
+              <Button
+                className="cursor-pointer"
+                onClick={() => setPulledResult(null)}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                {t`Close`}
+              </Button>
+            </div>
+            <pre className="max-h-72 overflow-auto text-caption whitespace-pre-wrap text-foreground">
+              {pulledResult.content}
+            </pre>
+          </div>
+        ) : null}
+      </section>
+    </div>
+  );
+}

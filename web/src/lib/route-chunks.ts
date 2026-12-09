@@ -5,6 +5,7 @@ const routeModules = {
   connection: () => import('@/routes/connection-page'),
   workspace: () => import('@/routes/workspace-page'),
   newConversation: () => import('@/routes/new-conversation-page'),
+  activity: () => import('@/routes/activity-page'),
   runs: () => import('@/routes/runs-page'),
   infrastructure: () => import('@/routes/infrastructure-page'),
   settings: () => import('@/routes/settings-page'),
@@ -42,11 +43,12 @@ export function loadRouteChunk<Name extends RouteChunk>(name: Name): Promise<Rou
 export function routeChunkForPath(pathname: string): RouteChunk | undefined {
   if (/^\/workspaces\/[^/]+\/sessions\/[^/]+\/?$/.test(pathname)) return 'workspace';
   if (/^\/workspaces\/[^/]+\/new\/?$/.test(pathname)) return 'newConversation';
+  if (pathname === '/activity' || pathname.startsWith('/activity/')) return 'activity';
   if (pathname === '/runs' || pathname.startsWith('/runs/')) return 'runs';
   if (pathname === '/infrastructure' || pathname.startsWith('/infrastructure/'))
     return 'infrastructure';
   if (pathname.startsWith('/settings/')) return 'settings';
-  if (pathname.startsWith('/plugins/')) return 'pluginPage';
+  if (pathname === '/compute' || pathname.startsWith('/plugins/')) return 'pluginPage';
   return undefined;
 }
 

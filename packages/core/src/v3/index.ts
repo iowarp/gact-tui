@@ -88,6 +88,7 @@ export * from './session-history-repository.js';
 export * from './session-export-snapshot.js';
 export * from './session-export-orchestration.js';
 export * from './transform-record.js';
+export * from './activity-compute-domain.js';
 export * from './dashboard-report.js';
 export * from './session-observability-repository.js';
 export * from './schemas.js';
