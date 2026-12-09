@@ -2074,6 +2074,10 @@ msgstr "{description} Las reglas del espacio de trabajo y de la organización si
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
 msgstr "{detail} ({elapsed}) Puedes seguir usando {agent} mientras termina."
 
+#: src/components/clio/tool-presentation.ts
+msgid "{detail} (exit code {code})"
+msgstr "{detail} (código de salida {code})"
+
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value} ({position} de {count})"
@@ -16106,6 +16110,10 @@ msgstr "Finalizado"
 msgid "Exited with code {code}"
 msgstr "Finalizado con el código {code}"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Exited with status {code}"
+msgstr "Finalizó con estado {code}"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "Expandir"
@@ -28519,10 +28527,6 @@ msgstr "Limpieza de procesos"
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Process exited with code {exit_code}."
 msgstr "El proceso terminó con el código {exit_code}."
-
-#: src/components/clio/tool-presentation.ts
-msgid "Process exited with code {exit_code}. No diagnostic output was recorded."
-msgstr "El proceso terminó con el código {exit_code}. No se registró ninguna salida de diagnóstico."
 
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/mcp-connection-details.tsx

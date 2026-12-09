@@ -2074,6 +2074,10 @@ msgstr "{description}ワークスペースと組織のルールは引き続き�
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
 msgstr "{detail}（{elapsed}）完了するまでの間も{agent}を使い続けられます。"
 
+#: src/components/clio/tool-presentation.ts
+msgid "{detail} (exit code {code})"
+msgstr "{detail}（終了コード {code}）"
+
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value}（{position}/{count}）"
@@ -16106,6 +16110,10 @@ msgstr "終了"
 msgid "Exited with code {code}"
 msgstr "コード{code}で終了"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Exited with status {code}"
+msgstr "ステータス {code} で終了しました"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "展開"
@@ -28519,10 +28527,6 @@ msgstr "プロセスのクリーンアップ"
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Process exited with code {exit_code}."
 msgstr "プロセスはコード{exit_code}で終了しました。"
-
-#: src/components/clio/tool-presentation.ts
-msgid "Process exited with code {exit_code}. No diagnostic output was recorded."
-msgstr "プロセスはコード{exit_code}で終了しました。診断出力は記録されていません。"
 
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/mcp-connection-details.tsx

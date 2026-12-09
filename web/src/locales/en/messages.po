@@ -2073,6 +2073,10 @@ msgstr "{description} Workspace and organization rules still apply."
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
 msgstr "{detail} ({elapsed}) You can keep using {agent} while this finishes."
 
+#: src/components/clio/tool-presentation.ts
+msgid "{detail} (exit code {code})"
+msgstr "{detail} (exit code {code})"
+
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value} ({position} of {count})"
@@ -16105,6 +16109,10 @@ msgstr "Exited"
 msgid "Exited with code {code}"
 msgstr "Exited with code {code}"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Exited with status {code}"
+msgstr "Exited with status {code}"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "Expand"
@@ -28518,10 +28526,6 @@ msgstr "Process cleanup"
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Process exited with code {exit_code}."
 msgstr "Process exited with code {exit_code}."
-
-#: src/components/clio/tool-presentation.ts
-msgid "Process exited with code {exit_code}. No diagnostic output was recorded."
-msgstr "Process exited with code {exit_code}. No diagnostic output was recorded."
 
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/mcp-connection-details.tsx
