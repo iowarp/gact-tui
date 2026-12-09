@@ -93,8 +93,8 @@ export function FileTextView({
 }) {
   const shared = useContext(FileViewerInformationHost) !== undefined;
   const inherited = useContext(FileSourceOptions);
-  // Long source lines wrap by default; the reader can turn wrapping off.
-  const [wrap, setWrap] = useState(true);
+  // Keep tabular logs and code aligned by default; the reader can toggle wrapping in the toolbar.
+  const [wrap, setWrap] = useState(false);
   const localOptions = useMemo(() => ({ wrap, setWrap }), [wrap]);
   const options = inherited ?? localOptions;
   const format = explicitFormat ?? textFileFormat(name, mediaType);

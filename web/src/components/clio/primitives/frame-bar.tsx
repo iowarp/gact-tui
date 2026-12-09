@@ -55,11 +55,11 @@ import { t, ph } from '@lingui/core/macro';
 const FRAME_FOLDS = [
   'facts',
   'position',
-  'folders',
-  'tools',
   'open',
   'copy',
   'talk',
+  'tools',
+  'folders',
   'modes',
   'name',
   'modes-menu',

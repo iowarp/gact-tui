@@ -107,6 +107,7 @@ export function ViewerZoomControls({
       >
         {framed ? null : children}
         <ToolbarAction
+          primary
           label={t`Zoom out`}
           shortcut="view-zoom-out"
           disabledReason={disabledOut ? t`Smallest zoom` : undefined}
@@ -125,6 +126,7 @@ export function ViewerZoomControls({
           </span>
         ) : null}
         <ToolbarAction
+          primary
           label={t`Zoom in`}
           shortcut="view-zoom-in"
           disabledReason={disabledIn ? t`Largest zoom` : undefined}

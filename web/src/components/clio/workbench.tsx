@@ -660,7 +660,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                     // A phone sheet already covers the conversation and its canvas toggle:
                     // there is nothing to maximize into, so the row closes it instead.
                     <IconButton
-                      icon={<PanelRightIcon />}
+                      className="shrink-0"
+                      icon={<PanelRightIcon className="size-3.5" />}
                       label={t`Close workspace canvas`}
                       onClick={() => {
                         setMaximized(false);
@@ -672,7 +673,15 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                     />
                   ) : (
                     <IconButton
-                      icon={maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+                      className="shrink-0"
+                      extraKeys={maximized ? ['Escape'] : undefined}
+                      icon={
+                        maximized ? (
+                          <Minimize2Icon className="size-3.5" />
+                        ) : (
+                          <Maximize2Icon className="size-3.5" />
+                        )
+                      }
                       label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
                       onClick={(event) => toggleMaximized(event.currentTarget)}
                       ref={maximizeButtonRef}
