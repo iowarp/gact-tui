@@ -49,8 +49,8 @@ const SINGULAR: Record<string, string> = {
 
 const parseIntCount = (raw: string): number => Number(raw.replace(/,/gu, ''));
 
-/** A producer's count or range recap as row metadata, localized with plural-safe catalog messages. */
-function countSummary(summary: string): string {
+/** A single count or range clause localized with plural-safe catalog messages, or undefined if unmatched. */
+function countSummaryPart(summary: string): string | undefined {
   const lineRangeOf = summary.match(
     /^Lines?\s+(\d[\d,]*)\s*[–-]\s*(\d[\d,]*)\s+of\s+(\d[\d,]*)$/iu,
   );
@@ -163,6 +163,13 @@ function countSummary(summary: string): string {
       other: '# other versions',
     });
   }
+  const citedBy = summary.match(/^(\d[\d,]*)\s+cited\s+by$/iu);
+  if (citedBy) {
+    return plural(parseIntCount(citedBy[1]!), {
+      one: '# cited by',
+      other: '# cited by',
+    });
+  }
   const retainedItems = summary.match(/^(\d[\d,]*)\s+retained\s+items?$/iu);
   if (retainedItems) {
     return plural(parseIntCount(retainedItems[1]!), {
@@ -182,7 +189,7 @@ function countSummary(summary: string): string {
     return plural(parseIntCount(taskCount[1]!), { one: '# task', other: '# tasks' });
   }
   const counted = summary.match(
-    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies)|documents?|pages?|sections?|versions?)$/iu,
+    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies)|documents?|pages?|sections?|versions?|references?)$/iu,
   );
   if (counted) {
     const count = parseIntCount(counted[1]!);
@@ -202,6 +209,31 @@ function countSummary(summary: string): string {
       return plural(count, { one: '# section', other: '# sections' });
     if (noun.startsWith('version'))
       return plural(count, { one: '# version', other: '# versions' });
+    if (noun.startsWith('reference'))
+      return plural(count, { one: '# reference', other: '# references' });
+  }
+  return undefined;
+}
+
+/** A producer's count or range recap as row metadata, localized with plural-safe catalog messages. */
+function countSummary(summary: string): string {
+  const trimmed = summary.trim();
+  const whole = countSummaryPart(trimmed);
+  if (whole !== undefined) return whole;
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(/,\s+/u).filter(Boolean);
+    if (parts.length > 1) {
+      let matched = false;
+      const localized = parts.map((part) => {
+        const translated = countSummaryPart(part);
+        if (translated !== undefined) {
+          matched = true;
+          return translated;
+        }
+        return part;
+      });
+      if (matched) return formatList(localized);
+    }
   }
   return (
     summary

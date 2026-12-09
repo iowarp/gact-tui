@@ -280,6 +280,11 @@ msgstr "{0, plural, one {# κελί} other {# κελιά}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {# αλλαγή αποθηκεύτηκε} other {# αλλαγές αποθηκεύτηκαν}}"
 
+#. placeholder {0}: parseIntCount(citedBy[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# cited by} other {# cited by}}"
+msgstr "{0, plural, one {αναφέρθηκε # φορά} other {αναφέρθηκε # φορές}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1928,6 +1933,10 @@ msgstr "{count, plural, one {# ερώτηση} other {# ερωτήσεις}}"
 #: src/components/clio/composer-run-announcer.tsx
 msgid "{count, plural, one {# queued message} other {# queued messages}}"
 msgstr "{count, plural, one {# μήνυμα σε αναμονή} other {# μηνύματα σε αναμονή}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# reference} other {# references}}"
+msgstr "{count, plural, one {# αναφορά} other {# αναφορές}}"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{count, plural, one {# resource selected} other {# resources selected}}"

@@ -280,6 +280,11 @@ msgstr "{0, plural, one {#セル} other {#セル}}"
 msgid "{0, plural, one {# change saved} other {# changes saved}}"
 msgstr "{0, plural, one {#件の変更を保存しました} other {#件の変更を保存しました}}"
 
+#. placeholder {0}: parseIntCount(citedBy[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# cited by} other {# cited by}}"
+msgstr "{0, plural, other {被引用 # 件}}"
+
 #. placeholder {0}: marks.length
 #: src/components/clio/comments/comment-session.tsx
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
@@ -1928,6 +1933,10 @@ msgstr "{count, plural, one {#件の質問} other {#件の質問}}"
 #: src/components/clio/composer-run-announcer.tsx
 msgid "{count, plural, one {# queued message} other {# queued messages}}"
 msgstr "{count, plural, one {待機中のメッセージ#件} other {待機中のメッセージ#件}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# reference} other {# references}}"
+msgstr "{count, plural, other {参考文献 # 件}}"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{count, plural, one {# resource selected} other {# resources selected}}"
