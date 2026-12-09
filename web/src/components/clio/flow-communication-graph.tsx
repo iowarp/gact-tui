@@ -14,7 +14,7 @@ import {
   type ReactFlowInstance,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { ArrowDownIcon, ArrowRightIcon } from 'lucide-react';
+import { ArrowDownIcon, ArrowRightIcon, WrenchIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import type { FlowPresentation } from '@/hooks/use-flow-presentation';
@@ -33,9 +33,14 @@ import {
   buildFlowCommunicationModel,
   type FlowCommNode,
 } from './flow-communication-model';
+import {
+  summarizeTranscriptMetrics,
+  useFlowMembersTranscripts,
+} from './flow-member-transcript';
+import { FlowParallelTimeline } from './flow-timeline';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 type LayoutDirection = 'LR' | 'TB';
 
@@ -43,33 +48,37 @@ interface CommNodeData extends Record<string, unknown> {
   node: FlowCommNode;
   direction: LayoutDirection;
   selected: boolean;
+  hideAgent: boolean;
+  toolCount?: number;
 }
 
 type CommFlowNode = Node<CommNodeData, 'comm'>;
 
-const NODE_WIDTH = 176;
-const NODE_HEIGHT = 104;
-const MIN_READABLE_ZOOM = 0.74;
-const CANVAS_PAD = 16;
+const NODE_WIDTH = 160;
+const NODE_HEIGHT_COMPACT = 86;
+const NODE_HEIGHT_DETAILED = 104;
+const MIN_READABLE_ZOOM = 0.72;
+const CANVAS_PAD = 12;
 
 function layoutGraph(
   nodes: CommFlowNode[],
   edges: Edge[],
   direction: LayoutDirection,
+  nodeHeight: number,
 ): { nodes: CommFlowNode[]; width: number; height: number } {
   const graph = new dagre.graphlib.Graph();
   graph.setDefaultEdgeLabel(() => ({}));
-  graph.setGraph({ rankdir: direction, nodesep: 16, ranksep: 48 });
+  graph.setGraph({ rankdir: direction, nodesep: 12, ranksep: 40 });
   for (const node of nodes) {
-    graph.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT });
+    graph.setNode(node.id, { width: NODE_WIDTH, height: nodeHeight });
   }
   for (const edge of edges) {
     graph.setEdge(edge.source, edge.target);
   }
   dagre.layout(graph);
   const rawPositions = nodes.map((node) => {
-    const position = graph.node(node.id) ?? { x: NODE_WIDTH / 2, y: NODE_HEIGHT / 2 };
-    return { x: position.x - NODE_WIDTH / 2, y: position.y - NODE_HEIGHT / 2 };
+    const position = graph.node(node.id) ?? { x: NODE_WIDTH / 2, y: nodeHeight / 2 };
+    return { x: position.x - NODE_WIDTH / 2, y: position.y - nodeHeight / 2 };
   });
   // Preserve natural declaration order (Member 1, 2, 3 left-to-right in TB /
   // top-to-bottom in LR) for sibling nodes sharing the same dagre rank.
@@ -99,28 +108,34 @@ function layoutGraph(
     minX = Math.min(minX, x);
     minY = Math.min(minY, y);
     maxX = Math.max(maxX, x + NODE_WIDTH);
-    maxY = Math.max(maxY, y + NODE_HEIGHT);
+    maxY = Math.max(maxY, y + nodeHeight);
     return {
       ...node,
       position: { x, y },
     };
   });
   const width = Number.isFinite(maxX - minX) ? Math.max(NODE_WIDTH, maxX - minX) : NODE_WIDTH;
-  const height = Number.isFinite(maxY - minY) ? Math.max(NODE_HEIGHT, maxY - minY) : NODE_HEIGHT;
+  const height = Number.isFinite(maxY - minY) ? Math.max(nodeHeight, maxY - minY) : nodeHeight;
   return { nodes: laidOut, width, height };
 }
 
 function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
-  const { node, direction, selected } = data;
+  const { node, direction, selected, hideAgent, toolCount } = data;
   const targetPosition = direction === 'TB' ? Position.Top : Position.Left;
   const sourcePosition = direction === 'TB' ? Position.Bottom : Position.Right;
+  const showAgent = !hideAgent && Boolean(node.agent && node.agent !== node.label);
   return (
     <div
+      aria-label={node.label}
+      aria-pressed={selected}
       className={cn(
-        'flex h-[104px] w-[176px] cursor-pointer flex-col rounded-lg border bg-background px-2.5 py-2 text-left shadow-sm transition-colors hover:border-primary',
+        'flex w-[160px] cursor-pointer flex-col rounded-lg border bg-background px-2.5 py-2 text-left shadow-sm transition-colors hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary',
+        hideAgent ? 'h-[86px]' : 'h-[104px]',
         selected ? 'border-primary ring-2 ring-primary/25' : 'border-border',
       )}
       data-slot="flow-comm-node"
+      role="button"
+      tabIndex={0}
     >
       <Handle
         className="!size-0 !border-0 !bg-transparent"
@@ -130,18 +145,29 @@ function CommNodeCard({ data }: NodeProps<CommFlowNode>) {
       <p className="line-clamp-2 text-sm font-semibold leading-snug text-foreground" title={node.label}>
         {node.label}
       </p>
-      {node.agent && node.agent !== node.label ? (
+      {showAgent ? (
         <p className="mt-0.5 truncate text-xs text-muted-foreground" title={node.agent}>
           {node.agent}
         </p>
       ) : null}
-      <div className="mt-auto flex items-center justify-between gap-2 pt-1">
+      <div className="mt-auto flex items-center justify-between gap-1.5 pt-1">
         <ClioStatus className="py-0.5" label={node.statusLabel} value={node.status} />
-        {node.elapsedMs !== undefined ? (
-          <span className="shrink-0 tabular-nums text-xs text-muted-foreground">
-            {formatDuration(node.elapsedMs, 'compact')}
-          </span>
-        ) : null}
+        <div className="flex shrink-0 items-center gap-1.5 text-xs text-muted-foreground">
+          {toolCount && toolCount > 0 ? (
+            <span
+              className="inline-flex items-center gap-0.5 tabular-nums"
+              title={plural(toolCount, { one: '# tool call', other: '# tool calls' })}
+            >
+              <WrenchIcon aria-hidden="true" className="size-3" />
+              {toolCount}
+            </span>
+          ) : null}
+          {node.elapsedMs !== undefined ? (
+            <span className="tabular-nums">
+              {formatDuration(node.elapsedMs, 'compact')}
+            </span>
+          ) : null}
+        </div>
       </div>
       <Handle
         className="!size-0 !border-0 !bg-transparent"
@@ -183,6 +209,7 @@ export function FlowCommunicationView({
   const [selection, setSelection] = useState<FlowCommSelection>(undefined);
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameWidth, setFrameWidth] = useState(0);
+  const [canScrollRight, setCanScrollRight] = useState(false);
   const rfInstanceRef = useRef<ReactFlowInstance<CommFlowNode, Edge> | null>(null);
 
   const provenance = useQuery({
@@ -295,6 +322,55 @@ export function FlowCommunicationView({
     [model.edges, selection],
   );
 
+  const sharedAgent = useMemo(() => {
+    const distinct = new Set(
+      model.nodes.map((node) => node.agent?.trim()).filter((value): value is string => Boolean(value)),
+    );
+    return distinct.size === 1 ? [...distinct][0] : undefined;
+  }, [model.nodes]);
+
+  const memberTranscriptRequests = useMemo(
+    () =>
+      model.nodes.map((node) => {
+        const taskRecord = node.handle ? agentTasks.get(node.handle) : undefined;
+        return {
+          id: node.id,
+          childSessionId: taskRecord?.child_session_id || undefined,
+          settled: node.status !== 'running' && node.status !== 'queued',
+        };
+      }),
+    [agentTasks, model.nodes],
+  );
+
+  const memberTranscripts = useFlowMembersTranscripts(memberTranscriptRequests);
+
+  const memberToolCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const [nodeId, snapshot] of memberTranscripts) {
+      const metrics = summarizeTranscriptMetrics(snapshot);
+      if (metrics && metrics.toolCount > 0) counts.set(nodeId, metrics.toolCount);
+    }
+    return counts;
+  }, [memberTranscripts]);
+
+  const chronologicalEdges = useMemo(() => {
+    const withIndex = model.edges.map((edge, index) => ({
+      edge,
+      index,
+      ms: edge.timestamp ? Date.parse(edge.timestamp) : Number.NaN,
+    }));
+    withIndex.sort((a, b) => {
+      const aHas = Number.isFinite(a.ms);
+      const bHas = Number.isFinite(b.ms);
+      if (aHas && bHas && a.ms !== b.ms) return a.ms - b.ms;
+      return a.index - b.index;
+    });
+    return withIndex.map((item) => item.edge);
+  }, [model.edges]);
+
+  const hideNodeAgent = Boolean(sharedAgent);
+  const nodeHeight = hideNodeAgent ? NODE_HEIGHT_COMPACT : NODE_HEIGHT_DETAILED;
+
   const laidOut = useMemo(
     () =>
       layoutGraph(
@@ -306,18 +382,21 @@ export function FlowCommunicationView({
             node,
             direction,
             selected: selection?.kind === 'node' && selection.id === node.id,
+            hideAgent: hideNodeAgent,
+            toolCount: memberToolCounts.get(node.id),
           },
         })),
         rfEdges,
         direction,
+        nodeHeight,
       ),
-    [direction, model.nodes, rfEdges, selection],
+    [direction, hideNodeAgent, memberToolCounts, model.nodes, nodeHeight, rfEdges, selection],
   );
 
   const rfNodes = laidOut.nodes;
   const minReadableWidth = Math.ceil(laidOut.width * MIN_READABLE_ZOOM + CANVAS_PAD * 2);
   const canvasHeight = Math.max(
-    layout === 'wide' ? 460 : 340,
+    layout === 'wide' ? 440 : 320,
     Math.min(640, Math.ceil(laidOut.height + CANVAS_PAD * 2)),
   );
   const needsHorizontalScroll = frameWidth > 0 && frameWidth < minReadableWidth;
@@ -328,12 +407,19 @@ export function FlowCommunicationView({
     if (!instance) return;
     requestAnimationFrame(() => {
       void instance.fitView({
-        padding: 0.08,
+        padding: 0.05,
         minZoom: MIN_READABLE_ZOOM,
         maxZoom: 1,
         duration: 0,
       });
     });
+  }, []);
+
+  const syncScrollCue = useCallback(() => {
+    const frame = frameRef.current;
+    if (!frame) return;
+    const remaining = frame.scrollWidth - frame.clientWidth - frame.scrollLeft;
+    setCanScrollRight(remaining > 6);
   }, []);
 
   useEffect(() => {
@@ -342,6 +428,7 @@ export function FlowCommunicationView({
     const measure = () => {
       const nextWidth = Math.floor(frame.clientWidth);
       setFrameWidth((prev) => (prev === nextWidth ? prev : nextWidth));
+      syncScrollCue();
       fitGraph();
     };
     measure();
@@ -349,11 +436,12 @@ export function FlowCommunicationView({
     const observer = new ResizeObserver(measure);
     observer.observe(frame);
     return () => observer.disconnect();
-  }, [fitGraph]);
+  }, [fitGraph, syncScrollCue]);
 
   useEffect(() => {
+    syncScrollCue();
     fitGraph();
-  }, [canvasHeight, canvasWidth, direction, fitGraph, rfEdges.length, rfNodes.length]);
+  }, [canvasHeight, canvasWidth, direction, fitGraph, rfEdges.length, rfNodes.length, syncScrollCue]);
 
   return (
     <section
@@ -361,11 +449,25 @@ export function FlowCommunicationView({
       className="grid min-w-0 gap-3"
       data-slot="flow-communication-view"
     >
+      <FlowParallelTimeline
+        nodes={model.nodes}
+        onSelectNode={(nodeId) => setSelection({ kind: 'node', id: nodeId })}
+        selectedNodeId={selection?.kind === 'node' ? selection.id : undefined}
+        transcripts={memberTranscripts}
+      />
+
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-xs text-muted-foreground">
-          {plural(model.nodes.length, { one: '# participant', other: '# participants' })},{' '}
-          {plural(model.edges.length, { one: '# exchange', other: '# exchanges' })}
-        </p>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+          <span>
+            {plural(model.nodes.length, { one: '# participant', other: '# participants' })},{' '}
+            {plural(model.edges.length, { one: '# exchange', other: '# exchanges' })}
+          </span>
+          {sharedAgent ? (
+            <span className="truncate text-muted-foreground/85" title={sharedAgent}>
+              {sharedAgent}
+            </span>
+          ) : null}
+        </div>
         <div className="flex items-center gap-1" role="group" aria-label={t`Graph direction`}>
           <Button
             aria-pressed={direction === 'LR'}
@@ -393,51 +495,67 @@ export function FlowCommunicationView({
       <div
         className={cn(
           'grid min-w-0 gap-3',
-          layout === 'wide' ? 'lg:grid-cols-[minmax(0,1fr)_22rem]' : 'grid-cols-1',
+          layout === 'wide' ? 'lg:grid-cols-[minmax(0,1fr)_25rem]' : 'grid-cols-1',
         )}
       >
-        <div
-          className="clio-scrollbar w-full min-w-0 overflow-x-auto overflow-y-hidden rounded-lg border bg-card/30"
-          ref={frameRef}
-        >
-          <div
-            style={{
-              width: canvasWidth ? `${canvasWidth}px` : '100%',
-              height: `${canvasHeight}px`,
-            }}
-          >
-            <ReactFlow
-              edges={rfEdges}
-              fitView
-              fitViewOptions={{ padding: 0.08, minZoom: MIN_READABLE_ZOOM, maxZoom: 1 }}
-              maxZoom={1.5}
-              minZoom={0.5}
-              nodes={rfNodes}
-              nodesConnectable={false}
-              nodesDraggable={false}
-              nodeTypes={NODE_TYPES}
-              onEdgeClick={(_event, edge) => setSelection({ kind: 'edge', id: edge.id })}
-              onInit={(instance) => {
-                rfInstanceRef.current = instance;
-                fitGraph();
-              }}
-              onNodeClick={(_event, node) => setSelection({ kind: 'node', id: node.id })}
-              onPaneClick={() => setSelection(undefined)}
-              proOptions={{ hideAttribution: true }}
-              style={
-                {
-                  '--xy-controls-button-background-color': 'var(--card)',
-                  '--xy-controls-button-background-color-hover': 'var(--hover)',
-                  '--xy-controls-button-color': 'var(--foreground)',
-                  '--xy-controls-button-color-hover': 'var(--foreground)',
-                  '--xy-controls-button-border-color': 'var(--border)',
-                } as React.CSSProperties
-              }
+        <div className="min-w-0">
+          <div className="relative min-w-0">
+            <div
+              className="clio-scrollbar w-full min-w-0 overflow-x-auto overflow-y-hidden rounded-lg border bg-card/30"
+              onScroll={syncScrollCue}
+              ref={frameRef}
             >
-              <Background gap={18} size={1} />
-              <Controls showInteractive={false} />
-            </ReactFlow>
+              <div
+                style={{
+                  width: canvasWidth ? `${canvasWidth}px` : '100%',
+                  height: `${canvasHeight}px`,
+                }}
+              >
+                <ReactFlow
+                  edges={rfEdges}
+                  fitView
+                  fitViewOptions={{ padding: 0.05, minZoom: MIN_READABLE_ZOOM, maxZoom: 1 }}
+                  maxZoom={1.5}
+                  minZoom={0.5}
+                  nodes={rfNodes}
+                  nodesConnectable={false}
+                  nodesDraggable={false}
+                  nodeTypes={NODE_TYPES}
+                  onEdgeClick={(_event, edge) => setSelection({ kind: 'edge', id: edge.id })}
+                  onInit={(instance) => {
+                    rfInstanceRef.current = instance;
+                    fitGraph();
+                  }}
+                  onNodeClick={(_event, node) => setSelection({ kind: 'node', id: node.id })}
+                  onPaneClick={() => setSelection(undefined)}
+                  proOptions={{ hideAttribution: true }}
+                  style={
+                    {
+                      '--xy-controls-button-background-color': 'var(--card)',
+                      '--xy-controls-button-background-color-hover': 'var(--hover)',
+                      '--xy-controls-button-color': 'var(--foreground)',
+                      '--xy-controls-button-color-hover': 'var(--foreground)',
+                      '--xy-controls-button-border-color': 'var(--border)',
+                    } as React.CSSProperties
+                  }
+                >
+                  <Background gap={18} size={1} />
+                  <Controls showInteractive={false} />
+                </ReactFlow>
+              </div>
+            </div>
+            {needsHorizontalScroll && canScrollRight ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-y-px right-px w-10 rounded-r-lg bg-gradient-to-l from-background/90 via-background/45 to-transparent"
+              />
+            ) : null}
           </div>
+          {needsHorizontalScroll ? (
+            <p className="mt-1.5 text-right text-xs text-muted-foreground">
+              {t`Scroll horizontally to see all participants`}
+            </p>
+          ) : null}
         </div>
 
         <FlowCommunicationInspector
@@ -447,8 +565,77 @@ export function FlowCommunicationView({
           onSelect={setSelection}
           selection={selection}
           sessionId={sessionId}
+          transcripts={memberTranscripts}
         />
       </div>
+
+      {chronologicalEdges.length > 0 ? (
+        <section
+          aria-label={t`Messages between participants`}
+          className="grid min-w-0 gap-1.5 rounded-lg border bg-card/30 p-3"
+          data-slot="flow-messages-log"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-xs font-semibold text-foreground">
+              {t`Messages (${ph({ count: chronologicalEdges.length })})`}
+            </h3>
+            <span className="text-[11px] text-muted-foreground">
+              {t`Select a message to highlight it in the graph`}
+            </span>
+          </div>
+          <ol className="grid min-w-0 gap-1">
+            {chronologicalEdges.map((edge, idx) => {
+              const isEdgeSelected = selection?.kind === 'edge' && selection.id === edge.id;
+              const isLinkedToSelectedNode =
+                selection?.kind === 'node' &&
+                (edge.source === selection.id || edge.target === selection.id);
+              const preview = (edge.result || edge.message || '').replace(/\s+/g, ' ').trim();
+              return (
+                <li key={edge.id}>
+                  <button
+                    aria-pressed={isEdgeSelected}
+                    className={cn(
+                      'grid w-full cursor-pointer gap-0.5 rounded-md border px-2.5 py-1.5 text-left text-xs transition-colors hover:border-primary/60 hover:bg-hover',
+                      isEdgeSelected
+                        ? 'border-primary bg-primary/8'
+                        : isLinkedToSelectedNode
+                          ? 'border-primary/40 bg-primary/4'
+                          : 'border-transparent bg-background/60',
+                    )}
+                    onClick={() => setSelection({ kind: 'edge', id: edge.id })}
+                    type="button"
+                  >
+                    <div className="flex min-w-0 items-center justify-between gap-2">
+                      <span className="flex min-w-0 flex-1 items-center gap-1 font-medium text-foreground">
+                        <span className="shrink-0 tabular-nums text-[11px] text-muted-foreground">
+                          {idx + 1}.
+                        </span>
+                        <span className="max-w-[42%] shrink-0 truncate">{edge.sourceLabel}</span>
+                        <ArrowRightIcon
+                          aria-hidden="true"
+                          className="size-3 shrink-0 text-muted-foreground"
+                        />
+                        <span className="min-w-0 flex-1 truncate">{edge.targetLabel}</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted-foreground">
+                        <span>{edge.label}</span>
+                        {edge.elapsedMs !== undefined ? (
+                          <span className="tabular-nums">
+                            {formatDuration(edge.elapsedMs, 'compact')}
+                          </span>
+                        ) : null}
+                      </span>
+                    </div>
+                    {preview ? (
+                      <p className="line-clamp-1 text-[11px] text-muted-foreground">{preview}</p>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      ) : null}
     </section>
   );
 }

@@ -728,14 +728,21 @@ msgstr "{0, plural, one {# εργαλείο διαθέσιμο. Συνθέστε
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {# εργαλείο διαθέσιμο} other {# εργαλεία διαθέσιμα}}"
 
+#. placeholder {0}: turnToolBlocks.length
+#: src/components/clio/flow-member-transcript.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
 msgstr "{0, plural, one {Φορτώθηκε # εργαλείο} other {Φορτώθηκαν # εργαλεία}}"
 
+#. placeholder {0}: memberMetrics.toolCount
+#. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
-#. placeholder {0}: server.tools
-#. placeholder {0}: server.tools_count
+#: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/lib/extension-library-entries.ts
@@ -4363,6 +4370,7 @@ msgid "{token} (replaces {replaced})"
 msgstr "{token} (αντικαθιστά το {replaced})"
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -4396,6 +4404,7 @@ msgstr "{tool} (διακομιστής: {server})"
 msgid "{toolCount, plural, one {# tool call, {failedToolCount} failed} other {# tool calls, {failedToolCount} failed}}"
 msgstr "{toolCount, plural, one {# κλήση εργαλείου, {failedToolCount} απέτυχαν} other {# κλήσεις εργαλείων, {failedToolCount} απέτυχαν}}"
 
+#: src/components/clio/flow-communication-graph.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}}"
@@ -10997,17 +11006,9 @@ msgstr "Καταχώριση αλλαγών στο git"
 msgid "Commit ID"
 msgstr "Αναγνωριστικό commit"
 
-#: src/components/clio/flow-run-view.tsx
-msgid "Communication"
-msgstr "Επικοινωνία"
-
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication details"
 msgstr "Λεπτομέρειες επικοινωνίας"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Communication graph"
-msgstr "Γράφημα επικοινωνίας"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication links"
@@ -14696,6 +14697,7 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -15790,6 +15792,7 @@ msgid "error"
 msgstr "σφάλμα"
 
 #: src/components/clio/agent-plugin-tree.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -16078,6 +16081,10 @@ msgstr "Αποτέλεσμα εκτέλεσης"
 msgid "Execution time"
 msgstr "Χρόνος εκτέλεσης"
 
+#: src/components/clio/flow-timeline.tsx
+msgid "Execution timeline"
+msgstr "Χρονοδιάγραμμα εκτέλεσης"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Executions"
 msgstr "Εκτελέσεις"
@@ -16269,6 +16276,10 @@ msgstr "Εξερεύνηση στοιχείων"
 msgid "Explore files"
 msgstr "Εξερεύνηση αρχείων"
 
+#: src/components/clio/flow-run-card.tsx
+msgid "Explore flow"
+msgstr "Εξερεύνηση ροής"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Explore suggestion"
 msgstr "Πρόταση εξερεύνησης"
@@ -16285,6 +16296,7 @@ msgstr "Εξερευνήστε τα αποτελέσματα"
 msgid "Explore this agent and save a local variation."
 msgstr "Εξερευνήστε αυτόν τον πράκτορα και αποθηκεύστε μια τοπική παραλλαγή."
 
+#: src/components/clio/flow-run-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Explorer"
 msgstr "Εξερεύνηση"
@@ -16417,6 +16429,7 @@ msgstr "απέτυχε"
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -17779,6 +17792,10 @@ msgstr "Πλήρες σχήμα"
 msgid "Full screen"
 msgstr "Πλήρης οθόνη"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Full synthesis"
+msgstr "Πλήρης σύνθεση"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Full URL"
 msgstr "Πλήρες URL"
@@ -18357,6 +18374,10 @@ msgstr "Απόκρυψη παρόχων"
 #: src/components/clio/composer-queue.tsx
 msgid "Hide queued messages"
 msgstr "Απόκρυψη μηνυμάτων σε αναμονή"
+
+#: src/components/clio/flow-run-view.tsx
+msgid "Hide synthesis"
+msgstr "Απόκρυψη σύνθεσης"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -19267,6 +19288,7 @@ msgid "Injection {label}"
 msgstr "Έγχυση {label}"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -21172,11 +21194,6 @@ msgstr "Φόρτωση εντολών…"
 msgid "Loading comments…"
 msgstr "Φόρτωση σχολίων…"
 
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/flow-run-view.tsx
-msgid "Loading communication graph"
-msgstr "Φόρτωση γραφήματος επικοινωνίας"
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading compaction history…"
 msgstr "Φόρτωση ιστορικού συμπύκνωσης…"
@@ -21282,6 +21299,10 @@ msgstr "Φόρτωση αρχείου…"
 msgid "Loading files"
 msgstr "Φόρτωση αρχείων"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Loading flow explorer"
+msgstr "Φόρτωση εξερευνητή ροής"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Loading flow…"
 msgstr "Φόρτωση ροής…"
@@ -21363,6 +21384,10 @@ msgstr "Φόρτωση της αντίστοιχης πηγής"
 #: src/components/clio/settings-tools.tsx
 msgid "Loading MCP servers…"
 msgstr "Φόρτωση διακομιστών MCP…"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Loading member transcript…"
+msgstr "Φόρτωση μεταγραφής μέλους…"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Loading memory statistics…"
@@ -22434,6 +22459,10 @@ msgstr "μέλος {number}"
 msgid "Member {number}"
 msgstr "Μέλος {number}"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Member detail view"
+msgstr "Προβολή λεπτομερειών μέλους"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Members"
 msgstr "Μέλη"
@@ -22663,9 +22692,17 @@ msgstr "Το μήνυμα δεν στάλθηκε"
 msgid "Messages"
 msgstr "Μηνύματα"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages ({count})"
+msgstr "Μηνύματα ({count})"
+
 #: src/components/clio/context-composition-model.ts
 msgid "Messages and results"
 msgstr "Μηνύματα και αποτελέσματα"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages between participants"
+msgstr "Μηνύματα μεταξύ συμμετεχόντων"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
@@ -24244,6 +24281,10 @@ msgstr "Δεν υπάρχουν φορτωμένα άγκιστρα."
 msgid "No infrastructure operations yet."
 msgstr "Δεν υπάρχουν ακόμη λειτουργίες υποδομής."
 
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No input or output recorded."
+msgstr "Δεν καταγράφηκε είσοδος ή έξοδος."
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
 msgid "No inputs declared."
@@ -24937,6 +24978,10 @@ msgstr "Δεν επιστράφηκαν ακόμα εργαλεία."
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "Δεν αναφέρθηκαν εργαλεία."
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No transcript messages are recorded for this participant yet."
+msgstr "Δεν έχουν καταγραφεί ακόμα μηνύματα μεταγραφής για αυτόν τον συμμετέχοντα."
 
 #: src/routes/infrastructure-foundation.ts
 msgid "No unexpected background work is running."
@@ -26395,6 +26440,10 @@ msgstr "Άνοιγμα φακέλου {path}"
 msgid "Open full context view"
 msgstr "Άνοιγμα πλήρους προβολής πλαισίου"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open full conversation in a separate tab"
+msgstr "Άνοιγμα πλήρους συνομιλίας σε ξεχωριστή καρτέλα"
+
 #: src/components/clio/conversation-rail.tsx
 msgid "Open full view"
 msgstr "Άνοιγμα πλήρους προβολής"
@@ -26434,6 +26483,10 @@ msgstr "Άνοιγμα στον φάκελο"
 msgid "Open in Mail"
 msgstr "Άνοιγμα στο Mail"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open in new tab"
+msgstr "Άνοιγμα σε νέα καρτέλα"
+
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Open in Runs"
 msgstr "Άνοιγμα στις Εκτελέσεις"
@@ -26453,10 +26506,6 @@ msgstr "Άνοιγμα σε καρτέλα"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open in the center"
 msgstr "Άνοιγμα στο κέντρο"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open in the side panel"
-msgstr "Άνοιγμα στο πλαϊνό πλαίσιο"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in the system app"
@@ -26600,6 +26649,10 @@ msgstr "Άνοιγμα υποπράκτορα"
 msgid "Open System Settings"
 msgstr "Άνοιγμα Ρυθμίσεων συστήματος"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open tab"
+msgstr "Άνοιγμα καρτέλας"
+
 #: src/components/clio/science-log-take.tsx
 msgid "Open task"
 msgstr "Άνοιγμα εργασίας"
@@ -26615,10 +26668,6 @@ msgstr "Άνοιγμα τερματικού"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} follow-up: {title}"
 msgstr "Άνοιγμα συνέχειας ροής {flow}: {title}"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open the {flow} run in the side panel"
-msgstr "Άνοιγμα της εκτέλεσης {flow} στο πλαϊνό πλαίσιο"
 
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
@@ -27120,6 +27169,10 @@ msgstr "Διαφορετικά, συμπεριλάβετε αυτή τη σύν�
 msgid "Out of date"
 msgstr "Παρωχημένο"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Outcome"
+msgstr "Αποτέλεσμα"
+
 #: src/components/clio/task-flow-state.ts
 msgid "Outcome not recorded"
 msgstr "Το αποτέλεσμα δεν καταγράφηκε"
@@ -27149,6 +27202,7 @@ msgid "output"
 msgstr "έξοδος"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-terminal-result.tsx
@@ -27323,6 +27377,10 @@ msgstr "Πηγές άρθρων και συνόλων δεδομένων"
 #: src/lib/search-source-text.ts
 msgid "Papers across fields with citation data."
 msgstr "Άρθρα από όλα τα πεδία με δεδομένα παραπομπών."
+
+#: src/components/clio/flow-timeline.tsx
+msgid "Parallel timeline"
+msgstr "Παράλληλο χρονοδιάγραμμα"
 
 #: src/lib/model-capability-tags.ts
 msgid "Parallel tools"
@@ -28625,6 +28683,7 @@ msgstr "Το έργο που περιέχει το μοντέλο."
 
 #: src/components/clio/agent-item-details.tsx
 #: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Prompt"
 msgstr "Προτροπή"
@@ -29127,6 +29186,7 @@ msgid "queued"
 msgstr "σε αναμονή"
 
 #: src/components/clio/conversation-message-row.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
@@ -29196,7 +29256,6 @@ msgid "Radius"
 msgstr "Ακτίνα"
 
 #: src/components/clio/artifact-lineage-layout.ts
-#: src/components/clio/flow-run-parts.tsx
 msgid "ran"
 msgstr "εκτελέστηκε"
 
@@ -31509,6 +31568,7 @@ msgid "response"
 msgstr "απόκριση"
 
 #: src/components/clio/agent-answer-activity.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-response-settings.tsx
 msgid "Response"
@@ -32424,6 +32484,7 @@ msgstr "σε εκτέλεση"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -33358,6 +33419,10 @@ msgstr "Τα σενάρια δεν μπορούν να το καλέσουν"
 msgid "Scroll daily forecast"
 msgstr "Κύλιση ημερήσιας πρόγνωσης"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Scroll horizontally to see all participants"
+msgstr "Κύλισε οριζόντια για να δεις όλους τους συμμετέχοντες"
+
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Κύλιση ωριαίας πρόγνωσης"
@@ -33929,6 +33994,10 @@ msgstr "Επιλέξτε μέλος"
 #: src/components/clio/flow-track.tsx
 msgid "Select a member to see it"
 msgstr "Επιλέξτε ένα μέλος για να το δείτε"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Select a message to highlight it in the graph"
+msgstr "Επιλέξτε ένα μήνυμα για να το επισημάνετε στο γράφημα"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Select a plugin to see what it adds."
@@ -35005,10 +35074,6 @@ msgstr "Εμφάνιση αρχής"
 msgid "Show browser pages"
 msgstr "Εμφάνιση σελίδων προγράμματος περιήγησης"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Show communication graph"
-msgstr "Εμφάνιση γραφήματος επικοινωνίας"
-
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show complete raw transcript and traces"
 msgstr "Εμφάνιση πλήρων ανεπεξέργαστων πρακτικών και ιχνών"
@@ -35224,10 +35289,6 @@ msgstr "Εμφάνιση πηγαίου κώδικα"
 #: src/lib/onboarding/tour-offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "Εμφανίζει σταθμούς, περιοχές, αποτυπώματα και διαδρομές από GeoJSON σε διαδραστική τρισδιάστατη υδρόγειο, δημιουργεί εικόνες χαρτών και βρίσκει τοποθεσίες με το όνομά τους."
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Show step track"
-msgstr "Εμφάνιση διαδρομής βημάτων"
 
 #: src/components/clio/mcp-app-card.tsx
 msgid "Show tab"
@@ -36677,10 +36738,6 @@ msgstr "Βήμα {step} από {count}"
 msgid "Step limit"
 msgstr "Όριο βημάτων"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Step track"
-msgstr "Διαδρομή βημάτων"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"
 msgstr "Βάρη βημάτων"
@@ -37303,6 +37360,7 @@ msgid "Summarizing earlier messages…"
 msgstr "Σύνοψη παλαιότερων μηνυμάτων…"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
@@ -40005,6 +40063,7 @@ msgid "These points have no “{selectionField}” value to select by. Selecting
 msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}» για επιλογή. Η επιλογή ενός σημείου εδώ δεν έχει αποτέλεσμα."
 
 #: src/components/clio/conversation-turn-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
 #: src/components/clio/transcript-reasoning-passage.tsx
@@ -41556,9 +41615,14 @@ msgstr "Μεταγραφέας"
 msgid "Transcribers can't hold a conversation."
 msgstr "Τα μοντέλα μεταγραφής δεν μπορούν να κάνουν συνομιλία."
 
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "Πρακτικά"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Transcript ({turns})"
+msgstr "Μεταγραφή ({turns})"
 
 #: src/offline-review.tsx
 msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
@@ -41766,6 +41830,10 @@ msgstr "Τρίτη"
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "Γύρος {number}"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Turn {turnNumber}"
+msgstr "Γύρος {turnNumber}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
@@ -42037,6 +42105,7 @@ msgstr "Μη ορισμένη παραπομπή βιβλιογραφίας"
 msgid "Undefined reference"
 msgstr "Μη ορισμένη αναφορά"
 
+#: src/components/clio/flow-member-transcript.tsx
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr "κάτω από $0.01"

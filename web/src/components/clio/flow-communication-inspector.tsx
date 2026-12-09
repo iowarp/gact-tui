@@ -1,5 +1,14 @@
+import type { TranscriptSnapshot } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRightIcon, MessagesSquareIcon, XIcon } from 'lucide-react';
+import {
+  ArrowRightIcon,
+  ExternalLinkIcon,
+  FileTextIcon,
+  MessagesSquareIcon,
+  WrenchIcon,
+  XIcon,
+} from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
@@ -8,6 +17,12 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ContentMarkdown } from './content-markdown';
 import type { FlowCommEdge, FlowCommNode } from './flow-communication-model';
+import {
+  FlowMemberTranscript,
+  formatMemberTokensAndCost,
+  summarizeTranscriptMetrics,
+  useFlowMemberTranscript,
+} from './flow-member-transcript';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -45,6 +60,7 @@ export function FlowCommunicationInspector({
   edges,
   selection,
   sessionId,
+  transcripts,
   onSelect,
   onOpenHandle,
 }: {
@@ -52,9 +68,11 @@ export function FlowCommunicationInspector({
   edges: readonly FlowCommEdge[];
   selection: FlowCommSelection;
   sessionId?: string;
+  transcripts?: ReadonlyMap<string, TranscriptSnapshot>;
   onSelect: (next: FlowCommSelection) => void;
   onOpenHandle: (handle: string, target?: SubagentOpenTarget) => void;
 }) {
+  const [nodeTab, setNodeTab] = useState<'summary' | 'transcript'>('summary');
   const selectedNode =
     selection?.kind === 'node' ? nodes.find((n) => n.id === selection.id) : undefined;
   const selectedEdge =
@@ -71,6 +89,15 @@ export function FlowCommunicationInspector({
   const taskDetail = useSelectedTaskDetail(activeHandle);
   const taskInput = useFlowTaskInput(sessionId, activeHandle, Boolean(sessionId && activeHandle));
   const taskAnswer = useFlowTaskAnswer(activeHandle, Boolean(activeHandle), settled);
+  const cachedTranscript = selectedNode ? transcripts?.get(selectedNode.id) : undefined;
+  const childSessionId = taskDetail.data?.child_session_id || undefined;
+  const liveTranscript = useFlowMemberTranscript(
+    childSessionId,
+    Boolean(selectedNode && !cachedTranscript && childSessionId),
+    settled,
+  );
+  const memberTranscript = cachedTranscript ?? liveTranscript.data;
+  const memberMetrics = summarizeTranscriptMetrics(memberTranscript);
 
   if (selectedNode) {
     const incoming = edges.filter((e) => e.target === selectedNode.id);
@@ -84,6 +111,8 @@ export function FlowCommunicationInspector({
       undefined;
     const started = formatClock(selectedNode.startedAt ?? taskDetail.data?.created_at);
     const settledAt = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
+    const usageText = formatMemberTokensAndCost(memberMetrics);
+    const canShowTranscript = Boolean(childSessionId || memberTranscript);
 
     return (
       <aside
@@ -100,23 +129,47 @@ export function FlowCommunicationInspector({
               <p className="mt-0.5 truncate text-xs text-muted-foreground">{selectedNode.agent}</p>
             ) : null}
           </div>
-          <Button
-            aria-label={t`Close details`}
-            className="shrink-0 cursor-pointer"
-            onClick={() => onSelect(undefined)}
-            size="icon-xs"
-            variant="ghost"
-          >
-            <XIcon aria-hidden="true" className="size-3.5" />
-          </Button>
+          <div className="flex shrink-0 items-center gap-1">
+            {selectedNode.handle ? (
+              <Button
+                aria-label={t`Open in new tab`}
+                className="cursor-pointer gap-1 text-xs"
+                onClick={() => onOpenHandle(selectedNode.handle!, 'canvas')}
+                size="xs"
+                title={t`Open full conversation in a separate tab`}
+                variant="ghost"
+              >
+                <ExternalLinkIcon aria-hidden="true" className="size-3" />
+                {t`Open tab`}
+              </Button>
+            ) : null}
+            <Button
+              aria-label={t`Close details`}
+              className="shrink-0 cursor-pointer"
+              onClick={() => onSelect(undefined)}
+              size="icon-xs"
+              variant="ghost"
+            >
+              <XIcon aria-hidden="true" className="size-3.5" />
+            </Button>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
           <ClioStatus label={selectedNode.statusLabel} value={selectedNode.status} />
           {selectedNode.elapsedMs !== undefined ? (
             <span className="tabular-nums text-muted-foreground">
               {formatDuration(selectedNode.elapsedMs, 'compact')}
             </span>
+          ) : null}
+          {memberMetrics && memberMetrics.toolCount > 0 ? (
+            <span className="inline-flex items-center gap-1 text-muted-foreground">
+              <WrenchIcon aria-hidden="true" className="size-3" />
+              {plural(memberMetrics.toolCount, { one: '# tool', other: '# tools' })}
+            </span>
+          ) : null}
+          {usageText ? (
+            <span className="tabular-nums text-muted-foreground">{usageText}</span>
           ) : null}
           {selectedNode.attempts ? (
             <span className="text-muted-foreground">
@@ -125,88 +178,126 @@ export function FlowCommunicationInspector({
           ) : null}
         </div>
 
-        {started || settledAt ? (
-          <dl className="grid grid-cols-2 gap-2 rounded-md border bg-background/60 px-2.5 py-1.5 text-[11px]">
-            {started ? (
-              <div>
-                <dt className="text-muted-foreground">{t`Started`}</dt>
-                <dd className="tabular-nums font-medium">{started}</dd>
-              </div>
-            ) : null}
-            {settledAt ? (
-              <div>
-                <dt className="text-muted-foreground">{t`Updated`}</dt>
-                <dd className="tabular-nums font-medium">{settledAt}</dd>
-              </div>
-            ) : null}
-          </dl>
-        ) : null}
-
-        {assignment ? (
-          <section className="grid gap-1">
-            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Assigned prompt`}</h4>
-            <div className="max-h-40 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-              <ContentMarkdown>{assignment}</ContentMarkdown>
-            </div>
-          </section>
-        ) : null}
-
-        {resultText ? (
-          <section className="grid gap-1">
-            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
-            <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
-              <ContentMarkdown>{resultText}</ContentMarkdown>
-            </div>
-          </section>
-        ) : null}
-
-        {incoming.length > 0 || outgoing.length > 0 ? (
-          <section className="grid gap-1.5">
-            <h4 className="text-[11px] font-medium text-muted-foreground">
-              {t`Communication links`}
-            </h4>
-            <div className="grid gap-1">
-              {incoming.map((edge) => (
-                <button
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
-                  key={edge.id}
-                  onClick={() => onSelect({ kind: 'edge', id: edge.id })}
-                  type="button"
-                >
-                  <span className="truncate">
-                    {t`From ${ph({ sender: edge.sourceLabel })}`}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{edge.label}</span>
-                </button>
-              ))}
-              {outgoing.map((edge) => (
-                <button
-                  className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
-                  key={edge.id}
-                  onClick={() => onSelect({ kind: 'edge', id: edge.id })}
-                  type="button"
-                >
-                  <span className="truncate">
-                    {t`To ${ph({ recipient: edge.targetLabel })}`}
-                  </span>
-                  <span className="shrink-0 text-[11px] text-muted-foreground">{edge.label}</span>
-                </button>
-              ))}
-            </div>
-          </section>
-        ) : null}
-
-        {selectedNode.handle ? (
-          <Button
-            className="w-full cursor-pointer justify-start"
-            onClick={() => onOpenHandle(selectedNode.handle!, 'canvas')}
-            size="sm"
-            variant="outline"
+        {canShowTranscript ? (
+          <div
+            aria-label={t`Member detail view`}
+            className="flex items-center gap-1 border-b pb-2"
+            role="tablist"
           >
-            <MessagesSquareIcon aria-hidden="true" className="size-3.5" />
-            {t`Open conversation`}
-          </Button>
+            <Button
+              aria-selected={nodeTab === 'summary'}
+              className="cursor-pointer gap-1"
+              onClick={() => setNodeTab('summary')}
+              role="tab"
+              size="xs"
+              variant={nodeTab === 'summary' ? 'secondary' : 'ghost'}
+            >
+              <FileTextIcon aria-hidden="true" className="size-3" />
+              {t`Summary`}
+            </Button>
+            <Button
+              aria-selected={nodeTab === 'transcript'}
+              className="cursor-pointer gap-1"
+              onClick={() => setNodeTab('transcript')}
+              role="tab"
+              size="xs"
+              variant={nodeTab === 'transcript' ? 'secondary' : 'ghost'}
+            >
+              <MessagesSquareIcon aria-hidden="true" className="size-3" />
+              {memberMetrics && memberMetrics.turnCount > 0
+                ? t`Transcript (${ph({ turns: memberMetrics.turnCount })})`
+                : t`Transcript`}
+            </Button>
+          </div>
         ) : null}
+
+        {nodeTab === 'transcript' && canShowTranscript ? (
+          <div className="clio-scrollbar max-h-[32rem] overflow-y-auto pr-0.5">
+            <FlowMemberTranscript
+              isLoading={!memberTranscript && liveTranscript.isPending}
+              snapshot={memberTranscript}
+            />
+          </div>
+        ) : (
+          <>
+            {started || settledAt ? (
+              <dl className="grid grid-cols-2 gap-2 rounded-md border bg-background/60 px-2.5 py-1.5 text-[11px]">
+                {started ? (
+                  <div>
+                    <dt className="text-muted-foreground">{t`Started`}</dt>
+                    <dd className="tabular-nums font-medium">{started}</dd>
+                  </div>
+                ) : null}
+                {settledAt ? (
+                  <div>
+                    <dt className="text-muted-foreground">{t`Updated`}</dt>
+                    <dd className="tabular-nums font-medium">{settledAt}</dd>
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+
+            {assignment ? (
+              <section className="grid gap-1">
+                <h4 className="text-[11px] font-medium text-muted-foreground">
+                  {t`Assigned prompt`}
+                </h4>
+                <div className="max-h-40 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+                  <ContentMarkdown>{assignment}</ContentMarkdown>
+                </div>
+              </section>
+            ) : null}
+
+            {resultText ? (
+              <section className="grid gap-1">
+                <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
+                <div className="max-h-48 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
+                  <ContentMarkdown>{resultText}</ContentMarkdown>
+                </div>
+              </section>
+            ) : null}
+
+            {incoming.length > 0 || outgoing.length > 0 ? (
+              <section className="grid gap-1.5">
+                <h4 className="text-[11px] font-medium text-muted-foreground">
+                  {t`Communication links`}
+                </h4>
+                <div className="grid gap-1">
+                  {incoming.map((edge) => (
+                    <button
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+                      key={edge.id}
+                      onClick={() => onSelect({ kind: 'edge', id: edge.id })}
+                      type="button"
+                    >
+                      <span className="truncate">
+                        {t`From ${ph({ sender: edge.sourceLabel })}`}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        {edge.label}
+                      </span>
+                    </button>
+                  ))}
+                  {outgoing.map((edge) => (
+                    <button
+                      className="flex cursor-pointer items-center justify-between gap-2 rounded-md border bg-background/70 px-2 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+                      key={edge.id}
+                      onClick={() => onSelect({ kind: 'edge', id: edge.id })}
+                      type="button"
+                    >
+                      <span className="truncate">
+                        {t`To ${ph({ recipient: edge.targetLabel })}`}
+                      </span>
+                      <span className="shrink-0 text-[11px] text-muted-foreground">
+                        {edge.label}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : null}
+          </>
+        )}
       </aside>
     );
   }
@@ -325,7 +416,7 @@ export function FlowCommunicationInspector({
   return (
     <aside
       aria-label={t`Flow communication log`}
-      className="flex min-h-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 text-xs"
+      className="flex min-h-0 min-w-0 flex-col gap-2 rounded-lg border bg-card/40 p-3 text-xs"
       data-slot="flow-comm-inspector"
     >
       <div className="flex items-baseline justify-between gap-2">
@@ -338,16 +429,16 @@ export function FlowCommunicationInspector({
         {t`Select any agent node or link in the graph to inspect its prompt, result, and timing.`}
       </p>
       {edges.length > 0 ? (
-        <div className="clio-scrollbar grid max-h-64 gap-1 overflow-y-auto pr-0.5">
+        <div className="clio-scrollbar grid min-w-0 max-h-64 gap-1 overflow-y-auto pr-0.5">
           {edges.map((edge) => (
             <button
-              className="grid cursor-pointer gap-0.5 rounded-md border bg-background/80 px-2.5 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
+              className="grid min-w-0 w-full cursor-pointer gap-0.5 overflow-hidden rounded-md border bg-background/80 px-2.5 py-1.5 text-left transition-colors hover:border-primary hover:bg-hover"
               key={edge.id}
               onClick={() => onSelect({ kind: 'edge', id: edge.id })}
               type="button"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="flex min-w-0 items-center gap-1 font-medium text-foreground">
+              <div className="flex min-w-0 items-center justify-between gap-2">
+                <span className="flex min-w-0 flex-1 items-center gap-1 font-medium text-foreground">
                   <span className="truncate">{edge.sourceLabel}</span>
                   <ArrowRightIcon aria-hidden="true" className="size-3 shrink-0 text-muted-foreground" />
                   <span className="truncate">{edge.targetLabel}</span>

@@ -1,7 +1,6 @@
 import { useNearViewport } from '@/hooks/use-near-viewport';
-import { Maximize2Icon, NetworkIcon, PanelRightOpenIcon, WorkflowIcon } from 'lucide-react';
-import { lazy, Suspense, useCallback, useContext, useEffect, useState, useRef } from 'react';
-import { StateView } from './primitives/state-view';
+import { Maximize2Icon, PanelRightOpenIcon, WorkflowIcon } from 'lucide-react';
+import { useCallback, useContext, useEffect, useState, useRef } from 'react';
 import {
   Artifact,
   ArtifactAction,
@@ -40,12 +39,6 @@ import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, plural, t } from '@lingui/core/macro';
-
-const FlowCommunicationView = lazy(() =>
-  import('./flow-communication-graph').then((module) => ({
-    default: module.FlowCommunicationView,
-  })),
-);
 
 /**
  * The flow an agent started, as a card in the conversation where it started
@@ -105,7 +98,6 @@ function FlowRunCardBody({
   const agentRef = useSessionAgentRef(sessionId);
   const presentation = useFlowPresentation(run.data, agentRef, flow.args, sessionId, near);
   const [fullScreen, setFullScreen] = useState(false);
-  const [viewMode, setViewMode] = useState<'steps' | 'communication'>('steps');
   const title = restartOf
     ? t`${ph({ flow: flow.label })} run, restarted`
     : t`${ph({ flow: flow.label })} run`;
@@ -190,22 +182,17 @@ function FlowRunCardBody({
               value={status.value}
             />
           ) : null}
-          <ArtifactActions className="col-start-3 row-span-2 row-start-1 shrink-0 gap-0">
-            {data ? (
-              <ArtifactAction
-                icon={NetworkIcon}
-                label={
-                  viewMode === 'communication'
-                    ? t`Show step track`
-                    : t`Show communication graph`
-                }
-                onClick={() =>
-                  setViewMode((current) => (current === 'communication' ? 'steps' : 'communication'))
-                }
-                tooltip={
-                  viewMode === 'communication' ? t`Step track` : t`Communication graph`
-                }
-              />
+          <ArtifactActions className="col-start-3 row-span-2 row-start-1 shrink-0 gap-1">
+            {data && (openPanel || true) ? (
+              <Button
+                className="h-7 cursor-pointer gap-1.5 px-2.5 text-xs"
+                onClick={openPanel ?? (() => setFullScreen(true))}
+                size="xs"
+                variant="outline"
+              >
+                <PanelRightOpenIcon aria-hidden="true" className="size-3.5" />
+                {t`Explore flow`}
+              </Button>
             ) : null}
             {data ? (
               <ArtifactAction
@@ -215,48 +202,22 @@ function FlowRunCardBody({
                 tooltip={t`Full screen`}
               />
             ) : null}
-            {openPanel ? (
-              <ArtifactAction
-                icon={PanelRightOpenIcon}
-                label={t`Open the ${ph({ flow: flow.label.toLowerCase() })} run in the side panel`}
-                onClick={openPanel}
-                tooltip={t`Open in the side panel`}
-              />
-            ) : null}
           </ArtifactActions>
         </ArtifactHeader>
         {data ? (
           <ArtifactContent className="grid min-w-0 gap-2 p-3">
             {restartNote}
-            {viewMode === 'communication' ? (
-              <Suspense
-                fallback={
-                  <StateView kind="loading" size="panel" title={t`Loading communication graph`} />
-                }
-              >
-                <FlowCommunicationView
-                  handle={flow.handle}
-                  label={title}
-                  layout="panel"
-                  onOpenHandle={openHandle}
-                  presentation={presentation}
-                  run={data}
-                  sessionId={sessionId}
-                />
-              </Suspense>
-            ) : (
-              <FlowTrack
-                active={near || fullScreen}
-                flow={data.flow}
-                fontSize={12}
-                onOpenHandle={openHandle}
-                presentation={presentation}
-                questions={questions}
-                sessionId={sessionId}
-                usage={data.usage}
-                historyUnavailable={historyUnavailable}
-              />
-            )}
+            <FlowTrack
+              active={near || fullScreen}
+              flow={data.flow}
+              fontSize={12}
+              onOpenHandle={openHandle}
+              presentation={presentation}
+              questions={questions}
+              sessionId={sessionId}
+              usage={data.usage}
+              historyUnavailable={historyUnavailable}
+            />
             <FlowUsageSummary usage={data.usage} />
             {data.outcome ? (
               <FlowStall
@@ -303,7 +264,7 @@ function FlowRunCardBody({
             <FlowRunDetails
               args={flow.args}
               handle={flow.handle}
-              initialView={viewMode}
+              initialView="communication"
               label={title}
               layout="wide"
               onOpenHandle={(target, how) => {

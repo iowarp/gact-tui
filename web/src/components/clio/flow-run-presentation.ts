@@ -581,18 +581,19 @@ export function flowMembers(
               ? `${call.target} ${nth}`
               : call.target
             : t`Call ${number}`;
-    const drawnLabel =
-      run.flow === 'council'
+    const perspective =
+      run.flow === 'council' && perspectives.length
+        ? perspectives[index % perspectives.length]
+        : undefined;
+    const drawnLabel = perspective
+      ? truncateRailroadLabel(perspective)
+      : run.flow === 'council'
         ? t`member ${number}`
         : run.flow === 'arena'
           ? t`entry ${number}`
           : named(call)
             ? label.toLowerCase()
             : t`call ${number}`;
-    const perspective =
-      run.flow === 'council' && perspectives.length
-        ? perspectives[index % perspectives.length]
-        : undefined;
     return {
       key: call.invocation || `${index}`,
       label,
@@ -609,6 +610,16 @@ export function flowMembers(
       ...(perspective ? { perspective } : {}),
     };
   });
+}
+
+/** Truncate a role/perspective name for a railroad node pill; full text stays in the tooltip. */
+function truncateRailroadLabel(value: string, maxLength = 26): string {
+  const trimmed = value.trim().replace(/\s+/gu, ' ');
+  if (trimmed.length <= maxLength) return trimmed;
+  const slice = trimmed.slice(0, maxLength - 1);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLength * 0.55) ? slice.slice(0, lastSpace) : slice;
+  return `${cut.trimEnd()}…`;
 }
 
 /**

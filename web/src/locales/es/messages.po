@@ -728,14 +728,21 @@ msgstr "{0, plural, one {# herramienta disponible. Compón un complemento para a
 msgid "{0, plural, one {# tool available} other {# tools available}}"
 msgstr "{0, plural, one {# herramienta disponible} other {# herramientas disponibles}}"
 
+#. placeholder {0}: turnToolBlocks.length
+#: src/components/clio/flow-member-transcript.tsx
+msgid "{0, plural, one {# tool call} other {# tool calls}}"
+msgstr "{0, plural, one {# llamada de herramienta} other {# llamadas de herramienta}}"
+
 #. placeholder {0}: loaded.length
 #: src/components/clio/tool-search-presentation.ts
 msgid "{0, plural, one {# tool loaded} other {# tools loaded}}"
 msgstr "{0, plural, one {# herramienta cargada} other {# herramientas cargadas}}"
 
+#. placeholder {0}: memberMetrics.toolCount
+#. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
-#. placeholder {0}: server.tools
-#. placeholder {0}: server.tools_count
+#: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/lib/extension-library-entries.ts
@@ -4363,6 +4370,7 @@ msgid "{token} (replaces {replaced})"
 msgstr "{token} (reemplaza a {replaced})"
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -4396,6 +4404,7 @@ msgstr "{tool} en {server}"
 msgid "{toolCount, plural, one {# tool call, {failedToolCount} failed} other {# tool calls, {failedToolCount} failed}}"
 msgstr "{toolCount, plural, one {# llamada a herramienta, {failedToolCount} con error} other {# llamadas a herramientas, {failedToolCount} con error}}"
 
+#: src/components/clio/flow-communication-graph.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# llamada a herramienta} other {# llamadas a herramientas}}"
@@ -10997,17 +11006,9 @@ msgstr "Confirmar cambios en git"
 msgid "Commit ID"
 msgstr "ID del commit"
 
-#: src/components/clio/flow-run-view.tsx
-msgid "Communication"
-msgstr "Comunicación"
-
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication details"
 msgstr "Detalles de comunicación"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Communication graph"
-msgstr "Grafo de comunicación"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication links"
@@ -14696,6 +14697,7 @@ msgstr "completada"
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/deploy-progress.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -15790,6 +15792,7 @@ msgid "error"
 msgstr "error"
 
 #: src/components/clio/agent-plugin-tree.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -16078,6 +16081,10 @@ msgstr "Resultado de la ejecución"
 msgid "Execution time"
 msgstr "Tiempo de ejecución"
 
+#: src/components/clio/flow-timeline.tsx
+msgid "Execution timeline"
+msgstr "Línea de tiempo de ejecución"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Executions"
 msgstr "Ejecuciones"
@@ -16269,6 +16276,10 @@ msgstr "Explorar componentes"
 msgid "Explore files"
 msgstr "Explorar archivos"
 
+#: src/components/clio/flow-run-card.tsx
+msgid "Explore flow"
+msgstr "Explorar flujo"
+
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Explore suggestion"
 msgstr "Sugerencia de exploración"
@@ -16285,6 +16296,7 @@ msgstr "Explora los resultados"
 msgid "Explore this agent and save a local variation."
 msgstr "Explora este agente y guarda una variación local."
 
+#: src/components/clio/flow-run-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Explorer"
 msgstr "Explorador"
@@ -16417,6 +16429,7 @@ msgstr "falló"
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -17779,6 +17792,10 @@ msgstr "Esquema completo"
 msgid "Full screen"
 msgstr "Pantalla completa"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Full synthesis"
+msgstr "Síntesis completa"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Full URL"
 msgstr "URL completa"
@@ -18357,6 +18374,10 @@ msgstr "Ocultar proveedores"
 #: src/components/clio/composer-queue.tsx
 msgid "Hide queued messages"
 msgstr "Ocultar los mensajes en cola"
+
+#: src/components/clio/flow-run-view.tsx
+msgid "Hide synthesis"
+msgstr "Ocultar síntesis"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Hide the fetched prompt"
@@ -19267,6 +19288,7 @@ msgid "Injection {label}"
 msgstr "Inyección {label}"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -21172,11 +21194,6 @@ msgstr "Cargando comandos…"
 msgid "Loading comments…"
 msgstr "Cargando comentarios…"
 
-#: src/components/clio/flow-run-card.tsx
-#: src/components/clio/flow-run-view.tsx
-msgid "Loading communication graph"
-msgstr "Cargando grafo de comunicación"
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Loading compaction history…"
 msgstr "Cargando el historial de compactación…"
@@ -21282,6 +21299,10 @@ msgstr "Cargando archivo…"
 msgid "Loading files"
 msgstr "Cargando archivos"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Loading flow explorer"
+msgstr "Cargando el explorador de flujo"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Loading flow…"
 msgstr "Cargando flujo…"
@@ -21363,6 +21384,10 @@ msgstr "Cargando la fuente coincidente"
 #: src/components/clio/settings-tools.tsx
 msgid "Loading MCP servers…"
 msgstr "Cargando servidores MCP…"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Loading member transcript…"
+msgstr "Cargando la transcripción del miembro…"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Loading memory statistics…"
@@ -22434,6 +22459,10 @@ msgstr "miembro {number}"
 msgid "Member {number}"
 msgstr "Miembro {number}"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Member detail view"
+msgstr "Vista de detalles del miembro"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Members"
 msgstr "Participantes"
@@ -22663,9 +22692,17 @@ msgstr "El mensaje no se envió"
 msgid "Messages"
 msgstr "Mensajes"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages ({count})"
+msgstr "Mensajes ({count})"
+
 #: src/components/clio/context-composition-model.ts
 msgid "Messages and results"
 msgstr "Mensajes y resultados"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Messages between participants"
+msgstr "Mensajes entre participantes"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Messages included"
@@ -24244,6 +24281,10 @@ msgstr "No hay hooks cargados."
 msgid "No infrastructure operations yet."
 msgstr "Aún no hay operaciones de infraestructura."
 
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No input or output recorded."
+msgstr "No se registró entrada ni salida."
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools.tsx
 msgid "No inputs declared."
@@ -24937,6 +24978,10 @@ msgstr "Aún no se devolvieron herramientas."
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "No se informó de ninguna herramienta."
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "No transcript messages are recorded for this participant yet."
+msgstr "Aún no se han registrado mensajes de transcripción para este participante."
 
 #: src/routes/infrastructure-foundation.ts
 msgid "No unexpected background work is running."
@@ -26395,6 +26440,10 @@ msgstr "Abrir la carpeta {path}"
 msgid "Open full context view"
 msgstr "Abrir vista completa del contexto"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open full conversation in a separate tab"
+msgstr "Abrir la conversación completa en una pestaña aparte"
+
 #: src/components/clio/conversation-rail.tsx
 msgid "Open full view"
 msgstr "Abrir vista completa"
@@ -26434,6 +26483,10 @@ msgstr "Abrir en la carpeta"
 msgid "Open in Mail"
 msgstr "Abrir en Mail"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open in new tab"
+msgstr "Abrir en nueva pestaña"
+
 #: src/components/clio/workbench-run-tab.tsx
 msgid "Open in Runs"
 msgstr "Abrir en Ejecuciones"
@@ -26453,10 +26506,6 @@ msgstr "Abrir en una pestaña"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open in the center"
 msgstr "Abrir en el centro"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open in the side panel"
-msgstr "Abrir en el panel lateral"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open in the system app"
@@ -26600,6 +26649,10 @@ msgstr "Abrir subagente"
 msgid "Open System Settings"
 msgstr "Abrir Configuración del sistema"
 
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Open tab"
+msgstr "Abrir pestaña"
+
 #: src/components/clio/science-log-take.tsx
 msgid "Open task"
 msgstr "Abrir tarea"
@@ -26615,10 +26668,6 @@ msgstr "Abrir terminal"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} follow-up: {title}"
 msgstr "Abrir el seguimiento de {flow}: {title}"
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Open the {flow} run in the side panel"
-msgstr "Abrir la ejecución de {flow} en el panel lateral"
 
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
@@ -27120,6 +27169,10 @@ msgstr "De lo contrario, incluye esta conexión en un complemento y añádelo a 
 msgid "Out of date"
 msgstr "Desactualizado"
 
+#: src/components/clio/flow-run-view.tsx
+msgid "Outcome"
+msgstr "Resultado"
+
 #: src/components/clio/task-flow-state.ts
 msgid "Outcome not recorded"
 msgstr "Resultado no registrado"
@@ -27149,6 +27202,7 @@ msgid "output"
 msgstr "salida"
 
 #: src/components/clio/artifact-card.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-terminal-result.tsx
@@ -27323,6 +27377,10 @@ msgstr "Fuentes de artículos y datos"
 #: src/lib/search-source-text.ts
 msgid "Papers across fields with citation data."
 msgstr "Artículos de todos los campos con datos de citas."
+
+#: src/components/clio/flow-timeline.tsx
+msgid "Parallel timeline"
+msgstr "Línea de tiempo paralela"
 
 #: src/lib/model-capability-tags.ts
 msgid "Parallel tools"
@@ -28625,6 +28683,7 @@ msgstr "Proyecto que contiene el modelo."
 
 #: src/components/clio/agent-item-details.tsx
 #: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Prompt"
 msgstr "Instrucción"
@@ -29127,6 +29186,7 @@ msgid "queued"
 msgstr "en cola"
 
 #: src/components/clio/conversation-message-row.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
@@ -29196,7 +29256,6 @@ msgid "Radius"
 msgstr "Radio"
 
 #: src/components/clio/artifact-lineage-layout.ts
-#: src/components/clio/flow-run-parts.tsx
 msgid "ran"
 msgstr "se ejecutó"
 
@@ -31509,6 +31568,7 @@ msgid "response"
 msgstr "respuesta"
 
 #: src/components/clio/agent-answer-activity.tsx
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-models.tsx
 #: src/components/clio/settings-response-settings.tsx
 msgid "Response"
@@ -32424,6 +32484,7 @@ msgstr "en ejecución"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
@@ -33358,6 +33419,10 @@ msgstr "Los scripts no pueden llamarla"
 msgid "Scroll daily forecast"
 msgstr "Desplazar el pronóstico diario"
 
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Scroll horizontally to see all participants"
+msgstr "Desplaza horizontalmente para ver a todos los participantes"
+
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll hourly forecast"
 msgstr "Desplazar el pronóstico por hora"
@@ -33929,6 +33994,10 @@ msgstr "Selecciona un miembro"
 #: src/components/clio/flow-track.tsx
 msgid "Select a member to see it"
 msgstr "Selecciona un miembro para verlo"
+
+#: src/components/clio/flow-communication-graph.tsx
+msgid "Select a message to highlight it in the graph"
+msgstr "Selecciona un mensaje para resaltarlo en el grafo"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Select a plugin to see what it adds."
@@ -35005,10 +35074,6 @@ msgstr "Mostrar el principio"
 msgid "Show browser pages"
 msgstr "Mostrar páginas del navegador"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Show communication graph"
-msgstr "Mostrar grafo de comunicación"
-
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Show complete raw transcript and traces"
 msgstr "Mostrar la transcripción sin procesar completa y las trazas"
@@ -35224,10 +35289,6 @@ msgstr "Mostrar código fuente"
 #: src/lib/onboarding/tour-offer.ts
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "Muestra estaciones, regiones, huellas y trayectorias de GeoJSON en un globo 3D interactivo, crea imágenes de mapas y busca lugares por su nombre."
-
-#: src/components/clio/flow-run-card.tsx
-msgid "Show step track"
-msgstr "Mostrar secuencia de pasos"
 
 #: src/components/clio/mcp-app-card.tsx
 msgid "Show tab"
@@ -36677,10 +36738,6 @@ msgstr "Paso {step} de {count}"
 msgid "Step limit"
 msgstr "Límite de pasos"
 
-#: src/components/clio/flow-run-card.tsx
-msgid "Step track"
-msgstr "Secuencia de pasos"
-
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Step weights"
 msgstr "Pesos de los pasos"
@@ -37303,6 +37360,7 @@ msgid "Summarizing earlier messages…"
 msgstr "Resumiendo mensajes anteriores…"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
@@ -40005,6 +40063,7 @@ msgid "These points have no “{selectionField}” value to select by. Selecting
 msgstr "Estos puntos no tienen ningún valor de “{selectionField}” por el que seleccionar. Seleccionar un punto aquí no tiene efecto."
 
 #: src/components/clio/conversation-turn-model.ts
+#: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
 #: src/components/clio/transcript-reasoning-passage.tsx
@@ -41556,9 +41615,14 @@ msgstr "Transcriptor"
 msgid "Transcribers can't hold a conversation."
 msgstr "Los modelos de transcripción no pueden mantener una conversación."
 
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/offline-review.tsx
 msgid "Transcript"
 msgstr "Transcripción"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Transcript ({turns})"
+msgstr "Transcripción ({turns})"
 
 #: src/offline-review.tsx
 msgid "Transcript contains the recorded work. Effects adds touched artifacts and inputs. Full also includes the workspace snapshot."
@@ -41766,6 +41830,10 @@ msgstr "Martes"
 #: src/components/clio/workbench-activity-model.ts
 msgid "Turn {number}"
 msgstr "Turno {number}"
+
+#: src/components/clio/flow-member-transcript.tsx
+msgid "Turn {turnNumber}"
+msgstr "Turno {turnNumber}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
@@ -42037,6 +42105,7 @@ msgstr "Cita no definida"
 msgid "Undefined reference"
 msgstr "Referencia no definida"
 
+#: src/components/clio/flow-member-transcript.tsx
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr "menos de $0.01"
