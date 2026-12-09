@@ -1,4 +1,4 @@
-import type { PluginEntry, ToolSetting, ToolSettings } from '@clio/core/v3';
+import type { PluginEntry, StructuredError, ToolSetting, ToolSettings } from '@clio/core/v3';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
@@ -24,7 +24,7 @@ import { ToolDetailPane } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
 import { OutcomeModeField, ToolFilterField } from './settings-tools-picker';
 import { ToolSettingsTable, type ToolTableSection } from './settings-tools-table';
-import { splitErrorNotice } from './settings-tools-section';
+import { formatStructuredError } from './settings-tools-section';
 import { plural, t, ph } from '@lingui/core/macro';
 
 type ToolOriginGroup = 'clio' | 'marketplace' | 'external';
@@ -88,7 +88,8 @@ interface ToolSource {
   /** A person's or workspace's server; an agent that can't read it leaves it out. */
   own?: boolean;
   /** Known startup failure reported by the connector before /v1/settings/tools finishes. */
-  connectorError?: string;
+  connectorError?: StructuredError;
+  connectorReason?: string;
 }
 
 function pluginSection(
@@ -125,8 +126,10 @@ function pluginSection(
   }
   const serverErrors = Object.entries(settings.server_errors ?? {});
   if (serverErrors.length && pluginHit) {
+    const firstKey = serverErrors[0]?.[0];
+    const structured = firstKey ? settings.server_error_details?.[firstKey] : undefined;
     const errorDetail = serverErrors.map(([, message]) => message).join(' ');
-    const split = splitErrorNotice(errorDetail);
+    const split = formatStructuredError(structured, errorDetail);
     return {
       id: source.id,
       title: source.title,
@@ -136,7 +139,7 @@ function pluginSection(
       tools: [],
       notice: {
         text: split.text,
-        title: errorDetail,
+        title: split.technical ?? errorDetail,
         technical: split.technical,
         status: t`Couldn’t start`,
         tone: 'error',
@@ -145,8 +148,8 @@ function pluginSection(
     };
   }
   if (settings.servers_not_loaded.length && pluginHit) {
-    if (source.connectorError) {
-      const split = splitErrorNotice(source.connectorError);
+    if (source.connectorError || source.connectorReason) {
+      const split = formatStructuredError(source.connectorError, source.connectorReason);
       return {
         id: source.id,
         title: source.title,
@@ -156,10 +159,27 @@ function pluginSection(
         tools: [],
         notice: {
           text: split.text,
-          title: source.connectorError,
+          title: split.technical ?? source.connectorReason ?? split.text,
           technical: split.technical,
           status: t`Couldn’t start`,
           tone: 'error',
+          retry: onRetry,
+        },
+      };
+    }
+    if (!source.own) {
+      return {
+        id: source.id,
+        title: source.title,
+        hint: source.hint,
+        bulkLabel: t`All ${ph({ title: source.title })} tools`,
+        bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+        tools: [],
+        notice: {
+          text: t`Tools appear once this server starts.`,
+          title: t`Not started yet: ${ph({ servers: settings.servers_not_loaded.join(', ') })}.`,
+          status: t`Starts when used`,
+          tone: 'idle',
           retry: onRetry,
         },
       };
@@ -277,6 +297,10 @@ export function ToolPermissionsSettings() {
       const operational = shipped && isOperationalPlugin(plugin, operationalIds);
       const connectorError =
         plugin.connector?.status === 'unreachable'
+          ? plugin.connector.error ?? undefined
+          : undefined;
+      const connectorReason =
+        plugin.connector?.status === 'unreachable'
           ? plugin.connector.reason || undefined
           : undefined;
       result.push({
@@ -288,6 +312,7 @@ export function ToolPermissionsSettings() {
         count: plugin.tools.length,
         read: (signal, options) => repository.toolSettings(plugin.ref, signal, options),
         connectorError,
+        connectorReason,
       });
     }
     return result;
@@ -321,7 +346,9 @@ export function ToolPermissionsSettings() {
       queryFn: ({ signal }: { signal: AbortSignal }) => source.read(signal),
       enabled:
         isGroupVisible(source.origin) &&
-        (Boolean(term) || source.origin !== 'marketplace' || seen.has(source.id)),
+        (source.origin !== 'marketplace' ||
+          seen.has(source.id) ||
+          (Boolean(term) && (matches(source.title, term) || matches(source.hint, term)))),
       // Every plugin's tool list is the heaviest cache in Settings; leaving Tools lets it go.
       gcTime: SECTION_CACHE_MS,
       retry: false,
@@ -352,8 +379,8 @@ export function ToolPermissionsSettings() {
       if (!isGroupVisible(source.origin)) return;
       if (result && !result.data && !result.error) {
         if (term && !matches(source.title, term) && !matches(source.hint, term)) return;
-        if (source.connectorError) {
-          const split = splitErrorNotice(source.connectorError);
+        if (source.connectorError || source.connectorReason) {
+          const split = formatStructuredError(source.connectorError, source.connectorReason);
           bucket.push({
             id: source.id,
             title: source.title,
@@ -363,7 +390,7 @@ export function ToolPermissionsSettings() {
             tools: [],
             notice: {
               text: split.text,
-              title: source.connectorError,
+              title: split.technical ?? source.connectorReason ?? split.text,
               technical: split.technical,
               status: t`Couldn’t start`,
               tone: 'error',
@@ -372,6 +399,7 @@ export function ToolPermissionsSettings() {
           });
           return;
         }
+        const fetching = result.fetchStatus === 'fetching';
         bucket.push({
           id: source.id,
           title: source.title,
@@ -379,7 +407,9 @@ export function ToolPermissionsSettings() {
           bulkLabel: t`All ${ph({ title: source.title })} tools`,
           bulkPhrase: t`all ${ph({ title: source.title })} tools`,
           tools: [],
-          notice: { text: source.catalog, status: t`Loading`, tone: 'running' },
+          notice: fetching
+            ? { text: source.catalog, status: t`Loading`, tone: 'running' }
+            : { text: source.catalog, status: t`Not loaded yet`, tone: 'idle' },
           reserveRows: source.count,
         });
         return;
