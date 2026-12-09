@@ -278,7 +278,7 @@ export const GroupRow = memo(function GroupRow({
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton
-                className="invisible group-hover/group:visible focus-visible:visible data-[state=open]:visible @max-[44rem]/tools:hidden"
+                className="invisible group-hover/group:visible focus-visible:visible data-[state=open]:visible @max-[32rem]/tools:hidden"
                 icon={<MoreIcon />}
                 label={t`More for ${ph({ group: section.bulkPhrase })}`}
               />

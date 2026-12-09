@@ -87,6 +87,8 @@ interface ToolSource {
   read: (signal: AbortSignal, options?: { refresh?: boolean }) => Promise<ToolSettings>;
   /** A person's or workspace's server; an agent that can't read it leaves it out. */
   own?: boolean;
+  /** Known startup failure reported by the connector before /v1/settings/tools finishes. */
+  connectorError?: string;
 }
 
 function pluginSection(
@@ -143,6 +145,25 @@ function pluginSection(
     };
   }
   if (settings.servers_not_loaded.length && pluginHit) {
+    if (source.connectorError) {
+      const split = splitErrorNotice(source.connectorError);
+      return {
+        id: source.id,
+        title: source.title,
+        hint: source.hint,
+        bulkLabel: t`All ${ph({ title: source.title })} tools`,
+        bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+        tools: [],
+        notice: {
+          text: split.text,
+          title: source.connectorError,
+          technical: split.technical,
+          status: t`Couldn’t start`,
+          tone: 'error',
+          retry: onRetry,
+        },
+      };
+    }
     return {
       id: source.id,
       title: source.title,
@@ -254,6 +275,10 @@ export function ToolPermissionsSettings() {
     for (const plugin of plugins) {
       const shipped = isShippedPlugin(plugin, installedMarketplaces);
       const operational = shipped && isOperationalPlugin(plugin, operationalIds);
+      const connectorError =
+        plugin.connector?.status === 'unreachable'
+          ? plugin.connector.reason || undefined
+          : undefined;
       result.push({
         id: plugin.ref,
         origin: !shipped ? 'external' : operational ? 'clio' : 'marketplace',
@@ -262,6 +287,7 @@ export function ToolPermissionsSettings() {
         catalog: catalogMeta(plugin),
         count: plugin.tools.length,
         read: (signal, options) => repository.toolSettings(plugin.ref, signal, options),
+        connectorError,
       });
     }
     return result;
@@ -326,6 +352,26 @@ export function ToolPermissionsSettings() {
       if (!isGroupVisible(source.origin)) return;
       if (result && !result.data && !result.error) {
         if (term && !matches(source.title, term) && !matches(source.hint, term)) return;
+        if (source.connectorError) {
+          const split = splitErrorNotice(source.connectorError);
+          bucket.push({
+            id: source.id,
+            title: source.title,
+            hint: source.hint,
+            bulkLabel: t`All ${ph({ title: source.title })} tools`,
+            bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+            tools: [],
+            notice: {
+              text: split.text,
+              title: source.connectorError,
+              technical: split.technical,
+              status: t`Couldn’t start`,
+              tone: 'error',
+              retry: () => retrySource(source),
+            },
+          });
+          return;
+        }
         bucket.push({
           id: source.id,
           title: source.title,
@@ -597,6 +643,8 @@ export function ToolPermissionsSettings() {
           ) : undefined
         }
         list={list}
+        narrowBehavior="overlay"
+        onCloseDetail={onCloseTool}
       />
     </div>
   );

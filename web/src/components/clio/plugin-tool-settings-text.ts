@@ -30,7 +30,7 @@ export const CALLERS_TEXT: Record<ToolCallers, { label: string; detail: string }
 
 /** What a call does, in the one or two words a table cell holds. */
 export const OUTCOME_TEXT: Record<ToolOutcome, string> = {
-  runs: t`Runs`,
+  runs: t({ context: 'tool-outcome', message: 'Runs' }),
   asks: t`Asks you`,
   blocked: t`Blocked`,
   reviewed: t`AI reviews`,

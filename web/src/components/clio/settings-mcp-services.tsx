@@ -339,7 +339,8 @@ function McpServiceRow({
           </>
         ) : null
       }
-      actionsVisible={reconnecting}
+      actionsVisible={reconnecting || selected}
+      actionsWidth={60}
       aria-current={selected || undefined}
       className={ROW_MENU_OPEN_VISIBLE}
       data-mcp-service={entry.key}
@@ -351,9 +352,12 @@ function McpServiceRow({
       selected={selected}
       // The slot column exists only while some row needs it, so names get the width.
       slot={showSlot ? slot : undefined}
+      slotWidth={68}
       status={<StatusIndicator label={status.label} tone={status.tone} />}
+      statusWidth={112}
       tabIndex={0}
       title={<span title={title}>{title}</span>}
+      wrapMeta
       wrapTitle
     />
   );

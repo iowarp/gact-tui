@@ -32722,7 +32722,6 @@ msgstr "Σε εκτέλεση, αλλά δεν έχει φορτωθεί ακό�
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/memory-creation-log.tsx
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/use-workbench-strip.tsx
@@ -32730,6 +32729,11 @@ msgstr "Σε εκτέλεση, αλλά δεν έχει φορτωθεί ακό�
 #: src/lib/global-search-commands.ts
 msgid "Runs"
 msgstr "Εκτελέσεις"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgctxt "tool-outcome"
+msgid "Runs"
+msgstr "Εκτελείται"
 
 #: src/components/clio/flow-railroad.ts
 msgid "Runs {runs}."
