@@ -25,31 +25,61 @@ export function SchemaSection({
       ) : null}
       {properties.length ? (
         <dl className="divide-y divide-border/50">
-          {properties.map(([name, value]) => (
-            <div
-              className="grid items-start gap-2 py-3 sm:grid-cols-[minmax(10rem,0.4fr)_minmax(0,1fr)]"
-              key={name}
-            >
-              <dt className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
-                <code className="break-all text-sm font-medium text-foreground">{name}</code>
-                {required.has(name) ? (
-                  <span className="text-xs text-muted-foreground">{t`required`}</span>
-                ) : (
-                  <span className="text-xs text-muted-foreground">{t`optional`}</span>
-                )}
-              </dt>
-              <dd className="min-w-0 text-sm leading-6">
-                <code className="mr-2 text-xs text-muted-foreground">{schemaType(value)}</code>
-                {schemaDescription(value)}
-              </dd>
-            </div>
-          ))}
+          {properties.map(([name, value]) => {
+            const propType = schemaType(value);
+            const description = schemaDescriptionText(value);
+            const details = schemaDetails(value);
+            return (
+              <div
+                className="grid items-start gap-2 py-3 sm:grid-cols-[minmax(10rem,0.4fr)_minmax(0,1fr)]"
+                key={name}
+              >
+                <dt className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+                  <code className="break-all text-sm font-medium text-foreground">{name}</code>
+                  {required.has(name) ? (
+                    <span className="text-xs text-muted-foreground">{t`required`}</span>
+                  ) : (
+                    <span className="text-xs text-muted-foreground">{t`optional`}</span>
+                  )}
+                </dt>
+                <dd className="grid min-w-0 gap-1 text-sm leading-6">
+                  {description ? (
+                    <>
+                      <p>
+                        {propType ? (
+                          <code className="mr-2 text-xs text-muted-foreground">{propType}</code>
+                        ) : null}
+                        {description}
+                      </p>
+                      {details.length ? (
+                        <p className="text-xs text-muted-foreground">{details.join(' ')}</p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p>
+                      {propType ? (
+                        <code className="mr-2 text-xs text-muted-foreground">{propType}</code>
+                      ) : null}
+                      {details.length ? (
+                        <span className="text-xs text-muted-foreground">{details.join(' ')}</span>
+                      ) : null}
+                    </p>
+                  )}
+                </dd>
+              </div>
+            );
+          })}
         </dl>
       ) : Object.keys(schema).length ? (
-        <p className="text-sm leading-6 text-muted-foreground">
-          {schemaDescription(schema) ||
-            (type ? t`Declared as ${type}.` : t`Declared as a structured value.`)}
-        </p>
+        <div className="grid gap-1 text-sm leading-6 text-muted-foreground">
+          <p>
+            {schemaDescriptionText(schema) ||
+              (type ? t`Declared as ${type}.` : t`Declared as a structured value.`)}
+          </p>
+          {schemaDetails(schema).length ? (
+            <p className="text-xs">{schemaDetails(schema).join(' ')}</p>
+          ) : null}
+        </div>
       ) : (
         <p className="text-sm text-muted-foreground">{empty}</p>
       )}
@@ -91,11 +121,30 @@ function schemaType(schema: Record<string, unknown>): string {
   return '';
 }
 
-function schemaDescription(schema: Record<string, unknown>): string {
-  const description = typeof schema.description === 'string' ? schema.description.trim() : '';
-  const choices = Array.isArray(schema.enum)
-    ? `Options: ${schema.enum.map(String).join(', ')}.`
-    : '';
-  const fallback = schema.default === undefined ? '' : `Default: ${String(schema.default)}.`;
-  return [description, choices, fallback].filter(Boolean).join(' ');
+function schemaDescriptionText(schema: Record<string, unknown>): string {
+  return typeof schema.description === 'string' ? schema.description.trim() : '';
+}
+
+function formatSchemaDefault(value: unknown): string | null {
+  if (value === undefined || value === null) return null;
+  if (typeof value === 'string') return value.trim().length > 0 ? value : null;
+  if (typeof value === 'number' || typeof value === 'boolean') return String(value);
+  try {
+    return JSON.stringify(value) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function schemaDetails(schema: Record<string, unknown>): string[] {
+  const details: string[] = [];
+  if (Array.isArray(schema.enum) && schema.enum.length > 0) {
+    const options = schema.enum.map(String).join(', ');
+    details.push(t`Options: ${options}.`);
+  }
+  const formattedDefault = formatSchemaDefault(schema.default);
+  if (formattedDefault !== null) {
+    details.push(t`Default: ${formattedDefault}.`);
+  }
+  return details;
 }

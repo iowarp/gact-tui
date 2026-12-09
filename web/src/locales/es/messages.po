@@ -13954,6 +13954,10 @@ msgstr "Tiempo de espera predeterminado de herramientas"
 msgid "Default: {defaultBranch}"
 msgstr "Predeterminada: {defaultBranch}"
 
+#: src/components/clio/tool-schema-section.tsx
+msgid "Default: {formattedDefault}."
+msgstr "Predeterminado: {formattedDefault}."
+
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default: {permission}"
 msgstr "Por defecto: {permission}"
@@ -25225,14 +25229,6 @@ msgstr "Ninguna herramienta coincide con “{filter}”."
 msgid "No tools match “{query}”."
 msgstr "Ninguna herramienta coincide con “{query}”."
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned from {servers}."
-msgstr "{servers} no devolvió ninguna herramienta."
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned yet."
-msgstr "Aún no se devolvieron herramientas."
-
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "No se informó de ninguna herramienta."
@@ -27308,6 +27304,10 @@ msgstr "Opciones"
 #: src/components/clio/question-tool-presentation.ts
 msgid "Options:"
 msgstr "Opciones:"
+
+#: src/components/clio/tool-schema-section.tsx
+msgid "Options: {options}."
+msgstr "Opciones: {options}."
 
 #: src/components/clio/primitives/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
@@ -42506,7 +42506,6 @@ msgstr "no disponible"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx

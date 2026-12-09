@@ -13954,6 +13954,10 @@ msgstr "Προεπιλεγμένο χρονικό όριο εργαλείων"
 msgid "Default: {defaultBranch}"
 msgstr "Προεπιλογή: {defaultBranch}"
 
+#: src/components/clio/tool-schema-section.tsx
+msgid "Default: {formattedDefault}."
+msgstr "Προεπιλογή: {formattedDefault}."
+
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default: {permission}"
 msgstr "Προεπιλογή: {permission}"
@@ -25225,14 +25229,6 @@ msgstr "Κανένα εργαλείο δεν ταιριάζει με «{filter}�
 msgid "No tools match “{query}”."
 msgstr "Κανένα εργαλείο δεν ταιριάζει με «{query}»."
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned from {servers}."
-msgstr "Δεν επιστράφηκαν εργαλεία από {servers}."
-
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "No tools returned yet."
-msgstr "Δεν επιστράφηκαν ακόμα εργαλεία."
-
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools were reported."
 msgstr "Δεν αναφέρθηκαν εργαλεία."
@@ -27308,6 +27304,10 @@ msgstr "Επιλογές"
 #: src/components/clio/question-tool-presentation.ts
 msgid "Options:"
 msgstr "Επιλογές:"
+
+#: src/components/clio/tool-schema-section.tsx
+msgid "Options: {options}."
+msgstr "Επιλογές: {options}."
 
 #: src/components/clio/primitives/icon-button.tsx
 #: src/components/clio/primitives/key-chip.tsx
@@ -42506,7 +42506,6 @@ msgstr "μη διαθέσιμο"
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-schedule-time.ts
-#: src/components/clio/settings-tool-permissions.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/components/clio/transcript-task-row.tsx
