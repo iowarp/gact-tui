@@ -5,6 +5,7 @@ import { KNOWLEDGE_OPEN_EVENT, type KnowledgeOpenRequest } from '@/lib/knowledge
 import { OPEN_VARIANT_TRY_EVENT, type OpenVariantTryDetail } from '@/lib/variant-try-tabs';
 import { OPEN_PLAN_TAB_EVENT, type OpenPlanTabDetail } from '@/lib/plan-tab';
 import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
+import { OPEN_AUTOMATIONS_TAB_EVENT, type OpenAutomationsTabDetail } from '@/lib/automations-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
@@ -246,6 +247,15 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     };
     window.addEventListener(OPEN_RUNS_TAB_EVENT, show);
     return () => window.removeEventListener(OPEN_RUNS_TAB_EVENT, show);
+  }, [revealWorkbench]);
+
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { scheduleId } = (event as CustomEvent<OpenAutomationsTabDetail>).detail;
+      revealWorkbench({ kind: 'automations', scheduleId });
+    };
+    window.addEventListener(OPEN_AUTOMATIONS_TAB_EVENT, show);
+    return () => window.removeEventListener(OPEN_AUTOMATIONS_TAB_EVENT, show);
   }, [revealWorkbench]);
 
   const repositoryForFiles = useRepository();

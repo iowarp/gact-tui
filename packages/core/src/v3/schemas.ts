@@ -289,11 +289,43 @@ export const scheduledTurnSchema = z.object({
   retry_count: z.number().int().nonnegative().default(0),
   last_error: z.string().default(''),
   disabled_reason: z.string().default(''),
+  session_title: z.string().optional(),
+  workspace_id: z.string().optional(),
+  session_archived: z.boolean().optional(),
 });
 
 export const scheduledTurnsSchema = z.object({
   schedules: z.array(scheduledTurnSchema).default([]),
   cron_timezone: z.string().default('UTC'),
+});
+
+export const scheduleRunSchema = z.object({
+  id: z.string(),
+  schedule_id: z.string(),
+  session_id: z.string(),
+  turn_id: z.string().default(''),
+  message_id: z.string().default(''),
+  reply_message_id: z.string().default(''),
+  fired_at: z.string().default(''),
+  completed_at: z.string().default(''),
+  outcome: forwardCompatibleEnum(['completed', 'failed', 'stopped', 'running', 'queued']).default(
+    'completed',
+  ),
+  manual: z.boolean().default(false),
+  summary: z.string().default(''),
+  error: z.string().default(''),
+});
+
+export const scheduleRunsSchema = z.object({
+  schedule_id: z.string(),
+  session_id: z.string(),
+  runs: z.array(scheduleRunSchema).default([]),
+});
+
+export const runScheduleNowSchema = z.object({
+  schedule: scheduledTurnSchema,
+  input_id: z.string(),
+  session_id: z.string(),
 });
 
 export const runSchema = z.object({

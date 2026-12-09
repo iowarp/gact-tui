@@ -245,6 +245,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const phoneSheet = useIsMobile();
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
     const [runsSelected, setRunsSelected] = useState<RunsSelection>();
+    const [automationSelectedId, setAutomationSelectedId] = useState<string>();
 
     // A shown canvas never has an empty pane: with nothing open it shows Files.
     const canvasEmpty = orderedTabs.length === 0;
@@ -390,6 +391,10 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             // Without a run, Runs shows what it showed last (its list or a record).
             if (request.run) setRunsSelected({ handle: request.run, sessionId: request.sessionId });
             showList('runs');
+            return;
+          case 'automations':
+            if (request.scheduleId) setAutomationSelectedId(request.scheduleId);
+            showList('automations');
             return;
           case 'workspace-folder':
             if ((request.workspaceId ?? targetWorkspaceId) === workspaceId) {
@@ -558,6 +563,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       onSelectTab: setActiveTabId,
       onRunsSelectedChange: setRunsSelected,
       runsSelected,
+      onAutomationSelectedIdChange: setAutomationSelectedId,
+      automationSelectedId,
       resources,
       resourcesError,
       resourcesPending,

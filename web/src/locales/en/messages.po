@@ -6661,10 +6661,15 @@ msgstr "All catalog data"
 msgid "All cites"
 msgstr "All cites"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/settings-context-history.tsx
 msgid "All conversations"
 msgstr "All conversations"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "All conversations could not be loaded"
+msgstr "All conversations could not be loaded"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "All fields"
@@ -8169,13 +8174,67 @@ msgstr "Automatic sign-in isn't available right now (the local port is busy). Pa
 msgid "Automatic sign-in unavailable"
 msgstr "Automatic sign-in unavailable"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation"
+msgstr "Automation"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation could not be started"
+msgstr "Automation could not be started"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation created"
+msgstr "Automation created"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation deleted"
+msgstr "Automation deleted"
+
 #: src/components/clio/settings-health-views.tsx
 msgid "Automation hooks"
 msgstr "Automation hooks"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation paused"
+msgstr "Automation paused"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation resumed"
+msgstr "Automation resumed"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation started"
+msgstr "Automation started"
+
 #: src/components/clio/settings-operations.tsx
 msgid "Automation that runs before or after tools, and what it recently did."
 msgstr "Automation that runs before or after tools, and what it recently did."
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation updated"
+msgstr "Automation updated"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation was not changed"
+msgstr "Automation was not changed"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation was not deleted"
+msgstr "Automation was not deleted"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automation was not saved"
+msgstr "Automation was not saved"
+
+#: src/components/clio/automations-explorer.tsx
+#: src/components/clio/use-workbench-strip.tsx
+#: src/components/clio/workbench-tab-storage.ts
+msgid "Automations"
+msgstr "Automations"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Automations could not be loaded"
+msgstr "Automations could not be loaded"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Autonomy"
@@ -8295,6 +8354,10 @@ msgstr "Back to {workspace}"
 #: src/lib/shortcuts/catalog.ts
 msgid "Back to all types"
 msgstr "Back to all types"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Back to automations"
+msgstr "Back to automations"
 
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -11430,6 +11493,7 @@ msgctxt "goal or loop state"
 msgid "completed"
 msgstr "completed"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -14237,6 +14301,7 @@ msgstr "Delegation"
 msgid "Delegations and messages"
 msgstr "Delegations and messages"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
@@ -14313,6 +14378,10 @@ msgstr "Delete stream data"
 #: src/lib/shortcuts/catalog.ts
 msgid "Delete the queued message"
 msgstr "Delete the queued message"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Delete this automation?"
+msgstr "Delete this automation?"
 
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Delete this schedule?"
@@ -15571,6 +15640,7 @@ msgid "Edge"
 msgstr "Edge"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-schedule-row.tsx
@@ -16766,6 +16836,7 @@ msgctxt "tool outcome"
 msgid "failed"
 msgstr "failed"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
@@ -20062,6 +20133,7 @@ msgstr "Instruction"
 
 #: src/components/clio/agent-item-details.tsx
 #: src/components/clio/agent-tab-values.ts
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/run-record.tsx
@@ -20645,6 +20717,7 @@ msgid "Kafka topic"
 msgstr "Kafka topic"
 
 #: src/components/clio/a2ui-profile-stack.tsx
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/primitives/row-confirm.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -20925,7 +20998,7 @@ msgstr "Last read failed ({readFailure}); showing values {ago}."
 msgid "Last read failed ({readFailure}); showing values from an earlier read."
 msgstr "Last read failed ({readFailure}); showing values from an earlier read."
 
-#: src/components/clio/settings-schedule-row.tsx
+#: src/components/clio/settings-schedule-time.ts
 msgid "Last run failed"
 msgstr "Last run failed"
 
@@ -21579,6 +21652,11 @@ msgstr "Loading attached context"
 msgid "Loading audio…"
 msgstr "Loading audio…"
 
+#: src/components/clio/automations-explorer.tsx
+#: src/components/clio/workbench-list-column.tsx
+msgid "Loading automations…"
+msgstr "Loading automations…"
+
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker.tsx
 msgid "Loading available models"
@@ -21959,6 +22037,10 @@ msgstr "Loading rows"
 #: src/components/clio/chart-view-helpers.ts
 msgid "Loading rows…"
 msgstr "Loading rows…"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Loading run history…"
+msgstr "Loading run history…"
 
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/workbench-list-column.tsx
@@ -22516,6 +22598,10 @@ msgstr "Managed by {product}"
 #: src/components/clio/settings-health-labels.ts
 msgid "Managed packages"
 msgstr "Managed packages"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Manual"
+msgstr "Manual"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Manual entry"
@@ -24066,6 +24152,10 @@ msgstr "New agents started by this Desktop will stop gracefully on exit; their f
 msgid "New arrivals"
 msgstr "New arrivals"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "New automation"
+msgstr "New automation"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/new-conversation-draft.tsx
@@ -24183,6 +24273,10 @@ msgstr "Newest entry"
 msgid "Next"
 msgstr "Next"
 
+#: src/components/clio/settings-schedule-row.tsx
+msgid "Next {time}"
+msgstr "Next {time}"
+
 #: src/components/clio/attachment-preview-carousel.tsx
 msgid "Next attachment"
 msgstr "Next attachment"
@@ -24236,10 +24330,15 @@ msgstr "Next region"
 msgid "Next request"
 msgstr "Next request"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "Next run {time}"
+msgstr "Next run {time}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Next run {time}, {timezone}"
 msgstr "Next run {time}, {timezone}"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Next run not scheduled"
 msgstr "Next run not scheduled"
@@ -24407,6 +24506,14 @@ msgstr "No associated apps"
 #: src/components/ai-elements/attachments.tsx
 msgid "No attachments"
 msgstr "No attachments"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "No automations in any conversation"
+msgstr "No automations in any conversation"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "No automations in this conversation"
+msgstr "No automations in this conversation"
 
 #: src/components/clio/model-picker-catalog.tsx
 msgid "No available models"
@@ -25317,6 +25424,10 @@ msgstr "No run or tool activity is available."
 #: src/components/clio/runs-explorer.tsx
 msgid "No runs match the current search and filters."
 msgstr "No runs match the current search and filters."
+
+#: src/components/clio/automations-explorer.tsx
+msgid "No runs yet"
+msgstr "No runs yet"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
@@ -26885,6 +26996,10 @@ msgstr "Open attached file {label}"
 msgid "Open attached folder {label}"
 msgstr "Open attached folder {label}"
 
+#: src/components/clio/settings-schedules.tsx
+msgid "Open Automations tab"
+msgstr "Open Automations tab"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open browser page"
 msgstr "Open browser page"
@@ -28112,6 +28227,7 @@ msgstr "Pattern"
 msgid "Patterns use the service's exact matching rules."
 msgstr "Patterns use the service's exact matching rules."
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Pause"
 msgstr "Pause"
@@ -28161,9 +28277,12 @@ msgctxt "run state"
 msgid "paused"
 msgstr "paused"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
+#: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-schedule-row.tsx
+#: src/components/clio/settings-schedule-time.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -29759,6 +29878,7 @@ msgctxt "run state"
 msgid "queued"
 msgstr "queued"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/model-inventory-row.tsx
@@ -29808,6 +29928,7 @@ msgstr "queued on {host}"
 msgid "Queued, waiting to start"
 msgstr "Queued, waiting to start"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Queues a run while the last is still going"
 msgstr "Queues a run while the last is still going"
@@ -32415,6 +32536,7 @@ msgstr "Results for {query}"
 msgid "Results from background tasks"
 msgstr "Results from background tasks"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/ndp-sdk-stream-actions.tsx
 #: src/components/clio/settings-schedule-row.tsx
@@ -32499,6 +32621,7 @@ msgstr "Retrieval"
 #: src/components/clio/artifact-lineage-view.tsx
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -33030,6 +33153,14 @@ msgstr "Run failed"
 msgid "Run flow"
 msgstr "Run flow"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "Run history"
+msgstr "Run history"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Run history could not be loaded"
+msgstr "Run history could not be loaded"
+
 #: src/components/clio/tool-call-details.tsx
 msgid "Run in background"
 msgstr "Run in background"
@@ -33041,6 +33172,11 @@ msgstr "Run limit: {max_fires}"
 #: src/components/clio/session-work.tsx
 msgid "Run limit: Unlimited"
 msgstr "Run limit: Unlimited"
+
+#: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedule-row.tsx
+msgid "Run now"
+msgstr "Run now"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Run PowerShell"
@@ -33116,6 +33252,7 @@ msgctxt "run state"
 msgid "running"
 msgstr "running"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
@@ -33279,6 +33416,10 @@ msgstr "Runs couldn't be loaded"
 #: src/components/clio/service-installation-method.tsx
 msgid "Runs directly on this computer"
 msgstr "Runs directly on this computer"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Runs in"
+msgstr "Runs in"
 
 #: src/components/clio/script-run-body.tsx
 msgid "Runs in the background as a task. Its progress and a cancel control are in Work, under Background tasks."
@@ -33892,8 +34033,9 @@ msgstr "Schedule work"
 msgid "scheduled"
 msgstr "scheduled"
 
+#: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
-#: src/components/clio/settings-schedule-row.tsx
+#: src/components/clio/settings-schedule-time.ts
 msgid "Scheduled"
 msgstr "Scheduled"
 
@@ -36561,6 +36703,7 @@ msgstr "skipped"
 msgid "Skipped"
 msgstr "Skipped"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Skips a run while the last is still going"
 msgstr "Skips a run while the last is still going"
@@ -37274,6 +37417,7 @@ msgstr "Starting upload"
 msgid "Starting, {elapsed}"
 msgstr "Starting, {elapsed}"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -37651,6 +37795,7 @@ msgctxt "tool outcome"
 msgid "stopped"
 msgstr "stopped"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/flow-run-presentation.ts
@@ -41107,6 +41252,7 @@ msgstr "This connection action did not finish"
 msgid "This connection may not change memory."
 msgstr "This connection may not change memory."
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/conversation-rail.tsx
@@ -41876,6 +42022,10 @@ msgstr "Time unavailable"
 msgid "Time zone"
 msgstr "Time zone"
 
+#: src/components/clio/automations-explorer.tsx
+msgid "Time zone {timezone}"
+msgstr "Time zone {timezone}"
+
 #: src/components/clio/date-time-field.tsx
 #: src/components/clio/session-work.tsx
 msgid "Time zone: {timezone}"
@@ -42433,6 +42583,10 @@ msgstr "Tried from the top. Drag a source, or use Move up and Move down, to chan
 #: src/components/clio/transcript-activity-summary.ts
 msgid "tried to edit files"
 msgstr "tried to edit files"
+
+#: src/components/clio/automations-explorer.tsx
+msgid "Trigger"
+msgstr "Trigger"
 
 #: src/components/clio/flow-trust-details.tsx
 #: src/components/clio/marketplace-manager.tsx
@@ -43175,6 +43329,7 @@ msgstr "Untitled conversation"
 msgid "Untitled item"
 msgstr "Untitled item"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-schedules.tsx

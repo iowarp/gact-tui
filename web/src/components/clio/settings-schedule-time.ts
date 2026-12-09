@@ -1,5 +1,14 @@
+import type { ScheduledTurn } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
+
+export function scheduleStatus(schedule: ScheduledTurn) {
+  if (!schedule.enabled)
+    return { tone: 'stopped' as const, label: t`Paused`, detail: schedule.disabled_reason };
+  if (schedule.last_error)
+    return { tone: 'warning' as const, label: t`Last run failed`, detail: schedule.last_error };
+  return { tone: 'success' as const, label: t`Scheduled`, detail: '' };
+}
 
 export type ScheduleKind = 'once' | 'repeating';
 export type RepeatPreset = 'daily' | 'weekdays' | 'weekly' | 'advanced';

@@ -150,11 +150,43 @@ export interface ScheduledTurn {
   retry_count: number;
   last_error: string;
   disabled_reason: string;
+  session_title?: string;
+  workspace_id?: string;
+  session_archived?: boolean;
 }
 
 export interface ScheduledTurns {
   schedules: ScheduledTurn[];
   timezone: string;
+}
+
+export type ScheduleRunOutcome = WireValue<'completed' | 'failed' | 'stopped' | 'running' | 'queued'>;
+
+export interface ScheduleRun {
+  id: string;
+  schedule_id: string;
+  session_id: string;
+  turn_id: string;
+  message_id: string;
+  reply_message_id: string;
+  fired_at: string;
+  completed_at: string;
+  outcome: ScheduleRunOutcome;
+  manual: boolean;
+  summary: string;
+  error: string;
+}
+
+export interface ScheduleRuns {
+  schedule_id: string;
+  session_id: string;
+  runs: ScheduleRun[];
+}
+
+export interface RunScheduleNowResult {
+  schedule: ScheduledTurn;
+  input_id: string;
+  session_id: string;
 }
 
 export interface CreateScheduledTurnInput {

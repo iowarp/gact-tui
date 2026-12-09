@@ -53,6 +53,8 @@ export type ClioWorkbenchOpenRequest =
   | { kind: 'run'; handle: string; label?: string; sessionId?: string }
   /** The Runs tab: every task the system ran; `run` shows that one's record in it. */
   | { kind: 'runs'; run?: string; sessionId?: string }
+  /** The Automations tab: this conversation's schedules first, then all conversations. */
+  | { kind: 'automations'; scheduleId?: string }
   | { kind: 'resources'; section?: Exclude<CanvasResourceKind, 'session'> }
   /** `view` names the timeline tab's view; without one, Activity shows its list. */
   | { kind: 'session'; view?: ObservabilityView }
@@ -88,7 +90,7 @@ export type ClioWorkbenchOpenRequest =
 /** The requests whose tab depends only on the request and the conversation. */
 export type TabOpenRequest = Exclude<
   ClioWorkbenchOpenRequest,
-  { kind: 'subagent' | 'resources' | 'session' | 'science-log' | 'runs' }
+  { kind: 'subagent' | 'resources' | 'session' | 'science-log' | 'runs' | 'automations' }
 >;
 
 /** The tab an open request makes, for the current conversation and workspace. */

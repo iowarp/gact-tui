@@ -19,6 +19,7 @@ export type WorkbenchListView =
   | 'artifacts'
   | 'activity'
   | 'runs'
+  | 'automations'
   | 'terminal'
   | 'browser';
 
