@@ -270,6 +270,7 @@ export function FlowCommunicationView({
   const [selection, setSelection] = useState<FlowCommSelection>(undefined);
   const frameRef = useRef<HTMLDivElement>(null);
   const [frameWidth, setFrameWidth] = useState(0);
+  const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(false);
   const rfInstanceRef = useRef<ReactFlowInstance<CommFlowNode, Edge> | null>(null);
 
@@ -500,7 +501,7 @@ export function FlowCommunicationView({
     layout === 'wide' ? 440 : 320,
     Math.min(640, Math.ceil(laidOut.height + CANVAS_PAD * 2)),
   );
-  const needsHorizontalScroll = frameWidth > 0 && frameWidth < minReadableWidth;
+  const needsHorizontalScroll = frameWidth > 0 && minReadableWidth - frameWidth > 16;
   const canvasWidth = needsHorizontalScroll ? minReadableWidth : undefined;
 
   const fitGraph = useCallback(() => {
@@ -509,7 +510,7 @@ export function FlowCommunicationView({
     requestAnimationFrame(() => {
       void instance.fitView({
         padding: 0.05,
-        minZoom: MIN_READABLE_ZOOM,
+        minZoom: 0.65,
         maxZoom: 1,
         duration: 0,
       });
@@ -519,8 +520,10 @@ export function FlowCommunicationView({
   const syncScrollCue = useCallback(() => {
     const frame = frameRef.current;
     if (!frame) return;
-    const remaining = frame.scrollWidth - frame.clientWidth - frame.scrollLeft;
-    setCanScrollRight(remaining > 6);
+    const overflow = frame.scrollWidth - frame.clientWidth;
+    setHasHorizontalOverflow(overflow > 16);
+    const remaining = overflow - frame.scrollLeft;
+    setCanScrollRight(overflow > 16 && remaining > 6);
   }, []);
 
   useEffect(() => {
@@ -649,14 +652,14 @@ export function FlowCommunicationView({
                 </ReactFlow>
               </div>
             </div>
-            {needsHorizontalScroll && canScrollRight ? (
+            {hasHorizontalOverflow && canScrollRight ? (
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-y-px right-px w-10 rounded-r-lg bg-gradient-to-l from-background/90 via-background/45 to-transparent"
               />
             ) : null}
           </div>
-          {needsHorizontalScroll ? (
+          {hasHorizontalOverflow ? (
             <p className="mt-1.5 text-right text-xs text-muted-foreground">
               {t`Scroll horizontally to see all participants`}
             </p>
@@ -729,7 +732,7 @@ export function FlowCommunicationView({
                         <span>{edge.label}</span>
                         {edge.elapsedMs !== undefined ? (
                           <span className="tabular-nums">
-                            {formatDuration(edge.elapsedMs, 'compact')}
+                            {formatDuration(edge.elapsedMs, 'short')}
                           </span>
                         ) : null}
                       </span>

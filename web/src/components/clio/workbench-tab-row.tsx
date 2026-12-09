@@ -258,7 +258,7 @@ export function WorkbenchTabRow({
         const next = current.cap - Math.ceil(excess / Math.max(1, capped)) - 1;
         if (capped > 0 && next >= TAB_NAME_MIN_PX) return { ...current, cap: next };
         if (current.compacted < compactOrder.length)
-          return { ...current, fit: 'compact', compacted: current.compacted + 1 };
+          return { ...current, fit: 'compact', compacted: current.compacted + 1, cap: undefined };
         return { ...current, fit: 'compact', cap: undefined };
       }
       if (current.fit === 'compact' && current.compacted < compactOrder.length)
