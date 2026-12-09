@@ -25,8 +25,6 @@ const INITIAL_LM_CONFIG = {
   provider: 'ollama',
   api_base: 'http://localhost:11434',
   model: 'qwen3:32b',
-  temperature: null,
-  max_tokens: null,
   provider_options: {},
   available_models: ['qwen3:32b', 'llama3.1:8b'],
   presets: [
@@ -82,6 +80,32 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
   let config = { ...INITIAL_LM_CONFIG };
   const keyedProviders = new Set<string>();
 
+  const makeModel = (
+    providerId: string,
+    providerKind: string,
+    endpoint: string,
+    modelId: string,
+  ) => ({
+    provider_id: providerId,
+    provider_kind: providerKind,
+    endpoint,
+    deployment: '',
+    model_id: modelId,
+    revision: '',
+    aliases: [],
+    modalities: ['text'],
+    reasoning: { supported: false, parameter: '', levels: [] },
+    native_tool_calling: true,
+    availability: 'available',
+    evidence: {
+      source: 'practice',
+      generated_at: '2026-10-01T09:00:00Z',
+      live: true,
+      context_source: 'practice',
+    },
+    failure: '',
+  });
+
   const buildCatalog = () => ({
     authoritative: 'practice',
     providers: [
@@ -91,12 +115,15 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         kind: 'local',
         endpoint: 'http://localhost:11434',
         configuration_url: '',
-        configured: true,
-        reachable: true,
+        connectivity: 'ok',
+        auth: 'not_required',
         health: 'healthy',
+        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        failure: '',
+        checking: false,
         models: [
-          { id: 'qwen3:32b', label: 'Qwen3 32B', available: true },
-          { id: 'llama3.1:8b', label: 'Llama 3.1 8B', available: true },
+          makeModel('ollama', 'local', 'http://localhost:11434', 'qwen3:32b'),
+          makeModel('ollama', 'local', 'http://localhost:11434', 'llama3.1:8b'),
         ],
       },
       {
@@ -105,14 +132,16 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         kind: 'cloud',
         endpoint: 'https://api.openai.com/v1',
         configuration_url: 'https://platform.openai.com/api-keys',
-        configured: keyedProviders.has('openai'),
-        reachable: keyedProviders.has('openai'),
+        connectivity: keyedProviders.has('openai') ? 'ok' : 'unconfigured',
+        auth: keyedProviders.has('openai') ? 'authenticated' : 'missing',
         health: keyedProviders.has('openai') ? 'healthy' : 'unconfigured',
+        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        failure: '',
+        checking: false,
         models: keyedProviders.has('openai')
           ? [
-              { id: 'gpt-5', label: 'GPT-5', available: true },
-              // i18n-ignore: model name fixture
-              { id: 'gpt-5-mini', label: 'GPT-5 mini', available: true },
+              makeModel('openai', 'cloud', 'https://api.openai.com/v1', 'gpt-5'),
+              makeModel('openai', 'cloud', 'https://api.openai.com/v1', 'gpt-5-mini'),
             ]
           : [],
       },
@@ -122,15 +151,16 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         kind: 'cloud',
         endpoint: 'https://api.anthropic.com',
         configuration_url: 'https://console.anthropic.com/',
-        configured: keyedProviders.has('anthropic'),
-        reachable: keyedProviders.has('anthropic'),
+        connectivity: keyedProviders.has('anthropic') ? 'ok' : 'unconfigured',
+        auth: keyedProviders.has('anthropic') ? 'authenticated' : 'missing',
         health: keyedProviders.has('anthropic') ? 'healthy' : 'unconfigured',
+        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        failure: '',
+        checking: false,
         models: keyedProviders.has('anthropic')
           ? [
-              // i18n-ignore: model name fixture
-              { id: 'claude-sonnet-4-5', label: 'Claude Sonnet 4.5', available: true },
-              // i18n-ignore: model name fixture
-              { id: 'claude-haiku-4-5', label: 'Claude Haiku 4.5', available: true },
+              makeModel('anthropic', 'cloud', 'https://api.anthropic.com', 'claude-sonnet-4-5'),
+              makeModel('anthropic', 'cloud', 'https://api.anthropic.com', 'claude-haiku-4-5'),
             ]
           : [],
       },
@@ -140,8 +170,40 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
   return new PracticeTransport([
     {
       method: 'GET',
-      pattern: /^\/v1\/providers(\?|$)/,
+      pattern: /^\/v1\/provider-catalog(\?|$)/,
       handle: () => buildCatalog(),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/v1\/providers(\?|$)/,
+      handle: () => ({
+        providers: [
+          {
+            id: 'ollama',
+            name: 'Ollama',
+            auth_methods: [],
+            is_authenticated: true,
+            default_model: 'qwen3:32b',
+            api_base: 'http://localhost:11434',
+          },
+          {
+            id: 'openai',
+            name: 'OpenAI',
+            auth_methods: ['api_key'],
+            is_authenticated: keyedProviders.has('openai'),
+            default_model: 'gpt-5',
+            api_base: 'https://api.openai.com/v1',
+          },
+          {
+            id: 'anthropic',
+            name: 'Anthropic',
+            auth_methods: ['api_key'],
+            is_authenticated: keyedProviders.has('anthropic'),
+            default_model: 'claude-sonnet-4-5',
+            api_base: 'https://api.anthropic.com',
+          },
+        ],
+      }),
     },
     {
       method: 'GET',

@@ -44,7 +44,10 @@ export function PracticeWindow({
         </header>
         <OverlayContainer.Provider value={overlayHost ?? undefined}>
           <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
-          <div className="pointer-events-none fixed inset-0 z-[95]" ref={setOverlayHost} />
+          <div
+            className="pointer-events-none fixed inset-0 z-[95] [&>*]:pointer-events-auto"
+            ref={setOverlayHost}
+          />
         </OverlayContainer.Provider>
       </section>
     </div>

@@ -97,7 +97,8 @@ export function SchoolSession({
   const stageRef = useRef<HTMLDivElement>(null);
   const step = tutorial.steps[index]!;
   const last = index === tutorial.steps.length - 1;
-  const inStage = step.scene !== undefined;
+  const inStage =
+    Boolean(tutorial.stage) && (tutorial.placement !== 'conversation' || step.scene !== undefined);
   const [doneStep, setDoneStep] = useState<string>();
   const done = doneStep === step.id;
   const openSettledRef = useRef(!step.open);
@@ -116,7 +117,7 @@ export function SchoolSession({
   }, []);
 
   const scope = useCallback(
-    (): ParentNode | null => (inStage ? stageRef.current : document),
+    (): ParentNode | null => (inStage && stageRef.current ? stageRef.current : document),
     [inStage],
   );
 
@@ -293,6 +294,7 @@ export function SchoolSession({
       <SchoolOverlay
         count={tutorial.steps.length}
         done={done}
+        inStage={inStage}
         index={index}
         onBack={() => {
           setDoneStep(undefined);

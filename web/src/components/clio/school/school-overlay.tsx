@@ -86,6 +86,7 @@ interface AnchorMeasurement {
 function useAnchorMeasurement(
   step: Step,
   scope: RefObject<HTMLElement | null>,
+  inStage: boolean,
   reduceMotion: boolean,
 ): AnchorMeasurement {
   const [state, setState] = useState<AnchorMeasurement>({});
@@ -103,12 +104,11 @@ function useAnchorMeasurement(
     let scroller: HTMLElement | undefined;
     const started = performance.now();
     let warned = false;
-    const inStage = step.scene !== undefined;
 
     const tick = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const root = inStage ? (scope.current ?? undefined) : document;
+      const root = inStage ? (scope.current ?? document) : document;
       const element = step.anchor && root ? findTourAnchor(step.anchor, root) : undefined;
       const height = element?.offsetHeight ?? 0;
       if (element && (scrolledHeight === undefined || height > scrolledHeight + 24)) {
@@ -216,7 +216,7 @@ function useAnchorMeasurement(
     };
     tick();
     return () => cancelAnimationFrame(frame);
-  }, [step, scope, reduceMotion]);
+  }, [step, scope, inStage, reduceMotion]);
   return state;
 }
 
@@ -224,6 +224,7 @@ export interface SchoolOverlayProps {
   step: Step;
   /** The learner did what the step asked. */
   done: boolean;
+  inStage: boolean;
   index: number;
   count: number;
   stageRef: RefObject<HTMLElement | null>;
@@ -237,6 +238,7 @@ export interface SchoolOverlayProps {
 export function SchoolOverlay({
   step,
   done,
+  inStage,
   index,
   count,
   stageRef,
@@ -248,6 +250,7 @@ export function SchoolOverlay({
   const { box: anchorBox, focus, pressLabel, focusMissing } = useAnchorMeasurement(
     step,
     stageRef,
+    inStage,
     reduceMotion,
   );
   const card = useRef<HTMLDivElement>(null);

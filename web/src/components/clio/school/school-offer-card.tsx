@@ -16,11 +16,12 @@ export function SchoolOfferCard({ className }: { className?: string }) {
       aria-label={t`Example offer`}
       className={className}
       data-slot="tour-offer"
-      inert
       role="group"
       {...tourAnchor('connector-offer')}
     >
-      <ConnectorOfferResponse interaction={interaction} onResponse={() => Promise.resolve()} />
+      <div inert>
+        <ConnectorOfferResponse interaction={interaction} onResponse={() => Promise.resolve()} />
+      </div>
     </div>
   );
 }

@@ -58,10 +58,18 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
       method: 'GET',
       pattern: '/v1/capabilities',
       handle: () => ({
-        protocol_version: 'v3',
-        extensions: {
+        gact_versions: ['v3'],
+        a2ui_versions: ['v0.9'],
+        replay: { supported: false },
+        capabilities: {
           x_clio_agent_plugins: true,
           x_clio_extension_library: true,
+        },
+        degradations: [],
+        model_catalog: {
+          source: 'server',
+          observed_at: '2026-10-01T09:00:00Z',
+          stale: false,
         },
       }),
     },
@@ -69,6 +77,19 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
       method: 'GET',
       pattern: '/v1/plugins',
       handle: () => ({ plugins: currentPlugins() }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/plugins/offer-list',
+      handle: () => ({
+        cap: 6,
+        total: 0,
+        listed_count: 0,
+        customized: false,
+        include: [],
+        exclude: [],
+        entries: [],
+      }),
     },
     {
       method: 'GET',
