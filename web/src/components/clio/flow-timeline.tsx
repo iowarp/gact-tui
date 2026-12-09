@@ -64,17 +64,35 @@ export function FlowParallelTimeline({
     return { node, startMs, endMs };
   });
 
-  const knownStarts = entries.map((e) => e.startMs).filter((v): v is number => v !== undefined);
-  const knownEnds = entries.map((e) => e.endMs).filter((v): v is number => v !== undefined);
-  const minStart = knownStarts.length ? Math.min(...knownStarts) : undefined;
-  const maxEnd = knownEnds.length ? Math.max(...knownEnds) : undefined;
-  const totalSpan =
-    minStart !== undefined && maxEnd !== undefined && maxEnd > minStart ? maxEnd - minStart : 0;
+  const rootNode = nodes.find((node) => node.role === 'orchestrator');
+  const rootStartMs = parseMs(rootNode?.startedAt);
+  const rootEndMs =
+    parseMs(rootNode?.settledAt) ??
+    (rootStartMs !== undefined && rootNode?.elapsedMs !== undefined
+      ? rootStartMs + rootNode.elapsedMs
+      : undefined);
+
   const hasUntimedClosing = entries.some(
     (entry) =>
       entry.node.role === 'closing' &&
       (entry.startMs === undefined || (entry.endMs === undefined && entry.node.elapsedMs === undefined)),
   );
+  const knownStarts = [
+    ...entries.map((e) => e.startMs),
+    ...(!hasUntimedClosing ? [rootStartMs] : []),
+  ].filter((v): v is number => v !== undefined);
+  const knownEnds = [
+    ...entries.map((e) => e.endMs),
+    ...(!hasUntimedClosing ? [rootEndMs] : []),
+  ].filter((v): v is number => v !== undefined);
+  const minStart = knownStarts.length ? Math.min(...knownStarts) : undefined;
+  const maxEnd = knownEnds.length ? Math.max(...knownEnds) : undefined;
+  const computedSpan =
+    minStart !== undefined && maxEnd !== undefined && maxEnd > minStart ? maxEnd - minStart : 0;
+  const totalSpan =
+    !hasUntimedClosing && rootNode?.elapsedMs !== undefined && rootNode.elapsedMs > computedSpan
+      ? rootNode.elapsedMs
+      : computedSpan;
   const spanLabel =
     totalSpan > 0
       ? hasUntimedClosing

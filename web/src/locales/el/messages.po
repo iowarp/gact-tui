@@ -1705,6 +1705,10 @@ msgstr "{count, plural, one {# διαθέσιμο για πρόταση, επι�
 msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr "{count, plural, one {# διαθέσιμο για πρόταση} other {# διαθέσιμα για πρόταση}}"
 
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# blocked} other {# blocked}}"
+msgstr "{count, plural, one {# αποκλεισμένο} other {# αποκλεισμένα}}"
+
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {# κατάλογος} other {# κατάλογοι}}"
@@ -1831,6 +1835,10 @@ msgstr "{count, plural, one {# πακέτο είναι προετοιμασμέ�
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# σελίδα} other {# σελίδες}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# partial} other {# partial}}"
+msgstr "{count, plural, one {# μερικό} other {# μερικά}}"
 
 #: src/components/clio/latex-frame-controls.tsx
 msgid "{count, plural, one {# problem} other {# problems}}"
@@ -4355,7 +4363,9 @@ msgid "{token} (replaces {replaced})"
 msgstr "{token} (αντικαθιστά το {replaced})"
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -8364,6 +8374,12 @@ msgstr "Κενή σελίδα"
 msgid "Block"
 msgstr "Αποκλεισμός"
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "blocked"
+msgstr "αποκλεισμένο"
+
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -11213,6 +11229,10 @@ msgstr "Ολοκληρωμένες εκτελέσεις: {fire_count}"
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
 msgstr "Ολοκληρωμένες εκκρεμότητες"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Completed with issues"
+msgstr "Ολοκληρώθηκε με ζητήματα"
 
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
@@ -27532,7 +27552,14 @@ msgstr "Τμήμα {number}"
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
 msgstr "Ένα μέρος του αποθηκευμένου ιστορικού αυτής της συνομιλίας δεν μπορεί να διαβαστεί, οπότε ο πράκτορας δεν μπορεί να συνεχίσει από αυτό."
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "partial"
+msgstr "μερικό"
+
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr "Μερικό"
 

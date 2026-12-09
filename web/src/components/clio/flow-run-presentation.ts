@@ -14,6 +14,8 @@ import { ph, plural, t } from '@lingui/core/macro';
  */
 export type FlowTone =
   | 'done'
+  | 'partial'
+  | 'blocked'
   | 'running'
   | 'waiting'
   | 'failed'
@@ -31,12 +33,35 @@ export interface FlowState {
 }
 
 /** A run's overall state with its text label: running, completed, or the typed outcome. */
-export function flowRunStatus(run: Pick<FlowRun, 'status' | 'outcome'>): {
+export function flowRunStatus(
+  run: Pick<FlowRun, 'status' | 'outcome'> & { calls?: FlowRun['calls'] },
+  rows?: readonly { status: FlowState }[],
+): {
   value: ClioStatusValue;
   label: string;
 } {
   if (run.status === 'running') return { value: 'running', label: t`Running` };
-  if (run.status === 'completed') return { value: 'completed', label: t`Completed` };
+  if (run.status === 'completed') {
+    const tones = rows
+      ? rows.map((row) => row.status.tone)
+      : (run.calls ?? []).map((call) => flowCallStatus(call.status, call.outcome).tone);
+    const partialCount = tones.filter((tone) => tone === 'partial').length;
+    const blockedCount = tones.filter((tone) => tone === 'blocked').length;
+    const failedCount = tones.filter((tone) => tone === 'failed').length;
+    if (failedCount > 0 && failedCount === tones.length) {
+      return { value: 'failed', label: t`Failed` };
+    }
+    if (blockedCount > 0 && partialCount === 0 && failedCount === 0) {
+      return { value: 'waiting_user', label: t`Blocked` };
+    }
+    if (partialCount > 0 && blockedCount === 0 && failedCount === 0) {
+      return { value: 'waiting_user', label: t`Partial` };
+    }
+    if (partialCount > 0 || blockedCount > 0 || failedCount > 0) {
+      return { value: 'waiting_user', label: t`Completed with issues` };
+    }
+    return { value: 'completed', label: t`Completed` };
+  }
   if (run.status === 'flow_stall')
     return run.outcome?.stall === 'research_blocked'
       ? { value: 'failed', label: t`Blocked` }
@@ -148,7 +173,34 @@ export function workflowStepStatus(step: Pick<WorkflowStep, 'status'>, skipped =
 }
 
 /** A flow call's task state with its text label; a state this client does not know is spelled out. */
-export function flowCallStatus(status: string): FlowState {
+export function flowCallStatus(status: string, outcome?: string): FlowState {
+  const normalizedOutcome = outcome?.trim().toLowerCase();
+  if (status === 'completed' || status === 'returned') {
+    if (normalizedOutcome === 'partial') {
+      return {
+        value: 'waiting_user',
+        label: t`Partial`,
+        word: t({ message: 'partial', context: 'flow step state' }),
+        tone: 'partial',
+      };
+    }
+    if (normalizedOutcome === 'blocked') {
+      return {
+        value: 'waiting_user',
+        label: t`Blocked`,
+        word: t({ message: 'blocked', context: 'flow step state' }),
+        tone: 'blocked',
+      };
+    }
+    if (normalizedOutcome === 'failed') {
+      return {
+        value: 'failed',
+        label: t`Failed`,
+        word: t({ message: 'failed', context: 'flow step state' }),
+        tone: 'failed',
+      };
+    }
+  }
   switch (status) {
     case 'returned_after_stop':
       return {
@@ -628,7 +680,7 @@ export function flowMembers(
       drawnLabel,
       target: call.target,
       targetLabel: flowTargetLabel(call.target, agentRef),
-      status: flowCallStatus(call.status),
+      status: flowCallStatus(call.status, explicitOutcome),
       ...(call.handle ? { handle: call.handle } : {}),
       ...(call.together ? { together: call.together } : {}),
       ...(atOnce(run.max_concurrency, call.gather_limit)
@@ -657,6 +709,18 @@ export function flowRowCount(count: number, stepwise: boolean, flow: string | un
   return plural(count, { one: '# task', other: '# tasks' });
 }
 
+const TALLY_ORDER: Record<FlowTone, number> = {
+  done: 0,
+  running: 1,
+  waiting: 2,
+  proposed: 3,
+  partial: 4,
+  blocked: 5,
+  failed: 6,
+  cancelled: 7,
+  unknown: 8,
+};
+
 /** Counts of steps by state, in words: "1 done, 1 failed, 3 skipped". */
 export function stepTally(states: readonly FlowState[]): string {
   const counts = new Map<string, { state: FlowState; count: number }>();
@@ -666,9 +730,16 @@ export function stepTally(states: readonly FlowState[]): string {
     else counts.set(state.word, { state, count: 1 });
   }
   return [...counts.values()]
+    .sort((a, b) => TALLY_ORDER[a.state.tone] - TALLY_ORDER[b.state.tone])
     .map(({ state, count }) => {
       if (state.tone === 'done') {
         return plural(count, { one: '# done', other: '# done' });
+      }
+      if (state.tone === 'partial') {
+        return plural(count, { one: '# partial', other: '# partial' });
+      }
+      if (state.tone === 'blocked') {
+        return plural(count, { one: '# blocked', other: '# blocked' });
       }
       if (state.tone === 'running') {
         return plural(count, { one: '# running', other: '# running' });

@@ -1704,6 +1704,10 @@ msgstr "{count, plural, one {# available to suggest, chosen by you} other {# ava
 msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr "{count, plural, one {# available to suggest} other {# available to suggest}}"
 
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# blocked} other {# blocked}}"
+msgstr "{count, plural, one {# blocked} other {# blocked}}"
+
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr "{count, plural, one {# catalog} other {# catalogs}}"
@@ -1830,6 +1834,10 @@ msgstr "{count, plural, one {# package is staged: {list}} other {# packages are 
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# page} other {# pages}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# partial} other {# partial}}"
+msgstr "{count, plural, one {# partial} other {# partial}}"
 
 #: src/components/clio/latex-frame-controls.tsx
 msgid "{count, plural, one {# problem} other {# problems}}"
@@ -4354,7 +4362,9 @@ msgid "{token} (replaces {replaced})"
 msgstr "{token} (replaces {replaced})"
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -8363,6 +8373,12 @@ msgstr "Blank page"
 msgid "Block"
 msgstr "Block"
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "blocked"
+msgstr "blocked"
+
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -11212,6 +11228,10 @@ msgstr "Completed runs: {fire_count}"
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
 msgstr "Completed todos"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Completed with issues"
+msgstr "Completed with issues"
 
 #: src/components/clio/async-task-list.tsx
 msgid "Completed work"
@@ -27531,7 +27551,14 @@ msgstr "Part {number}"
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
 msgstr "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "partial"
+msgstr "partial"
+
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr "Partial"
 

@@ -1704,6 +1704,10 @@ msgstr ""
 msgid "{count, plural, one {# available to suggest} other {# available to suggest}}"
 msgstr ""
 
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# blocked} other {# blocked}}"
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# catalog} other {# catalogs}}"
 msgstr ""
@@ -1829,6 +1833,10 @@ msgstr ""
 
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
+msgstr ""
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# partial} other {# partial}}"
 msgstr ""
 
 #: src/components/clio/latex-frame-controls.tsx
@@ -4347,7 +4355,9 @@ msgid "{token} (replaces {replaced})"
 msgstr ""
 
 #: src/components/clio/context-usage.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{tokens} tokens"
@@ -8356,6 +8366,12 @@ msgstr ""
 msgid "Block"
 msgstr ""
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "blocked"
+msgstr ""
+
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
@@ -11204,6 +11220,10 @@ msgstr ""
 
 #: src/components/clio/todo-list.tsx
 msgid "Completed todos"
+msgstr ""
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "Completed with issues"
 msgstr ""
 
 #: src/components/clio/async-task-list.tsx
@@ -27515,7 +27535,14 @@ msgstr ""
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
 msgstr ""
 
+#: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/flow-run-presentation.ts
+msgctxt "flow step state"
+msgid "partial"
+msgstr ""
+
 #: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr ""
 
