@@ -1706,12 +1706,20 @@ msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, other {#日}}"
 
 #: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# done} other {# done}}"
+msgstr "{count, plural, one {# 件完了} other {# 件完了}}"
+
+#: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# entry} other {# entries}}"
 msgstr "{count, plural, one {#件のエントリー} other {#件のエントリー}}"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "{count, plural, one {# fact} other {# facts}}"
 msgstr "{count, plural, one {#件の事実} other {#件の事実}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# failed} other {# failed}}"
+msgstr "{count, plural, one {# 件失敗} other {# 件失敗}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# file} other {# files}}"
@@ -1816,6 +1824,10 @@ msgstr "{count, plural, one {#件の結果} other {#件の結果}}"
 msgid "{count, plural, one {# row} other {# rows}}"
 msgstr "{count, plural, one {#行} other {#行}}"
 
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# running} other {# running}}"
+msgstr "{count, plural, one {# 件実行中} other {# 件実行中}}"
+
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
 msgstr "{count, plural, one {#件のサービス} other {#件のサービス}}"
@@ -1860,6 +1872,10 @@ msgstr "{count, plural, other {ToDo # 件を変更}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {#個のツール} other {#個のツール}}"
+
+#: src/components/clio/flow-run-presentation.ts
+msgid "{count, plural, one {# waiting} other {# waiting}}"
+msgstr "{count, plural, one {# 件待機中} other {# 件待機中}}"
 
 #: src/components/clio/comments/comment-session.tsx
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
@@ -1929,10 +1945,11 @@ msgstr "{count, plural, one {バージョン{version}、#件のコメント} oth
 msgid "{count} ({detail})"
 msgstr "{count} ({detail})"
 
-#. A count of steps and their state, e.g. "3 done"
+#. A count of steps and their state, e.g. "3 skipped"
+#. placeholder {0}: state.word
 #: src/components/clio/flow-run-presentation.ts
-msgid "{count} {word}"
-msgstr "{count} {word}"
+msgid "{count} {0}"
+msgstr "{count} {0}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} awaiting review"
@@ -2215,11 +2232,13 @@ msgstr "{flow}のフォローアップ"
 #: src/components/clio/rail-run-rows.ts
 #: src/components/clio/task-activity-row.tsx
 #: src/components/clio/tool-invocation.tsx
+#: src/components/clio/workbench-tab-icons.ts
 #: src/routes/runs-rows.ts
 msgid "{flow} run"
 msgstr "{flow}の実行"
 
 #: src/components/clio/flow-run-card.tsx
+#: src/components/clio/workbench-tab-icons.ts
 msgid "{flow} run, restarted"
 msgstr "{flow} の実行（再開済み）"
 
@@ -6302,10 +6321,6 @@ msgstr "エージェントの実行"
 #: src/components/clio/settings-about.tsx
 msgid "Agent service version"
 msgstr "エージェントサービスのバージョン"
-
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Agent step"
-msgstr "エージェントステップ"
 
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
@@ -20892,6 +20907,7 @@ msgstr "作業をさらに読み込む"
 
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
+#: src/components/clio/tool-presentation.ts
 msgid "Load skill"
 msgstr "スキルを読み込む"
 
@@ -20907,10 +20923,12 @@ msgstr "残りを読み込む"
 msgid "Load the view again. What it shows is kept by its service."
 msgstr "ビューを再読み込みします。表示内容はサービス側に保持されます。"
 
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tool"
 msgstr "ツールを読み込む"
 
+#: src/components/clio/tool-presentation.ts
 #: src/components/clio/tool-search-presentation.ts
 msgid "Load tools"
 msgstr "ツールを読み込む"
@@ -21362,6 +21380,10 @@ msgstr "プレビューを読み込み中"
 #: src/components/clio/composer-attachments.tsx
 msgid "Loading preview…"
 msgstr "プレビューを読み込み中…"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "Loading prompt and result…"
+msgstr "指示と結果を読み込み中…"
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Loading prompt families…"
@@ -22356,6 +22378,10 @@ msgstr "メンバー{number}"
 msgid "Member {number}"
 msgstr "メンバー{number}"
 
+#: src/components/clio/flow-run-parts.tsx
+msgid "Members"
+msgstr "メンバー"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Members of {id}"
 msgstr "{id}のメンバー"
@@ -22559,7 +22585,6 @@ msgstr "メッセージレールのプレビュー"
 msgid "Message search"
 msgstr "メッセージ検索"
 
-#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Message sent"
 msgstr "メッセージを送信しました"
@@ -23452,10 +23477,6 @@ msgstr "あなたの応答が必要です: {needs}"
 msgid "nested {depth} flows deep"
 msgstr "{depth}階層のフローにネスト"
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Nested flow"
-msgstr "ネストされたフロー"
-
 #: src/components/clio/ndp-station-filters.tsx
 #: src/components/clio/permission-operation-details.tsx
 msgid "Network"
@@ -24329,10 +24350,6 @@ msgstr "保存されたメモリーはまだありません"
 msgid "No memory creation runs recorded yet"
 msgstr "メモリー作成の実行はまだ記録されていません"
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "No message payload was recorded on this handoff."
-msgstr "この引き継ぎにはメッセージ本文が記録されていません。"
-
 #: src/components/clio/flow-run-parts.tsx
 msgid "No message was recorded."
 msgstr "メッセージは記録されていません。"
@@ -24572,6 +24589,10 @@ msgstr "この表にはプロファイルがありません。"
 #: src/components/clio/settings-prompts.tsx
 msgid "No prompt families in this view."
 msgstr "この表示にはプロンプトファミリーがありません。"
+
+#: src/components/clio/flow-communication-inspector.tsx
+msgid "No prompt or result was recorded for this step."
+msgstr "このステップの指示または結果は記録されていません。"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "No readable source files were found."
@@ -26917,10 +26938,6 @@ msgstr "回転させ、場を調べ、試験片の一部をボックス選択し
 msgid "Orbiting here moves every linked view, and they share one color scale."
 msgstr "ここで回転すると、リンクされたすべてのビューが動き、1つのカラースケールを共有します。"
 
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Orchestrator"
-msgstr "オーケストレーター"
-
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Organization"
@@ -28553,6 +28570,7 @@ msgid "Project containing the model."
 msgstr "モデルを含むプロジェクト。"
 
 #: src/components/clio/agent-item-details.tsx
+#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Prompt"
 msgstr "プロンプト"
@@ -31975,10 +31993,6 @@ msgstr "フロー停止後に返却"
 msgctxt "flow step state"
 msgid "returned after stop"
 msgstr "停止後に返却"
-
-#: src/components/clio/flow-communication-inspector.tsx
-msgid "Returned result"
-msgstr "返却された結果"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Returned task results"
@@ -37410,7 +37424,6 @@ msgstr "構文エラー"
 msgid "synthesis"
 msgstr "統合"
 
-#: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
 msgid "Synthesis"
 msgstr "統合"

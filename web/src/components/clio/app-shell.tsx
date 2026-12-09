@@ -347,18 +347,24 @@ export function ClioAppShell({
     storedWorkbenchOpen,
   );
   const [dismissedRevealKey, setDismissedRevealKey] = useState<string>();
-  // Under the split the workbench is a sheet the person slides over the
-  // conversation, so a docked pocket never becomes one: narrowing the window
-  // closes the sheet and drops the reveal that opened the pocket, keeping the
-  // docked preference for when it widens. A sheet open when it widens docks.
+  // Under the split the workbench switches to an overlay sheet over the
+  // conversation rather than vanishing when the person narrows the window: an
+  // open docked pocket stays open as an overlay sheet, and an open sheet docks
+  // back when the window widens.
   const [sheetOpen, setSheetOpen] = useState(false);
   const [layoutSplit, setLayoutSplit] = useState(desktopWorkbench);
   if (layoutSplit !== desktopWorkbench) {
     setLayoutSplit(desktopWorkbench);
     if (desktopWorkbench) {
       if (sheetOpen) setWorkbenchPreference(true);
-    } else if (workbenchRevealKey) setDismissedRevealKey(workbenchRevealKey);
-    setSheetOpen(false);
+      setSheetOpen(false);
+    } else {
+      const wasOpen =
+        Boolean(workbenchPreference) ||
+        Boolean(workbenchRevealKey && workbenchRevealKey !== dismissedRevealKey);
+      if (workbenchRevealKey) setDismissedRevealKey(workbenchRevealKey);
+      setSheetOpen(wasOpen);
+    }
   }
   const revealRequested = Boolean(workbenchRevealKey && workbenchRevealKey !== dismissedRevealKey);
   // A pocket a reference opened stays open across conversations, like one the

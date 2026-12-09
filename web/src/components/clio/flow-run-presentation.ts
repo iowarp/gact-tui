@@ -545,9 +545,17 @@ export function flowMembers(
   args?: Record<string, unknown>,
 ): FlowMember[] {
   const options = asRecord(args?.options);
-  const perspectives = Array.isArray(options?.perspectives)
-    ? options.perspectives.filter((value): value is string => typeof value === 'string')
-    : [];
+  const inputRecord = asRecord(args?.input);
+  const rawPerspectives = Array.isArray(options?.perspectives)
+    ? options.perspectives
+    : Array.isArray(inputRecord?.perspectives)
+      ? inputRecord.perspectives
+      : Array.isArray(args?.perspectives)
+        ? args.perspectives
+        : [];
+  const perspectives = rawPerspectives.filter(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  );
   const verdict = flowVerdict(run);
   const calls = memberCalls(
     run,
@@ -622,15 +630,31 @@ export function flowRowCount(count: number, stepwise: boolean, flow: string | un
 
 /** Counts of steps by state, in words: "1 done, 1 failed, 3 skipped". */
 export function stepTally(states: readonly FlowState[]): string {
-  const counts = new Map<string, number>();
-  for (const state of states) counts.set(state.word, (counts.get(state.word) ?? 0) + 1);
-  return [...counts]
-    .map(([word, count]) =>
-      t({
-        message: `${count} ${word}`,
-        comment: 'A count of steps and their state, e.g. "3 done"',
-      }),
-    )
+  const counts = new Map<string, { state: FlowState; count: number }>();
+  for (const state of states) {
+    const existing = counts.get(state.word);
+    if (existing) existing.count += 1;
+    else counts.set(state.word, { state, count: 1 });
+  }
+  return [...counts.values()]
+    .map(({ state, count }) => {
+      if (state.tone === 'done') {
+        return plural(count, { one: '# done', other: '# done' });
+      }
+      if (state.tone === 'running') {
+        return plural(count, { one: '# running', other: '# running' });
+      }
+      if (state.tone === 'waiting') {
+        return plural(count, { one: '# waiting', other: '# waiting' });
+      }
+      if (state.tone === 'failed') {
+        return plural(count, { one: '# failed', other: '# failed' });
+      }
+      return t({
+        message: `${count} ${state.word}`,
+        comment: 'A count of steps and their state, e.g. "3 skipped"',
+      });
+    })
     .join(', ');
 }
 

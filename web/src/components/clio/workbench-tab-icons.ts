@@ -24,6 +24,7 @@ import type { ComponentType } from 'react';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { isChangedPath, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
+import { ph, t } from '@lingui/core/macro';
 
 export const workbenchTabIcons = {
   knowledge: BookIcon,
@@ -128,8 +129,18 @@ export function overflowTabs(
     .map(({ tab }) => tab);
 }
 
+export function localizeFlowTabLabel(label: string): string {
+  const restarted = /^(.+) run, restarted$/iu.exec(label.trim());
+  if (restarted) return t`${ph({ flow: restarted[1] })} run, restarted`;
+  const plain = /^(.+) run$/iu.exec(label.trim());
+  if (plain) return t`${ph({ flow: plain[1] })} run`;
+  return label;
+}
+
 export function workbenchTabLabel(tab: WorkbenchTab): string {
-  return tab.kind === 'artifact' ? artifactDisplayName(tab.artifact) : tab.label;
+  if (tab.kind === 'artifact') return artifactDisplayName(tab.artifact);
+  if (tab.kind === 'flow') return localizeFlowTabLabel(tab.label);
+  return tab.label;
 }
 
 /**

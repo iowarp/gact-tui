@@ -1,9 +1,10 @@
 import type { FlowOutcome, FlowRun, WorkflowView } from '@clio/core/v3';
 import { ChevronRightIcon, CopyIcon } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { copyText } from '@/lib/clipboard';
+import { compactModelName, isVendorApi } from '@/lib/model-options';
 import { cn } from '@/lib/utils';
 import { ContentMarkdown } from './content-markdown';
 import {
@@ -87,6 +88,52 @@ export function Instructions({ input, title = t`Instructions` }: { input: unknow
   );
 }
 
+interface ParsedMemberBullet {
+  role: string;
+  model?: string;
+}
+
+function formatInlineModelSpec(raw: string): string {
+  const trimmed = raw.trim();
+  const slash = trimmed.indexOf('/');
+  if (slash > 0) {
+    const providerId = trimmed.slice(0, slash).trim();
+    const modelId = trimmed.slice(slash + 1).trim();
+    const compact = compactModelName(modelId, modelId);
+    return isVendorApi(providerId, modelId) ? compact : `${providerId} / ${compact}`;
+  }
+  return compactModelName(trimmed, trimmed);
+}
+
+/**
+ * Separate a council synthesis body from any trailing `Members:\n- ...` summary
+ * block appended by the flow so the UI can localize the heading and humanize
+ * raw provider/model identifiers.
+ */
+function splitVerdictMembers(raw: string): {
+  body: string;
+  members: ParsedMemberBullet[];
+} {
+  const match = /\n+Members:\s*\n((?:[ \t]*[-*][ \t]+.+\n?)+)\s*$/u.exec(raw);
+  if (!match) return { body: raw.trim(), members: [] };
+  const body = raw.slice(0, match.index).trim();
+  const members: ParsedMemberBullet[] = [];
+  for (const line of match[1].split('\n')) {
+    const item = line.replace(/^[ \t]*[-*][ \t]+/u, '').trim();
+    if (!item) continue;
+    const onMatch = /^(.+?),\s*on\s+(\S+)\s*$/iu.exec(item);
+    if (onMatch) {
+      const rawRole = onMatch[1].trim();
+      const role = /^synthesis$/iu.test(rawRole) ? t`Synthesis` : rawRole;
+      members.push({ role, model: formatInlineModelSpec(onMatch[2]) });
+    } else {
+      const role = /^synthesis$/iu.test(item) ? t`Synthesis` : item;
+      members.push({ role });
+    }
+  }
+  return { body, members };
+}
+
 /** The judge's choice and rationale, or the council's synthesis. */
 export function FlowVerdictView({
   flow,
@@ -99,34 +146,78 @@ export function FlowVerdictView({
   clamp?: boolean;
 }) {
   const [all, setAll] = useState(!clamp);
+  const [overflows, setOverflows] = useState(false);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const arena = flow === 'arena';
-  const text = arena ? verdict.rationale : verdict.answer;
-  if (!text) return null;
+  const rawText = arena ? verdict.rationale : verdict.answer;
+  const { body, members } = rawText ? splitVerdictMembers(rawText) : { body: '', members: [] };
+
+  useEffect(() => {
+    if (!clamp || all) return;
+    const el = bodyRef.current;
+    if (!el) return;
+    const check = () => setOverflows(el.scrollHeight > el.clientHeight + 2);
+    const frame = requestAnimationFrame(check);
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(check) : null;
+    observer?.observe(el);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [all, body, clamp]);
+
+  if (!body && members.length === 0) return null;
+  const clamped = clamp && !all;
   return (
     <section
       aria-label={arena ? t`The judge's choice` : t`The synthesis`}
-      className="grid min-w-0 gap-1 text-sm"
+      className="grid min-w-0 gap-2 text-sm"
     >
-      <h4 className="text-xs font-medium text-muted-foreground">
-        {arena
-          ? verdict.winner !== undefined
-            ? t`The judge chose entry ${ph({ winner: verdict.winner })}`
-            : t`The judge's rationale`
-          : t`Synthesis`}
-      </h4>
-      <div className={cn('relative min-w-0', !all && 'max-h-24 overflow-hidden')}>
-        <ContentMarkdown className="text-sm leading-6">{text}</ContentMarkdown>
-        {!all ? (
+      {body ? (
+        <div className="grid min-w-0 gap-1">
+          <h4 className="text-xs font-medium text-muted-foreground">
+            {arena
+              ? verdict.winner !== undefined
+                ? t`The judge chose entry ${ph({ winner: verdict.winner })}`
+                : t`The judge's rationale`
+              : t`Synthesis`}
+          </h4>
           <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-card to-transparent"
-          />
-        ) : null}
-      </div>
-      {clamp ? (
-        <Button className="h-auto w-fit p-0 text-xs" onClick={() => setAll(!all)} variant="link">
-          {all ? t`Show less` : t`Show all`}
-        </Button>
+            className={cn('relative min-w-0', clamped && 'max-h-24 overflow-hidden')}
+            ref={bodyRef}
+          >
+            <ContentMarkdown className="text-sm leading-6">{body}</ContentMarkdown>
+            {clamped && overflows ? (
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-card to-transparent"
+              />
+            ) : null}
+          </div>
+          {clamp && (overflows || all) ? (
+            <Button className="h-auto w-fit p-0 text-xs" onClick={() => setAll(!all)} variant="link">
+              {all ? t`Show less` : t`Show all`}
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
+      {members.length > 0 && !clamp ? (
+        <div className="grid min-w-0 gap-1">
+          <h4 className="text-xs font-medium text-muted-foreground">{t`Members`}</h4>
+          <ul className="grid gap-1 text-sm">
+            {members.map((member, index) => (
+              <li
+                className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 rounded-md border border-border/60 bg-background/50 px-2.5 py-1.5"
+                key={`${member.role}-${index}`}
+              >
+                <span className="min-w-0 font-medium text-foreground">{member.role}</span>
+                {member.model ? (
+                  <span className="shrink-0 text-xs text-muted-foreground">{member.model}</span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </section>
   );

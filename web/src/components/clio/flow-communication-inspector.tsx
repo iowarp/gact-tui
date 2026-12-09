@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { ArrowRightIcon, MessagesSquareIcon, XIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useFlowTaskAnswer, useFlowTaskInput } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
 import { formatDuration } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -15,19 +16,6 @@ export type FlowCommSelection =
   | { kind: 'node'; id: string }
   | { kind: 'edge'; id: string }
   | undefined;
-
-function roleLabel(role: FlowCommNode['role']): string {
-  switch (role) {
-    case 'orchestrator':
-      return t`Orchestrator`;
-    case 'flow':
-      return t`Nested flow`;
-    case 'closing':
-      return t`Synthesis`;
-    default:
-      return t`Agent step`;
-  }
-}
 
 function useSelectedTaskDetail(handle: string | undefined) {
   const repository = useRepository();
@@ -56,12 +44,14 @@ export function FlowCommunicationInspector({
   nodes,
   edges,
   selection,
+  sessionId,
   onSelect,
   onOpenHandle,
 }: {
   nodes: readonly FlowCommNode[];
   edges: readonly FlowCommEdge[];
   selection: FlowCommSelection;
+  sessionId?: string;
   onSelect: (next: FlowCommSelection) => void;
   onOpenHandle: (handle: string, target?: SubagentOpenTarget) => void;
 }) {
@@ -69,20 +59,31 @@ export function FlowCommunicationInspector({
     selection?.kind === 'node' ? nodes.find((n) => n.id === selection.id) : undefined;
   const selectedEdge =
     selection?.kind === 'edge' ? edges.find((e) => e.id === selection.id) : undefined;
-  const activeHandle = selectedNode?.handle ?? selectedEdge?.handle;
+  const sourceNode = selectedEdge ? nodes.find((n) => n.id === selectedEdge.source) : undefined;
+  const targetNode = selectedEdge ? nodes.find((n) => n.id === selectedEdge.target) : undefined;
+  const activeHandle =
+    selectedNode?.handle ??
+    selectedEdge?.handle ??
+    (selectedEdge?.kind === 'result' ? sourceNode?.handle : targetNode?.handle);
+  const activeStatus = selectedNode?.status ?? selectedEdge?.status;
+  const settled =
+    activeStatus !== undefined && activeStatus !== 'running' && activeStatus !== 'queued';
   const taskDetail = useSelectedTaskDetail(activeHandle);
+  const taskInput = useFlowTaskInput(sessionId, activeHandle, Boolean(sessionId && activeHandle));
+  const taskAnswer = useFlowTaskAnswer(activeHandle, Boolean(activeHandle), settled);
 
   if (selectedNode) {
     const incoming = edges.filter((e) => e.target === selectedNode.id);
     const outgoing = edges.filter((e) => e.source === selectedNode.id);
-    const assignment = selectedNode.assignment || undefined;
+    const assignment = selectedNode.assignment || taskInput.data || undefined;
     const resultText =
       selectedNode.result ||
       taskDetail.data?.answer_excerpt ||
+      taskAnswer.data ||
       taskDetail.data?.error_reason ||
       undefined;
     const started = formatClock(selectedNode.startedAt ?? taskDetail.data?.created_at);
-    const settled = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
+    const settledAt = formatClock(selectedNode.settledAt ?? taskDetail.data?.updated_at);
 
     return (
       <aside
@@ -92,12 +93,11 @@ export function FlowCommunicationInspector({
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-muted-foreground">
-              {roleLabel(selectedNode.role)}
-            </p>
-            <h3 className="truncate text-sm font-semibold text-foreground">{selectedNode.label}</h3>
+            <h3 className="text-sm font-semibold leading-snug text-foreground">
+              {selectedNode.label}
+            </h3>
             {selectedNode.agent && selectedNode.agent !== selectedNode.label ? (
-              <p className="truncate text-xs text-muted-foreground">{selectedNode.agent}</p>
+              <p className="mt-0.5 truncate text-xs text-muted-foreground">{selectedNode.agent}</p>
             ) : null}
           </div>
           <Button
@@ -125,7 +125,7 @@ export function FlowCommunicationInspector({
           ) : null}
         </div>
 
-        {started || settled ? (
+        {started || settledAt ? (
           <dl className="grid grid-cols-2 gap-2 rounded-md border bg-background/60 px-2.5 py-1.5 text-[11px]">
             {started ? (
               <div>
@@ -133,10 +133,10 @@ export function FlowCommunicationInspector({
                 <dd className="tabular-nums font-medium">{started}</dd>
               </div>
             ) : null}
-            {settled ? (
+            {settledAt ? (
               <div>
                 <dt className="text-muted-foreground">{t`Updated`}</dt>
-                <dd className="tabular-nums font-medium">{settled}</dd>
+                <dd className="tabular-nums font-medium">{settledAt}</dd>
               </div>
             ) : null}
           </dl>
@@ -212,13 +212,20 @@ export function FlowCommunicationInspector({
   }
 
   if (selectedEdge) {
-    const targetNode = nodes.find((n) => n.id === selectedEdge.target);
-    const messageBody = selectedEdge.message || targetNode?.assignment || undefined;
+    const messageBody =
+      selectedEdge.message ||
+      (selectedEdge.kind === 'result' ? sourceNode?.assignment : targetNode?.assignment) ||
+      taskInput.data ||
+      undefined;
     const outcomeBody =
       selectedEdge.result ||
+      (selectedEdge.kind === 'result' ? sourceNode?.result : targetNode?.result) ||
       taskDetail.data?.answer_excerpt ||
+      taskAnswer.data ||
       taskDetail.data?.error_reason ||
       undefined;
+    const loadingExchange =
+      !messageBody && !outcomeBody && (taskInput.isPending || taskAnswer.isPending);
     const at = formatClock(selectedEdge.timestamp ?? taskDetail.data?.created_at);
 
     return (
@@ -229,11 +236,10 @@ export function FlowCommunicationInspector({
       >
         <div className="flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <p className="text-[11px] font-medium text-muted-foreground">{selectedEdge.label}</p>
-            <h3 className="flex flex-wrap items-center gap-1 text-sm font-semibold text-foreground">
-              <span className="truncate">{selectedEdge.sourceLabel}</span>
+            <h3 className="flex flex-wrap items-center gap-1 text-sm font-semibold leading-snug text-foreground">
+              <span>{selectedEdge.sourceLabel}</span>
               <ArrowRightIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="truncate">{selectedEdge.targetLabel}</span>
+              <span>{selectedEdge.targetLabel}</span>
             </h3>
           </div>
           <Button
@@ -259,24 +265,28 @@ export function FlowCommunicationInspector({
 
         {messageBody ? (
           <section className="grid gap-1">
-            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Message sent`}</h4>
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Prompt`}</h4>
             <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
               <ContentMarkdown>{messageBody}</ContentMarkdown>
             </div>
           </section>
-        ) : (
-          <p className="text-muted-foreground">
-            {t`No message payload was recorded on this handoff.`}
-          </p>
-        )}
+        ) : null}
 
         {outcomeBody ? (
           <section className="grid gap-1">
-            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Returned result`}</h4>
+            <h4 className="text-[11px] font-medium text-muted-foreground">{t`Result`}</h4>
             <div className="max-h-44 overflow-y-auto rounded-md border bg-background p-2 text-xs leading-relaxed">
               <ContentMarkdown>{outcomeBody}</ContentMarkdown>
             </div>
           </section>
+        ) : null}
+
+        {loadingExchange ? (
+          <p className="text-muted-foreground">{t`Loading prompt and result…`}</p>
+        ) : !messageBody && !outcomeBody ? (
+          <p className="text-muted-foreground">
+            {t`No prompt or result was recorded for this step.`}
+          </p>
         ) : null}
 
         <div className="flex flex-wrap gap-1.5">
