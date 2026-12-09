@@ -15629,6 +15629,10 @@ msgstr "Ενεργοποίηση {name}"
 msgid "Enable {name} to add it to the conversations that need it."
 msgstr "Ενεργοποιήστε το ({name}) για να το προσθέσετε στις συνομιλίες που το χρειάζονται."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Enable {plugin} in Extensions to use its tools."
+msgstr "Ενεργοποιήστε το {plugin} στις Επεκτάσεις για να χρησιμοποιήσετε τα εργαλεία του."
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
 msgstr "Ενεργοποίηση όλων"
@@ -25410,6 +25414,7 @@ msgid "Not declared by the server"
 msgstr "Δεν δηλώνεται από τον διακομιστή"
 
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
@@ -26643,6 +26648,10 @@ msgstr "Άνοιγμα στο πρόγραμμα περιήγησης"
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Open in canvas"
 msgstr "Άνοιγμα στον καμβά"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Open in Extensions"
+msgstr "Άνοιγμα στις Επεκτάσεις"
 
 #: src/components/clio/document-open-menu.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx

@@ -15628,6 +15628,10 @@ msgstr "Enable {name}"
 msgid "Enable {name} to add it to the conversations that need it."
 msgstr "Enable {name} to add it to the conversations that need it."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Enable {plugin} in Extensions to use its tools."
+msgstr "Enable {plugin} in Extensions to use its tools."
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
 msgstr "Enable all"
@@ -25409,6 +25413,7 @@ msgid "Not declared by the server"
 msgstr "Not declared by the server"
 
 #: src/components/clio/connector-offer-response.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
@@ -26642,6 +26647,10 @@ msgstr "Open in browser"
 #: src/components/clio/observability-dock-shell.tsx
 msgid "Open in canvas"
 msgstr "Open in canvas"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Open in Extensions"
+msgstr "Open in Extensions"
 
 #: src/components/clio/document-open-menu.tsx
 #: src/components/clio/file-viewer-take-hooks.tsx

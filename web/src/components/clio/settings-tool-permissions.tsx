@@ -132,6 +132,29 @@ function pluginSection(
     const structured = firstKey ? settings.server_error_details?.[firstKey] : undefined;
     const errorDetail = serverErrors.map(([, message]) => message).join(' ');
     const split = formatStructuredError(structured, errorDetail);
+    if (structured?.code === 'connector_disabled') {
+      const connectionName = structured.connection?.trim() || firstKey || source.id;
+      const pluginName = structured.display_name?.trim() || source.title;
+      const text = t`Enable ${ph({ plugin: pluginName })} in Extensions to use its tools.`;
+      return {
+        id: source.id,
+        title: source.title,
+        hint: source.hint,
+        bulkLabel: t`All ${ph({ title: source.title })} tools`,
+        bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+        tools: [],
+        notice: {
+          text,
+          title: text,
+          status: t`Not enabled`,
+          tone: 'idle',
+          action: {
+            label: t`Open in Extensions`,
+            onClick: () => onConnect(connectionName, source.id),
+          },
+        },
+      };
+    }
     if (structured?.code === 'connection_required') {
       const connectionName = structured.connection?.trim() || firstKey || source.id;
       const text = structured.connection?.trim()
