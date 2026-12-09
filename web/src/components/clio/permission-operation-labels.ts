@@ -99,7 +99,7 @@ export function permissionTitle(
     const builtin = localizedBuiltinToolTitle(named, declaredToolTitle);
     if (builtin) return builtin;
     if (declaredToolTitle && !readsAsDescription(declaredToolTitle)) return declaredToolTitle;
-    return permissionOperationTitle(named, named === toolName ? fields : {}) ?? toolAction(named);
+    return permissionOperationTitle(named, named === toolName ? fields : {}) ?? named;
   }
   const title = interaction.title?.trim() ?? '';
   const generic = /^permission required$/iu.test(title);
@@ -121,26 +121,8 @@ export function permissionTitle(
   return (
     permissionOperationTitle(toolName, fields) ??
     operationFromArguments(toolName, fields) ??
-    toolAction(toolName)
+    toolName
   );
-}
-
-const VERB_LED_ACTION =
-  /^(?:run|read|write|edit|list|search|find|delete|remove|create|start|stop|cancel|open|fetch|download|upload|send|check|inspect|view|delegate|spawn|schedule|execute|commit|connect|stage|install|pause|resume|restart|wait|get|set|update|move|copy)\b/iu;
-
-/**
- * The action an unknown tool takes, in words rather than its id: `run_shell` reads
- * "Run shell", while a noun-led tool like `relay` reads "Use relay". A title is never
- * a bare tool id.
- */
-function toolAction(toolName: string): string {
-  const words = toolName
-    .replace(/^mcp__/u, '')
-    .replace(/[_.:-]+|__/gu, ' ')
-    .trim();
-  if (words && VERB_LED_ACTION.test(words))
-    return words.charAt(0).toLocaleUpperCase() + words.slice(1);
-  return t`Use ${ph({ tool: words || toolName })}`;
 }
 
 const OPERATION_ARGUMENT = ['op', 'operation', 'action'] as const;

@@ -213,7 +213,7 @@ export const GroupRow = memo(function GroupRow({
             </span>
           ) : null}
         </span>
-        {section.notice?.technical || section.notice?.retry ? (
+        {section.notice?.technical || section.notice?.action || section.notice?.retry ? (
           <span className="flex shrink-0 items-center gap-1.5">
             {section.notice?.technical ? (
               <Button
@@ -224,6 +224,16 @@ export const GroupRow = memo(function GroupRow({
                 variant="ghost"
               >
                 {t`Technical details`}
+              </Button>
+            ) : null}
+            {section.notice?.action ? (
+              <Button
+                className="shrink-0 rounded-[7px] border-input text-foreground"
+                onClick={section.notice.action.onClick}
+                size="xs"
+                variant="outline"
+              >
+                {section.notice.action.label}
               </Button>
             ) : null}
             {section.notice?.retry ? (

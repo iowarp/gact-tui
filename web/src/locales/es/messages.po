@@ -5950,6 +5950,10 @@ msgstr "Añadir host SSH"
 msgid "Add subject"
 msgstr "Añadir asunto"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
+msgstr "Agrega la conexión «{connection}» en Extensiones para usar las herramientas de este complemento."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Add this folder to message"
 msgstr "Añadir esta carpeta al mensaje"
@@ -11485,6 +11489,7 @@ msgstr "Conflicto"
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 msgid "Connect"
 msgstr "Conectar"
 
@@ -23574,6 +23579,10 @@ msgstr "Necesita {size}; solo hay {free}."
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Needs a {agent} this app manages"
 msgstr "Requiere un {agent} gestionado por esta aplicación"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Needs a connection"
+msgstr "Necesita una conexión"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Needs a newer agent service"
@@ -43172,10 +43181,6 @@ msgstr "Usar {label}"
 #: src/components/clio/search-source-row.tsx
 msgid "Use {source}"
 msgstr "Usar {source}"
-
-#: src/components/clio/permission-operation-labels.ts
-msgid "Use {tool}"
-msgstr "Usar {tool}"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Use * as a wildcard. Add :port to match one port, like github.com:22 or [::1]:8080; without a port, every port matches."

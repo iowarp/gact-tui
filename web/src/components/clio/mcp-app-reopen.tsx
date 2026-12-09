@@ -31,7 +31,6 @@ import {
   useReopenedMcpApp,
 } from './mcp-app-reopen-store';
 import { McpAppTabPanel } from './mcp-app-tab-panel';
-import { humanizeToolName } from './tool-presentation';
 import { mcpAppTab, type McpAppTabTarget, type WorkbenchTab } from './workbench-shared';
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -117,7 +116,7 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
   }, [autoReopen, reopen]);
 
   const displayName =
-    props.label || humanizeToolName(props.toolName || props.sourceServer || 'interactive_tool');
+    props.label || props.toolName || props.sourceServer || 'interactive_tool';
   if (state.phase === 'failed') {
     const failure = splitTrailingErrorCode(state.detail);
     const retryable =

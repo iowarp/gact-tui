@@ -159,37 +159,14 @@ export function permissionMatchesOutcome(
 }
 
 /**
- * A tool's display name: its declared MCP title when present; otherwise the
- * tool name with its server prefix stripped (the group header already shows it).
+ * A tool's display name: its declared title when present, otherwise its exact
+ * tool name unchanged (never invented or title-cased from a slug).
  */
 export function toolDisplayName(
   tool: Pick<ToolSetting, 'name' | 'server'> & { title?: string },
 ): string {
   const declared = tool.title?.trim();
-  if (declared) return declared;
-  let leaf = tool.name.includes('.') ? (tool.name.split('.').at(-1) ?? tool.name) : tool.name;
-  const server = tool.server?.trim();
-  if (server) {
-    const candidates = [
-      server,
-      server.replaceAll('-', '_'),
-      server.replaceAll('_', '-'),
-    ];
-    const lower = leaf.toLowerCase();
-    for (const prefix of candidates) {
-      const p = prefix.toLowerCase();
-      if (lower.startsWith(`${p}_`) || lower.startsWith(`${p}-`)) {
-        const rest = leaf.slice(prefix.length + 1);
-        if (rest) {
-          leaf = rest;
-          break;
-        }
-      }
-    }
-  }
-  const spaced = leaf.replace(/[_-]+/gu, ' ').trim();
-  if (!spaced) return tool.name;
-  return `${spaced.charAt(0).toUpperCase()}${spaced.slice(1)}`;
+  return declared || tool.name;
 }
 
 /** Where the tool's values come from, when something overrides the default. */

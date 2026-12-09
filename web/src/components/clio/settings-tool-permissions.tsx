@@ -2,6 +2,7 @@ import type { PluginEntry, StructuredError, ToolSetting, ToolSettings } from '@c
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
 import { useCallback, useDeferredValue, useMemo, useRef, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
 import { scrollParent, useSeenInView } from '@/hooks/use-seen-in-view';
@@ -97,6 +98,7 @@ function pluginSection(
   settings: ToolSettings,
   term: string,
   onRetry: () => void,
+  onConnect: (connection: string, pluginRef: string) => void,
 ): ToolTableSection | undefined {
   const pluginHit = !term || matches(source.title, term) || matches(source.hint, term);
   const tools = pluginHit
@@ -130,6 +132,30 @@ function pluginSection(
     const structured = firstKey ? settings.server_error_details?.[firstKey] : undefined;
     const errorDetail = serverErrors.map(([, message]) => message).join(' ');
     const split = formatStructuredError(structured, errorDetail);
+    if (structured?.code === 'connection_required') {
+      const connectionName = structured.connection?.trim() || firstKey || source.id;
+      const text = structured.connection?.trim()
+        ? t`Add the “${ph({ connection: connectionName })}” connection in Extensions to use this plugin’s tools.`
+        : split.text;
+      return {
+        id: source.id,
+        title: source.title,
+        hint: source.hint,
+        bulkLabel: t`All ${ph({ title: source.title })} tools`,
+        bulkPhrase: t`all ${ph({ title: source.title })} tools`,
+        tools: [],
+        notice: {
+          text,
+          title: text,
+          status: t`Needs a connection`,
+          tone: 'idle',
+          action: {
+            label: t`Connect`,
+            onClick: () => onConnect(connectionName, source.id),
+          },
+        },
+      };
+    }
     return {
       id: source.id,
       title: source.title,
@@ -354,6 +380,29 @@ export function ToolPermissionsSettings() {
       retry: false,
     })),
   });
+  const location = useLocation();
+  const navigate = useNavigate();
+  const openConnectionInExtensions = useCallback(
+    (connection: string, pluginRef: string) => {
+      const existing =
+        location.state && typeof location.state === 'object' ? location.state : {};
+      void navigate(
+        {
+          pathname: location.pathname.replace(/[^/]+$/, 'plugins'),
+          search: location.search,
+          hash: location.hash,
+        },
+        {
+          state: {
+            ...existing,
+            selectConnection: connection,
+            selectPluginRef: pluginRef,
+          },
+        },
+      );
+    },
+    [location.hash, location.pathname, location.search, location.state, navigate],
+  );
   const retrySource = useCallback(
     (source: ToolSource) => {
       const key = ['tool-settings', scope, source.id];
@@ -434,11 +483,17 @@ export function ToolPermissionsSettings() {
         return;
       }
       if (!result?.data) return;
-      const section = pluginSection(source, result.data, term, () => retrySource(source));
+      const section = pluginSection(
+        source,
+        result.data,
+        term,
+        () => retrySource(source),
+        openConnectionInExtensions,
+      );
       if (section) bucket.push(section);
     });
     return grouped;
-  }, [isGroupVisible, results, retrySource, sources, term]);
+  }, [isGroupVisible, openConnectionInExtensions, results, retrySource, sources, term]);
   const countsByOrigin = useMemo(
     () => ({
       clio: sources.filter((source) => source.origin === 'clio').length,

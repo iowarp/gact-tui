@@ -6,7 +6,6 @@ import {
 } from '@clio/core/v3';
 import { useEffect, useMemo } from 'react';
 import { create } from 'zustand';
-import { humanizeToolName } from './tool-presentation';
 import type { McpAppTabTarget } from './workbench-shared';
 
 /**
@@ -60,7 +59,7 @@ export function mcpAppIdentity(entry: McpAppTabTarget): McpAppIdentity {
 }
 
 export function mcpAppLabel(toolName: string, sourceServer: string, title?: string): string {
-  return title?.trim() || humanizeToolName(toolName || sourceServer || 'interactive_tool');
+  return title?.trim() || toolName || sourceServer || 'interactive_tool';
 }
 
 function update(id: string, patch: Partial<McpAppLiveEntry>): void {

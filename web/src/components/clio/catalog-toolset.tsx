@@ -288,7 +288,7 @@ function ToolContract({ entry }: { entry: ToolEntry }) {
     permissionOperationLabel(tool.name) ||
     TOOL_OPERATIONS[tool.name]?.action ||
     supplied ||
-    humanize(tool.name);
+    tool.name;
   const [expanded, setExpanded] = useState(false);
   const description = tool.description?.trim() || t`This provider did not supply a description.`;
   return (

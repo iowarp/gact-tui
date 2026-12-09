@@ -23,6 +23,11 @@ export interface ToolTableSection {
     title?: string;
     /** Raw error type/code kept one click away under Technical details. */
     technical?: string;
+    /** Primary recovery or setup action on the row (e.g. Connect in Extensions). */
+    action?: {
+      label: string;
+      onClick: () => void;
+    };
     /** A failed read offers Retry on its row, as every Settings error does. */
     retry?: () => void;
   };

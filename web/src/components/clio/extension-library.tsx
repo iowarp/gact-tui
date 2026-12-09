@@ -10,7 +10,8 @@ import {
   PlugIcon,
   SparklesIcon,
 } from 'lucide-react';
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu';
 import {
   useConnectorActions,
@@ -154,6 +155,64 @@ function ExtensionLibraryContents({
   const installed = marketplaces.data ?? [];
   const services = saved.data ?? [];
   const connectors = connectorList.data ?? [];
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Open the requested plugin or connection when navigated here from a Tools "Connect" button.
+  const catalogPlugins = catalog.data?.plugins;
+  const connectorRows = connectorList.data;
+  useEffect(() => {
+    const state =
+      location.state && typeof location.state === 'object'
+        ? (location.state as Record<string, unknown>)
+        : undefined;
+    const selectConnection =
+      typeof state?.selectConnection === 'string' ? state.selectConnection.trim() : '';
+    const selectPluginRef =
+      typeof state?.selectPluginRef === 'string' ? state.selectPluginRef.trim() : '';
+    if (!selectConnection && !selectPluginRef) return;
+    if (catalog.isPending || connectorList.isPending) return;
+
+    const matchedConnector = (connectorRows ?? []).find(
+      (item) =>
+        (selectConnection && item.id === selectConnection) ||
+        (selectPluginRef && item.plugin_ref === selectPluginRef),
+    );
+    if (matchedConnector) {
+      setType('plugins');
+      setView(listedInYours(matchedConnector) ? 'yours' : 'discover');
+      setDetail({ kind: 'connector', id: matchedConnector.id });
+    } else {
+      const matchedPlugin = selectPluginRef
+        ? (catalogPlugins ?? []).find((item) => item.ref === selectPluginRef)
+        : undefined;
+      if (matchedPlugin) {
+        setType('plugins');
+        setView('yours');
+        setDetail({
+          kind: 'plugin',
+          ref: matchedPlugin.ref,
+          pending: matchedPlugin.pending_trust,
+        });
+      } else if (selectConnection) {
+        setType('mcp');
+        setView('yours');
+        setAdding({ kind: 'remote', title: selectConnection });
+      }
+    }
+    const { selectConnection: _c, selectPluginRef: _p, ...rest } = state ?? {};
+    void navigate(location, {
+      replace: true,
+      state: Object.keys(rest).length ? rest : null,
+    });
+  }, [
+    catalog.isPending,
+    catalogPlugins,
+    connectorList.isPending,
+    connectorRows,
+    location,
+    navigate,
+  ]);
   const connectorChanges = useConnectorChanges();
   // A check in flight counts its time here, between the service's connector.changed events.
   const now = useNow(anyConnectorStarting(connectors.map((row) => row.state)));
