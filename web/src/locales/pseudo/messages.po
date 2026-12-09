@@ -35417,6 +35417,14 @@ msgstr ""
 msgid "Shell script"
 msgstr ""
 
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser, with your saved passwords."
+msgstr ""
+
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser."
+msgstr ""
+
 #: src/lib/extension-library-entries.ts
 msgid "Shipped"
 msgstr ""

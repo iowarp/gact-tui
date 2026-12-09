@@ -208,7 +208,8 @@ export function useProviderPanel({
   const flow = providerSetupFlow(group, preset);
   const refused = providerNeedsReauthentication(preset, group.failure);
   const setupBusy = Boolean(providerActions.stage);
-  const logIn = () => providerActions.authenticate.mutate('browser');
+  const logIn = (event?: { shiftKey?: boolean }) =>
+    providerActions.authenticate.mutate({ method: 'browser', external: Boolean(event?.shiftKey) });
   const useCode =
     preset?.provider === 'codex' ? () => providerActions.authenticate.mutate('device') : undefined;
   const checkLabel =
@@ -266,7 +267,7 @@ export function useProviderPanel({
   const manageSetupItems =
     flow === 'sign_in' ? (
       <>
-        <DropdownMenuItem disabled={setupBusy} onSelect={logIn}>
+        <DropdownMenuItem disabled={setupBusy} onSelect={() => logIn()}>
           <LogInIcon aria-hidden="true" />
           {refused ? t`Sign in again` : t`Log in`}
         </DropdownMenuItem>

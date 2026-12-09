@@ -92,7 +92,7 @@ export function GitHubSourceAuth({
           >
             {flow.user_code}
           </output>
-          <ExternalLink href={flow.authorization_url} className="text-sm underline">
+          <ExternalLink signIn href={flow.authorization_url} className="text-sm underline">
             {t`Open GitHub sign-in`}
           </ExternalLink>
           <p role="status" className="text-sm text-muted-foreground">
@@ -105,7 +105,7 @@ export function GitHubSourceAuth({
       ) : (
         <ProviderLoginButton
           disabled={start.isPending}
-          onLogIn={() => start.mutate(prepareLink())}
+          onLogIn={(event) => start.mutate(prepareLink({ external: event.shiftKey }))}
           label={start.isPending ? t`Opening GitHub…` : t`Sign in with GitHub`}
         />
       )}

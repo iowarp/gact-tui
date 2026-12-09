@@ -285,14 +285,19 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     ownedStage ?? (installProvider.isPending ? 'installing' : install.stage);
   const authenticate = useMutation({
     mutationKey: actionKey('authenticate'),
-    mutationFn: async (method: 'browser' | 'device' = 'browser') => {
+    mutationFn: async (
+      input: 'browser' | 'device' | { method?: 'browser' | 'device'; external?: boolean } = 'browser',
+    ) => {
       if (!presetId) throw new Error(t`Choose a provider first.`);
+      const method = typeof input === 'string' ? input : (input.method ?? 'browser');
       setStage('sign-in-opening');
       return repository.authenticateProvider(presetId, { force: true, method });
     },
     // Claimed during the person's click: where the sign-in page will open (see
     // `prepareLink`), before the request that names it returns.
-    onMutate: () => ({ signIn: prepareLink() }),
+    onMutate: (input) => ({
+      signIn: prepareLink({ external: typeof input === 'object' ? input.external : false }),
+    }),
     onError: (_error, _method, context) => {
       context?.signIn.cancel();
       setStage(undefined);

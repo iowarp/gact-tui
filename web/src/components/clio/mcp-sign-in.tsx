@@ -8,7 +8,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { receiveBrowserSignIn } from '@/tauri/oauth';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -45,7 +45,7 @@ export function McpSignInDialog({
   const [metadataUrl, setMetadataUrl] = useState('');
   const controller = useRef<AbortController | null>(null);
   const active = useRef<McpSignIn | undefined>(undefined);
-  const browser = useRef<ReturnType<typeof prepareExternalUrl> | null>(null);
+  const browser = useRef<PreparedLink | null>(null);
   const finished = useRef(false);
   const completing = useRef(false);
   const state = useQuery({
@@ -146,10 +146,8 @@ export function McpSignInDialog({
     const abort = new AbortController();
     controller.current = abort;
     browser.current?.cancel();
-    // Outside CLIO on purpose, unlike other links (`openLink`): the sign-in returns to the
-    // person's computer (Desktop) or hands back an address the person pastes, and CLIO's
-    // Browser is shared with the conversation, which never sees these codes.
-    const reserved = inTauri() ? null : prepareExternalUrl();
+    // Plain click opens in CLIO's Browser; Shift-click opens in the person's own browser.
+    const reserved = inTauri() ? null : prepareLink();
     browser.current = reserved;
     const begin = async (redirectUri: string) => {
       const result = await repository.startMcpSignIn(
@@ -225,7 +223,7 @@ export function McpSignInDialog({
           </p>
         ) : null}
         {flow?.authorization_url ? (
-          <ExternalLink href={flow.authorization_url} className="text-sm underline">
+          <ExternalLink signIn href={flow.authorization_url} className="text-sm underline">
             {t`Continue signing in`}
           </ExternalLink>
         ) : null}

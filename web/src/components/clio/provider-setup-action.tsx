@@ -94,7 +94,9 @@ export function ProviderSetupAction({
       ) : flow === 'sign_in' ? (
         <ProviderLoginButton
           label={loginLabel}
-          onLogIn={() => actions.authenticate.mutate('browser')}
+          onLogIn={(event) =>
+            actions.authenticate.mutate({ method: 'browser', external: event.shiftKey })
+          }
           onUseCode={offerCode ? () => actions.authenticate.mutate('device') : undefined}
         />
       ) : flow === 'install' ? (

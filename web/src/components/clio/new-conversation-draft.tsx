@@ -7,7 +7,7 @@ import { BrandIcon } from './brand-icon';
 import { NamedTooltip } from './primitives/icon-button';
 import { conversationColumnClassName } from './use-conversation-column';
 import { WorkspaceCrumbMark } from './workspace-mark';
-import { useLingui } from '@lingui/react';
+import { useLingui } from '@/i18n/react';
 import { t, ph } from '@lingui/core/macro';
 
 /**

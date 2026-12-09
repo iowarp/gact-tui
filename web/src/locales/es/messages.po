@@ -35434,6 +35434,14 @@ msgstr "El shell finalizó (código {code})"
 msgid "Shell script"
 msgstr "Script de shell"
 
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser, with your saved passwords."
+msgstr "Mayús+clic para abrir en tu propio navegador, con tus contraseñas guardadas."
+
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser."
+msgstr "Mayús+clic para abrir en tu propio navegador."
+
 #: src/lib/extension-library-entries.ts
 msgid "Shipped"
 msgstr "Incluido"

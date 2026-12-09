@@ -35434,6 +35434,14 @@ msgstr "Ο φλοιός τερματίστηκε (κωδικός {code})"
 msgid "Shell script"
 msgstr "Σενάριο φλοιού"
 
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser, with your saved passwords."
+msgstr "Shift+κλικ για άνοιγμα στο δικό σας πρόγραμμα περιήγησης, με τους αποθηκευμένους κωδικούς σας."
+
+#: src/lib/open-link.ts
+msgid "Shift-click to open in your own browser."
+msgstr "Shift+κλικ για άνοιγμα στο δικό σας πρόγραμμα περιήγησης."
+
 #: src/lib/extension-library-entries.ts
 msgid "Shipped"
 msgstr "Ενσωματωμένο"
