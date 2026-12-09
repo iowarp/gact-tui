@@ -13,6 +13,7 @@ export function ToolDetailsContent({
   children,
   bounded = true,
   flush = false,
+  headerAction,
   description = t`Original tool arguments, result, and diagnostics.`,
 }: {
   inline: boolean;
@@ -22,6 +23,8 @@ export function ToolDetailsContent({
   bounded?: boolean;
   /** The body draws its own header bars and edges (a diff or a command). */
   flush?: boolean;
+  /** Optional top-right action (e.g. technical details info button) when the body has no top bar of its own. */
+  headerAction?: ReactNode;
   /** The dialog subtitle: what the recorded content is. */
   description?: string;
 }) {
@@ -41,6 +44,17 @@ export function ToolDetailsContent({
         )}
       >
         <div className="contents" data-slot="transcript-tool-details">
+          {headerAction ? (
+            <div
+              className={cn(
+                'flex items-center justify-end',
+                flush ? 'border-b border-border/60 px-2 py-1' : '-mb-1',
+              )}
+              data-slot="tool-details-header-action"
+            >
+              {headerAction}
+            </div>
+          ) : null}
           {children}
         </div>
       </ActivityBody>

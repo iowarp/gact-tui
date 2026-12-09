@@ -136,7 +136,7 @@ export function WorkspaceTranscript({
         <AnimatePresence initial={false} mode="popLayout" presenceAffectsLayout={false}>
           {showWelcome ? (
             <TranscriptPresenceSurface
-              className="clio-scrollbar min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-6"
+              className="clio-scrollbar min-h-0 flex-1 overflow-y-auto py-8 max-lg:pl-3"
               key="welcome"
             >
               <div className="flex min-h-full items-center">

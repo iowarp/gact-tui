@@ -1007,7 +1007,7 @@ msgstr "{0, plural, one {Κοινόχρηστα πακέτα (#)} other {Κοι�
 msgid "{0, plural, one {Show # more resource} other {Show # more resources}}"
 msgstr "{0, plural, one {Εμφάνιση # ακόμη πόρου} other {Εμφάνιση # ακόμη πόρων}}"
 
-#. placeholder {0}: fields.length
+#. placeholder {0}: otherFields.length
 #: src/components/clio/tool-operation-value.tsx
 msgid "{0, plural, one {Show all # field} other {Show all # fields}}"
 msgstr "{0, plural, one {Εμφάνιση του # πεδίου} other {Εμφάνιση και των # πεδίων}}"
@@ -3372,6 +3372,11 @@ msgstr "Ενεργό: {names}"
 #: src/components/clio/mcp-connection-details.tsx
 msgid "{names}. Values are hidden."
 msgstr "{names}. Οι τιμές είναι κρυφές."
+
+#: src/components/clio/tool-call-details.tsx
+#: src/components/clio/tool-operation-value.tsx
+msgid "{omitted, plural, one {# more line} other {# more lines}}"
+msgstr "{omitted, plural, one {# ακόμη γραμμή} other {# ακόμη γραμμές}}"
 
 #: src/components/clio/document-workspace.tsx
 msgid "{opened} Opened a desktop copy; edits are local to this copy."
@@ -12496,6 +12501,7 @@ msgid "Copy assignment"
 msgstr "Αντιγραφή ανάθεσης"
 
 #: src/components/clio/provider-auth-panel.tsx
+#: src/components/clio/tool-call-details.tsx
 msgid "Copy code"
 msgstr "Αντιγραφή κωδικού"
 
@@ -12582,6 +12588,7 @@ msgstr "Αντιγραφή διαδρομής σημείωσης"
 msgid "Copy options"
 msgstr "Επιλογές αντιγραφής"
 
+#: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Copy output"
 msgstr "Αντιγραφή εξόδου"
@@ -15776,6 +15783,10 @@ msgstr "Σφάλμα"
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "Error detail"
 msgstr "Λεπτομέρεια σφάλματος"
+
+#: src/components/clio/tool-operation-value.tsx
+msgid "Error output"
+msgstr "Έξοδος σφάλματος"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Error: {name}"
@@ -27123,6 +27134,7 @@ msgstr "έξοδος"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/science-log-sources.tsx
+#: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-terminal-result.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -35116,6 +35128,7 @@ msgstr "Εμφάνιση λίστας τοποθεσιών"
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/question-prompt.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
+#: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Show more"
@@ -37637,7 +37650,6 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/settings-usage.tsx
 #: src/components/clio/task-activity-row.tsx
-#: src/components/clio/tool-invocation.tsx
 #: src/components/clio/transcript-inline-states.tsx
 #: src/components/clio/transcript-resource-attachment.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -37649,6 +37661,10 @@ msgstr "Τεχνικές λεπτομέρειες"
 #: src/components/clio/subagent-card.tsx
 msgid "Technical details for {action}"
 msgstr "Τεχνικές λεπτομέρειες για {action}"
+
+#: src/components/clio/tool-invocation.tsx
+msgid "Technical details for {actionLabel}"
+msgstr "Τεχνικές λεπτομέρειες για {actionLabel}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Technical details for {label}"

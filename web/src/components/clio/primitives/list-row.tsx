@@ -222,6 +222,7 @@ export const ListRow = memo(
             // phone) its elapsed time; below 280px (`.xc.n2`, a fifth) its name becomes the
             // icon's hover name.
             'group/list-row @container/activity relative flex h-7 min-w-0 items-center gap-2 rounded-[6px] pl-2 text-menu whitespace-nowrap text-foreground/85 outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-[1.5px] focus-visible:ring-ring focus-visible:ring-inset data-selected:bg-hover',
+            (info === undefined || info === null) && 'pr-2',
             className,
           )}
           {...rest}
@@ -296,7 +297,9 @@ export const ListRow = memo(
               {primaryAction}
             </span>
           ) : null}
-          <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+          {info !== undefined && info !== null ? (
+            <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+          ) : null}
         </div>
       );
     }

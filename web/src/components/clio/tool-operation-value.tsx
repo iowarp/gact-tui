@@ -1,8 +1,109 @@
 import { useState } from 'react';
+import Ansi from 'ansi-to-react';
+import { FileTextIcon } from 'lucide-react';
+import { resolveAnsiComponent } from '@/components/ai-elements/terminal';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogTrigger } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { asRecord } from './tool-result-shared';
 import { PresentationLink } from './presentation-link';
+import { ResultDialogContent } from './result-dialog-content';
+import { CopyAction } from './tool-compact-row';
 import { plural, t, ph } from '@lingui/core/macro';
+
+const AnsiRenderer = resolveAnsiComponent(Ansi);
+const STREAM_OUTPUT_KEYS = new Set(['stdout', 'stderr', 'output']);
+const OUTPUT_FOLD_THRESHOLD = 10;
+const OUTPUT_HEAD_LINES = 5;
+const OUTPUT_TAIL_LINES = 3;
+const ANSI_CSI = `${String.fromCharCode(27)}[`;
+
+function renderMonospaceText(text: string) {
+  return text.includes(ANSI_CSI) ? <AnsiRenderer>{text}</AnsiRenderer> : text;
+}
+
+/** Framed monospace stream output (stdout/stderr/output) matching the code block frame. */
+function StreamOutputFrame({ label, text, isError }: { label: string; text: string; isError: boolean }) {
+  const [open, setOpen] = useState(false);
+  const normalized = text.replace(/\r\n?/gu, '\n').replace(/\n$/u, '');
+  const lines = normalized.split('\n');
+  const folded = lines.length > OUTPUT_FOLD_THRESHOLD;
+  const omitted = folded ? lines.length - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES : 0;
+  const head = folded ? lines.slice(0, OUTPUT_HEAD_LINES).join('\n') : normalized;
+  const tail = folded ? lines.slice(-OUTPUT_TAIL_LINES).join('\n') : '';
+
+  return (
+    <div
+      className="min-w-0 space-y-1"
+      data-slot={isError ? 'tool-output-stderr' : 'tool-output-stream'}
+    >
+      <p
+        className={cn(
+          'text-xs font-medium',
+          isError ? 'text-destructive' : 'text-muted-foreground',
+        )}
+      >
+        {label}
+      </p>
+      <div
+        className={cn(
+          'relative min-w-0 overflow-hidden rounded-md border text-foreground',
+          isError ? 'border-destructive/40 bg-destructive/5' : 'border-border bg-background',
+        )}
+      >
+        <div
+          className={cn(
+            'absolute top-1.5 right-1.5 z-10 rounded-[5px] backdrop-blur-[2px]',
+            isError ? 'bg-background/75' : 'bg-background/85',
+          )}
+        >
+          <CopyAction value={text} label={t`Copy output`} />
+        </div>
+        {folded ? (
+          <div className="min-w-0">
+            <pre className="m-0 overflow-x-auto whitespace-pre p-2.5 pr-9 pb-1.5 font-mono text-xs leading-5 text-foreground/90">
+              {renderMonospaceText(head)}
+            </pre>
+            <div
+              className="flex items-center justify-between gap-2 border-y border-border/70 bg-muted/40 px-2.5 py-1 text-[11px] text-muted-foreground"
+              data-slot="tool-output-fold-bar"
+            >
+              <span className="font-mono">
+                {plural(omitted, { one: '# more line', other: '# more lines' })}
+              </span>
+              <Dialog open={open} onOpenChange={setOpen}>
+                <DialogTrigger asChild>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-5 px-1.5 text-[11px] font-medium text-primary hover:text-primary/80"
+                  >
+                    {t`Show more`}
+                  </Button>
+                </DialogTrigger>
+                <ResultDialogContent
+                  icon={<FileTextIcon />}
+                  title={isError ? t`Error output` : t`Output`}
+                >
+                  <pre className="m-0 overflow-x-auto whitespace-pre font-mono text-xs leading-5 text-foreground/90">
+                    {renderMonospaceText(normalized)}
+                  </pre>
+                </ResultDialogContent>
+              </Dialog>
+            </div>
+            <pre className="m-0 overflow-x-auto whitespace-pre p-2.5 pt-1.5 font-mono text-xs leading-5 text-foreground/90">
+              {renderMonospaceText(tail)}
+            </pre>
+          </div>
+        ) : (
+          <pre className="m-0 overflow-x-auto whitespace-pre p-2.5 pr-9 font-mono text-xs leading-5 text-foreground/90">
+            {renderMonospaceText(normalized)}
+          </pre>
+        )}
+      </div>
+    </div>
+  );
+}
 
 function FieldsDisclosure({ value, depth }: { value: unknown; depth: number }) {
   const [open, setOpen] = useState(false);
@@ -140,9 +241,29 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
   const url =
     typeof row.url === 'string' ? row.url : typeof row.uri === 'string' ? row.uri : undefined;
   const fields = Object.entries(row);
-  const visible = all ? fields : fields.slice(0, 12);
+  const streamFields =
+    depth === 0
+      ? fields
+          .filter(
+            ([key, item]) =>
+              STREAM_OUTPUT_KEYS.has(key) && typeof item === 'string' && item.trim().length > 0,
+          )
+          .sort(([a], [b]) => {
+            const order = ['stdout', 'output', 'stderr'];
+            return order.indexOf(a) - order.indexOf(b);
+          })
+      : [];
+  const otherFields =
+    depth === 0
+      ? fields.filter(([key, item]) => {
+          if (url && ['url', 'uri'].includes(key)) return false;
+          if (STREAM_OUTPUT_KEYS.has(key) && typeof item === 'string') return false;
+          return true;
+        })
+      : fields.filter(([key]) => !url || !['url', 'uri'].includes(key));
+  const visible = all ? otherFields : otherFields.slice(0, 12);
   return (
-    <div className="min-w-0 space-y-2">
+    <div className="min-w-0 space-y-2.5">
       {url && /^https?:\/\//iu.test(url) ? (
         <PresentationLink
           block={{
@@ -159,10 +280,17 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
           }}
         />
       ) : null}
-      <dl className="min-w-0 space-y-2">
-        {visible
-          .filter(([key]) => !url || !['url', 'uri'].includes(key))
-          .map(([key, item]) => (
+      {streamFields.map(([key, item]) => (
+        <StreamOutputFrame
+          key={key}
+          label={key}
+          text={String(item)}
+          isError={key === 'stderr'}
+        />
+      ))}
+      {visible.length > 0 ? (
+        <dl className="min-w-0 space-y-2">
+          {visible.map(([key, item]) => (
             <div
               className="grid min-w-0 gap-1 sm:grid-cols-[minmax(6rem,25%)_1fr] sm:gap-4"
               key={key}
@@ -175,8 +303,9 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
               </dd>
             </div>
           ))}
-      </dl>
-      {fields.length > 12 ? (
+        </dl>
+      ) : null}
+      {otherFields.length > 12 ? (
         <Button
           variant="link"
           className="h-auto p-0"
@@ -185,7 +314,7 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
         >
           {all
             ? t`Show less`
-            : plural(fields.length, { one: 'Show all # field', other: 'Show all # fields' })}
+            : plural(otherFields.length, { one: 'Show all # field', other: 'Show all # fields' })}
         </Button>
       ) : null}
     </div>
