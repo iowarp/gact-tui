@@ -77,7 +77,7 @@ export function LatexListSections({
   };
   const current = currentSection(rows, place);
   return (
-    <div className="flex flex-col p-1" data-slot="latex-list">
+    <div className="flex min-w-0 flex-col p-1" data-slot="latex-list">
       <nav aria-label={t`Paper outline`}>
         {rows.length ? (
           <div role="list">
@@ -106,10 +106,10 @@ export function LatexListSections({
           </p>
         )}
       </nav>
-      <section aria-label={t`Problems`} className="scroll-mt-1" ref={problemsRef}>
+      <section aria-label={t`Problems`} className="min-w-0 scroll-mt-1" ref={problemsRef}>
         <ListGroupLabel className="mt-1.5">{t`Problems`}</ListGroupLabel>
         {problems.length ? (
-          <div aria-label={t`Build problems`} className="flex flex-col gap-0.5" role="list">
+          <div aria-label={t`Build problems`} className="flex min-w-0 flex-col gap-0.5" role="list">
             {problems.map((problem, index) => {
               const where = problemPlace(problem, entry);
               const severity = problem.severity === 'error' ? 'Error' : 'Warning';
@@ -120,7 +120,7 @@ export function LatexListSections({
                 // oxlint-disable-next-line react/no-array-index-key -- problems repeat their text
                 <div
                   key={index}
-                  className="rounded-sm"
+                  className="min-w-0 rounded-sm"
                   data-slot="latex-problem-item"
                   role="listitem"
                   title={`${severity}: ${problem.detail}`}
@@ -129,7 +129,7 @@ export function LatexListSections({
                     aria-disabled={problem.file ? undefined : true}
                     aria-label={`${severity}: ${problem.title}${where ? `, ${where}` : ''}${problem.snippet ? `, ${problem.snippet}` : ''}`}
                     className={cn(
-                      'flex flex-col gap-1 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60',
+                      'flex min-w-0 flex-col gap-1 rounded-sm px-1.5 py-1.5 text-left transition-colors hover:bg-muted/60',
                       problem.file ? 'cursor-pointer' : 'cursor-default',
                     )}
                     onClick={problem.file ? go : undefined}
@@ -145,14 +145,14 @@ export function LatexListSections({
                           problem.severity === 'error' ? 'text-destructive' : 'text-warning',
                         )}
                       />
-                      <span className="min-w-0 flex-1 text-menu leading-snug text-foreground">
+                      <span className="min-w-0 flex-1 text-menu leading-snug text-foreground [overflow-wrap:anywhere]">
                         {problem.title}
                       </span>
                     </div>
                     {problem.snippet ? (
                       <div className="min-w-0 pl-5">
                         <code
-                          className="inline-block max-w-full whitespace-pre-wrap break-all rounded-xs bg-muted/60 px-1 py-0.5 font-mono text-meta leading-snug text-foreground/85"
+                          className="inline-block max-w-full whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xs bg-muted/60 px-1 py-0.5 font-mono text-meta leading-snug text-foreground/85"
                           data-slot="latex-problem-snippet"
                           title={problem.snippet}
                         >
@@ -163,7 +163,7 @@ export function LatexListSections({
                     <div className="flex min-w-0 items-center justify-between gap-1.5 pl-5">
                       {where ? (
                         <span
-                          className="shrink-0 text-meta tabular-nums text-muted-foreground"
+                          className="min-w-0 text-meta tabular-nums text-muted-foreground [overflow-wrap:anywhere]"
                           data-slot="latex-problem-place"
                         >
                           {where}
@@ -194,14 +194,14 @@ export function LatexListSections({
                   {logOpen ? (
                     problem.log ? (
                       <pre
-                        className="mx-1.5 mb-1.5 mt-0.5 max-h-40 overflow-auto rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap break-words text-muted-foreground"
+                        className="mx-1.5 mb-1.5 mt-0.5 max-h-40 min-w-0 overflow-auto rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 font-mono text-[11px] leading-snug whitespace-pre-wrap [overflow-wrap:anywhere] text-muted-foreground"
                         data-slot="latex-problem-log"
                       >
                         {problem.log}
                       </pre>
                     ) : (
                       <p
-                        className="mx-1.5 mb-1.5 mt-0.5 rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 text-meta text-muted-foreground"
+                        className="mx-1.5 mb-1.5 mt-0.5 min-w-0 rounded-sm border border-border/60 bg-muted/40 px-2 py-1.5 text-meta text-muted-foreground [overflow-wrap:anywhere]"
                         data-slot="latex-problem-log"
                       >
                         {t`No matching entry was recorded in the TeX log.`}
