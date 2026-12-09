@@ -11,7 +11,9 @@ import { recentSessionsWith } from '@/lib/session-pages';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { defineShortcuts } from '@/lib/shortcuts/registry';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { openAutomationsTab } from '@/lib/automations-tab';
 import { AddIcon } from '@/lib/icon-vocabulary';
+import { Button } from '@/components/ui/button';
 import { IconButton } from './primitives/icon-button';
 import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
@@ -82,9 +84,14 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     queryFn: ({ signal }) => repository.scheduledTurns(selectedSessionId, signal),
   });
   const refresh = (targetSessionId = selectedSessionId) =>
-    queryClient.invalidateQueries({
-      queryKey: ['scheduled-turns', settings.endpoint, targetSessionId],
-    });
+    Promise.all([
+      queryClient.invalidateQueries({
+        queryKey: ['scheduled-turns', settings.endpoint, targetSessionId],
+      }),
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.key('all-scheduled-turns', settings.endpoint),
+      }),
+    ]);
 
   const save = useMutation({
     mutationFn: async ({
@@ -204,14 +211,26 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
       </SettingsScopeContext.Provider>
       <SettingsGroupLabel
         actions={
-          <IconButton
-            disabled={!canAdd}
-            icon={<AddIcon />}
-            label={t`New scheduled work`}
-            onClick={openNew}
-            shortcut={NEW_SCHEDULE_SHORTCUT}
-            size="sm"
-          />
+          <div className="flex items-center gap-1.5">
+            {initialSessionId ? (
+              <Button
+                className="h-7 cursor-pointer px-2 text-xs text-muted-foreground hover:text-foreground"
+                onClick={() => openAutomationsTab()}
+                size="sm"
+                variant="ghost"
+              >
+                {t`Open Automations tab`}
+              </Button>
+            ) : null}
+            <IconButton
+              disabled={!canAdd}
+              icon={<AddIcon />}
+              label={t`New scheduled work`}
+              onClick={openNew}
+              shortcut={NEW_SCHEDULE_SHORTCUT}
+              size="sm"
+            />
+          </div>
         }
       >
         {t`Upcoming`}

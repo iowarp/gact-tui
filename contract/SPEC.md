@@ -1797,11 +1797,15 @@ If `capabilities.voice = true`:
 If `capabilities.scheduled_sessions = true`. Implemented in clio 3527143
 as session-scoped schedules:
 
-| Method | Path                          | Body          | Response             |
-| ------ | ----------------------------- | ------------- | -------------------- |
-| GET    | `/v1/sessions/{id}/schedules` | —             | `{schedules: [...]}` |
-| POST   | `/v1/sessions/{id}/schedules` | schedule spec | created schedule     |
-| DELETE | `/v1/schedules/{schedule_id}` | —             | `204`                |
+| Method | Path                                      | Body          | Response                                      |
+| ------ | ----------------------------------------- | ------------- | --------------------------------------------- |
+| GET    | `/v1/schedules`                           | —             | `{schedules: [...], cron_timezone}`           |
+| GET    | `/v1/sessions/{id}/schedules`             | —             | `{schedules: [...], cron_timezone}`           |
+| POST   | `/v1/sessions/{id}/schedules`             | schedule spec | created schedule                              |
+| PATCH  | `/v1/sessions/{id}/schedules/{schedule_id}` | `{enabled}` | updated schedule                              |
+| GET    | `/v1/schedules/{schedule_id}/runs`        | —             | `{schedule_id, session_id, runs: [...]}`      |
+| POST   | `/v1/schedules/{schedule_id}/run`         | —             | `{schedule, input_id, session_id}`            |
+| DELETE | `/v1/schedules/{schedule_id}`             | —             | `204`                                         |
 
 ### §6.15b Session sharing (optional)
 

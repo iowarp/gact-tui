@@ -64,6 +64,10 @@ const RunsExplorer = lazy(() =>
   import('./runs-explorer').then((module) => ({ default: module.RunsExplorer })),
 );
 
+const AutomationsExplorer = lazy(() =>
+  import('./automations-explorer').then((module) => ({ default: module.AutomationsExplorer })),
+);
+
 /** Timeline leads; the event list, family graph and context window are views in More. */
 const ACTIVITY_VIEWS: readonly { value: WorkbenchActivityView; label: string; title: string }[] = [
   { value: 'timeline', label: t`Timeline`, title: t`Activity` },
@@ -126,6 +130,10 @@ export interface WorkbenchListColumnProps {
   /** The run whose record the Runs tab shows instead of its list. */
   runsSelected?: RunsSelection;
   onRunsSelectedChange?: (selected: RunsSelection | undefined) => void;
+  // Automations
+  /** The schedule whose detail view the Automations tab shows instead of its list. */
+  automationSelectedId?: string;
+  onAutomationSelectedIdChange?: (scheduleId: string | undefined) => void;
 }
 
 /**
@@ -151,6 +159,15 @@ export const WorkbenchListColumn = memo(function WorkbenchListColumn(
           onSelectedChange={props.onRunsSelectedChange ?? (() => undefined)}
           selected={props.runsSelected}
           sessionId={props.sessionId}
+        />
+      </Suspense>
+    ) : view === 'automations' ? (
+      <Suspense fallback={<StateView kind="loading" title={t`Loading automations…`} />}>
+        <AutomationsExplorer
+          onSelectedChange={props.onAutomationSelectedIdChange ?? (() => undefined)}
+          selectedId={props.automationSelectedId}
+          sessionId={props.sessionId}
+          workspaceId={props.workspaceId}
         />
       </Suspense>
     ) : view === 'files' ? (
@@ -370,6 +387,7 @@ function ListBody(props: WorkbenchListColumnProps) {
     case 'artifacts':
     case 'activity':
     case 'runs':
+    case 'automations':
     case 'sources':
       return null;
     case 'terminal':

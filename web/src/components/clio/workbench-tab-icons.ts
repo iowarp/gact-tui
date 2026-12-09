@@ -3,6 +3,7 @@ import {
   BookIcon,
   BotIcon,
   BoxIcon,
+  CalendarClockIcon,
   DatabaseIcon,
   FileCode2Icon,
   FileDiffIcon,
@@ -64,6 +65,7 @@ export const workbenchListTabIcons = {
   artifacts: BoxIcon,
   activity: ActivityIcon,
   runs: HistoryIcon,
+  automations: CalendarClockIcon,
   terminal: TerminalSquareIcon,
   browser: GlobeIcon,
 } satisfies Record<WorkbenchTabListView, ComponentType>;

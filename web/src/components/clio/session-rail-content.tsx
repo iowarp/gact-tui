@@ -28,6 +28,7 @@ import { browserPageLabel, useBrowserPages } from './use-browser-pages';
 import { SessionWorkSummary } from './session-work';
 import { SessionPlanBody } from './session-plan-section';
 import { openPlanTab } from '@/lib/plan-tab';
+import { openAutomationsTab } from '@/lib/automations-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { TodoList, TodoStatusIcon } from './todo-list';
 import { todoProgressSummary } from './todo-list-summary';
@@ -260,8 +261,8 @@ export function SessionRailContent({
             key={schedule.id}
             icon={<CalendarClockIcon />}
             label={schedule.question}
-            metadata={schedule.enabled ? 'Scheduled' : 'Paused'}
-            onOpen={evidence.onOpenWork}
+            metadata={schedule.enabled ? t`Scheduled` : t`Paused`}
+            onOpen={() => openAutomationsTab({ scheduleId: schedule.id })}
           />
         ))
       ),

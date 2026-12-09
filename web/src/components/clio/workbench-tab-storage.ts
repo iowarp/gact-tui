@@ -23,6 +23,7 @@ export const WORKBENCH_LIST_TITLES: Record<WorkbenchListView, string> = {
   artifacts: t`Artifacts`,
   activity: t`Activity`,
   runs: t`Runs`,
+  automations: t`Automations`,
   terminal: t`Terminal`,
   browser: t`Browser pages`,
 };
@@ -48,6 +49,7 @@ const TAB_LIST_VIEWS = new Set<string>([
   'artifacts',
   'activity',
   'runs',
+  'automations',
   'terminal',
   'browser',
 ] satisfies WorkbenchTabListView[]);
