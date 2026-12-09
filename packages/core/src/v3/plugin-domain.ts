@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { connectorCheckFields } from './connector-domain.js';
+import { connectorCheckFields, structuredErrorSchema } from './connector-domain.js';
 import { forwardCompatibleEnum } from './schema-utils.js';
 
 /**
@@ -49,6 +49,7 @@ export const pluginConnectorSchema = z
       .string()
       .nullish()
       .transform((value) => value ?? null),
+    error: structuredErrorSchema.nullish().transform((value) => value ?? null),
     tool_count: z
       .number()
       .int()

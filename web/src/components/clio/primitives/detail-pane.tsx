@@ -165,7 +165,7 @@ export function ListDetailLayout({
       {open && overlay && onCloseDetail ? (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-30 hidden bg-background/40 @max-[60rem]/list-detail:block"
+          className="fixed inset-x-0 top-[var(--window-header-height,0px)] bottom-0 z-30 hidden bg-background/15 @max-[60rem]/list-detail:block"
           data-slot="list-detail-backdrop"
           onClick={onCloseDetail}
         />
@@ -175,7 +175,7 @@ export function ListDetailLayout({
           className={cn(
             '-me-[var(--settings-gutter,0px)] flex w-[42%] max-w-[30rem] min-w-0 shrink-0 border-l border-border',
             overlay
-              ? '@max-[60rem]/list-detail:fixed @max-[60rem]/list-detail:inset-y-0 @max-[60rem]/list-detail:right-0 @max-[60rem]/list-detail:z-40 @max-[60rem]/list-detail:me-0 @max-[60rem]/list-detail:w-[min(28rem,calc(100vw-2rem))] @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:bg-background @max-[60rem]/list-detail:shadow-xl'
+              ? '@max-[60rem]/list-detail:fixed @max-[60rem]/list-detail:top-[var(--window-header-height,0px)] @max-[60rem]/list-detail:right-0 @max-[60rem]/list-detail:bottom-0 @max-[60rem]/list-detail:z-40 @max-[60rem]/list-detail:me-0 @max-[60rem]/list-detail:w-[min(23rem,calc(100%-1.5rem))] @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:bg-background @max-[60rem]/list-detail:shadow-xl'
               : '@max-[60rem]/list-detail:-mx-[var(--settings-gutter,0px)] @max-[60rem]/list-detail:w-auto @max-[60rem]/list-detail:max-w-none @max-[60rem]/list-detail:flex-1 @max-[60rem]/list-detail:border-l-0 @max-[60rem]/list-detail:[--detail-gutter:var(--settings-gutter,1rem)]',
           )}
         >

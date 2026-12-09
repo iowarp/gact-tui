@@ -25441,6 +25441,10 @@ msgstr ""
 msgid "Not linked"
 msgstr ""
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not loaded yet"
+msgstr ""
+
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr ""
@@ -25620,6 +25624,10 @@ msgstr ""
 #: src/components/clio/flow-run-card.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Not started yet"
+msgstr ""
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not started yet: {servers}."
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -36820,6 +36828,7 @@ msgstr ""
 msgid "Starts in"
 msgstr ""
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Starts when used"
 msgstr ""
@@ -41739,6 +41748,10 @@ msgstr ""
 msgid "Tools appear once a conversation connects their server."
 msgstr ""
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Tools appear once this server starts."
+msgstr ""
+
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
 msgstr ""
@@ -44322,6 +44335,10 @@ msgstr ""
 
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow is"
+msgstr ""
+
+#: src/components/clio/settings-tool-detail.tsx
+msgid "What the agent is told"
 msgstr ""
 
 #: src/components/clio/conversation-summarization.tsx

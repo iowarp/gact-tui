@@ -1,4 +1,4 @@
-import type { ToolSetting } from '@clio/core/v3';
+import type { StructuredError, ToolSetting } from '@clio/core/v3';
 import type { StatusTone } from './primitives/status-indicator';
 
 export interface ToolTableSection {
@@ -31,19 +31,24 @@ export interface ToolTableSection {
 }
 
 /**
- * Splits a raw backend error like "PrepareError: mcp_prepare_launcher_missing: 'foo' is not on PATH"
- * or "server could not be started or reached: PrepareError: mcp_prepare_launcher_missing: ..."
- * so the UI leads with the plain sentence while keeping the full raw string
- * one click away under Technical details, without rewriting the text.
+ * Formats a structured backend error `{ message, code, detail }` into a plain
+ * primary sentence plus optional technical detail, without regex rewriting.
  */
-export function splitErrorNotice(raw: string): { text: string; technical?: string } {
-  const trimmed = raw.trim();
-  const match =
-    /^(?:[^:]+:\s+)?(?:[A-Z][A-Za-z0-9_]*Error:\s+(?:[a-z][a-z0-9_]+:\s+)*|(?:[a-z][a-z0-9]*_[a-z0-9_]+:\s+)+)(.+)$/su.exec(
-      trimmed,
-    );
-  if (match && match[1]?.trim()) {
-    return { text: match[1].trim(), technical: trimmed };
+export function formatStructuredError(
+  error: StructuredError | null | undefined,
+  fallback?: string,
+): { text: string; technical?: string } {
+  const message = error?.message?.trim();
+  if (message) {
+    const detail = error?.detail?.trim();
+    const code = error?.code?.trim();
+    const technical =
+      detail && detail !== message
+        ? detail
+        : code && code !== message
+          ? `${code}: ${message}`
+          : undefined;
+    return { text: message, technical };
   }
-  return { text: trimmed };
+  return { text: (fallback ?? '').trim() };
 }

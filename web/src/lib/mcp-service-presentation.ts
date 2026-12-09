@@ -11,7 +11,13 @@
  * a deployment names a server something else, and it silently relabels a
  * service the reader may be relying on the page to identify honestly.
  */
-import type { Connector, McpServerDefinition, SavedMcpService, ToolCatalogItem } from '@clio/core/v3';
+import type {
+  Connector,
+  McpServerDefinition,
+  SavedMcpService,
+  StructuredError,
+  ToolCatalogItem,
+} from '@clio/core/v3';
 import { humanizeToolName } from '@/components/clio/tool-presentation';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { truncate } from '@/lib/format';
@@ -168,6 +174,7 @@ export function serviceStatus(
   label: string;
   tone: StatusTone;
   reason?: string;
+  error?: StructuredError;
 } {
   if (server?.status === 'ready') return { label: t`Running`, tone: 'success' };
   const preparation = server ? mcpServerPreparation(server) : undefined;
@@ -186,6 +193,7 @@ export function serviceStatus(
       label: t`Couldn’t start`,
       tone: 'error',
       reason: connector.state.reason || undefined,
+      error: connector.state.error ?? undefined,
     };
   if (!server || server.status === 'stopped') return { label: t`Not started`, tone: 'stopped' };
   if (server.status === 'available') return { label: t`Starts when used`, tone: 'idle' };

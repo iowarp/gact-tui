@@ -9,7 +9,7 @@ import type { McpServiceEntry } from '@/lib/mcp-service-entries';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ToolSettingsBody } from './plugin-tool-settings';
 import { StateView } from './primitives/state-view';
-import { splitErrorNotice } from './settings-tools-section';
+import { formatStructuredError } from './settings-tools-section';
 import { t, ph } from '@lingui/core/macro';
 
 /** Where one MCP server's tool settings are read from. */
@@ -110,35 +110,17 @@ export function McpServerToolSettings({
   if (!source || view.isPending)
     return <StateView kind="loading" size="row" title={t`Loading tool settings…`} />;
   if (view.error) {
-    const parsed = splitErrorNotice(view.error.message);
     if (source.kind === 'plugin') {
       return (
         <div className="grid min-w-0 gap-2">
           <StateView
             action={{ label: t`Retry`, onClick: () => void retryProbe() }}
-            detail={parsed.text}
+            detail={view.error.message}
             kind="error"
             size="row"
             title={t`Couldn’t start`}
             wrapDetail
           />
-          {parsed.technical ? (
-            <div className="grid min-w-0 gap-1">
-              <Button
-                className="justify-self-start px-0 text-xs text-muted-foreground"
-                onClick={() => setShowTechnical((value) => !value)}
-                size="compact"
-                variant="ghost"
-              >
-                {showTechnical ? t`Hide technical details` : t`Technical details`}
-              </Button>
-              {showTechnical ? (
-                <pre className="overflow-x-auto rounded-md border border-border/70 bg-muted/40 p-2 font-mono text-xs break-all whitespace-pre-wrap text-muted-foreground">
-                  {parsed.technical}
-                </pre>
-              ) : null}
-            </div>
-          ) : null}
         </div>
       );
     }
@@ -151,9 +133,14 @@ export function McpServerToolSettings({
       </div>
     );
   }
-  const serverErrors = Object.values(data?.server_errors ?? {}).filter(Boolean);
+  const serverErrors = Object.entries(data?.server_errors ?? {}).filter(([, message]) => Boolean(message));
   if (data && !data.tools.length && serverErrors.length > 0) {
-    const parsed = splitErrorNotice(serverErrors.join('; '));
+    const firstKey = serverErrors[0]?.[0];
+    const structured = firstKey ? data.server_error_details?.[firstKey] : undefined;
+    const parsed = formatStructuredError(
+      structured,
+      serverErrors.map(([, message]) => message).join('; '),
+    );
     return (
       <div className="grid min-w-0 gap-2">
         <StateView

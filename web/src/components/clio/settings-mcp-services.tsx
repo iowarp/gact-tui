@@ -1,4 +1,4 @@
-import type { McpServerDefinition, SavedMcpService } from '@clio/core/v3';
+import type { McpServerDefinition, SavedMcpService, StructuredError } from '@clio/core/v3';
 import {
   FolderIcon,
   GlobeIcon,
@@ -37,7 +37,7 @@ import { useConnector, useConnectorActions, useConnectors } from '@/hooks/use-co
 import { ConnectorLogo } from './connector-need-rows';
 import { SlotButton } from './extension-parts';
 import { RefreshIndicator } from './refresh-button';
-import { splitErrorNotice } from './settings-tools-section';
+import { formatStructuredError } from './settings-tools-section';
 import { plural, t } from '@lingui/core/macro';
 
 const KIND_ICONS: Record<McpServiceKind, LucideIcon> = {
@@ -78,16 +78,18 @@ function countWords(count: number): string {
  */
 export function McpServiceMeta({
   entry,
+  error,
   errorReason,
 }: {
   entry: McpServiceEntry;
+  error?: StructuredError;
   errorReason?: string;
 }) {
   const origin = serviceOrigin(entry);
   const total = serviceToolTotal(entry);
   const address = serviceTarget(entry);
   const target = address?.kind === 'url' ? address : undefined;
-  const parsedError = errorReason ? splitErrorNotice(errorReason) : undefined;
+  const parsedError = error || errorReason ? formatStructuredError(error, errorReason) : undefined;
   const words = [
     origin,
     total === undefined ? '' : countWords(total),
@@ -345,7 +347,7 @@ function McpServiceRow({
       className={ROW_MENU_OPEN_VISIBLE}
       data-mcp-service={entry.key}
       icon={<McpServiceIcon entry={entry} />}
-      meta={<McpServiceMeta entry={entry} errorReason={status.reason} />}
+      meta={<McpServiceMeta entry={entry} error={status.error} errorReason={status.reason} />}
       confirm={confirm}
       onClick={onDetails ? open : undefined}
       onKeyDown={onKeyDown}

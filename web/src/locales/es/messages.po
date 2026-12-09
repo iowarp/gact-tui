@@ -25458,6 +25458,10 @@ msgstr "No instalado"
 msgid "Not linked"
 msgstr "Sin vincular"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not loaded yet"
+msgstr "Aún sin cargar"
+
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr "Aún no está cargado: el servidor le asignará {tokens} tokens cuando se cargue."
@@ -25638,6 +25642,10 @@ msgstr "No iniciado"
 #: src/components/clio/run-tab.tsx
 msgid "Not started yet"
 msgstr "Aún no iniciado"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not started yet: {servers}."
+msgstr "Aún no iniciado: {servers}."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Not started yet."
@@ -36838,6 +36846,7 @@ msgstr "Parte de {parentName} y conserva tus cambios. Las actualizaciones de {pa
 msgid "Starts in"
 msgstr "Empieza en"
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Starts when used"
 msgstr "Se inicia al usarse"
@@ -41757,6 +41766,10 @@ msgstr "Herramientas y servidores MCP"
 msgid "Tools appear once a conversation connects their server."
 msgstr "Las herramientas aparecen cuando una conversación conecta su servidor."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Tools appear once this server starts."
+msgstr "Las herramientas aparecerán cuando se inicie este servidor."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
 msgstr "Las herramientas aparecen cuando se conecta una conversación."
@@ -44341,6 +44354,10 @@ msgstr "Qué hace el flujo {id}"
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow is"
 msgstr "Qué es el flujo {id}"
+
+#: src/components/clio/settings-tool-detail.tsx
+msgid "What the agent is told"
+msgstr "Qué se le indica al agente"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "What the agent kept"

@@ -140,19 +140,50 @@ function InlineCodeText({ text }: { text: string }) {
   );
 }
 
-/** Renders a tool description with unwrapped paragraphs and inline code spans. */
+/** Extracts the opening plain one-line summary from an agent-facing tool docstring. */
+function plainOneLineSummary(text: string): { summary: string; hasMore: boolean } {
+  const paragraphs = text
+    .trim()
+    .split(/\r?\n\s*\r?\n+/u)
+    .flatMap(unwrapParagraphLines);
+  const firstParagraph = paragraphs[0] ?? '';
+  if (!firstParagraph) return { summary: '', hasMore: false };
+  const sentenceMatch = /^(.+?[.!?])(?:\s+|$)/u.exec(firstParagraph);
+  const summary = (sentenceMatch?.[1] ?? firstParagraph).trim();
+  const hasMore = paragraphs.length > 1 || summary.length < firstParagraph.length;
+  return { summary, hasMore };
+}
+
+/**
+ * Leads with a plain one-line summary and puts the full agent-facing docstring
+ * under a labeled disclosure so enum lists and agent instructions stay out of the way.
+ */
 function ToolDescriptionText({ text }: { text: string }) {
   const paragraphs = text
     .trim()
     .split(/\r?\n\s*\r?\n+/u)
     .flatMap(unwrapParagraphLines);
+  const { summary, hasMore } = plainOneLineSummary(text);
+  if (!summary) return null;
   return (
-    <div className="space-y-2 pb-2 text-ui leading-relaxed text-muted-foreground">
-      {paragraphs.map((paragraph, index) => (
-        <p key={index}>
-          <InlineCodeText text={paragraph} />
-        </p>
-      ))}
+    <div className="space-y-1.5 pb-2 text-ui leading-relaxed text-muted-foreground">
+      <p>
+        <InlineCodeText text={summary} />
+      </p>
+      {hasMore ? (
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none hover:text-foreground">
+            {t`What the agent is told`}
+          </summary>
+          <div className="mt-1.5 space-y-2 rounded-md border border-border/70 bg-muted/30 p-2.5 text-xs leading-relaxed text-muted-foreground">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>
+                <InlineCodeText text={paragraph} />
+              </p>
+            ))}
+          </div>
+        </details>
+      ) : null}
     </div>
   );
 }

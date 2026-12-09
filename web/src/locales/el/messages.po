@@ -25458,6 +25458,10 @@ msgstr "Δεν έχει εγκατασταθεί"
 msgid "Not linked"
 msgstr "Χωρίς διασύνδεση"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not loaded yet"
+msgstr "Δεν έχει φορτωθεί ακόμα"
+
 #: src/lib/model-capability-tags.ts
 msgid "Not loaded yet: the server will give it {tokens} tokens when it loads."
 msgstr "Δεν έχει φορτωθεί ακόμη: ο διακομιστής θα του δώσει {tokens} token κατά τη φόρτωση."
@@ -25638,6 +25642,10 @@ msgstr "Δεν ξεκίνησε"
 #: src/components/clio/run-tab.tsx
 msgid "Not started yet"
 msgstr "Δεν έχει ξεκινήσει ακόμη"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Not started yet: {servers}."
+msgstr "Δεν έχει ξεκινήσει ακόμα: {servers}."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Not started yet."
@@ -36838,6 +36846,7 @@ msgstr "Βασίζεται στο {parentName} και διατηρεί τις α
 msgid "Starts in"
 msgstr "Ξεκινά σε"
 
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Starts when used"
 msgstr "Ξεκινά κατά τη χρήση"
@@ -41757,6 +41766,10 @@ msgstr "Εργαλεία και διακομιστές MCP"
 msgid "Tools appear once a conversation connects their server."
 msgstr "Τα εργαλεία εμφανίζονται μόλις μια συνομιλία συνδέσει τον διακομιστή τους."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "Tools appear once this server starts."
+msgstr "Τα εργαλεία εμφανίζονται μόλις ξεκινήσει αυτός ο διακομιστής."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Tools appear when a conversation connects."
 msgstr "Τα εργαλεία εμφανίζονται όταν συνδεθεί μια συνομιλία."
@@ -44341,6 +44354,10 @@ msgstr "Τι κάνει η ροή {id}"
 #: src/components/clio/flow-name.tsx
 msgid "What the {id} flow is"
 msgstr "Τι είναι η ροή {id}"
+
+#: src/components/clio/settings-tool-detail.tsx
+msgid "What the agent is told"
+msgstr "Τι λέγεται στον πράκτορα"
 
 #: src/components/clio/conversation-summarization.tsx
 msgid "What the agent kept"
