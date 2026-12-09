@@ -290,6 +290,11 @@ function summarizeOutcome(verdict: FlowPresentation['verdict']): string | undefi
       trimmed.replace(/^(?:[-*+]|\d+[.)])\s+/u, '').replace(/^>\s?/u, ''),
     );
     if (!cleaned) continue;
+    // Skip bare section labels like "Members:" or "Summary:" that carry no content on their own.
+    if (!isListOrTable && /:\s*$/u.test(cleaned)) {
+      if (collectingProse) break;
+      continue;
+    }
     if (fallbackContent.length < 3) fallbackContent.push(cleaned);
     if (!isListOrTable) {
       collectingProse = true;
@@ -450,7 +455,9 @@ export function FlowRunDetails({
     </div>
   ) : null;
   const topOutcomeSummary =
-    !workflow && closing && run.status === 'completed' ? summarizeOutcome(verdict) : undefined;
+    !workflow && closing && run.status === 'completed'
+      ? summarizeOutcome(verdict) || facts.tally || undefined
+      : undefined;
   const topOutcome =
     !workflow && closing && run.status === 'completed' && verdict ? (
       <details

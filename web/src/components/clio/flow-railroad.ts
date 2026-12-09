@@ -256,16 +256,9 @@ function forkSentences(step: FlowStep): string[] {
 
 function memberTerminal(member: FlowMember): RailroadExpr {
   const displayName = member.perspective?.trim() || member.label;
-  const baseLabel = member.drawnLabel ?? displayName;
-  const label =
-    member.status.tone === 'partial' ||
-    member.status.tone === 'blocked' ||
-    member.status.tone === 'failed'
-      ? `${baseLabel} · ${member.status.word}`
-      : baseLabel;
   return {
     kind: 'terminal',
-    label,
+    label: member.drawnLabel ?? displayName,
     mark: {
       tone: member.status.tone,
       title: member.chosen
