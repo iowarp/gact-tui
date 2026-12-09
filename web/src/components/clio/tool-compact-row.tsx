@@ -25,7 +25,8 @@ import { StatusIndicator, type StatusTone } from './primitives/status-indicator'
 import { ph, t } from '@lingui/core/macro';
 
 const ARGUMENT_CLASS = 'font-mono text-label text-muted-foreground no-underline hover:underline';
-const PROSE_SUBJECT = /^operation-(?:instruction|description|task|prompt|goal|question)$/u;
+const PROSE_SUBJECT =
+  /^operation-(?:instruction|description|purpose|label|title|task|prompt|goal|question)$/u;
 const AGENT_LINK_CLASS =
   'max-w-[16rem] truncate text-menu font-medium text-accent-foreground underline decoration-accent-foreground/40 underline-offset-2';
 
@@ -138,8 +139,6 @@ export function ToolCompactRow({
             </Button>
           ) : subject.type === 'link' ? (
             <PresentationLink block={subject} compact className={ARGUMENT_CLASS} />
-          ) : subject.id === 'operation-command' ? (
-            (subject.text || subject.label || '').split('\n', 1)[0]
           ) : PROSE_SUBJECT.test(subject.id) ? (
             // A sentence (a script's description, an instruction) reads in the text face.
             <span className="font-sans">{subject.label || subject.text}</span>

@@ -368,6 +368,21 @@ export function getToolFailureDetail(tool: ToolInvocation): string | undefined {
   return detail;
 }
 
+function outputExitCode(tool: ToolInvocation): number | undefined {
+  const result = toolResultRecord(tool.output);
+  if (!result) return undefined;
+  return [result.exit_code, result.exitCode, result.return_code, result.returncode].find(
+    (value): value is number => typeof value === 'number',
+  );
+}
+
+function withNonzeroExitCode(detail: string, exitCode: number | undefined): string {
+  if (exitCode === undefined || exitCode === 0) return detail;
+  const alreadyMentionsCode = new RegExp(`(?:exit|status|code)[^0-9]*\\b${exitCode}\\b`, 'iu');
+  if (alreadyMentionsCode.test(detail)) return detail;
+  return t`${detail} (exit code ${ph({ code: exitCode })})`;
+}
+
 function failureDetail(tool: ToolInvocation): string | undefined {
   if (getToolStatus(tool) === 'unknown') {
     return (
@@ -379,20 +394,23 @@ function failureDetail(tool: ToolInvocation): string | undefined {
     return undefined;
   // The person's no to what the call asked is an answer, even where a producer refused.
   if (toolDecline(tool)) return undefined;
+  const exitCode = outputExitCode(tool);
   const blocks = tool.presentation?.blocks ?? [];
   const errors = blocks
     .filter((block) => block.severity === 'error')
     .map((block) => block.text?.trim() || block.detail?.trim() || block.label?.trim())
     .filter((text): text is string => Boolean(text));
-  if (errors.length) return [...new Set(errors)].join('\n');
-  if (tool.error?.trim()) return tool.error.trim();
-  if (tool.presentation?.diagnostic?.trim()) return tool.presentation.diagnostic.trim();
+  if (errors.length) return withNonzeroExitCode([...new Set(errors)].join('\n'), exitCode);
+  if (tool.error?.trim()) return withNonzeroExitCode(tool.error.trim(), exitCode);
+  if (tool.presentation?.diagnostic?.trim())
+    return withNonzeroExitCode(tool.presentation.diagnostic.trim(), exitCode);
   const terminal = blocks.find((block) => block.type === 'terminal');
   if (terminal?.timed_out)
     return [t`Process timed out.`, terminal.text?.trim()].filter(Boolean).join('\n');
-  if (terminal?.text?.trim()) return terminal.text.trim();
-  if (terminal?.exit_code !== undefined && terminal.exit_code !== null)
-    return t`Process exited with code ${ph({ exit_code: terminal.exit_code })}. No diagnostic output was recorded.`;
+  if (terminal?.text?.trim()) return withNonzeroExitCode(terminal.text.trim(), exitCode);
+  const terminalExit = terminal?.exit_code ?? exitCode;
+  if (terminalExit !== undefined && terminalExit !== null && terminalExit !== 0)
+    return t`Exited with status ${ph({ code: terminalExit })}`;
   if (getToolStatus(tool) === 'denied') return tool.presentation?.summary?.trim() || undefined;
   return tool.presentation?.summary?.trim() || t`No failure diagnostic was recorded.`;
 }

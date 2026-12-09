@@ -86,6 +86,34 @@ function receiptMetadata(counts: {
   );
 }
 
+const CODE_SUBJECT_KEYS = new Set(['command', 'cmd', 'code', 'script']);
+const PATH_SUBJECT_KEYS = new Set(['path', 'file_path', 'file', 'filename']);
+const BOILERPLATE_CODE_LINE =
+  /^(?:#!|set\s+[-+][a-zA-Z]|shopt\s+|import\s+|from\s+\S+\s+import\b|using\s+|package\s+|#include\b|require\s*\(|(?:#|\/\/)\s*[-=*_~#/]*$)/u;
+
+/**
+ * Pick the first line of a script or shell command that says what it does:
+ * skips blank lines, shebangs, shell option boilerplate, and import statements.
+ */
+export function meaningfulCodeLine(source: string): string | undefined {
+  const lines = source
+    .replace(/\r\n?/gu, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return undefined;
+  const meaningful = lines.find((line) => !BOILERPLATE_CODE_LINE.test(line)) ?? lines[0]!;
+  const cleaned = meaningful.replace(/^(?:#|\/\/)\s+/u, '').trim() || meaningful;
+  return cleaned.length > 100 ? `${cleaned.slice(0, 99)}…` : cleaned;
+}
+
+function formatSubjectValue(key: string, value: string): string {
+  if (CODE_SUBJECT_KEYS.has(key)) return meaningfulCodeLine(value) ?? value.slice(0, 100);
+  if (PATH_SUBJECT_KEYS.has(key)) return value.split(/[\\/]/u).at(-1) || value;
+  const firstLine = value.trim().split('\n')[0]!.trim();
+  return firstLine.length > 100 ? `${firstLine.slice(0, 99)}…` : firstLine;
+}
+
 function subjectFromInput(
   definition: OperationDefinition,
   input: Record<string, unknown>,
@@ -106,12 +134,7 @@ function subjectFromInput(
             id: `operation-${key}`,
             type: 'text' as const,
             text: value,
-            label:
-              key === 'command'
-                ? value.split('\n')[0]!.slice(0, 160)
-                : key === 'path'
-                  ? value.split(/[\\/]/u).at(-1) || value
-                  : value,
+            label: formatSubjectValue(key, value),
           },
     );
   }
@@ -248,16 +271,64 @@ function argumentText(value: unknown): string | undefined {
   return undefined;
 }
 
-/** How long or whether to wait on the call: it steers the call, not what it acts on. */
+/** How long or whether to wait on the call, or formatting/language metadata that doesn't name the call. */
 const CALL_CONTROL_ARGUMENT =
-  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking)$/iu;
+  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format)$/iu;
+
+/** Priority-ordered keys that directly identify what an undeclared tool call is acting on. */
+const IDENTIFYING_ARGUMENT_KEYS = [
+  'description',
+  'purpose',
+  'title',
+  'label',
+  'path',
+  'file_path',
+  'file',
+  'filename',
+  'directory',
+  'dir',
+  'url',
+  'uri',
+  'endpoint',
+  'query',
+  'pattern',
+  'search',
+  'q',
+  'command',
+  'cmd',
+  'code',
+  'script',
+  'name',
+  'id',
+  'target',
+  'resource_id',
+  'handle',
+  'skill_id',
+  'flow',
+  'workflow',
+  'prompt',
+  'message',
+] as const;
 
 /**
- * An undeclared (MCP or plugin) call's target: its key arguments as `key=value`, up to
- * three, in the order given. CLIO's own bookkeeping arguments (`_clio…`) and how long to
- * wait on the call (`wait_s`, `timeout`) are never shown in the row.
+ * An undeclared (MCP or plugin) call's target: prefers the single key argument that
+ * identifies the call (description, path, url, query, meaningful code line, name, etc.)
+ * without noisy `key=` prefixes; falls back to up to two scalar `key=value` settings.
  */
 export function argumentSubjects(input: Record<string, unknown>): ToolPresentationBlock[] {
+  for (const key of IDENTIFYING_ARGUMENT_KEYS) {
+    const raw = input[key];
+    if (typeof raw === 'string' && raw.trim()) {
+      return [
+        {
+          id: `operation-${key}`,
+          type: 'text' as const,
+          text: raw,
+          label: formatSubjectValue(key, raw),
+        },
+      ];
+    }
+  }
   return Object.entries(input)
     .filter(([key]) => !key.startsWith('_') && !CALL_CONTROL_ARGUMENT.test(key))
     .flatMap(([key, value]) => {
@@ -266,7 +337,7 @@ export function argumentSubjects(input: Record<string, unknown>): ToolPresentati
         ? [{ id: `argument-${key}`, type: 'text' as const, label: `${key}=${shown}` }]
         : [];
     })
-    .slice(0, 3);
+    .slice(0, 2);
 }
 
 /** A read-only semantic projection shared by transcript and Evidence. No fetches or cached indexes. */

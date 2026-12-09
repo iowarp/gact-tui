@@ -2074,6 +2074,10 @@ msgstr "{description} Οι κανόνες του χώρου εργασίας κ�
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
 msgstr "{detail} ({elapsed}) Μπορείτε να συνεχίσετε να χρησιμοποιείτε το {agent} μέχρι να ολοκληρωθεί."
 
+#: src/components/clio/tool-presentation.ts
+msgid "{detail} (exit code {code})"
+msgstr "{detail} (κωδικός εξόδου {code})"
+
 #: src/components/clio/a2ui-raster-viewport.tsx
 msgid "{dimension} {value} ({position} of {count})"
 msgstr "{dimension} {value} ({position} από {count})"
@@ -16106,6 +16110,10 @@ msgstr "Τερματίστηκε"
 msgid "Exited with code {code}"
 msgstr "Τερματίστηκε με κωδικό {code}"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Exited with status {code}"
+msgstr "Ολοκληρώθηκε με κατάσταση {code}"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "Ανάπτυξη"
@@ -28519,10 +28527,6 @@ msgstr "Εκκαθάριση διεργασιών"
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Process exited with code {exit_code}."
 msgstr "Η διεργασία τερματίστηκε με κωδικό {exit_code}."
-
-#: src/components/clio/tool-presentation.ts
-msgid "Process exited with code {exit_code}. No diagnostic output was recorded."
-msgstr "Η διεργασία τερματίστηκε με κωδικό {exit_code}. Δεν καταγράφηκε διαγνωστική έξοδος."
 
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/mcp-connection-details.tsx

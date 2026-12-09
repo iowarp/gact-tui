@@ -14,7 +14,15 @@ import { plural, t } from '@lingui/core/macro';
 /** Primary multi-line call fields rendered directly as code/text rather than escaped JSON. */
 const PRIMARY_TEXT_KEYS = ['code', 'script', 'command', 'content', 'prompt', 'message', 'query'];
 const LANGUAGE_KEYS = ['language', 'lang'];
-const SHELL_TOOL_NAMES = new Set(['run_command', 'bash', 'shell', 'exec', 'execute_command']);
+const SHELL_TOOL_NAMES = new Set([
+  'run_bash',
+  'shell_bash',
+  'run_command',
+  'bash',
+  'shell',
+  'exec',
+  'execute_command',
+]);
 
 /** Short scripts render whole; longer scripts fold with head + tail and a Show more popup. */
 const CODE_FOLD_THRESHOLD = 10;

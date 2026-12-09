@@ -13,6 +13,7 @@ import { plural, t, ph } from '@lingui/core/macro';
 
 const AnsiRenderer = resolveAnsiComponent(Ansi);
 const STREAM_OUTPUT_KEYS = new Set(['stdout', 'stderr', 'output']);
+const EXIT_CODE_KEYS = new Set(['exit_code', 'exitCode', 'return_code', 'returncode']);
 const OUTPUT_FOLD_THRESHOLD = 10;
 const OUTPUT_HEAD_LINES = 5;
 const OUTPUT_TAIL_LINES = 3;
@@ -22,8 +23,16 @@ function renderMonospaceText(text: string) {
   return text.includes(ANSI_CSI) ? <AnsiRenderer>{text}</AnsiRenderer> : text;
 }
 
-/** Framed monospace stream output (stdout/stderr/output) matching the code block frame. */
-function StreamOutputFrame({ label, text, isError }: { label: string; text: string; isError: boolean }) {
+/** Framed monospace stream output (stdout/stderr/output) matching the input code section. */
+function StreamOutputFrame({
+  streamKey,
+  text,
+  isError,
+}: {
+  streamKey: string;
+  text: string;
+  isError: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const normalized = text.replace(/\r\n?/gu, '\n').replace(/\n$/u, '');
   const lines = normalized.split('\n');
@@ -31,20 +40,35 @@ function StreamOutputFrame({ label, text, isError }: { label: string; text: stri
   const omitted = folded ? lines.length - OUTPUT_HEAD_LINES - OUTPUT_TAIL_LINES : 0;
   const head = folded ? lines.slice(0, OUTPUT_HEAD_LINES).join('\n') : normalized;
   const tail = folded ? lines.slice(-OUTPUT_TAIL_LINES).join('\n') : '';
+  const streamCaption =
+    streamKey === 'stdout' || streamKey === 'stderr' ? streamKey : undefined;
 
   return (
     <div
-      className="min-w-0 space-y-1"
+      className="min-w-0 space-y-1.5"
       data-slot={isError ? 'tool-output-stderr' : 'tool-output-stream'}
     >
-      <p
-        className={cn(
-          'text-xs font-medium',
-          isError ? 'text-destructive' : 'text-muted-foreground',
-        )}
-      >
-        {label}
-      </p>
+      <div className="flex items-center justify-between gap-2">
+        <p
+          className={cn(
+            'text-xs font-medium',
+            isError ? 'text-destructive' : 'text-muted-foreground',
+          )}
+        >
+          {isError ? t`Error output` : t`Output`}
+        </p>
+        {streamCaption ? (
+          <span
+            className={cn(
+              'font-mono text-[11px]',
+              isError ? 'text-destructive/80' : 'text-muted-foreground',
+            )}
+            data-slot="tool-output-stream-name"
+          >
+            {streamCaption}
+          </span>
+        ) : null}
+      </div>
       <div
         className={cn(
           'relative min-w-0 overflow-hidden rounded-md border text-foreground',
@@ -258,6 +282,8 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
       ? fields.filter(([key, item]) => {
           if (url && ['url', 'uri'].includes(key)) return false;
           if (STREAM_OUTPUT_KEYS.has(key) && typeof item === 'string') return false;
+          // Success is already shown by the row tick; nonzero exit codes live in the failure line.
+          if (EXIT_CODE_KEYS.has(key) && typeof item === 'number') return false;
           return true;
         })
       : fields.filter(([key]) => !url || !['url', 'uri'].includes(key));
@@ -283,27 +309,34 @@ export function ToolOperationValue({ value, depth = 0 }: { value: unknown; depth
       {streamFields.map(([key, item]) => (
         <StreamOutputFrame
           key={key}
-          label={key}
+          streamKey={key}
           text={String(item)}
           isError={key === 'stderr'}
         />
       ))}
       {visible.length > 0 ? (
-        <dl className="min-w-0 space-y-2">
-          {visible.map(([key, item]) => (
-            <div
-              className="grid min-w-0 gap-1 sm:grid-cols-[minmax(6rem,25%)_1fr] sm:gap-4"
-              key={key}
-            >
-              <dt className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
-                {key.replaceAll('_', ' ')}
-              </dt>
-              <dd className="min-w-0">
-                <ToolOperationValue value={item} depth={depth + 1} />
-              </dd>
+        <div className="min-w-0 space-y-1.5">
+          {depth === 0 && streamFields.length === 0 ? (
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
             </div>
-          ))}
-        </dl>
+          ) : null}
+          <dl className="min-w-0 space-y-2">
+            {visible.map(([key, item]) => (
+              <div
+                className="grid min-w-0 gap-1 sm:grid-cols-[minmax(6rem,25%)_1fr] sm:gap-4"
+                key={key}
+              >
+                <dt className="text-sm text-muted-foreground [overflow-wrap:anywhere]">
+                  {key.replaceAll('_', ' ')}
+                </dt>
+                <dd className="min-w-0">
+                  <ToolOperationValue value={item} depth={depth + 1} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       ) : null}
       {otherFields.length > 12 ? (
         <Button
