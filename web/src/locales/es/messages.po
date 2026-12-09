@@ -4816,6 +4816,11 @@ msgstr "<0/> para alternar"
 msgid "<0>{0}</0> {1}"
 msgstr "<0>{0}</0> {1}"
 
+#. placeholder {0}: matchedProviders[0]!.name
+#: src/components/clio/model-picker-no-match.tsx
+msgid "<0>{0}</0> has no models ready yet."
+msgstr "<0>{0}</0> aún no tiene modelos listos."
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "<0>{host}</0> presented a certificate this browser does not trust. Trust it only if you know this device."
 msgstr "<0>{host}</0> presentó un certificado en el que este navegador no confía. Confía en él solo si conoces este dispositivo."
@@ -35244,6 +35249,10 @@ msgstr "Configurar en los ajustes del proveedor"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "Configurar la ejecución protegida"
+
+#: src/components/clio/model-picker-no-match.tsx
+msgid "Set up provider"
+msgstr "Configurar proveedor"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"

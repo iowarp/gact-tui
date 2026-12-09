@@ -4808,6 +4808,11 @@ msgstr ""
 msgid "<0>{0}</0> {1}"
 msgstr ""
 
+#. placeholder {0}: matchedProviders[0]!.name
+#: src/components/clio/model-picker-no-match.tsx
+msgid "<0>{0}</0> has no models ready yet."
+msgstr ""
+
 #: src/components/clio/browser-certificate-notice.tsx
 msgid "<0>{host}</0> presented a certificate this browser does not trust. Trust it only if you know this device."
 msgstr ""
@@ -35226,6 +35231,10 @@ msgstr ""
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
+msgstr ""
+
+#: src/components/clio/model-picker-no-match.tsx
+msgid "Set up provider"
 msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx

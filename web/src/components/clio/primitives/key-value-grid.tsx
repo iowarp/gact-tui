@@ -239,6 +239,7 @@ export function KeyValueRowButton({
   changed = false,
   changedLabel = 'changed',
   icon,
+  wrap = false,
   children,
   className,
   ...props
@@ -248,6 +249,8 @@ export function KeyValueRowButton({
   /** Read after the value when `changed`, e.g. "changed for this conversation". */
   changedLabel?: string;
   icon?: ReactNode;
+  /** Wrap long values onto multiple lines instead of ending in an ellipsis. */
+  wrap?: boolean;
   children: ReactNode;
 }) {
   const Chevron = chevron === 'down' ? ChevronDownIcon : ChevronRightIcon;
@@ -257,7 +260,8 @@ export function KeyValueRowButton({
       data-slot="key-value-row-button"
       data-changed={changed || undefined}
       className={cn(
-        "flex w-full min-w-0 cursor-pointer items-center gap-[7px] text-left outline-none after:absolute after:inset-0 after:content-[''] disabled:cursor-default disabled:after:hidden",
+        "flex w-full min-w-0 cursor-pointer gap-[7px] text-left outline-none after:absolute after:inset-0 after:content-[''] disabled:cursor-default disabled:after:hidden",
+        wrap ? 'items-start' : 'items-center',
         changed ? 'text-changed' : 'text-foreground',
         className,
       )}
@@ -268,11 +272,14 @@ export function KeyValueRowButton({
           {icon}
         </span>
       ) : null}
-      <span className="min-w-0 truncate">
+      <span className={wrap ? 'min-w-0 whitespace-normal [overflow-wrap:anywhere]' : 'min-w-0 truncate'}>
         {children}
         {changed ? <span className="sr-only">, {changedLabel}</span> : null}
       </span>
-      <Chevron aria-hidden="true" className="ml-auto size-3.5 shrink-0 text-faint" />
+      <Chevron
+        aria-hidden="true"
+        className={cn('ml-auto size-3.5 shrink-0 text-faint', wrap && 'mt-0.5')}
+      />
     </button>
   );
 }

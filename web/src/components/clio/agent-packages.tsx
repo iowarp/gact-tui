@@ -314,17 +314,17 @@ function PackageRow({
         )
       }
       meta={
-        // One meta line, as the spec's server rows: where it comes from, then what it brings.
         <span
-          className="flex min-w-0 gap-3"
+          className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5"
           title={[provenanceDetail(plugin.provenance) || provenance, meta]
             .filter(Boolean)
             .join(', ')}
         >
           {provenance ? <span className="shrink-0">{provenance}</span> : null}
-          <span className="min-w-0 truncate">{meta}</span>
+          <span className="min-w-0">{meta}</span>
         </span>
       }
+      wrapMeta
       selected={open}
       title={
         <ItemRowTrigger
