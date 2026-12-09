@@ -142,16 +142,6 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# πρόσθετο)} other {{brandName} (# πρόσθετα)}}"
 
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
-msgstr "{0, plural, one {{brandName} (# διακομιστής)} other {{brandName} (# διακομιστές)}}"
-
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
-msgstr "{0, plural, one {{brandName} (# πηγή)} other {{brandName} (# πηγές)}}"
-
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -176,11 +166,6 @@ msgstr "{0, plural, one {{label}: # μοντέλο} other {{label}: # μοντέ
 #: src/components/clio/model-picker-quick-strip.tsx
 msgid "{0, plural, one {{name}: # model} other {{name}: # models}}"
 msgstr "{0, plural, one {{name}: # μοντέλο} other {{name}: # μοντέλα}}"
-
-#. placeholder {0}: servers.length
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{names} server} other {{names} servers}}"
-msgstr "{0, plural, one {διακομιστής {names}} other {διακομιστές {names}}}"
 
 #. placeholder {0}: artifacts.length
 #: src/components/clio/workbench-list-column.tsx
@@ -906,22 +891,10 @@ msgstr "{0, plural, one {Εισαγάγετε έως # χαρακτήρα.} othe
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {Εξαίρεση # επιλεγμένου προφίλ} other {Εξαίρεση # επιλεγμένων προφίλ}}"
 
-#. placeholder {0}: countsByOrigin.external
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {Εξωτερικά (# πρόσθετο)} other {Εξωτερικά (# πρόσθετα)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
-msgstr "{0, plural, one {Εξωτερικά (# διακομιστής)} other {Εξωτερικά (# διακομιστές)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
-msgstr "{0, plural, one {Εξωτερικά (# πηγή)} other {Εξωτερικά (# πηγές)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -972,8 +945,8 @@ msgstr "{0, plural, one {Ένα ακόμη πρόσθετο φεύγει μαζ�
 #. placeholder {0}: countsByOrigin.marketplace
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
-msgstr "{0, plural, one {Προαιρετικά πρόσθετα (# πρόσθετο)} other {Προαιρετικά πρόσθετα (# πρόσθετα)}}"
+msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
+msgstr "{0, plural, one {Προαιρετικά (# πρόσθετο)} other {Προαιρετικά (# πρόσθετα)}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -1613,6 +1586,10 @@ msgstr "{bounds}."
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}. Τα βήματα που προστίθενται χρειάζονται την έγκρισή σας."
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{brand} ({count})"
+msgstr "{brand} ({count})"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} εξόδου"
@@ -1815,6 +1792,7 @@ msgid "{count, plural, one {# matching row} other {# matching rows}}"
 msgstr "{count, plural, one {# γραμμή που ταιριάζει} other {# γραμμές που ταιριάζουν}}"
 
 #: src/components/clio/agent-package-items.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{count, plural, one {# διακομιστής MCP} other {# διακομιστές MCP}}"
@@ -3314,10 +3292,6 @@ msgstr "Σχήμα {name}"
 msgid "{name} search"
 msgstr "Αναζήτηση {name}"
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{name} server"
-msgstr "Διακομιστής {name}"
-
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} start"
 msgstr "Εκκίνηση {name}"
@@ -3550,6 +3524,10 @@ msgstr "Υποπράκτορες {plugin}"
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} tools"
 msgstr "Εργαλεία {plugin}"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{plugins, plural, one {# plugin} other {# plugins}}"
+msgstr "{plugins, plural, one {# πρόσθετο} other {# πρόσθετα}}"
 
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "{position} of {count}"
@@ -3935,6 +3913,10 @@ msgstr "Διακομιστής {server}, από το {title}"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
 msgstr "Προβολή {server}, άνοιξε από {tool}"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{servers, plural, one {# server} other {# servers}}"
+msgstr "{servers, plural, one {# διακομιστής} other {# διακομιστές}}"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{service} {method} variant"
@@ -6274,6 +6256,10 @@ msgstr "Πράκτορας {name}"
 msgid "Agent acting"
 msgstr "Ο πράκτορας ενεργεί"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent and scripts"
+msgstr "Πράκτορας και σενάρια"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Agent answer attempt"
 msgstr "Απόπειρα απάντησης πράκτορα"
@@ -6360,6 +6346,10 @@ msgstr "Όνομα πράκτορα"
 #: src/components/clio/pending-interactions.tsx
 msgid "Agent needs your attention"
 msgstr "Ο πράκτορας χρειάζεται την προσοχή σας"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent only"
+msgstr "Μόνο ο πράκτορας"
 
 #: src/lib/extension-library-entries.ts
 msgid "Agent Plugins format"
@@ -8433,10 +8423,6 @@ msgstr "Μπλε"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "Κείμενο για το πρόχειρο {draft}"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Both"
-msgstr "Και τα δύο"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
@@ -14443,7 +14429,6 @@ msgstr "Διάχυση: βήμα {step}"
 msgid "Diffusion"
 msgstr "Διάχυση"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/widget-gallery-demos.ts
 msgid "Direct"
 msgstr "Άμεσο"
@@ -16379,6 +16364,14 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των επεκτάσεω
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "Εξωτερικό"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External ({count})"
+msgstr "Εξωτερικά ({count})"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External (0)"
+msgstr "Εξωτερικά (0)"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -20916,6 +20909,10 @@ msgstr "Εμφανίζεται στα Τεχνουργήματα"
 msgid "Listing notes"
 msgstr "Παράθεση σημειώσεων"
 
+#: src/lib/mcp-service-presentation.ts
+msgid "Literature"
+msgstr "Βιβλιογραφία"
+
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"
 msgid "Literature"
@@ -22351,6 +22348,7 @@ msgstr "Διακομιστές MCP Registry"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/connector-plugin-contents.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "MCP server"
 msgstr "Διακομιστής MCP"
@@ -29066,7 +29064,6 @@ msgstr "Δημοσίευση…"
 msgid "Put the parts back together"
 msgstr "Επανασυναρμολόγηση εξαρτημάτων"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -33445,6 +33442,10 @@ msgstr "Σενάρια"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Scripts can't call it"
 msgstr "Τα σενάρια δεν μπορούν να το καλέσουν"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Scripts only"
+msgstr "Μόνο σενάρια"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
@@ -43970,6 +43971,10 @@ msgstr "Καιρός για {location}"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"
 msgstr "Ο καιρός δεν είναι διαθέσιμος: {error}"
+
+#: src/lib/mcp-service-presentation.ts
+msgid "Web"
+msgstr "Ιστός"
 
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"

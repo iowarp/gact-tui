@@ -20,9 +20,12 @@ export const PERMISSION_TEXT: Record<ToolPermission, { label: string; detail: st
 };
 
 export const CALLERS_TEXT: Record<ToolCallers, { label: string; detail: string }> = {
-  direct: { label: t`Direct`, detail: t`The agent calls it. Its scripts can't.` },
-  code: { label: t`Python`, detail: t`Only Python scripts. Its schema stays out of the prompt.` },
-  both: { label: t`Both`, detail: t`The agent and its scripts.` },
+  direct: { label: t`Agent only`, detail: t`The agent calls it. Its scripts can't.` },
+  code: {
+    label: t`Scripts only`,
+    detail: t`Only Python scripts. Its schema stays out of the prompt.`,
+  },
+  both: { label: t`Agent and scripts`, detail: t`The agent and its scripts.` },
 };
 
 /** What a call does, in the one or two words a table cell holds. */

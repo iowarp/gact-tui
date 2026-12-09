@@ -90,7 +90,7 @@ export function AgentPluginMenu({
       const bundled = bundles(plugin);
       return {
         id: plugin.ref,
-        title: connector?.name || plugin.id,
+        title: plugin.title || connector?.name || plugin.id,
         source: bundled
           ? connectorPluginContents(connector!, plugin)
           : connector

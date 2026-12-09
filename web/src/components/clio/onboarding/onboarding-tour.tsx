@@ -86,6 +86,12 @@ function EnabledOnboardingTour({ children }: { children: ReactNode }) {
     setIndex(undefined);
   }, []);
 
+  // Navigating away from the workspace (for example via Ctrl+, into Settings)
+  // closes an active tour so its popover never floats over the new screen.
+  useEffect(() => {
+    if (active && !onWorkspace) finish('skipped');
+  }, [active, onWorkspace, finish]);
+
   const holdPrompts = active || requested || deciding;
   const controls = useMemo(() => ({ start, active, holdPrompts }), [start, active, holdPrompts]);
   return (

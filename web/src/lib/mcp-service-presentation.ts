@@ -28,6 +28,8 @@ const BUILTIN_TITLES: Record<string, string> = {
   fs: t`Workspace files`,
   filesystem: t`Workspace files`,
   shell: t`Local commands`,
+  literature: t`Literature`,
+  web: t`Web`,
 };
 
 function specString(server: McpServerDefinition, key: string): string | undefined {
@@ -53,6 +55,8 @@ export function serviceEntryTitle(entry: {
       return (
         BUILTIN_TITLES[server.name] ?? BUILTIN_TITLES[server.id] ?? humanizeToolName(server.name)
       );
+    const builtin = BUILTIN_TITLES[server.name] ?? BUILTIN_TITLES[server.id];
+    if (builtin && !entry.saved) return builtin;
   }
   return entry.saved?.label?.trim() || entry.name || server?.id || t`MCP server`;
 }

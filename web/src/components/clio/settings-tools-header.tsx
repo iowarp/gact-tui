@@ -58,7 +58,7 @@ export function HeaderRow({ mode }: { mode: string }) {
     <div
       className={cn(
         COLUMNS,
-        'sticky top-0 z-20 hidden min-h-[34px] border-b border-border bg-background text-label text-muted-foreground @min-[32rem]/tools:grid',
+        'sticky top-0 z-20 hidden min-h-[34px] border-b border-border bg-background text-label text-muted-foreground @min-[44rem]/tools:grid',
       )}
       data-slot="tools-table-header"
     >

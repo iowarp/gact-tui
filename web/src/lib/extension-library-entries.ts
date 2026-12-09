@@ -189,23 +189,37 @@ export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
   return { tone: 'success', label: t`Trusted` };
 }
 
-export function pluginRow(plugin: PluginEntry): ExtensionEntry {
+export function pluginDisplayName(plugin: Pick<PluginEntry, 'id' | 'title' | 'connector'>): string {
+  return plugin.title || plugin.connector?.name || plugin.id;
+}
+
+export function pluginRow(
+  plugin: PluginEntry,
+  options?: { showSource?: boolean },
+): ExtensionEntry {
+  const showSource = options?.showSource ?? false;
   return {
     kind: 'plugin',
     key: `plugin:${plugin.ref}:${plugin.pending_trust}`,
-    title: plugin.id,
+    title: pluginDisplayName(plugin),
     plugin,
+    description: plugin.description.trim() || undefined,
     meta: [
       { text: plugin.kind === 'pack' ? t`Pack` : t`Plugin` },
       { text: pluginContents(plugin) },
-      { text: sourceName(plugin.marketplace) },
+      ...(showSource ? [{ text: sourceName(plugin.marketplace) }] : []),
     ],
     status: pluginStatus(plugin),
   };
 }
 
-export function skillRow(plugin: PluginEntry, skill: string): ExtensionEntry {
+export function skillRow(
+  plugin: PluginEntry,
+  skill: string,
+  options?: { showSource?: boolean },
+): ExtensionEntry {
   const own = isStandaloneSkill(plugin);
+  const showSource = options?.showSource ?? false;
   const status = pluginStatus(plugin);
   return {
     kind: 'skill',
@@ -215,7 +229,11 @@ export function skillRow(plugin: PluginEntry, skill: string): ExtensionEntry {
     skill,
     meta: own
       ? [{ text: t`Skill` }, { text: t`Yours` }]
-      : [{ text: t`Skill` }, { text: plugin.id }, { text: sourceName(plugin.marketplace) }],
+      : [
+          { text: t`Skill` },
+          { text: pluginDisplayName(plugin) },
+          ...(showSource ? [{ text: sourceName(plugin.marketplace) }] : []),
+        ],
     // A skill carries its plugin's trust, so every row of the list has a status word.
     status,
   };
@@ -436,7 +454,9 @@ export function extensionEntries({
     rows.push(
       ...roots
         .filter((plugin) => catalogMatches(plugins, plugin, query))
-        .map((plugin) => pluginRow(plugin)),
+        .map((plugin) =>
+          pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) }),
+        ),
     );
   }
   if (type === 'marketplaces') {
@@ -447,7 +467,10 @@ export function extensionEntries({
   }
   if (type === 'skills') {
     const skills = shippedLast(plugins, (plugin) => shipped.has(plugin.marketplace)).flatMap(
-      (plugin) => plugin.skills.map((skill) => skillRow(plugin, skill)),
+      (plugin) =>
+        plugin.skills.map((skill) =>
+          skillRow(plugin, skill, { showSource: !isShippedPlugin(plugin, marketplaces) }),
+        ),
     );
     rows.push(...skills.filter((row) => !query || entryText(row).includes(query)));
   }

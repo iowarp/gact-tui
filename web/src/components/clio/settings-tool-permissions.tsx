@@ -32,24 +32,36 @@ function toolCount(count: number): string {
   return plural(count, { one: '# tool', other: '# tools' });
 }
 
-/** "github server", "github, slurm servers". */
-function serverNames(servers: readonly string[]): string {
-  const names = servers.join(', ');
-  return plural(servers.length, { one: `${names} server`, other: `${names} servers` });
+function mcpServerCount(count: number): string {
+  return plural(count, { one: '# MCP server', other: '# MCP servers' });
 }
 
 /** How long the tools read for this page stay cached once nothing shows them. */
 const SECTION_CACHE_MS = 30_000;
 
-/** "github server", "Skill scripts": where a plugin's tools come from. */
-function originText(settings: ToolSettings): string[] {
+/** Where a plugin's tools come from, without repeating a standalone server's own name. */
+function originText(settings: ToolSettings, own = false): string[] {
   const servers = [
     ...new Set(settings.tools.filter((tool) => tool.server).map((tool) => tool.server)),
   ];
   const parts: string[] = [];
-  if (servers.length) parts.push(serverNames(servers));
+  if (!own && servers.length) parts.push(mcpServerCount(servers.length));
   if (settings.tools.some((tool) => tool.kind === 'script')) parts.push(t`Skill scripts`);
   return parts;
+}
+
+/** Plain unit summary for a mixed group of servers and plugins (never "sources"). */
+function originUnitSummary(items: readonly ToolSource[]): string {
+  const servers = items.filter((item) => item.own).length;
+  const plugins = items.length - servers;
+  if (servers > 0 && plugins > 0) {
+    return `${plural(servers, { one: '# server', other: '# servers' })}, ${plural(plugins, {
+      one: '# plugin',
+      other: '# plugins',
+    })}`;
+  }
+  if (servers > 0) return plural(servers, { one: '# server', other: '# servers' });
+  return plural(plugins, { one: '# plugin', other: '# plugins' });
 }
 
 function matches(text: string, term: string): boolean {
@@ -91,7 +103,7 @@ function pluginSection(
       bulkLabel: t`All ${ph({ title: source.title })} tools`,
       bulkPhrase: t`all ${ph({ title: source.title })} tools`,
       meta: [
-        ...originText(settings),
+        ...originText(settings, source.own),
         tools.length < settings.tools.length
           ? plural(settings.tools.length, {
               one: `${ph({ shown: tools.length })} of # tool`,
@@ -144,7 +156,7 @@ function pluginSection(
 /** What the catalog already says about a plugin's tools, before its settings are read. */
 function catalogMeta(plugin: PluginEntry): string {
   const parts: string[] = [];
-  if (plugin.mcp_servers.length) parts.push(serverNames(plugin.mcp_servers));
+  if (plugin.mcp_servers.length) parts.push(mcpServerCount(plugin.mcp_servers.length));
   if (plugin.tools.length) parts.push(toolCount(plugin.tools.length));
   return parts.join(', ');
 }
@@ -206,7 +218,7 @@ export function ToolPermissionsSettings() {
         origin: isBuiltin ? 'clio' : 'external',
         title: serviceEntryTitle({ name: server.name, server, saved: savedService }),
         hint: server.name,
-        catalog: t`${ph({ name: server.name })} server`,
+        catalog: t`MCP server`,
         count: server.tools_count,
         read: (signal, options) => repository.serverToolSettings(server.name, signal, options),
         own: true,
@@ -220,7 +232,7 @@ export function ToolPermissionsSettings() {
         origin: 'external',
         title: serviceEntryTitle({ name: service.name, saved: service }),
         hint: service.name,
-        catalog: t`${ph({ name: service.name })} server`,
+        catalog: t`MCP server`,
         count: 0,
         read: (signal, options) => repository.serverToolSettings(service.name, signal, options),
         own: true,
@@ -232,7 +244,7 @@ export function ToolPermissionsSettings() {
       result.push({
         id: plugin.ref,
         origin: !shipped ? 'external' : operational ? 'clio' : 'marketplace',
-        title: plugin.connector?.name || plugin.id,
+        title: plugin.title || plugin.connector?.name || plugin.id,
         hint: plugin.description || plugin.ref,
         catalog: catalogMeta(plugin),
         count: plugin.tools.length,
@@ -457,35 +469,14 @@ export function ToolPermissionsSettings() {
   } else {
     toolbar = true;
     const clioSources = sources.filter((source) => source.origin === 'clio');
-    const clioAllServers = clioSources.length > 0 && clioSources.every((source) => source.own);
-    const clioHeading = clioAllServers
-      ? plural(countsByOrigin.clio, {
-          one: `${brandName} (# server)`,
-          other: `${brandName} (# servers)`,
-        })
-      : plural(countsByOrigin.clio, {
-          one: `${brandName} (# source)`,
-          other: `${brandName} (# sources)`,
-        });
+    const clioSummary = originUnitSummary(clioSources);
+    const clioHeading = t`${ph({ brand: brandName })} (${ph({ count: clioSummary })})`;
     const externalSources = sources.filter((source) => source.origin === 'external');
-    const externalAllServers =
-      externalSources.length > 0 && externalSources.every((source) => source.own);
-    const externalAllPlugins =
-      externalSources.length > 0 && externalSources.every((source) => !source.own);
-    const externalHeading = externalAllServers
-      ? plural(countsByOrigin.external, {
-          one: 'External (# server)',
-          other: 'External (# servers)',
-        })
-      : externalAllPlugins
-        ? plural(countsByOrigin.external, {
-            one: 'External (# plugin)',
-            other: 'External (# plugins)',
-          })
-        : plural(countsByOrigin.external, {
-            one: 'External (# source)',
-            other: 'External (# sources)',
-          });
+    const externalSummary = originUnitSummary(externalSources);
+    const externalHeading =
+      externalSources.length > 0
+        ? t`External (${ph({ count: externalSummary })})`
+        : t`External (0)`;
     const originGroups: {
       id: ToolOriginGroup;
       heading: string;
@@ -502,8 +493,8 @@ export function ToolPermissionsSettings() {
       {
         id: 'marketplace',
         heading: plural(countsByOrigin.marketplace, {
-          one: 'Optional plugins (# plugin)',
-          other: 'Optional plugins (# plugins)',
+          one: 'Optional (# plugin)',
+          other: 'Optional (# plugins)',
         }),
         count: countsByOrigin.marketplace,
         sections: sectionsByOrigin.marketplace,

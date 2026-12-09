@@ -142,16 +142,6 @@ msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
 msgstr "{0, plural, one {{brandName} (# プラグイン)} other {{brandName} (# プラグイン)}}"
 
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# server)} other {{brandName} (# servers)}}"
-msgstr "{0, plural, one {{brandName} (# サーバー)} other {{brandName} (# サーバー)}}"
-
-#. placeholder {0}: countsByOrigin.clio
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{brandName} (# source)} other {{brandName} (# sources)}}"
-msgstr "{0, plural, one {{brandName} (# ソース)} other {{brandName} (# ソース)}}"
-
 #. placeholder {0}: steps.length
 #: src/components/clio/a2ui-steps.tsx
 msgid "{0, plural, one {{count}/# step complete} other {{count}/# steps complete}}"
@@ -176,11 +166,6 @@ msgstr "{0, plural, one {{label}: #個のモデル} other {{label}: #個のモ�
 #: src/components/clio/model-picker-quick-strip.tsx
 msgid "{0, plural, one {{name}: # model} other {{name}: # models}}"
 msgstr "{0, plural, one {{name}: #個のモデル} other {{name}: #個のモデル}}"
-
-#. placeholder {0}: servers.length
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {{names} server} other {{names} servers}}"
-msgstr "{0, plural, one {{names}サーバー} other {{names}サーバー}}"
 
 #. placeholder {0}: artifacts.length
 #: src/components/clio/workbench-list-column.tsx
@@ -906,22 +891,10 @@ msgstr "{0, plural, one {#文字以内で入力してください。} other {#�
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
 msgstr "{0, plural, one {選択したプロファイル # 件を除外} other {選択したプロファイル # 件を除外}}"
 
-#. placeholder {0}: countsByOrigin.external
 #. placeholder {0}: externalPlugins.length
 #: src/components/clio/extension-library.tsx
-#: src/components/clio/settings-tool-permissions.tsx
 msgid "{0, plural, one {External (# plugin)} other {External (# plugins)}}"
 msgstr "{0, plural, one {外部 (# プラグイン)} other {外部 (# プラグイン)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# server)} other {External (# servers)}}"
-msgstr "{0, plural, one {外部 (# サーバー)} other {外部 (# サーバー)}}"
-
-#. placeholder {0}: countsByOrigin.external
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {External (# source)} other {External (# sources)}}"
-msgstr "{0, plural, one {外部 (# ソース)} other {外部 (# ソース)}}"
 
 #. placeholder {0}: result.added.length
 #: src/components/clio/provider-model-refresh.ts
@@ -972,8 +945,8 @@ msgstr "{0, plural, other {{named}と一緒にさらに#件のプラグインが
 #. placeholder {0}: countsByOrigin.marketplace
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-tool-permissions.tsx
-msgid "{0, plural, one {Optional plugins (# plugin)} other {Optional plugins (# plugins)}}"
-msgstr "{0, plural, one {オプションのプラグイン (# プラグイン)} other {オプションのプラグイン (# プラグイン)}}"
+msgid "{0, plural, one {Optional (# plugin)} other {Optional (# plugins)}}"
+msgstr "{0, plural, one {オプション（# プラグイン）} other {オプション（# プラグイン）}}"
 
 #. placeholder {0}: pages.length
 #: src/components/clio/script-run-body.tsx
@@ -1613,6 +1586,10 @@ msgstr "{bounds}。"
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}。追加されたステップには承認が必要です。"
 
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{brand} ({count})"
+msgstr "{brand}（{count}）"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "出力{bytesText}"
@@ -1815,6 +1792,7 @@ msgid "{count, plural, one {# matching row} other {# matching rows}}"
 msgstr "{count, plural, one {一致する行#件} other {一致する行#件}}"
 
 #: src/components/clio/agent-package-items.ts
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
 msgstr "{count, plural, one {#個のMCPサーバー} other {#個のMCPサーバー}}"
@@ -3314,10 +3292,6 @@ msgstr "{name}のスキーマ"
 msgid "{name} search"
 msgstr "{name}の検索"
 
-#: src/components/clio/settings-tool-permissions.tsx
-msgid "{name} server"
-msgstr "{name}サーバー"
-
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} start"
 msgstr "{name}を開始"
@@ -3550,6 +3524,10 @@ msgstr "{plugin}のサブエージェント"
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} tools"
 msgstr "{plugin}のツール"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{plugins, plural, one {# plugin} other {# plugins}}"
+msgstr "{plugins, plural, one {# プラグイン} other {# プラグイン}}"
 
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "{position} of {count}"
@@ -3935,6 +3913,10 @@ msgstr "{title}の{server}サーバー"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
 msgstr "{server} のビュー（{tool} が開いた）"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "{servers, plural, one {# server} other {# servers}}"
+msgstr "{servers, plural, one {# サーバー} other {# サーバー}}"
 
 #: src/components/clio/service-installation-method.tsx
 msgid "{service} {method} variant"
@@ -6274,6 +6256,10 @@ msgstr "エージェント{name}"
 msgid "Agent acting"
 msgstr "エージェントが操作中"
 
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent and scripts"
+msgstr "エージェントとスクリプト"
+
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Agent answer attempt"
 msgstr "エージェントの回答試行"
@@ -6360,6 +6346,10 @@ msgstr "エージェント名"
 #: src/components/clio/pending-interactions.tsx
 msgid "Agent needs your attention"
 msgstr "エージェントが対応を求めています"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Agent only"
+msgstr "エージェントのみ"
 
 #: src/lib/extension-library-entries.ts
 msgid "Agent Plugins format"
@@ -8433,10 +8423,6 @@ msgstr "青"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "{draft}の下書きの本文"
-
-#: src/components/clio/plugin-tool-settings-text.ts
-msgid "Both"
-msgstr "両方"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
@@ -14443,7 +14429,6 @@ msgstr "拡散中: ステップ{step}"
 msgid "Diffusion"
 msgstr "拡散"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/widget-gallery-demos.ts
 msgid "Direct"
 msgstr "直接"
@@ -16379,6 +16364,14 @@ msgstr "拡張機能を読み込めませんでした。"
 #: src/components/clio/knowledge-note-body.tsx
 msgid "External"
 msgstr "外部"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External ({count})"
+msgstr "外部（{count}）"
+
+#: src/components/clio/settings-tool-permissions.tsx
+msgid "External (0)"
+msgstr "外部（0）"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -20916,6 +20909,10 @@ msgstr "アーティファクトに表示されます"
 msgid "Listing notes"
 msgstr "ノートを一覧表示中"
 
+#: src/lib/mcp-service-presentation.ts
+msgid "Literature"
+msgstr "文献"
+
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"
 msgid "Literature"
@@ -22351,6 +22348,7 @@ msgstr "MCP Registryのサーバー"
 
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/connector-plugin-contents.tsx
+#: src/components/clio/settings-tool-permissions.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "MCP server"
 msgstr "MCPサーバー"
@@ -29066,7 +29064,6 @@ msgstr "公開しています…"
 msgid "Put the parts back together"
 msgstr "部品を元の位置に戻す"
 
-#: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
@@ -33445,6 +33442,10 @@ msgstr "スクリプト"
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Scripts can't call it"
 msgstr "スクリプトからは呼び出せません"
+
+#: src/components/clio/plugin-tool-settings-text.ts
+msgid "Scripts only"
+msgstr "スクリプトのみ"
 
 #: src/components/clio/a2ui-weather.tsx
 msgid "Scroll daily forecast"
@@ -43970,6 +43971,10 @@ msgstr "{location}の天気"
 #: src/components/clio/a2ui-weather.tsx
 msgid "Weather unavailable: {error}"
 msgstr "天気を利用できません：{error}"
+
+#: src/lib/mcp-service-presentation.ts
+msgid "Web"
+msgstr "Web"
 
 #: src/components/clio/settings-web-search.tsx
 msgctxt "search settings tab"

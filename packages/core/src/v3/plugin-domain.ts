@@ -63,6 +63,7 @@ export type PluginConnector = z.infer<typeof pluginConnectorSchema>;
 export const pluginEntrySchema = z.object({
   id: z.string(),
   ref: z.string(),
+  title: z.string().default(''),
   version: z.string().default(''),
   description: z.string().default(''),
   kind: forwardCompatibleEnum(['plugin', 'pack']).default('plugin'),
@@ -285,6 +286,7 @@ export type PluginProvenance = z.infer<typeof pluginProvenanceSchema>;
 
 export const resolvedPluginSchema = z.object({
   id: z.string(),
+  title: z.string().default(''),
   version: z.string().default(''),
   kind: forwardCompatibleEnum(['plugin', 'pack']).default('plugin'),
   marketplace: z.string().default(''),
