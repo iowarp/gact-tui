@@ -7,6 +7,7 @@ import type {
 } from '@clio/core/v3';
 import type { StatusTone } from './primitives/status-indicator';
 import { SESSION_APPROVAL_OPTIONS } from './session-behavior-options';
+import { localizedBuiltinToolTitle } from './tool-presentation';
 import { t } from '@lingui/core/macro';
 
 /** The person's choice, or the plugin's default. */
@@ -159,12 +160,14 @@ export function permissionMatchesOutcome(
 }
 
 /**
- * A tool's display name: its declared title when present, otherwise its exact
- * tool name unchanged (never invented or title-cased from a slug).
+ * A tool's display name: localized built-in title when CLIO owns the tool,
+ * otherwise its declared title when present, or its exact tool name unchanged.
  */
 export function toolDisplayName(
   tool: Pick<ToolSetting, 'name' | 'server'> & { title?: string },
 ): string {
+  const builtin = localizedBuiltinToolTitle(tool.name, tool.title);
+  if (builtin) return builtin;
   const declared = tool.title?.trim();
   return declared || tool.name;
 }
