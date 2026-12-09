@@ -505,6 +505,11 @@ msgstr "{0, plural, one {#件の観察} other {#件の観察}}"
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 msgstr "{0, plural, one {{catalogTotal}件中#件のデータセット} other {{catalogTotal}件中#件のデータセット}}"
 
+#. placeholder {0}: parseIntCount(otherVersions[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# other version} other {# other versions}}"
+msgstr "{0, plural, other {他のバージョン # 件}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -641,6 +646,11 @@ msgstr "{0, plural, other {{source} からの結果 # 件}}"
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {#件の結果} other {#件の結果}}"
 
+#. placeholder {0}: parseIntCount(retainedItems[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# retained item} other {# retained items}}"
+msgstr "{0, plural, other {保持項目 # 件}}"
+
 #. placeholder {0}: sections.risks
 #: src/components/clio/plan-outline.ts
 msgid "{0, plural, one {# risk} other {# risks}}"
@@ -738,6 +748,11 @@ msgstr "{0, plural, one {#個の表面三角形} other {#個の表面三角形}}
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# タスク} other {# タスク}}"
+
+#. placeholder {0}: parseIntCount(todosChanged[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# todo changed} other {# todos changed}}"
+msgstr "{0, plural, other {TODO # 件を更新}}"
 
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
@@ -1786,6 +1801,10 @@ msgstr "{count, plural, one {#件のデータセット} other {#件のデータ�
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, other {#日}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# document} other {# documents}}"
+msgstr "{count, plural, other {ドキュメント # 件}}"
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# 件完了} other {# 件完了}}"
@@ -1883,6 +1902,7 @@ msgstr "{count, plural, one {#件の組織} other {#件の組織}}"
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, other {# 個のパッケージがステージ済みです: {list}}}"
 
+#: src/components/clio/tool-operation.ts
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {#ページ} other {#ページ}}"
@@ -1926,6 +1946,10 @@ msgstr "{count, plural, one {#行} other {#行}}"
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# running} other {# running}}"
 msgstr "{count, plural, one {# 件実行中} other {# 件実行中}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# section} other {# sections}}"
+msgstr "{count, plural, other {セクション # 件}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
@@ -1971,6 +1995,10 @@ msgstr "{count, plural, other {ToDo # 件を変更}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {#個のツール} other {#個のツール}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# version} other {# versions}}"
+msgstr "{count, plural, other {バージョン # 件}}"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
@@ -24419,6 +24447,10 @@ msgstr "このフローの図は描画されませんでした。"
 msgid "No document structure"
 msgstr "ドキュメント構造はありません"
 
+#: src/components/clio/tool-operation.ts
+msgid "No documents"
+msgstr "ドキュメントなし"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "No downloaded copy in this workspace."
 msgstr "このワークスペースにはダウンロードしたコピーがありません。"
@@ -24918,6 +24950,10 @@ msgstr "ツールを提供するパッケージはありません。"
 msgid "No packages are staged."
 msgstr "ステージ済みのパッケージはありません。"
 
+#: src/components/clio/tool-operation.ts
+msgid "No pages"
+msgstr "ページなし"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "No paper or dataset sources are available on this service."
 msgstr "このサービスでは論文やデータセットのソースを利用できません。"
@@ -25092,6 +25128,10 @@ msgstr "結果が見つかりません。"
 msgid "No retained context"
 msgstr "保持されたコンテキストはありません"
 
+#: src/components/clio/tool-operation.ts
+msgid "No retained context items"
+msgstr "保持されたコンテキスト項目なし"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No retained excerpts"
 msgstr "保持された抜粋はありません"
@@ -25145,6 +25185,10 @@ msgstr "セクションのデータはまだありません。"
 #: src/components/clio/settings-navigation.tsx
 msgid "No section matches"
 msgstr "一致するセクションはありません"
+
+#: src/components/clio/tool-operation.ts
+msgid "No sections"
+msgstr "セクションなし"
 
 #: src/components/clio/session-rail.tsx
 msgid "No sections to show. Add sections with Customize."
@@ -25959,6 +26003,10 @@ msgstr "会話に{shown}と一致するものはありません"
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in files matches {shown}"
 msgstr "ファイルに{shown}と一致するものはありません"
+
+#: src/components/clio/tool-operation.ts
+msgid "Nothing in memory"
+msgstr "メモリに該当なし"
 
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in more matches {shown}"

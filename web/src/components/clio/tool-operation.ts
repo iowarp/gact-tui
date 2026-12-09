@@ -107,6 +107,11 @@ function countSummary(summary: string): string {
   if (/^No files$/iu.test(summary)) return tx`No files`;
   if (/^No lines$/iu.test(summary)) return tx`No lines`;
   if (/^No hits$/iu.test(summary)) return tx`No hits`;
+  if (/^Nothing in memory$/iu.test(summary)) return tx`Nothing in memory`;
+  if (/^No retained context items$/iu.test(summary)) return tx`No retained context items`;
+  if (/^No documents$/iu.test(summary)) return tx`No documents`;
+  if (/^No pages$/iu.test(summary)) return tx`No pages`;
+  if (/^No sections$/iu.test(summary)) return tx`No sections`;
   const resultsFrom = summary.match(/^(\d[\d,]*)\s+results?\s+from\s+(.+)$/iu);
   if (resultsFrom) {
     const source = resultsFrom[2]!.trim();
@@ -151,12 +156,33 @@ function countSummary(summary: string): string {
       other: '# matching lines',
     });
   }
+  const otherVersions = summary.match(/^(\d[\d,]*)\s+other\s+versions?$/iu);
+  if (otherVersions) {
+    return plural(parseIntCount(otherVersions[1]!), {
+      one: '# other version',
+      other: '# other versions',
+    });
+  }
+  const retainedItems = summary.match(/^(\d[\d,]*)\s+retained\s+items?$/iu);
+  if (retainedItems) {
+    return plural(parseIntCount(retainedItems[1]!), {
+      one: '# retained item',
+      other: '# retained items',
+    });
+  }
+  const todosChanged = summary.match(/^(\d[\d,]*)\s+todos?\s+changed$/iu);
+  if (todosChanged) {
+    return plural(parseIntCount(todosChanged[1]!), {
+      one: '# todo changed',
+      other: '# todos changed',
+    });
+  }
   const taskCount = summary.match(/^(\d[\d,]*)\s+tasks?$/iu);
   if (taskCount) {
     return plural(parseIntCount(taskCount[1]!), { one: '# task', other: '# tasks' });
   }
   const counted = summary.match(
-    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies))$/iu,
+    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies)|documents?|pages?|sections?|versions?)$/iu,
   );
   if (counted) {
     const count = parseIntCount(counted[1]!);
@@ -169,6 +195,13 @@ function countSummary(summary: string): string {
     if (noun.startsWith('item')) return plural(count, { one: '# item', other: '# items' });
     if (noun.startsWith('row')) return plural(count, { one: '# row', other: '# rows' });
     if (noun.startsWith('entr')) return plural(count, { one: '# entry', other: '# entries' });
+    if (noun.startsWith('document'))
+      return plural(count, { one: '# document', other: '# documents' });
+    if (noun.startsWith('page')) return plural(count, { one: '# page', other: '# pages' });
+    if (noun.startsWith('section'))
+      return plural(count, { one: '# section', other: '# sections' });
+    if (noun.startsWith('version'))
+      return plural(count, { one: '# version', other: '# versions' });
   }
   return (
     summary
@@ -600,7 +633,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   if (!definition) {
     if (!operation.subjects.length) operation.subjects = argumentSubjects(input);
     const summary = tool.presentation?.summary?.trim();
-    if (summary && /^(?:\d|No\b|Lines?\b|Empty\b)/iu.test(summary))
+    if (summary && /^(?:\d|No\b|Nothing\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);
     if (!meaningful && output !== undefined && !endedWithoutOutput(tool, output)) {
       operation.kind = 'value';

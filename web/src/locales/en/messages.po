@@ -504,6 +504,11 @@ msgstr "{0, plural, one {# observation} other {# observations}}"
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 msgstr "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 
+#. placeholder {0}: parseIntCount(otherVersions[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# other version} other {# other versions}}"
+msgstr "{0, plural, one {# other version} other {# other versions}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -640,6 +645,11 @@ msgstr "{0, plural, one {# result from {source}} other {# results from {source}}
 msgid "{0, plural, one {# result} other {# results}}"
 msgstr "{0, plural, one {# result} other {# results}}"
 
+#. placeholder {0}: parseIntCount(retainedItems[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# retained item} other {# retained items}}"
+msgstr "{0, plural, one {# retained item} other {# retained items}}"
+
 #. placeholder {0}: sections.risks
 #: src/components/clio/plan-outline.ts
 msgid "{0, plural, one {# risk} other {# risks}}"
@@ -737,6 +747,11 @@ msgstr "{0, plural, one {# surface triangle} other {# surface triangles}}"
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# task} other {# tasks}}"
 msgstr "{0, plural, one {# task} other {# tasks}}"
+
+#. placeholder {0}: parseIntCount(todosChanged[1]!)
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# todo changed} other {# todos changed}}"
+msgstr "{0, plural, one {# todo changed} other {# todos changed}}"
 
 #. placeholder {0}: shown.tokens
 #: src/components/clio/workbench-variant-try-tab.tsx
@@ -1785,6 +1800,10 @@ msgstr "{count, plural, one {# dataset} other {# datasets}}"
 msgid "{count, plural, one {# day} other {# days}}"
 msgstr "{count, plural, one {# day} other {# days}}"
 
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# document} other {# documents}}"
+msgstr "{count, plural, one {# document} other {# documents}}"
+
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# done} other {# done}}"
 msgstr "{count, plural, one {# done} other {# done}}"
@@ -1882,6 +1901,7 @@ msgstr "{count, plural, one {# organization} other {# organizations}}"
 msgid "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 msgstr "{count, plural, one {# package is staged: {list}} other {# packages are staged: {list}}}"
 
+#: src/components/clio/tool-operation.ts
 #: src/lib/scientific-document.ts
 msgid "{count, plural, one {# page} other {# pages}}"
 msgstr "{count, plural, one {# page} other {# pages}}"
@@ -1925,6 +1945,10 @@ msgstr "{count, plural, one {# row} other {# rows}}"
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# running} other {# running}}"
 msgstr "{count, plural, one {# running} other {# running}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# section} other {# sections}}"
+msgstr "{count, plural, one {# section} other {# sections}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# service} other {# services}}"
@@ -1970,6 +1994,10 @@ msgstr "{count, plural, one {# todo changed} other {# todos changed}}"
 #: src/lib/plugin-presentation.ts
 msgid "{count, plural, one {# tool} other {# tools}}"
 msgstr "{count, plural, one {# tool} other {# tools}}"
+
+#: src/components/clio/tool-operation.ts
+msgid "{count, plural, one {# version} other {# versions}}"
+msgstr "{count, plural, one {# version} other {# versions}}"
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "{count, plural, one {# waiting} other {# waiting}}"
@@ -24418,6 +24446,10 @@ msgstr "No diagram was drawn for this flow."
 msgid "No document structure"
 msgstr "No document structure"
 
+#: src/components/clio/tool-operation.ts
+msgid "No documents"
+msgstr "No documents"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "No downloaded copy in this workspace."
 msgstr "No downloaded copy in this workspace."
@@ -24917,6 +24949,10 @@ msgstr "No package brings tools."
 msgid "No packages are staged."
 msgstr "No packages are staged."
 
+#: src/components/clio/tool-operation.ts
+msgid "No pages"
+msgstr "No pages"
+
 #: src/components/clio/settings-web-search.tsx
 msgid "No paper or dataset sources are available on this service."
 msgstr "No paper or dataset sources are available on this service."
@@ -25091,6 +25127,10 @@ msgstr "No results found."
 msgid "No retained context"
 msgstr "No retained context"
 
+#: src/components/clio/tool-operation.ts
+msgid "No retained context items"
+msgstr "No retained context items"
+
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "No retained excerpts"
 msgstr "No retained excerpts"
@@ -25144,6 +25184,10 @@ msgstr "No section data yet."
 #: src/components/clio/settings-navigation.tsx
 msgid "No section matches"
 msgstr "No section matches"
+
+#: src/components/clio/tool-operation.ts
+msgid "No sections"
+msgstr "No sections"
 
 #: src/components/clio/session-rail.tsx
 msgid "No sections to show. Add sections with Customize."
@@ -25958,6 +26002,10 @@ msgstr "Nothing in conversations matches {shown}"
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in files matches {shown}"
 msgstr "Nothing in files matches {shown}"
+
+#: src/components/clio/tool-operation.ts
+msgid "Nothing in memory"
+msgstr "Nothing in memory"
 
 #: src/components/clio/command-menu-no-match.tsx
 msgid "Nothing in more matches {shown}"
