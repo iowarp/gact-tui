@@ -16,9 +16,9 @@ import type { MeshBounds, MeshCameraState } from './mesh-viewport-sync';
 export type MeshUpAxis = 'x' | 'y' | 'z';
 
 const NEUTRAL = new THREE.Color(0.72, 0.75, 0.79);
-const HIGHLIGHT_ACCENT = new THREE.Color(0.055, 0.647, 0.914);
-const DIMMED_NEUTRAL = new THREE.Color(0.45, 0.48, 0.53);
-const DIMMED_PART_OPACITY = 0.26;
+const HIGHLIGHT_ACCENT = new THREE.Color(0.22, 0.78, 1.0);
+const DIMMED_NEUTRAL = new THREE.Color(0.3, 0.33, 0.38);
+const DIMMED_PART_OPACITY = 0.16;
 const ASSEMBLE_DURATION_MS = 750;
 const UP: Record<MeshUpAxis, THREE.Vector3> = {
   x: new THREE.Vector3(1, 0, 0),
@@ -179,7 +179,27 @@ export class MeshViewportScene {
     polygonOffsetFactor: 1,
     polygonOffsetUnits: 1,
   });
+  private readonly highlightMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    emissive: new THREE.Color(0x0ea5e9),
+    emissiveIntensity: 0.52,
+    roughness: 0.28,
+    metalness: 0.08,
+    side: THREE.DoubleSide,
+    polygonOffset: true,
+    polygonOffsetFactor: 1,
+    polygonOffsetUnits: 1,
+  });
   private readonly edgeMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.18 });
+  private readonly highlightEdgeMaterial = new THREE.LineBasicMaterial({
+    color: 0x7dd3fc,
+    transparent: true,
+    opacity: 0.92,
+  });
+  private readonly dimmedEdgeMaterial = new THREE.LineBasicMaterial({
+    transparent: true,
+    opacity: 0.08,
+  });
   /** See-through copies of `material`, one per opacity a producer asked for. */
   private readonly fadedMaterials = new Map<number, THREE.MeshStandardMaterial>();
   private readonly raycaster = new THREE.Raycaster();
@@ -224,7 +244,7 @@ export class MeshViewportScene {
     this.clearMesh();
     this.data = data;
     const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(data.positions, 3));
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(data.positions), 3));
     geometry.setAttribute(
       'color',
       new THREE.BufferAttribute(new Float32Array(data.positions.length), 3),
@@ -267,6 +287,7 @@ export class MeshViewportScene {
   /** Recolor the feature edges, e.g. after a theme change. */
   public setEdgeColor(edgeColor: string): void {
     this.edgeMaterial.color.set(edgeColor);
+    this.dimmedEdgeMaterial.color.set(edgeColor);
     this.requestRender();
   }
 
@@ -323,8 +344,9 @@ export class MeshViewportScene {
       }
     }
     colors.needsUpdate = true;
+    const hasHighlight = Boolean(view.highlightParts?.size && data.parts?.length);
     let effectiveOpacity = view.partOpacity;
-    if (view.highlightParts?.size && data.parts?.length) {
+    if (hasHighlight && data.parts?.length) {
       const merged = new Map<number, number>(view.partOpacity);
       data.parts.forEach((_part, index) => {
         if (!view.highlightParts!.has(index) && !merged.has(index)) {
@@ -333,10 +355,15 @@ export class MeshViewportScene {
       });
       effectiveOpacity = merged;
     }
-    this.applyPartOpacity(data, selection, effectiveOpacity);
+    this.applyPartOpacity(data, selection, effectiveOpacity, hasHighlight);
     // Feature edges belong to the whole surface; hide them while a threshold cuts it.
     this.edges.forEach((edges, part) => {
       edges.visible = this.edgesShown && !view.threshold && !view.hiddenParts?.has(part);
+      edges.material = hasHighlight
+        ? view.highlightParts!.has(part)
+          ? this.highlightEdgeMaterial
+          : this.dimmedEdgeMaterial
+        : this.edgeMaterial;
     });
     this.requestRender();
     return selection;
@@ -350,17 +377,19 @@ export class MeshViewportScene {
     data: ParsedFeaMesh,
     selection: MeshSelection,
     partOpacity: ReadonlyMap<number, number> | undefined,
+    emphasizeOpaque = false,
   ): void {
     const geometry = this.geometry;
     const mesh = this.mesh;
     if (!geometry || !mesh) return;
     geometry.clearGroups();
+    const opaqueMaterial = emphasizeOpaque ? this.highlightMaterial : this.material;
     if (!partOpacity?.size || !data.parts?.length) {
-      mesh.material = this.material;
+      mesh.material = opaqueMaterial;
       return;
     }
     const { levels, runs } = partOpacityGroups(data, selection, partOpacity);
-    const materials: THREE.Material[] = [this.material];
+    const materials: THREE.Material[] = [opaqueMaterial];
     for (const level of levels) {
       let faded = this.fadedMaterials.get(level);
       if (!faded) {
@@ -737,9 +766,12 @@ export class MeshViewportScene {
     this.controls.dispose();
     this.clearMesh();
     this.material.dispose();
+    this.highlightMaterial.dispose();
     for (const faded of this.fadedMaterials.values()) faded.dispose();
     this.fadedMaterials.clear();
     this.edgeMaterial.dispose();
+    this.highlightEdgeMaterial.dispose();
+    this.dimmedEdgeMaterial.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
