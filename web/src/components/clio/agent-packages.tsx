@@ -3,8 +3,10 @@ import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } fr
 
 import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import {
+  agentDisplayName,
   capabilitySummary,
   packMembersLabel,
   pluginContributions,
@@ -75,6 +77,14 @@ export function AgentPackages({
   onExplore,
   onOpenItem,
 }: AgentPackagesProps) {
+  const agents = useInstalledAgents();
+  const resolveAgentName = useMemo(
+    () => (id: string) => {
+      if (id === resolution.agent.id && resolution.agent.name) return resolution.agent.name;
+      return agentDisplayName(id, agents.data);
+    },
+    [agents.data, resolution.agent.id, resolution.agent.name],
+  );
   const byPlugin = useMemo(
     () =>
       new Map(resolution.plugins.map((plugin) => [plugin.id, packageItems(resolution, plugin.id)])),
@@ -152,6 +162,7 @@ export function AgentPackages({
           open={open}
           pending={pending}
           plugin={plugin}
+          resolveAgentName={resolveAgentName}
         />
         {open ? (
           <PackageContents
@@ -248,6 +259,7 @@ function PackageRow({
   onToggle,
   onExplore,
   onRemove,
+  resolveAgentName,
 }: {
   plugin: ResolvedPlugin;
   items: PackageItems;
@@ -258,12 +270,13 @@ function PackageRow({
   onToggle: () => void;
   onExplore: () => void;
   onRemove?: () => void;
+  resolveAgentName: (id: string) => string;
 }) {
   const Icon = plugin.kind === 'pack' ? BoxesIcon : PackageIcon;
   const connector = plugin.connector;
   // A connector's plugin is named by its connector; the person added it here (CN10).
   const name = resolvedPluginName(plugin);
-  const provenance = resolvedPluginOrigin(plugin);
+  const provenance = resolvedPluginOrigin(plugin, resolveAgentName);
   const expandable = !category
     ? Object.values(items).some((rows) => rows.length > 0)
     : items[category].length > 0;

@@ -55,13 +55,28 @@ function originUnitSummary(items: readonly ToolSource[]): string {
   const servers = items.filter((item) => item.own).length;
   const plugins = items.length - servers;
   if (servers > 0 && plugins > 0) {
-    return `${plural(servers, { one: '# server', other: '# servers' })}, ${plural(plugins, {
+    return `${mcpServerCount(servers)}, ${plural(plugins, {
       one: '# plugin',
       other: '# plugins',
     })}`;
   }
-  if (servers > 0) return plural(servers, { one: '# server', other: '# servers' });
+  if (servers > 0) return mcpServerCount(servers);
   return plural(plugins, { one: '# plugin', other: '# plugins' });
+}
+
+/**
+ * Split leading structured error type/code prefixes (e.g.
+ * "PrepareError: mcp_prepare_launcher_missing: 'foo' is not on PATH")
+ * so the row leads with the plain sentence while keeping the full raw string
+ * one click away under Technical details, without rewriting the text.
+ */
+function splitErrorNotice(raw: string): { text: string; technical?: string } {
+  const trimmed = raw.trim();
+  const match = /^(?:[A-Z][A-Za-z0-9_]*Error:\s+)?(?:[a-z][a-z0-9_]+:\s+)+(.+)$/su.exec(trimmed);
+  if (match && match[1]?.trim()) {
+    return { text: match[1].trim(), technical: trimmed };
+  }
+  return { text: trimmed };
 }
 
 function matches(text: string, term: string): boolean {
@@ -117,6 +132,7 @@ function pluginSection(
   const serverErrors = Object.entries(settings.server_errors ?? {});
   if (serverErrors.length && pluginHit) {
     const errorDetail = serverErrors.map(([, message]) => message).join(' ');
+    const split = splitErrorNotice(errorDetail);
     return {
       id: source.id,
       title: source.title,
@@ -125,8 +141,9 @@ function pluginSection(
       bulkPhrase: t`all ${ph({ title: source.title })} tools`,
       tools: [],
       notice: {
-        text: errorDetail,
+        text: split.text,
         title: errorDetail,
+        technical: split.technical,
         status: t`Couldn’t start`,
         tone: 'error',
         retry: onRetry,
@@ -204,15 +221,19 @@ export function ToolPermissionsSettings() {
       (plugin) => plugin.tools.length > 0 || plugin.mcp_servers.length > 0,
     );
     const coveredServers = new Set(plugins.flatMap((plugin) => plugin.mcp_servers));
+    const pluginToolNames = plugins.flatMap((plugin) => plugin.tools);
     const extraServerNames = new Set<string>();
     const result: ToolSource[] = [];
 
     for (const server of activeServers) {
-      if (coveredServers.has(server.name) || extraServerNames.has(server.name)) continue;
-      extraServerNames.add(server.name);
       const savedService = savedByName.get(server.name);
       const isBuiltin =
         !savedService && (server.source === 'builtin' || server.transport === 'in_process');
+      const coveredByPluginTools =
+        isBuiltin && pluginToolNames.some((toolName) => toolName.startsWith(`${server.name}_`));
+      if (coveredServers.has(server.name) || coveredByPluginTools || extraServerNames.has(server.name))
+        continue;
+      extraServerNames.add(server.name);
       result.push({
         id: `server:${server.name}`,
         origin: isBuiltin ? 'clio' : 'external',
@@ -493,8 +514,8 @@ export function ToolPermissionsSettings() {
       {
         id: 'marketplace',
         heading: plural(countsByOrigin.marketplace, {
-          one: 'Optional (# plugin)',
-          other: 'Optional (# plugins)',
+          one: 'Optional (# plugin with tools)',
+          other: 'Optional (# plugins with tools)',
         }),
         count: countsByOrigin.marketplace,
         sections: sectionsByOrigin.marketplace,

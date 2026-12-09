@@ -21,6 +21,8 @@ export interface ToolTableSection {
     status: string;
     tone: StatusTone;
     title?: string;
+    /** Raw error type/code kept one click away under Technical details. */
+    technical?: string;
     /** A failed read offers Retry on its row, as every Settings error does. */
     retry?: () => void;
   };
