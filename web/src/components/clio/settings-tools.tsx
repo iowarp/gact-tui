@@ -111,6 +111,7 @@ export function ToolsSettings({
   const servers = useQuery({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, workspaceId || 'global', sessionId),
     queryFn: ({ signal }) => repository.mcpServers(workspaceId || undefined, signal, { sessionId }),
+    enabled: !workspaces.isPending,
     refetchInterval: (query) =>
       anyServerPreparing(query.state.data) ? MCP_PREPARING_POLL_MS : false,
   });
@@ -186,7 +187,7 @@ export function ToolsSettings({
       : t`Servers`;
 
   let list;
-  if (servers.isPending || tools.isPending)
+  if (workspaces.isPending || servers.isPending)
     list = <StateView kind="loading" size="row" title={t`Loading MCP servers…`} />;
   else if (servers.error)
     list = (

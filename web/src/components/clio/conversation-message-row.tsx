@@ -20,8 +20,7 @@ import { useConversationTurn } from './use-conversation-turn';
 import { useMessageAttentionIndex } from './use-message-attention-index';
 import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { turnModelExhausted } from '@/lib/turn-model-exhausted';
-import { TurnModelExhausted } from './turn-model-exhausted';
-import { TurnProviderSignIn } from './turn-provider-sign-in';
+import { TurnFailureRecovery } from './turn-provider-sign-in';
 import { useAttentionEvidenceTarget } from '@/hooks/use-attention-evidence-target';
 import { completionFooterShown, MessageCompletionFooter } from './message-completion-footer';
 import {
@@ -333,24 +332,14 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                         />
                       ) : null}
                     </ReplyErrorLine>
-                    {signInProvider || modelExhausted ? (
-                      // Aligned under the line's text, past its icon.
-                      <div className="-mt-1 pl-[30px]">
-                        {signInProvider ? (
-                          <TurnProviderSignIn
-                            providerId={signInProvider.id}
-                            providerLabel={signInProvider.label}
-                          />
-                        ) : null}
-                        {modelExhausted ? (
-                          <TurnModelExhausted
-                            exhausted={modelExhausted}
-                            messageId={message.id}
-                            sessionId={message.session_id}
-                          />
-                        ) : null}
-                      </div>
-                    ) : null}
+                    <TurnFailureRecovery
+                      messageId={message.id}
+                      modelExhausted={modelExhausted}
+                      onResend={retryReply}
+                      resending={entities.retryingMessageId === message.id}
+                      sessionId={message.session_id}
+                      signInProvider={signInProvider}
+                    />
                   </>
                 ) : message.role === 'assistant' &&
                   (turnPresentation ||
@@ -487,22 +476,32 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 emptyResponseErrorMessage &&
                 !emptyResponseWasClientCancelled &&
                 !message.blocks.some((block) => block.type === 'error') ? (
-                  <ReplyErrorLine
-                    kind={resumedAndFinished ? 'marker' : 'error'}
-                    reason={resumedAndFinished ? undefined : failureReason}
-                    technical={message.error_info}
-                    onRetry={retryReply}
-                    reportSessionId={resumedAndFinished ? undefined : message.session_id}
-                    action={continuedAt}
-                    retrying={entities.retryingMessageId === message.id}
-                    title={
-                      resumedAndFinished
-                        ? t`The agent service restarted during this reply; it resumed and finished`
-                        : interruptedByService
-                          ? t`This reply was interrupted`
-                          : t`This reply didn’t finish`
-                    }
-                  />
+                  <>
+                    <ReplyErrorLine
+                      kind={resumedAndFinished ? 'marker' : 'error'}
+                      reason={resumedAndFinished ? undefined : failureReason}
+                      technical={message.error_info}
+                      onRetry={retryReply}
+                      reportSessionId={resumedAndFinished ? undefined : message.session_id}
+                      action={continuedAt}
+                      retrying={entities.retryingMessageId === message.id}
+                      title={
+                        resumedAndFinished
+                          ? t`The agent service restarted during this reply; it resumed and finished`
+                          : interruptedByService
+                            ? t`This reply was interrupted`
+                            : t`This reply didn’t finish`
+                      }
+                    />
+                    <TurnFailureRecovery
+                      messageId={message.id}
+                      modelExhausted={modelExhausted}
+                      onResend={retryReply}
+                      resending={entities.retryingMessageId === message.id}
+                      sessionId={message.session_id}
+                      signInProvider={signInProvider}
+                    />
+                  </>
                 ) : null}
               </MessageContent>
               {message.role === 'user' ? (

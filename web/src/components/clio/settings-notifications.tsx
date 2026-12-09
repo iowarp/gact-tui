@@ -230,13 +230,13 @@ export function NotificationSettings() {
         {/* Inline text, so a longer translation wraps with the icon in its sentence. */}
         <span className="min-w-0 text-pretty">
           <Trans>
-            The bell’s
+            The{' '}
             <SettingsIcon
               aria-label={t`Notification settings`}
               role="img"
-              className="mx-1 inline size-[0.8125rem] align-[-0.125rem]"
-            />
-            opens this page.
+              className="mx-0.5 inline size-[0.8125rem] align-[-0.125rem]"
+            />{' '}
+            button in the notifications bell opens this page.
           </Trans>
         </span>
       </p>

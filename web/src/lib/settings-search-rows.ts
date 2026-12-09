@@ -150,7 +150,11 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
     { label: t`Model`, section: 'session-defaults', keywords: 'new session model' },
     { label: t`Agent`, section: 'session-defaults', keywords: 'new session agent' },
     { label: t`Work mode`, section: 'session-defaults', keywords: 'mode plan autopilot' },
-    { label: t`Confirmations`, section: 'session-defaults', keywords: 'approve confirm' },
+    {
+      label: t`Permission policy`,
+      section: 'session-defaults',
+      keywords: 'approve confirm permission policy',
+    },
     { label: t`Configuration file`, section: 'runtime', keywords: 'config file path' },
   ];
 }

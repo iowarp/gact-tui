@@ -5,7 +5,7 @@ import { IconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { useRepository } from '@/hooks/use-repository';
-import { usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
+import { localizedPluginPageTitle, usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
@@ -41,7 +41,7 @@ export function PluginPageRoute() {
   const page = pages.data?.find((entry) => entry.plugin === plugin && entry.page === pageName);
   const workspaceId =
     workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
-  const label = page?.title ?? '';
+  const label = page ? localizedPluginPageTitle(page) : '';
   return (
     <ClioAppShell
       contextBar={

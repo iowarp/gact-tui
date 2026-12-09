@@ -1,6 +1,8 @@
 import type { MessageBehavior, ReasoningEffort, SpotterAvailability } from '@clio/core/v3';
 import type { LucideIcon } from 'lucide-react';
 import { Fragment, useRef, useState, type ReactNode } from 'react';
+import { Link } from 'react-router-dom';
+import { ShieldCheckIcon } from 'lucide-react';
 import { HelpIcon } from '@/lib/icon-vocabulary';
 import { REASONING_EFFORT_LABELS } from '@/lib/reasoning-levels';
 import { useShortcut } from '@/lib/shortcuts/hooks';
@@ -18,6 +20,7 @@ import {
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
@@ -264,7 +267,7 @@ export function ClioComposerBehaviorControls({
             data-tour="confirmation-policy"
             disabled={disabled}
             icon={<ApprovalIcon />}
-            label={t`Confirmation policy: ${approvalLabel}`}
+            label={t`Permission policy: ${approvalLabel}`}
             size="toolbar"
             tooltipSide="top"
             type="button"
@@ -277,7 +280,7 @@ export function ClioComposerBehaviorControls({
           onEscapeKeyDown={chose}
           side="top"
         >
-          <DropdownMenuLabel className={MENU_LABEL}>{t`Confirmation policy`}</DropdownMenuLabel>
+          <DropdownMenuLabel className={MENU_LABEL}>{t`Permission policy`}</DropdownMenuLabel>
           <DropdownMenuRadioGroup
             onValueChange={(value) => {
               const option = approvalOptions.find((candidate) => candidate.value === value);
@@ -316,6 +319,15 @@ export function ClioComposerBehaviorControls({
               );
             })}
           </DropdownMenuRadioGroup>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem asChild className={MENU_ITEM}>
+            <Link to="/settings/permissions">
+              <MenuRow
+                icon={<ShieldCheckIcon aria-hidden="true" />}
+                label={t`Manage access rules…`}
+              />
+            </Link>
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {/* The mode is an icon with the other behavior controls; its name is the tooltip and
