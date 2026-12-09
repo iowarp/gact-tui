@@ -95,6 +95,7 @@ export const structuredErrorSchema = z.object({
   code: z.string().default(''),
   detail: z.string().default(''),
   connection: z.string().default(''),
+  display_name: z.string().default(''),
 });
 export type StructuredError = z.infer<typeof structuredErrorSchema>;
 
