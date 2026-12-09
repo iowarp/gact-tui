@@ -152,7 +152,10 @@ function narrowReading(wholeSeconds: number, limit = Number.POSITIVE_INFINITY): 
   const minutes = Math.floor(wholeSeconds / 60);
   if (minutes < 60) {
     const seconds = wholeSeconds % 60;
-    const reading = seconds ? narrow.minutesSeconds(minutes, seconds) : narrow.minutes(minutes);
+    const reading =
+      seconds || minutes < 10
+        ? narrow.minutesSeconds(minutes, seconds)
+        : narrow.minutes(minutes);
     return reading.length > limit ? narrow.minutes(minutes) : reading;
   }
   const hours = Math.floor(minutes / 60);
