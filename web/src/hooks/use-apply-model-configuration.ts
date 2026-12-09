@@ -3,8 +3,9 @@ import type { ModelSettingsUpdate } from '@/components/clio/settings-models-form
 import { queryKeys } from '@/lib/query-keys';
 import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { useLiveStore } from '@/store/live-store';
-import { readProviderCredential } from '@/tauri/secure-credentials';
 import { useRepository } from './use-repository';
 
 /**
@@ -17,6 +18,8 @@ import { useRepository } from './use-repository';
 export function useApplyModelConfiguration(onApplied?: () => void) {
   const repository = useRepository();
   const queryClient = useQueryClient();
+  const desktopHost = useDesktopHost();
+  const inPractice = usePracticeLayer();
   const clearSessionModelReferences = useLiveStore((state) => state.clearSessionModelReferences);
   const { settings } = useConnectionSettings();
   return useMutation({
@@ -30,7 +33,10 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
       if (requiresKey && !update.api_key) {
         // Answered from the desktop host's per-launch cache after the first read, so
         // repeated applies never re-raise the OS keychain prompt.
-        const stored = await readProviderCredential(update.provider_id, update.api_base);
+        const stored = await desktopHost.readProviderCredential(
+          update.provider_id,
+          update.api_base,
+        );
         if (stored) update.api_key = stored;
       }
       return repository.updateLanguageModelConfiguration(update);
@@ -42,7 +48,7 @@ export function useApplyModelConfiguration(onApplied?: () => void) {
         next,
       );
       clearCachedSessionModelReferences(queryClient, settings.endpoint);
-      clearSessionModelReferences();
+      if (!inPractice) clearSessionModelReferences();
       // Saving ends when the write is acknowledged; dependent views refresh in the background.
       void Promise.allSettled([
         queryClient.invalidateQueries({ queryKey: queryKeys.capabilities(settings.endpoint) }),

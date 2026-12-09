@@ -1,12 +1,13 @@
 import type { SubagentRun } from '@clio/core/v3';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { closeEmbeddedTerminalTab } from '@/tauri/workspace-terminal';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
+import { useDesktopHost } from '@/providers/desktop-host-context';
 import { returnMcpAppToConversation } from './mcp-app-live-set';
 import { releasePluginTab } from '@/lib/a2ui/plugin-tab-store';
 import { forgetRememberedViews, rememberedViewScope } from './remembered-view';
 import { useScienceLogTab } from './science-log-tab-state';
 import { fileName, subagentTab, type WorkbenchTab } from './workbench-shared';
-import { restoredWorkbenchState, saveWorkbenchState } from './workbench-tab-storage';
+import { listTab, restoredWorkbenchState, saveWorkbenchState } from './workbench-tab-storage';
 import { useReleaseClosedTabData } from './workbench-tab-release';
 
 /**
@@ -18,16 +19,25 @@ export function useWorkbenchTabState(
   sessionId: string,
   inStudy: boolean | undefined,
 ) {
+  const inPractice = usePracticeLayer();
+  const desktopHost = useDesktopHost();
   // Lazy useState initializer (not useRef().current, which reads a ref
   // during render) computes the restored state exactly once.
-  const [initialState] = useState(() => restoredWorkbenchState(workspaceId));
+  const [initialState] = useState(() => {
+    if (inPractice) {
+      const first = listTab('files');
+      return { tabs: [first], activeTabId: first.id, pinnedIds: [] as string[] };
+    }
+    return restoredWorkbenchState(workspaceId);
+  });
   const [tabs, setTabs] = useState<WorkbenchTab[]>(initialState.tabs);
   const [activeTabId, setActiveTabId] = useState<string>(initialState.activeTabId);
   const [pinnedIds, setPinnedIds] = useState<string[]>(initialState.pinnedIds);
 
   useEffect(() => {
+    if (inPractice) return;
     saveWorkbenchState(workspaceId, { activeTabId, tabs, pinnedIds });
-  }, [activeTabId, pinnedIds, tabs, workspaceId]);
+  }, [activeTabId, inPractice, pinnedIds, tabs, workspaceId]);
   useReleaseClosedTabData(tabs);
   // A closed tab's viewers open on their first view next time.
   const openIds = useRef<readonly string[]>([]);
@@ -127,7 +137,8 @@ export function useWorkbenchTabState(
       // keyed by tab id — a closed tab is the one place that registry
       // entry is ever explicitly torn down (a mere unmount, e.g. switching
       // tabs, must not kill a running job).
-      if (closing.has(tab.id) && tab.kind === 'terminal') void closeEmbeddedTerminalTab(tab.id);
+      if (closing.has(tab.id) && tab.kind === 'terminal')
+        void desktopHost.closeEmbeddedTerminalTab(tab.id);
       // Closing an App's tab returns the App to its card, or closes it (MA2, MA7).
       if (closing.has(tab.id) && tab.kind === 'mcp-app')
         returnMcpAppToConversation(tab.appInstanceId, { byPerson: true });

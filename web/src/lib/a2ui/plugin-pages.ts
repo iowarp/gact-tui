@@ -6,6 +6,7 @@ import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt
 import { connectionScope } from '@/lib/connection-scope';
 import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { readStoredPluginPages, storePluginPages } from './plugin-page-snapshot';
 
 /** Where a plugin's primary page opens. */
@@ -48,16 +49,20 @@ function rememberContexts(pages: readonly PluginPage[]): readonly PluginPage[] {
 export function usePluginPagesQuery() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const inPractice = usePracticeLayer();
   const scope = connectionScope(settings);
   return useQuery<readonly PluginPage[]>({
     queryKey: ['plugin-pages', scope],
     queryFn: async ({ signal }) => {
-      const pages = rememberContexts(await repository.pluginPages(signal));
+      const raw = await repository.pluginPages(signal);
+      if (inPractice) return raw;
+      const pages = rememberContexts(raw);
       storePluginPages(scope, pages);
       return pages;
     },
     // The last list read, so the left bar and a page route resolve before the service answers.
     placeholderData: () => {
+      if (inPractice) return undefined;
       const stored = readStoredPluginPages(scope);
       return stored ? rememberContexts(stored) : undefined;
     },

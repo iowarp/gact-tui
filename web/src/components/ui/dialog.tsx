@@ -7,10 +7,12 @@ import { DismissToastsOnOpen } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { XIcon } from 'lucide-react';
 import { useModalFocusReturn } from './modal-focus';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { t } from '@lingui/core/macro';
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+function Dialog({ modal, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const inPractice = usePracticeLayer();
+  return <DialogPrimitive.Root data-slot="dialog" modal={modal ?? !inPractice} {...props} />;
 }
 
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -47,10 +49,13 @@ function DialogContent({
   showCloseButton = true,
   ref,
   onCloseAutoFocus,
+  onInteractOutside,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const inPractice = usePracticeLayer();
   const focusReturn = useModalFocusReturn({ ref, onCloseAutoFocus });
   return (
     <DialogPortal container={useOverlayContainer()}>
@@ -63,6 +68,28 @@ function DialogContent({
           showCloseButton && '[&>[data-slot=dialog-header]>[data-slot=dialog-title]]:pr-8',
           className,
         )}
+        onInteractOutside={(event) => {
+          if (
+            inPractice &&
+            event.target instanceof Element &&
+            event.target.closest('[data-tour-card]')
+          ) {
+            event.preventDefault();
+            return;
+          }
+          onInteractOutside?.(event);
+        }}
+        onPointerDownOutside={(event) => {
+          if (
+            inPractice &&
+            event.target instanceof Element &&
+            event.target.closest('[data-tour-card]')
+          ) {
+            event.preventDefault();
+            return;
+          }
+          onPointerDownOutside?.(event);
+        }}
         {...props}
         {...focusReturn}
       >

@@ -44,6 +44,7 @@ import {
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioA2UISurface } from './a2ui-surface';
 import {
   dispatchA2uiVisualRequestFrame,
@@ -150,6 +151,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const inPractice = usePracticeLayer();
   const pageId = page.id;
   const state = usePluginPageState(pageId);
   const reopen = useCallback(() => void openPluginPage(repository, pageId), [repository, pageId]);
@@ -163,16 +165,25 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   // Before the first paint: the last stored view shows while the live read runs.
   useLayoutEffect(() => {
     if (!needsRead) return;
-    const stored = readStoredPluginPage(scope, pageId);
-    if (stored) {
-      seedPluginPage(pageId, stored);
-      seedStoredCatalogs(queryClient, stored);
+    if (!inPractice) {
+      const stored = readStoredPluginPage(scope, pageId);
+      if (stored) {
+        seedPluginPage(pageId, stored);
+        seedStoredCatalogs(queryClient, stored);
+      }
     }
     reopen();
-  }, [needsRead, reopen, scope, pageId, queryClient]);
+  }, [inPractice, needsRead, reopen, scope, pageId, queryClient]);
   // Each live view is kept for the next open.
   useEffect(() => {
-    if (!state || state.stored || state.status !== 'ready' || state.surfaces.length === 0) return;
+    if (
+      inPractice ||
+      !state ||
+      state.stored ||
+      state.status !== 'ready' ||
+      state.surfaces.length === 0
+    )
+      return;
     const timer = window.setTimeout(() => {
       const context = state.contextSessionId;
       storePluginPage(scope, pageId, {
@@ -186,7 +197,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
       });
     }, STORE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [state, scope, pageId, queryClient]);
+  }, [inPractice, state, scope, pageId, queryClient]);
   // The page's surfaces and watch end when it leaves the screen.
   useEffect(() => () => releasePluginPage(pageId), [pageId]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
