@@ -59,11 +59,16 @@ function openPopupBoxes(
   return { boxes, hasModalDialog };
 }
 
-/** The nearest ancestor that scrolls `element`, whose edges clip what of it shows. */
+/** The nearest scrollable ancestor of `element`, whose edges clip what of it shows. */
 function scrollerOf(element: HTMLElement | undefined): HTMLElement | undefined {
   for (let node = element?.parentElement; node; node = node.parentElement) {
     const { overflowY } = getComputedStyle(node);
-    if (overflowY === 'auto' || overflowY === 'scroll') return node;
+    if (
+      (overflowY === 'auto' || overflowY === 'scroll') &&
+      node.scrollHeight > node.clientHeight + 2
+    ) {
+      return node;
+    }
   }
   return undefined;
 }
@@ -109,7 +114,7 @@ function sameBoxList(a: readonly TourBox[] | undefined, b: readonly TourBox[]): 
 const CONTENT_AVOID_ANCHORS = [
   'artifact-card',
   'interactive-surface',
-  'side-panel-list',
+  'side-panel-tabs',
   'provider-cloud',
   'marketplace-row',
   'discover-card',
@@ -123,13 +128,45 @@ const CONTENT_AVOID_SELECTORS = [
   '[data-slot="state-view"]',
   '[data-slot="empty-note"]',
   '[data-slot="dialog-footer"]',
-  '[data-slot="file-text-view"]',
+  '[data-slot="file-text-view"] pre',
   '[data-slot="image-resource-view"]',
   '[data-slot="extension-search"]',
   '[data-slot="extension-registry"]',
   '[data-slot="item-row"]',
+  '[data-slot="list-row"]',
+  '[role="treeitem"]',
+  '[data-slot="workbench-list-header"]',
   '[data-slot="settings-group-label"]',
 ] as const;
+
+/**
+ * For full-height list/tree containers, measure the tight union of their visible
+ * row items instead of framing hundreds of pixels of empty scroll space below.
+ */
+function tightTargetRect(element: HTMLElement): DOMRect {
+  const role = element.getAttribute('role');
+  if (role === 'tree' || role === 'list') {
+    const items = element.querySelectorAll<HTMLElement>(
+      '[role="treeitem"], [role="listitem"], [data-slot="list-row"]',
+    );
+    let left = Infinity;
+    let top = Infinity;
+    let right = -Infinity;
+    let bottom = -Infinity;
+    for (const item of items) {
+      const r = item.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      if (r.left < left) left = r.left;
+      if (r.top < top) top = r.top;
+      if (r.right > right) right = r.right;
+      if (r.bottom > bottom) bottom = r.bottom;
+    }
+    if (right > left && bottom > top) {
+      return new DOMRect(left, top, right - left, bottom - top);
+    }
+  }
+  return element.getBoundingClientRect();
+}
 
 function collectAvoidBoxes(
   step: Step,
@@ -141,9 +178,21 @@ function collectAvoidBoxes(
 ): TourBox[] {
   const avoid: TourBox[] = [];
   if (!inStage || !stageEl) return avoid;
+  const anchorRect = anchorEl?.getBoundingClientRect();
+  // When the anchor itself fills most of the viewport (e.g. side-panel on narrow
+  // screens), the card must sit over part of it — collect its inner content boxes
+  // so the card settles in empty space rather than over tabs, headers, or rows.
+  const fullViewportAnchor = Boolean(
+    anchorRect && anchorRect.height > vh * 0.65 && anchorRect.width > vw * 0.55,
+  );
   const pushNode = (node: Element | null | undefined) => {
     if (!(node instanceof HTMLElement)) return;
-    if (anchorEl && (node === anchorEl || node.contains(anchorEl) || anchorEl.contains(node))) {
+    if (
+      anchorEl &&
+      (node === anchorEl ||
+        node.contains(anchorEl) ||
+        (!fullViewportAnchor && anchorEl.contains(node)))
+    ) {
       return;
     }
     const b = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
@@ -193,7 +242,7 @@ function useAnchorMeasurement(
     let currentVw = 0;
     let currentVh = 0;
     let scrolledHeight: number | undefined;
-    let focusScrolled = false;
+    let focusScrollAttempts = 0;
     let lastScrollTarget: HTMLElement | undefined;
     let stillFrames = 0;
     let lastScrollTop: number | undefined;
@@ -216,10 +265,19 @@ function useAnchorMeasurement(
           }
         }
       }
+      // Fall back to the real app chrome when a stage-hosted tutorial points at
+      // a shell control outside the practice stage (e.g. `side-panel-toggle`).
+      if (!element && step.anchor && inStage) {
+        element = findTourAnchor(step.anchor, document);
+      }
       const height = element?.offsetHeight ?? 0;
-      if (element && (scrolledHeight === undefined || height > scrolledHeight + 24)) {
+      if (
+        element &&
+        !step.focus &&
+        (scrolledHeight === undefined || height > scrolledHeight + 24)
+      ) {
         scrolledHeight = height;
-        focusScrolled = false;
+        focusScrollAttempts = 0;
         stillFrames = 0;
         element.scrollIntoView({ block: 'nearest', behavior: reduceMotion ? 'auto' : 'smooth' });
       }
@@ -245,10 +303,30 @@ function useAnchorMeasurement(
         composerElement && element && !composerElement.contains(element)
           ? composerElement.getBoundingClientRect()
           : undefined;
-      const shown = intersect(
-        inRoot && root instanceof HTMLElement ? root.getBoundingClientRect() : undefined,
-        scroller?.getBoundingClientRect(),
-      );
+      const rootRect =
+        inRoot && root instanceof HTMLElement ? root.getBoundingClientRect() : undefined;
+      // Keep stage rings strictly below the stage's own top header bar (e.g. "Practice conversation").
+      const stageHeader =
+        inRoot && root instanceof HTMLElement
+          ? root.querySelector<HTMLElement>(':scope > header')
+          : null;
+      const stageHeaderBottom = stageHeader?.getBoundingClientRect().bottom;
+      const contentRect =
+        rootRect &&
+        stageHeaderBottom !== undefined &&
+        stageHeaderBottom > rootRect.top &&
+        stageHeaderBottom < rootRect.bottom &&
+        element &&
+        element !== root &&
+        !stageHeader?.contains(element)
+          ? new DOMRect(
+              rootRect.left,
+              stageHeaderBottom,
+              rootRect.width,
+              rootRect.bottom - stageHeaderBottom,
+            )
+          : rootRect;
+      const shown = intersect(contentRect, scroller?.getBoundingClientRect());
       const bounds =
         shown &&
         composer &&
@@ -300,34 +378,65 @@ function useAnchorMeasurement(
       const scrollTarget = focusElement ?? pressElement;
       if (scrollTarget !== lastScrollTarget) {
         lastScrollTarget = scrollTarget;
-        focusScrolled = false;
+        focusScrollAttempts = 0;
         stillFrames = 0;
       }
 
-      const lane = scroller?.querySelector('[data-slot="transcript-control-lane"]');
+      const targetScroller = (scrollTarget ? scrollerOf(scrollTarget) : undefined) ?? scroller;
+      const targetShown = intersect(contentRect, targetScroller?.getBoundingClientRect());
+      const targetBounds =
+        targetShown &&
+        composer &&
+        composer.top > targetShown.top &&
+        composer.top < targetShown.bottom &&
+        composer.left < targetShown.right &&
+        composer.right > targetShown.left
+          ? new DOMRect(
+              targetShown.left,
+              targetShown.top,
+              targetShown.width,
+              composer.top - targetShown.top,
+            )
+          : targetShown;
+      const lane = targetScroller?.querySelector('[data-slot="transcript-control-lane"]');
       const laneTop = lane?.getBoundingClientRect().top;
       const focusBounds =
-        bounds && laneTop !== undefined && laneTop > bounds.top && laneTop < bounds.bottom
-          ? new DOMRect(bounds.left, bounds.top, bounds.width, laneTop - bounds.top)
-          : bounds;
+        targetBounds && laneTop !== undefined && laneTop > targetBounds.top && laneTop < targetBounds.bottom
+          ? new DOMRect(
+              targetBounds.left,
+              targetBounds.top,
+              targetBounds.width,
+              laneTop - targetBounds.top,
+            )
+          : targetBounds;
 
-      if (scrollTarget && focusBounds && scroller && !focusScrolled) {
-        stillFrames = scroller.scrollTop === lastScrollTop ? stillFrames + 1 : 0;
-        lastScrollTop = scroller.scrollTop;
+      if (scrollTarget && focusBounds && targetScroller && focusScrollAttempts < 5) {
+        stillFrames = targetScroller.scrollTop === lastScrollTop ? stillFrames + 1 : 0;
+        lastScrollTop = targetScroller.scrollTop;
         if (stillFrames >= SETTLED_FRAMES) {
-          focusScrolled = true;
-          const rect = scrollTarget.getBoundingClientRect();
+          const rect = tightTargetRect(scrollTarget);
           const above = rect.top - focusBounds.top;
           const below = rect.bottom - focusBounds.bottom;
-          const delta = below > 0 ? Math.min(below, above) : Math.min(above, 0);
+          const delta =
+            above < 0 ? above - 8 : below > 0 ? Math.min(below + 8, above) : 0;
           if (Math.abs(delta) > 1) {
-            scroller.scrollBy({ top: delta, behavior: reduceMotion ? 'auto' : 'smooth' });
+            focusScrollAttempts += 1;
+            stillFrames = 0;
+            if (delta < 0) {
+              // Yield transcript autoscroll so layout-follow does not snap back to bottom.
+              targetScroller.dispatchEvent(
+                new WheelEvent('wheel', { deltaY: -1, bubbles: true, cancelable: true }),
+              );
+            }
+            targetScroller.scrollBy({ top: delta, behavior: 'auto' });
+          } else {
+            focusScrollAttempts = 5;
           }
         }
       }
 
       const explicitFocus = scrollTarget
-        ? visibleBox(scrollTarget.getBoundingClientRect(), focusBounds, vw, vh)
+        ? visibleBox(tightTargetRect(scrollTarget), focusBounds, vw, vh)
         : undefined;
       // When spotlightFocus is set, only union popups that sit *above* the focus
       // target (e.g. a dropdown it opened), never a dialog that contains it.

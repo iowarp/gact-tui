@@ -61,16 +61,17 @@ import { t } from '@lingui/core/macro';
 
 /** The left bar carries its hide control while open; collapsed, or as a phone sheet, the top bar shows it. */
 function TopBarSidebarTrigger() {
-  const { isMobile, state } = useSidebar();
+  const { isMobile, openMobile, state } = useSidebar();
   const leftPocketKey = useShortcutPresentation('left-pocket');
   if (!isMobile && state === 'expanded') return null;
+  const hiddenByOpenSheet = isMobile && openMobile;
   return (
     <span className="inline-flex">
       <NamedTooltip label={t`Show the left bar`} shortcut="left-pocket">
         {/* Closed or a phone sheet, the left bar is this toggle: the tour points here instead. */}
         <SidebarTrigger
           aria-keyshortcuts={leftPocketKey?.aria}
-          data-tour="workspace-navigation settings"
+          data-tour={hiddenByOpenSheet ? undefined : 'workspace-navigation settings'}
           className="size-7 text-muted-foreground hover:bg-hover hover:text-foreground"
         />
       </NamedTooltip>
@@ -246,10 +247,11 @@ export function ClioAppShell({
   const school = useSchool();
   const inPractice = usePracticeLayer();
   const toggleWorkbench = useCallback(() => {
-    if (!workbenchOpen && !inPractice && school.intercept('side-panel', () => setWorkbenchOpen(true))) {
-      return;
+    const nextOpen = !workbenchOpen;
+    setWorkbenchOpen(nextOpen);
+    if (nextOpen && !inPractice) {
+      school.offer('side-panel');
     }
-    setWorkbenchOpen(!workbenchOpen);
   }, [inPractice, school, setWorkbenchOpen, workbenchOpen]);
   // A drag on the separator ends here: remember the new width as a share of the
   // window, or follow a drag that collapsed the panel. The size is read two
@@ -446,7 +448,7 @@ export function ClioAppShell({
               onClick={toggleWorkbench}
               shortcut="right-pocket"
               aria-pressed={workbenchOpen}
-              {...tourAnchor('workbench-lists')}
+              data-tour="workbench-lists side-panel-toggle"
             >
               <PanelRightIcon aria-hidden="true" />
             </ToolbarAction>

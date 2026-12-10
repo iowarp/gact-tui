@@ -54,6 +54,7 @@ export interface ConversationScene {
   draft?: string;
   viewer?: boolean;
   offer?: boolean;
+  referenced?: boolean;
 }
 
 function TracksMapWarmup() {
@@ -238,7 +239,23 @@ export function ConversationStage({ step, stageRef, onEvent }: StageProps) {
       setDraft(scene.draft ?? '');
       setViewer(Boolean(scene.viewer));
       setOffer(Boolean(scene.offer));
-      if (scene.turns < 2) setAnnotations([]);
+      if (scene.turns < 2) {
+        setAnnotations([]);
+      } else if (scene.referenced && annotations.length === 0) {
+        const selectionSummary = t`2 selected rows (Harvey)`;
+        setAnnotations(
+          withMark([], 'a2ui-surface', PRACTICE_TRACKS_MAP.title, {
+            profile: 'dom',
+            tag: 'zone',
+            text_excerpt: selectionSummary,
+            source: {
+              zone: selectionSummary,
+              // i18n-ignore: sample dataset row for practice reference
+              under: ['Harvey — 2017-08-25 18:00 — 115 kt'],
+            },
+          }),
+        );
+      }
     }
   }
   const conversation = useMemo(() => practiceConversation(progress, light), [progress, light]);
@@ -367,7 +384,7 @@ export function ConversationStage({ step, stageRef, onEvent }: StageProps) {
                     className="flex min-h-0 flex-1 items-center justify-center px-6 text-center text-sm text-muted-foreground"
                     style={{ paddingBottom: composerHeight }}
                   >
-                    {t`Your conversation with ${agent} appears here.`}
+                    <p data-slot="empty-note">{t`Your conversation with ${agent} appears here.`}</p>
                   </div>
                 ) : (
                   <ActivityRunsFold.Provider value={false}>

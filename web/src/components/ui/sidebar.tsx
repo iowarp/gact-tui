@@ -142,6 +142,17 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? 'expanded' : 'collapsed';
 
+  React.useEffect(() => {
+    const onSchoolSidebar = (event: Event) => {
+      const want = (event as CustomEvent<{ open: boolean }>).detail?.open;
+      if (typeof want !== 'boolean') return;
+      if (isMobile) setOpenMobile(want);
+      else setOpen(want, { remember: false });
+    };
+    window.addEventListener('clio:school-sidebar', onSchoolSidebar);
+    return () => window.removeEventListener('clio:school-sidebar', onSchoolSidebar);
+  }, [isMobile, setOpen]);
+
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
@@ -296,8 +307,10 @@ function Sidebar({
   }
 
   if (isMobile) {
+    const inSchoolTour =
+      typeof document !== 'undefined' && document.documentElement.hasAttribute('data-clio-tour');
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet modal={!inSchoolTour} open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
           dir={dir}
           data-sidebar="sidebar"
@@ -310,6 +323,16 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onInteractOutside={(event) => {
+            if (document.documentElement.hasAttribute('data-clio-tour')) {
+              event.preventDefault();
+            }
+          }}
+          onFocusOutside={(event) => {
+            if (document.documentElement.hasAttribute('data-clio-tour')) {
+              event.preventDefault();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             // A dialog opened from the sheet closes it first; keep that dialog's focus.
             const active = document.activeElement;

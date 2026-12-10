@@ -23,10 +23,11 @@ export const TOUR_ANCHORS = [
   'add-context',
   'practice-artifact-viewer',
   'connector-offer',
-  // Side panel (3)
+  // Side panel (4)
   'side-panel-area',
   'side-panel-list',
   'side-panel-tabs',
+  'side-panel-toggle',
   // Providers (3)
   'provider-servers',
   'provider-cloud',

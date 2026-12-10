@@ -13,7 +13,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'intro',
     anchor: 'side-panel-area',
     title: t`Side panel`,
-    body: t`Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data.`,
+    body: t`Files, artifacts, runs and activity open in this panel so you can inspect work without losing your place. This panel uses sample data.`,
   },
   {
     id: 'open-files',
@@ -27,6 +27,8 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'open-script',
     anchor: 'side-panel-list',
+    focus: '[role="tree"]',
+    spotlightFocus: true,
     waitFor: 'file-opened',
     title: t`Open a workspace file`,
     body: t`Clicking a file opens it right in the panel. Shift+click opens it in a separate tab.`,
@@ -42,7 +44,9 @@ const getSteps = localizedSteps<Step>(() => [
   },
   {
     id: 'artifacts',
-    anchor: 'side-panel-area',
+    anchor: 'side-panel-list',
+    focus: '[role="list"]',
+    spotlightFocus: true,
     waitFor: 'artifact-opened',
     title: t`Inspect artifacts`,
     body: t`Plots, tables and reports created during a conversation are grouped under Artifacts.`,
@@ -50,7 +54,7 @@ const getSteps = localizedSteps<Step>(() => [
   },
   {
     id: 'toggle-shortcut',
-    anchor: 'workbench-lists',
+    anchor: 'side-panel-toggle',
     title: t`Show or hide anytime`,
     body: t`Use the side panel button in the top-right corner or press ${ph({ shortcut: rightPocketShortcut() })} to fold the panel away when you want more room for the conversation.`,
   },

@@ -5026,6 +5026,10 @@ msgstr "150 kt ανατολικά του Πουέρτο Ρίκο"
 msgid "160 kt near the Bahamas"
 msgstr "160 kt κοντά στις Μπαχάμες"
 
+#: src/components/clio/school/stages/conversation-stage.tsx
+msgid "2 selected rows (Harvey)"
+msgstr "2 επιλεγμένες γραμμές (Harvey)"
+
 #: src/lib/model-range-scales.ts
 msgid "2 years"
 msgstr "2 έτη"
@@ -9052,6 +9056,10 @@ msgstr "Περιήγηση επεκτάσεων"
 msgid "Browse for a folder"
 msgstr "Αναζήτηση φακέλου"
 
+#: src/lib/school/tutorials/basics.ts
+msgid "Browse models grouped by provider, or type to search all of them."
+msgstr "Περιηγηθείτε στα μοντέλα ομαδοποιημένα ανά πάροχο ή πληκτρολογήστε για να τα αναζητήσετε όλα."
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Browse parsed sections and tables"
 msgstr "Περιήγηση σε αναλυμένες ενότητες και πίνακες"
@@ -12022,7 +12030,6 @@ msgid "Confirm this code on NDP:"
 msgstr "Επιβεβαιώστε αυτόν τον κωδικό στο NDP:"
 
 #: src/components/clio/plan-decision-controls.tsx
-#: src/lib/school/tutorials/basics.ts
 msgid "Confirmation policy"
 msgstr "Πολιτική επιβεβαίωσης"
 
@@ -17607,10 +17614,6 @@ msgstr "Τα Αρχεία δεν είναι ανοιχτά εδώ"
 msgid "Files it creates"
 msgstr "Αρχεία που δημιουργεί"
 
-#: src/lib/school/tutorials/basics.ts
-msgid "Files open beside the conversation"
-msgstr "Τα αρχεία ανοίγουν δίπλα στη συνομιλία"
-
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "Files remain shared."
 msgstr "Τα αρχεία παραμένουν κοινόχρηστα."
@@ -17632,8 +17635,8 @@ msgid "Files, artifacts and activity open as tabs in a panel on the right. The b
 msgstr "Τα αρχεία, τα τεχνουργήματα και η δραστηριότητα ανοίγουν ως καρτέλες σε έναν πίνακα στα δεξιά. Το κουμπί πάνω δεξιά τον εμφανίζει ή τον αποκρύπτει."
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
-msgstr "Αρχεία, τεχνουργήματα, εκτελέσεις και δραστηριότητα ανοίγουν δίπλα στη συνομιλία για να ελέγχετε τη δουλειά χωρίς να χάνετε το σημείο σας. Το πλαίσιο χρησιμοποιεί δείγματα δεδομένων."
+msgid "Files, artifacts, runs and activity open in this panel so you can inspect work without losing your place. This panel uses sample data."
+msgstr "Αρχεία, τεχνουργήματα, εκτελέσεις και δραστηριότητα ανοίγουν σε αυτόν τον πίνακα ώστε να επιθεωρείτε την εργασία χωρίς να χάνετε τη θέση σας. Αυτός ο πίνακας χρησιμοποιεί δείγματα δεδομένων."
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "Fill"
@@ -20391,6 +20394,10 @@ msgstr "Έλεγχος μετατραπεισών αναπαραστάσεων"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Inspect execution environment"
 msgstr "Εξέταση περιβάλλοντος εκτέλεσης"
+
+#: src/lib/school/tutorials/basics.ts
+msgid "Inspect files in place"
+msgstr "Επιθεώρηση αρχείων επί τόπου"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect more model calls"
@@ -29132,6 +29139,7 @@ msgstr "Απαιτείται άδεια"
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/settings-session-defaults.tsx
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/settings-search-rows.ts
 msgid "Permission policy"
 msgstr "Πολιτική αδειών"
@@ -30510,10 +30518,6 @@ msgstr "Πάροχοι και μοντέλα"
 #: src/lib/shortcuts/catalog.ts
 msgid "Providers and models column"
 msgstr "Στήλη παρόχων και μοντέλων"
-
-#: src/lib/school/tutorials/basics.ts
-msgid "Providers are on the left and their models on the right. Type to search all of them."
-msgstr "Οι πάροχοι βρίσκονται στα αριστερά και τα μοντέλα τους στα δεξιά. Πληκτρολογήστε για αναζήτηση σε όλα."
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
@@ -38205,6 +38209,7 @@ msgstr "Τυπικές προβολές"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
 msgid "Start"
 msgstr "Έναρξη"
@@ -39569,6 +39574,10 @@ msgstr "Ετικέτα"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Οι ετικέτες και τα commit καθηλώνουν μια έκδοση. Επιλέξτε κλάδο για να δημοσιεύσετε αλλαγές."
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick practice walkthrough?"
+msgstr "Θέλετε μια σύντομη πρακτική ξενάγηση;"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
