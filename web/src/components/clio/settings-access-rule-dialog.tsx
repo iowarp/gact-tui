@@ -368,7 +368,7 @@ export function AccessRuleDialog({
                 onValueChange={(value) => set({ scope: value, scopeId: '' })}
                 options={[
                   { value: 'workspace', label: capitalize(vocab.workspace) },
-                  { value: 'session', label: t`Session`, disabled: domain },
+                  { value: 'session', label: t`Conversation`, disabled: domain },
                 ]}
                 value={scope}
               />
@@ -392,12 +392,12 @@ export function AccessRuleDialog({
                 />
               </SettingsRow>
             ) : (
-              <SettingsRow htmlFor="access-rule-session" title={t`Session ID`}>
+              <SettingsRow htmlFor="access-rule-session" title={t`Conversation ID`}>
                 <Input
                   className={cn(fieldClass, 'font-mono')}
                   id="access-rule-session"
                   onChange={(event) => set({ scopeId: event.target.value })}
-                  placeholder={t`Any session`}
+                  placeholder={t`Any conversation`}
                   value={draft.scopeId}
                 />
               </SettingsRow>

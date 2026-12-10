@@ -142,7 +142,7 @@ export function ScheduleDialog({
     >
       <div className="@container grid min-w-0" data-slot="schedule-form">
         <SettingsRow
-          info={t`What the session is asked to do when the time comes.`}
+          info={t`What the conversation is asked to do when the time comes.`}
           htmlFor="schedule-instruction"
           title={t`Instruction`}
         >

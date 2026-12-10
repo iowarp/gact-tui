@@ -23,6 +23,21 @@ function record(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+/** Extract the human instruction from a recorded `[CLIO; schedule; ...]` injection. */
+export function scheduleInjectionInstruction(text: string): string | undefined {
+  const header = /^\[CLIO; schedule; /u.exec(text);
+  if (!header) return undefined;
+  const boundary = text.indexOf('\n');
+  if (boundary < 0) return undefined;
+  try {
+    const body = record(JSON.parse(text.slice(boundary + 1)));
+    if (typeof body?.text === 'string' && body.text.trim()) return body.text.trim();
+  } catch {
+    return undefined;
+  }
+  return undefined;
+}
+
 /** Project a recorded mailbox envelope for readers without changing its evidence. */
 export function injectionPresentation(
   source: string,
@@ -42,6 +57,18 @@ export function injectionPresentation(
     return null;
   }
   const body = record(payload);
+  if (source === 'schedule' && typeof body?.text === 'string') {
+    const instruction = body.text.trim();
+    const firstLine = instruction.split(/\r?\n/u)[0]?.trim() ?? '';
+    const summary = firstLine.length > 96 ? `${firstLine.slice(0, 95)}…` : firstLine;
+    return {
+      label: summary
+        ? t`Scheduled work ran: ${ph({ instruction: summary })}`
+        : t`Scheduled work ran`,
+      text: instruction || t`No instruction was recorded.`,
+      format: 'text',
+    };
+  }
   if (source === 'peer' && typeof body?.text === 'string')
     return {
       label: t`Received message from an agent`,

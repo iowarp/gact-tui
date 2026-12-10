@@ -63,18 +63,34 @@ export function formatClockTime(value: string | number | Date): string {
   return dateFormat('clock', { hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
-/** Same as `new Date(value).toLocaleString()`. */
-export function formatDateTime(value: string | number | Date): string {
+/**
+ * One locale-aware date and time formatter shared across schedules, dialogs,
+ * and run details so dates and clocks stay consistent in the active language.
+ */
+export function formatDateTime(
+  value: string | number | Date,
+  options?: { timezone?: string; short?: boolean },
+): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t`Invalid Date`;
-  return dateFormat('date-time', {
-    year: 'numeric',
-    month: 'numeric',
+  const short = Boolean(options?.short);
+  const timezone = options?.timezone?.trim() || undefined;
+  const baseOptions: Intl.DateTimeFormatOptions = {
+    month: 'short',
     day: 'numeric',
+    ...(short ? {} : { year: 'numeric' as const }),
     hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).format(date);
+    minute: '2-digit',
+  };
+  const key = `date-time:${short ? 'short' : 'full'}:${timezone ?? 'local'}`;
+  try {
+    return dateFormat(
+      key,
+      timezone ? { ...baseOptions, timeZone: timezone } : baseOptions,
+    ).format(date);
+  } catch {
+    return dateFormat(`date-time:${short ? 'short' : 'full'}:local`, baseOptions).format(date);
+  }
 }
 
 /** Same as `value.toLocaleString(undefined, { maximumFractionDigits })`. */

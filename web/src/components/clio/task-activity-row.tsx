@@ -30,7 +30,7 @@ function kindLabel(kind: string, active: boolean): string {
 const KIND_NAMES: Record<string, string> = {
   Flow: t`Flow`,
   Subagent: t`Subagent`,
-  Session: t`Session`,
+  Session: t`Conversation`,
   Question: t`Question`,
 };
 

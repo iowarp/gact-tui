@@ -1,7 +1,7 @@
 import type { RunState } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
-import type { RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@/lib/format';
 import { formatLocale } from '@/lib/locale-format';
 import { t } from '@lingui/core/macro';
@@ -16,14 +16,17 @@ export function runConversationHref(row: RunRow, withFlow = true): string | unde
 }
 
 /** The backend's task kind as a reader names it; a kind added later reads as reported. */
-export function runKindName(kind: string): string {
+export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
+  if (isScheduledTask(row?.task)) return t`Scheduled work`;
   switch (kind) {
     case 'Subagent':
       return t`Subagent`;
     case 'Shell':
       return t`Shell`;
     case 'Session':
-      return t`Session`;
+      return t`Conversation`;
+    case 'Schedule':
+      return t`Scheduled work`;
     case 'Flow':
       return t`Flow`;
     case 'Question':
