@@ -16,6 +16,7 @@ import { ClioActivityTimelineList } from './activity-timeline-list';
 import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-provenance';
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ClioStatus } from './status';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { getToolStatus, getToolSummary } from './tool-presentation';
 import { compactDuration, toolActivityName, toolTimingFact } from './workbench-activity-model';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -149,6 +150,9 @@ export function ClioObservabilityView({
         }),
       ),
       ...tools.flatMap((tool): ObservabilityActivityItem[] => {
+        if (isQuestionWaitTool(tool, tools, interactions)) {
+          return [];
+        }
         const eventAt = tool.completed_at ?? tool.started_at;
         const turnContext = toolTurnContext.get(tool.id);
         const process = processByOwner.get(tool.session_id);
@@ -225,7 +229,19 @@ export function ClioObservabilityView({
             }),
           )),
       ...agentInteractionActivityItems(
-        interactions,
+        interactions.filter((interaction) => {
+          // A native ask_user question already has its own Ask row in `tools`.
+          if (
+            interaction.source.protocol === 'native' &&
+            interaction.source.tool_name === 'ask_user' &&
+            ((interaction.source.invocation_id &&
+              knownToolIds.has(interaction.source.invocation_id)) ||
+              tools.some((tool) => tool.name === 'ask_user' || tool.name === 'ask_question'))
+          ) {
+            return false;
+          }
+          return true;
+        }),
         processes,
         executionProvenance?.root_session_id ?? executionProvenance?.session_id,
       ),
@@ -279,15 +295,23 @@ export function ClioObservabilityView({
     waitTurnContext,
   ]);
 
-  const turnStartedAt = useMemo(
-    () =>
-      runs.reduce<string | undefined>(
-        (latest, run) =>
-          run.started_at && (!latest || run.started_at > latest) ? run.started_at : latest,
-        undefined,
-      ),
-    [runs],
-  );
+  const turnStartedAt = useMemo(() => {
+    const latestRun = runs.reduce<string | undefined>(
+      (latest, run) =>
+        run.started_at && (!latest || run.started_at > latest) ? run.started_at : latest,
+      undefined,
+    );
+    const latestUserMessage = messages.reduce<string | undefined>(
+      (latest, message) =>
+        message.role === 'user' && message.created_at && (!latest || message.created_at > latest)
+          ? message.created_at
+          : latest,
+      undefined,
+    );
+    if (!latestRun) return latestUserMessage;
+    if (!latestUserMessage) return latestRun;
+    return latestUserMessage > latestRun ? latestUserMessage : latestRun;
+  }, [messages, runs]);
   const selectView = (value: string) => {
     if (!OBSERVABILITY_VIEWS.has(value as ObservabilityView)) return;
     const next = value as ObservabilityView;

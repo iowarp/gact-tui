@@ -111,7 +111,7 @@ function desktopAgentEndpoint(): string | undefined {
 /**
  * The address a dev server was explicitly pointed at via `VITE_CLIO_API_URL`, when set.
  */
-function configuredDevEndpoint(): string | undefined {
+export function configuredDevEndpoint(): string | undefined {
   const configured = (import.meta.env as { VITE_CLIO_API_URL?: unknown }).VITE_CLIO_API_URL;
   return typeof configured === 'string' && configured.trim() ? configured.trim() : undefined;
 }

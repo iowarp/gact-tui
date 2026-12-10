@@ -38,6 +38,7 @@ import {
 } from 'react';
 import { Button } from '@/components/ui/button';
 import { truncate } from '@/lib/format';
+import { questionTaskHandles, waitedTaskHandles } from './question-tool-presentation';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { flowRunTitle } from './flow-tool-presentation';
@@ -238,6 +239,10 @@ export function childProjectionActivityItems(
   const lineageBySession = new Map(lineage.map((row) => [row.session_id, row]));
   const processByTask = new Map(processes.map((process) => [process.id, process]));
   const matchTool = spanToolMatcher(knownTools);
+  const questionHandles = questionTaskHandles(knownTools);
+  const hasAskTool = knownTools.some(
+    (tool) => tool.name === 'ask_user' || tool.name === 'ask_question',
+  );
   const items: ObservabilityActivityItem[] = [];
 
   for (const owner of lineage) {
@@ -326,6 +331,15 @@ export function childProjectionActivityItems(
     // timed tool call.
     if (span.event_type === 'artifact.transform.recorded') continue;
     if (span.event_type === 'artifact.proposed') continue;
+    // Updating the 'latest' alias is an internal pointer move for a newly added
+    // artifact version; fold it into the version creation row instead of showing jargon.
+    if (
+      span.event_type === 'artifact.alias.updated' ||
+      span.event_type === 'artifact.alias.set' ||
+      (span.kind === 'artifact' && /\balias\s+['"]latest['"]/iu.test(span.label))
+    ) {
+      continue;
+    }
     if (
       span.event_type === 'artifact.created' &&
       Boolean(matchTool(ownerSessionId, 'create_artifact', span.start_time, false))
@@ -337,6 +351,17 @@ export function childProjectionActivityItems(
     // Submission is the child's answer boundary, not a user-visible tool event.
     // Showing both the submit call and the branch join repeats the same return.
     if (span.kind === 'tool' && toolName === 'submit') continue;
+    // Waiting on CLIO's own question task is not a separate step for the person.
+    if (span.kind === 'tool' && toolName === 'wait_tasks' && span.status !== 'failed') {
+      const spanHandles = waitedTaskHandles(span.attributes.tool_input ?? span.attributes);
+      const waitsOnlyOnQuestion =
+        spanHandles.length > 0 &&
+        questionHandles.size > 0 &&
+        spanHandles.every((handle) => questionHandles.has(handle));
+      if (waitsOnlyOnQuestion || (spanHandles.length === 0 && hasAskTool)) {
+        continue;
+      }
+    }
     // Child coordination already has explicit branch and join nodes. Rendering
     // its transport calls as tools repeats those same causal edges.
     if (span.kind === 'tool' && toolName && PROJECTED_COORDINATION_TOOLS.has(toolName)) continue;

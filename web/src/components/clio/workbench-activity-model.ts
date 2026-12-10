@@ -164,18 +164,18 @@ export function stateWord(state: string): string {
     case 'streaming':
       return t`running`;
     case 'recovering':
-      return t({ message: 'recovering', context: 'run state' });
+      return t({ message: 'Recovering', context: 'run state' });
     case 'stopping':
     case 'cancellation_requested':
-      return t({ message: 'stopping', context: 'run state' });
+      return t({ message: 'Stopping', context: 'run state' });
     case 'stopped':
-      return t({ message: 'stopped', context: 'run state' });
+      return t({ message: 'Stopped', context: 'run state' });
     case 'pause_requested':
-      return t({ message: 'pausing', context: 'run state' });
+      return t({ message: 'Pausing', context: 'run state' });
     case 'paused':
       return t`paused`;
     case 'yielded':
-      return t({ message: 'idle', context: 'run state' });
+      return t({ message: 'Idle', context: 'run state' });
     case 'queued':
       return t`queued`;
     case 'waiting':

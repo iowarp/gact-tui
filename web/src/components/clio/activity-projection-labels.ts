@@ -153,6 +153,12 @@ export function projectedActivityLabel(
   if (kind !== 'tool' || !toolName) {
     const trimmed = fallback.trim();
     // Recorder sentences ("Artifact regrid.py v1 created.") read as localized actions.
+    const aliasMoved = /^Artifact (.+?) alias ['"](.+?)['"]\s*(?:→|->)\s*(.+?)\.?$/iu.exec(trimmed);
+    if (aliasMoved) {
+      const name = aliasMoved[1]!.replace(/^['"]|['"]$/gu, '');
+      const version = aliasMoved[3]!.trim();
+      return t`Updated ${name} to ${version}`;
+    }
     const recorded = /^Artifact (.+?) (created|updated|deleted)\.?$/iu.exec(trimmed);
     if (recorded) {
       const name = recorded[1]!.replace(/^['"]|['"]$/gu, '');

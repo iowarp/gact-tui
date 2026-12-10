@@ -16,6 +16,7 @@ import {
   questionInteractionsForTool,
   splitWaitingQuestion,
 } from './agent-answer-domain';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { ConversationInteractionActivity } from './conversation-interaction-activity';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { bucketIntensity } from '@/lib/attention-text';
@@ -81,47 +82,6 @@ export function ConversationProcessSequence({
   });
 }
 
-function waitedTaskHandles(tool: ToolInvocation): string[] {
-  const input =
-    tool.input && typeof tool.input === 'object' && !Array.isArray(tool.input)
-      ? (tool.input as Record<string, unknown>)
-      : undefined;
-  const raw = input?.tasks ?? input?.handles ?? input?.handle;
-  if (typeof raw === 'string' && raw.trim()) return [raw.trim()];
-  if (Array.isArray(raw)) {
-    return raw.filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
-  }
-  return [];
-}
-
-function isRedundantQuestionWait(
-  tool: ToolInvocation,
-  tools: Record<string, ToolInvocation>,
-  interactions?: readonly PendingInteraction[],
-): boolean {
-  if (tool.name !== 'wait_tasks') return false;
-  if (tool.state === 'failed' || tool.state === 'denied') return false;
-  const handles = waitedTaskHandles(tool);
-  const summaryIsQuestionWait =
-    tool.presentation?.summary === 'Waiting for your answer' ||
-    tool.presentation?.summary === 'Answer received';
-  const hasAskTool = Object.values(tools).some(
-    (other) => other.name === 'ask_user' || other.name === 'ask_question',
-  );
-  if (summaryIsQuestionWait && hasAskTool) return true;
-  if (!handles.length || !interactions?.length) return false;
-  const questionHandles = new Set(
-    interactions
-      .filter((item) => item.kind === 'question')
-      .flatMap((item) =>
-        [item.id, item.task_id].filter(
-          (value): value is string => typeof value === 'string' && value.length > 0,
-        ),
-      ),
-  );
-  return questionHandles.size > 0 && handles.every((handle) => questionHandles.has(handle));
-}
-
 function renderSingleProcessBlock(block: ProcessBlock, entities: ProcessEntities) {
   if (block.type === 'text') {
     return block.streaming ? (
@@ -152,11 +112,9 @@ function renderSingleProcessBlock(block: ProcessBlock, entities: ProcessEntities
   }
   if (block.type === 'tool') {
     const tool = entities.tools[block.tool_id];
-    if (
-      tool &&
-      !block.thought &&
-      isRedundantQuestionWait(tool, entities.tools, entities.interactions)
-    ) {
+    const suppressWait =
+      Boolean(tool) && isQuestionWaitTool(tool!, Object.values(entities.tools), entities.interactions);
+    if (suppressWait && !block.thought) {
       return null;
     }
     const { waiting: question, rest: questions } = splitWaitingQuestion(
@@ -192,13 +150,15 @@ function renderSingleProcessBlock(block: ProcessBlock, entities: ProcessEntities
             <GroundedMessageResponse>{block.thought}</GroundedMessageResponse>
           </TranscriptReasoning>
         ) : null}
-        <ClioToolInvocation
-          attention={attentionBadge}
-          attentionFields={attentionEntries}
-          sessionId={entities.messageSessionId}
-          tool={tool}
-          waitingFor={waiting}
-        />
+        {suppressWait ? null : (
+          <ClioToolInvocation
+            attention={attentionBadge}
+            attentionFields={attentionEntries}
+            sessionId={entities.messageSessionId}
+            tool={tool}
+            waitingFor={waiting}
+          />
+        )}
         {questions.map((interaction) => (
           <ConversationInteractionActivity
             artifacts={entities.artifacts ?? {}}

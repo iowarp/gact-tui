@@ -7624,11 +7624,6 @@ msgstr "承認"
 msgid "approve"
 msgstr "承認"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "approve"
-msgstr "承認待ち"
-
 #: src/widget-gallery-demos.ts
 #: src/widget-gallery-scenarios.ts
 msgid "Approve"
@@ -7636,6 +7631,11 @@ msgstr "承認"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
+msgid "Approve"
+msgstr "承認"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Approve"
 msgstr "承認"
 
@@ -9622,11 +9622,6 @@ msgctxt "question outcome"
 msgid "cancelled"
 msgstr "キャンセル済み"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "cancelled"
-msgstr "キャンセル済み"
-
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -9645,6 +9640,11 @@ msgstr "キャンセル済み"
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
+msgid "Cancelled"
+msgstr "キャンセル済み"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Cancelled"
 msgstr "キャンセル済み"
 
@@ -15516,11 +15516,6 @@ msgctxt "flow step state"
 msgid "done"
 msgstr "完了"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "done"
-msgstr "完了"
-
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
@@ -15539,6 +15534,11 @@ msgstr "完了"
 #: src/components/clio/transcript-content-picker.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/plan-status.ts
+msgid "Done"
+msgstr "完了"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Done"
 msgstr "完了"
 
@@ -17313,11 +17313,6 @@ msgctxt "flow step state"
 msgid "failed"
 msgstr "失敗"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "failed"
-msgstr "失敗"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "failed"
@@ -17347,6 +17342,11 @@ msgstr "失敗"
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
+msgid "Failed"
+msgstr "失敗"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Failed"
 msgstr "失敗"
 
@@ -19101,7 +19101,7 @@ msgstr "半期"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "halted"
+msgid "Halted"
 msgstr "中断"
 
 #: src/components/clio/run-record.tsx
@@ -19674,8 +19674,8 @@ msgstr "ID"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "idle"
-msgstr "アイドル"
+msgid "Idle"
+msgstr "待機中"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "If access requires your connected NDP account, choose Edit endpoint → Use my NDP sign-in."
@@ -20345,8 +20345,8 @@ msgstr "ファイル内"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "inspect"
-msgstr "確認待ち"
+msgid "Inspect"
+msgstr "確認"
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
@@ -29001,11 +29001,6 @@ msgctxt "goal or loop state"
 msgid "paused"
 msgstr "一時停止"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "paused"
-msgstr "一時停止"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/session-rail-content.tsx
@@ -29018,6 +29013,11 @@ msgstr "一時停止"
 msgid "Paused"
 msgstr "一時停止"
 
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Paused"
+msgstr "一時停止"
+
 #: src/lib/search-source-status.ts
 msgid "Paused after errors until {time}"
 msgstr "エラーのため{time}まで一時停止"
@@ -29025,7 +29025,7 @@ msgstr "エラーのため{time}まで一時停止"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "pausing"
+msgid "Pausing"
 msgstr "一時停止中"
 
 #: src/lib/fleet-usage.ts
@@ -30745,11 +30745,6 @@ msgctxt "activity chip"
 msgid "queued"
 msgstr "待機中"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "queued"
-msgstr "待機中"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity.tsx
@@ -30765,6 +30760,11 @@ msgstr "待機中"
 #: src/lib/compute-job-helpers.ts
 msgid "Queued"
 msgstr "待機中"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Queued"
+msgstr "待機列"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Queued for the agent"
@@ -31757,15 +31757,15 @@ msgstr "復元された会話のコンテキスト"
 msgid "Recovered from the matching workspace file."
 msgstr "一致するワークスペースファイルから復元しました。"
 
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/workbench-activity-model.ts
-msgctxt "run state"
-msgid "recovering"
-msgstr "復旧中"
-
 #: src/components/clio/status.tsx
 msgid "Recovering"
 msgstr "回復中"
+
+#: src/components/clio/run-presentation.ts
+#: src/components/clio/workbench-activity-model.ts
+msgctxt "run state"
+msgid "Recovering"
+msgstr "復旧中"
 
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Recovering recorded work"
@@ -32836,13 +32836,13 @@ msgstr "組み立てを再生"
 msgid "Replies at once"
 msgstr "同時応答数"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "reply"
-msgstr "返信待ち"
-
 #: src/components/clio/composer.tsx
 #: src/lib/transcript-message-preview.ts
+msgid "Reply"
+msgstr "返信"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Reply"
 msgstr "返信"
 
@@ -34235,11 +34235,6 @@ msgctxt "flow step state"
 msgid "running"
 msgstr "実行中"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "running"
-msgstr "実行中"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -34260,6 +34255,11 @@ msgstr "実行中"
 #: src/lib/local-servers.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
+msgid "Running"
+msgstr "実行中"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Running"
 msgstr "実行中"
 
@@ -38845,12 +38845,6 @@ msgctxt "goal or loop state"
 msgid "stopped"
 msgstr "停止"
 
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/workbench-activity-model.ts
-msgctxt "run state"
-msgid "stopped"
-msgstr "停止"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "stopped"
@@ -38870,6 +38864,12 @@ msgstr "停止"
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/managed-service-status.ts
+msgid "Stopped"
+msgstr "停止"
+
+#: src/components/clio/run-presentation.ts
+#: src/components/clio/workbench-activity-model.ts
+msgctxt "run state"
 msgid "Stopped"
 msgstr "停止"
 
@@ -38905,14 +38905,14 @@ msgstr "この会話の停止で停止しました。再開しても、完了し
 msgid "Stopped: {status}"
 msgstr "停止：{status}"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/status.tsx
+msgid "Stopping"
+msgstr "停止中"
+
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "stopping"
-msgstr "停止中"
-
-#: src/components/clio/run-tab.tsx
-#: src/components/clio/status.tsx
 msgid "Stopping"
 msgstr "停止中"
 
@@ -44752,6 +44752,10 @@ msgstr "更新日時"
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "{name}をアップデートしました"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Updated {name} to {version}"
+msgstr "{name} を {version} に更新しました"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"

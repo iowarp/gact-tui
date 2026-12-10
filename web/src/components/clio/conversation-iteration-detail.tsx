@@ -33,6 +33,7 @@ import { HarnessInjection } from './conversation-harness-injection';
 import { FlowRunCard } from './flow-run-card';
 import { startedFlowsForTool } from './flow-tool-presentation';
 import { PresentationNavigation } from './presentation-navigation';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { TranscriptDiffCard } from './transcript-diff-card';
 import { toolOutputDiffKey } from './declared-diff-key';
 
@@ -129,6 +130,15 @@ export function IterationDetail({
         {iteration.activity.map((entry) =>
           entry.kind === 'tool' ? (
             (() => {
+              if (
+                isQuestionWaitTool(
+                  entry.tool,
+                  allTools ? Object.values(allTools) : iteration.tools,
+                  interactions,
+                )
+              ) {
+                return null;
+              }
               const { waiting: question, rest } = showQuestionInteractions
                 ? splitWaitingQuestion(
                     questionInteractionsForTool(interactions, entry.id),
