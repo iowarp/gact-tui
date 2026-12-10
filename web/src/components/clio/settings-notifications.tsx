@@ -133,7 +133,7 @@ export function NotificationSettings() {
     <div>
       <SettingsSectionHeading
         title={t`Notifications`}
-        info={t`How ${agent} alerts you when a session needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off.`}
+        info={t`How ${agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off.`}
       />
       <SettingsRow title={t`Sound`}>
         <SettingsChoice

@@ -167,7 +167,7 @@ export const ScheduleRow = memo(function ScheduleRow({
             <span
               className="shrink-0 text-menu text-destructive"
               role="alert"
-              title={t`Future runs are removed. Completed work stays in the session history.`}
+              title={t`Future runs are removed. Completed work stays in the conversation history.`}
             >
               {t`Delete this schedule?`}
             </span>

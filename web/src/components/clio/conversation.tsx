@@ -612,7 +612,7 @@ function ConversationBody({
               className="h-full"
               description={t`Send a message to begin. Live reasoning, tools, approvals, and artifacts will stay in causal order here.`}
               icon={<GitBranchIcon className="size-7" />}
-              title={t`This session has no messages`}
+              title={t`This conversation has no messages`}
             />
           </>
         ) : (

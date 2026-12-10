@@ -37,7 +37,7 @@ export function getActionLabels(): Record<string, string> {
   return {
     ask: t`Ask every time`,
     allow: t`Allow`,
-    allow_session: t`Allow for session`,
+    allow_session: t`Allow for conversation`,
     allow_workspace: isDefaultWorkspaceNoun()
       ? t`Allow for workspace`
       : t`Allow for ${ph({ workspace: vocab.workspace })}`,
@@ -53,7 +53,7 @@ export function ruleStatus(action: string): { label: string; tone: StatusTone } 
     case 'allow':
       return { label: t`Allowed`, tone: 'success' };
     case 'allow_session':
-      return { label: t`Allowed for session`, tone: 'success' };
+      return { label: t`Allowed for conversation`, tone: 'success' };
     case 'allow_workspace':
       return {
         label: isDefaultWorkspaceNoun()

@@ -64,7 +64,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     () =>
       availableSessions.map((session) => ({
         value: session.id,
-        label: session.title || t`Untitled session`,
+        label: session.title || t`Untitled conversation`,
         hint: workspaceNameById.get(session.workspace_id),
       })),
     [availableSessions, workspaceNameById],
@@ -74,7 +74,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     : (availableSessions[0]?.id ?? '');
   const selectedSession = availableSessions.find((session) => session.id === selectedSessionId);
   const place = selectedSession
-    ? (workspaceNameById.get(selectedSession.workspace_id) ?? selectedSession.title ?? '')
+    ? (selectedSession.title || workspaceNameById.get(selectedSession.workspace_id) || '')
     : '';
 
   const scheduleKey = ['scheduled-turns', settings.endpoint, selectedSessionId] as const;
@@ -198,14 +198,14 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
             sessionOptions.length ? (
               <ScheduleSelect
                 className="w-[clamp(10rem,32cqw,16rem)]"
-                label={t`Session`}
+                label={t`Conversation`}
                 onChange={setSessionId}
                 options={sessionOptions}
                 value={selectedSessionId}
               />
             ) : null
           }
-          info={t`Ask an existing session to continue once or on a repeating schedule. Each instruction runs in that session with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it.`}
+          info={t`Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it.`}
           title={t`Scheduled work`}
         />
       </SettingsScopeContext.Provider>
@@ -237,18 +237,18 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
       </SettingsGroupLabel>
       <ItemList label={t`Upcoming scheduled work`}>
         {sessions.isPending || workspaces.isPending ? (
-          <StateView kind="loading" size="row" title={t`Loading sessions…`} />
+          <StateView kind="loading" size="row" title={t`Loading conversations…`} />
         ) : null}
         {sessions.error ? (
           <StateView
             action={{ label: t`Retry`, onClick: () => void sessions.refetch() }}
             kind="error"
             size="row"
-            title={t`Sessions could not be loaded`}
+            title={t`Conversations could not be loaded`}
           />
         ) : null}
         {sessions.data && !availableSessions.length ? (
-          <StateView kind="empty" size="row" title={t`No sessions to schedule work in yet`} />
+          <StateView kind="empty" size="row" title={t`No conversations to schedule work in yet`} />
         ) : null}
         {selectedSessionId && scheduledTurns.isPending ? (
           <StateView kind="loading" size="row" title={t`Loading scheduled work…`} />
@@ -265,7 +265,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
           <StateView
             kind="empty"
             size="row"
-            title={t`Nothing is scheduled in ${ph({ title: selectedSession?.title || t`Untitled session` })}`}
+            title={t`Nothing is scheduled in ${ph({ title: selectedSession?.title || t`Untitled conversation` })}`}
           />
         ) : null}
         {schedules.map((schedule, index) => (

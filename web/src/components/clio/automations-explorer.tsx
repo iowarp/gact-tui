@@ -127,7 +127,7 @@ export function AutomationsExplorer({
     () =>
       availableSessions.map((session) => ({
         value: session.id,
-        label: session.title || t`Untitled session`,
+        label: session.title || t`Untitled conversation`,
         hint: workspaceNameById.get(session.workspace_id),
       })),
     [availableSessions, workspaceNameById],
@@ -158,7 +158,7 @@ export function AutomationsExplorer({
     (schedule: ScheduledTurn) => {
       if (schedule.session_title) return schedule.session_title;
       const matched = sessionById.get(schedule.session_id);
-      return matched?.title || t`Untitled session`;
+      return matched?.title || t`Untitled conversation`;
     },
     [sessionById],
   );

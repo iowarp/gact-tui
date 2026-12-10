@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatDateTime, formatLocale } from '@/lib/locale-format';
 
 function preferredHourCycle(): 12 | 24 {
   return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24;
@@ -54,13 +54,17 @@ export function DateTimeField({
   const time = enableDate ? (parts[1]?.replace(/(?:Z|[+-]\d\d:\d\d)$/u, '') ?? '') : value;
   const parsed = day ? parseISO(day) : undefined;
   const validDay = parsed && !Number.isNaN(parsed.getTime());
+  const parsedDateTime =
+    validDay && enableTime && time ? new Date(`${day}T${withSeconds(time)}`) : undefined;
+  const validDateTime =
+    parsedDateTime && !Number.isNaN(parsedDateTime.getTime()) ? parsedDateTime : undefined;
   const longDate = validDay
     ? new Intl.DateTimeFormat(formatLocale(), { dateStyle: 'long' }).format(parsed)
     : '';
   const fullCaption = !validDay
     ? t`Choose a date`
-    : enableTime && time
-      ? t`${longDate} at ${time}`
+    : validDateTime
+      ? formatDateTime(validDateTime)
       : longDate;
   const shortDate =
     compact && validDay
@@ -73,8 +77,8 @@ export function DateTimeField({
       : '';
   const caption =
     compact && validDay
-      ? enableTime && time
-        ? t({ message: `${shortDate}, ${time}`, comment: 'Compact date and time' })
+      ? validDateTime
+        ? formatDateTime(validDateTime, { short: parsed.getFullYear() === thisYear })
         : shortDate
       : fullCaption;
   return (

@@ -197,13 +197,36 @@ export function humanRunLabel(
   return TOOL_OPERATIONS[label]?.action ?? TOOL_OPERATIONS[`fs_${label}`]?.action ?? label;
 }
 
+/** Whether a task snapshot represents a scheduled-work execution. */
+export function isScheduledTask(
+  task?: Pick<TaskSnapshot, 'tool' | 'invocation_id'>,
+): boolean {
+  return task?.tool === 'schedule' || Boolean(task?.invocation_id?.startsWith('schedule:'));
+}
+
 /**
- * A run's name as the person reads it: a conversation run uses the conversation's
- * current title when available; a shell or built-in tool reported by its id
- * ("bash", "write_file") takes its operation's name; anything else keeps the
- * label its producer gave it.
+ * A run's name as the person reads it: a scheduled run uses its instruction,
+ * a conversation run uses the conversation's current title when available; a
+ * shell or built-in tool reported by its id ("bash", "write_file") takes its
+ * operation's name; anything else keeps the label its producer gave it.
  */
 function runName(run: TaskSnapshot, targetSession?: Session): string {
+  if (isScheduledTask(run)) {
+    const instruction = run.description_missing ? undefined : run.description?.trim();
+    if (instruction && !isGenericOrRawSessionLabel(instruction)) {
+      const firstLine = instruction.split(/\r?\n/u)[0]?.trim() || instruction;
+      return truncate(firstLine, 80);
+    }
+    const rawLabel = run.label?.trim();
+    if (
+      rawLabel &&
+      rawLabel !== targetSession?.title?.trim() &&
+      !isGenericOrRawSessionLabel(rawLabel)
+    ) {
+      return truncate(rawLabel, 80);
+    }
+    return t`Scheduled work`;
+  }
   return humanRunLabel(run.label, {
     kind: run.kind,
     sessionTitle: targetSession?.title,
