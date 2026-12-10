@@ -28,6 +28,7 @@ export function SettingsRow({
   htmlFor,
   inlineControl = false,
   wideControl = false,
+  stacked = false,
   fullWidth = false,
   dirty = false,
 }: {
@@ -53,6 +54,8 @@ export function SettingsRow({
    * they don't, so it never covers the label.
    */
   wideControl?: boolean;
+  /** Place the control full-width under its label (e.g. URL/address fields inside a dialog). */
+  stacked?: boolean;
   /** Use the page's whole width instead of 60% of a wide page. */
   fullWidth?: boolean;
   /** A typed value waiting in the save bar. */
@@ -81,14 +84,16 @@ export function SettingsRow({
         data-slot="settings-row"
         data-setting={title}
         data-dirty={dirty || undefined}
-        data-control={inlineControl && !wideControl ? 'inline' : undefined}
+        data-control={stacked ? 'stacked' : inlineControl && !wideControl ? 'inline' : undefined}
         className={cn(
           'relative min-h-11 items-center gap-x-4 gap-y-2 border-b border-border/70 py-[0.3125rem]',
-          wideControl || inlineControl
-            ? // A wrapped control is alone on its line, so space-between starts it under the label.
-              'flex flex-wrap justify-between'
-            : 'grid',
-          wideControl || inlineControl
+          stacked
+            ? 'grid grid-cols-1'
+            : wideControl || inlineControl
+              ? // A wrapped control is alone on its line, so space-between starts it under the label.
+                'flex flex-wrap justify-between'
+              : 'grid',
+          stacked || wideControl || inlineControl
             ? null
             : // Two columns from a 20rem row, as the spec's 322 px dialog rows are. The
               // control column grows proportionally up to 26rem (wider only when its own
@@ -232,7 +237,13 @@ export function SettingsGroupLabel({
         <span className="ml-auto flex max-w-full min-w-0 items-center justify-end gap-2">
           {actions}
           {onAdd ? (
-            <IconButton icon={<AddIcon />} label={addLabel ?? t`Add`} onClick={onAdd} size="sm" />
+            <IconButton
+              data-slot="settings-group-add"
+              icon={<AddIcon />}
+              label={addLabel ?? t`Add`}
+              onClick={onAdd}
+              size="sm"
+            />
           ) : null}
         </span>
       ) : null}

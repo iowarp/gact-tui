@@ -6473,6 +6473,7 @@ msgstr "agent"
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/subagent-card.tsx
@@ -18968,6 +18969,10 @@ msgstr "GPU {device}"
 msgid "GPU {index}"
 msgstr "GPU {index}"
 
+#: src/components/clio/settings-add-server-dialog.tsx
+msgid "GPU node"
+msgstr "GPU node"
+
 #: src/components/clio/managed-service-gpus.ts
 msgid "GPUs {devices}"
 msgstr "GPUs {devices}"
@@ -20283,6 +20288,10 @@ msgstr "Inspect artifacts"
 #: src/components/clio/source-review-panel.tsx
 msgid "Inspect changes"
 msgstr "Inspect changes"
+
+#: src/components/clio/school/stages/relay-stage.tsx
+msgid "Inspect cluster queues and run site actions from lab-relay."
+msgstr "Inspect cluster queues and run site actions from lab-relay."
 
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Inspect computer"
@@ -22765,6 +22774,7 @@ msgstr "Loads on first use"
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Local"
 msgstr "Local"
@@ -24668,12 +24678,12 @@ msgid "New agent"
 msgstr "New agent"
 
 #: src/components/clio/deploy-clio-dialog.tsx
-msgid "New agents started by this Desktop will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged."
-msgstr "New agents started by this Desktop will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged."
+msgid "New agents started by {product} will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged."
+msgstr "New agents started by {product} will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged."
 
 #: src/components/clio/deploy-clio-dialog.tsx
-msgid "New agents started by this Desktop will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged."
-msgstr "New agents started by this Desktop will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged."
+msgid "New agents started by {product} will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged."
+msgstr "New agents started by {product} will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged."
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "New arrivals"
@@ -27614,6 +27624,7 @@ msgid "Open complete saved output"
 msgstr "Open complete saved output"
 
 #: src/components/clio/machines/machine-compute.tsx
+#: src/components/clio/school/stages/relay-stage.tsx
 #: src/routes/activity-page.tsx
 msgid "Open Compute"
 msgstr "Open Compute"
@@ -29421,8 +29432,12 @@ msgid "Plugin list"
 msgstr "Plugin list"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
-msgid "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. The {agent} fetches the source; you trust it in the next step."
-msgstr "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. The {agent} fetches the source; you trust it in the next step."
+msgid "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. {agent} fetches the source; you trust it in the next step."
+msgstr "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. {agent} fetches the source; you trust it in the next step."
+
+#: src/components/clio/school/stages/relay-stage.tsx
+msgid "Plugin pages"
+msgstr "Plugin pages"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Plugin source"
@@ -29536,8 +29551,8 @@ msgid "PNG snapshot"
 msgstr "PNG snapshot"
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Point {product} at a remote MCP endpoint to bring its tools into your workspace."
-msgstr "Point {product} at a remote MCP endpoint to bring its tools into your workspace."
+msgid "Point {agent} at a remote MCP endpoint to bring its tools into your workspace."
+msgstr "Point {agent} at a remote MCP endpoint to bring its tools into your workspace."
 
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
@@ -29772,6 +29787,10 @@ msgstr "Press Continue on the password prompt."
 msgid "Press Deploy {agent} to open the deployment dialog."
 msgstr "Press Deploy {agent} to open the deployment dialog."
 
+#: src/lib/school/tutorials/remote-deploy.ts
+msgid "Press Deploy to start the scripted deployment."
+msgstr "Press Deploy to start the scripted deployment."
+
 #: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."
 msgstr "Press Enter or the send button."
@@ -29783,6 +29802,10 @@ msgstr "Press Install."
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "Press key on page"
+
+#: src/lib/school/tutorials/relay.ts
+msgid "Press Open Compute to open the Compute plugin page."
+msgstr "Press Open Compute to open the Compute plugin page."
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Press Open model picker."
@@ -34450,10 +34473,6 @@ msgstr "Sample size"
 msgid "Sample spectra"
 msgstr "Sample spectra"
 
-#: src/components/clio/school/stages/settings-stage.tsx
-msgid "Sample workspace"
-msgstr "Sample workspace"
-
 #: src/components/clio/settings-response-settings.tsx
 msgid "Sampling"
 msgstr "Sampling"
@@ -35469,6 +35488,10 @@ msgid "Search the literature"
 msgstr "Search the literature"
 
 #: src/components/clio/extension-registry-section.tsx
+msgid "Search the MCP Registry above to find public servers."
+msgstr "Search the MCP Registry above to find public servers."
+
+#: src/components/clio/extension-registry-section.tsx
 msgid "Search the MCP Registry for “{query}”"
 msgstr "Search the MCP Registry for “{query}”"
 
@@ -35814,8 +35837,8 @@ msgid "Select Files in the strip."
 msgstr "Select Files in the strip."
 
 #: src/lib/school/tutorials/remote-deploy.ts
-msgid "Select Lab cluster if not already selected, then press Deploy."
-msgstr "Select Lab cluster if not already selected, then press Deploy."
+msgid "Select Lab cluster from the SSH host list."
+msgstr "Select Lab cluster from the SSH host list."
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Select more transcript passages to combine them. Overlapping captured tokens count once. Heat is a measurement, not evidence of intent or poisoning."
@@ -37509,6 +37532,10 @@ msgstr "Site"
 #: src/components/clio/job-card.tsx
 msgid "site default"
 msgstr "site default"
+
+#: src/lib/school/tutorials/data/relay-data.ts
+msgid "Site status refreshed — 2 sites healthy."
+msgstr "Site status refreshed — 2 sites healthy."
 
 #: src/components/clio/managed-service-form.tsx
 msgid "Site-provided"
@@ -42266,6 +42293,7 @@ msgstr "this computer"
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/school/stages/deploy-stage.tsx
 #: src/components/clio/ssh-connection-route.tsx
 #: src/hooks/use-known-connections.ts
 #: src/lib/workspace-labels.ts
@@ -45067,8 +45095,8 @@ msgid "Use the Settings default for supervised review"
 msgstr "Use the Settings default for supervised review"
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation."
-msgstr "Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation."
+msgid "Use the side panel button in the top-right corner or press {shortcut} to fold the panel away when you want more room for the conversation."
+msgstr "Use the side panel button in the top-right corner or press {shortcut} to fold the panel away when you want more room for the conversation."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Use the SSH agent or OpenSSH configuration"
@@ -46532,6 +46560,7 @@ msgstr "Works only through {agent}'s agents: it does not open files, use the net
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-source-connect.tsx

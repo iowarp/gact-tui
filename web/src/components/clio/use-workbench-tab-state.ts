@@ -25,7 +25,7 @@ export function useWorkbenchTabState(
   // during render) computes the restored state exactly once.
   const [initialState] = useState(() => {
     if (inPractice) {
-      const first = listTab('files');
+      const first = listTab('activity');
       return { tabs: [first], activeTabId: first.id, pinnedIds: [] as string[] };
     }
     return restoredWorkbenchState(workspaceId);

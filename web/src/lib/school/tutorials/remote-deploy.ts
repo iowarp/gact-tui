@@ -13,6 +13,7 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'open-deploy',
     anchor: 'deploy-open',
+    avoid: ['[data-tour="agent-list"]'],
     waitFor: 'press',
     title: t`Open the Deploy dialog`,
     body: t`Start a new deployment from the agents list. Everything in this walkthrough is scripted.`,
@@ -29,8 +30,10 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'choose-host',
     anchor: 'deploy-host',
+    waitFor: 'change',
     title: t`Pick an SSH host`,
     body: t`Choose the practice host Lab cluster from the SSH host selector. You can also manage saved SSH hosts and jump routes here.`,
+    tryIt: t`Select Lab cluster from the SSH host list.`,
   },
   {
     id: 'review-options',
@@ -44,7 +47,7 @@ const getSteps = localizedSteps<Step>(() => [
     waitFor: 'deploy-started',
     title: t`Start the deployment`,
     body: t`Once a host is selected, press Deploy to begin authenticating and installing over SSH.`,
-    tryIt: t`Select Lab cluster if not already selected, then press Deploy.`,
+    tryIt: t`Press Deploy to start the scripted deployment.`,
   },
   {
     id: 'watch-progress',

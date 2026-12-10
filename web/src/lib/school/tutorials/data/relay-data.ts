@@ -1,9 +1,11 @@
-import type {
-  A2UISurface,
-  McpServerDefinition,
-  PluginPage,
-  SavedMcpService,
+import {
+  PROTOCOL_VERSION,
+  type A2UISurface,
+  type McpServerDefinition,
+  type PluginPage,
+  type SavedMcpService,
 } from '@clio/core/v3';
+import { t } from '@lingui/core/macro';
 import { dispatchPluginTabFrame } from '@/lib/a2ui/plugin-tab-store';
 import {
   BASIC_CATALOG_ROW,
@@ -310,10 +312,15 @@ export function createRelayPractice(onEvent: (name: string) => void) {
           {
             eventName: 'plugin_page.surface.upserted',
             data: {
-              event_id: `practice-relay-ev-${revision}`,
-              session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
+              protocol_version: PROTOCOL_VERSION,
               type: 'plugin_page.surface.upserted',
-              timestamp: new Date().toISOString(),
+              occurred_at: new Date().toISOString(),
+              scope: {
+                connection_id: 'practice',
+                session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
+              },
+              entity_id: PRACTICE_RELAY_PAGE_ID,
+              entity_revision: revision,
               payload: {
                 page_id: PRACTICE_RELAY_PAGE_ID,
                 revision,
@@ -328,6 +335,10 @@ export function createRelayPractice(onEvent: (name: string) => void) {
           status: 'ok',
           outcome: 'applied',
           surface_ids: [computeFixture.surfaceId],
+          toast: {
+            message: t`Site status refreshed — 2 sites healthy.`,
+            tone: 'positive',
+          },
         };
       },
     },

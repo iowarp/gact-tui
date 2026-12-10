@@ -23,6 +23,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { sshHostUsesProfile, type SshHost } from '@/lib/ssh-hosts';
 import { useDesktopHost } from '@/providers/desktop-host-context';
 import type { ManagedBackendStatus } from '@/tauri/managed-backend';
+import { inTauri } from '@/lib/transport/tauri-runtime';
 import { tourAnchor } from '@/lib/school/anchors';
 import { LocalStartupProgress } from './local-startup-progress';
 import { DeployFailure, DeployStageList } from './deploy-progress';
@@ -243,12 +244,12 @@ export function DeployClioDialog({
                   disabled={running}
                   onCheckedChange={(checked) => setKeepRunning(checked === true)}
                 />
-                {t`Keep this remote agent running when ${ph({ product: vocab.product })} closes`}
+                {t`Keep this remote agent running when ${ph({ product: inTauri() ? vocab.product : vocab.agent })} closes`}
               </label>
               <p className="text-xs text-muted-foreground">
                 {keepRunning
-                  ? t`New agents started by this Desktop will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
-                  : t`New agents started by this Desktop will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
+                  ? t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
+                  : t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
               </p>
             </div>
           ) : null}

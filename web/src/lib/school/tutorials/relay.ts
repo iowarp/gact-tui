@@ -13,9 +13,11 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'open-add',
     anchor: 'remote-tools',
+    focus: '[data-slot="settings-group-add"]',
+    spotlightFocus: true,
     waitFor: 'press',
     title: t`Add a remote server by URL`,
-    body: t`Point ${ph({ product: vocab.product })} at a remote MCP endpoint to bring its tools into your workspace.`,
+    body: t`Point ${ph({ agent: vocab.agent })} at a remote MCP endpoint to bring its tools into your workspace.`,
     tryIt: t`Press the + button on Remote MCP servers.`,
   },
   {
@@ -35,8 +37,10 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'open-page',
     anchor: 'plugin-page',
+    waitFor: 'page-opened',
     title: t`Open a plugin page`,
     body: t`Some remote servers and plugins provide interactive pages—like Compute—for inspecting queues and running actions.`,
+    tryIt: t`Press Open Compute to open the Compute plugin page.`,
   },
   {
     id: 'page-action',

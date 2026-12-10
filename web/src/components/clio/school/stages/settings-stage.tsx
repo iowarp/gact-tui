@@ -19,18 +19,6 @@ import { PracticeRouter } from '../practice-router';
 import { PracticeWindow } from '../practice-window';
 import { t } from '@lingui/core/macro';
 
-const PRACTICE_SCOPE: SettingsScope = {
-  group: 'Agent',
-  line: t`Practice agent, scripted. Nothing is saved.`,
-  place: t`Practice agent`,
-};
-
-const PRACTICE_SCOPE_LABELS: Record<string, string> = {
-  app: t`App`,
-  workspace: t`Sample workspace`,
-  connection: t`Practice agent`,
-};
-
 function SettingsStageContent({
   initialSection,
   allowedSections,
@@ -42,6 +30,16 @@ function SettingsStageContent({
   stageRef: RefObject<HTMLElement | null>;
   title?: string;
 }) {
+  const practiceScope: SettingsScope = {
+    group: 'Agent',
+    line: t`Practice agent, scripted. Nothing is saved.`,
+    place: t`Practice agent`,
+  };
+  const practiceScopeLabels: Record<string, string> = {
+    App: t`App`,
+    Workspace: t`Workspace`,
+    Agent: t`Agent`,
+  };
   const location = useLocation();
   const match = location.pathname.match(/^\/settings\/([^/?#]+)/);
   const activeSection = match?.[1] ?? initialSection;
@@ -56,18 +54,18 @@ function SettingsStageContent({
   }, [allowedSections, sections]);
 
   return (
-    <SettingsScopeContext.Provider value={PRACTICE_SCOPE}>
+    <SettingsScopeContext.Provider value={practiceScope}>
       <SettingsWindowCloseContext.Provider value={() => undefined}>
         <PracticeWindow
           stageRef={stageRef}
           subtitle={t`Scripted. Nothing is saved.`}
           title={title ?? t`Practice settings`}
         >
-          <div className="flex min-h-0 flex-1 flex-col sm:flex-row">
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden sm:flex-row">
             <div className="flex shrink-0 items-center border-b border-border px-3 py-2 sm:hidden">
               <SettingsSectionPicker
                 linkState={undefined}
-                scopeLabels={PRACTICE_SCOPE_LABELS}
+                scopeLabels={practiceScopeLabels}
                 section={activeSection}
                 sections={sections}
                 unavailable={unavailable}
@@ -79,13 +77,13 @@ function SettingsStageContent({
             >
               <SettingsNavigation
                 linkState={undefined}
-                scopeLabels={PRACTICE_SCOPE_LABELS}
+                scopeLabels={practiceScopeLabels}
                 section={activeSection}
                 sections={sections}
                 unavailable={unavailable}
               />
             </nav>
-            <div className="min-h-0 min-w-0 flex-1 overflow-y-auto px-5 py-4">
+            <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden overflow-y-auto px-5 py-4">
               <SettingsSection section={activeSection} />
             </div>
           </div>

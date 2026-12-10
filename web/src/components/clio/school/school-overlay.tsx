@@ -81,6 +81,8 @@ interface AnchorMeasurement {
   avoidBoxes?: readonly TourBox[];
   pressLabel?: string;
   focusMissing?: string;
+  vw?: number;
+  vh?: number;
 }
 
 function sameBoxList(a: readonly TourBox[] | undefined, b: readonly TourBox[]): boolean {
@@ -91,8 +93,29 @@ function sameBoxList(a: readonly TourBox[] | undefined, b: readonly TourBox[]): 
   return true;
 }
 
+const CONTENT_AVOID_ANCHORS = [
+  'artifact-card',
+  'interactive-surface',
+  'side-panel-list',
+  'provider-cloud',
+  'marketplace-row',
+  'discover-card',
+  'extensions-show',
+  'extensions-add',
+  'agent-list',
+] as const;
+
+const CONTENT_AVOID_SELECTORS = [
+  '[data-slot="state-view"]',
+  '[data-slot="file-text-view"]',
+  '[data-slot="image-resource-view"]',
+  '[data-slot="extension-search"]',
+  '[data-slot="extension-registry"]',
+] as const;
+
 function collectAvoidBoxes(
   step: Step,
+  anchorEl: HTMLElement | undefined,
   stageEl: HTMLElement | null,
   inStage: boolean,
   vw: number,
@@ -102,24 +125,32 @@ function collectAvoidBoxes(
   if (!inStage || !stageEl) return avoid;
   const pushNode = (node: Element | null | undefined) => {
     if (!(node instanceof HTMLElement)) return;
+    if (anchorEl && (node === anchorEl || node.contains(anchorEl))) return;
     const b = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
     if (b) avoid.push(b);
   };
   pushNode(stageEl.querySelector('[data-practice-window-header]'));
-  if (step.anchor !== 'side-panel-list') {
-    pushNode(findTourAnchor('side-panel-list', stageEl));
-  }
-  if (step.anchor === 'provider-servers') {
-    pushNode(findTourAnchor('provider-cloud', stageEl));
-  }
-  if (step.anchor === 'extensions-show') {
-    pushNode(findTourAnchor('discover-card', stageEl));
-    for (const cardEl of stageEl.querySelectorAll('[data-tour-anchor="discover-card"]')) {
-      pushNode(cardEl);
-    }
-  }
   for (const heading of stageEl.querySelectorAll('h1, h2')) {
     if (!heading.closest('[data-practice-window-header]')) pushNode(heading);
+  }
+  for (const anchorId of CONTENT_AVOID_ANCHORS) {
+    if (step.anchor === anchorId) continue;
+    for (const node of stageEl.querySelectorAll(`[data-tour-anchor="${anchorId}"]`)) {
+      pushNode(node);
+    }
+  }
+  for (const selector of CONTENT_AVOID_SELECTORS) {
+    for (const node of stageEl.querySelectorAll(selector)) {
+      pushNode(node);
+    }
+  }
+  if (step.avoid?.length) {
+    for (const entry of step.avoid) {
+      const selector = /^[a-z0-9-]+$/u.test(entry) ? `[data-tour-anchor="${entry}"]` : entry;
+      for (const node of stageEl.querySelectorAll(selector)) {
+        pushNode(node);
+      }
+    }
   }
   return avoid;
 }
@@ -139,6 +170,8 @@ function useAnchorMeasurement(
     let currentAvoid: readonly TourBox[] | undefined;
     let currentPressLabel: string | undefined;
     let currentFocusMissing: string | undefined;
+    let currentVw = 0;
+    let currentVh = 0;
     let scrolledHeight: number | undefined;
     let focusScrolled = false;
     let stillFrames = 0;
@@ -244,11 +277,15 @@ function useAnchorMeasurement(
       const explicitFocus = scrollTarget
         ? visibleBox(scrollTarget.getBoundingClientRect(), focusBounds, vw, vh)
         : undefined;
+      const effectiveBox =
+        step.spotlightFocus && explicitFocus
+          ? popups.reduce(unionBox, explicitFocus)
+          : nextBox;
       // When an anchor lives inside an open dialog, keep that control uncovered;
       // otherwise keep any open popup/menu itself uncovered.
       const inDialog = !!element?.closest('[data-slot="dialog-content"], [role="alertdialog"]');
       const nextFocus = explicitFocus ?? (inDialog && anchorBox ? anchorBox : popupUnion);
-      const nextAvoid = collectAvoidBoxes(step, scope.current, inStage, vw, vh);
+      const nextAvoid = collectAvoidBoxes(step, element, scope.current, inStage, vw, vh);
       const nextPressLabel = pressElement ? accessibleName(pressElement) || undefined : undefined;
       const elapsed = performance.now() - started;
       const nextFocusMissing =
@@ -256,23 +293,29 @@ function useAnchorMeasurement(
 
       if (
         currentBox === null ||
-        !sameBox(currentBox, nextBox) ||
+        !sameBox(currentBox, effectiveBox) ||
         !sameBox(currentFocus, nextFocus) ||
         !sameBoxList(currentAvoid, nextAvoid) ||
         currentPressLabel !== nextPressLabel ||
-        currentFocusMissing !== nextFocusMissing
+        currentFocusMissing !== nextFocusMissing ||
+        currentVw !== vw ||
+        currentVh !== vh
       ) {
-        currentBox = nextBox;
+        currentBox = effectiveBox;
         currentFocus = nextFocus;
         currentAvoid = nextAvoid;
         currentPressLabel = nextPressLabel;
         currentFocusMissing = nextFocusMissing;
+        currentVw = vw;
+        currentVh = vh;
         setState({
-          box: nextBox,
+          box: effectiveBox,
           focus: nextFocus,
           avoidBoxes: nextAvoid,
           pressLabel: nextPressLabel,
           focusMissing: nextFocusMissing,
+          vw,
+          vh,
         });
       }
       frame = requestAnimationFrame(tick);
@@ -310,12 +353,15 @@ export function SchoolOverlay({
   onNext,
   onSkip,
 }: SchoolOverlayProps) {
-  const { box: anchorBox, focus, avoidBoxes, pressLabel, focusMissing } = useAnchorMeasurement(
-    step,
-    stageRef,
-    inStage,
-    reduceMotion,
-  );
+  const {
+    box: anchorBox,
+    focus,
+    avoidBoxes,
+    pressLabel,
+    focusMissing,
+    vw,
+    vh,
+  } = useAnchorMeasurement(step, stageRef, inStage, reduceMotion);
   const card = useRef<HTMLDivElement>(null);
   const [cardHeight, setCardHeight] = useState(180);
   useLayoutEffect(() => {
@@ -332,8 +378,8 @@ export function SchoolOverlay({
   const position = cardPosition(
     anchorBox,
     cardHeight,
-    window.innerWidth,
-    window.innerHeight,
+    vw ?? window.innerWidth,
+    vh ?? window.innerHeight,
     focus,
     avoidBoxes,
   );
@@ -367,16 +413,19 @@ export function SchoolOverlay({
               className={cn('pointer-events-auto fixed right-0 bg-scrim', transition)}
               style={{ top: box.top, height: box.height, left: box.left + box.width }}
             />
-            <div
-              aria-hidden="true"
-              className={cn('fixed rounded-lg ring-2 ring-primary', transition)}
-              style={box}
-            />
           </>
         ) : (
           <div className="pointer-events-auto fixed inset-0 bg-scrim" />
         )}
       </div>
+      {box ? (
+        <div
+          aria-hidden="true"
+          className={cn('pointer-events-none fixed z-[115] rounded-lg ring-2 ring-primary', transition)}
+          data-tour-ring=""
+          style={box}
+        />
+      ) : null}
       {/* Above menus and practice dialogs (110), beside what they show. */}
       <div
         aria-describedby={bodyId}

@@ -55,7 +55,7 @@ export function PluginMarketplaceDialog({
         <DialogHeader>
           <DialogTitle>{t`Install a marketplace`}</DialogTitle>
           <DialogDescription>
-            {t`Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. The ${agent} fetches the source; you trust it in the next step.`}
+            {t`Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. ${agent} fetches the source; you trust it in the next step.`}
           </DialogDescription>
         </DialogHeader>
         <form

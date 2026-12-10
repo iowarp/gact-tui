@@ -93,14 +93,19 @@ function ExtensionLibraryContents({
   const connectorList = useConnectors(supported !== false);
   const connectorActions = useConnectorActions();
   const invalidateConnectors = useInvalidateConnectors();
-  const manager = useMarketplaceManager();
+  const [type, setType] = useState<ExtensionType>('plugins');
+  const [view, setView] = useState<ExtensionView>('yours');
+  const manager = useMarketplaceManager({
+    onInstalled: () => {
+      setType('marketplaces');
+      setView('yours');
+    },
+  });
   const { exporting, exportMarketplace, invalidate, reconnect } = useExtensionLibraryActions();
   const servers = useQuery({
     queryKey: queryKeys.key('mcp-servers', settings.endpoint, initialWorkspaceId || 'global'),
     queryFn: ({ signal }) => repository.mcpServers(initialWorkspaceId || undefined, signal),
   });
-  const [type, setType] = useState<ExtensionType>('plugins');
-  const [view, setView] = useState<ExtensionView>('yours');
   const [builtInOpen, setBuiltInOpen] = useState(false);
   const [search, setSearch] = useState('');
   const [registrySearch, setRegistrySearch] = useState('');

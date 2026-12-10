@@ -17,20 +17,32 @@ interface PracticeAgentRow {
   label: string;
   location: string;
   endpoint: string;
+  hostDetail?: string;
   source: 'managed' | 'ssh';
   connected: boolean;
 }
 
-const INITIAL_AGENTS: readonly PracticeAgentRow[] = [
-  {
-    id: 'local-default',
-    label: /* i18n-ignore: sample local agent row */ 'This computer',
-    location: 'Local',
-    endpoint: 'practice://this-computer',
-    source: 'managed',
-    connected: true,
-  },
-];
+function initialPracticeAgents(): PracticeAgentRow[] {
+  return [
+    {
+      id: 'local-default',
+      label: t`This computer`,
+      location: t`Local`,
+      endpoint: 'practice://this-computer',
+      source: 'managed',
+      connected: true,
+    },
+  ];
+}
+
+function formatPracticeHost(endpoint: string): string {
+  try {
+    const parsed = new URL(endpoint);
+    return parsed.port ? `${parsed.hostname}:${parsed.port}` : parsed.hostname;
+  } catch {
+    return endpoint.replace(/^practice:\/\//u, '');
+  }
+}
 
 function useEventSink(onEvent: (name: string) => void): (name: string) => void {
   const [sink] = useState(() => {
@@ -53,7 +65,7 @@ function useEventSink(onEvent: (name: string) => void): (name: string) => void {
 export function DeployStage({ onEvent, stageRef }: StageProps) {
   const emit = useEventSink(onEvent);
   const practice = useMemo(() => createRemoteDeployPractice(emit), [emit]);
-  const [agents, setAgents] = useState<PracticeAgentRow[]>([...INITIAL_AGENTS]);
+  const [agents, setAgents] = useState<PracticeAgentRow[]>(initialPracticeAgents);
   const [deployOpen, setDeployOpen] = useState(false);
 
   const handleReady = async (settings: ConnectionSettings) => {
@@ -61,13 +73,15 @@ export function DeployStage({ onEvent, stageRef }: StageProps) {
       settings.label?.trim() ||
       settings.location ||
       /* i18n-ignore: sample SSH host profile name */ 'Lab cluster';
+    const hostDetail = formatPracticeHost(settings.endpoint);
     setAgents((current) => [
       ...current.map((row) => ({ ...row, connected: false })),
       {
         id: `remote-${Date.now()}`,
         label,
-        location: settings.location || /* i18n-ignore: sample SSH host profile name */ 'Lab cluster',
+        location: settings.location || label,
         endpoint: settings.endpoint,
+        hostDetail,
         source: 'ssh',
         connected: true,
       },
@@ -119,8 +133,11 @@ export function DeployStage({ onEvent, stageRef }: StageProps) {
                     <div className="min-w-0">
                       <div className="truncate text-sm font-medium">{agent.label}</div>
                       <div className="flex items-center gap-2 truncate text-xs text-muted-foreground">
-                        <span>{agent.location}</span>
-                        <span className="truncate">{agent.endpoint}</span>
+                        <span className="truncate">
+                          {agent.source === 'managed'
+                            ? agent.location
+                            : agent.hostDetail || agent.location}
+                        </span>
                       </div>
                     </div>
                   </div>

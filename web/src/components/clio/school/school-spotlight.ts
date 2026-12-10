@@ -80,11 +80,21 @@ function totalOverlap(a: TourBox, list: readonly TourBox[] | undefined): number 
   return sum;
 }
 
+function centerDistance(a: TourBox, b: TourBox): number {
+  const ax = a.left + a.width / 2;
+  const ay = a.top + a.height / 2;
+  const bx = b.left + b.width / 2;
+  const by = b.top + b.height / 2;
+  return Math.abs(ax - bx) + Math.abs(ay - by);
+}
+
 /**
  * Where the card sits: below, above, right or left of the spotlight.
  * Prefers full width (352px) and zero overlap with `focus`, `box`, and `avoid`
  * (e.g. practice window header, next target, or lists); when overlapping is
- * unavoidable, minimizes overlap with `focus` first, then `box`, then `avoid`.
+ * unavoidable, minimizes overlap with `focus` first, then `box`, then `avoid`,
+ * breaking ties by proximity to `focus ?? box`. Every candidate is clamped
+ * inside the viewport.
  */
 export function cardPosition(
   box: TourBox | undefined,
@@ -95,66 +105,84 @@ export function cardPosition(
   avoid?: readonly TourBox[],
 ): TourCardPlacement | undefined {
   if (!box) return undefined;
-  const full = Math.min(CARD_WIDTH, vw - SPOTLIGHT_GAP * 2);
+  const full = Math.max(0, Math.min(CARD_WIDTH, vw - SPOTLIGHT_GAP * 2));
   const clampLeft = (left: number, width: number) =>
-    Math.min(Math.max(SPOTLIGHT_GAP, left), vw - width - SPOTLIGHT_GAP);
+    Math.max(SPOTLIGHT_GAP, Math.min(left, vw - width - SPOTLIGHT_GAP));
   const clampTop = (top: number) =>
-    Math.min(Math.max(SPOTLIGHT_GAP, top), vh - cardHeight - SPOTLIGHT_GAP);
+    Math.max(SPOTLIGHT_GAP, Math.min(top, vh - cardHeight - SPOTLIGHT_GAP));
+  const make = (top: number, left: number, width: number): TourCardPlacement => ({
+    top: clampTop(top),
+    left: clampLeft(left, width),
+    width,
+  });
+
   const right = box.left + box.width;
   const bottom = box.top + box.height;
   const roomRight = vw - SPOTLIGHT_GAP - right - SPOTLIGHT_GAP;
   const roomLeft = box.left - SPOTLIGHT_GAP - SPOTLIGHT_GAP;
 
   const fullCandidates: TourCardPlacement[] = [];
-  if (bottom + SPOTLIGHT_GAP + cardHeight <= vh - SPOTLIGHT_GAP) {
-    fullCandidates.push({ top: bottom + SPOTLIGHT_GAP, left: clampLeft(box.left, full), width: full });
-    fullCandidates.push({
-      top: bottom + SPOTLIGHT_GAP,
-      left: clampLeft(right - full, full),
-      width: full,
-    });
+  const pushAround = (target: TourBox) => {
+    const tRight = target.left + target.width;
+    const tBottom = target.top + target.height;
+    if (tBottom + SPOTLIGHT_GAP + cardHeight <= vh - SPOTLIGHT_GAP) {
+      fullCandidates.push(
+        make(tBottom + SPOTLIGHT_GAP, target.left, full),
+        make(tBottom + SPOTLIGHT_GAP, tRight - full, full),
+      );
+    }
+    if (target.top - SPOTLIGHT_GAP - cardHeight >= SPOTLIGHT_GAP) {
+      fullCandidates.push(
+        make(target.top - SPOTLIGHT_GAP - cardHeight, target.left, full),
+        make(target.top - SPOTLIGHT_GAP - cardHeight, tRight - full, full),
+      );
+    }
+    if (vw - SPOTLIGHT_GAP - tRight - SPOTLIGHT_GAP >= full) {
+      fullCandidates.push(
+        make(target.top, tRight + SPOTLIGHT_GAP, full),
+        make(tBottom - cardHeight, tRight + SPOTLIGHT_GAP, full),
+      );
+    }
+    if (target.left - SPOTLIGHT_GAP * 2 >= full) {
+      fullCandidates.push(
+        make(target.top, target.left - SPOTLIGHT_GAP - full, full),
+        make(tBottom - cardHeight, target.left - SPOTLIGHT_GAP - full, full),
+      );
+    }
+  };
+
+  pushAround(box);
+  if (focus) pushAround(focus);
+
+  // Also try right below each avoided block (aligned with focus/box) so the card
+  // clears an empty state or list without jumping to the far bottom edge.
+  if (avoid) {
+    const ref = focus ?? box;
+    const refRight = ref.left + ref.width;
+    for (const item of avoid) {
+      const iBottom = item.top + item.height;
+      if (iBottom + SPOTLIGHT_GAP + cardHeight <= vh - SPOTLIGHT_GAP) {
+        fullCandidates.push(
+          make(iBottom + SPOTLIGHT_GAP, refRight - full, full),
+          make(iBottom + SPOTLIGHT_GAP, ref.left, full),
+        );
+      }
+    }
   }
-  if (box.top - SPOTLIGHT_GAP - cardHeight >= SPOTLIGHT_GAP) {
-    fullCandidates.push({
-      top: box.top - SPOTLIGHT_GAP - cardHeight,
-      left: clampLeft(box.left, full),
-      width: full,
-    });
-    fullCandidates.push({
-      top: box.top - SPOTLIGHT_GAP - cardHeight,
-      left: clampLeft(right - full, full),
-      width: full,
-    });
-  }
-  if (roomRight >= full) {
-    fullCandidates.push({ top: clampTop(box.top), left: right + SPOTLIGHT_GAP, width: full });
-  }
-  if (roomLeft >= full) {
-    fullCandidates.push({
-      top: clampTop(box.top),
-      left: box.left - SPOTLIGHT_GAP - full,
-      width: full,
-    });
-  }
+
   // Viewport edge fallbacks (bottom-right, bottom-left, top-right, top-left) so a
   // full-panel anchor (e.g. plugin-page) still avoids headers and key controls.
   fullCandidates.push(
-    { top: vh - cardHeight - SPOTLIGHT_GAP, left: vw - full - SPOTLIGHT_GAP, width: full },
-    { top: vh - cardHeight - SPOTLIGHT_GAP, left: clampLeft(box.left, full), width: full },
-    { top: clampTop(bottom + SPOTLIGHT_GAP), left: clampLeft(box.left, full), width: full },
-    {
-      top: clampTop(box.top - SPOTLIGHT_GAP - cardHeight),
-      left: clampLeft(box.left, full),
-      width: full,
-    },
-    { top: clampTop(box.top), left: clampLeft(right + SPOTLIGHT_GAP, full), width: full },
-    {
-      top: clampTop(box.top),
-      left: clampLeft(box.left - SPOTLIGHT_GAP - full, full),
-      width: full,
-    },
-    { top: SPOTLIGHT_GAP, left: vw - full - SPOTLIGHT_GAP, width: full },
-    { top: SPOTLIGHT_GAP, left: clampLeft(box.left, full), width: full },
+    make(vh - cardHeight - SPOTLIGHT_GAP, vw - full - SPOTLIGHT_GAP, full),
+    make(vh - cardHeight - SPOTLIGHT_GAP, box.left, full),
+    make(vh - cardHeight - SPOTLIGHT_GAP, SPOTLIGHT_GAP, full),
+    make(bottom + SPOTLIGHT_GAP, box.left, full),
+    make(box.top - SPOTLIGHT_GAP - cardHeight, box.left, full),
+    make(box.top, right + SPOTLIGHT_GAP, full),
+    make(box.top, box.left - SPOTLIGHT_GAP - full, full),
+    make(SPOTLIGHT_GAP, vw - full - SPOTLIGHT_GAP, full),
+    make(SPOTLIGHT_GAP, box.left, full),
+    make(SPOTLIGHT_GAP, SPOTLIGHT_GAP, full),
   );
 
   // If a side has room for a narrowed card (>= MIN_CARD_WIDTH), include it when
@@ -169,16 +197,13 @@ export function cardPosition(
     ) {
       allCandidates.push(
         roomRight >= roomLeft
-          ? { top: clampTop(box.top), left: right + SPOTLIGHT_GAP, width: narrowWidth }
-          : {
-              top: clampTop(box.top),
-              left: box.left - SPOTLIGHT_GAP - narrowWidth,
-              width: narrowWidth,
-            },
+          ? make(box.top, right + SPOTLIGHT_GAP, narrowWidth)
+          : make(box.top, box.left - SPOTLIGHT_GAP - narrowWidth, narrowWidth),
       );
     }
   }
 
+  const target = focus ?? box;
   const cardRect = (c: TourCardPlacement): TourBox => ({ ...c, height: cardHeight });
   const worse = (a: TourCardPlacement, b: TourCardPlacement) => {
     const ra = cardRect(a);
@@ -189,8 +214,9 @@ export function cardPosition(
     if (boxDiff !== 0) return boxDiff;
     const avoidDiff = totalOverlap(ra, avoid) - totalOverlap(rb, avoid);
     if (avoidDiff !== 0) return avoidDiff;
-    // Prefer full-width cards when overlap is tied.
-    return b.width - a.width;
+    // Prefer full-width cards when overlap is tied, then proximity to focus/anchor.
+    if (a.width !== b.width) return b.width - a.width;
+    return centerDistance(ra, target) - centerDistance(rb, target);
   };
   return allCandidates.reduce((best, next) => (worse(next, best) < 0 ? next : best));
 }

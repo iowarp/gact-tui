@@ -100,7 +100,7 @@ export function ExtensionToolbar({
         </div>
       </div>
       <ExtensionSearchField
-        className="order-last basis-full @[52rem]/ext:order-none @[52rem]/ext:min-w-48 @[52rem]/ext:flex-1 @[52rem]/ext:basis-auto"
+        className="order-last basis-full @[62rem]/ext:order-none @[62rem]/ext:min-w-64 @[62rem]/ext:flex-1 @[62rem]/ext:basis-auto"
         onSearchChange={onSearchChange}
         onSearchSubmit={onSearchSubmit}
         search={search}
@@ -176,6 +176,7 @@ function ExtensionSearchField({
     <form
       className={cn('relative flex min-w-0 items-center', className)}
       data-escape-scope=""
+      data-slot="extension-search"
       onSubmit={(event) => {
         event.preventDefault();
         onSearchSubmit(draft);

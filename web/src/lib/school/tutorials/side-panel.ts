@@ -1,6 +1,12 @@
 import { SidePanelStage } from '@/components/clio/school/stages/side-panel-stage';
+import { detectKeyPlatform, getShortcut, shortcutText } from '@/lib/shortcuts/registry';
 import { localizedSteps, type Step, type Tutorial } from '../types';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
+
+function rightPocketShortcut(): string {
+  const def = getShortcut('right-pocket');
+  return def ? shortcutText(def, detectKeyPlatform()) : 'Ctrl+Shift+B';
+}
 
 const getSteps = localizedSteps<Step>(() => [
   {
@@ -38,6 +44,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'artifacts',
     anchor: 'side-panel-area',
     waitFor: 'artifact-opened',
+    stay: true,
     title: t`Inspect artifacts`,
     body: t`Plots, tables and reports created during a conversation are grouped under Artifacts.`,
     tryIt: t`Open Artifacts in the strip and click bkl1-vertical.png.`,
@@ -46,7 +53,7 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'toggle-shortcut',
     anchor: 'workbench-lists',
     title: t`Show or hide anytime`,
-    body: t`Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation.`,
+    body: t`Use the side panel button in the top-right corner or press ${ph({ shortcut: rightPocketShortcut() })} to fold the panel away when you want more room for the conversation.`,
   },
 ]);
 

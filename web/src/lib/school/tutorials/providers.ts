@@ -12,6 +12,8 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'open-add-server',
     anchor: 'provider-servers',
+    focus: '[data-slot="settings-group-add"]',
+    spotlightFocus: true,
     waitFor: 'press',
     title: t`Add a model server`,
     body: t`Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node.`,

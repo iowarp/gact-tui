@@ -97,7 +97,7 @@ function assistant(id: string, seconds: number, blocks: Message['blocks']): Mess
 const plotTool: ToolInvocation = {
   id: 'school_plot',
   session_id: SESSION,
-  name: 'run_code',
+  name: 'run_python',
   title: t`Run script`,
   state: 'succeeded',
   input: { path: 'scripts/plot_bkl1.py', language: 'python', code: PLOT_SCRIPT },
@@ -120,12 +120,10 @@ const plotTool: ToolInvocation = {
       },
       { id: 'code', type: 'code', language: 'python', text: PLOT_SCRIPT },
       {
-        id: 'terminal',
-        type: 'terminal',
-        command: 'python scripts/plot_bkl1.py',
+        id: 'stdout',
+        type: 'text',
         // i18n-ignore: what the script printed, not interface copy
-        text: 'Saved figures/bkl1-vertical.png\n',
-        exit_code: 0,
+        text: 'Saved figures/bkl1-vertical.png',
       },
     ],
   },

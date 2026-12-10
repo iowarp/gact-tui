@@ -76,6 +76,7 @@ const getSteps = localizedSteps<Step>(() => {
     id: 'activity',
     scene: { turns: 1 } satisfies ConversationScene,
     anchor: 'tool-activity',
+    avoid: ['[data-slot="markdown"]', '[data-tour="artifact-card"]'],
     waitFor: 'change',
     stay: true,
     title: t`See each step`,

@@ -495,13 +495,15 @@ export function McpConnectionDialog({
           <>
             <SettingsRow
               description={t`The address your MCP server publishes. Sign-in opens in your browser when the service asks for it.`}
+              fullWidth
               htmlFor={`${ids}-url`}
+              stacked
               title={t`MCP server URL`}
             >
               <Input
                 aria-invalid={Boolean(url.trim() && !urlCheck.valid)}
                 autoComplete="off"
-                className={cn(FIELD, 'font-mono')}
+                className={cn(FIELD, 'w-full font-mono')}
                 id={`${ids}-url`}
                 onChange={(event) => {
                   setUrl(event.target.value);

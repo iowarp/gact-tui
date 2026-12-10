@@ -52,6 +52,10 @@ export interface Step<Scene = unknown, Event extends string = string> {
   stay?: boolean;
   /** CSS selector inside the anchor (or open stage layer) to scroll into view and keep uncovered. */
   focus?: string;
+  /** Draw the spotlight ring around the matched `focus` control instead of the outer anchor. */
+  spotlightFocus?: boolean;
+  /** Additional anchor IDs or CSS selectors whose boxes the step card should avoid covering. */
+  avoid?: readonly string[];
   /** CSS selector for the single control the learner should press; its accessible name is rendered as "Press <name>." */
   press?: string;
   /** Prompt shown under the body when `press` is not used. */

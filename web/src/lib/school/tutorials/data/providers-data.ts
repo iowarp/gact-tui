@@ -24,7 +24,8 @@ function createDefaultServers(): SavedServer[] {
   ];
 }
 
-function buildPresets(keyedProviders: ReadonlySet<string>) {
+function buildPresets(keyedProviders: ReadonlySet<string>, servers: readonly SavedServer[]) {
+  const custom = servers.find((server) => server.custom);
   return [
     {
       id: 'ollama',
@@ -44,9 +45,9 @@ function buildPresets(keyedProviders: ReadonlySet<string>) {
       provider_id: CUSTOM_SERVER_PRESET_ID,
       provider: 'openai',
       // i18n-ignore: model provider fixture
-      label: 'Other',
-      api_base: '',
-      suggested_model: '',
+      label: custom?.label || 'Other',
+      api_base: custom?.address || '',
+      suggested_model: custom?.check?.models?.[0] || '',
       requires_api_key: false,
       is_authenticated: true,
       local: true,
@@ -120,28 +121,50 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     failure: '',
   });
 
-  const buildCatalog = () => ({
-    authoritative: 'practice',
-    providers: [
-      {
-        id: 'ollama',
-        name: 'Ollama',
-        kind: 'local',
-        endpoint: 'http://localhost:11434',
-        configuration_url: '',
-        connectivity: 'ok',
-        auth: 'not_required',
-        health: 'ready',
-        freshness: { generated_at: nowIso(), source: 'practice' },
-        failure: '',
-        checking: false,
-        models: [
-          makeModel('ollama', 'local', 'http://localhost:11434', 'qwen3:32b'),
-          makeModel('ollama', 'local', 'http://localhost:11434', 'llama3.1:8b'),
-        ],
-      },
-      {
-        id: 'openai',
+  const buildCatalog = () => {
+    const custom = servers.find((server) => server.custom);
+    return {
+      authoritative: 'practice',
+      providers: [
+        {
+          id: 'ollama',
+          name: 'Ollama',
+          kind: 'local',
+          endpoint: 'http://localhost:11434',
+          configuration_url: '',
+          connectivity: 'ok',
+          auth: 'not_required',
+          health: 'ready',
+          freshness: { generated_at: nowIso(), source: 'practice' },
+          failure: '',
+          checking: false,
+          models: [
+            makeModel('ollama', 'local', 'http://localhost:11434', 'qwen3:32b'),
+            makeModel('ollama', 'local', 'http://localhost:11434', 'llama3.1:8b'),
+          ],
+        },
+        ...(custom
+          ? [
+              {
+                id: CUSTOM_SERVER_PRESET_ID,
+                name: custom.label,
+                kind: 'local',
+                endpoint: custom.address,
+                configuration_url: '',
+                connectivity: 'ok',
+                auth: 'not_required',
+                health: 'ready',
+                freshness: { generated_at: nowIso(), source: 'practice' },
+                failure: '',
+                checking: false,
+                models: (custom.check?.models ?? ['vllm/qwen3-72b', 'vllm/llama3.3-70b']).map(
+                  (modelId) => makeModel(CUSTOM_SERVER_PRESET_ID, 'local', custom.address, modelId),
+                ),
+              },
+            ]
+          : []),
+        {
+          id: 'openai',
         name: 'OpenAI',
         kind: 'cloud',
         endpoint: 'https://api.openai.com/v1',
@@ -179,7 +202,8 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
           : [],
       },
     ],
-  });
+    };
+  };
 
   return new PracticeTransport([
     {
@@ -222,7 +246,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     {
       method: 'GET',
       pattern: '/v1/providers/lm',
-      handle: () => ({ ...config, presets: buildPresets(keyedProviders) }),
+      handle: () => ({ ...config, presets: buildPresets(keyedProviders, servers) }),
     },
     {
       method: 'PUT',
@@ -237,7 +261,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
           model: String(body.model ?? config.model),
         };
         emit('default-changed');
-        return { ...config, presets: buildPresets(keyedProviders) };
+        return { ...config, presets: buildPresets(keyedProviders, servers) };
       },
     },
     {
@@ -271,7 +295,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
             checked_at: nowIso(),
           },
         };
-        servers = [...servers.filter((s) => s.id !== added.id), added];
+        servers = [...servers.filter((s) => s.id !== added.id && s.address !== added.address), added];
         emit('server-added');
         return added;
       },

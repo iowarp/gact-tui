@@ -37,9 +37,7 @@ export function SettingsAddServerDialog({
 }) {
   const inPractice = usePracticeLayer();
   const [kind, setKind] = useState(OTHER);
-  const [label, setLabel] = useState(() =>
-    inPractice ? /* i18n-ignore: practice server prefill */ 'GPU node' : '',
-  );
+  const [label, setLabel] = useState(() => (inPractice ? t`GPU node` : ''));
   const [draft, setDraft] = useState(() => (inPractice ? 'http://gpu-node.example:8000/v1' : ''));
   const { save } = useSavedServers();
   const runtime = runtimes.find((preset) => preset.id === kind);
@@ -56,7 +54,7 @@ export function SettingsAddServerDialog({
     onOpenChange(nextOpen);
     if (!nextOpen) {
       setKind(OTHER);
-      setLabel(inPractice ? /* i18n-ignore: practice server prefill */ 'GPU node' : '');
+      setLabel(inPractice ? t`GPU node` : '');
       setDraft(inPractice ? 'http://gpu-node.example:8000/v1' : '');
       save.reset();
     }
@@ -137,12 +135,13 @@ export function SettingsAddServerDialog({
             fullWidth
             htmlFor="add-server-address"
             info={t`On this computer, another machine or a cluster node. It is checked as soon as it is added.`}
+            stacked
             title={t`Address`}
           >
             <Input
               aria-label={t`Server address`}
               autoComplete="url"
-              className="font-mono"
+              className="w-full font-mono"
               data-initial-focus=""
               id="add-server-address"
               onChange={(event) => setDraft(event.target.value)}
