@@ -78,8 +78,50 @@ function accessibleName(element: HTMLElement): string {
 interface AnchorMeasurement {
   box?: TourBox;
   focus?: TourBox;
+  avoidBoxes?: readonly TourBox[];
   pressLabel?: string;
   focusMissing?: string;
+}
+
+function sameBoxList(a: readonly TourBox[] | undefined, b: readonly TourBox[]): boolean {
+  if (!a || a.length !== b.length) return false;
+  for (let i = 0; i < b.length; i++) {
+    if (!sameBox(a[i], b[i])) return false;
+  }
+  return true;
+}
+
+function collectAvoidBoxes(
+  step: Step,
+  stageEl: HTMLElement | null,
+  inStage: boolean,
+  vw: number,
+  vh: number,
+): TourBox[] {
+  const avoid: TourBox[] = [];
+  if (!inStage || !stageEl) return avoid;
+  const pushNode = (node: Element | null | undefined) => {
+    if (!(node instanceof HTMLElement)) return;
+    const b = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
+    if (b) avoid.push(b);
+  };
+  pushNode(stageEl.querySelector('[data-practice-window-header]'));
+  if (step.anchor !== 'side-panel-list') {
+    pushNode(findTourAnchor('side-panel-list', stageEl));
+  }
+  if (step.anchor === 'provider-servers') {
+    pushNode(findTourAnchor('provider-cloud', stageEl));
+  }
+  if (step.anchor === 'extensions-show') {
+    pushNode(findTourAnchor('discover-card', stageEl));
+    for (const cardEl of stageEl.querySelectorAll('[data-tour-anchor="discover-card"]')) {
+      pushNode(cardEl);
+    }
+  }
+  for (const heading of stageEl.querySelectorAll('h1, h2')) {
+    if (!heading.closest('[data-practice-window-header]')) pushNode(heading);
+  }
+  return avoid;
 }
 
 /** Follows the step's anchor every frame, so the spotlight tracks layout, scroll and resize. */
@@ -94,6 +136,7 @@ function useAnchorMeasurement(
     let frame = 0;
     let currentBox: TourBox | undefined | null = null;
     let currentFocus: TourBox | undefined;
+    let currentAvoid: readonly TourBox[] | undefined;
     let currentPressLabel: string | undefined;
     let currentFocusMissing: string | undefined;
     let scrolledHeight: number | undefined;
@@ -189,6 +232,7 @@ function useAnchorMeasurement(
         : undefined;
       // When an open popup/dialog is present, prioritize keeping it uncovered by the card.
       const nextFocus = explicitFocus ?? popupUnion;
+      const nextAvoid = collectAvoidBoxes(step, scope.current, inStage, vw, vh);
       const nextPressLabel = pressElement ? accessibleName(pressElement) || undefined : undefined;
       const elapsed = performance.now() - started;
       const nextFocusMissing =
@@ -198,16 +242,19 @@ function useAnchorMeasurement(
         currentBox === null ||
         !sameBox(currentBox, nextBox) ||
         !sameBox(currentFocus, nextFocus) ||
+        !sameBoxList(currentAvoid, nextAvoid) ||
         currentPressLabel !== nextPressLabel ||
         currentFocusMissing !== nextFocusMissing
       ) {
         currentBox = nextBox;
         currentFocus = nextFocus;
+        currentAvoid = nextAvoid;
         currentPressLabel = nextPressLabel;
         currentFocusMissing = nextFocusMissing;
         setState({
           box: nextBox,
           focus: nextFocus,
+          avoidBoxes: nextAvoid,
           pressLabel: nextPressLabel,
           focusMissing: nextFocusMissing,
         });
@@ -247,7 +294,7 @@ export function SchoolOverlay({
   onNext,
   onSkip,
 }: SchoolOverlayProps) {
-  const { box: anchorBox, focus, pressLabel, focusMissing } = useAnchorMeasurement(
+  const { box: anchorBox, focus, avoidBoxes, pressLabel, focusMissing } = useAnchorMeasurement(
     step,
     stageRef,
     inStage,
@@ -272,6 +319,7 @@ export function SchoolOverlay({
     window.innerWidth,
     window.innerHeight,
     focus,
+    avoidBoxes,
   );
   const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus);
   const last = index === count - 1;

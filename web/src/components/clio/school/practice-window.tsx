@@ -38,12 +38,20 @@ export function PracticeWindow({
         data-school-practice-window=""
         ref={stageRef}
       >
-        <header className="flex shrink-0 items-baseline gap-3 border-b border-border px-4 py-2">
+        <header
+          className="flex shrink-0 items-baseline gap-3 border-b border-border px-4 py-2"
+          data-practice-window-header=""
+        >
           <h2 className="text-sm font-medium">{title}</h2>
           {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
         </header>
         <OverlayContainer.Provider value={overlayHost ?? undefined}>
-          <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden">{children}</div>
+          <div
+            className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+            data-window-content=""
+          >
+            {children}
+          </div>
           <div
             className="pointer-events-none fixed inset-0 z-[95] [&>*]:pointer-events-auto"
             ref={setOverlayHost}

@@ -125,8 +125,10 @@ export function SchoolSession({
     const containers: HTMLElement[] = [];
     const card = document.querySelector<HTMLElement>('[data-tour-card]');
     if (card) containers.push(card);
-    if (inStage && step.anchor && stageRef.current) {
-      const anchorEl = findTourAnchor(step.anchor, stageRef.current);
+    if (inStage && stageRef.current) {
+      containers.push(stageRef.current);
+    } else if (step.anchor) {
+      const anchorEl = findTourAnchor(step.anchor, document);
       if (anchorEl) containers.push(anchorEl);
     }
     for (const layer of openStageLayerElements(stageRef.current)) {
@@ -149,11 +151,14 @@ export function SchoolSession({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [onFinish]);
 
-  // Focus containment: keep Tab and focusin strictly within card + lit anchor + open stage layers.
+  // Focus containment: keep Tab and focusin strictly within card + practice stage + open portals.
   useEffect(() => {
+    const PORTAL_SELECTOR =
+      '[data-radix-popper-content-wrapper], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"]';
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
+      if (target.closest(PORTAL_SELECTOR)) return;
       const containers = allowedFocusContainers();
       if (containers.some((container) => container.contains(target))) return;
       const card = document.querySelector<HTMLElement>('[data-tour-card]');
@@ -188,6 +193,7 @@ export function SchoolSession({
     openSettledRef.current = !step.open;
     if (!step.open || !step.anchor) return;
     const anchor = step.anchor;
+    const stageEl = stageRef.current;
     const started = performance.now();
     let settleTimer = 0;
     let timer = window.setTimeout(function tryOpen() {
@@ -207,6 +213,20 @@ export function SchoolSession({
     return () => {
       window.clearTimeout(timer);
       window.clearTimeout(settleTimer);
+      // Close any popover or menu opened by this step when moving on.
+      const root = scope();
+      const element = root ? findTourAnchor(anchor, root) : undefined;
+      if (element && element.getAttribute('aria-expanded') === 'true') {
+        element.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+        if (element.getAttribute('aria-expanded') === 'true') element.click();
+      }
+      for (const layer of openStageLayerElements(stageEl)) {
+        layer.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }),
+        );
+      }
     };
   }, [step, scope]);
 
@@ -227,6 +247,86 @@ export function SchoolSession({
     window.addEventListener('click', onClick, true);
     return () => window.removeEventListener('click', onClick, true);
   }, [step, scope]);
+
+  // `waitFor: 'press'` completion (without a CSS selector): advance when the next
+  // step's anchor appears (e.g. a dialog or panel opened) or when clicking inside
+  // the current anchor opens a stage layer or changes the anchor state.
+  useEffect(() => {
+    if (step.waitFor !== 'press' || step.press || !step.anchor) return;
+    const anchor = step.anchor;
+    const nextAnchor = tutorial.steps[index + 1]?.anchor;
+    const findVisibleAnchor = (name: Parameters<typeof findTourAnchor>[0]): HTMLElement | undefined => {
+      const root = scope();
+      const direct = root ? findTourAnchor(name, root) : undefined;
+      if (direct) {
+        const r = direct.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) return direct;
+      }
+      for (const layer of openStageLayerElements(stageRef.current)) {
+        const inside = findTourAnchor(name, layer);
+        if (inside) {
+          const r = inside.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) return inside;
+        }
+      }
+      return undefined;
+    };
+
+    const watchNextAnchor = Boolean(
+      nextAnchor && nextAnchor !== anchor && !findVisibleAnchor(nextAnchor),
+    );
+    const initialLayers = openStageLayerElements(stageRef.current).length;
+    const initialRoot = scope();
+    const initialAnchorEl = initialRoot ? findTourAnchor(anchor, initialRoot) : undefined;
+    const initialSig = initialAnchorEl ? anchorSignature(initialAnchorEl) : undefined;
+
+    let checkTimer = 0;
+    const checkDone = () => {
+      if (watchNextAnchor && nextAnchor && findVisibleAnchor(nextAnchor)) {
+        setDoneStep(step.id);
+        return true;
+      }
+      if (!watchNextAnchor) {
+        if (openStageLayerElements(stageRef.current).length > initialLayers) {
+          setDoneStep(step.id);
+          return true;
+        }
+        const root = scope();
+        const el = root ? findTourAnchor(anchor, root) : undefined;
+        if (el && initialSig !== undefined && anchorSignature(el) !== initialSig) {
+          setDoneStep(step.id);
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const onClick = (event: MouseEvent) => {
+      if (!(event.target instanceof Node)) return;
+      const root = scope();
+      const anchorEl = root ? findTourAnchor(anchor, root) : undefined;
+      const inAnchor = Boolean(anchorEl && anchorEl.contains(event.target));
+      const inLayer = openStageLayerElements(stageRef.current).some((l) =>
+        l.contains(event.target as Node),
+      );
+      if (!inAnchor && !inLayer) return;
+      window.clearTimeout(checkTimer);
+      checkTimer = window.setTimeout(() => {
+        checkDone();
+      }, 100);
+    };
+
+    const poll = window.setInterval(() => {
+      if (watchNextAnchor && checkDone()) window.clearInterval(poll);
+    }, POLL_MS);
+
+    window.addEventListener('click', onClick, true);
+    return () => {
+      window.clearInterval(poll);
+      window.clearTimeout(checkTimer);
+      window.removeEventListener('click', onClick, true);
+    };
+  }, [index, scope, step, tutorial.steps]);
 
   // `change` and `interact` waits.
   useEffect(() => {

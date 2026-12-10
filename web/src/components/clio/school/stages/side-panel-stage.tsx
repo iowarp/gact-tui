@@ -95,8 +95,10 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
   const handleClickCapture = (event: MouseEvent<HTMLElement>) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const text =
-      target.closest('button, [role="treeitem"], [role="option"], [role="tab"]')?.textContent ?? '';
+    const interactive = target.closest(
+      'button, a, li, [role="listitem"], [role="treeitem"], [role="option"], [role="tab"]',
+    );
+    const text = interactive?.textContent ?? target.textContent ?? '';
     if (text.includes('plot_bkl1.py')) emit.current('file-opened');
     if (text.includes('bkl1-vertical.png')) emit.current('artifact-opened');
     if (target.closest('[role="tab"]')) emit.current('tab-switched');

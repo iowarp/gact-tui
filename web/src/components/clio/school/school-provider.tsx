@@ -116,6 +116,9 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!pending) return;
+    // Wait for the transient "/" redirect route to settle onto a workspace;
+    // starting a tutorial on "/" gets wiped when AppErrorBoundary remounts.
+    if (location.pathname === '/') return;
     const entry = findCatalogEntry(pending.id);
     if (!entry) return;
     const needsWorkspace = entry.placement !== 'window';
@@ -142,7 +145,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         });
     }, WAIT_MS);
     return () => window.clearInterval(timer);
-  }, [onWorkspace, pending, setPending]);
+  }, [location.pathname, onWorkspace, pending, setPending]);
 
   const finish = useCallback(
     (status: TutorialStatus) => {
