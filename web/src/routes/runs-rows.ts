@@ -259,7 +259,7 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
     ) {
       return truncate(rawLabel, 80);
     }
-    return t`Scheduled work`;
+    return t`Automation`;
   }
   if (run.kind === 'Session') {
     const prompt = run.description_missing ? undefined : run.description?.trim();

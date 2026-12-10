@@ -17,7 +17,7 @@ export function runConversationHref(row: RunRow, withFlow = true): string | unde
 
 /** The backend's task kind as a reader names it; a kind added later reads as reported. */
 export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
-  if (isScheduledTask(row?.task)) return t`Scheduled work`;
+  if (isScheduledTask(row?.task)) return t`Automation`;
   switch (kind) {
     case 'Subagent':
       return t`Subagent`;
@@ -26,7 +26,7 @@ export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
     case 'Session':
       return t`Conversation`;
     case 'Schedule':
-      return t`Scheduled work`;
+      return t`Automation`;
     case 'Flow':
       return t`Flow`;
     case 'Question':

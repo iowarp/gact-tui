@@ -66,6 +66,14 @@ export function formatStructuredError(
   const detail = error?.detail?.trim() ?? '';
   const code = error?.code?.trim() ?? '';
   const rawMessage = error?.message?.trim() ?? '';
+  const launcherMissingMatch =
+    /^['"\u2018\u2019]?([^'"\u2018\u2019]+)['"\u2018\u2019]?\s+is not on PATH\.?$/iu.exec(
+      rawMessage || (fallback ?? '').trim(),
+    );
+  const missingLauncherCommand =
+    code === 'launcher_missing'
+      ? (launcherMissingMatch?.[1]?.trim() ?? rawMessage)
+      : launcherMissingMatch?.[1]?.trim();
   const exitCode =
     typeof error?.exit_code === 'number' && Number.isInteger(error.exit_code)
       ? error.exit_code
@@ -83,43 +91,67 @@ export function formatStructuredError(
       return idx >= 0 ? source.slice(idx + marker.length).trim() : '';
     })();
   const stderrLine = stderrRaw ? compactLine(summaryStderrLine(stderrRaw)) : '';
-  const technical =
+  const rawTechnical =
     detail && detail !== rawMessage
       ? detail
       : code && rawMessage && code !== rawMessage
         ? `${code}: ${rawMessage}`
         : detail || undefined;
+  const dedupedTechnical = (primary: string, candidate: string | undefined): string | undefined => {
+    const trimmed = candidate?.trim();
+    if (!trimmed) return undefined;
+    if (trimmed === primary) return undefined;
+    if (code && trimmed === `${code}: ${primary}`) return undefined;
+    return trimmed;
+  };
 
-  if (exitCode !== null && stderrLine) {
+  if (missingLauncherCommand) {
+    const text = t`‘${ph({ command: missingLauncherCommand })}’ is not installed or not on PATH.`;
+    const redundantDetail =
+      !detail ||
+      detail === rawMessage ||
+      (!detail.includes('\n') &&
+        ((rawMessage && detail.endsWith(rawMessage)) ||
+          /['"`]?[^'"`\s]+['"`]?\s+is not on PATH\.?$/i.test(detail)));
     return {
-      text: t`Server exited with code ${ph({ code: String(exitCode) })}: ${ph({ detail: stderrLine })}`,
-      technical: detail || rawMessage || technical,
+      text,
+      technical: redundantDetail ? undefined : detail,
+    };
+  }
+  if (exitCode !== null && stderrLine) {
+    const text = t`Server exited with code ${ph({ code: String(exitCode) })}: ${ph({ detail: stderrLine })}`;
+    return {
+      text,
+      technical: dedupedTechnical(text, detail || rawMessage || rawTechnical),
     };
   }
   if (exitCode !== null) {
+    const text = t`Server exited with code ${ph({ code: String(exitCode) })}.`;
     return {
-      text: t`Server exited with code ${ph({ code: String(exitCode) })}.`,
-      technical: detail || rawMessage || technical,
+      text,
+      technical: dedupedTechnical(text, detail || rawMessage || rawTechnical),
     };
   }
   if (stderrLine) {
     return {
       text: stderrLine,
-      technical: detail || rawMessage || technical,
+      technical: dedupedTechnical(stderrLine, detail || rawMessage || rawTechnical),
     };
   }
   if (rawMessage) {
     if (rawMessage.toLowerCase() === 'connection closed') {
+      const text = t`The server exited before it could connect.`;
       return {
-        text: t`The server exited before it could connect.`,
-        technical: detail || rawMessage,
+        text,
+        technical: dedupedTechnical(text, detail || rawMessage),
       };
     }
-    return { text: rawMessage, technical };
+    return { text: rawMessage, technical: dedupedTechnical(rawMessage, rawTechnical) };
   }
   const fallbackTrimmed = (fallback ?? '').trim();
   if (fallbackTrimmed.toLowerCase() === 'connection closed') {
-    return { text: t`The server exited before it could connect.`, technical: fallbackTrimmed };
+    const text = t`The server exited before it could connect.`;
+    return { text, technical: dedupedTechnical(text, fallbackTrimmed) };
   }
-  return { text: fallbackTrimmed, technical };
+  return { text: fallbackTrimmed, technical: dedupedTechnical(fallbackTrimmed, rawTechnical) };
 }

@@ -250,7 +250,7 @@ function ActivityLaneView({
             className="mt-0.5 size-4 shrink-0 text-muted-foreground"
           />
           <div className="min-w-0 space-y-0.5">
-            <p className="text-xs font-medium text-muted-foreground">{t`Scheduled work ran`}</p>
+            <p className="text-xs font-medium text-muted-foreground">{t`Automation ran`}</p>
             {scheduledInstructions.map((instruction, index) => (
               <p
                 className="whitespace-pre-wrap text-sm text-foreground [overflow-wrap:anywhere]"

@@ -73,6 +73,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   userContinued = false,
   turnPresentation,
   replyRecovery,
+  showSignInCard = true,
   ...entities
 }: ConversationMessageRowProps) {
   useAttentionEvidenceTarget(
@@ -103,7 +104,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     failureReason,
     retryable: canRetry,
   } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
-  const signInProvider = turnSignInProvider(message.error_info);
+  const signInProvider = showSignInCard ? turnSignInProvider(message.error_info) : undefined;
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
   const onRetryMessage = entities.onRetryMessage;

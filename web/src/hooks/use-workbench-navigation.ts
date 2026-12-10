@@ -70,8 +70,14 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useLayoutEffect(() => {
     routeRef.current = location.pathname;
     // An open request is used once, in the conversation it was made in.
-    requestStore.clearUnless(location.pathname);
-  }, [location.pathname, requestStore]);
+    // A new navigation carrying route-state (e.g. Open Automations tab) clears
+    // any stale in-page request so the incoming route target wins.
+    if (location.state?.globalSearchResource) {
+      requestStore.clearUnless('');
+    } else {
+      requestStore.clearUnless(location.pathname);
+    }
+  }, [location.key, location.pathname, location.state, requestStore]);
 
   const revealWorkbench = useCallback(
     (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
@@ -119,6 +125,8 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     // /runs and /runs?run= deep links, redirected beside a conversation.
     if (request?.kind === 'runs')
+      return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
+    if (request?.kind === 'automations')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     if (request?.kind === 'search' && typeof request.query === 'string')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };

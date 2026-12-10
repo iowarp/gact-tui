@@ -61,8 +61,8 @@ export function injectionPresentation(
     const metadata = record(body.metadata);
     const manualRun = metadata?.manual_run === true;
     return {
-      label: t`Scheduled work`,
-      text: manualRun ? t`Ran manually from scheduled work.` : t`Ran on schedule.`,
+      label: t`Automation`,
+      text: manualRun ? t`Ran manually from Automations.` : t`Ran on schedule.`,
       format: 'text',
     };
   }

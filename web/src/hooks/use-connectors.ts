@@ -1,13 +1,14 @@
 import type { Connector, ConnectorValues } from '@clio/core/v3';
 import { useMutation, useMutationState, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { formatStructuredError } from '@/components/clio/settings-tools-section';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
 import { anyConnectorStarting, type ConnectorChange } from '@/lib/connector-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 /**
  * What a connector change makes stale: the connectors, the servers they start, the
@@ -173,7 +174,20 @@ export function useConnectorActions() {
   const enable = useMutation({
     mutationKey: [CONNECTOR_CHANGE, 'starting'],
     mutationFn: (id: string) => repository.enableConnector(id),
-    onSuccess: settle,
+    onSuccess: async (connector) => {
+      await settle(connector);
+      if (connector.state.status === 'unreachable') {
+        const formatted = formatStructuredError(
+          connector.state.error,
+          connector.state.reason ?? undefined,
+        );
+        toast.error(t`Couldn’t start ${ph({ name: connector.name })}`, {
+          description: formatted.text || t`Check its settings in its details.`,
+        });
+      } else if (connector.state.status === 'ready') {
+        toast.success(t`${ph({ name: connector.name })} is ready`);
+      }
+    },
     onError: (error: Error) =>
       toast.error(t`The connector was not enabled`, { description: error.message }),
   });

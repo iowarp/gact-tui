@@ -30,6 +30,7 @@ import { ClioTurnWaitFeedback } from './turn-wait-feedback';
 import { SessionResponseFeedback } from './goal-check-feedback';
 import { placeCompactions } from './conversation-compaction-placement';
 import { replyRecoveryPoints } from './reply-failure';
+import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { conversationModelBoundaries } from './conversation-model-boundaries';
 import { TranscriptMessagesContext } from './transcript-messages-context';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
@@ -239,6 +240,15 @@ function ConversationBody({
       ),
     [messages],
   );
+  // Show each provider's sign-in card once in the transcript, on its latest failure.
+  const lastSignInMessageByProvider = useMemo(() => {
+    const latest = new Map<string, string>();
+    for (const message of messages) {
+      const provider = turnSignInProvider(message.error_info);
+      if (provider) latest.set(provider.id, message.id);
+    }
+    return latest;
+  }, [messages]);
   // A reopened session that is already waiting has no turn.started event yet;
   // its run is the latest prompt's, as currentTurnAssistantMessages assumes.
   const sessionLive = ['running', 'queued', 'waiting_permission', 'waiting_user'].includes(
@@ -645,8 +655,12 @@ function ConversationBody({
               ).map(({ index, start }) => {
                 const message = messages[index];
                 if (!message) return null;
+                const signIn = turnSignInProvider(message.error_info);
+                const showSignInCard =
+                  !signIn || lastSignInMessageByProvider.get(signIn.id) === message.id;
                 return (
                   <ConversationMessageRow
+                    showSignInCard={showSignInCard}
                     liveActivityId={liveActivityId}
                     feedbackMessages={feedback.get(message.id)}
                     injectionMessages={injectionPlacement.before.get(message.id)}

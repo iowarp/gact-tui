@@ -378,7 +378,7 @@ function McpServiceRow({
                 ) : null}
                 {askRemove ? (
                   <DropdownMenuItem onSelect={askRemove}>
-                    <MenuRow icon={<DeleteIcon />} label={t`Remove saved`} />
+                    <MenuRow icon={<DeleteIcon />} label={t`Remove server`} />
                     <ShortcutKeys
                       className="shrink-0 pl-2"
                       keys={['Delete']}
