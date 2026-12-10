@@ -32,6 +32,12 @@ export function RunActions({
 }) {
   const cancellable = row.cancellable;
   const href = runConversationHref(row);
+  // In `menu` mode (RunTab header), FrameBar already renders an "Open conversation"
+  // link button, so avoid duplicating it in the dropdown menu.
+  const showOpenConversationInMenu = Boolean(href && part !== 'menu');
+  const showOpenFlowInMenu = Boolean(href && row.flowHandle);
+  const hasMenuItems = showOpenConversationInMenu || showOpenFlowInMenu || cancellable;
+  if (part === 'menu' && !hasMenuItems) return null;
   return (
     <div className="flex items-center gap-0.5">
       {cancellable && part === 'all' && (
@@ -52,46 +58,48 @@ export function RunActions({
           </Button>
         </NamedTooltip>
       )}
-      <DropdownMenu>
-        <NamedTooltip label={t`More`}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              aria-label={t`Actions for ${ph({ label: row.label })}`}
-              className="text-muted-foreground hover:bg-hover hover:text-foreground"
-              disabled={pending}
-              size="icon-xs"
-              variant="ghost"
-            >
-              <MoreIcon aria-hidden="true" />
-            </Button>
-          </DropdownMenuTrigger>
-        </NamedTooltip>
-        <DropdownMenuContent align="end" className="w-60">
-          <DropdownMenuLabel>{t`Run actions`}</DropdownMenuLabel>
-          {href ? (
-            <DropdownMenuItem asChild>
-              <Link to={href}>{row.flowHandle ? t`Open flow run` : t`Open conversation`}</Link>
-            </DropdownMenuItem>
-          ) : null}
-          {row.flowHandle && href ? (
-            <DropdownMenuItem asChild>
-              <Link to={runConversationHref(row, false) ?? href}>{t`Open conversation`}</Link>
-            </DropdownMenuItem>
-          ) : null}
-          {cancellable ? (
-            <>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                disabled={row.cancelRequested}
-                onSelect={onCancel}
-                variant="destructive"
+      {hasMenuItems ? (
+        <DropdownMenu>
+          <NamedTooltip label={t`More`}>
+            <DropdownMenuTrigger asChild>
+              <Button
+                aria-label={t`Actions for ${ph({ label: row.label })}`}
+                className="text-muted-foreground hover:bg-hover hover:text-foreground"
+                disabled={pending}
+                size="icon-xs"
+                variant="ghost"
               >
-                {row.cancelRequested ? t`Cancellation requested` : t`Cancel task…`}
+                <MoreIcon aria-hidden="true" />
+              </Button>
+            </DropdownMenuTrigger>
+          </NamedTooltip>
+          <DropdownMenuContent align="end" className="w-60">
+            <DropdownMenuLabel>{t`Run actions`}</DropdownMenuLabel>
+            {showOpenFlowInMenu && href ? (
+              <DropdownMenuItem asChild>
+                <Link to={href}>{t`Open flow run`}</Link>
               </DropdownMenuItem>
-            </>
-          ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
+            ) : null}
+            {showOpenConversationInMenu && href ? (
+              <DropdownMenuItem asChild>
+                <Link to={runConversationHref(row, false) ?? href}>{t`Open conversation`}</Link>
+              </DropdownMenuItem>
+            ) : null}
+            {cancellable ? (
+              <>
+                {showOpenFlowInMenu || showOpenConversationInMenu ? <DropdownMenuSeparator /> : null}
+                <DropdownMenuItem
+                  disabled={row.cancelRequested}
+                  onSelect={onCancel}
+                  variant="destructive"
+                >
+                  {row.cancelRequested ? t`Cancellation requested` : t`Cancel task…`}
+                </DropdownMenuItem>
+              </>
+            ) : null}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
     </div>
   );
 }

@@ -11,6 +11,7 @@ import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/fr
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { replyFailureCode, replyFailureReason } from '@/components/clio/reply-failure';
+import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { RunSourceIcon, RunStateWord, RunStatusMark } from '@/components/clio/run-list-row';
 import {
   RUNNING_STATES,
@@ -141,24 +142,14 @@ export function RunSummary({
       toast.error(t`Couldn’t start automation`, { description: error.message }),
   });
   const canRunAutomationAgain = Boolean(scheduled && failedSessionId && taskScheduleId);
-  const authDetails =
-    latestFailedError &&
-    typeof latestFailedError.details === 'object' &&
-    latestFailedError.details !== null &&
-    (latestFailedError.details as Record<string, unknown>).reason === 'provider_auth_required'
-      ? (latestFailedError.details as Record<string, unknown>)
-      : undefined;
-  const authProviderId =
-    authDetails && typeof authDetails.provider_id === 'string' ? authDetails.provider_id : '';
-  const authProviderLabel =
-    authDetails && typeof authDetails.provider_label === 'string' && authDetails.provider_label
-      ? authDetails.provider_label
-      : undefined;
-  const latestFailedMessage = authProviderId
+  const signInProvider = turnSignInProvider(latestFailedError);
+  const authProviderId = signInProvider?.id ?? '';
+  const authProviderLabel = signInProvider?.label;
+  const latestFailedMessage = signInProvider
     ? replyFailureReason(
         replyFailureCode(latestFailedError),
         typeof latestFailedError?.message === 'string' ? latestFailedError.message : undefined,
-        { scheduled: isScheduledTask(row.task) },
+        { providerLabel: signInProvider.label, scheduled },
       )
     : typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
       ? latestFailedError.message.trim()

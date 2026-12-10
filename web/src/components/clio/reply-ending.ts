@@ -1,5 +1,6 @@
 import type { Message } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
+import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { replyFailureCode, replyFailureReason } from './reply-failure';
 
 function errorDetail(message: Message, key: string): unknown {
@@ -66,11 +67,7 @@ export function replyEnding(
     restartInterrupted && (Boolean(resumedBy) || (resuming && !options?.active));
   const interruptedByService = stoppedByService || restartInterrupted;
   const cancelledByPerson = replyCancelledByPerson(message);
-  const rawProviderLabel = errorDetail(message, 'provider_label');
-  const providerLabel =
-    typeof rawProviderLabel === 'string' && rawProviderLabel.trim()
-      ? rawProviderLabel.trim()
-      : undefined;
+  const providerLabel = turnSignInProvider(message.error_info)?.label;
   // Once a restart-interrupted reply has resumed and finished, show one quiet
   // past-tense note rather than a live alarm or a duplicate subtitle/body.
   const failureReason = stoppedByService

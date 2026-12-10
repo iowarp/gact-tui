@@ -454,19 +454,19 @@ export const WindowShell = memo(function WindowShell({
           ) : null}
           <DialogTitle
             className={cn(
-              'min-w-0 truncate font-sans text-sm font-semibold [overflow-wrap:normal]',
-              !search && 'flex-1',
+              'font-sans text-sm font-semibold [overflow-wrap:normal]',
+              search ? 'shrink-0 whitespace-nowrap' : 'min-w-0 flex-1 truncate',
               picker && 'max-[599px]:sr-only',
             )}
           >
             {title}
           </DialogTitle>
-          {/* The picker keeps its full label; the search beside it gives up the width
-              (Settings' query field takes it back by showing a label-less picker). */}
+          {/* The picker shares width with the title and search at 600-719 px so the
+              window title never truncates to a fragment like "Ajus…". */}
           {picker ? (
             <div
               className={cn(
-                'flex min-w-0 shrink-0',
+                'flex min-w-0 shrink',
                 rail ? 'min-[720px]:hidden' : 'min-[600px]:hidden',
               )}
             >
@@ -477,10 +477,10 @@ export const WindowShell = memo(function WindowShell({
           {search ? (
             <>
               {/* On a phone the search fills the row up to the close button. */}
-              <div className="@container ml-1.5 flex min-w-0 basis-[38%] max-[599px]:grow">
+              <div className="@container ml-1.5 flex min-w-[7rem] flex-1 basis-[38%] max-[599px]:grow min-[600px]:max-w-[38%]">
                 {search}
               </div>
-              <span className="flex-1 max-[599px]:hidden" />
+              <span className="flex-1 max-[719px]:hidden" />
             </>
           ) : null}
           {toolbar}

@@ -235,7 +235,7 @@ export default function App() {
           mode={new URLSearchParams(location.search).get('mode')}
         />
       ) : null}
-      <Toaster />
+      <Toaster composerClearance={/\/sessions\/[^/]+/.test(location.pathname)} />
       {credentialsReady && routesLocation.pathname !== '/' ? <ConnectionAnnouncer /> : null}
       {/* The update page where no app shell hosts it in its content pane. */}
       <UpdateRestartOverlay />

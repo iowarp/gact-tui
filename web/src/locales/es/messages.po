@@ -8375,6 +8375,7 @@ msgid "Automation resumed"
 msgstr "Automatización reanudada"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Automation started"
 msgstr "Automatización iniciada"
@@ -13969,6 +13970,7 @@ msgstr "No se pudo iniciar {name}"
 msgid "Couldn't start adding compute"
 msgstr "No se pudo empezar a añadir cómputo"
 
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Couldn’t start automation"
 msgstr "No se pudo iniciar la automatización"
@@ -33576,6 +33578,7 @@ msgstr "Recuperación"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
 #: src/components/clio/relay-settings.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -33678,6 +33681,7 @@ msgid "Retry upload for {name}"
 msgstr "Reintentar la subida de {name}"
 
 #: src/components/clio/conversation-message-blocks.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
@@ -34048,6 +34052,7 @@ msgstr "Ejecutar un script en una página web"
 msgid "Run actions"
 msgstr "Acciones de la ejecución"
 
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-tab.tsx
 msgid "Run again"
 msgstr "Ejecutar de nuevo"
@@ -34282,6 +34287,10 @@ msgstr "Las herramientas en ejecución aplican los cambios de carpetas cuando te
 #: src/lib/local-servers.ts
 msgid "Running, but no model is loaded yet."
 msgstr "En ejecución, pero aún no hay ningún modelo cargado."
+
+#: src/components/clio/reply-failure.ts
+msgid "Running…"
+msgstr "Ejecutando…"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/memory-creation-log.tsx
