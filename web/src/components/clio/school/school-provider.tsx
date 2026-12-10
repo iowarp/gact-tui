@@ -27,6 +27,7 @@ import {
 import type { Placement, Resume, SchoolRecord, Tutorial, TutorialId, TutorialStatus } from '@/lib/school/types';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { inTauri } from '@/lib/transport/tauri-runtime';
+import { t } from '@lingui/core/macro';
 
 const loadSchoolSession = () => import('./school-session');
 const SchoolSession = lazy(() =>
@@ -60,6 +61,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     () => firstRunStep(readSchoolRecord()) === 'check-service',
   );
   const loadingIdRef = useRef<TutorialId | undefined>(undefined);
+  const offeredRef = useRef<Set<TutorialId>>(new Set());
 
   useEffect(() => {
     return subscribeSchoolRecord(() => {
@@ -97,6 +99,34 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       if (!isTriggerDue(latest, id, inTauri(), entry.requires)) return false;
       start(id, { resume });
       return true;
+    },
+    [active, start],
+  );
+
+  const offer = useCallback(
+    (id: TutorialId) => {
+      if (active || pendingRequest || offeredRef.current.has(id)) return;
+      const entry = findCatalogEntry(id);
+      if (!entry) return;
+      const latest = ensureSchoolRecord();
+      if (!isTriggerDue(latest, id, inTauri(), entry.requires)) return;
+      offeredRef.current.add(id);
+      let accepted = false;
+      const markDeclined = () => {
+        if (!accepted) setRecord(recordTutorialOutcome(id, 'dismissed'));
+      };
+      toast(entry.title, {
+        description: t`Take a quick practice walkthrough?`,
+        action: {
+          label: t`Start`,
+          onClick: () => {
+            accepted = true;
+            start(id);
+          },
+        },
+        onDismiss: markDeclined,
+        onAutoClose: markDeclined,
+      });
     },
     [active, start],
   );
@@ -185,9 +215,10 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       holdPrompts,
       start,
       intercept,
+      offer,
       setAutoStart,
     }),
-    [active, activeTutorial?.id, holdPrompts, intercept, record, setAutoStart, start],
+    [active, activeTutorial?.id, holdPrompts, intercept, offer, record, setAutoStart, start],
   );
 
   return (

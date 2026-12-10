@@ -5026,6 +5026,10 @@ msgstr "プエルトリコの東で150 kt"
 msgid "160 kt near the Bahamas"
 msgstr "バハマ付近で160 kt"
 
+#: src/components/clio/school/stages/conversation-stage.tsx
+msgid "2 selected rows (Harvey)"
+msgstr "2行を選択中 (Harvey)"
+
 #: src/lib/model-range-scales.ts
 msgid "2 years"
 msgstr "2年"
@@ -9059,6 +9063,10 @@ msgstr "拡張機能を参照"
 msgid "Browse for a folder"
 msgstr "フォルダーを参照"
 
+#: src/lib/school/tutorials/basics.ts
+msgid "Browse models grouped by provider, or type to search all of them."
+msgstr "プロバイダー別にモデルを閲覧するか、入力してすべてから検索できます。"
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Browse parsed sections and tables"
 msgstr "解析されたセクションと表を参照"
@@ -12029,7 +12037,6 @@ msgid "Confirm this code on NDP:"
 msgstr "NDPでこのコードを確認してください:"
 
 #: src/components/clio/plan-decision-controls.tsx
-#: src/lib/school/tutorials/basics.ts
 msgid "Confirmation policy"
 msgstr "確認ポリシー"
 
@@ -17617,10 +17624,6 @@ msgstr "ここではファイルパネルが開いていません"
 msgid "Files it creates"
 msgstr "作成されるファイル"
 
-#: src/lib/school/tutorials/basics.ts
-msgid "Files open beside the conversation"
-msgstr "ファイルは会話の横に開きます"
-
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "Files remain shared."
 msgstr "ファイルは引き続き共有されます。"
@@ -17642,8 +17645,8 @@ msgid "Files, artifacts and activity open as tabs in a panel on the right. The b
 msgstr "ファイル、成果物、アクティビティは右側のパネルにタブとして開きます。右上のボタンでパネルの表示と非表示を切り替えます。"
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
-msgstr "ファイル、成果物、実行、アクティビティが会話の横に開くため、作業を見失わずに確認できます。このパネルはサンプルデータです。"
+msgid "Files, artifacts, runs and activity open in this panel so you can inspect work without losing your place. This panel uses sample data."
+msgstr "ファイル、アーティファクト、実行、アクティビティがこのパネルで開き、作業位置を失わずに確認できます。このパネルはサンプルデータを使用しています。"
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "Fill"
@@ -20401,6 +20404,10 @@ msgstr "変換された表現を確認"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Inspect execution environment"
 msgstr "実行環境を調査"
+
+#: src/lib/school/tutorials/basics.ts
+msgid "Inspect files in place"
+msgstr "その場でファイルを確認"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect more model calls"
@@ -29142,6 +29149,7 @@ msgstr "権限が必要です"
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/settings-session-defaults.tsx
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/settings-search-rows.ts
 msgid "Permission policy"
 msgstr "権限ポリシー"
@@ -30520,10 +30528,6 @@ msgstr "プロバイダーとモデル"
 #: src/lib/shortcuts/catalog.ts
 msgid "Providers and models column"
 msgstr "プロバイダーとモデルの列"
-
-#: src/lib/school/tutorials/basics.ts
-msgid "Providers are on the left and their models on the right. Type to search all of them."
-msgstr "左側にプロバイダー、右側にそのモデルが表示されます。入力するとすべてを検索できます。"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
@@ -38215,6 +38219,7 @@ msgstr "標準ビュー"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
 msgid "Start"
 msgstr "開始"
@@ -39579,6 +39584,10 @@ msgstr "タグ"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "タグとコミットはバージョンを固定します。変更を公開するにはブランチを選択してください。"
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick practice walkthrough?"
+msgstr "短い練習ガイドを試しますか？"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"

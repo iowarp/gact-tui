@@ -24,6 +24,11 @@ export interface SchoolControls {
    * without performing the action yet; `resume` runs when the tutorial ends).
    */
   intercept: (id: TutorialId, resume?: Resume) => boolean;
+  /**
+   * Non-blocking first-open offer (e.g. Side panel): lets the user's action
+   * proceed immediately and offers the tutorial via a dismissible toast.
+   */
+  offer: (id: TutorialId) => void;
   setAutoStart: (autoStart: boolean) => void;
 }
 
@@ -34,6 +39,7 @@ export const SchoolContext = createContext<SchoolControls>({
   holdPrompts: false,
   start: () => undefined,
   intercept: () => false,
+  offer: () => undefined,
   setAutoStart: () => undefined,
 });
 

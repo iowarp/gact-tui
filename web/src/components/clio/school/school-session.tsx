@@ -188,12 +188,16 @@ export function SchoolSession({
     };
   }, [allowedFocusContainers]);
 
-  // Expand the collapsed desktop left rail on the navigation step so workspaces and conversations are visible.
+  // Expand the collapsed desktop left rail or mobile overlay sheet on navigation/settings
+  // steps so workspaces, conversations, and Settings are actually visible.
   useEffect(() => {
-    if (step.anchor !== 'workspace-navigation') return;
-    if (window.innerWidth < 768) return;
-    const nav = findTourAnchor('workspace-navigation', document);
-    if (!nav || nav.getBoundingClientRect().width > 80) return;
+    if (step.anchor !== 'workspace-navigation' && step.anchor !== 'settings') return;
+    const isMobile = window.innerWidth < 768;
+    if (!isMobile) {
+      if (step.anchor !== 'workspace-navigation') return;
+      const nav = findTourAnchor('workspace-navigation', document);
+      if (!nav || nav.getBoundingClientRect().width > 80) return;
+    }
     window.dispatchEvent(new CustomEvent('clio:school-sidebar', { detail: { open: true } }));
     return () => {
       window.dispatchEvent(new CustomEvent('clio:school-sidebar', { detail: { open: false } }));

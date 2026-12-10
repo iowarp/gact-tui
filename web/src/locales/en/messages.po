@@ -5025,6 +5025,10 @@ msgstr "150 kt east of Puerto Rico"
 msgid "160 kt near the Bahamas"
 msgstr "160 kt near the Bahamas"
 
+#: src/components/clio/school/stages/conversation-stage.tsx
+msgid "2 selected rows (Harvey)"
+msgstr "2 selected rows (Harvey)"
+
 #: src/lib/model-range-scales.ts
 msgid "2 years"
 msgstr "2 years"
@@ -9058,6 +9062,10 @@ msgstr "Browse extensions"
 msgid "Browse for a folder"
 msgstr "Browse for a folder"
 
+#: src/lib/school/tutorials/basics.ts
+msgid "Browse models grouped by provider, or type to search all of them."
+msgstr "Browse models grouped by provider, or type to search all of them."
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Browse parsed sections and tables"
 msgstr "Browse parsed sections and tables"
@@ -12028,7 +12036,6 @@ msgid "Confirm this code on NDP:"
 msgstr "Confirm this code on NDP:"
 
 #: src/components/clio/plan-decision-controls.tsx
-#: src/lib/school/tutorials/basics.ts
 msgid "Confirmation policy"
 msgstr "Confirmation policy"
 
@@ -17616,10 +17623,6 @@ msgstr "Files is not open here"
 msgid "Files it creates"
 msgstr "Files it creates"
 
-#: src/lib/school/tutorials/basics.ts
-msgid "Files open beside the conversation"
-msgstr "Files open beside the conversation"
-
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "Files remain shared."
 msgstr "Files remain shared."
@@ -17641,8 +17644,8 @@ msgid "Files, artifacts and activity open as tabs in a panel on the right. The b
 msgstr "Files, artifacts and activity open as tabs in a panel on the right. The button at the top right shows or hides it."
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
-msgstr "Files, artifacts, runs and activity open beside your conversation so you can inspect work without losing your place. This panel uses sample data."
+msgid "Files, artifacts, runs and activity open in this panel so you can inspect work without losing your place. This panel uses sample data."
+msgstr "Files, artifacts, runs and activity open in this panel so you can inspect work without losing your place. This panel uses sample data."
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "Fill"
@@ -20400,6 +20403,10 @@ msgstr "Inspect converted representations"
 #: src/components/clio/tool-operation-contract.ts
 msgid "Inspect execution environment"
 msgstr "Inspect execution environment"
+
+#: src/lib/school/tutorials/basics.ts
+msgid "Inspect files in place"
+msgstr "Inspect files in place"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect more model calls"
@@ -29141,6 +29148,7 @@ msgstr "Permission needed"
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/components/clio/settings-session-defaults.tsx
+#: src/lib/school/tutorials/basics.ts
 #: src/lib/settings-search-rows.ts
 msgid "Permission policy"
 msgstr "Permission policy"
@@ -30519,10 +30527,6 @@ msgstr "Providers and models"
 #: src/lib/shortcuts/catalog.ts
 msgid "Providers and models column"
 msgstr "Providers and models column"
-
-#: src/lib/school/tutorials/basics.ts
-msgid "Providers are on the left and their models on the right. Type to search all of them."
-msgstr "Providers are on the left and their models on the right. Type to search all of them."
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
@@ -38214,6 +38218,7 @@ msgstr "Standard views"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/school/school-provider.tsx
 #: src/components/clio/settings-school.tsx
 msgid "Start"
 msgstr "Start"
@@ -39578,6 +39583,10 @@ msgstr "Tag"
 #: src/components/clio/github-revision-picker.tsx
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Tags and commits pin a version. Choose a branch to publish edits."
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick practice walkthrough?"
+msgstr "Take a quick practice walkthrough?"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"

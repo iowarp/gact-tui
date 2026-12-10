@@ -257,6 +257,7 @@ export function cardPosition(
   const target = focus ?? box;
   const focusIsControl = Boolean(focus && focus.width * focus.height <= 120_000);
   const cardRect = (c: TourCardPlacement): TourBox => ({ ...c, height: cardHeight });
+  const canClearBox = allCandidates.some((c) => overlapArea(cardRect(c), box) === 0);
   const worse = (a: TourCardPlacement, b: TourCardPlacement) => {
     const ra = cardRect(a);
     const rb = cardRect(b);
@@ -266,11 +267,18 @@ export function cardPosition(
     }
     const boxA = overlapArea(ra, box);
     const boxB = overlapArea(rb, box);
-    // Never cover the step's own target when any placement has less (or zero) overlap with it.
-    if (boxA !== boxB) return boxA - boxB;
     const avoidA = totalOverlap(ra, avoid);
     const avoidB = totalOverlap(rb, avoid);
-    if (avoidA !== avoidB) return avoidA - avoidB;
+    // When a placement can stay completely outside the spotlight, never cover it.
+    // When every placement must overlap a full-viewport spotlight (e.g. a phone
+    // side panel), avoid covering visible content (tabs, rows, headings) first.
+    if (canClearBox) {
+      if (boxA !== boxB) return boxA - boxB;
+      if (avoidA !== avoidB) return avoidA - avoidB;
+    } else {
+      if (avoidA !== avoidB) return avoidA - avoidB;
+      if (boxA !== boxB) return boxA - boxB;
+    }
     // Prefer full-width cards when overlap is tied, then proximity to focus/anchor.
     if (a.width !== b.width) return b.width - a.width;
     return centerDistance(ra, target) - centerDistance(rb, target);
