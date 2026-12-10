@@ -4,7 +4,7 @@ import { announce } from '@/lib/announce';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { useAppearancePreferences } from '@/providers/appearance-provider';
 import { SaveBar } from './primitives/save-bar';
-import { AppUpdateSettings, BetaUpdatesRow } from './settings-app-updates';
+import { AppUpdateSettings, WebUpdateSettings } from './settings-app-updates';
 import { SettingsNumberField } from './settings-general-number-field';
 import { SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
@@ -93,7 +93,7 @@ export function GeneralSettings() {
       >
         <Switch id="hide-dot-files" checked={hideDotFiles} onCheckedChange={setHideDotFiles} />
       </SettingsRow>
-      {inTauri() ? <AppUpdateSettings /> : <BetaUpdatesRow />}
+      {inTauri() ? <AppUpdateSettings /> : <WebUpdateSettings />}
       <SaveBar
         count={count}
         invalid={Boolean((pasteDirty && pasteError) || (previewDirty && previewError))}

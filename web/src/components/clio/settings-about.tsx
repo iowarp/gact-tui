@@ -13,6 +13,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { TechnicalDetails } from './technical-details';
+import { WebUpdateCheckRow } from './settings-app-updates';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
@@ -36,6 +37,7 @@ export function AboutSettings() {
       <SettingsGroupLabel>{t`This app`}</SettingsGroupLabel>
       <AboutValue label={t`Product`} value={brand.name} />
       <AboutValue label={t`Runtime`} value={inTauri() ? t`Desktop application` : t`Web browser`} />
+      {!inTauri() ? <WebUpdateCheckRow runtimeVersion={data?.service?.version} /> : null}
       {brand.homeUrl ? (
         <SettingsRow title={t`Website`}>
           <Button asChild className="shrink-0" size="sm" variant="outline">

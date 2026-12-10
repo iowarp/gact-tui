@@ -226,6 +226,16 @@ export function WorkspaceFileView({
           workspaceId={workspaceId}
         />
       }
+      noSessionFallback={
+        <WorkspaceBinaryView
+          mediaType={resolvedMediaType}
+          path={path}
+          reason={t`Office previews are prepared inside a conversation.`}
+          size={size}
+          title={t`Open a conversation to preview this document`}
+          workspaceId={workspaceId}
+        />
+      }
       loading={
         <>
           <PreparingPdfExport />

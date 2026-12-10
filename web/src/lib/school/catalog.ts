@@ -47,8 +47,8 @@ export function schoolCatalog(): readonly CatalogEntry[] {
     {
       id: 'relay',
       level: 'advanced',
-      title: t`Remote tools and Relay Compute`,
-      summary: t`Connect a remote tool server by URL and add and test a compute endpoint on the Compute page.`,
+      title: t`Remote tools and Compute`,
+      summary: t`Connect a remote tool server by URL and add and test a compute site on the Compute page.`,
       minutes: 3,
       placement: 'window',
       load: () => import('./tutorials/relay'),

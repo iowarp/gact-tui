@@ -1585,6 +1585,10 @@ msgstr "{agent}のアップデートが完了していません。アプリは{i
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "{agent}のアップデートが完了していません。ランタイムは{runtime}ですが、{target}である必要があります。"
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{agent} updates"
+msgstr "{agent} の更新"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "{agent}はOSによる分離なしでコマンドを実行します。"
@@ -12166,8 +12170,8 @@ msgid "Connect a Machine…"
 msgstr "マシンに接続…"
 
 #: src/lib/school/catalog.ts
-msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
-msgstr "URLでリモートツールサーバーを接続し、Computeページで計算エンドポイントを追加・テストします。"
+msgid "Connect a remote tool server by URL and add and test a compute site on the Compute page."
+msgstr "URL でリモートツールサーバーに接続し、コンピュートページでコンピュートサイトを追加・テストします。"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -27262,6 +27266,10 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "提案"
 
+#: src/components/clio/workspace-file-view.tsx
+msgid "Office previews are prepared inside a conversation."
+msgstr "Office ドキュメントのプレビューは会話内で準備されます。"
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -27653,6 +27661,10 @@ msgstr "メッセージに追加するには会話を開いてください"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "コメントするには会話を開いてください"
+
+#: src/components/clio/workspace-file-view.tsx
+msgid "Open a conversation to preview this document"
+msgstr "このドキュメントをプレビューするには会話を開いてください"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -32281,8 +32293,8 @@ msgid "Remote MCP servers couldn’t be listed."
 msgstr "リモートMCPサーバーを一覧表示できませんでした。"
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
-msgstr "リモートMCPサーバーは、研究室サーバーやクラスターログインノード、リレーゲートウェイ上のツールをHTTPS経由で公開します。"
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
+msgstr "リモート MCP サーバーは、研究室サーバー、クラスターのログインノード、または HTTPS 経由のリモートゲートウェイ上で実行されるツールを公開します。"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
@@ -32316,8 +32328,8 @@ msgid "Remote tools"
 msgstr "リモートツール"
 
 #: src/lib/school/catalog.ts
-msgid "Remote tools and Relay Compute"
-msgstr "リモートツールとRelay Compute"
+msgid "Remote tools and Compute"
+msgstr "リモートツールとコンピュート"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote tools ready"

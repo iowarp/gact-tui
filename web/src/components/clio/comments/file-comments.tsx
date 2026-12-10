@@ -278,6 +278,7 @@ export function WorkspaceDocumentView({
   path,
   mediaType,
   fallback,
+  noSessionFallback,
   loading,
   documentView,
 }: {
@@ -285,6 +286,8 @@ export function WorkspaceDocumentView({
   path: string;
   mediaType: string;
   fallback: ReactNode;
+  /** Shown when no conversation is active and the file has no artifact yet. */
+  noSessionFallback?: ReactNode;
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;
   documentView: (artifact: Artifact) => ReactNode;
@@ -296,7 +299,6 @@ export function WorkspaceDocumentView({
   const target = useQuery({
     queryKey: queryKeys.key('comment-threads', settings.endpoint, 'target', workspaceId, path),
     queryFn: ({ signal }) => repository.commentTarget(workspaceId, path, signal),
-    enabled: Boolean(sessionId),
     retry: false,
   });
   const register = useMutation({
@@ -309,9 +311,10 @@ export function WorkspaceDocumentView({
   useEffect(() => {
     if (autoRegister) registerTarget();
   }, [autoRegister, registerTarget]);
-  if (sessionId && !known && (target.isPending || register.isPending || autoRegister))
+  if (!known && (target.isPending || (sessionId && (register.isPending || autoRegister))))
     return loading;
-  if (!sessionId || !known) {
+  if (!known) {
+    const emptyBody = !sessionId && noSessionFallback ? noSessionFallback : fallback;
     if (inFrame)
       return (
         <>
@@ -327,7 +330,7 @@ export function WorkspaceDocumentView({
               <FrameCommentsUnavailable reason={t`Open a conversation to comment`} />
             )}
           </FrameCommentsPortal>
-          {fallback}
+          {emptyBody}
         </>
       );
     return (
@@ -346,7 +349,7 @@ export function WorkspaceDocumentView({
             </Button>
           </div>
         ) : null}
-        {fallback}
+        {emptyBody}
       </div>
     );
   }

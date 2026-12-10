@@ -169,7 +169,10 @@ export function firstRunStep(
   prior: boolean | undefined = priorAppData,
   storage: Storage | undefined = safeStorage(),
 ): FirstRunStep {
-  if (record) return record.install === 'new' && !record.tutorials.basics ? 'check-service' : 'never';
+  if (record)
+    return record.autoStart && record.install === 'new' && !record.tutorials.basics
+      ? 'check-service'
+      : 'never';
   if (prior !== false) {
     if (prior === true) writeSchoolRecord(defaultSchoolRecord('existing'), storage);
     return 'never';

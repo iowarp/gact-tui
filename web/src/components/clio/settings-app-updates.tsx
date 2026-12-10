@@ -1,3 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+import { useRepository } from '@/hooks/use-repository';
+import { useUpdateStatus } from '@/hooks/use-update-status';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
 import { useState, useSyncExternalStore } from 'react';
@@ -194,6 +199,90 @@ export function AppUpdateSettings() {
       <BetaUpdatesRow
         disabled={updateInFlight || desktopInstalling || kind === 'checking'}
         onChange={() => void checkUpdate()}
+      />
+    </>
+  );
+}
+
+/** Compact web update status + check button, shared by General and About on Web. */
+export function WebUpdateCheckRow({
+  runtimeVersion,
+  onChecked,
+}: {
+  runtimeVersion: string | undefined;
+  onChecked?: () => void;
+}) {
+  const update = useUpdateStatus(runtimeVersion);
+  const kind: UpdateKind =
+    update?.state === 'available'
+      ? 'available'
+      : update?.state === 'checking'
+        ? 'checking'
+        : update?.state === 'current'
+          ? 'current'
+          : update?.state === 'error'
+            ? 'error'
+            : 'unknown';
+  const status = STATUS[kind];
+  const versions =
+    update?.state === 'available' && runtimeVersion && update.targetVersion
+      ? `v${displayReleaseVersion(runtimeVersion)} → v${displayReleaseVersion(update.targetVersion)}`
+      : undefined;
+
+  return (
+    <SettingsRow
+      error={update?.state === 'error' && update.message ? <span>{update.message}</span> : undefined}
+      title={t`${agent} updates`}
+    >
+      <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
+        <StatusIndicator
+          className="text-xs text-muted-foreground"
+          label={status.label}
+          tone={status.tone}
+        />
+      </span>
+      {versions ? (
+        <span
+          className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums"
+          title={versions}
+        >
+          {versions}
+        </span>
+      ) : null}
+      <RefreshButton
+        className="shrink-0"
+        disabled={!update}
+        label={t`Check for updates`}
+        onRefresh={() => {
+          update?.check();
+          onChecked?.();
+        }}
+        refreshing={kind === 'checking'}
+        size="sm"
+        variant="outline"
+      />
+    </SettingsRow>
+  );
+}
+
+/** Web update rows composed into General when running in a browser. */
+export function WebUpdateSettings() {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const capabilities = useQuery({
+    queryKey: queryKeys.key('capabilities', settings.endpoint),
+    queryFn: ({ signal }) => repository.capabilities(signal),
+  });
+  const runtimeVersion = capabilities.data?.service?.version;
+  const update = useUpdateStatus(runtimeVersion);
+
+  return (
+    <>
+      <SettingsGroupLabel>{t`Updates`}</SettingsGroupLabel>
+      <WebUpdateCheckRow runtimeVersion={runtimeVersion} />
+      <BetaUpdatesRow
+        disabled={update?.state === 'checking'}
+        onChange={() => update?.check()}
       />
     </>
   );
