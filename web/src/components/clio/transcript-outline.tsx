@@ -1,7 +1,7 @@
 import type { AttentionAvailable, Message } from '@clio/core/v3';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { BookmarkIcon, ListTreeIcon } from 'lucide-react';
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { HoverCard, HoverCardContent, HoverCardTrigger } from '@/components/ui/hover-card';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -63,6 +63,26 @@ export function ClioTranscriptOutline({
   );
   const [outlineOpen, setOutlineOpen] = useState(false);
   const [onlyMarked, setOnlyMarked] = useState(markedOnly);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const popoverRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!outlineOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setOutlineOpen(false);
+    };
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (popoverRef.current?.contains(target) || triggerRef.current?.contains(target)) return;
+      setOutlineOpen(false);
+    };
+    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('pointerdown', onPointerDown, true);
+    return () => {
+      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('pointerdown', onPointerDown, true);
+    };
+  }, [outlineOpen]);
   const count = messages.filter((message) => marks.markedMessageIds?.has(message.id)).length;
   const label = markedOnly ? t`Marked messages` : t`Transcript outline`;
   const triggerName = markedOnly
@@ -74,6 +94,7 @@ export function ClioTranscriptOutline({
     <Popover open={outlineOpen} onOpenChange={setOutlineOpen}>
       <PopoverTrigger asChild>
         <Button
+          ref={triggerRef}
           aria-label={
             markedOnly
               ? t`Open marked messages (${count})`
@@ -98,13 +119,16 @@ export function ClioTranscriptOutline({
         </Button>
       </PopoverTrigger>
       <PopoverContent
+        ref={popoverRef}
         align="start"
         aria-label={label}
-        className="flex w-80 min-w-64 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] min-h-24 flex-col resize overflow-hidden p-2"
+        className="flex w-80 min-w-64 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] flex-col gap-1 overflow-hidden p-2"
+        onEscapeKeyDown={() => setOutlineOpen(false)}
+        onInteractOutside={() => setOutlineOpen(false)}
         style={(() => {
           const visibleCount = onlyMarked ? count : messages.length;
           return visibleCount > 0
-            ? { height: Math.min(320, 48 + OUTLINE_ROW_HEIGHT * visibleCount) }
+            ? { height: Math.min(320, 62 + OUTLINE_ROW_HEIGHT * visibleCount) }
             : undefined;
         })()}
         side="right"

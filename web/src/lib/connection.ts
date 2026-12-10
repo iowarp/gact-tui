@@ -109,12 +109,20 @@ function desktopAgentEndpoint(): string | undefined {
 }
 
 /**
- * The address a new connection starts from: the agent that served this page, else the
- * address the desktop host resolved from the agent's port configuration, else the
- * brand default.
+ * The address a dev server was explicitly pointed at via `VITE_CLIO_API_URL`, when set.
+ */
+function configuredDevEndpoint(): string | undefined {
+  const configured = (import.meta.env as { VITE_CLIO_API_URL?: unknown }).VITE_CLIO_API_URL;
+  return typeof configured === 'string' && configured.trim() ? configured.trim() : undefined;
+}
+
+/**
+ * The address a new connection starts from: the agent that served this page, else an
+ * explicit dev backend URL, else the address the desktop host resolved from the agent's
+ * port configuration, else the brand default.
  */
 export function defaultEndpoint(): string {
-  return servedEndpoint() ?? desktopAgentEndpoint() ?? DEFAULT_ENDPOINT;
+  return servedEndpoint() ?? configuredDevEndpoint() ?? desktopAgentEndpoint() ?? DEFAULT_ENDPOINT;
 }
 
 /** Explicit remote routes take precedence over a direct loopback connection. */

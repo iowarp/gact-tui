@@ -239,7 +239,7 @@ export function WorkspaceUnavailable({
         link={
           back && !offline
             ? { label: back.label, onClick: () => navigate(back.to) }
-            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect') }
+            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect&page=1') }
         }
         size="page"
         title={title}
@@ -349,7 +349,7 @@ export function WorkspaceStatusStrip({
               size="compact"
               variant="ghost"
             >
-              <Link to="/?intent=connect">{t`Connect`}</Link>
+              <Link to="/?intent=connect&page=1">{t`Connect`}</Link>
             </Button>
           ) : null}
         </span>

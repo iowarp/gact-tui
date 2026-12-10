@@ -6053,10 +6053,6 @@ msgstr "Añadir otro equipo…"
 msgid "Add answer to chat"
 msgstr "Añadir la respuesta al chat"
 
-#: src/components/clio/connector-offer-response.tsx
-msgid "Add as an injection"
-msgstr "Añadir como inyección"
-
 #: src/components/clio/composer-file-upload.tsx
 msgid "Add attachments"
 msgstr "Añadir adjuntos"
@@ -6115,6 +6111,10 @@ msgstr "Añadir filtro"
 #: src/components/clio/settings-folders.tsx
 msgid "Add folder"
 msgstr "Añadir carpeta"
+
+#: src/components/clio/connector-offer-response.tsx
+msgid "Add for this turn"
+msgstr "Añadir para este turno"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Add from a repository or folder"
@@ -6986,11 +6986,8 @@ msgstr "Permite, pide confirmación o bloquea herramientas, rutas, comandos y si
 msgid "Allowance used up until {time}"
 msgstr "Cuota agotada hasta las {time}"
 
-#: src/components/clio/run-record.tsx
-msgid "allowed"
-msgstr "permitido"
-
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Allowed"
@@ -7017,8 +7014,8 @@ msgid "Allowed by approval mode: {mode}"
 msgstr "Permitido por el modo de aprobación: {mode}"
 
 #: src/components/clio/run-record.tsx
-msgid "allowed by the agent"
-msgstr "permitido por el agente"
+msgid "Allowed by the agent"
+msgstr "Permitido por el agente"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by the tool’s default permission"
@@ -7335,10 +7332,6 @@ msgstr "Responde cuando quieras. {agent} puede seguir trabajando; tu respuesta e
 msgid "Answer: {answer}"
 msgstr "Respuesta: {answer}"
 
-#: src/components/clio/run-record.tsx
-msgid "answered"
-msgstr "respondida"
-
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "request state"
 msgid "answered"
@@ -7370,8 +7363,8 @@ msgid "Answered automatically: nobody was watching this run, so the agent went a
 msgstr "Respondida automáticamente: nadie estaba siguiendo esta ejecución, así que el agente continuó según su propio criterio"
 
 #: src/components/clio/run-record.tsx
-msgid "answered by the agent"
-msgstr "respondida por el agente"
+msgid "Answered by the agent"
+msgstr "Respondida por el agente"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answered by you"
@@ -9602,7 +9595,6 @@ msgstr "Cancelación solicitada"
 msgid "Cancellation requested; waiting for settlement"
 msgstr "Cancelación solicitada; esperando a que se resuelva"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "cancelled"
 msgstr "cancelado"
@@ -9640,6 +9632,7 @@ msgstr "cancelada"
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -14857,7 +14850,6 @@ msgstr "Entregado al modelo"
 msgid "Demo action: {lastAction}"
 msgstr "Acción de demostración: {lastAction}"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "denied"
 msgstr "denegado"
@@ -14868,6 +14860,7 @@ msgid "denied"
 msgstr "denegado"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
@@ -15506,7 +15499,6 @@ msgstr "Dominio o patrón, como *.earthscope.org o github.com:22"
 msgid "Domain rules apply per {workspace}."
 msgstr "Las reglas de dominio se aplican por {workspace}."
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr "completado"
@@ -15533,6 +15525,7 @@ msgstr "completada"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -15547,8 +15540,8 @@ msgid "Done by CLIO"
 msgstr "Hecho por CLIO"
 
 #: src/components/clio/run-list-row.tsx
-msgid "done in {time}"
-msgstr "completado en {time}"
+msgid "Done in {time}"
+msgstr "Completado en {time}"
 
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
@@ -17087,10 +17080,6 @@ msgstr "Expandido"
 msgid "Experiment"
 msgstr "Experimento"
 
-#: src/components/clio/run-record.tsx
-msgid "expired"
-msgstr "caducada"
-
 #: src/components/clio/agent-answer-activity.tsx
 msgctxt "question outcome"
 msgid "expired"
@@ -17103,6 +17092,7 @@ msgstr "caducada"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr "Caducada"
@@ -17302,7 +17292,6 @@ msgstr "Datos que indico directamente"
 msgid "Facts to apply, one per line"
 msgstr "Datos que aplicar, uno por línea"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr "con error"
@@ -17342,6 +17331,7 @@ msgstr "falló"
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -30742,7 +30732,6 @@ msgstr "La cola está vacía"
 msgid "Queue: {0}"
 msgstr "Cola: {0}"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "queued"
 msgstr "en cola"
@@ -30764,6 +30753,7 @@ msgstr "en cola"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -30801,8 +30791,8 @@ msgid "Queued messages"
 msgstr "Mensajes en cola"
 
 #: src/components/clio/run-list-row.tsx
-msgid "queued on {host}"
-msgstr "en cola en {host}"
+msgid "Queued on {host}"
+msgstr "En cola en {host}"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Queued, waiting to start"
@@ -45929,7 +45919,6 @@ msgstr "Esperando la subida"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-activity-summary.ts
 msgid "waiting for you"
 msgstr "esperándote"
@@ -45941,6 +45930,7 @@ msgstr "esperándote"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx

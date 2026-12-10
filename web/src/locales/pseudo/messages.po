@@ -6045,10 +6045,6 @@ msgstr ""
 msgid "Add answer to chat"
 msgstr ""
 
-#: src/components/clio/connector-offer-response.tsx
-msgid "Add as an injection"
-msgstr ""
-
 #: src/components/clio/composer-file-upload.tsx
 msgid "Add attachments"
 msgstr ""
@@ -6106,6 +6102,10 @@ msgstr ""
 
 #: src/components/clio/settings-folders.tsx
 msgid "Add folder"
+msgstr ""
+
+#: src/components/clio/connector-offer-response.tsx
+msgid "Add for this turn"
 msgstr ""
 
 #: src/components/clio/extension-add-dialog.tsx
@@ -6978,11 +6978,8 @@ msgstr ""
 msgid "Allowance used up until {time}"
 msgstr ""
 
-#: src/components/clio/run-record.tsx
-msgid "allowed"
-msgstr ""
-
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Allowed"
@@ -7009,7 +7006,7 @@ msgid "Allowed by approval mode: {mode}"
 msgstr ""
 
 #: src/components/clio/run-record.tsx
-msgid "allowed by the agent"
+msgid "Allowed by the agent"
 msgstr ""
 
 #: src/components/clio/permission-request-text.ts
@@ -7327,10 +7324,6 @@ msgstr ""
 msgid "Answer: {answer}"
 msgstr ""
 
-#: src/components/clio/run-record.tsx
-msgid "answered"
-msgstr ""
-
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "request state"
 msgid "answered"
@@ -7362,7 +7355,7 @@ msgid "Answered automatically: nobody was watching this run, so the agent went a
 msgstr ""
 
 #: src/components/clio/run-record.tsx
-msgid "answered by the agent"
+msgid "Answered by the agent"
 msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
@@ -9594,7 +9587,6 @@ msgstr ""
 msgid "Cancellation requested; waiting for settlement"
 msgstr ""
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "cancelled"
 msgstr ""
@@ -9632,6 +9624,7 @@ msgstr ""
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -14849,7 +14842,6 @@ msgstr ""
 msgid "Demo action: {lastAction}"
 msgstr ""
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "denied"
 msgstr ""
@@ -14860,6 +14852,7 @@ msgid "denied"
 msgstr ""
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
@@ -15498,7 +15491,6 @@ msgstr ""
 msgid "Domain rules apply per {workspace}."
 msgstr ""
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr ""
@@ -15525,6 +15517,7 @@ msgstr ""
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -15539,7 +15532,7 @@ msgid "Done by CLIO"
 msgstr ""
 
 #: src/components/clio/run-list-row.tsx
-msgid "done in {time}"
+msgid "Done in {time}"
 msgstr ""
 
 #: src/components/clio/school/school-overlay.tsx
@@ -17079,10 +17072,6 @@ msgstr ""
 msgid "Experiment"
 msgstr ""
 
-#: src/components/clio/run-record.tsx
-msgid "expired"
-msgstr ""
-
 #: src/components/clio/agent-answer-activity.tsx
 msgctxt "question outcome"
 msgid "expired"
@@ -17095,6 +17084,7 @@ msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr ""
@@ -17294,7 +17284,6 @@ msgstr ""
 msgid "Facts to apply, one per line"
 msgstr ""
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr ""
@@ -17334,6 +17323,7 @@ msgstr ""
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -30725,7 +30715,6 @@ msgstr ""
 msgid "Queue: {0}"
 msgstr ""
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "queued"
 msgstr ""
@@ -30747,6 +30736,7 @@ msgstr ""
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -30784,7 +30774,7 @@ msgid "Queued messages"
 msgstr ""
 
 #: src/components/clio/run-list-row.tsx
-msgid "queued on {host}"
+msgid "Queued on {host}"
 msgstr ""
 
 #: src/components/clio/composer-run-announcer.tsx
@@ -45911,7 +45901,6 @@ msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-activity-summary.ts
 msgid "waiting for you"
 msgstr ""
@@ -45923,6 +45912,7 @@ msgstr ""
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx

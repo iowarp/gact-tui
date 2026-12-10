@@ -6053,10 +6053,6 @@ msgstr "Προσθήκη άλλου υπολογιστή…"
 msgid "Add answer to chat"
 msgstr "Προσθήκη απάντησης στη συνομιλία"
 
-#: src/components/clio/connector-offer-response.tsx
-msgid "Add as an injection"
-msgstr "Προσθήκη ως έγχυση"
-
 #: src/components/clio/composer-file-upload.tsx
 msgid "Add attachments"
 msgstr "Προσθήκη συνημμένων"
@@ -6115,6 +6111,10 @@ msgstr "Προσθήκη φίλτρου"
 #: src/components/clio/settings-folders.tsx
 msgid "Add folder"
 msgstr "Προσθήκη φακέλου"
+
+#: src/components/clio/connector-offer-response.tsx
+msgid "Add for this turn"
+msgstr "Προσθήκη για αυτόν τον γύρο"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Add from a repository or folder"
@@ -6986,11 +6986,8 @@ msgstr "Επιτρέψτε, ζητήστε πρώτα επιβεβαίωση ή 
 msgid "Allowance used up until {time}"
 msgstr "Το όριο εξαντλήθηκε έως τις {time}"
 
-#: src/components/clio/run-record.tsx
-msgid "allowed"
-msgstr "επιτράπηκε"
-
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Allowed"
@@ -7017,8 +7014,8 @@ msgid "Allowed by approval mode: {mode}"
 msgstr "Επιτράπηκε από τη λειτουργία έγκρισης: {mode}"
 
 #: src/components/clio/run-record.tsx
-msgid "allowed by the agent"
-msgstr "επιτράπηκε από τον πράκτορα"
+msgid "Allowed by the agent"
+msgstr "Επιτράπηκε από τον πράκτορα"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by the tool’s default permission"
@@ -7335,10 +7332,6 @@ msgstr "Απαντήστε όταν είστε έτοιμοι. Ο {agent} μπο
 msgid "Answer: {answer}"
 msgstr "Απάντηση: {answer}"
 
-#: src/components/clio/run-record.tsx
-msgid "answered"
-msgstr "απαντήθηκε"
-
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "request state"
 msgid "answered"
@@ -7370,8 +7363,8 @@ msgid "Answered automatically: nobody was watching this run, so the agent went a
 msgstr "Απαντήθηκε αυτόματα: κανείς δεν παρακολουθούσε αυτή την εκτέλεση, οπότε ο πράκτορας συνέχισε με δική του κρίση"
 
 #: src/components/clio/run-record.tsx
-msgid "answered by the agent"
-msgstr "απάντησε ο πράκτορας"
+msgid "Answered by the agent"
+msgstr "Απαντήθηκε από τον πράκτορα"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Answered by you"
@@ -9602,7 +9595,6 @@ msgstr "Ζητήθηκε ακύρωση"
 msgid "Cancellation requested; waiting for settlement"
 msgstr "Ζητήθηκε ακύρωση· αναμονή για διευθέτηση"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "cancelled"
 msgstr "ακυρώθηκε"
@@ -9640,6 +9632,7 @@ msgstr "ακυρώθηκε"
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -14857,7 +14850,6 @@ msgstr "Παραδόθηκε στο μοντέλο"
 msgid "Demo action: {lastAction}"
 msgstr "Ενέργεια επίδειξης: {lastAction}"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "denied"
 msgstr "απορρίφθηκε"
@@ -14868,6 +14860,7 @@ msgid "denied"
 msgstr "απορρίφθηκε"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
@@ -15506,7 +15499,6 @@ msgstr "Τομέας ή μοτίβο, όπως *.earthscope.org ή github.com:22
 msgid "Domain rules apply per {workspace}."
 msgstr "Οι κανόνες τομέα ισχύουν ανά {workspace}."
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr "ολοκληρώθηκε"
@@ -15533,6 +15525,7 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -15547,8 +15540,8 @@ msgid "Done by CLIO"
 msgstr "Ολοκληρώθηκε από το CLIO"
 
 #: src/components/clio/run-list-row.tsx
-msgid "done in {time}"
-msgstr "ολοκληρώθηκε σε {time}"
+msgid "Done in {time}"
+msgstr "Ολοκληρώθηκε σε {time}"
 
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
@@ -17087,10 +17080,6 @@ msgstr "Αναπτυγμένο"
 msgid "Experiment"
 msgstr "Πείραμα"
 
-#: src/components/clio/run-record.tsx
-msgid "expired"
-msgstr "έληξε"
-
 #: src/components/clio/agent-answer-activity.tsx
 msgctxt "question outcome"
 msgid "expired"
@@ -17103,6 +17092,7 @@ msgstr "έληξε"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr "Έληξε"
@@ -17302,7 +17292,6 @@ msgstr "Γεγονότα που δηλώνω ρητά"
 msgid "Facts to apply, one per line"
 msgstr "Γεγονότα προς εφαρμογή, ένα ανά γραμμή"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr "απέτυχε"
@@ -17342,6 +17331,7 @@ msgstr "απέτυχε"
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -30742,7 +30732,6 @@ msgstr "Η ουρά είναι κενή"
 msgid "Queue: {0}"
 msgstr "Ουρά: {0}"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "queued"
 msgstr "σε αναμονή"
@@ -30764,6 +30753,7 @@ msgstr "σε αναμονή"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -30801,8 +30791,8 @@ msgid "Queued messages"
 msgstr "Μηνύματα σε αναμονή"
 
 #: src/components/clio/run-list-row.tsx
-msgid "queued on {host}"
-msgstr "σε αναμονή στο {host}"
+msgid "Queued on {host}"
+msgstr "Σε ουρά στο {host}"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Queued, waiting to start"
@@ -45929,7 +45919,6 @@ msgstr "Αναμονή για μεταφόρτωση"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-activity-summary.ts
 msgid "waiting for you"
 msgstr "σας περιμένει"
@@ -45941,6 +45930,7 @@ msgstr "σε αναμονή για εσάς"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx

@@ -62,14 +62,20 @@ export function useTurnTranscript(row: RunRow, live: boolean): RunTranscript | u
 /** Single source of truth for a completed run's duration across header, Result, and Details. */
 export function useRunDuration(row: RunRow, live: boolean): string | undefined {
   const turn = useTurnTranscript(row, live);
-  const turnAssistant = turn?.messages.findLast((message) => message.role === 'assistant');
-  const turnTook = turnAssistant ? replyDuration(turnAssistant) : undefined;
+  const assistants = turn?.messages.filter((message) => message.role === 'assistant') ?? [];
+  const firstAssistant = assistants[0];
+  const lastAssistant = assistants[assistants.length - 1];
+  const turnMessage =
+    firstAssistant && lastAssistant && firstAssistant !== lastAssistant
+      ? { ...lastAssistant, created_at: firstAssistant.created_at }
+      : lastAssistant;
+  const turnTook = turnMessage ? replyDuration(turnMessage) : undefined;
   const started = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
   const ended = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-  return (
-    turnTook ??
-    (!Number.isNaN(started) && !Number.isNaN(ended) && ended >= started
-      ? formatDuration(ended - started, 'short')
-      : undefined)
-  );
+  if (turnTook) return turnTook;
+  if (!Number.isNaN(started) && !Number.isNaN(ended) && ended >= started) {
+    const seconds = Math.round((ended - started) / 1000);
+    return seconds > 0 ? formatDuration(seconds * 1000, 'short') : formatDuration(ended - started, 'short');
+  }
+  return undefined;
 }

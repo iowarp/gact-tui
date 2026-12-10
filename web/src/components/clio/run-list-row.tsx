@@ -137,19 +137,18 @@ export function RunStateWord({
   }
   if (row.state === 'queued') {
     const host = row.source === 'flow' ? '' : row.host;
-    return <span>{host ? t`queued on ${host}` : t`queued`}</span>;
+    return <span>{host ? t`Queued on ${host}` : t`Queued`}</span>;
   }
-  if (row.state === 'failed') return <span className="text-destructive-text">{t`failed`}</span>;
+  if (row.state === 'failed') return <span className="text-destructive-text">{t`Failed`}</span>;
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
     const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
-    return <span>{time ? t`done in ${time}` : t`done`}</span>;
+    return <span>{time ? t`Done in ${time}` : t`Done`}</span>;
   }
   const tone = runLook(row).tone;
   return (
     <span className={tone === 'waiting' || tone === 'warning' ? 'text-warning' : undefined}>
-      {/* A status label shown mid-line; case-folding is safe in every offered language. */}
-      {stateLabel.toLocaleLowerCase(formatLocale())}
+      {stateLabel}
     </span>
   );
 }

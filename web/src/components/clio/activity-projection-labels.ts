@@ -98,7 +98,7 @@ export function permissionActivityLabel(
         ? 'denied'
         : 'answered';
   const effectiveTool = tool?.name ?? toolName;
-  const base = effectiveTool ? toolOperationLabel(effectiveTool) : '';
+  const base = tool?.title?.trim() || (effectiveTool ? toolOperationLabel(effectiveTool) : '');
   const target = permissionTarget(tool);
   const action = base && target ? `${base} ${target}` : base;
   if (!action) {
