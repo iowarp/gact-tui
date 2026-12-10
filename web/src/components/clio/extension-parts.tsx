@@ -253,7 +253,7 @@ export function ExtensionRow({
       onKeyDown={onKeyDown}
       selected={selected}
       size={size}
-      slot={slot}
+      slot={slot ?? (aligned ? null : undefined)}
       status={status ? <EntryStatus status={status} /> : aligned ? null : undefined}
       tabIndex={onExplore ? 0 : undefined}
       // A long name wraps whole rather than ending in an ellipsis.

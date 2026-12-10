@@ -1,81 +1,33 @@
 import { brand } from '@brand';
 import { vocab } from '@/lib/brand-vocabulary';
-import type { TourAnchorId } from './tour-anchors';
-import { t, ph } from '@lingui/core/macro';
+import {
+  ConversationStage,
+  type ConversationScene,
+} from '@/components/clio/school/stages/conversation-stage';
+import { localizedSteps, type Step, type Tutorial } from '../types';
+import { ph, t } from '@lingui/core/macro';
 
-/**
- * The tour's step copy. Each step names what is on screen at that moment, so
- * when a control is renamed or moved, update its step here, not in components.
- * `draft` puts a visible Draft label on the card while copy is being rewritten.
- */
-export const TOUR_SCRIPT_STATUS: 'draft' | 'final' = 'final';
+const { name: brandName } = brand;
 
-/** Something the practice conversation reports when the learner does it. */
-export type TourPracticeEvent = 'sent' | 'artifact-opened' | 'referenced';
-
-/**
- * What finishes a step before Next is pressed:
- * - a practice event;
- * - `change`: the anchor's label or content changes (a model, level or
- *   policy was picked, a row was opened);
- * - `interact`: the learner zooms, pans or clicks inside the anchor. This
- *   marks the step done without moving on, so they can keep exploring.
- */
-export type TourWait = TourPracticeEvent | 'change' | 'interact';
-
-/** How the practice conversation looks when a step starts. */
-export interface TourPracticeScene {
-  /** Scripted exchanges already in the conversation. */
-  turns: 0 | 1 | 2;
-  /** A message waiting in the composer, ready to send. */
-  draft?: string;
-  /** The opened plot shows beside the conversation. */
-  viewer?: boolean;
-  /** The agent's example offer to add a connector shows above the composer. */
-  offer?: boolean;
-}
-
-export interface TourStep {
-  id: string;
-  title: string;
-  body: string;
-  /** What the step points at. Missing on screen means a centred card. */
-  anchor?: TourAnchorId;
-  /** Steps with a scene run over the scripted conversation, never a real one. */
-  practice?: TourPracticeScene;
-  /** The tour opens the anchor's menu or picker itself. */
-  open?: boolean;
-  waitFor?: TourWait;
-  /** Once done, the step stays up so the learner can read what opened, until Next. */
-  stay?: boolean;
-  /**
-   * The part of the anchor the step asks you to use, as a selector inside it.
-   * When the card must overlap the spotlight, it keeps off this part first.
-   */
-  focus?: string;
-  /** A short instruction for something to try on the highlighted element. */
-  tryIt?: string;
-}
-
-const PLOT_REQUEST = t`Plot the vertical displacement at station BKL1.`;
-const TRACKS_REQUEST = t`Show the 2017 and 2019 Atlantic hurricane tracks.`;
-
-export const TOUR_STEPS: readonly TourStep[] = [
+const getSteps = localizedSteps<Step>(() => {
+  const PLOT_REQUEST = t`Plot the vertical displacement at station BKL1.`;
+  const TRACKS_REQUEST = t`Show the 2017 and 2019 Atlantic hurricane tracks.`;
+  return [
   {
     id: 'welcome',
-    title: t`Welcome to ${ph({ name: brand.name })}`,
-    body: t`This two-minute tour uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time.`,
+    title: t`Welcome to ${brandName}`,
+    body: t`This two-minute walkthrough uses a practice conversation, so nothing you do in it is sent or saved. Press Esc to leave at any time.`,
   },
   {
     id: 'practice',
-    practice: { turns: 0 },
+    scene: { turns: 0 } satisfies ConversationScene,
     anchor: 'practice-conversation',
     title: t`Practice conversation`,
     body: t`Its replies are scripted. Your real conversations open in this same space.`,
   },
   {
     id: 'model',
-    practice: { turns: 0 },
+    scene: { turns: 0 } satisfies ConversationScene,
     anchor: 'model-picker',
     open: true,
     waitFor: 'change',
@@ -85,7 +37,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'reasoning',
-    practice: { turns: 0 },
+    scene: { turns: 0 } satisfies ConversationScene,
     anchor: 'reasoning-effort',
     open: true,
     waitFor: 'change',
@@ -95,7 +47,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'permissions',
-    practice: { turns: 0 },
+    scene: { turns: 0 } satisfies ConversationScene,
     anchor: 'confirmation-policy',
     open: true,
     waitFor: 'change',
@@ -105,7 +57,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'attach',
-    practice: { turns: 0 },
+    scene: { turns: 0 } satisfies ConversationScene,
     anchor: 'add-context',
     open: true,
     title: t`Add files and data`,
@@ -113,7 +65,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'send',
-    practice: { turns: 0, draft: PLOT_REQUEST },
+    scene: { turns: 0, draft: PLOT_REQUEST } satisfies ConversationScene,
     anchor: 'composer',
     waitFor: 'sent',
     title: t`Send a message`,
@@ -122,8 +74,9 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'activity',
-    practice: { turns: 1 },
+    scene: { turns: 1 } satisfies ConversationScene,
     anchor: 'tool-activity',
+    avoid: ['[data-slot="markdown"]', '[data-tour="artifact-card"]'],
     waitFor: 'change',
     stay: true,
     title: t`See each step`,
@@ -132,7 +85,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'artifact',
-    practice: { turns: 1 },
+    scene: { turns: 1 } satisfies ConversationScene,
     anchor: 'artifact-card',
     waitFor: 'artifact-opened',
     title: t`Files it creates`,
@@ -141,14 +94,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'viewer',
-    practice: { turns: 1, viewer: true },
+    scene: { turns: 1, viewer: true } satisfies ConversationScene,
     anchor: 'practice-artifact-viewer',
     title: t`Files open beside the conversation`,
     body: t`Zoom, comment and download from the toolbar. More has the rest.`,
   },
   {
     id: 'ask-data',
-    practice: { turns: 1, draft: TRACKS_REQUEST },
+    scene: { turns: 1, draft: TRACKS_REQUEST } satisfies ConversationScene,
     anchor: 'composer',
     waitFor: 'sent',
     title: t`Ask for data`,
@@ -157,7 +110,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'explore',
-    practice: { turns: 2 },
+    scene: { turns: 2 } satisfies ConversationScene,
     anchor: 'interactive-surface',
     waitFor: 'interact',
     focus: 'canvas',
@@ -167,14 +120,14 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'connectors',
-    practice: { turns: 2, offer: true },
+    scene: { turns: 2, offer: true } satisfies ConversationScene,
     anchor: 'connector-offer',
     title: t`Bring in tools`,
     body: t`Connectors and plugins add tools to a conversation. Just ask, and ${ph({ agent: vocab.agent })} offers what fits, like this card, or browse Discover in Settings.`,
   },
   {
     id: 'select',
-    practice: { turns: 2 },
+    scene: { turns: 2 } satisfies ConversationScene,
     anchor: 'interactive-surface',
     waitFor: 'referenced',
     focus: '[role="grid"], [role="table"], table',
@@ -184,7 +137,7 @@ export const TOUR_STEPS: readonly TourStep[] = [
   },
   {
     id: 'referenced',
-    practice: { turns: 2 },
+    scene: { turns: 2 } satisfies ConversationScene,
     anchor: 'composer',
     title: t`Ask about your selection`,
     body: t`The points you selected go with your next message, so ${ph({ agent: vocab.agent })} works with exactly those.`,
@@ -205,6 +158,16 @@ export const TOUR_STEPS: readonly TourStep[] = [
     id: 'settings',
     anchor: 'settings',
     title: t`Settings`,
-    body: t`Models, connections and appearance are in Settings. To take this tour again, open Settings, then General.`,
+    body: t`Models, connections and appearance are in Settings. To replay any tutorial, open Settings, then ${brandName} School.`,
   },
-];
+  ];
+});
+
+export const tutorial: Tutorial = {
+  id: 'basics',
+  placement: 'conversation',
+  stage: ConversationStage,
+  get steps() {
+    return getSteps();
+  },
+};

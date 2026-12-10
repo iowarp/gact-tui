@@ -110,10 +110,14 @@ function frameOverflows(bar: HTMLElement, fold: number) {
   if (bar.scrollWidth > bar.clientWidth + 1) return true;
   const range = document.createRange();
   for (const part of bar.querySelectorAll<HTMLElement>('[data-frame-fit]')) {
-    if (part.offsetParent === null || part.scrollWidth < part.clientWidth) continue;
+    if (part.offsetParent === null) continue;
+    const partRect = part.getBoundingClientRect();
+    const parentRect = part.parentElement?.getBoundingClientRect();
+    if (parentRect && partRect.right > parentRect.right + 0.5) return true;
+    if (part.scrollWidth < part.clientWidth) continue;
     // scrollWidth/clientWidth round, so a sub-pixel cut (an ellipsis) reads as fitting.
     range.selectNodeContents(part);
-    const width = part.getBoundingClientRect().width;
+    const width = partRect.width;
     if (range.getBoundingClientRect().width <= width + 0.01) continue;
     if (
       part.dataset.frameFit === 'name' &&

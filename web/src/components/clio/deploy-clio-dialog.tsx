@@ -21,12 +21,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { ConnectionSettings } from '@/lib/connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sshHostUsesProfile, type SshHost } from '@/lib/ssh-hosts';
-import {
-  getManagedBackend,
-  retryManagedBackend,
-  waitForManagedBackend,
-  type ManagedBackendStatus,
-} from '@/tauri/managed-backend';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import type { ManagedBackendStatus } from '@/tauri/managed-backend';
+import { inTauri } from '@/lib/transport/tauri-runtime';
+import { tourAnchor } from '@/lib/school/anchors';
 import { LocalStartupProgress } from './local-startup-progress';
 import { DeployFailure, DeployStageList } from './deploy-progress';
 import { SshAuthentication } from './managed-service-target';
@@ -52,6 +50,7 @@ export function DeployClioDialog({
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
 }) {
+  const desktopHost = useDesktopHost();
   const [internalOpen, setInternalOpen] = useState(false);
   const [target, setTarget] = useState<DeployTarget>('local');
   const [host, setHost] = useState<SshHost>();
@@ -76,12 +75,12 @@ export function DeployClioDialog({
   const name = customName ?? defaultName;
   const local = useMutation({
     mutationFn: async (): Promise<void> => {
-      const current = await getManagedBackend();
+      const current = await desktopHost.getManagedBackend();
       setLocalStatus(current.status);
       if (current.status.kind === 'error') {
-        await retryManagedBackend();
+        await desktopHost.retryManagedBackend();
       }
-      const handle = await waitForManagedBackend({ onStatus: setLocalStatus });
+      const handle = await desktopHost.waitForManagedBackend({ onStatus: setLocalStatus });
       await ready({
         endpoint: handle.url,
         token: handle.bearer_token || undefined,
@@ -157,6 +156,7 @@ export function DeployClioDialog({
               setNameError(undefined);
             }}
             value={target}
+            {...tourAnchor('deploy-target')}
           >
             <TargetOption
               icon={LaptopIcon}
@@ -192,7 +192,7 @@ export function DeployClioDialog({
           </Field>
 
           {target === 'ssh' ? (
-            <Field data-invalid={Boolean(routeError) || undefined}>
+            <Field data-invalid={Boolean(routeError) || undefined} {...tourAnchor('deploy-host')}>
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel>{t`SSH host`}</FieldLabel>
                 <Button
@@ -225,7 +225,7 @@ export function DeployClioDialog({
           ) : null}
 
           {target === 'ssh' ? (
-            <div className="grid gap-3">
+            <div className="grid gap-3" {...tourAnchor('deploy-options')}>
               <Field>
                 <FieldLabel htmlFor="remote-clio-port">{t`Remote agent port`}</FieldLabel>
                 <Input
@@ -244,12 +244,12 @@ export function DeployClioDialog({
                   disabled={running}
                   onCheckedChange={(checked) => setKeepRunning(checked === true)}
                 />
-                {t`Keep this remote agent running when ${ph({ product: vocab.product })} closes`}
+                {t`Keep this remote agent running when ${ph({ product: inTauri() ? vocab.product : vocab.agent })} closes`}
               </label>
               <p className="text-xs text-muted-foreground">
                 {keepRunning
-                  ? t`New agents started by this Desktop will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
-                  : t`New agents started by this Desktop will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
+                  ? t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
+                  : t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
               </p>
             </div>
           ) : null}
@@ -309,7 +309,7 @@ export function DeployClioDialog({
                 {remote.phase === 'cancelling' ? t`Cancelling…` : t`Cancel`}
               </Button>
             ) : null}
-            <Button disabled={running} onClick={deploy} type="button">
+            <Button disabled={running} onClick={deploy} type="button" {...tourAnchor('deploy-submit')}>
               {running
                 ? target === 'local'
                   ? t`Starting ${ph({ agent: vocab.agent })}…`

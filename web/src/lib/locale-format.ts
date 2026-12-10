@@ -56,7 +56,7 @@ function dateFormat(key: string, options: Intl.DateTimeFormatOptions): Intl.Date
   return format;
 }
 
-/** Same as `new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })`. */
+/** Clock time without a leading zero in 12-hour locales (e.g. "4:00 AM", matching `formatDateTime`). */
 export function formatClockTime(value: string | number | Date): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t`Invalid Date`;

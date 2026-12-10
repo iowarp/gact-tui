@@ -10,6 +10,8 @@ import {
   normalizeServerAddress,
   savedCheckSentence,
 } from '@/lib/local-servers';
+import { tourAnchor } from '@/lib/school/anchors';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { SettingsSelectField } from './model-select-field';
 import { DialogFrame } from './primitives/dialog-frame';
 import { SettingsRow } from './settings-row';
@@ -33,9 +35,10 @@ export function SettingsAddServerDialog({
   /** Known local runtimes (Ollama, LM Studio, llama.cpp); "Other" is always offered. */
   runtimes: readonly LanguageModelPreset[];
 }) {
+  const inPractice = usePracticeLayer();
   const [kind, setKind] = useState(OTHER);
-  const [label, setLabel] = useState('');
-  const [draft, setDraft] = useState('');
+  const [label, setLabel] = useState(() => (inPractice ? t`GPU node` : ''));
+  const [draft, setDraft] = useState(() => (inPractice ? 'http://gpu-node.example:8000/v1' : ''));
   const { save } = useSavedServers();
   const runtime = runtimes.find((preset) => preset.id === kind);
   const address = normalizeServerAddress(draft, runtime?.provider === 'ollama' ? '/' : '/v1');
@@ -51,8 +54,8 @@ export function SettingsAddServerDialog({
     onOpenChange(nextOpen);
     if (!nextOpen) {
       setKind(OTHER);
-      setLabel('');
-      setDraft('');
+      setLabel(inPractice ? t`GPU node` : '');
+      setDraft(inPractice ? 'http://gpu-node.example:8000/v1' : '');
       save.reset();
     }
   }
@@ -77,12 +80,18 @@ export function SettingsAddServerDialog({
       title={t`Add server`}
     >
       {added ? (
-        <p className="py-2" data-slot="add-server-result" role="status">
+        <p
+          className="py-2"
+          data-slot="add-server-result"
+          role="status"
+          {...tourAnchor('provider-add-server')}
+        >
           {t`${ph({ label: added.label })} was added. ${ph({ check: savedCheckSentence(added.check) })}`}
         </p>
       ) : (
         <form
           data-slot="add-server-dialog"
+          {...tourAnchor('provider-add-server')}
           onSubmit={(event) => {
             event.preventDefault();
             add();
@@ -126,12 +135,13 @@ export function SettingsAddServerDialog({
             fullWidth
             htmlFor="add-server-address"
             info={t`On this computer, another machine or a cluster node. It is checked as soon as it is added.`}
+            stacked
             title={t`Address`}
           >
             <Input
               aria-label={t`Server address`}
               autoComplete="url"
-              className="font-mono"
+              className="w-full font-mono"
               data-initial-focus=""
               id="add-server-address"
               onChange={(event) => setDraft(event.target.value)}

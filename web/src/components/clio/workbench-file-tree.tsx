@@ -307,7 +307,11 @@ function TreeRowView({
   onToggle: (path: string) => void;
 }) {
   const placed = top === undefined ? {} : { position: 'absolute' as const, top, left: 0, right: 0 };
-  const paddingLeft = ROW_PAD_PX + row.depth * INDENT_PX;
+  // Folders carry a 12px chevron + 8px gap before their icon, so a child file
+  // without sibling folders needs that same offset to visually nest under its parent's name.
+  const childFileOffset =
+    row.depth > 0 && row.kind === 'file' && !row.alignWithFolders ? INDENT_PX : 0;
+  const paddingLeft = ROW_PAD_PX + row.depth * INDENT_PX + childFileOffset;
   const style = { paddingLeft, ...placed };
   switch (row.kind) {
     case 'note':

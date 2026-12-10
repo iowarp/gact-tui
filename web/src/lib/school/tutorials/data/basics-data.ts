@@ -1,19 +1,24 @@
 import type { A2UISurface, Artifact, Message, ToolInvocation } from '@clio/core/v3';
-import { CLIO_WORKSPACE_CATALOG_ROW } from '@/test-fixtures/a2ui/v0_9_1/fixtures';
+import {
+  BASIC_CATALOG_ROW,
+  CLIO_WORKSPACE_CATALOG_ROW,
+} from '@/test-fixtures/a2ui/v0_9_1/fixtures';
 import type { ClioConversationProps } from '@/components/clio/conversation-types';
-import { TOUR_PRACTICE_SESSION_ID as SESSION, TOUR_PRACTICE_WORKSPACE_ID } from './tour-transport';
+import { PracticeTransport } from '@/lib/school/practice/practice-transport';
+import {
+  SCHOOL_OFFER_CONNECTOR,
+  SCHOOL_PRACTICE_SESSION_ID as SESSION,
+  SCHOOL_PRACTICE_WORKSPACE_ID,
+  schoolOfferConnectorRow,
+} from './offer';
 import { t } from '@lingui/core/macro';
 
-/*
- * The scripted practice conversation. Every id resolves to bundled sample data
- * (`gallery-repository.ts`), so the real transcript, artifact card and A2UI
- * components render it exactly as they would a live session.
- */
+export { SCHOOL_PRACTICE_SESSION_ID, SCHOOL_PRACTICE_WORKSPACE_ID } from './offer';
 
-const SURFACE_ID = 'tour_storm_tracks';
+const SURFACE_ID = 'school_storm_tracks';
 const PLOT_ARTIFACT = 'artifact_plot';
 const TRACKS = 'artifact://artifact_gallery_hurricane_tracks';
-const model = { provider_id: 'tour', model_id: 'practice' };
+const model = { provider_id: 'school', model_id: 'practice' };
 const started = Date.parse('2026-10-01T09:00:00Z');
 const at = (seconds: number) => new Date(started + seconds * 1000).toISOString();
 
@@ -23,6 +28,47 @@ const PLOT_SCRIPT = [
   "gnss.plot(x='days', y='up_mm', title='Vertical displacement, station BKL1')",
   "plt.savefig('figures/bkl1-vertical.png', dpi=150)",
 ].join('\n');
+
+export function createBasicsTransport(): PracticeTransport {
+  return new PracticeTransport([
+    {
+      method: 'GET',
+      pattern: `/v1/sessions/${SESSION}/a2ui/catalogs`,
+      handle: () => ({ catalogs: [CLIO_WORKSPACE_CATALOG_ROW, BASIC_CATALOG_ROW] }),
+    },
+    {
+      method: 'GET',
+      pattern: `/v1/workspaces/${SCHOOL_PRACTICE_WORKSPACE_ID}/sources`,
+      handle: () => ({ sources: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/connectors',
+      handle: () => ({ connectors: [schoolOfferConnectorRow()] }),
+    },
+    {
+      method: 'GET',
+      pattern: `/v1/connectors/${SCHOOL_OFFER_CONNECTOR.id}/logo`,
+      handle: () => SCHOOL_OFFER_CONNECTOR.logo_svg,
+    },
+    {
+      method: 'GET',
+      pattern: `/v1/sessions/${SESSION}/a2ui/capabilities`,
+      handle: () => ({
+        agent: {
+          'v0.9': {
+            supportedCatalogIds: [
+              CLIO_WORKSPACE_CATALOG_ROW.catalogId,
+              BASIC_CATALOG_ROW.catalogId,
+            ],
+          },
+        },
+        client: null,
+        selection: null,
+      }),
+    },
+  ]);
+}
 
 function user(id: string, text: string, seconds: number): Message {
   return {
@@ -49,9 +95,9 @@ function assistant(id: string, seconds: number, blocks: Message['blocks']): Mess
 }
 
 const plotTool: ToolInvocation = {
-  id: 'tour_plot',
+  id: 'school_plot',
   session_id: SESSION,
-  name: 'run_code',
+  name: 'run_python',
   title: t`Run script`,
   state: 'succeeded',
   input: { path: 'scripts/plot_bkl1.py', language: 'python', code: PLOT_SCRIPT },
@@ -74,12 +120,10 @@ const plotTool: ToolInvocation = {
       },
       { id: 'code', type: 'code', language: 'python', text: PLOT_SCRIPT },
       {
-        id: 'terminal',
-        type: 'terminal',
-        command: 'python scripts/plot_bkl1.py',
+        id: 'stdout',
+        type: 'text',
         // i18n-ignore: what the script printed, not interface copy
-        text: 'Saved figures/bkl1-vertical.png\n',
-        exit_code: 0,
+        text: 'Saved figures/bkl1-vertical.png',
       },
     ],
   },
@@ -88,19 +132,17 @@ const plotTool: ToolInvocation = {
 const plot: Artifact = {
   id: PLOT_ARTIFACT,
   session_id: SESSION,
-  workspace_id: TOUR_PRACTICE_WORKSPACE_ID,
+  workspace_id: SCHOOL_PRACTICE_WORKSPACE_ID,
   name: 'bkl1-vertical.png',
   media_type: 'image/png',
   uri: `artifact://${PLOT_ARTIFACT}`,
   created_at: at(5),
 };
 
-/** The plot, sized for the variant the practice repository serves in each theme. */
 export function practicePlot(light: boolean): Artifact {
   return { ...plot, size: light ? 53700 : 50870 };
 }
 
-/** The tracks map's fields, shared by the surface and the stage's out-of-sight warm-up copy. */
 export const PRACTICE_TRACKS_MAP = {
   title: t`Atlantic hurricane tracks, 2017 and 2019`,
   dataUri: TRACKS,
@@ -119,7 +161,7 @@ const surface: A2UISurface = {
   session_id: SESSION,
   run_id: 'run_tracks',
   message_id: 'tracks',
-  part_id: 'tour_tracks_part',
+  part_id: 'school_tracks_part',
   catalog_id: CLIO_WORKSPACE_CATALOG_ROW.catalogId,
   protocol_version: '0.9.1',
   revision: 1,
@@ -178,19 +220,11 @@ const TRACKS_REPLY: Message['blocks'] = [
 ];
 
 export interface PracticeProgress {
-  /** Exchanges started, 0 to 2. */
   turns: number;
-  /** The newest exchange is still being answered. */
   working: boolean;
-  /** What the learner sent for each exchange; empty uses the scripted request. */
   sent: readonly string[];
 }
 
-/**
- * The conversation after `progress.turns` scripted exchanges. While the newest
- * one is working, the first shows its script running and the second has no
- * answer yet.
- */
 export function practiceConversation(
   progress: PracticeProgress,
   light = false,
@@ -212,7 +246,6 @@ export function practiceConversation(
     tools[plotTool.id] = busy
       ? {
           ...running,
-          // The sample timeline is dated; a running row counts up from now.
           started_at: new Date().toISOString(),
           state: 'running',
           presentation: {
@@ -231,7 +264,7 @@ export function practiceConversation(
   }
   return {
     sessionId: SESSION,
-    workspaceId: TOUR_PRACTICE_WORKSPACE_ID,
+    workspaceId: SCHOOL_PRACTICE_WORKSPACE_ID,
     messages,
     tools,
     tasks: {},

@@ -12,7 +12,7 @@ import { IconButton, NamedTooltip } from './primitives/icon-button';
 import { HeldKeyBadge } from './primitives/key-chip';
 import { Monogram } from './primitives/monogram';
 import { useLocalProfile } from './settings-profile-store';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
 const FOOTER_LINK =

@@ -62,7 +62,7 @@ import {
 } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
 import { useRepository } from '@/hooks/use-repository';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
 import {

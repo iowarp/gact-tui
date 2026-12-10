@@ -21,7 +21,7 @@ import {
 } from '@/lib/provider-auth-flow-store';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { deleteProviderCredential, storeProviderCredential } from '@/tauri/secure-credentials';
+import { useDesktopHost } from '@/providers/desktop-host-context';
 import { useOwnedState } from './provider-owned-state';
 import {
   upsertProviderInstallJob,
@@ -121,6 +121,7 @@ interface ProviderActionsInput {
  */
 export function useProviderActions({ presetId, apiBase, preset }: ProviderActionsInput) {
   const repository = useRepository();
+  const desktopHost = useDesktopHost();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   // Every result, flow and stage below belongs to the provider it was
@@ -407,7 +408,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       if (!trimmed) throw new Error(t`Enter an API key.`);
       const resolvedApiBase = apiBase || preset.api_base || '';
       setStage('key-saving');
-      await storeProviderCredential(presetId, resolvedApiBase, trimmed);
+      await desktopHost.storeProviderCredential(presetId, resolvedApiBase, trimmed);
       await repository.saveProviderApiKey(presetId, trimmed);
       const checked = await checkProvider();
       // Only a key the provider itself accepted counts: an unproven
@@ -444,7 +445,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       if (!presetId || !preset) throw new Error(t`Choose a provider first.`);
       const resolvedApiBase = apiBase || preset.api_base || '';
       setStage('key-removing');
-      await deleteProviderCredential(presetId, resolvedApiBase);
+      await desktopHost.deleteProviderCredential(presetId, resolvedApiBase);
       const configuration = queryClient.getQueryData<{ provider_id?: string; model?: string }>(
         configurationKey,
       );

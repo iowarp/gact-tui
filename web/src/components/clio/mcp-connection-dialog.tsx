@@ -33,6 +33,8 @@ import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { SettingsRow } from './settings-row';
 import { identifierInputProps } from '@/lib/identifier-input';
+import { tourAnchor } from '@/lib/school/anchors';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ph, plural, t } from '@lingui/core/macro';
 
 export type McpConnectionKind = 'remote' | 'local';
@@ -271,6 +273,7 @@ export function McpConnectionDialog({
 }) {
   const repository = useRepository();
   const supported = useExtensionsSupported();
+  const inPractice = usePracticeLayer();
   const ids = useId();
   const initialTransportKind: McpConnectionKind = editing
     ? editing.transport === 'stdio'
@@ -284,8 +287,14 @@ export function McpConnectionDialog({
   const editingArgs = Array.isArray(editingSpec?.args)
     ? editingSpec.args.filter((item): item is string => typeof item === 'string')
     : undefined;
-  const [name, setName] = useState(editing?.name ?? initial?.title ?? '');
-  const [url, setUrl] = useState(editingUrl ?? initial?.url ?? '');
+  const [name, setName] = useState(
+    editing?.name ?? initial?.title ?? (inPractice && initialKind === 'remote' ? 'lab-relay' : ''),
+  );
+  const [url, setUrl] = useState(
+    editingUrl ??
+      initial?.url ??
+      (inPractice && initialKind === 'remote' ? 'https://relay.example.edu/mcp' : ''),
+  );
   const [command, setCommand] = useState(editingCommand || initial?.command || '');
   const [args, setArgs] = useState(formatCommandArguments(editingArgs ?? initial?.args));
   const [environment, setEnvironment] = useState('');
@@ -452,34 +461,34 @@ export function McpConnectionDialog({
       }}
       open
       title={editing ? t`Edit MCP server` : t`Add by URL or command`}
-      titleActions={
-        <SegmentedControl
-          className="mr-1"
-          label={t`Connection type`}
-          onValueChange={(value) => {
-            setKind(value);
-            setError('');
-          }}
-          options={[
-            { value: 'remote', label: 'URL', icon: <GlobeIcon aria-hidden="true" /> },
-            { value: 'local', label: t`Command`, icon: <TerminalIcon aria-hidden="true" /> },
-          ]}
-          value={kind}
-        />
-      }
     >
       <div
         className="-mx-[18px] -mt-3 max-h-[min(62dvh,34rem)] overflow-y-auto px-[18px] pt-1"
+        {...tourAnchor('remote-add')}
         title={
           supported === false
             ? t`Update the connected agent service to add MCP connections`
             : undefined
         }
       >
-        <SettingsRow htmlFor={`${ids}-name`} title={t`Name`}>
+        <div className="mb-3">
+          <SegmentedControl
+            label={t`Connection type`}
+            onValueChange={(value) => {
+              setKind(value);
+              setError('');
+            }}
+            options={[
+              { value: 'remote', label: 'URL', icon: <GlobeIcon aria-hidden="true" /> },
+              { value: 'local', label: t`Command`, icon: <TerminalIcon aria-hidden="true" /> },
+            ]}
+            value={kind}
+          />
+        </div>
+        <SettingsRow fullWidth htmlFor={`${ids}-name`} stacked title={t`Name`}>
           <Input
             autoComplete="off"
-            className={cn(FIELD, 'font-mono')}
+            className={cn(FIELD, 'w-full font-mono')}
             data-initial-focus={!editing || undefined}
             disabled={Boolean(editing)}
             id={`${ids}-name`}
@@ -494,13 +503,15 @@ export function McpConnectionDialog({
           <>
             <SettingsRow
               description={t`The address your MCP server publishes. Sign-in opens in your browser when the service asks for it.`}
+              fullWidth
               htmlFor={`${ids}-url`}
+              stacked
               title={t`MCP server URL`}
             >
               <Input
                 aria-invalid={Boolean(url.trim() && !urlCheck.valid)}
                 autoComplete="off"
-                className={cn(FIELD, 'font-mono')}
+                className={cn(FIELD, 'w-full font-mono')}
                 id={`${ids}-url`}
                 onChange={(event) => {
                   setUrl(event.target.value);

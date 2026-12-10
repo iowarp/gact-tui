@@ -28,6 +28,7 @@ import {
   type DeployStage,
   type DeployStageState,
 } from './deploy-progress-model';
+import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
 const STATE_LABELS: Record<DeployStageState, string> = {
@@ -59,7 +60,13 @@ export function DeployStageList({ progress }: { progress: DeployProgress }) {
   const now = useNow(stages.some((stage) => stage.state === 'running'));
   const reached = stages.filter((stage) => stage.state !== 'pending').length;
   return (
-    <Timeline aria-label={t`Deployment progress`} className="px-1" role="list" value={reached}>
+    <Timeline
+      aria-label={t`Deployment progress`}
+      className="px-1"
+      role="list"
+      value={reached}
+      {...tourAnchor('deploy-progress')}
+    >
       {stages.map((stage, index) => {
         const elapsed = stageElapsed(stage, now);
         return (

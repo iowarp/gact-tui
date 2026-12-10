@@ -144,6 +144,67 @@ interface ConnectionContextValue {
 
 const ConnectionContext = createContext<ConnectionContextValue | undefined>(undefined);
 
+/** An isolated in-memory connection provider for CLIO School practice stages. */
+export function PracticeConnectionProvider({
+  endpoint = 'https://practice.clio.invalid',
+  label = t`Practice service`,
+  initialRecents = [],
+  onConnect,
+  children,
+}: {
+  endpoint?: string;
+  label?: string;
+  initialRecents?: readonly SavedConnection[];
+  onConnect?: (next: ConnectionSettings) => void;
+  children: ReactNode;
+}) {
+  const [settings, setSettings] = useState<ConnectionSettings>({ endpoint, label });
+  const [recents, setRecents] = useState<SavedConnection[]>([...initialRecents]);
+
+  const value = useMemo<ConnectionContextValue>(
+    () => ({
+      settings,
+      readOnly: false,
+      recents,
+      credentialsReady: true,
+      managedConnectionReady: true,
+      isManagedConnection: true,
+      managedConnection: { endpoint, label },
+      managedLabel: label,
+      resolveConnection: async (candidate) => candidate,
+      connect: async (next) => {
+        setSettings(next);
+        setRecents((current) => {
+          const filtered = current.filter((item) => item.endpoint !== next.endpoint);
+          return [
+            {
+              endpoint: next.endpoint,
+              label: next.label,
+              location: next.location,
+              infrastructure: next.infrastructure,
+            },
+            ...filtered,
+          ];
+        });
+        onConnect?.(next);
+      },
+      forget: async (targetEndpoint) => {
+        setRecents((current) => current.filter((item) => item.endpoint !== targetEndpoint));
+      },
+      rename: (connection, nextLabel) => {
+        setRecents((current) =>
+          current.map((item) =>
+            item.endpoint === connection.endpoint ? { ...item, label: nextLabel } : item,
+          ),
+        );
+      },
+    }),
+    [endpoint, label, onConnect, recents, settings],
+  );
+
+  return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
+}
+
 /** An archive has no live connection or credential storage. */
 export function ArchiveConnectionProvider({ children }: { children: ReactNode }) {
   const unavailable = async (): Promise<never> => {

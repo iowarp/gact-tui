@@ -27,7 +27,7 @@ import {
   type AttentionSoundMode,
   useNotificationPreferences,
 } from '@/providers/notification-preferences-provider';
-import { useOnboardingTour } from '@/lib/onboarding/tour-context';
+import { useSchool } from '@/lib/school/context';
 import { t } from '@lingui/core/macro';
 
 interface NotifierProps {
@@ -79,7 +79,7 @@ export function ClioAttentionNotifier({ activeSessionId, attentions, sessions }:
   useEffect(() => listenForNotificationOpen((path) => void navigate(path)), [navigate]);
 
   // The first-run tour goes first; the ask waits until it ends.
-  const { holdPrompts } = useOnboardingTour();
+  const { holdPrompts } = useSchool();
   useAskForNotifications((desktopNotifications || finishedWork === 'desktop') && !holdPrompts);
 
   // The Dock badge counts the conversations waiting on the person.
