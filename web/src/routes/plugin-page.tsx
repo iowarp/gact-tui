@@ -50,7 +50,7 @@ export function PluginPageRoute() {
   useEffect(() => {
     if (inPractice) return;
     if (isCompute) {
-      school.intercept('relay');
+      school.offer('relay');
     }
   }, [inPractice, isCompute, school]);
   const pages = usePluginPagesQuery();

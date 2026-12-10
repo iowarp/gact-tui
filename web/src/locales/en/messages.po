@@ -1584,6 +1584,10 @@ msgstr "{agent} update is incomplete: the app is {installed}, expected {target}.
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{agent} updates"
+msgstr "{agent} updates"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "{agent} will run commands without OS isolation."
@@ -12165,8 +12169,8 @@ msgid "Connect a Machine…"
 msgstr "Connect a Machine…"
 
 #: src/lib/school/catalog.ts
-msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
-msgstr "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
+msgid "Connect a remote tool server by URL and add and test a compute site on the Compute page."
+msgstr "Connect a remote tool server by URL and add and test a compute site on the Compute page."
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -27261,6 +27265,10 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Offer"
 
+#: src/components/clio/workspace-file-view.tsx
+msgid "Office previews are prepared inside a conversation."
+msgstr "Office previews are prepared inside a conversation."
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -27652,6 +27660,10 @@ msgstr "Open a conversation to add it to a message"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Open a conversation to comment"
+
+#: src/components/clio/workspace-file-view.tsx
+msgid "Open a conversation to preview this document"
+msgstr "Open a conversation to preview this document"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -32280,8 +32292,8 @@ msgid "Remote MCP servers couldn’t be listed."
 msgstr "Remote MCP servers couldn’t be listed."
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
-msgstr "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
+msgstr "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
@@ -32315,8 +32327,8 @@ msgid "Remote tools"
 msgstr "Remote tools"
 
 #: src/lib/school/catalog.ts
-msgid "Remote tools and Relay Compute"
-msgstr "Remote tools and Relay Compute"
+msgid "Remote tools and Compute"
+msgstr "Remote tools and Compute"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote tools ready"

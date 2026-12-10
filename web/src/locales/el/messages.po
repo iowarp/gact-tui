@@ -1585,6 +1585,10 @@ msgstr "{agent}: η ενημέρωση δεν ολοκληρώθηκε. Η εφ�
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "{agent}: η ενημέρωση δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{agent} updates"
+msgstr "Ενημερώσεις {agent}"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "Το {agent} θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος."
@@ -12166,8 +12170,8 @@ msgid "Connect a Machine…"
 msgstr "Σύνδεση μηχανήματος…"
 
 #: src/lib/school/catalog.ts
-msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
-msgstr "Συνδέστε έναν απομακρυσμένο διακομιστή εργαλείων με URL και προσθέστε και δοκιμάστε ένα σημείο υπολογισμού στη σελίδα Compute."
+msgid "Connect a remote tool server by URL and add and test a compute site on the Compute page."
+msgstr "Συνδέστε έναν απομακρυσμένο διακομιστή εργαλείων μέσω URL και προσθέστε και δοκιμάστε έναν ιστότοπο υπολογισμού στη σελίδα Υπολογισμός."
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -27262,6 +27266,10 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Πρόταση"
 
+#: src/components/clio/workspace-file-view.tsx
+msgid "Office previews are prepared inside a conversation."
+msgstr "Οι προεπισκοπήσεις εγγράφων Office προετοιμάζονται μέσα σε μια συνομιλία."
+
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
 msgid "offline"
@@ -27653,6 +27661,10 @@ msgstr "Ανοίξτε μια συνομιλία για να το προσθέσ
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Ανοίξτε μια συνομιλία για να σχολιάσετε"
+
+#: src/components/clio/workspace-file-view.tsx
+msgid "Open a conversation to preview this document"
+msgstr "Ανοίξτε μια συνομιλία για προεπισκόπηση αυτού του εγγράφου"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -32281,8 +32293,8 @@ msgid "Remote MCP servers couldn’t be listed."
 msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας των απομακρυσμένων διακομιστών MCP."
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
-msgstr "Οι απομακρυσμένοι διακομιστές MCP εκθέτουν μέσω HTTPS εργαλεία που τρέχουν σε διακομιστή εργαστηρίου, κόμβο συστάδας ή πύλη relay."
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
+msgstr "Οι απομακρυσμένοι διακομιστές MCP εκθέτουν εργαλεία που εκτελούνται σε διακομιστή εργαστηρίου, κόμβο σύνδεσης συμπλέγματος ή απομακρυσμένη πύλη μέσω HTTPS."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
@@ -32316,8 +32328,8 @@ msgid "Remote tools"
 msgstr "Απομακρυσμένα εργαλεία"
 
 #: src/lib/school/catalog.ts
-msgid "Remote tools and Relay Compute"
-msgstr "Απομακρυσμένα εργαλεία και Relay Compute"
+msgid "Remote tools and Compute"
+msgstr "Απομακρυσμένα εργαλεία και Υπολογισμός"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote tools ready"

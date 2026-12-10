@@ -154,6 +154,9 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
 
   const setAutoStart = useCallback((autoStart: boolean) => {
     setRecord(updateSchoolAutoStart(autoStart));
+    if (!autoStart) {
+      setDeciding(false);
+    }
   }, []);
 
   const decided = useCallback(() => setDeciding(false), []);
@@ -283,7 +286,7 @@ function useFirstRunStart(startBasics: () => void, decided: () => void, busy: bo
       .sessionPage({ kinds: PRIMARY_SESSION_KINDS, limit: 1 })
       .then((page) => {
         if (page.sessions.length > 0) markExistingInstall();
-        else startBasics();
+        else if (firstRunStep(readSchoolRecord()) === 'check-service') startBasics();
       })
       .catch(() => undefined)
       .finally(decided);
