@@ -3720,6 +3720,10 @@ msgstr "La procedencia de ejecución de {provider} no está disponible."
 msgid "{provider} logo"
 msgstr "Logotipo de {provider}"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "{provider} necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Proveedor {provider}"
@@ -12645,6 +12649,16 @@ msgstr "Conversación compactada"
 msgid "Conversation data format"
 msgstr "Formato de datos de conversación"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "Valores predeterminados de la conversación"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "No se pudieron cargar los valores predeterminados de la conversación."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "Exportación de conversaciones"
@@ -15079,6 +15093,10 @@ msgstr "Descartando…"
 msgid "Disconnect"
 msgstr "Desconectar"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "¿Desconectar {name}?"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "Desconectar tras reiniciar"
@@ -15109,6 +15127,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "Desconectado. Las copias descargadas se conservan."
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "Desconectando…"
 
@@ -20010,10 +20029,6 @@ msgstr "Heredar"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Valor predeterminado heredado del espacio de trabajo"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "Inyección {label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -25196,10 +25211,6 @@ msgstr "No se declararon entradas."
 #: src/components/clio/managed-service-inventory.tsx
 msgid "No installable services found on {hostLabel}"
 msgstr "No se encontraron servicios instalables en {hostLabel}"
-
-#: src/components/clio/injection-presentation.ts
-msgid "No instruction was recorded."
-msgstr "No se registró ninguna instrucción."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "No instructions written."
@@ -30400,6 +30411,10 @@ msgstr "Se ejecutó durante {duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "Se ejecutó en {folder}. Copiar la ruta de la carpeta"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "Se ejecutó manualmente desde trabajo programado."
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30408,6 +30423,10 @@ msgstr "Se ejecutó en"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "Se ejecutó en {model}"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "Se ejecutó según lo programado."
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -31791,11 +31810,13 @@ msgstr "Herramientas remotas"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -31859,8 +31880,10 @@ msgstr "Quitar {name}"
 msgid "Remove {name} from this workspace?"
 msgstr "¿Quitar {name} de este espacio de trabajo?"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "¿Quitar {name}?"
 
@@ -32154,10 +32177,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "Al quitar el entorno de ejecución se conservan estas carpetas. Eliminar los datos conservados es una acción aparte."
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34530,6 +34555,7 @@ msgid "Scheduled wake"
 msgstr "Reactivación programada"
 
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
@@ -34556,13 +34582,8 @@ msgid "Scheduled work paused"
 msgstr "Trabajo programado en pausa"
 
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/injection-presentation.ts
 msgid "Scheduled work ran"
 msgstr "Se ejecutó trabajo programado"
-
-#: src/components/clio/injection-presentation.ts
-msgid "Scheduled work ran: {instruction}"
-msgstr "Se ejecutó trabajo programado: {instruction}"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -35915,16 +35936,6 @@ msgstr "Artefactos de la sesión"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "No se cambió el comportamiento de la sesión"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "Valores predeterminados de sesión"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "No se pudieron cargar los valores predeterminados de sesión."
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -42070,6 +42081,10 @@ msgstr "Esta ficha del modelo requiere acceso en Hugging Face."
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "Este modelo está fijado para las sesiones nuevas. Restablécelo para seguir el modelo de los ajustes de Modelos."
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "Este proveedor de modelos necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "Esta nueva conversación"
@@ -42167,11 +42182,6 @@ msgstr "Esto quita esta descarga de {hostLabel} y libera sus archivos de modelo.
 msgid "This reply didn’t finish"
 msgstr "Esta respuesta no terminó"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "Esta respuesta no se cargó"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "Esta respuesta usó"
@@ -42243,6 +42253,10 @@ msgstr "La fila de este script está en una parte anterior de la conversación. 
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "Esta sección no se pudo cargar por completo"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "No se pudo iniciar este servidor. Revisa su comando, argumentos o URL en Editar."
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."

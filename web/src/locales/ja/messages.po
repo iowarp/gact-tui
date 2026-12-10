@@ -3720,6 +3720,10 @@ msgstr "{provider}の実行の来歴を利用できません。"
 msgid "{provider} logo"
 msgstr "{provider}のロゴ"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "{provider} で返信するにはサインインが必要です。下からサインインして再送信してください。"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "{provider}プロバイダー"
@@ -12645,6 +12649,16 @@ msgstr "会話を圧縮しました"
 msgid "Conversation data format"
 msgstr "会話データの形式"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "会話の既定設定"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "会話の既定設定を読み込めませんでした。"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "会話のエクスポート"
@@ -15079,6 +15093,10 @@ msgstr "破棄中…"
 msgid "Disconnect"
 msgstr "切断"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "{name} を切断しますか？"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "再起動後に切断"
@@ -15109,6 +15127,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "切断しました。ダウンロードしたコピーは保持されます。"
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "切断中…"
 
@@ -20010,10 +20029,6 @@ msgstr "継承"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "ワークスペースの既定値を継承"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "インジェクション{label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -25196,10 +25211,6 @@ msgstr "入力は宣言されていません。"
 #: src/components/clio/managed-service-inventory.tsx
 msgid "No installable services found on {hostLabel}"
 msgstr "{hostLabel}にインストール可能なサービスが見つかりません"
-
-#: src/components/clio/injection-presentation.ts
-msgid "No instruction was recorded."
-msgstr "指示が記録されていません。"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "No instructions written."
@@ -30400,6 +30411,10 @@ msgstr "実行時間{duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "{folder}で実行しました。フォルダーのパスをコピー"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "スケジュール作業から手動で実行されました。"
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30408,6 +30423,10 @@ msgstr "実行場所"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "{model}で実行"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "スケジュールに従って実行されました。"
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -31791,11 +31810,13 @@ msgstr "リモートツール"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -31859,8 +31880,10 @@ msgstr "{name}を削除"
 msgid "Remove {name} from this workspace?"
 msgstr "{name}をこのワークスペースから削除しますか？"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "{name}を削除しますか？"
 
@@ -32154,10 +32177,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "ランタイムを削除しても、これらのフォルダーは保持されます。保持されたデータの削除は別の操作です。"
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34530,6 +34555,7 @@ msgid "Scheduled wake"
 msgstr "スケジュールされた再開"
 
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
@@ -34556,13 +34582,8 @@ msgid "Scheduled work paused"
 msgstr "スケジュール作業を一時停止しました"
 
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/injection-presentation.ts
 msgid "Scheduled work ran"
 msgstr "予約された作業が実行されました"
-
-#: src/components/clio/injection-presentation.ts
-msgid "Scheduled work ran: {instruction}"
-msgstr "予約された作業が実行されました: {instruction}"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -35915,16 +35936,6 @@ msgstr "セッションの成果物"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "セッションの動作は変更されませんでした"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "セッションの既定値"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "セッションの既定値を読み込めませんでした。"
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -42070,6 +42081,10 @@ msgstr "このモデルカードにはHugging Faceでのアクセス権が必要
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "このモデルは新しいセッションに固定されています。リセットすると、モデル設定のモデルに従うようになります。"
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "このモデルプロバイダーで返信するにはサインインが必要です。下からサインインして再送信してください。"
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "この新しい会話"
@@ -42167,11 +42182,6 @@ msgstr "このダウンロードを{hostLabel}から削除し、モデルファ�
 msgid "This reply didn’t finish"
 msgstr "この返信は完了しませんでした"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "この返信を読み込めませんでした"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "この返信で使用"
@@ -42243,6 +42253,10 @@ msgstr "このスクリプト自体の行は会話の前の部分にあります
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "このセクションを完全には読み込めませんでした"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "このサーバーを起動できませんでした。編集でコマンド、引数、または URL を確認してください。"
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."

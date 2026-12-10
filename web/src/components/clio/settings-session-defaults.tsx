@@ -51,7 +51,7 @@ function SectionHeading() {
   return (
     <>
       <SettingsSectionHeading
-        title={t`Session defaults`}
+        title={t`Conversation defaults`}
         description={t`Choose how new sessions start.`}
       />
     </>
@@ -132,7 +132,7 @@ export function SessionDefaultsSettings() {
             className={ROW_STATE_WRAP}
             kind="error"
             size="row"
-            title={t`Session defaults could not be loaded.`}
+            title={t`Conversation defaults could not be loaded.`}
           />
         </div>
       </div>

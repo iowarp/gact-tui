@@ -114,6 +114,46 @@ function formatCommandArguments(argv?: string[]): string {
     .join(' ');
 }
 
+const LIKELY_COMMAND_RUNNERS = new Set([
+  'python',
+  'python3',
+  'py',
+  'uv',
+  'uvx',
+  'npx',
+  'pnpx',
+  'bunx',
+  'node',
+  'deno',
+  'bun',
+  'docker',
+  'podman',
+  'pipx',
+  'cargo',
+  'go',
+  'java',
+  'ruby',
+  'php',
+  'dotnet',
+  'cmd',
+  'powershell',
+  'pwsh',
+  'bash',
+  'sh',
+  'zsh',
+  'ssh',
+]);
+
+function firstTokenLooksLikeCommand(raw: string): boolean {
+  const firstToken = raw.trim().split(/\s+/u)[0]?.replace(/^["']|["']$/gu, '') ?? '';
+  if (!firstToken) return false;
+  const lower = firstToken.toLowerCase();
+  if (LIKELY_COMMAND_RUNNERS.has(lower)) return true;
+  if (/^(?:\.{1,2}[\\/]|[\\/]|~[\\/]|[a-z]:[\\/])/iu.test(firstToken)) return true;
+  if (/\.(?:exe|cmd|bat|ps1|sh|py|js|mjs|cjs)$/iu.test(lower)) return true;
+  return false;
+}
+
 function validateMcpUrl(raw: string): {
   valid: boolean;
   looksLikeCommand: boolean;
@@ -123,11 +163,7 @@ function validateMcpUrl(raw: string): {
   if (!trimmed) return { valid: false, looksLikeCommand: false };
   const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed);
   if (!hasScheme) {
-    const looksLikeCommand =
-      /\s/u.test(trimmed) ||
-      /^(?:python3?|py|uvx?|npx|node|deno|bun|docker|cmd|powershell|pwsh|bash|sh|\.\/)/iu.test(
-        trimmed,
-      );
+    const looksLikeCommand = firstTokenLooksLikeCommand(trimmed);
     return {
       valid: false,
       looksLikeCommand,
@@ -349,7 +385,7 @@ export function McpConnectionDialog({
             ? { command: input.command, args: input.args, name }
             : { url: input.url, name },
         );
-        await onSaved();
+        void onSaved();
         onClose();
         if (
           created.state.status === 'needs' &&
@@ -371,7 +407,7 @@ export function McpConnectionDialog({
         return;
       }
       const result = await repository.configureMcpServer(key, input);
-      await onSaved();
+      void onSaved();
       onClose();
       if (result.status === 'auth_required' || (remote && auth === 'oauth')) onSignIn(key);
       else if (result.status === 'ready')

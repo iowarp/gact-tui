@@ -216,7 +216,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
           disclosure={
             <ActivityDisclosure
               open={expanded}
-              label={block.source === 'peer' ? label : t`Injection ${label}`}
+              label={label}
               onClick={() => setExpanded(!expanded)}
             />
           }

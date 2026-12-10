@@ -44,7 +44,7 @@ import { ConnectorLogo } from './connector-need-rows';
 import { SlotButton } from './extension-parts';
 import { RefreshIndicator } from './refresh-button';
 import { formatStructuredError } from './settings-tools-section';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 const KIND_ICONS: Record<McpServiceKind, LucideIcon> = {
   files: FolderIcon,
@@ -273,19 +273,19 @@ function McpServiceRow({
   const confirm =
     asking === 'disconnect' && onDisconnect ? (
       <RowConfirm
-        action="Disconnect"
-        busyAction="Disconnecting…"
+        action={t`Disconnect`}
+        busyAction={t`Disconnecting…`}
         onConfirm={onDisconnect}
         onKeep={keep}
-        question={`Disconnect ${title}?`}
+        question={t`Disconnect ${ph({ name: title })}?`}
       />
     ) : asking === 'remove' && onRemoveSaved ? (
       <RowConfirm
-        action="Remove"
-        busyAction="Removing…"
+        action={t`Remove`}
+        busyAction={t`Removing…`}
         onConfirm={onRemoveSaved}
         onKeep={keep}
-        question={`Remove ${title}?`}
+        question={t`Remove ${ph({ name: title })}?`}
       />
     ) : undefined;
   const open = (event: MouseEvent<HTMLDivElement>) => {

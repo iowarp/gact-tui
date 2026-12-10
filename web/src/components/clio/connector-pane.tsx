@@ -79,14 +79,14 @@ export function ConnectorPane({
         {removing ? (
           <div className="mb-3">
             <RowConfirm
-              action="Remove"
-              busyAction="Removing…"
+              action={t`Remove`}
+              busyAction={t`Removing…`}
               onConfirm={async () => {
                 await actions.remove.mutateAsync(connector.id);
                 onClose();
               }}
               onKeep={() => setRemoving(false)}
-              question={`Remove ${connector.name}?`}
+              question={t`Remove ${ph({ name: connector.name })}?`}
             />
           </div>
         ) : null}

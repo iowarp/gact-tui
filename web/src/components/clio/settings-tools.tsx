@@ -148,6 +148,7 @@ export function ToolsSettings({
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-configurations', settings.endpoint),
       }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.key('connectors', settings.endpoint) }),
       queryClient.invalidateQueries({ queryKey: ['tool-settings'] }),
     ]);
   };
@@ -518,10 +519,17 @@ function McpServerDetailPane({
         ? checkedToolRows
         : (server?.tools ?? []).map((name) => ({ name }));
   const failure = detail.error ?? toolInventory.error ?? resourceInventory.error;
+  const connectorError =
+    connector?.state.status === 'unreachable'
+      ? connector.state.error?.message || connector.state.reason || status.reason
+      : undefined;
   const connectionError =
     (server?.error && !mcpServerPreparation(server) ? server.error : undefined) ??
     checked?.error ??
-    undefined;
+    connectorError ??
+    (status.tone === 'error'
+      ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
+      : undefined);
   const technical = [connectionError, failure?.message].filter(Boolean) as string[];
 
   return (

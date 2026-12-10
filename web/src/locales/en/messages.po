@@ -3719,6 +3719,10 @@ msgstr "{provider} execution provenance is unavailable."
 msgid "{provider} logo"
 msgstr "{provider} logo"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "{provider} provider"
@@ -12644,6 +12648,16 @@ msgstr "Conversation compacted"
 msgid "Conversation data format"
 msgstr "Conversation data format"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "Conversation defaults"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "Conversation defaults could not be loaded."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "Conversation export"
@@ -15078,6 +15092,10 @@ msgstr "Discarding…"
 msgid "Disconnect"
 msgstr "Disconnect"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "Disconnect {name}?"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "Disconnect after restart"
@@ -15108,6 +15126,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "Disconnected. Downloaded copies are kept."
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "Disconnecting…"
 
@@ -20009,10 +20028,6 @@ msgstr "Inherit"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Inherited workspace default"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "Injection {label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -25195,10 +25210,6 @@ msgstr "No inputs declared."
 #: src/components/clio/managed-service-inventory.tsx
 msgid "No installable services found on {hostLabel}"
 msgstr "No installable services found on {hostLabel}"
-
-#: src/components/clio/injection-presentation.ts
-msgid "No instruction was recorded."
-msgstr "No instruction was recorded."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "No instructions written."
@@ -30399,6 +30410,10 @@ msgstr "Ran for {duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "Ran in {folder}. Copy the folder path"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "Ran manually from scheduled work."
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30407,6 +30422,10 @@ msgstr "Ran on"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "Ran on {model}"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "Ran on schedule."
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -31790,11 +31809,13 @@ msgstr "Remote tools"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -31858,8 +31879,10 @@ msgstr "Remove {name}"
 msgid "Remove {name} from this workspace?"
 msgstr "Remove {name} from this workspace?"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "Remove {name}?"
 
@@ -32153,10 +32176,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "Removing the runtime retains these folders. Delete retained data is a separate action."
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34529,6 +34554,7 @@ msgid "Scheduled wake"
 msgstr "Scheduled wake"
 
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
@@ -34555,13 +34581,8 @@ msgid "Scheduled work paused"
 msgstr "Scheduled work paused"
 
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/injection-presentation.ts
 msgid "Scheduled work ran"
 msgstr "Scheduled work ran"
-
-#: src/components/clio/injection-presentation.ts
-msgid "Scheduled work ran: {instruction}"
-msgstr "Scheduled work ran: {instruction}"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -35914,16 +35935,6 @@ msgstr "Session artifacts"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "Session behavior was not changed"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "Session defaults"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "Session defaults could not be loaded."
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -42069,6 +42080,10 @@ msgstr "This model card requires access on Hugging Face."
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "This new conversation"
@@ -42166,11 +42181,6 @@ msgstr "This removes this download from {hostLabel} and frees its model files. Y
 msgid "This reply didn’t finish"
 msgstr "This reply didn’t finish"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "This reply didn’t load"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "This reply used"
@@ -42242,6 +42252,10 @@ msgstr "This script's own row is in an earlier part of the conversation. Its cal
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "This section could not load completely"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "This server couldn’t start. Check its command, arguments, or URL in Edit."
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
