@@ -106,6 +106,10 @@ export interface DialogFrameConfirm {
   /** `destructive` is only for deleting; it is the one red button. */
   tone?: 'default' | 'destructive';
   disabled?: boolean;
+  /** True while the confirm action is in flight; swaps to `pendingLabel` without shifting layout. */
+  pending?: boolean;
+  /** Label shown while `pending` is true; reserves width with `label` so Cancel never shifts. */
+  pendingLabel?: string;
   /** Ctrl+Enter (⌘↩) confirms; on by default. */
   keyboard?: boolean;
   /**
@@ -341,9 +345,26 @@ export const DialogFrame = memo(function DialogFrame({
                 data-initial-focus={confirmOnly ? '' : undefined}
                 ref={confirmOnly ? focusOnMount : undefined}
               >
-                {confirm.label}
-                {confirmKeys ? (
-                  <FooterKey className="border-current/45" keys={[confirmKey]} />
+                {confirm.pendingLabel ? (
+                  <span className="inline-grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+                    <span className={confirm.pending ? 'invisible' : undefined}>
+                      {confirm.label}
+                    </span>
+                    <span className={confirm.pending ? undefined : 'invisible'}>
+                      {confirm.pendingLabel}
+                    </span>
+                  </span>
+                ) : (
+                  confirm.label
+                )}
+                {confirm.keyboard !== false ? (
+                  <FooterKey
+                    className={cn(
+                      'border-current/45',
+                      (!confirmKeys || confirm.pending) && 'opacity-50',
+                    )}
+                    keys={[confirmKey]}
+                  />
                 ) : null}
               </Button>
             ) : null}

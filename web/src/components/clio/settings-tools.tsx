@@ -27,6 +27,7 @@ import {
   reconnectableNamespace,
 } from '@/lib/mcp-preparation';
 import { mcpServiceEntries, type McpServiceEntry } from '@/lib/mcp-service-entries';
+import { formatStructuredError } from './settings-tools-section';
 import {
   serviceEntryTitle,
   serviceOrigin,
@@ -530,7 +531,10 @@ function McpServerDetailPane({
     (status.tone === 'error'
       ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
       : undefined);
-  const technical = [connectionError, failure?.message].filter(Boolean) as string[];
+  const formattedError = connectionError
+    ? formatStructuredError(status.error, connectionError)
+    : undefined;
+  const technical = [formattedError?.technical, failure?.message].filter(Boolean) as string[];
 
   return (
     <DetailPane
@@ -596,33 +600,10 @@ function McpServerDetailPane({
         >
           <p className="font-medium text-foreground">{t`Couldn’t start this server`}</p>
           <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
-            {summarizeMcpFailure(connectionError)}
+            {formattedError?.text ?? summarizeMcpFailure(connectionError)}
           </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            {onCheck ? (
-              <Button
-                className="h-7 px-2.5 text-xs"
-                disabled={checking}
-                onClick={onCheck}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {checking ? t`Checking…` : t`Check`}
-              </Button>
-            ) : null}
-            {onEdit ? (
-              <Button
-                className="h-7 px-2.5 text-xs"
-                onClick={onEdit}
-                size="sm"
-                type="button"
-                variant="outline"
-              >
-                {t`Edit`}
-              </Button>
-            ) : null}
-            {view !== 'connection' ? (
+          {view !== 'connection' && technical.length > 0 ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 className="text-link underline-offset-2 outline-none hover:underline focus-visible:underline"
                 onClick={() => setView('connection')}
@@ -630,8 +611,8 @@ function McpServerDetailPane({
               >
                 {t`Technical details`}
               </button>
-            ) : null}
-          </div>
+            </div>
+          ) : null}
         </div>
       ) : null}
       {failure && view !== 'connection' ? (

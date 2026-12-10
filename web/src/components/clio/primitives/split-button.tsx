@@ -110,53 +110,54 @@ export const SplitButton = memo(function SplitButton({
       {shortcut ? <HeldKeyBadge id={shortcut} /> : null}
     </Button>
   );
+  const triggerButton = valued ? (
+    <DropdownMenuTrigger asChild>
+      <Button
+        aria-label={menuLabel}
+        data-slot="split-chevron"
+        variant={variant}
+        disabled={menuDisabled}
+        className={cn(
+          segment,
+          // On a filled face a foreground tint deepens the contrast in light and dark;
+          // on a disabled face the menu stays usable, so the chip keeps only a faint tint.
+          variant === 'default'
+            ? 'bg-foreground/15 group-data-disabled/split:bg-foreground/[0.06] hover:bg-foreground/25 aria-expanded:bg-foreground/25'
+            : 'bg-current/15 hover:bg-current/25 aria-expanded:bg-current/25',
+          'h-[22px] gap-1 rounded-[5px] pr-1 pl-[7px] text-label font-normal [&_svg:not([class*=size-])]:size-[11px]',
+          wraps &&
+            'h-auto min-h-[22px] max-w-full min-w-0 shrink py-0.5 text-left whitespace-normal',
+        )}
+      >
+        <span className={cn('min-w-0', wraps ? 'break-words' : 'truncate')}>{menuValue}</span>
+        <ChevronDownIcon aria-hidden="true" />
+      </Button>
+    </DropdownMenuTrigger>
+  ) : (
+    <NamedTooltip label={menuLabel} quiet={open}>
+      <DropdownMenuTrigger asChild>
+        <Button
+          aria-label={menuLabel}
+          data-slot="split-chevron"
+          variant={variant}
+          size="icon"
+          disabled={menuDisabled}
+          className={cn(
+            'rounded-l-none [&_svg:not([class*=size-])]:size-[11px]',
+            variant === 'default'
+              ? 'w-5 border-l border-primary-foreground/25 text-primary-foreground/80 hover:text-primary-foreground'
+              : 'w-[15px] text-faint hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
+          )}
+        >
+          <ChevronDownIcon aria-hidden="true" />
+          {menuKey ? <HeldKeyBadge id="split-menu" /> : null}
+        </Button>
+      </DropdownMenuTrigger>
+    </NamedTooltip>
+  );
   const menu = (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      {valued ? (
-        <DropdownMenuTrigger asChild>
-          <Button
-            aria-label={menuLabel}
-            data-slot="split-chevron"
-            variant={variant}
-            disabled={menuDisabled}
-            className={cn(
-              segment,
-              // On a filled face a foreground tint deepens the contrast in light and dark;
-              // on a disabled face the menu stays usable, so the chip keeps only a faint tint.
-              variant === 'default'
-                ? 'bg-foreground/15 group-data-disabled/split:bg-foreground/[0.06] hover:bg-foreground/25 aria-expanded:bg-foreground/25'
-                : 'bg-current/15 hover:bg-current/25 aria-expanded:bg-current/25',
-              'h-[22px] gap-1 rounded-[5px] pr-1 pl-[7px] text-label font-normal [&_svg:not([class*=size-])]:size-[11px]',
-              wraps &&
-                'h-auto min-h-[22px] max-w-full min-w-0 shrink py-0.5 text-left whitespace-normal',
-            )}
-          >
-            <span className={cn('min-w-0', wraps ? 'break-words' : 'truncate')}>{menuValue}</span>
-            <ChevronDownIcon aria-hidden="true" />
-          </Button>
-        </DropdownMenuTrigger>
-      ) : (
-        <NamedTooltip label={menuLabel} quiet={open}>
-          <DropdownMenuTrigger asChild>
-            <Button
-              aria-label={menuLabel}
-              data-slot="split-chevron"
-              variant={variant}
-              size="icon"
-              disabled={menuDisabled}
-              className={cn(
-                'rounded-l-none [&_svg:not([class*=size-])]:size-[11px]',
-                variant === 'default'
-                  ? 'w-5 border-l border-primary-foreground/25 text-primary-foreground/80 hover:text-primary-foreground'
-                  : 'w-[15px] text-faint hover:bg-hover hover:text-foreground aria-expanded:bg-hover aria-expanded:text-foreground',
-              )}
-            >
-              <ChevronDownIcon aria-hidden="true" />
-              {menuKey ? <HeldKeyBadge id="split-menu" /> : null}
-            </Button>
-          </DropdownMenuTrigger>
-        </NamedTooltip>
-      )}
+      {triggerButton}
       <DropdownMenuContent
         align={valued ? 'start' : 'end'}
         className={cn('min-w-48', menuClassName)}

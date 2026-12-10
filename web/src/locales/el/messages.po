@@ -53,6 +53,10 @@ msgstr ", η απάντησή σας"
 msgid "; dashed: {overlay}"
 msgstr "; διακεκομμένη: {overlay}"
 
+#: src/components/clio/settings-tools-section.ts
+msgid "‘{command}’ is not installed or not on PATH."
+msgstr "Το «{command}» δεν είναι εγκατεστημένο ή δεν βρίσκεται στο PATH."
+
 #. The label of the control the person pressed, quoted
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "“{control}”"
@@ -3326,6 +3330,10 @@ msgstr "Το {name} δεν είναι εγκατεστημένο στον συν
 msgid "{name} is offline"
 msgstr "Το {name} είναι εκτός σύνδεσης"
 
+#: src/hooks/use-connectors.ts
+msgid "{name} is ready"
+msgstr "Το {name} είναι έτοιμο"
+
 #: src/tauri/native-copy.ts
 msgid "{name} is running from a temporary location macOS uses for downloaded apps, so it cannot update itself or keep its place in the Dock.\n"
 "\n"
@@ -3726,8 +3734,12 @@ msgid "{provider} logo"
 msgstr "Λογότυπο {provider}"
 
 #: src/components/clio/reply-failure.ts
-msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
-msgstr "Το {provider} απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then retry."
+msgstr "Το {provider} χρειάζεται σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και δοκιμάστε ξανά."
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this automation can run. Sign in below, then run it again."
+msgstr "Το {provider} χρειάζεται σύνδεση πριν εκτελεστεί αυτός ο αυτοματισμός. Συνδεθείτε παρακάτω και εκτελέστε τον ξανά."
 
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
@@ -3948,8 +3960,12 @@ msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
 msgstr "{saved, plural, one {# αποθηκευμένο πρόχειρο} other {# αποθηκευμένα πρόχειρα}}"
 
 #: src/components/clio/session-work.tsx
-msgid "{scheduledCount, plural, one {# schedule} other {# schedules}}"
-msgstr "{scheduledCount, plural, one {# χρονοπρογραμματισμός} other {# χρονοπρογραμματισμοί}}"
+msgid "{scheduledCount, plural, one {# automation — open Automations} other {# automations — open Automations}}"
+msgstr "{scheduledCount, plural, one {# αυτοματισμός — άνοιγμα Αυτοματισμών} other {# αυτοματισμοί — άνοιγμα Αυτοματισμών}}"
+
+#: src/components/clio/session-work.tsx
+msgid "{scheduledCount, plural, one {# automation} other {# automations}}"
+msgstr "{scheduledCount, plural, one {# αυτοματισμός} other {# αυτοματισμοί}}"
 
 #: src/components/clio/permission-response.tsx
 msgid "{scriptLines, plural, one {Python, # line} other {Python, # lines}}"
@@ -5770,6 +5786,7 @@ msgid "Actions for {label}"
 msgstr "Ενέργειες για {label}"
 
 #: src/components/clio/marketplace-actions.tsx
+#: src/components/clio/settings-schedule-row.tsx
 msgid "Actions for {name}"
 msgstr "Ενέργειες για {name}"
 
@@ -8318,6 +8335,10 @@ msgid "Automatic sign-in unavailable"
 msgstr "Η αυτόματη σύνδεση δεν είναι διαθέσιμη"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
+#: src/components/clio/run-presentation.ts
+#: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr "Αυτοματισμός"
 
@@ -8326,10 +8347,12 @@ msgid "Automation could not be started"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του αυτοματισμού"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation created"
 msgstr "Ο αυτοματισμός δημιουργήθηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation deleted"
 msgstr "Ο αυτοματισμός διαγράφηκε"
 
@@ -8338,14 +8361,21 @@ msgid "Automation hooks"
 msgstr "Άγκιστρα αυτοματισμού"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation paused"
 msgstr "Ο αυτοματισμός τέθηκε σε παύση"
 
+#: src/components/clio/conversation-activity-lane.tsx
+msgid "Automation ran"
+msgstr "Ο αυτοματισμός εκτελέστηκε"
+
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation resumed"
 msgstr "Ο αυτοματισμός συνεχίστηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/run-tab.tsx
 msgid "Automation started"
 msgstr "Ο αυτοματισμός ξεκίνησε"
 
@@ -8354,29 +8384,38 @@ msgid "Automation that runs before or after tools, and what it recently did."
 msgstr "Αυτοματισμοί που εκτελούνται πριν ή μετά τα εργαλεία, και τι έκαναν πρόσφατα."
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation updated"
 msgstr "Ο αυτοματισμός ενημερώθηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not changed"
 msgstr "Ο αυτοματισμός δεν άλλαξε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not deleted"
 msgstr "Ο αυτοματισμός δεν διαγράφηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not saved"
 msgstr "Ο αυτοματισμός δεν αποθηκεύτηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/session-work.tsx
+#: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/application-destinations.ts
 #: src/routes/activity-page.tsx
 msgid "Automations"
 msgstr "Αυτοματισμοί"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automations could not be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση των αυτοματισμών"
 
@@ -10050,6 +10089,7 @@ msgid "Check goal"
 msgstr "Έλεγχος στόχου"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/hooks/use-connectors.ts
 msgid "Check its settings in its details."
 msgstr "Ελέγξτε τις ρυθμίσεις του στις λεπτομέρειές του."
 
@@ -10211,6 +10251,10 @@ msgstr "Έλεγχος για ενημερώσεις…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Έλεγχος ολοκλήρωσης στόχου"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr "Έλεγχος του διακομιστή στο παρασκήνιο…"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
@@ -13917,9 +13961,17 @@ msgstr "Αδύνατη η εκκίνηση"
 msgid "Couldn’t start {label}"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του {label}"
 
+#: src/hooks/use-connectors.ts
+msgid "Couldn’t start {name}"
+msgstr "Δεν ήταν δυνατή η εκκίνηση του {name}"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
 msgstr "Δεν ήταν δυνατή η έναρξη προσθήκης υπολογιστών"
+
+#: src/components/clio/run-tab.tsx
+msgid "Couldn’t start automation"
+msgstr "Δεν ήταν δυνατή η εκκίνηση του αυτοματισμού"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t start this server"
@@ -13985,6 +14037,10 @@ msgstr "Δημιουργία άλλου χώρου εργασίας"
 #: src/components/clio/tool-presentation.ts
 msgid "Create artifact"
 msgstr "Δημιουργία τεχνουργήματος"
+
+#: src/components/clio/settings-schedule-dialog.tsx
+msgid "Create automation"
+msgstr "Δημιουργία αυτοματισμού"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -14644,6 +14700,12 @@ msgstr "Αναθέσεις και μηνύματα"
 msgid "Delete"
 msgstr "Διαγραφή"
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Del"
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr "Διαγραφή {label}"
@@ -14664,6 +14726,10 @@ msgstr "Διαγραφή {title}"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Delete {title}?"
 msgstr "Διαγραφή {title};"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Delete automation"
+msgstr "Διαγραφή αυτοματισμού"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Delete conversation?"
@@ -14702,10 +14768,6 @@ msgstr "Διαγραφή διατηρημένων δεδομένων"
 msgid "Delete saved draft"
 msgstr "Διαγραφή αποθηκευμένου πρόχειρου"
 
-#: src/components/clio/permission-operation-labels.ts
-msgid "Delete scheduled work"
-msgstr "Διαγραφή προγραμματισμένης εργασίας"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
 msgstr "Διαγραφή πόρου προέλευσης"
@@ -14719,12 +14781,9 @@ msgid "Delete the queued message"
 msgstr "Διαγραφή του μηνύματος σε αναμονή"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedule-row.tsx
 msgid "Delete this automation?"
 msgstr "Διαγραφή αυτού του αυτοματισμού;"
-
-#: src/components/clio/settings-schedule-row.tsx
-msgid "Delete this schedule?"
-msgstr "Διαγραφή αυτού του χρονοπρογραμματισμού;"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Delete widget"
@@ -16045,6 +16104,10 @@ msgstr "Επεξεργασία κανόνα πρόσβασης"
 msgid "Edit address"
 msgstr "Επεξεργασία διεύθυνσης"
 
+#: src/components/clio/settings-schedule-dialog.tsx
+msgid "Edit automation"
+msgstr "Επεξεργασία αυτοματισμού"
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Edit connection"
 msgstr "Επεξεργασία σύνδεσης"
@@ -16091,10 +16154,6 @@ msgstr "Επεξεργασία μηνύματος σε αναμονή"
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Edit rule {position}"
 msgstr "Επεξεργασία κανόνα {position}"
-
-#: src/components/clio/settings-schedule-dialog.tsx
-msgid "Edit scheduled work"
-msgstr "Επεξεργασία προγραμματισμένης εργασίας"
 
 #: src/components/clio/connected-source-actions.tsx
 msgid "Edit source"
@@ -16832,7 +16891,7 @@ msgstr "Εκτέλεση"
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
+msgid "Execution and history"
 msgstr "Εκτέλεση και ιστορικό"
 
 #: src/components/clio/plan-decision-controls.tsx
@@ -21249,6 +21308,11 @@ msgstr "Διατήρηση ξεχωριστού αρχείου πρακτικώ�
 msgid "Keep asking"
 msgstr "Συνέχιση ερωτήσεων"
 
+#: src/components/clio/session-work.tsx
+#: src/components/clio/settings-schedule-row.tsx
+msgid "Keep automation"
+msgstr "Διατήρηση αυτοματισμού"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Keep conversation"
@@ -21308,11 +21372,6 @@ msgstr "Διατήρηση εκτέλεσης"
 #: src/routes/activity-page.tsx
 msgid "Keep running"
 msgstr "Συνέχιση εκτέλεσης"
-
-#: src/components/clio/session-work.tsx
-#: src/components/clio/settings-schedule-row.tsx
-msgid "Keep schedule"
-msgstr "Διατήρηση χρονοπρογραμματισμού"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Keep source resource"
@@ -22160,6 +22219,7 @@ msgid "Loading audio…"
 msgstr "Φόρτωση ήχου…"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading automations…"
 msgstr "Φόρτωση αυτοματισμών…"
@@ -22559,10 +22619,6 @@ msgstr "Φόρτωση εκτελέσεων"
 #: src/components/clio/referenced-artifact.tsx
 msgid "Loading saved file…"
 msgstr "Φόρτωση αποθηκευμένου αρχείου…"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Loading scheduled work…"
-msgstr "Φόρτωση προγραμματισμένης εργασίας…"
 
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
@@ -24080,7 +24136,6 @@ msgstr "περισσότερα"
 
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/science-log-panel.tsx
-#: src/components/clio/settings-schedule-row.tsx
 #: src/components/clio/settings-tools-picker.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/lib/command-menu-scopes.ts
@@ -24691,6 +24746,8 @@ msgid "New arrivals"
 msgstr "Νέες αφίξεις"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "New automation"
 msgstr "Νέος αυτοματισμός"
 
@@ -24760,11 +24817,6 @@ msgstr "Νέα σελίδα"
 #: src/components/clio/settings-prompts.tsx
 msgid "New prompt"
 msgstr "Νέα προτροπή"
-
-#: src/components/clio/settings-schedule-dialog.tsx
-#: src/components/clio/settings-schedules.tsx
-msgid "New scheduled work"
-msgstr "Νέα προγραμματισμένη εργασία"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "New sessions follow the model in Models settings. Choose a model here to pin it for new sessions."
@@ -25191,8 +25243,8 @@ msgid "No conversation recorded"
 msgstr "Δεν καταγράφηκε συνομιλία"
 
 #: src/components/clio/settings-schedules.tsx
-msgid "No conversations to schedule work in yet"
-msgstr "Δεν υπάρχουν ακόμα συνομιλίες για προγραμματισμό εργασίας"
+msgid "No conversations for automations yet"
+msgstr "Δεν υπάρχουν ακόμα συνομιλίες για αυτοματισμούς"
 
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
@@ -27600,6 +27652,10 @@ msgstr "Άνοιγμα συνημμένου αρχείου {label}"
 msgid "Open attached folder {label}"
 msgstr "Άνοιγμα συνημμένου φακέλου {label}"
 
+#: src/components/clio/session-work.tsx
+msgid "Open Automations"
+msgstr "Άνοιγμα Αυτοματισμών"
+
 #: src/components/clio/settings-schedules.tsx
 msgid "Open Automations tab"
 msgstr "Άνοιγμα καρτέλας Αυτοματισμοί"
@@ -27872,10 +27928,6 @@ msgstr "Άνοιγμα εκτελέσεων"
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Open saved data"
 msgstr "Άνοιγμα αποθηκευμένων δεδομένων"
-
-#: src/components/clio/session-work.tsx
-msgid "Open scheduled work"
-msgstr "Άνοιγμα προγραμματισμένης εργασίας"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open scripts/plot_bkl1.py."
@@ -30101,6 +30153,10 @@ msgstr "Στοίβα προφίλ"
 msgid "Profiles"
 msgstr "Προφίλ"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically."
+msgstr "Πρόγραμμα προς εκτέλεση στον συνδεδεμένο κεντρικό υπολογιστή του πράκτορα. Η επικόλληση πλήρους εντολής διαχωρίζει αυτόματα τα ορίσματα στο πεδίο Ορίσματα."
+
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Προγραμματιστική κλήση εργαλείων: ποιος καλεί το εργαλείο"
@@ -30225,7 +30281,7 @@ msgstr "Προτροπές"
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
+msgid "Prompts and commands"
 msgstr "Προτροπές και εντολές"
 
 #: src/components/clio/tool-invocation.tsx
@@ -30767,8 +30823,8 @@ msgid "Ran in {folder}. Copy the folder path"
 msgstr "Εκτελέστηκε στο {folder}. Αντιγραφή διαδρομής φακέλου"
 
 #: src/components/clio/injection-presentation.ts
-msgid "Ran manually from scheduled work."
-msgstr "Εκτελέστηκε χειροκίνητα από προγραμματισμένη εργασία."
+msgid "Ran manually from Automations."
+msgstr "Εκτελέστηκε χειροκίνητα από τους Αυτοματισμούς."
 
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -31450,6 +31506,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr "Αποθήκευση λήψης ({hostLabel})"
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "Πρόσφατα"
@@ -32416,10 +32473,6 @@ msgstr "Αφαίρεση κανόνα: {text}"
 msgid "Remove runtime"
 msgstr "Αφαίρεση περιβάλλοντος εκτέλεσης"
 
-#: src/components/clio/settings-mcp-services.tsx
-msgid "Remove saved"
-msgstr "Αφαίρεση αποθηκευμένου"
-
 #: src/components/clio/settings-saved-mcp.tsx
 msgid "Remove saved {name}?"
 msgstr "Αφαίρεση αποθηκευμένου {name};"
@@ -32431,6 +32484,10 @@ msgstr "Αφαίρεση αποθηκευμένου διακομιστή MCP;"
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Remove selection {number}: {label}"
 msgstr "Αφαίρεση επιλογής {number}: {label}"
+
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Remove server"
+msgstr "Αφαίρεση διακομιστή"
 
 #: src/components/clio/connected-source-actions.tsx
 msgid "Remove source"
@@ -32991,10 +33048,6 @@ msgstr "Η έρευνα μπλοκαρίστηκε"
 msgid "Researcher"
 msgstr "Ερευνητής"
 
-#: src/components/clio/a2ui-connect-card.tsx
-msgid "Resend"
-msgstr "Εκ νέου αποστολή"
-
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -33474,6 +33527,7 @@ msgstr "Επαναλαμβάνει μια προσωρινή αποτυχία τ
 msgid "Retrieval"
 msgstr "Ανάκτηση"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
 #: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/agent-composition-view.tsx
@@ -33994,6 +34048,10 @@ msgstr "Εκτέλεση script σε ιστοσελίδα"
 msgid "Run actions"
 msgstr "Ενέργειες εκτέλεσης"
 
+#: src/components/clio/run-tab.tsx
+msgid "Run again"
+msgstr "Εκτέλεση ξανά"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Run agents on remote machines"
 msgstr "Εκτέλεση πρακτόρων σε απομακρυσμένους υπολογιστές"
@@ -34348,10 +34406,6 @@ msgstr "Εκτελείται σε {ref}: {why}."
 #: src/components/clio/subagent-model.tsx
 msgid "Runs on {ref}."
 msgstr "Εκτελείται σε {ref}."
-
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
-msgstr "Εκτελείται στον συνδεδεμένο κεντρικό υπολογιστή πράκτορα. Ελέγχεται κατά την αποθήκευση και ξεκινά όταν το χρησιμοποιεί μια συνομιλία."
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Runs on: {label}, {status}"
@@ -34927,10 +34981,6 @@ msgctxt "verb: tool action"
 msgid "Schedule"
 msgstr "Χρονοπρογραμματισμός"
 
-#: src/components/clio/settings-schedule-dialog.tsx
-msgid "Schedule work"
-msgstr "Προγραμματισμός εργασίας"
-
 #: src/components/clio/workbench-activity-model.ts
 msgid "scheduled"
 msgstr "προγραμματισμένο"
@@ -34949,57 +34999,6 @@ msgstr "Προγραμματισμένη ενέργεια"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Scheduled wake"
 msgstr "Προγραμματισμένη αφύπνιση"
-
-#: src/components/clio/conversation-harness-injection.tsx
-#: src/components/clio/injection-presentation.ts
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/session-work.tsx
-#: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-schedules.tsx
-#: src/lib/application-destinations.ts
-#: src/routes/runs-rows.ts
-msgid "Scheduled work"
-msgstr "Προγραμματισμένη εργασία"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work could not be loaded"
-msgstr "Δεν ήταν δυνατή η φόρτωση της προγραμματισμένης εργασίας"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work created"
-msgstr "Η προγραμματισμένη εργασία δημιουργήθηκε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work deleted"
-msgstr "Η προγραμματισμένη εργασία διαγράφηκε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work paused"
-msgstr "Η προγραμματισμένη εργασία τέθηκε σε παύση"
-
-#: src/components/clio/conversation-activity-lane.tsx
-msgid "Scheduled work ran"
-msgstr "Εκτελέστηκε προγραμματισμένη εργασία"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work resumed"
-msgstr "Η προγραμματισμένη εργασία συνεχίστηκε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work updated"
-msgstr "Η προγραμματισμένη εργασία ενημερώθηκε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not changed"
-msgstr "Η προγραμματισμένη εργασία δεν άλλαξε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not deleted"
-msgstr "Η προγραμματισμένη εργασία δεν διαγράφηκε"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not saved"
-msgstr "Η προγραμματισμένη εργασία δεν αποθηκεύτηκε"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "Scheduled: {question}"
@@ -36198,6 +36197,14 @@ msgstr "Προεπιλεγμένο μοντέλο διακομιστή"
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
 msgstr "Προβολή λεπτομερειών διακομιστή"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr "Ο διακομιστής τερμάτισε με κωδικό {code}: {detail}"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
+msgstr "Ο διακομιστής τερμάτισε με κωδικό {code}."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
@@ -38387,6 +38394,7 @@ msgstr "Εκκίνηση, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
@@ -41303,6 +41311,7 @@ msgstr "Ο διακομιστής δεν παρείχε έλεγχο για αυ
 msgid "The server did not start, or it closed its connection."
 msgstr "Ο διακομιστής δεν ξεκίνησε ή έκλεισε τη σύνδεσή του."
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "Ο διακομιστής τερματίστηκε πριν συνδεθεί."
@@ -42568,8 +42577,12 @@ msgid "This model is pinned for new sessions. Reset it to follow the model in Mo
 msgstr "Αυτό το μοντέλο είναι καρφιτσωμένο για τις νέες συνεδρίες. Επαναφέρετέ το για να ακολουθεί το μοντέλο των ρυθμίσεων Μοντέλων."
 
 #: src/components/clio/reply-failure.ts
-msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
-msgstr "Αυτός ο πάροχος μοντέλων απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then retry."
+msgstr "Αυτός ο πάροχος μοντέλου χρειάζεται σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και δοκιμάστε ξανά."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
+msgstr "Αυτός ο πάροχος μοντέλου χρειάζεται σύνδεση πριν εκτελεστεί αυτός ο αυτοματισμός. Συνδεθείτε παρακάτω και εκτελέστε τον ξανά."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
@@ -44479,6 +44492,9 @@ msgid "Upcoming"
 msgstr "Επερχόμενα"
 
 #: src/components/clio/settings-schedules.tsx
+msgid "Upcoming automations"
+msgstr "Προσεχείς αυτοματισμοί"
+
 #: src/routes/activity-page.tsx
 msgid "Upcoming scheduled work"
 msgstr "Επερχόμενη προγραμματισμένη εργασία"

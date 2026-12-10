@@ -136,6 +136,17 @@ const KEY_LABELS: Record<KeyPlatform, Record<string, string>> = {
 };
 
 /** The labels of one chord, one per key cap, in the platform's order. */
+function localizedKeyLabel(platform: KeyPlatform, key: string): string {
+  if (platform === 'windows' && key === 'Delete') {
+    return t({
+      context: 'keyboard key',
+      message: 'Delete',
+      comment: 'Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)',
+    });
+  }
+  return KEY_LABELS[platform][key] ?? key;
+}
+
 export function chordLabels(parsed: ParsedChord, platform: KeyPlatform): string[] {
   const modifierLabels = MODIFIER_LABELS[platform];
   if (parsed.hold) {
@@ -145,7 +156,9 @@ export function chordLabels(parsed: ParsedChord, platform: KeyPlatform): string[
   const labels = MODIFIER_ORDER.filter((modifier) => parsed.modifiers.has(modifier)).map(
     (modifier) => modifierLabels[modifier],
   );
-  if (parsed.key) labels.push(KEY_LABELS[platform][parsed.key] ?? parsed.key);
+  if (parsed.key) {
+    labels.push(localizedKeyLabel(platform, parsed.key));
+  }
   return labels;
 }
 
@@ -161,7 +174,7 @@ export function chordText(parsed: ParsedChord, platform: KeyPlatform): string {
 }
 
 function windowsKeyLabel(key: string): string {
-  return KEY_LABELS.windows[key] ?? key;
+  return localizedKeyLabel('windows', key);
 }
 
 /**
@@ -180,7 +193,7 @@ export function heldChordText(parsed: ParsedChord, platform: KeyPlatform): strin
 
 /** The key alone, as its cap reads (`→`, `B`), for joining a pair (`Alt ←→`). */
 export function chordKeyLabel(parsed: ParsedChord, platform: KeyPlatform): string {
-  return KEY_LABELS[platform][parsed.key] ?? parsed.key;
+  return localizedKeyLabel(platform, parsed.key);
 }
 
 const ARIA_KEYS: Record<string, string> = {

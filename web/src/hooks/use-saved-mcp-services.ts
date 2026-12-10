@@ -30,7 +30,7 @@ export function useRemoveSavedMcp(onRemoved?: (service: SavedMcpService) => void
     onSuccess: async (_value, target) => {
       onRemoved?.(target);
       await Promise.all(
-        (['mcp-configurations', 'mcp-servers', 'tools'] as const).map((key) =>
+        (['mcp-configurations', 'mcp-servers', 'connectors', 'tools'] as const).map((key) =>
           queryClient.invalidateQueries({ queryKey: queryKeys.key(key, settings.endpoint) }),
         ),
       );

@@ -43,13 +43,18 @@ export function storedContextFailed(errorInfo: Record<string, unknown> | undefin
 export function replyFailureReason(
   code: string,
   message: string | undefined,
-  options?: { providerLabel?: string },
+  options?: { providerLabel?: string; scheduled?: boolean },
 ): string | undefined {
   if (code === 'provider_auth_required' || code === 'github_not_linked') {
     const provider = options?.providerLabel?.trim();
+    if (options?.scheduled) {
+      return provider
+        ? t`${ph({ provider })} needs a sign-in before this automation can run. Sign in below, then run it again.`
+        : t`This model provider needs a sign-in before this automation can run. Sign in below, then run it again.`;
+    }
     return provider
-      ? t`${ph({ provider })} needs a sign-in before it can reply. Sign in below, then resend.`
-      : t`This model provider needs a sign-in before it can reply. Sign in below, then resend.`;
+      ? t`${ph({ provider })} needs a sign-in before it can reply. Sign in below, then retry.`
+      : t`This model provider needs a sign-in before it can reply. Sign in below, then retry.`;
   }
   if (code === 'context_fold_failed')
     return t`Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it.`;

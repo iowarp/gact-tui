@@ -52,6 +52,10 @@ msgstr ", your answer"
 msgid "; dashed: {overlay}"
 msgstr "; dashed: {overlay}"
 
+#: src/components/clio/settings-tools-section.ts
+msgid "‘{command}’ is not installed or not on PATH."
+msgstr "‘{command}’ is not installed or not on PATH."
+
 #. The label of the control the person pressed, quoted
 #: src/components/clio/a2ui-action-lifecycle.tsx
 msgid "“{control}”"
@@ -3325,6 +3329,10 @@ msgstr "{name} is not installed on the connected agent."
 msgid "{name} is offline"
 msgstr "{name} is offline"
 
+#: src/hooks/use-connectors.ts
+msgid "{name} is ready"
+msgstr "{name} is ready"
+
 #: src/tauri/native-copy.ts
 msgid "{name} is running from a temporary location macOS uses for downloaded apps, so it cannot update itself or keep its place in the Dock.\n"
 "\n"
@@ -3725,8 +3733,12 @@ msgid "{provider} logo"
 msgstr "{provider} logo"
 
 #: src/components/clio/reply-failure.ts
-msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
-msgstr "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then retry."
+msgstr "{provider} needs a sign-in before it can reply. Sign in below, then retry."
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this automation can run. Sign in below, then run it again."
+msgstr "{provider} needs a sign-in before this automation can run. Sign in below, then run it again."
 
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
@@ -3947,8 +3959,12 @@ msgid "{saved, plural, one {# saved draft} other {# saved drafts}}"
 msgstr "{saved, plural, one {# saved draft} other {# saved drafts}}"
 
 #: src/components/clio/session-work.tsx
-msgid "{scheduledCount, plural, one {# schedule} other {# schedules}}"
-msgstr "{scheduledCount, plural, one {# schedule} other {# schedules}}"
+msgid "{scheduledCount, plural, one {# automation — open Automations} other {# automations — open Automations}}"
+msgstr "{scheduledCount, plural, one {# automation — open Automations} other {# automations — open Automations}}"
+
+#: src/components/clio/session-work.tsx
+msgid "{scheduledCount, plural, one {# automation} other {# automations}}"
+msgstr "{scheduledCount, plural, one {# automation} other {# automations}}"
 
 #: src/components/clio/permission-response.tsx
 msgid "{scriptLines, plural, one {Python, # line} other {Python, # lines}}"
@@ -5769,6 +5785,7 @@ msgid "Actions for {label}"
 msgstr "Actions for {label}"
 
 #: src/components/clio/marketplace-actions.tsx
+#: src/components/clio/settings-schedule-row.tsx
 msgid "Actions for {name}"
 msgstr "Actions for {name}"
 
@@ -8317,6 +8334,10 @@ msgid "Automatic sign-in unavailable"
 msgstr "Automatic sign-in unavailable"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
+#: src/components/clio/run-presentation.ts
+#: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr "Automation"
 
@@ -8325,10 +8346,12 @@ msgid "Automation could not be started"
 msgstr "Automation could not be started"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation created"
 msgstr "Automation created"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation deleted"
 msgstr "Automation deleted"
 
@@ -8337,14 +8360,21 @@ msgid "Automation hooks"
 msgstr "Automation hooks"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation paused"
 msgstr "Automation paused"
 
+#: src/components/clio/conversation-activity-lane.tsx
+msgid "Automation ran"
+msgstr "Automation ran"
+
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation resumed"
 msgstr "Automation resumed"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/run-tab.tsx
 msgid "Automation started"
 msgstr "Automation started"
 
@@ -8353,29 +8383,38 @@ msgid "Automation that runs before or after tools, and what it recently did."
 msgstr "Automation that runs before or after tools, and what it recently did."
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation updated"
 msgstr "Automation updated"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not changed"
 msgstr "Automation was not changed"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not deleted"
 msgstr "Automation was not deleted"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automation was not saved"
 msgstr "Automation was not saved"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/session-work.tsx
+#: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-tab-storage.ts
+#: src/lib/application-destinations.ts
 #: src/routes/activity-page.tsx
 msgid "Automations"
 msgstr "Automations"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "Automations could not be loaded"
 msgstr "Automations could not be loaded"
 
@@ -10049,6 +10088,7 @@ msgid "Check goal"
 msgstr "Check goal"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/hooks/use-connectors.ts
 msgid "Check its settings in its details."
 msgstr "Check its settings in its details."
 
@@ -10210,6 +10250,10 @@ msgstr "Checking for updates…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Checking goal completion"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr "Checking its server in the background…"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
@@ -13916,9 +13960,17 @@ msgstr "Couldn’t start"
 msgid "Couldn’t start {label}"
 msgstr "Couldn’t start {label}"
 
+#: src/hooks/use-connectors.ts
+msgid "Couldn’t start {name}"
+msgstr "Couldn’t start {name}"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
 msgstr "Couldn't start adding compute"
+
+#: src/components/clio/run-tab.tsx
+msgid "Couldn’t start automation"
+msgstr "Couldn’t start automation"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Couldn’t start this server"
@@ -13984,6 +14036,10 @@ msgstr "Create another workspace"
 #: src/components/clio/tool-presentation.ts
 msgid "Create artifact"
 msgstr "Create artifact"
+
+#: src/components/clio/settings-schedule-dialog.tsx
+msgid "Create automation"
+msgstr "Create automation"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Create dataset"
@@ -14643,6 +14699,12 @@ msgstr "Delegations and messages"
 msgid "Delete"
 msgstr "Delete"
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Delete"
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr "Delete {label}"
@@ -14663,6 +14725,10 @@ msgstr "Delete {title}"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Delete {title}?"
 msgstr "Delete {title}?"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Delete automation"
+msgstr "Delete automation"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Delete conversation?"
@@ -14701,10 +14767,6 @@ msgstr "Delete retained data"
 msgid "Delete saved draft"
 msgstr "Delete saved draft"
 
-#: src/components/clio/permission-operation-labels.ts
-msgid "Delete scheduled work"
-msgstr "Delete scheduled work"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
 msgstr "Delete source resource"
@@ -14718,12 +14780,9 @@ msgid "Delete the queued message"
 msgstr "Delete the queued message"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedule-row.tsx
 msgid "Delete this automation?"
 msgstr "Delete this automation?"
-
-#: src/components/clio/settings-schedule-row.tsx
-msgid "Delete this schedule?"
-msgstr "Delete this schedule?"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Delete widget"
@@ -16044,6 +16103,10 @@ msgstr "Edit access rule"
 msgid "Edit address"
 msgstr "Edit address"
 
+#: src/components/clio/settings-schedule-dialog.tsx
+msgid "Edit automation"
+msgstr "Edit automation"
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Edit connection"
 msgstr "Edit connection"
@@ -16090,10 +16153,6 @@ msgstr "Edit queued message"
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Edit rule {position}"
 msgstr "Edit rule {position}"
-
-#: src/components/clio/settings-schedule-dialog.tsx
-msgid "Edit scheduled work"
-msgstr "Edit scheduled work"
 
 #: src/components/clio/connected-source-actions.tsx
 msgid "Edit source"
@@ -16831,8 +16890,8 @@ msgstr "Execution"
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
-msgstr "Execution & history"
+msgid "Execution and history"
+msgstr "Execution and history"
 
 #: src/components/clio/plan-decision-controls.tsx
 msgid "Execution mode, {mode}"
@@ -21248,6 +21307,11 @@ msgstr "Keep a separate transcript file alongside conversation storage. Existing
 msgid "Keep asking"
 msgstr "Keep asking"
 
+#: src/components/clio/session-work.tsx
+#: src/components/clio/settings-schedule-row.tsx
+msgid "Keep automation"
+msgstr "Keep automation"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 #: src/components/clio/resource-dialogs.tsx
 msgid "Keep conversation"
@@ -21307,11 +21371,6 @@ msgstr "Keep run"
 #: src/routes/activity-page.tsx
 msgid "Keep running"
 msgstr "Keep running"
-
-#: src/components/clio/session-work.tsx
-#: src/components/clio/settings-schedule-row.tsx
-msgid "Keep schedule"
-msgstr "Keep schedule"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Keep source resource"
@@ -22159,6 +22218,7 @@ msgid "Loading audio…"
 msgstr "Loading audio…"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "Loading automations…"
 msgstr "Loading automations…"
@@ -22558,10 +22618,6 @@ msgstr "Loading runs"
 #: src/components/clio/referenced-artifact.tsx
 msgid "Loading saved file…"
 msgstr "Loading saved file…"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Loading scheduled work…"
-msgstr "Loading scheduled work…"
 
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
@@ -24079,7 +24135,6 @@ msgstr "more"
 
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/science-log-panel.tsx
-#: src/components/clio/settings-schedule-row.tsx
 #: src/components/clio/settings-tools-picker.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/lib/command-menu-scopes.ts
@@ -24690,6 +24745,8 @@ msgid "New arrivals"
 msgstr "New arrivals"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/settings-schedules.tsx
 msgid "New automation"
 msgstr "New automation"
 
@@ -24759,11 +24816,6 @@ msgstr "New page"
 #: src/components/clio/settings-prompts.tsx
 msgid "New prompt"
 msgstr "New prompt"
-
-#: src/components/clio/settings-schedule-dialog.tsx
-#: src/components/clio/settings-schedules.tsx
-msgid "New scheduled work"
-msgstr "New scheduled work"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "New sessions follow the model in Models settings. Choose a model here to pin it for new sessions."
@@ -25190,8 +25242,8 @@ msgid "No conversation recorded"
 msgstr "No conversation recorded"
 
 #: src/components/clio/settings-schedules.tsx
-msgid "No conversations to schedule work in yet"
-msgstr "No conversations to schedule work in yet"
+msgid "No conversations for automations yet"
+msgstr "No conversations for automations yet"
 
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
@@ -27599,6 +27651,10 @@ msgstr "Open attached file {label}"
 msgid "Open attached folder {label}"
 msgstr "Open attached folder {label}"
 
+#: src/components/clio/session-work.tsx
+msgid "Open Automations"
+msgstr "Open Automations"
+
 #: src/components/clio/settings-schedules.tsx
 msgid "Open Automations tab"
 msgstr "Open Automations tab"
@@ -27871,10 +27927,6 @@ msgstr "Open runs"
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Open saved data"
 msgstr "Open saved data"
-
-#: src/components/clio/session-work.tsx
-msgid "Open scheduled work"
-msgstr "Open scheduled work"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open scripts/plot_bkl1.py."
@@ -30100,6 +30152,10 @@ msgstr "Profile stack"
 msgid "Profiles"
 msgstr "Profiles"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically."
+msgstr "Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically."
+
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Programmatic tool calling: who calls the tool"
@@ -30224,8 +30280,8 @@ msgstr "Prompts"
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
-msgstr "Prompts & commands"
+msgid "Prompts and commands"
+msgstr "Prompts and commands"
 
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-contract.ts
@@ -30766,8 +30822,8 @@ msgid "Ran in {folder}. Copy the folder path"
 msgstr "Ran in {folder}. Copy the folder path"
 
 #: src/components/clio/injection-presentation.ts
-msgid "Ran manually from scheduled work."
-msgstr "Ran manually from scheduled work."
+msgid "Ran manually from Automations."
+msgstr "Ran manually from Automations."
 
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
@@ -31449,6 +31505,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr "Receiving storage on {hostLabel}"
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "Recent"
@@ -32415,10 +32472,6 @@ msgstr "Remove rule: {text}"
 msgid "Remove runtime"
 msgstr "Remove runtime"
 
-#: src/components/clio/settings-mcp-services.tsx
-msgid "Remove saved"
-msgstr "Remove saved"
-
 #: src/components/clio/settings-saved-mcp.tsx
 msgid "Remove saved {name}?"
 msgstr "Remove saved {name}?"
@@ -32430,6 +32483,10 @@ msgstr "Remove saved MCP server?"
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Remove selection {number}: {label}"
 msgstr "Remove selection {number}: {label}"
+
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Remove server"
+msgstr "Remove server"
 
 #: src/components/clio/connected-source-actions.tsx
 msgid "Remove source"
@@ -32990,10 +33047,6 @@ msgstr "Research was blocked"
 msgid "Researcher"
 msgstr "Researcher"
 
-#: src/components/clio/a2ui-connect-card.tsx
-msgid "Resend"
-msgstr "Resend"
-
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Reserved name"
@@ -33473,6 +33526,7 @@ msgstr "Retries a temporary provider failure before any response has streamed."
 msgid "Retrieval"
 msgstr "Retrieval"
 
+#: src/components/clio/a2ui-connect-card.tsx
 #: src/components/clio/a2ui-mcp-app.tsx
 #: src/components/clio/a2ui-surface.tsx
 #: src/components/clio/agent-composition-view.tsx
@@ -33993,6 +34047,10 @@ msgstr "Run a script in a web page"
 msgid "Run actions"
 msgstr "Run actions"
 
+#: src/components/clio/run-tab.tsx
+msgid "Run again"
+msgstr "Run again"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Run agents on remote machines"
 msgstr "Run agents on remote machines"
@@ -34347,10 +34405,6 @@ msgstr "Runs on {ref}: {why}."
 #: src/components/clio/subagent-model.tsx
 msgid "Runs on {ref}."
 msgstr "Runs on {ref}."
-
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
-msgstr "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Runs on: {label}, {status}"
@@ -34926,10 +34980,6 @@ msgctxt "verb: tool action"
 msgid "Schedule"
 msgstr "Schedule"
 
-#: src/components/clio/settings-schedule-dialog.tsx
-msgid "Schedule work"
-msgstr "Schedule work"
-
 #: src/components/clio/workbench-activity-model.ts
 msgid "scheduled"
 msgstr "scheduled"
@@ -34948,57 +34998,6 @@ msgstr "Scheduled turn"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Scheduled wake"
 msgstr "Scheduled wake"
-
-#: src/components/clio/conversation-harness-injection.tsx
-#: src/components/clio/injection-presentation.ts
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/session-work.tsx
-#: src/components/clio/settings-connection-runtime.ts
-#: src/components/clio/settings-schedules.tsx
-#: src/lib/application-destinations.ts
-#: src/routes/runs-rows.ts
-msgid "Scheduled work"
-msgstr "Scheduled work"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work could not be loaded"
-msgstr "Scheduled work could not be loaded"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work created"
-msgstr "Scheduled work created"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work deleted"
-msgstr "Scheduled work deleted"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work paused"
-msgstr "Scheduled work paused"
-
-#: src/components/clio/conversation-activity-lane.tsx
-msgid "Scheduled work ran"
-msgstr "Scheduled work ran"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work resumed"
-msgstr "Scheduled work resumed"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work updated"
-msgstr "Scheduled work updated"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not changed"
-msgstr "Scheduled work was not changed"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not deleted"
-msgstr "Scheduled work was not deleted"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Scheduled work was not saved"
-msgstr "Scheduled work was not saved"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "Scheduled: {question}"
@@ -36197,6 +36196,14 @@ msgstr "Server default model"
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
 msgstr "Server details view"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr "Server exited with code {code}: {detail}"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
+msgstr "Server exited with code {code}."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
@@ -38386,6 +38393,7 @@ msgstr "Starting, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
@@ -41302,6 +41310,7 @@ msgstr "The server did not offer a review of this plugin."
 msgid "The server did not start, or it closed its connection."
 msgstr "The server did not start, or it closed its connection."
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "The server exited before it could connect."
@@ -42567,8 +42576,12 @@ msgid "This model is pinned for new sessions. Reset it to follow the model in Mo
 msgstr "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 
 #: src/components/clio/reply-failure.ts
-msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
-msgstr "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then retry."
+msgstr "This model provider needs a sign-in before it can reply. Sign in below, then retry."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
+msgstr "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
@@ -44478,6 +44491,9 @@ msgid "Upcoming"
 msgstr "Upcoming"
 
 #: src/components/clio/settings-schedules.tsx
+msgid "Upcoming automations"
+msgstr "Upcoming automations"
+
 #: src/routes/activity-page.tsx
 msgid "Upcoming scheduled work"
 msgstr "Upcoming scheduled work"

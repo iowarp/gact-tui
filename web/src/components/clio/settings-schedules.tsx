@@ -2,8 +2,10 @@ import { workspaceName } from '@/lib/workspace-labels';
 import type { CreateScheduledTurnInput, ScheduledTurn } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
+import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { isPrimarySession } from '@/lib/recent-sessions';
 import { SettingsScopeContext } from '@/lib/settings-scope-context';
@@ -31,6 +33,7 @@ type DialogState = { mode: 'new'; key: number } | { mode: 'edit'; schedule: Sche
 
 /** Scheduled work: one session's upcoming instructions, added and edited in the shared dialog. */
 export function ScheduleSettings({ initialSessionId }: { initialSessionId?: string }) {
+  const navigate = useNavigate();
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -115,9 +118,9 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     onSuccess: async (_created, { targetSessionId, replaces }) => {
       setDialog(null);
       await Promise.all([refresh(), refresh(targetSessionId)]);
-      toast.success(replaces ? t`Scheduled work updated` : t`Scheduled work created`);
+      toast.success(replaces ? t`Automation updated` : t`Automation created`);
     },
-    onError: () => toast.error(t`Scheduled work was not saved`),
+    onError: () => toast.error(t`Automation was not saved`),
   });
   const toggle = useMutation({
     mutationFn: (schedule: ScheduledTurn) =>
@@ -128,9 +131,9 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
       ),
     onSuccess: async (_result, schedule) => {
       await refresh();
-      toast.success(schedule.enabled ? t`Scheduled work paused` : t`Scheduled work resumed`);
+      toast.success(schedule.enabled ? t`Automation paused` : t`Automation resumed`);
     },
-    onError: () => toast.error(t`Scheduled work was not changed`),
+    onError: () => toast.error(t`Automation was not changed`),
   });
   // After a delete, focus moves to the row that took its place, or the one above it when it was last.
   const deleted = useRef<{ id: string; index: number } | null>(null);
@@ -138,11 +141,11 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     mutationFn: (schedule: ScheduledTurn) => repository.deleteScheduledTurn(schedule.id),
     onSuccess: async () => {
       await refresh();
-      toast.success(t`Scheduled work deleted`);
+      toast.success(t`Automation deleted`);
     },
     onError: () => {
       deleted.current = null;
-      toast.error(t`Scheduled work was not deleted`);
+      toast.error(t`Automation was not deleted`);
     },
   });
   useEffect(() => {
@@ -153,7 +156,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
     const root = rootRef.current;
     const items = root?.querySelectorAll<HTMLElement>('[data-slot="item-row"][role="group"]');
     const next = items?.[Math.min(gone.index, items.length - 1)];
-    (next ?? root?.querySelector<HTMLElement>('button[aria-label="New scheduled work"]'))?.focus();
+    (next ?? root?.querySelector<HTMLElement>('[data-new-automation="true"]'))?.focus();
   }, [scheduledTurns.data]);
 
   const canAdd = Boolean(selectedSessionId);
@@ -163,7 +166,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
   useEffect(
     () =>
       defineShortcuts([
-        { id: NEW_SCHEDULE_SHORTCUT, name: t`New scheduled work`, group: 'tab', keys: ['N'] },
+        { id: NEW_SCHEDULE_SHORTCUT, name: t`New automation`, group: 'tab', keys: ['N'] },
       ]),
     [],
   );
@@ -206,16 +209,34 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
             ) : null
           }
           info={t`Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it.`}
-          title={t`Scheduled work`}
+          title={t`Automations`}
         />
       </SettingsScopeContext.Provider>
       <SettingsGroupLabel
         actions={
           <div className="flex items-center gap-1.5">
-            {initialSessionId ? (
+            {selectedSessionId || initialSessionId ? (
               <Button
                 className="h-7 cursor-pointer px-2 text-xs text-muted-foreground hover:text-foreground"
-                onClick={() => openAutomationsTab()}
+                onClick={() => {
+                  const targetId = selectedSessionId || initialSessionId;
+                  const targetSession = availableSessions.find((s) => s.id === targetId);
+                  if (targetId && targetSession?.workspace_id) {
+                    navigate(
+                      `/workspaces/${encodeURIComponent(targetSession.workspace_id)}/sessions/${encodeURIComponent(targetId)}`,
+                      {
+                        state: {
+                          globalSearchResource: {
+                            scope: connectionScope(settings),
+                            request: { kind: 'automations' },
+                          },
+                        },
+                      },
+                    );
+                  } else {
+                    openAutomationsTab();
+                  }
+                }}
                 size="sm"
                 variant="ghost"
               >
@@ -223,9 +244,10 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
               </Button>
             ) : null}
             <IconButton
+              data-new-automation="true"
               disabled={!canAdd}
               icon={<AddIcon />}
-              label={t`New scheduled work`}
+              label={t`New automation`}
               onClick={openNew}
               shortcut={NEW_SCHEDULE_SHORTCUT}
               size="sm"
@@ -235,7 +257,7 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
       >
         {t`Upcoming`}
       </SettingsGroupLabel>
-      <ItemList label={t`Upcoming scheduled work`}>
+      <ItemList label={t`Upcoming automations`}>
         {sessions.isPending || workspaces.isPending ? (
           <StateView kind="loading" size="row" title={t`Loading conversations…`} />
         ) : null}
@@ -248,17 +270,17 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
           />
         ) : null}
         {sessions.data && !availableSessions.length ? (
-          <StateView kind="empty" size="row" title={t`No conversations to schedule work in yet`} />
+          <StateView kind="empty" size="row" title={t`No conversations for automations yet`} />
         ) : null}
         {selectedSessionId && scheduledTurns.isPending ? (
-          <StateView kind="loading" size="row" title={t`Loading scheduled work…`} />
+          <StateView kind="loading" size="row" title={t`Loading automations…`} />
         ) : null}
         {scheduledTurns.error ? (
           <StateView
             action={{ label: t`Retry`, onClick: () => void scheduledTurns.refetch() }}
             kind="error"
             size="row"
-            title={t`Scheduled work could not be loaded`}
+            title={t`Automations could not be loaded`}
           />
         ) : null}
         {scheduledTurns.data && !schedules.length ? (

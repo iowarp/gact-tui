@@ -1,14 +1,16 @@
 import type { SubagentRun } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeftIcon, CircleStopIcon, ClockIcon, ExternalLinkIcon } from 'lucide-react';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ProviderConnectCard } from '@/components/clio/a2ui-connect-card';
 import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
+import { replyFailureCode, replyFailureReason } from '@/components/clio/reply-failure';
 import { RunSourceIcon, RunStateWord, RunStatusMark } from '@/components/clio/run-list-row';
 import {
   RUNNING_STATES,
@@ -26,7 +28,7 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -62,13 +64,15 @@ function readableProgress(raw: string): { text?: string; steps?: string } {
 /** One `.tsk` line: the row's own status mark, the words and a faint fact. */
 function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string }) {
   return (
-    <div className="flex h-[30px] min-w-0 items-center gap-2.5 text-menu text-foreground/90">
-      <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
-      <span className="min-w-0 flex-1 truncate" title={text}>
+    <div className="flex min-h-[30px] min-w-0 items-start gap-2.5 py-1 text-menu text-foreground/90">
+      <span className="mt-[3px] shrink-0">
+        <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
+      </span>
+      <span className="min-w-0 flex-1 break-words whitespace-normal" title={text}>
         {text}
       </span>
       {meta ? (
-        <span className="shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
+        <span className="mt-[2px] shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
           {meta}
         </span>
       ) : null}
@@ -91,6 +95,7 @@ export function RunSummary({
   stop?: { onStop: () => void; stopping: boolean };
 }) {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
   const pendingQuestion = useRunQuestions(row, row.state === 'waiting_user').find(
@@ -106,9 +111,36 @@ export function RunSummary({
       return result.messages;
     },
   });
-  const latestFailedError = Array.isArray(failedTurnQuery.data)
-    ? [...failedTurnQuery.data].reverse().find((item) => item.error_info)?.error_info
+  const latestFailedMessageEntry = Array.isArray(failedTurnQuery.data)
+    ? [...failedTurnQuery.data].reverse().find((item) => item.error_info)
     : undefined;
+  const latestFailedError = latestFailedMessageEntry?.error_info;
+  const scheduled = isScheduledTask(row.task);
+  const failedMeta = latestFailedMessageEntry?.metadata as Record<string, unknown> | undefined;
+  const taskScheduleId =
+    typeof (row.task as { schedule_id?: unknown } | undefined)?.schedule_id === 'string'
+      ? String((row.task as { schedule_id?: unknown }).schedule_id)
+      : typeof failedMeta?.schedule_id === 'string'
+        ? failedMeta.schedule_id
+        : '';
+  const runAutomationAgain = useMutation({
+    mutationFn: () => repository.runScheduleNow(taskScheduleId),
+    onSuccess: async () => {
+      toast.success(t`Automation started`);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionObservability(settings.endpoint, failedSessionId),
+        }),
+      ]);
+    },
+    onError: (error: Error) =>
+      toast.error(t`Couldn’t start automation`, { description: error.message }),
+  });
+  const canRunAutomationAgain = Boolean(scheduled && failedSessionId && taskScheduleId);
   const authDetails =
     latestFailedError &&
     typeof latestFailedError.details === 'object' &&
@@ -122,8 +154,13 @@ export function RunSummary({
     authDetails && typeof authDetails.provider_label === 'string' && authDetails.provider_label
       ? authDetails.provider_label
       : undefined;
-  const latestFailedMessage =
-    typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
+  const latestFailedMessage = authProviderId
+    ? replyFailureReason(
+        replyFailureCode(latestFailedError),
+        typeof latestFailedError?.message === 'string' ? latestFailedError.message : undefined,
+        { scheduled: isScheduledTask(row.task) },
+      )
+    : typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
       ? latestFailedError.message.trim()
       : undefined;
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
@@ -221,8 +258,29 @@ export function RunSummary({
         ) : null}
         {authProviderId ? (
           <div className="ml-6">
-            <ProviderConnectCard providers={[{ id: authProviderId, label: authProviderLabel }]} />
+            <ProviderConnectCard
+              providers={[
+                {
+                  id: authProviderId,
+                  label: authProviderLabel,
+                  connectedActionLabel: canRunAutomationAgain ? t`Run again` : undefined,
+                  onConnectedAction: canRunAutomationAgain
+                    ? () => runAutomationAgain.mutate()
+                    : undefined,
+                },
+              ]}
+            />
           </div>
+        ) : canRunAutomationAgain ? (
+          <Button
+            className="mt-1 ml-6 justify-self-start"
+            disabled={runAutomationAgain.isPending}
+            onClick={() => runAutomationAgain.mutate()}
+            size="compact"
+            variant="outline"
+          >
+            {runAutomationAgain.isPending ? t`Starting…` : t`Run again`}
+          </Button>
         ) : (
           <RunRetry row={row} />
         )}
@@ -348,7 +406,9 @@ export function RunTab({
               <span className="shrink-0" data-frame-position="">
                 <RunStateWord row={row} stateLabel={stateLabel} />
               </span>
-              <span>{row.taskKind ? runKindName(row.taskKind) : runSourceLabel(row.source)}</span>
+              <span>
+                {row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)}
+              </span>
             </>
           }
           where={

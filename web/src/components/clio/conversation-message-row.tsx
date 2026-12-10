@@ -73,11 +73,27 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   userContinued = false,
   turnPresentation,
   replyRecovery,
+  showSignInCard = true,
   ...entities
 }: ConversationMessageRowProps) {
   useAttentionEvidenceTarget(
     message.id,
     useCallback(() => onDisplayModeChange('full'), [onDisplayModeChange]),
+  );
+  const isScheduledReply = Boolean(
+    message.metadata?.scheduled === true ||
+      Boolean(message.metadata?.schedule_id) ||
+      message.blocks.some((b) => b.type === 'injection' && b.source === 'schedule') ||
+      injectionMessages?.some(
+        (entry) =>
+          entry.metadata?.scheduled === true ||
+          Boolean(entry.metadata?.schedule_id) ||
+          entry.blocks.some(
+            (b) =>
+              (b.type === 'injection' && b.source === 'schedule') ||
+              (b.type === 'text' && b.text.startsWith('[CLIO; schedule;')),
+          ),
+      ),
   );
   const {
     errorCode: emptyResponseErrorCode,
@@ -87,8 +103,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     resumedAndFinished,
     failureReason,
     retryable: canRetry,
-  } = replyEnding(message, resumedBy, { active });
-  const signInProvider = turnSignInProvider(message.error_info);
+  } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
+  const signInProvider = showSignInCard ? turnSignInProvider(message.error_info) : undefined;
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
   const onRetryMessage = entities.onRetryMessage;

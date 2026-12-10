@@ -202,21 +202,21 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'prompts',
-    label: t`Prompts & commands`,
+    label: t`Prompts and commands`,
     icon: ScrollTextIcon,
     group: 'Agent',
     keywords: 'instructions overrides commands',
   },
   {
     id: 'schedules',
-    label: t`Scheduled work`,
+    label: t`Automations`,
     icon: CalendarClockIcon,
     group: 'Agent',
     keywords: 'recurring automation repeat',
   },
   {
     id: 'runtime',
-    label: t`Execution & history`,
+    label: t`Execution and history`,
     icon: AdjustIcon,
     group: 'Agent',
     keywords:

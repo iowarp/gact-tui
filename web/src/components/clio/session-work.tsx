@@ -56,7 +56,7 @@ export function SessionWorkStatus({
 }) {
   const { data } = useSessionWork(sessionId);
   return data && (data.goal || data.loop || data.schedules.length) ? (
-    <div className="flex h-7 min-w-0 max-w-48 items-center xl:max-w-72">
+    <div className="flex h-7 shrink-0 items-center">
       <SessionWorkSummary sessionId={sessionId} onOpen={onOpen} compact />
     </div>
   ) : fallback ? (
@@ -106,6 +106,26 @@ export function SessionWorkSummary({
     }
     onOpen();
   };
+  const scheduleAriaLabel = plural(scheduledCount, {
+    one: '# automation — open Automations',
+    other: '# automations — open Automations',
+  });
+  if (compact && kind === 'schedule') {
+    return (
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={handleClick}
+        className="h-7 shrink-0 gap-1 px-1.5 text-meta text-muted-foreground hover:text-foreground"
+        aria-label={scheduleAriaLabel}
+        title={scheduleAriaLabel}
+        data-work-kind={kind}
+      >
+        <Icon aria-hidden="true" className="size-3.5 shrink-0" />
+        <span className="tabular-nums">{scheduledCount}</span>
+      </Button>
+    );
+  }
   return (
     <Button
       type="button"
@@ -113,9 +133,9 @@ export function SessionWorkSummary({
       onClick={handleClick}
       className={cn(
         'max-w-full min-w-0 justify-start gap-2 px-0 text-left',
-        compact ? 'h-7 px-1.5 text-meta' : 'h-7 text-xs',
+        compact ? 'h-7 max-w-44 px-1.5 text-meta xl:max-w-64' : 'h-7 text-xs',
       )}
-      aria-label={kind === 'schedule' ? t`Open scheduled work` : t`Open session Work`}
+      aria-label={kind === 'schedule' ? t`Open Automations` : t`Open session Work`}
       title={current?.title}
       data-work-kind={kind}
     >
@@ -126,13 +146,13 @@ export function SessionWorkSummary({
             ? t`Goal ${ph({ state: summaryStateLabel(current) })}: ${ph({ title: current.title })}`
             : t`Loop ${ph({ state: summaryStateLabel(current) })}: ${ph({ title: current.title })}`
           : data.schedules.some((schedule) => schedule.enabled)
-            ? t`Scheduled work`
+            ? t`Automations`
             : t`Todos`}
       </span>
       {otherLoop ? <span className="shrink-0">{t`Loop`}</span> : null}
       {scheduledCount ? (
         <span className="shrink-0">
-          {plural(scheduledCount, { one: '# schedule', other: '# schedules' })}
+          {plural(scheduledCount, { one: '# automation', other: '# automations' })}
         </span>
       ) : null}
       {includeTodos && data.todos.length ? (
@@ -623,7 +643,7 @@ function SessionWorkInventory({ sessionId }: { sessionId: string }) {
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>{t`Keep schedule`}</AlertDialogCancel>
+                        <AlertDialogCancel>{t`Keep automation`}</AlertDialogCancel>
                         <AlertDialogAction
                           disabled={removeSchedule.isPending}
                           onClick={() => removeSchedule.mutate(schedule.id)}

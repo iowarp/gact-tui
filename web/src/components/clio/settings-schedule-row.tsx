@@ -119,11 +119,12 @@ export const ScheduleRow = memo(function ScheduleRow({
       setMenuOpen(true);
     }
   };
-  const nextLabel = nextFire
-    ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
-    : !schedule.enabled
-      ? t`Paused`
-      : '';
+  const nextLabel =
+    nextFire && schedule.recurring
+      ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
+      : !schedule.enabled
+        ? t`Paused`
+        : '';
   const meta = compact ? (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className="min-w-0 truncate">
@@ -165,11 +166,11 @@ export const ScheduleRow = memo(function ScheduleRow({
               role="alert"
               title={t`Future runs are removed. Completed work stays in the conversation history.`}
             >
-              {t`Delete this schedule?`}
+              {t`Delete this automation?`}
             </span>
             {/* At phone width the question keeps its words and the button drops "schedule". */}
             <Button
-              aria-label={t`Keep schedule`}
+              aria-label={t`Keep automation`}
               className={CONFIRM_BUTTON}
               onClick={keep}
               ref={keepRef}
@@ -226,9 +227,14 @@ export const ScheduleRow = memo(function ScheduleRow({
           ) : null}
           <DropdownMenu modal={false} onOpenChange={setMenuOpen} open={menuOpen}>
             {/* The tooltip wraps the trigger so the menu's trigger props reach the button. */}
-            <NamedTooltip label={t`More`}>
+            <NamedTooltip label={t`Actions for ${ph({ name: schedule.question })}`}>
               <DropdownMenuTrigger asChild>
-                <IconButton icon={<MoreIcon />} label={t`More`} size="sm" tooltip={false} />
+                <IconButton
+                  icon={<MoreIcon />}
+                  label={t`Actions for ${ph({ name: schedule.question })}`}
+                  size="sm"
+                  tooltip={false}
+                />
               </DropdownMenuTrigger>
             </NamedTooltip>
             <DropdownMenuContent

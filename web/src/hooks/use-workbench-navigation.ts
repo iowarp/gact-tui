@@ -5,7 +5,11 @@ import { KNOWLEDGE_OPEN_EVENT, type KnowledgeOpenRequest } from '@/lib/knowledge
 import { OPEN_VARIANT_TRY_EVENT, type OpenVariantTryDetail } from '@/lib/variant-try-tabs';
 import { OPEN_PLAN_TAB_EVENT, type OpenPlanTabDetail } from '@/lib/plan-tab';
 import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
-import { OPEN_AUTOMATIONS_TAB_EVENT, type OpenAutomationsTabDetail } from '@/lib/automations-tab';
+import {
+  consumePendingAutomationsTab,
+  OPEN_AUTOMATIONS_TAB_EVENT,
+  type OpenAutomationsTabDetail,
+} from '@/lib/automations-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
@@ -66,8 +70,14 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useLayoutEffect(() => {
     routeRef.current = location.pathname;
     // An open request is used once, in the conversation it was made in.
-    requestStore.clearUnless(location.pathname);
-  }, [location.pathname, requestStore]);
+    // A new navigation carrying route-state (e.g. Open Automations tab) clears
+    // any stale in-page request so the incoming route target wins.
+    if (location.state?.globalSearchResource) {
+      requestStore.clearUnless('');
+    } else {
+      requestStore.clearUnless(location.pathname);
+    }
+  }, [location.key, location.pathname, location.state, requestStore]);
 
   const revealWorkbench = useCallback(
     (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
@@ -115,6 +125,8 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     // /runs and /runs?run= deep links, redirected beside a conversation.
     if (request?.kind === 'runs')
+      return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
+    if (request?.kind === 'automations')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     if (request?.kind === 'search' && typeof request.query === 'string')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
@@ -248,6 +260,13 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     window.addEventListener(OPEN_RUNS_TAB_EVENT, show);
     return () => window.removeEventListener(OPEN_RUNS_TAB_EVENT, show);
   }, [revealWorkbench]);
+
+  useEffect(() => {
+    const pending = consumePendingAutomationsTab();
+    if (pending) {
+      revealWorkbench({ kind: 'automations', scheduleId: pending.scheduleId });
+    }
+  }, [location.pathname, revealWorkbench]);
 
   useEffect(() => {
     const show = (event: Event) => {

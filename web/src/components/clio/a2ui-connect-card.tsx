@@ -181,7 +181,7 @@ export function ProviderConnectRow({
     ) : undefined;
 
   const useHandler = onResend ?? onConnectedAction;
-  const useLabel = onResend ? t`Resend` : connectedActionLabel;
+  const useLabel = onResend ? t`Retry` : connectedActionLabel;
 
   const item: ConnectCardItem = {
     id: providerId,
