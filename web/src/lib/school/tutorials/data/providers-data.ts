@@ -1,33 +1,31 @@
 import type { SavedServer } from '@clio/core/v3';
+import { CUSTOM_SERVER_PRESET_ID } from '@/lib/local-servers';
 import { PracticeTransport } from '@/lib/school/practice/practice-transport';
 
-const DEFAULT_SERVERS: SavedServer[] = [
-  {
-    id: 'ollama',
-    preset_id: 'ollama',
-    // i18n-ignore: model provider fixture
-    label: 'Ollama',
-    address: 'http://localhost:11434',
-    custom: false,
-    check: {
-      reachable: true,
-      connectivity: 'ok',
-      models: ['qwen3:32b', 'llama3.1:8b'],
-      error: '',
-      checked_at: '2026-10-01T09:00:00Z',
-    },
-  },
-];
+const nowIso = () => new Date().toISOString();
 
-const INITIAL_LM_CONFIG = {
-  configured: true,
-  provider_id: 'ollama',
-  provider: 'ollama',
-  api_base: 'http://localhost:11434',
-  model: 'qwen3:32b',
-  provider_options: {},
-  available_models: ['qwen3:32b', 'llama3.1:8b'],
-  presets: [
+function createDefaultServers(): SavedServer[] {
+  return [
+    {
+      id: 'ollama',
+      preset_id: 'ollama',
+      // i18n-ignore: model provider fixture
+      label: 'Ollama',
+      address: 'http://localhost:11434',
+      custom: false,
+      check: {
+        reachable: true,
+        connectivity: 'ok',
+        models: ['qwen3:32b', 'llama3.1:8b'],
+        error: '',
+        checked_at: nowIso(),
+      },
+    },
+  ];
+}
+
+function buildPresets(keyedProviders: ReadonlySet<string>) {
+  return [
     {
       id: 'ollama',
       provider_id: 'ollama',
@@ -37,18 +35,22 @@ const INITIAL_LM_CONFIG = {
       api_base: 'http://localhost:11434',
       suggested_model: 'qwen3:32b',
       requires_api_key: false,
+      is_authenticated: true,
       local: true,
+      status: 'ready',
     },
     {
-      id: 'custom_server',
-      provider_id: 'openai',
+      id: CUSTOM_SERVER_PRESET_ID,
+      provider_id: CUSTOM_SERVER_PRESET_ID,
       provider: 'openai',
       // i18n-ignore: model provider fixture
       label: 'Other',
       api_base: '',
       suggested_model: '',
       requires_api_key: false,
+      is_authenticated: true,
       local: true,
+      status: 'ready',
     },
     {
       id: 'openai',
@@ -59,7 +61,9 @@ const INITIAL_LM_CONFIG = {
       api_base: 'https://api.openai.com/v1',
       suggested_model: 'gpt-5',
       requires_api_key: true,
+      is_authenticated: keyedProviders.has('openai'),
       local: false,
+      status: keyedProviders.has('openai') ? 'ready' : 'needs_api_key',
     },
     {
       id: 'anthropic',
@@ -70,15 +74,25 @@ const INITIAL_LM_CONFIG = {
       api_base: 'https://api.anthropic.com',
       suggested_model: 'claude-sonnet-4-5',
       requires_api_key: true,
+      is_authenticated: keyedProviders.has('anthropic'),
       local: false,
+      status: keyedProviders.has('anthropic') ? 'ready' : 'needs_api_key',
     },
-  ],
-};
+  ];
+}
 
 export function createProvidersTransport(emit: (event: string) => void): PracticeTransport {
-  let servers: SavedServer[] = [...DEFAULT_SERVERS];
-  let config = { ...INITIAL_LM_CONFIG };
+  let servers: SavedServer[] = createDefaultServers();
   const keyedProviders = new Set<string>();
+  let config = {
+    configured: true,
+    provider_id: 'ollama',
+    provider: 'ollama',
+    api_base: 'http://localhost:11434',
+    model: 'qwen3:32b',
+    provider_options: {},
+    available_models: ['qwen3:32b', 'llama3.1:8b'],
+  };
 
   const makeModel = (
     providerId: string,
@@ -99,7 +113,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     availability: 'available',
     evidence: {
       source: 'practice',
-      generated_at: '2026-10-01T09:00:00Z',
+      generated_at: nowIso(),
       live: true,
       context_source: 'practice',
     },
@@ -117,8 +131,8 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         configuration_url: '',
         connectivity: 'ok',
         auth: 'not_required',
-        health: 'healthy',
-        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        health: 'ready',
+        freshness: { generated_at: nowIso(), source: 'practice' },
         failure: '',
         checking: false,
         models: [
@@ -134,8 +148,8 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         configuration_url: 'https://platform.openai.com/api-keys',
         connectivity: keyedProviders.has('openai') ? 'ok' : 'unconfigured',
         auth: keyedProviders.has('openai') ? 'authenticated' : 'missing',
-        health: keyedProviders.has('openai') ? 'healthy' : 'unconfigured',
-        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        health: keyedProviders.has('openai') ? 'ready' : 'unconfigured',
+        freshness: { generated_at: nowIso(), source: 'practice' },
         failure: '',
         checking: false,
         models: keyedProviders.has('openai')
@@ -153,8 +167,8 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         configuration_url: 'https://console.anthropic.com/',
         connectivity: keyedProviders.has('anthropic') ? 'ok' : 'unconfigured',
         auth: keyedProviders.has('anthropic') ? 'authenticated' : 'missing',
-        health: keyedProviders.has('anthropic') ? 'healthy' : 'unconfigured',
-        freshness: { generated_at: '2026-10-01T09:00:00Z', source: 'practice' },
+        health: keyedProviders.has('anthropic') ? 'ready' : 'unconfigured',
+        freshness: { generated_at: nowIso(), source: 'practice' },
         failure: '',
         checking: false,
         models: keyedProviders.has('anthropic')
@@ -208,7 +222,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     {
       method: 'GET',
       pattern: '/v1/providers/lm',
-      handle: () => config,
+      handle: () => ({ ...config, presets: buildPresets(keyedProviders) }),
     },
     {
       method: 'PUT',
@@ -223,7 +237,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
           model: String(body.model ?? config.model),
         };
         emit('default-changed');
-        return config;
+        return { ...config, presets: buildPresets(keyedProviders) };
       },
     },
     {
@@ -242,18 +256,19 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         };
         // i18n-ignore: practice server fixture
         const label = body.label?.trim() || 'GPU node';
+        const isCustom = !body.preset_id || body.preset_id === CUSTOM_SERVER_PRESET_ID;
         const added: SavedServer = {
-          id: `custom_${servers.length + 1}`,
-          preset_id: body.preset_id || 'custom_server',
+          id: isCustom ? `custom_${servers.length + 1}` : body.preset_id!,
+          preset_id: body.preset_id || CUSTOM_SERVER_PRESET_ID,
           label,
           address: body.address || 'http://gpu-node.example:8000/v1',
-          custom: !body.preset_id || body.preset_id === 'custom_server',
+          custom: isCustom,
           check: {
             reachable: true,
             connectivity: 'ok',
             models: ['vllm/qwen3-72b', 'vllm/llama3.3-70b'],
             error: '',
-            checked_at: new Date().toISOString(),
+            checked_at: nowIso(),
           },
         };
         servers = [...servers.filter((s) => s.id !== added.id), added];
@@ -267,9 +282,19 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
       handle: (request) => {
         const match = request.path.match(/^\/v1\/providers\/([^/]+)\/auth$/);
         const id = match ? decodeURIComponent(match[1]!) : 'openai';
-        keyedProviders.add(id);
-        emit('key-added');
-        return { ok: true, provider_id: id };
+        const body = (request.body ?? {}) as { action?: string };
+        const clearing = body.action === 'clear_api_key' || body.action === 'logout';
+        if (clearing) {
+          keyedProviders.delete(id);
+        } else {
+          keyedProviders.add(id);
+          emit('key-added');
+        }
+        return {
+          provider_id: id,
+          is_authenticated: !clearing,
+          instructions: '',
+        };
       },
     },
     {

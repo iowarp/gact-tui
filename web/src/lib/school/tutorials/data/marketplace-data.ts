@@ -83,12 +83,26 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
       pattern: '/v1/plugins/offer-list',
       handle: () => ({
         cap: 6,
-        total: 0,
-        listed_count: 0,
+        total: 1,
+        listed_count: 1,
         customized: false,
         include: [],
         exclude: [],
-        entries: [],
+        entries: [
+          {
+            key: `connector:${SCHOOL_OFFER_CONNECTOR.id}`,
+            kind: 'connector',
+            id: SCHOOL_OFFER_CONNECTOR.id,
+            name: SCHOOL_OFFER_CONNECTOR.name,
+            // i18n-ignore: sample connector summary
+            summary: 'Spatial queries, geocoding and coordinate transforms.',
+            enabled: geoEnabled,
+            logo_url: null,
+            logo_dark_url: null,
+            default_listed: true,
+            listed: true,
+          },
+        ],
       }),
     },
     {
@@ -154,11 +168,6 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
     },
     {
       method: 'GET',
-      pattern: '/v1/plugins/offer-list',
-      handle: () => ({ plugins: [], connectors: [] }),
-    },
-    {
-      method: 'GET',
       pattern: '/v1/plugin-pages',
       handle: () => ({ pages: [] }),
     },
@@ -175,12 +184,15 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
     {
       method: 'GET',
       pattern: '/v1/mcp/configuration',
-      handle: () => ({ services: [] }),
+      handle: () => ({ servers: [] }),
     },
     {
       method: 'GET',
       pattern: /^\/v1\/extensions\/mcp-registry(\?|$)/,
-      handle: () => ({ entries: [], next_cursor: null }),
+      handle: () => {
+        emit('discover-opened');
+        return { servers: [], metadata: { nextCursor: null, count: 0 } };
+      },
     },
     {
       method: 'GET',

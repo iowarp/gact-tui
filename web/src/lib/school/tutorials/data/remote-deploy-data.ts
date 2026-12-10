@@ -114,7 +114,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
     },
     {
       method: 'PUT',
-      pattern: /^\/v1\/infrastructure\/targets\/([^/]+)\/transport$/u,
+      pattern: /^\/v1\/infrastructure\/targets\/([^/]+)\/transport-state$/u,
       handle: (request, match) => {
         const id = decodeURIComponent(match?.[1] ?? 'practice-target-1');
         const body = (request.body ?? {}) as { state?: InfrastructureTarget['transport_state'] };
@@ -306,7 +306,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
               recommended_variant: 'uv',
               variants: [],
               state: 'running',
-              connection_url: 'http://127.0.0.1:49101',
+              connection_url: 'practice://lab-cluster:49101',
             },
           ],
         };

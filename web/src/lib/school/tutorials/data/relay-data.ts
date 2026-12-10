@@ -12,7 +12,7 @@ import computeFixture from './relay-compute-page.json';
 const BASIC_A2UI_CATALOG_ID =
   'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json';
 
-export const PRACTICE_RELAY_PAGE_ID = 'practice-compute';
+export const PRACTICE_RELAY_PAGE_ID = 'clio-relay/compute';
 export const PRACTICE_RELAY_CONTEXT_SESSION_ID = 'practice-relay-ctx';
 
 export const PRACTICE_RELAY_PAGE: PluginPage = {
@@ -94,13 +94,21 @@ export function createRelayPractice(onEvent: (name: string) => void) {
   const transport = new PracticeTransport([
     {
       method: 'GET',
+      pattern: '/v1/capabilities',
+      handle: () => ({
+        x_clio_agent_plugins: true,
+        x_clio_extension_library: true,
+      }),
+    },
+    {
+      method: 'GET',
       pattern: '/v1/mcp/servers',
       handle: () => ({ servers }),
     },
     {
       method: 'GET',
-      pattern: '/v1/mcp/configurations',
-      handle: () => ({ configurations: savedServices }),
+      pattern: '/v1/mcp/configuration',
+      handle: () => ({ servers: savedServices }),
     },
     {
       method: 'GET',
@@ -152,7 +160,7 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     },
     {
       method: 'PUT',
-      pattern: /^\/v1\/mcp\/configurations\/([^/]+)$/u,
+      pattern: /^\/v1\/mcp\/configuration\/([^/]+)$/u,
       handle: (request, match) => {
         const input = (request.body ?? {}) as { url?: string };
         const name = decodeURIComponent(match?.[1] ?? 'lab-relay');
@@ -160,8 +168,15 @@ export function createRelayPractice(onEvent: (name: string) => void) {
         addRemoteServer(name, url);
         return {
           name,
+          configured: true,
+          scope: 'user',
           status: 'ready',
+          transport: 'http',
           tools_count: 6,
+          tools: ['list_sites', 'submit_job', 'job_status'],
+          tool_details: [],
+          spec: { url, authentication: 'auto' },
+          retryable: false,
         };
       },
     },
@@ -185,12 +200,22 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     },
     {
       method: 'DELETE',
-      pattern: /^\/v1\/mcp\/configurations\/([^/]+)$/u,
+      pattern: /^\/v1\/mcp\/configuration\/([^/]+)$/u,
       handle: (_request, match) => {
         const name = decodeURIComponent(match?.[1] ?? '');
         savedServices = savedServices.filter((s) => s.name !== name);
         servers = servers.filter((s) => s.name !== name);
-        return { deleted: true };
+        return {
+          name,
+          configured: false,
+          scope: 'user',
+          status: 'ready',
+          tools_count: 0,
+          tools: [],
+          tool_details: [],
+          retryable: false,
+          removed: true,
+        };
       },
     },
     {
@@ -200,7 +225,16 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     },
     {
       method: 'POST',
-      pattern: /^\/v1\/plugin-pages\/[^/]+\/open$/u,
+      pattern: /^\/v1\/plugin-pages\/[^/]+\/[^/]+\/open$/u,
+      handle: () => ({
+        page: PRACTICE_RELAY_PAGE,
+        surfaces: [buildSurface(revision, refreshed)],
+        revision,
+      }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/v1\/plugin-pages\/[^/]+\/[^/]+\/status$/u,
       handle: () => ({
         page: PRACTICE_RELAY_PAGE,
         surfaces: [buildSurface(revision, refreshed)],
@@ -209,7 +243,7 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     },
     {
       method: 'POST',
-      pattern: /^\/v1\/plugin-pages\/[^/]+\/actions$/u,
+      pattern: /^\/v1\/plugin-pages\/[^/]+\/[^/]+\/actions$/u,
       handle: () => {
         refreshed = true;
         revision += 1;

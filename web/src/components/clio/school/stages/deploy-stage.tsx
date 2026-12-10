@@ -26,7 +26,7 @@ const INITIAL_AGENTS: readonly PracticeAgentRow[] = [
     id: 'local-default',
     label: /* i18n-ignore: sample local agent row */ 'This computer',
     location: 'Local',
-    endpoint: 'http://127.0.0.1:8100',
+    endpoint: 'practice://this-computer',
     source: 'managed',
     connected: true,
   },
