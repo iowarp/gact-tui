@@ -27,3 +27,13 @@ it('takes an overlay as a variable name with an opacity from 0 to 1', async () =
   expect(accepts({ variable: 'classes', colormap: 'turbo' })).toBe(false);
   expect(accepts('classes')).toBe(false);
 });
+
+it('reads its frame from a shared selection or from one bound coordinate', async () => {
+  const { selectedFrame } = await import('./a2ui-raster-viewport');
+  expect(selectedFrame({ field: 'time', values: ['2020-01-02', '2020-01-03'] }, 'time')).toBe(
+    '2020-01-02',
+  );
+  expect(selectedFrame(0.68, 'z')).toBe(0.68);
+  expect(selectedFrame({ field: 'z', values: [] }, 'z')).toBeUndefined();
+  expect(selectedFrame(0.68, undefined)).toBeUndefined();
+});
