@@ -6,15 +6,14 @@ import { CloseIcon, InfoIcon } from '@/lib/icon-vocabulary';
 import { t } from '@lingui/core/macro';
 
 /**
- * Toasts sit at the top, below the 40px page header: at the bottom they
- * covered the composer's Send/stop control and its neighbours, and on the
- * right they sat over the side panel's rows. `expand` lays several toasts out
- * one under another instead of the collapsed deck, whose overlapping layers
- * left two notices drawn over each other. Up to three show at once; under
- * 600px Sonner widens them to the window, inside the mobile offset.
+ * Toasts sit in the bottom-right corner on desktop so they never cover the
+ * top page header or the workbench panel header, and stay clear of the
+ * centered composer controls. Under 600px Sonner widens them above the
+ * composer using `TOAST_MOBILE_OFFSET`. `expand` lays several toasts out one
+ * under another instead of the collapsed deck.
  */
-const TOAST_OFFSET = { top: 48 } as const;
-const TOAST_MOBILE_OFFSET = { top: 48, left: 16, right: 16 } as const;
+const TOAST_OFFSET = { bottom: 16, right: 16 } as const;
+const TOAST_MOBILE_OFFSET = { bottom: 88, left: 12, right: 12 } as const;
 const VISIBLE_TOASTS = 3;
 const TOAST_GAP = 10;
 /** The spec's lifetime: gone after five seconds, kept while hovered. */
@@ -60,7 +59,7 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       className="toaster group"
       // The library's default names the region in English ("Notifications alt+T").
       containerAriaLabel={t`Notifications`}
-      position="top-center"
+      position="bottom-right"
       offset={TOAST_OFFSET}
       mobileOffset={TOAST_MOBILE_OFFSET}
       visibleToasts={VISIBLE_TOASTS}

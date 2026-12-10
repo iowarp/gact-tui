@@ -10,7 +10,35 @@ import { t } from '@lingui/core/macro';
 import { formatDateTime, formatLocale } from '@/lib/locale-format';
 
 function preferredHourCycle(): 12 | 24 {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24;
+  return new Intl.DateTimeFormat(formatLocale(), { hour: 'numeric' }).resolvedOptions().hour12
+    ? 12
+    : 24;
+}
+
+function localeDayDateFormat(): { format: string; hint: string } {
+  const parts = new Intl.DateTimeFormat(formatLocale(), {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(2000, 11, 25));
+  let fmt = '';
+  let hint = '';
+  for (const part of parts) {
+    if (part.type === 'year') {
+      fmt += 'yyyy';
+      hint += 'YYYY';
+    } else if (part.type === 'month') {
+      fmt += 'MM';
+      hint += 'MM';
+    } else if (part.type === 'day') {
+      fmt += 'dd';
+      hint += 'DD';
+    } else if (part.type === 'literal') {
+      fmt += part.value;
+      hint += part.value;
+    }
+  }
+  return fmt ? { format: fmt, hint } : { format: 'MM/dd/yyyy', hint: 'MM/DD/YYYY' };
 }
 
 function withSeconds(value: string): string {
@@ -189,6 +217,7 @@ function DateTimePanel({
       format(candidate, "yyyy-MM-dd'T'HH:mm:ss") === withSeconds(next));
   const valid = Boolean(dateText && (!enableTime || draftTime) && withinBounds && localExists);
   const year = day?.getFullYear() ?? thisYear;
+  const dayFormat = localeDayDateFormat();
   return (
     <>
       <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
@@ -201,9 +230,9 @@ function DateTimePanel({
           allowRange={false}
           showTwoMonths={false}
           label={label}
-          inputHint="YYYY-MM-DD"
-          dayDateFormat="yyyy-MM-dd"
-          dayDateFormats={['yyyy-MM-dd', 'MM/dd/yyyy']}
+          inputHint={dayFormat.hint}
+          dayDateFormat={dayFormat.format}
+          dayDateFormats={[dayFormat.format, 'yyyy-MM-dd', 'MM/dd/yyyy', 'dd/MM/yyyy']}
           minYear={Math.min(1900, year - 10)}
           maxYear={Math.max(thisYear + 20, year + 10)}
         />

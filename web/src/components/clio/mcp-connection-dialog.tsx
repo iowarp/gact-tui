@@ -365,11 +365,15 @@ export function McpConnectionDialog({
         };
       } else {
         if (!command.trim()) throw new Error(t`Enter the command that starts the server`);
-        const argv = parseCommandArguments(args);
+        const split = /\s/u.test(command.trim())
+          ? splitCommandLine(command)
+          : { command: command.trim(), args: '' };
+        const combinedArgs = [split.args, args.trim()].filter(Boolean).join(' ');
+        const argv = parseCommandArguments(combinedArgs);
         const env = processEnvironment(environment);
         input = {
           transport: 'stdio',
-          command: command.trim(),
+          command: split.command,
           args: argv,
           env,
           name,
@@ -480,7 +484,8 @@ export function McpConnectionDialog({
             disabled={Boolean(editing)}
             id={`${ids}-name`}
             onChange={(event) => setName(event.target.value)}
-            placeholder={remote ? 'home-assistant' : 'my-connection'}
+            // i18n-ignore: example MCP server name
+            placeholder="my-mcp-server"
             spellCheck={false}
             value={name}
           />
@@ -530,7 +535,7 @@ export function McpConnectionDialog({
         ) : (
           <>
             <SettingsRow
-              description={t`Runs on the connected agent host. Checked when saved and started when a conversation uses it.`}
+              description={t`Program to run on the connected agent host. Pasting a full command splits arguments into Arguments automatically.`}
               htmlFor={`${ids}-command`}
               title={t`Command`}
             >
@@ -538,7 +543,18 @@ export function McpConnectionDialog({
                 autoComplete="off"
                 className={cn(FIELD, 'font-mono')}
                 id={`${ids}-command`}
+                onBlur={() => {
+                  if (!/\s/u.test(command.trim())) return;
+                  const split = splitCommandLine(command);
+                  if (!split.command || !split.args) return;
+                  setCommand(split.command);
+                  setArgs((current) =>
+                    current.trim() ? `${split.args} ${current.trim()}` : split.args,
+                  );
+                }}
                 onChange={(event) => setCommand(event.target.value)}
+                // i18n-ignore: example command executable
+                placeholder="npx"
                 spellCheck={false}
                 value={command}
               />

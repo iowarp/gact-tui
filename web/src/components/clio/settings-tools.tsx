@@ -531,7 +531,10 @@ function McpServerDetailPane({
     (status.tone === 'error'
       ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
       : undefined);
-  const technical = [connectionError, failure?.message].filter(Boolean) as string[];
+  const formattedError = connectionError
+    ? formatStructuredError(status.error, connectionError)
+    : undefined;
+  const technical = [formattedError?.technical, failure?.message].filter(Boolean) as string[];
 
   return (
     <DetailPane
@@ -597,11 +600,9 @@ function McpServerDetailPane({
         >
           <p className="font-medium text-foreground">{t`Couldn’t start this server`}</p>
           <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
-            {status.error
-              ? formatStructuredError(status.error, connectionError).text
-              : summarizeMcpFailure(connectionError)}
+            {formattedError?.text ?? summarizeMcpFailure(connectionError)}
           </p>
-          {view !== 'connection' ? (
+          {view !== 'connection' && technical.length > 0 ? (
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button
                 className="text-link underline-offset-2 outline-none hover:underline focus-visible:underline"

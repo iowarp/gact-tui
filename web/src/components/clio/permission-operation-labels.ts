@@ -19,7 +19,7 @@ const OPERATIONS: Record<string, string> = {
   browser_host: t`Open a website in the shared browser`,
   browser_evaluate: t`Run a script in a web page`,
   relay_cancel: t`Cancel a job or stop a service`,
-  'gact.schedule.delete': t`Delete scheduled work`,
+  'gact.schedule.delete': t`Delete automation`,
 };
 
 /** Name a known operation without changing an unknown tool's supplied title. */
@@ -108,7 +108,7 @@ export function permissionTitle(
     );
   }
   const title = interaction.title?.trim() ?? '';
-  if (/^delete schedule\s+sched_/iu.test(title)) return t`Delete scheduled work`;
+  if (/^delete schedule\s+sched_/iu.test(title)) return t`Delete automation`;
   const generic = /^permission required$/iu.test(title);
   // Built-in tools (including shell_bash with its OS-declared title like "Run PowerShell")
   // localize through the same table as the transcript.

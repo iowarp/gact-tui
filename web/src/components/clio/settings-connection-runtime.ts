@@ -64,7 +64,7 @@ const FEATURE_NAMES: Record<string, string> = {
   permissions: t`Permissions`,
   plan_mode: t`Plan mode`,
   providers: t`Providers`,
-  scheduled_sessions: t`Scheduled work`,
+  scheduled_sessions: t`Automations`,
   search_messages: t`Message search`,
   session_branching: t`Branching conversations`,
   session_export: t`Conversation export`,

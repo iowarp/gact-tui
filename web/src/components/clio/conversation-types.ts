@@ -165,4 +165,6 @@ export interface ConversationMessageRowProps extends Omit<ClioConversationProps,
   modelBoundary?: ConversationModelBoundary;
   /** Where to go back to, or copy from, when this reply failed on the saved history. */
   replyRecovery?: ReplyRecoveryPoint;
+  /** False when a later failure in this transcript already renders the same provider's sign-in card. */
+  showSignInCard?: boolean;
 }

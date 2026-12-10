@@ -199,7 +199,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'schedules',
-    label: t`Scheduled work`,
+    label: t`Automations`,
     icon: CalendarClockIcon,
     group: 'Agent',
     keywords: 'recurring automation repeat',
