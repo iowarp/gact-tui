@@ -31,7 +31,7 @@ export const CONNECTOR_DEPENDENT_READS = [
  * While a check runs and no conversation's stream is live, the read is repeated this
  * often instead, and stops when nothing is starting.
  */
-const CHECK_WITHOUT_EVENTS_MS = 5_000;
+const CHECK_WITHOUT_EVENTS_MS = 1_000;
 
 /** How often to read a list again while `starting` is true; never while events arrive. */
 export function useConnectorCheckRefetch(): (starting: boolean) => number | false {

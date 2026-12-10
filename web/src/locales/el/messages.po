@@ -2559,7 +2559,6 @@ msgstr "{hours} ώρ. {minutes} λεπ."
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{hours}h"
 msgstr "{hours} ώ."
@@ -2572,6 +2571,10 @@ msgstr "{hours} ώ. {minutes} λ."
 #: src/components/clio/automations-explorer.tsx
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours} ώ. {remMinutes} λ."
+
+#: src/components/clio/run-presentation.ts
+msgid "{hours}h ago"
+msgstr "πριν {hours} ώ"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3097,7 +3100,6 @@ msgstr "Χρονόμετρο {minutes} λεπ."
 #. Minutes in a narrow column, like "23m"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes} λ."
@@ -3110,6 +3112,10 @@ msgstr "{minutes} λ. {remSeconds} δ."
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes} λ. {seconds} δ."
+
+#: src/components/clio/run-presentation.ts
+msgid "{minutes}m ago"
+msgstr "πριν {minutes} λ"
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -3739,6 +3745,10 @@ msgstr "Το {provider} χρειάζεται σύνδεση πριν εκτελ�
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Πάροχος {provider}"
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "Η υποστήριξη για {provider} δεν είναι εγκατεστημένη στον συνδεδεμένο πράκτορα. Εγκαταστήστε την από τα Μοντέλα και δοκιμάστε ξανά."
 
 #: src/components/clio/provider-setup-action.tsx
 msgid "{providerLabel} key"
@@ -8294,6 +8304,7 @@ msgstr "Η αυτόματη σύνδεση δεν είναι διαθέσιμη"
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/transcript-activity-summary.ts
 #: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr "Αυτοματισμός"
@@ -27637,6 +27648,11 @@ msgstr "Άνοιγμα σημειωμένων μηνυμάτων ({count})"
 msgid "Open model picker"
 msgstr "Άνοιγμα επιλογής μοντέλου"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Open Models"
+msgstr "Άνοιγμα Μοντέλων"
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Ανοίξτε τα Μοντέλα για να εγκαταστήσετε το Claude Code στον συνδεδεμένο πράκτορα."
@@ -33205,7 +33221,6 @@ msgstr "Ανάκτηση"
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -33307,7 +33322,6 @@ msgstr "Επανάληψη μεταφόρτωσης για {name}"
 
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
 msgid "Retrying"
@@ -42106,6 +42120,10 @@ msgstr "Αυτός ο πάροχος μοντέλου χρειάζεται σύ�
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
 msgstr "Αυτός ο πάροχος μοντέλου χρειάζεται σύνδεση πριν εκτελεστεί αυτός ο αυτοματισμός. Συνδεθείτε παρακάτω και εκτελέστε τον ξανά."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider’s support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "Η υποστήριξη για αυτόν τον πάροχο μοντέλων δεν είναι εγκατεστημένη στον συνδεδεμένο πράκτορα. Εγκαταστήστε την από τα Μοντέλα και δοκιμάστε ξανά."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"

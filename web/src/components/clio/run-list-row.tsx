@@ -412,7 +412,7 @@ export const RunListRow = memo(function RunListRow({
           ) : (
             <time
               className={cn(
-                'w-[30px] shrink-0 text-right text-caption text-muted-foreground',
+                'min-w-[52px] shrink-0 text-right text-caption whitespace-nowrap text-muted-foreground tabular-nums',
                 !rail && NARROW_TIME_UNDER_ACTIONS,
               )}
               dateTime={when}

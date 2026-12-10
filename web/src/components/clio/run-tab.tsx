@@ -10,7 +10,12 @@ import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
-import { replyFailureCode, replyFailureReason } from '@/components/clio/reply-failure';
+import {
+  replyFailureCode,
+  replyFailureNeedsProviderInstall,
+  replyFailureProviderLabel,
+  replyFailureReason,
+} from '@/components/clio/reply-failure';
 import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { RunSourceIcon, RunStateWord, RunStatusMark } from '@/components/clio/run-list-row';
 import {
@@ -145,15 +150,17 @@ export function RunSummary({
   const signInProvider = turnSignInProvider(latestFailedError);
   const authProviderId = signInProvider?.id ?? '';
   const authProviderLabel = signInProvider?.label;
-  const latestFailedMessage = signInProvider
+  const needsProviderInstall = replyFailureNeedsProviderInstall(latestFailedError);
+  const latestFailedMessage = latestFailedError
     ? replyFailureReason(
         replyFailureCode(latestFailedError),
-        typeof latestFailedError?.message === 'string' ? latestFailedError.message : undefined,
-        { providerLabel: signInProvider.label, scheduled },
+        typeof latestFailedError.message === 'string' ? latestFailedError.message : undefined,
+        {
+          providerLabel: signInProvider?.label ?? replyFailureProviderLabel(latestFailedError),
+          scheduled,
+        },
       )
-    : typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
-      ? latestFailedError.message.trim()
-      : undefined;
+    : undefined;
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
   // A lost or failed run's last message is its reported issue, kept once under Details and
   // as written; only a live run's status line is tidied.
@@ -262,6 +269,10 @@ export function RunSummary({
               ]}
             />
           </div>
+        ) : needsProviderInstall ? (
+          <Button asChild className="mt-1 ml-6 justify-self-start" size="compact" variant="outline">
+            <Link to="/settings/providers">{t`Open Models`}</Link>
+          </Button>
         ) : canRunAutomationAgain ? (
           <Button
             className="mt-1 ml-6 justify-self-start"

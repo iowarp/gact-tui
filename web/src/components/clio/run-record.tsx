@@ -14,6 +14,7 @@ import { AGENT_PROSE_CLASS } from '@/components/clio/agent-prose';
 import { answerText } from '@/components/clio/flow-run-edits';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
 import { JobCard } from '@/components/clio/job-card';
+import { replyDuration } from '@/components/clio/message-reply-facts';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { runConversationHref, runKindName } from '@/components/clio/run-presentation';
 import { TechnicalDetails } from '@/components/clio/technical-details';
@@ -591,12 +592,16 @@ function when(iso: string | undefined): string | undefined {
 /** What ran where and when, in words; backend ids stay under Technical details. */
 function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const { allowed, blocked } = useRunInteractions(row, live);
+  const turn = useTurnTranscript(row, live);
+  const turnAssistant = turn?.messages.findLast((message) => message.role === 'assistant');
+  const turnTook = turnAssistant ? replyDuration(turnAssistant) : undefined;
   const started = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
   const ended = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
   const took =
-    !Number.isNaN(started) && !Number.isNaN(ended) && ended >= started
-      ? formatDuration(ended - started, 'elapsed')
-      : undefined;
+    turnTook ??
+    (!Number.isNaN(started) && !Number.isNaN(ended) && ended >= started
+      ? formatDuration(ended - started, 'short')
+      : undefined);
   const ranOn = row.source === 'flow' ? row.placement : row.host;
   // The agent's own backend ("clio") is not a place; Workspace already says where.
   const place = ranOn && ranOn !== 'clio' ? ranOn : row.source === 'flow' ? '' : undefined;

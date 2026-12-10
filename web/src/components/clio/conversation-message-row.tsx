@@ -12,7 +12,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { replyEnding } from './reply-ending';
-import { replyFailureActionLabels } from './reply-failure';
+import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
 import type { TurnEnd } from './conversation-activity-lane';
@@ -414,6 +414,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <TurnFailureRecovery
                       messageId={message.id}
                       modelExhausted={modelExhausted}
+                      needsProviderInstall={replyFailureNeedsProviderInstall(message.error_info)}
                       onResend={retryReply}
                       resendLabel={failureActionLabels.label}
                       resending={retryingReply}
@@ -578,6 +579,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <TurnFailureRecovery
                       messageId={message.id}
                       modelExhausted={modelExhausted}
+                      needsProviderInstall={replyFailureNeedsProviderInstall(message.error_info)}
                       onResend={retryReply}
                       resendLabel={failureActionLabels.label}
                       resending={retryingReply}
@@ -606,7 +608,9 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       // Time and actions show on hover; opacity, not visibility, keeps them focusable.
                       // They come first: hidden, they still take their width, and after the
                       // mode tag they pushed it off the bubble's edge (live 2026-11-18).
-                      'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
+                      marked && entities.onMarkMessage
+                        ? 'sm:pointer-events-auto sm:opacity-100'
+                        : 'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
                     )}
                   >
                     <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
@@ -643,14 +647,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       </Tag>
                     </span>
                   ) : null}
-                  {marked ? (
+                  {marked && !entities.onMarkMessage ? (
                     <BookmarkIcon
                       aria-label={t`Marked message`}
-                      className={cn(
-                        'size-3.5 shrink-0',
-                        entities.onMarkMessage &&
-                          'sm:group-focus-within/prompt:invisible sm:group-hover/prompt:invisible',
-                      )}
+                      className="size-3.5 shrink-0"
                       fill="currentColor"
                       role="img"
                     />

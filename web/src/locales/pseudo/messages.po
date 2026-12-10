@@ -2558,7 +2558,6 @@ msgstr ""
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{hours}h"
 msgstr ""
@@ -2570,6 +2569,10 @@ msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
 msgid "{hours}h {remMinutes}m"
+msgstr ""
+
+#: src/components/clio/run-presentation.ts
+msgid "{hours}h ago"
 msgstr ""
 
 #: src/components/clio/agent-package-item-detail.tsx
@@ -3096,7 +3099,6 @@ msgstr ""
 #. Minutes in a narrow column, like "23m"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr ""
@@ -3108,6 +3110,10 @@ msgstr ""
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
+msgstr ""
+
+#: src/components/clio/run-presentation.ts
+msgid "{minutes}m ago"
 msgstr ""
 
 #: src/offline-review.tsx
@@ -3730,6 +3736,10 @@ msgstr ""
 
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
+msgstr ""
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
 msgstr ""
 
 #: src/components/clio/provider-setup-action.tsx
@@ -8286,6 +8296,7 @@ msgstr ""
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/transcript-activity-summary.ts
 #: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr ""
@@ -27620,6 +27631,11 @@ msgstr ""
 msgid "Open model picker"
 msgstr ""
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Open Models"
+msgstr ""
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr ""
@@ -33188,7 +33204,6 @@ msgstr ""
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -33290,7 +33305,6 @@ msgstr ""
 
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
 msgid "Retrying"
@@ -42087,6 +42101,10 @@ msgstr ""
 
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
+msgstr ""
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider’s support is not installed on the connected agent. Install it from Models, then try again."
 msgstr ""
 
 #: src/components/clio/use-source-tracking-session.tsx

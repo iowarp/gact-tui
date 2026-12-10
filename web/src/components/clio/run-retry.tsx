@@ -6,7 +6,8 @@ import { useRepository } from '@/hooks/use-repository';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import type { RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
+import { replyFailureActionLabels } from './reply-failure';
 import { t } from '@lingui/core/macro';
 
 export type RetryableRun = Pick<
@@ -46,6 +47,7 @@ export function RunRetry({
     },
     onError: (error) => toast.error(t`Could not retry ${row.label}: ${error.message}`),
   });
+  const actionLabels = replyFailureActionLabels(isScheduledTask(row.task));
   if (row.state !== 'failed' || !sessionId || !row.task?.supported_actions.includes('restart'))
     return null;
   if (look === 'icon')
@@ -53,7 +55,7 @@ export function RunRetry({
       <IconButton
         disabled={retry.isPending}
         icon={<RetryIcon aria-hidden="true" />}
-        label={retry.isPending ? t`Retrying` : t`Retry`}
+        label={retry.isPending ? actionLabels.busyLabel : actionLabels.label}
         onClick={() => retry.mutate()}
         size="sm"
       />
@@ -66,7 +68,7 @@ export function RunRetry({
       size="compact"
       variant="outline"
     >
-      {retry.isPending ? t`Retrying` : t`Retry`}
+      {retry.isPending ? actionLabels.busyLabel : actionLabels.label}
     </Button>
   );
 }

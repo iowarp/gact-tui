@@ -2559,7 +2559,6 @@ msgstr "{hours} h {minutes} min"
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{hours}h"
 msgstr "{hours} h"
@@ -2572,6 +2571,10 @@ msgstr "{hours} h {minutes} min"
 #: src/components/clio/automations-explorer.tsx
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours} h {remMinutes} min"
+
+#: src/components/clio/run-presentation.ts
+msgid "{hours}h ago"
+msgstr "hace {hours} h"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3097,7 +3100,6 @@ msgstr "Temporizador de {minutes} min"
 #. Minutes in a narrow column, like "23m"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes} min"
@@ -3110,6 +3112,10 @@ msgstr "{minutes} min {remSeconds} s"
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes} min {seconds} s"
+
+#: src/components/clio/run-presentation.ts
+msgid "{minutes}m ago"
+msgstr "hace {minutes} m"
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -3739,6 +3745,10 @@ msgstr "{provider} necesita que inicies sesión antes de que se ejecute esta aut
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Proveedor {provider}"
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "La compatibilidad con {provider} no está instalada en el agente conectado. Instálala desde Modelos y vuelve a intentarlo."
 
 #: src/components/clio/provider-setup-action.tsx
 msgid "{providerLabel} key"
@@ -8294,6 +8304,7 @@ msgstr "Inicio de sesión automático no disponible"
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/transcript-activity-summary.ts
 #: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr "Automatización"
@@ -27637,6 +27648,11 @@ msgstr "Abrir mensajes marcados ({count})"
 msgid "Open model picker"
 msgstr "Abrir selector de modelos"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Open Models"
+msgstr "Abrir Modelos"
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Abre Modelos para instalar Claude Code en el agente conectado."
@@ -33205,7 +33221,6 @@ msgstr "Recuperación"
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -33307,7 +33322,6 @@ msgstr "Reintentar la subida de {name}"
 
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
 msgid "Retrying"
@@ -42106,6 +42120,10 @@ msgstr "Este proveedor de modelos necesita que inicies sesión antes de poder re
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
 msgstr "Este proveedor de modelos necesita que inicies sesión antes de que se ejecute esta automatización. Inicia sesión abajo y vuelve a ejecutarla."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider’s support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "La compatibilidad con este proveedor de modelos no está instalada en el agente conectado. Instálala desde Modelos y vuelve a intentarlo."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
