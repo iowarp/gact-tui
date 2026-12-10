@@ -138,17 +138,13 @@ export const ScheduleRow = memo(function ScheduleRow({
       ) : null}
     </span>
   ) : (
-    <>
-      {place}
-      {place ? <MetaGap /> : null}
-      <ScheduleWords schedule={schedule} />
-      {nextLabel ? (
-        <>
-          <MetaGap />
-          <span className="whitespace-nowrap">{nextLabel}</span>
-        </>
-      ) : null}
-    </>
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+      {place ? <span className="min-w-0 break-words">{place}</span> : null}
+      <span className="shrink-0">
+        <ScheduleWords schedule={schedule} />
+      </span>
+      {nextLabel ? <span className="shrink-0 whitespace-nowrap">{nextLabel}</span> : null}
+    </span>
   );
   const pauseLabel = schedule.enabled ? t`Pause` : t`Resume`;
   const titleNode = onSelect ? (
@@ -167,7 +163,7 @@ export const ScheduleRow = memo(function ScheduleRow({
             <span
               className="shrink-0 text-menu text-destructive"
               role="alert"
-              title={t`Future runs are removed. Completed work stays in the session history.`}
+              title={t`Future runs are removed. Completed work stays in the conversation history.`}
             >
               {t`Delete this schedule?`}
             </span>
@@ -329,7 +325,7 @@ export const ScheduleRow = memo(function ScheduleRow({
       statusWidth={compact ? 0 : STATUS_WIDTH}
       tabIndex={0}
       title={titleNode}
-      wrapMeta={compact}
+      wrapMeta
     />
   );
 });

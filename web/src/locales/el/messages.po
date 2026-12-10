@@ -3011,10 +3011,6 @@ msgstr "{live, plural, one {Ο πράκτορας ξεχνά το γεγονός
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded} φορτωμένα, {0, plural, one {# πρόσφατη κλήση} other {# πρόσφατες κλήσεις}}"
 
-#: src/components/clio/date-time-field.tsx
-msgid "{longDate} at {time}"
-msgstr "{longDate} στις {time}"
-
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
 msgstr "μέγεθος {magnitude}"
@@ -3729,6 +3725,10 @@ msgstr "{provider}: η προέλευση εκτέλεσης δεν είναι �
 msgid "{provider} logo"
 msgstr "Λογότυπο {provider}"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "Το {provider} απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Πάροχος {provider}"
@@ -4085,11 +4085,6 @@ msgstr "Ισχύουσες παράμετροι του {serviceLabel}"
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} της προσοχής αποδίδεται σε αυτή την κλήση εργαλείου"
-
-#. Compact date and time
-#: src/components/clio/date-time-field.tsx
-msgid "{shortDate}, {time}"
-msgstr "{shortDate}, {time}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -6930,8 +6925,8 @@ msgid "Allow for {workspace}"
 msgstr "Να επιτρέπεται για {workspace}"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allow for session"
-msgstr "Να επιτρέπεται για τη συνεδρία"
+msgid "Allow for conversation"
+msgstr "Να επιτρέπεται για τη συνομιλία"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allow for workspace"
@@ -7010,8 +7005,8 @@ msgid "Allowed for {workspace}"
 msgstr "Επιτρέπεται για {workspace}"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allowed for session"
-msgstr "Επιτρέπεται για τη συνεδρία"
+msgid "Allowed for conversation"
+msgstr "Επιτρέπεται για τη συνομιλία"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for workspace"
@@ -7373,13 +7368,10 @@ msgstr "Κάθε {scope}"
 msgid "Any {workspace}"
 msgstr "Κάθε {workspace}"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any conversation"
 msgstr "Οποιαδήποτε συνομιλία"
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Any session"
-msgstr "Οποιαδήποτε συνεδρία"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -7618,8 +7610,8 @@ msgid "Approve for the rest of this script"
 msgstr "Έγκριση για το υπόλοιπο αυτού του script"
 
 #: src/components/clio/permission-response.tsx
-msgid "Approve for this session"
-msgstr "Έγκριση για αυτή τη συνεδρία"
+msgid "Approve for this conversation"
+msgstr "Έγκριση για αυτή τη συνομιλία"
 
 #: src/components/clio/permission-response.tsx
 msgid "Approve for this workspace"
@@ -7867,8 +7859,8 @@ msgid "Ask about your selection"
 msgstr "Ρωτήστε για την επιλογή σας"
 
 #: src/components/clio/settings-schedules.tsx
-msgid "Ask an existing session to continue once or on a repeating schedule. Each instruction runs in that session with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
-msgstr "Ζητήστε από μια υπάρχουσα συνεδρία να συνεχίσει μία φορά ή με επαναλαμβανόμενο χρονοπρογραμματισμό. Κάθε οδηγία εκτελείται σε εκείνη τη συνεδρία με τον υπάρχοντα πράκτορα, μοντέλο, πλαίσιο και κανόνες πρόσβασης. Η συνδεδεμένη υπηρεσία ελέγχει τον χρονισμό και την εκτέλεση, οπότε το κλείσιμο αυτής της εφαρμογής δεν την ακυρώνει."
+msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
+msgstr "Ζητήστε από μια υπάρχουσα συνομιλία να συνεχίσει μία φορά ή επαναλαμβανόμενα. Κάθε οδηγία εκτελείται σε αυτή τη συνομιλία με τον υπάρχοντα πράκτορα, το μοντέλο, το πλαίσιο και τους κανόνες πρόσβασης. Η συνδεδεμένη υπηρεσία ελέγχει τον χρονοπρογραμματισμό και την εκτέλεση, οπότε το κλείσιμο αυτής της εφαρμογής δεν την ακυρώνει."
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
@@ -12711,11 +12703,15 @@ msgstr "συνομιλία"
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/settings-schedules.tsx
+#: src/components/clio/task-activity-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/routes/activity-page.tsx
 msgid "Conversation"
@@ -12767,9 +12763,23 @@ msgstr "Η συνομιλία συμπτύχθηκε"
 msgid "Conversation data format"
 msgstr "Μορφή δεδομένων συνομιλίας"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "Προεπιλογές συνομιλίας"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση των προεπιλογών συνομιλίας."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "Εξαγωγή συνομιλίας"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Conversation ID"
+msgstr "Αναγνωριστικό συνομιλίας"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Conversation loading"
@@ -12931,6 +12941,10 @@ msgstr "συνομιλίες και εργασίες"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations could not be listed"
 msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας συνομιλιών"
+
+#: src/components/clio/settings-schedules.tsx
+msgid "Conversations could not be loaded"
+msgstr "Δεν ήταν δυνατή η φόρτωση των συνομιλιών"
 
 #: src/components/clio/command-menu.tsx
 msgid "Conversations could not be searched"
@@ -13905,6 +13919,10 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση του {label}"
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
 msgstr "Δεν ήταν δυνατή η έναρξη προσθήκης υπολογιστών"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t start this server"
+msgstr "Δεν ήταν δυνατή η εκκίνηση αυτού του διακομιστή"
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
@@ -15202,6 +15220,10 @@ msgstr "Απόρριψη…"
 msgid "Disconnect"
 msgstr "Αποσύνδεση"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "Αποσύνδεση του {name};"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "Αποσύνδεση μετά την επανεκκίνηση"
@@ -15232,6 +15254,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "Αποσυνδέθηκε. Τα αντίγραφα που έχουν ληφθεί διατηρούνται."
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "Αποσύνδεση…"
 
@@ -16405,6 +16428,10 @@ msgstr "Εισαγάγετε έναν τομέα ή μοτίβο."
 msgid "Enter a full address, such as https://agent.example.org."
 msgstr "Εισαγάγετε μια πλήρη διεύθυνση, όπως https://agent.example.org."
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a full URL starting with http:// or https://."
+msgstr "Εισαγάγετε ένα πλήρες URL που ξεκινά με http:// ή https://."
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a GitHub repository to choose its branch, tag, or commit."
 msgstr "Εισαγάγετε ένα αποθετήριο GitHub για να επιλέξετε κλάδο, ετικέτα ή commit."
@@ -16433,6 +16460,10 @@ msgstr "Εισαγάγετε ένα όνομα εργαλείου ή μοτίβ�
 #: src/components/clio/browser-frame.tsx
 msgid "Enter a URL"
 msgstr "Εισαγάγετε URL"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a valid MCP server URL."
+msgstr "Εισαγάγετε ένα έγκυρο URL διακομιστή MCP."
 
 #: src/components/clio/browser-new-page.tsx
 msgid "Enter a web address, like example.org"
@@ -16890,6 +16921,10 @@ msgstr "Τερματίστηκε"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Exited with code {code}"
 msgstr "Τερματίστηκε με κωδικό {code}"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Exited with code {code}: {detail}"
+msgstr "Τερματίστηκε με κωδικό {code}: {detail}"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Exited with status {code}"
@@ -18622,8 +18657,8 @@ msgid "Full URL"
 msgstr "Πλήρες URL"
 
 #: src/components/clio/settings-schedule-row.tsx
-msgid "Future runs are removed. Completed work stays in the session history."
-msgstr "Οι μελλοντικές εκτελέσεις αφαιρούνται. Η ολοκληρωμένη εργασία παραμένει στο ιστορικό της συνεδρίας."
+msgid "Future runs are removed. Completed work stays in the conversation history."
+msgstr "Οι μελλοντικές εκτελέσεις αφαιρούνται. Οι ολοκληρωμένες εργασίες παραμένουν στο ιστορικό της συνομιλίας."
 
 #: src/components/clio/session-work.tsx
 msgid "Future runs will stop. Completed work remains in this session history."
@@ -19401,8 +19436,8 @@ msgid "hours"
 msgstr "ώρες"
 
 #: src/components/clio/settings-notifications.tsx
-msgid "How {agent} alerts you when a session needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
-msgstr "Πώς σας ειδοποιεί το {agent} όταν μια συνεδρία χρειάζεται την έγκριση ή την απάντησή σας. Η ένδειξη προσοχής της πλαϊνής στήλης παραμένει ορατή με τον ήχο και τις ειδοποιήσεις απενεργοποιημένα."
+msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
+msgstr "Πώς σας ειδοποιεί ο {agent} όταν μια συνομιλία χρειάζεται την έγκρισή σας ή μια απάντηση. Η ένδειξη προσοχής στην πλαϊνή μπάρα παραμένει ορατή ακόμα και με τον ήχο και τις ειδοποιήσεις απενεργοποιημένες."
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
@@ -20145,10 +20180,6 @@ msgstr "Κληρονόμηση"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Κληρονομημένη προεπιλογή χώρου εργασίας"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "Έγχυση {label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -21912,6 +21943,10 @@ msgstr "Φόρτωση περισσότερων commit"
 msgid "Load more completed work"
 msgstr "Φόρτωση περισσότερης ολοκληρωμένης εργασίας"
 
+#: src/components/clio/workspace-navigation-rail-rows.tsx
+msgid "Load more conversations"
+msgstr "Φόρτωση περισσότερων συνομιλιών"
+
 #: src/components/clio/workspace-directory-tree.tsx
 msgid "Load more files"
 msgstr "Φόρτωση περισσότερων αρχείων"
@@ -21923,10 +21958,6 @@ msgstr "Φόρτωση περισσότερης ολοκληρωμένης ερ�
 #: src/components/clio/model-download-search.tsx
 msgid "Load more models"
 msgstr "Φόρτωση περισσότερων μοντέλων"
-
-#: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Load more sessions"
-msgstr "Φόρτωση περισσότερων συνεδριών"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Load more tags"
@@ -22194,6 +22225,7 @@ msgid "Loading context frames"
 msgstr "Φόρτωση καρέ πλαισίου"
 
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Loading conversations…"
 msgstr "Φόρτωση συνομιλιών…"
@@ -22387,8 +22419,8 @@ msgid "Loading models…"
 msgstr "Φόρτωση μοντέλων…"
 
 #: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Loading more sessions…"
-msgstr "Φόρτωση περισσότερων συνεδριών…"
+msgid "Loading more conversations…"
+msgstr "Φόρτωση περισσότερων συνομιλιών…"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading more..."
@@ -22550,10 +22582,6 @@ msgstr "Φόρτωση διατήρησης συνεδρίας…"
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
 msgstr "Φόρτωση εργασίας συνεδρίας…"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Loading sessions…"
-msgstr "Φόρτωση συνεδριών…"
 
 #: src/routes/settings-window.tsx
 msgid "Loading settings…"
@@ -25152,6 +25180,10 @@ msgstr "Καμία συνομιλία"
 msgid "No conversation recorded"
 msgstr "Δεν καταγράφηκε συνομιλία"
 
+#: src/components/clio/settings-schedules.tsx
+msgid "No conversations to schedule work in yet"
+msgstr "Δεν υπάρχουν ακόμα συνομιλίες για προγραμματισμό εργασίας"
+
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/clio/workspace-navigation-tree-item.tsx
@@ -25997,10 +26029,6 @@ msgstr "Καμία υπηρεσία δεν ταιριάζει με «{0}»"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No services returned by this Endpoint."
 msgstr "Αυτή η διεύθυνση δεν επέστρεψε υπηρεσίες."
-
-#: src/components/clio/settings-schedules.tsx
-msgid "No sessions to schedule work in yet"
-msgstr "Δεν υπάρχουν ακόμη συνεδρίες για προγραμματισμό εργασίας"
 
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
@@ -30715,6 +30743,10 @@ msgstr "Εκτελέστηκε για {duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "Εκτελέστηκε στο {folder}. Αντιγραφή διαδρομής φακέλου"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "Εκτελέστηκε χειροκίνητα από προγραμματισμένη εργασία."
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30723,6 +30755,10 @@ msgstr "Εκτελέστηκε σε"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "Εκτελέστηκε στο {model}"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "Εκτελέστηκε όπως προγραμματίστηκε."
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -32131,11 +32167,13 @@ msgstr "Απομακρυσμένα εργαλεία έτοιμα"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32199,8 +32237,10 @@ msgstr "Αφαίρεση {name}"
 msgid "Remove {name} from this workspace?"
 msgstr "Αφαίρεση του {name} από αυτόν τον χώρο εργασίας;"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "Αφαίρεση του {name};"
 
@@ -32494,10 +32534,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης διατηρεί αυτούς τους φακέλους. Η διαγραφή των διατηρημένων δεδομένων είναι ξεχωριστή ενέργεια."
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34889,10 +34931,14 @@ msgstr "Προγραμματισμένη ενέργεια"
 msgid "Scheduled wake"
 msgstr "Προγραμματισμένη αφύπνιση"
 
+#: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schedules.tsx
 #: src/lib/application-destinations.ts
+#: src/routes/runs-rows.ts
 msgid "Scheduled work"
 msgstr "Προγραμματισμένη εργασία"
 
@@ -34911,6 +34957,10 @@ msgstr "Η προγραμματισμένη εργασία διαγράφηκε"
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work paused"
 msgstr "Η προγραμματισμένη εργασία τέθηκε σε παύση"
+
+#: src/components/clio/conversation-activity-lane.tsx
+msgid "Scheduled work ran"
+msgstr "Εκτελέστηκε προγραμματισμένη εργασία"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -36248,11 +36298,7 @@ msgid "Services you can connect"
 msgstr "Υπηρεσίες που μπορείτε να συνδέσετε"
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
-#: src/components/clio/task-activity-row.tsx
 msgid "Session"
 msgstr "Συνεδρία"
 
@@ -36288,20 +36334,6 @@ msgstr "Τεχνουργήματα συνεδρίας"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "Η συμπεριφορά της συνεδρίας δεν άλλαξε"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "Προεπιλογές συνεδρίας"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "Δεν ήταν δυνατή η φόρτωση των προεπιλογών συνεδρίας."
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Session ID"
-msgstr "Αναγνωριστικό συνεδρίας"
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -36372,10 +36404,6 @@ msgstr "Συνεδρίες"
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Sessions and tools run here."
 msgstr "Οι συνεδρίες και τα εργαλεία εκτελούνται εδώ."
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Sessions could not be loaded"
-msgstr "Δεν ήταν δυνατή η φόρτωση των συνεδριών"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37033,10 +37061,6 @@ msgstr "Εμφάνιση του κώδικα"
 #: src/components/clio/variant-pick-card.tsx
 msgid "Show the drafts"
 msgstr "Εμφάνιση των προχείρων"
-
-#: src/components/clio/settings-tools.tsx
-msgid "Show the error"
-msgstr "Εμφάνιση του σφάλματος"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Show the fetched prompt"
@@ -39310,6 +39334,10 @@ msgstr "Κάντε εναλλαγή στο {where} για να ανοίξετε 
 msgid "Switch to another machine first"
 msgstr "Κάντε πρώτα εναλλαγή σε άλλο μηχάνημα"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Switch to Command"
+msgstr "Εναλλαγή σε Εντολή"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
 msgstr "Εναλλαγή σε σκούρα λειτουργία"
@@ -39741,6 +39769,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση αυτού του φα�
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That folder doesn’t exist on the agent host."
 msgstr "Αυτός ο φάκελος δεν υπάρχει στον κεντρικό υπολογιστή του πράκτορα."
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "That looks like a command rather than a URL."
+msgstr "Αυτό μοιάζει με εντολή και όχι με URL."
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That repository couldn’t be fetched."
@@ -41244,6 +41276,10 @@ msgstr "Ο διακομιστής δεν παρείχε έλεγχο για αυ
 msgid "The server did not start, or it closed its connection."
 msgstr "Ο διακομιστής δεν ξεκίνησε ή έκλεισε τη σύνδεσή του."
 
+#: src/components/clio/settings-tools.tsx
+msgid "The server exited before it could connect."
+msgstr "Ο διακομιστής τερματίστηκε πριν συνδεθεί."
+
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
 msgstr "ο διακομιστής απέρριψε το ερώτημα δεδομένων στο {where}: {reason}"
@@ -41342,10 +41378,6 @@ msgstr "Η υπηρεσία δεν απάντησε εγκαίρως."
 #: src/components/clio/composer-queue-row.tsx
 msgid "The service did not start it."
 msgstr "Η υπηρεσία δεν το ξεκίνησε."
-
-#: src/components/clio/settings-tools.tsx
-msgid "The service didn’t connect."
-msgstr "Η υπηρεσία δεν συνδέθηκε."
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "The service didn't return where this file came from. The file is unchanged and Render and Source still show it."
@@ -42265,6 +42297,7 @@ msgstr "Αυτή η σύνδεση δεν επιτρέπεται να αλλάξ
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/conversation-rail.tsx
+#: src/components/clio/infrastructure-tools.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "This conversation"
 msgstr "Αυτή η συνομιλία"
@@ -42280,6 +42313,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση αυτής της συν�
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation couldn't be opened"
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτής της συνομιλίας"
+
+#: src/components/clio/conversation.tsx
+msgid "This conversation has no messages"
+msgstr "Αυτή η συνομιλία δεν έχει μηνύματα"
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "This conversation has no messages yet, so nothing is cached and the change applies from the first call."
@@ -42502,6 +42539,10 @@ msgstr "Αυτή η κάρτα μοντέλου απαιτεί πρόσβαση 
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "Αυτό το μοντέλο είναι καρφιτσωμένο για τις νέες συνεδρίες. Επαναφέρετέ το για να ακολουθεί το μοντέλο των ρυθμίσεων Μοντέλων."
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "Αυτός ο πάροχος μοντέλων απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "Αυτή η νέα συνομιλία"
@@ -42599,11 +42640,6 @@ msgstr "Αυτό αφαιρεί αυτή τη λήψη ({hostLabel}) και ελ
 msgid "This reply didn’t finish"
 msgstr "Αυτή η απάντηση δεν ολοκληρώθηκε"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "Αυτή η απάντηση δεν φορτώθηκε"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "Αυτή η απάντηση χρησιμοποίησε"
@@ -42675,6 +42711,10 @@ msgstr "Η γραμμή αυτού του σεναρίου βρίσκεται σ
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "Δεν ήταν δυνατή η πλήρης φόρτωση αυτής της ενότητας"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "Δεν ήταν δυνατή η εκκίνηση αυτού του διακομιστή. Ελέγξτε την εντολή, τα ορίσματα ή το URL στην Επεξεργασία."
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
@@ -42759,14 +42799,6 @@ msgstr "Αυτή η υπηρεσία έστειλε ένα μπλοκ {type} π�
 #: src/components/clio/settings-tools.tsx
 msgid "This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page."
 msgstr "Οι προτροπές αυτής της υπηρεσίας είναι εντολές. Σε μια συνομιλία που τη χρησιμοποιεί, πληκτρολογήστε / και αναζητήστε τις στις προτροπές της ή δείτε τις στη σελίδα ρυθμίσεων Προτροπών."
-
-#: src/components/clio/infrastructure-tools.tsx
-msgid "This session"
-msgstr "Αυτή η συνεδρία"
-
-#: src/components/clio/conversation.tsx
-msgid "This session has no messages"
-msgstr "Αυτή η συνεδρία δεν έχει μηνύματα"
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "This session has not recorded an effective {agent} toolset yet."
@@ -44355,8 +44387,11 @@ msgstr "Μέχρι να τον αφαιρέσετε στις Ρυθμίσεις,
 msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-route-state.ts
 #: src/routes/activity-page.tsx
 msgid "Untitled conversation"
@@ -44366,10 +44401,7 @@ msgstr "Συνομιλία χωρίς τίτλο"
 msgid "Untitled item"
 msgstr "Στοιχείο χωρίς τίτλο"
 
-#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/command-menu-work-groups.tsx
-#: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Untitled session"
 msgstr "Συνεδρία χωρίς τίτλο"
@@ -44824,6 +44856,10 @@ msgstr "URL"
 msgid "URL consent request"
 msgstr "Αίτημα συναίνεσης URL"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "URLs cannot contain spaces."
+msgstr "Τα URL δεν μπορούν να περιέχουν κενά."
+
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-usage.tsx
@@ -44897,6 +44933,10 @@ msgstr "Χρησιμοποιήστε ZIP μικρότερο από 2 MiB ή πρ
 #: src/lib/settings-search-rows.ts
 msgid "Use account memory"
 msgstr "Χρήση μνήμης λογαριασμού"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Use an http:// or https:// address."
+msgstr "Χρησιμοποιήστε μια διεύθυνση http:// ή https://."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Use another account"
@@ -46092,8 +46132,8 @@ msgid "What the agent's memory store holds and how often its cache answers."
 msgstr "Τι περιέχει ο χώρος μνήμης του πράκτορα και πόσο συχνά απαντά η κρυφή μνήμη του."
 
 #: src/components/clio/settings-schedule-dialog.tsx
-msgid "What the session is asked to do when the time comes."
-msgstr "Τι ζητείται από τη συνεδρία όταν έρθει η ώρα."
+msgid "What the conversation is asked to do when the time comes."
+msgstr "Τι ζητείται να κάνει η συνομιλία όταν έρθει η ώρα."
 
 #: src/components/clio/settings-connection.tsx
 msgid "What this agent cannot do on this connection."

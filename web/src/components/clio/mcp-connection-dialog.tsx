@@ -20,7 +20,6 @@ import {
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
-import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
 import { useExtensionsSupported } from '@/hooks/use-session-agent';
 import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-names';
@@ -117,6 +116,103 @@ function formatCommandArguments(argv?: string[]): string {
     .join(' ');
 }
 
+const LIKELY_COMMAND_RUNNERS = new Set([
+  'python',
+  'python3',
+  'py',
+  'uv',
+  'uvx',
+  'npx',
+  'pnpx',
+  'bunx',
+  'node',
+  'deno',
+  'bun',
+  'docker',
+  'podman',
+  'pipx',
+  'cargo',
+  'go',
+  'java',
+  'ruby',
+  'php',
+  'dotnet',
+  'cmd',
+  'powershell',
+  'pwsh',
+  'bash',
+  'sh',
+  'zsh',
+  'ssh',
+]);
+
+function firstTokenLooksLikeCommand(raw: string): boolean {
+  const firstToken = raw.trim().split(/\s+/u)[0]?.replace(/^["']|["']$/gu, '') ?? '';
+  if (!firstToken) return false;
+  const lower = firstToken.toLowerCase();
+  if (LIKELY_COMMAND_RUNNERS.has(lower)) return true;
+  if (/^(?:\.{1,2}[\\/]|[\\/]|~[\\/]|[a-z]:[\\/])/iu.test(firstToken)) return true;
+  if (/\.(?:exe|cmd|bat|ps1|sh|py|js|mjs|cjs)$/iu.test(lower)) return true;
+  return false;
+}
+
+function validateMcpUrl(raw: string): {
+  valid: boolean;
+  looksLikeCommand: boolean;
+  message?: string;
+} {
+  const trimmed = raw.trim();
+  if (!trimmed) return { valid: false, looksLikeCommand: false };
+  const hasScheme = /^[a-z][a-z0-9+.-]*:\/\//iu.test(trimmed);
+  if (!hasScheme) {
+    const looksLikeCommand = firstTokenLooksLikeCommand(trimmed);
+    return {
+      valid: false,
+      looksLikeCommand,
+      message: looksLikeCommand
+        ? t`That looks like a command rather than a URL.`
+        : t`Enter a full URL starting with http:// or https://.`,
+    };
+  }
+  if (/\s/u.test(trimmed)) {
+    return {
+      valid: false,
+      looksLikeCommand: false,
+      message: t`URLs cannot contain spaces.`,
+    };
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if ((parsed.protocol !== 'http:' && parsed.protocol !== 'https:') || !parsed.hostname) {
+      return {
+        valid: false,
+        looksLikeCommand: false,
+        message: t`Use an http:// or https:// address.`,
+      };
+    }
+    return { valid: true, looksLikeCommand: false };
+  } catch {
+    return {
+      valid: false,
+      looksLikeCommand: false,
+      message: t`Enter a valid MCP server URL.`,
+    };
+  }
+}
+
+function splitCommandLine(raw: string): { command: string; args: string } {
+  try {
+    const tokens = parseCommandArguments(raw);
+    if (tokens.length > 0) {
+      return { command: tokens[0]!, args: formatCommandArguments(tokens.slice(1)) };
+    }
+  } catch {
+    // Fall through to simple split when quotes are incomplete.
+  }
+  const parts = raw.trim().split(/\s+/u);
+  return { command: parts[0] ?? '', args: parts.slice(1).join(' ') };
+}
+
 function processEnvironment(text: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const raw of text.split('\n')) {
@@ -211,10 +307,25 @@ export function McpConnectionDialog({
   );
   const [advanced, setAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
-  // Below this the frame can't hold the title and a labelled toggle together.
-  const narrow = useMediaQuery('(max-width: 1119px)');
   const [error, setError] = useState('');
   const remote = kind === 'remote';
+  const urlCheck = remote ? validateMcpUrl(url) : { valid: true, looksLikeCommand: false };
+  const canConfirm =
+    !busy &&
+    supported === true &&
+    Boolean(editing || name.trim()) &&
+    (remote ? urlCheck.valid : Boolean(command.trim()));
+
+  const switchUrlToCommand = () => {
+    const split = splitCommandLine(url);
+    if (split.command) {
+      setCommand(split.command);
+      setArgs(split.args);
+    }
+    setUrl('');
+    setKind('local');
+    setError('');
+  };
 
   const updateHeader = (id: number, change: Partial<HeaderRow>) =>
     setHeaders((rows) => rows.map((row) => (row.id === id ? { ...row, ...change } : row)));
@@ -242,6 +353,10 @@ export function McpConnectionDialog({
       let input: McpConfigurationInput;
       if (remote) {
         if (!url.trim()) throw new Error(t`Enter the MCP server URL`);
+        const checkedUrl = validateMcpUrl(url);
+        if (!checkedUrl.valid) {
+          throw new Error(checkedUrl.message ?? t`Enter a valid MCP server URL.`);
+        }
         const parsedHeaders: Record<string, string> = {};
         for (const row of headers) {
           if (!row.name.trim() && !row.value.trim()) continue;
@@ -279,7 +394,7 @@ export function McpConnectionDialog({
             ? { command: input.command, args: input.args, name }
             : { url: input.url, name },
         );
-        await onSaved();
+        void onSaved();
         onClose();
         if (
           created.state.status === 'needs' &&
@@ -301,7 +416,7 @@ export function McpConnectionDialog({
         return;
       }
       const result = await repository.configureMcpServer(key, input);
-      await onSaved();
+      void onSaved();
       onClose();
       if (result.status === 'auth_required' || (remote && auth === 'oauth')) onSignIn(key);
       else if (result.status === 'ready')
@@ -330,7 +445,7 @@ export function McpConnectionDialog({
       confirm={{
         label: editing ? (busy ? t`Saving…` : t`Save`) : busy ? t`Adding…` : t`Add`,
         onConfirm: () => void save(),
-        disabled: busy || supported !== true,
+        disabled: !canConfirm,
       }}
       icon={<PlugIcon />}
       onOpenChange={(open) => {
@@ -341,8 +456,6 @@ export function McpConnectionDialog({
       titleActions={
         <SegmentedControl
           className="mr-1"
-          // The title keeps its words; the toggle folds to icons first.
-          iconOnly={narrow}
           label={t`Connection type`}
           onValueChange={(value) => {
             setKind(value);
@@ -379,22 +492,47 @@ export function McpConnectionDialog({
           />
         </SettingsRow>
         {remote ? (
-          <SettingsRow
-            description={t`The address your MCP server publishes. Sign-in opens in your browser when the service asks for it.`}
-            htmlFor={`${ids}-url`}
-            title={t`MCP server URL`}
-          >
-            <Input
-              autoComplete="off"
-              className={cn(FIELD, 'font-mono')}
-              id={`${ids}-url`}
-              onChange={(event) => setUrl(event.target.value)}
-              placeholder="https://your-server.example/mcp"
-              spellCheck={false}
-              type="url"
-              value={url}
-            />
-          </SettingsRow>
+          <>
+            <SettingsRow
+              description={t`The address your MCP server publishes. Sign-in opens in your browser when the service asks for it.`}
+              htmlFor={`${ids}-url`}
+              title={t`MCP server URL`}
+            >
+              <Input
+                aria-invalid={Boolean(url.trim() && !urlCheck.valid)}
+                autoComplete="off"
+                className={cn(FIELD, 'font-mono')}
+                id={`${ids}-url`}
+                onChange={(event) => {
+                  setUrl(event.target.value);
+                  setError('');
+                }}
+                placeholder="https://your-server.example/mcp"
+                spellCheck={false}
+                type="url"
+                value={url}
+              />
+            </SettingsRow>
+            {url.trim() && !urlCheck.valid ? (
+              <div
+                className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-md border border-destructive/30 bg-destructive/5 px-2.5 py-2 text-xs text-foreground"
+                role="status"
+              >
+                <span className="min-w-0 [overflow-wrap:anywhere]">{urlCheck.message}</span>
+                {urlCheck.looksLikeCommand ? (
+                  <Button
+                    className="h-7 shrink-0 px-2.5 text-xs"
+                    onClick={switchUrlToCommand}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    {t`Switch to Command`}
+                  </Button>
+                ) : null}
+              </div>
+            ) : null}
+          </>
         ) : (
           <>
             <SettingsRow

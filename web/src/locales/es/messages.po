@@ -3011,10 +3011,6 @@ msgstr "{live, plural, one {El agente olvida su dato y no volverá a aprenderlo 
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded} cargados, {0, plural, one {# invocación reciente} other {# invocaciones recientes}}"
 
-#: src/components/clio/date-time-field.tsx
-msgid "{longDate} at {time}"
-msgstr "{longDate} a las {time}"
-
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
 msgstr "magnitud {magnitude}"
@@ -3729,6 +3725,10 @@ msgstr "La procedencia de ejecución de {provider} no está disponible."
 msgid "{provider} logo"
 msgstr "Logotipo de {provider}"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "{provider} necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Proveedor {provider}"
@@ -4085,11 +4085,6 @@ msgstr "Parámetros vigentes de {serviceLabel}"
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} de la atención atribuida a esta llamada a herramienta"
-
-#. Compact date and time
-#: src/components/clio/date-time-field.tsx
-msgid "{shortDate}, {time}"
-msgstr "{shortDate}, {time}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -6930,8 +6925,8 @@ msgid "Allow for {workspace}"
 msgstr "Permitir para {workspace}"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allow for session"
-msgstr "Permitir para la sesión"
+msgid "Allow for conversation"
+msgstr "Permitir en esta conversación"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allow for workspace"
@@ -7010,8 +7005,8 @@ msgid "Allowed for {workspace}"
 msgstr "Permitido para {workspace}"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allowed for session"
-msgstr "Permitido para la sesión"
+msgid "Allowed for conversation"
+msgstr "Permitido en esta conversación"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for workspace"
@@ -7373,13 +7368,10 @@ msgstr "Cualquier {scope}"
 msgid "Any {workspace}"
 msgstr "Cualquier {workspace}"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any conversation"
 msgstr "Cualquier conversación"
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Any session"
-msgstr "Cualquier sesión"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -7618,8 +7610,8 @@ msgid "Approve for the rest of this script"
 msgstr "Aprobar durante el resto de este script"
 
 #: src/components/clio/permission-response.tsx
-msgid "Approve for this session"
-msgstr "Aprobar para esta sesión"
+msgid "Approve for this conversation"
+msgstr "Aprobar para esta conversación"
 
 #: src/components/clio/permission-response.tsx
 msgid "Approve for this workspace"
@@ -7867,8 +7859,8 @@ msgid "Ask about your selection"
 msgstr "Pregunta sobre tu selección"
 
 #: src/components/clio/settings-schedules.tsx
-msgid "Ask an existing session to continue once or on a repeating schedule. Each instruction runs in that session with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
-msgstr "Pide a una sesión existente que continúe una vez o según una programación recurrente. Cada instrucción se ejecuta en esa sesión con su agente, modelo, contexto y reglas de acceso existentes. El servicio conectado se encarga del horario y la ejecución, así que cerrar esta aplicación no la cancela."
+msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
+msgstr "Pide a una conversación existente que continúe una vez o de forma periódica. Cada instrucción se ejecuta en esa conversación con su agente, modelo, contexto y reglas de acceso actuales. El servicio conectado controla el horario y la ejecución, por lo que cerrar esta aplicación no la cancela."
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
@@ -12711,11 +12703,15 @@ msgstr "conversación"
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/settings-schedules.tsx
+#: src/components/clio/task-activity-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/routes/activity-page.tsx
 msgid "Conversation"
@@ -12767,9 +12763,23 @@ msgstr "Conversación compactada"
 msgid "Conversation data format"
 msgstr "Formato de datos de conversación"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "Valores predeterminados de la conversación"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "No se pudieron cargar los valores predeterminados de la conversación."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "Exportación de conversaciones"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Conversation ID"
+msgstr "ID de conversación"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Conversation loading"
@@ -12931,6 +12941,10 @@ msgstr "conversaciones y tareas"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations could not be listed"
 msgstr "No se pudieron listar las conversaciones"
+
+#: src/components/clio/settings-schedules.tsx
+msgid "Conversations could not be loaded"
+msgstr "No se pudieron cargar las conversaciones"
 
 #: src/components/clio/command-menu.tsx
 msgid "Conversations could not be searched"
@@ -13905,6 +13919,10 @@ msgstr "No se pudo iniciar {label}"
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
 msgstr "No se pudo empezar a añadir cómputo"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t start this server"
+msgstr "No se pudo iniciar este servidor"
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
@@ -15202,6 +15220,10 @@ msgstr "Descartando…"
 msgid "Disconnect"
 msgstr "Desconectar"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "¿Desconectar {name}?"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "Desconectar tras reiniciar"
@@ -15232,6 +15254,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "Desconectado. Las copias descargadas se conservan."
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "Desconectando…"
 
@@ -16405,6 +16428,10 @@ msgstr "Introduce un dominio o patrón."
 msgid "Enter a full address, such as https://agent.example.org."
 msgstr "Introduce una dirección completa, como https://agent.example.org."
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a full URL starting with http:// or https://."
+msgstr "Introduce una URL completa que empiece por http:// o https://."
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a GitHub repository to choose its branch, tag, or commit."
 msgstr "Introduce un repositorio de GitHub para elegir su rama, etiqueta o commit."
@@ -16433,6 +16460,10 @@ msgstr "Introduce un nombre de herramienta o patrón."
 #: src/components/clio/browser-frame.tsx
 msgid "Enter a URL"
 msgstr "Introduce una URL"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a valid MCP server URL."
+msgstr "Introduce una URL válida de servidor MCP."
 
 #: src/components/clio/browser-new-page.tsx
 msgid "Enter a web address, like example.org"
@@ -16890,6 +16921,10 @@ msgstr "Finalizado"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Exited with code {code}"
 msgstr "Finalizado con el código {code}"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Exited with code {code}: {detail}"
+msgstr "Terminó con el código {code}: {detail}"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Exited with status {code}"
@@ -18622,8 +18657,8 @@ msgid "Full URL"
 msgstr "URL completa"
 
 #: src/components/clio/settings-schedule-row.tsx
-msgid "Future runs are removed. Completed work stays in the session history."
-msgstr "Se quitan las ejecuciones futuras. El trabajo completado permanece en el historial de la sesión."
+msgid "Future runs are removed. Completed work stays in the conversation history."
+msgstr "Se eliminan las ejecuciones futuras. El trabajo completado permanece en el historial de la conversación."
 
 #: src/components/clio/session-work.tsx
 msgid "Future runs will stop. Completed work remains in this session history."
@@ -19401,8 +19436,8 @@ msgid "hours"
 msgstr "horas"
 
 #: src/components/clio/settings-notifications.tsx
-msgid "How {agent} alerts you when a session needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
-msgstr "Cómo te avisa {agent} cuando una sesión necesita tu aprobación o respuesta. El indicador de atención de la barra lateral sigue visible con el sonido y las alertas desactivados."
+msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
+msgstr "Cómo te avisa {agent} cuando una conversación necesita tu aprobación o respuesta. El indicador de atención de la barra lateral sigue visible aunque el sonido y las alertas estén desactivados."
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
@@ -20145,10 +20180,6 @@ msgstr "Heredar"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Valor predeterminado heredado del espacio de trabajo"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "Inyección {label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -21912,6 +21943,10 @@ msgstr "Cargar más commits"
 msgid "Load more completed work"
 msgstr "Cargar más trabajo completado"
 
+#: src/components/clio/workspace-navigation-rail-rows.tsx
+msgid "Load more conversations"
+msgstr "Cargar más conversaciones"
+
 #: src/components/clio/workspace-directory-tree.tsx
 msgid "Load more files"
 msgstr "Cargar más archivos"
@@ -21923,10 +21958,6 @@ msgstr "Cargar más trabajo terminado"
 #: src/components/clio/model-download-search.tsx
 msgid "Load more models"
 msgstr "Cargar más modelos"
-
-#: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Load more sessions"
-msgstr "Cargar más sesiones"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Load more tags"
@@ -22194,6 +22225,7 @@ msgid "Loading context frames"
 msgstr "Cargando los marcos de contexto"
 
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Loading conversations…"
 msgstr "Cargando conversaciones…"
@@ -22387,8 +22419,8 @@ msgid "Loading models…"
 msgstr "Cargando modelos…"
 
 #: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Loading more sessions…"
-msgstr "Cargando más sesiones…"
+msgid "Loading more conversations…"
+msgstr "Cargando más conversaciones…"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading more..."
@@ -22550,10 +22582,6 @@ msgstr "Cargando la conservación de la sesión…"
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
 msgstr "Cargando el trabajo de la sesión…"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Loading sessions…"
-msgstr "Cargando sesiones…"
 
 #: src/routes/settings-window.tsx
 msgid "Loading settings…"
@@ -25152,6 +25180,10 @@ msgstr "Ninguna conversación"
 msgid "No conversation recorded"
 msgstr "No hay conversación registrada"
 
+#: src/components/clio/settings-schedules.tsx
+msgid "No conversations to schedule work in yet"
+msgstr "Aún no hay conversaciones en las que programar trabajo"
+
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/clio/workspace-navigation-tree-item.tsx
@@ -25997,10 +26029,6 @@ msgstr "Ningún servicio coincide con “{0}”"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No services returned by this Endpoint."
 msgstr "Esta dirección no devolvió ningún servicio."
-
-#: src/components/clio/settings-schedules.tsx
-msgid "No sessions to schedule work in yet"
-msgstr "Aún no hay sesiones en las que programar trabajo"
 
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
@@ -30715,6 +30743,10 @@ msgstr "Se ejecutó durante {duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "Se ejecutó en {folder}. Copiar la ruta de la carpeta"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "Se ejecutó manualmente desde trabajo programado."
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30723,6 +30755,10 @@ msgstr "Se ejecutó en"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "Se ejecutó en {model}"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "Se ejecutó según lo programado."
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -32131,11 +32167,13 @@ msgstr "Herramientas remotas listas"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32199,8 +32237,10 @@ msgstr "Quitar {name}"
 msgid "Remove {name} from this workspace?"
 msgstr "¿Quitar {name} de este espacio de trabajo?"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "¿Quitar {name}?"
 
@@ -32494,10 +32534,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "Al quitar el entorno de ejecución se conservan estas carpetas. Eliminar los datos conservados es una acción aparte."
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34889,10 +34931,14 @@ msgstr "Turno programado"
 msgid "Scheduled wake"
 msgstr "Reactivación programada"
 
+#: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schedules.tsx
 #: src/lib/application-destinations.ts
+#: src/routes/runs-rows.ts
 msgid "Scheduled work"
 msgstr "Trabajo programado"
 
@@ -34911,6 +34957,10 @@ msgstr "Trabajo programado eliminado"
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work paused"
 msgstr "Trabajo programado en pausa"
+
+#: src/components/clio/conversation-activity-lane.tsx
+msgid "Scheduled work ran"
+msgstr "Se ejecutó trabajo programado"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -36248,11 +36298,7 @@ msgid "Services you can connect"
 msgstr "Servicios que puedes conectar"
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
-#: src/components/clio/task-activity-row.tsx
 msgid "Session"
 msgstr "Sesión"
 
@@ -36288,20 +36334,6 @@ msgstr "Artefactos de la sesión"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "No se cambió el comportamiento de la sesión"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "Valores predeterminados de sesión"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "No se pudieron cargar los valores predeterminados de sesión."
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Session ID"
-msgstr "ID de sesión"
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -36372,10 +36404,6 @@ msgstr "Sesiones"
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Sessions and tools run here."
 msgstr "Las sesiones y las herramientas se ejecutan aquí."
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Sessions could not be loaded"
-msgstr "No se pudieron cargar las sesiones"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37033,10 +37061,6 @@ msgstr "Mostrar el código"
 #: src/components/clio/variant-pick-card.tsx
 msgid "Show the drafts"
 msgstr "Mostrar los borradores"
-
-#: src/components/clio/settings-tools.tsx
-msgid "Show the error"
-msgstr "Mostrar el error"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Show the fetched prompt"
@@ -39310,6 +39334,10 @@ msgstr "Cambia a {where} para abrir su página de Cómputo"
 msgid "Switch to another machine first"
 msgstr "Cambia primero a otra máquina"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Switch to Command"
+msgstr "Cambiar a Comando"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
 msgstr "Cambiar al modo oscuro"
@@ -39741,6 +39769,10 @@ msgstr "Esa carpeta no se pudo leer como fuente de extensiones en el host del ag
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That folder doesn’t exist on the agent host."
 msgstr "Esa carpeta no existe en el host del agente."
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "That looks like a command rather than a URL."
+msgstr "Esto parece un comando en lugar de una URL."
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That repository couldn’t be fetched."
@@ -41244,6 +41276,10 @@ msgstr "El servidor no ofreció una revisión de este complemento."
 msgid "The server did not start, or it closed its connection."
 msgstr "El servidor no se inició o cerró su conexión."
 
+#: src/components/clio/settings-tools.tsx
+msgid "The server exited before it could connect."
+msgstr "El servidor se cerró antes de poder conectarse."
+
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
 msgstr "el servidor rechazó la consulta de datos en {where}: {reason}"
@@ -41342,10 +41378,6 @@ msgstr "El servicio no respondió a tiempo."
 #: src/components/clio/composer-queue-row.tsx
 msgid "The service did not start it."
 msgstr "El servicio no lo inició."
-
-#: src/components/clio/settings-tools.tsx
-msgid "The service didn’t connect."
-msgstr "El servicio no se conectó."
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "The service didn't return where this file came from. The file is unchanged and Render and Source still show it."
@@ -42265,6 +42297,7 @@ msgstr "Esta conexión no puede modificar la memoria."
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/conversation-rail.tsx
+#: src/components/clio/infrastructure-tools.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "This conversation"
 msgstr "Esta conversación"
@@ -42280,6 +42313,10 @@ msgstr "No se pudo cargar esta conversación"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation couldn't be opened"
 msgstr "No se pudo abrir esta conversación"
+
+#: src/components/clio/conversation.tsx
+msgid "This conversation has no messages"
+msgstr "Esta conversación no tiene mensajes"
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "This conversation has no messages yet, so nothing is cached and the change applies from the first call."
@@ -42502,6 +42539,10 @@ msgstr "Esta ficha del modelo requiere acceso en Hugging Face."
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "Este modelo está fijado para las sesiones nuevas. Restablécelo para seguir el modelo de los ajustes de Modelos."
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "Este proveedor de modelos necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "Esta nueva conversación"
@@ -42599,11 +42640,6 @@ msgstr "Esto quita esta descarga de {hostLabel} y libera sus archivos de modelo.
 msgid "This reply didn’t finish"
 msgstr "Esta respuesta no terminó"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "Esta respuesta no se cargó"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "Esta respuesta usó"
@@ -42675,6 +42711,10 @@ msgstr "La fila de este script está en una parte anterior de la conversación. 
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "Esta sección no se pudo cargar por completo"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "No se pudo iniciar este servidor. Revisa su comando, argumentos o URL en Editar."
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
@@ -42759,14 +42799,6 @@ msgstr "Este servicio envió un bloque {type} que esta versión aún no puede mo
 #: src/components/clio/settings-tools.tsx
 msgid "This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page."
 msgstr "Las instrucciones de este servicio son comandos. En una conversación que lo use, escribe / y busca en sus instrucciones, o consúltalas en la página de ajustes de Instrucciones."
-
-#: src/components/clio/infrastructure-tools.tsx
-msgid "This session"
-msgstr "Esta sesión"
-
-#: src/components/clio/conversation.tsx
-msgid "This session has no messages"
-msgstr "Esta sesión no tiene mensajes"
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "This session has not recorded an effective {agent} toolset yet."
@@ -44355,8 +44387,11 @@ msgstr "Hasta que la quites en Ajustes, Carpetas"
 msgid "Untitled"
 msgstr "Sin título"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-route-state.ts
 #: src/routes/activity-page.tsx
 msgid "Untitled conversation"
@@ -44366,10 +44401,7 @@ msgstr "Conversación sin título"
 msgid "Untitled item"
 msgstr "Elemento sin título"
 
-#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/command-menu-work-groups.tsx
-#: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Untitled session"
 msgstr "Sesión sin título"
@@ -44824,6 +44856,10 @@ msgstr "URL"
 msgid "URL consent request"
 msgstr "Solicitud de consentimiento de URL"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "URLs cannot contain spaces."
+msgstr "Las URL no pueden contener espacios."
+
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-usage.tsx
@@ -44897,6 +44933,10 @@ msgstr "Usa un ZIP de menos de 2 MiB o añade su repositorio"
 #: src/lib/settings-search-rows.ts
 msgid "Use account memory"
 msgstr "Usar la memoria de la cuenta"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Use an http:// or https:// address."
+msgstr "Usa una dirección http:// o https://."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Use another account"
@@ -46092,8 +46132,8 @@ msgid "What the agent's memory store holds and how often its cache answers."
 msgstr "Qué contiene el almacén de memoria del agente y con qué frecuencia responde su caché."
 
 #: src/components/clio/settings-schedule-dialog.tsx
-msgid "What the session is asked to do when the time comes."
-msgstr "Lo que se le pide a la sesión cuando llegue el momento."
+msgid "What the conversation is asked to do when the time comes."
+msgstr "Lo que se le pedirá hacer a la conversación cuando llegue el momento."
 
 #: src/components/clio/settings-connection.tsx
 msgid "What this agent cannot do on this connection."

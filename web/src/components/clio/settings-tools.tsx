@@ -148,6 +148,7 @@ export function ToolsSettings({
       queryClient.invalidateQueries({
         queryKey: queryKeys.key('mcp-configurations', settings.endpoint),
       }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.key('connectors', settings.endpoint) }),
       queryClient.invalidateQueries({ queryKey: ['tool-settings'] }),
     ]);
   };
@@ -415,6 +416,25 @@ export function ToolsSettings({
 
 type DetailView = 'tools' | 'resources' | 'prompts' | 'connection';
 
+function summarizeMcpFailure(raw: string): string {
+  const cleaned = raw.trim();
+  if (!cleaned) return t`The server exited before it could connect.`;
+  const exitMatch = /\bexit(?:ed| code| status)?\s*(?:with\s*)?(?:code\s*)?(-?\d+)\b/iu.exec(
+    cleaned,
+  );
+  const stderrMatch = /\bstderr[:\s]+([^\r\n]+)/iu.exec(cleaned);
+  const lines = cleaned
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const detailLine = stderrMatch?.[1]?.trim() || lines[0] || cleaned;
+  const compact = detailLine.length > 180 ? `${detailLine.slice(0, 179)}…` : detailLine;
+  if (exitMatch && !new RegExp(`\\b${exitMatch[1]}\\b`).test(compact)) {
+    return t`Exited with code ${ph({ code: exitMatch[1]! })}: ${ph({ detail: compact })}`;
+  }
+  return compact;
+}
+
 const DETAIL_VIEWS: { value: DetailView; label: string }[] = [
   { value: 'tools', label: t`Tools` },
   { value: 'resources', label: t`Resources` },
@@ -499,10 +519,17 @@ function McpServerDetailPane({
         ? checkedToolRows
         : (server?.tools ?? []).map((name) => ({ name }));
   const failure = detail.error ?? toolInventory.error ?? resourceInventory.error;
+  const connectorError =
+    connector?.state.status === 'unreachable'
+      ? connector.state.error?.message || connector.state.reason || status.reason
+      : undefined;
   const connectionError =
     (server?.error && !mcpServerPreparation(server) ? server.error : undefined) ??
     checked?.error ??
-    undefined;
+    connectorError ??
+    (status.tone === 'error'
+      ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
+      : undefined);
   const technical = [connectionError, failure?.message].filter(Boolean) as string[];
 
   return (
@@ -561,17 +588,51 @@ function McpServerDetailPane({
           title={title}
         />
       ) : null}
-      {connectionError && view !== 'connection' ? (
-        <p className="mb-2 text-xs text-muted-foreground">
-          {t`The service didn’t connect.`}{' '}
-          <button
-            className="text-link underline-offset-2 outline-none hover:underline focus-visible:underline"
-            onClick={() => setView('connection')}
-            type="button"
-          >
-            {t`Show the error`}
-          </button>
-        </p>
+      {connectionError ? (
+        <div
+          className="mb-3 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-xs"
+          data-slot="mcp-failure-summary"
+          role="alert"
+        >
+          <p className="font-medium text-foreground">{t`Couldn’t start this server`}</p>
+          <p className="mt-1 text-muted-foreground [overflow-wrap:anywhere]">
+            {summarizeMcpFailure(connectionError)}
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {onCheck ? (
+              <Button
+                className="h-7 px-2.5 text-xs"
+                disabled={checking}
+                onClick={onCheck}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {checking ? t`Checking…` : t`Check`}
+              </Button>
+            ) : null}
+            {onEdit ? (
+              <Button
+                className="h-7 px-2.5 text-xs"
+                onClick={onEdit}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {t`Edit`}
+              </Button>
+            ) : null}
+            {view !== 'connection' ? (
+              <button
+                className="text-link underline-offset-2 outline-none hover:underline focus-visible:underline"
+                onClick={() => setView('connection')}
+                type="button"
+              >
+                {t`Technical details`}
+              </button>
+            ) : null}
+          </div>
+        </div>
       ) : null}
       {failure && view !== 'connection' ? (
         <StateView
@@ -582,7 +643,9 @@ function McpServerDetailPane({
         />
       ) : null}
       {view === 'tools' ? (
-        !live && checked && toolRows.length > 0 ? (
+        connectionError && toolRows.length === 0 ? null : !live &&
+          checked &&
+          toolRows.length > 0 ? (
           <InventoryRows
             empty={t`This server reported no tools.`}
             icon={<WrenchIcon aria-hidden="true" />}

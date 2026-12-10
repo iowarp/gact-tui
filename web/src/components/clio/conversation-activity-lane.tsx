@@ -1,8 +1,9 @@
-import { WrenchIcon } from 'lucide-react';
+import { Clock3Icon, WrenchIcon } from 'lucide-react';
 import { memo, useContext, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { PendingInteraction, SubagentRun } from '@clio/core/v3';
 import type { ConversationIteration } from './conversation-turn-model';
+import { scheduleInjectionInstruction } from './injection-presentation';
 import { subagentsForTool } from './subagent-tool-link';
 import {
   permissionInteractionForTool,
@@ -209,6 +210,13 @@ function ActivityLaneView({
     groupTiming && (groupTiming.waitMs > 0 || groupTiming.startupMs > 0)
       ? formatToolElapsed(groupTiming, false)
       : undefined;
+  const scheduledInstructions = group.flatMap((item) =>
+    item.activity.flatMap((entry) => {
+      if (entry.kind !== 'injection' || entry.block.source !== 'schedule') return [];
+      const instruction = scheduleInjectionInstruction(entry.block.text);
+      return instruction ? [instruction] : [];
+    }),
+  );
   return (
     <div
       role="group"
@@ -232,6 +240,28 @@ function ActivityLaneView({
             }
       }
     >
+      {scheduledInstructions.length ? (
+        <div
+          className="mb-2 flex items-start gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2 text-sm text-foreground"
+          data-slot="scheduled-work-prompt"
+        >
+          <Clock3Icon
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          />
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-xs font-medium text-muted-foreground">{t`Scheduled work ran`}</p>
+            {scheduledInstructions.map((instruction, index) => (
+              <p
+                className="whitespace-pre-wrap text-sm text-foreground [overflow-wrap:anywhere]"
+                key={`${index}:${instruction}`}
+              >
+                {instruction}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {run && waiting ? (
         <ActivityRow
           data-run-summary=""

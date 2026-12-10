@@ -63,18 +63,47 @@ export function formatClockTime(value: string | number | Date): string {
   return dateFormat('clock', { hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
-/** Same as `new Date(value).toLocaleString()`. */
-export function formatDateTime(value: string | number | Date): string {
+function sameCalendarYear(date: Date, timezone?: string): boolean {
+  try {
+    const formatter = dateFormat(`year:${timezone ?? 'local'}`, {
+      year: 'numeric',
+      ...(timezone ? { timeZone: timezone } : {}),
+    });
+    return formatter.format(date) === formatter.format(new Date());
+  } catch {
+    return date.getFullYear() === new Date().getFullYear();
+  }
+}
+
+/**
+ * One locale-aware date and time formatter shared across schedules, dialogs,
+ * and run details so dates and clocks stay consistent in the active language.
+ * Omits the year whenever the date falls in the current calendar year.
+ */
+export function formatDateTime(
+  value: string | number | Date,
+  options?: { timezone?: string; short?: boolean },
+): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t`Invalid Date`;
-  return dateFormat('date-time', {
-    year: 'numeric',
-    month: 'numeric',
+  const timezone = options?.timezone?.trim() || undefined;
+  const omitYear = Boolean(options?.short) || sameCalendarYear(date, timezone);
+  const baseOptions: Intl.DateTimeFormatOptions = {
+    month: 'short',
     day: 'numeric',
+    ...(omitYear ? {} : { year: 'numeric' as const }),
     hour: 'numeric',
-    minute: 'numeric',
-    second: 'numeric',
-  }).format(date);
+    minute: '2-digit',
+  };
+  const key = `date-time:${omitYear ? 'short' : 'full'}:${timezone ?? 'local'}`;
+  try {
+    return dateFormat(
+      key,
+      timezone ? { ...baseOptions, timeZone: timezone } : baseOptions,
+    ).format(date);
+  } catch {
+    return dateFormat(`date-time:${omitYear ? 'short' : 'full'}:local`, baseOptions).format(date);
+  }
 }
 
 /** Same as `value.toLocaleString(undefined, { maximumFractionDigits })`. */

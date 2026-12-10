@@ -66,6 +66,11 @@ export function replyEnding(
     restartInterrupted && (Boolean(resumedBy) || (resuming && !options?.active));
   const interruptedByService = stoppedByService || restartInterrupted;
   const cancelledByPerson = replyCancelledByPerson(message);
+  const rawProviderLabel = errorDetail(message, 'provider_label');
+  const providerLabel =
+    typeof rawProviderLabel === 'string' && rawProviderLabel.trim()
+      ? rawProviderLabel.trim()
+      : undefined;
   // Once a restart-interrupted reply has resumed and finished, show one quiet
   // past-tense note rather than a live alarm or a duplicate subtitle/body.
   const failureReason = stoppedByService
@@ -76,7 +81,9 @@ export function replyEnding(
         : resuming
           ? t`The agent service restarted before this reply finished. It is continuing on its own.`
           : t`The agent service restarted before this reply finished. Your request was kept, so you can retry it.`
-      : replyFailureReason(replyFailureCode(message.error_info), errorMessage);
+      : replyFailureReason(replyFailureCode(message.error_info), errorMessage, {
+          providerLabel,
+        });
   // A reply the service failed as recoverable (a timed-out model call: error_info
   // recoverable, recovery "retry") can be retried even when it streamed something
   // first; only the person's own cancellation is not offered again, and a reply the

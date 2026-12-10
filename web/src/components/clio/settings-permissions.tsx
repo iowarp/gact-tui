@@ -225,7 +225,7 @@ export function PermissionsSettings({ workspaceId }: { workspaceId?: string }) {
           title={t`Default permission policy`}
         >
           <Button asChild size="sm" variant="outline">
-            <Link to="/settings/session-defaults">{t`Session defaults`}</Link>
+            <Link to="/settings/session-defaults">{t`Conversation defaults`}</Link>
           </Button>
         </SettingsRow>
         <PermissionPoliciesPanel initialWorkspaceId={workspaceId} />

@@ -603,7 +603,7 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const facts: KeyValueItem[] = [
     {
       label: t`Kind`,
-      value: row.taskKind ? runKindName(row.taskKind) : runSourceLabel(row.source),
+      value: row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source),
     },
     ...(place === undefined
       ? []

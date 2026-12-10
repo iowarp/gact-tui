@@ -89,27 +89,6 @@ export function transcriptActivitySummary(
   };
 }
 
-/** Internal harness context injections the person does not act on; exclude from update counts. */
-const INTERNAL_INJECTION_SOURCES = new Set([
-  'session_facts',
-  'memory',
-  'earlier_turns',
-  'todos',
-  'plan_mode',
-  'plan',
-  'plan_stale',
-  'environment',
-  'workspace_context',
-  'system_context',
-]);
-
-function isVisibleInjection(block: { source?: string; text?: string }): boolean {
-  const source = block.source?.trim().toLowerCase() ?? '';
-  if (INTERNAL_INJECTION_SOURCES.has(source)) return false;
-  if (/^facts about this conversation\b/iu.test(block.text?.trim() ?? '')) return false;
-  return true;
-}
-
 /**
  * A finished run of calls, counted for its collapsed row: "Called 3 tools,
  * edited 2 files, delegated 1 task, thought 2 times". Edits count distinct files;
@@ -157,7 +136,7 @@ export function transcriptRunSummary(
     } else if (entry.kind === 'task') {
       tasks += 1;
     } else if (entry.kind === 'injection') {
-      if (isVisibleInjection(entry.block)) updates += 1;
+      updates += 1;
     } else if (entry.kind !== 'tool' && entry.kind !== 'diff') {
       updates += 1;
     }

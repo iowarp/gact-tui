@@ -129,67 +129,73 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
 
   return (
     <div
-      className="flex flex-col gap-2.5 px-4 py-3"
+      className="@container flex flex-col gap-2.5 px-4 py-3"
       data-connected={item.connected ? 'true' : 'false'}
       data-slot="connect-card-row"
     >
-      <div className="flex items-start gap-3">
-        <div
-          className="relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/40"
-          data-slot="connect-card-icon"
-        >
-          {item.icon}
-          {item.connected ? (
-            <span
-              aria-hidden="true"
-              className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-card"
-              data-slot="connect-card-connected-badge"
-            >
-              <CheckIcon className="size-2.5 stroke-[3]" />
-            </span>
-          ) : null}
-        </div>
-
-        <div className="min-w-0 flex-1">
-          <div className="break-words text-sm leading-snug font-semibold text-foreground">
-            {item.name}
+      <div className="flex flex-wrap items-start gap-x-3 gap-y-2">
+        <div className="flex min-w-0 flex-1 basis-[12rem] items-start gap-3">
+          <div
+            className="relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/40"
+            data-slot="connect-card-icon"
+          >
+            {item.icon}
+            {item.connected ? (
+              <span
+                aria-hidden="true"
+                className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-emerald-500 text-white ring-2 ring-card"
+                data-slot="connect-card-connected-badge"
+              >
+                <CheckIcon className="size-2.5 stroke-[3]" />
+              </span>
+            ) : null}
           </div>
-          {item.connected ? (
-            <div
-              className="break-words text-xs leading-snug font-medium text-emerald-600 dark:text-emerald-400"
-              data-slot="connect-card-status"
-            >
-              {item.connectedLabel ?? t`Connected`}
+
+          <div className="min-w-0 flex-1">
+            <div className="break-words text-sm leading-snug font-semibold text-foreground">
+              {item.name}
             </div>
-          ) : item.description ? (
-            <div className="break-words text-xs leading-snug text-muted-foreground">
-              {item.description}
-            </div>
-          ) : null}
+            {item.connected ? (
+              <div
+                className="break-words text-xs leading-snug font-medium text-emerald-600 dark:text-emerald-400"
+                data-slot="connect-card-status"
+              >
+                {item.connectedLabel ?? t`Connected`}
+              </div>
+            ) : item.description ? (
+              <div className="break-words text-xs leading-snug text-muted-foreground">
+                {item.description}
+              </div>
+            ) : null}
+          </div>
         </div>
 
         {item.connected ? (
           item.showUse === false ? null : (
-            <Button
-              className="shrink-0 rounded-lg px-3.5 font-medium"
-              data-slot="connect-use-button"
-              disabled={item.useDisabled || (!item.onUse && !sendConversationMessage)}
-              onClick={handleUse}
-              size="sm"
-              type="button"
-              variant="secondary"
-            >
-              {item.useLabel ?? t`Use`}
-            </Button>
+            <div className="flex shrink-0 items-center @max-[20rem]:w-full @max-[20rem]:pl-12">
+              <Button
+                className="shrink-0 rounded-lg px-3.5 font-medium"
+                data-slot="connect-use-button"
+                disabled={item.useDisabled || (!item.onUse && !sendConversationMessage)}
+                onClick={handleUse}
+                size="sm"
+                type="button"
+                variant="secondary"
+              >
+                {item.useLabel ?? t`Use`}
+              </Button>
+            </div>
           )
         ) : item.onConnect ? (
-          <ConnectSignInButton
-            connecting={item.connecting}
-            connectingLabel={item.connectingLabel}
-            disabled={item.connectDisabled}
-            label={item.connectLabel}
-            onConnect={item.onConnect}
-          />
+          <div className="flex shrink-0 items-center @max-[20rem]:w-full @max-[20rem]:pl-12">
+            <ConnectSignInButton
+              connecting={item.connecting}
+              connectingLabel={item.connectingLabel}
+              disabled={item.connectDisabled}
+              label={item.connectLabel}
+              onConnect={item.onConnect}
+            />
+          </div>
         ) : null}
       </div>
 

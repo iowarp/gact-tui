@@ -3011,10 +3011,6 @@ msgstr "{live, plural, one {エージェントはこの事実を忘れ、過去�
 msgid "{loaded} loaded, {0, plural, one {# recent invocation} other {# recent invocations}}"
 msgstr "{loaded}件読み込み済み、{0, plural, one {最近の呼び出し#件} other {最近の呼び出し#件}}"
 
-#: src/components/clio/date-time-field.tsx
-msgid "{longDate} at {time}"
-msgstr "{longDate} {time}"
-
 #: src/widget-gallery-scenarios.ts
 msgid "{magnitude} magnitude"
 msgstr "マグニチュード{magnitude}"
@@ -3729,6 +3725,10 @@ msgstr "{provider}の実行の来歴を利用できません。"
 msgid "{provider} logo"
 msgstr "{provider}のロゴ"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "{provider} で返信するにはサインインが必要です。下からサインインして再送信してください。"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "{provider}プロバイダー"
@@ -4085,11 +4085,6 @@ msgstr "{serviceLabel}の有効なパラメーター"
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "このツール呼び出しに帰属するアテンション{share}"
-
-#. Compact date and time
-#: src/components/clio/date-time-field.tsx
-msgid "{shortDate}, {time}"
-msgstr "{shortDate}、{time}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -6930,8 +6925,8 @@ msgid "Allow for {workspace}"
 msgstr "{workspace}で許可"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allow for session"
-msgstr "セッションで許可"
+msgid "Allow for conversation"
+msgstr "この会話で許可"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allow for workspace"
@@ -7010,8 +7005,8 @@ msgid "Allowed for {workspace}"
 msgstr "{workspace}で許可済み"
 
 #: src/components/clio/settings-access-rule-model.ts
-msgid "Allowed for session"
-msgstr "セッションで許可済み"
+msgid "Allowed for conversation"
+msgstr "この会話で許可済み"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Allowed for workspace"
@@ -7373,13 +7368,10 @@ msgstr "任意の{scope}"
 msgid "Any {workspace}"
 msgstr "任意の{workspace}"
 
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any conversation"
 msgstr "任意の会話"
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Any session"
-msgstr "任意のセッション"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -7618,8 +7610,8 @@ msgid "Approve for the rest of this script"
 msgstr "このスクリプトの残りで承認"
 
 #: src/components/clio/permission-response.tsx
-msgid "Approve for this session"
-msgstr "このセッションで承認"
+msgid "Approve for this conversation"
+msgstr "この会話で承認"
 
 #: src/components/clio/permission-response.tsx
 msgid "Approve for this workspace"
@@ -7867,8 +7859,8 @@ msgid "Ask about your selection"
 msgstr "選択内容について質問する"
 
 #: src/components/clio/settings-schedules.tsx
-msgid "Ask an existing session to continue once or on a repeating schedule. Each instruction runs in that session with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
-msgstr "既存のセッションに、1回または繰り返しのスケジュールで続行するよう依頼します。各指示は、そのセッションの既存のエージェント、モデル、コンテキスト、アクセスルールで実行されます。タイミングと実行は接続中のサービスが管理するため、このアプリを閉じてもキャンセルされません。"
+msgid "Ask an existing conversation to continue once or on a repeating schedule. Each instruction runs in that conversation with its existing agent, model, context and access rules. The connected service owns timing and execution, so closing this app does not cancel it."
+msgstr "既存の会話を1回または繰り返しのスケジュールで続行します。各指示はその会話のエージェント、モデル、コンテキスト、アクセスルールで実行されます。接続先サービスがタイミングと実行を管理するため、このアプリを閉じてもキャンセルされません。"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
@@ -12711,11 +12703,15 @@ msgstr "会話"
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/settings-schedule-dialog.tsx
+#: src/components/clio/settings-schedules.tsx
+#: src/components/clio/task-activity-row.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/routes/activity-page.tsx
 msgid "Conversation"
@@ -12767,9 +12763,23 @@ msgstr "会話を圧縮しました"
 msgid "Conversation data format"
 msgstr "会話データの形式"
 
+#: src/components/clio/settings-permissions.tsx
+#: src/components/clio/settings-session-defaults.tsx
+#: src/lib/application-destinations.ts
+msgid "Conversation defaults"
+msgstr "会話の既定設定"
+
+#: src/components/clio/settings-session-defaults.tsx
+msgid "Conversation defaults could not be loaded."
+msgstr "会話の既定設定を読み込めませんでした。"
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Conversation export"
 msgstr "会話のエクスポート"
+
+#: src/components/clio/settings-access-rule-dialog.tsx
+msgid "Conversation ID"
+msgstr "会話 ID"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Conversation loading"
@@ -12931,6 +12941,10 @@ msgstr "会話とタスク"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations could not be listed"
 msgstr "会話を一覧表示できませんでした"
+
+#: src/components/clio/settings-schedules.tsx
+msgid "Conversations could not be loaded"
+msgstr "会話を読み込めませんでした"
 
 #: src/components/clio/command-menu.tsx
 msgid "Conversations could not be searched"
@@ -13905,6 +13919,10 @@ msgstr "{label} を起動できませんでした"
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
 msgstr "計算資源の追加を開始できませんでした"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t start this server"
+msgstr "このサーバーを起動できませんでした"
 
 #: src/components/clio/provider-actions.ts
 msgid "Couldn't verify the {provider} API key."
@@ -15202,6 +15220,10 @@ msgstr "破棄中…"
 msgid "Disconnect"
 msgstr "切断"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Disconnect {name}?"
+msgstr "{name} を切断しますか？"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Disconnect after restart"
 msgstr "再起動後に切断"
@@ -15232,6 +15254,7 @@ msgid "Disconnected. Downloaded copies are kept."
 msgstr "切断しました。ダウンロードしたコピーは保持されます。"
 
 #: src/components/clio/managed-services.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Disconnecting…"
 msgstr "切断中…"
 
@@ -16405,6 +16428,10 @@ msgstr "ドメインまたはパターンを入力してください。"
 msgid "Enter a full address, such as https://agent.example.org."
 msgstr "https://agent.example.org のような完全なアドレスを入力してください。"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a full URL starting with http:// or https://."
+msgstr "http:// または https:// で始まる完全な URL を入力してください。"
+
 #: src/components/clio/github-revision-picker.tsx
 msgid "Enter a GitHub repository to choose its branch, tag, or commit."
 msgstr "GitHubリポジトリを入力して、そのブランチ、タグ、またはコミットを選択してください。"
@@ -16433,6 +16460,10 @@ msgstr "ツール名またはパターンを入力してください。"
 #: src/components/clio/browser-frame.tsx
 msgid "Enter a URL"
 msgstr "URLを入力"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Enter a valid MCP server URL."
+msgstr "有効な MCP サーバー URL を入力してください。"
 
 #: src/components/clio/browser-new-page.tsx
 msgid "Enter a web address, like example.org"
@@ -16890,6 +16921,10 @@ msgstr "終了"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Exited with code {code}"
 msgstr "コード{code}で終了"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Exited with code {code}: {detail}"
+msgstr "終了コード {code} で終了: {detail}"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Exited with status {code}"
@@ -18622,8 +18657,8 @@ msgid "Full URL"
 msgstr "完全なURL"
 
 #: src/components/clio/settings-schedule-row.tsx
-msgid "Future runs are removed. Completed work stays in the session history."
-msgstr "今後の実行は削除されます。完了した作業はセッション履歴に残ります。"
+msgid "Future runs are removed. Completed work stays in the conversation history."
+msgstr "今後の実行は削除されます。完了した作業は会話履歴に残ります。"
 
 #: src/components/clio/session-work.tsx
 msgid "Future runs will stop. Completed work remains in this session history."
@@ -19401,8 +19436,8 @@ msgid "hours"
 msgstr "時間"
 
 #: src/components/clio/settings-notifications.tsx
-msgid "How {agent} alerts you when a session needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
-msgstr "セッションであなたの承認や回答が必要なときに{agent}が通知する方法。サウンドとアラートをオフにしても、サイドバーの注意マーカーは表示されたままです。"
+msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
+msgstr "会話で承認や回答が必要になったときの {agent} の通知方法。サウンドとアラートがオフでも、サイドバーの注意マーカーは表示されます。"
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
@@ -20145,10 +20180,6 @@ msgstr "継承"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "ワークスペースの既定値を継承"
-
-#: src/components/clio/conversation-harness-injection.tsx
-msgid "Injection {label}"
-msgstr "インジェクション{label}"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -21912,6 +21943,10 @@ msgstr "さらにコミットを読み込む"
 msgid "Load more completed work"
 msgstr "完了した作業をさらに読み込む"
 
+#: src/components/clio/workspace-navigation-rail-rows.tsx
+msgid "Load more conversations"
+msgstr "会話をさらに読み込む"
+
 #: src/components/clio/workspace-directory-tree.tsx
 msgid "Load more files"
 msgstr "さらにファイルを読み込む"
@@ -21923,10 +21958,6 @@ msgstr "終了した作業をさらに読み込む"
 #: src/components/clio/model-download-search.tsx
 msgid "Load more models"
 msgstr "さらにモデルを読み込む"
-
-#: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Load more sessions"
-msgstr "さらにセッションを読み込む"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Load more tags"
@@ -22194,6 +22225,7 @@ msgid "Loading context frames"
 msgstr "コンテキストフレームを読み込み中"
 
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Loading conversations…"
 msgstr "会話を読み込み中…"
@@ -22387,8 +22419,8 @@ msgid "Loading models…"
 msgstr "モデルを読み込み中…"
 
 #: src/components/clio/workspace-navigation-rail-rows.tsx
-msgid "Loading more sessions…"
-msgstr "さらにセッションを読み込み中…"
+msgid "Loading more conversations…"
+msgstr "会話をさらに読み込んでいます…"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading more..."
@@ -22550,10 +22582,6 @@ msgstr "セッションの保持を読み込み中…"
 #: src/components/clio/session-work.tsx
 msgid "Loading session work…"
 msgstr "セッションの作業を読み込み中…"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Loading sessions…"
-msgstr "セッションを読み込み中…"
 
 #: src/routes/settings-window.tsx
 msgid "Loading settings…"
@@ -25152,6 +25180,10 @@ msgstr "会話なし"
 msgid "No conversation recorded"
 msgstr "会話は記録されていません"
 
+#: src/components/clio/settings-schedules.tsx
+msgid "No conversations to schedule work in yet"
+msgstr "作業をスケジュールできる会話がまだありません"
+
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/clio/workspace-navigation-tree-item.tsx
@@ -25997,10 +26029,6 @@ msgstr "「{0}」に一致するサービスはありません"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No services returned by this Endpoint."
 msgstr "このアドレスはサービスを返しませんでした。"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "No sessions to schedule work in yet"
-msgstr "作業をスケジュールできるセッションはまだありません"
 
 #: src/components/clio/settings-results.tsx
 msgid "No settings match “{query}”"
@@ -30715,6 +30743,10 @@ msgstr "実行時間{duration}"
 msgid "Ran in {folder}. Copy the folder path"
 msgstr "{folder}で実行しました。フォルダーのパスをコピー"
 
+#: src/components/clio/injection-presentation.ts
+msgid "Ran manually from scheduled work."
+msgstr "スケジュール作業から手動で実行されました。"
+
 #: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Ran on"
@@ -30723,6 +30755,10 @@ msgstr "実行場所"
 #: src/components/clio/report-tabs.tsx
 msgid "Ran on {model}"
 msgstr "{model}で実行"
+
+#: src/components/clio/injection-presentation.ts
+msgid "Ran on schedule."
+msgstr "スケジュールに従って実行されました。"
 
 #: src/components/clio/job-card.tsx
 msgid "Ran out of time"
@@ -32131,11 +32167,13 @@ msgstr "リモートツールの準備完了"
 
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32199,8 +32237,10 @@ msgstr "{name}を削除"
 msgid "Remove {name} from this workspace?"
 msgstr "{name}をこのワークスペースから削除しますか？"
 
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
+#: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
 msgstr "{name}を削除しますか？"
 
@@ -32494,10 +32534,12 @@ msgid "Removing the runtime retains these folders. Delete retained data is a sep
 msgstr "ランタイムを削除しても、これらのフォルダーは保持されます。保持されたデータの削除は別の操作です。"
 
 #: src/components/clio/connected-source-actions.tsx
+#: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-saved-mcp.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Removing…"
@@ -34889,10 +34931,14 @@ msgstr "予定されたターン"
 msgid "Scheduled wake"
 msgstr "スケジュールされた再開"
 
+#: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/injection-presentation.ts
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schedules.tsx
 #: src/lib/application-destinations.ts
+#: src/routes/runs-rows.ts
 msgid "Scheduled work"
 msgstr "スケジュールされた作業"
 
@@ -34911,6 +34957,10 @@ msgstr "スケジュール作業を削除しました"
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work paused"
 msgstr "スケジュール作業を一時停止しました"
+
+#: src/components/clio/conversation-activity-lane.tsx
+msgid "Scheduled work ran"
+msgstr "予約された作業が実行されました"
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Scheduled work resumed"
@@ -36248,11 +36298,7 @@ msgid "Services you can connect"
 msgstr "接続できるサービス"
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
-#: src/components/clio/task-activity-row.tsx
 msgid "Session"
 msgstr "セッション"
 
@@ -36288,20 +36334,6 @@ msgstr "セッションの成果物"
 #: src/hooks/use-composer-behavior.ts
 msgid "Session behavior was not changed"
 msgstr "セッションの動作は変更されませんでした"
-
-#: src/components/clio/settings-permissions.tsx
-#: src/components/clio/settings-session-defaults.tsx
-#: src/lib/application-destinations.ts
-msgid "Session defaults"
-msgstr "セッションの既定値"
-
-#: src/components/clio/settings-session-defaults.tsx
-msgid "Session defaults could not be loaded."
-msgstr "セッションの既定値を読み込めませんでした。"
-
-#: src/components/clio/settings-access-rule-dialog.tsx
-msgid "Session ID"
-msgstr "セッションID"
 
 #: src/components/clio/navigation.tsx
 msgid "Session imported"
@@ -36372,10 +36404,6 @@ msgstr "セッション"
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Sessions and tools run here."
 msgstr "セッションとツールはここで実行されます。"
-
-#: src/components/clio/settings-schedules.tsx
-msgid "Sessions could not be loaded"
-msgstr "セッションを読み込めませんでした"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37033,10 +37061,6 @@ msgstr "コードを表示"
 #: src/components/clio/variant-pick-card.tsx
 msgid "Show the drafts"
 msgstr "下書きを表示"
-
-#: src/components/clio/settings-tools.tsx
-msgid "Show the error"
-msgstr "エラーを表示"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Show the fetched prompt"
@@ -39310,6 +39334,10 @@ msgstr "計算資源ページを開くには {where} に切り替えてくださ
 msgid "Switch to another machine first"
 msgstr "先に別のマシンに切り替えてください"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Switch to Command"
+msgstr "コマンドに切り替え"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
 msgstr "ダークモードに切り替え"
@@ -39741,6 +39769,10 @@ msgstr "そのフォルダーをエージェントホスト上の拡張機能ソ
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That folder doesn’t exist on the agent host."
 msgstr "そのフォルダーはエージェントホスト上に存在しません。"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "That looks like a command rather than a URL."
+msgstr "URL ではなくコマンドのようです。"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "That repository couldn’t be fetched."
@@ -41244,6 +41276,10 @@ msgstr "サーバーはこのプラグインのレビューを提供しません
 msgid "The server did not start, or it closed its connection."
 msgstr "サーバーが起動しなかったか、接続を閉じました。"
 
+#: src/components/clio/settings-tools.tsx
+msgid "The server exited before it could connect."
+msgstr "接続できる前にサーバーが終了しました。"
+
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
 msgstr "サーバーが{where}でデータクエリを拒否しました：{reason}"
@@ -41342,10 +41378,6 @@ msgstr "サービスが時間内に応答しませんでした。"
 #: src/components/clio/composer-queue-row.tsx
 msgid "The service did not start it."
 msgstr "サービスは開始しませんでした。"
-
-#: src/components/clio/settings-tools.tsx
-msgid "The service didn’t connect."
-msgstr "サービスに接続できませんでした。"
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "The service didn't return where this file came from. The file is unchanged and Render and Source still show it."
@@ -42265,6 +42297,7 @@ msgstr "この接続ではメモリーを変更できません。"
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/conversation-rail.tsx
+#: src/components/clio/infrastructure-tools.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "This conversation"
 msgstr "この会話"
@@ -42280,6 +42313,10 @@ msgstr "この会話を読み込めませんでした"
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "This conversation couldn't be opened"
 msgstr "この会話を開けませんでした"
+
+#: src/components/clio/conversation.tsx
+msgid "This conversation has no messages"
+msgstr "この会話にはメッセージがありません"
 
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "This conversation has no messages yet, so nothing is cached and the change applies from the first call."
@@ -42502,6 +42539,10 @@ msgstr "このモデルカードにはHugging Faceでのアクセス権が必要
 msgid "This model is pinned for new sessions. Reset it to follow the model in Models settings."
 msgstr "このモデルは新しいセッションに固定されています。リセットすると、モデル設定のモデルに従うようになります。"
 
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr "このモデルプロバイダーで返信するにはサインインが必要です。下からサインインして再送信してください。"
+
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"
 msgstr "この新しい会話"
@@ -42599,11 +42640,6 @@ msgstr "このダウンロードを{hostLabel}から削除し、モデルファ�
 msgid "This reply didn’t finish"
 msgstr "この返信は完了しませんでした"
 
-#: src/components/clio/conversation-message-blocks.tsx
-#: src/components/clio/conversation-message-row.tsx
-msgid "This reply didn’t load"
-msgstr "この返信を読み込めませんでした"
-
 #: src/components/clio/message-reply-card.tsx
 msgid "This reply used"
 msgstr "この返信で使用"
@@ -42675,6 +42711,10 @@ msgstr "このスクリプト自体の行は会話の前の部分にあります
 #: src/routes/infrastructure-page.tsx
 msgid "This section could not load completely"
 msgstr "このセクションを完全には読み込めませんでした"
+
+#: src/components/clio/settings-tools.tsx
+msgid "This server couldn’t start. Check its command, arguments, or URL in Edit."
+msgstr "このサーバーを起動できませんでした。編集でコマンド、引数、または URL を確認してください。"
 
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
@@ -42759,14 +42799,6 @@ msgstr "このサービスから、このバージョンではまだ表示でき
 #: src/components/clio/settings-tools.tsx
 msgid "This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page."
 msgstr "このサービスのプロンプトはコマンドです。このサービスを使用する会話で / を入力してプロンプトの下を確認するか、プロンプトの設定ページで確認してください。"
-
-#: src/components/clio/infrastructure-tools.tsx
-msgid "This session"
-msgstr "このセッション"
-
-#: src/components/clio/conversation.tsx
-msgid "This session has no messages"
-msgstr "このセッションにはメッセージがありません"
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "This session has not recorded an effective {agent} toolset yet."
@@ -44355,8 +44387,11 @@ msgstr "「設定」の「フォルダー」で削除するまで"
 msgid "Untitled"
 msgstr "無題"
 
+#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-route-state.ts
 #: src/routes/activity-page.tsx
 msgid "Untitled conversation"
@@ -44366,10 +44401,7 @@ msgstr "無題の会話"
 msgid "Untitled item"
 msgstr "無題の項目"
 
-#: src/components/clio/automations-explorer.tsx
 #: src/components/clio/command-menu-work-groups.tsx
-#: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedules.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Untitled session"
 msgstr "無題のセッション"
@@ -44824,6 +44856,10 @@ msgstr "URL"
 msgid "URL consent request"
 msgstr "URL同意のリクエスト"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "URLs cannot contain spaces."
+msgstr "URL にスペースを含めることはできません。"
+
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-usage.tsx
@@ -44897,6 +44933,10 @@ msgstr "2 MiB未満のZIPを使うか、そのリポジトリを追加してく�
 #: src/lib/settings-search-rows.ts
 msgid "Use account memory"
 msgstr "アカウントのメモリーを使用"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Use an http:// or https:// address."
+msgstr "http:// または https:// のアドレスを使用してください。"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Use another account"
@@ -46092,8 +46132,8 @@ msgid "What the agent's memory store holds and how often its cache answers."
 msgstr "エージェントのメモリーストアの内容と、キャッシュが応答する頻度です。"
 
 #: src/components/clio/settings-schedule-dialog.tsx
-msgid "What the session is asked to do when the time comes."
-msgstr "その時刻になったときにセッションに依頼する内容です。"
+msgid "What the conversation is asked to do when the time comes."
+msgstr "時刻になったときに会話で実行する内容。"
 
 #: src/components/clio/settings-connection.tsx
 msgid "What this agent cannot do on this connection."

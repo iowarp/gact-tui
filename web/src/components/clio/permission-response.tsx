@@ -22,7 +22,7 @@ import { formatList } from '@/lib/locale-format';
 
 const SCOPES = [
   { action: 'allow', label: t`Approve once` },
-  { action: 'allow_session', label: t`Approve for this session` },
+  { action: 'allow_session', label: t`Approve for this conversation` },
   { action: 'allow_workspace', label: t`Approve for this workspace` },
   // Offered only on a question asked from a run_code script.
   { action: 'allow_script', label: t`Approve for the rest of this script` },
