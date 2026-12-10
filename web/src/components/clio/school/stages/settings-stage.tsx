@@ -168,6 +168,19 @@ export function MarketplaceStage({ stageRef, onEvent }: StageProps) {
     [dispatch],
   );
 
+  useEffect(() => {
+    const root = stageRef.current;
+    if (!root) return;
+    let wasOpen = Boolean(root.querySelector('[data-tour="marketplace-install"]'));
+    const observer = new MutationObserver(() => {
+      const isOpen = Boolean(root.querySelector('[data-tour="marketplace-install"]'));
+      if (isOpen && !wasOpen) dispatch('marketplace-dialog-opened');
+      wasOpen = isOpen;
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    return () => observer.disconnect();
+  }, [dispatch, stageRef]);
+
   return (
     <SettingsStageFrame
       allowedSections={['plugins']}

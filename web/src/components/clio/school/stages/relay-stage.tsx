@@ -40,7 +40,7 @@ export function RelayStage({ step, onEvent, stageRef }: StageProps) {
           subtitle={t`Scripted. Nothing is saved.`}
           title={t`Compute`}
         >
-          <div className="flex min-h-0 flex-1 flex-col">
+          <div className="flex min-h-0 flex-1 flex-col" data-tour="plugin-page">
             <PluginPageView page={practice.page} />
           </div>
         </PracticeWindow>

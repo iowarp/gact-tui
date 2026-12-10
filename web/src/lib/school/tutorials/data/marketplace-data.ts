@@ -139,7 +139,15 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
         };
         marketplaces = [...marketplaces.filter((m) => m.name !== name), added];
         emit('marketplace-installed');
-        return added;
+        return {
+          marketplace: name,
+          format: 'clio',
+          trusted: false,
+          plugins: [],
+          pending_trust: ['earth-tracks'],
+          agents: [],
+          diagnostics: [],
+        };
       },
     },
     {
@@ -153,7 +161,15 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
           m.name === name ? { ...m, trusted: true } : m,
         );
         emit('marketplace-trusted');
-        return marketplaces.find((m) => m.name === name) ?? LOCAL_MARKETPLACE;
+        return {
+          marketplace: name,
+          format: 'clio',
+          trusted: true,
+          plugins: ['earth-tracks'],
+          pending_trust: [],
+          agents: [],
+          diagnostics: [],
+        };
       },
     },
     {
@@ -191,7 +207,7 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
       pattern: /^\/v1\/extensions\/mcp-registry(\?|$)/,
       handle: () => {
         emit('discover-opened');
-        return { servers: [], metadata: { nextCursor: null, count: 0 } };
+        return { servers: [], next_cursor: '' };
       },
     },
     {

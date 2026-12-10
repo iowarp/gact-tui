@@ -60,7 +60,7 @@ export function tourAnchor(id: TourAnchorId): { 'data-tour': TourAnchorId } {
 }
 
 function isHiddenOrInert(element: HTMLElement, scope: ParentNode): boolean {
-  const ariaHidden = element.closest('[aria-hidden="true"]');
+  const ariaHidden = element.closest('[aria-hidden="true"]:not([data-aria-hidden="true"])');
   if (ariaHidden && (scope === document || scope.contains(ariaHidden))) {
     return true;
   }

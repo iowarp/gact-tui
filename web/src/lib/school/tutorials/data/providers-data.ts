@@ -277,6 +277,41 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
       },
     },
     {
+      method: 'GET',
+      pattern: /^\/v1\/providers\/([^/]+)\/handshake(\?|$)/,
+      handle: (request) => {
+        const match = request.path.match(/^\/v1\/providers\/([^/]+)\/handshake/);
+        const id = match ? decodeURIComponent(match[1]!) : 'openai';
+        const authenticated =
+          id === 'ollama' || id === CUSTOM_SERVER_PRESET_ID || keyedProviders.has(id);
+        const models =
+          id === 'openai'
+            ? [{ id: 'gpt-5', label: 'GPT-5', name: 'GPT-5', context_window: 400_000 }]
+            : id === 'anthropic'
+              ? [
+                  {
+                    id: 'claude-sonnet-4-5',
+                    // i18n-ignore: model name
+                    label: 'Claude Sonnet 4.5',
+                    // i18n-ignore: model name
+                    name: 'Claude Sonnet 4.5',
+                    context_window: 200_000,
+                  },
+                ]
+              : id === CUSTOM_SERVER_PRESET_ID
+                ? [{ id: 'vllm/qwen3-72b', label: 'vllm/qwen3-72b', name: 'vllm/qwen3-72b' }]
+                : [{ id: 'qwen3:32b', label: 'Qwen3 32B', name: 'Qwen3 32B' }];
+        return {
+          models,
+          source: 'practice',
+          connectivity: 'ok',
+          auth: authenticated ? 'ok' : 'missing',
+          latency_ms: 18,
+          generated_at: nowIso(),
+        };
+      },
+    },
+    {
       method: 'POST',
       pattern: /^\/v1\/providers\/([^/]+)\/auth$/,
       handle: (request) => {
@@ -303,30 +338,53 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
       handle: (request) => {
         const match = request.path.match(/^\/v1\/providers\/([^/]+)\/handshake/);
         const id = match ? decodeURIComponent(match[1]!) : 'openai';
+        const models =
+          id === 'anthropic'
+            ? [
+                {
+                  id: 'claude-sonnet-4-5',
+                  // i18n-ignore: model name
+                  label: 'Claude Sonnet 4.5',
+                  // i18n-ignore: model name
+                  name: 'Claude Sonnet 4.5',
+                  context_window: 200_000,
+                },
+              ]
+            : [{ id: 'gpt-5', label: 'GPT-5', name: 'GPT-5', context_window: 400_000 }];
         return {
-          provider_id: id,
+          models,
+          source: 'practice',
           connectivity: 'ok',
           auth: 'ok',
-          models:
-            id === 'anthropic'
-              ? ['claude-sonnet-4-5', 'claude-haiku-4-5']
-              : ['gpt-5', 'gpt-5-mini'],
-          error: null,
+          latency_ms: 18,
+          generated_at: nowIso(),
         };
       },
     },
     {
       method: 'GET',
-      pattern: /^\/v1\/providers\/([^/]+)\/models$/,
+      pattern: /^\/v1\/providers\/([^/]+)\/models(\?|$)/,
       handle: (request) => {
-        const match = request.path.match(/^\/v1\/providers\/([^/]+)\/models$/);
+        const match = request.path.match(/^\/v1\/providers\/([^/]+)\/models/);
         const id = match ? decodeURIComponent(match[1]!) : 'openai';
+        const models =
+          id === 'anthropic'
+            ? [
+                {
+                  id: 'claude-sonnet-4-5',
+                  // i18n-ignore: model name
+                  label: 'Claude Sonnet 4.5',
+                  // i18n-ignore: model name
+                  name: 'Claude Sonnet 4.5',
+                  context_window: 200_000,
+                },
+              ]
+            : [{ id: 'gpt-5', label: 'GPT-5', name: 'GPT-5', context_window: 400_000 }];
         return {
           provider_id: id,
-          models:
-            id === 'anthropic'
-              ? ['claude-sonnet-4-5', 'claude-haiku-4-5']
-              : ['gpt-5', 'gpt-5-mini'],
+          models,
+          source: 'practice',
+          generated_at: nowIso(),
         };
       },
     },

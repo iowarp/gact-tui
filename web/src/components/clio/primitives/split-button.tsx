@@ -112,8 +112,8 @@ export const SplitButton = memo(function SplitButton({
   );
   const menu = (
     <DropdownMenu open={open} onOpenChange={setOpen}>
-      <DropdownMenuTrigger asChild>
-        {valued ? (
+      {valued ? (
+        <DropdownMenuTrigger asChild>
           <Button
             aria-label={menuLabel}
             data-slot="split-chevron"
@@ -134,8 +134,10 @@ export const SplitButton = memo(function SplitButton({
             <span className={cn('min-w-0', wraps ? 'break-words' : 'truncate')}>{menuValue}</span>
             <ChevronDownIcon aria-hidden="true" />
           </Button>
-        ) : (
-          <NamedTooltip label={menuLabel} quiet={open}>
+        </DropdownMenuTrigger>
+      ) : (
+        <NamedTooltip label={menuLabel} quiet={open}>
+          <DropdownMenuTrigger asChild>
             <Button
               aria-label={menuLabel}
               data-slot="split-chevron"
@@ -152,9 +154,9 @@ export const SplitButton = memo(function SplitButton({
               <ChevronDownIcon aria-hidden="true" />
               {menuKey ? <HeldKeyBadge id="split-menu" /> : null}
             </Button>
-          </NamedTooltip>
-        )}
-      </DropdownMenuTrigger>
+          </DropdownMenuTrigger>
+        </NamedTooltip>
+      )}
       <DropdownMenuContent
         align={valued ? 'start' : 'end'}
         className={cn('min-w-48', menuClassName)}

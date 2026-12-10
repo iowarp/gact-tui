@@ -5,12 +5,15 @@ import type {
   SavedMcpService,
 } from '@clio/core/v3';
 import { dispatchPluginTabFrame } from '@/lib/a2ui/plugin-tab-store';
+import {
+  BASIC_CATALOG_ROW,
+  CLIO_WORKSPACE_CATALOG_ROW,
+} from '@/test-fixtures/a2ui/v0_9_1/fixtures';
 import { PracticeTransport } from '../../practice/practice-transport';
 import { createPracticeRepository } from '../../practice/practice-repository';
 import computeFixture from './relay-compute-page.json';
 
-const BASIC_A2UI_CATALOG_ID =
-  'https://a2ui.org/specification/v0_9/catalogs/basic/catalog.json';
+const BASIC_A2UI_CATALOG_ID = BASIC_CATALOG_ROW.catalogId;
 
 export const PRACTICE_RELAY_PAGE_ID = 'clio-relay/compute';
 export const PRACTICE_RELAY_CONTEXT_SESSION_ID = 'practice-relay-ctx';
@@ -96,8 +99,19 @@ export function createRelayPractice(onEvent: (name: string) => void) {
       method: 'GET',
       pattern: '/v1/capabilities',
       handle: () => ({
-        x_clio_agent_plugins: true,
-        x_clio_extension_library: true,
+        gact_versions: ['v3'],
+        a2ui_versions: ['v0.9'],
+        replay: { supported: false },
+        capabilities: {
+          x_clio_agent_plugins: true,
+          x_clio_extension_library: true,
+        },
+        degradations: [],
+        model_catalog: {
+          source: 'server',
+          observed_at: '2026-10-01T09:00:00Z',
+          stale: false,
+        },
       }),
     },
     {
@@ -128,12 +142,56 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     {
       method: 'GET',
       pattern: /^\/v1\/sessions\/[^/]+\/a2ui\/catalogs$/u,
-      handle: () => ({ catalogs: [] }),
+      handle: () => ({ catalogs: [CLIO_WORKSPACE_CATALOG_ROW, BASIC_CATALOG_ROW] }),
+    },
+    {
+      method: 'GET',
+      pattern: /^\/v1\/sessions\/[^/]+\/a2ui\/capabilities$/u,
+      handle: () => ({
+        agent: {
+          'v0.9': {
+            supportedCatalogIds: [
+              CLIO_WORKSPACE_CATALOG_ROW.catalogId,
+              BASIC_CATALOG_ROW.catalogId,
+            ],
+          },
+        },
+        client: null,
+        selection: null,
+      }),
     },
     {
       method: 'GET',
       pattern: /^\/v1\/sessions\/[^/]+\/interactions$/u,
       handle: () => ({ interactions: [] }),
+    },
+    {
+      method: 'GET',
+      pattern: '/v1/connectors',
+      handle: () => ({ connectors: [] }),
+    },
+    {
+      method: 'POST',
+      pattern: '/v1/connectors',
+      handle: (request) => {
+        const input = (request.body ?? {}) as { name?: string; url?: string };
+        const name = (input.name ?? 'lab-relay').trim() || 'lab-relay';
+        const url = (input.url ?? 'https://relay.example.edu/mcp').trim();
+        addRemoteServer(name, url);
+        return {
+          id: name,
+          name,
+          description: '',
+          logo_url: null,
+          logo_dark_url: null,
+          source: 'custom',
+          enabled: true,
+          transport: 'http',
+          tool_count: 6,
+          needs: [],
+          state: { status: 'ready', needs: [], reason: null, error: null },
+        };
+      },
     },
     {
       method: 'POST',
@@ -228,6 +286,7 @@ export function createRelayPractice(onEvent: (name: string) => void) {
       pattern: /^\/v1\/plugin-pages\/[^/]+\/[^/]+\/open$/u,
       handle: () => ({
         page: PRACTICE_RELAY_PAGE,
+        context_session_id: PRACTICE_RELAY_CONTEXT_SESSION_ID,
         surfaces: [buildSurface(revision, refreshed)],
         revision,
       }),
@@ -236,9 +295,8 @@ export function createRelayPractice(onEvent: (name: string) => void) {
       method: 'GET',
       pattern: /^\/v1\/plugin-pages\/[^/]+\/[^/]+\/status$/u,
       handle: () => ({
-        page: PRACTICE_RELAY_PAGE,
-        surfaces: [buildSurface(revision, refreshed)],
-        revision,
+        state: 'ready',
+        steps: [],
       }),
     },
     {

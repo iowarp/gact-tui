@@ -1,5 +1,24 @@
+import { i18n } from '@lingui/core';
 import type { ComponentType, RefObject } from 'react';
 import type { TourAnchorId } from './anchors';
+
+/**
+ * Memoizes a tutorial's localized step array per active Lingui locale so step
+ * copy resolves after non-English catalogs load while keeping `Step` references
+ * stable across renders.
+ */
+export function localizedSteps<S extends Step<unknown, string>>(
+  build: () => readonly S[],
+): () => readonly S[] {
+  let cachedLocale: string | undefined;
+  let cached: readonly S[] | undefined;
+  return () => {
+    if (cached && cachedLocale === i18n.locale) return cached;
+    cachedLocale = i18n.locale;
+    cached = build();
+    return cached;
+  };
+}
 
 export type TutorialId =
   | 'basics'

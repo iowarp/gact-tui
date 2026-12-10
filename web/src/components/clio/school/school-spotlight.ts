@@ -164,6 +164,7 @@ export function cardPosition(
     const narrowWidth = Math.min(full, Math.max(roomRight, roomLeft));
     if (
       narrowWidth >= 320 ||
+      fullCandidates.every((c) => overlapArea({ ...c, height: cardHeight }, box) > 0) ||
       (focus && fullCandidates.every((c) => overlapArea({ ...c, height: cardHeight }, focus) > 0))
     ) {
       allCandidates.push(

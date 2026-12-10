@@ -49,6 +49,7 @@ function DialogContent({
   showCloseButton = true,
   ref,
   onCloseAutoFocus,
+  onFocusOutside,
   onInteractOutside,
   onPointerDownOutside,
   ...props
@@ -68,6 +69,13 @@ function DialogContent({
           showCloseButton && '[&>[data-slot=dialog-header]>[data-slot=dialog-title]]:pr-8',
           className,
         )}
+        onFocusOutside={(event) => {
+          if (inPractice) {
+            event.preventDefault();
+            return;
+          }
+          onFocusOutside?.(event);
+        }}
         onInteractOutside={(event) => {
           if (
             inPractice &&

@@ -4,14 +4,15 @@ import {
   ConversationStage,
   type ConversationScene,
 } from '@/components/clio/school/stages/conversation-stage';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 import { ph, t } from '@lingui/core/macro';
 
 const { name: brandName } = brand;
-const PLOT_REQUEST = t`Plot the vertical displacement at station BKL1.`;
-const TRACKS_REQUEST = t`Show the 2017 and 2019 Atlantic hurricane tracks.`;
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => {
+  const PLOT_REQUEST = t`Plot the vertical displacement at station BKL1.`;
+  const TRACKS_REQUEST = t`Show the 2017 and 2019 Atlantic hurricane tracks.`;
+  return [
   {
     id: 'welcome',
     title: t`Welcome to ${brandName}`,
@@ -158,11 +159,14 @@ const steps: readonly Step[] = [
     title: t`Settings`,
     body: t`Models, connections and appearance are in Settings. To replay any tutorial, open Settings, then ${brandName} School.`,
   },
-];
+  ];
+});
 
 export const tutorial: Tutorial = {
   id: 'basics',
   placement: 'conversation',
   stage: ConversationStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

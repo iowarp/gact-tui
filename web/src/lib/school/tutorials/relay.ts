@@ -1,9 +1,9 @@
 import { t, ph } from '@lingui/core/macro';
 import { RelayStage } from '@/components/clio/school/stages/relay-stage';
 import { vocab } from '@/lib/brand-vocabulary';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => [
   {
     id: 'intro',
     anchor: 'remote-tools',
@@ -52,11 +52,13 @@ const steps: readonly Step[] = [
     title: t`Remote tools ready`,
     body: t`You added a remote MCP server by URL and ran an interactive plugin page action—all without touching your real setup.`,
   },
-];
+]);
 
 export const tutorial: Tutorial = {
   id: 'relay',
   placement: 'window',
   stage: RelayStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

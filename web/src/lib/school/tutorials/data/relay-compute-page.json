@@ -10,7 +10,7 @@
       "id": "heading",
       "component": "Text",
       "text": "Compute sites",
-      "usageHint": "h2"
+      "variant": "h2"
     },
     {
       "id": "summary",

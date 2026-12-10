@@ -1,8 +1,8 @@
 import { MarketplaceStage } from '@/components/clio/school/stages/settings-stage';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 import { t } from '@lingui/core/macro';
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => [
   {
     id: 'intro',
     anchor: 'extensions-show',
@@ -12,7 +12,7 @@ const steps: readonly Step[] = [
   {
     id: 'open-add',
     anchor: 'extensions-add',
-    waitFor: 'press',
+    waitFor: 'marketplace-dialog-opened',
     title: t`Add a plugin marketplace`,
     body: t`Marketplaces bundle plugins from a git repository or folder so your lab can share tools.`,
     tryIt: t`Open the Add menu and choose Marketplace.`,
@@ -55,11 +55,13 @@ const steps: readonly Step[] = [
     title: t`All set`,
     body: t`Switch back to Installed anytime to inspect, update, or turn off plugins and connectors.`,
   },
-];
+]);
 
 export const tutorial: Tutorial = {
   id: 'marketplace',
   placement: 'window',
   stage: MarketplaceStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

@@ -152,7 +152,16 @@ function useAnchorMeasurement(
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       const root = inStage ? (scope.current ?? document) : document;
-      const element = step.anchor && root ? findTourAnchor(step.anchor, root) : undefined;
+      let element = step.anchor && root ? findTourAnchor(step.anchor, root) : undefined;
+      if (!element && step.anchor && inStage) {
+        for (const layer of openStageLayerElements(scope.current)) {
+          const found = findTourAnchor(step.anchor, layer);
+          if (found) {
+            element = found;
+            break;
+          }
+        }
+      }
       const height = element?.offsetHeight ?? 0;
       if (element && (scrolledHeight === undefined || height > scrolledHeight + 24)) {
         scrolledHeight = height;
@@ -173,14 +182,19 @@ function useAnchorMeasurement(
         }
       }
 
+      const inRoot = !element || !(root instanceof HTMLElement) || root.contains(element);
       const composerElement =
-        inStage && root instanceof HTMLElement ? findTourAnchor('composer', root) : undefined;
+        inStage && inRoot && root instanceof HTMLElement
+          ? findTourAnchor('composer', root)
+          : undefined;
       const composer =
         composerElement && element && !composerElement.contains(element)
           ? composerElement.getBoundingClientRect()
           : undefined;
       const shown = intersect(
-        root instanceof HTMLElement && root !== element ? root.getBoundingClientRect() : undefined,
+        inRoot && root instanceof HTMLElement && root !== element
+          ? root.getBoundingClientRect()
+          : undefined,
         scroller?.getBoundingClientRect(),
       );
       const bounds =
@@ -198,7 +212,7 @@ function useAnchorMeasurement(
         : undefined;
       const popups = openPopupBoxes(scope.current);
       const popupUnion = popups.length ? popups.reduce(unionBox) : undefined;
-      const nextBox = anchorBox ? popups.reduce(unionBox, anchorBox) : undefined;
+      const nextBox = anchorBox ? popups.reduce(unionBox, anchorBox) : popupUnion;
 
       const targetSelector = step.focus ?? step.press;
       const focusElement = findStepTarget(step.focus, element, scope.current);
@@ -230,8 +244,10 @@ function useAnchorMeasurement(
       const explicitFocus = scrollTarget
         ? visibleBox(scrollTarget.getBoundingClientRect(), focusBounds, vw, vh)
         : undefined;
-      // When an open popup/dialog is present, prioritize keeping it uncovered by the card.
-      const nextFocus = explicitFocus ?? popupUnion;
+      // When an anchor lives inside an open dialog, keep that control uncovered;
+      // otherwise keep any open popup/menu itself uncovered.
+      const inDialog = !!element?.closest('[data-slot="dialog-content"], [role="alertdialog"]');
+      const nextFocus = explicitFocus ?? (inDialog && anchorBox ? anchorBox : popupUnion);
       const nextAvoid = collectAvoidBoxes(step, scope.current, inStage, vw, vh);
       const nextPressLabel = pressElement ? accessibleName(pressElement) || undefined : undefined;
       const elapsed = performance.now() - started;

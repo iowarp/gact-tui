@@ -1,8 +1,8 @@
 import { SidePanelStage } from '@/components/clio/school/stages/side-panel-stage';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 import { t } from '@lingui/core/macro';
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => [
   {
     id: 'intro',
     anchor: 'side-panel-area',
@@ -13,6 +13,7 @@ const steps: readonly Step[] = [
     id: 'open-files',
     anchor: 'workbench-lists',
     waitFor: 'press',
+    press: '[data-strip-item="files"]',
     title: t`Switch views from the strip`,
     body: t`Each icon opens a list in the side panel: Activity, Runs, Files, Artifacts and more.`,
     tryIt: t`Select Files in the strip.`,
@@ -47,11 +48,13 @@ const steps: readonly Step[] = [
     title: t`Show or hide anytime`,
     body: t`Use the side panel button in the top-right corner or its keyboard shortcut to fold the panel away when you want more room for the conversation.`,
   },
-];
+]);
 
 export const tutorial: Tutorial = {
   id: 'side-panel',
   placement: 'side-panel',
   stage: SidePanelStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

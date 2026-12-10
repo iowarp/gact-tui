@@ -1,8 +1,8 @@
 import { ProvidersStage } from '@/components/clio/school/stages/settings-stage';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 import { t } from '@lingui/core/macro';
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => [
   {
     id: 'intro',
     anchor: 'provider-servers',
@@ -56,11 +56,13 @@ const steps: readonly Step[] = [
     title: t`Ready to switch anytime`,
     body: t`Verified cloud models and local servers both appear in the conversation model picker whenever you want to switch.`,
   },
-];
+]);
 
 export const tutorial: Tutorial = {
   id: 'providers',
   placement: 'window',
   stage: ProvidersStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

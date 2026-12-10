@@ -1,9 +1,9 @@
 import { t, ph } from '@lingui/core/macro';
 import { DeployStage } from '@/components/clio/school/stages/deploy-stage';
 import { vocab } from '@/lib/brand-vocabulary';
-import type { Step, Tutorial } from '../types';
+import { localizedSteps, type Step, type Tutorial } from '../types';
 
-const steps: readonly Step[] = [
+const getSteps = localizedSteps<Step>(() => [
   {
     id: 'intro',
     anchor: 'agent-list',
@@ -49,6 +49,7 @@ const steps: readonly Step[] = [
   {
     id: 'watch-progress',
     anchor: 'deploy-progress',
+    focus: 'button[type="submit"]',
     waitFor: 'deploy-ready',
     title: t`Authenticate and watch stages`,
     body: t`A practice password is prefilled for the SSH prompt. Submit it and watch each stage complete until the tunnel connects.`,
@@ -60,11 +61,13 @@ const steps: readonly Step[] = [
     title: t`Connected to your remote agent`,
     body: t`Your newly deployed remote agent now appears in the agents list as Connected—ready to run tools directly on the remote host.`,
   },
-];
+]);
 
 export const tutorial: Tutorial = {
   id: 'remote-deploy',
   placement: 'window',
   stage: DeployStage,
-  steps,
+  get steps() {
+    return getSteps();
+  },
 };

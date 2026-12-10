@@ -166,6 +166,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           progress: 'Installing remote agent on Lab cluster',
           // i18n-ignore: scripted deployment progress log
           logs: 'Installing remote agent on Lab cluster\n',
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-01T00:00:00Z',
         };
       },
     },
@@ -186,6 +188,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             progress: 'Deployment cancelled.',
             // i18n-ignore: scripted deployment progress log
             logs: 'Deployment cancelled.\n',
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
           };
         }
         if (opPollCount === 1) {
@@ -219,6 +223,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
             progress: 'Starting remote agent',
             // i18n-ignore: scripted deployment progress log
             logs: 'Starting remote agent\n',
+            created_at: '2026-01-01T00:00:00Z',
+            updated_at: '2026-01-01T00:00:00Z',
           };
         }
         if (opPollCount >= 2) {
@@ -255,6 +261,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           progress: 'Remote agent is running on Lab cluster.',
           // i18n-ignore: scripted deployment progress log
           logs: 'Remote agent is running on Lab cluster.\n',
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-01T00:00:00Z',
         };
       },
     },
@@ -274,6 +282,8 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
           progress: 'Deployment cancelled.',
           // i18n-ignore: scripted deployment progress log
           logs: 'Deployment cancelled.\n',
+          created_at: '2026-01-01T00:00:00Z',
+          updated_at: '2026-01-01T00:00:00Z',
         };
       },
     },
@@ -305,6 +315,7 @@ export function createRemoteDeployPractice(onEvent: (name: string) => void) {
               description: 'Remote agent over SSH tunnel',
               recommended_variant: 'uv',
               variants: [],
+              supports_stop: true,
               state: 'running',
               connection_url: 'practice://lab-cluster:49101',
             },
