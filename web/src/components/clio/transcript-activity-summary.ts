@@ -145,6 +145,22 @@ export function transcriptRunSummary(
   // Each thought and harness update is a row in the opened run, so the folded row counts it too.
   const thoughts = iterations.reduce((sum, item) => sum + item.thinking.length, 0);
   const received = plural(updates, { one: 'received # update', other: 'received # updates' });
+  const onlyInjections =
+    !tools &&
+    !edited &&
+    !delegated &&
+    !tasks &&
+    !questions &&
+    !thoughts &&
+    updates > 0 &&
+    activity.every((entry) => entry.kind === 'injection');
+  const hasAutomationInjection =
+    onlyInjections &&
+    activity.some(
+      (entry) =>
+        entry.kind === 'injection' &&
+        (entry.block.source === 'schedule' || entry.block.source === 'scheduled_wake'),
+    );
   const parts = [
     tools ? plural(tools, { one: 'called # tool', other: 'called # tools' }) : '',
     edited ? plural(edited, { one: 'edited # file', other: 'edited # files' }) : '',
@@ -158,7 +174,7 @@ export function transcriptRunSummary(
   const description = formatList(parts);
   const all = iterations.flatMap((item) => item.tools);
   return {
-    label: sentenceStart(description),
+    label: hasAutomationInjection ? t`Automation` : sentenceStart(description),
     failed: all.filter((tool) => getToolStatus(tool) === 'failed').length,
     interrupted: all.filter(isToolStopped).length,
     denied: all.filter((tool) => getToolStatus(tool) === 'denied').length,

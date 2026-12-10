@@ -89,15 +89,15 @@ export function runGroup(
   return 'running';
 }
 
-/** "now", "4m", "3h", "Tue", "Mar 3": fits the 44px time column. */
+/** "now", "4m ago", "3h ago", "Tue", "Mar 3": unmistakable age vs elapsed duration. */
 export function compactWhen(iso: string, now: number = Date.now()): string {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return '—';
   const minutes = Math.max(0, Math.floor((now - at) / 60_000));
   if (minutes < 1) return t`now`;
-  if (minutes < 60) return t`${minutes}m`;
+  if (minutes < 60) return t`${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  if (minutes < 24 * 60) return t`${hours}h`;
+  if (minutes < 24 * 60) return t`${hours}h ago`;
   const date = new Date(at);
   if (minutes < 6 * 24 * 60) {
     return new Intl.DateTimeFormat(formatLocale(), { weekday: 'short' }).format(date);

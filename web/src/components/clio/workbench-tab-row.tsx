@@ -408,6 +408,9 @@ export function WorkbenchTabRow({
                             <TabsTrigger
                               aria-keyshortcuts={closeTabKeys}
                               className={`${className} h-full justify-start rounded-none border-0 bg-transparent py-0 font-normal text-inherit shadow-none after:hidden`}
+                              onClick={() => {
+                                if (!active) onSelect(tab.id);
+                              }}
                               onAuxClick={(event) => {
                                 if (event.button !== 1) return;
                                 event.preventDefault();

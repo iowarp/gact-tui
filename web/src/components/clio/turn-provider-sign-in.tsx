@@ -1,4 +1,7 @@
 import type { ComponentProps } from 'react';
+import { Link } from 'react-router-dom';
+import { t } from '@lingui/core/macro';
+import { Button } from '@/components/ui/button';
 import { ProviderConnectCard } from './a2ui-connect-card';
 import { TurnModelExhausted } from './turn-model-exhausted';
 
@@ -40,9 +43,10 @@ export function TurnProviderSignIn({
   );
 }
 
-/** Shared sign-in and model-exhausted recovery controls beneath a failed reply line. */
+/** Shared sign-in, provider-install and model-exhausted recovery controls beneath a failed reply line. */
 export function TurnFailureRecovery({
   signInProvider,
+  needsProviderInstall = false,
   modelExhausted,
   sessionId,
   messageId,
@@ -51,6 +55,7 @@ export function TurnFailureRecovery({
   resending,
 }: {
   signInProvider?: { id: string; label: string };
+  needsProviderInstall?: boolean;
   modelExhausted?: ComponentProps<typeof TurnModelExhausted>['exhausted'];
   sessionId: string;
   messageId: string;
@@ -58,7 +63,7 @@ export function TurnFailureRecovery({
   resendLabel?: string;
   resending?: boolean;
 }) {
-  if (!signInProvider && !modelExhausted) return null;
+  if (!signInProvider && !needsProviderInstall && !modelExhausted) return null;
   return (
     <div className="-mt-1 pl-[30px]">
       {signInProvider ? (
@@ -69,6 +74,13 @@ export function TurnFailureRecovery({
           resendLabel={resendLabel}
           resending={resending}
         />
+      ) : null}
+      {needsProviderInstall && !signInProvider ? (
+        <div className="mt-2">
+          <Button asChild size="compact" variant="outline">
+            <Link to="/settings/providers">{t`Open Models`}</Link>
+          </Button>
+        </div>
       ) : null}
       {modelExhausted ? (
         <TurnModelExhausted

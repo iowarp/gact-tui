@@ -2558,7 +2558,6 @@ msgstr "{hours} h {minutes} min"
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{hours}h"
 msgstr "{hours}h"
@@ -2571,6 +2570,10 @@ msgstr "{hours}h {minutes}m"
 #: src/components/clio/automations-explorer.tsx
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours}h {remMinutes}m"
+
+#: src/components/clio/run-presentation.ts
+msgid "{hours}h ago"
+msgstr "{hours}h ago"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3096,7 +3099,6 @@ msgstr "{minutes} min timer"
 #. Minutes in a narrow column, like "23m"
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/lib/format.ts
 msgid "{minutes}m"
 msgstr "{minutes}m"
@@ -3109,6 +3111,10 @@ msgstr "{minutes}m {remSeconds}s"
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes}m {seconds}s"
+
+#: src/components/clio/run-presentation.ts
+msgid "{minutes}m ago"
+msgstr "{minutes}m ago"
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -3738,6 +3744,10 @@ msgstr "{provider} needs a sign-in before this automation can run. Sign in below
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "{provider} provider"
+
+#: src/components/clio/reply-failure.ts
+msgid "{provider} support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "{provider} support is not installed on the connected agent. Install it from Models, then try again."
 
 #: src/components/clio/provider-setup-action.tsx
 msgid "{providerLabel} key"
@@ -8293,6 +8303,7 @@ msgstr "Automatic sign-in unavailable"
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/injection-presentation.ts
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/transcript-activity-summary.ts
 #: src/routes/runs-rows.ts
 msgid "Automation"
 msgstr "Automation"
@@ -27636,6 +27647,11 @@ msgstr "Open marked messages ({count})"
 msgid "Open model picker"
 msgstr "Open model picker"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/turn-provider-sign-in.tsx
+msgid "Open Models"
+msgstr "Open Models"
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Open Models to install Claude Code on the connected agent."
@@ -33204,7 +33220,6 @@ msgstr "Retrieval"
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -33306,7 +33321,6 @@ msgstr "Retry upload for {name}"
 
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
-#: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
 msgid "Retrying"
@@ -42105,6 +42119,10 @@ msgstr "This model provider needs a sign-in before it can reply. Sign in below, 
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
 msgstr "This model provider needs a sign-in before this automation can run. Sign in below, then run it again."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider’s support is not installed on the connected agent. Install it from Models, then try again."
+msgstr "This model provider’s support is not installed on the connected agent. Install it from Models, then try again."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"

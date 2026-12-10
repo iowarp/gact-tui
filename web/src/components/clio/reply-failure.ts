@@ -1,5 +1,6 @@
 import type { Message } from '@clio/core/v3';
 import { ph, t } from '@lingui/core/macro';
+import { providerDisplayName } from '@/lib/provider-presentation';
 import { humanFailureText } from './composer-failure';
 import { humanizeProtocolValue } from './presentation-labels';
 
@@ -36,6 +37,40 @@ export function storedContextFailed(errorInfo: Record<string, unknown> | undefin
   return STORED_CONTEXT_FAILURES.has(replyFailureCode(errorInfo));
 }
 
+const PROVIDER_NOT_INSTALLED_PATTERN =
+  /support is not installed on the connected agent|No module named ['"]copilot['"]|could not install GitHub Copilot support/iu;
+
+/** True when the reply failed because the provider's SDK/support package is not installed. */
+export function replyFailureNeedsProviderInstall(
+  errorInfo: Record<string, unknown> | undefined,
+): boolean {
+  if (!errorInfo) return false;
+  if (replyFailureCode(errorInfo) === 'provider_not_installed') return true;
+  const record = details(errorInfo);
+  if (
+    Array.isArray(record.recovery_actions) &&
+    record.recovery_actions.includes('install_provider_support')
+  )
+    return true;
+  const message = typeof errorInfo.message === 'string' ? errorInfo.message : '';
+  return PROVIDER_NOT_INSTALLED_PATTERN.test(message);
+}
+
+/** Provider display label carried on `error_info.details`, or inferred from a known SDK error. */
+export function replyFailureProviderLabel(
+  errorInfo: Record<string, unknown> | undefined,
+): string | undefined {
+  if (!errorInfo) return undefined;
+  const record = details(errorInfo);
+  if (typeof record.provider_label === 'string' && record.provider_label.trim())
+    return record.provider_label.trim();
+  if (typeof record.provider_id === 'string' && record.provider_id.trim())
+    return providerDisplayName(undefined, record.provider_id.trim());
+  const message = typeof errorInfo.message === 'string' ? errorInfo.message : '';
+  if (/copilot/iu.test(message)) return providerDisplayName(undefined, 'copilot');
+  return undefined;
+}
+
 /**
  * Action button labels matching `replyFailureReason` so the prose ("then retry" /
  * "then run it again") and the button always agree from one source.
@@ -58,6 +93,18 @@ export function replyFailureReason(
   message: string | undefined,
   options?: { providerLabel?: string; scheduled?: boolean },
 ): string | undefined {
+  const cleaned = message?.replace(/^agent\.forward raised:\s*/iu, '').trim();
+  if (
+    code === 'provider_not_installed' ||
+    (cleaned && PROVIDER_NOT_INSTALLED_PATTERN.test(cleaned))
+  ) {
+    const provider =
+      options?.providerLabel?.trim() ||
+      (cleaned && /copilot/iu.test(cleaned) ? providerDisplayName(undefined, 'copilot') : undefined);
+    return provider
+      ? t`${ph({ provider })} support is not installed on the connected agent. Install it from Models, then try again.`
+      : t`This model provider’s support is not installed on the connected agent. Install it from Models, then try again.`;
+  }
   if (code === 'provider_auth_required' || code === 'github_not_linked') {
     const provider = options?.providerLabel?.trim();
     if (options?.scheduled) {
@@ -75,10 +122,10 @@ export function replyFailureReason(
     return t`This conversation’s saved history couldn’t be read.`;
   if (code === 'arc_context_write_failed')
     return t`This conversation’s progress couldn’t be saved.`;
-  const sentence = message && !IDENTIFIER.test(message) ? humanFailureText(message) : undefined;
+  const sentence = cleaned && !IDENTIFIER.test(cleaned) ? humanFailureText(cleaned) : undefined;
   if (sentence) return sentence;
   if (code && code !== 'agent_error') return humanizeProtocolValue(code);
-  return message ? t`The service hit an error.` : undefined;
+  return cleaned ? t`The service hit an error.` : undefined;
 }
 
 /** Where a failed reply's conversation can be taken back to, or copied from. */

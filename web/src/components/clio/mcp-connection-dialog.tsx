@@ -286,7 +286,7 @@ export function McpConnectionDialog({
     : undefined;
   const [name, setName] = useState(editing?.name ?? initial?.title ?? '');
   const [url, setUrl] = useState(editingUrl ?? initial?.url ?? '');
-  const [command, setCommand] = useState(editingCommand || initial?.command || 'uvx');
+  const [command, setCommand] = useState(editingCommand || initial?.command || '');
   const [args, setArgs] = useState(formatCommandArguments(editingArgs ?? initial?.args));
   const [environment, setEnvironment] = useState('');
   const [everyConversation, setEveryConversation] = useState(Boolean(editing?.always_load));

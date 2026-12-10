@@ -394,7 +394,7 @@ function McpServiceRow({
           </>
         ) : null
       }
-      actionsVisible={reconnecting || selected}
+      actionsVisible
       actionsWidth={60}
       aria-current={selected || undefined}
       className={ROW_MENU_OPEN_VISIBLE}
