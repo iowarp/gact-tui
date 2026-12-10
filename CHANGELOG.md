@@ -6,6 +6,8 @@ UI aren't tracked.
 
 ## Unreleased
 
+## [0.16.0] - 2026-12-10
+
 ### Added
 
 - CLIO School adds interactive walkthroughs in an isolated practice space: The
@@ -13,11 +15,30 @@ UI aren't tracked.
   marketplaces, Remote tools and Relay Compute, and (in Desktop) Deploy to a
   remote machine. Tutorials open automatically once on first visit to each
   feature and can be replayed or toggled in Settings > CLIO School.
+- The Automations tab lists scheduled runs with a detail view and Run now.
+- A2UI surfaces can show a before and after compare slider, a step by step
+  walkthrough with a 3D model view, and one shared Connect card for storage
+  sources, model providers and remote MCP servers.
+- Links and sign-in pages open in the in-app browser.
 
 ### Changed
 
+- Activity and Runs: run states are capitalized, questions sit on one row with
+  their plain text as the title, file writes fold into the tool row that made
+  them, an Edit file permission shows a compact before and after, Run detail
+  renders the prompt as Markdown with one live duration, and the Runs toolbar
+  wraps on narrow windows.
+- The offline banner no longer flickers, the outline opens as a popover, and
+  long scope names wrap on narrow windows.
+- Settings: the Extensions, Tools and Agents pages group shipped plugins, show
+  readable tool names, and load a server's tools on request.
+- Flow Explorer shows human titles, a true timeline and honest outcomes.
+- Marketplace updates run in the background with Reload actions and a Trust
+  status.
 - Tutorial replay and auto-start controls moved from Settings > General to
   Settings > CLIO School.
+- The vendored A2UI catalog follows clio-schemas 0.9.6, which accepts model
+  provider rows on the Connect card.
 
 ## [0.15.1] - 2026-12-08
 
