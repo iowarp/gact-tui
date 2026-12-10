@@ -50,7 +50,7 @@ export interface ReplyEnding {
 export function replyEnding(
   message: Message,
   resumedBy?: string,
-  options?: { active?: boolean },
+  options?: { active?: boolean; scheduled?: boolean },
 ): ReplyEnding {
   const errorCode =
     typeof message.error_info?.error === 'string' ? message.error_info.error : undefined;
@@ -83,6 +83,7 @@ export function replyEnding(
           : t`The agent service restarted before this reply finished. Your request was kept, so you can retry it.`
       : replyFailureReason(replyFailureCode(message.error_info), errorMessage, {
           providerLabel,
+          scheduled: options?.scheduled,
         });
   // A reply the service failed as recoverable (a timed-out model call: error_info
   // recoverable, recovery "retry") can be retried even when it streamed something

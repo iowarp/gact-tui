@@ -79,6 +79,21 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     message.id,
     useCallback(() => onDisplayModeChange('full'), [onDisplayModeChange]),
   );
+  const isScheduledReply = Boolean(
+    message.metadata?.scheduled === true ||
+      Boolean(message.metadata?.schedule_id) ||
+      message.blocks.some((b) => b.type === 'injection' && b.source === 'schedule') ||
+      injectionMessages?.some(
+        (entry) =>
+          entry.metadata?.scheduled === true ||
+          Boolean(entry.metadata?.schedule_id) ||
+          entry.blocks.some(
+            (b) =>
+              (b.type === 'injection' && b.source === 'schedule') ||
+              (b.type === 'text' && b.text.startsWith('[CLIO; schedule;')),
+          ),
+      ),
+  );
   const {
     errorCode: emptyResponseErrorCode,
     errorMessage: emptyResponseErrorMessage,
@@ -87,7 +102,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     resumedAndFinished,
     failureReason,
     retryable: canRetry,
-  } = replyEnding(message, resumedBy, { active });
+  } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
   const signInProvider = turnSignInProvider(message.error_info);
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);

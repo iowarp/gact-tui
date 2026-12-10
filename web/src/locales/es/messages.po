@@ -3724,6 +3724,10 @@ msgstr "Logotipo de {provider}"
 msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "{provider} necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "{provider} necesita iniciar sesión antes de que este trabajo programado pueda ejecutarse. Inicia sesión abajo y vuelve a ejecutarlo."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Proveedor {provider}"
@@ -10148,6 +10152,10 @@ msgstr "Buscando actualizaciones…"
 msgid "Checking goal completion"
 msgstr "Comprobando si se cumplió el objetivo"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr "Comprobando el servidor en segundo plano…"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
 msgstr "Comprobando el estado del clúster en vivo"
@@ -14529,6 +14537,12 @@ msgstr "Delegaciones y mensajes"
 msgid "Delete"
 msgstr "Eliminar"
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Supr"
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr "Eliminar {label}"
@@ -16696,7 +16710,7 @@ msgstr "Ejecución"
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
+msgid "Execution and history"
 msgstr "Ejecución e historial"
 
 #: src/components/clio/plan-decision-controls.tsx
@@ -29874,8 +29888,8 @@ msgstr "Instrucciones"
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
-msgstr "Instrucciones y comandos"
+msgid "Prompts and commands"
+msgstr "Prompts y comandos"
 
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-operation-contract.ts
@@ -31087,6 +31101,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr "Almacenamiento receptor en {hostLabel}"
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "Recientes"
@@ -35777,6 +35792,14 @@ msgstr "Modelo predeterminado del servidor"
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
 msgstr "Vista de detalles del servidor"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr "El servidor salió con el código {code}: {detail}"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
+msgstr "El servidor salió con el código {code}."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
@@ -40822,6 +40845,7 @@ msgstr "El servidor no ofreció una revisión de este complemento."
 msgid "The server did not start, or it closed its connection."
 msgstr "El servidor no se inició o cerró su conexión."
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "El servidor se cerró antes de poder conectarse."
@@ -42084,6 +42108,10 @@ msgstr "Este modelo está fijado para las sesiones nuevas. Restablécelo para se
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "Este proveedor de modelos necesita que inicies sesión antes de responder. Inicia sesión abajo y vuelve a enviar."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "Este proveedor de modelos necesita iniciar sesión antes de que este trabajo programado pueda ejecutarse. Inicia sesión abajo y vuelve a ejecutarlo."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"

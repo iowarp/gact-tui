@@ -3724,6 +3724,10 @@ msgstr "{provider}のロゴ"
 msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "{provider} で返信するにはサインインが必要です。下からサインインして再送信してください。"
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "このスケジュールされた作業を実行するには、{provider} へのサインインが必要です。下でサインインしてからもう一度実行してください。"
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "{provider}プロバイダー"
@@ -10148,6 +10152,10 @@ msgstr "更新を確認中…"
 msgid "Checking goal completion"
 msgstr "目標の達成を確認中"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr "バックグラウンドでサーバーを確認中…"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
 msgstr "ライブクラスター状態を確認中"
@@ -14529,6 +14537,12 @@ msgstr "委任とメッセージ"
 msgid "Delete"
 msgstr "削除"
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Delete"
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr "{label}を削除"
@@ -16696,7 +16710,7 @@ msgstr "実行"
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
+msgid "Execution and history"
 msgstr "実行と履歴"
 
 #: src/components/clio/plan-decision-controls.tsx
@@ -29874,7 +29888,7 @@ msgstr "プロンプト"
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
+msgid "Prompts and commands"
 msgstr "プロンプトとコマンド"
 
 #: src/components/clio/tool-invocation.tsx
@@ -31087,6 +31101,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr "{hostLabel}の受信用ストレージ"
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "最近"
@@ -35777,6 +35792,14 @@ msgstr "サーバーのデフォルトモデル"
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
 msgstr "サーバーの詳細表示"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr "サーバーがコード {code} で終了しました: {detail}"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
+msgstr "サーバーがコード {code} で終了しました。"
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
@@ -40822,6 +40845,7 @@ msgstr "サーバーはこのプラグインのレビューを提供しません
 msgid "The server did not start, or it closed its connection."
 msgstr "サーバーが起動しなかったか、接続を閉じました。"
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "接続できる前にサーバーが終了しました。"
@@ -42084,6 +42108,10 @@ msgstr "このモデルは新しいセッションに固定されています。
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "このモデルプロバイダーで返信するにはサインインが必要です。下からサインインして再送信してください。"
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "このスケジュールされた作業を実行するには、このモデルプロバイダーへのサインインが必要です。下でサインインしてからもう一度実行してください。"
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"

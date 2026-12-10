@@ -119,11 +119,12 @@ export const ScheduleRow = memo(function ScheduleRow({
       setMenuOpen(true);
     }
   };
-  const nextLabel = nextFire
-    ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
-    : !schedule.enabled
-      ? t`Paused`
-      : '';
+  const nextLabel =
+    nextFire && schedule.recurring
+      ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
+      : !schedule.enabled
+        ? t`Paused`
+        : '';
   const meta = compact ? (
     <span className="flex min-w-0 flex-col gap-0.5">
       <span className="min-w-0 truncate">

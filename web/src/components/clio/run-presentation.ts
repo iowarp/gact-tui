@@ -44,7 +44,7 @@ export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
   }
 }
 
-export type RunGroup = 'needs-you' | 'running' | 'queued' | 'earlier';
+export type RunGroup = 'needs-you' | 'running' | 'queued' | 'recent' | 'earlier';
 
 export function runGroupLabel(group: RunGroup): string {
   switch (group) {
@@ -54,12 +54,15 @@ export function runGroupLabel(group: RunGroup): string {
       return t`Running`;
     case 'queued':
       return t`Queued`;
+    case 'recent':
+      return t`Recent`;
     case 'earlier':
       return t`Earlier`;
   }
 }
 
 const SETTLED: readonly RunState[] = ['completed', 'failed', 'cancelled', 'interrupted'];
+const RECENT_WINDOW_MS = 60 * 60 * 1000;
 
 const NEEDS_YOU: readonly RunState[] = [
   'failed',
@@ -71,10 +74,18 @@ const NEEDS_YOU: readonly RunState[] = [
 ];
 
 /** The same states as the "Needs attention" filter, plus recovery required. */
-export function runGroup(state: RunState): RunGroup {
+export function runGroup(
+  state: RunState,
+  updatedAt?: string,
+  now: number = Date.now(),
+): RunGroup {
   if (NEEDS_YOU.includes(state)) return 'needs-you';
   if (state === 'queued') return 'queued';
-  if (SETTLED.includes(state) || state === 'yielded' || state === 'stopped') return 'earlier';
+  if (SETTLED.includes(state) || state === 'yielded' || state === 'stopped') {
+    const at = updatedAt ? Date.parse(updatedAt) : Number.NaN;
+    if (!Number.isNaN(at) && now - at < RECENT_WINDOW_MS) return 'recent';
+    return 'earlier';
+  }
   return 'running';
 }
 

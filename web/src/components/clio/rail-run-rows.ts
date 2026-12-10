@@ -17,7 +17,7 @@ export interface RailRun {
 }
 
 const SETTLED = new Set(['completed', 'failed', 'cancelled', 'interrupted', 'stopped']);
-const GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'earlier'];
+const GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'recent', 'earlier'];
 
 function railState(value: string): RunState {
   const parsed = operationalRunStateSchema.safeParse(value);
@@ -74,5 +74,8 @@ export function railRuns(
       },
     };
   });
-  return GROUP_ORDER.flatMap((group) => runs.filter((run) => runGroup(run.row.state) === group));
+  const now = Date.now();
+  return GROUP_ORDER.flatMap((group) =>
+    runs.filter((run) => runGroup(run.row.state, run.row.updatedAt, now) === group),
+  );
 }

@@ -2,6 +2,7 @@ import { workspaceName } from '@/lib/workspace-labels';
 import type { CreateScheduledTurnInput, ScheduledTurn } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
@@ -11,7 +12,11 @@ import { recentSessionsWith } from '@/lib/session-pages';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { defineShortcuts } from '@/lib/shortcuts/registry';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { openAutomationsTab } from '@/lib/automations-tab';
+import {
+  consumePendingAutomationsTab,
+  openAutomationsTab,
+  queueAutomationsTab,
+} from '@/lib/automations-tab';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { Button } from '@/components/ui/button';
 import { IconButton } from './primitives/icon-button';
@@ -31,6 +36,7 @@ type DialogState = { mode: 'new'; key: number } | { mode: 'edit'; schedule: Sche
 
 /** Scheduled work: one session's upcoming instructions, added and edited in the shared dialog. */
 export function ScheduleSettings({ initialSessionId }: { initialSessionId?: string }) {
+  const navigate = useNavigate();
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -212,10 +218,25 @@ export function ScheduleSettings({ initialSessionId }: { initialSessionId?: stri
       <SettingsGroupLabel
         actions={
           <div className="flex items-center gap-1.5">
-            {initialSessionId ? (
+            {selectedSessionId || initialSessionId ? (
               <Button
                 className="h-7 cursor-pointer px-2 text-xs text-muted-foreground hover:text-foreground"
-                onClick={() => openAutomationsTab()}
+                onClick={() => {
+                  const targetId = selectedSessionId || initialSessionId;
+                  const targetSession = availableSessions.find((s) => s.id === targetId);
+                  if (targetId && targetSession?.workspace_id) {
+                    queueAutomationsTab();
+                    navigate(
+                      `/workspaces/${encodeURIComponent(targetSession.workspace_id)}/sessions/${encodeURIComponent(targetId)}`,
+                    );
+                    window.requestAnimationFrame(() => {
+                      const pending = consumePendingAutomationsTab();
+                      if (pending) openAutomationsTab(pending);
+                    });
+                  } else {
+                    openAutomationsTab();
+                  }
+                }}
                 size="sm"
                 variant="ghost"
               >

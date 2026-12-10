@@ -400,6 +400,10 @@ export function McpConnectionDialog({
               connectorStatus(created).detail ||
               t`Check its settings in its details.`,
           });
+        else if (created.state.status === 'starting')
+          toast.success(t`Added ${ph({ name: created.name })}`, {
+            description: t`Checking its server in the background…`,
+          });
         else
           toast.success(t`Added ${ph({ name: created.name })}`, {
             description: connectorStatus(created).detail,

@@ -106,7 +106,7 @@ function SettingInfo({ setting }: { setting: RuntimeSetting }) {
 export function RuntimeSettingsPanel({
   only,
   exclude = [],
-  title = t`Execution & history`,
+  title = t`Execution and history`,
   description,
   headingLevel = 1,
   insertBefore,

@@ -78,7 +78,13 @@ type ConfirmedRunAction = { kind: 'cancel'; row: RunRow };
 
 /** Rows drawn at once; more appear on request so a long history stays light. */
 const RUN_ROW_STEP = 150;
-const RUN_GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'earlier'];
+const RUN_GROUP_ORDER: readonly RunGroup[] = [
+  'needs-you',
+  'running',
+  'queued',
+  'recent',
+  'earlier',
+];
 /**
  * One list row with its actions built from stable inputs, so a poll that leaves a
  * run unchanged doesn't re-render its row, menu and tooltips.
@@ -387,8 +393,9 @@ export function RunsExplorer({
   });
   const groups = useMemo(() => {
     const byGroup = new Map<RunGroup, RunRow[]>();
+    const now = Date.now();
     for (const row of shownRows) {
-      const group = runGroup(row.state);
+      const group = runGroup(row.state, row.updatedAt || row.terminalAt || row.createdAt, now);
       const list = byGroup.get(group);
       if (list) list.push(row);
       else byGroup.set(group, [row]);

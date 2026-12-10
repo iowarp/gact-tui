@@ -3724,6 +3724,10 @@ msgstr "Λογότυπο {provider}"
 msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "Το {provider} απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "Ο πάροχος {provider} απαιτεί σύνδεση πριν εκτελεστεί αυτή η προγραμματισμένη εργασία. Συνδεθείτε παρακάτω και εκτελέστε την ξανά."
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr "Πάροχος {provider}"
@@ -10148,6 +10152,10 @@ msgstr "Έλεγχος για ενημερώσεις…"
 msgid "Checking goal completion"
 msgstr "Έλεγχος ολοκλήρωσης στόχου"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr "Έλεγχος του διακομιστή στο παρασκήνιο…"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
 msgstr "Έλεγχος ζωντανής κατάστασης συστάδας"
@@ -14529,6 +14537,12 @@ msgstr "Αναθέσεις και μηνύματα"
 msgid "Delete"
 msgstr "Διαγραφή"
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr "Del"
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr "Διαγραφή {label}"
@@ -16696,7 +16710,7 @@ msgstr "Εκτέλεση"
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
+msgid "Execution and history"
 msgstr "Εκτέλεση και ιστορικό"
 
 #: src/components/clio/plan-decision-controls.tsx
@@ -29874,7 +29888,7 @@ msgstr "Προτροπές"
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
+msgid "Prompts and commands"
 msgstr "Προτροπές και εντολές"
 
 #: src/components/clio/tool-invocation.tsx
@@ -31087,6 +31101,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr "Αποθήκευση λήψης ({hostLabel})"
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "Πρόσφατα"
@@ -35777,6 +35792,14 @@ msgstr "Προεπιλεγμένο μοντέλο διακομιστή"
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
 msgstr "Προβολή λεπτομερειών διακομιστή"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr "Ο διακομιστής τερμάτισε με κωδικό {code}: {detail}"
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
+msgstr "Ο διακομιστής τερμάτισε με κωδικό {code}."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
@@ -40822,6 +40845,7 @@ msgstr "Ο διακομιστής δεν παρείχε έλεγχο για αυ
 msgid "The server did not start, or it closed its connection."
 msgstr "Ο διακομιστής δεν ξεκίνησε ή έκλεισε τη σύνδεσή του."
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "Ο διακομιστής τερματίστηκε πριν συνδεθεί."
@@ -42084,6 +42108,10 @@ msgstr "Αυτό το μοντέλο είναι καρφιτσωμένο για 
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
 msgstr "Αυτός ο πάροχος μοντέλων απαιτεί σύνδεση πριν μπορέσει να απαντήσει. Συνδεθείτε παρακάτω και ξαναστείλτε."
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr "Αυτός ο πάροχος μοντέλων απαιτεί σύνδεση πριν εκτελεστεί αυτή η προγραμματισμένη εργασία. Συνδεθείτε παρακάτω και εκτελέστε την ξανά."
 
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "This new conversation"

@@ -9,6 +9,7 @@ import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
+import { replyFailureCode, replyFailureReason } from '@/components/clio/reply-failure';
 import { RunSourceIcon, RunStateWord, RunStatusMark } from '@/components/clio/run-list-row';
 import {
   RUNNING_STATES,
@@ -26,7 +27,7 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -122,8 +123,13 @@ export function RunSummary({
     authDetails && typeof authDetails.provider_label === 'string' && authDetails.provider_label
       ? authDetails.provider_label
       : undefined;
-  const latestFailedMessage =
-    typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
+  const latestFailedMessage = authProviderId
+    ? replyFailureReason(
+        replyFailureCode(latestFailedError),
+        typeof latestFailedError?.message === 'string' ? latestFailedError.message : undefined,
+        { scheduled: isScheduledTask(row.task) },
+      )
+    : typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
       ? latestFailedError.message.trim()
       : undefined;
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
@@ -348,7 +354,9 @@ export function RunTab({
               <span className="shrink-0" data-frame-position="">
                 <RunStateWord row={row} stateLabel={stateLabel} />
               </span>
-              <span>{row.taskKind ? runKindName(row.taskKind) : runSourceLabel(row.source)}</span>
+              <span>
+                {row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)}
+              </span>
             </>
           }
           where={
