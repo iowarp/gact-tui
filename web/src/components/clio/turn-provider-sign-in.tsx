@@ -6,6 +6,7 @@ interface TurnProviderSignInProps {
   providerId: string;
   providerLabel: string;
   onResend?: () => void;
+  resendLabel?: string;
   resending?: boolean;
 }
 
@@ -19,6 +20,7 @@ export function TurnProviderSignIn({
   providerId,
   providerLabel,
   onResend,
+  resendLabel,
   resending = false,
 }: TurnProviderSignInProps) {
   return (
@@ -29,6 +31,7 @@ export function TurnProviderSignIn({
             id: providerId,
             label: providerLabel,
             onResend,
+            connectedActionLabel: resendLabel,
             resending,
           },
         ]}
@@ -44,6 +47,7 @@ export function TurnFailureRecovery({
   sessionId,
   messageId,
   onResend,
+  resendLabel,
   resending,
 }: {
   signInProvider?: { id: string; label: string };
@@ -51,6 +55,7 @@ export function TurnFailureRecovery({
   sessionId: string;
   messageId: string;
   onResend?: () => void;
+  resendLabel?: string;
   resending?: boolean;
 }) {
   if (!signInProvider && !modelExhausted) return null;
@@ -61,6 +66,7 @@ export function TurnFailureRecovery({
           onResend={onResend}
           providerId={signInProvider.id}
           providerLabel={signInProvider.label}
+          resendLabel={resendLabel}
           resending={resending}
         />
       ) : null}

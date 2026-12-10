@@ -37,6 +37,19 @@ export function storedContextFailed(errorInfo: Record<string, unknown> | undefin
 }
 
 /**
+ * Action button labels matching `replyFailureReason` so the prose ("then retry" /
+ * "then run it again") and the button always agree from one source.
+ */
+export function replyFailureActionLabels(scheduled: boolean): {
+  label: string;
+  busyLabel: string;
+} {
+  return scheduled
+    ? { label: t`Run again`, busyLabel: t`Running…` }
+    : { label: t`Retry`, busyLabel: t`Retrying` };
+}
+
+/**
  * Why a reply failed, as one sentence for people. A typed code CLIO knows gets fixed
  * wording; otherwise the service's own sentence when it reads as one, else the code.
  */

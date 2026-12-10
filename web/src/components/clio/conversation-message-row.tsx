@@ -1,12 +1,18 @@
 import type { PendingInteraction, Message as DomainMessage } from '@clio/core/v3';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react';
 import { m } from 'motion/react';
 import { memo, useCallback } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
+import { queryKeys } from '@/lib/query-keys';
+import { useRepository } from '@/hooks/use-repository';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { replyEnding } from './reply-ending';
+import { replyFailureActionLabels } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
 import type { TurnEnd } from './conversation-activity-lane';
@@ -80,14 +86,37 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     message.id,
     useCallback(() => onDisplayModeChange('full'), [onDisplayModeChange]),
   );
+  const scheduleIdFromMessage = (() => {
+    const extractFromBlocks = (blocks: DomainMessage['blocks']) => {
+      for (const block of blocks) {
+        if (block.type === 'injection' || block.type === 'text') {
+          const match = /\[CLIO; schedule; notification schedule:([^:\]]+)/.exec(block.text);
+          if (match?.[1]) return match[1];
+        }
+      }
+      return '';
+    };
+    if (typeof message.metadata?.schedule_id === 'string' && message.metadata.schedule_id) {
+      return message.metadata.schedule_id;
+    }
+    const own = extractFromBlocks(message.blocks);
+    if (own) return own;
+    for (const entry of injectionMessages ?? []) {
+      if (typeof entry.metadata?.schedule_id === 'string' && entry.metadata.schedule_id) {
+        return entry.metadata.schedule_id;
+      }
+      const fromEntry = extractFromBlocks(entry.blocks);
+      if (fromEntry) return fromEntry;
+    }
+    return '';
+  })();
   const isScheduledReply = Boolean(
-    message.metadata?.scheduled === true ||
-      Boolean(message.metadata?.schedule_id) ||
+    scheduleIdFromMessage ||
+      message.metadata?.scheduled === true ||
       message.blocks.some((b) => b.type === 'injection' && b.source === 'schedule') ||
       injectionMessages?.some(
         (entry) =>
           entry.metadata?.scheduled === true ||
-          Boolean(entry.metadata?.schedule_id) ||
           entry.blocks.some(
             (b) =>
               (b.type === 'injection' && b.source === 'schedule') ||
@@ -95,6 +124,26 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
           ),
       ),
   );
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const runAutomationAgain = useMutation({
+    mutationFn: () => repository.runScheduleNow(scheduleIdFromMessage),
+    onSuccess: async () => {
+      toast.success(t`Automation started`);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionObservability(settings.endpoint, message.session_id),
+        }),
+      ]);
+    },
+    onError: (error: Error) =>
+      toast.error(t`Couldn’t start automation`, { description: error.message }),
+  });
   const {
     errorCode: emptyResponseErrorCode,
     errorMessage: emptyResponseErrorMessage,
@@ -108,7 +157,17 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
   const onRetryMessage = entities.onRetryMessage;
-  const retryReply = canRetry && onRetryMessage ? () => void onRetryMessage(message.id) : undefined;
+  const failureActionLabels = replyFailureActionLabels(isScheduledReply);
+  const retryReply = isScheduledReply
+    ? canRetry && scheduleIdFromMessage
+      ? () => runAutomationAgain.mutate()
+      : undefined
+    : canRetry && onRetryMessage
+      ? () => void onRetryMessage(message.id)
+      : undefined;
+  const retryingReply = isScheduledReply
+    ? runAutomationAgain.isPending
+    : entities.retryingMessageId === message.id;
   const continuedAt = resumedBy
     ? {
         label: t`Show where it continued`,
@@ -197,10 +256,12 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   }
   const marked = entities.markedMessageIds?.has(message.id) ?? false;
   const actions = (
-    <DeferredMessageActions keep={message.role !== 'assistant' || marked || canRetry}>
+    <DeferredMessageActions
+      keep={message.role !== 'assistant' || marked || (canRetry && !isScheduledReply)}
+    >
       <MessageRowActions
         active={active}
-        canRetry={canRetry}
+        canRetry={canRetry && !isScheduledReply}
         entities={entities}
         message={message}
       />
@@ -327,9 +388,11 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       }
                       technical={emptyResponseWasClientCancelled ? undefined : message.error_info}
                       onRetry={retryReply}
+                      retryLabel={failureActionLabels.label}
+                      retryingLabel={failureActionLabels.busyLabel}
                       reportSessionId={resumedAndFinished ? undefined : message.session_id}
                       action={continuedAt}
-                      retrying={entities.retryingMessageId === message.id}
+                      retrying={retryingReply}
                       title={
                         emptyResponseWasClientCancelled
                           ? t`Reply cancelled`
@@ -352,7 +415,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       messageId={message.id}
                       modelExhausted={modelExhausted}
                       onResend={retryReply}
-                      resending={entities.retryingMessageId === message.id}
+                      resendLabel={failureActionLabels.label}
+                      resending={retryingReply}
                       sessionId={message.session_id}
                       signInProvider={signInProvider}
                     />
@@ -498,9 +562,11 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       reason={resumedAndFinished ? undefined : failureReason}
                       technical={message.error_info}
                       onRetry={retryReply}
+                      retryLabel={failureActionLabels.label}
+                      retryingLabel={failureActionLabels.busyLabel}
                       reportSessionId={resumedAndFinished ? undefined : message.session_id}
                       action={continuedAt}
-                      retrying={entities.retryingMessageId === message.id}
+                      retrying={retryingReply}
                       title={
                         resumedAndFinished
                           ? t`The agent service restarted during this reply; it resumed and finished`
@@ -513,7 +579,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       messageId={message.id}
                       modelExhausted={modelExhausted}
                       onResend={retryReply}
-                      resending={entities.retryingMessageId === message.id}
+                      resendLabel={failureActionLabels.label}
+                      resending={retryingReply}
                       sessionId={message.session_id}
                       signInProvider={signInProvider}
                     />

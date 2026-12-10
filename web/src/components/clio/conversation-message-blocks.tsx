@@ -199,6 +199,8 @@ export function ReplyErrorLine({
   reason,
   onRetry,
   retrying = false,
+  retryLabel,
+  retryingLabel,
   kind = 'error',
   icon,
   reportSessionId,
@@ -211,6 +213,8 @@ export function ReplyErrorLine({
   /** Present while this reply can be retried. */
   onRetry?: () => void;
   retrying?: boolean;
+  retryLabel?: string;
+  retryingLabel?: string;
   kind?: 'error' | 'marker';
   icon?: StateViewProps['icon'];
   /** A failed reply's conversation: Report this opens Report a problem about it. */
@@ -222,7 +226,11 @@ export function ReplyErrorLine({
   action?: StateAction;
 }) {
   const retry: StateAction | undefined = onRetry
-    ? { label: retrying ? t`Retrying` : t`Retry`, disabled: retrying, onClick: onRetry }
+    ? {
+        label: retrying ? (retryingLabel ?? t`Retrying`) : (retryLabel ?? t`Retry`),
+        disabled: retrying,
+        onClick: onRetry,
+      }
     : action;
   const report: StateAction | undefined =
     reportSessionId && kind === 'error'
