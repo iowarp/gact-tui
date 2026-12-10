@@ -1,5 +1,6 @@
 import type { ClioRepository } from '@clio/core/v3';
-import { useEffect, useMemo, useState, type RefObject } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect, useMemo, useState, type ReactNode, type RefObject } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   SettingsNavigation,
@@ -10,8 +11,8 @@ import { SettingsScopeContext, type SettingsScope } from '@/lib/settings-scope-c
 import { SettingsWindowCloseContext } from '@/lib/settings-window-close';
 import { SettingsSection } from '@/routes/settings-page';
 import { createPracticeRepository } from '@/lib/school/practice/practice-repository';
-import { createProvidersTransport } from '@/lib/school/tutorials/data/providers-data';
-import { createMarketplaceTransport } from '@/lib/school/tutorials/data/marketplace-data';
+import { createProvidersPractice } from '@/lib/school/tutorials/data/providers-data';
+import { createMarketplacePractice } from '@/lib/school/tutorials/data/marketplace-data';
 import type { StageProps } from '@/lib/school/types';
 import { modelPickerCatalog } from '@/components/clio/model-picker-catalog-loader';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -100,15 +101,18 @@ export function SettingsStageFrame({
   allowedSections,
   stageRef,
   title,
+  sync,
 }: {
   repository: ClioRepository;
   initialSection: string;
   allowedSections: readonly string[];
   stageRef: RefObject<HTMLElement | null>;
   title?: string;
+  sync?: ReactNode;
 }) {
   return (
     <PracticeLayer repository={repository}>
+      {sync}
       <PracticeRouter initialEntries={[`/settings/${initialSection}`]}>
         <SettingsStageContent
           allowedSections={allowedSections}
@@ -137,13 +141,64 @@ function useEventSink(onEvent: (event: string) => void): (event: string) => void
   return sink.dispatch;
 }
 
-export function ProvidersStage({ stageRef, onEvent }: StageProps) {
+function ProvidersStepSync({
+  stepId,
+  stageRef,
+  ensureServerAdded,
+  ensureServerDefault,
+  ensureKeyAdded,
+}: {
+  stepId: string;
+  stageRef: RefObject<HTMLElement | null>;
+  ensureServerAdded: () => void;
+  ensureServerDefault: () => void;
+  ensureKeyAdded: () => void;
+}) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const root = stageRef.current;
+    if (stepId === 'save-server') {
+      const timer = window.setTimeout(() => {
+        if (!root || root.querySelector('[data-tour="provider-add-server"]')) return;
+        const addBtn = root.querySelector<HTMLButtonElement>(
+          '[data-tour="provider-servers"] [data-slot="settings-group-add"]',
+        );
+        addBtn?.click();
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    if (stepId === 'use-server') {
+      root?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')?.click();
+      ensureServerAdded();
+      void queryClient.invalidateQueries();
+    } else if (stepId === 'open-cloud-picker') {
+      root?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')?.click();
+      ensureServerDefault();
+      void queryClient.invalidateQueries();
+    } else if (stepId === 'save-cloud-key' || stepId === 'done') {
+      if (stepId === 'done') ensureKeyAdded();
+      else ensureServerDefault();
+      void queryClient.invalidateQueries();
+      const timer = window.setTimeout(() => {
+        if (!root || root.querySelector('[data-slot="popover-content"]')) return;
+        const pickerBtn = root.querySelector<HTMLButtonElement>(
+          '[data-tour="provider-cloud"] button[aria-haspopup="dialog"]',
+        );
+        pickerBtn?.click();
+      }, 80);
+      return () => window.clearTimeout(timer);
+    }
+  }, [stepId, stageRef, ensureServerAdded, ensureServerDefault, ensureKeyAdded, queryClient]);
+
+  return null;
+}
+
+export function ProvidersStage({ step, stageRef, onEvent }: StageProps) {
   const dispatch = useEventSink(onEvent);
 
-  const repository = useMemo(
-    () => createPracticeRepository(createProvidersTransport(dispatch)),
-    [dispatch],
-  );
+  const practice = useMemo(() => createProvidersPractice(dispatch), [dispatch]);
+  const repository = useMemo(() => createPracticeRepository(practice.transport), [practice]);
 
   useEffect(() => {
     void modelPickerCatalog.load();
@@ -155,17 +210,121 @@ export function ProvidersStage({ stageRef, onEvent }: StageProps) {
       initialSection="providers"
       repository={repository}
       stageRef={stageRef}
+      sync={
+        <ProvidersStepSync
+          ensureKeyAdded={practice.ensureKeyAdded}
+          ensureServerAdded={practice.ensureServerAdded}
+          ensureServerDefault={practice.ensureServerDefault}
+          stageRef={stageRef}
+          stepId={step.id}
+        />
+      }
     />
   );
 }
 
-export function MarketplaceStage({ stageRef, onEvent }: StageProps) {
+function clickVisibleSegment(root: HTMLElement | null, value: string): boolean {
+  if (!root) return false;
+  const candidates = root.querySelectorAll<HTMLButtonElement>(
+    `button[data-segment-value="${value}"]`,
+  );
+  let fallback: HTMLButtonElement | undefined;
+  for (const btn of candidates) {
+    fallback ??= btn;
+    const rect = btn.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      if (btn.getAttribute('aria-checked') !== 'true' && btn.dataset.state !== 'on') {
+        btn.click();
+      }
+      return true;
+    }
+  }
+  if (fallback) {
+    if (fallback.getAttribute('aria-checked') !== 'true' && fallback.dataset.state !== 'on') {
+      fallback.click();
+    }
+    return true;
+  }
+  return false;
+}
+
+function MarketplaceStepSync({
+  stepId,
+  stageRef,
+  ensureMarketplaceInstalled,
+  ensureMarketplaceTrusted,
+  ensureConnectorEnabled,
+}: {
+  stepId: string;
+  stageRef: RefObject<HTMLElement | null>;
+  ensureMarketplaceInstalled: () => void;
+  ensureMarketplaceTrusted: () => void;
+  ensureConnectorEnabled: () => void;
+}) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const root = stageRef.current;
+    if (stepId === 'install-marketplace') {
+      const timer = window.setTimeout(() => {
+        if (!root || root.querySelector('[data-tour="marketplace-install"]')) return;
+        clickVisibleSegment(root, 'marketplaces');
+        window.setTimeout(() => {
+          if (root.querySelector('[data-tour="marketplace-install"]')) return;
+          const addBtn = root.querySelector<HTMLButtonElement>(
+            '[data-tour="extensions-add"] button:not([data-slot="split-chevron"])',
+          );
+          addBtn?.click();
+        }, 50);
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    if (stepId === 'trust-marketplace') {
+      root?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]')?.click();
+      ensureMarketplaceInstalled();
+      void queryClient.invalidateQueries();
+      const timer = window.setTimeout(() => {
+        clickVisibleSegment(root, 'installed');
+        clickVisibleSegment(root, 'marketplaces');
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    if (stepId === 'open-discover') {
+      ensureMarketplaceTrusted();
+      void queryClient.invalidateQueries();
+    } else if (stepId === 'enable-connector') {
+      ensureMarketplaceTrusted();
+      void queryClient.invalidateQueries();
+      const timer = window.setTimeout(() => {
+        clickVisibleSegment(root, 'discover');
+        window.setTimeout(() => clickVisibleSegment(root, 'connectors'), 50);
+      }, 60);
+      return () => window.clearTimeout(timer);
+    } else if (stepId === 'review-installed') {
+      ensureConnectorEnabled();
+      void queryClient.invalidateQueries();
+      const timer = window.setTimeout(() => {
+        clickVisibleSegment(root, 'installed');
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+  }, [
+    stepId,
+    stageRef,
+    ensureMarketplaceInstalled,
+    ensureMarketplaceTrusted,
+    ensureConnectorEnabled,
+    queryClient,
+  ]);
+
+  return null;
+}
+
+export function MarketplaceStage({ step, stageRef, onEvent }: StageProps) {
   const dispatch = useEventSink(onEvent);
 
-  const repository = useMemo(
-    () => createPracticeRepository(createMarketplaceTransport(dispatch)),
-    [dispatch],
-  );
+  const practice = useMemo(() => createMarketplacePractice(dispatch), [dispatch]);
+  const repository = useMemo(() => createPracticeRepository(practice.transport), [practice]);
 
   useEffect(() => {
     const root = stageRef.current;
@@ -186,6 +345,15 @@ export function MarketplaceStage({ stageRef, onEvent }: StageProps) {
       initialSection="plugins"
       repository={repository}
       stageRef={stageRef}
+      sync={
+        <MarketplaceStepSync
+          ensureConnectorEnabled={practice.ensureConnectorEnabled}
+          ensureMarketplaceInstalled={practice.ensureMarketplaceInstalled}
+          ensureMarketplaceTrusted={practice.ensureMarketplaceTrusted}
+          stageRef={stageRef}
+          stepId={step.id}
+        />
+      }
     />
   );
 }

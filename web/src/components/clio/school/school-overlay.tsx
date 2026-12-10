@@ -40,23 +40,23 @@ function sameBox(a: TourBox | undefined, b: TourBox | undefined): boolean {
 function openPopupBoxes(
   stage: HTMLElement | null,
   anchor: HTMLElement | undefined,
-  contentBounds: DOMRect | undefined,
-): TourBox[] {
+): { boxes: TourBox[]; hasModalDialog: boolean } {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const boxes: TourBox[] = [];
+  let hasModalDialog = false;
   for (const node of openStageLayerElements(stage, anchor)) {
-    const isPopper = node.hasAttribute('data-radix-popper-content-wrapper');
-    // Keep wide popovers (e.g. model picker) clipped horizontally to the content pane
-    // so the spotlight ring never spills across the practice sidebar divider.
-    const popBounds =
-      isPopper && contentBounds
-        ? new DOMRect(contentBounds.left, 0, contentBounds.width, vh)
-        : undefined;
-    const box = visibleBox(node.getBoundingClientRect(), popBounds, vw, vh);
+    // When the step's anchor is already inside this dialog/layer, hug the anchor itself
+    // rather than expanding the spotlight ring to the enclosing dialog.
+    if (anchor && (node === anchor || node.contains(anchor))) continue;
+    const isDialog =
+      node.getAttribute('data-slot') === 'dialog-content' ||
+      node.getAttribute('role') === 'dialog';
+    if (isDialog) hasModalDialog = true;
+    const box = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
     if (box) boxes.push(box);
   }
-  return boxes;
+  return { boxes, hasModalDialog };
 }
 
 /** The nearest ancestor that scrolls `element`, whose edges clip what of it shows. */
@@ -246,9 +246,7 @@ function useAnchorMeasurement(
           ? composerElement.getBoundingClientRect()
           : undefined;
       const shown = intersect(
-        inRoot && root instanceof HTMLElement && root !== element
-          ? root.getBoundingClientRect()
-          : undefined,
+        inRoot && root instanceof HTMLElement ? root.getBoundingClientRect() : undefined,
         scroller?.getBoundingClientRect(),
       );
       const bounds =
@@ -264,9 +262,16 @@ function useAnchorMeasurement(
       const anchorBox = element
         ? visibleBox(element.getBoundingClientRect(), bounds, vw, vh)
         : undefined;
-      const popups = openPopupBoxes(scope.current, element, bounds);
+      const { boxes: popups, hasModalDialog } = openPopupBoxes(scope.current, element);
       const popupUnion = popups.length ? popups.reduce(unionBox) : undefined;
-      const nextBox = anchorBox ? popups.reduce(unionBox, anchorBox) : popupUnion;
+      // When a modal dialog opens above a trigger anchor outside it, hug the dialog
+      // instead of stretching one ring across both the background button and the dialog.
+      const nextBox =
+        hasModalDialog && popupUnion
+          ? popupUnion
+          : anchorBox
+            ? popups.reduce(unionBox, anchorBox)
+            : popupUnion;
 
       const stageEl = scope.current;
       const winRect = stageEl?.hasAttribute('data-school-practice-window')

@@ -19,10 +19,46 @@ const LOCAL_MARKETPLACE: PluginMarketplace = {
   diagnostics: [],
 };
 
-export function createMarketplaceTransport(emit: (event: string) => void): PracticeTransport {
+export function createMarketplacePractice(emit: (event: string) => void) {
   let marketplaces: PluginMarketplace[] = [LOCAL_MARKETPLACE];
   let earthTrusted = false;
   let geoEnabled = false;
+
+  const ensureMarketplaceInstalled = () => {
+    if (marketplaces.some((m) => m.name === 'earth-plugins')) return;
+    marketplaces = [
+      ...marketplaces,
+      {
+        name: 'earth-plugins',
+        source: 'https://github.com/earth-lab/clio-earth-plugins',
+        ref: 'main',
+        pinned: false,
+        commit: 'a1b2c3d4',
+        floor_commit: '',
+        min_clio_version: '',
+        format: 'clio',
+        trusted: earthTrusted,
+        trust_reason: earthTrusted ? '' : 'third_party',
+        default: false,
+        parent: '',
+        installed_at: '2026-10-01T09:01:00Z',
+        diagnostics: [],
+      },
+    ];
+  };
+
+  const ensureMarketplaceTrusted = () => {
+    ensureMarketplaceInstalled();
+    earthTrusted = true;
+    marketplaces = marketplaces.map((m) =>
+      m.name === 'earth-plugins' ? { ...m, trusted: true, trust_reason: '' } : m,
+    );
+  };
+
+  const ensureConnectorEnabled = () => {
+    ensureMarketplaceTrusted();
+    geoEnabled = true;
+  };
 
   const currentPlugins = () =>
     earthTrusted
@@ -53,7 +89,7 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
     },
   ];
 
-  return new PracticeTransport([
+  const transport = new PracticeTransport([
     {
       method: 'GET',
       pattern: '/v1/capabilities',
@@ -230,4 +266,15 @@ export function createMarketplaceTransport(emit: (event: string) => void): Pract
       },
     },
   ]);
+
+  return {
+    transport,
+    ensureMarketplaceInstalled,
+    ensureMarketplaceTrusted,
+    ensureConnectorEnabled,
+  };
+}
+
+export function createMarketplaceTransport(emit: (event: string) => void): PracticeTransport {
+  return createMarketplacePractice(emit).transport;
 }

@@ -1,4 +1,5 @@
 import type { Artifact, ToolInvocation, WorkspaceFileEntry } from '@clio/core/v3';
+import type { ObservabilityActivityItem } from '@/components/clio/observability-activity';
 import type { WorkbenchActivitySource } from '@/components/clio/workbench-activity-source';
 import { PracticeTransport } from '@/lib/school/practice/practice-transport';
 import { practicePlot } from './basics-data';
@@ -119,6 +120,44 @@ export function sidePanelActivitySource(light: boolean): WorkbenchActivitySource
     artifacts: sidePanelArtifacts(light),
     resources: [],
   };
+}
+
+export function sidePanelTimelineItems(
+  onOpenFile?: (path: string) => void,
+  onOpenArtifact?: () => void,
+): readonly ObservabilityActivityItem[] {
+  return [
+    {
+      id: 'school_sp_artifact',
+      kind: 'artifact',
+      label: 'bkl1-vertical.png',
+      detail: t`Image artifact`,
+      state: 'succeeded',
+      at: at(5),
+      timing: 'event',
+      onOpen: onOpenArtifact,
+    },
+    {
+      id: 'school_sp_run',
+      kind: 'tool',
+      label: t`Run script`,
+      detail: 'scripts/plot_bkl1.py · 2.1s',
+      state: 'succeeded',
+      at: at(3),
+      timing: 'event',
+      onOpen: onOpenFile ? () => onOpenFile('scripts/plot_bkl1.py') : undefined,
+    },
+    {
+      id: 'school_sp_read',
+      kind: 'tool',
+      label: t`Read file`,
+      detail: 'data/BKL1.csv · 7 rows',
+      state: 'succeeded',
+      at: at(1),
+      timing: 'event',
+      onOpen: onOpenFile ? () => onOpenFile('data/BKL1.csv') : undefined,
+    },
+  ];
 }
 
 export function createSidePanelTransport(): PracticeTransport {

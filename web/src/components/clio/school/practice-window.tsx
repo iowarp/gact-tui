@@ -47,16 +47,18 @@ export function PracticeWindow({
           {subtitle ? <p className="text-xs text-muted-foreground">{subtitle}</p> : null}
         </header>
         <OverlayContainer.Provider value={overlayHost ?? undefined}>
-          <div
-            className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
-            data-window-content=""
-          >
-            {children}
+          <div className="relative flex min-h-0 flex-1 flex-col">
+            <div
+              className="relative flex min-h-0 flex-1 flex-col overflow-hidden"
+              data-window-content=""
+            >
+              {children}
+            </div>
+            <div
+              className="pointer-events-none absolute inset-0 z-[95] [&>*]:pointer-events-auto"
+              ref={setOverlayHost}
+            />
           </div>
-          <div
-            className="pointer-events-none fixed inset-0 z-[95] [&>*]:pointer-events-auto"
-            ref={setOverlayHost}
-          />
         </OverlayContainer.Provider>
       </section>
     </div>

@@ -1,4 +1,5 @@
 import type { SavedServer } from '@clio/core/v3';
+import { t } from '@lingui/core/macro';
 import { CUSTOM_SERVER_PRESET_ID } from '@/lib/local-servers';
 import { PracticeTransport } from '@/lib/school/practice/practice-transport';
 
@@ -82,7 +83,7 @@ function buildPresets(keyedProviders: ReadonlySet<string>, servers: readonly Sav
   ];
 }
 
-export function createProvidersTransport(emit: (event: string) => void): PracticeTransport {
+export function createProvidersPractice(emit: (event: string) => void) {
   let servers: SavedServer[] = createDefaultServers();
   const keyedProviders = new Set<string>();
   let config = {
@@ -93,6 +94,45 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     model: 'qwen3:32b',
     provider_options: {},
     available_models: ['qwen3:32b', 'llama3.1:8b'],
+  };
+
+  const ensureServerAdded = () => {
+    const address = 'http://gpu-node.example:8000/v1';
+    if (servers.some((s) => s.address === address)) return;
+    servers = [
+      ...servers,
+      {
+        id: 'custom_2',
+        preset_id: CUSTOM_SERVER_PRESET_ID,
+        label: t`GPU node`,
+        address,
+        custom: true,
+        check: {
+          reachable: true,
+          connectivity: 'ok',
+          models: ['vllm/qwen3-72b', 'vllm/llama3.3-70b'],
+          error: '',
+          checked_at: nowIso(),
+        },
+      },
+    ];
+  };
+
+  const ensureServerDefault = () => {
+    ensureServerAdded();
+    config = {
+      ...config,
+      provider_id: CUSTOM_SERVER_PRESET_ID,
+      provider: CUSTOM_SERVER_PRESET_ID,
+      api_base: 'http://gpu-node.example:8000/v1',
+      model: 'vllm/qwen3-72b',
+      available_models: ['vllm/qwen3-72b', 'vllm/llama3.3-70b'],
+    };
+  };
+
+  const ensureKeyAdded = () => {
+    ensureServerDefault();
+    keyedProviders.add('openai');
   };
 
   const makeModel = (
@@ -205,7 +245,7 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
     };
   };
 
-  return new PracticeTransport([
+  const transport = new PracticeTransport([
     {
       method: 'GET',
       pattern: /^\/v1\/provider-catalog(\?|$)/,
@@ -420,4 +460,15 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
       handle: () => ({ installs: [] }),
     },
   ]);
+
+  return {
+    transport,
+    ensureServerAdded,
+    ensureServerDefault,
+    ensureKeyAdded,
+  };
+}
+
+export function createProvidersTransport(emit: (event: string) => void): PracticeTransport {
+  return createProvidersPractice(emit).transport;
 }

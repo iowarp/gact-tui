@@ -3,7 +3,7 @@ import { RemoteAgentConflict } from './remote-agent-conflict';
 import { useMutation } from '@tanstack/react-query';
 import { LaptopIcon, ServerIcon } from 'lucide-react';
 import { ConfigureIcon } from '@/lib/icon-vocabulary';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -42,6 +42,8 @@ export function DeployClioDialog({
   onReady,
   open: controlledOpen,
   onOpenChange,
+  practiceStep,
+  practiceHost,
 }: {
   /** Services already in the connect list; the new name must differ from theirs. */
   knownServices?: readonly KnownServiceName[];
@@ -49,6 +51,10 @@ export function DeployClioDialog({
   onReady: (settings: ConnectionSettings) => Promise<void>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Current CLIO School step id when rendered inside the Deploy practice stage. */
+  practiceStep?: string;
+  /** Sample SSH host used when advancing Deploy practice steps with Next. */
+  practiceHost?: SshHost;
 }) {
   const desktopHost = useDesktopHost();
   const [internalOpen, setInternalOpen] = useState(false);
@@ -90,6 +96,37 @@ export function DeployClioDialog({
     },
   });
   const running = local.isPending || remote.phase === 'running' || remote.phase === 'cancelling';
+
+  // Reconcile practice dialog state when advancing via Next so each step's
+  // target controls and progress stages exist even without prior clicks.
+  useEffect(() => {
+    if (!practiceStep) return;
+    if (
+      practiceStep === 'choose-host' ||
+      practiceStep === 'review-options' ||
+      practiceStep === 'start-deploy' ||
+      practiceStep === 'watch-progress'
+    ) {
+      setTarget('ssh');
+    }
+    if (
+      practiceHost &&
+      (practiceStep === 'review-options' ||
+        practiceStep === 'start-deploy' ||
+        practiceStep === 'watch-progress')
+    ) {
+      setHost((current) => current ?? practiceHost);
+      setRoute({ emptyRows: [] });
+      setRouteError(undefined);
+    }
+    if (practiceStep === 'watch-progress' && practiceHost && remote.phase === 'idle') {
+      const deployHost = host ?? practiceHost;
+      void remote.deploy(deployHost, (customName ?? deployHost.label).trim(), {
+        port: remotePort,
+        keepRunning,
+      });
+    }
+  }, [practiceStep, practiceHost, remote, host, customName, remotePort, keepRunning]);
   const failedStage = remote.progress.stages.find(
     (stage) => stage.id === remote.progress.failure?.stage,
   );
@@ -139,7 +176,7 @@ export function DeployClioDialog({
             </Button>
           </DialogTrigger>
         ) : null}
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t`Deploy ${ph({ agent: vocab.agent })}`}</DialogTitle>
             <DialogDescription className="sr-only">

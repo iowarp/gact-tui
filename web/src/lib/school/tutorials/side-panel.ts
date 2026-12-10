@@ -44,7 +44,6 @@ const getSteps = localizedSteps<Step>(() => [
     id: 'artifacts',
     anchor: 'side-panel-area',
     waitFor: 'artifact-opened',
-    stay: true,
     title: t`Inspect artifacts`,
     body: t`Plots, tables and reports created during a conversation are grouped under Artifacts.`,
     tryIt: t`Open Artifacts in the strip and click bkl1-vertical.png.`,

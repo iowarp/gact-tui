@@ -1,6 +1,7 @@
 import type { ClioRepository } from '@clio/core/v3';
-import { useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
-import { ClioWorkbench } from '@/components/clio/workbench';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from 'react';
+import { ClioActivityTimelineList } from '@/components/clio/activity-timeline-list';
+import { ClioWorkbench, type ClioWorkbenchHandle } from '@/components/clio/workbench';
 import { WorkbenchActivityProvider } from '@/components/clio/workbench-activity-source';
 import { WorkspaceCanvasVisibilityProvider } from '@/components/clio/workspace-canvas-visibility';
 import { createGalleryRepository } from '@/lib/gallery-repository';
@@ -13,6 +14,7 @@ import {
   SIDE_PANEL_WORKSPACE_ID,
   sidePanelActivitySource,
   sidePanelArtifacts,
+  sidePanelTimelineItems,
 } from '@/lib/school/tutorials/data/side-panel-data';
 import type { StageProps } from '@/lib/school/types';
 import { useTheme } from '@/providers/appearance-provider';
@@ -47,7 +49,7 @@ function useSidePanelArea(): Box | undefined {
           height: conv ? Math.max(240, conv.height) : vh,
         };
       } else if (conv && conv.width > 240 && conv.height > 240) {
-        const width = Math.min(conv.width, Math.max(360, Math.round(conv.width * 0.52)));
+        const width = Math.min(conv.width, Math.max(480, Math.round(conv.width * 0.58)));
         next = {
           top: conv.top,
           left: conv.right - width,
@@ -55,7 +57,7 @@ function useSidePanelArea(): Box | undefined {
           height: conv.height,
         };
       } else {
-        const width = Math.min(vw - 24, Math.max(360, Math.round(vw * 0.48)));
+        const width = Math.min(vw - 24, Math.max(480, Math.round(vw * 0.54)));
         next = { top: 24, left: vw - width - 12, width, height: vh - 48 };
       }
       if (
@@ -86,11 +88,51 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
   );
   const artifacts = useMemo(() => sidePanelArtifacts(light), [light]);
   const activitySource = useMemo(() => sidePanelActivitySource(light), [light]);
+  const workbenchRef = useRef<ClioWorkbenchHandle>(null);
+  const timelineItems = useMemo(
+    () =>
+      sidePanelTimelineItems(
+        (path) =>
+          workbenchRef.current?.open({
+            kind: 'workspace-file',
+            path,
+            workspaceId: SIDE_PANEL_WORKSPACE_ID,
+          }),
+        () => {
+          const plot = artifacts[0];
+          if (plot) workbenchRef.current?.open({ kind: 'artifact', artifact: plot });
+        },
+      ),
+    [artifacts],
+  );
   const area = useSidePanelArea();
   const emit = useRef(onEvent);
+  const stepIdRef = useRef(step.id);
   useLayoutEffect(() => {
     emit.current = onEvent;
-  }, [onEvent]);
+    stepIdRef.current = step.id;
+  }, [onEvent, step.id]);
+
+  // Reconcile practice state on every step change so Next-only walks show the
+  // exact list, file tab, or artifact that the step describes.
+  useEffect(() => {
+    const wb = workbenchRef.current;
+    if (!wb) return;
+    if (step.id === 'open-script') {
+      wb.open({ kind: 'resources', section: 'files' });
+    } else if (step.id === 'tabs') {
+      wb.open({
+        kind: 'workspace-file',
+        path: 'scripts/plot_bkl1.py',
+        workspaceId: SIDE_PANEL_WORKSPACE_ID,
+      });
+    } else if (step.id === 'artifacts') {
+      wb.open({ kind: 'resources', section: 'artifacts' });
+    } else if (step.id === 'toggle-shortcut') {
+      const plot = artifacts[0];
+      if (plot) wb.open({ kind: 'artifact', artifact: plot });
+    }
+  }, [step.id, artifacts]);
 
   const handleClickCapture = (event: MouseEvent<HTMLElement>) => {
     const target = event.target;
@@ -99,12 +141,15 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
       'button, a, li, [role="listitem"], [role="treeitem"], [role="option"], [role="tab"]',
     );
     const text = interactive?.textContent ?? target.textContent ?? '';
-    if (text.includes('plot_bkl1.py')) emit.current('file-opened');
-    if (text.includes('bkl1-vertical.png')) emit.current('artifact-opened');
-    if (target.closest('[role="tab"]')) emit.current('tab-switched');
+    const current = stepIdRef.current;
+    if (current === 'open-script' && text.includes('plot_bkl1.py') && !target.closest('[role="tab"]')) {
+      emit.current('file-opened');
+    } else if (current === 'tabs' && target.closest('[role="tab"]')) {
+      emit.current('tab-switched');
+    } else if (current === 'artifacts' && text.includes('bkl1-vertical.png')) {
+      emit.current('artifact-opened');
+    }
   };
-
-  if (step.id === 'toggle-shortcut') return null;
 
   return (
     <PracticeLayer repository={repository}>
@@ -130,11 +175,20 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
                 files={SIDE_PANEL_FILES}
                 onOpenSubagent={() => undefined}
                 onUndoDiff={() => Promise.resolve()}
+                ref={workbenchRef}
                 sessionId={SIDE_PANEL_SESSION_ID}
                 sessionView={
-                  <div className="p-4 text-xs text-muted-foreground">
-                    {t`Activity timeline for the practice session.`}
-                  </div>
+                  <ClioActivityTimelineList
+                    items={timelineItems}
+                    messages={[]}
+                    renderHeader={(actions) => (
+                      <div className="flex items-center justify-between gap-2 border-b border-border/70 px-3 py-1.5">
+                        <span className="text-xs font-medium text-foreground">{t`Activity`}</span>
+                        <div className="flex items-center gap-1">{actions}</div>
+                      </div>
+                    )}
+                    tools={activitySource.tools}
+                  />
                 }
                 workspaceId={SIDE_PANEL_WORKSPACE_ID}
               />

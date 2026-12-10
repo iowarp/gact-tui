@@ -5846,6 +5846,7 @@ msgstr "δραστηριότητα"
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/navigation-header.tsx
 #: src/components/clio/observability-dock-shell.tsx
+#: src/components/clio/school/stages/side-panel-stage.tsx
 #: src/components/clio/use-workbench-strip.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -5897,10 +5898,6 @@ msgstr "Η δραστηριότητα ξεκινά με το πρώτο μήνυ
 #: src/components/clio/activity-timeline-list.tsx
 msgid "Activity timeline"
 msgstr "Χρονολόγιο δραστηριότητας"
-
-#: src/components/clio/school/stages/side-panel-stage.tsx
-msgid "Activity timeline for the practice session."
-msgstr "Χρονολόγιο δραστηριότητας για τη συνεδρία εξάσκησης."
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "Activity views"
@@ -19044,6 +19041,7 @@ msgid "GPU {index}"
 msgstr "GPU {index}"
 
 #: src/components/clio/settings-add-server-dialog.tsx
+#: src/lib/school/tutorials/data/providers-data.ts
 #: src/lib/school/tutorials/providers.ts
 msgid "GPU node"
 msgstr "Κόμβος GPU"
@@ -19708,6 +19706,10 @@ msgstr "Εικόνα ({type})"
 #: src/components/clio/science-log-sources.tsx
 msgid "image {digest}"
 msgstr "εικόνα {digest}"
+
+#: src/lib/school/tutorials/data/side-panel-data.ts
+msgid "Image artifact"
+msgstr "Τεχνούργημα εικόνας"
 
 #: src/components/clio/a2ui-compare.tsx
 #: src/components/clio/a2ui-media.tsx
@@ -31074,6 +31076,7 @@ msgstr "Ανάγνωση εγγράφου"
 #: src/components/clio/permission-operation-labels.ts
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
+#: src/lib/school/tutorials/data/side-panel-data.ts
 msgid "Read file"
 msgstr "Ανάγνωση αρχείου"
 

@@ -25,6 +25,15 @@ export function DesktopNavigationLayout({
 }) {
   const { open, readLayoutMemory, setOpen, toggleSidebar, updateLayoutMemory } = useSidebar();
   useMenuAction('toggle-left-bar', toggleSidebar);
+
+  useEffect(() => {
+    const onSchoolSidebar = (event: Event) => {
+      const want = (event as CustomEvent<{ open: boolean }>).detail?.open;
+      if (typeof want === 'boolean') setOpen(want, { remember: false });
+    };
+    window.addEventListener('clio:school-sidebar', onSchoolSidebar);
+    return () => window.removeEventListener('clio:school-sidebar', onSchoolSidebar);
+  }, [setOpen]);
   const panelRef = useRef<PanelImperativeHandle>(null);
   // Resize callbacks can arrive before a fold commits; they read the latest request.
   const openRef = useRef(open);
