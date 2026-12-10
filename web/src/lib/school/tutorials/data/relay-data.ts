@@ -344,8 +344,22 @@ export function createRelayPractice(onEvent: (name: string) => void) {
     },
   ]);
 
+  const ensureRemoteAdded = () => {
+    if (servers.some((s) => s.name === 'lab-relay')) return;
+    addRemoteServer('lab-relay', 'https://relay.example.edu/mcp');
+  };
+
+  const ensurePageRefreshed = () => {
+    ensureRemoteAdded();
+    if (refreshed) return;
+    refreshed = true;
+    revision += 1;
+  };
+
   return {
     repository: createPracticeRepository(transport),
     page: PRACTICE_RELAY_PAGE,
+    ensureRemoteAdded,
+    ensurePageRefreshed,
   };
 }

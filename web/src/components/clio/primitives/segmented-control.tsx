@@ -99,6 +99,7 @@ function SegmentedControlImpl<Value extends string>({
             }
             disabled={option.disabled}
             aria-disabled={option.unavailable ? true : undefined}
+            data-segment-value={option.value}
             data-unavailable={option.unavailable ? '' : undefined}
             // A tooltip trigger replaces data-state, so the selected look also keys on aria-checked.
             className={cn(

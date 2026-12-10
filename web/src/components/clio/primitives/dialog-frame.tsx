@@ -41,9 +41,14 @@ function pinTopEdge(node: HTMLDivElement | null) {
       node.style.removeProperty(name);
     }
     if (window.innerWidth < 600) return;
-    const top = Math.max(16, Math.round((window.innerHeight - node.offsetHeight) / 2));
+    const confined =
+      getComputedStyle(node).position === 'absolute' && node.offsetParent instanceof HTMLElement;
+    const hostHeight = confined ? node.offsetParent.clientHeight : window.innerHeight;
+    const top = Math.max(16, Math.round((hostHeight - node.offsetHeight) / 2));
     node.style.top = `${top}px`;
-    node.style.maxHeight = `calc(100dvh - ${top + 16}px)`;
+    node.style.maxHeight = confined
+      ? `${Math.max(120, hostHeight - top - 16)}px`
+      : `calc(100dvh - ${top + 16}px)`;
     node.style.setProperty('--tw-translate-y', '0px');
     node.style.setProperty('--dialog-frame-top', `${top}px`);
   };
@@ -65,6 +70,7 @@ function FrameClose({ className }: { className?: string }) {
   return (
     <DialogPrimitive.Close asChild>
       <Button
+        data-slot="dialog-close"
         variant="ghost"
         size="icon"
         aria-label={t`Close`}
@@ -160,6 +166,7 @@ export interface DialogFrameProps {
    */
   narrow?: 'sheet' | 'window';
   className?: string;
+  contentProps?: Record<string, string>;
 }
 
 /**
@@ -196,6 +203,7 @@ export const DialogFrame = memo(function DialogFrame({
   alert,
   narrow = 'sheet',
   className,
+  contentProps,
 }: DialogFrameProps) {
   const fullWindow = narrow === 'window';
   const cancelLabel = cancelProp === undefined ? (confirm ? t`Cancel` : t`Close`) : cancelProp;
@@ -229,6 +237,7 @@ export const DialogFrame = memo(function DialogFrame({
         ref={growDown ? pinTopEdge : undefined}
         // Radix sets role="dialog"; pass a role only to replace it.
         {...(alert ? { role: 'alertdialog' } : {})}
+        {...contentProps}
         data-frame="dialog"
         className={cn(
           '@container/dialog top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',

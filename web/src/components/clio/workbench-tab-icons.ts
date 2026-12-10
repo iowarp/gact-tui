@@ -90,8 +90,8 @@ export function nextTabRowFit(fit: TabRowFit): TabRowFit {
   return fit === 'full' ? 'shorten' : fit === 'shorten' ? 'compact' : 'overflow';
 }
 
-/** A named tab's narrowest: leaves enough text after icon, padding, and close button so names shorten with an ellipsis before compacting to icon-only. */
-export const TAB_NAME_MIN_PX = 88;
+/** A named tab's narrowest: leaves enough text after icon, padding, and close button so names stay readable before compacting to icon-only. */
+export const TAB_NAME_MIN_PX = 104;
 
 /**
  * The widest every tab in `widths` may be so that together they take no more

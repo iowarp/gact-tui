@@ -151,6 +151,8 @@ export const ItemRow = memo(
     const overlay = !actionsVisible && status !== undefined;
     const floats = floatActions && !actionsVisible && status === undefined && !foldActions;
     const hasSlot = slot !== undefined && slot !== null && slot !== false;
+    // Aligned rows pass slot={null} to reserve the trailing column even when this row has no button.
+    const keepSlot = slot !== undefined;
     // Stacked, hidden actions with no status or slot to sit over float over the
     // name's end, so a long name (a folder path) gets the row instead of a column
     // that stays empty until hover.
@@ -192,7 +194,7 @@ export const ItemRow = memo(
           'data-confirm:grid-cols-[var(--item-icon)_minmax(0,1fr)_auto]!',
           '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_var(--item-slot)]',
           overlay &&
-            (hasSlot
+            (keepSlot
               ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]!'
               : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.

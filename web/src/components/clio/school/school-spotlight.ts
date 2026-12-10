@@ -45,10 +45,15 @@ export function visibleBox(
     Math.max(-SPOTLIGHT_RING, vh - cBottom - SPOTLIGHT_RING),
   );
 
-  const top = Math.max(cTop - padTop, bounds?.top ?? 0, SPOTLIGHT_RING);
-  const left = Math.max(cLeft - padLeft, bounds?.left ?? 0, SPOTLIGHT_RING);
-  const bottom = Math.min(cBottom + padBottom, bounds?.bottom ?? Infinity, vh - SPOTLIGHT_RING);
-  const right = Math.min(cRight + padRight, bounds?.right ?? Infinity, vw - SPOTLIGHT_RING);
+  const minTop = bounds ? bounds.top + SPOTLIGHT_RING : SPOTLIGHT_RING;
+  const minLeft = bounds ? bounds.left + SPOTLIGHT_RING : SPOTLIGHT_RING;
+  const maxBottom = bounds ? Math.min(bounds.bottom - SPOTLIGHT_RING, vh - SPOTLIGHT_RING) : vh - SPOTLIGHT_RING;
+  const maxRight = bounds ? Math.min(bounds.right - SPOTLIGHT_RING, vw - SPOTLIGHT_RING) : vw - SPOTLIGHT_RING;
+
+  const top = Math.max(cTop - padTop, minTop);
+  const left = Math.max(cLeft - padLeft, minLeft);
+  const bottom = Math.min(cBottom + padBottom, maxBottom);
+  const right = Math.min(cRight + padRight, maxRight);
 
   return bottom - top > SPOTLIGHT_PAD && right - left > SPOTLIGHT_PAD
     ? { top, left, width: right - left, height: bottom - top }
@@ -150,12 +155,16 @@ export function cardPosition(
       fullCandidates.push(
         make(tBottom + SPOTLIGHT_GAP, target.left, full),
         make(tBottom + SPOTLIGHT_GAP, tRight - full, full),
+        make(tBottom + SPOTLIGHT_GAP, minLeft, full),
+        make(tBottom + SPOTLIGHT_GAP, maxRight - full, full),
       );
     }
     if (target.top - SPOTLIGHT_GAP - cardHeight >= SPOTLIGHT_GAP) {
       fullCandidates.push(
         make(target.top - SPOTLIGHT_GAP - cardHeight, target.left, full),
         make(target.top - SPOTLIGHT_GAP - cardHeight, tRight - full, full),
+        make(target.top - SPOTLIGHT_GAP - cardHeight, minLeft, full),
+        make(target.top - SPOTLIGHT_GAP - cardHeight, maxRight - full, full),
       );
     }
     if (maxRight - tRight - SPOTLIGHT_GAP >= full) {
@@ -257,11 +266,10 @@ export function cardPosition(
     }
     const boxA = overlapArea(ra, box);
     const boxB = overlapArea(rb, box);
+    // Never cover the step's own target when any placement has less (or zero) overlap with it.
+    if (boxA !== boxB) return boxA - boxB;
     const avoidA = totalOverlap(ra, avoid);
     const avoidB = totalOverlap(rb, avoid);
-    const totalDiff = boxA + avoidA - (boxB + avoidB);
-    if (totalDiff !== 0) return totalDiff;
-    if (boxA !== boxB) return boxA - boxB;
     if (avoidA !== avoidB) return avoidA - avoidB;
     // Prefer full-width cards when overlap is tied, then proximity to focus/anchor.
     if (a.width !== b.width) return b.width - a.width;
@@ -360,6 +368,8 @@ export function openStageLayerElements(
     if (overlays && (!stage || !stage.contains(overlays))) {
       roots.push({ node: overlays, checkOwnership: true });
     }
+    // Radix portals without an OverlayContainer (e.g. ConversationStage menus) mount under document.body.
+    roots.push({ node: document.body, checkOwnership: true });
   }
 
   const owner = stage ?? anchor;

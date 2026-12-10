@@ -4,9 +4,13 @@ import { t, ph } from '@lingui/core/macro';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import type { ConnectionSettings } from '@/lib/connection';
+import { profileSshHosts } from '@/lib/ssh-hosts';
 import { vocab } from '@/lib/brand-vocabulary';
 import { tourAnchor } from '@/lib/school/anchors';
-import { createRemoteDeployPractice } from '@/lib/school/tutorials/data/remote-deploy-data';
+import {
+  createRemoteDeployPractice,
+  PRACTICE_SSH_PROFILES,
+} from '@/lib/school/tutorials/data/remote-deploy-data';
 import type { StageProps } from '@/lib/school/types';
 import { DeployClioDialog } from '@/components/clio/deploy-clio-dialog';
 import { PracticeLayer } from '../practice-layer';
@@ -62,11 +66,49 @@ function useEventSink(onEvent: (name: string) => void): (name: string) => void {
   return sink.emit;
 }
 
-export function DeployStage({ onEvent, stageRef }: StageProps) {
+const DEPLOY_DIALOG_STEPS = new Set([
+  'choose-target',
+  'choose-host',
+  'review-options',
+  'start-deploy',
+  'watch-progress',
+]);
+
+export function DeployStage({ step, onEvent, stageRef }: StageProps) {
   const emit = useEventSink(onEvent);
   const practice = useMemo(() => createRemoteDeployPractice(emit), [emit]);
+  const practiceHost = useMemo(() => profileSshHosts(PRACTICE_SSH_PROFILES)[0], []);
   const [agents, setAgents] = useState<PracticeAgentRow[]>(initialPracticeAgents);
   const [deployOpen, setDeployOpen] = useState(false);
+
+  // Reconcile dialog open state and connected remote agent row on step change
+  // so Next-only walks show the real dialog, stages, and connected row.
+  useEffect(() => {
+    if (DEPLOY_DIALOG_STEPS.has(step.id)) {
+      setDeployOpen(true);
+    } else if (step.id === 'connected') {
+      setDeployOpen(false);
+      setAgents((current) => {
+        if (current.some((row) => row.source === 'ssh')) return current;
+        return [
+          ...current.map((row) => ({ ...row, connected: false })),
+          {
+            id: 'remote-practice-lab',
+            // i18n-ignore: sample SSH host profile name
+            label: 'Lab cluster',
+            // i18n-ignore: sample SSH host profile name
+            location: 'Lab cluster',
+            endpoint: 'practice://lab-cluster:49101',
+            hostDetail: 'lab-cluster:49101',
+            source: 'ssh',
+            connected: true,
+          },
+        ];
+      });
+    } else {
+      setDeployOpen(false);
+    }
+  }, [step.id]);
 
   const handleReady = async (settings: ConnectionSettings) => {
     const label =
@@ -163,6 +205,8 @@ export function DeployStage({ onEvent, stageRef }: StageProps) {
           onOpenChange={setDeployOpen}
           onReady={handleReady}
           open={deployOpen}
+          practiceHost={practiceHost}
+          practiceStep={step.id}
         />
       </PracticeWindow>
     </PracticeLayer>

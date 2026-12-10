@@ -1,5 +1,6 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type RefObject } from 'react';
 import { t } from '@lingui/core/macro';
 import { Button } from '@/components/ui/button';
 import { tourAnchor } from '@/lib/school/anchors';
@@ -30,6 +31,47 @@ function useEventSink(onEvent: (name: string) => void): (name: string) => void {
 
 const POST_OPEN_STEPS = new Set(['page-action', 'done']);
 
+function RelayStepSync({
+  stepId,
+  stageRef,
+  ensureRemoteAdded,
+  ensurePageRefreshed,
+}: {
+  stepId: string;
+  stageRef: RefObject<HTMLElement | null>;
+  ensureRemoteAdded: () => void;
+  ensurePageRefreshed: () => void;
+}) {
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    const root = stageRef.current;
+    if (stepId === 'add-remote') {
+      const timer = window.setTimeout(() => {
+        if (!root || root.querySelector('[data-tour="remote-add"]')) return;
+        const addBtn = root.querySelector<HTMLButtonElement>(
+          '[data-tour="remote-tools"] [data-slot="settings-group-add"]',
+        );
+        addBtn?.click();
+      }, 60);
+      return () => window.clearTimeout(timer);
+    }
+    if (stepId === 'connected' || stepId === 'open-page') {
+      const closeBtn = root?.querySelector<HTMLButtonElement>('[data-slot="dialog-close"]');
+      closeBtn?.click();
+      ensureRemoteAdded();
+      void queryClient.invalidateQueries();
+    } else if (stepId === 'page-action') {
+      ensureRemoteAdded();
+    } else if (stepId === 'done') {
+      ensurePageRefreshed();
+      void queryClient.invalidateQueries();
+    }
+  }, [stepId, stageRef, ensureRemoteAdded, ensurePageRefreshed, queryClient]);
+
+  return null;
+}
+
 export function RelayStage({ step, onEvent, stageRef }: StageProps) {
   const emit = useEventSink(onEvent);
   const practice = useMemo(() => createRelayPractice(emit), [emit]);
@@ -39,6 +81,12 @@ export function RelayStage({ step, onEvent, stageRef }: StageProps) {
 
   return (
     <PracticeLayer repository={practice.repository}>
+      <RelayStepSync
+        ensurePageRefreshed={practice.ensurePageRefreshed}
+        ensureRemoteAdded={practice.ensureRemoteAdded}
+        stageRef={stageRef}
+        stepId={step.id}
+      />
       {showPage ? (
         <PracticeWindow
           stageRef={stageRef}
