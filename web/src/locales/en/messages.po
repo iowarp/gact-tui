@@ -65,6 +65,10 @@ msgstr "“{control}”"
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 
+#: src/routes/settings-page.tsx
+msgid "“{section}” isn’t a settings page."
+msgstr "“{section}” isn’t a settings page."
+
 #: src/widget-preview-app.tsx
 msgid "“How did Harvey, Maria, and Dorian move, and when did each reach its strongest winds?”"
 msgstr "“How did Harvey, Maria, and Dorian move, and when did each reach its strongest winds?”"
@@ -6981,6 +6985,10 @@ msgstr "Allow, ask first, or block specific tools, paths, commands, and sites ac
 msgid "Allowance used up until {time}"
 msgstr "Allowance used up until {time}"
 
+#: src/components/clio/run-record.tsx
+msgid "allowed"
+msgstr "allowed"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
@@ -7006,6 +7014,10 @@ msgstr "Allowed by an access rule"
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by approval mode: {mode}"
 msgstr "Allowed by approval mode: {mode}"
+
+#: src/components/clio/run-record.tsx
+msgid "allowed by the agent"
+msgstr "allowed by the agent"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by the tool’s default permission"
@@ -9370,6 +9382,7 @@ msgid "Can’t reach"
 msgstr "Can’t reach"
 
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 msgid "Can't reach {agent}"
 msgstr "Can't reach {agent}"
 
@@ -12042,6 +12055,8 @@ msgstr "Conflict"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 #: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "Connect"
@@ -14106,6 +14121,10 @@ msgstr "Created"
 msgid "Created {file}"
 msgstr "Created {file}"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Created {name}"
+msgstr "Created {name}"
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Created on {hostLabel}. Open the same folder in Obsidian later."
 msgstr "Created on {hostLabel}. Open the same folder in Obsidian later."
@@ -14808,6 +14827,7 @@ msgstr "Delete…"
 msgid "Deleted"
 msgstr "Deleted"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/settings-agents.tsx
 msgid "Deleted {name}"
 msgstr "Deleted {name}"
@@ -27765,6 +27785,10 @@ msgstr "Open full conversation in a separate tab"
 msgid "Open full view"
 msgstr "Open full view"
 
+#: src/routes/settings-page.tsx
+msgid "Open General"
+msgstr "Open General"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "Open GitHub sign-in"
 msgstr "Open GitHub sign-in"
@@ -29139,6 +29163,7 @@ msgstr "Permission: {permissionLabel}"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/message-reply-facts.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-permissions.tsx
 #: src/lib/application-destinations.ts
@@ -31952,6 +31977,10 @@ msgstr "Region y percent"
 msgid "Register service"
 msgstr "Register service"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Registered {name}"
+msgstr "Registered {name}"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Registered workspace resource"
 msgstr "Registered workspace resource"
@@ -32008,6 +32037,10 @@ msgstr "rejected"
 #: src/lib/provider-availability.ts
 msgid "Rejected"
 msgstr "Rejected"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Rejected {name}"
+msgstr "Rejected {name}"
 
 #: src/components/clio/science-log-model.ts
 msgid "related branch"
@@ -33812,6 +33845,7 @@ msgstr "reverted, {lines}, {removed} removed"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Review"
 msgstr "Review"
@@ -36610,6 +36644,10 @@ msgstr "Settings default"
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
 msgstr "Settings file on {host}"
+
+#: src/routes/settings-page.tsx
+msgid "Settings page not found"
+msgstr "Settings page not found"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Settings sections"
@@ -44706,9 +44744,11 @@ msgstr "Update widget"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runs-explorer.tsx
 msgid "Updated"
 msgstr "Updated"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "Updated {name}"

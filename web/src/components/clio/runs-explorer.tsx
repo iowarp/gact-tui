@@ -662,7 +662,7 @@ export function RunsExplorer({
             <StateView kind="empty" title={t`No runs match the current search and filters.`} />
           )
         ) : (
-          groups.map(({ group, rows: groupRows }) => (
+          groups.map(({ group, rows: groupRows }, groupIndex) => (
             <section
               // i18n-ignore: element id
               aria-labelledby={`runs-group-${group}`}
@@ -675,6 +675,9 @@ export function RunsExplorer({
               >
                 <span>{runGroupLabel(group)}</span>
                 <span className="font-normal tabular-nums">{groupRows.length}</span>
+                {groupIndex === 0 ? (
+                  <span className="ml-auto font-normal text-faint">{t`Updated`}</span>
+                ) : null}
               </h2>
               {groupRows.map((row) => (
                 <RunsPageRow

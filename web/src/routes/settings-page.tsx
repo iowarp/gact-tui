@@ -1,4 +1,7 @@
+import { useNavigate } from 'react-router-dom';
+import { StateView } from '@/components/clio/primitives/state-view';
 import { ToolsSettingsTabs } from '@/components/clio/settings-tools-tabs';
+import { t } from '@lingui/core/macro';
 import { ExtensionLibrary as PluginSettings } from '@/components/clio/extension-library';
 import { RelaySettings } from '@/components/clio/relay-settings';
 import { AgentSettings } from '@/components/clio/settings-agents';
@@ -83,7 +86,22 @@ export function SettingsSection({
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;
   if (section === 'appearance') return <AppearanceSettings />;
-  return <GeneralSettings />;
+  return <UnknownSettingsSection section={section} />;
+}
+
+function UnknownSettingsSection({ section }: { section: string }) {
+  const navigate = useNavigate();
+  return (
+    <StateView
+      action={{
+        label: t`Open General`,
+        onClick: () => void navigate('/settings/general', { replace: true }),
+      }}
+      detail={t`“${section}” isn’t a settings page.`}
+      kind="empty"
+      title={t`Settings page not found`}
+    />
+  );
 }
 
 // The Settings window ships in this chunk, so opening Settings is one fetch.

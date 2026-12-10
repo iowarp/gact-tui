@@ -3,10 +3,15 @@ import type {
   ObservedTaskChunk,
   PendingInteraction,
   TaskObservation,
-  ToolInvocation,
 } from '@clio/core/v3';
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
-import { CheckIcon, CircleAlertIcon, MessageCircleQuestionIcon, TerminalIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  CircleAlertIcon,
+  MessageCircleQuestionIcon,
+  ShieldCheckIcon,
+  TerminalIcon,
+} from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -14,20 +19,23 @@ import { AGENT_PROSE_CLASS } from '@/components/clio/agent-prose';
 import { answerText } from '@/components/clio/flow-run-edits';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
 import { JobCard } from '@/components/clio/job-card';
-import { replyDuration } from '@/components/clio/message-reply-facts';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { runConversationHref, runKindName } from '@/components/clio/run-presentation';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { ClioToolInvocation } from '@/components/clio/tool-invocation';
 import { toolOperationLabel } from '@/components/clio/tool-presentation';
 import { useRunChildSession } from '@/hooks/use-flow-run';
+import {
+  shownMessage,
+  useRunDuration,
+  useTurnTranscript,
+  type RunTranscript,
+} from '@/hooks/use-run-duration';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useRepository } from '@/hooks/use-repository';
-import { formatDuration } from '@/lib/format';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
-import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
 import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -240,51 +248,6 @@ function observationError(page: TaskObservation | undefined): string | undefined
   return error === 'task_unavailable' ? t`This run's log is not available to you.` : String(error);
 }
 
-type RunTranscript = { messages: Message[]; tools: ReadonlyMap<string, ToolInvocation> };
-
-function shownMessage(message: Message, tools: ReadonlyMap<string, ToolInvocation>): boolean {
-  return message.blocks.some(
-    (block) =>
-      (block.type === 'text' && block.text.trim()) ||
-      (block.type === 'tool' && tools.has(block.tool_id)),
-  );
-}
-
-/**
- * What one conversation turn did, read from its transcript: the agent's messages
- * and calls after the user message that started it (the turn's call id), up to
- * the next one. Undefined while unread, or when that message is not on the page.
- */
-function useTurnTranscript(row: RunRow, live: boolean): RunTranscript | undefined {
-  const repository = useRepository();
-  const { settings } = useConnectionSettings();
-  const sessionId = row.ownerSessionId ?? row.targetSessionId ?? '';
-  const anchor = row.taskKind === 'Session' ? row.task?.invocation_id : undefined;
-  const transcript = useQuery({
-    queryKey: queryKeys.key('run-turn', settings.endpoint, sessionId),
-    enabled: Boolean(sessionId && anchor),
-    queryFn: ({ signal }) =>
-      repository.transcript(sessionId, signal, { limit: TRANSCRIPT_PAGE_SIZE }),
-    refetchInterval: live ? RUN_POLL_MS : false,
-    retry: false,
-  });
-  return useMemo(() => {
-    const page = transcript.data;
-    if (!page || !anchor) return undefined;
-    const start = page.messages.findIndex((message) => message.id === anchor);
-    if (start < 0) return undefined;
-    const after = page.messages.slice(start + 1);
-    const end = after.findIndex((message) => message.role === 'user');
-    const tools = new Map(page.tools.map((tool) => [tool.id, tool]));
-    return {
-      messages: (end < 0 ? after : after.slice(0, end)).filter((message) =>
-        shownMessage(message, tools),
-      ),
-      tools,
-    };
-  }, [transcript.data, anchor]);
-}
-
 function speaker(message: Message): string {
   if (message.role === 'user') return t`Instructions`;
   if (message.role === 'assistant') return t`Agent`;
@@ -453,9 +416,32 @@ function automaticDecision(
   };
 }
 
+function permissionState(permission: PendingInteraction): string {
+  switch (permission.status) {
+    case 'pending':
+      return t`waiting for you`;
+    case 'answered':
+      return permission.answered_by === 'agent' ? t`allowed by the agent` : t`allowed`;
+    case 'denied':
+      return t`denied`;
+    case 'cancelled':
+      return t`cancelled`;
+    case 'expired':
+      return t`expired`;
+    default:
+      return String(permission.status);
+  }
+}
+
+function permissionLabel(permission: PendingInteraction): string {
+  const tool = permission.source.tool_name?.trim();
+  if (tool) return toolOperationLabel(tool);
+  return permission.prompt?.trim() || permission.title;
+}
+
 /**
- * The questions this run asked, oldest first, apart from the permissions its
- * approval mode settled on its own: those were never put to anyone.
+ * The questions and permission approvals this run asked, oldest first, apart
+ * from permissions its approval mode settled on its own.
  */
 function useRunInteractions(row: RunRow, live: boolean) {
   const mine = useRunQuestions(row, live);
@@ -463,13 +449,63 @@ function useRunInteractions(row: RunRow, live: boolean) {
     const allowed = new Set<string>();
     const blocked = new Set<string>();
     const asked: PendingInteraction[] = [];
+    const permissions: PendingInteraction[] = [];
     for (const question of mine) {
       const decision = automaticDecision(question);
-      if (!decision) asked.push(question);
-      else (decision.allowed ? allowed : blocked).add(toolOperationLabel(decision.tool));
+      if (decision) {
+        (decision.allowed ? allowed : blocked).add(toolOperationLabel(decision.tool));
+      } else if (question.kind === 'permission') {
+        permissions.push(question);
+      } else {
+        asked.push(question);
+      }
     }
-    return { asked, allowed: [...allowed], blocked: [...blocked] };
+    return { asked, permissions, allowed: [...allowed], blocked: [...blocked] };
   }, [mine]);
+}
+
+/** Permission approvals this run asked for, separate from Questions, with localized tool labels. */
+function RunPermissions({ row, live }: { row: RunRow; live: boolean }) {
+  const { permissions } = useRunInteractions(row, live);
+  if (!permissions.length) return null;
+  const reviewHref = runConversationHref(row, false);
+  return (
+    <RunSection title={t`Permissions`}>
+      <ul className="grid min-w-0 gap-2" data-slot="run-permissions">
+        {permissions.map((permission) => {
+          const detail = permission.prompt?.trim();
+          const title = permissionLabel(permission);
+          return (
+            <li className="grid min-w-0" key={permission.id}>
+              <RecordLine
+                icon={<ShieldCheckIcon />}
+                meta={permissionState(permission)}
+                text={title}
+                wrap
+              />
+              {detail && detail !== title ? (
+                <p className="ml-6 min-w-0 text-meta whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">
+                  {detail}
+                </p>
+              ) : null}
+              {permission.status === 'pending' &&
+              reviewHref &&
+              row.state !== 'waiting_permission' ? (
+                <Button
+                  asChild
+                  className="mt-1 ml-6 justify-self-start"
+                  size="compact"
+                  variant="outline"
+                >
+                  <Link to={reviewHref}>{t`Review`}</Link>
+                </Button>
+              ) : null}
+            </li>
+          );
+        })}
+      </ul>
+    </RunSection>
+  );
 }
 
 /** The questions this run asked and how each was answered, oldest first. */
@@ -592,16 +628,7 @@ function when(iso: string | undefined): string | undefined {
 /** What ran where and when, in words; backend ids stay under Technical details. */
 function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const { allowed, blocked } = useRunInteractions(row, live);
-  const turn = useTurnTranscript(row, live);
-  const turnAssistant = turn?.messages.findLast((message) => message.role === 'assistant');
-  const turnTook = turnAssistant ? replyDuration(turnAssistant) : undefined;
-  const started = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
-  const ended = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-  const took =
-    turnTook ??
-    (!Number.isNaN(started) && !Number.isNaN(ended) && ended >= started
-      ? formatDuration(ended - started, 'short')
-      : undefined);
+  const took = useRunDuration(row, live);
   const ranOn = row.source === 'flow' ? row.placement : row.host;
   // The agent's own backend ("clio") is not a place; Workspace already says where.
   const place = ranOn && ranOn !== 'clio' ? ranOn : row.source === 'flow' ? '' : undefined;
@@ -689,6 +716,7 @@ export function RunRecord({ row }: { row: RunRow }) {
       ) : null}
       {delegated && child ? null : <RunLog live={live} row={row} />}
       <RunQuestions live={live} row={row} />
+      <RunPermissions live={live} row={row} />
       <RunConversation live={live} row={row} />
       <RunDetails live={live} row={row} />
     </div>

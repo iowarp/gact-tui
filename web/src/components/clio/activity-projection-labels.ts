@@ -2,7 +2,7 @@ import type { ExecutionProvenanceResult, ToolInvocation } from '@clio/core/v3';
 import type { ObservabilityActivityItem } from './observability-activity';
 import { provenanceFileFact } from './session-evidence-projection';
 import { toolOperationLabel } from './tool-presentation';
-import { compactDuration, toolActivityName } from './workbench-activity-model';
+import { compactDuration } from './workbench-activity-model';
 import { t } from '@lingui/core/macro';
 
 type ProvenanceSpan = ExecutionProvenanceResult['spans'][number];
@@ -66,7 +66,25 @@ export function spanToolMatcher(knownTools: readonly ToolInvocation[]) {
   };
 }
 
-/** "Approved run command (sbatch …)": the decision and the action, never the request id. */
+function permissionTarget(tool: ToolInvocation | undefined): string | undefined {
+  const input = tool?.input;
+  if (!input || typeof input !== 'object') return undefined;
+  const record = input as Record<string, unknown>;
+  for (const key of ['path', 'file_path', 'filepath', 'target_path', 'uri', 'name']) {
+    const value = record[key];
+    if (typeof value === 'string' && value.trim()) {
+      return value.trim().split(/[\\/]/u).filter(Boolean).at(-1) ?? value.trim();
+    }
+  }
+  const command = record.command ?? record.cmd;
+  if (typeof command === 'string' && command.trim()) {
+    const first = command.trim().split(/\r?\n/u)[0]?.trim() ?? '';
+    return first.length > 40 ? `${first.slice(0, 39)}…` : first;
+  }
+  return undefined;
+}
+
+/** "Approved write file hello.py": the decision and base action, never past tense or request id. */
 export function permissionActivityLabel(
   fallback: string,
   toolName: string | undefined,
@@ -79,7 +97,10 @@ export function permissionActivityLabel(
       : decision === 'deny' || decision === 'denied' || decision === 'reject'
         ? 'denied'
         : 'answered';
-  const action = tool ? toolActivityName(tool) : toolName ? toolOperationLabel(toolName) : '';
+  const effectiveTool = tool?.name ?? toolName;
+  const base = effectiveTool ? toolOperationLabel(effectiveTool) : '';
+  const target = permissionTarget(tool);
+  const action = base && target ? `${base} ${target}` : base;
   if (!action) {
     if (outcome === 'approved') return t`Approved a permission request`;
     if (outcome === 'denied') return t`Denied a permission request`;
@@ -130,10 +151,28 @@ export function projectedActivityLabel(
   attributes: Record<string, unknown>,
 ): string {
   if (kind !== 'tool' || !toolName) {
-    // Recorder sentences ("Artifact regrid.py v1 created.") read as the action they record.
-    const recorded = /^Artifact (.+?) (created|updated|deleted)\.?$/u.exec(fallback.trim());
-    if (recorded) return `${recorded[2]![0]!.toUpperCase()}${recorded[2]!.slice(1)} ${recorded[1]}`;
-    return fallback.trim().replace(/\.$/u, '');
+    const trimmed = fallback.trim();
+    // Recorder sentences ("Artifact regrid.py v1 created.") read as localized actions.
+    const recorded = /^Artifact (.+?) (created|updated|deleted)\.?$/iu.exec(trimmed);
+    if (recorded) {
+      const name = recorded[1]!.replace(/^['"]|['"]$/gu, '');
+      const verb = recorded[2]!.toLowerCase();
+      if (verb === 'created') return t`Created ${name}`;
+      if (verb === 'updated') return t`Updated ${name}`;
+      if (verb === 'deleted') return t`Deleted ${name}`;
+    }
+    const proposed =
+      /^(?:Artifact|.+?\s+proposed artifact)\s+['"](.+?)['"](?::|\s)\s*(created|already registered|rejected.*)$/iu.exec(
+        trimmed,
+      );
+    if (proposed) {
+      const name = proposed[1]!;
+      const outcome = proposed[2]!.toLowerCase();
+      if (outcome === 'created') return t`Created ${name}`;
+      if (outcome === 'already registered') return t`Registered ${name}`;
+      return t`Rejected ${name}`;
+    }
+    return trimmed.replace(/\.$/u, '');
   }
   const input = attributes.tool_input;
   const qualifier =
