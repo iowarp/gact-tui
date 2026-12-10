@@ -41,6 +41,8 @@ import {
   integrationTone,
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
+import { preparationStatus } from '@/lib/managed-packages-preparation';
+import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
 const FOUNDATION_ICONS: Record<string, LucideIcon> = {
@@ -80,6 +82,7 @@ export function FoundationRow({ integration }: { integration: ServiceIntegration
 function HealthFoundationRow({ integration }: { integration: ServiceIntegrationHealth }) {
   const [expanded, setExpanded] = useState(false);
   const status = integrationStatus(integration.status);
+  const preparing = preparationStatus(integration);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
@@ -124,10 +127,19 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   return (
     <InfraRow
       className="cursor-pointer"
-      description={foundationSummary(integration)}
+      description={
+        preparing ? (
+          <PreparationProgressLine integration={integration} />
+        ) : (
+          foundationSummary(integration)
+        )
+      }
       details={
         expanded ? (
           <>
+            {preparing ? (
+              <PreparationProgress className="text-meta" integration={integration} />
+            ) : null}
             {nextStep ? (
               <p className="text-meta whitespace-normal text-muted-foreground">{nextStep}</p>
             ) : null}
@@ -156,7 +168,9 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
       icon={<Icon />}
       onClick={() => setExpanded((open) => !open)}
       primaryAction={<InfraRowChevron expanded={expanded} />}
-      status={{ tone: integrationTone(status), label: integrationStatusLabel(status) }}
+      status={
+        preparing ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }
+      }
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>
       }

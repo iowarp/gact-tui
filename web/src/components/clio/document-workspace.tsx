@@ -1,12 +1,36 @@
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { renderedFileText, textFileFormat } from '@/lib/file-presentation';
-import type { Artifact, CommentTarget, DocumentManifest, DocumentWorkingCopy } from '@clio/core/v3';
+import type {
+  Artifact,
+  CommentTarget,
+  DocumentManifest,
+  DocumentWorkingCopy,
+  ServiceHealth,
+} from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { MessagesSquareIcon } from 'lucide-react';
-import { useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { toast } from 'sonner';
+import {
+  MANAGED_PACKAGES,
+  PREPARATION_RETRY_MS,
+  type PackagePreparation,
+  preparationFinished,
+  preparationFromError,
+  preparationRetryMs,
+  preparationStalled,
+} from '@/lib/managed-packages-preparation';
+import { OfficePreparationState } from './managed-packages-progress';
 import { CommentCapture, CommentToggle } from './comments/comment-capture';
 import type { CommentSurface } from './comments/comment-model';
 import {
@@ -112,13 +136,44 @@ export function ClioDocumentWorkspace({
     staleTime: Infinity,
     retry: false as const,
   };
+  const healthKey = queryKeys.key('service-health', settings.endpoint);
+  const managedPackagesRow = () =>
+    queryClient
+      .getQueryData<ServiceHealth>(healthKey)
+      ?.integrations.find((row) => row.name === MANAGED_PACKAGES);
   const pdfPreview = useQuery({
     ...pdfOptions,
     enabled: needsPdfPreview,
     retryOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
+    // Office is still preparing in the background: ask again when the service says to,
+    // unless the preparation has since failed (its retry would start it over unasked).
+    refetchInterval: (query) =>
+      preparationFromError(query.state.error) && !preparationStalled(managedPackagesRow())
+        ? preparationRetryMs(query.state.error)
+        : false,
   });
+  const preparing = preparationFromError(pdfPreview.error, pdfPreview.errorUpdatedAt);
+  const managedPackages = useQuery({
+    queryKey: healthKey,
+    queryFn: ({ signal }) => repository.serviceHealth(signal),
+    enabled: preparing !== undefined,
+    refetchInterval: preparing ? PREPARATION_RETRY_MS : false,
+    select: (health) => health.integrations.find((row) => row.name === MANAGED_PACKAGES),
+  });
+  // Health read after the rendition's last answer: newer news about the preparation.
+  const healthIsNewer = managedPackages.dataUpdatedAt >= pdfPreview.errorUpdatedAt;
+  const stalled =
+    preparing && healthIsNewer ? preparationStalled(managedPackages.data) : undefined;
+  const preparation = preparing ? (stalled ?? preparing) : undefined;
+  const preparationDone = Boolean(
+    preparing && healthIsNewer && preparationFinished(managedPackages.data),
+  );
+  const { refetch: refetchPdf } = pdfPreview;
+  useEffect(() => {
+    if (preparationDone) void refetchPdf();
+  }, [preparationDone, refetchPdf]);
   const effectiveManifest = (needsPdfPreview ? pdfPreview.data : undefined) ?? manifest.data;
   // An Office file opens as its PDF, so its loading bar already holds the PDF's zoom.
   const opensAsPdf = manifest.data
@@ -214,7 +269,11 @@ export function ClioDocumentWorkspace({
     expectPdf: opensAsPdf,
     openPending: createWorkingCopy.isPending,
     pdfPending: rendition.isPending,
-    pdfUnavailable: runtimeMissing ? t`Needs the document runtime` : undefined,
+    pdfUnavailable: preparation
+      ? t`Office is getting ready`
+      : runtimeMissing
+        ? t`Needs the document runtime`
+        : undefined,
     revealPending: revealSource.isPending,
     workingCopyActive: workingCopy?.status === 'active',
     closePending: closeWorkingCopy.isPending,
@@ -320,7 +379,11 @@ export function ClioDocumentWorkspace({
   const refresh = (
     <DocumentRefreshAction
       // Only a refetch is a refresh: the first load and the PDF conversion are the frame's loading.
-      refreshing={manifest.isRefetching || pdfPreview.isRefetching || content.isRefetching}
+      refreshing={
+        manifest.isRefetching ||
+        (pdfPreview.isRefetching && !preparation) ||
+        content.isRefetching
+      }
       onReviews={() =>
         queryClient.invalidateQueries({
           queryKey: commentThreadsKey(settings.endpoint, artifact.id),
@@ -431,8 +494,9 @@ export function ClioDocumentWorkspace({
                         manifest={effectiveManifest}
                         manifestPending={manifest.isPending}
                         opensAsPdf={opensAsPdf}
+                        preparation={preparation}
                         previewError={
-                          runtimeMissing
+                          runtimeMissing || preparation
                             ? undefined
                             : ((needsPdfPreview ? pdfPreview.error?.message : undefined) ??
                               (effectiveManifest?.profile === 'pdf'
@@ -543,6 +607,7 @@ function DocumentPreview({
   manifest,
   manifestPending,
   opensAsPdf = false,
+  preparation,
   previewError,
   previewPending,
   previewLabel,
@@ -559,6 +624,8 @@ function DocumentPreview({
   manifestPending: boolean;
   /** The body will be a PDF: while it loads, the bar already shows the PDF's zoom, off. */
   opensAsPdf?: boolean;
+  /** Office is preparing in the background (or failed to): the PDF waits for it. */
+  preparation?: PackagePreparation;
   previewError?: string;
   previewPending: boolean;
   previewLabel: string;
@@ -578,6 +645,8 @@ function DocumentPreview({
     </>
   );
   if (!manifest) return manifestPending ? loading(t`Opening the document…`) : fallback;
+  if (preparation)
+    return <OfficePreparationState onRetry={onRetryPreview} preparation={preparation} />;
   if (runtimeMissing && (unavailable ?? fallback)) return unavailable ?? fallback;
   if (previewError && !previewPending) {
     return (

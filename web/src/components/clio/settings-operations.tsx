@@ -21,6 +21,8 @@ import { HooksGroup, MetricsGroup, StorageGroup } from './settings-health-views'
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { integrationTitle, statusOf, statusValue } from './settings-health-labels';
+import { preparationStatus } from '@/lib/managed-packages-preparation';
+import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
 function integrationCopy(integration: ServiceIntegrationHealth) {
@@ -62,7 +64,8 @@ function IntegrationDetail({
 }) {
   const copy = integrationCopy(integration);
   const recorded = recordedAction(integration);
-  const status = statusOf(integration.status);
+  const status = preparationStatus(integration) ?? statusOf(integration.status);
+  const preparing = status.tone === 'running';
   const hasTechnicalDetails =
     copy.summary !== copy.fallbackSummary ||
     copy.nextAction !== recorded ||
@@ -76,7 +79,11 @@ function IntegrationDetail({
     >
       <div className="grid gap-3 pt-1 leading-5">
         <StatusIndicator label={status.label} tone={status.tone} />
-        <p className="text-muted-foreground">{copy.summary}</p>
+        {preparing ? (
+          <PreparationProgress integration={integration} />
+        ) : (
+          <p className="text-muted-foreground">{copy.summary}</p>
+        )}
         {next ? (
           <div>
             <SettingsGroupLabel className="mt-0">{t`What to do next`}</SettingsGroupLabel>
@@ -123,7 +130,7 @@ function IntegrationList({
         <ItemList label={t`Integrations`}>
           {integrations.map((integration) => {
             const copy = integrationCopy(integration);
-            const status = statusOf(integration.status);
+            const status = preparationStatus(integration) ?? statusOf(integration.status);
             const next = recordedAction(integration) ?? copy.nextAction;
             const meta =
               next && next !== 'No action required.'
@@ -139,7 +146,13 @@ function IntegrationList({
                 className="cursor-pointer"
                 icon={<HeartPulseIcon />}
                 key={integration.name}
-                meta={meta ? <span title={meta}>{meta}</span> : undefined}
+                meta={
+                  status.tone === 'running' ? (
+                    <PreparationProgressLine integration={integration} />
+                  ) : meta ? (
+                    <span title={meta}>{meta}</span>
+                  ) : undefined
+                }
                 onClick={toggle}
                 onKeyDown={(event) => {
                   if (event.key !== 'Enter' && event.key !== ' ') return;
