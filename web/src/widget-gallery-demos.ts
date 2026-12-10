@@ -475,6 +475,7 @@ export function clioDemo(name: ComponentName, variant: string): DemoComponent[] 
         rasterUri: 'artifact://artifact_raster_demo',
         colormap: 'viridis',
         unit: '°C',
+        overlay: { variable: 'classes', opacity: 0.6 },
       });
     case 'clio.layered-map.v1':
       return root({

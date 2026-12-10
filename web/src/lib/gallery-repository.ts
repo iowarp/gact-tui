@@ -92,6 +92,7 @@ function rasterSample(query: ArtifactRasterQueryRequest): ArtifactRasterQueryRes
   const width = Math.min(768, Math.max(1, Math.floor(query.width)));
   const height = Math.min(768, Math.max(1, Math.floor(query.height)));
   const extent = query.extent ?? BOUNDS;
+  const classes: number[] = [];
   const values = Array.from({ length: width * height }, (_, index) => {
     const x = index % width;
     const y = Math.floor(index / width);
@@ -99,6 +100,8 @@ function rasterSample(query: ArtifactRasterQueryRequest): ArtifactRasterQueryRes
     const gy = extent[1] + ((y + 0.5) / height) * (extent[3] - extent[1]);
     const hot = Math.exp(-(((gx - 32) ** 2 + (gy - 38) ** 2) / 180));
     const cool = Math.exp(-(((gx - 70) ** 2 + (gy - 64) ** 2) / 220));
+    // The sample store's integer variable on the same cells; 0 is "no category".
+    classes.push(hot > 0.45 ? 1 : cool > 0.45 ? 2 : gx > 78 && gy < 22 ? 3 : 0);
     return Math.round((16 + 18 * hot - 9 * cool + gx * 0.04) * 100) / 100;
   });
   let min = Number.POSITIVE_INFINITY;
@@ -121,6 +124,7 @@ function rasterSample(query: ArtifactRasterQueryRequest): ArtifactRasterQueryRes
     values,
     min,
     max,
+    ...(query.overlay ? { overlay: { variable: query.overlay.variable, values: classes } } : {}),
   };
 }
 

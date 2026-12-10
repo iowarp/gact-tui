@@ -178,12 +178,26 @@ const artifactRasterQuerySchema = z
     min: z.number().nullable(),
     max: z.number().nullable(),
     values: z.array(z.number().nullable()),
+    /** The requested overlay variable's categories for the same cells (null where missing). */
+    overlay: z
+      .object({ variable: z.string(), values: z.array(z.number().int().nullable()) })
+      .optional(),
+    /** Why the requested overlay is not in this response; `values` is still the grid. */
+    overlayError: z
+      .object({ variable: z.string(), code: z.string(), message: z.string() })
+      .optional(),
   })
   .superRefine((value, context) => {
     if (value.values.length !== value.width * value.height) {
       context.addIssue({
         code: 'custom',
         message: 'Raster sample count does not match its dimensions.',
+      });
+    }
+    if (value.overlay && value.overlay.values.length !== value.values.length) {
+      context.addIssue({
+        code: 'custom',
+        message: 'Raster overlay count does not match its grid.',
       });
     }
   });
@@ -197,6 +211,8 @@ export interface ArtifactRasterQueryRequest {
   band?: number;
   /** Leading-dimension values to draw (nearest), e.g. `{ time: '2024-09-26T12:00' }`. */
   select?: Record<string, string | number>;
+  /** A second, integer variable of the same store to sample on the same cells. */
+  overlay?: { variable: string };
 }
 
 /**

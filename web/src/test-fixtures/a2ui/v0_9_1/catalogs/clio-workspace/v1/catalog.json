@@ -1880,6 +1880,27 @@
       ],
       "type": "object"
     },
+    "RasterOverlay": {
+      "additionalProperties": false,
+      "properties": {
+        "opacity": {
+          "description": "Overlay opacity from 0 to 1; default 0.5.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "variable": {
+          "description": "An integer variable of the same NetCDF or zipped Zarr store, on the same grid; 0 and missing cells stay clear, each other value gets a category colour.",
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "variable"
+      ],
+      "type": "object"
+    },
     "SelectionState": {
       "additionalProperties": false,
       "description": "The value at a bound selection path (/selection/<key>): the selected values of one data field. source is the id of the component that made the selection.",
@@ -5567,6 +5588,9 @@
               "maximum": 2000,
               "minimum": 160,
               "type": "integer"
+            },
+            "overlay": {
+              "$ref": "#/$defs/RasterOverlay"
             },
             "rasterUri": {
               "oneOf": [

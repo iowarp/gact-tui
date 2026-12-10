@@ -2537,6 +2537,10 @@ msgstr "{hidden, plural, one {# more} other {# more}}"
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# more} other {+# more}}"
 
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
+msgstr "{hidden, plural, one {and # more category} other {and # more categories}}"
+
 #: src/components/clio/knowledge-note-body.tsx
 msgid "{hidden} more"
 msgstr "{hidden} more"
@@ -3800,6 +3804,10 @@ msgstr "{queuedLabel}, {savedLabel}"
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}, with comment"
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "{reading}, category {category}"
+msgstr "{reading}, category {category}"
 
 #: src/components/clio/settings-operations.tsx
 msgid "{ready} of {total} ready"
@@ -25337,6 +25345,10 @@ msgstr "no data"
 msgid "No data"
 msgstr "No data"
 
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "No data, category {category}"
+msgstr "No data, category {category}"
+
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "No datasets found"
 msgstr "No datasets found"
@@ -25843,6 +25855,10 @@ msgstr "No output files"
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "No output recorded"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "No overlay categories in this view"
+msgstr "No overlay categories in this view"
 
 #: src/components/clio/agent-package-items.ts
 msgid "No package brings commands."
@@ -28680,6 +28696,18 @@ msgstr "Over SSH"
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
 msgstr "Overfull box"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} at {percent}% opacity"
+msgstr "Overlay {variable} at {percent}% opacity"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} is not shown: {unavailable}"
+msgstr "Overlay {variable} is not shown: {unavailable}"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay categories in this view"
+msgstr "Overlay categories in this view"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -42877,6 +42905,10 @@ msgstr "This server reported no tools."
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "This service did not report whether the model card is complete."
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "This service did not return {variable}. It may need an update."
+msgstr "This service did not return {variable}. It may need an update."
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "This service does not compose agents from plugins."
