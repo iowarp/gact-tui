@@ -267,7 +267,6 @@ function ReplyError({
   block,
   messageId,
   onRetryMessage,
-  replyStarted,
   retrying,
   sessionId,
 }: {
@@ -289,7 +288,7 @@ function ReplyError({
       }
       reportSessionId={sessionId}
       retrying={retrying}
-      title={replyStarted ? t`This reply didn’t finish` : t`This reply didn’t load`}
+      title={t`This reply didn’t finish`}
     />
   );
 }

@@ -58,14 +58,11 @@ export function injectionPresentation(
   }
   const body = record(payload);
   if (source === 'schedule' && typeof body?.text === 'string') {
-    const instruction = body.text.trim();
-    const firstLine = instruction.split(/\r?\n/u)[0]?.trim() ?? '';
-    const summary = firstLine.length > 96 ? `${firstLine.slice(0, 95)}…` : firstLine;
+    const metadata = record(body.metadata);
+    const manualRun = metadata?.manual_run === true;
     return {
-      label: summary
-        ? t`Scheduled work ran: ${ph({ instruction: summary })}`
-        : t`Scheduled work ran`,
-      text: instruction || t`No instruction was recorded.`,
+      label: t`Scheduled work`,
+      text: manualRun ? t`Ran manually from scheduled work.` : t`Ran on schedule.`,
       format: 'text',
     };
   }

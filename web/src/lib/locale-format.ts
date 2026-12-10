@@ -63,9 +63,22 @@ export function formatClockTime(value: string | number | Date): string {
   return dateFormat('clock', { hour: '2-digit', minute: '2-digit' }).format(date);
 }
 
+function sameCalendarYear(date: Date, timezone?: string): boolean {
+  try {
+    const formatter = dateFormat(`year:${timezone ?? 'local'}`, {
+      year: 'numeric',
+      ...(timezone ? { timeZone: timezone } : {}),
+    });
+    return formatter.format(date) === formatter.format(new Date());
+  } catch {
+    return date.getFullYear() === new Date().getFullYear();
+  }
+}
+
 /**
  * One locale-aware date and time formatter shared across schedules, dialogs,
  * and run details so dates and clocks stay consistent in the active language.
+ * Omits the year whenever the date falls in the current calendar year.
  */
 export function formatDateTime(
   value: string | number | Date,
@@ -73,23 +86,23 @@ export function formatDateTime(
 ): string {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t`Invalid Date`;
-  const short = Boolean(options?.short);
   const timezone = options?.timezone?.trim() || undefined;
+  const omitYear = Boolean(options?.short) || sameCalendarYear(date, timezone);
   const baseOptions: Intl.DateTimeFormatOptions = {
     month: 'short',
     day: 'numeric',
-    ...(short ? {} : { year: 'numeric' as const }),
+    ...(omitYear ? {} : { year: 'numeric' as const }),
     hour: 'numeric',
     minute: '2-digit',
   };
-  const key = `date-time:${short ? 'short' : 'full'}:${timezone ?? 'local'}`;
+  const key = `date-time:${omitYear ? 'short' : 'full'}:${timezone ?? 'local'}`;
   try {
     return dateFormat(
       key,
       timezone ? { ...baseOptions, timeZone: timezone } : baseOptions,
     ).format(date);
   } catch {
-    return dateFormat(`date-time:${short ? 'short' : 'full'}:local`, baseOptions).format(date);
+    return dateFormat(`date-time:${omitYear ? 'short' : 'full'}:local`, baseOptions).format(date);
   }
 }
 

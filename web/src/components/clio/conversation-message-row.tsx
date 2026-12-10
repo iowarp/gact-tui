@@ -321,7 +321,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             ? t`The agent service restarted during this reply; it resumed and finished`
                             : interruptedByService
                               ? t`This reply was interrupted`
-                              : t`This reply didn’t load`
+                              : t`This reply didn’t finish`
                       }
                     >
                       {replyRecovery ? (

@@ -5,6 +5,7 @@ import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { truncate } from '@/lib/format';
+import { formatClockTime } from '@/lib/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
   workspaceLabels,
@@ -98,7 +99,7 @@ export function buildRows(
 ): RunRow[] {
   const labels = workspaceLabels(workspaces);
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
-  return runs.map((run) => {
+  const rows: RunRow[] = runs.map((run) => {
     const targetSessionId = run.owner.session_id;
     const targetSession = targetSessionId ? sessionsById.get(targetSessionId) : undefined;
     const workspaceId = targetSession?.workspace_id;
@@ -139,6 +140,39 @@ export function buildRows(
       terminalAt: run.terminal_at || undefined,
       task: run,
     };
+  });
+  return disambiguateSessionRunLabels(rows);
+}
+
+/**
+ * When multiple conversation runs share the same label (for example a resent
+ * prompt or empty description), append a short clock time or turn number so
+ * rows stay distinguishable in the Runs list.
+ */
+function disambiguateSessionRunLabels(rows: RunRow[]): RunRow[] {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (row.taskKind !== 'Session') continue;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const seenAtTime = new Map<string, number>();
+  return rows.map((row) => {
+    if (row.taskKind !== 'Session') return row;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label}`;
+    if ((counts.get(key) ?? 0) <= 1) return row;
+    const stamp = row.createdAt || row.updatedAt;
+    const clock = stamp ? formatClockTime(stamp) : '';
+    const timeKey = `${key}\0${clock}`;
+    const index = (seenAtTime.get(timeKey) ?? 0) + 1;
+    seenAtTime.set(timeKey, index);
+    if (clock && index === 1) {
+      return { ...row, label: `${row.label} (${clock})` };
+    }
+    if (clock) {
+      return { ...row, label: `${row.label} (${clock}, #${index})` };
+    }
+    return { ...row, label: `${row.label} (#${index})` };
   });
 }
 
@@ -226,6 +260,13 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
       return truncate(rawLabel, 80);
     }
     return t`Scheduled work`;
+  }
+  if (run.kind === 'Session') {
+    const prompt = run.description_missing ? undefined : run.description?.trim();
+    if (prompt && !isGenericOrRawSessionLabel(prompt)) {
+      const firstLine = prompt.split(/\r?\n/u)[0]?.trim() || prompt;
+      return truncate(firstLine, 80);
+    }
   }
   return humanRunLabel(run.label, {
     kind: run.kind,

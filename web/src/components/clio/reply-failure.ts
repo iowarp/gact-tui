@@ -1,5 +1,5 @@
 import type { Message } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { humanFailureText } from './composer-failure';
 import { humanizeProtocolValue } from './presentation-labels';
 
@@ -40,7 +40,17 @@ export function storedContextFailed(errorInfo: Record<string, unknown> | undefin
  * Why a reply failed, as one sentence for people. A typed code CLIO knows gets fixed
  * wording; otherwise the service's own sentence when it reads as one, else the code.
  */
-export function replyFailureReason(code: string, message: string | undefined): string | undefined {
+export function replyFailureReason(
+  code: string,
+  message: string | undefined,
+  options?: { providerLabel?: string },
+): string | undefined {
+  if (code === 'provider_auth_required' || code === 'github_not_linked') {
+    const provider = options?.providerLabel?.trim();
+    return provider
+      ? t`${ph({ provider })} needs a sign-in before it can reply. Sign in below, then resend.`
+      : t`This model provider needs a sign-in before it can reply. Sign in below, then resend.`;
+  }
   if (code === 'context_fold_failed')
     return t`Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it.`;
   if (code === 'arc_context_read_failed')

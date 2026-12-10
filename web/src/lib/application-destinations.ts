@@ -140,7 +140,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'session-defaults',
-    label: t`Session defaults`,
+    label: t`Conversation defaults`,
     icon: AdjustIcon,
     group: 'Agent',
     keywords: 'new session defaults model reasoning agent work mode confirmations',
