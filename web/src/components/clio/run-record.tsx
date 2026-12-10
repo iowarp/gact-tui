@@ -676,9 +676,11 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   return (
     <RunSection title={t`Details`}>
       {row.assignment ? (
-        <p className="mb-1 min-w-0 whitespace-pre-wrap text-foreground/90 [overflow-wrap:anywhere]">
-          {row.assignment}
-        </p>
+        <div className="mb-1 min-w-0 text-foreground/90 [overflow-wrap:anywhere]">
+          <GroundedMessageResponse className={cn(AGENT_PROSE_CLASS, 'text-foreground/90')}>
+            {row.assignment}
+          </GroundedMessageResponse>
+        </div>
       ) : null}
       {row.statusDetail ? (
         <p className="mb-1 min-w-0 whitespace-pre-wrap text-destructive-text [overflow-wrap:anywhere]">

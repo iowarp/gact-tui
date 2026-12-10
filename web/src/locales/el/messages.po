@@ -186,9 +186,9 @@ msgid "{0, plural, one {{shownCount} of # fragment matches.} other {{shownCount}
 msgstr "{0, plural, one {{shownCount} από # απόσπασμα ταιριάζει.} other {{shownCount} από # αποσπάσματα ταιριάζουν.}}"
 
 #. placeholder {0}: lines.length
-#: src/components/clio/permission-response.tsx
-msgid "{0, plural, one {{toolName}, # line: {first}} other {{toolName}, # lines: {first}}}"
-msgstr "{0, plural, one {{toolName}, # γραμμή: {first}} other {{toolName}, # γραμμές: {first}}}"
+#: src/components/clio/permission-operation-details.tsx
+msgid "{0, plural, one {{title}, # line: {first}} other {{title}, # lines: {first}}}"
+msgstr "{0, plural, one {{title}, # γραμμή: {first}} other {{title}, # γραμμές: {first}}}"
 
 #. placeholder {0}: artifacts.length
 #: src/components/clio/artifact-filters.tsx
@@ -2386,6 +2386,12 @@ msgstr "{filterCount, plural, one {Απαλοιφή} other {Απαλοιφή ό�
 msgid "{filterCount, plural, one {This viewer has a filter of its own active, which may be the cause.} other {This viewer has # filters of its own active, which may be the cause.}}"
 msgstr "{filterCount, plural, one {Αυτό το πρόγραμμα προβολής έχει ενεργό δικό του φίλτρο, που μπορεί να είναι η αιτία.} other {Αυτό το πρόγραμμα προβολής έχει # ενεργά δικά του φίλτρα, που μπορεί να είναι η αιτία.}}"
 
+#. First question in a multi-question ask followed by how many more follow
+#. placeholder {0}: rows.length - 1
+#: src/components/clio/question-tool-presentation.ts
+msgid "{first} (+{0} more)"
+msgstr "{first} (+{0} ακόμα)"
+
 #: src/components/clio/composer.tsx
 msgid "{first} is too large"
 msgstr "Το {first} είναι πολύ μεγάλο"
@@ -4466,6 +4472,14 @@ msgstr "Απομένουν {time}"
 msgid "{title} (unavailable)"
 msgstr "{title} (μη διαθέσιμο)"
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title} {file}: insert \"{after}\""
+msgstr "{title} {file}: εισαγωγή \"{after}\""
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title} {file}: replace \"{before}\" with \"{after}\""
+msgstr "{title} {file}: αντικατάσταση \"{before}\" με \"{after}\""
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{title} deleted"
 msgstr "Διαγράφηκε: {title}"
@@ -4523,9 +4537,19 @@ msgstr "Εργαλεία {title}"
 msgid "{title}, last lines"
 msgstr "{title}, τελευταίες γραμμές"
 
+#. placeholder {0}: compactSnippet(command, 100)
+#. placeholder {0}: compactSnippet(target, 100)
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title}: {0}"
+msgstr "{title}: {0}"
+
 #: src/components/clio/a2ui-compare.tsx
 msgid "{title}: {beforeLabel} vs {afterLabel}"
 msgstr "{title}: {beforeLabel} έναντι {afterLabel}"
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title}: {file}"
+msgstr "{title}: {file}"
 
 #: src/components/clio/a2ui-picker.tsx
 msgid "{title}: all"
@@ -4604,11 +4628,6 @@ msgstr "{toolCount} από {setupToolCount}"
 #: src/components/clio/agent-tab-values.ts
 msgid "{toolCount}, the setup has {setupToolCount}"
 msgstr "{toolCount}, η διαμόρφωση έχει {setupToolCount}"
-
-#. Spoken tool call: tool name, then its arguments
-#: src/components/clio/permission-response.tsx
-msgid "{toolName}: {list}"
-msgstr "{toolName}: {list}"
 
 #: src/lib/plugin-presentation.ts
 msgid "{tools, plural, one {# new tool} other {# new tools}}"
@@ -6305,6 +6324,14 @@ msgstr "Το {label} προστέθηκε στο μήνυμα."
 #: src/components/clio/settings-connection.tsx
 msgid "Added {name}"
 msgstr "Προστέθηκε το {name}"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Added {name} {version}"
+msgstr "Προστέθηκε {name} {version}"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Added {name} {version} (revises {previous})"
+msgstr "Προστέθηκε {name} {version} (αναθεωρεί {previous})"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Added {name} back"
@@ -9871,6 +9898,7 @@ msgid "Certificate details: {facts}"
 msgstr "Λεπτομέρειες πιστοποιητικού: {facts}"
 
 #: src/components/clio/diff-canvas-view.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/settings-folders.tsx
 msgid "Change"
 msgstr "Αλλαγή"
@@ -32816,6 +32844,10 @@ msgstr "Αντικατάσταση"
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr "Αντικαθιστά το παλαιότερο πλαίσιο με μια σύνοψη. Η συνομιλία και τα αποθηκευμένα στιγμιότυπα παραμένουν διαθέσιμα."
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Replaces all matches"
+msgstr "Αντικαθιστά όλες τις αντιστοιχίες"
+
 #: src/lib/mcp-service-presentation.ts
 msgid "Replaces exact text in a workspace file; each change can be undone."
 msgstr "Αντικαθιστά ακριβές κείμενο σε αρχείο του χώρου εργασίας· κάθε αλλαγή μπορεί να αναιρεθεί."
@@ -33812,6 +33844,10 @@ msgstr "Επιστρέφει"
 #: src/components/clio/operation-progress.tsx
 msgid "Reused"
 msgstr "Επαναχρησιμοποιήθηκε"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Reused {name} {version}"
+msgstr "Επαναχρησιμοποιήθηκε {name} {version}"
 
 #: src/components/clio/operation-progress.tsx
 msgid "Reused instead of redone"

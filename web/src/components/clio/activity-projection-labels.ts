@@ -159,6 +159,25 @@ export function projectedActivityLabel(
       const version = aliasMoved[3]!.trim();
       return t`Updated ${name} to ${version}`;
     }
+    const versionAdded =
+      /^Artifact (.+?)\s+(v\d+)\s+added(?:\s*\(revises\s+(v\d+)\))?\.?$/iu.exec(trimmed);
+    if (versionAdded) {
+      const name = versionAdded[1]!.replace(/^['"]|['"]$/gu, '');
+      const version = versionAdded[2]!.toLowerCase();
+      const previous = versionAdded[3]?.toLowerCase();
+      return previous
+        ? t`Added ${name} ${version} (revises ${previous})`
+        : t`Added ${name} ${version}`;
+    }
+    const reused =
+      /^Session\s+\S+\s+used existing artifact\s+(.+?)\s+(v\d+)(?:\s*\([^)]*\))?\.?$/iu.exec(
+        trimmed,
+      );
+    if (reused) {
+      const name = reused[1]!.replace(/^['"]|['"]$/gu, '');
+      const version = reused[2]!.toLowerCase();
+      return t`Reused ${name} ${version}`;
+    }
     const recorded = /^Artifact (.+?) (created|updated|deleted)\.?$/iu.exec(trimmed);
     if (recorded) {
       const name = recorded[1]!.replace(/^['"]|['"]$/gu, '');

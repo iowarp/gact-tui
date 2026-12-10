@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDuration } from '@/lib/format';
 import { ClioContextCanvasPanel } from './context-canvas-panel';
 import {
+  artifactVersionByToolId,
   asyncProcessDetail,
   agentInteractionActivityItems,
   childProjectionActivityItems,
@@ -133,6 +134,7 @@ export function ClioObservabilityView({
         .map((process) => [process.owner_session_id ?? process.child_session_id!, process]),
     );
     const knownToolIds = new Set(tools.map((tool) => tool.id));
+    const artifactVersions = artifactVersionByToolId(executionProvenance, tools);
     const items: ObservabilityActivityItem[] = [
       ...runs.map(
         (run): ObservabilityActivityItem => ({
@@ -171,12 +173,18 @@ export function ClioObservabilityView({
           return [];
         }
         const timingFact = toolTimingFact(tool);
+        const baseLabel = toolActivityName(tool);
+        const artifactVersion = artifactVersions.get(tool.id);
+        const label =
+          artifactVersion && !new RegExp(`\\b${artifactVersion}\\b`, 'iu').test(baseLabel)
+            ? `${baseLabel} ${artifactVersion}`
+            : baseLabel;
         return [
           {
             id: tool.id,
             kind: 'tool',
             toolName: tool.name,
-            label: toolActivityName(tool),
+            label,
             detail: getToolSummary(tool),
             fact: timingFact,
             state: getToolStatus(tool),

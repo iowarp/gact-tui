@@ -185,8 +185,8 @@ msgid "{0, plural, one {{shownCount} of # fragment matches.} other {{shownCount}
 msgstr ""
 
 #. placeholder {0}: lines.length
-#: src/components/clio/permission-response.tsx
-msgid "{0, plural, one {{toolName}, # line: {first}} other {{toolName}, # lines: {first}}}"
+#: src/components/clio/permission-operation-details.tsx
+msgid "{0, plural, one {{title}, # line: {first}} other {{title}, # lines: {first}}}"
 msgstr ""
 
 #. placeholder {0}: artifacts.length
@@ -2385,6 +2385,12 @@ msgstr ""
 msgid "{filterCount, plural, one {This viewer has a filter of its own active, which may be the cause.} other {This viewer has # filters of its own active, which may be the cause.}}"
 msgstr ""
 
+#. First question in a multi-question ask followed by how many more follow
+#. placeholder {0}: rows.length - 1
+#: src/components/clio/question-tool-presentation.ts
+msgid "{first} (+{0} more)"
+msgstr ""
+
 #: src/components/clio/composer.tsx
 msgid "{first} is too large"
 msgstr ""
@@ -4458,6 +4464,14 @@ msgstr ""
 msgid "{title} (unavailable)"
 msgstr ""
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title} {file}: insert \"{after}\""
+msgstr ""
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title} {file}: replace \"{before}\" with \"{after}\""
+msgstr ""
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "{title} deleted"
 msgstr ""
@@ -4515,8 +4529,18 @@ msgstr ""
 msgid "{title}, last lines"
 msgstr ""
 
+#. placeholder {0}: compactSnippet(command, 100)
+#. placeholder {0}: compactSnippet(target, 100)
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title}: {0}"
+msgstr ""
+
 #: src/components/clio/a2ui-compare.tsx
 msgid "{title}: {beforeLabel} vs {afterLabel}"
+msgstr ""
+
+#: src/components/clio/permission-operation-details.tsx
+msgid "{title}: {file}"
 msgstr ""
 
 #: src/components/clio/a2ui-picker.tsx
@@ -4595,11 +4619,6 @@ msgstr ""
 
 #: src/components/clio/agent-tab-values.ts
 msgid "{toolCount}, the setup has {setupToolCount}"
-msgstr ""
-
-#. Spoken tool call: tool name, then its arguments
-#: src/components/clio/permission-response.tsx
-msgid "{toolName}: {list}"
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
@@ -6296,6 +6315,14 @@ msgstr ""
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-connection.tsx
 msgid "Added {name}"
+msgstr ""
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Added {name} {version}"
+msgstr ""
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Added {name} {version} (revises {previous})"
 msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
@@ -9863,6 +9890,7 @@ msgid "Certificate details: {facts}"
 msgstr ""
 
 #: src/components/clio/diff-canvas-view.tsx
+#: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/settings-folders.tsx
 msgid "Change"
 msgstr ""
@@ -32799,6 +32827,10 @@ msgstr ""
 msgid "Replace older context with a summary. The conversation and saved snapshots remain available."
 msgstr ""
 
+#: src/components/clio/permission-operation-details.tsx
+msgid "Replaces all matches"
+msgstr ""
+
 #: src/lib/mcp-service-presentation.ts
 msgid "Replaces exact text in a workspace file; each change can be undone."
 msgstr ""
@@ -33794,6 +33826,10 @@ msgstr ""
 
 #: src/components/clio/operation-progress.tsx
 msgid "Reused"
+msgstr ""
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Reused {name} {version}"
 msgstr ""
 
 #: src/components/clio/operation-progress.tsx

@@ -15,6 +15,7 @@ import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatCompactBytes, formatDuration } from '@/lib/format';
 import type { EvidenceSource } from './observability-evidence-sources';
 import { permissionTitle } from './permission-operation-labels';
+import { questionToolTitle } from './question-tool-presentation';
 import { isSettledTaskActivity, taskActivity } from './task-activity';
 import { taskProgressLabel } from './task-progress-label';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
@@ -320,6 +321,8 @@ function waitName(tool: ToolInvocation): string {
  * full path; those stay in the call's details.
  */
 export function toolActivityName(tool: ToolInvocation): string {
+  const questionTitle = questionToolTitle(tool);
+  if (questionTitle) return questionTitle;
   const path = inputPath(tool);
   const verb = toolVerb(tool.name);
   if (verb && path) return verb(fileName(path));

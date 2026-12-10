@@ -278,7 +278,7 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
   if (run.kind === 'Session') {
     const prompt = run.description_missing ? undefined : run.description?.trim();
     if (prompt && !isGenericOrRawSessionLabel(prompt)) {
-      const firstLine = prompt.split(/\r?\n/u)[0]?.trim() || prompt;
+      const firstLine = stripInlineMarkdown(prompt.split(/\r?\n/u)[0]?.trim() || prompt);
       return truncate(firstLine, 80);
     }
   }

@@ -12,13 +12,16 @@ import { AskCode } from './ask-code';
 import { FlowTrustDetails } from './flow-trust-details';
 import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
-import { PermissionOperationDetails, PermissionPaths } from './permission-operation-details';
+import {
+  PermissionOperationDetails,
+  PermissionPaths,
+  permissionSpokenSummary,
+} from './permission-operation-details';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
 import { IconButton } from './primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
 
 const SCOPES = [
   { action: 'allow', label: t`Approve once` },
@@ -133,41 +136,6 @@ function askedBy(
   ];
 }
 
-/** What a screen reader hears after the title: the tool, then its script or arguments. */
-function spokenToolCall(
-  toolName: string | undefined,
-  args: unknown,
-  code: string | undefined,
-): string | undefined {
-  if (!toolName) return undefined;
-  const clip = (text: string) => (text.length > 160 ? `${text.slice(0, 159)}…` : text);
-  if (code) {
-    const lines = code.replace(/\n$/u, '').split('\n');
-    const first = lines.find((line) => line.trim())?.trim() ?? '';
-    return clip(
-      plural(lines.length, {
-        one: `${toolName}, # line: ${first}`,
-        other: `${toolName}, # lines: ${first}`,
-      }),
-    );
-  }
-  if (args && typeof args === 'object' && !Array.isArray(args)) {
-    const values = Object.entries(args)
-      .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
-      .map(([key, value]) => `${key} ${String(value).replace(/\s+/gu, ' ')}`);
-    if (values.length) {
-      const list = formatList(values);
-      return clip(
-        t({
-          message: `${toolName}: ${list}`,
-          comment: 'Spoken tool call: tool name, then its arguments',
-        }),
-      );
-    }
-  }
-  return toolName;
-}
-
 /** One permission decision: the facts, the exact command, then Decline and Approve once with the scopes the server offered. */
 export function PermissionResponse({
   disabled,
@@ -277,7 +245,9 @@ export function PermissionResponse({
       icon={ShieldQuestionIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="permission"
-      spokenDetail={flowTrust ? undefined : spokenToolCall(named || toolName, args, script?.code)}
+      spokenDetail={
+        flowTrust ? undefined : permissionSpokenSummary(interaction, named || toolName, script?.code)
+      }
       title={title}
       titleText={title}
       wrapTitle
