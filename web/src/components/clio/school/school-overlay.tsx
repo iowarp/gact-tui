@@ -547,16 +547,18 @@ export function SchoolOverlay({
     card.current?.focus({ preventScroll: true });
   }, [step.id]);
 
+  const viewportW = vw ?? window.innerWidth;
+  const viewportH = vh ?? window.innerHeight;
   const position = cardPosition(
     anchorBox,
     cardHeight,
-    vw ?? window.innerWidth,
-    vh ?? window.innerHeight,
+    viewportW,
+    viewportH,
     focus,
     avoidBoxes,
     containerHints,
   );
-  const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus);
+  const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus, viewportW, viewportH);
   const last = index === count - 1;
   const titleId = `tour-step-${step.id}-title`;
   const bodyId = `tour-step-${step.id}-body`;

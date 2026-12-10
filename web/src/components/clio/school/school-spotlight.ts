@@ -298,8 +298,16 @@ export function clearOfCard(
   cardHeight: number,
   gap: number,
   focus?: TourBox,
+  vw?: number,
+  vh?: number,
 ): TourBox | undefined {
   if (!box || !card) return box;
+  // For a full-viewport container anchor (e.g. the side panel or practice conversation
+  // at phone width), keep the whole container ringed and lay the card over it instead
+  // of shrinking the ring to the leftover strip under the card.
+  if (vw && vh && box.height > vh * 0.65 && box.width > vw * 0.55) {
+    return box;
+  }
   const bottom = box.top + box.height;
   const cardBottom = card.top + cardHeight;
   const covers =
@@ -403,7 +411,11 @@ export function openStageLayerElements(
   return elements;
 }
 
-/** Find a visible element matching `selector` inside `anchor` or any open stage layer. */
+/**
+ * Find a visible element matching `selector` inside `anchor` or any open stage layer.
+ * Comma-separated selectors are evaluated in priority order so a step can target a
+ * control once its view is open and fall back to the button that opens that view.
+ */
 export function findStepTarget(
   selector: string | undefined,
   anchor: HTMLElement | undefined,
@@ -415,10 +427,16 @@ export function findStepTarget(
   for (const layer of openStageLayerElements(stage)) {
     if (!anchor || !anchor.contains(layer)) roots.push(layer);
   }
-  for (const root of roots) {
-    for (const candidate of root.querySelectorAll<HTMLElement>(selector)) {
-      const rect = candidate.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) return candidate;
+  const parts = selector
+    .split(',')
+    .map((part) => part.trim())
+    .filter(Boolean);
+  for (const part of parts) {
+    for (const root of roots) {
+      for (const candidate of root.querySelectorAll<HTMLElement>(part)) {
+        const rect = candidate.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) return candidate;
+      }
     }
   }
   return undefined;

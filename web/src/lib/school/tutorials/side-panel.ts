@@ -26,8 +26,8 @@ const getSteps = localizedSteps<Step>(() => [
   },
   {
     id: 'open-script',
-    anchor: 'side-panel-list',
-    focus: '[role="tree"]',
+    anchor: 'side-panel-area',
+    focus: '[data-workbench-list-view="files"] [role="tree"], [data-strip-item="files"]',
     spotlightFocus: true,
     waitFor: 'file-opened',
     title: t`Open a workspace file`,
@@ -44,8 +44,8 @@ const getSteps = localizedSteps<Step>(() => [
   },
   {
     id: 'artifacts',
-    anchor: 'side-panel-list',
-    focus: '[role="list"]',
+    anchor: 'side-panel-area',
+    focus: '[data-workbench-list-view="artifacts"] [role="list"], [data-strip-item="artifacts"]',
     spotlightFocus: true,
     waitFor: 'artifact-opened',
     title: t`Inspect artifacts`,
