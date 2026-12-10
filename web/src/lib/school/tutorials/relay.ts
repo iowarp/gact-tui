@@ -22,7 +22,6 @@ const steps: readonly Step[] = [
     id: 'add-remote',
     anchor: 'remote-add',
     waitFor: 'remote-added',
-    stay: true,
     title: t`Save the practice relay`,
     body: t`The name and URL are prefilled for practice so nothing leaves this browser.`,
     tryIt: t`Press Add to connect the practice relay server.`,

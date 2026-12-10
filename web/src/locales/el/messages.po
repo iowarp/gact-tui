@@ -29742,12 +29742,8 @@ msgid "Press Continue on the password prompt."
 msgstr "Πατήστε Συνέχεια στην προτροπή κωδικού πρόσβασης."
 
 #: src/lib/school/tutorials/remote-deploy.ts
-msgid "Press Deploy to open the deployment dialog."
-msgstr "Πατήστε Ανάπτυξη για να ανοίξετε τον διάλογο ανάπτυξης."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press Enable on the Geo connector card."
-msgstr "Πατήστε Ενεργοποίηση στην κάρτα της σύνδεσης Geo."
+msgid "Press Deploy {agent} to open the deployment dialog."
+msgstr "Πατήστε Ανάπτυξη {agent} για να ανοίξετε το παράθυρο ανάπτυξης."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."
@@ -29776,6 +29772,10 @@ msgstr "Πατήστε το κουμπί + δίπλα στους Διακομι�
 #: src/lib/school/tutorials/relay.ts
 msgid "Press the + button on Remote MCP servers."
 msgstr "Πατήστε το κουμπί + στους Απομακρυσμένους διακομιστές MCP."
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press the + button on the Geo connector card."
+msgstr "Πατήστε το κουμπί + στην κάρτα της σύνδεσης Geo."
 
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
@@ -39277,10 +39277,6 @@ msgstr "Αλλαγή μηχανήματος…"
 msgid "Switch Machine…"
 msgstr "Αλλαγή μηχανήματος…"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch Show to Discover."
-msgstr "Αλλάξτε την Εμφάνιση σε Ανακάλυψη."
-
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "Αυτόματη αλλαγή πηγής"
@@ -39317,6 +39313,10 @@ msgstr "Κάντε πρώτα εναλλαγή σε άλλο μηχάνημα"
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
 msgstr "Εναλλαγή σε σκούρα λειτουργία"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch to Discover, then choose Connectors."
+msgstr "Μεταβείτε στο Ανακάλυψη και στη συνέχεια επιλέξτε Συνδέσεις."
 
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"

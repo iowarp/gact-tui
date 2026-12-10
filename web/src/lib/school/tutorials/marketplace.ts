@@ -36,10 +36,10 @@ const steps: readonly Step[] = [
   {
     id: 'open-discover',
     anchor: 'extensions-show',
-    waitFor: 'press',
+    waitFor: 'discover-opened',
     title: t`Browse Discover`,
     body: t`Connectors add ready-made integrations without writing configuration by hand.`,
-    tryIt: t`Switch Show to Discover.`,
+    tryIt: t`Switch to Discover, then choose Connectors.`,
   },
   {
     id: 'enable-connector',
@@ -47,7 +47,7 @@ const steps: readonly Step[] = [
     waitFor: 'connector-enabled',
     title: t`Enable a connector`,
     body: t`Enabling a connector turns its tools on for your conversations.`,
-    tryIt: t`Press Enable on the Geo connector card.`,
+    tryIt: t`Press the + button on the Geo connector card.`,
   },
   {
     id: 'review-installed',

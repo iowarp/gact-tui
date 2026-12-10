@@ -1,6 +1,6 @@
 import type { McpServerDefinition } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { useRemoveSavedMcp, useSavedMcpServices } from '@/hooks/use-saved-mcp-services';
@@ -16,6 +16,7 @@ import { McpSignInDialog } from './mcp-sign-in';
 import { StateView } from './primitives/state-view';
 import { McpServiceList } from './settings-mcp-services';
 import { SettingsGroupLabel } from './settings-row';
+import { PracticeLayerContext } from '@/lib/school/practice/practice-layer-context';
 import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
@@ -29,6 +30,7 @@ const GROUP = t`Remote MCP servers`;
 export function RelaySettings() {
   const repository = useRepository();
   const queryClient = useQueryClient();
+  const inPractice = useContext(PracticeLayerContext);
   const { settings } = useConnectionSettings();
   const saved = useSavedMcpServices();
   const [adding, setAdding] = useState(false);
@@ -119,9 +121,11 @@ export function RelaySettings() {
       </SettingsGroupLabel>
       {list}
       {/* Notes are the first thing a narrow window drops. */}
-      <p className="mt-3 text-xs text-muted-foreground max-sm:hidden">
-        {t`Relay placements from earlier versions are not converted. Add each remote server again by its URL.`}
-      </p>
+      {inPractice ? null : (
+        <p className="mt-3 text-xs text-muted-foreground max-sm:hidden">
+          {t`Relay placements from earlier versions are not converted. Add each remote server again by its URL.`}
+        </p>
+      )}
 
       {signingIn ? (
         <McpSignInDialog

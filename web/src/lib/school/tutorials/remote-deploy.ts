@@ -1,5 +1,6 @@
-import { t } from '@lingui/core/macro';
+import { t, ph } from '@lingui/core/macro';
 import { DeployStage } from '@/components/clio/school/stages/deploy-stage';
+import { vocab } from '@/lib/brand-vocabulary';
 import type { Step, Tutorial } from '../types';
 
 const steps: readonly Step[] = [
@@ -15,7 +16,7 @@ const steps: readonly Step[] = [
     waitFor: 'press',
     title: t`Open the Deploy dialog`,
     body: t`Start a new deployment from the agents list. Everything in this walkthrough is scripted.`,
-    tryIt: t`Press Deploy to open the deployment dialog.`,
+    tryIt: t`Press Deploy ${ph({ agent: vocab.agent })} to open the deployment dialog.`,
   },
   {
     id: 'choose-target',
@@ -41,7 +42,6 @@ const steps: readonly Step[] = [
     id: 'start-deploy',
     anchor: 'deploy-submit',
     waitFor: 'deploy-started',
-    stay: true,
     title: t`Start the deployment`,
     body: t`Once a host is selected, press Deploy to begin authenticating and installing over SSH.`,
     tryIt: t`Select Lab cluster if not already selected, then press Deploy.`,

@@ -29742,12 +29742,8 @@ msgid "Press Continue on the password prompt."
 msgstr "Pulsa Continuar en el aviso de contraseña."
 
 #: src/lib/school/tutorials/remote-deploy.ts
-msgid "Press Deploy to open the deployment dialog."
-msgstr "Pulsa Desplegar para abrir el diálogo de despliegue."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press Enable on the Geo connector card."
-msgstr "Pulsa Activar en la tarjeta del conector Geo."
+msgid "Press Deploy {agent} to open the deployment dialog."
+msgstr "Pulsa Desplegar {agent} para abrir el diálogo de despliegue."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."
@@ -29776,6 +29772,10 @@ msgstr "Pulsa el botón + junto a Servidores de modelos."
 #: src/lib/school/tutorials/relay.ts
 msgid "Press the + button on Remote MCP servers."
 msgstr "Pulsa el botón + en Servidores MCP remotos."
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Press the + button on the Geo connector card."
+msgstr "Pulsa el botón + en la tarjeta del conector Geo."
 
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
@@ -39277,10 +39277,6 @@ msgstr "Cambiar de máquina…"
 msgid "Switch Machine…"
 msgstr "Cambiar de máquina…"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch Show to Discover."
-msgstr "Cambia Mostrar a Descubrir."
-
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "Cambiar de fuente automáticamente"
@@ -39317,6 +39313,10 @@ msgstr "Cambia primero a otra máquina"
 #: src/lib/global-search-commands.ts
 msgid "Switch to dark mode"
 msgstr "Cambiar al modo oscuro"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Switch to Discover, then choose Connectors."
+msgstr "Cambia a Descubrir y luego elige Conectores."
 
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
