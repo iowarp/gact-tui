@@ -1481,6 +1481,7 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agent} mantiene una copia dedicada en {hostLabel}. La dirección de sincronización es independiente de la edición."
 
 #: src/components/clio/connection-names.ts
+#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agent} local"
 
@@ -6491,7 +6492,6 @@ msgstr "agente"
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/subagent-card.tsx
@@ -12967,6 +12967,7 @@ msgstr "Espacio de trabajo de la conversación: {label}"
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/session-move-menu.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -19032,6 +19033,7 @@ msgid "GPU {index}"
 msgstr "GPU {index}"
 
 #: src/components/clio/settings-add-server-dialog.tsx
+#: src/lib/school/tutorials/providers.ts
 msgid "GPU node"
 msgstr "Nodo GPU"
 
@@ -27715,8 +27717,8 @@ msgid "Open earlier flow attempt"
 msgstr "Abrir el intento anterior del flujo"
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Open files, artifacts and lists stay in the tab bar so you can jump back and forth."
-msgstr "Los archivos abiertos, artefactos y listas permanecen en la barra de pestañas para saltar entre ellos."
+msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
+msgstr "Los archivos abiertos, los artefactos y los elementos abiertos con Mayús+clic permanecen en la barra de pestañas junto a Actividad para que puedas cambiar de uno a otro."
 
 #: src/widget-gallery-scenarios.ts
 msgid "Open flagged records"
@@ -29887,8 +29889,8 @@ msgid "Press Use"
 msgstr "Pulsa Usar"
 
 #: src/lib/school/tutorials/providers.ts
-msgid "Press Use on GPU node."
-msgstr "Pulsa Usar en GPU node."
+msgid "Press Use on {name}."
+msgstr "Pulsa Usar en {name}."
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -46586,7 +46588,6 @@ msgstr "Funciona solo a través de los agentes de {agent}: no abre archivos, no 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-source-connect.tsx

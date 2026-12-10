@@ -13,6 +13,7 @@ import {
   SPOTLIGHT_GAP,
   unionBox,
   visibleBox,
+  type CardContainerHints,
   type TourBox,
 } from './school-spotlight';
 import { ph, t } from '@lingui/core/macro';
@@ -36,12 +37,23 @@ function sameBox(a: TourBox | undefined, b: TourBox | undefined): boolean {
   );
 }
 
-function openPopupBoxes(stage: HTMLElement | null): TourBox[] {
+function openPopupBoxes(
+  stage: HTMLElement | null,
+  anchor: HTMLElement | undefined,
+  contentBounds: DOMRect | undefined,
+): TourBox[] {
   const vw = window.innerWidth;
   const vh = window.innerHeight;
   const boxes: TourBox[] = [];
-  for (const node of openStageLayerElements(stage)) {
-    const box = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
+  for (const node of openStageLayerElements(stage, anchor)) {
+    const isPopper = node.hasAttribute('data-radix-popper-content-wrapper');
+    // Keep wide popovers (e.g. model picker) clipped horizontally to the content pane
+    // so the spotlight ring never spills across the practice sidebar divider.
+    const popBounds =
+      isPopper && contentBounds
+        ? new DOMRect(contentBounds.left, 0, contentBounds.width, vh)
+        : undefined;
+    const box = visibleBox(node.getBoundingClientRect(), popBounds, vw, vh);
     if (box) boxes.push(box);
   }
   return boxes;
@@ -79,6 +91,7 @@ interface AnchorMeasurement {
   box?: TourBox;
   focus?: TourBox;
   avoidBoxes?: readonly TourBox[];
+  containerHints?: CardContainerHints;
   pressLabel?: string;
   focusMissing?: string;
   vw?: number;
@@ -103,10 +116,13 @@ const CONTENT_AVOID_ANCHORS = [
   'extensions-show',
   'extensions-add',
   'agent-list',
+  'deploy-submit',
 ] as const;
 
 const CONTENT_AVOID_SELECTORS = [
   '[data-slot="state-view"]',
+  '[data-slot="empty-note"]',
+  '[data-slot="dialog-footer"]',
   '[data-slot="file-text-view"]',
   '[data-slot="image-resource-view"]',
   '[data-slot="extension-search"]',
@@ -248,9 +264,30 @@ function useAnchorMeasurement(
       const anchorBox = element
         ? visibleBox(element.getBoundingClientRect(), bounds, vw, vh)
         : undefined;
-      const popups = openPopupBoxes(scope.current);
+      const popups = openPopupBoxes(scope.current, element, bounds);
       const popupUnion = popups.length ? popups.reduce(unionBox) : undefined;
       const nextBox = anchorBox ? popups.reduce(unionBox, anchorBox) : popupUnion;
+
+      const stageEl = scope.current;
+      const winRect = stageEl?.hasAttribute('data-school-practice-window')
+        ? stageEl.getBoundingClientRect()
+        : undefined;
+      const sidebarEl = stageEl?.querySelector<HTMLElement>('aside, nav[aria-label]');
+      const sidebarRect = sidebarEl?.getBoundingClientRect();
+      const nextHints: CardContainerHints | undefined = winRect
+        ? {
+            windowBounds: {
+              top: winRect.top,
+              left: winRect.left,
+              width: winRect.width,
+              height: winRect.height,
+            },
+            sidebarRight:
+              sidebarRect && sidebarRect.width > 40 && sidebarRect.right < winRect.right - 200
+                ? sidebarRect.right
+                : undefined,
+          }
+        : undefined;
 
       const targetSelector = step.focus ?? step.press;
       const focusElement = findStepTarget(step.focus, element, scope.current);
@@ -291,7 +328,7 @@ function useAnchorMeasurement(
       // target (e.g. a dropdown it opened), never a dialog that contains it.
       const focusPopups =
         step.spotlightFocus && scrollTarget
-          ? openStageLayerElements(scope.current)
+          ? openStageLayerElements(scope.current, element)
               .filter((layer) => !layer.contains(scrollTarget))
               .map((layer) => visibleBox(layer.getBoundingClientRect(), undefined, vw, vh))
               .filter((b): b is TourBox => Boolean(b))
@@ -331,6 +368,7 @@ function useAnchorMeasurement(
           box: effectiveBox,
           focus: nextFocus,
           avoidBoxes: nextAvoid,
+          containerHints: nextHints,
           pressLabel: nextPressLabel,
           focusMissing: nextFocusMissing,
           vw,
@@ -376,6 +414,7 @@ export function SchoolOverlay({
     box: anchorBox,
     focus,
     avoidBoxes,
+    containerHints,
     pressLabel,
     focusMissing,
     vw,
@@ -401,6 +440,7 @@ export function SchoolOverlay({
     vh ?? window.innerHeight,
     focus,
     avoidBoxes,
+    containerHints,
   );
   const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus);
   const last = index === count - 1;

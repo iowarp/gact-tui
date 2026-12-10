@@ -14,10 +14,11 @@ import { createProvidersTransport } from '@/lib/school/tutorials/data/providers-
 import { createMarketplaceTransport } from '@/lib/school/tutorials/data/marketplace-data';
 import type { StageProps } from '@/lib/school/types';
 import { modelPickerCatalog } from '@/components/clio/model-picker-catalog-loader';
+import { vocab } from '@/lib/brand-vocabulary';
 import { PracticeLayer } from '../practice-layer';
 import { PracticeRouter } from '../practice-router';
 import { PracticeWindow } from '../practice-window';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 function SettingsStageContent({
   initialSection,
@@ -37,8 +38,8 @@ function SettingsStageContent({
   };
   const practiceScopeLabels: Record<string, string> = {
     App: t`App`,
-    Workspace: t`Workspace`,
-    Agent: t`Agent`,
+    Workspace: t`Conversations`,
+    Agent: t`${ph({ agent: vocab.agent })} local`,
   };
   const location = useLocation();
   const match = location.pathname.match(/^\/settings\/([^/?#]+)/);

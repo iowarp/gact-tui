@@ -1481,6 +1481,7 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr "{agent}は{hostLabel}に専用のコピーを保持します。同期の方向は編集とは別に設定します。"
 
 #: src/components/clio/connection-names.ts
+#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agent}（ローカル）"
 
@@ -6491,7 +6492,6 @@ msgstr "エージェント"
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/subagent-card.tsx
@@ -12967,6 +12967,7 @@ msgstr "会話のワークスペース: {label}"
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/session-move-menu.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -19032,6 +19033,7 @@ msgid "GPU {index}"
 msgstr "GPU {index}"
 
 #: src/components/clio/settings-add-server-dialog.tsx
+#: src/lib/school/tutorials/providers.ts
 msgid "GPU node"
 msgstr "GPUノード"
 
@@ -27715,8 +27717,8 @@ msgid "Open earlier flow attempt"
 msgstr "以前のフローの試行を開く"
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Open files, artifacts and lists stay in the tab bar so you can jump back and forth."
-msgstr "開いたファイル、成果物、一覧はタブバーに残り、すばやく行き来できます。"
+msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
+msgstr "開いたファイル、成果物、Shift+クリックで開いた項目はアクティビティと並んでタブバーに残り、行き来できます。"
 
 #: src/widget-gallery-scenarios.ts
 msgid "Open flagged records"
@@ -29887,8 +29889,8 @@ msgid "Press Use"
 msgstr "使用を押す"
 
 #: src/lib/school/tutorials/providers.ts
-msgid "Press Use on GPU node."
-msgstr "GPU nodeで使用を押します。"
+msgid "Press Use on {name}."
+msgstr "{name} の「使用」を押します。"
 
 #: src/components/clio/resource-viewers.tsx
 #: src/components/clio/settings-prompt-editor.tsx
@@ -46586,7 +46588,6 @@ msgstr "{agent}のエージェントを通じてのみ動作します。自ら�
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-source-connect.tsx

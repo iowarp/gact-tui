@@ -461,21 +461,6 @@ export function McpConnectionDialog({
       }}
       open
       title={editing ? t`Edit MCP server` : t`Add by URL or command`}
-      titleActions={
-        <SegmentedControl
-          className="mr-1"
-          label={t`Connection type`}
-          onValueChange={(value) => {
-            setKind(value);
-            setError('');
-          }}
-          options={[
-            { value: 'remote', label: 'URL', icon: <GlobeIcon aria-hidden="true" /> },
-            { value: 'local', label: t`Command`, icon: <TerminalIcon aria-hidden="true" /> },
-          ]}
-          value={kind}
-        />
-      }
     >
       <div
         className="-mx-[18px] -mt-3 max-h-[min(62dvh,34rem)] overflow-y-auto px-[18px] pt-1"
@@ -486,6 +471,20 @@ export function McpConnectionDialog({
             : undefined
         }
       >
+        <div className="mb-3">
+          <SegmentedControl
+            label={t`Connection type`}
+            onValueChange={(value) => {
+              setKind(value);
+              setError('');
+            }}
+            options={[
+              { value: 'remote', label: 'URL', icon: <GlobeIcon aria-hidden="true" /> },
+              { value: 'local', label: t`Command`, icon: <TerminalIcon aria-hidden="true" /> },
+            ]}
+            value={kind}
+          />
+        </div>
         <SettingsRow fullWidth htmlFor={`${ids}-name`} stacked title={t`Name`}>
           <Input
             autoComplete="off"

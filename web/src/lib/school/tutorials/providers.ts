@@ -1,6 +1,6 @@
 import { ProvidersStage } from '@/components/clio/school/stages/settings-stage';
 import { localizedSteps, type Step, type Tutorial } from '../types';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 const getSteps = localizedSteps<Step>(() => [
   {
@@ -21,7 +21,8 @@ const getSteps = localizedSteps<Step>(() => [
   },
   {
     id: 'save-server',
-    anchor: 'provider-add-server',
+    anchor: 'provider-servers',
+    focus: '[data-tour="provider-add-server"]',
     waitFor: 'server-added',
     stay: true,
     title: t`Check and save the address`,
@@ -34,7 +35,7 @@ const getSteps = localizedSteps<Step>(() => [
     waitFor: 'default-changed',
     title: t`Make it your default`,
     body: t`Once a server is reachable, you can switch to it with one click.`,
-    tryIt: t`Press Use on GPU node.`,
+    tryIt: t`Press Use on ${ph({ name: t`GPU node` })}.`,
   },
   {
     id: 'open-cloud-picker',

@@ -35,6 +35,7 @@ export function PracticeWindow({
           'relative flex h-[min(820px,calc(100dvh-1rem))] w-[min(1120px,calc(100vw-1rem))] flex-col overflow-hidden rounded-xl border border-border bg-background text-foreground shadow-2xl sm:h-[min(820px,calc(100dvh-2rem))] sm:w-[min(1120px,calc(100vw-2rem))]',
           className,
         )}
+        data-practice-stage=""
         data-school-practice-window=""
         ref={stageRef}
       >

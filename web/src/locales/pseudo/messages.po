@@ -1480,6 +1480,7 @@ msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from
 msgstr ""
 
 #: src/components/clio/connection-names.ts
+#: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr ""
 
@@ -6483,7 +6484,6 @@ msgstr ""
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/subagent-card.tsx
@@ -12959,6 +12959,7 @@ msgstr ""
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/composer-references.tsx
+#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/session-move-menu.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -19024,6 +19025,7 @@ msgid "GPU {index}"
 msgstr ""
 
 #: src/components/clio/settings-add-server-dialog.tsx
+#: src/lib/school/tutorials/providers.ts
 msgid "GPU node"
 msgstr ""
 
@@ -27698,7 +27700,7 @@ msgid "Open earlier flow attempt"
 msgstr ""
 
 #: src/lib/school/tutorials/side-panel.ts
-msgid "Open files, artifacts and lists stay in the tab bar so you can jump back and forth."
+msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
 msgstr ""
 
 #: src/widget-gallery-scenarios.ts
@@ -29870,7 +29872,7 @@ msgid "Press Use"
 msgstr ""
 
 #: src/lib/school/tutorials/providers.ts
-msgid "Press Use on GPU node."
+msgid "Press Use on {name}."
 msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
@@ -46568,7 +46570,6 @@ msgstr ""
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/school/stages/settings-stage.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-source-connect.tsx

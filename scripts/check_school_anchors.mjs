@@ -37,6 +37,7 @@ function collectUsedAnchors() {
   for (const file of files) {
     const text = readFileSync(file, 'utf8');
     for (const match of text.matchAll(/anchor:\s*'([a-z][a-z-]*)'/gu)) used.add(match[1]);
+    for (const match of text.matchAll(/\[data-tour="([a-z][a-z-]*)"\]/gu)) used.add(match[1]);
     for (const match of text.matchAll(/findTourAnchor\(\s*'([a-z][a-z-]*)'/gu)) used.add(match[1]);
     for (const match of text.matchAll(/useHostArea\(\s*'([a-z][a-z-]*)'/gu)) used.add(match[1]);
   }
@@ -46,7 +47,7 @@ function collectUsedAnchors() {
 const declared = declaredAnchors();
 const used = collectUsedAnchors();
 const placements = new Map(declared.map((id) => [id, []]));
-const PLACEMENT = [/tourAnchor\(\s*'([a-z][a-z-]*)'\s*\)/gu, /data-tour="([a-z][a-z-\s]*)"/gu];
+const PLACEMENT = [/tourAnchor\(\s*'([a-z][a-z-]*)'\s*\)/gu, /(?<!\[)data-tour="([a-z][a-z-\s]*)"/gu];
 
 const allSrc = sources(webSrc);
 for (const file of allSrc) {
@@ -76,6 +77,41 @@ for (const id of declared) {
   const where = placements.get(id) ?? [];
   if (!where.length) {
     problems.push(`"${id}" is declared in TOUR_ANCHORS but no element carries it`);
+  }
+}
+
+// Audit duplicate anchor placements: only anchors explicitly allowlisted as
+// intentional responsive/cross-surface variants may appear more than once.
+const ALLOWED_DUPLICATES = new Set([
+  'workbench-lists', // desktop strip + mobile strip + top-right panel toggle
+  'side-panel-area', // real app workbench slot + practice side panel stage
+  'side-panel-tabs', // desktop workbench tab row + compact/mobile tab row
+  'settings', // desktop sidebar button + mobile drawer button
+  'workspace-navigation', // desktop sidebar + mobile drawer
+  'model-picker', // conversation composer + settings providers
+  'plugin-page', // PluginPageView (after open) + RelayStage launcher card (before open)
+  'provider-add-server', // AddServerDialog form state vs post-add Done state (mutually exclusive)
+]);
+for (const [id, where] of placements) {
+  if (where.length > 1 && !ALLOWED_DUPLICATES.has(id)) {
+    problems.push(
+      `Anchor "${id}" is placed ${where.length} times (${where.join(', ')}). Deduplicate or add to ALLOWED_DUPLICATES with justification.`,
+    );
+  }
+}
+
+// Verify every practice stage marks itself with data-practice-stage so
+// findTourAnchor prefers the active practice surface over real-app duplicates.
+for (const stageFile of [
+  resolve(SCHOOL_COMPONENTS_DIR, 'practice-window.tsx'),
+  resolve(SCHOOL_COMPONENTS_DIR, 'stages/side-panel-stage.tsx'),
+  resolve(SCHOOL_COMPONENTS_DIR, 'stages/conversation-stage.tsx'),
+]) {
+  if (existsSync(stageFile)) {
+    const text = readFileSync(stageFile, 'utf8');
+    if (!text.includes('data-practice-stage')) {
+      problems.push(`${relative(root, stageFile)} must carry data-practice-stage for anchor isolation`);
+    }
   }
 }
 

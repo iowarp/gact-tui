@@ -84,9 +84,12 @@ export function ExtensionToolbar({
       role="toolbar"
       aria-label={t`Extensions`}
     >
-      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+      <div
+        className="flex max-w-full min-w-0 flex-wrap items-center gap-2"
+        {...tourAnchor('extensions-show')}
+      >
         <TypeTabs onValueChange={onTypeChange} value={type} />
-        <div className="inline-flex" {...tourAnchor('extensions-show')}>
+        <div className="inline-flex">
           <SegmentedControl
             label={t`Show`}
             onValueChange={onViewChange}

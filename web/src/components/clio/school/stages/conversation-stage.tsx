@@ -349,6 +349,7 @@ export function ConversationStage({ step, stageRef, onEvent }: StageProps) {
                 ? 'pointer-events-auto fixed z-[90] flex flex-col overflow-hidden bg-background'
                 : 'pointer-events-auto fixed inset-x-3 top-[5dvh] bottom-[5dvh] z-[90] mx-auto flex max-w-4xl flex-col overflow-hidden rounded-xl border border-border bg-background shadow-2xl'
             }
+            data-practice-stage=""
             data-selection-actions="local"
             ref={stageRef}
             style={area}

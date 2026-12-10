@@ -113,6 +113,7 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
           <section
             aria-label={t`Practice side panel`}
             className="pointer-events-auto fixed z-[90] flex flex-col overflow-hidden border-l border-border bg-background shadow-2xl"
+            data-practice-stage=""
             onClickCapture={handleClickCapture}
             ref={stageRef}
             style={area}

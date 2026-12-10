@@ -13,7 +13,7 @@ export interface TourCardPlacement {
   width: number;
 }
 
-export const SPOTLIGHT_PAD = 6;
+export const SPOTLIGHT_PAD = 3;
 export const SPOTLIGHT_GAP = 12;
 export const SPOTLIGHT_RING = 2;
 export const CARD_WIDTH = 352;
@@ -96,6 +96,13 @@ function centerDistance(a: TourBox, b: TourBox): number {
  * breaking ties by proximity to `focus ?? box`. Every candidate is clamped
  * inside the viewport.
  */
+export interface CardContainerHints {
+  /** Practice window bounds; when wide enough, keep cards inside rather than overhanging by a few px. */
+  windowBounds?: TourBox;
+  /** Right edge of a settings sidebar; nudge cards clear if they would straddle it by a few px. */
+  sidebarRight?: number;
+}
+
 export function cardPosition(
   box: TourBox | undefined,
   cardHeight: number,
@@ -103,11 +110,25 @@ export function cardPosition(
   vh: number,
   focus?: TourBox,
   avoid?: readonly TourBox[],
+  hints?: CardContainerHints,
 ): TourCardPlacement | undefined {
   if (!box) return undefined;
   const full = Math.max(0, Math.min(CARD_WIDTH, vw - SPOTLIGHT_GAP * 2));
-  const clampLeft = (left: number, width: number) =>
-    Math.max(SPOTLIGHT_GAP, Math.min(left, vw - width - SPOTLIGHT_GAP));
+  const win = hints?.windowBounds;
+  const useWinX = Boolean(win && win.width >= full + SPOTLIGHT_GAP * 2);
+  const minLeft = useWinX && win ? Math.max(SPOTLIGHT_GAP, win.left + SPOTLIGHT_GAP) : SPOTLIGHT_GAP;
+  const maxRight =
+    useWinX && win ? Math.min(vw - SPOTLIGHT_GAP, win.left + win.width - SPOTLIGHT_GAP) : vw - SPOTLIGHT_GAP;
+  const clampLeft = (left: number, width: number) => {
+    let x = Math.max(minLeft, Math.min(left, maxRight - width));
+    // Avoid straddling a practice sidebar divider by a small sliver when room exists to its right.
+    const sb = hints?.sidebarRight;
+    if (sb !== undefined && x < sb && x + width > sb && sb - x <= 32) {
+      const nudged = sb + 8;
+      if (nudged + width <= maxRight) x = nudged;
+    }
+    return x;
+  };
   const clampTop = (top: number) =>
     Math.max(SPOTLIGHT_GAP, Math.min(top, vh - cardHeight - SPOTLIGHT_GAP));
   const make = (top: number, left: number, width: number): TourCardPlacement => ({
@@ -118,8 +139,8 @@ export function cardPosition(
 
   const right = box.left + box.width;
   const bottom = box.top + box.height;
-  const roomRight = vw - SPOTLIGHT_GAP - right - SPOTLIGHT_GAP;
-  const roomLeft = box.left - SPOTLIGHT_GAP - SPOTLIGHT_GAP;
+  const roomRight = maxRight - right - SPOTLIGHT_GAP;
+  const roomLeft = box.left - minLeft - SPOTLIGHT_GAP;
 
   const fullCandidates: TourCardPlacement[] = [];
   const pushAround = (target: TourBox) => {
@@ -137,13 +158,13 @@ export function cardPosition(
         make(target.top - SPOTLIGHT_GAP - cardHeight, tRight - full, full),
       );
     }
-    if (vw - SPOTLIGHT_GAP - tRight - SPOTLIGHT_GAP >= full) {
+    if (maxRight - tRight - SPOTLIGHT_GAP >= full) {
       fullCandidates.push(
         make(target.top, tRight + SPOTLIGHT_GAP, full),
         make(tBottom - cardHeight, tRight + SPOTLIGHT_GAP, full),
       );
     }
-    if (target.left - SPOTLIGHT_GAP * 2 >= full) {
+    if (target.left - minLeft - SPOTLIGHT_GAP >= full) {
       fullCandidates.push(
         make(target.top, target.left - SPOTLIGHT_GAP - full, full),
         make(tBottom - cardHeight, target.left - SPOTLIGHT_GAP - full, full),
@@ -154,48 +175,61 @@ export function cardPosition(
   pushAround(box);
   if (focus) pushAround(focus);
 
-  // Also try right below each avoided block (aligned with focus/box) so the card
-  // clears an empty state or list without jumping to the far bottom edge.
-  if (avoid) {
+  // Also try right below/above avoided blocks (aligned with focus/box) so the card
+  // clears an empty state, section heading, or list without jumping over rows.
+  if (avoid?.length) {
     const ref = focus ?? box;
     const refRight = ref.left + ref.width;
+    let maxAvoidBottom = 0;
     for (const item of avoid) {
       const iBottom = item.top + item.height;
+      if (iBottom > maxAvoidBottom) maxAvoidBottom = iBottom;
       if (iBottom + SPOTLIGHT_GAP + cardHeight <= vh - SPOTLIGHT_GAP) {
         fullCandidates.push(
           make(iBottom + SPOTLIGHT_GAP, refRight - full, full),
           make(iBottom + SPOTLIGHT_GAP, ref.left, full),
         );
       }
+      if (item.top - SPOTLIGHT_GAP - cardHeight >= SPOTLIGHT_GAP) {
+        fullCandidates.push(
+          make(item.top - SPOTLIGHT_GAP - cardHeight, refRight - full, full),
+          make(item.top - SPOTLIGHT_GAP - cardHeight, ref.left, full),
+        );
+      }
+    }
+    if (maxAvoidBottom > 0 && maxAvoidBottom + SPOTLIGHT_GAP + cardHeight <= vh - SPOTLIGHT_GAP) {
+      fullCandidates.push(
+        make(maxAvoidBottom + SPOTLIGHT_GAP, refRight - full, full),
+        make(maxAvoidBottom + SPOTLIGHT_GAP, ref.left, full),
+      );
     }
   }
 
   // Viewport edge fallbacks (bottom-right, bottom-left, top-right, top-left) so a
   // full-panel anchor (e.g. plugin-page) still avoids headers and key controls.
   fullCandidates.push(
-    make(vh - cardHeight - SPOTLIGHT_GAP, vw - full - SPOTLIGHT_GAP, full),
+    make(vh - cardHeight - SPOTLIGHT_GAP, maxRight - full, full),
     make(vh - cardHeight - SPOTLIGHT_GAP, box.left, full),
-    make(vh - cardHeight - SPOTLIGHT_GAP, SPOTLIGHT_GAP, full),
+    make(vh - cardHeight - SPOTLIGHT_GAP, minLeft, full),
     make(bottom + SPOTLIGHT_GAP, box.left, full),
     make(box.top - SPOTLIGHT_GAP - cardHeight, box.left, full),
     make(box.top, right + SPOTLIGHT_GAP, full),
     make(box.top, box.left - SPOTLIGHT_GAP - full, full),
-    make(SPOTLIGHT_GAP, vw - full - SPOTLIGHT_GAP, full),
+    make(SPOTLIGHT_GAP, maxRight - full, full),
     make(SPOTLIGHT_GAP, box.left, full),
-    make(SPOTLIGHT_GAP, SPOTLIGHT_GAP, full),
+    make(SPOTLIGHT_GAP, minLeft, full),
   );
 
   // If a side has room for a narrowed card (>= MIN_CARD_WIDTH), include it when
   // no full-width placement avoids overlapping the spotlight, focus, or avoided regions cleanly.
   const allCandidates = [...fullCandidates];
   const minNarrow = Math.min(MIN_CARD_WIDTH, full);
-  const needsNarrow =
-    fullCandidates.every(
-      (c) =>
-        overlapArea({ ...c, height: cardHeight }, box) > 0 ||
-        overlapArea({ ...c, height: cardHeight }, focus) > 0 ||
-        totalOverlap({ ...c, height: cardHeight }, avoid) > 0,
-    );
+  const needsNarrow = fullCandidates.every(
+    (c) =>
+      overlapArea({ ...c, height: cardHeight }, box) > 0 ||
+      overlapArea({ ...c, height: cardHeight }, focus) > 0 ||
+      totalOverlap({ ...c, height: cardHeight }, avoid) > 0,
+  );
   if (roomRight >= minNarrow && (roomRight >= 320 || needsNarrow)) {
     const w = Math.min(full, roomRight);
     allCandidates.push(
@@ -212,16 +246,23 @@ export function cardPosition(
   }
 
   const target = focus ?? box;
+  const focusIsControl = Boolean(focus && focus.width * focus.height <= 120_000);
   const cardRect = (c: TourCardPlacement): TourBox => ({ ...c, height: cardHeight });
   const worse = (a: TourCardPlacement, b: TourCardPlacement) => {
     const ra = cardRect(a);
     const rb = cardRect(b);
-    const focusDiff = overlapArea(ra, focus) - overlapArea(rb, focus);
-    if (focusDiff !== 0) return focusDiff;
-    const boxDiff = overlapArea(ra, box) - overlapArea(rb, box);
-    if (boxDiff !== 0) return boxDiff;
-    const avoidDiff = totalOverlap(ra, avoid) - totalOverlap(rb, avoid);
-    if (avoidDiff !== 0) return avoidDiff;
+    if (focusIsControl) {
+      const focusDiff = overlapArea(ra, focus) - overlapArea(rb, focus);
+      if (focusDiff !== 0) return focusDiff;
+    }
+    const boxA = overlapArea(ra, box);
+    const boxB = overlapArea(rb, box);
+    const avoidA = totalOverlap(ra, avoid);
+    const avoidB = totalOverlap(rb, avoid);
+    const totalDiff = boxA + avoidA - (boxB + avoidB);
+    if (totalDiff !== 0) return totalDiff;
+    if (boxA !== boxB) return boxA - boxB;
+    if (avoidA !== avoidB) return avoidA - avoidB;
     // Prefer full-width cards when overlap is tied, then proximity to focus/anchor.
     if (a.width !== b.width) return b.width - a.width;
     return centerDistance(ra, target) - centerDistance(rb, target);
@@ -251,6 +292,11 @@ export function clearOfCard(
     card.top < bottom &&
     cardBottom > box.top;
   if (!covers) return box;
+  // When the card only clips a corner of a wider spotlight (e.g. tucked beside a
+  // tall dialog on desktop), slicing horizontally cuts across labels inside the dialog.
+  const overlapW =
+    Math.min(card.left + card.width, box.left + box.width) - Math.max(card.left, box.left);
+  if (overlapW < box.width * 0.6) return box;
   const aboveHeight = card.top - gap - box.top;
   const belowTop = cardBottom + gap;
   const belowHeight = bottom - belowTop;
@@ -280,23 +326,54 @@ export function clearOfCard(
 const STAGE_LAYER_SELECTOR =
   '[data-radix-popper-content-wrapper], [data-slot="select-content"], [data-slot="dialog-content"], [role="alertdialog"]';
 
-/** Collect open menus, pickers, and dialogs inside the stage (or #clio-overlays). */
-export function openStageLayerElements(stage: HTMLElement | null): HTMLElement[] {
-  const roots: ParentNode[] = [];
-  if (stage) roots.push(stage);
-  const overlays = document.getElementById('clio-overlays');
-  if (overlays && (!stage || !stage.contains(overlays))) roots.push(overlays);
+/** Whether a popper rendered in `#clio-overlays` belongs to `owner` (stage or anchor). */
+function isOwnedPopper(node: HTMLElement, owner: HTMLElement | undefined): boolean {
+  if (!owner) return false;
+  const inner = node.querySelector<HTMLElement>('[role="menu"], [role="dialog"], [role="listbox"]');
+  if (!inner) return false;
+  const triggerByControls = inner.id
+    ? document.querySelector<HTMLElement>(`[aria-controls="${CSS.escape(inner.id)}"]`)
+    : null;
+  const labelledBy = inner.getAttribute('aria-labelledby');
+  const triggerByLabel = labelledBy ? document.getElementById(labelledBy) : null;
+  const trigger = triggerByControls ?? triggerByLabel;
+  if (trigger) return owner.contains(trigger);
+  return false;
+}
 
+/**
+ * Collect open menus, pickers, and dialogs belonging to the active stage (or
+ * opened by `anchor` when outside a practice window). Ignores unrelated app
+ * menus in `#clio-overlays` (such as the real shell's top-right "…" menu).
+ */
+export function openStageLayerElements(
+  stage: HTMLElement | null,
+  anchor?: HTMLElement,
+): HTMLElement[] {
+  const roots: { node: ParentNode; checkOwnership: boolean }[] = [];
+  if (stage) roots.push({ node: stage, checkOwnership: false });
+  // PracticeWindow portals all its Radix layers into its own overlay host inside `stage`,
+  // so `#clio-overlays` is only needed for stages without an internal overlay host.
+  const hasOwnOverlayHost = Boolean(stage?.hasAttribute('data-school-practice-window'));
+  if (!hasOwnOverlayHost) {
+    const overlays = document.getElementById('clio-overlays');
+    if (overlays && (!stage || !stage.contains(overlays))) {
+      roots.push({ node: overlays, checkOwnership: true });
+    }
+  }
+
+  const owner = stage ?? anchor;
   const elements: HTMLElement[] = [];
   const seen = new Set<HTMLElement>();
-  for (const root of roots) {
+  for (const { node: root, checkOwnership } of roots) {
     for (const node of root.querySelectorAll<HTMLElement>(STAGE_LAYER_SELECTOR)) {
       if (seen.has(node)) continue;
       if (node.hasAttribute('data-tour-card')) continue;
-      if (
-        node.hasAttribute('data-radix-popper-content-wrapper') &&
-        !node.querySelector('[role="menu"], [role="dialog"], [role="listbox"]')
-      ) {
+      const isPopper = node.hasAttribute('data-radix-popper-content-wrapper');
+      if (isPopper && !node.querySelector('[role="menu"], [role="dialog"], [role="listbox"]')) {
+        continue;
+      }
+      if (checkOwnership && isPopper && !isOwnedPopper(node, owner)) {
         continue;
       }
       const rect = node.getBoundingClientRect();

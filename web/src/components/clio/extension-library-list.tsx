@@ -623,7 +623,7 @@ export function ExtensionLibraryYours({
           {externalPlugins.length ? (
             <ItemList label={externalHeading}>{externalPlugins.map(row)}</ItemList>
           ) : (
-            <p className="px-1 py-2 text-xs text-muted-foreground">
+            <p className="px-1 py-2 text-xs text-muted-foreground" data-slot="empty-note">
               {t`No external plugins installed yet. Add a marketplace to install your own.`}
             </p>
           )}

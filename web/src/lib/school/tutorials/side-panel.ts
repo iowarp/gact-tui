@@ -37,7 +37,7 @@ const getSteps = localizedSteps<Step>(() => [
     anchor: 'side-panel-tabs',
     waitFor: 'tab-switched',
     title: t`Keep multiple tabs open`,
-    body: t`Open files, artifacts and lists stay in the tab bar so you can jump back and forth.`,
+    body: t`Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth.`,
     tryIt: t`Click a tab in the header.`,
   },
   {

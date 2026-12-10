@@ -45,6 +45,8 @@ const getSteps = localizedSteps<Step>(() => [
   {
     id: 'page-action',
     anchor: 'plugin-page',
+    focus: 'button',
+    spotlightFocus: true,
     waitFor: 'page-action',
     title: t`Run a live page action`,
     body: t`Buttons on a plugin page send structured actions directly to the server and update the view in place.`,
