@@ -111,6 +111,8 @@ const CONTENT_AVOID_SELECTORS = [
   '[data-slot="image-resource-view"]',
   '[data-slot="extension-search"]',
   '[data-slot="extension-registry"]',
+  '[data-slot="item-row"]',
+  '[data-slot="settings-group-label"]',
 ] as const;
 
 function collectAvoidBoxes(
@@ -125,7 +127,9 @@ function collectAvoidBoxes(
   if (!inStage || !stageEl) return avoid;
   const pushNode = (node: Element | null | undefined) => {
     if (!(node instanceof HTMLElement)) return;
-    if (anchorEl && (node === anchorEl || node.contains(anchorEl))) return;
+    if (anchorEl && (node === anchorEl || node.contains(anchorEl) || anchorEl.contains(node))) {
+      return;
+    }
     const b = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
     if (b) avoid.push(b);
   };
@@ -135,7 +139,7 @@ function collectAvoidBoxes(
   }
   for (const anchorId of CONTENT_AVOID_ANCHORS) {
     if (step.anchor === anchorId) continue;
-    for (const node of stageEl.querySelectorAll(`[data-tour-anchor="${anchorId}"]`)) {
+    for (const node of stageEl.querySelectorAll(`[data-tour="${anchorId}"]`)) {
       pushNode(node);
     }
   }
@@ -146,7 +150,7 @@ function collectAvoidBoxes(
   }
   if (step.avoid?.length) {
     for (const entry of step.avoid) {
-      const selector = /^[a-z0-9-]+$/u.test(entry) ? `[data-tour-anchor="${entry}"]` : entry;
+      const selector = /^[a-z0-9-]+$/u.test(entry) ? `[data-tour="${entry}"]` : entry;
       for (const node of stageEl.querySelectorAll(selector)) {
         pushNode(node);
       }
@@ -174,6 +178,7 @@ function useAnchorMeasurement(
     let currentVh = 0;
     let scrolledHeight: number | undefined;
     let focusScrolled = false;
+    let lastScrollTarget: HTMLElement | undefined;
     let stillFrames = 0;
     let lastScrollTop: number | undefined;
     let measured: HTMLElement | undefined;
@@ -251,6 +256,11 @@ function useAnchorMeasurement(
       const focusElement = findStepTarget(step.focus, element, scope.current);
       const pressElement = findStepTarget(step.press, element, scope.current);
       const scrollTarget = focusElement ?? pressElement;
+      if (scrollTarget !== lastScrollTarget) {
+        lastScrollTarget = scrollTarget;
+        focusScrolled = false;
+        stillFrames = 0;
+      }
 
       const lane = scroller?.querySelector('[data-slot="transcript-control-lane"]');
       const laneTop = lane?.getBoundingClientRect().top;
@@ -277,9 +287,18 @@ function useAnchorMeasurement(
       const explicitFocus = scrollTarget
         ? visibleBox(scrollTarget.getBoundingClientRect(), focusBounds, vw, vh)
         : undefined;
+      // When spotlightFocus is set, only union popups that sit *above* the focus
+      // target (e.g. a dropdown it opened), never a dialog that contains it.
+      const focusPopups =
+        step.spotlightFocus && scrollTarget
+          ? openStageLayerElements(scope.current)
+              .filter((layer) => !layer.contains(scrollTarget))
+              .map((layer) => visibleBox(layer.getBoundingClientRect(), undefined, vw, vh))
+              .filter((b): b is TourBox => Boolean(b))
+          : popups;
       const effectiveBox =
         step.spotlightFocus && explicitFocus
-          ? popups.reduce(unionBox, explicitFocus)
+          ? focusPopups.reduce(unionBox, explicitFocus)
           : nextBox;
       // When an anchor lives inside an open dialog, keep that control uncovered;
       // otherwise keep any open popup/menu itself uncovered.

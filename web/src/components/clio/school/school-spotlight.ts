@@ -186,21 +186,29 @@ export function cardPosition(
   );
 
   // If a side has room for a narrowed card (>= MIN_CARD_WIDTH), include it when
-  // no full-width placement avoids overlapping the spotlight/focus cleanly.
+  // no full-width placement avoids overlapping the spotlight, focus, or avoided regions cleanly.
   const allCandidates = [...fullCandidates];
-  if (Math.max(roomRight, roomLeft) >= Math.min(MIN_CARD_WIDTH, full)) {
-    const narrowWidth = Math.min(full, Math.max(roomRight, roomLeft));
-    if (
-      narrowWidth >= 320 ||
-      fullCandidates.every((c) => overlapArea({ ...c, height: cardHeight }, box) > 0) ||
-      (focus && fullCandidates.every((c) => overlapArea({ ...c, height: cardHeight }, focus) > 0))
-    ) {
-      allCandidates.push(
-        roomRight >= roomLeft
-          ? make(box.top, right + SPOTLIGHT_GAP, narrowWidth)
-          : make(box.top, box.left - SPOTLIGHT_GAP - narrowWidth, narrowWidth),
-      );
-    }
+  const minNarrow = Math.min(MIN_CARD_WIDTH, full);
+  const needsNarrow =
+    fullCandidates.every(
+      (c) =>
+        overlapArea({ ...c, height: cardHeight }, box) > 0 ||
+        overlapArea({ ...c, height: cardHeight }, focus) > 0 ||
+        totalOverlap({ ...c, height: cardHeight }, avoid) > 0,
+    );
+  if (roomRight >= minNarrow && (roomRight >= 320 || needsNarrow)) {
+    const w = Math.min(full, roomRight);
+    allCandidates.push(
+      make(box.top, right + SPOTLIGHT_GAP, w),
+      make(bottom - cardHeight, right + SPOTLIGHT_GAP, w),
+    );
+  }
+  if (roomLeft >= minNarrow && (roomLeft >= 320 || needsNarrow)) {
+    const w = Math.min(full, roomLeft);
+    allCandidates.push(
+      make(box.top, box.left - SPOTLIGHT_GAP - w, w),
+      make(bottom - cardHeight, box.left - SPOTLIGHT_GAP - w, w),
+    );
   }
 
   const target = focus ?? box;
@@ -253,10 +261,16 @@ export function clearOfCard(
   const belowBox: TourBox | undefined =
     belowHeight > 0 ? { ...box, top: belowTop, height: belowHeight } : undefined;
 
-  if (focus && aboveBox && belowBox) {
-    const aboveFocus = overlapArea(aboveBox, focus);
-    const belowFocus = overlapArea(belowBox, focus);
-    if (aboveFocus !== belowFocus) {
+  if (focus) {
+    const focusArea = overlapArea(box, focus);
+    const aboveFocus = overlapArea(focus, aboveBox);
+    const belowFocus = overlapArea(focus, belowBox);
+    // Never slice a tall spotlight in a way that cuts the step's focus control
+    // (e.g. an SSH password prompt inside a dialog) outside the spotlight ring.
+    if (focusArea > 0 && Math.max(aboveFocus, belowFocus) < focusArea * 0.99) {
+      return box;
+    }
+    if (aboveBox && belowBox && aboveFocus !== belowFocus) {
       return aboveFocus > belowFocus ? aboveBox : belowBox;
     }
   }

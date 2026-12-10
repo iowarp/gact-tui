@@ -486,10 +486,10 @@ export function McpConnectionDialog({
             : undefined
         }
       >
-        <SettingsRow htmlFor={`${ids}-name`} title={t`Name`}>
+        <SettingsRow fullWidth htmlFor={`${ids}-name`} stacked title={t`Name`}>
           <Input
             autoComplete="off"
-            className={cn(FIELD, 'font-mono')}
+            className={cn(FIELD, 'w-full font-mono')}
             data-initial-focus={!editing || undefined}
             disabled={Boolean(editing)}
             id={`${ids}-name`}

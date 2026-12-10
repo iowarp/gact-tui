@@ -27323,8 +27323,8 @@ msgid "Once"
 msgstr "Una vez"
 
 #: src/lib/school/tutorials/remote-deploy.ts
-msgid "Once a host is selected, press Deploy to begin authenticating and installing over SSH."
-msgstr "Una vez seleccionado un equipo, pulsa Desplegar para comenzar la autenticación e instalación por SSH."
+msgid "Once a host is selected, press Deploy and connect to begin authenticating and installing over SSH."
+msgstr "Una vez seleccionado un host, pulsa Desplegar y conectar para iniciar la autenticación e instalación por SSH."
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Once a server is reachable, you can switch to it with one click."
@@ -29843,8 +29843,8 @@ msgid "Press Deploy {agent} to open the deployment dialog."
 msgstr "Pulsa Desplegar {agent} para abrir el diálogo de despliegue."
 
 #: src/lib/school/tutorials/remote-deploy.ts
-msgid "Press Deploy to start the scripted deployment."
-msgstr "Pulsa Desplegar para iniciar el despliegue guiado."
+msgid "Press Deploy and connect to start the scripted deployment."
+msgstr "Pulsa Desplegar y conectar para iniciar el despliegue guiado."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Press Enter or the send button."

@@ -281,11 +281,13 @@ export function createProvidersTransport(emit: (event: string) => void): Practic
         // i18n-ignore: practice server fixture
         const label = body.label?.trim() || 'GPU node';
         const isCustom = !body.preset_id || body.preset_id === CUSTOM_SERVER_PRESET_ID;
+        const address = body.address || 'http://gpu-node.example:8000/v1';
+        const existing = servers.find((s) => s.address === address);
         const added: SavedServer = {
-          id: isCustom ? `custom_${servers.length + 1}` : body.preset_id!,
+          id: existing?.id ?? (isCustom ? `custom_${servers.length + 1}` : body.preset_id!),
           preset_id: body.preset_id || CUSTOM_SERVER_PRESET_ID,
           label,
-          address: body.address || 'http://gpu-node.example:8000/v1',
+          address,
           custom: isCustom,
           check: {
             reachable: true,

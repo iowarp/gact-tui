@@ -30,7 +30,7 @@ export function SshAuthentication({ prompt, sessionId }: { prompt: SshPrompt; se
   const [error, setError] = useState<string>();
   const secret = prompt.kind !== 'host_key';
   return (
-    <Alert className="mt-3">
+    <Alert className="mt-3" data-slot="ssh-authentication">
       <KeyRoundIcon aria-hidden="true" />
       <AlertTitle className="flex items-center gap-1.5">
         {PROMPT_LABELS[prompt.kind]}
