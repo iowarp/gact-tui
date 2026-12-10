@@ -65,6 +65,7 @@ let a2uiBoxplotDemo = false;
 let a2uiComposedDemo = false;
 let a2uiMeshDemo = false;
 let a2uiRasterDemo = false;
+let a2uiRasterOverlay;
 let meshDemoFormat = 'obj';
 let meshDemoRevision = 1;
 let attachmentsEnabled = false;
@@ -705,7 +706,8 @@ function meshDemoSurface() {
 
 const rasterArtifactId = 'artifact_raster_demo';
 
-function rasterDemoSurface() {
+/** `overlayVariable`: 'classes' is in the synthetic store; any other name is refused. */
+function rasterDemoSurface(overlayVariable = a2uiRasterOverlay) {
   const surfaceId = 'surface_raster_demo';
   const catalogId = 'https://iowarp.ai/a2ui/catalogs/clio-workspace/v1';
   return {
@@ -734,6 +736,7 @@ function rasterDemoSurface() {
               rasterUri: `artifact://${rasterArtifactId}`,
               colormap: 'viridis',
               unit: '°C',
+              ...(overlayVariable ? { overlay: { variable: overlayVariable, opacity: 0.6 } } : {}),
             },
           ],
         },
@@ -2721,6 +2724,7 @@ const server = createServer(async (request, response) => {
     a2uiComposedDemo = false;
     a2uiMeshDemo = false;
     a2uiRasterDemo = false;
+    a2uiRasterOverlay = undefined;
     meshDemoFormat = 'obj';
     meshDemoRevision = 1;
     attachmentsEnabled = false;
@@ -3167,6 +3171,8 @@ const server = createServer(async (request, response) => {
 
   if (request.method === 'POST' && url.pathname === '/__test/a2ui-raster-demo') {
     a2uiRasterDemo = true;
+    // `?overlay=<variable>` adds an overlay to the demo; without it the grid is drawn alone.
+    a2uiRasterOverlay = url.searchParams.get('overlay') ?? undefined;
     const surface = rasterDemoSurface();
     publish('a2ui.surface.upserted', surface);
     sendJson(response, { status: 'published', surface_id: surface.id }, 202);
@@ -4037,6 +4043,7 @@ const server = createServer(async (request, response) => {
     const height = Math.min(768, Number(body.height) || 512);
     const extent = body.extent ?? [0, 0, 100, 100];
     const values = [];
+    const classes = [];
     for (let y = 0; y < height; y += 1)
       for (let x = 0; x < width; x += 1) {
         const gx = extent[0] + ((x + 0.5) / width) * (extent[2] - extent[0]);
@@ -4044,8 +4051,23 @@ const server = createServer(async (request, response) => {
         const hot = Math.exp(-((gx - 32) ** 2 + (gy - 38) ** 2) / 180);
         const cool = Math.exp(-((gx - 70) ** 2 + (gy - 64) ** 2) / 220);
         values.push(Math.round((16 + 18 * hot - 9 * cool + gx * 0.04) * 100) / 100);
+        // An integer variable on the same cells: 0 is "no category", a corner has none at all.
+        classes.push(
+          gx > 88 && gy > 88 ? null : hot > 0.45 ? 1 : cool > 0.45 ? 2 : gx > 78 && gy < 22 ? 3 : 0,
+        );
       }
+    const wanted = body.overlay?.variable;
     sendJson(response, {
+      ...(wanted === 'classes' ? { overlay: { variable: wanted, values: classes } } : {}),
+      ...(wanted && wanted !== 'classes'
+        ? {
+            overlayError: {
+              variable: wanted,
+              code: 'raster_overlay_variable_missing',
+              message: `Overlay variable '${wanted}' is not in this store; it has ['field', 'classes'].`,
+            },
+          }
+        : {}),
       width,
       height,
       extent,
