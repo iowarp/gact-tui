@@ -66,6 +66,10 @@ msgstr "«{control}»"
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "Το «{label}» ορίζεται ανά κόμβο· ένα κατώφλι χρειάζεται τιμές ανά στοιχείο, οπότε το κατώφλι είναι απενεργοποιημένο."
 
+#: src/routes/settings-page.tsx
+msgid "“{section}” isn’t a settings page."
+msgstr "Το «{section}» δεν είναι σελίδα ρυθμίσεων."
+
 #: src/widget-preview-app.tsx
 msgid "“How did Harvey, Maria, and Dorian move, and when did each reach its strongest winds?”"
 msgstr "«Πώς κινήθηκαν οι Harvey, Maria και Dorian και πότε έφτασε ο καθένας στους ισχυρότερους ανέμους του;»"
@@ -6985,6 +6989,10 @@ msgstr "Επιτρέψτε, ζητήστε πρώτα επιβεβαίωση ή 
 msgid "Allowance used up until {time}"
 msgstr "Το όριο εξαντλήθηκε έως τις {time}"
 
+#: src/components/clio/run-record.tsx
+msgid "allowed"
+msgstr "επιτράπηκε"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
@@ -7010,6 +7018,10 @@ msgstr "Επιτράπηκε από κανόνα πρόσβασης"
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by approval mode: {mode}"
 msgstr "Επιτράπηκε από τη λειτουργία έγκρισης: {mode}"
+
+#: src/components/clio/run-record.tsx
+msgid "allowed by the agent"
+msgstr "επιτράπηκε από τον πράκτορα"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by the tool’s default permission"
@@ -9374,6 +9386,7 @@ msgid "Can’t reach"
 msgstr "Δεν είναι δυνατή η σύνδεση"
 
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 msgid "Can't reach {agent}"
 msgstr "Δεν είναι δυνατή η σύνδεση με το {agent}"
 
@@ -12046,6 +12059,8 @@ msgstr "Σύγκρουση"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 #: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "Σύνδεση"
@@ -14110,6 +14125,10 @@ msgstr "Δημιουργήθηκε"
 msgid "Created {file}"
 msgstr "Δημιουργήθηκε το {file}"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Created {name}"
+msgstr "Δημιουργήθηκε το {name}"
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Created on {hostLabel}. Open the same folder in Obsidian later."
 msgstr "Δημιουργήθηκε ({hostLabel}). Ανοίξτε αργότερα τον ίδιο φάκελο στο Obsidian."
@@ -14812,6 +14831,7 @@ msgstr "Διαγραφή…"
 msgid "Deleted"
 msgstr "Διαγράφηκε"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/settings-agents.tsx
 msgid "Deleted {name}"
 msgstr "Διαγράφηκε το {name}"
@@ -27764,6 +27784,10 @@ msgstr "Άνοιγμα πλήρους συνομιλίας σε ξεχωριστ
 msgid "Open full view"
 msgstr "Άνοιγμα πλήρους προβολής"
 
+#: src/routes/settings-page.tsx
+msgid "Open General"
+msgstr "Άνοιγμα Γενικών"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "Open GitHub sign-in"
 msgstr "Άνοιγμα σύνδεσης GitHub"
@@ -29138,6 +29162,7 @@ msgstr "Δικαίωμα: {permissionLabel}"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/message-reply-facts.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-permissions.tsx
 #: src/lib/application-destinations.ts
@@ -31950,6 +31975,10 @@ msgstr "Ποσοστό y περιοχής"
 msgid "Register service"
 msgstr "Καταχώριση υπηρεσίας"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Registered {name}"
+msgstr "Καταχωρήθηκε το {name}"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Registered workspace resource"
 msgstr "Καταχωρισμένος πόρος χώρου εργασίας"
@@ -32006,6 +32035,10 @@ msgstr "απορρίφθηκε"
 #: src/lib/provider-availability.ts
 msgid "Rejected"
 msgstr "Απορρίφθηκε"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Rejected {name}"
+msgstr "Απορρίφθηκε το {name}"
 
 #: src/components/clio/science-log-model.ts
 msgid "related branch"
@@ -33810,6 +33843,7 @@ msgstr "αναιρέθηκε, {lines}, {removed} αφαιρέθηκαν"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Review"
 msgstr "Έλεγχος"
@@ -36608,6 +36642,10 @@ msgstr "Προεπιλογή ρυθμίσεων"
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
 msgstr "Αρχείο ρυθμίσεων στο {host}"
+
+#: src/routes/settings-page.tsx
+msgid "Settings page not found"
+msgstr "Η σελίδα ρυθμίσεων δεν βρέθηκε"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Settings sections"
@@ -44704,9 +44742,11 @@ msgstr "Ενημέρωση γραφικού στοιχείου"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runs-explorer.tsx
 msgid "Updated"
 msgstr "Ενημερώθηκε"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "Το {name} ενημερώθηκε"

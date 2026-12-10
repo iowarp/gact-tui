@@ -231,7 +231,7 @@ export const DialogFrame = memo(function DialogFrame({
         {...(alert ? { role: 'alertdialog' } : {})}
         data-frame="dialog"
         className={cn(
-          'top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
+          '@container/dialog top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
           DIALOG_FRAME_WIDTH,
           fullWindow ? DIALOG_FULL_WINDOW_LAYOUT : DIALOG_SHEET_CLASS,
           className,
@@ -239,25 +239,38 @@ export const DialogFrame = memo(function DialogFrame({
       >
         {fullWindow ? null : <DialogSheetHandle />}
         {/* A long translated title wraps whole onto more lines; the row grows with it. */}
-        <div className="flex min-h-12 min-w-0 items-center gap-2.5 py-1.5 pr-2.5 pl-4">
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className="grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4"
+        <div className="flex min-h-12 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 py-1.5 pr-2.5 pl-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            {icon ? (
+              <span
+                aria-hidden="true"
+                className="grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4"
+              >
+                {icon}
+              </span>
+            ) : null}
+            <DialogTitle className="min-w-0 flex-1 font-sans text-[0.875rem] leading-snug font-semibold text-pretty break-words [word-break:auto-phrase] [line-break:strict]">
+              {title}
+            </DialogTitle>
+            {help ? (
+              <InfoTip className="size-7" label={t`About ${title}`}>
+                {help}
+              </InfoTip>
+            ) : null}
+          </div>
+          {titleActions ? (
+            <div
+              className={cn(
+                'order-3 flex w-full shrink-0 items-center pb-0.5 @[400px]/dialog:order-2 @[400px]/dialog:w-auto @[400px]/dialog:pb-0 @[400px]/dialog:pl-0',
+                icon ? 'pl-[26px]' : undefined,
+              )}
             >
-              {icon}
-            </span>
+              {titleActions}
+            </div>
           ) : null}
-          <DialogTitle className="min-w-0 flex-1 font-sans text-[0.875rem] leading-snug font-semibold text-pretty break-words [word-break:auto-phrase] [line-break:strict]">
-            {title}
-          </DialogTitle>
-          {help ? (
-            <InfoTip className="size-7" label={t`About ${title}`}>
-              {help}
-            </InfoTip>
-          ) : null}
-          {titleActions}
-          <FrameClose />
+          <div className="order-2 shrink-0 @[400px]/dialog:order-3">
+            <FrameClose />
+          </div>
         </div>
         {description ? (
           <DialogDescription
