@@ -8331,6 +8331,7 @@ msgid "Automation resumed"
 msgstr "オートメーションを再開しました"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Automation started"
 msgstr "オートメーションを開始しました"
@@ -13854,6 +13855,7 @@ msgstr "{name} を起動できませんでした"
 msgid "Couldn't start adding compute"
 msgstr "計算資源の追加を開始できませんでした"
 
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Couldn’t start automation"
 msgstr "オートメーションを開始できませんでした"
@@ -33201,6 +33203,7 @@ msgstr "検索取得"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
 #: src/components/clio/relay-settings.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -33303,6 +33306,7 @@ msgid "Retry upload for {name}"
 msgstr "{name}のアップロードを再試行"
 
 #: src/components/clio/conversation-message-blocks.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
@@ -33665,6 +33669,7 @@ msgstr "ウェブページでスクリプトを実行"
 msgid "Run actions"
 msgstr "実行の操作"
 
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-tab.tsx
 msgid "Run again"
 msgstr "再実行"
@@ -33894,6 +33899,10 @@ msgstr "実行中のツールは、終了時にフォルダーの変更を反映
 #: src/lib/local-servers.ts
 msgid "Running, but no model is loaded yet."
 msgstr "実行中ですが、モデルはまだ読み込まれていません。"
+
+#: src/components/clio/reply-failure.ts
+msgid "Running…"
+msgstr "実行中…"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/memory-creation-log.tsx

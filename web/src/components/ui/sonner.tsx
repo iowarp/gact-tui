@@ -7,13 +7,16 @@ import { t } from '@lingui/core/macro';
 
 /**
  * Toasts sit in the bottom-right corner on desktop so they never cover the
- * top page header or the workbench panel header, and stay clear of the
- * centered composer controls. Under 600px Sonner widens them above the
- * composer using `TOAST_MOBILE_OFFSET`. `expand` lays several toasts out one
- * under another instead of the collapsed deck.
+ * top page header or the workbench panel header. When a conversation is
+ * showing (`composerClearance`), they lift clear of the composer's Send button
+ * at narrow and medium widths. Under 600px Sonner widens them using
+ * `mobileOffset`. `expand` lays several toasts out one under another instead
+ * of the collapsed deck.
  */
 const TOAST_OFFSET = { bottom: 16, right: 16 } as const;
-const TOAST_MOBILE_OFFSET = { bottom: 88, left: 12, right: 12 } as const;
+const TOAST_COMPOSER_OFFSET = { bottom: 112, right: 16 } as const;
+const TOAST_MOBILE_OFFSET = { bottom: 16, left: 12, right: 12 } as const;
+const TOAST_COMPOSER_MOBILE_OFFSET = { bottom: 112, left: 12, right: 12 } as const;
 const VISIBLE_TOASTS = 3;
 const TOAST_GAP = 10;
 /** The spec's lifetime: gone after five seconds, kept while hovered. */
@@ -50,7 +53,11 @@ const TOAST_CLASSES = {
 } satisfies NonNullable<ToasterProps['toastOptions']>['classNames'];
 
 // A clamped title or description reads whole through the app-wide truncation hint.
-const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
+const Toaster = ({
+  composerClearance = false,
+  toastOptions,
+  ...props
+}: ToasterProps & { composerClearance?: boolean }) => {
   const { resolvedTheme } = useTheme();
 
   return (
@@ -60,8 +67,8 @@ const Toaster = ({ toastOptions, ...props }: ToasterProps) => {
       // The library's default names the region in English ("Notifications alt+T").
       containerAriaLabel={t`Notifications`}
       position="bottom-right"
-      offset={TOAST_OFFSET}
-      mobileOffset={TOAST_MOBILE_OFFSET}
+      offset={composerClearance ? TOAST_COMPOSER_OFFSET : TOAST_OFFSET}
+      mobileOffset={composerClearance ? TOAST_COMPOSER_MOBILE_OFFSET : TOAST_MOBILE_OFFSET}
       visibleToasts={VISIBLE_TOASTS}
       gap={TOAST_GAP}
       duration={TOAST_DURATION}

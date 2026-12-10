@@ -349,7 +349,14 @@ function McpServiceRow({
                     <ShortcutKeys className="pl-2" keys={['Enter']} variant="menu" />
                   </DropdownMenuItem>
                 ) : null}
-                {onCheck ? (
+                {onReconnect ? (
+                  <DropdownMenuItem disabled={reconnecting} onSelect={onReconnect}>
+                    <MenuRow
+                      icon={<RefreshIcon />}
+                      label={failed ? t`Retry` : t`Reconnect`}
+                    />
+                  </DropdownMenuItem>
+                ) : onCheck ? (
                   <DropdownMenuItem disabled={checking} onSelect={onCheck}>
                     <MenuRow
                       icon={<RefreshIcon />}
@@ -360,11 +367,6 @@ function McpServiceRow({
                 {onEdit ? (
                   <DropdownMenuItem onSelect={onEdit}>
                     <MenuRow icon={<PencilIcon />} label={t`Edit`} />
-                  </DropdownMenuItem>
-                ) : null}
-                {onReconnect ? (
-                  <DropdownMenuItem disabled={reconnecting} onSelect={onReconnect}>
-                    <MenuRow icon={<RefreshIcon />} label={t`Reconnect`} />
                   </DropdownMenuItem>
                 ) : null}
                 {askDisconnect ? (

@@ -8331,6 +8331,7 @@ msgid "Automation resumed"
 msgstr "Ο αυτοματισμός συνεχίστηκε"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Automation started"
 msgstr "Ο αυτοματισμός ξεκίνησε"
@@ -13854,6 +13855,7 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση του {name}"
 msgid "Couldn't start adding compute"
 msgstr "Δεν ήταν δυνατή η έναρξη προσθήκης υπολογιστών"
 
+#: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Couldn’t start automation"
 msgstr "Δεν ήταν δυνατή η εκκίνηση του αυτοματισμού"
@@ -33201,6 +33203,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
 #: src/components/clio/relay-settings.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/runs-load-state.tsx
@@ -33303,6 +33306,7 @@ msgid "Retry upload for {name}"
 msgstr "Επανάληψη μεταφόρτωσης για {name}"
 
 #: src/components/clio/conversation-message-blocks.tsx
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-retry.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-permissions-lines.tsx
@@ -33665,6 +33669,7 @@ msgstr "Εκτέλεση script σε ιστοσελίδα"
 msgid "Run actions"
 msgstr "Ενέργειες εκτέλεσης"
 
+#: src/components/clio/reply-failure.ts
 #: src/components/clio/run-tab.tsx
 msgid "Run again"
 msgstr "Εκτέλεση ξανά"
@@ -33894,6 +33899,10 @@ msgstr "Τα εργαλεία που εκτελούνται εφαρμόζουν
 #: src/lib/local-servers.ts
 msgid "Running, but no model is loaded yet."
 msgstr "Σε εκτέλεση, αλλά δεν έχει φορτωθεί ακόμη μοντέλο."
+
+#: src/components/clio/reply-failure.ts
+msgid "Running…"
+msgstr "Εκτέλεση…"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/memory-creation-log.tsx
