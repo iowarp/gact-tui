@@ -12,6 +12,7 @@ export interface ProviderSearchCount {
 
 interface SearchViewInput {
   providers: readonly ProviderGroup[];
+  nodes: readonly CascaderNode<PickerNodeData>[];
   entries: readonly PickerModelEntry[];
   /** The token-only counts (shown = kept by the tokens), per provider. */
   counts: ReadonlyMap<string, ProviderFilterCount>;
@@ -29,13 +30,21 @@ interface SearchViewInput {
  * The fold state lives as long as the hook's owner keeps it -- the picker
  * resets it each time it opens (`resetCollapsed`).
  */
-export function useModelPickerSearchView({ providers, entries, counts, total, query }: SearchViewInput) {
+export function useModelPickerSearchView({
+  providers,
+  nodes,
+  entries,
+  counts,
+  total,
+  query,
+}: SearchViewInput) {
   const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(() => new Set());
   const text = freeSearchText(query);
   const searching = text.length > 0;
 
   const view = useMemo(() => {
     const matched = new Set<string>();
+    const matchedProviders = new Set<string>();
     const perProvider = new Map<string, ProviderSearchCount>();
     for (const group of providers) {
       perProvider.set(group.id, { matches: 0, total: counts.get(group.id)?.total ?? 0 });
@@ -47,12 +56,21 @@ export function useModelPickerSearchView({ providers, entries, counts, total, qu
       const count = perProvider.get(entry.group.id);
       if (count) count.matches += 1;
     }
+    if (searching) {
+      for (const node of nodes) {
+        if (node.data?.kind !== 'provider') continue;
+        const id = node.data.group.id;
+        if ((perProvider.get(id)?.total ?? 0) === 0 && matchesFreeSearch(node, text)) {
+          matchedProviders.add(id);
+        }
+      }
+    }
     const all = [...perProvider.values()];
     const matches = all.reduce((sum, count) => sum + count.matches, 0);
     // A provider that lists no models was never searched: it is not "no matches".
     const emptyProviders = searching ? all.filter((count) => count.total > 0 && count.matches === 0).length : 0;
-    return { matched, perProvider, matches, emptyProviders };
-  }, [providers, entries, counts, searching, text]);
+    return { matched, matchedProviders, perProvider, matches, emptyProviders };
+  }, [providers, nodes, entries, counts, searching, text]);
 
   const toggleCollapsed = useCallback((providerId: string) => {
     setCollapsed((current) => {
@@ -81,7 +99,8 @@ export function useModelPickerSearchView({ providers, entries, counts, total, qu
     (node: CascaderNode<PickerNodeData>, normalizedQuery: string) => {
       if (!searching) return matchesFreeSearch(node, normalizedQuery);
       if (node.data?.kind === 'provider') {
-        return (view.perProvider.get(node.data.group.id)?.matches ?? 0) > 0;
+        const id = node.data.group.id;
+        return (view.perProvider.get(id)?.matches ?? 0) > 0 || view.matchedProviders.has(id);
       }
       if (node.data?.kind === 'model') {
         return view.matched.has(node.value) && !collapsed.has(node.data.choice.providerId);
@@ -95,6 +114,8 @@ export function useModelPickerSearchView({ providers, entries, counts, total, qu
     searching,
     /** Values of the model rows the text and the tokens keep. */
     matched: view.matched as ReadonlySet<string>,
+    /** Provider ids with no usable models yet whose own name/label matched the search. */
+    matchedProviders: view.matchedProviders as ReadonlySet<string>,
     /** Matching models across every listed provider, of `total`. */
     matches: view.matches,
     total,

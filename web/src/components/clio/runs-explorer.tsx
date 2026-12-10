@@ -10,8 +10,9 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { ActivityIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
+import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
 import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
 import { FrameDivider } from '@/components/clio/primitives/frame-bar';
@@ -24,8 +25,8 @@ import { RunActions } from '@/components/clio/run-actions';
 import { RunListRow } from '@/components/clio/run-list-row';
 import { RunTab } from '@/components/clio/run-tab';
 import {
-  RUN_GROUP_LABELS,
   runGroup,
+  runGroupLabel,
   runStateLabel,
   type RunGroup,
 } from '@/components/clio/run-presentation';
@@ -57,10 +58,10 @@ import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { ph, plural, t } from '@lingui/core/macro';
 import {
-  SOURCE_CHIPS,
-  STATE_OPTIONS,
   cancelDescription,
   flowFooterNote,
+  runSourceChips,
+  runStateOptions,
   totalNote,
 } from '@/routes/runs-page-copy';
 
@@ -77,7 +78,13 @@ type ConfirmedRunAction = { kind: 'cancel'; row: RunRow };
 
 /** Rows drawn at once; more appear on request so a long history stays light. */
 const RUN_ROW_STEP = 150;
-const RUN_GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'earlier'];
+const RUN_GROUP_ORDER: readonly RunGroup[] = [
+  'needs-you',
+  'running',
+  'queued',
+  'recent',
+  'earlier',
+];
 /**
  * One list row with its actions built from stable inputs, so a poll that leaves a
  * run unchanged doesn't re-render its row, menu and tooltips.
@@ -153,8 +160,9 @@ export function RunsExplorer({
   const [requestedCancellation, setRequestedCancellation] = useState<Set<string>>(new Set());
   const [flowScanLimit, setFlowScanLimit] = useState(FLOW_SCAN_BATCH);
   const [search, setSearch] = useState('');
-  // A link to one run must load it whatever its state, so it opens on all states.
-  const [stateFilter, setStateFilter] = useState(() => (selectedHandle ? 'all' : 'active'));
+  // Show recent runs across all states (including failed ones) by default so
+  // a run that just failed is never hidden when opening Runs.
+  const [stateFilter, setStateFilter] = useState('all');
   const [sourceFilter, setSourceFilter] = useState('all');
   const [confirmedAction, setConfirmedAction] = useState<ConfirmedRunAction>();
   const [searchOpen, setSearchOpen] = useState(false);
@@ -385,15 +393,22 @@ export function RunsExplorer({
   });
   const groups = useMemo(() => {
     const byGroup = new Map<RunGroup, RunRow[]>();
+    const now = Date.now();
     for (const row of shownRows) {
-      const group = runGroup(row.state);
+      const group = runGroup(row.state, row.updatedAt || row.terminalAt || row.createdAt, now);
       const list = byGroup.get(group);
       if (list) list.push(row);
       else byGroup.set(group, [row]);
     }
     return RUN_GROUP_ORDER.flatMap((group) => {
       const groupRows = byGroup.get(group);
-      return groupRows ? [{ group, rows: groupRows }] : [];
+      if (!groupRows) return [];
+      const sorted = [...groupRows].sort((a, b) => {
+        const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
+        const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
+        return bt - at;
+      });
+      return [{ group, rows: sorted }];
     });
   }, [shownRows]);
   const listedRow = selectedHandle
@@ -453,7 +468,7 @@ export function RunsExplorer({
   // Counts are exact only for what is loaded: the active views load active runs.
   const stateCount = (value: string) =>
     rows.filter((row) => matchesRunState(row.state, value)).length;
-  const stateOptions = STATE_OPTIONS.map((option) => ({
+  const stateOptions = runStateOptions().map((option) => ({
     ...option,
     count:
       option.value === 'active' || option.value === 'waiting_user'
@@ -497,7 +512,7 @@ export function RunsExplorer({
 
   const bar = (
     <div
-      className="@container/runbar flex h-10 min-w-0 shrink-0 items-center gap-2 border-b border-border pr-2.5 pl-3.5 whitespace-nowrap"
+      className="@container/runbar flex min-h-10 min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border py-1.5 pr-2.5 pl-3.5"
       data-slot="runs-list-bar"
     >
       <SegmentedControl
@@ -511,12 +526,24 @@ export function RunsExplorer({
         ]}
         value={category}
       />
+      <Button
+        asChild
+        className="h-6 shrink-0 cursor-pointer gap-1 px-1.5 text-caption text-muted-foreground hover:text-foreground"
+        size="xs"
+        variant="ghost"
+      >
+        <Link to="/activity">
+          <span>{t`All activity`}</span>
+          <ExternalLinkIcon aria-hidden="true" className="size-3" />
+        </Link>
+      </Button>
       <FilterChips
         className="hidden @[440px]/runbar:flex"
         label={t`Filter by state`}
         none="all"
         onValueChange={setStateFilter}
         options={stateChips}
+        showLabels
         value={stateFilter}
       />
       <DropdownMenu modal={false}>
@@ -529,13 +556,14 @@ export function RunsExplorer({
                   : t`Filter by state: ${stateLabel}, ${stateCountShown}`
               }
               className={cn(
-                'h-6 w-[46px] shrink-0 gap-1 rounded-[12px] border border-border px-0 text-label font-medium text-muted-foreground @[440px]/runbar:hidden [&_svg:not([class*=size-])]:size-[13px]',
+                'h-6 w-auto shrink-0 gap-1 rounded-[12px] border border-border px-2 text-label font-medium text-muted-foreground @[440px]/runbar:hidden [&_svg:not([class*=size-])]:size-[13px]',
                 stateFilter !== 'all' && 'border-accent-border bg-accent text-accent-foreground',
               )}
               size="sm"
               variant="ghost"
             >
               {currentState.icon}
+              <span>{currentState.label}</span>
               {currentState.count === undefined ? null : (
                 <span className="tabular-nums">{currentState.count}</span>
               )}
@@ -563,7 +591,7 @@ export function RunsExplorer({
             label={t`Filter by execution type`}
             none="all"
             onValueChange={setSourceFilter}
-            options={SOURCE_CHIPS}
+            options={runSourceChips()}
             value={sourceFilter}
           />
         </>
@@ -640,7 +668,7 @@ export function RunsExplorer({
             <StateView kind="empty" title={t`No runs match the current search and filters.`} />
           )
         ) : (
-          groups.map(({ group, rows: groupRows }) => (
+          groups.map(({ group, rows: groupRows }, groupIndex) => (
             <section
               // i18n-ignore: element id
               aria-labelledby={`runs-group-${group}`}
@@ -651,8 +679,11 @@ export function RunsExplorer({
                 className="flex h-6 items-center gap-2 px-2 text-caption font-semibold text-muted-foreground"
                 id={`runs-group-${group}`}
               >
-                <span>{RUN_GROUP_LABELS[group]}</span>
+                <span>{runGroupLabel(group)}</span>
                 <span className="font-normal tabular-nums">{groupRows.length}</span>
+                {groupIndex === 0 ? (
+                  <span className="ml-auto font-normal text-faint">{t`Updated`}</span>
+                ) : null}
               </h2>
               {groupRows.map((row) => (
                 <RunsPageRow

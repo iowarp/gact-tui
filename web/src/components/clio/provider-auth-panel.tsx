@@ -1,8 +1,12 @@
 import type { ProviderAuthStart } from '@clio/core/v3';
-import { CopyIcon, ExternalLinkIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Input } from '@/components/ui/input';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { deviceVerificationUrl } from '@/lib/device-sign-in';
+import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';
 import { t } from '@lingui/core/macro';
 
@@ -40,6 +44,17 @@ export function ProviderAuthPanel({
   onLaunchError,
 }: ProviderAuthPanelProps) {
   const { browser, device } = authFlow;
+  const [copied, setCopied] = useState(false);
+  const deviceHref = device
+    ? deviceVerificationUrl(device.verification_url, device.user_code)
+    : '';
+  const copyDeviceCode = () => {
+    if (!device) return;
+    void navigator.clipboard.writeText(device.user_code).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
+  };
   return (
     <div
       aria-label={t`Complete ${providerLabel} sign-in`}
@@ -53,37 +68,61 @@ export function ProviderAuthPanel({
             {device.user_code}
           </code>
           <Button
-            aria-label={t`Copy code`}
-            onClick={() => void navigator.clipboard.writeText(device.user_code)}
-            size="icon-sm"
+            aria-label={copied ? t`Code copied` : t`Copy code`}
+            onClick={copyDeviceCode}
+            size="sm"
             variant="ghost"
           >
-            <CopyIcon aria-hidden="true" />
+            {copied ? (
+              <CheckIcon aria-hidden="true" className="size-3.5" />
+            ) : (
+              <CopyIcon aria-hidden="true" className="size-3.5" />
+            )}
+            <span>{copied ? t`Copied` : t`Copy`}</span>
           </Button>
-          <Button asChild size="sm" variant="outline">
-            <ExternalLink href={device.verification_url}>
-              <ExternalLinkIcon data-icon="inline-start" />
-              {t`Enter the code`}
-            </ExternalLink>
-          </Button>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild size="sm" variant="outline">
+                  <ExternalLink signIn href={deviceHref}>
+                    <ExternalLinkIcon data-icon="inline-start" />
+                    {t`Enter the code`}
+                  </ExternalLink>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs text-xs">
+                {signInBrowserTooltip()}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </div>
       ) : null}
       {browser ? (
         <div className="flex items-center gap-1.5">
-          <Button asChild size="sm" variant="outline">
-            <ExternalLink
-              href={browser.authorization_url}
-              onClick={() => onLaunchError('')}
-              onOpenError={(error) =>
-                onLaunchError(
-                  error instanceof Error ? error.message : t`Could not open the sign-in page.`,
-                )
-              }
-            >
-              <ExternalLinkIcon data-icon="inline-start" />
-              {t`Open sign-in page`}
-            </ExternalLink>
-          </Button>
+          <TooltipProvider delayDuration={150}>
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button asChild size="sm" variant="outline">
+                  <ExternalLink
+                    signIn
+                    href={browser.authorization_url}
+                    onClick={() => onLaunchError('')}
+                    onOpenError={(error) =>
+                      onLaunchError(
+                        error instanceof Error ? error.message : t`Could not open the sign-in page.`,
+                      )
+                    }
+                  >
+                    <ExternalLinkIcon data-icon="inline-start" />
+                    {t`Open sign-in page`}
+                  </ExternalLink>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" className="max-w-xs text-xs">
+                {signInBrowserTooltip()}
+              </TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
           {browser.loopback_unavailable_reason ? (
             <InfoTip label={t`Automatic sign-in unavailable`}>
               {t`Automatic sign-in isn't available right now (the local port is busy). Paste the redirect URL below once you finish in the browser.`}

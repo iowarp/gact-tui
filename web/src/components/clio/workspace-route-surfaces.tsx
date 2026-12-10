@@ -2,7 +2,7 @@ import { TransportError, type RunState, type StreamState } from '@clio/core/v3';
 import { AlertTriangleIcon } from 'lucide-react';
 import { m, useIsPresent } from 'motion/react';
 import { forwardRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { isOfflineError } from '@/lib/list-state';
@@ -239,7 +239,7 @@ export function WorkspaceUnavailable({
         link={
           back && !offline
             ? { label: back.label, onClick: () => navigate(back.to) }
-            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect') }
+            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect&page=1') }
         }
         size="page"
         title={title}
@@ -342,6 +342,16 @@ export function WorkspaceStatusStrip({
           <span className="hidden md:inline">{recoveryLabel}</span>
           {/* A phone keeps the outage in words, not only the glyph. */}
           {offline ? <span className="md:hidden">{t`Offline`}</span> : null}
+          {offline ? (
+            <Button
+              asChild
+              className="h-6 px-1.5 text-meta text-foreground underline underline-offset-2"
+              size="compact"
+              variant="ghost"
+            >
+              <Link to="/?intent=connect&page=1">{t`Connect`}</Link>
+            </Button>
+          ) : null}
         </span>
       ) : null}
       {unresolvedWorkCount > 0 && onInspectTasks ? (

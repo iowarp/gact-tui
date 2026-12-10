@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useConnectorActions, useConnectorChanges } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
+import { connectorSetupWords } from '@/lib/connector-plugin';
 import { connectorStatus, type ConnectorChange } from '@/lib/connector-presentation';
 import { DeleteIcon } from '@/lib/icon-vocabulary';
 import { ConnectorLogo, ConnectorNeedRows } from './connector-need-rows';
@@ -78,14 +79,14 @@ export function ConnectorPane({
         {removing ? (
           <div className="mb-3">
             <RowConfirm
-              action="Remove"
-              busyAction="Removing…"
+              action={t`Remove`}
+              busyAction={t`Removing…`}
               onConfirm={async () => {
                 await actions.remove.mutateAsync(connector.id);
                 onClose();
               }}
               onKeep={() => setRemoving(false)}
-              question={`Remove ${connector.name}?`}
+              question={t`Remove ${ph({ name: connector.name })}?`}
             />
           </div>
         ) : null}
@@ -160,7 +161,11 @@ export function ConnectorPane({
             </div>
           </>
         ) : (
-          <p className="leading-5 text-muted-foreground">{t`It needs nothing from you.`}</p>
+          <p className="leading-5 text-muted-foreground">
+            {connectorSetupWords(connector) ||
+              connector.requires?.trim() ||
+              t`It needs nothing from you.`}
+          </p>
         )}
         <ConnectorEnableControls change={change} connector={connector} />
       </div>

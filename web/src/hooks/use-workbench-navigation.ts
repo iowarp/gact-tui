@@ -5,6 +5,11 @@ import { KNOWLEDGE_OPEN_EVENT, type KnowledgeOpenRequest } from '@/lib/knowledge
 import { OPEN_VARIANT_TRY_EVENT, type OpenVariantTryDetail } from '@/lib/variant-try-tabs';
 import { OPEN_PLAN_TAB_EVENT, type OpenPlanTabDetail } from '@/lib/plan-tab';
 import { OPEN_RUNS_TAB_EVENT, type OpenRunsTabDetail } from '@/lib/runs-tab';
+import {
+  consumePendingAutomationsTab,
+  OPEN_AUTOMATIONS_TAB_EVENT,
+  type OpenAutomationsTabDetail,
+} from '@/lib/automations-tab';
 import { useNavigate, useLocation } from 'react-router-dom';
 import type { SubagentOpenTarget } from '@/components/clio/subagent-card';
 import { OPEN_MCP_APP_TAB_EVENT } from '@/components/clio/mcp-app-live-set';
@@ -29,7 +34,7 @@ import {
   type OpenFileInBrowserDetail,
   type OpeningBrowserPageDetail,
 } from '@/lib/html-in-browser';
-import { openFileInSharedBrowser, openUrlInSharedBrowser } from '@/lib/shared-browser-open';
+import { openFileInSharedBrowser } from '@/lib/shared-browser-open';
 import {
   createWorkbenchRequestStore,
   requestRevealKey,
@@ -65,8 +70,14 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useLayoutEffect(() => {
     routeRef.current = location.pathname;
     // An open request is used once, in the conversation it was made in.
-    requestStore.clearUnless(location.pathname);
-  }, [location.pathname, requestStore]);
+    // A new navigation carrying route-state (e.g. Open Automations tab) clears
+    // any stale in-page request so the incoming route target wins.
+    if (location.state?.globalSearchResource) {
+      requestStore.clearUnless('');
+    } else {
+      requestStore.clearUnless(location.pathname);
+    }
+  }, [location.key, location.pathname, location.state, requestStore]);
 
   const revealWorkbench = useCallback(
     (request: ClioWorkbenchOpenRequest, options?: { quiet?: boolean }) => {
@@ -114,6 +125,8 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     // /runs and /runs?run= deep links, redirected beside a conversation.
     if (request?.kind === 'runs')
+      return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
+    if (request?.kind === 'automations')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
     if (request?.kind === 'search' && typeof request.query === 'string')
       return { endpoint: settings.endpoint, key: `global-search:${location.key}`, request };
@@ -183,7 +196,10 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
 
   useEffect(() => {
     const show = (event: Event) => {
-      const { pageId, sessionId, label } = (event as CustomEvent<OpenBrowserPageDetail>).detail;
+      const { pageId, sessionId, label, view } = (event as CustomEvent<OpenBrowserPageDetail>)
+        .detail;
+      // A window over the conversation (Settings) shows it in its own Browser view.
+      if (view) return;
       // The person went back to the dialog that asked for this page while it
       // was opening: it takes its tab without opening the canvas over them.
       revealWorkbench(
@@ -200,6 +216,7 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
   useEffect(() => {
     const show = (event: Event) => {
       const opening = (event as CustomEvent<OpeningBrowserPageDetail>).detail;
+      if (opening.view) return;
       // A dialog's page that failed: the dialog says why, and the workbench
       // withdraws the tab that said it was opening.
       if (opening.status === 'failed' && dialogsOwnPageOpens()) return;
@@ -242,6 +259,22 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     };
     window.addEventListener(OPEN_RUNS_TAB_EVENT, show);
     return () => window.removeEventListener(OPEN_RUNS_TAB_EVENT, show);
+  }, [revealWorkbench]);
+
+  useEffect(() => {
+    const pending = consumePendingAutomationsTab();
+    if (pending) {
+      revealWorkbench({ kind: 'automations', scheduleId: pending.scheduleId });
+    }
+  }, [location.pathname, revealWorkbench]);
+
+  useEffect(() => {
+    const show = (event: Event) => {
+      const { scheduleId } = (event as CustomEvent<OpenAutomationsTabDetail>).detail;
+      revealWorkbench({ kind: 'automations', scheduleId });
+    };
+    window.addEventListener(OPEN_AUTOMATIONS_TAB_EVENT, show);
+    return () => window.removeEventListener(OPEN_AUTOMATIONS_TAB_EVENT, show);
   }, [revealWorkbench]);
 
   const repositoryForFiles = useRepository();
@@ -324,25 +357,15 @@ export function useWorkbenchNavigation({ allSessions, workspaceId }: UseWorkbenc
     [location.pathname, requestStore, searchRequest, settings.endpoint],
   );
 
-  const repository = useRepository();
-  const openWebPage = useCallback(
-    (url: string, sessionId: string) => {
-      // Its tab shows the open and any failure.
-      openUrlInSharedBrowser(repository, sessionId, url).catch(() => {});
-    },
-    [repository],
-  );
-
   const conversationNavigation = useMemo(
     () => ({
-      onOpenWebPage: openWebPage,
       onOpenArtifact: openArtifact,
       onOpenFile: openWorkspaceFile,
       onOpenFileReference: openWorkspaceFile,
       onOpenFolder: openWorkspaceFolder,
       onOpenResource: openWorkspaceResource,
     }),
-    [openArtifact, openWebPage, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
+    [openArtifact, openWorkspaceFile, openWorkspaceFolder, openWorkspaceResource],
   );
 
   return {

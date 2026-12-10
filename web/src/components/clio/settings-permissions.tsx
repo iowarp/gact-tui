@@ -1,7 +1,10 @@
 import type { PermissionPolicy } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { AddIcon } from '@/lib/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
@@ -25,7 +28,7 @@ import { AccessRuleRow } from './settings-access-rule-row';
 import { GroupEmptyLine, GroupErrorLine } from './settings-permissions-lines';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { PermissionRequests } from './settings-permissions-requests';
-import { SettingsGroupLabel } from './settings-row';
+import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { t } from '@lingui/core/macro';
 
@@ -100,21 +103,34 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
   const confirmEditor = () => {
     const base = rules.find((rule) => rule.id === editor.editingId)?.policy;
     const policy = policyFromDraft(draft, base);
-    stage(
+    const nextRules =
       editor.editingId === undefined
         ? [...rules, { id: `new-${nextRuleId++}`, policy }]
         : rules.map((rule) =>
             rule.id === editor.editingId ? { ...rule, policy, changed: true } : rule,
-          ),
-    );
+          );
+    stage(nextRules);
     setEditor({ open: false });
+    replace.mutate(nextRules.map((rule) => rule.policy));
   };
 
   return (
     <section aria-labelledby="access-rules-heading">
       <SettingsGroupLabel
-        addLabel={t`New access rule`}
-        onAdd={policies.data ? () => openEditor() : undefined}
+        actions={
+          policies.data ? (
+            <Button
+              className="h-7 px-2.5 text-xs"
+              onClick={() => openEditor()}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              <AddIcon aria-hidden="true" className="size-3.5" />
+              <span>{t`New access rule`}</span>
+            </Button>
+          ) : undefined
+        }
       >
         <span className="flex items-center gap-1.5" id="access-rules-heading">
           {t`Access rules`}
@@ -135,7 +151,9 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
             onKeep={() => setConfirmingId(undefined)}
             onRemove={() => {
               setConfirmingId(undefined);
-              stage(rules.filter((entry) => entry.id !== rule.id));
+              const nextRules = rules.filter((entry) => entry.id !== rule.id);
+              stage(nextRules);
+              replace.mutate(nextRules.map((entry) => entry.policy));
             }}
             policy={rule.policy}
             position={index + 1}
@@ -201,6 +219,15 @@ export function PermissionsSettings({ workspaceId }: { workspaceId?: string }) {
       />
       {/* Both lists sit in the setting column (spec `.xrw`). */}
       <div className={SETTINGS_COLUMN} data-row-keys="" onKeyDown={rowArrowKeyDown}>
+        <SettingsRow
+          fullWidth
+          info={t`New conversations start with the default permission policy. You can also change it per conversation from the composer toolbar.`}
+          title={t`Default permission policy`}
+        >
+          <Button asChild size="sm" variant="outline">
+            <Link to="/settings/session-defaults">{t`Conversation defaults`}</Link>
+          </Button>
+        </SettingsRow>
         <PermissionPoliciesPanel initialWorkspaceId={workspaceId} />
         <PermissionRequests />
       </div>

@@ -1,24 +1,31 @@
+import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
-import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import { BotIcon, FileCode2Icon, InfoIcon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
 import { answerWord } from '@/lib/binary-answers';
 import { cn } from '@/lib/utils';
-import { AskBody, AskCard, AskDetails, AskError, AskSection, type AskFact } from './ask-card';
+import { AskBody, AskCard, AskError, AskSection, type AskFact } from './ask-card';
+import { askKeyAttributes } from './ask-card-keys';
 import { ApprovalDecision, type ApprovalScope } from './approval-decision';
 import { AskCode } from './ask-code';
 import { FlowTrustDetails } from './flow-trust-details';
 import { pendingInteractionDomId } from './interaction-control';
 import type { ClioPendingInteractionsProps } from './pending-interactions';
-import { PermissionOperationDetails, PermissionPaths } from './permission-operation-details';
+import {
+  PermissionOperationDetails,
+  PermissionPaths,
+  permissionSpokenSummary,
+} from './permission-operation-details';
 import { legacyToolCallName, permissionTitle } from './permission-operation-labels';
 import { unlistedOwnerName } from './workspace-route-state';
+import { IconButton } from './primitives/icon-button';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { t, ph, plural } from '@lingui/core/macro';
-import { formatList } from '@/lib/locale-format';
 
 const SCOPES = [
   { action: 'allow', label: t`Approve once` },
-  { action: 'allow_session', label: t`Approve for this session` },
+  { action: 'allow_session', label: t`Approve for this conversation` },
   { action: 'allow_workspace', label: t`Approve for this workspace` },
   // Offered only on a question asked from a run_code script.
   { action: 'allow_script', label: t`Approve for the rest of this script` },
@@ -97,7 +104,8 @@ function permissionScript(
 ): { code: string; call_id?: string } | undefined {
   if (interaction.payload?.script) return interaction.payload.script;
   const input = interaction.payload?.tool_call?.input;
-  if (toolName !== 'run_code' || !input || typeof input !== 'object') return undefined;
+  if ((toolName !== 'run_python' && toolName !== 'run_code') || !input || typeof input !== 'object')
+    return undefined;
   const code = (input as Record<string, unknown>).code;
   return typeof code === 'string' && code.trim() ? { code } : undefined;
 }
@@ -126,41 +134,6 @@ function askedBy(
       ),
     },
   ];
-}
-
-/** What a screen reader hears after the title: the tool, then its script or arguments. */
-function spokenToolCall(
-  toolName: string | undefined,
-  args: unknown,
-  code: string | undefined,
-): string | undefined {
-  if (!toolName) return undefined;
-  const clip = (text: string) => (text.length > 160 ? `${text.slice(0, 159)}…` : text);
-  if (code) {
-    const lines = code.replace(/\n$/u, '').split('\n');
-    const first = lines.find((line) => line.trim())?.trim() ?? '';
-    return clip(
-      plural(lines.length, {
-        one: `${toolName}, # line: ${first}`,
-        other: `${toolName}, # lines: ${first}`,
-      }),
-    );
-  }
-  if (args && typeof args === 'object' && !Array.isArray(args)) {
-    const values = Object.entries(args)
-      .filter(([, value]) => ['string', 'number', 'boolean'].includes(typeof value))
-      .map(([key, value]) => `${key} ${String(value).replace(/\s+/gu, ' ')}`);
-    if (values.length) {
-      const list = formatList(values);
-      return clip(
-        t({
-          message: `${toolName}: ${list}`,
-          comment: 'Spoken tool call: tool name, then its arguments',
-        }),
-      );
-    }
-  }
-  return toolName;
 }
 
 /** One permission decision: the facts, the exact command, then Decline and Approve once with the scopes the server offered. */
@@ -221,7 +194,8 @@ export function PermissionResponse({
   const parts = argumentParts(args, script?.code);
   const argsLanguage = (args as { language?: unknown } | undefined)?.language;
   const codeLanguage =
-    argsLanguage === 'python' || (toolName === 'run_code' && argsLanguage === undefined)
+    argsLanguage === 'python' ||
+    ((toolName === 'run_python' || toolName === 'run_code') && argsLanguage === undefined)
       ? 'python'
       : undefined;
   const detailFacts: KeyValueItem[] = [
@@ -246,13 +220,34 @@ export function PermissionResponse({
       : []),
     ...(parts?.facts ?? []),
   ];
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const hasTechnicalDetails = Boolean(
+    toolName || toolCall?.input !== undefined || interaction.payload?.access?.paths.length,
+  );
   return (
+    <>
     <AskCard
       data-interaction-kind="permission"
+      headerActions={
+        hasTechnicalDetails ? (
+          <IconButton
+            {...askKeyAttributes(['d'])}
+            aria-expanded={detailsOpen}
+            className="text-muted-foreground hover:text-foreground"
+            data-slot="permission-info-button"
+            icon={<InfoIcon />}
+            label={t`Technical details`}
+            onClick={() => setDetailsOpen(true)}
+            size="sm"
+          />
+        ) : undefined
+      }
       icon={ShieldQuestionIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="permission"
-      spokenDetail={flowTrust ? undefined : spokenToolCall(toolName, args, script?.code)}
+      spokenDetail={
+        flowTrust ? undefined : permissionSpokenSummary(interaction, named || toolName, script?.code)
+      }
       title={title}
       titleText={title}
       wrapTitle
@@ -299,13 +294,28 @@ export function PermissionResponse({
         />
       ) : null}
       <AskError error={responseError} />
-      {toolName || toolCall?.input !== undefined || interaction.payload?.access?.paths.length ? (
-        <AskDetails hint={t`raw arguments, as the agent sent them`}>
-          <div className="grid gap-2.5">
+      <ApprovalDecision
+        disabled={disabled}
+        label={t`Decision`}
+        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
+        scopes={approvals}
+        unavailable={(interaction.actions ?? [])
+          .filter((action) => !KNOWN_ACTIONS.has(action))
+          .map((action) => ({
+            label: action,
+            title: t`This client cannot offer "${action}" yet.`,
+          }))}
+      />
+    </AskCard>
+    {hasTechnicalDetails ? (
+      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+        <DialogContent className="max-h-[82vh] max-w-2xl overflow-y-auto clio-scrollbar">
+          <DialogHeader>
+            <DialogTitle>{t`${title}: Technical details`}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-2.5 text-label text-muted-foreground [overflow-wrap:anywhere]">
             {detailFacts.length ? (
               <div data-slot="ask-details-facts">
-                {/* The facts' own 110px label column, so details values share their x;
-                    labels stay as words when narrow (details rows carry no icons). */}
                 <KeyValueGrid
                   className="@max-[420px]:grid-cols-[110px_minmax(0,1fr)]"
                   items={detailFacts}
@@ -347,21 +357,10 @@ export function PermissionResponse({
               />
             )}
           </div>
-        </AskDetails>
-      ) : null}
-      <ApprovalDecision
-        disabled={disabled}
-        label={t`Decision`}
-        onDecline={offered('deny') ? (comment) => respond('deny', comment) : undefined}
-        scopes={approvals}
-        unavailable={(interaction.actions ?? [])
-          .filter((action) => !KNOWN_ACTIONS.has(action))
-          .map((action) => ({
-            label: action,
-            title: t`This client cannot offer "${action}" yet.`,
-          }))}
-      />
-    </AskCard>
+        </DialogContent>
+      </Dialog>
+    ) : null}
+    </>
   );
 }
 

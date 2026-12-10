@@ -72,7 +72,7 @@ export function seriesParallel(
 export function stepWord(state: FlowState, elapsedMs?: number): string {
   return elapsedMs === undefined
     ? state.word
-    : `${state.word} ${formatDuration(elapsedMs, 'compact')}`;
+    : `${state.word} ${formatDuration(elapsedMs, 'short')}`;
 }
 
 /** The full workflow graph: every step with its state, dependencies reduced to the direct ones. */
@@ -120,7 +120,7 @@ export function closingStep(
   members: readonly FlowMember[],
   verdict: FlowVerdict,
 ): { label: string; state: FlowState } {
-  const label = flow === 'arena' ? t`judge` : t`synthesis`;
+  const label = flow === 'arena' ? t`Judge` : t`Synthesis`;
   if (runStatus === 'completed') {
     const word =
       flow === 'arena' && verdict.winner !== undefined

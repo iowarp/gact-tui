@@ -14,11 +14,11 @@ import {
   defaultPermission,
   effectiveCallers,
   effectivePermission,
-  flagText,
   modeLabel,
   ruleText,
   savedRules,
   sourceText,
+  toolDisplayName,
 } from './plugin-tool-settings-text';
 import { StateView } from './primitives/state-view';
 import { DetailPane } from './primitives/detail-pane';
@@ -64,27 +64,128 @@ function useToolInputs(tool: ToolSetting) {
   const { settings } = useConnectionSettings();
   const own =
     tool.input_schema && Object.keys(tool.input_schema).length > 0 ? tool.input_schema : undefined;
+  const needCatalog = !own || !tool.description;
   const live = useQuery({
-    enabled: !own,
+    enabled: needCatalog,
     queryKey: queryKeys.key('tools', settings.endpoint),
     queryFn: ({ signal }) => repository.tools(signal),
     staleTime: SCHEMA_FRESH_MS,
   });
   const inLive = catalogMatch(tool, live.data);
   const catalog = useQuery({
-    enabled: !own && !live.isPending && !inLive,
+    enabled: needCatalog && !live.isPending && !inLive,
     queryKey: queryKeys.key('tools', settings.endpoint, 'catalog'),
     queryFn: ({ signal }) => repository.catalogTools(signal),
     staleTime: SCHEMA_FRESH_MS,
   });
-  if (own) return { schema: own, pending: false, error: undefined, retry: () => undefined };
   const row = inLive ?? catalogMatch(tool, catalog.data);
+  const description = tool.description || row?.description;
+  if (own) return { schema: own, description, pending: false, error: undefined, retry: () => undefined };
   return {
     schema: row?.input_schema,
+    description,
     pending: !row && (live.isPending || catalog.isPending),
     error: !row && catalog.error ? catalog.error : undefined,
     retry: () => void catalog.refetch(),
   };
+}
+
+/** Joins soft-wrapped lines inside a paragraph while keeping bullet/numbered lines intact. */
+function unwrapParagraphLines(paragraph: string): string[] {
+  const lines = paragraph
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const blocks: string[] = [];
+  for (const line of lines) {
+    const isListItem = /^(?:[-*•]|\d+[.)])\s/u.test(line);
+    if (isListItem || blocks.length === 0) {
+      blocks.push(line);
+    } else {
+      blocks[blocks.length - 1] = `${blocks[blocks.length - 1]} ${line}`;
+    }
+  }
+  return blocks;
+}
+
+/** Renders inline code spans (`code` or ``code``) cleanly inside a paragraph. */
+function InlineCodeText({ text }: { text: string }) {
+  const parts = text.split(/(``[^`]+``|`[^`]+`)/gu);
+  return (
+    <>
+      {parts.map((part, index) => {
+        if (part.startsWith('``') && part.endsWith('``') && part.length > 4) {
+          return (
+            <code
+              className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem] text-foreground"
+              key={index}
+            >
+              {part.slice(2, -2)}
+            </code>
+          );
+        }
+        if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+          return (
+            <code
+              className="rounded bg-muted px-1 py-0.5 font-mono text-[0.8125rem] text-foreground"
+              key={index}
+            >
+              {part.slice(1, -1)}
+            </code>
+          );
+        }
+        return part;
+      })}
+    </>
+  );
+}
+
+/** Extracts the opening plain one-line summary from an agent-facing tool docstring. */
+function plainOneLineSummary(text: string): { summary: string; hasMore: boolean } {
+  const paragraphs = text
+    .trim()
+    .split(/\r?\n\s*\r?\n+/u)
+    .flatMap(unwrapParagraphLines);
+  const firstParagraph = paragraphs[0] ?? '';
+  if (!firstParagraph) return { summary: '', hasMore: false };
+  const sentenceMatch = /^(.+?[.!?])(?:\s+|$)/u.exec(firstParagraph);
+  const summary = (sentenceMatch?.[1] ?? firstParagraph).trim();
+  const hasMore = paragraphs.length > 1 || summary.length < firstParagraph.length;
+  return { summary, hasMore };
+}
+
+/**
+ * Leads with a plain one-line summary and puts the full agent-facing docstring
+ * under a labeled disclosure so enum lists and agent instructions stay out of the way.
+ */
+function ToolDescriptionText({ text }: { text: string }) {
+  const paragraphs = text
+    .trim()
+    .split(/\r?\n\s*\r?\n+/u)
+    .flatMap(unwrapParagraphLines);
+  const { summary, hasMore } = plainOneLineSummary(text);
+  if (!summary) return null;
+  return (
+    <div className="space-y-1.5 pb-2 text-ui leading-relaxed text-muted-foreground">
+      <p>
+        <InlineCodeText text={summary} />
+      </p>
+      {hasMore ? (
+        <details className="group">
+          <summary className="cursor-pointer text-xs font-medium text-muted-foreground select-none hover:text-foreground">
+            {t`What the agent is told`}
+          </summary>
+          <div className="mt-1.5 space-y-2 rounded-md border border-border/70 bg-muted/30 p-2.5 text-xs leading-relaxed text-muted-foreground">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>
+                <InlineCodeText text={paragraph} />
+              </p>
+            ))}
+          </div>
+        </details>
+      ) : null}
+    </div>
+  );
 }
 
 /**
@@ -117,15 +218,11 @@ export function ToolDetailBody({
   const kind = toolKind(tool);
   const rules = savedRules(tool);
   const permissionLabel = PERMISSION_TEXT[permission.value].label;
-  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Unknown`;
+  const callersLabel = callers.value ? CALLERS_TEXT[callers.value].label : t`Not reported yet`;
   const customized = Boolean(tool.permission || tool.configured_callers);
   return (
     <div className="grid min-w-0" data-slot="tool-detail">
-      {tool.description ? (
-        <p className="pb-2 text-ui leading-relaxed whitespace-pre-line text-muted-foreground">
-          {tool.description}
-        </p>
-      ) : null}
+      {inputs.description ? <ToolDescriptionText text={inputs.description} /> : null}
       <SettingsGroupLabel
         actions={
           customized ? (
@@ -143,7 +240,7 @@ export function ToolDetailBody({
       >
         {t`Settings`}
       </SettingsGroupLabel>
-      <SettingsRow fullWidth note={sourceText(tool)} title={t`Permission`}>
+      <SettingsRow fullWidth note={sourceText(tool) || undefined} title={t`Permission`}>
         <ChoicePicker
           chosen={!permission.isDefault}
           disabled={busy}
@@ -166,7 +263,7 @@ export function ToolDetailBody({
       <SettingsRow
         fullWidth
         note={callers.value ? CALLERS_TEXT[callers.value].detail : undefined}
-        title={t`I/O`}
+        title={t`Called by`}
       >
         <ChoicePicker
           chosen={!callers.isDefault}
@@ -174,12 +271,12 @@ export function ToolDetailBody({
           icon={callers.value ? CALLERS_ICON[callers.value] : ArrowLeftRightIcon}
           isDefault={callers.isDefault && Boolean(callers.value)}
           label={callersLabel}
-          name={t`I/O for ${ph({ name: tool.name })}`}
+          name={t`Called by for ${ph({ name: tool.name })}`}
           onChoose={(value: ToolCallers) =>
             editor.save({ tools: [tool.name], callers: value === callersDefault ? null : value })
           }
           options={callersOptions(callersDefault)}
-          search={t`I/O for ${ph({ name: tool.name })}`}
+          search={t`Called by for ${ph({ name: tool.name })}`}
           selected={callers.value || undefined}
           title={
             callers.value
@@ -244,9 +341,6 @@ export function ToolDetailBody({
           <span className="truncate">{kind.label}</span>
         </span>
       </SettingsRow>
-      <SettingsRow fullWidth inlineControl title={t`Flags`}>
-        <span className="truncate text-muted-foreground">{flagText(tool)}</span>
-      </SettingsRow>
       {origin || tool.server ? (
         <SettingsRow fullWidth inlineControl title={t`Source`}>
           <span className="truncate text-muted-foreground" title={origin || tool.server}>
@@ -309,7 +403,7 @@ export function ToolDetailPane({
       ref={frame}
       style={height ? { height } : undefined}
     >
-      <DetailPane icon={<kind.icon />} onClose={onClose} title={body.tool.name}>
+      <DetailPane icon={<kind.icon />} onClose={onClose} title={toolDisplayName(body.tool)}>
         <ToolDetailBody {...body} />
       </DetailPane>
     </div>

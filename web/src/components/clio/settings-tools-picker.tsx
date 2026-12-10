@@ -1,4 +1,4 @@
-import { CheckIcon, ChevronRightIcon, SearchIcon } from 'lucide-react';
+import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import {
   useEffect,
   useId,
@@ -34,20 +34,12 @@ const MENU_HINTS = [
   { id: 'menu-pick', label: t({ message: 'choose', context: 'menu key hint' }) },
   { id: 'menu-close', label: t({ message: 'close', context: 'menu key hint' }) },
 ] as const;
-const DEFAULT_TAG =
-  'rounded-[3px] bg-faint/70 px-[2px] py-px text-[0.53125rem] leading-none font-bold text-foreground';
-
 /**
- * An icon with a small D when its value is a default. The D sits on the
- * icon's lower corner, which Settings › Tools' round glyphs leave empty.
- * `beside` drops it just past the glyph instead, for glyphs that fill that
- * corner (a lock, a bell), and keeps its room when there is no D so the
- * labels of a column line up.
+ * An icon for a tool permission or caller value. Muted styling and the control's
+ * tooltip distinguish defaults from overrides without an unexplained letter badge.
  */
 export function ValueMark({
   icon: Glyph,
-  isDefault,
-  beside = false,
   className,
 }: {
   icon: Icon;
@@ -55,26 +47,12 @@ export function ValueMark({
   beside?: boolean;
   className?: string;
 }) {
-  // In rem like its glyph: a px box lets a larger interface size push the glyph low and into the label.
-  const glyph = (
-    <span className="inline-grid size-[0.9375rem] shrink-0 place-items-center">
-      <Glyph className={cn('size-3.5', className)} />
-    </span>
-  );
-  if (beside)
-    return (
-      // Clear of the glyph's widest part (a bell's rim, a lock's body), never touching it.
-      <span aria-hidden="true" className="inline-flex shrink-0 items-end gap-[3px]">
-        {glyph}
-        <b className={cn(DEFAULT_TAG, 'translate-y-[0.1875rem]', !isDefault && 'invisible')}>D</b>
-      </span>
-    );
   return (
-    <span aria-hidden="true" className="relative inline-grid shrink-0 place-items-center">
-      {glyph}
-      {isDefault ? (
-        <b className={cn(DEFAULT_TAG, 'absolute -right-1.5 -bottom-[0.3125rem]')}>D</b>
-      ) : null}
+    <span
+      aria-hidden="true"
+      className="inline-grid size-[0.9375rem] shrink-0 place-items-center"
+    >
+      <Glyph className={cn('size-3.5', className)} />
     </span>
   );
 }
@@ -178,7 +156,7 @@ export function ChoicePicker<Value extends string>({
         <SettingsSelectField
           aria-label={name}
           className={cn(
-            'h-7 gap-[7px] pr-[7px] pl-2',
+            'min-h-7 gap-[7px] py-1 pr-[7px] pl-2',
             bulk && 'border-dashed bg-transparent',
             className,
           )}
@@ -205,6 +183,7 @@ export function ChoicePicker<Value extends string>({
               {isDefault ? <span className="sr-only">{t`, default`}</span> : null}
             </span>
           }
+          wrap
         />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[19.5rem] gap-0 overflow-hidden p-0" ref={content}>
@@ -404,13 +383,13 @@ export function OutcomeModeField({
       )}
     >
       <span className="text-xs whitespace-nowrap text-muted-foreground" id={id}>
-        {t`Outcomes in`}
+        {t`Approval mode`}
       </span>
       <ChoicePicker
         className="h-[1.875rem] w-44 max-w-full pl-2.5"
         icon={current?.icon ?? HelpIcon}
         label={modeLabel(value)}
-        name={t`Outcomes in`}
+        name={t`Approval mode`}
         onChoose={onChange}
         options={options}
         search={t`Approval mode`}
@@ -472,29 +451,5 @@ export function ToolFilterField({
         <KeyCap>/</KeyCap>
       </span>
     </label>
-  );
-}
-
-/** What the D on a value means. */
-export function DefaultLegend() {
-  return (
-    <span
-      className="inline-flex shrink-0 items-center gap-[7px] text-xs whitespace-nowrap text-muted-foreground"
-      title={t`D marks a default value. Choose a value to override it.`}
-    >
-      <ValueMark className="text-faint" icon={HelpIcon} isDefault />
-      {t`Default`}
-    </span>
-  );
-}
-
-export function ToolTableFooter() {
-  return (
-    <p className="flex h-9 min-w-0 items-center gap-2.5 text-xs whitespace-nowrap text-muted-foreground">
-      <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" />
-      <span className="truncate">
-        {t`Choices save at once. A ✓ shows for 2 s, an error stays on the row.`}
-      </span>
-    </p>
   );
 }

@@ -11,6 +11,7 @@ import {
   type ViewSelection,
 } from '@/lib/a2ui/open-view';
 import { artifactDetailVersionEntity } from '@/lib/session-artifacts';
+import { subscribeWorkbenchReveal } from '@/lib/streaming/workbench-reveal';
 import { ph, t } from '@lingui/core/macro';
 
 type OpenViewRepository = Pick<ClioRepository, 'artifactDetail' | 'dashboard' | 'scienceLog'>;
@@ -83,4 +84,64 @@ export function useOpenViewRuntime(
       if (activeA2uiOpenViewRuntime() === runtime) setActiveA2uiOpenViewRuntime(undefined);
     };
   }, [repository, sessionId, openArtifact, reveal]);
+}
+
+/**
+ * Listens for agent-requested `workbench.reveal` events on the active session stream
+ * and brings the named browser tab, workspace file/folder, or artifact on screen.
+ */
+export function useWorkbenchRevealRuntime(
+  repository: Pick<ClioRepository, 'artifactDetail'>,
+  sessionId: string,
+  workspaceId: string,
+  openArtifact: (artifact: Artifact) => void,
+  reveal: (request: ClioWorkbenchOpenRequest) => void,
+): void {
+  useEffect(() => {
+    return subscribeWorkbenchReveal((payload) => {
+      if (payload.kind === 'browser') {
+        reveal({
+          kind: 'browser',
+          pageId: payload.page_id,
+          sessionId: payload.session_id || sessionId,
+          label: payload.label,
+        });
+        return;
+      }
+      if (payload.kind === 'workspace-file') {
+        reveal({
+          kind: 'workspace-file',
+          path: payload.path,
+          workspaceId: payload.workspace_id || workspaceId,
+          line: payload.line,
+          find: payload.find,
+        });
+        return;
+      }
+      if (payload.kind === 'workspace-folder') {
+        reveal({
+          kind: 'workspace-folder',
+          path: payload.path,
+          workspaceId: payload.workspace_id || workspaceId,
+        });
+        return;
+      }
+      if (payload.kind === 'artifact') {
+        repository
+          .artifactDetail(payload.artifact_id)
+          .then((detail) => {
+            const owner =
+              typeof detail.resolved.producer.session_id === 'string'
+                ? detail.resolved.producer.session_id
+                : sessionId;
+            openArtifact(artifactDetailVersionEntity(detail, payload.artifact_id, owner));
+          })
+          .catch((error: unknown) =>
+            toast.error(
+              t`The view could not be opened: ${ph({ reason: error instanceof Error ? error.message : String(error) })}`,
+            ),
+          );
+      }
+    });
+  }, [repository, sessionId, workspaceId, openArtifact, reveal]);
 }

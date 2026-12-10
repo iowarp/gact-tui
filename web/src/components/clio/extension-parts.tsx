@@ -225,7 +225,7 @@ export function ExtensionRow({
   return (
     <ItemRow
       aria-current={selected || undefined}
-      className={cn(onExplore && 'cursor-default', ROW_MENU_OPEN_VISIBLE, className)}
+      className={cn(ROW_MENU_OPEN_VISIBLE, className)}
       confirm={confirm}
       icon={icon}
       meta={

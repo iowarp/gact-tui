@@ -1,12 +1,14 @@
 import type { SubagentRun, ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
 import { asRecord, toolResultRecord } from './tool-result-shared';
-import { ph, select, t as tx } from '@lingui/core/macro';
+import { select, t as tx } from '@lingui/core/macro';
 
 export interface OperationContext {
   subagents?: Record<string, SubagentRun>;
   resources?: Record<string, { name?: string; filename?: string }>;
   /** The call that started a background task, named as its row reads ("relay_run: lammps"). */
   taskName?: (handle: string) => string | undefined;
+  /** The declared agent id for a spawned background task handle. */
+  taskAgent?: (handle: string) => string | undefined;
 }
 export interface OperationTask {
   key: string;
@@ -14,6 +16,7 @@ export interface OperationTask {
   agent?: string;
   model?: string;
   assignment?: string;
+  handle?: string;
   value?: unknown;
   blocks?: ToolPresentationBlock[];
   error?: string;
@@ -37,12 +40,16 @@ export function operationStrings(value: unknown): string[] {
 }
 
 /** Words a producer uses for any task; they name nothing on their own ("Check run"). */
-const GENERIC_SUBJECT = /^(CLIO|Subagent|Session|Tasks?|Runs?|Jobs?|Flows?)$/iu;
+const GENERIC_SUBJECT =
+  /^(CLIO|Subagent|Session|Tasks?|Runs?|Jobs?|Flows?|Search|Query|Forecast)$/iu;
 /** Whether a producer's subject is only a word for any task, not its name. */
 export const isGenericSubject = (value?: string): boolean =>
   Boolean(value && GENERIC_SUBJECT.test(value.trim()));
 const specificName = (value?: string) =>
   value && !GENERIC_SUBJECT.test(value) ? value : undefined;
+
+/** Internal opaque handles that should never appear raw in user-facing copy (#70). */
+const RAW_HANDLE_ID = /^(task|op|run|job|flow|sess)_[a-z0-9_-]+$/iu;
 
 /** Resolve only exact recorded task/session identities, never answer prose. */
 export function operationSubject(
@@ -59,16 +66,18 @@ export function operationSubject(
   const named =
     specificName(label) ||
     child?.title ||
+    specificName(declared?.title) ||
     specificName(declared?.label) ||
     context.taskName?.(handle) ||
     (declared?.text !== handle ? specificName(declared?.text) : undefined);
+  const fallbackLabel = RAW_HANDLE_ID.test(handle) ? tx`Background task` : handle;
   return {
     id: `operation-${handle}`,
     type: child?.child_session_id || declared?.uri ? 'link' : 'text',
     target: declared?.target ?? (child?.child_session_id ? 'session' : undefined),
     uri: child?.child_session_id ?? declared?.uri,
-    label: named || (/^task_/u.test(handle) ? tx`Task ${ph({ id: handle.slice(-6) })}` : handle),
-    text: named || handle,
+    label: named || fallbackLabel,
+    text: named || fallbackLabel,
   };
 }
 
@@ -209,6 +218,19 @@ export function operationWaitTasks(
       (b) =>
         b.id.startsWith('wait-task-') && (b.label === handle || b.label?.startsWith(`${handle}:`)),
     );
+    const child =
+      context.subagents?.[handle] ??
+      Object.values(context.subagents ?? {}).find(
+        (sub) =>
+          sub.id === handle ||
+          sub.child_session_id === handle ||
+          (typeof row.session_id === 'string' && sub.child_session_id === row.session_id),
+      );
+    const agent =
+      (typeof row.agent === 'string' && row.agent.trim() ? row.agent.trim() : undefined) ??
+      (typeof row.agent_id === 'string' && row.agent_id.trim() ? row.agent_id.trim() : undefined) ??
+      child?.agent_id ??
+      context.taskAgent?.(handle);
     tasks.push({
       key,
       subject: operationSubject(
@@ -217,7 +239,8 @@ export function operationWaitTasks(
         block,
         label ?? (report?.title !== handle ? report?.title : undefined),
       ),
-      model: report?.model,
+      agent,
+      model: report?.model ?? child?.model_choice?.ran.model_id,
       status: typeof row.status === 'string' ? row.status : undefined,
       value: answer,
       error,

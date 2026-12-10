@@ -6,11 +6,11 @@
 export const NARROW_HIDDEN = 'max-[599px]:in-data-[slot=dialog-frame-body]:hidden';
 
 /**
- * The spec's setting column (`.xrw{width:60%}`): 60% of the content column whenever
- * the window is unfolded (its narrowest content column, at 1024 px, is about 41rem),
- * and the full width once rows stack below 1024 px or in a narrower container.
+ * Every Settings page shares the window's content width with no 60% column choke.
+ * Controls inside each `SettingsRow` stay aligned and proportionally sized while
+ * rows, lists and save bars span the full shared content width.
  */
-export const SETTINGS_COLUMN = '@xl:w-[60%] max-[1023px]:in-data-window-content:w-full!';
+export const SETTINGS_COLUMN = 'w-full';
 
 /**
  * A one-line `StateView size="row"` in a settings body: below 600 px (window or

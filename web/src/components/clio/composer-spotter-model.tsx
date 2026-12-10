@@ -47,14 +47,14 @@ export function ComposerSpotterModel({
         onRetryCatalog={onRetryCatalog}
         options={options}
         provider={choice?.providerId}
-        title={t`Choose SPOTTER model`}
+        title={t`Choose review model`}
         placement="composer"
         trigger={
           <IconButton
             className={choice ? 'text-accent-foreground hover:text-accent-foreground' : undefined}
             disabled={disabled}
             icon={<RadarIcon />}
-            label={t`SPOTTER model: ${label}`}
+            label={t`Review model: ${label}`}
             size="toolbar"
             tooltipSide="top"
             type="button"
@@ -65,7 +65,7 @@ export function ComposerSpotterModel({
         <IconButton
           disabled={disabled}
           icon={<RetryIcon />}
-          label={t`Use the Settings default for SPOTTER`}
+          label={t`Use the Settings default for supervised review`}
           onClick={() => onChange('')}
           size="toolbar"
           tooltipSide="top"

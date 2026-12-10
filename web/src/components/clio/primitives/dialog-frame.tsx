@@ -41,9 +41,14 @@ function pinTopEdge(node: HTMLDivElement | null) {
       node.style.removeProperty(name);
     }
     if (window.innerWidth < 600) return;
-    const top = Math.max(16, Math.round((window.innerHeight - node.offsetHeight) / 2));
+    const confined =
+      getComputedStyle(node).position === 'absolute' && node.offsetParent instanceof HTMLElement;
+    const hostHeight = confined ? node.offsetParent.clientHeight : window.innerHeight;
+    const top = Math.max(16, Math.round((hostHeight - node.offsetHeight) / 2));
     node.style.top = `${top}px`;
-    node.style.maxHeight = `calc(100dvh - ${top + 16}px)`;
+    node.style.maxHeight = confined
+      ? `${Math.max(120, hostHeight - top - 16)}px`
+      : `calc(100dvh - ${top + 16}px)`;
     node.style.setProperty('--tw-translate-y', '0px');
     node.style.setProperty('--dialog-frame-top', `${top}px`);
   };
@@ -65,6 +70,7 @@ function FrameClose({ className }: { className?: string }) {
   return (
     <DialogPrimitive.Close asChild>
       <Button
+        data-slot="dialog-close"
         variant="ghost"
         size="icon"
         aria-label={t`Close`}
@@ -106,6 +112,10 @@ export interface DialogFrameConfirm {
   /** `destructive` is only for deleting; it is the one red button. */
   tone?: 'default' | 'destructive';
   disabled?: boolean;
+  /** True while the confirm action is in flight; swaps to `pendingLabel` without shifting layout. */
+  pending?: boolean;
+  /** Label shown while `pending` is true; reserves width with `label` so Cancel never shifts. */
+  pendingLabel?: string;
   /** Ctrl+Enter (⌘↩) confirms; on by default. */
   keyboard?: boolean;
   /**
@@ -156,6 +166,7 @@ export interface DialogFrameProps {
    */
   narrow?: 'sheet' | 'window';
   className?: string;
+  contentProps?: Record<string, string>;
 }
 
 /**
@@ -192,6 +203,7 @@ export const DialogFrame = memo(function DialogFrame({
   alert,
   narrow = 'sheet',
   className,
+  contentProps,
 }: DialogFrameProps) {
   const fullWindow = narrow === 'window';
   const cancelLabel = cancelProp === undefined ? (confirm ? t`Cancel` : t`Close`) : cancelProp;
@@ -225,9 +237,10 @@ export const DialogFrame = memo(function DialogFrame({
         ref={growDown ? pinTopEdge : undefined}
         // Radix sets role="dialog"; pass a role only to replace it.
         {...(alert ? { role: 'alertdialog' } : {})}
+        {...contentProps}
         data-frame="dialog"
         className={cn(
-          'top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
+          '@container/dialog top-1/2 max-w-[calc(100%-2rem)] -translate-y-1/2 gap-0 p-0 sm:max-w-[calc(100%-2rem)]',
           DIALOG_FRAME_WIDTH,
           fullWindow ? DIALOG_FULL_WINDOW_LAYOUT : DIALOG_SHEET_CLASS,
           className,
@@ -235,25 +248,38 @@ export const DialogFrame = memo(function DialogFrame({
       >
         {fullWindow ? null : <DialogSheetHandle />}
         {/* A long translated title wraps whole onto more lines; the row grows with it. */}
-        <div className="flex min-h-12 min-w-0 items-center gap-2.5 py-1.5 pr-2.5 pl-4">
-          {icon ? (
-            <span
-              aria-hidden="true"
-              className="grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4"
+        <div className="flex min-h-12 min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1.5 py-1.5 pr-2.5 pl-4">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            {icon ? (
+              <span
+                aria-hidden="true"
+                className="grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4"
+              >
+                {icon}
+              </span>
+            ) : null}
+            <DialogTitle className="min-w-0 flex-1 font-sans text-[0.875rem] leading-snug font-semibold text-pretty break-words [word-break:auto-phrase] [line-break:strict]">
+              {title}
+            </DialogTitle>
+            {help ? (
+              <InfoTip className="size-7" label={t`About ${title}`}>
+                {help}
+              </InfoTip>
+            ) : null}
+          </div>
+          {titleActions ? (
+            <div
+              className={cn(
+                'order-3 flex w-full shrink-0 items-center pb-0.5 @[400px]/dialog:order-2 @[400px]/dialog:w-auto @[400px]/dialog:pb-0 @[400px]/dialog:pl-0',
+                icon ? 'pl-[26px]' : undefined,
+              )}
             >
-              {icon}
-            </span>
+              {titleActions}
+            </div>
           ) : null}
-          <DialogTitle className="min-w-0 flex-1 font-sans text-[0.875rem] leading-snug font-semibold text-pretty break-words [word-break:auto-phrase] [line-break:strict]">
-            {title}
-          </DialogTitle>
-          {help ? (
-            <InfoTip className="size-7" label={t`About ${title}`}>
-              {help}
-            </InfoTip>
-          ) : null}
-          {titleActions}
-          <FrameClose />
+          <div className="order-2 shrink-0 @[400px]/dialog:order-3">
+            <FrameClose />
+          </div>
         </div>
         {description ? (
           <DialogDescription
@@ -279,7 +305,7 @@ export const DialogFrame = memo(function DialogFrame({
               'min-w-0 pt-2 pr-[18px] text-ui [&>[data-slot=settings-row-frame]:last-child>[data-slot=settings-row]]:border-b-0',
               // Full window: the body takes the height, so the buttons sit at the bottom.
               fullWindow && 'max-[599px]:flex-1',
-              '[&_[data-slot=settings-row]]:@min-[18rem]:grid-cols-[minmax(min-content,36%)_minmax(0,1fr)] [&_[data-slot=settings-control]]:justify-start [&_[data-slot=settings-control]>input]:flex-1',
+              '[&_[data-slot=settings-row]:not([data-control=stacked])]:@min-[18rem]:grid-cols-[minmax(min-content,36%)_minmax(0,1fr)] [&_[data-slot=settings-control]]:justify-start [&_[data-slot=settings-control]>input]:flex-1',
               // Inline-control rows wrap their control under the label elsewhere; here they keep the two columns.
               '[&_[data-slot=settings-row][data-control=inline]]:@min-[18rem]:grid',
               // A 36% label column is ~110px in a 340px frame: names wrap onto a
@@ -341,9 +367,26 @@ export const DialogFrame = memo(function DialogFrame({
                 data-initial-focus={confirmOnly ? '' : undefined}
                 ref={confirmOnly ? focusOnMount : undefined}
               >
-                {confirm.label}
-                {confirmKeys ? (
-                  <FooterKey className="border-current/45" keys={[confirmKey]} />
+                {confirm.pendingLabel ? (
+                  <span className="inline-grid place-items-center [&>*]:col-start-1 [&>*]:row-start-1">
+                    <span className={confirm.pending ? 'invisible' : undefined}>
+                      {confirm.label}
+                    </span>
+                    <span className={confirm.pending ? undefined : 'invisible'}>
+                      {confirm.pendingLabel}
+                    </span>
+                  </span>
+                ) : (
+                  confirm.label
+                )}
+                {confirm.keyboard !== false ? (
+                  <FooterKey
+                    className={cn(
+                      'border-current/45',
+                      (!confirmKeys || confirm.pending) && 'opacity-50',
+                    )}
+                    keys={[confirmKey]}
+                  />
                 ) : null}
               </Button>
             ) : null}
@@ -378,9 +421,10 @@ export const WindowShell = memo(function WindowShell({
   onOpenChange: (open: boolean) => void;
   title: string;
   /**
-   * The section list on the left. With a `rail` it shows from 880 px and the
-   * rail takes 600-879 px; without one it shows from 600 px. Below 600 px the
-   * `picker` stands in the title's place.
+   * The section list on the left. With a `rail` it shows from 720 px (leaving
+   * ~540 px of content at 800 px) and the rail + header picker share 600–719 px;
+   * without one it shows from 600 px. Below 600 px the `picker` stands in the
+   * title's place.
    */
   navigation?: ReactNode;
   /** The section list folded to scope icons for 600-879 px. */
@@ -419,7 +463,7 @@ export const WindowShell = memo(function WindowShell({
             ?.focus({ preventScroll: true });
         }}
         className={cn(
-          'top-1/2 flex h-[min(720px,calc(100dvh-2rem))] w-[min(980px,calc(100vw-2rem))] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden bg-background p-0 sm:max-w-none',
+          'top-1/2 flex h-[min(720px,calc(100dvh-2rem))] w-[min(980px,calc(100vw-2rem))] max-w-none -translate-y-1/2 flex-col gap-0 overflow-hidden bg-background p-0 [--window-header-height:3rem] sm:max-w-none',
           'max-[599px]:inset-0 max-[599px]:h-dvh max-[599px]:max-h-none max-[599px]:w-full max-[599px]:translate-x-0 max-[599px]:translate-y-0 max-[599px]:rounded-none',
           className,
         )}
@@ -432,24 +476,33 @@ export const WindowShell = memo(function WindowShell({
           ) : null}
           <DialogTitle
             className={cn(
-              'min-w-0 truncate font-sans text-sm font-semibold [overflow-wrap:normal]',
-              !search && 'flex-1',
+              'font-sans text-sm font-semibold [overflow-wrap:normal]',
+              search ? 'shrink-0 whitespace-nowrap' : 'min-w-0 flex-1 truncate',
               picker && 'max-[599px]:sr-only',
             )}
           >
             {title}
           </DialogTitle>
-          {/* The picker keeps its full label; the search beside it gives up the width
-              (Settings' query field takes it back by showing a label-less picker). */}
-          {picker ? <div className="flex min-w-0 shrink-0 min-[600px]:hidden">{picker}</div> : null}
+          {/* The picker shares width with the title and search at 600-719 px so the
+              window title never truncates to a fragment like "Ajus…". */}
+          {picker ? (
+            <div
+              className={cn(
+                'flex min-w-0 shrink',
+                rail ? 'min-[720px]:hidden' : 'min-[600px]:hidden',
+              )}
+            >
+              {picker}
+            </div>
+          ) : null}
           <DialogDescription className="sr-only">{title}</DialogDescription>
           {search ? (
             <>
               {/* On a phone the search fills the row up to the close button. */}
-              <div className="@container ml-1.5 flex min-w-0 basis-[38%] max-[599px]:grow">
+              <div className="@container ml-1.5 flex min-w-[7rem] flex-1 basis-[38%] max-[599px]:grow min-[600px]:max-w-[38%]">
                 {search}
               </div>
-              <span className="flex-1 max-[599px]:hidden" />
+              <span className="flex-1 max-[719px]:hidden" />
             </>
           ) : null}
           {toolbar}
@@ -461,7 +514,7 @@ export const WindowShell = memo(function WindowShell({
               aria-label={t`${title} sections`}
               className={cn(
                 'hidden w-[max(14.25rem,16%)] shrink-0 overflow-y-auto border-r border-border bg-sidebar px-2 pt-2.5 pb-3.5',
-                rail ? 'min-[880px]:block' : 'min-[600px]:block',
+                rail ? 'min-[720px]:block' : 'min-[600px]:block',
               )}
             >
               {navigation}
@@ -470,7 +523,7 @@ export const WindowShell = memo(function WindowShell({
           {rail ? (
             <nav
               aria-label={t`${title} scopes`}
-              className="hidden w-11 shrink-0 flex-col items-center border-r border-border bg-sidebar pt-2.5 min-[600px]:max-[879px]:flex"
+              className="hidden w-11 shrink-0 flex-col items-center border-r border-border bg-sidebar pt-2.5 min-[600px]:max-[719px]:flex"
             >
               {rail}
             </nav>

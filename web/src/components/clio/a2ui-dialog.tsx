@@ -245,14 +245,27 @@ export function ClioDialog({
           detail: openFailure || undefined,
         }
       : props.status;
-  // Aside, the dialog is off screen but still open: its ask stays pending.
-  const shown = open && !aside;
+  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
+  const [closing, setClosing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [prevOpen, setPrevOpen] = useState(open);
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    if (!open && dismissed) setDismissed(false);
+  }
+  const closingRef = useRef(false);
+  const sentCloseRef = useRef<unknown>(undefined);
+  const setOpen = props.setOpen;
+  // Aside, closing, or locally dismissed (when open is not writable), the dialog is off screen.
+  const shown = open && !aside && !closing && !dismissed;
   // A plugin page's asks (a Test's connection to a private host) answer here, above the modal.
   const asks = useA2uiPageAsks(shown);
-  const [busy, setBusy] = useState<'test' | 'confirm' | 'cancel' | undefined>();
+  useEffect(() => {
+    if (!open && !closing) sentCloseRef.current = undefined;
+  }, [open, closing]);
   const press = useCallback(
     (which: 'test' | 'confirm' | 'cancel', action: unknown) => {
-      if (!action) return;
+      if (!action || closingRef.current) return;
       setBusy(which);
       void fireRawAction(context, action).finally(() =>
         setBusy((current) => (current === which ? undefined : current)),
@@ -261,9 +274,38 @@ export function ClioDialog({
     [context],
   );
   const close = useCallback(() => {
-    props.setOpen?.(false);
-    if (raw.onClose) void fireRawAction(context, raw.onClose);
-  }, [context, props, raw.onClose]);
+    if (!open || closingRef.current || busy === 'cancel') return;
+    if (raw.onClose && sentCloseRef.current === raw.onClose) return;
+    setOpen?.(false);
+    const action = raw.onClose;
+    if (!action) {
+      if (!setOpen) setDismissed(true);
+      return;
+    }
+    closingRef.current = true;
+    sentCloseRef.current = action;
+    setClosing(true);
+    void fireRawAction(context, action).finally(() => {
+      closingRef.current = false;
+      setClosing(false);
+    });
+  }, [busy, context, open, raw.onClose, setOpen]);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
+  useEffect(() => {
+    if (!shown) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      // Leave Escape to an open Radix menu, select, or popover inside the dialog first.
+      if (document.querySelector('[data-radix-popper-content-wrapper]')) return;
+      event.preventDefault();
+      closeRef.current();
+    };
+    window.addEventListener('keydown', onEscape);
+    return () => window.removeEventListener('keydown', onEscape);
+  }, [shown]);
 
   const tabs = props.tabs;
   const [localTab, setLocalTab] = useState<string>();
@@ -360,7 +402,10 @@ export function ClioDialog({
         <span
           className="contents"
           data-slot="dialog-trigger"
-          onClickCapture={() => props.setOpen?.(true)}
+          onClickCapture={() => {
+            setDismissed(false);
+            props.setOpen?.(true);
+          }}
         >
           {buildChild(props.trigger)}
         </span>
@@ -393,7 +438,7 @@ export function ClioDialog({
         secondary={
           backAction && props.cancel ? (
             <Button
-              disabled={busy === 'cancel'}
+              disabled={busy === 'cancel' || closing}
               onClick={() => press('cancel', backAction)}
               type="button"
               variant="ghost"

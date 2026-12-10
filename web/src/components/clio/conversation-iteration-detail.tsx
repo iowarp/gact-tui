@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useContext } from 'react';
 import type {
   Artifact,
   ClioRepository,
@@ -30,6 +30,10 @@ import { bucketIntensity } from '@/lib/attention-text';
 import { toolStepShare, type MessageAttentionIndex } from '@/lib/attention-tool-index';
 import { TranscriptIterationText } from './transcript-iteration-text';
 import { HarnessInjection } from './conversation-harness-injection';
+import { FlowRunCard } from './flow-run-card';
+import { startedFlowsForTool } from './flow-tool-presentation';
+import { PresentationNavigation } from './presentation-navigation';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { TranscriptDiffCard } from './transcript-diff-card';
 import { toolOutputDiffKey } from './declared-diff-key';
 
@@ -54,6 +58,7 @@ export function IterationDetail({
   iteration,
   onOpenSubagent,
   subagents,
+  tools,
   interactions,
   showTasks = true,
   showSubagents = true,
@@ -74,6 +79,7 @@ export function IterationDetail({
   iteration: ConversationIteration;
   onOpenSubagent?: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   subagents: Record<string, SubagentRun>;
+  tools?: Readonly<Record<string, ToolInvocation>>;
   interactions?: readonly PendingInteraction[];
   showTasks?: boolean;
   showSubagents?: boolean;
@@ -95,6 +101,9 @@ export function IterationDetail({
     response: PendingInteractionResponse,
   ) => Promise<void>;
 }) {
+  const navigation = useContext(PresentationNavigation);
+  const allTools = tools ?? navigation?.tools;
+  const effectiveSessionId = messageSessionId || navigation?.sessionId || '';
   const explicitSubagentIds = new Set(
     iteration.activity.flatMap((entry) =>
       entry.kind === 'subagent' ? [entry.block.subagent_id] : [],
@@ -121,6 +130,15 @@ export function IterationDetail({
         {iteration.activity.map((entry) =>
           entry.kind === 'tool' ? (
             (() => {
+              if (
+                isQuestionWaitTool(
+                  entry.tool,
+                  allTools ? Object.values(allTools) : iteration.tools,
+                  interactions,
+                )
+              ) {
+                return null;
+              }
               const { waiting: question, rest } = showQuestionInteractions
                 ? splitWaitingQuestion(
                     questionInteractionsForTool(interactions, entry.id),
@@ -128,10 +146,13 @@ export function IterationDetail({
                   )
                 : { waiting: undefined, rest: [] };
               const waiting = question ?? permissionInteractionForTool(interactions, entry.tool);
+              const startedFlows = flowCards
+                ? startedFlowsForTool(entry.tool, allTools, effectiveSessionId)
+                : [];
               return (
                 <Fragment key={`tool:${entry.id}`}>
                   <div
-                    className={compact ? undefined : 'space-y-1'}
+                    className={compact ? undefined : 'space-y-2'}
                     data-turn-activity={`tool:${entry.id}`}
                   >
                     <ClioToolInvocation
@@ -142,13 +163,20 @@ export function IterationDetail({
                       defaultOpen={
                         openFileChanges && toolOutputDiffKey(entry.tool) ? true : undefined
                       }
-                      flowResult={flowCards}
+                      flowResult={flowCards && startedFlows.length === 0}
                       attention={toolAttentionBadge(entry.tool, messageAttentionIndex)}
                       attentionFields={messageAttentionIndex?.toolStepsByToolId.get(entry.tool.id)}
-                      sessionId={messageSessionId}
+                      sessionId={effectiveSessionId || undefined}
                       tool={entry.tool}
                       waitingFor={waiting}
                     />
+                    {startedFlows.map((item) => (
+                      <FlowRunCard
+                        flow={item.flow}
+                        key={`flow:${item.id}`}
+                        sessionId={item.sessionId}
+                      />
+                    ))}
                     {(TOOL_OPERATIONS[entry.tool.name]?.family === 'assignment'
                       ? []
                       : subagentsForTool(entry.tool, subagents)

@@ -27,7 +27,7 @@ import {
   ResourceSearchResults,
   ResourceStructureResult,
 } from './tool-result-resource-memory';
-import { isProvenanceBlock } from './tool-result-shared';
+import { isProvenanceBlock, shellOutputText } from './tool-result-shared';
 import { linkedMatchRuns } from './tool-result-linked-matches';
 import { ToolOperationSearch } from './tool-operation-search';
 import { WorkspaceFilePresentationBlock } from './tool-result-workspace-file';
@@ -61,6 +61,8 @@ export function ToolResultPresentation(props: {
   tool: ToolInvocation;
   subjectId?: string;
   summaryInHeader?: boolean;
+  hideCommand?: boolean;
+  hydrating?: boolean;
 }) {
   // A call that failed at the sandbox says so above its result (#1905).
   const boundary = toolSandboxBoundary(props.tool);
@@ -78,10 +80,14 @@ function ToolResultBody({
   tool: recordedTool,
   subjectId,
   summaryInHeader = false,
+  hideCommand = false,
+  hydrating = false,
 }: {
   tool: ToolInvocation;
   subjectId?: string;
   summaryInHeader?: boolean;
+  hideCommand?: boolean;
+  hydrating?: boolean;
 }) {
   const navigation = useContext(PresentationNavigation);
   const interactions = useQuestionAnswer()?.interactions ?? navigation?.interactions;
@@ -97,8 +103,17 @@ function ToolResultBody({
   if (INLINE_MEMORY_TOOLS.has(tool.name) && getToolStatus(tool) === 'succeeded')
     return <MemoryToolResult tool={tool} />;
   const subject = tool.presentation?.blocks.find((block) => block.id === subjectId);
+  const fileReadTool = ['fs_read_file', 'read_file'].includes(tool.name.toLowerCase());
   const resourceDocument =
     tool.name === 'workspace_resource_read' && subject?.target === 'resource';
+  const readStartLine = (() => {
+    const input =
+      tool.input && typeof tool.input === 'object' && !Array.isArray(tool.input)
+        ? (tool.input as Record<string, unknown>)
+        : undefined;
+    const raw = input?.offset ?? input?.start_line;
+    return typeof raw === 'number' && Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 1;
+  })();
   const subjectPath =
     subject?.target === 'file'
       ? subject.uri || subject.label || ''
@@ -117,6 +132,18 @@ function ToolResultBody({
       if (block.id === STRUCTURED_RESULT_BLOCK && block.type === 'markdown') {
         const reading = structuredResultReading(tool, block);
         return reading ? { ...block, text: reading } : block;
+      }
+      if (
+        fileReadTool &&
+        !block.severity &&
+        ['text', 'markdown', 'code'].includes(block.type)
+      ) {
+        return {
+          ...block,
+          type: 'code' as const,
+          language: block.language || languageForPath(subjectPath) || 'text',
+          start_line: block.start_line ?? readStartLine,
+        };
       }
       if (resourceDocument && block.type === 'text')
         return { ...block, type: 'code' as const, language: languageForPath(subjectPath) };
@@ -150,14 +177,17 @@ function ToolResultBody({
   if (document) {
     const budget = lines;
     return (
-      <div className="ml-7 flex min-w-0 flex-col gap-0.5" data-slot="tool-human-result">
+      <div
+        className={cn('flex min-w-0 flex-col gap-0.5', !summaryInHeader && 'ml-7')}
+        data-slot="tool-human-result"
+      >
         {summary ? (
           <p className="whitespace-pre-wrap pr-2 text-sm leading-5 text-muted-foreground [overflow-wrap:anywhere]">
             {summary}
           </p>
         ) : null}
         <div
-          className="min-w-0 overflow-hidden rounded-md border bg-muted/40"
+          className="min-w-0 overflow-hidden rounded-md border border-border bg-background font-mono text-xs leading-5"
           data-slot="tool-result-panel"
           role={contentBlocks.some((block) => block.severity === 'error') ? 'alert' : undefined}
         >
@@ -304,7 +334,10 @@ function ToolResultBody({
   const inMatchRun = (index: number) =>
     [...matchRuns.values()].some((run) => index > run.start && index < run.end);
   return (
-    <div className="ml-7 flex min-w-0 flex-col gap-0.5" data-slot="tool-human-result">
+    <div
+      className={cn('flex min-w-0 flex-col gap-0.5', !summaryInHeader && 'ml-7')}
+      data-slot="tool-human-result"
+    >
       {tool.progress_message && tool.state === 'running' ? (
         <Shimmer>{tool.progress_message}</Shimmer>
       ) : null}
@@ -402,6 +435,9 @@ function ToolResultBody({
               saved={savedOutputsAfter(blocks, index)}
               lines={budget}
               running={running}
+              hideCommand={hideCommand}
+              fallbackOutput={tool.output_stream ?? shellOutputText(tool.output)?.combined}
+              hydrating={hydrating}
             />
           );
         const boxed =
@@ -411,10 +447,7 @@ function ToolResultBody({
         if (!boxed) {
           if (block.content_ref && !running)
             return <PagedBlock key={block.id} block={block} lines={budget} />;
-          // Every non-boxed block gets the same bounded preview (a "Show
-          // more" affordance only appears once content actually exceeds the
-          // line budget; short content -- most labeled text blocks -- renders
-          // exactly as before with no visible wrapper chrome).
+          const isPlainText = block.type === 'text' && !block.label;
           return (
             <div key={block.id} className="min-w-0">
               {block.label ? (
@@ -425,18 +458,27 @@ function ToolResultBody({
                   {blockLabel(block.label)}
                 </p>
               ) : null}
-              <BoundedResult
-                lines={budget}
-                title={
-                  collectedChildOutput
-                    ? t`Collected child output`
-                    : block.label
-                      ? blockLabel(block.label)
-                      : undefined
+              <div
+                className={
+                  isPlainText
+                    ? 'min-w-0 overflow-hidden rounded-md border border-border bg-background px-2.5 py-2 font-mono text-xs leading-5 [&_p]:font-mono [&_p]:text-xs [&_p]:leading-5'
+                    : undefined
                 }
+                data-slot={isPlainText ? 'tool-text-output-frame' : undefined}
               >
-                <BlockBody block={block} text={block.text ?? ''} />
-              </BoundedResult>
+                <BoundedResult
+                  lines={budget}
+                  title={
+                    collectedChildOutput
+                      ? t`Collected child output`
+                      : block.label
+                        ? blockLabel(block.label)
+                        : t`Output`
+                  }
+                >
+                  <BlockBody block={block} text={block.text ?? ''} />
+                </BoundedResult>
+              </div>
             </div>
           );
         }

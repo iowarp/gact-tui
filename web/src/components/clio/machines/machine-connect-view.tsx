@@ -14,6 +14,8 @@ import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ConnectErrorLine } from '../connect-address';
 import { deployNameError, type KnownServiceName } from '../deploy-name';
 import type { DeployProgress, DeployStageId } from '../deploy-progress-model';
@@ -145,6 +147,12 @@ export function MachineConnectView({
   onBusyChange: (busy: boolean) => void;
   onConnected: (connection: ConnectionSettings) => void;
 }) {
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  useEffect(() => {
+    if (inPractice) return;
+    school.intercept('remote-deploy');
+  }, [inPractice, school]);
   const desktop = inTauri();
   const [reach, setReach] = useState<Reach>(request?.reach ?? (desktop ? 'ssh' : 'direct'));
   const [runs, setRuns] = useState<Runs>(

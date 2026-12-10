@@ -30,8 +30,8 @@ import { QuestionAnswerContext } from '@/components/clio/question-answer-context
 import { useWorkspaceQuestions } from '@/components/clio/use-workspace-questions';
 import { WorkspaceLiveStatusStrip } from '@/components/clio/workspace-live-projections';
 import { useA2uiOpenArtifactRuntime } from '@/lib/a2ui/kernel-runtime';
-import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
-import { useOpenViewRuntime } from '@/hooks/use-open-view-runtime';
+import { useLinkBrowserHost } from '@/lib/open-link';
+import { useOpenViewRuntime, useWorkbenchRevealRuntime } from '@/hooks/use-open-view-runtime';
 import { useDashboardReviewOpening } from '@/hooks/use-dashboard-review-opening';
 import { useA2uiCatalogRegistry } from '@/lib/a2ui/processor-store';
 import { WorkspaceSessionProviders } from '@/components/clio/workspace-session-providers';
@@ -196,8 +196,10 @@ export function WorkspacePage() {
     [],
   );
   useA2uiOpenArtifactRuntime(entities.artifacts, sessionId, openArtifact);
-  useA2uiBrowserLinkRuntime(repository, sessionId);
+  // Links open in this conversation's Browser, a new tab behind the shown page on a new-tab click.
+  useLinkBrowserHost(repository, sessionId, { tabs: true });
   useOpenViewRuntime(repository, sessionId, openArtifact, revealWorkbench);
+  useWorkbenchRevealRuntime(repository, sessionId, workspaceId, openArtifact, revealWorkbench);
   useDashboardReviewOpening(
     entities.tools,
     entities.artifacts,
@@ -314,11 +316,33 @@ export function WorkspacePage() {
   // Loading and unavailable keep the hydrated tree's providers and shell key, so
   // the bars stay and finishing hydration updates the shell in place instead of
   // remounting the sidebar (which would close any menu opened meanwhile).
+  const sendSimpleMessage = useCallback(
+    (text: string) => {
+      const executionMode = session?.mode === 'plan' ? 'plan' : 'execute';
+      const confirmationPolicy =
+        session?.approval_mode === 'bypass' ||
+        session?.approval_mode === 'auto-edits' ||
+        session?.approval_mode === 'ai-review' ||
+        session?.approval_mode === 'spotter-ai'
+          ? session.approval_mode
+          : 'ask';
+      void mutations.sendMessage({
+        text,
+        delivery: 'auto',
+        behavior: {
+          execution_mode: executionMode,
+          confirmation_policy: confirmationPolicy,
+        },
+      });
+    },
+    [mutations, session],
+  );
   const shellAround = (contextTitle: string, body: ReactNode, canvasLabel: string) => (
     <WorkspaceSessionProviders
       workspaceId={workspaceId}
       sessionId={sessionId}
       attention={attention.availability}
+      onSendMessage={sendSimpleMessage}
     >
       <QuestionAnswerContext.Provider value={questionAnswering.context}>
         <AttentionDraftContext.Provider value={drafts}>
@@ -419,6 +443,7 @@ export function WorkspacePage() {
       workspaceId={workspaceId}
       sessionId={sessionId}
       attention={attention.availability}
+      onSendMessage={sendSimpleMessage}
     >
       <QuestionAnswerContext.Provider value={questionAnswering.context}>
         <AttentionDraftContext.Provider value={drafts}>

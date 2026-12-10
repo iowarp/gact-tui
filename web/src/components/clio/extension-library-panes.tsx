@@ -82,9 +82,8 @@ export function McpConnectionPane({
         </>
       }
     >
-      <MetaLine className="block truncate text-xs text-muted-foreground" parts={entry.meta} />
       <KeyValueGrid
-        className="mt-3"
+        className="mt-1"
         items={[
           {
             label: t`Status`,
@@ -122,14 +121,18 @@ export function DiscoverPane({
   className?: string;
 }) {
   return (
-    <DetailPane className={className} icon={item.icon} onClose={onClose} title={item.title}>
-      <MetaLine className="block truncate text-xs text-muted-foreground" parts={item.meta} />
-      <div className="mt-3 flex items-start gap-2.5">
-        <p className="min-w-0 flex-1 leading-5">{item.description}</p>
+    <DetailPane
+      actions={
         <SlotButton label={`${item.action.label} ${item.title}`} onClick={item.action.run}>
           {item.action.label}
         </SlotButton>
-      </div>
+      }
+      className={className}
+      icon={item.icon}
+      onClose={onClose}
+      title={item.title}
+    >
+      <p className="leading-5">{item.description}</p>
       {item.source || item.detail ? (
         <KeyValueGrid
           className="mt-3"

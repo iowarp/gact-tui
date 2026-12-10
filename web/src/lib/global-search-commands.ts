@@ -1,5 +1,7 @@
 import {
+  ActivityIcon,
   CableIcon,
+  CpuIcon,
   HistoryIcon,
   LanguagesIcon,
   MonitorIcon,
@@ -85,6 +87,22 @@ export function globalSearchCommands(desktop: boolean): GlobalSearchCommand[] {
     ];
   });
   return [
+    {
+      id: 'activity',
+      label: t`Activity`,
+      icon: ActivityIcon,
+      group: 'Navigation',
+      keywords: 'activity running jobs stop live tasks subagents shells turns',
+      action: { route: '/activity' },
+    },
+    {
+      id: 'compute',
+      label: t`Compute`,
+      icon: CpuIcon,
+      group: 'Navigation',
+      keywords: 'compute cluster hpc jobs slurm sites scheduler',
+      action: { route: '/plugins/clio-relay/compute' },
+    },
     {
       id: 'connections',
       label: t`Connections`,

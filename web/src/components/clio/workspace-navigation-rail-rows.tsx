@@ -217,7 +217,7 @@ function RailLoadMoreButton({ loading, onLoadMore }: { loading: boolean; onLoadM
       variant="ghost"
     >
       {loading ? <LoaderCircleIcon aria-hidden="true" className="size-3 animate-spin" /> : null}
-      {loading ? t`Loading more sessions…` : t`Load more sessions`}
+      {loading ? t`Loading more conversations…` : t`Load more conversations`}
     </Button>
   );
 }

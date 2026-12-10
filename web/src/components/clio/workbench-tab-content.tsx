@@ -401,7 +401,7 @@ export function WorkbenchTabContent({
         />
       );
     case 'run':
-      return <WorkbenchRunTab tab={tab} />;
+      return <WorkbenchRunTab onOpenSubagent={onOpenSubagent} tab={tab} />;
     case 'terminal':
       return <WorkspaceTerminalPanel cwd={tab.cwd} sessionId={tab.sessionId} tabId={tab.id} />;
     case 'browser':

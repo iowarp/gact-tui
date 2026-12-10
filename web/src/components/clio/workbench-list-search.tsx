@@ -50,7 +50,7 @@ export function useWorkbenchListSearch(label: string) {
     ) : (
       list
     );
-  return { query: searching ? text : '', toggle, withField };
+  return { query: searching ? text : '', clear: close, toggle, withField };
 }
 
 /** Whether `text` holds the trimmed query, ignoring case. An empty query matches all. */

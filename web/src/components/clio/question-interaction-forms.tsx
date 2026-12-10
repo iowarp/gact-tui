@@ -12,7 +12,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { FieldGroup } from '@/components/ui/field';
-import { openExternalUrl } from '@/tauri/external-url';
+import { consumeShiftExternalLink, linkBrowserTooltip, openLink } from '@/lib/open-link';
 import { serverOwnerName } from '@/lib/a2ui/server-surface';
 import { AskBody, AskButton, AskError, AskFacts, AskOptions, AskSection } from './ask-card';
 import { BinaryAsk } from './ask-binary';
@@ -280,7 +280,13 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
       <QuestionFrame {...props} formDeclines={Boolean(answerPair || answerApproval)}>
         <AskError error={props.responseError} />
         {answerDescription || others.length ? (
-          <AskBody>
+          <AskBody
+            className={
+              others.length
+                ? 'in-data-ask-capped:min-h-[min(var(--ask-body-content,0px),12rem)]'
+                : undefined
+            }
+          >
             {answerDescription ? (
               <AskSection className="text-meta text-muted-foreground">
                 {answerDescription}
@@ -428,15 +434,16 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
 
   const accept = async () => {
     setNavigationError('');
-    try {
-      await openExternalUrl(url);
-    } catch {
-      // Whatever the underlying reason (a blocked popup outside Tauri, a
-      // rejected open inside it), consent for this specific URL was not
-      // acted on — say that, not the bridge's own generic wording.
-      setNavigationError(t`The browser blocked this link. It has not been accepted.`);
-      return;
-    }
+    const external = consumeShiftExternalLink();
+    let failed = false;
+    openLink(url, {
+      external,
+      onOpenError: () => {
+        failed = true;
+        setNavigationError(t`The browser blocked this link. It has not been accepted.`);
+      },
+    });
+    if (failed) return;
     setSending(true);
     try {
       await props.onResponse(interaction, {
@@ -512,6 +519,7 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
             </span>
           ),
           name: t`Open link`,
+          title: linkBrowserTooltip(),
           onChoose: accept,
         }}
         decline={{

@@ -1,15 +1,30 @@
 import type { PluginPage } from '@clio/core/v3';
 import { useQuery, type QueryClient } from '@tanstack/react-query';
+import { t } from '@lingui/core/macro';
 import { useRepository } from '@/hooks/use-repository';
 import { readRetryDelayMs, serviceStillStarting } from '@/lib/connection-attempt';
 import { connectionScope } from '@/lib/connection-scope';
 import { STARTING_READ_RETRIES } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { readStoredPluginPages, storePluginPages } from './plugin-page-snapshot';
 
 /** Where a plugin's primary page opens. */
 export function pluginPageRoute(page: Pick<PluginPage, 'plugin' | 'page'>): string {
   return `/plugins/${encodeURIComponent(page.plugin)}/${encodeURIComponent(page.page)}`;
+}
+
+/**
+ * Localize known plugin page titles (such as Relay's Compute page) whose
+ * backend manifest carries only an English label.
+ */
+export function localizedPluginPageTitle(
+  page: Pick<PluginPage, 'plugin' | 'page' | 'title'>,
+): string {
+  if ((page.plugin === 'clio-relay' && page.page === 'compute') || page.title === 'Compute') {
+    return t`Compute`;
+  }
+  return page.title;
 }
 
 /**
@@ -34,21 +49,29 @@ function rememberContexts(pages: readonly PluginPage[]): readonly PluginPage[] {
 export function usePluginPagesQuery() {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
+  const inPractice = usePracticeLayer();
   const scope = connectionScope(settings);
   return useQuery<readonly PluginPage[]>({
     queryKey: ['plugin-pages', scope],
     queryFn: async ({ signal }) => {
-      const pages = rememberContexts(await repository.pluginPages(signal));
+      const raw = await repository.pluginPages(signal);
+      if (inPractice) return raw;
+      const pages = rememberContexts(raw);
       storePluginPages(scope, pages);
       return pages;
     },
     // The last list read, so the left bar and a page route resolve before the service answers.
     placeholderData: () => {
+      if (inPractice) return undefined;
       const stored = readStoredPluginPages(scope);
       return stored ? rememberContexts(stored) : undefined;
     },
     retry: (failures, error) => serviceStillStarting(error) && failures < STARTING_READ_RETRIES,
     retryDelay: readRetryDelayMs,
+    // Refresh automatically while any plugin page is unavailable so it appears as soon as it recovers (#80).
+    refetchInterval: (query) =>
+      query.state.data?.some((page) => !page.available) ? 10_000 : false,
+    refetchOnWindowFocus: true,
     staleTime: 30_000,
   });
 }

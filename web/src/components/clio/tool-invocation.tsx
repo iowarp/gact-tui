@@ -1,4 +1,5 @@
-import { toolResultRecord, asRecord } from './tool-result-shared';
+import { toolResultRecord, asRecord, shellOutputText } from './tool-result-shared';
+import { isRunPythonTool } from '@/lib/tool-names';
 import type {
   AttentionBlock,
   PendingInteraction,
@@ -41,7 +42,7 @@ import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
 import { ActivityInfoButton } from './activity-row';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
-import { useToolDuration } from './use-tool-duration';
+import { useToolTiming } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
 import { SandboxBoundaryBadge } from './sandbox-boundary-notice';
 import { SendScriptToBackground } from './send-script-to-background';
@@ -60,9 +61,16 @@ import {
   withAgentMessagePresentation,
 } from './agent-message-presentation';
 import { useLiveStore } from '@/store/live-store';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { useRepository } from '@/hooks/use-repository';
+import { tourAnchor } from '@/lib/school/anchors';
 import { toolOperation } from './tool-operation';
 import { ToolOperationResult } from './tool-operation-result';
+import {
+  ToolCallArguments,
+  ToolEmptyResult,
+  toolCallShowsCommand,
+} from './tool-call-details';
+import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -121,9 +129,41 @@ export function ClioToolInvocation({
         !tool?.parent_call_id &&
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
   );
-  const duration = useToolDuration(tool);
-  const scriptRecap = useScriptCallsRecap(tool?.name === 'run_code' ? tool.id : undefined);
+  const timing = useToolTiming(tool);
+  const duration = timing.runMs;
+  const scriptRecap = useScriptCallsRecap(isRunPythonTool(tool?.name) ? tool?.id : undefined);
   const offlineArchive = useOfflineArchive();
+  const repository = useRepository();
+  const hydrateSid = sessionId || tool?.session_id;
+  const bodyRefKey = tool?.body ? `${tool.id}:${tool.body.revision ?? tool.body.message_id}` : '';
+  const canHydrate = typeof repository.sessionTools === 'function';
+  const [hydrationDoneKey, setHydrationDoneKey] = useState('');
+  const hydrating = Boolean(
+    canHydrate &&
+      bodyRefKey &&
+      (resultOpen || open) &&
+      !offlineArchive &&
+      hydrationDoneKey !== bodyRefKey,
+  );
+  useEffect(() => {
+    if ((!resultOpen && !open) || !bodyRefKey || offlineArchive || !hydrateSid || !tool) return;
+    if (!canHydrate) return;
+    const controller = new AbortController();
+    void repository
+      .sessionTools(hydrateSid, [tool.id], controller.signal)
+      .then((response) => {
+        if (controller.signal.aborted || !response.tools.length) return;
+        const tools = Object.fromEntries(response.tools.map((entry) => [entry.id, entry]));
+        useLiveStore.getState().addSnapshots({ tools });
+      })
+      .catch(() => {
+        // Leave the slim row visible; the user can retry or inspect technical details.
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setHydrationDoneKey(bodyRefKey);
+      });
+    return () => controller.abort();
+  }, [resultOpen, open, bodyRefKey, offlineArchive, hydrateSid, tool, repository, canHydrate]);
   const boundary = sandboxBoundary(tool?.output);
   useEffect(() => {
     let frame = 0;
@@ -200,19 +240,83 @@ export function ClioToolInvocation({
   const operation = toolOperation(presentedTool, {
     subagents: navigation?.subagents,
     taskName: (handle) => {
-      const startedBy = Object.values(navigation?.tools ?? {}).find(
+      const tools = Object.values(navigation?.tools ?? {});
+      const startedBy = tools.find(
         (call) => call.id !== tool.id && call.execution_task?.handle === handle,
       );
-      return startedBy ? callerName(startedBy) : undefined;
+      if (startedBy) return callerName(startedBy);
+      for (const call of tools) {
+        if (call.id === tool.id) continue;
+        const out = asRecord(operationOutput(call));
+        if (!out) continue;
+        const inp = operationInput(call);
+        if (
+          (out.handle === handle || out.task_id === handle) &&
+          typeof inp.name === 'string' &&
+          inp.name.trim()
+        ) {
+          return inp.name.trim();
+        }
+        const rawList = Array.isArray(out.tasks)
+          ? out.tasks
+          : Array.isArray(out.results)
+            ? out.results
+            : [];
+        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
+        const idx = rawList.findIndex((item) => {
+          const rec = asRecord(item);
+          return rec?.handle === handle || rec?.task_id === handle;
+        });
+        if (idx >= 0) {
+          const matched = asRecord(rawList[idx]);
+          const matchedName =
+            (typeof matched?.name === 'string' && matched.name.trim()) ||
+            (typeof asRecord(inputTasks[idx])?.name === 'string' &&
+              String(asRecord(inputTasks[idx])?.name).trim());
+          if (matchedName) return matchedName;
+        }
+      }
+      return undefined;
+    },
+    taskAgent: (handle) => {
+      const tools = Object.values(navigation?.tools ?? {});
+      for (const call of tools) {
+        if (call.id === tool.id) continue;
+        const inp = operationInput(call);
+        const out = asRecord(operationOutput(call));
+        const blocks = call.presentation?.blocks ?? [];
+        const singleMatch =
+          out?.handle === handle ||
+          out?.task_id === handle ||
+          blocks.some((b) => b.detail === handle || b.uri === handle);
+        if (singleMatch && typeof inp.agent === 'string' && inp.agent.trim()) {
+          return inp.agent.trim();
+        }
+        if (!out) continue;
+        const rawList = Array.isArray(out.tasks)
+          ? out.tasks
+          : Array.isArray(out.results)
+            ? out.results
+            : [];
+        const inputTasks = Array.isArray(inp?.tasks) ? inp.tasks : [];
+        const idx = rawList.findIndex((item) => {
+          const rec = asRecord(item);
+          return rec?.handle === handle || rec?.task_id === handle;
+        });
+        if (idx >= 0) {
+          const matched = asRecord(rawList[idx]);
+          const matchedAgent =
+            (typeof matched?.agent === 'string' && matched.agent.trim()) ||
+            (typeof asRecord(inputTasks[idx])?.agent === 'string' &&
+              String(asRecord(inputTasks[idx])?.agent).trim());
+          if (matchedAgent) return matchedAgent;
+        }
+      }
+      return undefined;
     },
   });
   if (flow?.handle) {
-    operation.expandable =
-      flowResult ||
-      Boolean(
-        tool.error ||
-          presentedTool.presentation?.blocks.some((block) => block.severity === 'error'),
-      );
+    operation.expandable = true;
     operation.subjects = [{ id: 'flow-subject', type: 'text', label: flow.label }];
   }
   // What a script called, and whether a viewed image reached the model, read from the row.
@@ -258,7 +362,11 @@ export function ClioToolInvocation({
   const contentBlocks = blocks.filter((block) => block.id !== subject?.id);
   // In the transcript a file change or a command reads as the spec's compact body.
   const terminalBlocks = contentBlocks.filter((block) => block.type === 'terminal');
-  const terminalOutput = terminalBlocks[0]?.text ?? '';
+  const terminalOutput =
+    terminalBlocks[0]?.text ||
+    presentedTool.output_stream ||
+    shellOutputText(presentedTool.output)?.combined ||
+    '';
   const outputCarries = (text?: string) =>
     !text?.trim() || terminalOutput.includes(text.trim().split('\n').at(-1)!.trim());
   // A failed command keeps its command and output; its error shows only when the output lacks it.
@@ -301,7 +409,7 @@ export function ClioToolInvocation({
     : undefined;
   // A script shows its source and what came back; its calls follow as rows one step in.
   const scriptBody =
-    tool.name === 'run_code' &&
+    isRunPythonTool(tool.name) &&
     operation.kind === 'declared' &&
     !flow?.handle &&
     !waitingFor &&
@@ -310,7 +418,7 @@ export function ClioToolInvocation({
   // an offline archive has no live agent to move it in.
   const movableScript =
     !offlineArchive &&
-    tool.name === 'run_code' &&
+    isRunPythonTool(tool.name) &&
     status === 'running' &&
     !waitingFor &&
     surface !== 'evidence' &&
@@ -335,9 +443,10 @@ export function ClioToolInvocation({
           expanded={resultOpen}
           onExpandedChange={setResultOpen}
           duration={duration}
+          timing={timing}
           surface={surface}
           recapTitle={recapTitle}
-          recapLeads={Boolean(scriptRecap || reach || tool.name === 'run_code')}
+          recapLeads={Boolean(scriptRecap || reach || isRunPythonTool(tool.name))}
           waiting={
             waitingFor || tool.state === 'pending' ? (
               <WaitingForYou interaction={waitingFor} />
@@ -353,20 +462,35 @@ export function ClioToolInvocation({
               <ClioAttentionToolBadge bucket={attention.bucket} share={attention.share} />
             ) : null
           }
-          info={
-            <ActivityInfoButton
-              ref={infoRef}
-              label={t`Technical details for ${actionLabel}`}
-              onClick={() => setOpen(true)}
-            />
-          }
         />
         {expanded && questionReading ? (
-          <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            flush
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             <QuestionAnswerReader reading={questionReading} />
           </ToolDetailsContent>
         ) : expanded && compactBody ? (
-          <ToolDetailsContent inline flush title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            flush
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             {compactBody.kind === 'diff' ? (
               <TranscriptDiffBody block={compactBody.block} subject={subject} />
             ) : compactBody.kind === 'file' &&
@@ -390,6 +514,7 @@ export function ClioToolInvocation({
                 tool={presentedTool}
                 block={compactBody.block}
                 live={active}
+                hydrating={hydrating}
                 failure={terminalFailure}
                 failed={status === 'failed'}
                 stopped={status === 'cancelled'}
@@ -397,7 +522,17 @@ export function ClioToolInvocation({
             )}
           </ToolDetailsContent>
         ) : expanded && scriptBody ? (
-          <ToolDetailsContent inline title={t`${actionLabel}: Result`}>
+          <ToolDetailsContent
+            inline
+            title={t`${actionLabel}: Result`}
+            headerAction={
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
+              />
+            }
+          >
             <ScriptRunBody
               blocks={contentBlocks}
               failure={failure}
@@ -410,48 +545,128 @@ export function ClioToolInvocation({
               }
             />
           </ToolDetailsContent>
-        ) : expanded && !delegateOnly ? (
-          <ToolDetailsContent
-            inline
-            title={t`${actionLabel}: Result`}
-            bounded={!presentedTool.presentation?.blocks.some((block) => block.type === 'terminal')}
-          >
-            {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
-              <p
-                role={stopped ? undefined : 'alert'}
-                className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
-              >
-                {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
-              </p>
-            ) : null}
-            {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
-              <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
-                <OperationFlow
-                  flow={{ ...flow, handle: flow.handle }}
-                  sessionId={sessionId || tool.session_id}
-                />
-              </Suspense>
-            ) : operation.kind !== 'declared' ? (
-              <ToolOperationResult operation={operation} tool={presentedTool} />
-            ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
-              <p className="text-muted-foreground">
-                {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
-              </p>
-            ) : (
-              <ToolResultPresentation
-                tool={withoutRowQuery(presentedTool, operation.query)}
-                subjectId={subject?.id}
-                summaryInHeader
+        ) : expanded ? (
+          (() => {
+            const hasAssignmentText =
+              operation.kind === 'assignments' &&
+              Boolean(operation.tasks?.some((task) => Boolean(task.assignment)));
+            const hasWaitResults =
+              operation.kind === 'results' && Boolean(operation.tasks?.length);
+            const showArguments =
+              !hasAssignmentText &&
+              !hasWaitResults &&
+              operation.kind !== 'message' &&
+              Object.entries(operationInput(presentedTool)).some(
+                ([key, value]) => !key.startsWith('_') && value !== undefined,
+              );
+            const infoButton = (
+              <ActivityInfoButton
+                ref={infoRef}
+                label={t`Technical details for ${actionLabel}`}
+                onClick={() => setOpen(true)}
               />
-            )}
-            {operation.scope ? (
-              <p className="text-muted-foreground">
-                <Trans>
-                  Scope: <PresentationLink block={operation.scope} />
-                </Trans>
-              </p>
-            ) : null}
-          </ToolDetailsContent>
+            );
+            const hasTerminalBlock = Boolean(
+              presentedTool.presentation?.blocks.some((block) => block.type === 'terminal'),
+            );
+            const hideResultCommand = showArguments && toolCallShowsCommand(presentedTool);
+            const hasDeclaredContent = contentBlocks.some(
+              (block) =>
+                block.content_ref ||
+                block.text ||
+                block.detail ||
+                ['media', 'workspace_file', 'check', 'terminal', 'item', 'link', 'diff'].includes(
+                  block.type,
+                ),
+            );
+            const hasOnlyOutcomeBlocks =
+              contentBlocks.length > 0 &&
+              contentBlocks.every(
+                (block) =>
+                  block.severity === 'error' ||
+                  ((stopped || status === 'unknown') && block.severity === 'warning'),
+              );
+            const hasOperationOutput =
+              operation.kind === 'declared'
+                ? hasDeclaredContent && !hasOnlyOutcomeBlocks
+                : Boolean(operation.tasks?.length || operation.value !== undefined);
+            const needsOutputHeader =
+              showArguments &&
+              !hasTerminalBlock &&
+              !(flowResult && flow?.handle && (sessionId || tool.session_id)) &&
+              hasOperationOutput;
+            return (
+              <ToolDetailsContent
+                inline
+                title={t`${actionLabel}: Result`}
+                bounded={!hasTerminalBlock}
+                headerAction={showArguments ? undefined : infoButton}
+              >
+                {showArguments ? (
+                  <ToolCallArguments tool={presentedTool} info={infoButton} />
+                ) : null}
+                {failure && !declaredFailure && !(stopped && declaredOutcome) ? (
+                  <p
+                    role={stopped ? undefined : 'alert'}
+                    className={`whitespace-pre-wrap [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
+                  >
+                    {failure.length > 1200 ? `${failure.slice(0, 1200)}…` : failure}
+                  </p>
+                ) : null}
+                {flowResult && flow?.handle && (sessionId || tool.session_id) ? (
+                  <Suspense fallback={<p role="status">{t`Loading flow…`}</p>}>
+                    <OperationFlow
+                      flow={{ ...flow, handle: flow.handle }}
+                      sessionId={sessionId || tool.session_id}
+                    />
+                  </Suspense>
+                ) : operation.kind !== 'declared' ? (
+                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
+                    {needsOutputHeader ? (
+                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
+                    ) : null}
+                    <ToolOperationResult operation={operation} tool={presentedTool} />
+                  </div>
+                ) : isA2uiCatalogLookup(presentedTool) && status === 'succeeded' ? (
+                  <p className="text-muted-foreground">
+                    {t`Widget catalog loaded. Use technical details to inspect the full catalog.`}
+                  </p>
+                ) : hasOnlyOutcomeBlocks ? (
+                  <p
+                    role={stopped ? undefined : 'alert'}
+                    className={`whitespace-pre-wrap text-sm [overflow-wrap:anywhere] ${stopped ? 'text-muted-foreground' : status === 'unknown' || status === 'denied' ? 'text-warning' : 'text-destructive'}`}
+                  >
+                    {contentBlocks
+                      .map((block) => block.text?.trim() || block.title?.trim())
+                      .filter(Boolean)
+                      .join('\n')}
+                  </p>
+                ) : hasDeclaredContent ? (
+                  <div className="min-w-0 space-y-1.5" data-slot="tool-call-output">
+                    {needsOutputHeader ? (
+                      <p className="text-xs font-medium text-muted-foreground">{t`Output`}</p>
+                    ) : null}
+                    <ToolResultPresentation
+                      tool={withoutRowQuery(presentedTool, operation.query)}
+                      subjectId={subject?.id}
+                      summaryInHeader
+                      hideCommand={hideResultCommand}
+                      hydrating={hydrating}
+                    />
+                  </div>
+                ) : !failure ? (
+                  <ToolEmptyResult active={active} hydrating={hydrating} />
+                ) : null}
+                {operation.scope ? (
+                  <p className="text-muted-foreground">
+                    <Trans>
+                      Scope: <PresentationLink block={operation.scope} />
+                    </Trans>
+                  </p>
+                ) : null}
+              </ToolDetailsContent>
+            );
+          })()
         ) : null}
         {/* A script's own tool calls are rows one step in under it, not repeated in its result. */}
         {expanded && delegateChild ? (
@@ -474,6 +689,7 @@ export function ClioToolInvocation({
           tool={tool}
           title={t`${actionLabel}: Technical details`}
           duration={duration}
+          timing={timing}
           active={active}
           boundary={boundary}
           link={

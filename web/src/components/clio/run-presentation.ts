@@ -1,7 +1,7 @@
 import type { RunState } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
-import type { RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@/lib/format';
 import { formatLocale } from '@/lib/locale-format';
 import { t } from '@lingui/core/macro';
@@ -16,14 +16,17 @@ export function runConversationHref(row: RunRow, withFlow = true): string | unde
 }
 
 /** The backend's task kind as a reader names it; a kind added later reads as reported. */
-export function runKindName(kind: string): string {
+export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
+  if (isScheduledTask(row?.task)) return t`Automation`;
   switch (kind) {
     case 'Subagent':
       return t`Subagent`;
     case 'Shell':
       return t`Shell`;
     case 'Session':
-      return t`Session`;
+      return t`Conversation`;
+    case 'Schedule':
+      return t`Automation`;
     case 'Flow':
       return t`Flow`;
     case 'Question':
@@ -41,16 +44,25 @@ export function runKindName(kind: string): string {
   }
 }
 
-export type RunGroup = 'needs-you' | 'running' | 'queued' | 'earlier';
+export type RunGroup = 'needs-you' | 'running' | 'queued' | 'recent' | 'earlier';
 
-export const RUN_GROUP_LABELS: Record<RunGroup, string> = {
-  'needs-you': t`Needs you`,
-  running: t`Running`,
-  queued: t`Queued`,
-  earlier: t`Earlier`,
-};
+export function runGroupLabel(group: RunGroup): string {
+  switch (group) {
+    case 'needs-you':
+      return t`Needs you`;
+    case 'running':
+      return t`Running`;
+    case 'queued':
+      return t`Queued`;
+    case 'recent':
+      return t`Recent`;
+    case 'earlier':
+      return t`Earlier`;
+  }
+}
 
 const SETTLED: readonly RunState[] = ['completed', 'failed', 'cancelled', 'interrupted'];
+const RECENT_WINDOW_MS = 60 * 60 * 1000;
 
 const NEEDS_YOU: readonly RunState[] = [
   'failed',
@@ -62,22 +74,30 @@ const NEEDS_YOU: readonly RunState[] = [
 ];
 
 /** The same states as the "Needs attention" filter, plus recovery required. */
-export function runGroup(state: RunState): RunGroup {
+export function runGroup(
+  state: RunState,
+  updatedAt?: string,
+  now: number = Date.now(),
+): RunGroup {
   if (NEEDS_YOU.includes(state)) return 'needs-you';
   if (state === 'queued') return 'queued';
-  if (SETTLED.includes(state) || state === 'yielded' || state === 'stopped') return 'earlier';
+  if (SETTLED.includes(state) || state === 'yielded' || state === 'stopped') {
+    const at = updatedAt ? Date.parse(updatedAt) : Number.NaN;
+    if (!Number.isNaN(at) && now - at < RECENT_WINDOW_MS) return 'recent';
+    return 'earlier';
+  }
   return 'running';
 }
 
-/** "now", "4m", "3h", "Tue", "Mar 3": fits the 44px time column. */
+/** "now", "4m ago", "3h ago", "Tue", "Mar 3": unmistakable age vs elapsed duration. */
 export function compactWhen(iso: string, now: number = Date.now()): string {
   const at = Date.parse(iso);
   if (Number.isNaN(at)) return '—';
   const minutes = Math.max(0, Math.floor((now - at) / 60_000));
   if (minutes < 1) return t`now`;
-  if (minutes < 60) return t`${minutes}m`;
+  if (minutes < 60) return t`${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  if (minutes < 24 * 60) return t`${hours}h`;
+  if (minutes < 24 * 60) return t`${hours}h ago`;
   const date = new Date(at);
   if (minutes < 6 * 24 * 60) {
     return new Intl.DateTimeFormat(formatLocale(), { weekday: 'short' }).format(date);
@@ -96,36 +116,44 @@ export function runStateLabel(row: Pick<RunRow, 'state'>, cancelRequested: boole
     : clioStatusLabel(row.state);
 }
 
-/**
- * Develop's states folded onto a status mark and one plain word in a fixed
- * column: a spinner while working, a ring when queued, a dot for an outcome.
- */
-const LOOK: Partial<Record<RunState, { tone: StatusTone; word: string }>> = {
-  running: { tone: 'running', word: t({ message: 'running', context: 'run state' }) },
-  recovering: { tone: 'running', word: t({ message: 'recovering', context: 'run state' }) },
-  stopping: { tone: 'running', word: t({ message: 'stopping', context: 'run state' }) },
-  cancellation_requested: {
-    tone: 'running',
-    word: t({ message: 'stopping', context: 'run state' }),
-  },
-  pause_requested: { tone: 'waiting', word: t({ message: 'pausing', context: 'run state' }) },
-  paused: { tone: 'stopped', word: t({ message: 'paused', context: 'run state' }) },
-  queued: { tone: 'idle', word: t({ message: 'queued', context: 'run state' }) },
-  waiting_user: { tone: 'waiting', word: t({ message: 'reply', context: 'run state' }) },
-  waiting_permission: { tone: 'waiting', word: t({ message: 'approve', context: 'run state' }) },
-  task_state_uncertain: { tone: 'warning', word: t({ message: 'inspect', context: 'run state' }) },
-  recovery_required: { tone: 'warning', word: t({ message: 'inspect', context: 'run state' }) },
-  completed: { tone: 'success', word: t({ message: 'done', context: 'run state' }) },
-  failed: { tone: 'error', word: t({ message: 'failed', context: 'run state' }) },
-  cancelled: { tone: 'stopped', word: t({ message: 'cancelled', context: 'run state' }) },
-  interrupted: { tone: 'stopped', word: t({ message: 'halted', context: 'run state' }) },
-  stopped: { tone: 'stopped', word: t({ message: 'stopped', context: 'run state' }) },
-  yielded: { tone: 'idle', word: t({ message: 'idle', context: 'run state' }) },
-};
-
-/** The mark tone and the one word a run's state column shows. */
+/** The mark tone and the one word a run's state column shows, resolved in the active locale. */
 export function runLook(row: Pick<RunRow, 'state'>): { tone: StatusTone; word: string } {
-  return LOOK[row.state] ?? { tone: 'info', word: row.state };
+  switch (row.state) {
+    case 'running':
+      return { tone: 'running', word: t({ message: 'Running', context: 'run state' }) };
+    case 'recovering':
+      return { tone: 'running', word: t({ message: 'Recovering', context: 'run state' }) };
+    case 'stopping':
+    case 'cancellation_requested':
+      return { tone: 'running', word: t({ message: 'Stopping', context: 'run state' }) };
+    case 'pause_requested':
+      return { tone: 'waiting', word: t({ message: 'Pausing', context: 'run state' }) };
+    case 'paused':
+      return { tone: 'stopped', word: t({ message: 'Paused', context: 'run state' }) };
+    case 'queued':
+      return { tone: 'idle', word: t({ message: 'Queued', context: 'run state' }) };
+    case 'waiting_user':
+      return { tone: 'waiting', word: t({ message: 'Reply', context: 'run state' }) };
+    case 'waiting_permission':
+      return { tone: 'waiting', word: t({ message: 'Approve', context: 'run state' }) };
+    case 'task_state_uncertain':
+    case 'recovery_required':
+      return { tone: 'warning', word: t({ message: 'Inspect', context: 'run state' }) };
+    case 'completed':
+      return { tone: 'success', word: t({ message: 'Done', context: 'run state' }) };
+    case 'failed':
+      return { tone: 'error', word: t({ message: 'Failed', context: 'run state' }) };
+    case 'cancelled':
+      return { tone: 'stopped', word: t({ message: 'Cancelled', context: 'run state' }) };
+    case 'interrupted':
+      return { tone: 'stopped', word: t({ message: 'Halted', context: 'run state' }) };
+    case 'stopped':
+      return { tone: 'stopped', word: t({ message: 'Stopped', context: 'run state' }) };
+    case 'yielded':
+      return { tone: 'idle', word: t({ message: 'Idle', context: 'run state' }) };
+    default:
+      return { tone: 'info', word: clioStatusLabel(row.state) };
+  }
 }
 
 /** States in which a run is working now. */

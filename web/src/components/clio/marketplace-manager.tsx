@@ -29,11 +29,15 @@ export interface MarketplaceManager {
   busy: boolean;
   updating: (name: string) => boolean;
   checking: (name: string) => boolean;
+  configuring: (name: string) => boolean;
+  reloading: boolean;
   openInstall: () => void;
   /** Ask before trusting a marketplace or its waiting update. */
   requestTrust: (marketplace: PluginMarketplace) => void;
   requestUninstall: (marketplace: PluginMarketplace) => void;
   update: (name: string) => void;
+  reloadMany: (names: string[]) => Promise<void>;
+  configure: (name: string, input: { ref?: string; pinned?: boolean }) => void;
   check: (name: string) => void;
   /** The install and confirmation dialogs; render once. */
   dialogs: ReactNode;
@@ -42,17 +46,27 @@ export interface MarketplaceManager {
 }
 
 /** The single owner of marketplace installation, trust, updates, checks and removal. */
-export function useMarketplaceManager(): MarketplaceManager {
+export function useMarketplaceManager(options?: {
+  onInstalled?: () => void;
+}): MarketplaceManager {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const [installing, setInstalling] = useState(false);
+  const [reloading, setReloading] = useState(false);
   const [confirm, setConfirm] = useState<Confirm>();
   const [report, setReport] = useState<PluginCheckReport>();
   const invalidate = () =>
     Promise.all(
       (
-        ['plugin-marketplaces', 'plugins', 'agents', 'agent-resolution', 'session-agent'] as const
+        [
+          'plugin-marketplaces',
+          'plugin-marketplace-updates',
+          'plugins',
+          'agents',
+          'agent-resolution',
+          'session-agent',
+        ] as const
       ).map((namespace) =>
         queryClient.invalidateQueries({ queryKey: queryKeys.key(namespace, settings.endpoint) }),
       ),
@@ -61,6 +75,7 @@ export function useMarketplaceManager(): MarketplaceManager {
     mutationFn: (input: PluginMarketplaceInput) => repository.installPluginMarketplace(input),
     onSuccess: async (summary) => {
       setInstalling(false);
+      options?.onInstalled?.();
       await invalidate();
       toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, {
         description: summary.trusted
@@ -77,18 +92,64 @@ export function useMarketplaceManager(): MarketplaceManager {
     onError: (error: Error) => toast.error(t`Trust step failed`, { description: error.message }),
     onSettled: () => setConfirm(undefined),
   });
+  const reportUpdateSummary = (summary: MarketplaceSummary) => {
+    if (summary.updated === false && summary.held_reason === 'clio_version_too_old') {
+      toast.info(t`Update held for ${ph({ name: summary.marketplace })}`, {
+        description: summary.required_clio_version
+          ? t`Requires CLIO ${ph({ required: summary.required_clio_version })} (installed: ${ph({ current: summary.clio_version ?? '' })}).`
+          : summary.message || t`Requires a newer CLIO version.`,
+      });
+      return;
+    }
+    toast.success(t`Updated ${ph({ name: summary.marketplace })}`, {
+      description: summary.pending_trust.length
+        ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
+        : summaryText(summary),
+    });
+  };
   const update = useMutation({
     mutationFn: (name: string) => repository.updatePluginMarketplace(name),
     onSuccess: async (summary) => {
       await invalidate();
-      toast.success(t`Updated ${ph({ name: summary.marketplace })}`, {
-        description: summary.pending_trust.length
-          ? t`${ph({ summary: summaryText(summary) })}. Changed executable parts wait for the trust step.`
-          : summaryText(summary),
-      });
+      reportUpdateSummary(summary);
     },
     onError: (error: Error) => toast.error(t`Update failed`, { description: error.message }),
   });
+  const configure = useMutation({
+    mutationFn: (args: { name: string; input: { ref?: string; pinned?: boolean } }) =>
+      repository.configurePluginMarketplace(args.name, args.input),
+    onSuccess: async (marketplace) => {
+      await invalidate();
+      toast.success(t`Updated settings for ${ph({ name: marketplace.name })}`, {
+        description: marketplace.pinned
+          ? t`Pinned to current commit.`
+          : marketplace.ref
+            ? t`Following branch ${ph({ branch: marketplace.ref })}.`
+            : t`Following default branch.`,
+      });
+    },
+    onError: (error: Error) =>
+      toast.error(t`Could not update marketplace settings`, { description: error.message }),
+  });
+  const reloadMany = async (names: string[]) => {
+    if (!names.length || reloading) return;
+    setReloading(true);
+    try {
+      for (const name of names) {
+        try {
+          const summary = await repository.updatePluginMarketplace(name);
+          reportUpdateSummary(summary);
+        } catch (error) {
+          toast.error(t`Update failed`, {
+            description: error instanceof Error ? error.message : String(error),
+          });
+        }
+      }
+      await invalidate();
+    } finally {
+      setReloading(false);
+    }
+  };
   const uninstall = useMutation({
     mutationFn: (name: string) => repository.uninstallPluginMarketplace(name),
     onSuccess: async (_value, name) => {
@@ -103,17 +164,22 @@ export function useMarketplaceManager(): MarketplaceManager {
     onSuccess: setReport,
     onError: (error: Error) => toast.error(t`Plugin check failed`, { description: error.message }),
   });
-  const busy = trust.isPending || update.isPending || uninstall.isPending;
+  const busy =
+    trust.isPending || update.isPending || uninstall.isPending || configure.isPending || reloading;
   const target = confirm?.marketplace;
   const trustingUpdate = confirm?.kind === 'trust' && Boolean(target?.trusted);
   return {
     busy,
     updating: (name) => update.isPending && update.variables === name,
     checking: (name) => check.isPending && check.variables === name,
+    configuring: (name) => configure.isPending && configure.variables?.name === name,
+    reloading,
     openInstall: () => setInstalling(true),
     requestTrust: (marketplace) => setConfirm({ kind: 'trust', marketplace }),
     requestUninstall: (marketplace) => setConfirm({ kind: 'uninstall', marketplace }),
     update: (name) => update.mutate(name),
+    reloadMany,
+    configure: (name, input) => configure.mutate({ name, input }),
     check: (name) => check.mutate(name),
     report: report ? <CheckReport onClose={() => setReport(undefined)} report={report} /> : null,
     dialogs: (
@@ -201,12 +267,10 @@ export function marketplaceSlot(
   return (
     <SlotButton
       disabled={manager.busy}
-      label={t`Update ${ph({ name: marketplace.name })}`}
+      label={t`Reload ${ph({ name: marketplace.name })}`}
       onClick={() => manager.update(marketplace.name)}
     >
-      {manager.updating(marketplace.name)
-        ? t`Updating…`
-        : t({ message: 'Update', context: 'verb' })}
+      {manager.updating(marketplace.name) ? t`Reloading…` : t`Reload`}
     </SlotButton>
   );
 }

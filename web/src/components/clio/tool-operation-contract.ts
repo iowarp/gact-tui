@@ -90,9 +90,20 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   fs_write_file: { ...define(t`Write file`, 'declared', 'path'), instruction: 'content' },
   fs_edit_file: define(t`Edit file`, 'declared', 'path'),
   fs_git_commit: define(t`Commit`, 'declared', 'path'),
-  shell_bash: define(t`Run command`, 'declared', 'command'),
-  // The script's name (its label, first comment or first statement) is the declared subject.
-  run_code: define(t`Run script`),
+  // shell_bash and run_python take their display title from the tool's own declaration
+  // (e.g. "Run PowerShell" on Windows, "Run Bash" on POSIX, "Run Python" for the kernel).
+  shell_bash: {
+    ...define(t`Run shell`, 'declared', 'description', 'purpose', 'command', 'cmd'),
+    presentedAction: true,
+  },
+  run_python: {
+    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label', 'code', 'script'),
+    presentedAction: true,
+  },
+  run_code: {
+    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label', 'code', 'script'),
+    presentedAction: true,
+  },
   view_image: define(t`View image`, 'declared', 'path'),
   view_pdf: define(t`View PDF`, 'declared', 'path'),
   prepare_document: define(
@@ -226,4 +237,18 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
   literature_lookup: define(t`Look up`, 'declared', 'id'),
   // The shared browser's site permission, held as the script's own row while it waits.
   browser_host: define(t`Open website`, 'declared', 'host'),
+  browser_navigate: define(t`Open website`, 'declared', 'url'),
+  browser_open: define(t`Open browser page`, 'declared', 'url'),
+  browser_close: define(t`Close browser page`, 'ack', 'page'),
+  browser_click: define(t`Click on page`, 'declared', 'selector', 'text'),
+  browser_type: define(t`Type on page`, 'declared', 'selector'),
+  browser_press_key: define(t`Press key on page`, 'declared', 'key'),
+  browser_scroll: define(t`Scroll page`, 'declared', 'direction'),
+  browser_snapshot: define(t`Inspect page`, 'declared', 'page'),
+  browser_screenshot: define(t`Capture page`, 'declared', 'page'),
+  browser_evaluate: define(t`Run script on page`, 'declared', 'page'),
+  browser_back: define(t`Go back`, 'ack', 'page'),
+  browser_forward: define(t`Go forward`, 'ack', 'page'),
+  browser_reload: define(t`Reload page`, 'ack', 'page'),
+  browser_wait: define(t`Wait on page`, 'declared', 'selector', 'text'),
 };

@@ -50,6 +50,7 @@ const INJECTION_LABELS: Record<string, string> = {
   control: t`Assignment control`,
   goal_judgment: t`Goal judgment`,
   loop_wake: t`Loop wake`,
+  schedule: t`Automation`,
   scheduled_wake: t`Scheduled wake`,
   task_completion: t`Background task completion`,
   earlier_turns: t`Recovered conversation context`,
@@ -59,6 +60,7 @@ const INJECTION_LABELS: Record<string, string> = {
   plan_stale: t`Plan not updated lately`,
   plan_person_edit: t`Plan edited by you`,
   explore_nudge: t`Explore suggestion`,
+  view_nudge: t`Visual view suggestion`,
   session_facts: t`Facts about this conversation`,
   child_report: t`Report instructions`,
   compaction_failed: t`Compaction failed`,
@@ -214,7 +216,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
           disclosure={
             <ActivityDisclosure
               open={expanded}
-              label={block.source === 'peer' ? label : t`Injection ${label}`}
+              label={label}
               onClick={() => setExpanded(!expanded)}
             />
           }

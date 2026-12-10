@@ -8,12 +8,16 @@ import { queryKeys } from '@/lib/query-keys';
 import { connectionScope } from '@/lib/connection-scope';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { receiveBrowserSignIn } from '@/tauri/oauth';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
+import { useConnector } from '@/hooks/use-connectors';
+import { useSendConversationMessage } from '@/lib/conversation-message-sender';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LogInIcon } from 'lucide-react';
+import { ConnectCard } from './connect-card';
+import { ConnectorLogo } from './connector-need-rows';
 import { DialogFrame } from './primitives/dialog-frame';
 import { t, ph, plural } from '@lingui/core/macro';
 
@@ -36,6 +40,8 @@ export function McpSignInDialog({
   const scope = connectionScope(settings);
   const [initiatingScope] = useState(scope);
   const client = useQueryClient();
+  const { connector } = useConnector(name);
+  const sendMessage = useSendConversationMessage();
   const [started, setStarted] = useState<McpSignIn>();
   const [error, setError] = useState('');
   const [preparing, setPreparing] = useState(false);
@@ -45,7 +51,7 @@ export function McpSignInDialog({
   const [metadataUrl, setMetadataUrl] = useState('');
   const controller = useRef<AbortController | null>(null);
   const active = useRef<McpSignIn | undefined>(undefined);
-  const browser = useRef<ReturnType<typeof prepareExternalUrl> | null>(null);
+  const browser = useRef<PreparedLink | null>(null);
   const finished = useRef(false);
   const completing = useRef(false);
   const state = useQuery({
@@ -137,8 +143,9 @@ export function McpSignInDialog({
     onConnected?.();
   }, [flow, client, settings.endpoint, name, title, onConnected]);
 
-  async function start() {
+  async function start(options?: { external?: boolean }) {
     if (scope !== initiatingScope) return;
+    const external = Boolean(options?.external);
     setError('');
     setPreparing(true);
     finished.current = false;
@@ -146,7 +153,9 @@ export function McpSignInDialog({
     const abort = new AbortController();
     controller.current = abort;
     browser.current?.cancel();
-    const reserved = inTauri() ? null : prepareExternalUrl();
+    // Plain click opens in CLIO's built-in browser; Shift-click opens in the person's own
+    // system browser where saved passwords and password managers live.
+    const reserved = inTauri() ? null : prepareLink({ external });
     browser.current = reserved;
     const begin = async (redirectUri: string) => {
       const result = await repository.startMcpSignIn(
@@ -172,6 +181,7 @@ export function McpSignInDialog({
       if (inTauri()) {
         await receiveBrowserSignIn({
           provider: 'mcp',
+          external,
           signal: abort.signal,
           start: begin,
           complete: async (result, url) => {
@@ -193,52 +203,82 @@ export function McpSignInDialog({
     }
   }
 
-  const pending = preparing || (flow && !TERMINAL.has(flow.state));
-  const canStart = !pending && flow?.state !== 'connected';
+  const pending = preparing || Boolean(flow && !TERMINAL.has(flow.state));
+  const isConnected = flow?.state === 'connected';
+  const canStart = !pending && !isConnected;
+  const displayName = title || connector?.name || name;
   return (
     <DialogFrame
-      cancelLabel={flow?.state === 'connected' ? t`Done` : t`Cancel`}
-      confirm={
-        canStart
-          ? { label: flow ? t`Try signing in again` : t`Sign in`, onConfirm: () => void start() }
-          : undefined
-      }
+      cancelLabel={isConnected ? t`Done` : t`Cancel`}
       description={t`Sign in with the service. Your credentials stay with this connection.`}
       icon={<LogInIcon />}
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
       open={scope === initiatingScope}
-      title={t`Connect ${ph({ name: title || name })}`}
+      title={t`Connect ${ph({ name: displayName })}`}
     >
       <div className="grid gap-3">
-        {pending ? (
-          <p role="status">
-            {flow?.state === 'authorizing'
-              ? t`Finish signing in in the browser window.`
-              : flow?.state === 'connecting'
-                ? t`Checking the MCP connection…`
-                : t`Preparing sign-in…`}
-          </p>
-        ) : null}
-        {flow?.authorization_url ? (
-          <ExternalLink href={flow.authorization_url} className="text-sm underline">
-            {t`Continue signing in`}
-          </ExternalLink>
-        ) : null}
-        {flow?.state === 'connected' ? (
-          <p role="status">
-            {plural(flow.tools.length, {
-              one: 'Connected, # tool available',
-              other: 'Connected, # tools available',
-            })}
-          </p>
-        ) : null}
-        {error || flow?.error || state.error ? (
-          <p className="text-destructive" role="alert">
-            {error || flow?.error || state.error?.message}
-          </p>
-        ) : null}
+        <ConnectCard
+          items={[
+            {
+              id: name,
+              name: displayName,
+              icon: (
+                <ConnectorLogo
+                  className="size-6"
+                  connector={connector ?? { id: name, name: displayName, logo_url: null }}
+                />
+              ),
+              description: connector?.description || t`Remote MCP connector`,
+              connected: isConnected,
+              connectedLabel: isConnected
+                ? plural(flow.tools.length, {
+                    one: 'Connected · # tool available',
+                    other: 'Connected · # tools available',
+                  })
+                : undefined,
+              connecting: pending,
+              connectLabel: flow ? t`Try signing in again` : t`Connect`,
+              onConnect: (clickOptions) => void start(clickOptions),
+              onUse: sendMessage
+                ? () => {
+                    sendMessage(t`Use ${ph({ name: displayName })}.`);
+                    onClose();
+                  }
+                : undefined,
+              detail:
+                pending || flow?.authorization_url || error || flow?.error || state.error ? (
+                  <div className="grid gap-2 text-xs">
+                    {pending ? (
+                      <p className="text-muted-foreground" role="status">
+                        {flow?.state === 'authorizing'
+                          ? t`Finish signing in in the browser window.`
+                          : flow?.state === 'connecting'
+                            ? t`Checking the MCP connection…`
+                            : t`Preparing sign-in…`}
+                      </p>
+                    ) : null}
+                    {flow?.authorization_url ? (
+                      <ExternalLink
+                        className="w-fit text-xs underline"
+                        href={flow.authorization_url}
+                        signIn
+                      >
+                        {t`Continue signing in`}
+                      </ExternalLink>
+                    ) : null}
+                    {error || flow?.error || state.error ? (
+                      <p className="text-destructive" role="alert">
+                        {error || flow?.error || state.error?.message}
+                      </p>
+                    ) : null}
+                  </div>
+                ) : undefined,
+            },
+          ]}
+          title={null}
+        />
         {canStart ? (
           <details>
             <summary className="cursor-pointer text-muted-foreground">

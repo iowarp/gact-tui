@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useRepository } from '@/hooks/use-repository';
-import { prepareExternalUrl } from '@/tauri/external-url';
+import { type PreparedLink, prepareLink } from '@/lib/open-link';
 import { ExternalLink } from '@/components/ui/external-link';
 import { InfoTip } from './info-tip';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -112,14 +112,22 @@ function BrowserStorageAuth({
     onSettled: () => setFlow(undefined),
   });
   const start = useMutation({
-    mutationFn: async (browserPage?: ReturnType<typeof prepareExternalUrl>) => {
+    mutationFn: async ({
+      browserPage,
+      external,
+    }: {
+      browserPage?: PreparedLink;
+      external?: boolean;
+    }) => {
       poll.clearError();
       setFlow(undefined);
       if (inTauri()) {
         active.current?.abort();
         const controller = new AbortController();
         active.current = controller;
-        await signInToStorage(repository, workspaceId, sourceId, provider, controller.signal);
+        await signInToStorage(repository, workspaceId, sourceId, provider, controller.signal, {
+          external,
+        });
         if (!controller.signal.aborted) onComplete();
         return;
       }
@@ -179,7 +187,13 @@ function BrowserStorageAuth({
       </div>
       <ProviderLoginButton
         disabled={start.isPending}
-        onLogIn={() => start.mutate(inTauri() ? undefined : prepareExternalUrl())}
+        onLogIn={(event) => {
+          const external = event.shiftKey;
+          start.mutate({
+            external,
+            browserPage: inTauri() ? undefined : prepareLink({ external }),
+          });
+        }}
         label={
           start.isPending
             ? t`Waiting for browser sign-in…`
@@ -196,7 +210,7 @@ function BrowserStorageAuth({
         </Button>
       )}
       {flow && (
-        <ExternalLink className="block text-sm underline" href={flow.authorization_url}>
+        <ExternalLink className="block text-sm underline" signIn href={flow.authorization_url}>
           {t`Open sign-in page`}
         </ExternalLink>
       )}

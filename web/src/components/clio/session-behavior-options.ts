@@ -7,9 +7,9 @@ import {
   PlayIcon,
   RadarIcon,
   ShieldOffIcon,
+  ShieldQuestionMarkIcon,
   type LucideIcon,
 } from 'lucide-react';
-import { HelpIcon } from '@/lib/icon-vocabulary';
 import { t } from '@lingui/core/macro';
 
 export type SessionBehaviorPatch = Partial<
@@ -17,6 +17,8 @@ export type SessionBehaviorPatch = Partial<
 > & {
   /** SPOTTER review's fleet model (`<account>/<model>`); empty uses the conversation's. */
   spotter_model?: string;
+  provider_id?: string;
+  model_id?: string;
 };
 
 export interface SessionBehaviorOption<T extends string> {
@@ -52,7 +54,7 @@ export const SESSION_APPROVAL_OPTIONS = [
     value: 'ask',
     label: t`Ask first`,
     description: t`Ask before edits or commands.`,
-    icon: HelpIcon,
+    icon: ShieldQuestionMarkIcon,
   },
   {
     value: 'auto-edits',
@@ -68,8 +70,8 @@ export const SESSION_APPROVAL_OPTIONS = [
   },
   {
     value: 'spotter-ai',
-    label: t`SPOTTER review`,
-    description: t`An AI agent watches the session.`,
+    label: t`Supervised review`,
+    description: t`A second AI agent reviews tool calls.`,
     icon: RadarIcon,
   },
   {

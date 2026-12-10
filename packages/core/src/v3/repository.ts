@@ -2,6 +2,18 @@ import { z } from 'zod';
 import type { ComposerMessagePart } from './composer-domain.js';
 import { sessionMetadataPatch, type SessionUpdateInput } from './session-metadata-patch.js';
 import { agentTaskRecordSchema } from './agent-task-domain.js';
+import {
+  activitySnapshotSchema,
+  computeJobCancelResponseSchema,
+  computeJobPullResponseSchema,
+  computeJobsResponseSchema,
+  computeSitesResponseSchema,
+  type ActivitySnapshot,
+  type ComputeJobCancelResponse,
+  type ComputeJobPullResponse,
+  type ComputeJobsResponse,
+  type ComputeSitesResponse,
+} from './activity-compute-domain.js';
 import { stopScopeSchema, type StopChildren, type StopScope } from './stop-scope.js';
 import type { AgentDelta } from './plugin-domain.js';
 import type {
@@ -740,6 +752,80 @@ export class ClioRepository extends SearchSettingsRepository {
       method: 'GET',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/tasks/${encodeURIComponent(handle)}/result?${new URLSearchParams({ cursor })}`,
       decode: (value) => z.record(z.unknown()).parse(value),
+      signal,
+    });
+  }
+
+  /** Cross-session active turns and open live views for the top-level Activity view. */
+  public activitySnapshot(signal?: AbortSignal): Promise<ActivitySnapshot> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/activity',
+      decode: (value) => activitySnapshotSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Instant configured compute sites read from disk without blocking on plugin server startup. */
+  public computeSites(signal?: AbortSignal): Promise<ComputeSitesResponse> {
+    return this.transport.request({
+      method: 'GET',
+      path: '/v1/compute/sites',
+      decode: (value) => computeSitesResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Cluster jobs per site from task history and optionally live from the compute service. */
+  public computeJobs(
+    options: { site?: string; live?: boolean; timeoutS?: number } = {},
+    signal?: AbortSignal,
+  ): Promise<ComputeJobsResponse> {
+    const params = new URLSearchParams();
+    if (options.site) params.set('site', options.site);
+    if (options.live) params.set('live', 'true');
+    if (options.timeoutS !== undefined) params.set('timeout_s', String(options.timeoutS));
+    const query = params.toString();
+    return this.transport.request({
+      method: 'GET',
+      path: query ? `/v1/compute/jobs?${query}` : '/v1/compute/jobs',
+      decode: (value) => computeJobsResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Stop a running or queued cluster job. */
+  public cancelComputeJob(
+    operationId: string,
+    body: { site?: string | null; job_id?: string | null; handle?: string | null } = {},
+    signal?: AbortSignal,
+  ): Promise<ComputeJobCancelResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/compute/jobs/${encodeURIComponent(operationId)}/cancel`,
+      body,
+      decode: (value) => computeJobCancelResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Pull or inspect a cluster job's result files. */
+  public pullComputeJobResults(
+    operationId: string,
+    body: {
+      site?: string | null;
+      path?: string | null;
+      job_id?: string | null;
+      handle?: string | null;
+      timeout_s?: number;
+    } = {},
+    signal?: AbortSignal,
+  ): Promise<ComputeJobPullResponse> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/compute/jobs/${encodeURIComponent(operationId)}/results/pull`,
+      body,
+      decode: (value) => computeJobPullResponseSchema.parse(value),
       signal,
     });
   }

@@ -145,7 +145,7 @@ function AgentComposition({
   );
   const [saving, setSaving] = useState(naming);
   const [view, setView] = useState<AgentUseKind>();
-  const [packagesView, setPackagesView] = useState<AgentPackagesView>({ category: 'all' });
+  const [packagesView, setPackagesView] = useState<AgentPackagesView>({});
   const [item, setItem] = useState<PackageItem>();
   const [exploring, setExploring] = useState<{ reference: string; skill?: string }>();
   const rows = useRef<HTMLDivElement>(null);
@@ -190,7 +190,7 @@ function AgentComposition({
     const resolved = resolution?.plugins.find((row) => row.id === id);
     if (resolved) return resolvedPluginName(resolved);
     const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
-    return entry?.connector?.name || id;
+    return entry?.title || entry?.connector?.name || id;
   };
   const add = (plugin: string) => {
     const name = pluginName(plugin);
@@ -239,17 +239,22 @@ function AgentComposition({
   const setupName = resolution.agent.name || resolution.agent.id;
   const values = agentUseValues(resolution, changed ? setup.data : resolution);
   const summary = deltaSummary(delta, draft, library, parentName, pluginName);
-  const setupFacts = [
+  const aboutMeta = [
     resolution.agent.version
       ? t`${ph({ ref: resolution.agent.ref })}, version ${ph({ version: resolution.agent.version })}`
       : resolution.agent.ref,
-    resolution.agent.role,
-    resolution.agent.description !== resolution.agent.role ? resolution.agent.description : '',
     resolution.agent.kind === 'user' && resolution.agent.parent
       ? library
         ? t`Based on ${ph({ parent: agentDisplayName(resolution.agent.parent, agents.data) })}`
         : t`Your agent, starting from ${ph({ parent: agentDisplayName(resolution.agent.parent, agents.data) })}`
       : '',
+  ]
+    .filter(Boolean)
+    .join('. ');
+  const setupFacts = [
+    aboutMeta,
+    resolution.agent.role,
+    resolution.agent.description !== resolution.agent.role ? resolution.agent.description : '',
   ]
     .filter(Boolean)
     .join('. ');
@@ -440,7 +445,7 @@ function AgentComposition({
           />
           {library ? null : <AgentUseRows onOpen={setView} values={values} />}
           {library ? null : packages}
-          {library ? <AgentAbout facts={setupFacts} resolution={resolution} /> : null}
+          {library ? <AgentAbout meta={aboutMeta} resolution={resolution} /> : null}
           {readOnly ? null : (
             <SaveAsSetupLink
               disabled={(!changed && !library) || update.isPending || Boolean(agent.isFetching)}
@@ -478,15 +483,15 @@ function AgentComposition({
 }
 
 /** What the agent is for, in its own words, plus where it comes from. */
-function AgentAbout({ resolution, facts }: { resolution: AgentResolution; facts: string }) {
+function AgentAbout({ resolution, meta }: { resolution: AgentResolution; meta: string }) {
   const { role, description } = resolution.agent;
   return (
     <section aria-label={t`About this agent`} className="grid min-w-0 gap-1.5 px-3.5 pt-1 pb-2">
       <SettingsGroupLabel className="mt-1">{t`About`}</SettingsGroupLabel>
-      <div className="grid gap-2 text-meta leading-5">
+      <div className="grid gap-2 text-meta leading-5 font-normal text-foreground">
         {role ? <p>{role}</p> : null}
         {description && description !== role ? <p>{description}</p> : null}
-        <p className="break-words text-muted-foreground">{facts}</p>
+        {meta ? <p className="break-words text-muted-foreground">{meta}</p> : null}
       </div>
     </section>
   );

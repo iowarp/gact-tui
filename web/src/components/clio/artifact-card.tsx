@@ -1,4 +1,5 @@
 import { queryKeys } from '@/lib/query-keys';
+import { isTextMediaType } from '@/lib/media-types';
 import {
   artifactEvidenceLabel,
   isDocumentPreview,
@@ -53,7 +54,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { fileRowTint } from '@/lib/file-presentation';
 import { ClioRelativeTime } from './relative-time';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { plural, t, ph } from '@lingui/core/macro';
 
 export interface ClioArtifactCardProps {
@@ -450,7 +451,7 @@ function isImageArtifact(artifact: ArtifactEntity) {
 
 function isTextArtifact(artifact: ArtifactEntity) {
   return (
-    artifact.media_type.startsWith('text/') ||
+    isTextMediaType(artifact.media_type) ||
     ['json', 'md', 'markdown', 'csv', 'txt', 'yaml', 'yml'].includes(
       artifact.name.split('.').at(-1)?.toLowerCase() ?? '',
     )

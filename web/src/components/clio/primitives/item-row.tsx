@@ -1,4 +1,11 @@
-import { forwardRef, memo, type CSSProperties, type HTMLAttributes, type ReactNode } from 'react';
+import {
+  forwardRef,
+  memo,
+  type ComponentProps,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
 import { cn } from '@/lib/utils';
 
@@ -62,6 +69,40 @@ export interface ItemRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
 }
 
 /**
+ * Controls inside a row's status, actions, slot and confirm cells sit above the
+ * row's stretched trigger (`ItemRowTrigger`'s overlay), so each stays its own
+ * click target with its own pointer cursor. Only the controls are lifted: the
+ * empty parts of those cells stay under the overlay and open the row.
+ */
+const ABOVE_TRIGGER =
+  '[&_:is(button,a,input,select,[role=button],[role=switch],[role=checkbox],[role=combobox])]:relative [&_:is(button,a,input,select,[role=button],[role=switch],[role=checkbox],[role=combobox])]:z-10';
+
+/**
+ * The one control of a row that opens or toggles something, as the name (or the
+ * name's text) inside `ItemRow`'s `title`. Its overlay stretches over the whole
+ * row, so the icon, name, meta, status and the empty space are all the target,
+ * with a pointer cursor and the row's hover. The row shows the focus ring;
+ * Enter and Space activate it as for any button, and the row's arrow keys move
+ * between rows. It steps aside while the row asks to confirm.
+ */
+export const ItemRowTrigger = forwardRef<HTMLButtonElement, ComponentProps<'button'>>(
+  function ItemRowTrigger({ className, type = 'button', ...props }, ref) {
+    return (
+      <button
+        className={cn(
+          "max-w-full min-w-0 cursor-pointer truncate text-left outline-none after:absolute after:inset-0 after:content-[''] group-data-confirm/item-row:after:hidden disabled:cursor-default disabled:after:hidden",
+          className,
+        )}
+        data-slot="item-row-trigger"
+        ref={ref}
+        type={type}
+        {...props}
+      />
+    );
+  },
+);
+
+/**
  * Item row (D): icon and name with a meta line, then fixed columns for status,
  * hover actions and a slot. `size="line"` is the shared 30px one-line row
  * (name, then muted meta that shrinks first). Every row of a list shares the
@@ -110,6 +151,8 @@ export const ItemRow = memo(
     const overlay = !actionsVisible && status !== undefined;
     const floats = floatActions && !actionsVisible && status === undefined && !foldActions;
     const hasSlot = slot !== undefined && slot !== null && slot !== false;
+    // Aligned rows pass slot={null} to reserve the trailing column even when this row has no button.
+    const keepSlot = slot !== undefined;
     // Stacked, hidden actions with no status or slot to sit over float over the
     // name's end, so a long name (a folder path) gets the row instead of a column
     // that stays empty until hover.
@@ -121,6 +164,9 @@ export const ItemRow = memo(
       !actionsVisible &&
       !hasSlot &&
       actions !== undefined;
+    // A row that opens something shows it across its whole width: the pointer
+    // cursor on every part, as the hover highlight already is.
+    const opens = rest.onClick !== undefined || rest.role === 'button';
     const columns: CSSProperties = {
       ['--item-icon' as string]: iconWidth === undefined ? '1.25rem' : `${iconWidth}px`,
       ['--item-status' as string]: `${status === undefined ? 0 : statusWidth}px`,
@@ -138,13 +184,19 @@ export const ItemRow = memo(
         className={cn(
           'group/item-row relative grid min-w-0 grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status)_var(--item-actions)_var(--item-slot)] items-center gap-x-2.5 border-b border-border/70 px-2 whitespace-nowrap outline-none',
           'hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+          // A stretched trigger holds the focus; the row shows the ring.
+          'has-[[data-slot=item-row-trigger]:focus-visible]:ring-1 has-[[data-slot=item-row-trigger]:focus-visible]:ring-ring has-[[data-slot=item-row-trigger]:focus-visible]:ring-inset',
+          opens && 'cursor-pointer data-confirm:cursor-default',
+          'has-[[data-slot=item-row-trigger]:enabled]:cursor-pointer data-confirm:has-[[data-slot=item-row-trigger]:enabled]:cursor-default',
           'data-selected:bg-primary/10 data-selected:shadow-[inset_2px_0_var(--color-primary)]',
           'data-confirm:bg-destructive/[0.08] data-confirm:hover:bg-destructive/[0.08]',
           // A confirm sizes to its question and buttons; the name gives way, not the question.
           'data-confirm:grid-cols-[var(--item-icon)_minmax(0,1fr)_auto]!',
           '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_var(--item-slot)]',
           overlay &&
-            '@max-xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]',
+            (keepSlot
+              ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]!'
+              : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.
           stacks &&
             (folds
@@ -246,6 +298,7 @@ export const ItemRow = memo(
           <span
             className={cn(
               'col-[3/-1] flex min-w-0 items-center justify-end gap-2',
+              ABOVE_TRIGGER,
               stacks && '@max-sm:col-[2/-1] @max-sm:row-start-2',
               '[&_[data-variant=destructive]]:bg-destructive [&_[data-variant=destructive]]:text-background [&_[data-variant=destructive]:hover]:bg-destructive/90',
               'dark:[&_[data-variant=destructive]]:bg-[color-mix(in_oklab,var(--destructive)_45%,var(--background))] dark:[&_[data-variant=destructive]]:text-foreground dark:[&_[data-variant=destructive]:hover]:bg-[color-mix(in_oklab,var(--destructive)_55%,var(--background))]',
@@ -258,13 +311,14 @@ export const ItemRow = memo(
           <span
             className={cn(
               'relative flex min-w-0 items-center justify-end gap-2 self-stretch [&_[data-slot=button]]:text-xs',
+              ABOVE_TRIGGER,
               stacks && '@max-sm:row-span-2',
             )}
             data-slot="item-row-slot"
           >
             <span
               className={cn(
-                'pointer-events-none absolute inset-y-0 right-full flex items-center justify-end gap-px bg-hover pl-1 opacity-0',
+                'pointer-events-none absolute inset-y-0 right-full z-10 flex items-center justify-end gap-px bg-hover pl-1 opacity-0',
                 'group-focus-within/item-row:pointer-events-auto group-focus-within/item-row:opacity-100 group-hover/item-row:pointer-events-auto group-hover/item-row:opacity-100',
                 // A touch screen has no hover and a tap doesn't focus the row: keep them in the row.
                 'pointer-coarse:pointer-events-auto pointer-coarse:static pointer-coarse:bg-transparent pointer-coarse:pl-0 pointer-coarse:opacity-100',
@@ -280,10 +334,11 @@ export const ItemRow = memo(
           <>
             <span
               className={cn(
-                'flex min-w-0 items-center overflow-hidden text-xs text-muted-foreground',
+                'flex min-w-0 items-center justify-end overflow-hidden text-xs text-muted-foreground',
+                ABOVE_TRIGGER,
                 // Pinned with the actions that float over it, so the slot keeps its column.
-                overlay && '@max-xl:col-start-3 @max-xl:row-start-1',
-                stacks && '@max-sm:col-start-2 @max-sm:row-start-2',
+                overlay && 'col-start-3 row-start-1',
+                stacks && '@max-sm:col-start-2 @max-sm:row-start-2 @max-sm:justify-start',
                 // Beside a slot button, the status line runs under it too, so its words stay whole.
                 stacks && hasSlot && !folds && '@max-sm:col-[2/-1]',
                 // A folded ⋯ beside a labelled button's own line keeps to the name, so the status runs under it.
@@ -300,10 +355,11 @@ export const ItemRow = memo(
             <span
               className={cn(
                 'flex min-w-0 items-center justify-end gap-px',
+                ABOVE_TRIGGER,
                 !actionsVisible &&
                   'pointer-events-none opacity-0 group-focus-within/item-row:pointer-events-auto group-focus-within/item-row:opacity-100 group-hover/item-row:pointer-events-auto group-hover/item-row:opacity-100',
                 // In the status cell, over its words; stacked, the status line under the name.
-                overlay && '@max-xl:col-start-3 @max-xl:row-start-1 @max-xl:bg-hover @max-xl:pl-1',
+                overlay && 'col-start-3 row-start-1 bg-hover pl-1',
                 overlay && stacks && !folds && '@max-sm:col-start-2 @max-sm:row-start-2',
                 // Beside a labelled slot button on its own line, at that line's end.
                 stacks &&
@@ -327,6 +383,7 @@ export const ItemRow = memo(
               className={cn(
                 // Spec `.xi .btn`: slot buttons read 12px/500 whatever size they were given.
                 'flex min-w-0 items-center justify-end gap-2 [&_[data-slot=button]]:text-xs',
+                ABOVE_TRIGGER,
                 stacks &&
                   (hasSlot && !folds
                     ? '@max-sm:col-end-[-1] @max-sm:row-start-1'

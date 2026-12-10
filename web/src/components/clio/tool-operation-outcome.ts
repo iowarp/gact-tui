@@ -16,10 +16,10 @@ export function withOperationOutcome(tool: ToolInvocation): ToolInvocation {
   const web =
     ['web_search', 'web_fetch', 'literature_search', 'literature_lookup'].includes(tool.name) &&
     result.ok === false;
-  const command =
-    tool.name === 'shell_bash' &&
-    typeof result.exit_code === 'number' &&
-    result.exit_code !== 0;
+  const exitCode = [result.exit_code, result.exitCode, result.return_code, result.returncode].find(
+    (value): value is number => typeof value === 'number',
+  );
+  const command = exitCode !== undefined && exitCode !== 0;
   const refused =
     ['run_flow', 'run_workflow', 'spawn_agent_task'].includes(tool.name) &&
     result.accepted === false;

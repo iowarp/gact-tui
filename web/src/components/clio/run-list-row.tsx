@@ -25,7 +25,7 @@ import {
   runLook,
   runStateLabel,
 } from '@/components/clio/run-presentation';
-import { sourceLabels, type RunRow, type RunSource } from '@/routes/runs-rows';
+import { runSourceLabel, type RunRow, type RunSource } from '@/routes/runs-rows';
 import { formatLocale } from '@/lib/locale-format';
 import { ph, t } from '@lingui/core/macro';
 
@@ -117,9 +117,12 @@ export function RunStatusMark({
 export function RunStateWord({
   row,
   stateLabel,
+  duration,
 }: {
   row: Pick<RunRow, 'state' | 'createdAt' | 'terminalAt' | 'host' | 'source'>;
   stateLabel: string;
+  /** Preferred run duration so header, Result, and Details show the same number. */
+  duration?: string;
 }) {
   const running = RUNNING_STATES.includes(row.state);
   const now = useNow(running);
@@ -134,19 +137,18 @@ export function RunStateWord({
   }
   if (row.state === 'queued') {
     const host = row.source === 'flow' ? '' : row.host;
-    return <span>{host ? t`queued on ${host}` : t`queued`}</span>;
+    return <span>{host ? t`Queued on ${host}` : t`Queued`}</span>;
   }
-  if (row.state === 'failed') return <span className="text-destructive-text">{t`failed`}</span>;
+  if (row.state === 'failed') return <span className="text-destructive-text">{t`Failed`}</span>;
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-    const time = Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end);
-    return <span>{time ? t`done in ${time}` : t`done`}</span>;
+    const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
+    return <span>{time ? t`Done in ${time}` : t`Done`}</span>;
   }
   const tone = runLook(row).tone;
   return (
     <span className={tone === 'waiting' || tone === 'warning' ? 'text-warning' : undefined}>
-      {/* A status label shown mid-line; case-folding is safe in every offered language. */}
-      {stateLabel.toLocaleLowerCase(formatLocale())}
+      {stateLabel}
     </span>
   );
 }
@@ -306,7 +308,9 @@ export const RunListRow = memo(function RunListRow({
       : row.terminalAt) ?? row.updatedAt;
   const where = row.source === 'flow' ? row.placement : row.host || t`Host unavailable`;
   const source =
-    row.source === 'flow' ? sourceLabels.flow : `${sourceLabels[row.source]} on ${where}`;
+    row.source === 'flow'
+      ? runSourceLabel('flow')
+      : t`${ph({ source: runSourceLabel(row.source) })} on ${ph({ where })}`;
   const select = (event: MouseEvent<HTMLDivElement>) => {
     const target = event.target as Element;
     if (!event.currentTarget.contains(target)) return;
@@ -410,7 +414,7 @@ export const RunListRow = memo(function RunListRow({
           ) : (
             <time
               className={cn(
-                'w-[30px] shrink-0 text-right text-caption text-muted-foreground',
+                'min-w-[52px] shrink-0 text-right text-caption whitespace-nowrap text-muted-foreground tabular-nums',
                 !rail && NARROW_TIME_UNDER_ACTIONS,
               )}
               dateTime={when}

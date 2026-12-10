@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import type { ToolInvocation } from '@clio/core/v3';
+import type { AgentEntry, ToolInvocation } from '@clio/core/v3';
+import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { ContentMarkdown } from './content-markdown';
@@ -14,8 +15,10 @@ import { ToolOperationSearch } from './tool-operation-search';
 import { useRepository } from '@/hooks/use-repository';
 import { readOperationPages } from './tool-operation-paging';
 import { copyText } from '@/lib/clipboard';
+import { compactModelName, isVendorApi } from '@/lib/model-options';
+import { modelRouteName } from '@/lib/provider-presentation';
 import { clioStatusLabel, type ClioStatusValue } from './status';
-import { t, ph } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
 const STATUS_WORDS = new Set(['failed', 'cancelled', 'interrupted', 'denied']);
@@ -28,11 +31,11 @@ function statusWords(task: OperationTask): string | undefined {
     : undefined;
 }
 
-/** One operation-wide readable preview, without an inner scroll viewport. */
+/** One operation-wide readable preview: a few lines with Show more opening a full-text popup. */
 function Answer({ value, markdown = false }: { value: unknown; markdown?: boolean }) {
   if (typeof value !== 'string') return <ToolOperationValue value={value} />;
   return (
-    <BoundedResult lines={8} title={t`Result`} inlineExpansion>
+    <BoundedResult lines={5} title={t`Result`} separateViewer>
       {markdown ? (
         <ContentMarkdown className="text-sm leading-6">{value}</ContentMarkdown>
       ) : (
@@ -87,27 +90,85 @@ function PinnedAnswer({ task, sessionId }: { task: OperationTask; sessionId: str
   );
 }
 
-/** The assigned task's subject link, with the agent and model it runs as when known. */
+function formatAgentRole(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const id = trimmed.split('@', 1)[0]!.split('/').at(-1) ?? trimmed;
+  switch (id.toLowerCase()) {
+    case 'explore':
+      return t`Explorer`;
+    case 'standard':
+      return t`Standard`;
+    case 'plan':
+      return t`Planner`;
+    case 'research':
+      return t`Researcher`;
+    case 'general':
+      return t`General`;
+    default:
+      if (/^[a-z0-9]+(?:[-_][a-z0-9]+)*$/u.test(id)) {
+        return id
+          .split(/[-_]+/u)
+          .filter(Boolean)
+          .map((part) => `${part[0]!.toUpperCase()}${part.slice(1)}`)
+          .join(' ');
+      }
+      return id;
+  }
+}
+
+function formatTaskModel(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const slash = trimmed.indexOf('/');
+  if (slash > 0) {
+    const providerId = trimmed.slice(0, slash).trim();
+    const modelId = trimmed.slice(slash + 1).trim();
+    const compact = compactModelName(modelId, modelId);
+    return isVendorApi(providerId, modelId)
+      ? compact
+      : `${modelRouteName(providerId, providerId)} / ${compact}`;
+  }
+  return compactModelName(trimmed, trimmed);
+}
+
+function resolveAgentDisplayName(
+  raw: string,
+  agents: readonly AgentEntry[] | undefined,
+): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  const name = trimmed.split('@', 1)[0]!;
+  const id = name.split('/').at(-1) ?? name;
+  const byId = agents?.filter((row) => row.id === id) ?? [];
+  const declared =
+    agents?.find((row) => row.ref === name) ?? (byId.length === 1 ? byId[0] : undefined);
+  if (declared?.name) return declared.name;
+  return formatAgentRole(trimmed);
+}
+
+/** The assigned task's subject link, with the agent's display name and model when known. */
 function TaskSubjectLine({ task }: { task: OperationTask }) {
-  const agent = task.agent ?? '';
-  const model = task.model ?? '';
+  const { data: agents } = useInstalledAgents();
+  const agent = task.agent ? resolveAgentDisplayName(task.agent, agents) : '';
+  const model = task.model ? formatTaskModel(task.model) : '';
   const subject = <PresentationLink block={task.subject} />;
   if (agent && model)
     return (
       <Trans>
-        {subject} running as {agent} on {model}
+        {subject}, {agent}, {model}
       </Trans>
     );
   if (agent)
     return (
       <Trans>
-        {subject} running as {agent}
+        {subject}, {agent}
       </Trans>
     );
   if (model)
     return (
       <Trans>
-        {subject} on {model}
+        {subject}, {model}
       </Trans>
     );
   return subject;
@@ -131,14 +192,33 @@ function TaskContent({
           </p>
           {task.assignment ? (
             <div>
-              <p className="mb-1 text-sm font-medium">{t`Assignment`}</p>
+              <p className="mb-1 text-xs font-medium text-muted-foreground">{t`Assignment`}</p>
               <Answer value={task.assignment} />
+            </div>
+          ) : null}
+          {task.status || task.handle ? (
+            <div className="space-y-1">
+              <p className="text-xs font-medium text-muted-foreground">{t`Launch result`}</p>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                {task.status ? (
+                  <span>
+                    {task.status === 'accepted'
+                      ? t`Accepted`
+                      : clioStatusLabel(task.status as ClioStatusValue)}
+                  </span>
+                ) : null}
+                {task.handle ? (
+                  <code className="font-mono text-foreground">{task.handle}</code>
+                ) : null}
+              </div>
             </div>
           ) : null}
         </>
       ) : null}
-      {!assignment && task.model ? (
-        <p className="text-xs text-muted-foreground">{t`Ran on ${ph({ model: task.model })}`}</p>
+      {!assignment ? (
+        <p className="text-sm font-medium text-foreground">
+          <TaskSubjectLine task={task} />
+        </p>
       ) : null}
       {task.error ? (
         <p className="whitespace-pre-wrap text-sm text-destructive" role="alert">

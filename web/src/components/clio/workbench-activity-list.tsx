@@ -1,5 +1,6 @@
 import type { Artifact, SessionDiff, SubagentRun, ToolInvocation } from '@clio/core/v3';
-import { ListFilterIcon, SearchIcon } from 'lucide-react';
+import { ExternalLinkIcon, ListFilterIcon, SearchIcon } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import {
   memo,
   useCallback,
@@ -214,6 +215,17 @@ function ActivityColumn({
   const history = source?.workPages?.history;
   const header = renderHeader(
     <>
+      <Button
+        asChild
+        className="h-6 cursor-pointer gap-1 px-1.5 text-caption text-muted-foreground hover:text-foreground"
+        size="xs"
+        variant="ghost"
+      >
+        <Link to="/activity">
+          <span>{t`All activity`}</span>
+          <ExternalLinkIcon aria-hidden="true" className="size-3" />
+        </Link>
+      </Button>
       <IconButton
         aria-pressed={searching}
         icon={<SearchIcon />}
@@ -460,6 +472,18 @@ function ActivityRows({
   );
 }
 
+const NUMERIC_TRAILING = /^[+\-−]?\d/u;
+
+function formatActivityTrailing(text: string): { text: string; numeric: boolean } {
+  const trimmed = text.trim();
+  if (!trimmed) return { text: '', numeric: true };
+  if (NUMERIC_TRAILING.test(trimmed)) return { text: trimmed, numeric: true };
+  return {
+    text: trimmed.charAt(0).toLocaleUpperCase() + trimmed.slice(1),
+    numeric: false,
+  };
+}
+
 const ActivityRow = memo(function ActivityRow({
   item,
   selected,
@@ -470,13 +494,22 @@ const ActivityRow = memo(function ActivityRow({
   onOpen: (item: ActivityItem) => void;
 }) {
   const open = () => onOpen(item);
+  const trailing = formatActivityTrailing(item.trailing);
   return (
     <div role="listitem" title={`${item.name}, ${item.status}`}>
       <ListRow
         aria-current={selected || undefined}
         aria-label={`${item.name}, ${item.status}`}
         className="cursor-pointer text-menu"
-        columns={<MetaValue width={64}>{item.trailing}</MetaValue>}
+        columns={
+          trailing.numeric ? (
+            <MetaValue width={64}>{trailing.text}</MetaValue>
+          ) : (
+            <span className="max-w-28 shrink-0 truncate text-right font-sans text-meta text-muted-foreground">
+              {trailing.text}
+            </span>
+          )
+        }
         data-kind={item.kind}
         icon={
           item.running ? (

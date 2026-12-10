@@ -6,7 +6,7 @@ const WORKBENCH_OPEN_KEY = 'clio.workbench-open.v1';
 const DEFAULT_WORKBENCH_SHARE = 0.4;
 const MAX_WORKBENCH_SHARE = 0.7;
 const MIN_WORKBENCH_WIDTH = 320;
-export const MIN_CONVERSATION_WIDTH = 400;
+export const MIN_CONVERSATION_WIDTH = 360;
 /** The left bar's open width; folded, it is the 56 px icon column. */
 export const OPEN_NAVIGATION_WIDTH = 292;
 /** How long after reopening the window's re-layout may still move the bar. */

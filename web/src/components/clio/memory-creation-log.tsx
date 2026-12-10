@@ -12,7 +12,7 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { memoryTime } from './memory-document-helpers';
 import { MemoryErrorLine } from './memory-error-line';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from './primitives/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
@@ -232,15 +232,9 @@ function Run({
           />
         }
         title={
-          <button
-            aria-expanded={expanded}
-            className="max-w-full truncate text-left outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-1 focus-visible:after:ring-ring focus-visible:after:ring-inset"
-            onClick={onToggle}
-            title={title}
-            type="button"
-          >
+          <ItemRowTrigger aria-expanded={expanded} onClick={onToggle} title={title}>
             {title}
-          </button>
+          </ItemRowTrigger>
         }
       />
       {expanded ? (

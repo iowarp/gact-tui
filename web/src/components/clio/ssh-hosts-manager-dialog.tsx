@@ -24,12 +24,8 @@ import {
 } from '@/components/ui/dialog';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { profileSshHosts, type SshHost } from '@/lib/ssh-hosts';
-import {
-  deleteSshProfile,
-  listAllSshProfiles,
-  setSshProfileHidden,
-  type SshProfile,
-} from '@/tauri/ssh-profiles';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import type { SshProfile } from '@/tauri/ssh-profiles';
 import { SshHostDialog } from './ssh-host-dialog';
 import { t, ph } from '@lingui/core/macro';
 
@@ -59,9 +55,10 @@ export function SshHostsManagerDialog({
   open: boolean;
 }) {
   const queryClient = useQueryClient();
+  const desktopHost = useDesktopHost();
   const allProfiles = useQuery({
     queryKey: ALL_PROFILES_QUERY_KEY,
-    queryFn: listAllSshProfiles,
+    queryFn: () => desktopHost.listAllSshProfiles(),
     enabled: open,
   });
   const [configuring, setConfiguring] = useState<SshHost>();
@@ -101,7 +98,7 @@ export function SshHostsManagerDialog({
     }
     const pending = (hideWrites.current.get(name) ?? Promise.resolve())
       .catch(() => undefined)
-      .then(() => setSshProfileHidden(name, hidden));
+      .then(() => desktopHost.setSshProfileHidden(name, hidden));
     hideWrites.current.set(name, pending);
     try {
       await pending;
@@ -138,7 +135,7 @@ export function SshHostsManagerDialog({
     setDeleting(name);
     try {
       await hideWrites.current.get(name)?.catch(() => undefined);
-      await deleteSshProfile(name);
+      await desktopHost.deleteSshProfile(name);
       hideVersions.current.delete(name);
       for (const key of [PROFILES_QUERY_KEY, ALL_PROFILES_QUERY_KEY]) {
         queryClient.setQueryData<SshProfile[]>(key, (current) =>

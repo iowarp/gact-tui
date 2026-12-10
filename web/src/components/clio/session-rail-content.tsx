@@ -1,11 +1,12 @@
-import type { ConnectedSourceState } from '@clio/core/v3';
+import type { AsyncProcess, ConnectedSourceState } from '@clio/core/v3';
 import { CalendarClockIcon, DatabaseIcon, ExternalLinkIcon, GlobeIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { artifactDeliverables } from '@/lib/artifact-presentation';
 import { openHumanQuestions } from '@/lib/inline-question';
 import type { ClioObservabilityDockProps } from './observability-dock-shell';
-import { contextUsedSummary } from './context-composition-model';
+import { contextComposition, contextUsedSummary } from './context-composition-model';
 import { ContextCompositionBar, ContextUsage } from './context-usage';
+import { railRuns } from './rail-run-rows';
 import { RailRuns } from './rail-runs';
 import { sessionEvidenceItems } from './session-evidence-items';
 import {
@@ -27,6 +28,7 @@ import { browserPageLabel, useBrowserPages } from './use-browser-pages';
 import { SessionWorkSummary } from './session-work';
 import { SessionPlanBody } from './session-plan-section';
 import { openPlanTab } from '@/lib/plan-tab';
+import { openAutomationsTab } from '@/lib/automations-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { TodoList, TodoStatusIcon } from './todo-list';
 import { todoProgressSummary } from './todo-list-summary';
@@ -34,6 +36,16 @@ import { plainInlineCode } from '@/lib/inline-code';
 import { InlineCodeText } from './inline-code-text';
 import type { ReactNode } from 'react';
 import { t } from '@lingui/core/macro';
+
+function isQuestionProcess(
+  process: AsyncProcess,
+  questionTaskIds: ReadonlySet<string>,
+): boolean {
+  if (process.task_kind === 'Question' || process.kind === 'question') return true;
+  return [process.id, process.handle, process.handle_id].some(
+    (id) => Boolean(id) && questionTaskIds.has(id!),
+  );
+}
 
 /** Assemble the rail from the same projections, query keys and navigation as full details. */
 export function SessionRailContent({
@@ -52,6 +64,20 @@ export function SessionRailContent({
   const browserPages = useBrowserPages(evidence.sessionId ?? '');
   const answer = useQuestionAnswer();
   const questions = openHumanQuestions(evidence.interactions ?? answer?.interactions ?? []);
+  const questionTaskIds = new Set<string>();
+  for (const question of questions) {
+    if (question.task_id) questionTaskIds.add(question.task_id);
+    const payload = question.payload as { task_handle?: string; question_id?: string } | undefined;
+    if (payload?.task_handle) questionTaskIds.add(payload.task_handle);
+    if (payload?.question_id) questionTaskIds.add(payload.question_id);
+  }
+  // Pending asks have their own Questions section in Now; keep them out of Running.
+  const runningProcesses = evidence.processes.filter(
+    (process) => !isQuestionProcess(process, questionTaskIds),
+  );
+  const activeRunCount = railRuns(runningProcesses, evidence.subagents).filter(
+    (run) => run.active,
+  ).length;
   const todos = work.data?.todos ?? [];
   const scheduled = schedules.data?.schedules ?? [];
   const sources = connected.data?.filter((source) => source.connected) ?? [];
@@ -77,18 +103,19 @@ export function SessionRailContent({
       evidence.executionProvenance,
       evidence.artifacts,
     ),
-    backgroundProcesses: evidence.processes,
+    backgroundProcesses: runningProcesses,
   }).map((item) =>
     // Running lists what runs now, in the Runs page row; every run is in Runs in the left bar.
     // Only Running opens by default; every other row waits to be asked for.
     item.id === 'running'
       ? {
           ...item,
+          count: activeRunCount,
           // The list itself says when nothing is running; the row does not say it again.
           summary: undefined,
           content: (
             <RailRuns
-              processes={evidence.processes}
+              processes={runningProcesses}
               subagents={evidence.subagents}
               onOpenSubagent={evidence.onOpenSubagent}
               onOpenFlow={evidence.onOpenFlow}
@@ -99,19 +126,31 @@ export function SessionRailContent({
         }
       : { ...item, defaultOpen: false },
   );
+  const hasContext = Boolean(
+    contextComposition(evidence.context, evidence.messages).measured || evidence.contextError,
+  );
   const inventory: SessionRailItem[] = [
-    {
-      id: 'context',
-      summary: contextUsedSummary(evidence.context, evidence.messages),
-      defaultOpen: false,
-      below: <ContextCompositionBar context={evidence.context} messages={evidence.messages} />,
-      content: (
-        <>
-          <ContextUsage compact bare context={evidence.context} messages={evidence.messages} />
-          <SessionUsageReadout sessionId={evidence.sessionId} usage={evidence.usage} />
-          {evidence.contextError ? <p role="alert">{evidence.contextError}</p> : null}
-          {evidence.onOpenCanvas ? (
-            <Button
+    ...(hasContext
+      ? [
+          {
+            id: 'context' as const,
+            summary: contextUsedSummary(evidence.context, evidence.messages),
+            defaultOpen: false,
+            below: (
+              <ContextCompositionBar context={evidence.context} messages={evidence.messages} />
+            ),
+            content: (
+              <>
+                <ContextUsage
+                  compact
+                  bare
+                  context={evidence.context}
+                  messages={evidence.messages}
+                />
+                <SessionUsageReadout sessionId={evidence.sessionId} usage={evidence.usage} />
+                {evidence.contextError ? <p role="alert">{evidence.contextError}</p> : null}
+                {evidence.onOpenCanvas ? (
+                  <Button
               variant="link"
               size="sm"
               className="mt-1 h-6 px-0 text-xs"
@@ -123,7 +162,9 @@ export function SessionRailContent({
           ) : null}
         </>
       ),
-    },
+          },
+        ]
+      : []),
   ];
   if (sources.length || connected.error)
     inventory.push({
@@ -220,8 +261,8 @@ export function SessionRailContent({
             key={schedule.id}
             icon={<CalendarClockIcon />}
             label={schedule.question}
-            metadata={schedule.enabled ? 'Scheduled' : 'Paused'}
-            onOpen={evidence.onOpenWork}
+            metadata={schedule.enabled ? t`Scheduled` : t`Paused`}
+            onOpen={() => openAutomationsTab({ scheduleId: schedule.id })}
           />
         ))
       ),

@@ -38,6 +38,7 @@ import {
   useComposerReferenceAvailable,
 } from '@/lib/composer-reference-requests';
 import { CloseIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { useVariantTryTabLabels } from '@/lib/variant-try-tabs';
 import { useShortcut, useShortcutPresentation } from '@/lib/shortcuts/hooks';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
@@ -258,7 +259,7 @@ export function WorkbenchTabRow({
         const next = current.cap - Math.ceil(excess / Math.max(1, capped)) - 1;
         if (capped > 0 && next >= TAB_NAME_MIN_PX) return { ...current, cap: next };
         if (current.compacted < compactOrder.length)
-          return { ...current, fit: 'compact', compacted: current.compacted + 1 };
+          return { ...current, fit: 'compact', compacted: current.compacted + 1, cap: undefined };
         return { ...current, fit: 'compact', cap: undefined };
       }
       if (current.fit === 'compact' && current.compacted < compactOrder.length)
@@ -322,10 +323,11 @@ export function WorkbenchTabRow({
       // On the desktop the row is the right end of the window's top band: its empty
       // space moves the window. The window's buttons sit over the view strip's band
       // cell and the row's end, which leaves room for whatever they overhang.
-      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background/80 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.375rem)] pl-1.5 select-none [contain:size_layout_style]"
+      className="flex h-14 shrink-0 items-center gap-1 border-b border-border bg-background pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)] pl-1.5 select-none [contain:size_layout_style]"
       data-slot="canvas-header"
       data-tauri-drag-region="deep"
       ref={headerRef}
+      {...tourAnchor('side-panel-tabs')}
     >
       {/* Non-modal: a modal menu restyles <body> (scroll lock, pointer
           events), which recalculates style for the whole page on open. */}
@@ -408,6 +410,9 @@ export function WorkbenchTabRow({
                             <TabsTrigger
                               aria-keyshortcuts={closeTabKeys}
                               className={`${className} h-full justify-start rounded-none border-0 bg-transparent py-0 font-normal text-inherit shadow-none after:hidden`}
+                              onClick={() => {
+                                if (!active) onSelect(tab.id);
+                              }}
                               onAuxClick={(event) => {
                                 if (event.button !== 1) return;
                                 event.preventDefault();

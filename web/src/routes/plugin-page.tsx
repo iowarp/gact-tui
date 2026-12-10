@@ -1,11 +1,16 @@
+import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
+import { CpuIcon } from 'lucide-react';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioAppShell } from '@/components/clio/app-shell';
+import { ComputePageView } from '@/components/clio/compute-page-view';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { IconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { useRepository } from '@/hooks/use-repository';
-import { usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
+import { localizedPluginPageTitle, usePluginPagesQuery } from '@/lib/a2ui/plugin-pages';
 import { PluginTabIcon } from '@/lib/a2ui/plugin-tab-icons';
 import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
@@ -37,16 +42,33 @@ export function PluginPageRoute() {
   const location = useLocation();
   const { settings } = useConnectionSettings();
   const { plugin = '', page: pageName = '' } = useParams();
+  const isCompute =
+    location.pathname === '/compute' ||
+    (plugin === 'clio-relay' && pageName === 'compute');
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  useEffect(() => {
+    if (inPractice) return;
+    if (isCompute) {
+      school.intercept('relay');
+    }
+  }, [inPractice, isCompute, school]);
   const pages = usePluginPagesQuery();
-  const page = pages.data?.find((entry) => entry.plugin === plugin && entry.page === pageName);
+  const page = pages.data?.find((entry) =>
+    isCompute
+      ? entry.plugin === 'clio-relay' && entry.page === 'compute'
+      : entry.plugin === plugin && entry.page === pageName,
+  );
   const workspaceId =
     workspaceIdFromRoute(returnRouteFromState(location.state, settings.endpoint)) ?? '';
-  const label = page?.title ?? '';
+  const label = isCompute ? t`Compute` : page ? localizedPluginPageTitle(page) : '';
   return (
     <ClioAppShell
       contextBar={
         <h1 className="flex min-w-0 items-center gap-1.5 text-ui font-semibold whitespace-nowrap text-foreground">
-          {page ? (
+          {isCompute ? (
+            <CpuIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+          ) : page ? (
             <PluginTabIcon className="size-3.5 shrink-0 text-muted-foreground" name={page.icon} />
           ) : null}
           <span className="min-w-0 truncate">{label}</span>
@@ -54,10 +76,12 @@ export function PluginPageRoute() {
       }
       navigation={<RunsNavigation workspaceId={workspaceId} />}
       statusStrip={null}
-      toolbarActions={page ? <ReloadPage label={label} pageId={page.id} /> : undefined}
+      toolbarActions={!isCompute && page ? <ReloadPage label={label} pageId={page.id} /> : undefined}
       workbench={null}
     >
-      {page ? (
+      {isCompute ? (
+        <ComputePageView page={page} />
+      ) : page ? (
         <PluginPageView key={page.id} page={page} />
       ) : pages.isPending || pages.isPlaceholderData ? (
         <StateView kind="loading" size="viewer" title={t`Opening the page`} />

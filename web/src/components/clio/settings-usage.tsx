@@ -1,6 +1,6 @@
 import type { FleetAccount, FleetSpend } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
-import { useState, type KeyboardEvent } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ModelSelectorLogo } from '@/components/ai-elements/model-selector';
 import { useRepository } from '@/hooks/use-repository';
@@ -24,7 +24,7 @@ import { SpendSummary, UsageSummary } from './fleet-usage';
 import { InfoTip } from './info-tip';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { KeyValueGrid } from './primitives/key-value-grid';
 import { SegmentedControl } from './primitives/segmented-control';
 import { StateView } from './primitives/state-view';
@@ -67,11 +67,6 @@ function AccountRow({
   const meta = account.spend
     ? `${billingLabel(account.billing)}, ${spendLabel(account.spend)}`
     : billingLabel(account.billing);
-  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
-    if (event.target !== event.currentTarget || event.key !== 'Enter') return;
-    event.preventDefault();
-    onDetails();
-  }
   return (
     <ItemRow
       actions={<IconButton icon={<InfoIcon />} label={t`Details`} onClick={onDetails} size="sm" />}
@@ -81,7 +76,6 @@ function AccountRow({
       data-slot="usage-account-row"
       icon={<ModelSelectorLogo provider={providerLogoId(account.id)} />}
       meta={<span title={meta}>{meta}</span>}
-      onKeyDown={onKeyDown}
       selected={selected}
       slot={<DelegationSwitch account={account} />}
       slotWidth={44}
@@ -91,8 +85,15 @@ function AccountRow({
         </span>
       }
       statusWidth={120}
-      tabIndex={0}
-      title={<span title={account.label}>{account.label}</span>}
+      title={
+        <ItemRowTrigger
+          aria-current={selected || undefined}
+          onClick={onDetails}
+          title={account.label}
+        >
+          {account.label}
+        </ItemRowTrigger>
+      }
     />
   );
 }
@@ -214,7 +215,7 @@ export function UsageSettings() {
       {fleet.isPending ? (
         <StateView kind="loading" size="row" title={t`Loading usage…`} />
       ) : fleet.error || !fleet.data ? (
-        <div className="max-w-[760px]">
+        <div className="w-full">
           <StateView
             action={{ label: t`Retry`, onClick: () => void fleet.refetch() }}
             kind="error"
@@ -326,7 +327,7 @@ export function UsageSettings() {
           }
         />
       ) : (
-        <div className="max-w-[760px]">
+        <div className="w-full">
           <StateView
             action={{ label: t`Open Providers`, onClick: () => navigate('/settings/providers') }}
             kind="empty"

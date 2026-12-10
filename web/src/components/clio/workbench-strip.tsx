@@ -6,9 +6,11 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from '@/components/ui/context-menu';
+import { cn } from '@/lib/utils';
+import { drawsWindowControls } from '@/tauri/window-chrome';
 import { IconButton } from './primitives/icon-button';
 import { MenuRow } from './primitives/menu-row';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { t } from '@lingui/core/macro';
 
 export type WorkbenchListView =
@@ -17,6 +19,7 @@ export type WorkbenchListView =
   | 'artifacts'
   | 'activity'
   | 'runs'
+  | 'automations'
   | 'terminal'
   | 'browser';
 
@@ -114,11 +117,15 @@ export const WorkbenchStrip = memo(function WorkbenchStrip({
       {...tourAnchor('workbench-lists')}
       className="flex w-11 shrink-0 flex-col items-center gap-0.5 border-l border-border bg-sidebar pb-2"
     >
-      {/* The strip starts under the top band: its first 56px are the band's, under
-          the window's buttons on Windows and Linux, so it reads as the tab row's end. */}
+      {/* The strip starts under the top band: on Windows/Linux desktop its first
+          56px sit under the frameless window buttons, so the border stops there;
+          otherwise the rail's left border runs to the top edge to frame the content. */}
       <div
         aria-hidden="true"
-        className="-ml-px mb-1 h-14 w-[calc(100%+1px)] shrink-0 border-b border-border bg-background"
+        className={cn(
+          'mb-1 h-14 shrink-0 border-b border-border bg-background',
+          drawsWindowControls() ? '-ml-px w-[calc(100%+1px)]' : 'w-full',
+        )}
         data-tauri-drag-region="deep"
       />
       {lists.map(button)}

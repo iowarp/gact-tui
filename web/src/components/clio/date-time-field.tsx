@@ -7,10 +7,38 @@ import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatDateTime, formatLocale } from '@/lib/locale-format';
 
 function preferredHourCycle(): 12 | 24 {
-  return new Intl.DateTimeFormat(undefined, { hour: 'numeric' }).resolvedOptions().hour12 ? 12 : 24;
+  return new Intl.DateTimeFormat(formatLocale(), { hour: 'numeric' }).resolvedOptions().hour12
+    ? 12
+    : 24;
+}
+
+function localeDayDateFormat(): { format: string; hint: string } {
+  const parts = new Intl.DateTimeFormat(formatLocale(), {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(new Date(2000, 11, 25));
+  let fmt = '';
+  let hint = '';
+  for (const part of parts) {
+    if (part.type === 'year') {
+      fmt += 'yyyy';
+      hint += 'YYYY';
+    } else if (part.type === 'month') {
+      fmt += 'MM';
+      hint += 'MM';
+    } else if (part.type === 'day') {
+      fmt += 'dd';
+      hint += 'DD';
+    } else if (part.type === 'literal') {
+      fmt += part.value;
+      hint += part.value;
+    }
+  }
+  return fmt ? { format: fmt, hint } : { format: 'MM/dd/yyyy', hint: 'MM/DD/YYYY' };
 }
 
 function withSeconds(value: string): string {
@@ -54,13 +82,17 @@ export function DateTimeField({
   const time = enableDate ? (parts[1]?.replace(/(?:Z|[+-]\d\d:\d\d)$/u, '') ?? '') : value;
   const parsed = day ? parseISO(day) : undefined;
   const validDay = parsed && !Number.isNaN(parsed.getTime());
+  const parsedDateTime =
+    validDay && enableTime && time ? new Date(`${day}T${withSeconds(time)}`) : undefined;
+  const validDateTime =
+    parsedDateTime && !Number.isNaN(parsedDateTime.getTime()) ? parsedDateTime : undefined;
   const longDate = validDay
     ? new Intl.DateTimeFormat(formatLocale(), { dateStyle: 'long' }).format(parsed)
     : '';
   const fullCaption = !validDay
     ? t`Choose a date`
-    : enableTime && time
-      ? t`${longDate} at ${time}`
+    : validDateTime
+      ? formatDateTime(validDateTime)
       : longDate;
   const shortDate =
     compact && validDay
@@ -73,8 +105,8 @@ export function DateTimeField({
       : '';
   const caption =
     compact && validDay
-      ? enableTime && time
-        ? t({ message: `${shortDate}, ${time}`, comment: 'Compact date and time' })
+      ? validDateTime
+        ? formatDateTime(validDateTime, { short: parsed.getFullYear() === thisYear })
         : shortDate
       : fullCaption;
   return (
@@ -185,6 +217,7 @@ function DateTimePanel({
       format(candidate, "yyyy-MM-dd'T'HH:mm:ss") === withSeconds(next));
   const valid = Boolean(dateText && (!enableTime || draftTime) && withinBounds && localExists);
   const year = day?.getFullYear() ?? thisYear;
+  const dayFormat = localeDayDateFormat();
   return (
     <>
       <div className="grid min-h-0 gap-3 overflow-y-auto p-3">
@@ -197,9 +230,9 @@ function DateTimePanel({
           allowRange={false}
           showTwoMonths={false}
           label={label}
-          inputHint="YYYY-MM-DD"
-          dayDateFormat="yyyy-MM-dd"
-          dayDateFormats={['yyyy-MM-dd', 'MM/dd/yyyy']}
+          inputHint={dayFormat.hint}
+          dayDateFormat={dayFormat.format}
+          dayDateFormats={[dayFormat.format, 'yyyy-MM-dd', 'MM/dd/yyyy', 'dd/MM/yyyy']}
           minYear={Math.min(1900, year - 10)}
           maxYear={Math.max(thisYear + 20, year + 10)}
         />

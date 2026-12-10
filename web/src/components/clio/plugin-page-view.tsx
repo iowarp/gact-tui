@@ -10,11 +10,12 @@ import { AlertTriangleIcon } from 'lucide-react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { localizedPluginPageTitle } from '@/lib/a2ui/plugin-pages';
 import { isPendingInteractionEvent } from '@/hooks/use-session-live-stream';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { A2uiAwaitingApprovalProvider } from '@/lib/a2ui/awaiting-approval';
 import { A2uiPageAsksProvider } from '@/lib/a2ui/page-asks';
-import { useA2uiBrowserLinkRuntime } from '@/lib/a2ui/browser-link-runtime';
+import { useLinkBrowserHost } from '@/lib/open-link';
 import {
   cancelPluginPageOpen,
   dispatchPluginTabFrame,
@@ -43,6 +44,8 @@ import {
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { tourAnchor } from '@/lib/school/anchors';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioA2UISurface } from './a2ui-surface';
 import {
   dispatchA2uiVisualRequestFrame,
@@ -149,6 +152,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
+  const inPractice = usePracticeLayer();
   const pageId = page.id;
   const state = usePluginPageState(pageId);
   const reopen = useCallback(() => void openPluginPage(repository, pageId), [repository, pageId]);
@@ -162,16 +166,25 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   // Before the first paint: the last stored view shows while the live read runs.
   useLayoutEffect(() => {
     if (!needsRead) return;
-    const stored = readStoredPluginPage(scope, pageId);
-    if (stored) {
-      seedPluginPage(pageId, stored);
-      seedStoredCatalogs(queryClient, stored);
+    if (!inPractice) {
+      const stored = readStoredPluginPage(scope, pageId);
+      if (stored) {
+        seedPluginPage(pageId, stored);
+        seedStoredCatalogs(queryClient, stored);
+      }
     }
     reopen();
-  }, [needsRead, reopen, scope, pageId, queryClient]);
+  }, [inPractice, needsRead, reopen, scope, pageId, queryClient]);
   // Each live view is kept for the next open.
   useEffect(() => {
-    if (!state || state.stored || state.status !== 'ready' || state.surfaces.length === 0) return;
+    if (
+      inPractice ||
+      !state ||
+      state.stored ||
+      state.status !== 'ready' ||
+      state.surfaces.length === 0
+    )
+      return;
     const timer = window.setTimeout(() => {
       const context = state.contextSessionId;
       storePluginPage(scope, pageId, {
@@ -185,12 +198,13 @@ export function PluginPageView({ page }: { page: PluginPage }) {
       });
     }, STORE_DELAY_MS);
     return () => window.clearTimeout(timer);
-  }, [state, scope, pageId, queryClient]);
+  }, [inPractice, state, scope, pageId, queryClient]);
   // The page's surfaces and watch end when it leaves the screen.
   useEffect(() => () => releasePluginPage(pageId), [pageId]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
-  useA2uiBrowserLinkRuntime(repository, contextSessionId);
+  // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.
+  useLinkBrowserHost(repository, contextSessionId, { tabs: false });
   // The first open created the context: read the list again so the page's requests route here.
   const contextIsNew = Boolean(state?.contextSessionId) && !page.context_session_id;
   useEffect(() => {
@@ -238,7 +252,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
     [repository, reopen, pageId],
   );
 
-  const label = page.title;
+  const label = localizedPluginPageTitle(page);
   const reason = state?.reason ? serverSurfaceReason(state.reason) : undefined;
   const unavailable = state?.status === 'unavailable';
   const longWait =
@@ -286,7 +300,9 @@ export function PluginPageView({ page }: { page: PluginPage }) {
   else if (unavailable && state.surfaces.length === 0)
     body = (
       <StateView
-        detail={reason ?? state.detail}
+        detail={
+          reason && state.detail ? `${reason} (${state.detail})` : (reason ?? state.detail)
+        }
         kind="unavailable"
         size="viewer"
         title={t`${ph({ label })} is unavailable`}
@@ -327,7 +343,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
     );
   else
     body = (
-      <div className="flex w-full min-w-0 flex-col gap-5">
+      <div className="flex w-full min-w-0 flex-col gap-5 text-menu">
         <PluginOpenWaitingLine label={label} onCancel={cancel} onRetry={retry} state={state} />
         {unavailable ? (
           <p
@@ -366,6 +382,7 @@ export function PluginPageView({ page }: { page: PluginPage }) {
       className="flex h-full min-h-0 flex-col bg-background"
       data-plugin={page.plugin}
       data-slot="plugin-page"
+      {...tourAnchor('plugin-page')}
     >
       <div className="clio-scrollbar min-h-0 flex-1 overflow-x-hidden overflow-y-auto">
         <div className="@container mx-auto flex w-full max-w-[960px] min-w-0 flex-col gap-3 px-4 pt-5 pb-8 sm:px-6">

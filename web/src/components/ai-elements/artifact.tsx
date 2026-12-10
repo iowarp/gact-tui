@@ -61,22 +61,25 @@ export const ArtifactAction = ({
   variant = 'ghost',
   ...props
 }: ArtifactActionProps) => {
+  const accessibleName = label || tooltip;
   const button = (
     <Button
+      aria-label={accessibleName}
       className={cn('size-8 p-0 text-muted-foreground hover:text-foreground', className)}
       size={size}
+      title={tooltip || label}
       type="button"
       variant={variant}
       {...props}
     >
       {Icon ? <Icon className="size-4" /> : children}
-      <span className="sr-only">{label || tooltip}</span>
+      <span className="sr-only">{accessibleName}</span>
     </Button>
   );
 
   if (tooltip) {
     return (
-      <TooltipProvider>
+      <TooltipProvider delayDuration={200}>
         <Tooltip>
           <TooltipTrigger asChild>{button}</TooltipTrigger>
           <TooltipContent>

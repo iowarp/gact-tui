@@ -38,6 +38,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
+import { ExternalLink } from '@/components/ui/external-link';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -299,14 +300,12 @@ function AppMenuFoot() {
     <p className="px-2 pt-1.5 pb-1 text-meta text-muted-foreground">
       {product}{' '}
       {brand.homeUrl ? (
-        <a
+        <ExternalLink
           className="underline underline-offset-2 hover:text-foreground"
           href={brand.homeUrl}
-          rel="noreferrer"
-          target="_blank"
         >
           {brand.tagline}
-        </a>
+        </ExternalLink>
       ) : (
         brand.tagline
       )}

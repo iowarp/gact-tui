@@ -27,7 +27,6 @@ import { usePluginCatalog, useExtensionsSupported } from '@/hooks/use-session-ag
 import { connectionScope } from '@/lib/connection-scope';
 import {
   copyReference,
-  formatName,
   markdownSummary,
   pluginStatus,
   sourceName,
@@ -296,7 +295,6 @@ export function PluginDetailPane({
                 ? t`Pack`
                 : t`Plugin`,
             sourceName(plugin.marketplace),
-            formatName(plugin.format),
             plugin.version ? t`Version ${ph({ version: plugin.version })}` : '',
           ]}
         />

@@ -7,6 +7,7 @@ import type {
 } from '@clio/core/v3';
 import type { StatusTone } from './primitives/status-indicator';
 import { SESSION_APPROVAL_OPTIONS } from './session-behavior-options';
+import { localizedBuiltinToolTitle } from './tool-presentation';
 import { t } from '@lingui/core/macro';
 
 /** The person's choice, or the plugin's default. */
@@ -20,14 +21,17 @@ export const PERMISSION_TEXT: Record<ToolPermission, { label: string; detail: st
 };
 
 export const CALLERS_TEXT: Record<ToolCallers, { label: string; detail: string }> = {
-  direct: { label: t`Direct`, detail: t`The agent calls it. Its scripts can't.` },
-  code: { label: t`Code`, detail: t`Only run_code scripts. Its schema stays out of the prompt.` },
-  both: { label: t`Both`, detail: t`The agent and its scripts.` },
+  direct: { label: t`Agent only`, detail: t`The agent calls it. Its scripts can't.` },
+  code: {
+    label: t`Scripts only`,
+    detail: t`Only Python scripts. Its schema stays out of the prompt.`,
+  },
+  both: { label: t`Agent and scripts`, detail: t`The agent and its scripts.` },
 };
 
 /** What a call does, in the one or two words a table cell holds. */
 export const OUTCOME_TEXT: Record<ToolOutcome, string> = {
-  runs: t`Runs`,
+  runs: t({ context: 'tool-outcome', message: 'Runs' }),
   asks: t`Asks you`,
   blocked: t`Blocked`,
   reviewed: t`AI reviews`,
@@ -42,7 +46,7 @@ export const OUTCOME_TITLE: Record<ToolOutcome, string> = {
   blocked: t`Blocked: hidden from the agent`,
   reviewed: t`An AI reviewer approves each call or asks you`,
   covered: t`Covered by the script's approval`,
-  unavailable: t`Not available: its I/O leaves this caller out`,
+  unavailable: t`Not available: this caller is not allowed for this tool`,
 };
 
 export const OUTCOME_TONE: Record<ToolOutcome, StatusTone> = {
@@ -78,7 +82,9 @@ export function callersChoice(tool: ToolSetting): CallersChoice {
 
 /** The tool's flags, in words. */
 export function flagText(tool: ToolSetting): string {
-  if (!tool.flags_known) return t`Not loaded yet`;
+  if (!tool.flags_known) {
+    return tool.server ? t`Not declared by the server` : t`Not reported yet`;
+  }
   if (tool.read_only) return t`Read-only`;
   return tool.destructive ? t`Destructive` : t`Writes or acts`;
 }
@@ -89,9 +95,9 @@ export function groupModeText(group: 'read' | 'write', mode: string, covering: s
     return t`Without a rule, read-only tools run without asking in every approval mode.`;
   }
   const script = covering.includes(mode)
-    ? t`In a run_code script, the script's approval covers its calls.`
+    ? t`In a Python script, the script's approval covers its calls.`
     : mode === 'ask'
-      ? t`In a run_code script, each call asks you, one at a time.`
+      ? t`In a Python script, each call asks you, one at a time.`
       : '';
   const base: Record<string, string> = {
     ask: t`Without a rule, each write or command asks you.`,
@@ -141,7 +147,32 @@ export function savedRules(tool: ToolSetting): ToolRule[] {
   return tool.rules.filter((rule) => rule.where !== 'everywhere' || rule.path_pattern);
 }
 
-/** Where the tool's values come from, in a few words. */
+/** Whether an outcome simply repeats the tool's effective permission. */
+export function permissionMatchesOutcome(
+  permission: ToolPermission,
+  outcome: ToolOutcome,
+): boolean {
+  return (
+    (permission === 'allow' && outcome === 'runs') ||
+    (permission === 'ask' && outcome === 'asks') ||
+    (permission === 'deny' && outcome === 'blocked')
+  );
+}
+
+/**
+ * A tool's display name: localized built-in title when CLIO owns the tool,
+ * otherwise its declared title when present, or its exact tool name unchanged.
+ */
+export function toolDisplayName(
+  tool: Pick<ToolSetting, 'name' | 'server'> & { title?: string },
+): string {
+  const builtin = localizedBuiltinToolTitle(tool.name, tool.title);
+  if (builtin) return builtin;
+  const declared = tool.title?.trim();
+  return declared || tool.name;
+}
+
+/** Where the tool's values come from, when something overrides the default. */
 export function sourceText(tool: ToolSetting): string {
   if (tool.permission === 'deny') return t`Blocked by you`;
   if (tool.permission === 'allow') return t`Allowed by you`;
@@ -155,9 +186,7 @@ export function sourceText(tool: ToolSetting): string {
   if (effectiveCallers(tool).value === 'code')
     return t`Code only: its schema stays out of the prompt`;
   if (tool.configured_permission) return t`Set by this deployment`;
-  return tool.plugin_permission_source === 'plugin'
-    ? t`Defaults from the plugin`
-    : t`Defaults from its flags`;
+  return tool.plugin_permission_source === 'plugin' ? t`Plugin default` : '';
 }
 
 /** The permission a tool has now in ``mode``, and whether it comes from a default. */

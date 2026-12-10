@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { structuredErrorSchema } from './connector-domain.js';
 
 /** What a call of a tool does in one approval mode (``GET /v1/settings/tools``). */
 export const toolOutcomeSchema = z.enum([
@@ -28,6 +29,7 @@ export type ToolRule = z.infer<typeof toolRuleSchema>;
 
 export const toolSettingSchema = z.object({
   name: z.string(),
+  title: z.string().default(''),
   kind: z.string(),
   server: z.string().default(''),
   description: z.string().default(''),
@@ -59,6 +61,9 @@ export const toolSettingsSchema = z.object({
   covering_modes: z.array(z.string()).default([]),
   tools: z.array(toolSettingSchema),
   servers_not_loaded: z.array(z.string()).default([]),
+  server_errors: z.record(z.string(), z.string()).default({}),
+  server_error_details: z.record(z.string(), structuredErrorSchema).default({}),
+  server_manifest_diffs: z.record(z.string(), z.string()).default({}),
 });
 export type ToolSettings = z.infer<typeof toolSettingsSchema>;
 

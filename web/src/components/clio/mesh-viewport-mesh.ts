@@ -164,6 +164,26 @@ export interface MeshViewState {
   hiddenParts?: ReadonlySet<number>;
   /** Opacity (0 to 1) of parts (indices into `parts`) drawn see-through. */
   partOpacity?: ReadonlyMap<number, number>;
+  /** Parts (indices into `parts`) emphasized in the accent colour while others dim. */
+  highlightParts?: ReadonlySet<number>;
+}
+
+/** Resolve highlighted part/node names (case-insensitive) to part indices. */
+export function highlightPartsByName(
+  parts: readonly MeshPart[] | undefined,
+  highlight: readonly string[] | undefined,
+): ReadonlySet<number> | undefined {
+  if (!highlight?.length || !parts?.length) return undefined;
+  const targets = new Set(highlight.map((name) => name.trim().toLowerCase()).filter(Boolean));
+  if (!targets.size) return undefined;
+  const matched = new Set<number>();
+  parts.forEach((part, index) => {
+    const candidates = [part.name, ...(part.ancestors ?? [])];
+    if (candidates.some((candidate) => targets.has(candidate.trim().toLowerCase()))) {
+      matched.add(index);
+    }
+  });
+  return matched.size > 0 ? matched : undefined;
 }
 
 /**

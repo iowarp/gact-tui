@@ -21,7 +21,7 @@ import { DesktopWindowLifecycle } from '@/components/clio/desktop-window-lifecyc
 import { WindowControls } from '@/components/clio/window-controls';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { checkForDesktopUpdate, scheduleBackgroundUpdateCheck } from '@/tauri/desktop-updater';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useProviderCatalogWarmup } from '@/hooks/use-provider-catalog';
 import { ClioSelectionActionToolbar } from '@/components/clio/selection-actions';
@@ -35,7 +35,7 @@ import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner
 import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
-import { OnboardingTourProvider } from '@/components/clio/onboarding/onboarding-tour';
+import { SchoolProvider } from '@/components/clio/school/school-provider';
 import {
   installRoutePrefetch,
   loadedRouteChunk,
@@ -76,6 +76,7 @@ const WorkspacePage = lazyRoute('workspace', (module) => module.WorkspacePage);
 const NewConversationPage = lazyRoute('newConversation', (module) => module.NewConversationPage);
 // The window frame travels with its sections: one chunk, prefetched on idle and link hover.
 const SettingsWindow = lazyRoute('settings', (module) => module.SettingsWindow);
+const ActivityPage = lazyRoute('activity', (module) => module.ActivityPage);
 const RunsPage = lazyRoute('runs', (module) => module.RunsPage);
 const InfrastructurePage = lazyRoute('infrastructure', (module) => module.InfrastructurePage);
 const PluginPageRoute = lazyRoute('pluginPage', (module) => module.PluginPageRoute);
@@ -137,10 +138,13 @@ export default function App() {
   // so moving between settings sections never re-renders the workspace.
   const [behindSettings, setBehindSettings] = useState<Location>(location);
   // The in-app ways to connect open over the page they came from; the full-page
-  // connect screen is only for a first visit with nothing behind it.
+  // connect screen is for a first visit with nothing behind it or an explicit page=1
+  // link (such as the offline banner's Connect action).
+  const searchParams = new URLSearchParams(location.search);
   const connectOverPage =
     location.pathname === '/' &&
-    new URLSearchParams(location.search).get('intent') === 'connect' &&
+    searchParams.get('intent') === 'connect' &&
+    searchParams.get('page') !== '1' &&
     behindSettings.pathname !== '/';
   const routesLocation = settingsBackground
     ? behindSettings.pathname === settingsBackground
@@ -184,14 +188,14 @@ export default function App() {
   useMenuAction('report-problem', () => openReportProblem());
   useReportProblemRequests(openReportProblem);
   useMenuAction('help-docs', () => {
-    if (brand.homeUrl) openExternalUrlOrToast(brand.homeUrl);
+    if (brand.homeUrl) openLink(brand.homeUrl);
     else navigate('/settings/about', { state: settingsReturnState });
   });
 
   if (location.pathname === '/oauth/mcp') return <McpOAuthReturn />;
 
   const appContent = (
-    <OnboardingTourProvider>
+    <SchoolProvider>
       <ProviderCatalogWarmup />
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
@@ -207,8 +211,10 @@ export default function App() {
                 path="/workspaces/:workspaceId/sessions/:sessionId"
               />
               <Route element={<NewConversationPage />} path="/workspaces/:workspaceId/new" />
+              <Route element={<ActivityPage />} path="/activity" />
               <Route element={<RunsPage />} path="/runs" />
               <Route element={<InfrastructurePage />} path="/infrastructure/:section?" />
+              <Route element={<PluginPageRoute />} path="/compute" />
               <Route element={<PluginPageRoute />} path="/plugins/:plugin/:page" />
               {/* Settings is a window over the app; without a workspace behind it the
                   app area stays empty. */}
@@ -232,13 +238,13 @@ export default function App() {
           mode={new URLSearchParams(location.search).get('mode')}
         />
       ) : null}
-      <Toaster />
+      <Toaster composerClearance={/\/sessions\/[^/]+/.test(location.pathname)} />
       {credentialsReady && routesLocation.pathname !== '/' ? <ConnectionAnnouncer /> : null}
       {/* The update page where no app shell hosts it in its content pane. */}
       <UpdateRestartOverlay />
       {/* One toolbar for every selectable surface; actions register per page. */}
       <ClioSelectionActionToolbar />
-    </OnboardingTourProvider>
+    </SchoolProvider>
   );
 
   if (!desktopHost) return appContent;

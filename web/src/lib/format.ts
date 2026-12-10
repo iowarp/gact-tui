@@ -152,7 +152,10 @@ function narrowReading(wholeSeconds: number, limit = Number.POSITIVE_INFINITY): 
   const minutes = Math.floor(wholeSeconds / 60);
   if (minutes < 60) {
     const seconds = wholeSeconds % 60;
-    const reading = seconds ? narrow.minutesSeconds(minutes, seconds) : narrow.minutes(minutes);
+    const reading =
+      seconds || minutes < 10
+        ? narrow.minutesSeconds(minutes, seconds)
+        : narrow.minutes(minutes);
     return reading.length > limit ? narrow.minutes(minutes) : reading;
   }
   const hours = Math.floor(minutes / 60);
@@ -203,9 +206,13 @@ export function formatDuration(milliseconds: number, style: DurationStyle = 'uni
     case 'short':
       return narrowReading(Math.round(seconds));
     case 'elapsed':
+      if (elapsed < 100) return spelled.milliseconds(Math.round(elapsed));
       return seconds < 9.95
         ? narrow.seconds(oneDecimal(seconds))
-        : narrowReading(Math.round(seconds), ELAPSED_COLUMN_CHARACTERS);
+        : narrowReading(
+            Math.round(seconds),
+            seconds < 600 ? Number.POSITIVE_INFINITY : ELAPSED_COLUMN_CHARACTERS,
+          );
     case 'trailing':
       if (elapsed < MILLISECONDS_PER_SECOND) return narrow.milliseconds(Math.round(elapsed));
       return seconds < 10 ? narrow.seconds(formatNumber(seconds, 1)) : singleNarrowUnit(elapsed);
@@ -214,6 +221,18 @@ export function formatDuration(milliseconds: number, style: DurationStyle = 'uni
     default:
       return spelledReading(elapsed, style);
   }
+}
+
+/**
+ * Strips inline markdown formatting (code backticks, bold, emphasis) so titles
+ * derived from prompts or questions read as plain text on every surface.
+ */
+export function stripInlineMarkdown(value: string): string {
+  return value
+    .replace(/`([^`]+)`/gu, '$1')
+    .replace(/\*\*([^*]+)\*\*/gu, '$1')
+    .replace(/__([^_]+)__/gu, '$1')
+    .replace(/`/gu, '');
 }
 
 /**

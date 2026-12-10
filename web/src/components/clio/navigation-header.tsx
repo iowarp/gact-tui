@@ -1,8 +1,10 @@
 import { brand } from '@brand';
-import { SearchIcon, UploadIcon } from 'lucide-react';
+import { ActivityIcon, SearchIcon, UploadIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { HeldKeyBadge, ShortcutKeys } from '@/components/clio/primitives/key-chip';
+import { ExternalLink } from '@/components/ui/external-link';
 import { useCommandKeyHeld } from '@/lib/shortcuts/hooks';
 import { cn } from '@/lib/utils';
 import {
@@ -44,6 +46,9 @@ export function NavigationHeader({
 }: NavigationHeaderProps) {
   // Collapsed, the toggle moves to the top bar beside the breadcrumb.
   const { state: sidebarState, isMobile, setOpenMobile } = useSidebar();
+  const location = useLocation();
+  const navigate = useNavigate();
+  const activityActive = location.pathname === '/activity';
   const commandKeyHeld = useCommandKeyHeld();
   const desktopWindow = inTauri();
   const trailing = (
@@ -79,15 +84,18 @@ export function NavigationHeader({
           </div>
         ) : (
           <div
-            className="grid h-14 shrink-0 grid-cols-[30px_minmax(0,1fr)_auto] grid-rows-[18px_13px] content-center gap-x-[9px] border-b pt-0 pr-2 pb-0.5 pl-3 in-data-[mobile=true]:pr-10"
+            className="grid h-14 shrink-0 grid-cols-[28px_minmax(0,1fr)_auto] grid-rows-[auto_auto] content-center items-center gap-x-2 gap-y-0.5 border-b pr-2 pl-3 in-data-[mobile=true]:pr-10"
             data-slot="pocket-header"
           >
-            <BrandIcon className="row-span-2 size-[30px] self-center text-primary" />
-            <span className="col-start-2 row-start-1 truncate font-heading text-[18px] leading-[18px] font-semibold text-foreground">
+            <BrandIcon className="row-span-2 size-7 self-center text-primary" />
+            <span
+              className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground"
+              title={brand.wordmark}
+            >
               {brand.wordmark}
             </span>
+            <div className="col-start-3 row-start-1 self-center">{trailing}</div>
             <PocketTagline />
-            <div className="col-start-3 row-span-2 row-start-1 self-center">{trailing}</div>
           </div>
         )
       ) : (
@@ -161,6 +169,23 @@ export function NavigationHeader({
             <HeldKeyBadge id="search" side={sidebarState === 'expanded' ? 'inside-end' : 'end'} />
           </SidebarMenuButton>
         </SidebarMenuItem>
+        <SidebarMenuItem>
+          <SidebarMenuButton
+            className="h-[30px] cursor-pointer gap-2.5 text-ui"
+            isActive={activityActive}
+            onClick={() => {
+              if (isMobile) setOpenMobile(false);
+              void navigate('/activity', {
+                state: { returnTo: `${location.pathname}${location.search}` },
+              });
+            }}
+            tooltip={t`Activity`}
+            type="button"
+          >
+            <ActivityIcon aria-hidden="true" />
+            <span className="truncate">{t`Activity`}</span>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
         <NavigationPluginPages />
       </SidebarMenu>
     </SidebarHeader>
@@ -170,21 +195,22 @@ export function NavigationHeader({
 /** The brand's line under the wordmark, a link to the brand's site when it has one. */
 function PocketTagline() {
   const className =
-    'col-start-2 row-start-2 -mt-px -mb-1 truncate pt-px pb-1 text-[12px] leading-[13px] text-muted-foreground';
+    'col-start-2 col-span-2 row-start-2 truncate text-[11px] leading-[13px] text-muted-foreground';
   if (!brand.tagline) return null;
   return brand.homeUrl ? (
-    <a
+    <ExternalLink
       className={cn(
         className,
         'outline-none hover:text-foreground hover:underline focus-visible:underline',
       )}
       href={brand.homeUrl}
-      rel="noreferrer"
-      target="_blank"
+      title={brand.tagline}
     >
       {brand.tagline}
-    </a>
+    </ExternalLink>
   ) : (
-    <span className={className}>{brand.tagline}</span>
+    <span className={className} title={brand.tagline}>
+      {brand.tagline}
+    </span>
   );
 }

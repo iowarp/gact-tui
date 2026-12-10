@@ -16,6 +16,8 @@ const TEXT_APPLICATION_TYPES = new Set([
   'application/json',
   'application/xml',
   'application/javascript',
+  'application/yaml',
+  'application/x-yaml',
   // A Jupyter notebook is JSON.
   'application/x-ipynb+json',
   // LaTeX source, as Windows' registry and some servers name it.
@@ -23,14 +25,68 @@ const TEXT_APPLICATION_TYPES = new Set([
   'application/x-latex',
 ]);
 
+/** Strip parameters (e.g. `; charset=utf-8`) and lowercase a media type. */
+export function normalizeMediaType(mediaType: string): string {
+  return mediaType.split(';', 1)[0]?.trim().toLowerCase() ?? '';
+}
+
 /** Whether an `application/*` media type carries readable text. */
 export function isTextApplication(mediaType: string): boolean {
-  return TEXT_APPLICATION_TYPES.has(mediaType);
+  const normalized = normalizeMediaType(mediaType);
+  return (
+    TEXT_APPLICATION_TYPES.has(normalized) ||
+    normalized.endsWith('+json') ||
+    normalized.endsWith('+xml')
+  );
 }
 
 /** Whether these bytes can be rendered as text at all. */
 export function isTextMediaType(mediaType: string): boolean {
-  return mediaType.startsWith('text/') || isTextApplication(mediaType);
+  const normalized = normalizeMediaType(mediaType);
+  return normalized.startsWith('text/') || isTextApplication(normalized);
+}
+
+/** Leading byte window inspected when sniffing unknown formats for plain text. */
+export const TEXT_SNIFF_BYTES = 8192;
+
+const UTF8_STRICT = new TextDecoder('utf-8', { fatal: true });
+
+/**
+ * Decide text vs binary from a leading block of bytes: valid UTF-8 with no NUL
+ * bytes, allowing up to 3 trailing incomplete UTF-8 bytes at a block cut
+ * (matching the server's UTF-8 sniff).
+ */
+export function isUtf8TextBlock(bytes: Uint8Array): boolean {
+  for (let index = 0; index < bytes.length; index += 1) {
+    if (bytes[index] === 0) return false;
+  }
+  if (bytes.length === 0) return true;
+  let end = bytes.length;
+  // Trim trailing bytes only if they start a valid multi-byte UTF-8 sequence cut
+  // short at the end of the block.
+  const maxBack = Math.min(3, bytes.length);
+  for (let back = 1; back <= maxBack; back += 1) {
+    const pos = bytes.length - back;
+    const lead = bytes[pos]!;
+    if ((lead & 0xc0) === 0x80) continue;
+    const expected =
+      lead >= 0xc2 && lead <= 0xdf
+        ? 2
+        : lead >= 0xe0 && lead <= 0xef
+          ? 3
+          : lead >= 0xf0 && lead <= 0xf4
+            ? 4
+            : 0;
+    if (expected > back) end = pos;
+    break;
+  }
+  if (end === 0) return false;
+  try {
+    UTF8_STRICT.decode(end === bytes.length ? bytes : bytes.subarray(0, end));
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /** Readable file format for an output card; the original media type remains available in details. */
@@ -81,5 +137,5 @@ export function fileFormatLabel(name: string, mediaType: string): string {
     wav: t`Audio`,
     zip: 'ZIP',
   };
-  return (extension && labels[extension]) || (mediaType.startsWith('text/') ? t`Text` : t`File`);
+  return (extension && labels[extension]) || (isTextMediaType(mediaType) ? t`Text` : t`File`);
 }

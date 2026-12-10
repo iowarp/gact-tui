@@ -1,12 +1,19 @@
+import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
 import { LockIcon } from 'lucide-react';
 import { useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { useRepository } from '@/hooks/use-repository';
 import { announce } from '@/lib/announce';
 import { vocab } from '@/lib/brand-vocabulary';
+import { providerDisplayName } from '@/lib/provider-presentation';
+import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { ProviderConnectCard } from './a2ui-connect-card';
 import { SaveBar } from './primitives/save-bar';
-import { SettingsRow } from './settings-row';
+import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { type LocalProfile, useLocalProfile } from './settings-profile-store';
 import { t } from '@lingui/core/macro';
@@ -19,8 +26,19 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
 const { agent } = vocab;
 
 export function ProfileSettings() {
+  const repository = useRepository();
+  const navigate = useNavigate();
+  const { settings } = useConnectionSettings();
   const { profile, save } = useLocalProfile();
   const [draft, setDraft] = useState<Partial<LocalProfile>>({});
+  const configuration = useQuery({
+    queryKey: queryKeys.key('language-model-configuration', settings.endpoint),
+    queryFn: ({ signal }) => repository.languageModelConfiguration(signal),
+    enabled: Boolean(settings.endpoint),
+  });
+  const signInProviders = (configuration.data?.presets ?? []).filter(
+    (preset) => preset.auth_method === 'subscription' || preset.auth_method === 'oauth',
+  );
   const value: LocalProfile = { ...profile, ...draft };
   const changed = (Object.keys(draft) as (keyof LocalProfile)[]).filter(
     (field) => (draft[field] ?? '').trim() !== profile[field],
@@ -85,6 +103,21 @@ export function ProfileSettings() {
         <LockIcon aria-hidden="true" className="size-[0.8125rem] shrink-0" />
         <span className="min-w-0 truncate">{t`Stays local. Saved only on this computer.`}</span>
       </p>
+      {signInProviders.length > 0 ? (
+        <section aria-label={t`Provider sign-in`} data-slot="profile-provider-sign-in">
+          <SettingsGroupLabel>{t`Provider sign-in`}</SettingsGroupLabel>
+          <ProviderConnectCard
+            className="mt-2"
+            providers={signInProviders.map((preset) => ({
+              id: preset.id,
+              label: providerDisplayName(preset, preset.label),
+              preset,
+              connectedActionLabel: t`Manage`,
+              onConnectedAction: () => void navigate('/settings/providers'),
+            }))}
+          />
+        </section>
+      ) : null}
       <SaveBar
         count={changed.length}
         invalid={Boolean(emailError)}

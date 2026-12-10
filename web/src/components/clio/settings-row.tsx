@@ -14,9 +14,9 @@ import { t } from '@lingui/core/macro';
 /**
  * Setting row (B): label and ⓘ hint on the left, the control on the right, one
  * 44 px line. Explanation lives behind the ⓘ; `note` is a short visible state
- * under the label ("Following your system, now dark"). Rows take 60% of a
- * wide page (`fullWidth` keeps the whole width, for a wide control such as a
- * path field) and stack their control under the label when narrow.
+ * under the label ("Following your system, now dark"). Rows span the page's
+ * shared content width with a proportional control column, and stack their
+ * control under the label when narrow.
  */
 export function SettingsRow({
   title,
@@ -28,6 +28,7 @@ export function SettingsRow({
   htmlFor,
   inlineControl = false,
   wideControl = false,
+  stacked = false,
   fullWidth = false,
   dirty = false,
 }: {
@@ -53,6 +54,8 @@ export function SettingsRow({
    * they don't, so it never covers the label.
    */
   wideControl?: boolean;
+  /** Place the control full-width under its label (e.g. URL/address fields inside a dialog). */
+  stacked?: boolean;
   /** Use the page's whole width instead of 60% of a wide page. */
   fullWidth?: boolean;
   /** A typed value waiting in the save bar. */
@@ -81,18 +84,22 @@ export function SettingsRow({
         data-slot="settings-row"
         data-setting={title}
         data-dirty={dirty || undefined}
-        data-control={inlineControl && !wideControl ? 'inline' : undefined}
+        data-control={stacked ? 'stacked' : inlineControl && !wideControl ? 'inline' : undefined}
         className={cn(
           'relative min-h-11 items-center gap-x-4 gap-y-2 border-b border-border/70 py-[0.3125rem]',
-          wideControl || inlineControl
-            ? // A wrapped control is alone on its line, so space-between starts it under the label.
-              'flex flex-wrap justify-between'
-            : 'grid',
-          wideControl || inlineControl
+          stacked
+            ? 'grid grid-cols-1'
+            : wideControl || inlineControl
+              ? // A wrapped control is alone on its line, so space-between starts it under the label.
+                'flex flex-wrap justify-between'
+              : 'grid',
+          stacked || wideControl || inlineControl
             ? null
-            : // Two columns from a 20rem row, as the spec's 322 px dialog rows are. In the
-                // Settings window the rows stack before the nav folds to a rail (< 1024 px).
-                'grid-cols-1 @xs:grid-cols-[minmax(min-content,1fr)_minmax(52%,max-content)] max-[1023px]:in-data-window-content:grid-cols-1!',
+            : // Two columns from a 20rem row, as the spec's 322 px dialog rows are. The
+              // control column grows proportionally up to 26rem (wider only when its own
+              // content needs more) so inputs stay crisp on wide windows. In the Settings
+              // window the rows stack before the nav folds to a rail (< 1024 px).
+              'grid-cols-1 @xs:grid-cols-[minmax(min-content,1fr)_minmax(min(52%,26rem),max-content)] max-[1023px]:in-data-window-content:grid-cols-1!',
           dirty &&
             'before:absolute before:top-[1.1875rem] before:-left-3.5 before:size-1.5 before:rounded-full before:bg-primary',
         )}
@@ -230,7 +237,13 @@ export function SettingsGroupLabel({
         <span className="ml-auto flex max-w-full min-w-0 items-center justify-end gap-2">
           {actions}
           {onAdd ? (
-            <IconButton icon={<AddIcon />} label={addLabel ?? t`Add`} onClick={onAdd} size="sm" />
+            <IconButton
+              data-slot="settings-group-add"
+              icon={<AddIcon />}
+              label={addLabel ?? t`Add`}
+              onClick={onAdd}
+              size="sm"
+            />
           ) : null}
         </span>
       ) : null}

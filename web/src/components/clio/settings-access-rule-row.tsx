@@ -17,7 +17,7 @@ import { RuleKindIcon } from './settings-access-rule-dialog';
 import {
   BROWSER_KINDS,
   inferredKind,
-  kindLabels,
+  kindLabel,
   namedSubject,
   RULE_COLUMNS,
   ruleDetails,
@@ -112,7 +112,7 @@ export function AccessRuleRow({
   const showScope = !details.length || policy.scope_id || kind === 'domain' || kind === 'fs_root';
   // A path or key runs long, so it goes last, where truncation leaves the scope and priority readable.
   const parts = [
-    kindLabels[kind],
+    kindLabel(kind),
     ...details.filter((detail) => !detail.long).map((detail) => detail.text),
     ...(showScope ? [scope.label] : []),
     // Read rules have no order: Block always wins.
@@ -183,13 +183,29 @@ export function AccessRuleRow({
       actions={
         <>
           {editable ? (
-            <IconButton icon={<EditIcon />} label={t`Edit rule ${position}`} onClick={onEdit} />
+            <Button
+              aria-label={t`Edit rule ${position}`}
+              className="h-7 px-2 text-xs"
+              onClick={onEdit}
+              size="sm"
+              type="button"
+              variant="ghost"
+            >
+              <EditIcon aria-hidden="true" className="size-3.5" />
+              <span>{t`Edit`}</span>
+            </Button>
           ) : null}
-          <IconButton
-            icon={<DeleteIcon />}
-            label={t`Remove rule ${position}`}
+          <Button
+            aria-label={t`Remove rule ${position}`}
+            className="h-7 px-2 text-xs text-muted-foreground hover:text-destructive"
             onClick={onAskRemove}
-          />
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            <DeleteIcon aria-hidden="true" className="size-3.5" />
+            <span>{t`Remove`}</span>
+          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <IconButton icon={<MoreIcon />} label={t`More for rule ${position}`} />

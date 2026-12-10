@@ -15,8 +15,14 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { CommentCapture } from './comments/comment-capture';
 import { pdfRegionAnchor } from './comments/region-anchors';
 import type { PdfHighlight } from './document-pdf-viewer';
+import { FileModeControls } from './file-mode-controls';
+import { FileViewerModeSlotContext } from './file-viewer-modes';
 import { FileViewerInformationHost } from './file-viewer-context';
-import { FileViewerFactsRegistry, useFileViewerTitle } from './file-viewer-facts';
+import {
+  FileViewerFactsRegistry,
+  errorFact,
+  useFileViewerTitle,
+} from './file-viewer-facts';
 import { LatexFacts, LatexFormat, LatexFrame } from './latex-frame-controls';
 import { LatexListSections } from './latex-list';
 import {
@@ -31,9 +37,10 @@ import {
   type LatexView,
 } from './latex-model';
 import { LatexSourcePane } from './latex-source-pane';
+import { LatexSplitPane } from './latex-split-pane';
 import { ClioPdfPreview } from './pdf-preview';
+import { NamedTooltip } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
-import { useFrameTool } from './primitives/frame-modes';
 import { ViewerToolbarContent } from './viewer-toolbar';
 import { ViewerToolbarHost } from './viewer-toolbar-context';
 import { matchesListQuery, useWorkbenchListSearch } from './workbench-list-search';
@@ -133,13 +140,15 @@ export function LatexWorkspace({
   // The report is built on request: fetching it again is the rebuild.
   const rebuild = sessionId ? () => void report.refetch() : undefined;
   const now = useSharedNow(Boolean(data) && !building, { periodMs: 30_000 });
+  const buildFailed = !building && data?.build.status === 'failed';
   const fact = building
-    ? 'building'
+    ? t`building`
     : data
       ? builtAgo(report.dataUpdatedAt, now, data.build.status === 'failed' ? 'failed' : 'built')
       : fallback && sessionId
-        ? 'not built'
+        ? t`not built`
         : '';
+  const frameFact = buildFailed ? errorFact(fact) : fact;
 
   const showPlace = (page: number, rect: number[]) => {
     const size = data?.page_sizes[page - 1];
@@ -221,10 +230,12 @@ export function LatexWorkspace({
       onFile={(name) => setChosen({ file: name })}
       onRebuild={rebuild}
       onShowProblems={() => {
+        search.clear();
         setRevealProblems((count) => count + 1);
         slot?.setShown(true);
       }}
       onView={setView}
+      outlineOpen={Boolean(slot?.shown)}
       problems={problems}
       view={shown}
     />
@@ -235,6 +246,7 @@ export function LatexWorkspace({
       activeLine={chosen?.file === file ? chosen.line : undefined}
       diagnostics={data?.build.diagnostics ?? []}
       file={file}
+      omittedLarge={data?.omitted_large}
       onLine={(line) => void sourceToPdf(line)}
       texts={texts}
     />
@@ -308,13 +320,8 @@ export function LatexWorkspace({
         <TabsContent {...paneName('source')} className={PANE} value="source">
           {sourcePane}
         </TabsContent>
-        <TabsContent
-          {...paneName('both')}
-          className={`${PANE} grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]`}
-          value="both"
-        >
-          <div className="min-h-0 min-w-0 border-r border-border">{sourcePane}</div>
-          <div className="min-h-0 min-w-0">{pdfPane}</div>
+        <TabsContent {...paneName('both')} className={`${PANE} flex`} value="both">
+          <LatexSplitPane left={sourcePane} right={pdfPane} />
         </TabsContent>
       </>
     );
@@ -328,7 +335,7 @@ export function LatexWorkspace({
       ref={setSection}
     >
       {/* First, so the build's time leads the PDF's page among the frame's facts. */}
-      {!ownFrame && facts ? <LatexFacts facts={fact ? [fact] : []} /> : null}
+      {!ownFrame && facts ? <LatexFacts facts={frameFact ? [frameFact] : []} /> : null}
       <span className="sr-only" role="status">
         {building ? t`Building…` : ''}
       </span>
@@ -340,6 +347,7 @@ export function LatexWorkspace({
         <LatexFrame
           crumbs={data ? latexCrumbs(data.entry) : fallback ? latexCrumbs(fallback.name) : []}
           fact={fact}
+          factError={buildFailed}
           factInFormat={!ownFrame && !facts}
           format={format}
           onHost={setOwnHost}
@@ -352,7 +360,7 @@ export function LatexWorkspace({
         )}
       </Tabs>
       {slot && list ? (
-        <WorkbenchTabList actions={search.toggle} title={t`Outline`}>
+        <WorkbenchTabList actions={search.toggle} defaultOpen={false} kind="outline" title={t`Outline`}>
           {search.withField(list)}
         </WorkbenchTabList>
       ) : null}
@@ -362,8 +370,9 @@ export function LatexWorkspace({
 
 /**
  * A paper opened as a workspace file: once the file is an artifact version (a comment or the
- * agent's latex_build registered it), the LaTeX workspace; until then its source, with a way
- * to build it in the frame bar.
+ * agent's latex_build registered it), the LaTeX workspace; if a sibling PDF already sits beside
+ * the .tex file, offer Render / Source / Side by side immediately alongside Build; otherwise
+ * show its source with a visible Build action in the frame bar.
  */
 export function LatexFileWorkspace({
   workspaceId,
@@ -389,34 +398,93 @@ export function LatexFileWorkspace({
     onError: (error) =>
       toast.error(t`The paper could not be built`, { description: error.message }),
   });
-  const build = useRef<HTMLButtonElement>(null);
   const pending = register.isPending || target.isPending;
-  // Narrowest, Build leaves the bar for a row in the frame's … menu, as the renderer's icons do.
-  useFrameTool(
-    build,
-    sessionId ? { label: t`Build this paper`, icon: <HammerIcon />, disabled: pending } : null,
-  );
   const artifactId = register.data?.artifact_id ?? target.data?.artifact_id;
+  const siblingPdfPath = useMemo(() => {
+    const candidate = path.replace(/\.(?:tex|ltx)$/iu, '.pdf');
+    return candidate !== path ? candidate : null;
+  }, [path]);
+  const siblingPdf = useQuery({
+    queryKey: queryKeys.workspaceFileBytes(settings.endpoint, workspaceId, siblingPdfPath ?? ''),
+    queryFn: ({ signal }) => repository.readWorkspaceFileBytes(workspaceId, siblingPdfPath!, signal),
+    enabled: Boolean(siblingPdfPath) && !(sessionId && artifactId),
+    retry: false,
+    staleTime: 10_000,
+    gcTime: VIEWER_BYTES_GC_TIME_MS,
+  });
+  const sectionRef = useRef<HTMLElement>(null);
+  const wide = useContainerQuery(sectionRef, BOTH_MIN_WIDTH);
+  const [chosen, setChosen] = useState<LatexView | null>(null);
+  const view: LatexView = useMemo(() => {
+    const preferred = chosen ?? (wide ? 'both' : 'pdf');
+    return preferred === 'both' && !wide ? 'pdf' : preferred;
+  }, [chosen, wide]);
   if (sessionId && artifactId)
     return <LatexWorkspace artifactId={artifactId} sessionId={sessionId} />;
+  const buildButton = sessionId ? (
+    <ViewerToolbarContent>
+      <NamedTooltip label={t`Build this paper`}>
+        <Button
+          className="h-7 shrink-0 gap-1 px-2 text-meta"
+          data-slot="latex-build-button"
+          disabled={pending}
+          onClick={() => register.mutate()}
+          size="sm"
+          variant="ghost"
+        >
+          <HammerIcon aria-hidden="true" className="size-3.5" />
+          <span>{t`Build`}</span>
+        </Button>
+      </NamedTooltip>
+    </ViewerToolbarContent>
+  ) : null;
+  if (siblingPdf.data && siblingPdfPath) {
+    const siblingPdfName = siblingPdfPath.split('/').pop() ?? siblingPdfPath;
+    const pdfPane = (
+      <ClioPdfPreview bytes={siblingPdf.data} fit="width" name={siblingPdfName} />
+    );
+    // Suppress the inner FileTextView's own "Source" mode tab so it doesn't duplicate
+    // our Render / Source / Side by side controls in the shared frame bar.
+    const sourcePane = (
+      <FileViewerModeSlotContext.Provider value={undefined}>
+        {fallback}
+      </FileViewerModeSlotContext.Provider>
+    );
+    return (
+      <section className="flex h-full min-h-0 flex-col" ref={sectionRef}>
+        <Tabs
+          className="flex min-h-0 flex-1 flex-col gap-0"
+          onValueChange={(next) => setChosen(next as LatexView)}
+          value={view}
+        >
+          <FileModeControls
+            label={t`Paper views`}
+            modes={latexModes(wide)}
+            onChange={(next) => setChosen(next as LatexView)}
+            value={view}
+          />
+          {buildButton}
+          {view === 'both' ? (
+            <TabsContent className={PANE} value="both" {...paneName('both')}>
+              <LatexSplitPane left={sourcePane} right={pdfPane} />
+            </TabsContent>
+          ) : view === 'source' ? (
+            <TabsContent className={PANE} value="source" {...paneName('source')}>
+              {sourcePane}
+            </TabsContent>
+          ) : (
+            <TabsContent className={PANE} value="pdf" {...paneName('pdf')}>
+              {pdfPane}
+            </TabsContent>
+          )}
+        </Tabs>
+      </section>
+    );
+  }
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      {sessionId ? (
-        <ViewerToolbarContent>
-          <Button
-            className="h-7 px-2 text-meta"
-            data-frame-tool=""
-            disabled={pending}
-            onClick={() => register.mutate()}
-            ref={build}
-            size="sm"
-            variant="ghost"
-          >
-            {t`Build this paper`}
-          </Button>
-        </ViewerToolbarContent>
-      ) : null}
+    <section className="flex h-full min-h-0 flex-col" ref={sectionRef}>
+      {buildButton}
       <div className="min-h-0 flex-1">{fallback}</div>
-    </div>
+    </section>
   );
 }

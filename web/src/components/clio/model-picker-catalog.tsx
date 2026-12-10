@@ -154,7 +154,7 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
         sortedProviders.find((item) => item.id === provider)
       : sortedProviders.find((item) => providerNodeValue(item.id) === path[0]);
   const prepared = useProgressiveModelCatalog(visibleProviders, activeGroup?.id);
-  const tree = useModelPickerTree(visibleProviders, tokens, prepared);
+  const tree = useModelPickerTree(visibleProviders, tokens, prepared, presetsById);
   const loadingModels =
     activeGroup && (!prepared.has(activeGroup.id) || (loading && !activeGroup.choices.length));
   const loadingPanel = (
@@ -185,6 +185,7 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
   );
   const search = useModelPickerSearchView({
     providers: visibleProviders,
+    nodes: tree.nodes,
     entries: tree.entries,
     counts: tree.counts,
     total: tree.total,
@@ -231,11 +232,24 @@ export const ModelPickerCatalog = memo(function ModelPickerCatalog({
     () => (noMatch ? quickFilters(facetTabs, tokens, maxInputPrice !== undefined, hasSizes) : []),
     [noMatch, facetTabs, tokens, maxInputPrice, hasSizes],
   );
+  const matchedSetupProviders = useMemo(
+    () => visibleProviders.filter((group) => search.matchedProviders.has(group.id)),
+    [visibleProviders, search.matchedProviders],
+  );
+  const handleSelectMatchedProvider = useCallback(
+    (group: ProviderGroup) => {
+      if (showColumns) setPath([providerNodeValue(group.id)]);
+      else setFocusProviderId(group.id);
+    },
+    [showColumns],
+  );
   const noMatchPanel = noMatch ? (
     <ModelPickerNoMatch
       entries={tree.entries}
       keyboard={!facetsOpen}
+      matchedProviders={matchedSetupProviders}
       onQueryChange={handleQueryChange}
+      onSelectProvider={handleSelectMatchedProvider}
       onTokensChange={setTokens}
       query={query}
       quickFilters={noMatchFilters}

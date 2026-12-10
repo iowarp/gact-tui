@@ -33,13 +33,22 @@ export function conversationResponseContinuity(
   let previousAssistant: DomainMessage | undefined;
   for (const message of messages) {
     if (previousAssistant?.session_id !== message.session_id) previousAssistant = undefined;
+    const isScheduleBoundary =
+      message.metadata?.scheduled === true ||
+      Boolean(message.metadata?.schedule_id) ||
+      message.blocks.some(
+        (block) =>
+          (block.type === 'injection' && block.source === 'schedule') ||
+          (block.type === 'text' && block.text.startsWith('[CLIO; schedule;')),
+      );
     if (
+      isScheduleBoundary ||
       message.role === 'user' ||
       message.role === 'unknown' ||
       (message.role === 'system' && !message.blocks.every((block) => block.type === 'injection'))
     )
       previousAssistant = undefined;
-    else if (message.role === 'assistant') {
+    if (message.role === 'assistant') {
       if (previousAssistant) {
         continued.add(previousAssistant.id);
         continuations.add(message.id);

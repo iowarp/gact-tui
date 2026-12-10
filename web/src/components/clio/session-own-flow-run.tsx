@@ -2,6 +2,7 @@ import { sessionOwnFlow } from '@clio/core/v3';
 import { useMessageAssignment } from '@/hooks/use-flow-run';
 import { useLiveStore } from '@/store/live-store';
 import { FlowRunCard } from './flow-run-card';
+import { flowLabel } from './flow-tool-presentation';
 
 /**
  * Under a person's message in a session whose own work is a flow (a script's
@@ -33,11 +34,11 @@ function OwnFlowRun({
   const assignment = useMessageAssignment(sessionId, messageId, true);
   if (!assignment.data) return null;
   return (
-    <div className="mt-1 mb-3 w-full max-w-[95%] min-w-0" data-slot="session-own-flow-run">
+    <div className="mt-1 mb-3 w-full min-w-0" data-slot="session-own-flow-run">
       <FlowRunCard
         flow={{
           flow: flow.id,
-          label: flow.id,
+          label: flowLabel(flow.id),
           handle: assignment.data,
           args: { options: flow.options },
         }}

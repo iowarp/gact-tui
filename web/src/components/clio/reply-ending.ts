@@ -1,6 +1,7 @@
 import type { Message } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { replyFailureCode, replyFailureReason } from './reply-failure';
+import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
+import { replyFailureCode, replyFailureProviderLabel, replyFailureReason } from './reply-failure';
 
 function errorDetail(message: Message, key: string): unknown {
   const details = message.error_info?.details;
@@ -36,6 +37,8 @@ export interface ReplyEnding {
   errorMessage?: string;
   cancelledByPerson: boolean;
   interruptedByService: boolean;
+  /** The service restarted mid-reply, resumed on its own, and the reply has since finished. */
+  resumedAndFinished: boolean;
   /** Why it did not finish, in product copy; undefined when nothing is known. */
   failureReason?: string;
   retryable: boolean;
@@ -45,7 +48,11 @@ export interface ReplyEnding {
  * How an assistant reply ended, as its row says it. `resumedBy` is the later reply
  * that continued it after a restart, when one exists.
  */
-export function replyEnding(message: Message, resumedBy?: string): ReplyEnding {
+export function replyEnding(
+  message: Message,
+  resumedBy?: string,
+  options?: { active?: boolean; scheduled?: boolean },
+): ReplyEnding {
   const errorCode =
     typeof message.error_info?.error === 'string' ? message.error_info.error : undefined;
   const errorMessage =
@@ -56,18 +63,27 @@ export function replyEnding(message: Message, resumedBy?: string): ReplyEnding {
   // The restart's recovery continues this turn by itself (`details.resuming`), so the
   // row says so and offers no Retry, which would ask for the same work again (CC-O1).
   const resuming = restartInterrupted && errorDetail(message, 'resuming') === true;
+  const resumedAndFinished =
+    restartInterrupted && (Boolean(resumedBy) || (resuming && !options?.active));
   const interruptedByService = stoppedByService || restartInterrupted;
   const cancelledByPerson = replyCancelledByPerson(message);
-  // An interruption by the service says so; any other failure says why it failed.
+  const providerLabel =
+    turnSignInProvider(message.error_info)?.label ??
+    replyFailureProviderLabel(message.error_info);
+  // Once a restart-interrupted reply has resumed and finished, show one quiet
+  // past-tense note rather than a live alarm or a duplicate subtitle/body.
   const failureReason = stoppedByService
     ? t`The agent service stopped before this reply finished. Your request was kept.`
     : restartInterrupted
-      ? resumedBy
-        ? t`The agent service restarted before this reply finished. It continued below.`
+      ? resumedAndFinished
+        ? undefined
         : resuming
           ? t`The agent service restarted before this reply finished. It is continuing on its own.`
           : t`The agent service restarted before this reply finished. Your request was kept, so you can retry it.`
-      : replyFailureReason(replyFailureCode(message.error_info), errorMessage);
+      : replyFailureReason(replyFailureCode(message.error_info), errorMessage, {
+          providerLabel,
+          scheduled: options?.scheduled,
+        });
   // A reply the service failed as recoverable (a timed-out model call: error_info
   // recoverable, recovery "retry") can be retried even when it streamed something
   // first; only the person's own cancellation is not offered again, and a reply the
@@ -84,6 +100,7 @@ export function replyEnding(message: Message, resumedBy?: string): ReplyEnding {
     errorMessage,
     cancelledByPerson,
     interruptedByService,
+    resumedAndFinished,
     failureReason,
     retryable,
   };

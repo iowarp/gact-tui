@@ -245,6 +245,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const phoneSheet = useIsMobile();
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
     const [runsSelected, setRunsSelected] = useState<RunsSelection>();
+    const [automationSelectedId, setAutomationSelectedId] = useState<string>();
 
     // A shown canvas never has an empty pane: with nothing open it shows Files.
     const canvasEmpty = orderedTabs.length === 0;
@@ -390,6 +391,10 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
             // Without a run, Runs shows what it showed last (its list or a record).
             if (request.run) setRunsSelected({ handle: request.run, sessionId: request.sessionId });
             showList('runs');
+            return;
+          case 'automations':
+            if (request.scheduleId) setAutomationSelectedId(request.scheduleId);
+            showList('automations');
             return;
           case 'workspace-folder':
             if ((request.workspaceId ?? targetWorkspaceId) === workspaceId) {
@@ -558,6 +563,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       onSelectTab: setActiveTabId,
       onRunsSelectedChange: setRunsSelected,
       runsSelected,
+      onAutomationSelectedIdChange: setAutomationSelectedId,
+      automationSelectedId,
       resources,
       resourcesError,
       resourcesPending,
@@ -597,11 +604,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         data-maximized={maximized || undefined}
         ref={asideRef}
         className={cn(
-          'relative z-30 flex h-full min-w-0 flex-row bg-background',
+          'relative z-10 flex h-full min-w-0 flex-row bg-background',
           maximized &&
             (maximizeScope === 'section'
-              ? 'fixed z-[80] bg-background'
-              : 'fixed inset-0 z-[80] bg-background shadow-2xl'),
+              ? 'fixed z-40 bg-background'
+              : 'fixed inset-0 z-40 bg-background shadow-2xl'),
         )}
         style={sectionBounds}
       >
@@ -660,7 +667,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                     // A phone sheet already covers the conversation and its canvas toggle:
                     // there is nothing to maximize into, so the row closes it instead.
                     <IconButton
-                      icon={<PanelRightIcon />}
+                      className="shrink-0"
+                      icon={<PanelRightIcon className="size-3.5" />}
                       label={t`Close workspace canvas`}
                       onClick={() => {
                         setMaximized(false);
@@ -672,7 +680,15 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
                     />
                   ) : (
                     <IconButton
-                      icon={maximized ? <Minimize2Icon /> : <Maximize2Icon />}
+                      className="shrink-0"
+                      extraKeys={maximized ? ['Escape'] : undefined}
+                      icon={
+                        maximized ? (
+                          <Minimize2Icon className="size-3.5" />
+                        ) : (
+                          <Maximize2Icon className="size-3.5" />
+                        )
+                      }
                       label={maximized ? t`Restore canvas beside conversation` : t`Maximize canvas`}
                       onClick={(event) => toggleMaximized(event.currentTarget)}
                       ref={maximizeButtonRef}

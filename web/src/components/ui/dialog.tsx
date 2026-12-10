@@ -7,10 +7,12 @@ import { DismissToastsOnOpen } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
 import { XIcon } from 'lucide-react';
 import { useModalFocusReturn } from './modal-focus';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { t } from '@lingui/core/macro';
 
-function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+function Dialog({ modal, ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
+  const inPractice = usePracticeLayer();
+  return <DialogPrimitive.Root data-slot="dialog" modal={modal ?? !inPractice} {...props} />;
 }
 
 function DialogTrigger({ ...props }: React.ComponentProps<typeof DialogPrimitive.Trigger>) {
@@ -29,11 +31,13 @@ function DialogOverlay({
   className,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
+  const inPractice = usePracticeLayer();
   return (
     <DialogPrimitive.Overlay
       data-slot="dialog-overlay"
       className={cn(
-        'fixed inset-0 isolate z-50 bg-scrim duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+        inPractice ? 'absolute inset-0' : 'fixed inset-0',
+        'isolate z-50 bg-scrim duration-100 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
         className,
       )}
       {...props}
@@ -47,10 +51,14 @@ function DialogContent({
   showCloseButton = true,
   ref,
   onCloseAutoFocus,
+  onFocusOutside,
+  onInteractOutside,
+  onPointerDownOutside,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const inPractice = usePracticeLayer();
   const focusReturn = useModalFocusReturn({ ref, onCloseAutoFocus });
   return (
     <DialogPortal container={useOverlayContainer()}>
@@ -59,10 +67,42 @@ function DialogContent({
         data-slot="dialog-content"
         className={cn(
           // Anchor content changes at the top; expanding fields must not move their trigger.
-          'fixed top-4 left-1/2 z-50 grid max-h-[calc(100dvh-2rem)] w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
+          inPractice
+            ? 'absolute top-4 left-1/2 max-h-[calc(100%-2rem)]'
+            : 'fixed top-4 left-1/2 max-h-[calc(100dvh-2rem)]',
+          'z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 gap-4 overflow-y-auto rounded-xl bg-popover p-4 text-sm text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0',
           showCloseButton && '[&>[data-slot=dialog-header]>[data-slot=dialog-title]]:pr-8',
           className,
         )}
+        onFocusOutside={(event) => {
+          if (inPractice) {
+            event.preventDefault();
+            return;
+          }
+          onFocusOutside?.(event);
+        }}
+        onInteractOutside={(event) => {
+          if (
+            inPractice &&
+            event.target instanceof Element &&
+            event.target.closest('[data-tour-card]')
+          ) {
+            event.preventDefault();
+            return;
+          }
+          onInteractOutside?.(event);
+        }}
+        onPointerDownOutside={(event) => {
+          if (
+            inPractice &&
+            event.target instanceof Element &&
+            event.target.closest('[data-tour-card]')
+          ) {
+            event.preventDefault();
+            return;
+          }
+          onPointerDownOutside?.(event);
+        }}
         {...props}
         {...focusReturn}
       >

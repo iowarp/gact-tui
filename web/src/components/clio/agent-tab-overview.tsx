@@ -96,9 +96,11 @@ export function AgentUseRows({
         items={USE_ORDER.map((kind) => {
           const { text, changed } = values[kind];
           const label = AGENT_USE_LABELS[kind];
+          const wrap = kind === 'skills' || kind === 'subagents';
           return {
             label,
             title: text,
+            wrap,
             value: (
               <KeyValueRowButton
                 aria-label={
@@ -111,6 +113,7 @@ export function AgentUseRows({
                 chevron="right"
                 data-agent-use={kind}
                 onClick={() => onOpen(kind)}
+                wrap={wrap}
               >
                 {text}
               </KeyValueRowButton>
@@ -142,7 +145,7 @@ export function SaveAsSetupLink({
         aria-disabled={disabled || undefined}
         className={cn(
           'max-w-full truncate rounded-[4px] text-meta outline-none focus-visible:ring-2 focus-visible:ring-ring/60',
-          disabled ? 'cursor-default text-muted-foreground' : 'text-changed hover:underline',
+          disabled ? 'cursor-default text-muted-foreground' : 'cursor-pointer text-changed hover:underline',
         )}
         onClick={disabled ? undefined : onSave}
         title={disabled ? disabledReason : undefined}

@@ -3,6 +3,7 @@ import {
   BookIcon,
   BotIcon,
   BoxIcon,
+  CalendarClockIcon,
   DatabaseIcon,
   FileCode2Icon,
   FileDiffIcon,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react';
 import type { ComponentType } from 'react';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
+import { flowRunTitle } from './flow-tool-presentation';
 import { isChangedPath, type WorkbenchTab } from './workbench-shared';
 import type { WorkbenchTabListView } from './workbench-strip';
 
@@ -63,6 +65,7 @@ export const workbenchListTabIcons = {
   artifacts: BoxIcon,
   activity: ActivityIcon,
   runs: HistoryIcon,
+  automations: CalendarClockIcon,
   terminal: TerminalSquareIcon,
   browser: GlobeIcon,
 } satisfies Record<WorkbenchTabListView, ComponentType>;
@@ -87,8 +90,8 @@ export function nextTabRowFit(fit: TabRowFit): TabRowFit {
   return fit === 'full' ? 'shorten' : fit === 'shorten' ? 'compact' : 'overflow';
 }
 
-/** A named tab's narrowest (FrameTab's `min-w-[6rem]`): shorter, the name says nothing. */
-export const TAB_NAME_MIN_PX = 96;
+/** A named tab's narrowest: leaves enough text after icon, padding, and close button so names stay readable before compacting to icon-only. */
+export const TAB_NAME_MIN_PX = 104;
 
 /**
  * The widest every tab in `widths` may be so that together they take no more
@@ -128,8 +131,18 @@ export function overflowTabs(
     .map(({ tab }) => tab);
 }
 
+export function localizeFlowTabLabel(label: string): string {
+  const restarted = /^(.+) run, restarted$/iu.exec(label.trim());
+  if (restarted) return flowRunTitle(restarted[1], true);
+  const plain = /^(.+) run$/iu.exec(label.trim());
+  if (plain) return flowRunTitle(plain[1]);
+  return label;
+}
+
 export function workbenchTabLabel(tab: WorkbenchTab): string {
-  return tab.kind === 'artifact' ? artifactDisplayName(tab.artifact) : tab.label;
+  if (tab.kind === 'artifact') return artifactDisplayName(tab.artifact);
+  if (tab.kind === 'flow') return localizeFlowTabLabel(tab.label);
+  return tab.label;
 }
 
 /**

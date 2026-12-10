@@ -17,6 +17,10 @@ export interface LatexProblem {
   title: string;
   /** The longer explanation, on hover. */
   detail: string;
+  /** Offending token or source excerpt (e.g. \undefinedcontrolseq). */
+  snippet?: string;
+  /** Full TeX log entry for one-click disclosure. */
+  log?: string;
   file: string;
   line?: number;
 }
@@ -61,18 +65,63 @@ function withoutLine(message: string, line: number | undefined): string {
   return message.replace(new RegExp(`[,;]?\\s*(?:(?:on|at)\\s+)?line\\s+${line}\\.?$`, 'iu'), '');
 }
 
+/** Extracts the offending command or token from TeX's l.N break point (or source fallback). */
+function problemSnippet(
+  rawLog: string | undefined,
+  texts: Record<string, string>,
+  file: string,
+  line: number | undefined,
+  detailKey?: string,
+): string | undefined {
+  if (rawLog) {
+    // TeX's l.<N> line breaks immediately after the offending token.
+    const lineMatch = /^l\.\d+\s+(.+)$/mu.exec(rawLog);
+    const context = lineMatch?.[1]?.trim();
+    if (context) {
+      const cmdMatch = /(\\[a-zA-Z@]+(?:\{[^{}]*\})?)\s*$/u.exec(context);
+      if (cmdMatch?.[1]) return cmdMatch[1];
+      if (context.length <= 40) return context;
+      const tailMatch = /(\S+)\s*$/u.exec(context);
+      return tailMatch?.[1] ?? context;
+    }
+  }
+  if (file && line && line > 0) {
+    const source = texts[file];
+    if (source !== undefined) {
+      const sourceLine = source.split('\n')[line - 1]?.trim();
+      if (sourceLine) {
+        if (detailKey) {
+          const escaped = detailKey.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+          const keyMatch = new RegExp(`\\\\[a-zA-Z@]+\\*?\\{[^}]*${escaped}[^}]*\\}`, 'u').exec(
+            sourceLine,
+          );
+          if (keyMatch?.[0]) return keyMatch[0];
+        }
+        const cmdMatch = /(\\[a-zA-Z@]+(?:\{[^{}]*\})?)\s*$/u.exec(sourceLine);
+        if (cmdMatch?.[1]) return cmdMatch[1];
+        if (sourceLine.length <= 40) return sourceLine;
+      }
+    }
+  }
+  return detailKey || undefined;
+}
+
 /** The build's problems: failing diagnostics and failed checks are errors, the rest warnings. */
 export function latexProblems(report: LatexReport): LatexProblem[] {
   const build = report.build;
-  return [
+  const problems: LatexProblem[] = [
     ...build.diagnostics.map((item): LatexProblem => {
       const message = withoutLine(item.message, item.line);
+      const line = item.line || undefined;
+      const rawLog = item.log_entry?.trim() || undefined;
       return {
         severity: LATEX_WARNING_KINDS.has(item.kind) ? 'warning' : 'error',
         title: message || latexKindLabel(item.kind),
         detail: `${latexKindLabel(item.kind)}: ${message}`,
+        snippet: problemSnippet(rawLog, report.texts, item.file, line, item.detail?.trim() || undefined),
+        log: rawLog,
         file: item.file,
-        line: item.line || undefined,
+        line,
       };
     }),
     ...(build.venue?.checks ?? [])
@@ -82,11 +131,24 @@ export function latexProblems(report: LatexReport): LatexProblem[] {
           severity: check.status === 'failed' ? 'error' : 'warning',
           title: check.rule,
           detail: check.message || check.rule,
+          snippet: problemSnippet(undefined, report.texts, check.file, check.line || undefined),
+          log: check.message || undefined,
           file: check.file,
           line: check.line || undefined,
         }),
       ),
   ];
+  if (problems.length === 0 && build.status === 'failed' && build.error?.trim()) {
+    const error = build.error.trim();
+    problems.push({
+      severity: 'error',
+      title: error,
+      detail: error,
+      log: error,
+      file: '',
+    });
+  }
+  return problems;
 }
 
 /** What the LaTeX tab shows: the PDF (Render), the .tex (Source), or both side by side. */

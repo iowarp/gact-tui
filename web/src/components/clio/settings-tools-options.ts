@@ -11,7 +11,12 @@ import { t } from '@lingui/core/macro';
 export type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 
 export function toolKind(tool: ToolSetting): { icon: Icon; label: string } {
-  if (!tool.flags_known) return { icon: HelpIcon, label: t`Flags not loaded yet` };
+  if (!tool.flags_known) {
+    return {
+      icon: HelpIcon,
+      label: tool.server ? t`Not declared by the server` : t`Not reported yet`,
+    };
+  }
   if (tool.read_only) return { icon: EyeIcon, label: t`Read-only` };
   if (tool.destructive) return { icon: DeleteIcon, label: t`Destructive` };
   return { icon: EditIcon, label: t`Writes or acts` };

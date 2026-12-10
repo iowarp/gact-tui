@@ -10,6 +10,9 @@ import {
 } from '@/lib/model-filter-tokens';
 import { matchesActiveTokens, parseRangeToken } from '@/lib/model-range-tokens';
 import type { QuickFilter } from '@/lib/model-quick-filters';
+import { providerLogoId } from '@/lib/provider-presentation';
+import { ProviderLogoMark } from './provider-logo-mark';
+import { providerSearchDescription, type ProviderGroup } from './model-picker-model';
 import type { PickerModelEntry } from './model-picker-tree';
 import { ph, t, plural } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -19,6 +22,7 @@ interface WayOut {
   icon: ReactNode;
   label: ReactNode;
   count: number;
+  status?: string;
   run: () => void;
 }
 
@@ -28,6 +32,9 @@ interface ModelPickerNoMatchProps {
   /** Tokens on by default (`input:text`, `output:text`): never named, dropped only as "every model type". */
   quietTokens: readonly ModelFilterToken[];
   entries: readonly PickerModelEntry[];
+  /** Providers with no usable models yet whose name/label matched the search. */
+  matchedProviders?: readonly ProviderGroup[];
+  onSelectProvider?: (group: ProviderGroup) => void;
   /** Row 2's filters, for the names the person sees ("Free", not `free`). */
   quickFilters: readonly QuickFilter[];
   onTokensChange: (tokens: ModelFilterToken[]) => void;
@@ -101,6 +108,8 @@ export function ModelPickerNoMatch({
   tokens,
   quietTokens,
   entries,
+  matchedProviders = [],
+  onSelectProvider,
   quickFilters,
   onTokensChange,
   onQueryChange,
@@ -119,6 +128,18 @@ export function ModelPickerNoMatch({
           matchesFreeSearch(entry.node, search),
       ).length;
     const list: WayOut[] = [];
+    if (onSelectProvider) {
+      for (const group of matchedProviders) {
+        list.push({
+          key: `provider:${group.id}`,
+          icon: <ProviderLogoMark provider={providerLogoId(group.id)} />,
+          label: group.name,
+          count: 0,
+          status: providerSearchDescription(group) ?? t`Set up provider`,
+          run: () => onSelectProvider(group),
+        });
+      }
+    }
     for (const token of chosen.slice(-2).reverse()) {
       const without = tokens.filter((item) => item !== token);
       const found = count(without, text);
@@ -174,6 +195,8 @@ export function ModelPickerNoMatch({
     return list;
   }, [
     entries,
+    matchedProviders,
+    onSelectProvider,
     tokens,
     quietTokens,
     chosen,
@@ -231,7 +254,12 @@ export function ModelPickerNoMatch({
       >
         <SearchIcon aria-hidden="true" />
         <span className="min-w-0 truncate">
-          {filters ? (
+          {matchedProviders.length === 1 && !filters ? (
+            <Trans>
+              <b className="font-semibold text-foreground">{matchedProviders[0]!.name}</b> has no
+              models ready yet.
+            </Trans>
+          ) : filters ? (
             <Trans>
               No model matches <b className="font-semibold text-foreground">{searched}</b> with{' '}
               {filters}.
@@ -259,7 +287,7 @@ export function ModelPickerNoMatch({
           {way.icon}
           <span className="min-w-0 flex-1 truncate">{way.label}</span>
           <span className="shrink-0 font-mono text-caption text-faint tabular-nums">
-            {plural(way.count, { one: '# model', other: '# models' })}
+            {way.status ?? plural(way.count, { one: '# model', other: '# models' })}
           </span>
           <span className={cn('w-5 shrink-0', index !== highlighted && 'invisible')}>
             <ShortcutKeys id="menu-pick" variant="row" />

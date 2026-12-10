@@ -1,5 +1,6 @@
 /** How the resource viewers recognise a file's kind from its media type and name. */
 import { NOTEBOOK_MEDIA_TYPE, textFileFormat } from '@/lib/file-presentation';
+import { isTextMediaType } from '@/lib/media-types';
 
 export const HDF5_MEDIA_TYPE = 'application/x-hdf5';
 
@@ -14,13 +15,7 @@ export function fileName(path: string): string {
 
 export function isTextArtifact(mediaType: string, name: string): boolean {
   return (
-    mediaType.startsWith('text/') ||
-    [
-      'application/json',
-      'application/yaml',
-      'application/x-yaml',
-      'application/x-ipynb+json',
-    ].includes(mediaType) ||
+    isTextMediaType(mediaType) ||
     [
       'c',
       'cpp',

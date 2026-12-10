@@ -1,5 +1,6 @@
 import { brand } from '@brand';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { ExternalLink } from '@/components/ui/external-link';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { drawsWindowControls, hasTrafficLights } from '@/tauri/window-chrome';
@@ -24,15 +25,13 @@ function BandMark() {
   return (
     <NamedTooltip label={label}>
       {brand.homeUrl ? (
-        <a
+        <ExternalLink
           aria-label={label}
           className="grid size-[30px] shrink-0 place-items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring"
           href={brand.homeUrl}
-          rel="noreferrer"
-          target="_blank"
         >
           {mark}
-        </a>
+        </ExternalLink>
       ) : (
         <span
           aria-label={label}

@@ -26,6 +26,23 @@ export interface McpAppDescriptor {
   service_refusal?: { reason: string; message: string } | null;
   /** Loopback CSP sources the view declared and CLIO refused. */
   csp_refused?: { directive: string; source: string; reason: string }[];
+  /** The relay operations serving the view, whose `relay://jobs/{operation}` link it follows (D5). */
+  served?: McpAppServedOperation[];
+}
+
+/** One relay operation whose forward carries a view's service. */
+export interface McpAppServedOperation {
+  server: string;
+  operation: string;
+  site?: string;
+}
+
+/** The session event telling the UI a view's service ended its live connection (D5). */
+export interface McpAppServiceClosedEvent {
+  session_id: string;
+  app_instance_id: string;
+  code: number | null;
+  reason: string;
 }
 
 /** The record's mode and pin after `PUT …/display-mode` or `PUT …/pin`. */

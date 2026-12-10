@@ -6,6 +6,8 @@ import { sessionAgentLabel } from '@/lib/plugin-presentation';
 import { useStableEvent } from '@/hooks/use-stable-event';
 import { usePinnedSessions } from '@/hooks/use-rail-sessions';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { machineIdentity } from './machines/machine-identity';
 import { cn } from '@/lib/utils';
 import { hasUnseenActivity, isPrimarySession, sessionInteractionAt } from '@/lib/recent-sessions';
 import { VISIBLE_WORKSPACE_LIMIT } from '@/lib/runtime-limits';
@@ -80,7 +82,23 @@ export function WorkspaceNavigation({
   const railHeld = useRailHeld();
   const workspaces = useHeldValue(liveWorkspaces, railHeld);
   const sessions = useHeldValue(liveSessions, railHeld);
-  const labels = useMemo(() => workspaceLabels(workspaces), [workspaces]);
+  const { settings, recents } = useConnectionSettings();
+  const machineNames = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const connection of recents) {
+      const name = machineIdentity(connection).where;
+      if (connection.endpoint) map.set(connection.endpoint, name);
+      if (connection.label) map.set(connection.label, name);
+    }
+    const activeName = machineIdentity(settings).where;
+    map.set('active', activeName);
+    if (settings.endpoint) map.set(settings.endpoint, activeName);
+    return map;
+  }, [recents, settings]);
+  const labels = useMemo(
+    () => workspaceLabels(workspaces, { machineNames }),
+    [machineNames, workspaces],
+  );
   // With the machine unreachable, the list it last returned stays readable but dimmed.
   const lastSeen = useConnectionIndicatorState({ poll: false }) === 'offline' && workspaces.length > 0;
   const [showAllWorkspaces, setShowAllWorkspaces] = useState(false);
@@ -285,8 +303,6 @@ export function WorkspaceNavigation({
             </>
           ) : workspacesState?.loading ? (
             <RailState kind="loading" title={t`Loading workspaces…`} />
-          ) : listedWorkspaceCount === 0 ? (
-            <RailState kind="empty" title={t`No workspaces yet`} />
           ) : null}
           {listedWorkspaceCount > VISIBLE_WORKSPACE_LIMIT ? (
             <ShowMoreRow

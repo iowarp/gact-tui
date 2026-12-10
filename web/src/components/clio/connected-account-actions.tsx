@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ExternalLinkIcon, LogOutIcon } from 'lucide-react';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { IconButton } from './primitives/icon-button';
 import { connectionScope } from '@/lib/connection-scope';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -41,7 +41,12 @@ export function ConnectedAccountActions({ provider }: { provider: SourceProvider
           size="sm"
           label={t`Repository access`}
           icon={<ExternalLinkIcon />}
-          onClick={() => provider.account_url && openExternalUrlOrToast(provider.account_url)}
+          onClick={(event) =>
+            provider.account_url &&
+            openLink(provider.account_url, {
+              newTab: event.shiftKey || event.ctrlKey || event.metaKey,
+            })
+          }
         />
       )}
       <IconButton

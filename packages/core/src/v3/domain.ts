@@ -150,11 +150,44 @@ export interface ScheduledTurn {
   retry_count: number;
   last_error: string;
   disabled_reason: string;
+  session_title?: string;
+  workspace_id?: string;
+  session_archived?: boolean;
 }
 
 export interface ScheduledTurns {
   schedules: ScheduledTurn[];
   timezone: string;
+}
+
+export type ScheduleRunOutcome = WireValue<'completed' | 'failed' | 'stopped' | 'running' | 'queued'>;
+
+export interface ScheduleRun {
+  id: string;
+  schedule_id: string;
+  session_id: string;
+  turn_id: string;
+  message_id: string;
+  reply_message_id: string;
+  fired_at: string;
+  completed_at: string;
+  outcome: ScheduleRunOutcome;
+  manual: boolean;
+  summary: string;
+  error: string;
+  error_info?: Record<string, unknown>;
+}
+
+export interface ScheduleRuns {
+  schedule_id: string;
+  session_id: string;
+  runs: ScheduleRun[];
+}
+
+export interface RunScheduleNowResult {
+  schedule: ScheduledTurn;
+  input_id: string;
+  session_id: string;
 }
 
 export interface CreateScheduledTurnInput {
@@ -222,6 +255,24 @@ export interface OperationalRun {
   };
 }
 
+export interface ToolApprovalWait {
+  permission_id: string;
+  opened_at: string;
+  answered_at: string;
+  wait_ms: number;
+  grant: string;
+  kind?: string;
+  host?: string;
+}
+
+export interface ToolStartupSpan {
+  component: string;
+  label?: string;
+  started_at?: string;
+  completed_at?: string;
+  duration_ms: number;
+}
+
 export interface ToolInvocation {
   id: string;
   session_id: string;
@@ -241,6 +292,16 @@ export interface ToolInvocation {
   started_at?: string;
   completed_at?: string;
   duration_ms?: number;
+  /** Execution time excluding human approval waits. */
+  run_duration_ms?: number;
+  /** Time spent waiting for human approval (including nested asks). */
+  wait_duration_ms?: number;
+  /** Individual human approval waits attributed to this call. */
+  approval_waits?: ToolApprovalWait[];
+  /** Cold-start time included in run_duration_ms (net of approval-wait overlap). */
+  startup_duration_ms?: number;
+  /** Individual cold-start phases (e.g. Python kernel, Browser) attributed to this call. */
+  startups?: ToolStartupSpan[];
   error?: string;
   /** The call this one was made from (a run_code script's tool calls). */
   parent_call_id?: string;
@@ -263,6 +324,8 @@ export interface ToolInvocation {
     result_sha256: string | null;
   };
   execution_problem?: string;
+  /** Reference set when `/messages` omitted a large tool body; read whole from `/tools?ids=...`. */
+  body?: { message_id: string; revision?: string };
 }
 
 export interface ApprovalRequest {

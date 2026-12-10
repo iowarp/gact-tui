@@ -20,7 +20,7 @@ import { createRepository, type ConnectionSettings } from '@/lib/connection';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { NamedTooltip } from '../primitives/icon-button';
 import { machineIdentity } from './machine-identity';
 import { MachineViewHeader, MACHINE_VIEW_BODY } from './machine-panel-parts';
@@ -118,7 +118,7 @@ export function MachineReportView({
     if (!issueUrl || !title.trim()) return;
     const body = composed().slice(0, ISSUE_BODY_LIMIT);
     const query = new URLSearchParams({ title: title.trim(), body });
-    openExternalUrlOrToast(`${issueUrl}?${query}`);
+    openLink(`${issueUrl}?${query}`);
   };
   const where = identity.where;
   const issueUnavailable = !issueUrl

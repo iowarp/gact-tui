@@ -4,7 +4,8 @@ import { operationalRunStateSchema } from '@clio/core/v3';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
-import { truncate } from '@/lib/format';
+import { stripInlineMarkdown, truncate } from '@/lib/format';
+import { formatClockTime } from '@/lib/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
   workspaceLabels,
@@ -48,12 +49,18 @@ export interface RunRow {
   task?: TaskSnapshot;
 }
 
-export const sourceLabels: Record<RunSource, string> = {
-  agent_task: t`Agent`,
-  mcp_task: t`Tool`,
-  unknown: t`Unknown source`,
-  flow: t`Flow`,
-};
+export function runSourceLabel(source: RunSource): string {
+  switch (source) {
+    case 'agent_task':
+      return t`Agent`;
+    case 'mcp_task':
+      return t`Tool`;
+    case 'flow':
+      return t`Flow`;
+    case 'unknown':
+      return t`Unknown source`;
+  }
+}
 
 /** One readable line from a server-authored failure reason (JSON or text). */
 export function conciseReason(reason: string | undefined): string | undefined {
@@ -92,7 +99,17 @@ export function buildRows(
 ): RunRow[] {
   const labels = workspaceLabels(workspaces);
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
-  return runs.map((run) => {
+  const topLevelRuns = runs.filter(
+    (run) =>
+      !(
+        (run.kind === 'Code' ||
+          run.kind === 'Shell' ||
+          run.kind === 'Question' ||
+          run.kind === 'MCP') &&
+        run.owner.parent_handle
+      ),
+  );
+  const rows: RunRow[] = topLevelRuns.map((run) => {
     const targetSessionId = run.owner.session_id;
     const targetSession = targetSessionId ? sessionsById.get(targetSessionId) : undefined;
     const workspaceId = targetSession?.workspace_id;
@@ -116,7 +133,7 @@ export function buildRows(
       cancelRequested: Boolean(run.cancellation_requested_at),
       cancellable: run.supported_actions.includes('cancel'),
       taskId: run.handle,
-      label: runName(run),
+      label: runName(run, targetSession),
       state: taskState(run),
       reportedStatus: run.raw_status || run.status,
       statusReason: conciseReason(statusDetail),
@@ -134,20 +151,142 @@ export function buildRows(
       task: run,
     };
   });
+  return disambiguateSessionRunLabels(rows);
+}
+
+/**
+ * When multiple conversation runs share the same label (for example a resent
+ * prompt or empty description), append a short clock time or turn number so
+ * rows stay distinguishable in the Runs list.
+ */
+function disambiguateSessionRunLabels(rows: RunRow[]): RunRow[] {
+  const counts = new Map<string, number>();
+  for (const row of rows) {
+    if (row.taskKind !== 'Session') continue;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label}`;
+    counts.set(key, (counts.get(key) ?? 0) + 1);
+  }
+  const seenAtTime = new Map<string, number>();
+  return rows.map((row) => {
+    if (row.taskKind !== 'Session') return row;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label}`;
+    if ((counts.get(key) ?? 0) <= 1) return row;
+    const stamp = row.createdAt || row.updatedAt;
+    const clock = stamp ? formatClockTime(stamp) : '';
+    const timeKey = `${key}\0${clock}`;
+    const index = (seenAtTime.get(timeKey) ?? 0) + 1;
+    seenAtTime.set(timeKey, index);
+    if (clock && index === 1) {
+      return { ...row, label: `${row.label} (${clock})` };
+    }
+    if (clock) {
+      return { ...row, label: `${row.label} (${clock}, #${index})` };
+    }
+    return { ...row, label: `${row.label} (#${index})` };
+  });
 }
 
 const SHELLS = new Set(['bash', 'sh', 'zsh', 'powershell', 'pwsh', 'cmd', 'shell']);
 
+const GENERIC_CONVERSATION_LABELS = new Set([
+  'new conversation',
+  'conversation',
+  'session',
+  'unnamed task',
+]);
+
+const RAW_SESSION_ID_PATTERN = /^(?:session[\s_:-]+[a-z0-9_-]{4,}|sess_[a-z0-9_-]+)$/iu;
+
+function isGenericOrRawSessionLabel(value: string): boolean {
+  const normalized = value.trim();
+  if (!normalized) return true;
+  return (
+    GENERIC_CONVERSATION_LABELS.has(normalized.toLowerCase()) ||
+    RAW_SESSION_ID_PATTERN.test(normalized)
+  );
+}
+
 /**
- * A run's name as the person reads it: a shell or built-in tool reported by its
- * id ("bash", "write_file") takes its operation's name; anything else keeps
- * the label its producer gave it.
+ * Resolve a human-readable run name: prefer the conversation's title or what
+ * the run did over raw session identifiers like "session 909ac8".
  */
-function runName(run: TaskSnapshot): string {
-  const label = run.label.trim();
-  if (!label) return t`Unnamed task`;
+export function humanRunLabel(
+  rawLabel: string | undefined,
+  options: {
+    kind?: string;
+    sessionTitle?: string;
+    description?: string;
+    fallback?: string;
+  } = {},
+): string {
+  const label = stripInlineMarkdown((rawLabel ?? '').trim());
+  const sessionTitle = options.sessionTitle?.trim()
+    ? stripInlineMarkdown(options.sessionTitle.trim())
+    : undefined;
+  const description = options.description?.trim()
+    ? stripInlineMarkdown(options.description.trim())
+    : undefined;
+  const isSessionLike = options.kind === 'Session' || RAW_SESSION_ID_PATTERN.test(label);
+
+  if (isSessionLike && isGenericOrRawSessionLabel(label)) {
+    if (sessionTitle && !isGenericOrRawSessionLabel(sessionTitle)) return sessionTitle;
+    if (description && !isGenericOrRawSessionLabel(description)) {
+      return truncate(description, 80);
+    }
+    return options.fallback ?? t`Conversation reply`;
+  }
+
+  if (!label) {
+    if (sessionTitle && !isGenericOrRawSessionLabel(sessionTitle)) return sessionTitle;
+    if (description && !isGenericOrRawSessionLabel(description)) return truncate(description, 80);
+    return options.fallback ?? t`Unnamed task`;
+  }
   if (SHELLS.has(label.toLowerCase())) return t`Run command`;
   return TOOL_OPERATIONS[label]?.action ?? TOOL_OPERATIONS[`fs_${label}`]?.action ?? label;
+}
+
+/** Whether a task snapshot represents a scheduled-work execution. */
+export function isScheduledTask(
+  task?: Pick<TaskSnapshot, 'tool' | 'invocation_id'>,
+): boolean {
+  return task?.tool === 'schedule' || Boolean(task?.invocation_id?.startsWith('schedule:'));
+}
+
+/**
+ * A run's name as the person reads it: a scheduled run uses its instruction,
+ * a conversation run uses the conversation's current title when available; a
+ * shell or built-in tool reported by its id ("bash", "write_file") takes its
+ * operation's name; anything else keeps the label its producer gave it.
+ */
+function runName(run: TaskSnapshot, targetSession?: Session): string {
+  if (isScheduledTask(run)) {
+    const instruction = run.description_missing ? undefined : run.description?.trim();
+    if (instruction && !isGenericOrRawSessionLabel(instruction)) {
+      const firstLine = stripInlineMarkdown(instruction.split(/\r?\n/u)[0]?.trim() || instruction);
+      return truncate(firstLine, 80);
+    }
+    const rawLabel = run.label?.trim();
+    if (
+      rawLabel &&
+      rawLabel !== targetSession?.title?.trim() &&
+      !isGenericOrRawSessionLabel(rawLabel)
+    ) {
+      return truncate(stripInlineMarkdown(rawLabel), 80);
+    }
+    return t`Automation`;
+  }
+  if (run.kind === 'Session') {
+    const prompt = run.description_missing ? undefined : run.description?.trim();
+    if (prompt && !isGenericOrRawSessionLabel(prompt)) {
+      const firstLine = stripInlineMarkdown(prompt.split(/\r?\n/u)[0]?.trim() || prompt);
+      return truncate(firstLine, 80);
+    }
+  }
+  return humanRunLabel(run.label, {
+    kind: run.kind,
+    sessionTitle: targetSession?.title,
+    description: run.description_missing ? undefined : (run.description ?? undefined),
+  });
 }
 
 function taskState(task: TaskSnapshot): RunState {

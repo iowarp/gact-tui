@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 560" width="960" height="560">
+  <rect width="960" height="560" fill="#0f172a"/>
+  <rect x="0" y="0" width="228" height="560" fill="#111827"/>
+  <line x1="228" y1="0" x2="228" y2="560" stroke="#1f2937" stroke-width="1"/>
+  <text x="36" y="54" font-family="system-ui,sans-serif" font-size="18" font-weight="700" fill="#f8fafc">Settings</text>
+  <rect x="24" y="104" width="180" height="36" rx="8" fill="#1e293b"/><text x="42" y="127" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#f8fafc">General</text><rect x="24" y="148" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="171" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">Providers</text><rect x="24" y="192" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="215" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">Sources</text><rect x="24" y="236" width="180" height="36" rx="8" fill="transparent"/><text x="42" y="259" font-family="system-ui,sans-serif" font-size="14" font-weight="600" fill="#94a3b8">About</text>
+  
+  <text x="272" y="64" font-family="system-ui,sans-serif" font-size="22" font-weight="700" fill="#f8fafc">General</text>
+  <rect x="272" y="96" width="640" height="92" rx="12" fill="#1e293b" stroke="#334155"/>
+  <text x="296" y="132" font-family="system-ui,sans-serif" font-size="15" font-weight="600" fill="#f8fafc">Interface language</text>
+  <text x="296" y="156" font-family="system-ui,sans-serif" font-size="13" fill="#94a3b8">Choose the language used for menus, labels, and guides.</text>
+  <rect x="740" y="122" width="148" height="38" rx="8" fill="#0f172a" stroke="#475569"/>
+  <text x="760" y="146" font-family="system-ui,sans-serif" font-size="14" fill="#f8fafc">English</text>
+
+</svg>

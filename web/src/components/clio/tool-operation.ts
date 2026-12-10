@@ -47,8 +47,194 @@ const SINGULAR: Record<string, string> = {
   entries: 'entry',
 };
 
-/** A producer's count recap as row metadata, reading "1 file matches" rather than "1 files match". */
+const parseIntCount = (raw: string): number => Number(raw.replace(/,/gu, ''));
+
+/** A single count or range clause localized with plural-safe catalog messages, or undefined if unmatched. */
+function countSummaryPart(summary: string): string | undefined {
+  const lineRangeOf = summary.match(
+    /^Lines?\s+(\d[\d,]*)\s*[–-]\s*(\d[\d,]*)\s+of\s+(\d[\d,]*)$/iu,
+  );
+  if (lineRangeOf) {
+    const start = parseIntCount(lineRangeOf[1]!);
+    const end = parseIntCount(lineRangeOf[2]!);
+    const total = parseIntCount(lineRangeOf[3]!);
+    if (start === end) return tx`Line ${start} of ${total}`;
+    const count = Math.max(1, end - start + 1);
+    return plural(count, {
+      one: `Line ${start}–${end} of ${total}`,
+      other: `Lines ${start}–${end} of ${total}`,
+    });
+  }
+  const lineRange = summary.match(/^Lines?\s+(\d[\d,]*)\s*[–-]\s*(\d[\d,]*)$/iu);
+  if (lineRange) {
+    const start = parseIntCount(lineRange[1]!);
+    const end = parseIntCount(lineRange[2]!);
+    if (start === end) return tx`Line ${start}`;
+    const count = Math.max(1, end - start + 1);
+    return plural(count, {
+      one: `Line ${start}–${end}`,
+      other: `Lines ${start}–${end}`,
+    });
+  }
+  const singleLineOf = summary.match(/^Line\s+(\d[\d,]*)\s+of\s+(\d[\d,]*)$/iu);
+  if (singleLineOf) {
+    const start = parseIntCount(singleLineOf[1]!);
+    const total = parseIntCount(singleLineOf[2]!);
+    return tx`Line ${start} of ${total}`;
+  }
+  if (/^Empty file$/iu.test(summary)) return tx`Empty file`;
+  if (/^Empty directory$/iu.test(summary)) return tx`Empty directory`;
+  if (/^Empty$/iu.test(summary)) return tx`Empty`;
+  if (/^No files? match(?:es)?(?:\s+\S.*)?$/iu.test(summary)) return tx`No files match`;
+  const filesMatch = summary.match(/^(\d[\d,]*)\s+files?\s+match(?:es)?(?:\s+\S.*)?$/iu);
+  if (filesMatch) {
+    return plural(parseIntCount(filesMatch[1]!), {
+      one: '# file matches',
+      other: '# files match',
+    });
+  }
+  if (/^No matching tools$/iu.test(summary)) return tx`No matching tools`;
+  if (/^No matching sessions$/iu.test(summary)) return tx`No matching sessions`;
+  if (/^No matching passages$/iu.test(summary)) return tx`No matching passages`;
+  if (/^No provider results$/iu.test(summary)) return tx`No provider results`;
+  if (/^No workspace resources$/iu.test(summary)) return tx`No workspace resources`;
+  if (/^No matching lines?$/iu.test(summary)) return tx`No matching lines`;
+  if (/^No matches$/iu.test(summary)) return tx`No matches`;
+  if (/^No results$/iu.test(summary)) return tx`No results`;
+  if (/^No entries$/iu.test(summary)) return tx`No entries`;
+  if (/^No items$/iu.test(summary)) return tx`No items`;
+  if (/^No rows$/iu.test(summary)) return tx`No rows`;
+  if (/^No files$/iu.test(summary)) return tx`No files`;
+  if (/^No lines$/iu.test(summary)) return tx`No lines`;
+  if (/^No hits$/iu.test(summary)) return tx`No hits`;
+  if (/^Nothing in memory$/iu.test(summary)) return tx`Nothing in memory`;
+  if (/^No retained context items$/iu.test(summary)) return tx`No retained context items`;
+  if (/^No documents$/iu.test(summary)) return tx`No documents`;
+  if (/^No pages$/iu.test(summary)) return tx`No pages`;
+  if (/^No sections$/iu.test(summary)) return tx`No sections`;
+  const resultsFrom = summary.match(/^(\d[\d,]*)\s+results?\s+from\s+(.+)$/iu);
+  if (resultsFrom) {
+    const source = resultsFrom[2]!.trim();
+    return plural(parseIntCount(resultsFrom[1]!), {
+      one: `# result from ${source}`,
+      other: `# results from ${source}`,
+    });
+  }
+  const worksFrom = summary.match(/^(\d[\d,]*)\s+works?\s+from\s+(.+)$/iu);
+  if (worksFrom) {
+    const source = worksFrom[2]!.trim();
+    return plural(parseIntCount(worksFrom[1]!), {
+      one: `# work from ${source}`,
+      other: `# works from ${source}`,
+    });
+  }
+  const forecastDays = summary.match(/^(\d[\d,]*)\s+forecast\s+days?$/iu);
+  if (forecastDays) {
+    return plural(parseIntCount(forecastDays[1]!), {
+      one: '# forecast day',
+      other: '# forecast days',
+    });
+  }
+  const providerResults = summary.match(/^(\d[\d,]*)\s+provider\s+results?$/iu);
+  if (providerResults) {
+    return plural(parseIntCount(providerResults[1]!), {
+      one: '# provider result',
+      other: '# provider results',
+    });
+  }
+  const collected = summary.match(/^(\d[\d,]*)\s+results?\s+collected$/iu);
+  if (collected) {
+    return plural(parseIntCount(collected[1]!), {
+      one: '# result collected',
+      other: '# results collected',
+    });
+  }
+  const matchingLines = summary.match(/^(\d[\d,]*)\s+matching\s+lines?$/iu);
+  if (matchingLines) {
+    return plural(parseIntCount(matchingLines[1]!), {
+      one: '# matching line',
+      other: '# matching lines',
+    });
+  }
+  const otherVersions = summary.match(/^(\d[\d,]*)\s+other\s+versions?$/iu);
+  if (otherVersions) {
+    return plural(parseIntCount(otherVersions[1]!), {
+      one: '# other version',
+      other: '# other versions',
+    });
+  }
+  const citedBy = summary.match(/^(\d[\d,]*)\s+cited\s+by$/iu);
+  if (citedBy) {
+    return plural(parseIntCount(citedBy[1]!), {
+      one: '# cited by',
+      other: '# cited by',
+    });
+  }
+  const retainedItems = summary.match(/^(\d[\d,]*)\s+retained\s+items?$/iu);
+  if (retainedItems) {
+    return plural(parseIntCount(retainedItems[1]!), {
+      one: '# retained item',
+      other: '# retained items',
+    });
+  }
+  const todosChanged = summary.match(/^(\d[\d,]*)\s+todos?\s+changed$/iu);
+  if (todosChanged) {
+    return plural(parseIntCount(todosChanged[1]!), {
+      one: '# todo changed',
+      other: '# todos changed',
+    });
+  }
+  const taskCount = summary.match(/^(\d[\d,]*)\s+tasks?$/iu);
+  if (taskCount) {
+    return plural(parseIntCount(taskCount[1]!), { one: '# task', other: '# tasks' });
+  }
+  const counted = summary.match(
+    /^(\d[\d,]*)\s+(files?|lines?|match(?:es)?|results?|hits?|items?|rows?|entr(?:y|ies)|documents?|pages?|sections?|versions?|references?)$/iu,
+  );
+  if (counted) {
+    const count = parseIntCount(counted[1]!);
+    const noun = counted[2]!.toLowerCase();
+    if (noun.startsWith('file')) return plural(count, { one: '# file', other: '# files' });
+    if (noun.startsWith('line')) return plural(count, { one: '# line', other: '# lines' });
+    if (noun.startsWith('match')) return plural(count, { one: '# match', other: '# matches' });
+    if (noun.startsWith('result')) return plural(count, { one: '# result', other: '# results' });
+    if (noun.startsWith('hit')) return plural(count, { one: '# hit', other: '# hits' });
+    if (noun.startsWith('item')) return plural(count, { one: '# item', other: '# items' });
+    if (noun.startsWith('row')) return plural(count, { one: '# row', other: '# rows' });
+    if (noun.startsWith('entr')) return plural(count, { one: '# entry', other: '# entries' });
+    if (noun.startsWith('document'))
+      return plural(count, { one: '# document', other: '# documents' });
+    if (noun.startsWith('page')) return plural(count, { one: '# page', other: '# pages' });
+    if (noun.startsWith('section'))
+      return plural(count, { one: '# section', other: '# sections' });
+    if (noun.startsWith('version'))
+      return plural(count, { one: '# version', other: '# versions' });
+    if (noun.startsWith('reference'))
+      return plural(count, { one: '# reference', other: '# references' });
+  }
+  return undefined;
+}
+
+/** A producer's count or range recap as row metadata, localized with plural-safe catalog messages. */
 function countSummary(summary: string): string {
+  const trimmed = summary.trim();
+  const whole = countSummaryPart(trimmed);
+  if (whole !== undefined) return whole;
+  if (trimmed.includes(',')) {
+    const parts = trimmed.split(/,\s+/u).filter(Boolean);
+    if (parts.length > 1) {
+      let matched = false;
+      const localized = parts.map((part) => {
+        const translated = countSummaryPart(part);
+        if (translated !== undefined) {
+          matched = true;
+          return translated;
+        }
+        return part;
+      });
+      if (matched) return formatList(localized);
+    }
+  }
   return (
     summary
       // "7 files match **/contract.yaml": the pattern is the call's argument, the count its result.
@@ -86,6 +272,53 @@ function receiptMetadata(counts: {
   );
 }
 
+const CODE_SUBJECT_KEYS = new Set(['command', 'cmd', 'code', 'script']);
+const PATH_SUBJECT_KEYS = new Set(['path', 'file_path', 'file', 'filename', 'directory', 'dir']);
+const PATH_KEY_SUFFIX = /(?:_path|_file|_filename|_dir|_directory|filepath|dirpath)$/iu;
+const BOILERPLATE_CODE_LINE =
+  /^(?:#!|set\s+[-+][a-zA-Z]|shopt\s+|import\s+|from\s+\S+\s+import\b|using\s+|package\s+|#include\b|require\s*\(|(?:#|\/\/)\s*[-=*_~#/]*$)/u;
+
+function isPathSubjectKey(key: string): boolean {
+  return PATH_SUBJECT_KEYS.has(key) || PATH_KEY_SUFFIX.test(key);
+}
+
+function looksLikeFilePath(value: string): boolean {
+  const trimmed = value.trim();
+  return (
+    /^[a-zA-Z]:[\\/]/u.test(trimmed) ||
+    /^\\\\[^\\]+\\/u.test(trimmed) ||
+    /^\/[^/\s]+\/[^/\s]+/u.test(trimmed)
+  );
+}
+
+function basenameOfPath(value: string): string {
+  const cleaned = value.trim().replace(/[\\/]+$/u, '');
+  return cleaned.split(/[\\/]/u).at(-1) || value.trim();
+}
+
+/**
+ * Pick the first line of a script or shell command that says what it does:
+ * skips blank lines, shebangs, shell option boilerplate, and import statements.
+ */
+export function meaningfulCodeLine(source: string): string | undefined {
+  const lines = source
+    .replace(/\r\n?/gu, '\n')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (!lines.length) return undefined;
+  const meaningful = lines.find((line) => !BOILERPLATE_CODE_LINE.test(line)) ?? lines[0]!;
+  const cleaned = meaningful.replace(/^(?:#|\/\/)\s+/u, '').trim() || meaningful;
+  return cleaned.length > 100 ? `${cleaned.slice(0, 99)}…` : cleaned;
+}
+
+function formatSubjectValue(key: string, value: string): string {
+  if (CODE_SUBJECT_KEYS.has(key)) return meaningfulCodeLine(value) ?? value.slice(0, 100);
+  if (isPathSubjectKey(key) || looksLikeFilePath(value)) return basenameOfPath(value);
+  const firstLine = value.trim().split('\n')[0]!.trim();
+  return firstLine.length > 100 ? `${firstLine.slice(0, 99)}…` : firstLine;
+}
+
 function subjectFromInput(
   definition: OperationDefinition,
   input: Record<string, unknown>,
@@ -106,16 +339,13 @@ function subjectFromInput(
             id: `operation-${key}`,
             type: 'text' as const,
             text: value,
-            label:
-              key === 'command'
-                ? value.split('\n')[0]!.slice(0, 160)
-                : key === 'path'
-                  ? value.split(/[\\/]/u).at(-1) || value
-                  : value,
+            label: formatSubjectValue(key, value),
           },
     );
   }
-  return declared && declared.id !== 'wait-targets' ? [declared] : [];
+  return declared && !isGenericSubject(declared.label) && declared.id !== 'wait-targets'
+    ? [declared]
+    : [];
 }
 
 function assignments(
@@ -134,11 +364,9 @@ function assignments(
     const args = asRecord(value);
     if (!args) return [];
     const receipt = asRecord(outputs[index]);
-    const handle =
-      text(receipt?.handle) ||
-      text(receipt?.task_id) ||
-      text(receipt?.session_id) ||
-      `assignment-${index}`;
+    const realHandle =
+      text(receipt?.handle) || text(receipt?.task_id) || text(receipt?.session_id);
+    const handle = realHandle || `assignment-${index}`;
     const sessionId = text(receipt?.session_id);
     const block = tool.presentation?.blocks.find(
       (b) => b.target === 'session' && (!sessionId || b.uri === sessionId),
@@ -148,11 +376,23 @@ function assignments(
       Object.values(context.subagents ?? {}).find((row) => row.child_session_id === sessionId);
     const model = asRecord(receipt?.model);
     const ran = asRecord(model?.ran);
+    const launchStatus =
+      text(receipt?.status) || (receipt?.accepted === true ? 'accepted' : undefined);
     return [
       {
         key: handle,
         subject: operationSubject(handle, context, block, text(args.name) || child?.title),
-        assignment: text(args.task) || text(receipt?.assignment),
+        assignment:
+          text(args.task) ||
+          text(args.prompt) ||
+          text(args.instruction) ||
+          text(args.message) ||
+          text(args.goal) ||
+          text(args.objective) ||
+          text(args.description) ||
+          text(receipt?.assignment),
+        handle: realHandle,
+        status: launchStatus,
         agent: text(args.agent) || child?.agent_id,
         model: text(ran?.model_id) || child?.model_choice?.ran.model_id || text(args.model),
         error: text(receipt?.error),
@@ -163,14 +403,24 @@ function assignments(
 
 function declaredResults(tool: ToolInvocation, context: OperationContext): OperationTask[] {
   const blocks = tool.presentation?.blocks ?? [];
-  return blocks
+  const subagents = context.subagents ?? {};
+  const findChild = (handle: string, sessionId?: string) =>
+    subagents[handle] ??
+    Object.values(subagents).find(
+      (row) =>
+        row.child_session_id === handle ||
+        (sessionId !== undefined && row.child_session_id === sessionId),
+    );
+  const fromBlocks = blocks
     .filter(
       (block) =>
         block.result_kind === 'completion' ||
+        (block.id.startsWith('wait-task-') && Boolean(block.text?.trim() || block.content_ref)) ||
         (block.severity === 'error' && block.id.startsWith('wait-')),
     )
     .map((block) => {
       const handle = block.uri || block.label?.split(': ')[0] || block.id;
+      const child = findChild(handle);
       return {
         key: block.id,
         subject: operationSubject(
@@ -179,11 +429,46 @@ function declaredResults(tool: ToolInvocation, context: OperationContext): Opera
           block,
           block.title !== handle ? block.title : undefined,
         ),
-        model: block.model,
+        agent: child?.agent_id || context.taskAgent?.(handle),
+        model: block.model || child?.model_choice?.ran.model_id,
         status: block.status,
         blocks: [block],
       };
     });
+  if (fromBlocks.length > 0) return fromBlocks;
+  const output = asRecord(operationOutput(tool));
+  const outcomes = Array.isArray(output?.outcomes) ? output.outcomes : [];
+  return outcomes.flatMap((entry, index): OperationTask[] => {
+    const item = asRecord(entry);
+    if (!item) return [];
+    const handle = text(item.handle) || text(item.task_id) || `wait-outcome-${index}`;
+    const child = findChild(handle, text(item.session_id));
+    const resObj = asRecord(item.result);
+    const body =
+      text(resObj?.answer) ||
+      text(resObj?.output) ||
+      text(resObj?.summary) ||
+      text(resObj?.text) ||
+      text(item.result);
+    const error = text(item.error) || text(asRecord(resObj?.error_info)?.message);
+    if (!body && !error) return [];
+    const resultBlocks: ToolPresentationBlock[] = body
+      ? [{ id: `wait-outcome-${index}`, type: 'markdown', text: body }]
+      : [];
+    const modelObj = asRecord(item.model);
+    const ranModel = asRecord(modelObj?.ran);
+    return [
+      {
+        key: handle,
+        subject: operationSubject(handle, context),
+        agent: text(item.agent) || text(item.agent_id) || child?.agent_id || context.taskAgent?.(handle),
+        model: text(ranModel?.model_id) || text(item.model) || child?.model_choice?.ran.model_id,
+        status: text(item.status),
+        error,
+        blocks: resultBlocks.length > 0 ? resultBlocks : undefined,
+      },
+    ];
+  });
 }
 
 /** Read complete native task records whose semantic fields are already individually declared. */
@@ -248,25 +533,88 @@ function argumentText(value: unknown): string | undefined {
   return undefined;
 }
 
-/** How long or whether to wait on the call: it steers the call, not what it acts on. */
+/** How long or whether to wait on the call, or formatting/language metadata that doesn't name the call. */
 const CALL_CONTROL_ARGUMENT =
-  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking)$/iu;
+  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format)$/iu;
+
+/** Priority-ordered keys that directly identify what an undeclared tool call is acting on. */
+const IDENTIFYING_ARGUMENT_KEYS = [
+  'description',
+  'purpose',
+  'title',
+  'label',
+  'path',
+  'file_path',
+  'file',
+  'filename',
+  'directory',
+  'dir',
+  'url',
+  'uri',
+  'endpoint',
+  'query',
+  'pattern',
+  'search',
+  'q',
+  'command',
+  'cmd',
+  'code',
+  'script',
+  'name',
+  'id',
+  'target',
+  'resource_id',
+  'handle',
+  'skill_id',
+  'flow',
+  'workflow',
+  'prompt',
+  'message',
+] as const;
 
 /**
- * An undeclared (MCP or plugin) call's target: its key arguments as `key=value`, up to
- * three, in the order given. CLIO's own bookkeeping arguments (`_clio…`) and how long to
- * wait on the call (`wait_s`, `timeout`) are never shown in the row.
+ * An undeclared (MCP or plugin) call's target: prefers the single key argument that
+ * identifies the call (description, path, url, query, meaningful code line, name, etc.)
+ * without noisy `key=` prefixes; falls back to human values with full text on hover.
  */
 export function argumentSubjects(input: Record<string, unknown>): ToolPresentationBlock[] {
+  for (const key of IDENTIFYING_ARGUMENT_KEYS) {
+    const raw = input[key];
+    if (typeof raw === 'string' && raw.trim()) {
+      return [
+        {
+          id: `operation-${key}`,
+          type: 'text' as const,
+          text: raw,
+          label: formatSubjectValue(key, raw),
+        },
+      ];
+    }
+  }
+  for (const [key, raw] of Object.entries(input)) {
+    if (key.startsWith('_') || CALL_CONTROL_ARGUMENT.test(key)) continue;
+    if (typeof raw === 'string' && raw.trim() && (isPathSubjectKey(key) || looksLikeFilePath(raw))) {
+      return [
+        {
+          id: `operation-${key}`,
+          type: 'text' as const,
+          text: raw,
+          label: basenameOfPath(raw),
+        },
+      ];
+    }
+  }
   return Object.entries(input)
     .filter(([key]) => !key.startsWith('_') && !CALL_CONTROL_ARGUMENT.test(key))
     .flatMap(([key, value]) => {
-      const shown = argumentText(value);
+      if (typeof value === 'boolean') return [];
+      const raw = typeof value === 'string' ? value.trim() : undefined;
+      const shown = raw ? formatSubjectValue(key, raw) : argumentText(value);
       return shown
-        ? [{ id: `argument-${key}`, type: 'text' as const, label: `${key}=${shown}` }]
+        ? [{ id: `argument-${key}`, type: 'text' as const, text: raw ?? shown, label: shown }]
         : [];
     })
-    .slice(0, 3);
+    .slice(0, 2);
 }
 
 /** A read-only semantic projection shared by transcript and Evidence. No fetches or cached indexes. */
@@ -288,20 +636,24 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
       ['media', 'workspace_file', 'check', 'terminal', 'item', 'link'].includes(b.type),
   );
   const presentedAction = getToolActionLabel(tool);
+  const hasDeclaredTitle = Boolean(
+    tool.title?.trim() && tool.title.trim() !== tool.name && !tool.title.includes('\n'),
+  );
   const operation: ToolOperation = {
-    action: definition?.presentedAction
-      ? presentedAction === tool.name
-        ? definition.action
-        : presentedAction
-      : definition?.action || presentedAction,
+    action: hasDeclaredTitle
+      ? presentedAction
+      : definition?.presentedAction
+        ? presentedAction === tool.name
+          ? definition.action
+          : presentedAction
+        : definition?.action || presentedAction,
     subjects: definition
       ? subjectFromInput(definition, input, context, declared)
-      : declared
+      : declared && !isGenericSubject(declared.label)
         ? [declared]
         : [],
-    expandable: Boolean(
-      meaningful || tool.error || (output !== undefined && !endedWithoutOutput(tool, output)),
-    ),
+    // Every running or finished tool row expands to show what was called and what came back.
+    expandable: true,
     kind: 'declared',
   };
   if (
@@ -313,7 +665,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   if (!definition) {
     if (!operation.subjects.length) operation.subjects = argumentSubjects(input);
     const summary = tool.presentation?.summary?.trim();
-    if (summary && /^(?:\d|No\b|Lines\b|Empty\b)/u.test(summary))
+    if (summary && /^(?:\d|No\b|Nothing\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);
     if (!meaningful && output !== undefined && !endedWithoutOutput(tool, output)) {
       operation.kind = 'value';
@@ -435,7 +787,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     const tasks = assignments(tool, input, context);
     operation.tasks = tasks;
     operation.kind = 'assignments';
-    operation.expandable = tasks.some((t) => t.assignment || t.error) || Boolean(tool.error);
+    operation.expandable = true;
     if (tasks.length === 1) operation.subjects = [tasks[0].subject];
     else {
       operation.subjects = [];
@@ -448,10 +800,10 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     else if (tool.state === 'running' && tool.presentation?.summary === 'Waiting for your answer')
       operation.action = tx`Waiting for your answer`;
     const receipt = operationWaitTasks(tool, context);
-    const tasks = receipt?.tasks ?? declaredResults(tool, context);
+    const tasks = receipt?.tasks.length ? receipt.tasks : declaredResults(tool, context);
     operation.kind = 'results';
     operation.tasks = tasks;
-    operation.expandable = tasks.length > 0 || Boolean(tool.error);
+    operation.expandable = true;
     const requested = operationStrings(input.tasks);
     operation.subjects = requested.map(
       (handle) => tasks.find((t) => t.key === handle)?.subject ?? operationSubject(handle, context),
@@ -467,10 +819,9 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
         attention: receipt.attention,
         unavailable: receipt.unavailable,
       });
+    else if (tasks.length) operation.metadata = receiptMetadata({ returned: tasks.length });
     else if (tool.state === 'running') operation.metadata = tx`Waiting`;
   }
-  if (definition.family === 'ack' && ['succeeded', 'completed'].includes(tool.state))
-    operation.expandable = blocks.some((b) => b.severity === 'error') || Boolean(tool.error);
   if (tool.name === 'send_agent_message' && text(input.message)) {
     operation.kind = 'message';
     operation.value = input.message;
@@ -524,7 +875,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   // Counts and extents (a read range, an empty file) and refusals are row metadata; other recaps are not.
   if (
     !operation.metadata &&
-    /^(?:\d|No\b|Lines\b|Empty\b|rejected:|unavailable:|denied:)/iu.test(
+    /^(?:\d|No\b|Lines?\b|Empty\b|rejected:|unavailable:|denied:)/iu.test(
       tool.presentation?.summary?.trim() ?? '',
     )
   )
@@ -534,14 +885,10 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.kind === 'declared' &&
     definition.family !== 'memory' &&
     output !== undefined &&
-    !endedWithoutOutput(tool, output) &&
-    !(result?.accepted === true && result.status === 'running')
+    !endedWithoutOutput(tool, output)
   ) {
     operation.kind = 'value';
     operation.value = output;
   }
-  // Submission acknowledgements do not pretend that a background result already exists.
-  if (!meaningful && result?.accepted === true && result.status === 'running')
-    operation.expandable = false;
   return operation;
 }

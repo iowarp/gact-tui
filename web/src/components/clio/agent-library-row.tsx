@@ -2,6 +2,7 @@ import type { AgentEntry } from '@clio/core/v3';
 import { BotIcon, CopyIcon, EyeIcon, FileIcon } from 'lucide-react';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import {
   DropdownMenu,
@@ -22,6 +23,7 @@ import { IconButton } from './primitives/icon-button';
 import { ItemRow } from './primitives/item-row';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';
+import { Tag } from './primitives/tag';
 import { plural, t } from '@lingui/core/macro';
 
 /**
@@ -49,11 +51,10 @@ function agentMeta(agent: AgentEntry, agents: readonly AgentEntry[]): string[] {
 }
 
 function MetaParts({ parts }: { parts: readonly string[] }) {
-  // The basis truncates first so the plugin count stays readable on narrow lists.
   return (
-    <span className="flex min-w-0 gap-3" title={parts.join(', ')}>
+    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5" title={parts.join(', ')}>
       {parts.map((part, index) => (
-        <span className={index ? 'shrink-0' : 'min-w-0 truncate'} key={part}>
+        <span className={index ? 'shrink-0' : 'min-w-0'} key={part}>
           {part}
         </span>
       ))}
@@ -74,6 +75,7 @@ export function AgentRow({
   onViewSource,
   metadata,
   selected = false,
+  compact = false,
   slot,
 }: {
   agent: AgentEntry;
@@ -84,6 +86,8 @@ export function AgentRow({
   onViewSource?: () => void;
   metadata?: ReactNode;
   selected?: boolean;
+  /** Names-only compact row when a detail pane is open beside the list. */
+  compact?: boolean;
   /** Right column (the Default tag). Pass `null` to keep the column empty but aligned. */
   slot?: ReactNode;
 }) {
@@ -108,10 +112,33 @@ export function AgentRow({
       setAsking(true);
     }
   };
+  if (compact) {
+    return (
+      <ItemRow
+        aria-current={selected || undefined}
+        className="target:bg-primary/10"
+        data-agent-ref={agent.ref}
+        icon={<BotIcon />}
+        id={agentSearchTarget(agent.ref)}
+        onClick={open}
+        onKeyDown={(event) => {
+          if (event.target !== event.currentTarget) return;
+          if (event.key === 'Enter') {
+            event.preventDefault();
+            onPreview();
+          }
+        }}
+        selected={selected}
+        size="line"
+        tabIndex={0}
+        title={<span title={name}>{name}</span>}
+      />
+    );
+  }
   return (
     <ItemRow
       aria-current={selected || undefined}
-      className={cn('cursor-default target:bg-primary/10', ROW_MENU_OPEN_VISIBLE)}
+      className={cn('target:bg-primary/10', ROW_MENU_OPEN_VISIBLE)}
       confirm={
         confirming && onDelete ? (
           <RowConfirm
@@ -131,10 +158,9 @@ export function AgentRow({
       onKeyDown={onKeyDown}
       selected={selected}
       slot={slot}
-      // Explore, Delete and More float over the row's end, so descriptions get the width.
-      floatActions
       tabIndex={0}
       title={<span title={name}>{name}</span>}
+      wrapMeta
       wrapTitle
       actions={
         <>
@@ -189,17 +215,51 @@ function useAgentDraft(agent: AgentEntry) {
 /** An agent's resolved plugins, prompt and provenance, beside the list (detail pane). */
 export function AgentPreviewPane({
   agent,
+  isDefault = false,
   naming = false,
   onClose,
+  onSetDefault,
+  settingDefault = false,
 }: {
   agent: AgentEntry;
+  isDefault?: boolean;
   /** Opened by New agent: the save dialog starts open to name the variation. */
   naming?: boolean;
   onClose: () => void;
+  onSetDefault?: () => void;
+  settingDefault?: boolean;
 }) {
   const [draft, setDraft] = useAgentDraft(agent);
   return (
-    <DetailPane icon={<BotIcon />} onClose={onClose} title={agent.name || agent.id}>
+    <DetailPane
+      actions={
+        isDefault ? (
+          <Tag
+            className="h-[22px] rounded-[7px] bg-hover px-2 text-xs font-normal text-foreground"
+            tone="chip"
+            width="auto"
+          >
+            {t`Default`}
+          </Tag>
+        ) : onSetDefault ? (
+          <Button
+            disabled={settingDefault}
+            onClick={onSetDefault}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            {settingDefault ? t`Setting…` : t`Set as default`}
+          </Button>
+        ) : undefined
+      }
+      icon={<BotIcon />}
+      onClose={onClose}
+      title={agent.name || agent.id}
+    >
+      {agent.description ? (
+        <p className="mb-3 text-ui leading-5 text-muted-foreground">{agent.description}</p>
+      ) : null}
       <DraftAgentCompositionView
         draft={draft}
         embedded

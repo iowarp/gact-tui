@@ -1,6 +1,6 @@
 import type { ToolCallers, ToolPermission } from '@clio/core/v3';
 import { ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,10 +23,8 @@ import { ChoicePicker, SummaryPicker } from './settings-tools-picker';
 import {
   CALLERS_ICON,
   COLUMNS,
-  MODE_CELL,
   NARROW_ONLY,
   PERMISSION_ICON,
-  SCRIPT_CELL,
   WIDE,
 } from './settings-tools-columns';
 import { callersOptions, permissionOptions, type RowEditor } from './settings-tools-options';
@@ -100,6 +98,8 @@ export const GroupRow = memo(function GroupRow({
   const chooseCallers = (value: ToolCallers | 'default') =>
     editor.save({ tools: names, callers: value === 'default' ? null : value });
   const summary = hasTools && !section.notice;
+  const technicalText = section.notice?.technical ?? section.technical;
+  const [showTechnical, setShowTechnical] = useState(false);
   return (
     <div
       // Padding, not margin, above the group: a windowed table measures each row's box.
@@ -137,90 +137,140 @@ export const GroupRow = memo(function GroupRow({
         </span>
       )}
       <span
-        className={cn('grid min-w-0 gap-0.5', section.notice && '@max-[32rem]/tools:col-span-2')}
+        className={cn(
+          'grid min-w-0 gap-0.5',
+          section.notice && 'col-[2/-1] flex flex-wrap items-center justify-between gap-x-4 gap-y-1',
+        )}
       >
-        <h3 className="truncate text-ui font-semibold text-foreground" title={section.hint}>
-          {section.title}
-        </h3>
-        {section.notice || meta.length || summary ? (
-          <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs whitespace-nowrap text-muted-foreground">
-            {section.notice ? (
-              <span className="truncate" title={section.notice.title ?? section.notice.text}>
-                {section.notice.text}
-              </span>
-            ) : (
-              meta.map((part, index) => (
-                <span
-                  className={cn(
-                    // The count stays whole; a long server name gives way first.
-                    index === 0 && meta.length > 1 ? 'max-w-full min-w-0 truncate' : 'shrink-0',
-                  )}
-                  key={part}
-                  title={part}
-                >
-                  {part}
-                </span>
-              ))
-            )}
-            {summary && permissionLabel === callersLabel ? (
-              // Both settings read the same ("Per tool", "Mixed"): one summary, not a repeat.
-              <ValueSummary
-                chosen={false}
-                className={NARROW_ONLY}
-                icon={permissionIcon}
-                isDefault={false}
-                label={permissionLabel}
-                title={t`Permission and I/O: ${permissionLabel}`}
-              />
-            ) : summary ? (
-              <>
+        <span className="grid min-w-0 gap-0.5">
+          <h3 className="truncate text-ui font-semibold text-foreground" title={section.hint}>
+            {section.title}
+          </h3>
+          {section.notice || meta.length || summary ? (
+            <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
+              {section.notice ? (
+                <>
+                  <StatusIndicator
+                    className={cn(
+                      'shrink-0 text-xs',
+                      section.notice.tone === 'idle' && 'text-muted-foreground',
+                    )}
+                    label={section.notice.status}
+                    tone={section.notice.tone}
+                  />
+                  {section.notice.text ? (
+                    <span
+                      className="min-w-0 truncate"
+                      title={section.notice.title ?? section.notice.text}
+                    >
+                      {section.notice.text}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  {meta.map((part, index) => (
+                    <span
+                      className={cn(
+                        // The count stays whole; a long server name gives way first.
+                        index === 0 && meta.length > 1 ? 'max-w-full min-w-0 truncate' : 'shrink-0',
+                      )}
+                      key={part}
+                      title={part}
+                    >
+                      {part}
+                    </span>
+                  ))}
+                  {section.technical ? (
+                    <Button
+                      aria-expanded={showTechnical}
+                      className="h-auto shrink-0 px-1 py-0 text-xs text-muted-foreground"
+                      onClick={() => setShowTechnical((current) => !current)}
+                      size="xs"
+                      variant="ghost"
+                    >
+                      {t`Technical details`}
+                    </Button>
+                  ) : null}
+                </>
+              )}
+              {summary && permissionLabel === callersLabel ? (
+                // Both settings read the same ("Per tool", "Mixed"): one summary, not a repeat.
                 <ValueSummary
-                  chosen={permission !== 'mixed' && permission !== 'default'}
+                  chosen={false}
                   className={NARROW_ONLY}
                   icon={permissionIcon}
                   isDefault={false}
                   label={permissionLabel}
-                  title={t`Permission: ${permissionLabel}`}
+                  title={t`Permission and callers: ${permissionLabel}`}
                 />
-                <ValueSummary
-                  chosen={callers !== 'mixed' && callers !== 'default'}
-                  className={NARROW_ONLY}
-                  icon={callersIcon}
-                  isDefault={false}
-                  label={callersLabel}
-                  title={t`I/O: ${callersLabel}`}
-                />
-              </>
+              ) : summary ? (
+                <>
+                  <ValueSummary
+                    chosen={permission !== 'mixed' && permission !== 'default'}
+                    className={NARROW_ONLY}
+                    icon={permissionIcon}
+                    isDefault={false}
+                    label={permissionLabel}
+                    title={t`Permission: ${permissionLabel}`}
+                  />
+                  <ValueSummary
+                    chosen={callers !== 'mixed' && callers !== 'default'}
+                    className={NARROW_ONLY}
+                    icon={callersIcon}
+                    isDefault={false}
+                    label={callersLabel}
+                    title={t`Called by: ${callersLabel}`}
+                  />
+                </>
+              ) : null}
+            </span>
+          ) : null}
+        </span>
+        {section.notice?.technical || section.notice?.action || section.notice?.retry ? (
+          <span className="flex shrink-0 items-center gap-1.5">
+            {section.notice?.technical ? (
+              <Button
+                aria-expanded={showTechnical}
+                className="shrink-0 text-muted-foreground"
+                onClick={() => setShowTechnical((current) => !current)}
+                size="xs"
+                variant="ghost"
+              >
+                {t`Technical details`}
+              </Button>
+            ) : null}
+            {section.notice?.action ? (
+              <Button
+                className="shrink-0 rounded-[7px] border-input text-foreground"
+                onClick={section.notice.action.onClick}
+                size="xs"
+                variant="outline"
+              >
+                {section.notice.action.label}
+              </Button>
+            ) : null}
+            {section.notice?.retry ? (
+              <Button
+                className="shrink-0 rounded-[7px] border-input text-foreground"
+                onClick={section.notice.retry}
+                size="xs"
+                variant="outline"
+              >
+                <RetryIcon aria-hidden="true" className="size-3.5" />
+                {t`Retry`}
+              </Button>
             ) : null}
           </span>
         ) : null}
+        {showTechnical && technicalText ? (
+          <pre className="w-full whitespace-pre-wrap break-words font-mono text-[11px] text-muted-foreground">
+            {technicalText}
+          </pre>
+        ) : null}
       </span>
-      {section.notice ? (
-        <span
-          className="col-span-2 col-start-2 row-start-2 flex min-w-0 items-center gap-3 @min-[32rem]/tools:col-[3/-1] @min-[32rem]/tools:row-start-1"
-          title={section.notice.title}
-        >
-          <StatusIndicator
-            className={cn('text-meta', section.notice.tone === 'idle' && 'text-muted-foreground')}
-            label={section.notice.status}
-            tone={section.notice.tone}
-          />
-          {section.notice.retry ? (
-            <Button
-              className="ml-auto rounded-[7px] border-input text-foreground"
-              onClick={section.notice.retry}
-              size="xs"
-              variant="outline"
-            >
-              <RetryIcon aria-hidden="true" className="size-3.5" />
-              {t`Retry`}
-            </Button>
-          ) : null}
-        </span>
-      ) : hasTools ? (
+      {section.notice ? null : hasTools ? (
         <>
-          <span className={MODE_CELL} />
-          <span className={SCRIPT_CELL} />
           <ChoicePicker<ToolPermission | 'default'>
             bulk
             chosen={permission !== 'mixed' && permission !== 'default'}
@@ -242,10 +292,10 @@ export const GroupRow = memo(function GroupRow({
             disabled={busy}
             icon={callersIcon}
             label={callersLabel}
-            name={t`I/O: ${ph({ group: section.bulkLabel })}`}
+            name={t`Called by: ${ph({ group: section.bulkLabel })}`}
             onChoose={chooseCallers}
             options={[PER_TOOL, ...callersOptions()]}
-            search={t`I/O for ${ph({ group: section.bulkPhrase })}`}
+            search={t`Called by for ${ph({ group: section.bulkPhrase })}`}
             selected={callers === 'mixed' ? undefined : callers}
             title={bulkTitle(callers, callersLabel)}
           />
@@ -284,13 +334,13 @@ export const GroupRow = memo(function GroupRow({
                 onChoose: (value) => choosePermission(value as ToolPermission | 'default'),
               },
               {
-                heading: t`I/O`,
+                heading: t`Called by`,
                 options: [PER_TOOL, ...callersOptions()],
                 selected: callers === 'mixed' ? undefined : callers,
                 onChoose: (value) => chooseCallers(value as ToolCallers | 'default'),
               },
             ]}
-            name={t`Permission and I/O: ${ph({ group: section.bulkLabel })}`}
+            name={t`Permission and callers: ${ph({ group: section.bulkLabel })}`}
             search={t`Choices for ${ph({ group: section.bulkPhrase })}`}
           />
         </>

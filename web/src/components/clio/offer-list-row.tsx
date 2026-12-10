@@ -1,39 +1,36 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useOfferList } from '@/hooks/use-offer-list';
-import { vocab } from '@/lib/brand-vocabulary';
 import { ConfigureIcon } from '@/lib/icon-vocabulary';
 import { OfferListDialog } from './offer-list-dialog';
 import { IconButton } from './primitives/icon-button';
 import { SettingsRow } from './settings-row';
 import { plural, t } from '@lingui/core/macro';
 
-/** "Plugins the agent can offer · N brought in", opening the list to choose from. */
+/** Settings row for choosing which installed plugins and connectors can be suggested. */
 export function OfferListRow() {
   const list = useOfferList();
   const [open, setOpen] = useState(false);
-  const { agent } = vocab;
   const count = list.data?.listed_count ?? 0;
+  const note = list.error
+    ? t`The list couldn’t be loaded.`
+    : list.data?.customized
+      ? plural(count, {
+          one: '# available to suggest, chosen by you',
+          other: '# available to suggest, chosen by you',
+        })
+      : list.data
+        ? plural(count, { one: '# available to suggest', other: '# available to suggest' })
+        : t`Loading…`;
   return (
-    <div className="mt-3" data-slot="offer-list-row">
+    <div className="mb-3" data-slot="offer-list-row">
       <SettingsRow
-        description={t`Which plugins and connectors ${agent} is told about, so it can offer one a conversation does not have.`}
-        inlineControl
-        note={
-          list.error
-            ? t`The list couldn’t be loaded.`
-            : list.data?.customized
-              ? plural(count, {
-                  one: '# brought in, chosen by you',
-                  other: '# brought in, chosen by you',
-                })
-              : list.data
-                ? plural(count, { one: '# brought in', other: '# brought in' })
-                : t`Loading…`
-        }
-        title={t`Plugins ${agent} can offer`}
+        description={t`Which installed plugins and connectors can be suggested when a conversation needs them.`}
+        note={note}
+        title={t`Suggested plugins`}
       >
         <Button
+          className="shrink-0"
           disabled={!list.data}
           onClick={() => setOpen(true)}
           size="sm"
@@ -57,13 +54,12 @@ export const OFFER_LIST_REMINDER = 'clio.reminder.session_facts_plugins';
 export function OfferListReminderAction() {
   const list = useOfferList();
   const [open, setOpen] = useState(false);
-  const { agent } = vocab;
   return (
     <>
       <IconButton
         disabled={!list.data}
         icon={<ConfigureIcon />}
-        label={t`Choose the plugins ${agent} can offer`}
+        label={t`Choose suggested plugins`}
         onClick={() => setOpen(true)}
       />
       {open && list.data ? (

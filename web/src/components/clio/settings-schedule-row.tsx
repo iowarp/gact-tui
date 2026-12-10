@@ -1,5 +1,5 @@
 import type { ScheduledTurn } from '@clio/core/v3';
-import { Clock3Icon, PauseIcon, PlayIcon } from 'lucide-react';
+import { Clock3Icon, PauseIcon, PlayIcon, ZapIcon } from 'lucide-react';
 import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -11,28 +11,23 @@ import {
   DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { Switch } from '@/components/ui/switch';
 import { DeleteIcon, EditIcon, MoreIcon } from '@/lib/icon-vocabulary';
 import { IconButton, NamedTooltip } from './primitives/icon-button';
-import { ItemRow } from './primitives/item-row';
+import { ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { JumpLabel, menuAcceleratorKeyDown } from './primitives/menu-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { MetaGap, ScheduleWords } from './settings-schedule-fields';
-import { formatDateTime } from './settings-schedule-time';
+import { formatDateTime, scheduleStatus } from './settings-schedule-time';
 import { ph, plural, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
 const STATUS_WIDTH = 158;
-const ACTIONS_WIDTH = 104;
+const ACTIONS_WIDTH = 84;
+const COMPACT_ACTIONS_WIDTH = 32;
+const SWITCH_SLOT_WIDTH = 40;
 const CONFIRM_BUTTON = 'h-[1.625rem] px-2.5 text-xs';
-
-function scheduleStatus(schedule: ScheduledTurn) {
-  if (!schedule.enabled)
-    return { tone: 'stopped' as const, label: t`Paused`, detail: schedule.disabled_reason };
-  if (schedule.last_error)
-    return { tone: 'warning' as const, label: t`Last run failed`, detail: schedule.last_error };
-  return { tone: 'success' as const, label: t`Scheduled`, detail: '' };
-}
 
 /** The facts a row has no room for, shown at the top of its ⋯ menu. */
 function scheduleDetails(schedule: ScheduledTurn, serviceTimezone: string) {
@@ -63,21 +58,28 @@ function scheduleDetails(schedule: ScheduledTurn, serviceTimezone: string) {
   return lines;
 }
 
-/** One scheduled instruction (D): clock, instruction, workspace and timing, status, actions. */
+/** One scheduled instruction (D): clock, instruction, timing and next run, on/off switch, menu. */
 export const ScheduleRow = memo(function ScheduleRow({
   schedule,
   place,
   serviceTimezone,
   busy,
+  compact = false,
+  onSelect,
+  onRunNow,
   onToggle,
   onEdit,
   onDelete,
 }: {
   schedule: ScheduledTurn;
-  /** Where it runs: the session's workspace name. */
+  /** Where it runs: the session's workspace or conversation name. */
   place: string;
   serviceTimezone: string;
   busy: boolean;
+  /** Compact workbench layout: omits the wide status column and folds actions into the ⋯ menu. */
+  compact?: boolean;
+  onSelect?: (schedule: ScheduledTurn) => void;
+  onRunNow?: (schedule: ScheduledTurn) => void;
   onToggle: (schedule: ScheduledTurn) => void;
   onEdit: (schedule: ScheduledTurn) => void;
   onDelete: (schedule: ScheduledTurn) => void;
@@ -90,6 +92,8 @@ export const ScheduleRow = memo(function ScheduleRow({
     if (confirming) keepRef.current?.focus();
   }, [confirming]);
   const status = scheduleStatus(schedule);
+  const timezone = schedule.timezone || serviceTimezone;
+  const nextFire = schedule.enabled ? schedule.next_fire_at || schedule.run_at : undefined;
   const keep = () => {
     setConfirming(false);
     rowRef.current?.focus();
@@ -105,7 +109,8 @@ export const ScheduleRow = memo(function ScheduleRow({
     }
     if (event.key === 'Enter') {
       event.preventDefault();
-      onEdit(schedule);
+      if (onSelect) onSelect(schedule);
+      else onEdit(schedule);
     } else if (event.key === 'Delete' || event.key === 'Backspace') {
       event.preventDefault();
       setConfirming(true);
@@ -114,14 +119,42 @@ export const ScheduleRow = memo(function ScheduleRow({
       setMenuOpen(true);
     }
   };
-  const meta = (
-    <>
-      {place}
-      {place ? <MetaGap /> : null}
-      <ScheduleWords schedule={schedule} />
-    </>
+  const nextLabel =
+    nextFire && schedule.recurring
+      ? t`Next ${ph({ time: formatDateTime(nextFire, timezone) })}`
+      : !schedule.enabled
+        ? t`Paused`
+        : '';
+  const meta = compact ? (
+    <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="min-w-0 truncate">
+        {place}
+        {place ? <MetaGap /> : null}
+        <ScheduleWords schedule={schedule} />
+      </span>
+      {nextLabel ? (
+        <span className="min-w-0 truncate" title={nextLabel}>
+          {nextLabel}
+        </span>
+      ) : null}
+    </span>
+  ) : (
+    <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+      {place ? <span className="min-w-0 break-words">{place}</span> : null}
+      <span className="shrink-0">
+        <ScheduleWords schedule={schedule} />
+      </span>
+      {nextLabel ? <span className="shrink-0 whitespace-nowrap">{nextLabel}</span> : null}
+    </span>
   );
   const pauseLabel = schedule.enabled ? t`Pause` : t`Resume`;
+  const titleNode = onSelect ? (
+    <ItemRowTrigger onClick={() => onSelect(schedule)} title={schedule.question}>
+      {schedule.question}
+    </ItemRowTrigger>
+  ) : (
+    <span title={schedule.question}>{schedule.question}</span>
+  );
   if (confirming)
     return (
       <ItemRow
@@ -131,13 +164,13 @@ export const ScheduleRow = memo(function ScheduleRow({
             <span
               className="shrink-0 text-menu text-destructive"
               role="alert"
-              title={t`Future runs are removed. Completed work stays in the session history.`}
+              title={t`Future runs are removed. Completed work stays in the conversation history.`}
             >
-              {t`Delete this schedule?`}
+              {t`Delete this automation?`}
             </span>
             {/* At phone width the question keeps its words and the button drops "schedule". */}
             <Button
-              aria-label={t`Keep schedule`}
+              aria-label={t`Keep automation`}
               className={CONFIRM_BUTTON}
               onClick={keep}
               ref={keepRef}
@@ -176,30 +209,32 @@ export const ScheduleRow = memo(function ScheduleRow({
     <ItemRow
       actions={
         <>
-          <IconButton
-            disabled={busy}
-            icon={schedule.enabled ? <PauseIcon /> : <PlayIcon />}
-            label={pauseLabel}
-            onClick={() => onToggle(schedule)}
-            size="sm"
-          />
-          <IconButton
-            icon={<EditIcon />}
-            label={t`Edit`}
-            onClick={() => onEdit(schedule)}
-            size="sm"
-          />
-          <IconButton
-            icon={<DeleteIcon />}
-            label={t`Delete`}
-            onClick={() => setConfirming(true)}
-            size="sm"
-          />
+          {!compact ? (
+            <>
+              <IconButton
+                icon={<EditIcon />}
+                label={t`Edit`}
+                onClick={() => onEdit(schedule)}
+                size="sm"
+              />
+              <IconButton
+                icon={<DeleteIcon />}
+                label={t`Delete`}
+                onClick={() => setConfirming(true)}
+                size="sm"
+              />
+            </>
+          ) : null}
           <DropdownMenu modal={false} onOpenChange={setMenuOpen} open={menuOpen}>
             {/* The tooltip wraps the trigger so the menu's trigger props reach the button. */}
-            <NamedTooltip label={t`More`}>
+            <NamedTooltip label={t`Actions for ${ph({ name: schedule.question })}`}>
               <DropdownMenuTrigger asChild>
-                <IconButton icon={<MoreIcon />} label={t`More`} size="sm" tooltip={false} />
+                <IconButton
+                  icon={<MoreIcon />}
+                  label={t`Actions for ${ph({ name: schedule.question })}`}
+                  size="sm"
+                  tooltip={false}
+                />
               </DropdownMenuTrigger>
             </NamedTooltip>
             <DropdownMenuContent
@@ -220,6 +255,16 @@ export const ScheduleRow = memo(function ScheduleRow({
                 ) : null}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              {onRunNow ? (
+                <DropdownMenuItem
+                  data-accelerator="R"
+                  disabled={busy}
+                  onSelect={() => onRunNow(schedule)}
+                >
+                  <ZapIcon aria-hidden="true" />
+                  <JumpLabel label={t`Run now`} letter="R" />
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuItem
                 data-accelerator={pauseLabel[0]}
                 disabled={busy}
@@ -235,9 +280,11 @@ export const ScheduleRow = memo(function ScheduleRow({
               <DropdownMenuItem data-accelerator="E" onSelect={() => onEdit(schedule)}>
                 <EditIcon aria-hidden="true" />
                 <JumpLabel label={t`Edit`} letter="E" />
-                <DropdownMenuShortcut>
-                  <ShortcutKeys keys={['Enter']} variant="menu" />
-                </DropdownMenuShortcut>
+                {!onSelect ? (
+                  <DropdownMenuShortcut>
+                    <ShortcutKeys keys={['Enter']} variant="menu" />
+                  </DropdownMenuShortcut>
+                ) : null}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem data-accelerator="D" onSelect={() => setConfirming(true)}>
@@ -251,22 +298,40 @@ export const ScheduleRow = memo(function ScheduleRow({
           </DropdownMenu>
         </>
       }
-      actionsVisible={menuOpen}
-      actionsWidth={ACTIONS_WIDTH}
+      actionsVisible={compact || menuOpen}
+      actionsWidth={compact ? COMPACT_ACTIONS_WIDTH : ACTIONS_WIDTH}
       aria-label={schedule.question}
       icon={<Clock3Icon />}
       meta={meta}
       onKeyDown={onKeyDown}
       ref={rowRef}
       role="group"
-      status={
-        <span className="flex min-w-0" title={status.detail || undefined}>
-          <StatusIndicator label={status.label} tone={status.tone} />
-        </span>
+      slot={
+        <NamedTooltip label={pauseLabel}>
+          <span className="inline-flex items-center">
+            <Switch
+              aria-label={pauseLabel}
+              checked={schedule.enabled}
+              className="cursor-pointer"
+              disabled={busy}
+              onCheckedChange={() => onToggle(schedule)}
+              size="sm"
+            />
+          </span>
+        </NamedTooltip>
       }
-      statusWidth={STATUS_WIDTH}
+      slotWidth={SWITCH_SLOT_WIDTH}
+      status={
+        compact ? undefined : (
+          <span className="flex min-w-0" title={status.detail || undefined}>
+            <StatusIndicator label={status.label} tone={status.tone} />
+          </span>
+        )
+      }
+      statusWidth={compact ? 0 : STATUS_WIDTH}
       tabIndex={0}
-      title={<span title={schedule.question}>{schedule.question}</span>}
+      title={titleNode}
+      wrapMeta
     />
   );
 });

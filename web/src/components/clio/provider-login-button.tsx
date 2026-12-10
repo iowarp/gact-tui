@@ -1,7 +1,9 @@
 import { ChevronDownIcon, LogInIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import type { MouseEvent, ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { ButtonGroup } from '@/components/ui/button-group';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { signInBrowserTooltip } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
 import {
   DropdownMenu,
@@ -14,7 +16,7 @@ import { t } from '@lingui/core/macro';
 interface ProviderLoginButtonProps {
   /** "Log in", or "Log in again" for a session the provider refuses. */
   label?: string;
-  onLogIn: () => void;
+  onLogIn: (event: MouseEvent<HTMLButtonElement>) => void;
   /** Offered as the secondary choice behind the chevron when present. */
   onUseCode?: () => void;
   /** More ways in, behind the same chevron (e.g. setting it up in Settings). */
@@ -22,6 +24,8 @@ interface ProviderLoginButtonProps {
   disabled?: boolean;
   /** `xs`: the 22px split of a picker's manage row. */
   size?: 'xs' | 'sm' | 'default';
+  /** Show the Shift-click system-browser tooltip on hover (default true). */
+  showBrowserTooltip?: boolean;
 }
 
 /**
@@ -36,9 +40,10 @@ export function ProviderLoginButton({
   menuItems,
   disabled = false,
   size = 'sm',
+  showBrowserTooltip = true,
 }: ProviderLoginButtonProps) {
   const xs = size === 'xs';
-  const login = (
+  const rawLogin = (
     <Button
       className={xs ? 'h-[22px] gap-[5px] px-2 text-caption [&_svg]:size-3' : undefined}
       disabled={disabled}
@@ -49,6 +54,18 @@ export function ProviderLoginButton({
       <LogInIcon data-icon="inline-start" />
       {label}
     </Button>
+  );
+  const login = showBrowserTooltip ? (
+    <TooltipProvider delayDuration={150}>
+      <Tooltip>
+        <TooltipTrigger asChild>{rawLogin}</TooltipTrigger>
+        <TooltipContent side="top" className="max-w-xs text-xs">
+          {signInBrowserTooltip()}
+        </TooltipContent>
+      </Tooltip>
+    </TooltipProvider>
+  ) : (
+    rawLogin
   );
   if (!onUseCode && !menuItems) return login;
   return (

@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import type { LanguageModelPreset } from '@clio/core/v3';
 import type { CascaderNode } from '@/components/reui/cascader/cascader-types';
 import { ProviderLogoMark } from './provider-logo-mark';
 import type { ModelCapabilityTag } from '@/lib/model-capability-tags';
@@ -7,7 +8,11 @@ import type { ModelFilterToken } from '@/lib/model-filter-tokens';
 import { cachedModelFacts } from './model-picker-fact-cache';
 import { matchesActiveTokens } from '@/lib/model-range-tokens';
 import type { ClioModelOption } from '@/lib/model-options';
-import { providerLogoId } from '@/lib/provider-presentation';
+import {
+  modelRouteName,
+  providerDisplayName,
+  providerLogoId,
+} from '@/lib/provider-presentation';
 import {
   modelNodeValue,
   providerNodeValue,
@@ -16,6 +21,25 @@ import {
   type ProviderGroup,
 } from './model-picker-model';
 import { providerColumnModels } from './model-picker-provider-panel';
+
+function providerSearchKeywords(
+  group: ProviderGroup,
+  preset: LanguageModelPreset | undefined,
+): string[] {
+  return [
+    ...new Set(
+      [
+        group.id,
+        group.name,
+        preset?.id,
+        preset?.provider,
+        preset?.label,
+        providerDisplayName(preset, group.id),
+        modelRouteName(group.id, group.name),
+      ].filter((value): value is string => Boolean(value)),
+    ),
+  ];
+}
 
 /** How many of a provider's models the filter tokens leave, of how many. */
 export interface ProviderFilterCount {
@@ -57,6 +81,7 @@ export function useModelPickerTree(
   providers: readonly ProviderGroup[],
   tokens: readonly ModelFilterToken[],
   prepared?: ReadonlySet<string>,
+  presetsById?: ReadonlyMap<string, LanguageModelPreset>,
 ) {
   const tokensByOption = useMemo(() => {
     const map = new Map<
@@ -77,6 +102,7 @@ export function useModelPickerTree(
     const availableTokens = new Set<ModelFilterToken>();
     const entries: PickerModelEntry[] = [];
     const nodes: CascaderNode<PickerNodeData>[] = providers.map((group) => {
+      const providerKeywords = providerSearchKeywords(group, presetsById?.get(group.id));
       const models = pinFreeRouter(providerColumnModels(group));
       const children: CascaderNode<PickerNodeData>[] = [];
       for (const choice of prepared && !prepared.has(group.id) ? [] : models) {
@@ -90,7 +116,7 @@ export function useModelPickerTree(
           value: modelNodeValue(choice),
           label: choice.label,
           description: choice.description,
-          keywords: [choice.id, choice.providerId, choice.providerName],
+          keywords: [choice.id, choice.providerId, choice.providerName, ...providerKeywords],
           data: { kind: 'model', choice },
         };
         const kept = matchesActiveTokens(carried.tokens, carried.facts, tokens);
@@ -117,7 +143,7 @@ export function useModelPickerTree(
         // "shown / total" itself instead (a 0 count renders nothing).
         count: children.length === models.length ? models.length : 0,
         keywords: [
-          group.id,
+          ...providerKeywords,
           group.endpoint ?? '',
           group.detail ?? '',
           ...group.choices.flatMap((choice) => [choice.id, choice.label]),
@@ -130,5 +156,5 @@ export function useModelPickerTree(
     const shown = all.reduce((sum, count) => sum + count.shown, 0);
     const total = all.reduce((sum, count) => sum + count.total, 0);
     return { nodes, counts, availableTokens, entries, shown, total };
-  }, [providers, tokens, tokensByOption, prepared]);
+  }, [providers, tokens, tokensByOption, prepared, presetsById]);
 }

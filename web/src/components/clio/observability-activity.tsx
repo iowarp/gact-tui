@@ -38,9 +38,10 @@ import {
 } from 'react';
 import { Button } from '@/components/ui/button';
 import { truncate } from '@/lib/format';
+import { questionTaskHandles, waitedTaskHandles } from './question-tool-presentation';
 import { SUMMARY_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
-import { flowLabel } from './flow-tool-presentation';
+import { flowRunTitle } from './flow-tool-presentation';
 import { taskFlow } from './task-flow-state';
 import { ClioInteractiveRow } from './interactive-row';
 import { ClioStatus, clioStatusLabel, type ClioStatusValue } from './status';
@@ -130,7 +131,7 @@ export function asyncProcessDetail(process: AsyncProcess): string {
   const reported = process.error_reason?.trim() || process.result?.answer_excerpt?.trim();
   if (reported) return truncate(reported, SUMMARY_TRUNCATE_CHARS);
   const flow = taskFlow(process);
-  if (flow) return t`${ph({ flow: flowLabel(flow.id) })} run`;
+  if (flow) return flowRunTitle(flow.id);
   if (process.kind === 'agent') return process.placement?.trim() || t`Child agent`;
   return process.host?.trim()
     ? t`Background task, ${ph({ host: process.host.trim() })}`
@@ -216,6 +217,144 @@ const HIGH_SIGNAL_CHILD_KINDS = new Set([
   'resource',
 ]);
 
+const ARTIFACT_WRITE_TOOLS = new Set([
+  'create_artifact',
+  'write_file',
+  'fs_write_file',
+  'edit_file',
+  'fs_edit_file',
+  'patch_file',
+  'fs_patch_file',
+]);
+
+const ARTIFACT_WINDOW_PAD_MS = 2_000;
+
+function matchArtifactWriteTool(
+  knownTools: readonly ToolInvocation[],
+  byId: ReadonlyMap<string, ToolInvocation>,
+  ownerSessionId: string,
+  span: ExecutionProvenanceResult['spans'][number],
+): ToolInvocation | undefined {
+  if (span.invocation_id) {
+    const direct = byId.get(span.invocation_id);
+    if (direct && ARTIFACT_WRITE_TOOLS.has(direct.name)) return direct;
+  }
+  if (span.start_time === null || !knownTools.length) return undefined;
+  const spanMs = span.start_time * 1_000;
+  let best: ToolInvocation | undefined;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const tool of knownTools) {
+    if (!ARTIFACT_WRITE_TOOLS.has(tool.name) || tool.session_id !== ownerSessionId) continue;
+    const startMs = Date.parse(tool.started_at ?? '');
+    if (Number.isNaN(startMs)) continue;
+    const parsedEnd = Date.parse(tool.completed_at ?? '');
+    const endMs = Number.isNaN(parsedEnd) ? startMs : Math.max(startMs, parsedEnd);
+    if (spanMs < startMs - ARTIFACT_WINDOW_PAD_MS || spanMs > endMs + ARTIFACT_WINDOW_PAD_MS) {
+      continue;
+    }
+    // Prefer the tool whose completion is closest to the artifact span (write/edit
+    // tools emit their artifact span right before completing, even after a long
+    // permission wait).
+    const distance = Math.abs(endMs - spanMs);
+    if (distance < bestDistance) {
+      best = tool;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+function spanArtifactVersion(span: ExecutionProvenanceResult['spans'][number]): string | undefined {
+  const attrVersion = span.attributes.version ?? span.attributes.artifact_version;
+  if (typeof attrVersion === 'number' && Number.isFinite(attrVersion)) return `v${attrVersion}`;
+  if (typeof attrVersion === 'string' && attrVersion.trim()) {
+    const trimmed = attrVersion.trim();
+    return /^v\d+$/iu.test(trimmed) ? trimmed.toLowerCase() : `v${trimmed}`;
+  }
+  const match = /\b(v\d+)\b/iu.exec(span.label);
+  return match ? match[1]!.toLowerCase() : undefined;
+}
+
+function isInternalArtifactBookkeeping(span: ExecutionProvenanceResult['spans'][number]): boolean {
+  if (
+    span.event_type === 'artifact.transform.recorded' ||
+    span.event_type === 'artifact.proposed' ||
+    span.event_type === 'artifact.alias.updated' ||
+    span.event_type === 'artifact.alias.set' ||
+    span.event_type === 'artifact.dedup' ||
+    span.event_type === 'artifact.reused' ||
+    span.event_type === 'session.artifact.used'
+  ) {
+    return true;
+  }
+  return (
+    span.kind === 'artifact' &&
+    (/\balias\s+['"]latest['"]/iu.test(span.label) ||
+      /\bused existing artifact\b/iu.test(span.label) ||
+      /\battached a description to artifact\b/iu.test(span.label) ||
+      /\balready registered\b/iu.test(span.label) ||
+      /\(dedup\)/iu.test(span.label))
+  );
+}
+
+function toolOutputArtifactVersion(tool: ToolInvocation): string | undefined {
+  if (!ARTIFACT_WRITE_TOOLS.has(tool.name)) return undefined;
+  const rawOutput: unknown = tool.output;
+  let output: unknown = rawOutput;
+  if (typeof rawOutput === 'string') {
+    try {
+      output = JSON.parse(rawOutput);
+    } catch {
+      const match = /\b(v\d+)\b/iu.exec(rawOutput);
+      return match ? match[1]!.toLowerCase() : undefined;
+    }
+  }
+  if (!output || typeof output !== 'object') return undefined;
+  const record = output as Record<string, unknown>;
+  const nested =
+    (record.structuredContent as Record<string, unknown> | undefined) ??
+    (record.structured_content as Record<string, unknown> | undefined) ??
+    record;
+  const raw = nested.version ?? nested.artifact_version ?? record.version;
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 1) return `v${raw}`;
+  if (typeof raw === 'string' && raw.trim()) {
+    const trimmed = raw.trim();
+    const normalized = /^v\d+$/iu.test(trimmed) ? trimmed.toLowerCase() : `v${trimmed}`;
+    return normalized === 'v1' ? undefined : normalized;
+  }
+  return undefined;
+}
+
+/**
+ * Map each artifact-writing tool invocation to the version tag (e.g. `v2`)
+ * recorded by its provenance spans (or tool output), so one save renders as one Activity row.
+ */
+// Pure projection helper exported for Activity dock enrichment.
+// oxlint-disable-next-line react/only-export-components
+export function artifactVersionByToolId(
+  provenance: ExecutionProvenanceResult | undefined,
+  knownTools: readonly ToolInvocation[],
+): Map<string, string> {
+  const versions = new Map<string, string>();
+  for (const tool of knownTools) {
+    const outVersion = toolOutputArtifactVersion(tool);
+    if (outVersion) versions.set(tool.id, outVersion);
+  }
+  if (!provenance?.spans.length || !knownTools.length) return versions;
+  const byId = new Map(knownTools.map((tool) => [tool.id, tool]));
+  for (const span of provenance.spans) {
+    if (span.kind !== 'artifact') continue;
+    const version = spanArtifactVersion(span);
+    if (!version) continue;
+    const ownerSessionId = span.owner_session_id ?? span.session_id;
+    const matched = matchArtifactWriteTool(knownTools, byId, ownerSessionId, span);
+    if (matched && matched.name === 'create_artifact') {
+      versions.set(matched.id, version);
+    }
+  }
+  return versions;
+}
+
 /**
  * Build durable activity from CLIO's authoritative projection.
  *
@@ -238,6 +377,11 @@ export function childProjectionActivityItems(
   const lineageBySession = new Map(lineage.map((row) => [row.session_id, row]));
   const processByTask = new Map(processes.map((process) => [process.id, process]));
   const matchTool = spanToolMatcher(knownTools);
+  const toolsById = new Map(knownTools.map((tool) => [tool.id, tool]));
+  const questionHandles = questionTaskHandles(knownTools);
+  const hasAskTool = knownTools.some(
+    (tool) => tool.name === 'ask_user' || tool.name === 'ask_question',
+  );
   const items: ObservabilityActivityItem[] = [];
 
   for (const owner of lineage) {
@@ -320,15 +464,33 @@ export function childProjectionActivityItems(
   for (const span of provenance.spans) {
     const ownerSessionId = span.owner_session_id ?? span.session_id;
     if (!HIGH_SIGNAL_CHILD_KINDS.has(span.kind)) continue;
-    // Transform records and model-step records describe trace assembly. They
-    // remain available in technical provenance, but they are not extra user
-    // actions. The primary graph owns one node for the real timed tool call.
-    if (span.event_type === 'artifact.transform.recorded') continue;
+    // Transform records, proposal designations, alias moves, and dedup/reuse
+    // bookkeeping describe trace/storage assembly rather than extra user steps.
+    if (isInternalArtifactBookkeeping(span)) continue;
+    // Fold all artifact provenance spans for a save into the originating tool row.
+    if (
+      span.kind === 'artifact' &&
+      (Boolean(span.invocation_id && knownToolIds.has(span.invocation_id)) ||
+        Boolean(matchArtifactWriteTool(knownTools, toolsById, ownerSessionId, span)))
+    ) {
+      continue;
+    }
     const toolName = projectedToolName(span.tool_name, span.label);
     if (span.kind === 'tool' && span.event_type === 'react.step.completed') continue;
     // Submission is the child's answer boundary, not a user-visible tool event.
     // Showing both the submit call and the branch join repeats the same return.
     if (span.kind === 'tool' && toolName === 'submit') continue;
+    // Waiting on CLIO's own question task is not a separate step for the person.
+    if (span.kind === 'tool' && toolName === 'wait_tasks' && span.status !== 'failed') {
+      const spanHandles = waitedTaskHandles(span.attributes.tool_input ?? span.attributes);
+      const waitsOnlyOnQuestion =
+        spanHandles.length > 0 &&
+        questionHandles.size > 0 &&
+        spanHandles.every((handle) => questionHandles.has(handle));
+      if (waitsOnlyOnQuestion || (spanHandles.length === 0 && hasAskTool)) {
+        continue;
+      }
+    }
     // Child coordination already has explicit branch and join nodes. Rendering
     // its transport calls as tools repeats those same causal edges.
     if (span.kind === 'tool' && toolName && PROJECTED_COORDINATION_TOOLS.has(toolName)) continue;
@@ -350,6 +512,11 @@ export function childProjectionActivityItems(
       permission && permittedTool
         ? matchTool(ownerSessionId, permittedTool, span.start_time, false)
         : undefined;
+    // When the approved tool call is already rendered as its own Activity row, skip
+    // the redundant standalone permission row so one action does not appear twice.
+    if (permission && approvedCall && span.attributes.action !== 'deny' && span.status !== 'failed') {
+      continue;
+    }
     items.push({
       id: `projected:${span.id}`,
       kind: projectedKind(span.kind),
@@ -699,7 +866,7 @@ export function ActivityGlyph({
       return <FilePlusIcon {...props} />;
     if (item.toolName && TOOL_OPERATIONS[item.toolName]?.family === 'search')
       return <SearchIcon {...props} />;
-    if (/(?:^|_)(?:bash|shell|command|exec|run_code)(?:$|_)/u.test(name))
+    if (/(?:^|_)(?:bash|shell|command|exec|run_code|run_python)(?:$|_)/u.test(name))
       return <SquareTerminalIcon {...props} />;
     return createElement(toolKindIcon(name), props);
   }

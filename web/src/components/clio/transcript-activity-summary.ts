@@ -1,6 +1,7 @@
 import type { PendingInteraction, ToolInvocation } from '@clio/core/v3';
 import { askedQuestionsForTool, toolWaitsForYou } from './agent-answer-domain';
 import type { ConversationIteration } from './conversation-turn-model';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
 import { plural, t } from '@lingui/core/macro';
@@ -22,14 +23,14 @@ export function transcriptActivitySummary(
   failed: number;
 } {
   const running = iterations.some((item) => item.streaming);
-  const activeWait = iterations
-    .flatMap((item) => item.tools)
-    .findLast(
-      (tool) =>
-        tool.name === 'wait_tasks' &&
-        tool.state === 'running' &&
-        tool.presentation?.summary?.startsWith('Waiting for '),
-    );
+  const allTools = iterations.flatMap((item) => item.tools);
+  const activeWait = allTools.findLast(
+    (tool) =>
+      tool.name === 'wait_tasks' &&
+      tool.state === 'running' &&
+      !isQuestionWaitTool(tool, allTools, interactions) &&
+      tool.presentation?.summary?.startsWith('Waiting for '),
+  );
   if (activeWait?.presentation?.summary)
     return { label: activeWait.presentation.summary, running: true, failed: 0 };
   const thinking = iterations.some((item) =>
@@ -66,7 +67,10 @@ export function transcriptActivitySummary(
     ...new Set(
       iterations.flatMap((item) =>
         item.activity.flatMap((entry) => {
-          if (entry.kind === 'tool') return [toolLabel(entry.tool)];
+          if (entry.kind === 'tool') {
+            if (isQuestionWaitTool(entry.tool, allTools, interactions)) return [];
+            return [toolLabel(entry.tool)];
+          }
           if (entry.kind === 'subagent') return [running ? t`using tools` : t`used tools`];
           if (entry.kind === 'injection') return [injectionLabel(entry.block.source)];
           return [];
@@ -98,7 +102,7 @@ export function transcriptRunSummary(
   iterations: readonly ConversationIteration[],
   subagentIdsOf: (tool: ToolInvocation) => readonly string[] = () => [],
   interactions?: readonly PendingInteraction[],
-): { label: string; failed: number; interrupted: number; denied: number } {
+): { label: string; failed: number; interrupted: number; denied: number; warnings: number } {
   const files = new Set<string>();
   const startedBy = new Set<string>();
   let edits = 0;
@@ -108,9 +112,11 @@ export function transcriptRunSummary(
   let tasks = 0;
   let updates = 0;
   const activity = iterations.flatMap((item) => item.activity);
+  const allTools = iterations.flatMap((item) => item.tools);
   for (const entry of activity) {
     if (entry.kind === 'tool') {
       const tool = entry.tool;
+      if (isQuestionWaitTool(tool, allTools, interactions)) continue;
       // A question a call asked (an MCP form, say) is its own row in the run.
       questions += askedQuestionsForTool(interactions, tool).length;
       if (TOOL_OPERATIONS[tool.name]?.family === 'assignment') {
@@ -135,6 +141,8 @@ export function transcriptRunSummary(
       else if (!startedBy.has(entry.block.subagent_id)) delegated += 1;
     } else if (entry.kind === 'task') {
       tasks += 1;
+    } else if (entry.kind === 'injection') {
+      updates += 1;
     } else if (entry.kind !== 'tool' && entry.kind !== 'diff') {
       updates += 1;
     }
@@ -143,6 +151,22 @@ export function transcriptRunSummary(
   // Each thought and harness update is a row in the opened run, so the folded row counts it too.
   const thoughts = iterations.reduce((sum, item) => sum + item.thinking.length, 0);
   const received = plural(updates, { one: 'received # update', other: 'received # updates' });
+  const onlyInjections =
+    !tools &&
+    !edited &&
+    !delegated &&
+    !tasks &&
+    !questions &&
+    !thoughts &&
+    updates > 0 &&
+    activity.every((entry) => entry.kind === 'injection');
+  const hasAutomationInjection =
+    onlyInjections &&
+    activity.some(
+      (entry) =>
+        entry.kind === 'injection' &&
+        (entry.block.source === 'schedule' || entry.block.source === 'scheduled_wake'),
+    );
   const parts = [
     tools ? plural(tools, { one: 'called # tool', other: 'called # tools' }) : '',
     edited ? plural(edited, { one: 'edited # file', other: 'edited # files' }) : '',
@@ -152,14 +176,15 @@ export function transcriptRunSummary(
     thoughts ? plural(thoughts, { 1: 'thought once', other: 'thought # times' }) : '',
     updates ? received : '',
   ].filter(Boolean);
-  if (!parts.length) parts.push(received);
+  if (!parts.length) parts.push(t`updated context`);
   const description = formatList(parts);
   const all = iterations.flatMap((item) => item.tools);
   return {
-    label: sentenceStart(description),
+    label: hasAutomationInjection ? t`Automation` : sentenceStart(description),
     failed: all.filter((tool) => getToolStatus(tool) === 'failed').length,
     interrupted: all.filter(isToolStopped).length,
     denied: all.filter((tool) => getToolStatus(tool) === 'denied').length,
+    warnings: all.filter((tool) => ['unknown', 'degraded'].includes(getToolStatus(tool))).length,
   };
 }
 

@@ -19,12 +19,19 @@ import { ph, plural, t } from '@lingui/core/macro';
  * requirement of another plugin, the person's own addition, or (from an older
  * service) a connector the person enabled.
  */
-export function provenanceLabel(provenance: PluginProvenance): string {
+export function provenanceLabel(
+  provenance: PluginProvenance,
+  resolveAgentName?: (id: string) => string,
+): string {
   switch (provenance.source) {
     case 'core':
       return t`Built in`;
-    case 'agent':
-      return provenance.via ? t`From ${ph({ via: provenance.via })}` : t`From the agent`;
+    case 'agent': {
+      const via = provenance.via
+        ? (resolveAgentName?.(provenance.via) ?? provenance.via)
+        : '';
+      return via ? t`From ${ph({ via })}` : t`From the agent`;
+    }
     case 'pack':
       return provenance.via ? t`In pack ${ph({ via: provenance.via })}` : t`In a pack`;
     case 'required':
@@ -40,9 +47,11 @@ export function provenanceLabel(provenance: PluginProvenance): string {
   }
 }
 
-/** How an active plugin is named: a connector's plugin by its connector (CN10). */
-export function resolvedPluginName(plugin: Pick<ResolvedPlugin, 'id' | 'connector'>): string {
-  return plugin.connector?.name || plugin.id;
+/** How an active plugin is named: its manifest title, its connector, or its id. */
+export function resolvedPluginName(
+  plugin: Pick<ResolvedPlugin, 'id' | 'connector'> & { title?: string },
+): string {
+  return plugin.title || plugin.connector?.name || plugin.id;
 }
 
 /**
@@ -52,8 +61,9 @@ export function resolvedPluginName(plugin: Pick<ResolvedPlugin, 'id' | 'connecto
  */
 export function resolvedPluginOrigin(
   plugin: Pick<ResolvedPlugin, 'id' | 'provenance' | 'connector'>,
+  resolveAgentName?: (id: string) => string,
 ) {
-  const label = provenanceLabel(plugin.provenance);
+  const label = provenanceLabel(plugin.provenance, resolveAgentName);
   if (!plugin.connector || !plugin.id.startsWith(CONNECTOR_CARRIER_PREFIX)) return label;
   return plugin.provenance.source === 'user'
     ? t`Connector you added`
@@ -354,7 +364,7 @@ export function humanizePluginId(id: string): string {
  * as words.
  */
 export function pluginNameResolver(
-  plugins: readonly Pick<PluginEntry, 'id' | 'follows'>[] | undefined,
+  plugins: readonly (Pick<PluginEntry, 'id' | 'follows'> & { title?: string })[] | undefined,
   connectors: readonly Pick<Connector, 'id' | 'name' | 'plugin'>[] | undefined,
   fallback: (id: string) => string = humanizePluginId,
 ): (id: string) => string {
@@ -364,6 +374,7 @@ export function pluginNameResolver(
     if (connector.plugin) names.set(connector.plugin, connector.name);
   }
   for (const plugin of plugins ?? []) {
+    if (plugin.title) names.set(plugin.id, plugin.title);
     const followed = connectors?.find((connector) => connector.id === plugin.follows);
     if (followed) names.set(plugin.id, followed.name);
   }

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { withShiftExternalLink } from '@/lib/open-link';
 import { cn } from '@/lib/utils';
 import { AskButton, AskOptions } from './ask-card';
 import { t } from '@lingui/core/macro';
@@ -55,8 +56,8 @@ export function BinaryAsk({
   const [sending, setSending] = useState<number>();
   const answers = [...(accept ? [accept] : []), ...alternatives];
   const busy = disabled || sending !== undefined;
-  const choose = (answer: BinaryAnswer, index: number) => {
-    const result = answer.onChoose();
+  const choose = (answer: BinaryAnswer, index: number, shiftKey = false) => {
+    const result = withShiftExternalLink(shiftKey, () => answer.onChoose());
     if (!(result instanceof Promise)) return;
     setSending(index);
     void result.catch(() => undefined).finally(() => setSending(undefined));
@@ -79,7 +80,7 @@ export function BinaryAsk({
             className="h-6 min-w-[58px] rounded-[6px] px-3 text-label font-semibold"
             disabled={busy || answer.disabled}
             key={index}
-            onClick={() => choose(answer, index)}
+            onClick={(event) => choose(answer, index, event.shiftKey)}
             size="xs"
             title={answer.title}
             variant={index === 0 ? 'default' : 'secondary'}
@@ -115,7 +116,7 @@ export function BinaryAsk({
           hint={index === 0 && enterAccepts && !answer.disabled ? 'Enter' : undefined}
           key={index}
           number={index + 1}
-          onClick={() => choose(answer, index)}
+          onClick={(event) => choose(answer, index, event.shiftKey)}
           primary={index === 0}
           title={answer.title}
         >

@@ -6,6 +6,7 @@ export type RailButtonLook =
   | { kind: 'waiting'; count: number; label: string }
   | { kind: 'failed'; count: number; label: string }
   | { kind: 'running'; count: number; label: string }
+  | { kind: 'loading'; count: 0; label: string }
   | { kind: 'idle'; count: 0; label: string };
 
 const WAITING = new Set(['input_required', 'waiting_permission', 'waiting_user']);
@@ -42,12 +43,14 @@ export function railButtonLook({
   interactions = [],
   attention,
   seenFailed = 0,
+  loading = false,
 }: {
   processes: readonly AsyncProcess[];
   subagents: readonly SubagentRun[];
   interactions?: readonly PendingInteraction[];
   attention?: SessionAttention | null;
   seenFailed?: number;
+  loading?: boolean;
 }): RailButtonLook {
   const states = workStates(processes, subagents);
   const requests = new Set(
@@ -72,5 +75,6 @@ export function railButtonLook({
   }
   const running = states.filter((state) => RUNNING.has(state)).length;
   if (running) return { kind: 'running', count: running, label: t`${running} running` };
+  if (loading) return { kind: 'loading', count: 0, label: t`Checking activity` };
   return { kind: 'idle', count: 0, label: t`Nothing running` };
 }

@@ -401,7 +401,7 @@ function conciseModelName(modelId: string): string {
   return segments.at(-1) || modelId;
 }
 
-const GPT_FAMILY = /^gpt-(\d+(?:\.\d+)*)-(luna|sol|terra)$/;
+const GPT_FAMILY = /^gpt-(\d+(?:\.\d+)*)-(luna|sol|terra|astra)$/;
 // Any family word (opus, sonnet, haiku and newer ones such as fable), then the version.
 const CLAUDE_FAMILY = /^claude-([a-z]+)-(\d+)(?:[-.](\d{1,2}))?(?:-\d{8})?$/;
 const CLAUDE_FAMILY_LEGACY = /^claude-(\d+)(?:[-.](\d{1,2}))?-([a-z]+)(?:-\d{8})?$/;

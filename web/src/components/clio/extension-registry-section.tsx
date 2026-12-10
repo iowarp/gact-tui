@@ -53,7 +53,7 @@ export function McpRegistrySection({
       </section>
     );
   return (
-    <section aria-label={t`MCP Registry`}>
+    <section aria-label={t`MCP Registry`} data-slot="extension-registry">
       <SettingsGroupLabel>{t`MCP Registry`}</SettingsGroupLabel>
       {registry.isPending ? (
         <StateView kind="loading" size="row" title={t`Searching the MCP Registry…`} />
@@ -72,7 +72,15 @@ export function McpRegistrySection({
         <ItemList label={t`MCP Registry servers`}>{items.map(renderItem)}</ItemList>
       ) : null}
       {registry.data && !registry.data.servers.length ? (
-        <StateView kind="empty" size="row" title={t`No servers match.`} />
+        <StateView
+          kind="empty"
+          size="row"
+          title={
+            searched
+              ? t`No servers match.`
+              : t`Search the MCP Registry above to find public servers.`
+          }
+        />
       ) : null}
       <div className="mt-2 flex items-center gap-2">
         {registry.data?.next_cursor ? (

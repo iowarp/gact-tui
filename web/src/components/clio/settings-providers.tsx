@@ -9,6 +9,7 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { CUSTOM_SERVER_PRESET_ID, isLocalServerPreset } from '@/lib/local-servers';
 import type { ClioModelOption } from '@/lib/model-options';
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
+import { tourAnchor } from '@/lib/school/anchors';
 import { ClioModelPicker } from './model-picker';
 import type { ProviderGroup } from './model-picker-model';
 import { ListDetailLayout } from './primitives/detail-pane';
@@ -72,6 +73,12 @@ export function ProvidersSettings() {
   const rows = [
     ...runtimes
       .filter((preset) => {
+        if (
+          preset.id === CUSTOM_SERVER_PRESET_ID &&
+          (customs.length > 0 || (preset.id !== active?.id && preset.id !== requestedProvider))
+        ) {
+          return false;
+        }
         const group = groups.find((item) => item.id === preset.id);
         return (
           (preset.id === active?.id && !defaultCustom) ||
@@ -141,7 +148,7 @@ export function ProvidersSettings() {
     // details pane the column is the list's whole side.
     <div className="pb-4">
       {/* The list's name is a search result: Ctrl K lands here. */}
-      <div data-setting="Model servers">
+      <div data-setting="Model servers" {...tourAnchor('provider-servers')}>
         <SettingsGroupLabel
           addLabel={t`Add server`}
           className="mt-2"
@@ -196,8 +203,8 @@ export function ProvidersSettings() {
           {apply.error.message}
         </p>
       ) : null}
-      <SettingsGroupLabel className="mt-6">{t`Cloud and subscription providers`}</SettingsGroupLabel>
-      <div className="@container" data-slot="cloud-providers">
+      <div className="@container" data-slot="cloud-providers" {...tourAnchor('provider-cloud')}>
+        <SettingsGroupLabel className="mt-6">{t`Cloud and subscription providers`}</SettingsGroupLabel>
         <SettingsRow
           fullWidth
           info={t`Cloud and subscription providers are set up from the model picker.`}

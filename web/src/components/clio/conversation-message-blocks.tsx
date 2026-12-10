@@ -52,7 +52,7 @@ import { HarnessInjection } from './conversation-harness-injection';
 import type { MessageAttentionIndex } from '@/lib/attention-tool-index';
 import { useQuestionAnswer } from './question-answer-context';
 import { StateView, type StateAction, type StateViewProps } from './primitives/state-view';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { requestReportProblem } from '@/hooks/use-open-report-problem';
 import { t, ph } from '@lingui/core/macro';
 
@@ -199,6 +199,8 @@ export function ReplyErrorLine({
   reason,
   onRetry,
   retrying = false,
+  retryLabel,
+  retryingLabel,
   kind = 'error',
   icon,
   reportSessionId,
@@ -211,6 +213,8 @@ export function ReplyErrorLine({
   /** Present while this reply can be retried. */
   onRetry?: () => void;
   retrying?: boolean;
+  retryLabel?: string;
+  retryingLabel?: string;
   kind?: 'error' | 'marker';
   icon?: StateViewProps['icon'];
   /** A failed reply's conversation: Report this opens Report a problem about it. */
@@ -222,7 +226,11 @@ export function ReplyErrorLine({
   action?: StateAction;
 }) {
   const retry: StateAction | undefined = onRetry
-    ? { label: retrying ? t`Retrying` : t`Retry`, disabled: retrying, onClick: onRetry }
+    ? {
+        label: retrying ? (retryingLabel ?? t`Retrying`) : (retryLabel ?? t`Retry`),
+        disabled: retrying,
+        onClick: onRetry,
+      }
     : action;
   const report: StateAction | undefined =
     reportSessionId && kind === 'error'
@@ -236,20 +244,13 @@ export function ReplyErrorLine({
         kind={kind}
         secondaryAction={report}
         size="row"
-        title={
-          <>
-            {title}
-            {/* The alert announces the reason; the visible line below repeats it. */}
-            {reason ? <span className="sr-only">: {reason}</span> : null}
-          </>
-        }
+        title={title}
       />
       {reason || children || technical ? (
         // Aligned under the line's text, past its icon.
         <div className="flex min-w-0 flex-col gap-1.5 pb-1 pl-[30px] pr-2 text-menu">
           {reason ? (
             <p
-              aria-hidden="true"
               className="text-muted-foreground [overflow-wrap:anywhere]"
               data-slot="reply-error-reason"
             >
@@ -274,7 +275,6 @@ function ReplyError({
   block,
   messageId,
   onRetryMessage,
-  replyStarted,
   retrying,
   sessionId,
 }: {
@@ -296,7 +296,7 @@ function ReplyError({
       }
       reportSessionId={sessionId}
       retrying={retrying}
-      title={replyStarted ? t`This reply didn’t finish` : t`This reply didn’t load`}
+      title={t`This reply didn’t finish`}
     />
   );
 }

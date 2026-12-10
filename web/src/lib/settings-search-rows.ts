@@ -1,6 +1,4 @@
 import { RESPONSE_SETTING_LABELS } from '@/components/clio/settings-models-form';
-import { vocab } from './brand-vocabulary';
-import { ONBOARDING_TOUR_ENABLED } from './onboarding/tour-flag';
 import { t } from '@lingui/core/macro';
 
 /** A current value that global search can show at the right of a setting's row. */
@@ -31,7 +29,6 @@ export interface SettingsSearchRow {
 }
 
 export function settingsSearchRows(): readonly SettingsSearchRow[] {
-  const { agent } = vocab;
   return [
     {
       label: t`Paste as source after`,
@@ -44,15 +41,11 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
       keywords: 'preview lines transcript',
     },
     { label: t`Hide dot files and folders`, section: 'general', keywords: 'hidden dotfiles files' },
-    ...(ONBOARDING_TOUR_ENABLED
-      ? [
-          {
-            label: t`Replay tutorial`,
-            section: 'general',
-            keywords: 'tour onboarding introduction help',
-          },
-        ]
-      : []),
+    {
+      label: t`Start tutorials automatically on first visit`,
+      section: 'school',
+      keywords: 'school tour tutorial onboarding walkthrough introduction help',
+    },
     {
       label: t`Language`,
       section: 'appearance',
@@ -125,8 +118,12 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
         // i18n-ignore: English search terms, never translated
         keywords: `response sampling ${name.replaceAll('_', ' ')}`,
       })),
-    { label: t`${agent} Search`, section: 'fleet', keywords: 'search helper model' },
-    { label: t`SPOTTER review`, section: 'fleet', keywords: 'spotter judge review model' },
+    { label: t`Workspace search`, section: 'fleet', keywords: 'search helper model' },
+    {
+      label: t`Action safety review`,
+      section: 'fleet',
+      keywords: 'spotter safety judge review model',
+    },
     { label: t`Suggest Explore while searching`, section: 'fleet', keywords: 'explore nudge' },
     {
       label: t`Reads before the suggestion`,
@@ -148,7 +145,11 @@ export function settingsSearchRows(): readonly SettingsSearchRow[] {
     { label: t`Model`, section: 'session-defaults', keywords: 'new session model' },
     { label: t`Agent`, section: 'session-defaults', keywords: 'new session agent' },
     { label: t`Work mode`, section: 'session-defaults', keywords: 'mode plan autopilot' },
-    { label: t`Confirmations`, section: 'session-defaults', keywords: 'approve confirm' },
+    {
+      label: t`Permission policy`,
+      section: 'session-defaults',
+      keywords: 'approve confirm permission policy',
+    },
     { label: t`Configuration file`, section: 'runtime', keywords: 'config file path' },
   ];
 }

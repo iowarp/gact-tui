@@ -1,5 +1,5 @@
 import { isToolAnchoredQuestion } from '@/lib/inline-question';
-import { Fragment } from 'react';
+import { Fragment, useContext } from 'react';
 import type {
   Artifact,
   ClioRepository,
@@ -24,7 +24,8 @@ import { FlowRunCard } from './flow-run-card';
 import { JobCards } from './tool-job-cards';
 import { useSessionJobRows } from '@/hooks/use-job-snapshots';
 import type { JobSnapshot } from '@/lib/job-snapshot';
-import { flowToolDescriptor, type FlowToolDescriptor } from './flow-tool-presentation';
+import { startedFlowsForTool, type OwnedFlowStart } from './flow-tool-presentation';
+import { PresentationNavigation } from './presentation-navigation';
 import { toolSandboxBoundary } from './sandbox-boundary';
 import { TurnSandboxNotices } from './sandbox-boundary-notice';
 import { useShownMcpAppIds } from './mcp-app-live-set';
@@ -36,13 +37,7 @@ import {
 } from './conversation-iteration-detail';
 import { t } from '@lingui/core/macro';
 
-/** The flow a run_flow / run_workflow call started, once its start was accepted. */
-function startedFlow(
-  tool: ToolInvocation | undefined,
-): (FlowToolDescriptor & { handle: string }) | undefined {
-  const flow = flowToolDescriptor(tool);
-  return flow?.handle ? (flow as FlowToolDescriptor & { handle: string }) : undefined;
-}
+/** Shared Full and Chain projection of the same authoritative iteration objects. */
 
 interface ConversationTurnProps {
   /** Retained for callers; live following uses the latest visible activity instead. */
@@ -68,6 +63,8 @@ interface ConversationTurnProps {
   mode: 'chain' | 'full';
   onOpenSubagent?: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
   subagents: Record<string, SubagentRun>;
+  /** All loaded tools of this conversation, so nested run_code flow starts are seen too. */
+  tools?: Readonly<Record<string, ToolInvocation>>;
   interactions?: readonly PendingInteraction[];
   mcpAppRepository?: ClioRepository;
   messageSessionId?: string;
@@ -123,6 +120,7 @@ function withWaitingCalls(
   iterations: readonly ConversationIteration[],
   interactions: readonly PendingInteraction[] | undefined,
   sessionId: string | undefined,
+  allTools: Readonly<Record<string, ToolInvocation>> | undefined,
 ): readonly ConversationIteration[] {
   const last = iterations.at(-1);
   if (!last || !sessionId || !interactions?.length) return iterations;
@@ -139,13 +137,17 @@ function withWaitingCalls(
       return [];
     const invocation = interaction.source.invocation_id;
     if (invocation && tools.some((tool) => tool.id === invocation)) return [];
-    const standIn: ToolInvocation = {
-      id: invocation || `waiting:${interaction.id}`,
-      session_id: sessionId,
-      name,
-      state: 'pending',
-      input: call?.input,
-    };
+    const projected = invocation ? allTools?.[invocation] : undefined;
+    const standIn: ToolInvocation = projected
+      ? { ...projected, state: 'pending' }
+      : {
+          id: invocation || `waiting:${interaction.id}`,
+          session_id: sessionId,
+          name,
+          ...(interaction.title ? { title: interaction.title } : {}),
+          state: 'pending',
+          input: call?.input,
+        };
     return tools.some((tool) => permissionInteractionForTool([interaction], tool) === interaction)
       ? []
       : [standIn];
@@ -166,6 +168,7 @@ function withWaitingCalls(
 
 /** Shared Full and Chain projection of the same authoritative iteration objects. */
 export function ConversationTurn({
+  answerStarted = false,
   followLiveActivity = false,
   turnLive = false,
   turnRunning = false,
@@ -175,6 +178,7 @@ export function ConversationTurn({
   mode,
   onOpenSubagent,
   subagents,
+  tools,
   interactions,
   mcpAppRepository,
   messageSessionId,
@@ -185,14 +189,18 @@ export function ConversationTurn({
   messageAttentionIndex,
   flowCards = true,
 }: ConversationTurnProps) {
+  const navigation = useContext(PresentationNavigation);
+  const allTools = tools ?? navigation?.tools;
+  const effectiveSessionId = messageSessionId || navigation?.sessionId || '';
   // Apps whose card shows something live stand apart from the folded activity.
   const shownMcpApps = useShownMcpAppIds();
   // A job the person waits on stands apart too, so a folded group never hides it.
-  const jobRows = useSessionJobRows(mode === 'chain' && flowCards ? messageSessionId : undefined);
+  const jobRows = useSessionJobRows(mode === 'chain' && flowCards ? effectiveSessionId || undefined : undefined);
   const iterations = withWaitingCalls(
     withoutRestatedAnswers(recordedIterations, interactions),
     holdsWaitingCalls ? interactions : undefined,
-    messageSessionId,
+    effectiveSessionId || undefined,
+    allTools,
   );
   if (iterations.length === 0) return null;
   // Plan decisions are conversation boundaries, not details of hidden activity.
@@ -216,13 +224,14 @@ export function ConversationTurn({
     ),
   );
   // A started flow is a conversation boundary too: its card stays in the
-  // conversation instead of folding into the activity summary.
-  const flowStarts = new Map(
-    messageSessionId && flowCards
+  // conversation instead of folding into the activity summary (whether started
+  // directly or inside a run_code script).
+  const flowStarts = new Map<string, OwnedFlowStart[]>(
+    flowCards
       ? iterations.flatMap((iteration) =>
           iteration.tools.flatMap((tool) => {
-            const flow = startedFlow(tool);
-            return flow ? [[tool.id, flow] as const] : [];
+            const owned = startedFlowsForTool(tool, allTools, effectiveSessionId);
+            return owned.length ? [[tool.id, owned] as const] : [];
           }),
         )
       : [],
@@ -240,7 +249,7 @@ export function ConversationTurn({
       | { kind: 'activity'; iterations: ConversationIteration[] }
       | { kind: 'review'; interaction: PendingInteraction }
       | { kind: 'app'; entry: McpAppActivityEntry }
-      | { kind: 'flow'; id: string; flow: FlowToolDescriptor & { handle: string } }
+      | { kind: 'flow'; id: string; sessionId: string; flow: OwnedFlowStart['flow'] }
       | { kind: 'jobs'; id: string; jobs: JobSnapshot[] }
     > = [];
     let group: ConversationIteration[] = [];
@@ -267,13 +276,15 @@ export function ConversationTurn({
           return;
         }
         const reviews = entry.kind === 'tool' ? boundaries.get(entry.id) : undefined;
-        const flow = entry.kind === 'tool' ? flowStarts.get(entry.id) : undefined;
+        const flows = entry.kind === 'tool' ? flowStarts.get(entry.id) : undefined;
         const jobs = entry.kind === 'tool' ? jobRows.get(entry.id) : undefined;
-        if (!reviews && !flow && !jobs) return;
+        if (!reviews && !flows?.length && !jobs) return;
         appendSegment(index + 1);
         sections.push({ kind: 'activity', iterations: group });
         group = [];
-        if (flow) sections.push({ kind: 'flow', id: entry.id, flow });
+        flows?.forEach((item) =>
+          sections.push({ kind: 'flow', id: item.id, sessionId: item.sessionId, flow: item.flow }),
+        );
         if (jobs) sections.push({ kind: 'jobs', id: entry.id, jobs });
         reviews?.forEach((interaction) => sections.push({ kind: 'review', interaction }));
         start = index + 1;
@@ -299,7 +310,8 @@ export function ConversationTurn({
             <FlowRunCard
               flow={section.flow}
               key={`flow:${section.id}`}
-              sessionId={messageSessionId!}
+              sessionId={section.sessionId}
+              suppressSynthesis={answerStarted}
             />
           ) : section.kind === 'jobs' ? (
             <JobCards jobs={section.jobs} key={`jobs:${section.id}`} toolId={section.id} />
@@ -308,7 +320,7 @@ export function ConversationTurn({
               key={section.entry.id}
               entry={section.entry}
               mcpAppRepository={mcpAppRepository}
-              messageSessionId={messageSessionId}
+              messageSessionId={effectiveSessionId || undefined}
             />
           ) : (
             <ConversationTurn
@@ -321,10 +333,11 @@ export function ConversationTurn({
               holdsWaitingCalls={false}
               mode={mode}
               subagents={subagents}
+              tools={allTools}
               interactions={activityInteractions}
               onOpenSubagent={onOpenSubagent}
               mcpAppRepository={mcpAppRepository}
-              messageSessionId={messageSessionId}
+              messageSessionId={effectiveSessionId || undefined}
               artifacts={artifacts}
               onOpenArtifact={onOpenArtifact}
               onOpenFile={onOpenFile}
@@ -349,9 +362,10 @@ export function ConversationTurn({
               onOpenSubagent={onOpenSubagent}
               showTasks
               subagents={subagents}
+              tools={allTools}
               interactions={interactions}
               mcpAppRepository={mcpAppRepository}
-              messageSessionId={messageSessionId}
+              messageSessionId={effectiveSessionId || undefined}
               artifacts={artifacts}
               onInteractionResponse={onInteractionResponse}
               onOpenArtifact={onOpenArtifact}
@@ -429,7 +443,8 @@ export function ConversationTurn({
                   onOpenSubagent,
                   shownMcpApps,
                   mcpAppRepository,
-                  messageSessionId,
+                  effectiveSessionId,
+                  allTools,
                   artifacts,
                   onInteractionResponse,
                   onOpenArtifact,
@@ -448,9 +463,10 @@ export function ConversationTurn({
                       iteration={item}
                       onOpenSubagent={onOpenSubagent}
                       subagents={subagents}
+                      tools={allTools}
                       interactions={interactions}
                       mcpAppRepository={mcpAppRepository}
-                      messageSessionId={messageSessionId}
+                      messageSessionId={effectiveSessionId || undefined}
                       artifacts={artifacts}
                       onInteractionResponse={onInteractionResponse}
                       onOpenArtifact={onOpenArtifact}

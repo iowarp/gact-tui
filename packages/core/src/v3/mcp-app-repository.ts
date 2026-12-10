@@ -36,6 +36,10 @@ const descriptorSchema = z.object({
   csp_refused: z
     .array(z.object({ directive: z.string(), source: z.string(), reason: z.string() }))
     .optional(),
+  served: z
+    .array(z.object({ server: z.string(), operation: z.string(), site: z.string().optional() }))
+    .optional()
+    .catch(undefined),
 });
 
 const placementSchema = z.object({

@@ -1,12 +1,18 @@
 import type { PendingInteraction, Message as DomainMessage } from '@clio/core/v3';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { BookmarkIcon, CircleSlashIcon, GlobeIcon, MapIcon } from 'lucide-react';
 import { m } from 'motion/react';
 import { memo, useCallback } from 'react';
+import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { formatClockTime, formatDateTime } from '@/lib/locale-format';
+import { queryKeys } from '@/lib/query-keys';
+import { useRepository } from '@/hooks/use-repository';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
 import { replyEnding } from './reply-ending';
+import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
 import { ConversationTurn } from './conversation-turn';
 import type { TurnEnd } from './conversation-activity-lane';
@@ -20,8 +26,7 @@ import { useConversationTurn } from './use-conversation-turn';
 import { useMessageAttentionIndex } from './use-message-attention-index';
 import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { turnModelExhausted } from '@/lib/turn-model-exhausted';
-import { TurnModelExhausted } from './turn-model-exhausted';
-import { TurnProviderSignIn } from './turn-provider-sign-in';
+import { TurnFailureRecovery } from './turn-provider-sign-in';
 import { useAttentionEvidenceTarget } from '@/hooks/use-attention-evidence-target';
 import { completionFooterShown, MessageCompletionFooter } from './message-completion-footer';
 import {
@@ -74,25 +79,95 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   userContinued = false,
   turnPresentation,
   replyRecovery,
+  showSignInCard = true,
   ...entities
 }: ConversationMessageRowProps) {
   useAttentionEvidenceTarget(
     message.id,
     useCallback(() => onDisplayModeChange('full'), [onDisplayModeChange]),
   );
+  const scheduleIdFromMessage = (() => {
+    const extractFromBlocks = (blocks: DomainMessage['blocks']) => {
+      for (const block of blocks) {
+        if (block.type === 'injection' || block.type === 'text') {
+          const match = /\[CLIO; schedule; notification schedule:([^:\]]+)/.exec(block.text);
+          if (match?.[1]) return match[1];
+        }
+      }
+      return '';
+    };
+    if (typeof message.metadata?.schedule_id === 'string' && message.metadata.schedule_id) {
+      return message.metadata.schedule_id;
+    }
+    const own = extractFromBlocks(message.blocks);
+    if (own) return own;
+    for (const entry of injectionMessages ?? []) {
+      if (typeof entry.metadata?.schedule_id === 'string' && entry.metadata.schedule_id) {
+        return entry.metadata.schedule_id;
+      }
+      const fromEntry = extractFromBlocks(entry.blocks);
+      if (fromEntry) return fromEntry;
+    }
+    return '';
+  })();
+  const isScheduledReply = Boolean(
+    scheduleIdFromMessage ||
+      message.metadata?.scheduled === true ||
+      message.blocks.some((b) => b.type === 'injection' && b.source === 'schedule') ||
+      injectionMessages?.some(
+        (entry) =>
+          entry.metadata?.scheduled === true ||
+          entry.blocks.some(
+            (b) =>
+              (b.type === 'injection' && b.source === 'schedule') ||
+              (b.type === 'text' && b.text.startsWith('[CLIO; schedule;')),
+          ),
+      ),
+  );
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const runAutomationAgain = useMutation({
+    mutationFn: () => repository.runScheduleNow(scheduleIdFromMessage),
+    onSuccess: async () => {
+      toast.success(t`Automation started`);
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.key('tasks', settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('run-snapshot', settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.sessionObservability(settings.endpoint, message.session_id),
+        }),
+      ]);
+    },
+    onError: (error: Error) =>
+      toast.error(t`Couldn’t start automation`, { description: error.message }),
+  });
   const {
     errorCode: emptyResponseErrorCode,
     errorMessage: emptyResponseErrorMessage,
     cancelledByPerson: emptyResponseWasClientCancelled,
     interruptedByService,
+    resumedAndFinished,
     failureReason,
     retryable: canRetry,
-  } = replyEnding(message, resumedBy);
-  const signInProvider = turnSignInProvider(message.error_info);
+  } = replyEnding(message, resumedBy, { active, scheduled: isScheduledReply });
+  const signInProvider = showSignInCard ? turnSignInProvider(message.error_info) : undefined;
   const modelExhausted = turnModelExhausted(message.error_info);
   const pendingSteer = message.role === 'user' && entities.pendingMessageIds?.has(message.id);
   const onRetryMessage = entities.onRetryMessage;
-  const retryReply = canRetry && onRetryMessage ? () => void onRetryMessage(message.id) : undefined;
+  const failureActionLabels = replyFailureActionLabels(isScheduledReply);
+  const retryReply = isScheduledReply
+    ? canRetry && scheduleIdFromMessage
+      ? () => runAutomationAgain.mutate()
+      : undefined
+    : canRetry && onRetryMessage
+      ? () => void onRetryMessage(message.id)
+      : undefined;
+  const retryingReply = isScheduledReply
+    ? runAutomationAgain.isPending
+    : entities.retryingMessageId === message.id;
   const continuedAt = resumedBy
     ? {
         label: t`Show where it continued`,
@@ -152,7 +227,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
       turn.iterations.some((iteration) => iteration.id === liveActivityId));
   // A turn that ended without finishing marks its last run so, never as done.
   const turnEnd: TurnEnd | undefined =
-    message.role !== 'assistant' || turnLive
+    message.role !== 'assistant' || turnLive || resumedAndFinished
       ? undefined
       : emptyResponseWasClientCancelled
         ? 'stopped'
@@ -181,10 +256,12 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
   }
   const marked = entities.markedMessageIds?.has(message.id) ?? false;
   const actions = (
-    <DeferredMessageActions keep={message.role !== 'assistant' || marked || canRetry}>
+    <DeferredMessageActions
+      keep={message.role !== 'assistant' || marked || (canRetry && !isScheduledReply)}
+    >
       <MessageRowActions
         active={active}
-        canRetry={canRetry}
+        canRetry={canRetry && !isScheduledReply}
         entities={entities}
         message={message}
       />
@@ -301,23 +378,29 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <ReplyErrorLine
                       icon={emptyResponseWasClientCancelled ? CircleSlashIcon : undefined}
-                      kind={emptyResponseWasClientCancelled ? 'marker' : 'error'}
+                      kind={
+                        emptyResponseWasClientCancelled || resumedAndFinished ? 'marker' : 'error'
+                      }
                       reason={
-                        emptyResponseWasClientCancelled
+                        emptyResponseWasClientCancelled || resumedAndFinished
                           ? undefined
                           : (failureReason ?? t`No response content was recorded for this turn.`)
                       }
                       technical={emptyResponseWasClientCancelled ? undefined : message.error_info}
                       onRetry={retryReply}
-                      reportSessionId={message.session_id}
+                      retryLabel={failureActionLabels.label}
+                      retryingLabel={failureActionLabels.busyLabel}
+                      reportSessionId={resumedAndFinished ? undefined : message.session_id}
                       action={continuedAt}
-                      retrying={entities.retryingMessageId === message.id}
+                      retrying={retryingReply}
                       title={
                         emptyResponseWasClientCancelled
                           ? t`Reply cancelled`
-                          : interruptedByService
-                            ? t`This reply was interrupted`
-                            : t`This reply didn’t load`
+                          : resumedAndFinished
+                            ? t`The agent service restarted during this reply; it resumed and finished`
+                            : interruptedByService
+                              ? t`This reply was interrupted`
+                              : t`This reply didn’t finish`
                       }
                     >
                       {replyRecovery ? (
@@ -328,24 +411,16 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                         />
                       ) : null}
                     </ReplyErrorLine>
-                    {signInProvider || modelExhausted ? (
-                      // Aligned under the line's text, past its icon.
-                      <div className="-mt-1 pl-[30px]">
-                        {signInProvider ? (
-                          <TurnProviderSignIn
-                            providerId={signInProvider.id}
-                            providerLabel={signInProvider.label}
-                          />
-                        ) : null}
-                        {modelExhausted ? (
-                          <TurnModelExhausted
-                            exhausted={modelExhausted}
-                            messageId={message.id}
-                            sessionId={message.session_id}
-                          />
-                        ) : null}
-                      </div>
-                    ) : null}
+                    <TurnFailureRecovery
+                      messageId={message.id}
+                      modelExhausted={modelExhausted}
+                      needsProviderInstall={replyFailureNeedsProviderInstall(message.error_info)}
+                      onResend={retryReply}
+                      resendLabel={failureActionLabels.label}
+                      resending={retryingReply}
+                      sessionId={message.session_id}
+                      signInProvider={signInProvider}
+                    />
                   </>
                 ) : message.role === 'assistant' &&
                   (turnPresentation ||
@@ -482,19 +557,36 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 emptyResponseErrorMessage &&
                 !emptyResponseWasClientCancelled &&
                 !message.blocks.some((block) => block.type === 'error') ? (
-                  <ReplyErrorLine
-                    reason={failureReason}
-                    technical={message.error_info}
-                    onRetry={retryReply}
-                    reportSessionId={message.session_id}
-                    action={continuedAt}
-                    retrying={entities.retryingMessageId === message.id}
-                    title={
-                      interruptedByService
-                        ? t`This reply was interrupted`
-                        : t`This reply didn’t finish`
-                    }
-                  />
+                  <>
+                    <ReplyErrorLine
+                      kind={resumedAndFinished ? 'marker' : 'error'}
+                      reason={resumedAndFinished ? undefined : failureReason}
+                      technical={message.error_info}
+                      onRetry={retryReply}
+                      retryLabel={failureActionLabels.label}
+                      retryingLabel={failureActionLabels.busyLabel}
+                      reportSessionId={resumedAndFinished ? undefined : message.session_id}
+                      action={continuedAt}
+                      retrying={retryingReply}
+                      title={
+                        resumedAndFinished
+                          ? t`The agent service restarted during this reply; it resumed and finished`
+                          : interruptedByService
+                            ? t`This reply was interrupted`
+                            : t`This reply didn’t finish`
+                      }
+                    />
+                    <TurnFailureRecovery
+                      messageId={message.id}
+                      modelExhausted={modelExhausted}
+                      needsProviderInstall={replyFailureNeedsProviderInstall(message.error_info)}
+                      onResend={retryReply}
+                      resendLabel={failureActionLabels.label}
+                      resending={retryingReply}
+                      sessionId={message.session_id}
+                      signInProvider={signInProvider}
+                    />
+                  </>
                 ) : null}
               </MessageContent>
               {message.role === 'user' ? (
@@ -516,7 +608,9 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       // Time and actions show on hover; opacity, not visibility, keeps them focusable.
                       // They come first: hidden, they still take their width, and after the
                       // mode tag they pushed it off the bubble's edge (live 2026-11-18).
-                      'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
+                      marked && entities.onMarkMessage
+                        ? 'sm:pointer-events-auto sm:opacity-100'
+                        : 'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
                     )}
                   >
                     <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
@@ -553,14 +647,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                       </Tag>
                     </span>
                   ) : null}
-                  {marked ? (
+                  {marked && !entities.onMarkMessage ? (
                     <BookmarkIcon
                       aria-label={t`Marked message`}
-                      className={cn(
-                        'size-3.5 shrink-0',
-                        entities.onMarkMessage &&
-                          'sm:group-focus-within/prompt:invisible sm:group-hover/prompt:invisible',
-                      )}
+                      className="size-3.5 shrink-0"
                       fill="currentColor"
                       role="img"
                     />

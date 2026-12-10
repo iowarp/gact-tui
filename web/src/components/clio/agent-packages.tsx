@@ -1,10 +1,12 @@
 import type { AgentDelta, AgentResolution, PluginEntry, ResolvedPlugin } from '@clio/core/v3';
-import { BoxesIcon, EyeIcon, PackageIcon } from 'lucide-react';
+import { BoxesIcon, ChevronDownIcon, ChevronRightIcon, EyeIcon, PackageIcon } from 'lucide-react';
 
-import { useMemo, type KeyboardEvent, type MouseEvent } from 'react';
+import { useMemo, useState, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
+import { useInstalledAgents } from '@/hooks/use-session-agent';
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import {
+  agentDisplayName,
   capabilitySummary,
   packMembersLabel,
   pluginContributions,
@@ -27,15 +29,15 @@ import {
   type PackageItems,
 } from './agent-package-items';
 import { IconButton } from './primitives/icon-button';
-import { ItemList, ItemRow } from './primitives/item-row';
+import { ItemList, ItemRow, ItemRowTrigger } from './primitives/item-row';
 import { AgentPackageFilter } from './agent-package-filter';
 import { StateView } from './primitives/state-view';
 import { SettingsGroupLabel } from './settings-row';
-import { t, ph } from '@lingui/core/macro';
+import { plural, t, ph } from '@lingui/core/macro';
 
 /** Which category the list shows and which package is open; kept by the host across item details. */
 export interface AgentPackagesView {
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   open?: string;
 }
 
@@ -75,23 +77,104 @@ export function AgentPackages({
   onExplore,
   onOpenItem,
 }: AgentPackagesProps) {
+  const agents = useInstalledAgents();
+  const resolveAgentName = useMemo(
+    () => (id: string) => {
+      if (id === resolution.agent.id && resolution.agent.name) return resolution.agent.name;
+      return agentDisplayName(id, agents.data);
+    },
+    [agents.data, resolution.agent.id, resolution.agent.name],
+  );
   const byPlugin = useMemo(
     () =>
       new Map(resolution.plugins.map((plugin) => [plugin.id, packageItems(resolution, plugin.id)])),
     [resolution],
   );
   const categories = presentCategories(byPlugin);
+  const agentId = resolution.agent.id;
+  const ownIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const plugin of resolution.plugins) {
+      const { source, via } = plugin.provenance;
+      if (
+        source === 'user' ||
+        source === 'connector' ||
+        (source === 'agent' && via === agentId)
+      ) {
+        ids.add(plugin.id);
+      }
+    }
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const plugin of resolution.plugins) {
+        if (ids.has(plugin.id)) continue;
+        const { source, via } = plugin.provenance;
+        if ((source === 'pack' || source === 'required') && via && ids.has(via)) {
+          ids.add(plugin.id);
+          changed = true;
+        }
+      }
+    }
+    return ids;
+  }, [agentId, resolution.plugins]);
+  const defaultCategory =
+    categories.find((info) =>
+      resolution.plugins.some(
+        (plugin) => ownIds.has(plugin.id) && (byPlugin.get(plugin.id)?.[info.value].length ?? 0) > 0,
+      ),
+    )?.value ?? categories[0]?.value;
   const category =
-    view.category !== 'all' && categories.some((info) => info.value === view.category)
+    view.category && categories.some((info) => info.value === view.category)
       ? view.category
-      : 'all';
+      : defaultCategory;
   const activeMembers = (plugin: ResolvedPlugin) =>
     plugin.members.filter((member) => byPlugin.has(member)).length;
+  const [sharedOpen, setSharedOpen] = useState(false);
   const shown = resolution.plugins.filter(
-    (plugin) => category === 'all' || (byPlugin.get(plugin.id)?.[category].length ?? 0) > 0,
+    (plugin) => !category || (byPlugin.get(plugin.id)?.[category].length ?? 0) > 0,
   );
+  // Lead with this agent's own domain packages; collapse inherited/shared base packages when the agent has its own layer.
+  const ownPackages = shown.filter((plugin) => ownIds.has(plugin.id));
+  const sharedPackages = shown.filter((plugin) => !ownIds.has(plugin.id));
+  const groupShared = ownIds.size > 0 && sharedPackages.length > 0;
+  const primaryPackages = groupShared ? ownPackages : shown;
   const toggle = (id: string) =>
     onViewChange({ category, open: view.open === id ? undefined : id });
+  const renderPackage = (plugin: ResolvedPlugin) => {
+    const items = byPlugin.get(plugin.id)!;
+    const open = view.open === plugin.id;
+    return (
+      <div key={plugin.id}>
+        <PackageRow
+          category={category}
+          items={items}
+          meta={
+            category
+              ? countOf(category, items[category].length)
+              : plugin.kind === 'pack'
+                ? packMembersLabel(plugin.members.length, activeMembers(plugin))
+                : capabilitySummary(pluginContributions(resolution, plugin.id))
+          }
+          onExplore={() => onExplore(plugin)}
+          onRemove={readOnly || !plugin.removable ? undefined : () => onRemove(plugin.id)}
+          onToggle={() => toggle(plugin.id)}
+          open={open}
+          pending={pending}
+          plugin={plugin}
+          resolveAgentName={resolveAgentName}
+        />
+        {open ? (
+          <PackageContents
+            category={category}
+            items={items}
+            onOpenItem={onOpenItem}
+            plugin={plugin.id}
+          />
+        ) : null}
+      </div>
+    );
+  };
   return (
     <section aria-labelledby="agent-packages" className="min-w-0 px-3.5">
       <SettingsGroupLabel
@@ -116,7 +199,7 @@ export function AgentPackages({
       >
         <span id="agent-packages">{t`Packages`}</span>
       </SettingsGroupLabel>
-      {categories.length ? (
+      {categories.length && category ? (
         <AgentPackageFilter
           categories={categories}
           onValueChange={(value) => onViewChange({ category: value, open: view.open })}
@@ -128,45 +211,36 @@ export function AgentPackages({
           <StateView
             kind="empty"
             size="row"
-            title={
-              category === 'all' ? t`This agent has no packages yet.` : noneBringsLabel(category)
-            }
+            title={!category ? t`This agent has no packages yet.` : noneBringsLabel(category)}
           />
         ) : null}
-        {shown.map((plugin) => {
-          const items = byPlugin.get(plugin.id)!;
-          const open = view.open === plugin.id;
-          return (
-            <div key={plugin.id}>
-              <PackageRow
-                category={category}
-                items={items}
-                meta={
-                  category !== 'all'
-                    ? countOf(category, items[category].length)
-                    : plugin.kind === 'pack'
-                      ? packMembersLabel(plugin.members.length, activeMembers(plugin))
-                      : capabilitySummary(pluginContributions(resolution, plugin.id))
-                }
-                onExplore={() => onExplore(plugin)}
-                onRemove={readOnly || !plugin.removable ? undefined : () => onRemove(plugin.id)}
-                onToggle={() => toggle(plugin.id)}
-                open={open}
-                pending={pending}
-                plugin={plugin}
-              />
-              {open ? (
-                <PackageContents
-                  category={category}
-                  items={items}
-                  onOpenItem={onOpenItem}
-                  plugin={plugin.id}
-                />
-              ) : null}
-            </div>
-          );
-        })}
+        {primaryPackages.map(renderPackage)}
       </ItemList>
+      {groupShared ? (
+        <div className="mt-3" data-slot="agent-shared-packages">
+          <button
+            aria-expanded={sharedOpen}
+            className="mb-1 flex w-full cursor-pointer items-center gap-1.5 rounded-sm px-1 py-1 text-left text-meta font-medium text-muted-foreground transition-colors hover:bg-muted/50 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            onClick={() => setSharedOpen((open) => !open)}
+            type="button"
+          >
+            {sharedOpen ? (
+              <ChevronDownIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            ) : (
+              <ChevronRightIcon aria-hidden="true" className="size-3.5 shrink-0" />
+            )}
+            <span>
+              {plural(sharedPackages.length, {
+                one: 'Shared packages (#)',
+                other: 'Shared packages (#)',
+              })}
+            </span>
+          </button>
+          {sharedOpen ? (
+            <ItemList label={t`Shared packages`}>{sharedPackages.map(renderPackage)}</ItemList>
+          ) : null}
+        </div>
+      ) : null}
     </section>
   );
 }
@@ -185,30 +259,27 @@ function PackageRow({
   onToggle,
   onExplore,
   onRemove,
+  resolveAgentName,
 }: {
   plugin: ResolvedPlugin;
   items: PackageItems;
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   meta: string;
   open: boolean;
   pending: boolean;
   onToggle: () => void;
   onExplore: () => void;
   onRemove?: () => void;
+  resolveAgentName: (id: string) => string;
 }) {
   const Icon = plugin.kind === 'pack' ? BoxesIcon : PackageIcon;
   const connector = plugin.connector;
   // A connector's plugin is named by its connector; the person added it here (CN10).
   const name = resolvedPluginName(plugin);
-  const provenance = resolvedPluginOrigin(plugin);
-  const expandable =
-    category === 'all'
-      ? Object.values(items).some((rows) => rows.length > 0)
-      : items[category].length > 0;
-  const click = (event: MouseEvent<HTMLDivElement>) => {
-    if ((event.target as Element).closest('button, a, [role="menuitem"]')) return;
-    if (expandable) onToggle();
-  };
+  const provenance = resolvedPluginOrigin(plugin, resolveAgentName);
+  const expandable = !category
+    ? Object.values(items).some((rows) => rows.length > 0)
+    : items[category].length > 0;
   const key = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === 'ArrowRight' && !open && expandable) onToggle();
     if (event.key === 'ArrowLeft' && open) onToggle();
@@ -232,7 +303,6 @@ function PackageRow({
           ) : null}
         </>
       }
-      className="cursor-default"
       // Open and Remove float over the row's end on hover, so the meta keeps the row.
       floatActions
       data-agent-package={plugin.id}
@@ -244,32 +314,29 @@ function PackageRow({
         )
       }
       meta={
-        // One meta line, as the spec's server rows: where it comes from, then what it brings.
         <span
-          className="flex min-w-0 gap-3"
+          className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5"
           title={[provenanceDetail(plugin.provenance) || provenance, meta]
             .filter(Boolean)
             .join(', ')}
         >
           {provenance ? <span className="shrink-0">{provenance}</span> : null}
-          <span className="min-w-0 truncate">{meta}</span>
+          <span className="min-w-0">{meta}</span>
         </span>
       }
-      onClick={click}
+      wrapMeta
       selected={open}
       title={
-        <button
+        <ItemRowTrigger
           aria-controls={open ? contentsId(plugin.id) : undefined}
           aria-expanded={expandable ? open : undefined}
-          className="max-w-full truncate rounded-[4px] text-left outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
           disabled={!expandable}
           onClick={onToggle}
           onKeyDown={key}
           title={plugin.description || plugin.id}
-          type="button"
         >
           {name}
-        </button>
+        </ItemRowTrigger>
       }
     />
   );
@@ -288,17 +355,15 @@ function PackageContents({
 }: {
   plugin: string;
   items: PackageItems;
-  category: PackageCategory | 'all';
+  category?: PackageCategory;
   onOpenItem: (item: PackageItem) => void;
 }) {
-  const groups =
-    category === 'all'
-      ? (Object.keys(items) as PackageCategory[]).filter((key) => items[key].length > 0)
-      : [category];
-  const heading =
-    category === 'all'
-      ? t`${plugin} brings`
-      : bringsLabel(plugin, category, items[category].length);
+  const groups = !category
+    ? (Object.keys(items) as PackageCategory[]).filter((key) => items[key].length > 0)
+    : [category];
+  const heading = !category
+    ? t`${plugin} brings`
+    : bringsLabel(plugin, category, items[category].length);
   return (
     <div
       aria-label={heading}
@@ -312,9 +377,9 @@ function PackageContents({
           <ItemList
             className="pb-1"
             key={group}
-            label={category === 'all' ? packageCategoryLabel(plugin, group) : undefined}
+            label={!category ? packageCategoryLabel(plugin, group) : undefined}
           >
-            {category === 'all' ? (
+            {!category ? (
               <p className="truncate pt-1 text-caption text-faint">
                 {countOf(group, items[group].length)}
               </p>

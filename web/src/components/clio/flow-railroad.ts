@@ -255,14 +255,15 @@ function forkSentences(step: FlowStep): string[] {
 }
 
 function memberTerminal(member: FlowMember): RailroadExpr {
+  const displayName = member.perspective?.trim() || member.label;
   return {
     kind: 'terminal',
-    label: member.drawnLabel ?? member.label.toLowerCase(),
+    label: member.drawnLabel ?? displayName,
     mark: {
       tone: member.status.tone,
       title: member.chosen
-        ? t`${ph({ member: member.label })}: ${ph({ status: member.status.label })}, the judge's choice. Runs ${ph({ target: member.targetLabel })}.`
-        : t`${ph({ member: member.label })}: ${ph({ status: member.status.label })}. Runs ${ph({ target: member.targetLabel })}.`,
+        ? t`${ph({ member: displayName })}: ${ph({ status: member.status.label })}, the judge's choice. Runs ${ph({ target: member.targetLabel })}.`
+        : t`${ph({ member: displayName })}: ${ph({ status: member.status.label })}. Runs ${ph({ target: member.targetLabel })}.`,
       key: member.key,
       pick: { kind: 'member', member },
       ...(member.chosen ? { chosen: true } : {}),

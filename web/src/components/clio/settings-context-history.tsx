@@ -32,7 +32,7 @@ function time(value: string) {
 }
 
 function sessionLabel(session: Session) {
-  return session.title.trim() || t`Untitled session`;
+  return session.title.trim() || t`Untitled conversation`;
 }
 
 function retentionTone(statistics: SessionMemoryStatistics): StatusTone {

@@ -2,11 +2,13 @@ import {
   a2uiSurfaceSchema,
   artifactSchema,
   messageSchema,
+  pendingInteractionOrDegradedSchema,
   sessionSchema,
   subagentSchema,
   taskSchema,
   toolInvocationSchema,
   workspaceSchema,
+  type PendingInteraction,
   type TranscriptSnapshot,
   type Session,
   type Workspace,
@@ -95,6 +97,28 @@ export function readReloadAllSessions(endpoint: string): Session[] | undefined {
 /** Keeps the cross-workspace session index warm for one browser tab. */
 export function writeReloadAllSessions(endpoint: string, sessions: readonly Session[]): void {
   writeCache(cacheKey(endpoint, 'all-sessions'), sessions);
+}
+
+/** Returns the last validated pending interactions for an attended session on reload (#7). */
+export function readReloadInteractions(
+  endpoint: string,
+  sessionId: string,
+): PendingInteraction[] | undefined {
+  if (!sessionId) return undefined;
+  return readCache(
+    cacheKey(endpoint, 'interactions', sessionId),
+    pendingInteractionOrDegradedSchema.array(),
+  ) as PendingInteraction[] | undefined;
+}
+
+/** Keeps an attended session's pending approvals and questions warm across a browser reload (#7). */
+export function writeReloadInteractions(
+  endpoint: string,
+  sessionId: string,
+  interactions: readonly PendingInteraction[],
+): void {
+  if (!sessionId) return;
+  writeCache(cacheKey(endpoint, 'interactions', sessionId), interactions);
 }
 
 /** Returns a bounded, validated transcript tail while the authoritative snapshot loads. */

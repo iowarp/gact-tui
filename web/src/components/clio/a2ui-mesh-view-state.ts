@@ -11,6 +11,8 @@ export interface ViewInputs {
   frame: number;
   /** Opacity of see-through parts, from the producer's `nodeOpacity`. */
   partOpacity?: ReadonlyMap<number, number>;
+  /** Highlighted part indices for step-by-step assembly views. */
+  highlightParts?: ReadonlySet<number>;
 }
 
 export function artifactIdFromMeshUri(uri: string): string | undefined {

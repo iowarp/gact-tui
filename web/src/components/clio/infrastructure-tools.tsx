@@ -26,7 +26,7 @@ import { t, ph } from '@lingui/core/macro';
 type ToolScope = 'session' | 'agent';
 
 const SCOPE_OPTIONS = [
-  { value: 'session', label: t`This session` },
+  { value: 'session', label: t`This conversation` },
   { value: 'agent', label: t`All agent tools` },
 ] as const;
 

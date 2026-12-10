@@ -139,6 +139,34 @@ export function conversationTurnPresentation(
   };
 }
 
+/**
+ * Order a message's parts in canonical chronological sequence.
+ *
+ * When every block omits `sequence`, wire order is preserved. When some or all
+ * blocks carry `sequence`, sequenced blocks sort by ascending `sequence` while
+ * any unsequenced blocks (e.g. trailing resource links) stay anchored right
+ * after the sequenced block they followed, never suppressing sequence sorting.
+ */
+function orderMessageBlocks(
+  blocks: readonly MessageBlock[],
+): Array<{ block: MessageBlock; position: number }> {
+  const indexed = blocks.map((block, position) => ({ block, position }));
+  if (!indexed.some(({ block }) => block.sequence !== undefined)) return indexed;
+  let anchorSeq = -1;
+  let subOrder = 0;
+  const keyed = indexed.map(({ block, position }) => {
+    if (block.sequence !== undefined) {
+      anchorSeq = block.sequence;
+      subOrder = 0;
+      return { block, position, seq: block.sequence, sub: 0 };
+    }
+    subOrder += 1;
+    return { block, position, seq: anchorSeq, sub: subOrder };
+  });
+  keyed.sort((a, b) => a.seq - b.seq || a.sub - b.sub || a.position - b.position);
+  return keyed.map(({ block, position }) => ({ block, position }));
+}
+
 function fallbackIterations(
   message: Message,
   tools: Record<string, ToolInvocation>,
@@ -155,10 +183,7 @@ function fallbackIterations(
   const compactionRecords: ConversationTurnCompactionRecord[] = [];
   const consumed = new Set<string>();
   const segments: ConversationTurnSegment[] = [];
-  const indexed = message.blocks.map((block, position) => ({ block, position }));
-  const messageParts = indexed.some(({ block }) => block.sequence === undefined)
-    ? indexed
-    : indexed.sort((left, right) => (left.block.sequence ?? 0) - (right.block.sequence ?? 0));
+  const messageParts = orderMessageBlocks(message.blocks);
   // Standalone harness entries precede this response. Their local sequence values
   // must not be sorted against sequence values from a different message.
   const ordered = [
@@ -500,7 +525,7 @@ function scriptStandIn(
   return {
     id: parentId,
     session_id: first.session_id,
-    name: 'run_code',
+    name: 'run_python',
     // A script's outcome is its own; its calls ending is all that is known here.
     state: running ? 'running' : 'succeeded',
     started_at: children[0]?.started_at ?? first.started_at,

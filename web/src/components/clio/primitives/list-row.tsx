@@ -222,6 +222,7 @@ export const ListRow = memo(
             // phone) its elapsed time; below 280px (`.xc.n2`, a fifth) its name becomes the
             // icon's hover name.
             'group/list-row @container/activity relative flex h-7 min-w-0 items-center gap-2 rounded-[6px] pl-2 text-menu whitespace-nowrap text-foreground/85 outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-[1.5px] focus-visible:ring-ring focus-visible:ring-inset data-selected:bg-hover',
+            (info === undefined || info === null) && 'pr-2',
             className,
           )}
           {...rest}
@@ -244,7 +245,11 @@ export const ListRow = memo(
               'min-w-0 truncate text-foreground',
               // The name is the row's lead: never quieter than the argument beside it.
               variant === 'activity' && 'font-medium',
-              titleHolds ? 'max-w-[50%] shrink-0' : 'shrink',
+              description === undefined
+                ? 'flex-1'
+                : titleHolds
+                  ? 'max-w-[50%] shrink-0'
+                  : 'max-w-[45%] shrink-0',
               titleCollapses && '@max-[280px]/activity:sr-only',
             )}
           >
@@ -253,9 +258,11 @@ export const ListRow = memo(
           {/* At least as wide as its outcome: an argument or recap (no intrinsic width)
               gives up its room first. Then a holding name keeps its width; any other
               name gives way, so the outcome stays whole. */}
-          <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
-            {description}
-          </span>
+          {description !== undefined ? (
+            <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
+              {description}
+            </span>
+          ) : null}
           {columns}
           {badge !== undefined ? (
             <span
@@ -278,8 +285,9 @@ export const ListRow = memo(
           ) : null}
           {meta !== undefined ? (
             <span
+              title={typeof meta === 'string' ? meta : undefined}
               className={cn(
-                'block w-11 shrink-0 truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
                 metaYields && '@max-[480px]/activity:hidden',
                 meta === null && '@max-[600px]/activity:hidden',
               )}
@@ -296,7 +304,9 @@ export const ListRow = memo(
               {primaryAction}
             </span>
           ) : null}
-          <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+          {info !== undefined && info !== null ? (
+            <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+          ) : null}
         </div>
       );
     }

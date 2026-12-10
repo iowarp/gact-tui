@@ -25,27 +25,23 @@ export const PERMISSIONS = ['allow', 'ask', 'deny'] as const;
 export const CALLERS = ['direct', 'code', 'both'] as const;
 
 /*
- * One column template for every row, folding as the table narrows: below
- * 32rem each row is one summary row (the name over its values and outcomes,
- * and › opening one picker for both choices); then Tool, Permission and I/O;
- * from 44rem the approval mode's outcome; from 56rem the script's outcome too.
- * The columns keep the spec's widths (128, 176 and 120px); the sub line
- * carries the outcomes a narrower table folds away.
+ * One column template for every row: stays a full table with inline Permission
+ * and Called by columns down to 32rem (so opening a tool's detail beside the
+ * table at desktop widths never collapses it into compact rows). Below 32rem
+ * (e.g. phone or inside a narrow detail pane) each row folds into a summary
+ * row with › opening one picker for both choices.
  */
 export const COLUMNS =
-  'grid items-center gap-x-2.5 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_11rem_7.5rem_24px] @min-[44rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_11rem_7.5rem_24px] @min-[56rem]/tools:grid-cols-[20px_minmax(0,1fr)_8rem_8rem_11rem_7.5rem_24px]';
-export const MODE_CELL = 'hidden min-w-0 @min-[44rem]/tools:flex';
+  'grid items-center gap-x-2 grid-cols-[20px_minmax(0,1fr)_24px] @min-[32rem]/tools:grid-cols-[20px_minmax(0,1fr)_13.5rem_10.5rem_24px] @min-[48rem]/tools:gap-x-2.5 @min-[48rem]/tools:grid-cols-[20px_minmax(0,1fr)_17rem_11.5rem_24px]';
 /** Cells a summary row (below 32rem) folds into its sub line and picker. */
 export const WIDE = 'hidden @min-[32rem]/tools:flex';
 /** Parts of the sub line only a summary row shows. */
 export const NARROW_ONLY = '@min-[32rem]/tools:hidden';
-export const SCRIPT_CELL = 'hidden min-w-0 @min-[56rem]/tools:flex';
 
-/** The table's fold: 0 summary rows, 1 the choices, 2 with the mode's outcome, 3 with the script's too. */
-export type ToolsFold = 0 | 1 | 2 | 3;
-const FOLD_REM = [32, 44, 56] as const;
+/** The table's fold: 0 summary rows (<32rem), 1 full table with inline pickers (>=32rem). */
+export type ToolsFold = 0 | 1;
 
 /** The fold the container queries above choose at a content-box width. */
 export function toolsFold(width: number, remPx: number): ToolsFold {
-  return FOLD_REM.filter((rem) => width >= rem * remPx).length as ToolsFold;
+  return width >= 32 * remPx ? 1 : 0;
 }

@@ -24,13 +24,13 @@ import { DialogFrame } from './primitives/dialog-frame';
 import { SegmentedControl } from './primitives/segmented-control';
 import { SettingsRow } from './settings-row';
 import {
-  actionLabels,
   editableKinds,
   EVERY_WORKSPACE,
+  getActionLabels,
+  getNamedReadSubjects,
   hostPortError,
   isPathKind,
-  kindLabels,
-  NAMED_READ_SUBJECTS,
+  kindLabel,
   namedSubjectFor,
   READ_ACTIONS,
   STORED_SECRETS,
@@ -155,7 +155,8 @@ export function AccessRuleDialog({
   const subjectError = subjectMissing ? subject.error : portError;
   const domain = draft.kind === 'domain';
   const read = draft.kind === 'fs_read';
-  const named = read && draft.subject in NAMED_READ_SUBJECTS;
+  const namedReadSubjects = getNamedReadSubjects();
+  const named = read && draft.subject in namedReadSubjects;
   const namedHost = domain ? namedSubjectFor(draft.kind, draft.subject) : undefined;
   const shippedNote = shipped ? (
     <>
@@ -164,8 +165,13 @@ export function AccessRuleDialog({
       {shipped.reason ? <span className="block">{shipped.reason}</span> : null}
     </>
   ) : undefined;
-  const anyWorkspace = t`Any ${ph({ workspace: vocab.workspace })}`;
-  const everyWorkspace = t`Every ${ph({ workspace: vocab.workspace })}`;
+  const isDefaultWorkspace = vocab.workspace.trim().toLowerCase() === 'workspace';
+  const anyWorkspace = isDefaultWorkspace
+    ? t`Any workspace`
+    : t`Any ${ph({ workspace: vocab.workspace })}`;
+  const everyWorkspace = isDefaultWorkspace
+    ? t`Every workspace`
+    : t`Every ${ph({ workspace: vocab.workspace })}`;
   const workspaceOptions = [
     // A domain rule needs a workspace or every workspace; elsewhere no workspace means any.
     ...(domain || draft.scopeId === EVERY_WORKSPACE
@@ -232,7 +238,7 @@ export function AccessRuleDialog({
             }
             options={editableKinds.map((kind) => ({
               value: kind,
-              label: kindLabels[kind],
+              label: kindLabel(kind),
               icon: <RuleKindIcon kind={kind} />,
             }))}
             value={draft.kind}
@@ -242,7 +248,7 @@ export function AccessRuleDialog({
           <RuleSelect
             id="access-rule-decision"
             onChange={(action) => set({ action })}
-            options={Object.entries(actionLabels)
+            options={Object.entries(getActionLabels())
               .filter(([value]) => !read || (READ_ACTIONS as readonly string[]).includes(value))
               .map(([value, label]) => ({ value, label }))}
             value={draft.action}
@@ -262,7 +268,7 @@ export function AccessRuleDialog({
               }
               options={[
                 { value: PATH, label: t`A path or pattern`, icon: <FolderIcon /> },
-                ...Object.entries(NAMED_READ_SUBJECTS).map(([value, label]) => ({
+                ...Object.entries(namedReadSubjects).map(([value, label]) => ({
                   value,
                   label,
                   icon: value === STORED_SECRETS ? <KeyRoundIcon /> : undefined,
@@ -362,7 +368,7 @@ export function AccessRuleDialog({
                 onValueChange={(value) => set({ scope: value, scopeId: '' })}
                 options={[
                   { value: 'workspace', label: capitalize(vocab.workspace) },
-                  { value: 'session', label: t`Session`, disabled: domain },
+                  { value: 'session', label: t`Conversation`, disabled: domain },
                 ]}
                 value={scope}
               />
@@ -386,12 +392,12 @@ export function AccessRuleDialog({
                 />
               </SettingsRow>
             ) : (
-              <SettingsRow htmlFor="access-rule-session" title={t`Session ID`}>
+              <SettingsRow htmlFor="access-rule-session" title={t`Conversation ID`}>
                 <Input
                   className={cn(fieldClass, 'font-mono')}
                   id="access-rule-session"
                   onChange={(event) => set({ scopeId: event.target.value })}
-                  placeholder={t`Any session`}
+                  placeholder={t`Any conversation`}
                   value={draft.scopeId}
                 />
               </SettingsRow>

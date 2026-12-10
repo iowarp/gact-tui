@@ -4,7 +4,9 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { vocab } from '@/lib/brand-vocabulary';
-import { writeSshTransport, type SshPrompt } from '@/tauri/ssh-infrastructure-transport';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import type { SshPrompt } from '@/tauri/ssh-infrastructure-transport';
 import { t, ph } from '@lingui/core/macro';
 
 export type ManagedTargetKind = 'local' | 'ssh';
@@ -22,11 +24,13 @@ const PROMPT_LABELS: Record<SshPrompt['kind'], string> = {
  * or a shell prompt, so the input always has something to answer.
  */
 export function SshAuthentication({ prompt, sessionId }: { prompt: SshPrompt; sessionId: string }) {
-  const [answer, setAnswer] = useState('');
+  const desktopHost = useDesktopHost();
+  const inPractice = usePracticeLayer();
+  const [answer, setAnswer] = useState(inPractice ? 'practice-pass' : '');
   const [error, setError] = useState<string>();
   const secret = prompt.kind !== 'host_key';
   return (
-    <Alert className="mt-3">
+    <Alert className="mt-3" data-slot="ssh-authentication">
       <KeyRoundIcon aria-hidden="true" />
       <AlertTitle className="flex items-center gap-1.5">
         {PROMPT_LABELS[prompt.kind]}
@@ -51,11 +55,13 @@ export function SshAuthentication({ prompt, sessionId }: { prompt: SshPrompt; se
             const response = answer;
             setAnswer('');
             setError(undefined);
-            void writeSshTransport(
-              sessionId,
-              `${response}
+            void desktopHost
+              .writeSshTransport(
+                sessionId,
+                `${response}
 `,
-            ).catch((reason: unknown) =>
+              )
+              .catch((reason: unknown) =>
               setError(reason instanceof Error ? reason.message : String(reason)),
             );
           }}

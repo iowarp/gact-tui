@@ -49,9 +49,9 @@ import { WorkbenchListResizeHandle } from './workbench-list-resize';
 import { GroupLabel, Rows } from './workbench-list-rows';
 import { activateOnKey } from './workbench-row-keys';
 import { SourcesList } from './workbench-sources-list';
-import { useWorkbenchListWidth } from './workbench-list-width';
+import { useWorkbenchListWidth, type WorkbenchListKind } from './workbench-list-width';
 import type { WorkbenchListView } from './workbench-strip';
-import { LIST_HEADER_SECONDARY, type ChangeCounts, type WorkbenchTab } from './workbench-shared';
+import type { ChangeCounts, WorkbenchTab } from './workbench-shared';
 import { WORKBENCH_LIST_TITLES } from './workbench-tab-storage';
 import { plural, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -62,6 +62,10 @@ export type WorkbenchActivityView = 'timeline' | 'events' | 'relationships' | 'c
 
 const RunsExplorer = lazy(() =>
   import('./runs-explorer').then((module) => ({ default: module.RunsExplorer })),
+);
+
+const AutomationsExplorer = lazy(() =>
+  import('./automations-explorer').then((module) => ({ default: module.AutomationsExplorer })),
 );
 
 /** Timeline leads; the event list, family graph and context window are views in More. */
@@ -126,6 +130,10 @@ export interface WorkbenchListColumnProps {
   /** The run whose record the Runs tab shows instead of its list. */
   runsSelected?: RunsSelection;
   onRunsSelectedChange?: (selected: RunsSelection | undefined) => void;
+  // Automations
+  /** The schedule whose detail view the Automations tab shows instead of its list. */
+  automationSelectedId?: string;
+  onAutomationSelectedIdChange?: (scheduleId: string | undefined) => void;
 }
 
 /**
@@ -153,6 +161,15 @@ export const WorkbenchListColumn = memo(function WorkbenchListColumn(
           sessionId={props.sessionId}
         />
       </Suspense>
+    ) : view === 'automations' ? (
+      <Suspense fallback={<StateView kind="loading" title={t`Loading automations…`} />}>
+        <AutomationsExplorer
+          onSelectedChange={props.onAutomationSelectedIdChange ?? (() => undefined)}
+          selectedId={props.automationSelectedId}
+          sessionId={props.sessionId}
+          workspaceId={props.workspaceId}
+        />
+      </Suspense>
     ) : view === 'files' ? (
       <FilesList {...props} renderHeader={renderHeader} />
     ) : view === 'artifacts' ? (
@@ -166,7 +183,11 @@ export const WorkbenchListColumn = memo(function WorkbenchListColumn(
         <ListBody {...props} />
       </div>
     );
-  return <WorkbenchListTabSection title={title}>{body}</WorkbenchListTabSection>;
+  return (
+    <WorkbenchListTabSection title={title} view={view}>
+      {body}
+    </WorkbenchListTabSection>
+  );
 });
 
 /**
@@ -244,11 +265,20 @@ function ActivityViews({ title, ...props }: WorkbenchListColumnProps & { title: 
   );
 }
 
-function WorkbenchListTabSection({ title, children }: { title: string; children: ReactNode }) {
+function WorkbenchListTabSection({
+  title,
+  view,
+  children,
+}: {
+  title: string;
+  view: WorkbenchListView;
+  children: ReactNode;
+}) {
   return (
     <section
       aria-label={t`${title} list`}
       data-slot="workbench-list-tab"
+      data-workbench-list-view={view}
       className="flex h-full min-h-0 flex-col bg-background"
     >
       {children}
@@ -256,17 +286,26 @@ function WorkbenchListTabSection({ title, children }: { title: string; children:
   );
 }
 
-/** The column beside the tabs that an open tab brings (a study tree). */
+/** The column beside the tabs that an open tab brings (a study tree, an outline). */
 export function WorkbenchListSection({
   title,
   overlay,
+  kind = 'list',
   children,
 }: {
   title: string;
   overlay: boolean;
+  kind?: WorkbenchListKind;
   children: ReactNode;
 }) {
-  const { share, sectionRef, resizeTo, commit, reset } = useWorkbenchListWidth('list');
+  const { share, customShare, defaultWidthPx, sectionRef, resizeTo, commit, reset } =
+    useWorkbenchListWidth(kind);
+  const widthStyle =
+    overlay
+      ? undefined
+      : customShare === undefined && defaultWidthPx !== undefined
+        ? { width: `${defaultWidthPx}px` }
+        : { width: `${Math.round(share * 1000) / 10}%` };
   return (
     <section
       aria-label={t`${title} list`}
@@ -283,7 +322,7 @@ export function WorkbenchListSection({
           : // The tabs keep 280 px beside the list and the 44 px strip.
             'relative h-full max-w-[calc(100%-324px)] min-w-[180px]',
       )}
-      style={overlay ? undefined : { width: `${Math.round(share * 1000) / 10}%` }}
+      style={widthStyle}
     >
       {overlay ? null : (
         <WorkbenchListResizeHandle
@@ -305,6 +344,7 @@ export function WorkbenchListHeader({
   actions,
   onHide,
   titleYieldsWhenNarrow = false,
+  band = false,
 }: {
   title: string;
   actions?: ReactNode;
@@ -315,11 +355,18 @@ export function WorkbenchListHeader({
    * for the actions instead of being cut to a letter; it stays for screen readers.
    */
   titleYieldsWhenNarrow?: boolean;
+  /** Top window-band height (56px) when sitting directly beside the workbench tab row. */
+  band?: boolean;
 }) {
   return (
     <div
       data-slot="workbench-list-header"
-      className="group/list-header @container/list-header flex h-10 shrink-0 items-center gap-1 border-b border-border pr-1 pl-3.5"
+      className={cn(
+        'group/list-header @container/list-header flex shrink-0 items-center gap-1 border-b border-border pl-3.5',
+        band
+          ? 'h-14 pr-[calc(max(0px,var(--window-controls-width)-2.75rem)+0.5rem)]'
+          : 'h-10 pr-1.5',
+      )}
     >
       <h2
         className={cn(
@@ -329,17 +376,19 @@ export function WorkbenchListHeader({
       >
         {title}
       </h2>
-      {actions}
-      {onHide ? (
-        <span className={LIST_HEADER_SECONDARY}>
-          <IconButton
-            icon={<PanelRightCloseIcon />}
-            label={t`Hide ${title}`}
-            onClick={onHide}
-            size="sm"
-            tooltipSide="bottom"
-          />
-        </span>
+      {actions || onHide ? (
+        <div className="flex shrink-0 items-center gap-0.5">
+          {actions}
+          {onHide ? (
+            <IconButton
+              icon={<PanelRightCloseIcon />}
+              label={t`Hide ${title}`}
+              onClick={onHide}
+              size="sm"
+              tooltipSide="bottom"
+            />
+          ) : null}
+        </div>
       ) : null}
     </div>
   );
@@ -351,6 +400,7 @@ function ListBody(props: WorkbenchListColumnProps) {
     case 'artifacts':
     case 'activity':
     case 'runs':
+    case 'automations':
     case 'sources':
       return null;
     case 'terminal':

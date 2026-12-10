@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { ScheduleIcon } from '@/lib/icon-vocabulary';
+import { formatClockTime } from '@/lib/locale-format';
 import { DateTimeField } from './date-time-field';
 import { DialogFrame } from './primitives/dialog-frame';
 import { ScheduleSelect, type ScheduleSelectOption } from './settings-schedule-fields';
@@ -87,7 +88,9 @@ export function ScheduleDialog({
     !Number.isNaN(onceDate.getTime()) &&
     onceDate.getTime() > now &&
     toLocalInput(onceDate) === onceAt;
-  const timeCaption = /^\d{2}:\d{2}$/u.test(repeatTime) ? repeatTime : '';
+  const timeCaption = /^\d{2}:\d{2}$/u.test(repeatTime)
+    ? formatClockTime(new Date(`2000-01-01T${repeatTime}:00`))
+    : '';
   const repeatCaption =
     preset === 'daily'
       ? t`Every day`
@@ -130,24 +133,27 @@ export function ScheduleDialog({
   return (
     <DialogFrame
       confirm={{
-        label: pending ? t`Saving…` : schedule ? t`Save changes` : t`Schedule work`,
+        label: schedule ? t`Save changes` : t`Create automation`,
+        pending,
+        pendingLabel: t`Saving…`,
         onConfirm: submit,
         disabled: !canSubmit || pending,
       }}
       description={t`The service runs it on time, even while this app is closed.`}
+      growDown
       icon={<ScheduleIcon className="size-4" />}
       onOpenChange={onOpenChange}
       open={open}
-      title={schedule ? t`Edit scheduled work` : t`New scheduled work`}
+      title={schedule ? t`Edit automation` : t`New automation`}
     >
       <div className="@container grid min-w-0" data-slot="schedule-form">
         <SettingsRow
-          info={t`What the session is asked to do when the time comes.`}
+          info={t`What the conversation is asked to do when the time comes.`}
           htmlFor="schedule-instruction"
           title={t`Instruction`}
         >
           <Textarea
-            className="min-h-[1.875rem] resize-none px-2.5 py-1.5 text-menu whitespace-normal md:text-menu"
+            className="min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-normal md:text-menu"
             data-initial-focus=""
             id="schedule-instruction"
             onChange={(event) => update({ question: event.target.value })}
@@ -157,15 +163,15 @@ export function ScheduleDialog({
           />
         </SettingsRow>
         <SettingsRow
-          info={t`It runs in this session with the session's agent, model, context and access rules.`}
+          info={t`It runs in this conversation with the conversation’s agent, model, context and access rules.`}
           htmlFor="schedule-session"
-          title={t`Session`}
+          title={t`Conversation`}
         >
           <ScheduleSelect
             id="schedule-session"
             onChange={(value) => update({ sessionId: value })}
             options={sessions}
-            placeholder={t`Choose a session`}
+            placeholder={t`Choose a conversation`}
             value={sessionId}
             wrap
           />

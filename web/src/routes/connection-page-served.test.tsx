@@ -9,6 +9,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { TransportError } from '@clio/core/v3';
+import { CONNECTION_WAIT_FOR_START_MS } from '@/lib/runtime-limits';
 
 const mocks = vi.hoisted(() => ({
   connect: vi.fn(async () => undefined),
@@ -68,6 +69,7 @@ beforeEach(() => {
 afterEach(() => {
   cleanup();
   vi.unstubAllEnvs();
+  vi.useRealTimers();
 });
 
 function renderPage() {
@@ -96,12 +98,18 @@ it('connects an agent-served page to its own origin when nothing is remembered',
   expect(mocks.connect).toHaveBeenCalledOnce();
 });
 
-it('offers an empty manual form when nothing answers at the page origin', async () => {
+it('offers an empty manual form once nothing answered at the page origin while a start is waited on', async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
   vi.stubEnv('DEV', false);
   mocks.repository.capabilities.mockRejectedValue(
     new TransportError('Nothing answered.', 0, 'network_unavailable'),
   );
   renderPage();
+
+  // The agent that served the page may still be starting: it is asked again, not
+  // handed to the address form at the first unanswered probe.
+  expect(screen.queryByRole('textbox', { name: 'Connection address' })).toBeNull();
+  await vi.advanceTimersByTimeAsync(CONNECTION_WAIT_FOR_START_MS);
 
   // The page origin is not an address the person chose, so the field stays empty.
   const address = await screen.findByRole('textbox', { name: 'Connection address' });

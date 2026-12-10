@@ -5,6 +5,7 @@
  */
 import type {
   Connector,
+  MarketplaceUpdateStatus,
   McpServerDefinition,
   PluginEntry,
   PluginMarketplace,
@@ -24,16 +25,31 @@ import { serviceEntryTitle, serviceKind, serviceStatus } from '@/lib/mcp-service
 import { catalogMatches, catalogRoots } from '@/lib/plugin-catalog-tree';
 import { ph, plural, t } from '@lingui/core/macro';
 
-export type ExtensionType = 'all' | 'plugins' | 'marketplaces' | 'mcp' | 'skills';
+export type ExtensionType = 'plugins' | 'marketplaces' | 'mcp' | 'skills';
 
 /** The type tabs, in order. */
 export const EXTENSION_TYPE_LABELS: Record<ExtensionType, string> = {
-  all: t`All`,
   plugins: t`Plugins`,
   marketplaces: t`Marketplaces`,
   mcp: t`Connectors`,
   skills: t`Skills`,
 };
+
+/** Built-in plugins shipped with CLIO, grouped and collapsed under Installed. */
+export const BUILTIN_MARKETPLACE = 'clio-builtin';
+
+export function isBuiltinPlugin(plugin: Pick<PluginEntry, 'marketplace'>): boolean {
+  return plugin.marketplace === BUILTIN_MARKETPLACE;
+}
+
+/** Whether a plugin comes from a marketplace shipped with the product (built-in or default). */
+export function isShippedPlugin(
+  plugin: Pick<PluginEntry, 'marketplace'>,
+  marketplaces: readonly Pick<PluginMarketplace, 'name' | 'default'>[],
+): boolean {
+  if (isBuiltinPlugin(plugin)) return true;
+  return marketplaces.some((row) => row.name === plugin.marketplace && row.default);
+}
 
 /** What Add does for the type in view. */
 export function defaultAdd(type: ExtensionType): ExtensionAdd {
@@ -49,7 +65,11 @@ export const LOCAL_MARKETPLACE = 'private-local';
 export const LOCAL_PLACEHOLDER: PluginMarketplace = {
   name: LOCAL_MARKETPLACE,
   source: '',
+  ref: '',
+  pinned: false,
   commit: '',
+  floor_commit: '',
+  min_clio_version: '',
   format: '',
   trusted: true,
   trust_reason: 'local',
@@ -135,7 +155,7 @@ export function pluginContents(plugin: PluginEntry): string {
       [plugin.skills.length, (n: number) => plural(n, { one: '# skill', other: '# skills' })],
       [
         plugin.mcp_servers.length,
-        (n: number) => plural(n, { one: '# server', other: '# servers' }),
+        (n: number) => plural(n, { one: '# MCP server', other: '# MCP servers' }),
       ],
       [plugin.tools.length, (n: number) => plural(n, { one: '# tool', other: '# tools' })],
       [plugin.commands.length, (n: number) => plural(n, { one: '# command', other: '# commands' })],
@@ -166,31 +186,51 @@ function problems(diagnostics: readonly { severity: string }[]): number {
 }
 
 export function pluginStatus(plugin: PluginEntry): ExtensionStatus {
-  if (plugin.pending_trust) return { tone: 'warning', label: t`Update waits for trust` };
-  if (!plugin.trusted) return { tone: 'warning', label: t`Not trusted` };
+  if (!plugin.trusted) return { tone: 'warning', label: t`Not enabled` };
   const errors = problems(plugin.diagnostics);
   if (errors)
     return { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) };
-  return { tone: 'success', label: t`Trusted` };
+  if (plugin.pending_trust) return { tone: 'warning', label: t`Enabled` };
+  return { tone: 'success', label: t`Enabled` };
 }
 
-export function pluginRow(plugin: PluginEntry): ExtensionEntry {
+export function pluginTrustLabel(plugin: Pick<PluginEntry, 'trusted' | 'pending_trust'>): string {
+  if (plugin.pending_trust) return t`Update waits for trust`;
+  return plugin.trusted ? t`Trusted` : t`Not trusted`;
+}
+
+export function pluginDisplayName(plugin: Pick<PluginEntry, 'id' | 'title' | 'connector'>): string {
+  return plugin.title || plugin.connector?.name || plugin.id;
+}
+
+export function pluginRow(
+  plugin: PluginEntry,
+  options?: { showSource?: boolean },
+): ExtensionEntry {
+  const showSource = options?.showSource ?? false;
   return {
     kind: 'plugin',
     key: `plugin:${plugin.ref}:${plugin.pending_trust}`,
-    title: plugin.id,
+    title: pluginDisplayName(plugin),
     plugin,
+    description: plugin.description.trim() || undefined,
     meta: [
       { text: plugin.kind === 'pack' ? t`Pack` : t`Plugin` },
       { text: pluginContents(plugin) },
-      { text: sourceName(plugin.marketplace) },
+      { text: pluginTrustLabel(plugin) },
+      ...(showSource ? [{ text: sourceName(plugin.marketplace) }] : []),
     ],
     status: pluginStatus(plugin),
   };
 }
 
-export function skillRow(plugin: PluginEntry, skill: string): ExtensionEntry {
+export function skillRow(
+  plugin: PluginEntry,
+  skill: string,
+  options?: { showSource?: boolean },
+): ExtensionEntry {
   const own = isStandaloneSkill(plugin);
+  const showSource = options?.showSource ?? false;
   const status = pluginStatus(plugin);
   return {
     kind: 'skill',
@@ -200,7 +240,11 @@ export function skillRow(plugin: PluginEntry, skill: string): ExtensionEntry {
     skill,
     meta: own
       ? [{ text: t`Skill` }, { text: t`Yours` }]
-      : [{ text: t`Skill` }, { text: plugin.id }, { text: sourceName(plugin.marketplace) }],
+      : [
+          { text: t`Skill` },
+          { text: pluginDisplayName(plugin) },
+          ...(showSource ? [{ text: sourceName(plugin.marketplace) }] : []),
+        ],
     // A skill carries its plugin's trust, so every row of the list has a status word.
     status,
   };
@@ -230,6 +274,7 @@ export function marketplaceTitle(marketplace: Pick<PluginMarketplace, 'name'>): 
 export function marketplaceRow(
   marketplace: PluginMarketplace,
   plugins: readonly PluginEntry[],
+  updateStatus?: MarketplaceUpdateStatus,
 ): ExtensionEntry {
   const pendingUpdates = plugins.filter(
     (plugin) => plugin.pending_trust && plugin.marketplace === marketplace.name,
@@ -247,7 +292,11 @@ export function marketplaceRow(
         }
       : errors
         ? { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) }
-        : { tone: 'success', label: t`Trusted` };
+        : updateStatus?.status === 'incompatible'
+          ? { tone: 'warning', label: t`Needs newer CLIO` }
+          : updateStatus?.status === 'update_available'
+            ? { tone: 'warning', label: t`Update available` }
+            : { tone: 'success', label: t`Trusted` };
   const meta: ExtensionMetaPart[] = [{ text: t`Marketplace` }];
   // Your library is a collection, not a source: its format and folder stay in its details.
   if (marketplace.name === LOCAL_MARKETPLACE) meta.push({ text: t`On this host` });
@@ -258,6 +307,9 @@ export function marketplaceRow(
         ? { text: t`Shipped` }
         : { text: shortSource(marketplace.source), mono: true },
     );
+    if (!marketplace.pinned && marketplace.ref) {
+      meta.push({ text: marketplace.ref, mono: true });
+    }
   }
   if (marketplace.parent) meta.push({ text: t`Via ${ph({ parent: marketplace.parent })}` });
   if (errors && status.tone !== 'error')
@@ -385,6 +437,7 @@ export function extensionEntries({
   servers,
   connectors = [],
   changes,
+  marketplaceUpdates,
   now,
   term = '',
 }: {
@@ -396,6 +449,8 @@ export function extensionEntries({
   connectors?: readonly Connector[];
   /** Connectors with an Enable or Turn off still running (CN3). */
   changes?: ReadonlyMap<string, ConnectorChange>;
+  /** Background update check status per marketplace name. */
+  marketplaceUpdates?: ReadonlyMap<string, MarketplaceUpdateStatus>;
   /** The time a check in flight is counted to (the shared clock while one runs). */
   now?: number;
   term?: string;
@@ -405,18 +460,14 @@ export function extensionEntries({
   const rows: ExtensionEntry[] = [];
   // Catalog entries come first, above plugins and skills (CN12). Each is what it is
   // (PL-D1): a connector under Connectors, a plugin that bundles one under Plugins.
-  if (type === 'all' || type === 'mcp' || type === 'plugins')
+  if (type === 'mcp' || type === 'plugins')
     rows.push(
       ...connectors
         .map((row) => connectorRow(row, changes?.get(row.id), bundlingPlugin(row, plugins), now))
-        .filter(
-          (row) =>
-            type === 'all' ||
-            (type === 'plugins') === (row.kind === 'connector' && Boolean(row.plugin)),
-        )
+        .filter((row) => (type === 'plugins') === (row.kind === 'connector' && Boolean(row.plugin)))
         .filter((row) => !query || entryText(row).includes(query)),
     );
-  if (type === 'all' || type === 'plugins') {
+  if (type === 'plugins') {
     const roots = shippedLast(
       // A plugin that follows a connector is shown with its connector, never on its own.
       catalogRoots(plugins).filter((plugin) => !isStandaloneSkill(plugin) && !plugin.follows),
@@ -425,23 +476,27 @@ export function extensionEntries({
     rows.push(
       ...roots
         .filter((plugin) => catalogMatches(plugins, plugin, query))
-        .map((plugin) => pluginRow(plugin)),
+        .map((plugin) =>
+          pluginRow(plugin, { showSource: !isShippedPlugin(plugin, marketplaces) }),
+        ),
     );
   }
-  if (type === 'all' || type === 'marketplaces') {
+  if (type === 'marketplaces') {
     const listed = shippedLast(marketplaces, marketplaceShipped).map((row) =>
-      marketplaceRow(row, plugins),
+      marketplaceRow(row, plugins, marketplaceUpdates?.get(row.name)),
     );
     rows.push(...listed.filter((row) => !query || entryText(row).includes(query)));
   }
-  if (type === 'all' || type === 'skills') {
-    const sources = type === 'all' ? plugins.filter(isStandaloneSkill) : plugins;
-    const skills = shippedLast(sources, (plugin) => shipped.has(plugin.marketplace)).flatMap(
-      (plugin) => plugin.skills.map((skill) => skillRow(plugin, skill)),
+  if (type === 'skills') {
+    const skills = shippedLast(plugins, (plugin) => shipped.has(plugin.marketplace)).flatMap(
+      (plugin) =>
+        plugin.skills.map((skill) =>
+          skillRow(plugin, skill, { showSource: !isShippedPlugin(plugin, marketplaces) }),
+        ),
     );
     rows.push(...skills.filter((row) => !query || entryText(row).includes(query)));
   }
-  if (type === 'all' || type === 'mcp') {
+  if (type === 'mcp') {
     // A connection a connector owns is that connector's row (its id is the connection name).
     const owned = new Set(connectors.map((connector) => connector.id));
     rows.push(
@@ -468,6 +523,13 @@ export function copyReference(reference: string) {
  * What a skill or command file says it does: its front matter `description:`,
  * else its first line of prose after the headings.
  */
+function plainOneLine(raw: string): string {
+  const cleaned = raw.replace(/\s+/gu, ' ').trim();
+  if (!cleaned) return '';
+  const sentence = cleaned.match(/^.+?[.!?](?=\s|$)/u)?.[0] ?? cleaned;
+  return sentence.length > 140 ? `${sentence.slice(0, 139).trimEnd()}…` : sentence;
+}
+
 export function markdownSummary(text: string | undefined): string {
   if (!text) return '';
   const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/u);
@@ -482,15 +544,15 @@ export function markdownSummary(text: string | undefined): string {
       .map((row) => row.trim())
       .filter(Boolean)
       .join(' ');
-    if (folded) return folded;
-  } else if (line) return line.replace(/^(['"])(.*)\1$/u, '$2');
+    if (folded) return plainOneLine(folded);
+  } else if (line) return plainOneLine(line.replace(/^(['"])(.*)\1$/u, '$2'));
   const body = front ? text.slice(front[0].length) : text;
-  return (
+  const first =
     body
       .split(/\r?\n/u)
       .map((row) => row.trim())
-      .find((row) => row && !row.startsWith('#') && !row.startsWith('```')) ?? ''
-  );
+      .find((row) => row && !row.startsWith('#') && !row.startsWith('```')) ?? '';
+  return plainOneLine(first);
 }
 
 export function copyAddress(address: string) {

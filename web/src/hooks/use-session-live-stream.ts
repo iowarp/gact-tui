@@ -18,29 +18,15 @@ import { clearCachedSessionModelReferences } from '@/lib/session-model-state';
 import { FrameBatcher } from '@/lib/streaming/frame-batcher';
 import { abortableDelay, nextReconnectDelay } from '@/lib/streaming/reconnect';
 import { frameGapNotice, streamNoticeForFrame } from '@/lib/streaming/stream-notices';
-import { dispatchServerSurfaceRefusalFrame } from '@/lib/a2ui/server-surface-refusals';
 import { LiveSourceRefresher } from '@/lib/streaming/live-source-updates';
 import { ScienceEntryMerger } from '@/lib/streaming/science-log-updates';
+import { dispatchSessionUiFrames } from '@/lib/streaming/session-ui-frames';
 import { taskUpdateForFrame } from '@/lib/streaming/task-updates';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
 import { listenForDesktopResume } from '@/tauri/desktop-lifecycle';
-import {
-  dispatchMcpAppClosedFrame,
-  dispatchMcpAppShownFrame,
-} from '@/components/clio/mcp-app-live-set';
-import { dispatchMcpAppLookFrame } from '@/components/clio/mcp-app-look';
-import { dispatchFileViewLookFrame } from '@/components/clio/file-view-look';
-import {
-  dispatchA2uiVisualRequestFrame,
-  notifyA2uiViewersReconnected,
-} from '@/components/clio/a2ui-viewer-reporter';
-import { dispatchMcpAppToolCallFrame } from '@/components/clio/mcp-app-view-tools';
-import {
-  dispatchPluginTabFrame,
-  pluginsUpdatedByFrame,
-  rereadPluginTabs,
-} from '@/lib/a2ui/plugin-tab-store';
+import { notifyA2uiViewersReconnected } from '@/components/clio/a2ui-viewer-reporter';
+import { pluginsUpdatedByFrame, rereadPluginTabs } from '@/lib/a2ui/plugin-tab-store';
 import { invalidatePluginPages } from '@/lib/a2ui/plugin-pages';
 import { rereadServerResourcesForFrame } from '@/lib/server-resource';
 import { invalidateA2uiSessionCatalogs } from '@/lib/a2ui/processor-store';
@@ -171,16 +157,21 @@ export function useSessionLiveStream({
     // A drop reads "Resuming updates" at first. Once it has lasted past the
     // reconnect window, a retry that could not reach the service, or a failed
     // /v1/health probe after any other drop, reads offline until it answers.
+    let isOffline = false;
     const reportDrop = async (error?: unknown) => {
       reconcileBeforeConnect = true;
       failingSince ??= performance.now();
+      if (isOffline) return;
       if (performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
         setStreamState('reconnecting');
         return;
       }
       const down =
         serviceUnreachable(error instanceof Error ? error : undefined) || (await serviceDown());
-      if (!controller.signal.aborted) setStreamState(down ? 'offline' : 'reconnecting');
+      if (!controller.signal.aborted) {
+        if (down) isOffline = true;
+        setStreamState(down ? 'offline' : 'reconnecting');
+      }
     };
     const reconcileAfterDisconnect = async () => {
       const [workspaces, sessions, transcript, surfaces] = await Promise.all([
@@ -234,6 +225,17 @@ export function useSessionLiveStream({
         queryClient.invalidateQueries({
           queryKey: queryKeys.queuedMessages(settings.endpoint, sessionId),
         }),
+        // Pending asks/approvals opened while the stream was down must appear immediately.
+        queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingInteractions(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.pendingApprovals(settings.endpoint),
+        }),
+        queryClient.invalidateQueries({
+          queryKey: queryKeys.key('pending-questions', settings.endpoint),
+        }),
       ]);
     };
     const consume = async () => {
@@ -253,6 +255,7 @@ export function useSessionLiveStream({
           )) {
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
+            isOffline = false;
             setStreamState('live');
             if (frame.eventName === 'lm.provider.changed') {
               clearCachedSessionModelReferences(queryClient, settings.endpoint);
@@ -261,14 +264,7 @@ export function useSessionLiveStream({
             batcher.push(frame);
             science.push(frame);
             liveSources.push(frame);
-            dispatchMcpAppToolCallFrame(frame);
-            dispatchMcpAppLookFrame(frame);
-            dispatchFileViewLookFrame(frame);
-            dispatchA2uiVisualRequestFrame(frame);
-            dispatchMcpAppClosedFrame(frame);
-            dispatchMcpAppShownFrame(frame);
-            dispatchPluginTabFrame(frame, sessionId);
-            dispatchServerSurfaceRefusalFrame(frame, sessionId);
+            dispatchSessionUiFrames(frame, sessionId);
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
             if (frame.eventName === 'stream.gap') {
               rereadPluginTabs(sessionId);
@@ -372,6 +368,18 @@ export function useSessionLiveStream({
           surfaces: recordById(transcript.surfaces),
           revisions: {},
         });
+        void Promise.allSettled([
+          queryClient.invalidateQueries({ queryKey: queryKeys.sessionsWaiting(settings.endpoint) }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingInteractions(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.pendingApprovals(settings.endpoint),
+          }),
+          queryClient.invalidateQueries({
+            queryKey: queryKeys.key('pending-questions', settings.endpoint),
+          }),
+        ]);
         setStreamState('live');
       } catch (error) {
         if (controller.signal.aborted) return;

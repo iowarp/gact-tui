@@ -14,6 +14,8 @@ import { ph, plural, t } from '@lingui/core/macro';
  */
 export type FlowTone =
   | 'done'
+  | 'partial'
+  | 'blocked'
   | 'running'
   | 'waiting'
   | 'failed'
@@ -31,12 +33,35 @@ export interface FlowState {
 }
 
 /** A run's overall state with its text label: running, completed, or the typed outcome. */
-export function flowRunStatus(run: Pick<FlowRun, 'status' | 'outcome'>): {
+export function flowRunStatus(
+  run: Pick<FlowRun, 'status' | 'outcome'> & { calls?: FlowRun['calls'] },
+  rows?: readonly { status: FlowState }[],
+): {
   value: ClioStatusValue;
   label: string;
 } {
   if (run.status === 'running') return { value: 'running', label: t`Running` };
-  if (run.status === 'completed') return { value: 'completed', label: t`Completed` };
+  if (run.status === 'completed') {
+    const tones = rows
+      ? rows.map((row) => row.status.tone)
+      : (run.calls ?? []).map((call) => flowCallStatus(call.status, call.outcome).tone);
+    const partialCount = tones.filter((tone) => tone === 'partial').length;
+    const blockedCount = tones.filter((tone) => tone === 'blocked').length;
+    const failedCount = tones.filter((tone) => tone === 'failed').length;
+    if (failedCount > 0 && failedCount === tones.length) {
+      return { value: 'failed', label: t`Failed` };
+    }
+    if (blockedCount > 0 && partialCount === 0 && failedCount === 0) {
+      return { value: 'waiting_user', label: t`Blocked` };
+    }
+    if (partialCount > 0 && blockedCount === 0 && failedCount === 0) {
+      return { value: 'waiting_user', label: t`Partial` };
+    }
+    if (partialCount > 0 || blockedCount > 0 || failedCount > 0) {
+      return { value: 'waiting_user', label: t`Completed with issues` };
+    }
+    return { value: 'completed', label: t`Completed` };
+  }
   if (run.status === 'flow_stall')
     return run.outcome?.stall === 'research_blocked'
       ? { value: 'failed', label: t`Blocked` }
@@ -148,7 +173,34 @@ export function workflowStepStatus(step: Pick<WorkflowStep, 'status'>, skipped =
 }
 
 /** A flow call's task state with its text label; a state this client does not know is spelled out. */
-export function flowCallStatus(status: string): FlowState {
+export function flowCallStatus(status: string, outcome?: string): FlowState {
+  const normalizedOutcome = outcome?.trim().toLowerCase();
+  if (status === 'completed' || status === 'returned') {
+    if (normalizedOutcome === 'partial') {
+      return {
+        value: 'waiting_user',
+        label: t`Partial`,
+        word: t({ message: 'partial', context: 'flow step state' }),
+        tone: 'partial',
+      };
+    }
+    if (normalizedOutcome === 'blocked') {
+      return {
+        value: 'waiting_user',
+        label: t`Blocked`,
+        word: t({ message: 'blocked', context: 'flow step state' }),
+        tone: 'blocked',
+      };
+    }
+    if (normalizedOutcome === 'failed') {
+      return {
+        value: 'failed',
+        label: t`Failed`,
+        word: t({ message: 'failed', context: 'flow step state' }),
+        tone: 'failed',
+      };
+    }
+  }
   switch (status) {
     case 'returned_after_stop':
       return {
@@ -487,8 +539,12 @@ export interface FlowMember {
   targetLabel: string;
   status: FlowState;
   handle?: string;
-  /** The label drawn on the track, e.g. "member 1"; `label` lower-cased when absent. */
+  /** The label drawn on the track, e.g. "Usability review"; `label` when absent. */
   drawnLabel?: string;
+  /** Short human title for the member from the backend source (`call.title` / args). */
+  title?: string;
+  /** Structured outcome reported by the backend (`done`, `blocked`, `partial`, `failed`). */
+  outcome?: string;
   /** The arena judge picked this entry. */
   chosen: boolean;
   /** The perspective a council member was asked to answer from, when the agent named one. */
@@ -506,15 +562,30 @@ export interface FlowVerdict {
   rationale?: string;
   /** The flow's answer: a council's synthesis, an arena's winning entry with the verdict. */
   answer?: string;
+  /** Short 1–2 plain-sentence verdict answering the question directly. */
+  verdict?: string;
 }
 
 export function flowVerdict(run: FlowRun): FlowVerdict {
   const result = asRecord(run.result);
-  if (!result) return typeof run.result === 'string' ? { answer: run.result } : {};
+  const topVerdict =
+    typeof run.verdict === 'string' && run.verdict.trim() ? run.verdict.trim() : undefined;
+  if (!result) {
+    return {
+      ...(typeof run.result === 'string' ? { answer: run.result } : {}),
+      ...(topVerdict ? { verdict: topVerdict } : {}),
+    };
+  }
+  const resultVerdict =
+    typeof result.verdict === 'string' && result.verdict.trim()
+      ? result.verdict.trim()
+      : undefined;
+  const shortVerdict = topVerdict ?? resultVerdict;
   return {
     ...(typeof result.winner === 'number' ? { winner: result.winner } : {}),
     ...(typeof result.rationale === 'string' ? { rationale: result.rationale } : {}),
     ...(typeof result.answer === 'string' ? { answer: result.answer } : {}),
+    ...(shortVerdict ? { verdict: shortVerdict } : {}),
   };
 }
 
@@ -545,9 +616,40 @@ export function flowMembers(
   args?: Record<string, unknown>,
 ): FlowMember[] {
   const options = asRecord(args?.options);
-  const perspectives = Array.isArray(options?.perspectives)
-    ? options.perspectives.filter((value): value is string => typeof value === 'string')
-    : [];
+  const inputRecord = asRecord(args?.input);
+  const rawPerspectives = Array.isArray(options?.perspectives)
+    ? options.perspectives
+    : Array.isArray(inputRecord?.perspectives)
+      ? inputRecord.perspectives
+      : Array.isArray(args?.perspectives)
+        ? args.perspectives
+        : [];
+  const perspectiveEntries = rawPerspectives
+    .map((value): { title?: string; perspective?: string } | undefined => {
+      if (typeof value === 'string') {
+        const trimmed = value.trim();
+        return trimmed ? { perspective: trimmed } : undefined;
+      }
+      const rec = asRecord(value);
+      if (!rec) return undefined;
+      const entryTitle = typeof rec.title === 'string' ? rec.title.trim() || undefined : undefined;
+      const entryPerspective =
+        typeof rec.perspective === 'string' ? rec.perspective.trim() || undefined : undefined;
+      return entryTitle || entryPerspective
+        ? { ...(entryTitle ? { title: entryTitle } : {}), ...(entryPerspective ? { perspective: entryPerspective } : {}) }
+        : undefined;
+    })
+    .filter((entry): entry is { title?: string; perspective?: string } => entry !== undefined);
+  const rawTitles = Array.isArray(options?.titles)
+    ? options.titles
+    : Array.isArray(inputRecord?.titles)
+      ? inputRecord.titles
+      : Array.isArray(args?.titles)
+        ? args.titles
+        : [];
+  const titles = rawTitles.filter(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  );
   const verdict = flowVerdict(run);
   const calls = memberCalls(
     run,
@@ -573,25 +675,27 @@ export function flowMembers(
               ? `${call.target} ${nth}`
               : call.target
             : t`Call ${number}`;
-    const drawnLabel =
-      run.flow === 'council'
-        ? t`member ${number}`
-        : run.flow === 'arena'
-          ? t`entry ${number}`
-          : named(call)
-            ? label.toLowerCase()
-            : t`call ${number}`;
-    const perspective =
-      run.flow === 'council' && perspectives.length
-        ? perspectives[index % perspectives.length]
+    const entry =
+      run.flow === 'council' && perspectiveEntries.length
+        ? perspectiveEntries[index % perspectiveEntries.length]
         : undefined;
+    const perspective = entry?.perspective;
+    const explicitTitle =
+      call.title?.trim() ||
+      entry?.title ||
+      (run.flow === 'council' && titles.length ? titles[index % titles.length] : undefined) ||
+      undefined;
+    const explicitOutcome = call.outcome?.trim() || undefined;
+    const drawnLabel = explicitTitle || label;
     return {
       key: call.invocation || `${index}`,
       label,
+      ...(explicitTitle ? { title: explicitTitle } : {}),
+      ...(explicitOutcome ? { outcome: explicitOutcome } : {}),
       drawnLabel,
       target: call.target,
       targetLabel: flowTargetLabel(call.target, agentRef),
-      status: flowCallStatus(call.status),
+      status: flowCallStatus(call.status, explicitOutcome),
       ...(call.handle ? { handle: call.handle } : {}),
       ...(call.together ? { together: call.together } : {}),
       ...(atOnce(run.max_concurrency, call.gather_limit)
@@ -620,17 +724,52 @@ export function flowRowCount(count: number, stepwise: boolean, flow: string | un
   return plural(count, { one: '# task', other: '# tasks' });
 }
 
+const TALLY_ORDER: Record<FlowTone, number> = {
+  done: 0,
+  running: 1,
+  waiting: 2,
+  proposed: 3,
+  partial: 4,
+  blocked: 5,
+  failed: 6,
+  cancelled: 7,
+  unknown: 8,
+};
+
 /** Counts of steps by state, in words: "1 done, 1 failed, 3 skipped". */
 export function stepTally(states: readonly FlowState[]): string {
-  const counts = new Map<string, number>();
-  for (const state of states) counts.set(state.word, (counts.get(state.word) ?? 0) + 1);
-  return [...counts]
-    .map(([word, count]) =>
-      t({
-        message: `${count} ${word}`,
-        comment: 'A count of steps and their state, e.g. "3 done"',
-      }),
-    )
+  const counts = new Map<string, { state: FlowState; count: number }>();
+  for (const state of states) {
+    const existing = counts.get(state.word);
+    if (existing) existing.count += 1;
+    else counts.set(state.word, { state, count: 1 });
+  }
+  return [...counts.values()]
+    .sort((a, b) => TALLY_ORDER[a.state.tone] - TALLY_ORDER[b.state.tone])
+    .map(({ state, count }) => {
+      if (state.tone === 'done') {
+        return plural(count, { one: '# done', other: '# done' });
+      }
+      if (state.tone === 'partial') {
+        return plural(count, { one: '# partial', other: '# partial' });
+      }
+      if (state.tone === 'blocked') {
+        return plural(count, { one: '# blocked', other: '# blocked' });
+      }
+      if (state.tone === 'running') {
+        return plural(count, { one: '# running', other: '# running' });
+      }
+      if (state.tone === 'waiting') {
+        return plural(count, { one: '# waiting', other: '# waiting' });
+      }
+      if (state.tone === 'failed') {
+        return plural(count, { one: '# failed', other: '# failed' });
+      }
+      return t({
+        message: `${count} ${state.word}`,
+        comment: 'A count of steps and their state, e.g. "3 skipped"',
+      });
+    })
     .join(', ');
 }
 

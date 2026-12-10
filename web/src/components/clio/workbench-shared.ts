@@ -246,7 +246,7 @@ export function changeCountFor(counts: ChangeCounts | undefined, path: string): 
 }
 
 /** Under this the workbench slides over the conversation instead of sitting beside it. */
-export const SPLIT_WORKBENCH_QUERY = '(min-width: 900px)';
+export const SPLIT_WORKBENCH_QUERY = '(min-width: 760px)';
 
 /**
  * A list header's secondary actions (refresh, hide), which the spec does not

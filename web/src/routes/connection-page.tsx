@@ -40,6 +40,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@/components/ui/button';
 import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
 import {
+  configuredDevEndpoint,
   createRepository,
   defaultEndpoint,
   InfrastructureTargetGoneError,
@@ -158,9 +159,12 @@ export function ConnectionPage() {
   // auto-connect ever dispatches.
   const [autoConnectDispatched, setAutoConnectDispatched] = useState(false);
   const connectionIntent = searchParams.get('intent');
-  // An agent-served page with nothing remembered connects to its own origin (#739 B7).
+  // An agent-served page or dev server pointed at an explicit backend URL
+  // connects automatically when nothing is remembered (#739 B7).
   const servedAgent =
-    recents.length === 0 && connectionIntent !== 'connect' ? servedEndpoint() : undefined;
+    recents.length === 0 && connectionIntent !== 'connect'
+      ? (servedEndpoint() ?? configuredDevEndpoint())
+      : undefined;
   const servedProbe = useServedEndpointProbe(servedAgent);
   const shouldConnectAutomatically =
     (recents.length > 0 || managedConnectionReady || servedProbe.pending || servedProbe.answered) &&

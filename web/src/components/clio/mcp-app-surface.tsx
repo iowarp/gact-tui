@@ -1,4 +1,9 @@
-import { TransportError, type McpAppDescriptor, type McpAppIdentity } from '@clio/core/v3';
+import {
+  TransportError,
+  type McpAppDescriptor,
+  type McpAppIdentity,
+  type McpAppServedOperation,
+} from '@clio/core/v3';
 import { AlertTriangleIcon, CornerDownRightIcon, PanelsTopLeftIcon } from 'lucide-react';
 import {
   forwardRef,
@@ -55,7 +60,13 @@ import {
   McpAppRegionLayer,
 } from './comments/mcp-app-comments';
 import { ClioStatus } from './status';
-import { McpAppBlankNotice, McpAppFrameMenu, McpAppPaintStatus } from './mcp-app-frame-menu';
+import {
+  McpAppBlankNotice,
+  McpAppFrameMenu,
+  McpAppLinkBadge,
+  McpAppPaintStatus,
+} from './mcp-app-frame-menu';
+import { McpAppLinkFollower, useMcpAppRejoin, type McpAppLinkStatus } from './mcp-app-link';
 import {
   reportedStopped,
   reportedUndrawn,
@@ -147,21 +158,45 @@ export const McpAppSurface = forwardRef<McpAppSurfaceHandle, McpAppSurfaceProps>
     const identityKey = `${props.sessionId}:${props.appInstanceId}:${props.dataRef}:${placement}`;
     // "Reload view" (FP-D9) mounts the frame afresh the same way.
     const [reloads, setReloads] = useState(0);
+    const remount = useCallback(() => setReloads((count) => count + 1), []);
+    // D5: the same view joins its service again in place when its link comes back.
+    const hasConnection = useHasConnection();
+    const [served, setServed] = useState<McpAppServedOperation[]>([]);
+    const { status: link, onLinks, onService } = useMcpAppRejoin(props.appInstanceId, remount);
+    const onDescriptor = useCallback(
+      (descriptor: McpAppDescriptor | null) => {
+        if (descriptor?.served?.length) setServed(descriptor.served);
+        onService(descriptor ? (descriptor.service_refusal?.reason ?? null) : 'error');
+      },
+      [onService],
+    );
     return (
-      <McpAppSurfaceInstance
-        key={`${identityKey}:${reloads}`}
-        {...props}
-        onReload={() => setReloads((count) => count + 1)}
-        placement={placement}
-        ref={ref}
-      />
+      <>
+        {hasConnection && served.length ? (
+          <McpAppLinkFollower onLinks={onLinks} served={served} sessionId={props.sessionId} />
+        ) : null}
+        <McpAppSurfaceInstance
+          key={`${identityKey}:${reloads}`}
+          {...props}
+          link={link}
+          onDescriptor={onDescriptor}
+          onReload={remount}
+          placement={placement}
+          ref={ref}
+        />
+      </>
     );
   },
 );
 
 const McpAppSurfaceInstance = forwardRef<
   McpAppSurfaceHandle,
-  McpAppSurfaceProps & { placement: McpAppPlacementKind; onReload: () => void }
+  McpAppSurfaceProps & {
+    placement: McpAppPlacementKind;
+    onReload: () => void;
+    link: McpAppLinkStatus;
+    onDescriptor: (descriptor: McpAppDescriptor | null) => void;
+  }
 >(function McpAppSurfaceInstance(props, ref) {
   const { placement } = props;
   const identity = useMemo<McpAppIdentity>(
@@ -254,6 +289,7 @@ const McpAppSurfaceInstance = forwardRef<
           if (latest.current.onRecordedDisplayMode?.(recorded)) return;
         }
         setDescriptor(next);
+        latest.current.onDescriptor(next);
       })
       .catch((thrown) => {
         if (controller.signal.aborted) return;
@@ -262,6 +298,7 @@ const McpAppSurfaceInstance = forwardRef<
           latest.current.onEnded?.();
         } else {
           setError(thrown instanceof Error ? thrown.message : String(thrown));
+          latest.current.onDescriptor(null);
         }
       });
     return () => controller.abort();
@@ -529,7 +566,9 @@ const McpAppSurfaceInstance = forwardRef<
       <FrameHeader className="flex-row flex-wrap items-center gap-2 border-b px-3 py-2">
         <PanelsTopLeftIcon aria-hidden="true" className="size-4 text-muted-foreground" />
         <FrameTitle className="min-w-[7rem] flex-1 truncate">{displayName}</FrameTitle>
-        {error ? (
+        {props.link ? (
+          <McpAppLinkBadge status={props.link} />
+        ) : error ? (
           <ClioStatus label={t`Unavailable`} value="unavailable" />
         ) : descriptor?.service_refusal ? (
           <ClioStatus label={t`Service unavailable`} value="unavailable" />
@@ -544,7 +583,7 @@ const McpAppSurfaceInstance = forwardRef<
         <McpAppFrameMenu label={displayName} onReload={props.onReload} />
       </FrameHeader>
       <FramePanel
-        className={cn('relative min-w-0 p-0', fill && 'min-h-0 flex-1')}
+        className={cn('relative min-w-0 p-0', fill && 'flex min-h-0 flex-1 flex-col')}
         style={fill ? undefined : { minHeight: frameHeight }}
       >
         {error ? (
@@ -559,31 +598,33 @@ const McpAppSurfaceInstance = forwardRef<
           <>
             {descriptor.service_refusal ? (
               <p
-                className="relative z-10 border-b bg-background px-3 py-2 text-xs text-muted-foreground"
+                className="relative z-10 shrink-0 border-b bg-background px-3 py-2 text-xs text-muted-foreground"
                 data-mcp-app-service-refusal={descriptor.service_refusal.reason}
                 role="status"
               >
                 {descriptor.service_refusal.message}
               </p>
             ) : null}
-            {/* A view that says it shows nothing explains why in its own page. */}
-            {ready && paint === 'blank' && undrawn === null && stopped === null ? (
-              <McpAppBlankNotice onReload={props.onReload} />
-            ) : null}
-            <iframe
-              className={cn(
-                'block w-full border-0 bg-background',
-                fill && 'absolute inset-0 h-full',
-              )}
-              data-mcp-app-iframe={props.appInstanceId}
-              ref={iframeRef}
-              referrerPolicy="origin"
-              sandbox="allow-scripts allow-same-origin"
-              src={descriptor.sandbox_url}
-              style={fill ? undefined : { height: frameHeight }}
-              title={t`${displayName}, interactive view`}
-            />
-            {comments ? <McpAppRegionLayer /> : null}
+            <div className={cn('relative min-w-0', fill && 'min-h-0 flex-1')}>
+              {/* A view that says it shows nothing explains why in its own page. */}
+              {ready && paint === 'blank' && undrawn === null && stopped === null ? (
+                <McpAppBlankNotice onReload={props.onReload} />
+              ) : null}
+              <iframe
+                className={cn(
+                  'block w-full border-0 bg-background',
+                  fill && 'absolute inset-0 h-full',
+                )}
+                data-mcp-app-iframe={props.appInstanceId}
+                ref={iframeRef}
+                referrerPolicy="origin"
+                sandbox="allow-scripts allow-same-origin"
+                src={descriptor.sandbox_url}
+                style={fill ? undefined : { height: frameHeight }}
+                title={t`${displayName}, interactive view`}
+              />
+              {comments ? <McpAppRegionLayer /> : null}
+            </div>
           </>
         ) : (
           <div

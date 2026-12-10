@@ -623,10 +623,17 @@ function ClioA2UISurfaceContent({
       ) : null}
     </>
   );
-  const statusNotice =
-    isPending || surface.state !== 'ready' ? (
-      <div aria-live="polite" className="mb-2 flex items-center text-xs">
+  const showStatusNotice = isPending || surface.state !== 'ready';
+  const statusNotice = (
+    <div
+      aria-live="polite"
+      className="mb-1.5 flex h-5 items-center text-xs"
+      data-slot="a2ui-surface-status"
+      data-state={showStatusNotice ? 'active' : 'idle'}
+    >
+      {showStatusNotice ? (
         <ClioStatus
+          className="max-w-full"
           label={
             isPending
               ? awaitingApproval
@@ -642,8 +649,9 @@ function ClioA2UISurfaceContent({
               : surfaceStatusValue(surface.state)
           }
         />
-      </div>
-    ) : null;
+      ) : null}
+    </div>
+  );
   return (
     <section
       aria-label={t`Interactive surface, ${surfaceKind}`}

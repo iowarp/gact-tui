@@ -53,41 +53,42 @@ import { t, ph } from '@lingui/core/macro';
  * bar's `data-fold-*` flags (`group-data-[fold-open]/frame:hidden`).
  */
 const FRAME_FOLDS = [
-  'facts',
-  'position',
-  'folders',
-  'tools',
   'open',
   'copy',
   'talk',
-  'modes',
-  'name',
-  'modes-menu',
+  'comments',
+  'download',
+  'tools',
+  'facts',
   'rules',
-  'zoom',
   'zoom-fact',
+  'modes',
+  'folders',
+  'name',
+  'zoom',
+  'modes-menu',
   'icon',
   'readout',
   'where',
+  'position',
 ] as const;
 
 /** How narrow the name may truncate (its full path is the hover name) before a group folds. */
-const FRAME_NAME_MIN = 96;
+const FRAME_NAME_MIN = 56;
 
 /**
  * How narrow the name may truncate, its icon gone, while it keeps a readout beside it
  * (about a dozen characters): the page you are on outranks the name's last letters.
  */
-const FRAME_NAME_BESIDE_READOUT = 80;
+const FRAME_NAME_BESIDE_READOUT = 56;
 const FRAME_ICON_FOLDED = FRAME_FOLDS.indexOf('icon') + 1;
 
 /**
- * The name keeps its full width until everything else that folds has folded:
- * facts, folders, the Format icons, Open, Copy, @, the modes, the folders' …, the modes into the
- * … menu, the rules, zoom and the zoom % (workbench-lineage: "Name and comments stay").
- * Only then may it truncate, and below `FRAME_NAME_MIN` it goes (`where`).
+ * The name keeps its full width until secondary actions, facts, status, compact modes, and
+ * parent folders have folded. Only then may it truncate (down to `FRAME_NAME_MIN`), keeping
+ * zoom and the compact mode switcher visible instead of folding them into `…`.
  */
-const FRAME_NAME_KEEPS_UNTIL = FRAME_FOLDS.indexOf('zoom-fact') + 1;
+const FRAME_NAME_KEEPS_UNTIL = FRAME_FOLDS.indexOf('name') + 1;
 
 /**
  * Where the modes went at a width holds while the bar's content changes at
@@ -107,21 +108,20 @@ const FrameFactsContext = createContext('');
  */
 function frameOverflows(bar: HTMLElement, fold: number) {
   if (bar.scrollWidth > bar.clientWidth + 1) return true;
-  const facts = bar.querySelector<HTMLElement>('[data-slot=frame-facts]');
-  const factShown = Array.from(facts?.children ?? []).some(
-    (fact) => (fact as HTMLElement).offsetParent !== null,
-  );
   const range = document.createRange();
   for (const part of bar.querySelectorAll<HTMLElement>('[data-frame-fit]')) {
-    if (part.offsetParent === null || part.scrollWidth < part.clientWidth) continue;
+    if (part.offsetParent === null) continue;
+    const partRect = part.getBoundingClientRect();
+    const parentRect = part.parentElement?.getBoundingClientRect();
+    if (parentRect && partRect.right > parentRect.right + 0.5) return true;
+    if (part.scrollWidth < part.clientWidth) continue;
     // scrollWidth/clientWidth round, so a sub-pixel cut (an ellipsis) reads as fitting.
     range.selectNodeContents(part);
-    const width = part.getBoundingClientRect().width;
+    const width = partRect.width;
     if (range.getBoundingClientRect().width <= width + 0.01) continue;
     if (
       part.dataset.frameFit === 'name' &&
       fold >= FRAME_NAME_KEEPS_UNTIL &&
-      !factShown &&
       width >=
         (fold === FRAME_ICON_FOLDED && readoutShown(bar)
           ? FRAME_NAME_BESIDE_READOUT
@@ -260,7 +260,7 @@ export const FrameBar = memo(function FrameBar({
             data-frame-fit=""
             data-slot="frame-facts"
             ref={factsRef}
-            className="flex min-w-0 items-center gap-2 overflow-hidden text-caption text-muted-foreground group-data-[fold-position]/frame:hidden [&>:not([data-frame-position])]:group-data-[fold-facts]/frame:hidden"
+            className="flex shrink-0 items-center gap-2 overflow-hidden text-caption text-muted-foreground group-data-[fold-position]/frame:hidden [&>:not([data-frame-position])]:group-data-[fold-facts]/frame:hidden"
           >
             {what}
           </div>
@@ -501,7 +501,7 @@ export const FrameTab = memo(
             // Spec .tab.on: foreground text over a 2px primary line, no fill. The
             // line is its own layer so the trigger's background never covers it,
             // and the tab fills the row above its border so nothing clips it.
-            'group/frame-tab relative flex h-full max-h-10 min-w-0 shrink-0 items-center text-menu whitespace-nowrap text-muted-foreground hover:text-foreground data-active:text-foreground data-active:after:pointer-events-none data-active:after:absolute data-active:after:inset-x-0 data-active:after:bottom-0 data-active:after:z-[1] data-active:after:h-0.5 data-active:after:bg-primary data-changed:[&_[data-slot=frame-tab-name]]:text-changed',
+            'group/frame-tab relative flex h-full min-w-0 shrink-0 items-center text-menu whitespace-nowrap text-muted-foreground hover:text-foreground data-active:text-foreground data-active:after:pointer-events-none data-active:after:absolute data-active:after:inset-x-0 data-active:after:bottom-0 data-active:after:z-[1] data-active:after:h-0.5 data-active:after:bg-primary data-changed:[&_[data-slot=frame-tab-name]]:text-changed',
             iconOnly ? 'w-[34px]' : 'max-w-56 min-w-[min(6rem,100%)]',
             className,
           )}

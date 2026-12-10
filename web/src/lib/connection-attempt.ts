@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { KnownConnection } from '@/hooks/use-known-connections';
 import {
   probeConnection,
+  ServiceTimeoutError,
   unavailableFromError,
   type ConnectionAvailability,
   type UnavailableReason,
@@ -11,6 +12,7 @@ import {
 import { normalizeEndpoint, type ConnectionSettings } from '@/lib/connection';
 import { queryKeys } from '@/lib/query-keys';
 import {
+  CONNECTION_PROBE_TIMEOUT_MS,
   CONNECTION_RETRY_MAX_MS,
   CONNECTION_RETRY_MIN_MS,
   CONNECTION_WAIT_FOR_START_MS,
@@ -258,6 +260,8 @@ export function useConnectionWaiting(
  * Whether the agent that served this page answers at its own origin (#739 B7). An
  * agent-served page with nothing remembered then connects by itself; when nothing
  * answers the person gets the manual form. A service still starting counts as answered.
+ * The agent that served the page is there, so one that has not answered yet (busy
+ * starting, or restarting) is asked again for as long as a start is waited on.
  */
 export function useServedEndpointProbe(endpoint: string | undefined): {
   pending: boolean;
@@ -271,11 +275,13 @@ export function useServedEndpointProbe(endpoint: string | undefined): {
         // A service whose start failed did answer: connecting to it shows why.
         return availability.state !== 'unavailable' || Boolean(availability.startFailed);
       } catch (error) {
+        if (notAnsweredYet(error)) throw error;
         return serviceStillStarting(error as Error);
       }
     },
     enabled: Boolean(endpoint),
-    retry: false,
+    retry: (failures, error) => notAnsweredYet(error) && failures < SERVED_PROBE_RETRIES,
+    retryDelay: (failures) => connectRetryDelayMs(failures),
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnWindowFocus: false,
   });
@@ -283,6 +289,19 @@ export function useServedEndpointProbe(endpoint: string | undefined): {
     pending: Boolean(endpoint) && probe.isPending,
     answered: Boolean(endpoint) && probe.data === true,
   };
+}
+
+/** Probes of the page's own agent that fit in the window a start is waited on. */
+const SERVED_PROBE_RETRIES = Math.ceil(
+  CONNECTION_WAIT_FOR_START_MS / (CONNECTION_PROBE_TIMEOUT_MS + CONNECTION_RETRY_MAX_MS),
+);
+
+/** The probe got no answer at all: it timed out, or nothing was listening yet. */
+function notAnsweredYet(error: unknown): boolean {
+  return (
+    error instanceof ServiceTimeoutError ||
+    (error instanceof TransportError && error.code === 'network_unavailable')
+  );
 }
 
 /** True once a failed attempt is older than the waiting window (a timer, not a clock read). */

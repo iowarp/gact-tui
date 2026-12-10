@@ -1,5 +1,24 @@
+import type { ScheduledTurn } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
-import { formatLocale } from '@/lib/locale-format';
+import { formatDateTime as formatLocaleDateTime } from '@/lib/locale-format';
+
+function formatDisabledReason(reason?: string): string {
+  if (!reason) return '';
+  if (reason === 'user_stopped' || reason === 'user_paused') return '';
+  return reason;
+}
+
+export function scheduleStatus(schedule: ScheduledTurn) {
+  if (!schedule.enabled)
+    return {
+      tone: 'stopped' as const,
+      label: t`Paused`,
+      detail: formatDisabledReason(schedule.disabled_reason),
+    };
+  if (schedule.last_error)
+    return { tone: 'warning' as const, label: t`Last run failed`, detail: schedule.last_error };
+  return { tone: 'success' as const, label: t`Scheduled`, detail: '' };
+}
 
 export type ScheduleKind = 'once' | 'repeating';
 export type RepeatPreset = 'daily' | 'weekdays' | 'weekly' | 'advanced';
@@ -46,65 +65,15 @@ export function defaultOnceAt() {
   return toLocalInput(new Date(Date.now() + 60 * 60 * 1000));
 }
 
-function dateParts(date: Date, timezone?: string) {
-  const options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  };
-  let parts: Intl.DateTimeFormatPart[];
-  try {
-    parts = new Intl.DateTimeFormat('en-GB', {
-      ...options,
-      ...(timezone ? { timeZone: timezone } : {}),
-    }).formatToParts(date);
-  } catch {
-    parts = new Intl.DateTimeFormat('en-GB', options).formatToParts(date);
-  }
-  const part = (type: Intl.DateTimeFormatPartTypes) =>
-    parts.find((item) => item.type === type)?.value ?? '';
-  return {
-    day: part('day'),
-    month: part('month'),
-    year: part('year'),
-    time: `${part('hour')}:${part('minute')}`,
-  };
-}
-
-function localizedDateTime(date: Date, timezone: string | undefined, short: boolean) {
-  const options: Intl.DateTimeFormatOptions = {
-    day: 'numeric',
-    month: 'short',
-    ...(short ? {} : { year: 'numeric' as const }),
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-  };
-  try {
-    return new Intl.DateTimeFormat(formatLocale(), {
-      ...options,
-      ...(timezone ? { timeZone: timezone } : {}),
-    }).format(date);
-  } catch {
-    return new Intl.DateTimeFormat(formatLocale(), options).format(date);
-  }
-}
-
 /**
- * "14 Nov 2026 16:00": the page's one date format, a 24-hour clock like the
- * date-time field. `short` drops the year, as a row does.
+ * Locale-aware date and time shared with the schedule dialog and run details.
+ * `short` drops the year, as a compact row does.
  */
 export function formatDateTime(value: string, timezone?: string, short = false) {
   if (!value) return t`Not scheduled`;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return t`Unavailable`;
-  // English keeps the page's own day-month order; other languages use their own date format.
-  if (!formatLocale().startsWith('en')) return localizedDateTime(date, timezone, short);
-  const { day, month, year, time } = dateParts(date, timezone);
-  return short ? `${day} ${month} ${time}` : `${day} ${month} ${year} ${time}`;
+  return formatLocaleDateTime(date, { timezone, short });
 }
 
 export function buildCron(preset: RepeatPreset, time: string, weekday: string, custom: string) {

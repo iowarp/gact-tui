@@ -3,7 +3,7 @@ import { RemoteAgentConflict } from './remote-agent-conflict';
 import { useMutation } from '@tanstack/react-query';
 import { LaptopIcon, ServerIcon } from 'lucide-react';
 import { ConfigureIcon } from '@/lib/icon-vocabulary';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -21,12 +21,10 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import type { ConnectionSettings } from '@/lib/connection';
 import { vocab } from '@/lib/brand-vocabulary';
 import { sshHostUsesProfile, type SshHost } from '@/lib/ssh-hosts';
-import {
-  getManagedBackend,
-  retryManagedBackend,
-  waitForManagedBackend,
-  type ManagedBackendStatus,
-} from '@/tauri/managed-backend';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import type { ManagedBackendStatus } from '@/tauri/managed-backend';
+import { inTauri } from '@/lib/transport/tauri-runtime';
+import { tourAnchor } from '@/lib/school/anchors';
 import { LocalStartupProgress } from './local-startup-progress';
 import { DeployFailure, DeployStageList } from './deploy-progress';
 import { SshAuthentication } from './managed-service-target';
@@ -44,6 +42,8 @@ export function DeployClioDialog({
   onReady,
   open: controlledOpen,
   onOpenChange,
+  practiceStep,
+  practiceHost,
 }: {
   /** Services already in the connect list; the new name must differ from theirs. */
   knownServices?: readonly KnownServiceName[];
@@ -51,7 +51,12 @@ export function DeployClioDialog({
   onReady: (settings: ConnectionSettings) => Promise<void>;
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Current CLIO School step id when rendered inside the Deploy practice stage. */
+  practiceStep?: string;
+  /** Sample SSH host used when advancing Deploy practice steps with Next. */
+  practiceHost?: SshHost;
 }) {
+  const desktopHost = useDesktopHost();
   const [internalOpen, setInternalOpen] = useState(false);
   const [target, setTarget] = useState<DeployTarget>('local');
   const [host, setHost] = useState<SshHost>();
@@ -76,12 +81,12 @@ export function DeployClioDialog({
   const name = customName ?? defaultName;
   const local = useMutation({
     mutationFn: async (): Promise<void> => {
-      const current = await getManagedBackend();
+      const current = await desktopHost.getManagedBackend();
       setLocalStatus(current.status);
       if (current.status.kind === 'error') {
-        await retryManagedBackend();
+        await desktopHost.retryManagedBackend();
       }
-      const handle = await waitForManagedBackend({ onStatus: setLocalStatus });
+      const handle = await desktopHost.waitForManagedBackend({ onStatus: setLocalStatus });
       await ready({
         endpoint: handle.url,
         token: handle.bearer_token || undefined,
@@ -91,6 +96,37 @@ export function DeployClioDialog({
     },
   });
   const running = local.isPending || remote.phase === 'running' || remote.phase === 'cancelling';
+
+  // Reconcile practice dialog state when advancing via Next so each step's
+  // target controls and progress stages exist even without prior clicks.
+  useEffect(() => {
+    if (!practiceStep) return;
+    if (
+      practiceStep === 'choose-host' ||
+      practiceStep === 'review-options' ||
+      practiceStep === 'start-deploy' ||
+      practiceStep === 'watch-progress'
+    ) {
+      setTarget('ssh');
+    }
+    if (
+      practiceHost &&
+      (practiceStep === 'review-options' ||
+        practiceStep === 'start-deploy' ||
+        practiceStep === 'watch-progress')
+    ) {
+      setHost((current) => current ?? practiceHost);
+      setRoute({ emptyRows: [] });
+      setRouteError(undefined);
+    }
+    if (practiceStep === 'watch-progress' && practiceHost && remote.phase === 'idle') {
+      const deployHost = host ?? practiceHost;
+      void remote.deploy(deployHost, (customName ?? deployHost.label).trim(), {
+        port: remotePort,
+        keepRunning,
+      });
+    }
+  }, [practiceStep, practiceHost, remote, host, customName, remotePort, keepRunning]);
   const failedStage = remote.progress.stages.find(
     (stage) => stage.id === remote.progress.failure?.stage,
   );
@@ -140,7 +176,7 @@ export function DeployClioDialog({
             </Button>
           </DialogTrigger>
         ) : null}
-        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl">
+        <DialogContent className="overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t`Deploy ${ph({ agent: vocab.agent })}`}</DialogTitle>
             <DialogDescription className="sr-only">
@@ -157,6 +193,7 @@ export function DeployClioDialog({
               setNameError(undefined);
             }}
             value={target}
+            {...tourAnchor('deploy-target')}
           >
             <TargetOption
               icon={LaptopIcon}
@@ -192,7 +229,7 @@ export function DeployClioDialog({
           </Field>
 
           {target === 'ssh' ? (
-            <Field data-invalid={Boolean(routeError) || undefined}>
+            <Field data-invalid={Boolean(routeError) || undefined} {...tourAnchor('deploy-host')}>
               <div className="flex items-center justify-between gap-2">
                 <FieldLabel>{t`SSH host`}</FieldLabel>
                 <Button
@@ -225,7 +262,7 @@ export function DeployClioDialog({
           ) : null}
 
           {target === 'ssh' ? (
-            <div className="grid gap-3">
+            <div className="grid gap-3" {...tourAnchor('deploy-options')}>
               <Field>
                 <FieldLabel htmlFor="remote-clio-port">{t`Remote agent port`}</FieldLabel>
                 <Input
@@ -244,12 +281,12 @@ export function DeployClioDialog({
                   disabled={running}
                   onCheckedChange={(checked) => setKeepRunning(checked === true)}
                 />
-                {t`Keep this remote agent running when ${ph({ product: vocab.product })} closes`}
+                {t`Keep this remote agent running when ${ph({ product: inTauri() ? vocab.product : vocab.agent })} closes`}
               </label>
               <p className="text-xs text-muted-foreground">
                 {keepRunning
-                  ? t`New agents started by this Desktop will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
-                  : t`New agents started by this Desktop will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
+                  ? t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stay running. Reconnecting to an existing agent leaves its lifecycle unchanged.`
+                  : t`New agents started by ${ph({ product: inTauri() ? vocab.product : vocab.agent })} will stop gracefully on exit; their files stay installed. Reconnecting to an existing agent leaves its lifecycle unchanged.`}
               </p>
             </div>
           ) : null}
@@ -309,7 +346,7 @@ export function DeployClioDialog({
                 {remote.phase === 'cancelling' ? t`Cancelling…` : t`Cancel`}
               </Button>
             ) : null}
-            <Button disabled={running} onClick={deploy} type="button">
+            <Button disabled={running} onClick={deploy} type="button" {...tourAnchor('deploy-submit')}>
               {running
                 ? target === 'local'
                   ? t`Starting ${ph({ agent: vocab.agent })}…`

@@ -7,6 +7,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import type { PaintVerdict } from './mcp-app-first-paint';
+import type { McpAppLinkStatus } from './mcp-app-link';
 import { MenuRow } from './primitives/menu-row';
 import { ClioStatus } from './status';
 import { t } from '@lingui/core/macro';
@@ -40,6 +41,31 @@ export function McpAppFrameMenu({ label, onReload }: { label: string; onReload: 
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+/**
+ * The view's link to its service, when it is not up (D5): the view is stale until the
+ * link is back and the same view joins its service again.
+ */
+export function McpAppLinkBadge({ status }: { status: Exclude<McpAppLinkStatus, null> }) {
+  if (status === 'reconnecting')
+    return (
+      <ClioStatus
+        detail={t`The link to the view's service dropped. What it shows is stale until it joins again.`}
+        value="reconnecting"
+      />
+    );
+  return (
+    <ClioStatus
+      detail={
+        status === 'down'
+          ? t`The link to the view's service is down. What it shows is stale.`
+          : t`The view's service did not answer again. Reload the view to try once more.`
+      }
+      label={t`Disconnected`}
+      value="offline"
+    />
   );
 }
 

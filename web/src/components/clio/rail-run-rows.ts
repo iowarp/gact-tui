@@ -1,11 +1,10 @@
 import type { AsyncProcess, RunState, SubagentRun } from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
-import { conciseReason, type RunRow } from '@/routes/runs-rows';
-import { flowLabel } from './flow-tool-presentation';
+import { conciseReason, humanRunLabel, type RunRow } from '@/routes/runs-rows';
+import { flowRunTitle } from './flow-tool-presentation';
 import { runGroup, type RunGroup } from './run-presentation';
 import { taskActivity, type TaskActivity } from './task-activity';
-import { hasRecordedFlowRun, taskFlow } from './task-flow-state';
-import { ph, t } from '@lingui/core/macro';
+import { taskFlow } from './task-flow-state';
 
 /** One run of this conversation: the shared run row plus the records its actions need. */
 export interface RailRun {
@@ -18,7 +17,7 @@ export interface RailRun {
 }
 
 const SETTLED = new Set(['completed', 'failed', 'cancelled', 'interrupted', 'stopped']);
-const GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'earlier'];
+const GROUP_ORDER: readonly RunGroup[] = ['needs-you', 'running', 'queued', 'recent', 'earlier'];
 
 function railState(value: string): RunState {
   const parsed = operationalRunStateSchema.safeParse(value);
@@ -51,10 +50,11 @@ export function railRuns(
         handleId: entry.key,
         taskId: entry.key,
         taskKind: kind,
-        label:
-          task?.title ||
-          child?.title ||
-          (flow ? t`${ph({ flow: flowLabel(flow.id) })} run` : t`Unnamed task`),
+        label: humanRunLabel(task?.title || child?.title, {
+          kind,
+          description: task?.description || child?.task,
+          fallback: flow ? flowRunTitle(flow.id) : undefined,
+        }),
         assignment: task?.description || child?.task,
         progress: task?.progress,
         cancelRequested,
@@ -70,9 +70,12 @@ export function railRuns(
         workspaceLabelFields: { name: '', qualifiers: [] },
         updatedAt: task?.updated_at ?? task?.created_at ?? '',
         elapsedMs: child?.duration_ms,
-        flowHandle: hasRecordedFlowRun(task) ? entry.key : undefined,
+        flowHandle: flow && flow.status !== 'not_run' ? entry.key : undefined,
       },
     };
   });
-  return GROUP_ORDER.flatMap((group) => runs.filter((run) => runGroup(run.row.state) === group));
+  const now = Date.now();
+  return GROUP_ORDER.flatMap((group) =>
+    runs.filter((run) => runGroup(run.row.state, run.row.updatedAt, now) === group),
+  );
 }

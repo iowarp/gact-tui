@@ -102,8 +102,6 @@ export interface ClioConversationProps {
   onOpenTasks?: () => void;
   /** Open one call's details as a workbench tab, e.g. a long printed output. */
   onOpenToolCall?: (tool: ToolInvocation, label: string) => void;
-  /** Open a web link in the conversation's shared browser (shift-click opens it outside). */
-  onOpenWebPage?: (url: string, sessionId: string) => void;
   onOpenResource?: (
     resource: WorkspaceResource,
     relatedResources?: readonly WorkspaceResource[],
@@ -167,4 +165,6 @@ export interface ConversationMessageRowProps extends Omit<ClioConversationProps,
   modelBoundary?: ConversationModelBoundary;
   /** Where to go back to, or copy from, when this reply failed on the saved history. */
   replyRecovery?: ReplyRecoveryPoint;
+  /** False when a later failure in this transcript already renders the same provider's sign-in card. */
+  showSignInCard?: boolean;
 }

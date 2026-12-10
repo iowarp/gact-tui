@@ -8,6 +8,7 @@ const diagnosticSchema = z.object({
   line: z.number().int().default(0),
   page: z.number().int().default(0),
   detail: z.string().default(''),
+  log_entry: z.string().default(''),
 });
 const checkSchema = z.object({
   rule: z.string(),
@@ -72,6 +73,7 @@ const reportSchema = z.object({
     .nullable(),
   files: z.array(z.string()).default([]),
   texts: z.record(z.string(), z.string()).default({}),
+  omitted_large: z.array(z.string()).default([]),
   page_sizes: z.array(z.array(z.number())).default([]),
 });
 const locateSchema = z.object({

@@ -3,6 +3,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { WindowShell } from '@/components/clio/primitives/dialog-frame';
 import { FrameClioMenu } from '@/components/clio/frame-clio-menu';
+import { WindowLinkBrowser } from '@/components/clio/plugin-page-browser';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { AnnounceStates } from '@/components/clio/settings-a11y';
 import { SettingsNavRail } from '@/components/clio/settings-nav-rail';
@@ -13,7 +14,9 @@ import {
   SettingsSectionPicker,
 } from '@/components/clio/settings-navigation';
 import { SettingsResults } from '@/components/clio/settings-results';
+import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useRepository } from '@/hooks/use-repository';
+import { vocab } from '@/lib/brand-vocabulary';
 import { useSettingsAgentName } from '@/hooks/use-settings-agent-name';
 import { agentScopeHeading } from '@/lib/settings-agent-name';
 import { useSettingsWorkspaceName } from '@/hooks/use-settings-workspace-name';
@@ -41,7 +44,9 @@ import {
   workspaceIdFromRoute,
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { plural, t } from '@lingui/core/macro';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
+import { ph, plural, t } from '@lingui/core/macro';
 
 // Only the sections load lazily. The window itself mounts once, with the
 // route, so a dialog opened over it (Ctrl K) is never covered by a window
@@ -65,6 +70,8 @@ export function SettingsWindow() {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const connection = useConnectionIndicatorState({ poll: false });
+  const offline = connection === 'offline';
   // The history entry the window opened on; closing goes back past it.
   const [openedAt] = useState(historyIndex);
   const destinations = settingsDestinations(inTauri());
@@ -210,8 +217,33 @@ export function SettingsWindow() {
     sectionsLoaded,
     showResults,
   ]);
-  if (section === 'desktop') {
-    return <Navigate replace to={`/settings/general${location.search}`} state={location.state} />;
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  useEffect(() => {
+    if (inPractice) return;
+    if (section !== 'providers' && section !== 'plugins') return;
+    const tutorialId = section === 'providers' ? 'providers' : 'marketplace';
+    if (school.intercept(tutorialId, { to: `/settings/${section}`, state: location.state })) {
+      const step = settingsCloseStep(openedAt, historyIndex());
+      if (step !== undefined) void navigate(step);
+      else void navigate(background ?? workspaceRoute, { replace: true });
+    }
+  }, [background, inPractice, location.state, navigate, openedAt, school, section, workspaceRoute]);
+  const SECTION_ALIASES: Record<string, string> = {
+    desktop: 'general',
+    automations: 'schedules',
+    mcp: 'tools',
+    'mcp-servers': 'tools',
+  };
+  const aliasedSection = SECTION_ALIASES[section];
+  if (aliasedSection) {
+    return (
+      <Navigate
+        replace
+        to={`/settings/${aliasedSection}${location.search}${location.hash}`}
+        state={location.state}
+      />
+    );
   }
   const setQuery = (query: string) =>
     void navigate(
@@ -285,6 +317,8 @@ export function SettingsWindow() {
     >
       {/* Alt Space over Settings: the CLIO menu from the window's top-left (DialogContent is fixed). */}
       <FrameClioMenu className="top-12 left-3" />
+      {/* A link in Settings (Product website, a provider's sign-in) opens beside it. */}
+      <WindowLinkBrowser view="settings" />
       {/* Not <main>: the window's content region already names this area, and a
           main landmark inside it is not top-level. */}
       <div
@@ -292,10 +326,22 @@ export function SettingsWindow() {
         data-settings-main=""
       >
         <AnnounceStates />
-        {/* Panes stop at the spec's 760 px; Extensions, a directory of cards with its
-            search beside the tabs, at 1040 px (DC-D9); an open detail pane takes the
-            window's width. */}
-        <div className="max-w-[760px] pb-12 has-[[data-slot=detail-pane]]:max-w-none has-[[data-slot=extension-library]]:max-w-[1040px]">
+        {offline ? (
+          <div className="mb-4" data-slot="settings-offline-banner">
+            <StateView
+              action={{
+                icon: null,
+                label: t`Connect`,
+                onClick: () => void navigate('/?intent=connect'),
+              }}
+              kind="error"
+              size="row"
+              title={t`Can't reach ${ph({ agent: vocab.agent })}`}
+            />
+          </div>
+        ) : null}
+        {/* Every Settings page shares the window's content width without per-page caps. */}
+        <div className="w-full min-w-0 pb-12">
           <SettingsScopeContext.Provider value={scopeLine}>
             <SettingsWindowCloseContext.Provider value={close}>
               <Suspense fallback={<SectionsLoading />}>

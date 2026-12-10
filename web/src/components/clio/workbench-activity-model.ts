@@ -15,6 +15,7 @@ import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatCompactBytes, formatDuration } from '@/lib/format';
 import type { EvidenceSource } from './observability-evidence-sources';
 import { permissionTitle } from './permission-operation-labels';
+import { questionToolTitle } from './question-tool-presentation';
 import { isSettledTaskActivity, taskActivity } from './task-activity';
 import { taskProgressLabel } from './task-progress-label';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
@@ -25,6 +26,7 @@ import {
   getToolStatus,
   getToolSubject,
 } from './tool-presentation';
+import { formatToolElapsed, toolTiming } from './use-tool-duration';
 import { fileName } from './workbench-shared';
 import { plural, ph, t } from '@lingui/core/macro';
 
@@ -163,18 +165,18 @@ export function stateWord(state: string): string {
     case 'streaming':
       return t`running`;
     case 'recovering':
-      return t({ message: 'recovering', context: 'run state' });
+      return t({ message: 'Recovering', context: 'run state' });
     case 'stopping':
     case 'cancellation_requested':
-      return t({ message: 'stopping', context: 'run state' });
+      return t({ message: 'Stopping', context: 'run state' });
     case 'stopped':
-      return t({ message: 'stopped', context: 'run state' });
+      return t({ message: 'Stopped', context: 'run state' });
     case 'pause_requested':
-      return t({ message: 'pausing', context: 'run state' });
+      return t({ message: 'Pausing', context: 'run state' });
     case 'paused':
       return t`paused`;
     case 'yielded':
-      return t({ message: 'idle', context: 'run state' });
+      return t({ message: 'Idle', context: 'run state' });
     case 'queued':
       return t`queued`;
     case 'waiting':
@@ -319,6 +321,8 @@ function waitName(tool: ToolInvocation): string {
  * full path; those stay in the call's details.
  */
 export function toolActivityName(tool: ToolInvocation): string {
+  const questionTitle = questionToolTitle(tool);
+  if (questionTitle) return questionTitle;
   const path = inputPath(tool);
   const verb = toolVerb(tool.name);
   if (verb && path) return verb(fileName(path));
@@ -341,14 +345,19 @@ export function toolActivityName(tool: ToolInvocation): string {
   return t`${action} ${subject}`;
 }
 
-/** How long a finished call took, from its reported duration or its timestamps. */
+/** How long a finished call worked, excluding human approval waits when recorded. */
 export function toolDurationMs(tool: ToolInvocation): number | undefined {
-  if (tool.duration_ms !== undefined) return tool.duration_ms;
-  const started = tool.started_at ? Date.parse(tool.started_at) : NaN;
-  const completed = tool.completed_at ? Date.parse(tool.completed_at) : NaN;
-  return Number.isFinite(started) && Number.isFinite(completed) && completed >= started
-    ? completed - started
-    : undefined;
+  const timing = toolTiming(tool, Date.now());
+  return timing.runMs;
+}
+
+/** Flow and activity fact text: work time alone when no wait or startup, or plain words. */
+export function toolTimingFact(tool: ToolInvocation): string | undefined {
+  const timing = toolTiming(tool, Date.now());
+  if (timing.waitMs > 0 || timing.startupMs > 0) {
+    return formatToolElapsed(timing, ['pending', 'running'].includes(tool.state));
+  }
+  return timing.runMs === undefined ? undefined : compactDuration(timing.runMs);
 }
 
 function toolRow(tool: ToolInvocation, group: ActivityGroup): ActivityItem {
@@ -358,8 +367,14 @@ function toolRow(tool: ToolInvocation, group: ActivityGroup): ActivityItem {
   const path = inputPath(tool);
   const verb = toolVerb(tool.name);
   const isSearch = TOOL_OPERATIONS[tool.name]?.family === 'search';
-  const duration = tool.duration_ms !== undefined ? formatToolDuration(tool.duration_ms) : '';
-  const brief = tool.duration_ms !== undefined ? compactDuration(tool.duration_ms) : '';
+  const timing = toolTiming(tool, Date.now());
+  const duration =
+    timing.waitMs > 0 || timing.startupMs > 0
+      ? (formatToolElapsed(timing, running) ?? '')
+      : timing.runMs !== undefined
+        ? formatToolDuration(timing.runMs)
+        : '';
+  const brief = timing.runMs !== undefined ? compactDuration(timing.runMs) : '';
   const trailing = running
     ? (percent(tool.progress, tool.progress_total) ?? liveChipWord(status))
     : failed

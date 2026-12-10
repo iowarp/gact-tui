@@ -90,6 +90,24 @@ export const connectorCheckFields = {
     .transform((value) => value ?? false),
 };
 
+export const structuredErrorSchema = z.object({
+  message: z.string(),
+  code: z.string().default(''),
+  detail: z.string().default(''),
+  connection: z.string().default(''),
+  display_name: z.string().default(''),
+  exit_code: z
+    .number()
+    .int()
+    .nullish()
+    .transform((value) => value ?? null),
+  stderr: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
+});
+export type StructuredError = z.infer<typeof structuredErrorSchema>;
+
 export const connectorStateSchema = z.object({
   status: connectorStatusSchema,
   needs: z.array(z.string()).default([]),
@@ -97,6 +115,7 @@ export const connectorStateSchema = z.object({
     .string()
     .nullish()
     .transform((value) => value ?? null),
+  error: structuredErrorSchema.nullish().transform((value) => value ?? null),
   ...connectorCheckFields,
 });
 export type ConnectorState = z.infer<typeof connectorStateSchema>;

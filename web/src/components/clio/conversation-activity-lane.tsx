@@ -1,8 +1,9 @@
-import { WrenchIcon } from 'lucide-react';
+import { Clock3Icon, WrenchIcon } from 'lucide-react';
 import { memo, useContext, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import type { PendingInteraction, SubagentRun } from '@clio/core/v3';
 import type { ConversationIteration } from './conversation-turn-model';
+import { scheduleInjectionInstruction } from './injection-presentation';
 import { subagentsForTool } from './subagent-tool-link';
 import {
   permissionInteractionForTool,
@@ -16,6 +17,7 @@ import { transcriptRunSummary } from './transcript-activity-summary';
 import { ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';
 import { ActivityRunsFold, useTranscriptDisclosure } from './transcript-disclosure-context';
+import { aggregateToolTiming, formatToolElapsed } from './use-tool-duration';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList, listSeparator } from '@/lib/locale-format';
 
@@ -160,7 +162,8 @@ function ActivityLaneView({
     (sum, item) => sum + item.activity.filter((entry) => entry.kind !== 'diff').length,
     0,
   );
-  const collapses = runsFold && !turnLive && headCalls > 0 && runSettled(group, interactions);
+  // Group only when there are multiple calls; a single tool call renders directly as its own row.
+  const collapses = runsFold && !turnLive && headCalls > 1 && runSettled(group, interactions);
   // A call that waits on the person says so on its own row; the run gains no row
   // for it while the turn works. Only a run left waiting after its turn shows one.
   const waiting =
@@ -200,6 +203,20 @@ function ActivityLaneView({
   const stoppedText = run?.interrupted
     ? plural(run.interrupted, { one: '# stopped', other: '# stopped' })
     : '';
+  const groupTiming = run
+    ? aggregateToolTiming(group.flatMap((item) => item.tools))
+    : undefined;
+  const groupElapsed =
+    groupTiming && (groupTiming.waitMs > 0 || groupTiming.startupMs > 0)
+      ? formatToolElapsed(groupTiming, false)
+      : undefined;
+  const scheduledInstructions = group.flatMap((item) =>
+    item.activity.flatMap((entry) => {
+      if (entry.kind !== 'injection' || entry.block.source !== 'schedule') return [];
+      const instruction = scheduleInjectionInstruction(entry.block.text);
+      return instruction ? [instruction] : [];
+    }),
+  );
   return (
     <div
       role="group"
@@ -223,6 +240,28 @@ function ActivityLaneView({
             }
       }
     >
+      {scheduledInstructions.length ? (
+        <div
+          className="mb-2 flex items-start gap-2 rounded-lg border border-border/70 bg-muted/35 px-3 py-2 text-sm text-foreground"
+          data-slot="scheduled-work-prompt"
+        >
+          <Clock3Icon
+            aria-hidden="true"
+            className="mt-0.5 size-4 shrink-0 text-muted-foreground"
+          />
+          <div className="min-w-0 space-y-0.5">
+            <p className="text-xs font-medium text-muted-foreground">{t`Automation ran`}</p>
+            {scheduledInstructions.map((instruction, index) => (
+              <p
+                className="whitespace-pre-wrap text-sm text-foreground [overflow-wrap:anywhere]"
+                key={`${index}:${instruction}`}
+              >
+                {instruction}
+              </p>
+            ))}
+          </div>
+        </div>
+      ) : null}
       {run && waiting ? (
         <ActivityRow
           data-run-summary=""
@@ -278,6 +317,13 @@ function ActivityLaneView({
           }
           outcomeTitle={formatList([deniedText, stoppedText].filter(Boolean)) || undefined}
           outcomeTone="muted"
+          elapsed={
+            groupElapsed ? (
+              <span data-slot="group-duration" title={groupElapsed}>
+                {groupElapsed}
+              </span>
+            ) : undefined
+          }
           status={<StatusIndicator display="column" mark="glyph" {...runStatus(run, turnEnd)} />}
         />
       ) : null}
@@ -300,13 +346,14 @@ function ActivityLaneView({
  * every call in the run succeeded; a turn that recovered from a failed call does.
  */
 function runStatus(
-  run: { denied: number; interrupted: number },
+  run: { denied: number; interrupted: number; warnings: number },
   turnEnd: TurnEnd | undefined,
 ): { label: string; tone: 'error' | 'stopped' | 'warning' | 'success' } {
   if (turnEnd === 'failed') return { label: t`Didn’t finish`, tone: 'error' };
   if (turnEnd === 'interrupted') return { label: t`Didn’t finish`, tone: 'stopped' };
   if (turnEnd === 'stopped') return { label: t`Stopped`, tone: 'stopped' };
   if (run.denied) return { label: t`Some calls were denied`, tone: 'warning' };
+  if (run.warnings) return { label: t`Some calls need attention`, tone: 'warning' };
   if (run.interrupted) return { label: t`Stopped`, tone: 'stopped' };
   return { label: t`Done`, tone: 'success' };
 }

@@ -34,7 +34,7 @@ import {
 import { FlowUsageSummary } from './flow-run-usage';
 import { FlowRunDetails, FlowRunFullScreen } from './flow-run-view';
 import { FlowTrack } from './flow-track';
-import type { FlowToolDescriptor } from './flow-tool-presentation';
+import { flowRunTitle, type FlowToolDescriptor } from './flow-tool-presentation';
 import { PresentationNavigation } from './presentation-navigation';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -49,11 +49,16 @@ import { ph, plural, t } from '@lingui/core/macro';
 export function FlowRunCard({
   flow,
   sessionId,
+  suppressSynthesis = false,
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
+  /** Omit the inline synthesis block when the assistant reply right below already presents it. */
+  suppressSynthesis?: boolean;
 }) {
-  return <FlowRunCardBody flow={flow} sessionId={sessionId} />;
+  return (
+    <FlowRunCardBody flow={flow} sessionId={sessionId} suppressSynthesis={suppressSynthesis} />
+  );
 }
 
 /** How a card that follows a restart links back to the run that was stopped. */
@@ -70,10 +75,12 @@ function FlowRunCardBody({
   flow,
   sessionId,
   restartOf,
+  suppressSynthesis = false,
 }: {
   flow: FlowToolDescriptor & { handle: string };
   sessionId: string;
   restartOf?: RestartLink;
+  suppressSynthesis?: boolean;
 }) {
   const [showStopped, setShowStopped] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
@@ -91,9 +98,7 @@ function FlowRunCardBody({
   const agentRef = useSessionAgentRef(sessionId);
   const presentation = useFlowPresentation(run.data, agentRef, flow.args, sessionId, near);
   const [fullScreen, setFullScreen] = useState(false);
-  const title = restartOf
-    ? t`${ph({ flow: flow.label })} run, restarted`
-    : t`${ph({ flow: flow.label })} run`;
+  const title = flowRunTitle(flow.flow, Boolean(restartOf));
   const data = run.data;
   const questions = useFlowQuestions(sessionId, data, near || fullScreen);
   // No checkpoint: a flow that ended before writing one reads from its task, not as unstarted.
@@ -106,9 +111,9 @@ function FlowRunCardBody({
   useEffect(() => {
     if (awaitingCheckpoint) void refetchRun();
   }, [awaitingCheckpoint, task.dataUpdatedAt, refetchRun]);
-  const status = data ? flowRunStatus(data) : ended;
   const { steps, members, verdict, closing, runElapsed } = presentation;
   const rows = data?.view || data?.execution?.length ? steps : members;
+  const status = data ? flowRunStatus(data, rows) : ended;
   const historyUnavailable = data ? flowTaskHistoryUnavailable(data, rows.length) : false;
   const stepwise = Boolean(data?.view || data?.execution?.length);
   const summary = data
@@ -175,21 +180,24 @@ function FlowRunCardBody({
               value={status.value}
             />
           ) : null}
-          <ArtifactActions className="col-start-3 row-span-2 row-start-1 shrink-0 gap-0">
+          <ArtifactActions className="col-start-3 row-span-2 row-start-1 shrink-0 gap-1">
+            {data && (openPanel || true) ? (
+              <Button
+                className="h-7 cursor-pointer gap-1.5 px-2.5 text-xs"
+                onClick={openPanel ?? (() => setFullScreen(true))}
+                size="xs"
+                variant="outline"
+              >
+                <PanelRightOpenIcon aria-hidden="true" className="size-3.5" />
+                {t`Explore flow`}
+              </Button>
+            ) : null}
             {data ? (
               <ArtifactAction
                 icon={Maximize2Icon}
                 label={t`Show the ${ph({ flow: flow.label.toLowerCase() })} run full screen`}
                 onClick={() => setFullScreen(true)}
                 tooltip={t`Full screen`}
-              />
-            ) : null}
-            {openPanel ? (
-              <ArtifactAction
-                icon={PanelRightOpenIcon}
-                label={t`Open the ${ph({ flow: flow.label.toLowerCase() })} run in the side panel`}
-                onClick={openPanel}
-                tooltip={t`Open in the side panel`}
               />
             ) : null}
           </ArtifactActions>
@@ -229,7 +237,7 @@ function FlowRunCardBody({
               </p>
             ) : null}
             <FlowEdits onOpenHandle={openHandle} questions={questions} run={data} steps={steps} />
-            {closing && data.status === 'completed' ? (
+            {closing && data.status === 'completed' && (!suppressSynthesis || data.flow === 'arena') ? (
               <FlowVerdictView clamp flow={data.flow} verdict={verdict} />
             ) : null}
             <FlowScript args={flow.args} run={data} steps={steps} />
@@ -254,6 +262,7 @@ function FlowRunCardBody({
             <FlowRunDetails
               args={flow.args}
               handle={flow.handle}
+              initialView="communication"
               label={title}
               layout="wide"
               onOpenHandle={(target, how) => {

@@ -9,7 +9,7 @@ import { groupModeText } from './plugin-tool-settings-text';
 import { StateView } from './primitives/state-view';
 import { NestedToolDetail } from './settings-tool-detail';
 import { useToolSettingsEditor } from './settings-tools-editor';
-import { OutcomeModeField, ToolTableFooter } from './settings-tools-picker';
+import { OutcomeModeField } from './settings-tools-picker';
 import { ToolSettingsTable, type ToolTableSection } from './settings-tools-table';
 import { t, ph } from '@lingui/core/macro';
 
@@ -150,9 +150,9 @@ export function ToolSettingsBody({
       bulkPhrase: '',
       tools: [],
       notice: {
-        text: t`Tools appear once a conversation connects its server`,
+        text: '',
         title: t`Tools of ${ph({ servers: data.servers_not_loaded.join(', ') })} appear here once a conversation has connected the server.`,
-        status: t`Not loaded yet`,
+        status: t`Loads on first use`,
         tone: 'idle',
       },
     });
@@ -161,25 +161,27 @@ export function ToolSettingsBody({
   return (
     <div className="grid min-w-0 gap-2" data-slot="plugin-tool-settings" ref={root}>
       <OutcomeModeField modes={data.approval_modes} onChange={setMode} value={shown} />
+      {data.servers_not_loaded.length ? (
+        <p className="text-xs text-muted-foreground">
+          {t`Tools appear once a conversation connects their server.`}
+        </p>
+      ) : null}
       {unknownFlags ? (
         <p
           className="truncate text-xs text-muted-foreground"
-          title={t`A tool's read-only flag and its own I/O default are known once a conversation has used it. Until then it is listed as a write tool.`}
+          title={t`A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool.`}
         >
           {t`Some tools are listed as write tools until a conversation loads them.`}
         </p>
       ) : null}
       {sections.length ? (
-        <>
-          <ToolSettingsTable
-            editor={editor}
-            label={label}
-            mode={shown}
-            onOpenTool={onOpenTool}
-            sections={sections}
-          />
-          <ToolTableFooter />
-        </>
+        <ToolSettingsTable
+          editor={editor}
+          label={label}
+          mode={shown}
+          onOpenTool={onOpenTool}
+          sections={sections}
+        />
       ) : (
         <StateView kind="empty" size="row" title={emptyTitle} />
       )}

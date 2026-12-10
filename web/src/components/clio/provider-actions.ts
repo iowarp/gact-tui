@@ -7,11 +7,21 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import {
+  clearActiveDeviceSignIn,
+  deviceVerificationUrl,
+  setActiveDeviceSignIn,
+} from '@/lib/device-sign-in';
+import { prepareLink } from '@/lib/open-link';
 import { translateKnownProviderErrorReason } from '@/lib/provider-availability';
+import {
+  clearProviderAuthFlowState,
+  patchProviderAuthFlowState,
+  useProviderAuthFlowState,
+} from '@/lib/provider-auth-flow-store';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { openExternalUrl } from '@/tauri/external-url';
-import { deleteProviderCredential, storeProviderCredential } from '@/tauri/secure-credentials';
+import { useDesktopHost } from '@/providers/desktop-host-context';
 import { useOwnedState } from './provider-owned-state';
 import {
   upsertProviderInstallJob,
@@ -111,6 +121,7 @@ interface ProviderActionsInput {
  */
 export function useProviderActions({ presetId, apiBase, preset }: ProviderActionsInput) {
   const repository = useRepository();
+  const desktopHost = useDesktopHost();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   // Every result, flow and stage below belongs to the provider it was
@@ -128,18 +139,24 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   const [ownedHandshakeResult, setHandshakeResult, clearHandshakeResults] =
     useOwnedState<ProviderHandshake>(owner);
   const handshakeResult = ownedHandshakeResult ?? install.check;
-  const [authFlow, setAuthFlow, clearAuthFlows] = useOwnedState<ProviderAuthStart>(owner);
+  // Shared across every connect card for this provider and persisted in
+  // sessionStorage so a pending device-code flow survives page reload.
+  const sharedAuth = useProviderAuthFlowState(settings.endpoint, owner);
+  const authFlow = sharedAuth.flow;
+  const authLaunchError = sharedAuth.launchError ?? '';
+  const authFailedReason = sharedAuth.failedReason ?? '';
+  const sharedAuthStage = sharedAuth.stage as ProviderActionStage | undefined;
+  const setAuthFlow = (flow: ProviderAuthStart | undefined) =>
+    patchProviderAuthFlowState(settings.endpoint, owner, { flow });
+  const setAuthLaunchError = (value: string) =>
+    patchProviderAuthFlowState(settings.endpoint, owner, { launchError: value || undefined });
+  const setAuthFailedReason = (value: string) =>
+    patchProviderAuthFlowState(settings.endpoint, owner, { failedReason: value || undefined });
+  const setAuthStage = (value: ProviderActionStage | undefined) =>
+    patchProviderAuthFlowState(settings.endpoint, owner, { stage: value });
   const [authPasteValue, setAuthPasteValue, clearAuthPastes] = useOwnedState<string>(owner);
-  const [authLaunchErrorValue, setAuthLaunchErrorValue, clearAuthLaunchErrors] =
-    useOwnedState<string>(owner);
-  const [authFailedReasonValue, setAuthFailedReasonValue, clearAuthFailedReasons] =
-    useOwnedState<string>(owner);
   const authPaste = authPasteValue ?? '';
-  const authLaunchError = authLaunchErrorValue ?? '';
-  const authFailedReason = authFailedReasonValue ?? '';
   const setAuthPaste = (value: string) => setAuthPasteValue(value || undefined);
-  const setAuthLaunchError = (value: string) => setAuthLaunchErrorValue(value || undefined);
-  const setAuthFailedReason = (value: string) => setAuthFailedReasonValue(value || undefined);
   // What the running action is doing RIGHT NOW ("Checking…", "Finding
   // models…", "Saving your key…"): the picker turns the provider's heartbeat
   // yellow and shows this text in its action strip and bottom bar until the
@@ -203,9 +220,10 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
    */
   const signInComplete = async () => {
     const name = preset?.label ?? t`the provider`;
+    clearActiveDeviceSignIn(authFlow?.device?.user_code);
     setAuthFlow(undefined);
     setAuthPaste('');
-    setStage(`verifying:${name}`);
+    setAuthStage(`verifying:${name}`);
     const controller = new AbortController();
     verifications.current.add(controller);
     try {
@@ -219,7 +237,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
         signal: controller.signal,
       });
       if (controller.signal.aborted) return;
-      setStage('loading-models');
+      setAuthStage('loading-models');
       if (verified.check) setHandshakeResult(verified.check);
       await Promise.all([invalidate(configurationKey, modelsKey), reloadCatalogEntry()]);
       if (!verified.ready) {
@@ -227,7 +245,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       }
     } finally {
       verifications.current.delete(controller);
-      setStage(undefined);
+      setAuthStage(undefined);
     }
   };
 
@@ -282,31 +300,59 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     },
   });
   const stage: ProviderActionStage | undefined =
-    ownedStage ?? (installProvider.isPending ? 'installing' : install.stage);
+    ownedStage ?? sharedAuthStage ?? (installProvider.isPending ? 'installing' : install.stage);
   const authenticate = useMutation({
     mutationKey: actionKey('authenticate'),
-    mutationFn: async (method: 'browser' | 'device' = 'browser') => {
+    mutationFn: async (
+      input: 'browser' | 'device' | { method?: 'browser' | 'device'; external?: boolean } = 'browser',
+    ) => {
       if (!presetId) throw new Error(t`Choose a provider first.`);
-      setStage('sign-in-opening');
+      const method = typeof input === 'string' ? input : (input.method ?? 'browser');
+      setAuthStage('sign-in-opening');
       return repository.authenticateProvider(presetId, { force: true, method });
     },
-    onError: () => setStage(undefined),
-    onSuccess: (result) => {
+    // Claimed during the person's click: where the sign-in page will open (see
+    // `prepareLink`), before the request that names it returns.
+    onMutate: (input) => ({
+      signIn: prepareLink({ external: typeof input === 'object' ? input.external : false }),
+    }),
+    onError: (_error, _method, context) => {
+      context?.signIn.cancel();
+      setAuthStage(undefined);
+    },
+    onSuccess: (result, _method, context) => {
+      const label = preset?.label ?? presetId ?? t`Provider`;
       setAuthFailedReason('');
-      setAuthFlow(result);
+      patchProviderAuthFlowState(settings.endpoint, owner, { flow: result, providerLabel: label });
       setAuthLaunchError('');
-      setStage('sign-in-waiting');
-      // Open the page the person must act on: the authorization page, or for a
-      // device-code-only flow (GitHub Copilot) the page where the code is
-      // entered. The code stays on screen; the panel's link reopens the page.
-      const signInPage = result.browser?.authorization_url ?? result.device?.verification_url;
-      if (signInPage) {
-        openExternalUrl(signInPage).catch((error: unknown) =>
+      setAuthStage('sign-in-waiting');
+      // Open the page the person must act on, like any link (`openLink`): the
+      // authorization page, or for a device-code-only flow (GitHub Copilot) the
+      // page where the code is entered. The code stays on screen; the panel's
+      // link reopens the page.
+      const signInPage =
+        result.browser?.authorization_url ??
+        (result.device
+          ? deviceVerificationUrl(result.device.verification_url, result.device.user_code)
+          : undefined);
+      if (result.device) {
+        setActiveDeviceSignIn({
+          providerLabel: label,
+          userCode: result.device.user_code,
+          verificationUrl: signInPage ?? result.device.verification_url,
+        });
+      }
+      if (!signInPage) {
+        context.signIn.cancel();
+        return;
+      }
+      context.signIn
+        .open(signInPage)
+        .catch((error: unknown) =>
           setAuthLaunchError(
             error instanceof Error ? error.message : t`Could not open the sign-in page.`,
           ),
         );
-      }
     },
   });
   const completeAuthentication = useMutation({
@@ -314,7 +360,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     mutationFn: async () => {
       if (!presetId || !authFlow) throw new Error(t`Start sign-in first.`);
       if (!authPaste.trim()) throw new Error(t`Paste the redirect URL or code.`);
-      setStage('logging-in');
+      setAuthStage('logging-in');
       return repository.completeProviderAuthentication(presetId, {
         flowId: authFlow.flow_id,
         paste: authPaste.trim(),
@@ -322,12 +368,13 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     },
     onSuccess: () => signInComplete(),
     // A rejected paste leaves the flow open (paste again): back to waiting.
-    onError: () => setStage(authFlow ? 'sign-in-waiting' : undefined),
+    onError: () => setAuthStage(authFlow ? 'sign-in-waiting' : undefined),
   });
   const logout = useMutation({
     mutationKey: actionKey('logout'),
     mutationFn: async () => {
       if (!presetId) throw new Error(t`Choose a provider first.`);
+      clearProviderAuthFlowState(settings.endpoint, presetId);
       setStage('logging-out');
       return repository.logoutProvider(presetId);
     },
@@ -361,7 +408,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       if (!trimmed) throw new Error(t`Enter an API key.`);
       const resolvedApiBase = apiBase || preset.api_base || '';
       setStage('key-saving');
-      await storeProviderCredential(presetId, resolvedApiBase, trimmed);
+      await desktopHost.storeProviderCredential(presetId, resolvedApiBase, trimmed);
       await repository.saveProviderApiKey(presetId, trimmed);
       const checked = await checkProvider();
       // Only a key the provider itself accepted counts: an unproven
@@ -398,7 +445,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       if (!presetId || !preset) throw new Error(t`Choose a provider first.`);
       const resolvedApiBase = apiBase || preset.api_base || '';
       setStage('key-removing');
-      await deleteProviderCredential(presetId, resolvedApiBase);
+      await desktopHost.deleteProviderCredential(presetId, resolvedApiBase);
       const configuration = queryClient.getQueryData<{ provider_id?: string; model?: string }>(
         configurationKey,
       );
@@ -439,13 +486,33 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       );
     },
   });
+  useEffect(() => {
+    if (preset?.is_authenticated && (sharedAuth.flow || sharedAuth.stage)) {
+      clearActiveDeviceSignIn(sharedAuth.flow?.device?.user_code);
+      clearProviderAuthFlowState(settings.endpoint, presetId);
+    }
+  }, [preset?.is_authenticated, presetId, settings.endpoint, sharedAuth.flow, sharedAuth.stage]);
+
+  useEffect(() => {
+    if (!authFlow?.device) return;
+    setActiveDeviceSignIn({
+      providerLabel: preset?.label ?? sharedAuth.providerLabel ?? presetId ?? t`Provider`,
+      userCode: authFlow.device.user_code,
+      verificationUrl: deviceVerificationUrl(
+        authFlow.device.verification_url,
+        authFlow.device.user_code,
+      ),
+    });
+  }, [authFlow?.device, preset?.label, presetId, sharedAuth.providerLabel]);
+
   const authStatusState = authStatus.data?.state;
   useEffect(() => {
     if (!authFlow) return;
     if (authStatusState === 'complete') {
       void signInComplete();
     } else if (authStatusState === 'failed') {
-      setStage(undefined);
+      clearActiveDeviceSignIn(authFlow.device?.user_code);
+      setAuthStage(undefined);
       setAuthFlow(undefined);
       setAuthFailedReason(authStatus.data?.reason || t`Sign-in failed.`);
     }
@@ -453,24 +520,17 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   }, [authStatusState, authFlow?.flow_id]);
 
   /**
-   * Forget every result when the person switches provider. Stable identity
+   * Forget every local result when the person switches provider. Stable identity
    * (useCallback) so the provider-change effect below fires only when the
-   * provider really changes -- never on an unrelated state update, which
-   * would wipe a just-started sign-in flow's `authFlow` the instant it was set.
+   * provider really changes -- never wiping the shared sign-in flow.
    */
   const reset = useCallback(() => {
     clearRefreshResults();
     clearRefreshNotices();
     clearHandshakeResults();
-    clearAuthFlows();
     clearAuthPastes();
-    clearAuthLaunchErrors();
-    clearAuthFailedReasons();
     clearStages();
   }, [
-    clearAuthFailedReasons,
-    clearAuthFlows,
-    clearAuthLaunchErrors,
     clearAuthPastes,
     clearHandshakeResults,
     clearRefreshResults,

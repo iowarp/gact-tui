@@ -2,7 +2,7 @@ import { flowToolDescriptor } from './flow-tool-presentation';
 import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
-import { formatDuration } from '@/lib/format';
+import { formatDuration, stripInlineMarkdown } from '@/lib/format';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
@@ -48,6 +48,7 @@ const TASK_OPERATIONS: Record<string, string> = {
   run_flow: t`Start flow`,
   run_workflow: t`Start workflow`,
   spawn_agent_task: t`Delegate`,
+  wait_tasks: t`Wait for`,
   observe_tasks: t`Check task status`,
   task_result: t`Read task result`,
   get_task_result: t`Read task result`,
@@ -73,7 +74,56 @@ export function readsAsDescription(text: string): boolean {
   return /[,;:.!?]/u.test(value) || value.split(/\s+/u).length > 4;
 }
 
-/** Keep protocol identifiers in details and use the same operation label everywhere. */
+/**
+ * Localized titles for CLIO's own built-in tools. Third-party MCP tools are not
+ * listed here so their server-declared titles reach the person untouched.
+ */
+export function localizedBuiltinToolTitle(
+  toolName: string,
+  declaredTitle?: string,
+): string | undefined {
+  const name = toolName.toLowerCase();
+  if (name === 'run_python' || name === 'run_code') return t`Run Python`;
+  if (name === 'shell_bash') {
+    const declared = declaredTitle?.trim();
+    if (declared === 'Run PowerShell') return t`Run PowerShell`;
+    if (declared === 'Run Bash') return t`Run Bash`;
+    if (declared === 'Run Command Prompt') return t`Run Command Prompt`;
+    if (declared === 'Run Shell' || declared === 'Run shell') return t`Run Shell`;
+    return undefined;
+  }
+  const builtins: Record<string, string> = {
+    fs_read_file: t`Read file`,
+    fs_write_file: t`Write file`,
+    fs_edit_file: t`Edit file`,
+    fs_list_directory: t`List directory`,
+    fs_search_text: t`Search files`,
+    fs_glob: t`Find files`,
+    fs_git_commit: t`Commit changes`,
+    web_search: t`Search web`,
+    web_fetch: t`Fetch page`,
+    create_memory: t({ message: 'Remember', context: 'verb: tool action' }),
+    update_memory: t({ message: 'Correct', context: 'verb: tool action' }),
+    forget_memory: t({ message: 'Forget', context: 'verb: tool action' }),
+    memory_search: t`Search memory`,
+    memory_read: t`Read memory`,
+    create_artifact: t`Create artifact`,
+    literature_search: t`Search the literature`,
+    literature_lookup: t`Look up a paper`,
+    latex_build: t`Build LaTeX paper`,
+    latex_outline: t`Outline LaTeX paper`,
+    create_a2ui_surface: t`Generate widget`,
+    update_a2ui_components: t`Update widget`,
+    update_a2ui_data_model: t`Update widget`,
+    delete_a2ui_surface: t`Delete widget`,
+    inspect_a2ui_surface: t`Inspect widget`,
+    get_weather_forecast: t`Weather forecast`,
+    show_in_workbench: t`Show in workbench`,
+  };
+  return builtins[name];
+}
+
+/** Keep protocol identifiers in details and use each tool's declared title with a humanized fallback. */
 export function getToolActionLabel(tool: ToolInvocation): string {
   if (tool.name === 'ask_user')
     return tool.presentation?.action === 'Answered'
@@ -83,39 +133,29 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   const offer = tool.name === 'offer_plugin' ? tool.presentation?.action : undefined;
   if (offer && OFFER_ACTIONS[offer]) return OFFER_ACTIONS[offer]!;
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
-  // An MCP or other undeclared tool is named by its own name, never by its title: a title
-  // reads as a description ("List the packages relay can run" is relay_packages_read) or
-  // as a label beside other calls of the same server that show their names (#65).
-  if (!TOOL_OPERATIONS[tool.name] && !tool.presentation?.action?.trim()) return tool.name;
-  let action = tool.presentation?.action || tool.title || tool.name;
-  const title = tool.title?.trim();
+  const builtinTitle = localizedBuiltinToolTitle(tool.name, tool.title);
+  if (builtinTitle) return builtinTitle;
+
+  const title = tool.title?.replace(/\s+/gu, ' ').trim();
+  const validTitle = title && title !== tool.name ? title : undefined;
+  const declaredTitle = validTitle && !readsAsDescription(validTitle) ? validTitle : undefined;
+  const presented = tool.presentation?.action?.trim();
+  let action = declaredTitle || presented || validTitle || tool.name;
   // A family presenter must not replace a named operation (Restart agent,
   // Observe tasks, Run flow...) with an unrelated bare verb. For matching
   // verbs, a declared subject can supply the object without repeating it.
-  if (title && /^\S+$/u.test(action.trim()) && /\s/u.test(title)) {
-    const titleVerb = title.split(/\s/u, 1)[0].toLocaleLowerCase();
+  if (declaredTitle && presented && /^\S+$/u.test(presented) && /\s/u.test(declaredTitle)) {
+    const titleVerb = declaredTitle.split(/\s/u, 1)[0].toLocaleLowerCase();
     const subject = getToolSubject(tool);
-    if (action.toLocaleLowerCase() !== titleVerb || !(subject?.label || subject?.text))
-      action = title;
+    if (presented.toLocaleLowerCase() !== titleVerb || !(subject?.label || subject?.text))
+      action = declaredTitle;
   }
   if (tool.name === 'prepare_execution_runtime' && action === 'Prepare execution runtime')
     return t`Get execution environment`;
-  if (
-    [
-      'create_a2ui_surface',
-      'update_a2ui_components',
-      'update_a2ui_data_model',
-      'delete_a2ui_surface',
-      'inspect_a2ui_surface',
-    ].includes(tool.name)
-  ) {
-    const legacy: Record<string, string> = {
-      'Generate UI element': t`Generate widget`,
-      'Update UI element': t`Update widget`,
-      'Delete UI element': t`Delete widget`,
-      'Inspect UI element': t`Inspect widget`,
-    };
-    return legacy[action] ?? action;
+  if (tool.name === 'load_skill' && (!action || action === 'Load skill')) return t`Load skill`;
+  if (tool.name === 'search_tools') {
+    if (action === 'Load tool') return t`Load tool`;
+    if (action === 'Load tools') return t`Load tools`;
   }
   return action;
 }
@@ -148,7 +188,23 @@ export function getToolSubject(tool: ToolInvocation): ToolPresentationBlock | un
     const label = flow?.label || (typeof assignedName === 'string' ? assignedName.trim() : '');
     if (label) subject = { ...subject, label };
   }
-  if (!isA2uiCatalogLookup(tool)) return subject;
+  if (!isA2uiCatalogLookup(tool)) {
+    if (!subject) return undefined;
+    if (subject.type === 'text') {
+      return {
+        ...subject,
+        text: subject.text ? stripInlineMarkdown(subject.text) : subject.text,
+        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+      };
+    }
+    if (subject.type === 'link') {
+      return {
+        ...subject,
+        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+      };
+    }
+    return subject;
+  }
   const input = toolInput(tool);
   const paths = [input?.file, ...(Array.isArray(input?.files) ? input.files : [])].filter(
     (path): path is string => typeof path === 'string' && Boolean(path),
@@ -363,31 +419,78 @@ export function getToolFailureDetail(tool: ToolInvocation): string | undefined {
   return detail;
 }
 
+function outputExitCode(tool: ToolInvocation): number | undefined {
+  const result = toolResultRecord(tool.output);
+  if (!result) return undefined;
+  return [result.exit_code, result.exitCode, result.return_code, result.returncode].find(
+    (value): value is number => typeof value === 'number',
+  );
+}
+
+function withNonzeroExitCode(detail: string, exitCode: number | undefined): string {
+  if (exitCode === undefined || exitCode === 0) return detail;
+  const alreadyMentionsCode = new RegExp(`(?:exit|status|code)[^0-9]*\\b${exitCode}\\b`, 'iu');
+  if (alreadyMentionsCode.test(detail)) return detail;
+  return t`${detail} (exit code ${ph({ code: exitCode })})`;
+}
+
+/** True when a tool call has captured output or rendered result content, even if interrupted. */
+export function hasCapturedToolOutput(tool: ToolInvocation): boolean {
+  const output = tool.output;
+  if (typeof output === 'string' && output.trim().length > 0) return true;
+  if (Array.isArray(output) && output.length > 0) return true;
+  if (output !== null && typeof output === 'object' && Object.keys(output as object).length > 0)
+    return true;
+  const blocks = tool.presentation?.blocks ?? [];
+  return blocks.some(
+    (block) =>
+      block.severity !== 'error' &&
+      block.id !== 'request' &&
+      block.id !== 'permission-decision' &&
+      Boolean(
+        block.text?.trim() ||
+          block.content_ref ||
+          block.type === 'terminal' ||
+          block.type === 'diff' ||
+          block.type === 'workspace_file' ||
+          block.type === 'media' ||
+          block.type === 'code' ||
+          block.type === 'markdown',
+      ),
+  );
+}
+
 function failureDetail(tool: ToolInvocation): string | undefined {
   if (getToolStatus(tool) === 'unknown') {
-    return (
-      tool.error?.trim() ||
-      t`No completion was recorded. Inspect the captured output before running this action again.`
-    );
+    const rawError = tool.error?.trim();
+    if (rawError && !/^Execution outcome unavailable\b/iu.test(rawError)) {
+      return rawError;
+    }
+    return hasCapturedToolOutput(tool)
+      ? t`Interrupted by restart; output was captured.`
+      : t`Interrupted by restart; no result.`;
   }
   if (!['failed', 'denied', 'cancelled', 'degraded'].includes(getToolStatus(tool)))
     return undefined;
   // The person's no to what the call asked is an answer, even where a producer refused.
   if (toolDecline(tool)) return undefined;
+  const exitCode = outputExitCode(tool);
   const blocks = tool.presentation?.blocks ?? [];
   const errors = blocks
     .filter((block) => block.severity === 'error')
     .map((block) => block.text?.trim() || block.detail?.trim() || block.label?.trim())
     .filter((text): text is string => Boolean(text));
-  if (errors.length) return [...new Set(errors)].join('\n');
-  if (tool.error?.trim()) return tool.error.trim();
-  if (tool.presentation?.diagnostic?.trim()) return tool.presentation.diagnostic.trim();
+  if (errors.length) return withNonzeroExitCode([...new Set(errors)].join('\n'), exitCode);
+  if (tool.error?.trim()) return withNonzeroExitCode(tool.error.trim(), exitCode);
+  if (tool.presentation?.diagnostic?.trim())
+    return withNonzeroExitCode(tool.presentation.diagnostic.trim(), exitCode);
   const terminal = blocks.find((block) => block.type === 'terminal');
   if (terminal?.timed_out)
     return [t`Process timed out.`, terminal.text?.trim()].filter(Boolean).join('\n');
-  if (terminal?.text?.trim()) return terminal.text.trim();
-  if (terminal?.exit_code !== undefined && terminal.exit_code !== null)
-    return t`Process exited with code ${ph({ exit_code: terminal.exit_code })}. No diagnostic output was recorded.`;
+  if (terminal?.text?.trim()) return withNonzeroExitCode(terminal.text.trim(), exitCode);
+  const terminalExit = terminal?.exit_code ?? exitCode;
+  if (terminalExit !== undefined && terminalExit !== null && terminalExit !== 0)
+    return t`Exited with status ${ph({ code: terminalExit })}`;
   if (getToolStatus(tool) === 'denied') return tool.presentation?.summary?.trim() || undefined;
   return tool.presentation?.summary?.trim() || t`No failure diagnostic was recorded.`;
 }
@@ -417,10 +520,7 @@ export function toolOperationLabel(name: string): string {
   return operation.standalone ?? operation.action;
 }
 
-/** An undeclared tool keeps its actual identifier as the fallback label. */
-export function humanizeToolName(name: string): string {
-  return name;
-}
+export { humanizeToolName } from '@/lib/tool-names';
 
 export function formatToolDuration(durationMs: number): string {
   return formatDuration(durationMs);

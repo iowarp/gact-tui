@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { useTheme } from '@/providers/appearance-provider';
-import { Toaster } from 'sonner';
+import { Toaster, toast } from 'sonner';
+import { ConversationMessageSenderContext } from '@/lib/conversation-message-sender';
 import { ArrowUpRight, BoxSelect, Image as ImageIcon } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AppProviders } from '@/providers/app-providers';
@@ -337,7 +338,9 @@ function Preview() {
             </div>
           </TabsContent>
           <TabsContent className="pt-6" value="components">
-            <WidgetGallery />
+            <ConversationMessageSenderContext.Provider value={(msg) => toast.message(msg)}>
+              <WidgetGallery />
+            </ConversationMessageSenderContext.Provider>
           </TabsContent>
           <TabsContent className="space-y-5 pt-6" value="linked">
             <div className="max-w-3xl space-y-2">

@@ -6,6 +6,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ServerIcon } from 'lucide-react';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Button } from '@/components/ui/button';
 import {
   Select,
   SelectContent,
@@ -49,7 +51,7 @@ function SectionHeading() {
   return (
     <>
       <SettingsSectionHeading
-        title={t`Session defaults`}
+        title={t`Conversation defaults`}
         description={t`Choose how new sessions start.`}
       />
     </>
@@ -130,7 +132,7 @@ export function SessionDefaultsSettings() {
             className={ROW_STATE_WRAP}
             kind="error"
             size="row"
-            title={t`Session defaults could not be loaded.`}
+            title={t`Conversation defaults could not be loaded.`}
           />
         </div>
       </div>
@@ -296,7 +298,7 @@ export function SessionDefaultsSettings() {
         </SettingsRow>
         <SettingsRow
           htmlFor="session-default-approval"
-          title={t`Confirmations`}
+          title={t`Permission policy`}
           info={
             <>
               {t`${ph({ description: selectedApproval.description })} Workspace and organization rules still apply.`}
@@ -322,6 +324,14 @@ export function SessionDefaultsSettings() {
               ))}
             </SelectContent>
           </Select>
+        </SettingsRow>
+        <SettingsRow
+          info={t`Allow, ask first, or block specific tools, paths, commands, and sites across sessions.`}
+          title={t`Access rules`}
+        >
+          <Button asChild size="sm" variant="outline">
+            <Link to="/settings/permissions">{t`Manage access rules`}</Link>
+          </Button>
         </SettingsRow>
       </div>
       {save.isError ? (

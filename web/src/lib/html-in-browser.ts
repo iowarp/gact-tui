@@ -76,6 +76,11 @@ export interface OpenBrowserPageDetail {
   pageId: string;
   sessionId: string;
   label: string;
+  /**
+   * The view over the conversation that shows the page (`useLinkBrowserView`,
+   * Settings' Browser sheet); the conversation's own view leaves it to that one.
+   */
+  view?: string;
 }
 
 /**
@@ -93,6 +98,8 @@ export interface OpeningBrowserPageDetail {
   file?: { target: BrowserFileTarget; label: string };
   status: 'opening' | 'failed';
   error?: string;
+  /** The view that shows the page, as `OpenBrowserPageDetail.view`. */
+  view?: string;
 }
 
 /**

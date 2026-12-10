@@ -4,6 +4,7 @@ import {
   ActivityIcon,
   BotIcon,
   BoxIcon,
+  CalendarClockIcon,
   FlaskConicalIcon,
   FolderIcon,
   GlobeIcon,
@@ -147,6 +148,12 @@ export function useWorkbenchStrip({
     label: t`Runs`,
     icon: <HistoryIcon />,
     pressed: listIsPressed('runs'),
+  });
+  stripItems.push({
+    id: 'automations',
+    label: t`Automations`,
+    icon: <CalendarClockIcon />,
+    pressed: listIsPressed('automations'),
   });
   stripItems.push({
     id: 'agent',

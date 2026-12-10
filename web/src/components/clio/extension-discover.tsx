@@ -81,7 +81,7 @@ export function useDiscoverItems({
       icon: <LayersIcon />,
       meta: [{ text: t`Plugin` }, { text: t`Repository, folder or ZIP` }],
       description: t`Import Agent Plugins or Claude Code plugins, or compose your own capabilities.`,
-      types: ['all', 'plugins'],
+      types: ['plugins'],
       action: { label: t`Add`, run: () => onAdd({ kind: 'import', category: 'plugins' }) },
     },
     {
@@ -90,7 +90,7 @@ export function useDiscoverItems({
       icon: <SparklesIcon />,
       meta: [{ text: t`Skills` }, { text: t`Repository, folder or ZIP` }],
       description: t`Import a repository of Agent Skills, or upload one skill folder as a ZIP.`,
-      types: ['all', 'skills'],
+      types: ['skills'],
       action: { label: t`Add`, run: () => onAdd({ kind: 'import', category: 'skills' }) },
     },
     {
@@ -99,7 +99,7 @@ export function useDiscoverItems({
       icon: <BoxIcon />,
       meta: [{ text: t`Marketplace` }, { text: t`Git repository or host folder` }],
       description: t`A marketplace lists plugins in the Agent Plugins or Claude Code format. Its plugins load after you trust it.`,
-      types: ['all', 'marketplaces'],
+      types: ['marketplaces'],
       action: { label: t`Add`, run: onAddMarketplace },
     },
   ];
@@ -121,7 +121,7 @@ export function useDiscoverItems({
       detail: server.remotes.length
         ? t`Remote connection`
         : packages.join(', ') || t`See server documentation`,
-      types: ['all', 'mcp'],
+      types: ['mcp'],
       action: { label: t`Install`, run: () => onAdd(choice) },
     };
   });

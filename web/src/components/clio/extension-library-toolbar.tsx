@@ -1,4 +1,4 @@
-import { BoxIcon, LayersIcon, ListIcon, PlugIcon, SearchIcon, SparklesIcon } from 'lucide-react';
+import { BoxIcon, LayersIcon, PlugIcon, SearchIcon, SparklesIcon } from 'lucide-react';
 import { startTransition, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import {
   DropdownMenu,
@@ -16,6 +16,7 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { AddIcon, CloseIcon, MoreIcon } from '@/lib/icon-vocabulary';
+import { tourAnchor } from '@/lib/school/anchors';
 import { cn } from '@/lib/utils';
 import type { ExtensionAdd } from './extension-add-dialog';
 import { InfoTip } from './info-tip';
@@ -27,7 +28,6 @@ import { t } from '@lingui/core/macro';
 export type ExtensionView = 'yours' | 'discover';
 
 const TYPE_ICONS: Record<ExtensionType, ReactNode> = {
-  all: <ListIcon />,
   plugins: <LayersIcon />,
   marketplaces: <BoxIcon />,
   mcp: <PlugIcon />,
@@ -84,26 +84,34 @@ export function ExtensionToolbar({
       role="toolbar"
       aria-label={t`Extensions`}
     >
-      <div className="flex max-w-full min-w-0 flex-wrap items-center gap-2">
+      <div
+        className="flex max-w-full min-w-0 flex-wrap items-center gap-2"
+        {...tourAnchor('extensions-show')}
+      >
         <TypeTabs onValueChange={onTypeChange} value={type} />
-        <SegmentedControl
-          label={t`Show`}
-          onValueChange={onViewChange}
-          options={[
-            { value: 'yours', label: t`Yours` },
-            { value: 'discover', label: t`Discover` },
-          ]}
-          value={view}
-          wrap
-        />
+        <div className="inline-flex">
+          <SegmentedControl
+            label={t`Show`}
+            onValueChange={onViewChange}
+            options={[
+              { value: 'yours', label: t`Installed` },
+              { value: 'discover', label: t`Discover` },
+            ]}
+            value={view}
+            wrap
+          />
+        </div>
       </div>
       <ExtensionSearchField
-        className="order-last basis-full @[52rem]/ext:order-none @[52rem]/ext:min-w-48 @[52rem]/ext:flex-1 @[52rem]/ext:basis-auto"
+        className="order-last basis-full @[62rem]/ext:order-none @[62rem]/ext:min-w-64 @[62rem]/ext:flex-1 @[62rem]/ext:basis-auto"
         onSearchChange={onSearchChange}
         onSearchSubmit={onSearchSubmit}
         search={search}
       />
-      <span className="ml-auto inline-flex shrink-0 items-center gap-2">
+      <span
+        className="ml-auto inline-flex shrink-0 items-center gap-2"
+        {...tourAnchor('extensions-add')}
+      >
         {supported === false ? (
           <InfoTip label={t`Why Add is unavailable`}>
             {t`Adding or composing extensions needs a newer agent service. Existing sources can still be inspected.`}
@@ -131,7 +139,7 @@ export function ExtensionToolbar({
               onSelect={() =>
                 onAdd({
                   kind: choice.kind,
-                  category: type === 'all' || type === 'marketplaces' ? undefined : type,
+                  category: type === 'marketplaces' ? undefined : type,
                 })
               }
             >
@@ -171,6 +179,7 @@ function ExtensionSearchField({
     <form
       className={cn('relative flex min-w-0 items-center', className)}
       data-escape-scope=""
+      data-slot="extension-search"
       onSubmit={(event) => {
         event.preventDefault();
         onSearchSubmit(draft);
@@ -234,7 +243,7 @@ function TypeTabs({
   };
   return (
     <>
-      <div className="hidden min-w-0 @[46.25rem]/ext:flex" data-fold="full">
+      <div className="hidden min-w-0 @[32rem]/ext:flex" data-fold="full">
         <SegmentedControl
           label={t`Extension type`}
           onValueChange={onValueChange}
@@ -242,7 +251,7 @@ function TypeTabs({
           value={value}
         />
       </div>
-      <div className="hidden min-w-0 @[35rem]/ext:flex @[46.25rem]/ext:hidden" data-fold="icons">
+      <div className="hidden min-w-0 @[22rem]/ext:flex @[32rem]/ext:hidden" data-fold="icons">
         <SegmentedControl
           iconOnly="others"
           label={t`Extension type`}
@@ -252,7 +261,7 @@ function TypeTabs({
         />
       </div>
       <div
-        className="flex min-w-0 items-center gap-px @[35rem]/ext:hidden"
+        className="flex min-w-0 items-center gap-px @[22rem]/ext:hidden"
         data-fold="current"
         onKeyDown={step}
       >

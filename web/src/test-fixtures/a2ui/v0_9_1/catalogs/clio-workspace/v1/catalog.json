@@ -296,6 +296,42 @@
       ],
       "type": "object"
     },
+    "ConnectCardItem": {
+      "additionalProperties": false,
+      "properties": {
+        "connected": {
+          "description": "Fallback connected state when live status is unavailable.",
+          "type": "boolean"
+        },
+        "description": {
+          "description": "Short one-line description shown when not yet connected.",
+          "type": "string"
+        },
+        "id": {
+          "description": "Storage provider ID (e.g. \"google_drive\", \"github\"), model provider ID (e.g. \"copilot\"), or remote MCP connector ID.",
+          "minLength": 1,
+          "type": "string"
+        },
+        "kind": {
+          "description": "Whether this item is a storage source, a model provider, or a remote MCP server.",
+          "enum": [
+            "source",
+            "mcp",
+            "provider"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "description": "Human-readable app or connector name.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "type": "object"
+    },
     "DataQuery": {
       "additionalProperties": false,
       "description": "A server-side table query applied to dataUri: the table-query request body (POST /v1/artifacts/{id}/table-query) without format. The server runs filter, then aggregate, then downsample, then sort, then offset/limit. Omit columns to request every column of dataUri — except alongside aggregate, where columns is required, since aggregate's output columns (e.g. price_mean) don't exist in the source and so cannot be inferred. limit bounds the rows in ONE response (a transfer size), not the underlying data; offset pages through a larger result across several requests. When a chart or map query would otherwise exceed limit without an explicit downsample, the server instead samples evenly across the full range and reports that it did, rather than silently truncating to the first rows. limit's own maximum here is a generous safety ceiling, not the deployment's real per-response cap, which is server-configured. A viewer (e.g. an interactive data-table) may layer its own user-driven paging/filtering/sorting on top of this dataQuery without replacing it — the agent's own filter/aggregate/downsample intent still applies underneath. Shared verbatim by clio.chart.v1, clio.map.v1, and clio.data-table.v1.",
@@ -831,6 +867,14 @@
     "GuideStep": {
       "additionalProperties": false,
       "properties": {
+        "actor": {
+          "description": "Who performs this step: 'agent' for steps CLIO does and marks done, 'person' for steps the person performs and confirms.",
+          "enum": [
+            "person",
+            "agent"
+          ],
+          "type": "string"
+        },
         "detail": {
           "description": "Instruction that stays true at any scale. State fixed per-unit amounts here when needed; do not repeat the starting total or count.",
           "type": "string"
@@ -860,6 +904,17 @@
           "minLength": 1,
           "type": "string"
         },
+        "visual": {
+          "description": "What the person sees for this step: the thing being made as it stands after the step, with what the step adds highlighted (kind='model'), or the screen marked where to act (kind='image'). Without one the step reads as plain prose.",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/GuideStepModelVisual"
+            },
+            {
+              "$ref": "#/$defs/GuideStepImageVisual"
+            }
+          ]
+        },
         "warning": {
           "type": "string"
         }
@@ -867,6 +922,173 @@
       "required": [
         "id",
         "title"
+      ],
+      "type": "object"
+    },
+    "GuideStepImageMark": {
+      "additionalProperties": false,
+      "properties": {
+        "h": {
+          "description": "Box height as a 0..1 fraction of image height.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "label": {
+          "description": "Optional short callout label for the mark.",
+          "maxLength": 120,
+          "minLength": 1,
+          "type": "string"
+        },
+        "shape": {
+          "description": "Mark shape: 'point' to click, 'box' to highlight a region, 'arrow' to drag.",
+          "enum": [
+            "point",
+            "box",
+            "arrow"
+          ],
+          "type": "string"
+        },
+        "toX": {
+          "description": "Arrow end horizontal position (0..1 fraction).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "toY": {
+          "description": "Arrow end vertical position (0..1 fraction).",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "w": {
+          "description": "Box width as a 0..1 fraction of image width.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "x": {
+          "description": "Horizontal position as a 0..1 fraction of width.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "y": {
+          "description": "Vertical position as a 0..1 fraction of height.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "shape",
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "GuideStepImageVisual": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "image"
+          ],
+          "type": "string"
+        },
+        "marks": {
+          "description": "0..1 fractional marks on where to click, look, or drag. Without one the person searches the whole screen for the control the step names.",
+          "items": {
+            "$ref": "#/$defs/GuideStepImageMark"
+          },
+          "maxItems": 32,
+          "type": "array"
+        },
+        "uri": {
+          "description": "Artifact or workspace file URI for the step image.",
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "uri"
+      ],
+      "type": "object"
+    },
+    "GuideStepModelVisual": {
+      "additionalProperties": false,
+      "properties": {
+        "assemble": {
+          "description": "When true, highlighted parts slide into place from an exploded offset; for pieces that join, not for a feature made on one body.",
+          "type": "boolean"
+        },
+        "camera": {
+          "$ref": "#/$defs/MeshCamera",
+          "description": "Camera viewpoint ({position, target, up?, fov?, zoom?}) for this step."
+        },
+        "format": {
+          "description": "Mesh format when not recognized from the file bytes.",
+          "enum": [
+            "glb",
+            "gltf",
+            "obj",
+            "stl",
+            "ply",
+            "fbx",
+            "3mf",
+            "vtk",
+            "vtp",
+            "drc"
+          ],
+          "type": "string"
+        },
+        "highlight": {
+          "description": "Mesh object names this step adds or changes: a piece that joins, or a feature such as a pad, hole or wire made on what is already there.",
+          "items": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 128,
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "model"
+          ],
+          "type": "string"
+        },
+        "meshUri": {
+          "description": "Registered mesh artifact URI for the thing as it stands after this step. You can write it yourself: a plain-text OBJ with an `o <name>` line per piece or feature needs no library.",
+          "oneOf": [
+            {
+              "pattern": "^artifact://artifact_[A-Za-z0-9_-]+$",
+              "type": "string"
+            },
+            {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DataBinding"
+            },
+            {
+              "allOf": [
+                {
+                  "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/FunctionCall"
+                },
+                {
+                  "properties": {
+                    "returnType": {
+                      "const": "string"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "required": [
+        "kind",
+        "meshUri"
       ],
       "type": "object"
     },
@@ -2110,6 +2332,12 @@
         },
         {
           "$ref": "#/components/clio.code.v1"
+        },
+        {
+          "$ref": "#/components/clio.compare.v1"
+        },
+        {
+          "$ref": "#/components/clio.connect-card.v1"
         },
         {
           "$ref": "#/components/clio.data-table.v1"
@@ -3735,6 +3963,108 @@
         }
       ],
       "description": "Syntax-highlighted source, inline or from a referenced file.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.compare.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "after": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Artifact or workspace file URI for the after image."
+            },
+            "afterLabel": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Short label for the after image (defaults to \"After\")."
+            },
+            "before": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Artifact or workspace file URI for the before image."
+            },
+            "beforeLabel": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Short label for the before image (defaults to \"Before\")."
+            },
+            "caption": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Optional note shown below the comparison."
+            },
+            "component": {
+              "const": "clio.compare.v1"
+            },
+            "initialPosition": {
+              "description": "Starting divider position as a percentage from 0 to 100 (default 50).",
+              "maximum": 100,
+              "minimum": 0,
+              "type": "number"
+            },
+            "orientation": {
+              "description": "Split direction: \"horizontal\" (left/right, default) or \"vertical\" (top/bottom).",
+              "enum": [
+                "horizontal",
+                "vertical"
+              ],
+              "type": "string"
+            },
+            "title": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Optional heading describing what changed between the two images."
+            }
+          },
+          "required": [
+            "component",
+            "before",
+            "after"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Interactive before/after image comparison with a draggable split divider and keyboard slider.",
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "clio.connect-card.v1": {
+      "allOf": [
+        {
+          "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/ComponentCommon"
+        },
+        {
+          "$ref": "#/$defs/CatalogComponentCommon"
+        },
+        {
+          "properties": {
+            "component": {
+              "const": "clio.connect-card.v1"
+            },
+            "items": {
+              "description": "Connectors or storage sources to offer with Connect / Use actions.",
+              "items": {
+                "$ref": "#/$defs/ConnectCardItem"
+              },
+              "maxItems": 20,
+              "minItems": 1,
+              "type": "array"
+            },
+            "title": {
+              "$ref": "https://a2ui.org/specification/v0_9/common_types.json#/$defs/DynamicString",
+              "description": "Optional heading above the connector rows (defaults to \"Connectors that could help\")."
+            }
+          },
+          "required": [
+            "component",
+            "items"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "Card listing remote MCP servers, storage sources or model providers with app icons, Connected status, and Connect or Use buttons.",
       "type": "object",
       "unevaluatedProperties": false
     },
@@ -5873,7 +6203,7 @@
           "type": "object"
         }
       ],
-      "description": "An interactive protocol or recipe with checkable actions, timers, and separately scaled ingredients.",
+      "description": "An interactive visual step-by-step guide (a 3D model of what is being made, or marked screenshots) with checkable steps, person/agent ownership, timers, and optional scaled ingredients.",
       "type": "object",
       "unevaluatedProperties": false
     },

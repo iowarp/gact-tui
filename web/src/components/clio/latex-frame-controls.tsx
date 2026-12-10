@@ -47,7 +47,6 @@ export function LatexFacts({ facts }: { facts: readonly string[] }) {
 function ProblemsButton({
   problems,
   onClick,
-  besideList = false,
 }: {
   problems: readonly LatexProblem[];
   onClick: () => void;
@@ -77,11 +76,7 @@ function ProblemsButton({
       <NamedTooltip label={label}>
         <button
           aria-label={label}
-          className={cn(
-            'inline-flex h-7 shrink-0 items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring',
-            besideList && 'group-data-[fold-modes]/frame:hidden',
-          )}
-          data-frame-tool=""
+          className="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-[6px] px-1.5 text-label whitespace-nowrap text-foreground tabular-nums outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring"
           data-slot="latex-problems"
           onClick={onClick}
           ref={button}
@@ -119,7 +114,10 @@ function SourceFileMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <ToolbarAction label={t`Source file: ${file}`}>
+        <ToolbarAction
+          className="group-data-[fold-tools]/frame:hidden"
+          label={t`Source file: ${file}`}
+        >
           <FileCode2Icon aria-hidden="true" />
         </ToolbarAction>
       </DropdownMenuTrigger>
@@ -160,6 +158,7 @@ export function LatexFormat({
   onRebuild,
   problems,
   inWorkbench,
+  outlineOpen = false,
   onShowProblems,
   list,
 }: {
@@ -174,6 +173,8 @@ export function LatexFormat({
   onRebuild?: () => void;
   problems: readonly LatexProblem[];
   inWorkbench: boolean;
+  /** Whether the Outline column is currently visible beside the tab. */
+  outlineOpen?: boolean;
   /** Shows the list's problems (beside the tabs, or here). */
   onShowProblems: () => void;
   /** The list, for a paper outside the workbench; opens over the frame. */
@@ -208,8 +209,8 @@ export function LatexFormat({
     return (
       <>
         {head}
-        <ProblemsButton besideList={inWorkbench} problems={problems} onClick={onShowProblems} />
-        <WorkbenchTabListToggle />
+        <ProblemsButton besideList={outlineOpen} problems={problems} onClick={onShowProblems} />
+        <WorkbenchTabListToggle icon={<ListTreeIcon aria-hidden="true" />} />
       </>
     );
   return (
@@ -225,7 +226,12 @@ export function LatexFormat({
                 setOpen(true);
               }}
             />
-            <ToolbarAction label={t`Outline`} aria-expanded={open} onClick={() => setOpen(!open)}>
+            <ToolbarAction
+              aria-expanded={open}
+              aria-pressed={open}
+              label={open ? t`Hide outline` : t`Show outline`}
+              onClick={() => setOpen(!open)}
+            >
               <ListTreeIcon aria-hidden="true" />
             </ToolbarAction>
           </span>
@@ -249,6 +255,7 @@ export function LatexFrame({
   ownFrame,
   crumbs,
   fact,
+  factError = false,
   factInFormat,
   format,
   onHost,
@@ -256,6 +263,7 @@ export function LatexFrame({
   ownFrame: boolean;
   crumbs: readonly string[];
   fact: string;
+  factError?: boolean;
   /** No frame takes the fact (a document's own row): it leads the Format instead. */
   factInFormat: boolean;
   format: ReactNode;
@@ -268,7 +276,10 @@ export function LatexFrame({
         label={t`Paper`}
         where={<FrameCrumbs parts={crumbs.map((label) => ({ label }))} />}
         what={
-          <span className="tabular-nums" data-frame-position="">
+          <span
+            className={cn('tabular-nums', factError && 'font-medium text-destructive')}
+            data-frame-position=""
+          >
             {fact}
           </span>
         }
@@ -287,7 +298,12 @@ export function LatexFrame({
   return (
     <ViewerToolbarContent>
       {factInFormat ? (
-        <span className="shrink-0 px-1 text-caption text-muted-foreground tabular-nums">
+        <span
+          className={cn(
+            'shrink-0 px-1 text-caption tabular-nums',
+            factError ? 'font-medium text-destructive' : 'text-muted-foreground',
+          )}
+        >
           {fact}
         </span>
       ) : null}

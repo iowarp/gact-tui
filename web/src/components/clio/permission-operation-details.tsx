@@ -41,9 +41,16 @@ const SOURCE_ACCESS: Record<string, string> = {
 
 const ACCESS_NOTE = t`${agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access.`;
 
+export interface PermissionEditChange {
+  oldText: string;
+  newText: string;
+  replaceAll: boolean;
+}
+
 export interface PermissionOperation {
   facts: AskFact[];
   command: string;
+  editChange?: PermissionEditChange;
   folders: readonly string[];
   paths: readonly string[];
 }
@@ -156,12 +163,24 @@ function permissionOperation(
   const runsOn = isConnection ? '' : computer;
   const fact = (label: string, icon: ReactNode, value: string, mono = false): AskFact[] =>
     value ? [{ label, icon, value, mono }] : [];
+  const rawPrompt =
+    interaction.prompt &&
+    interaction.prompt !== interaction.title &&
+    !/\b(?:old_string|new_string|replace_all|access_reason)\b/u.test(interaction.prompt)
+      ? interaction.prompt
+      : '';
   const reason =
     access?.reason ||
     text('reason') ||
     text('access_reason') ||
     text('_clio_task_description') ||
-    (interaction.prompt && interaction.prompt !== interaction.title ? interaction.prompt : '');
+    rawPrompt;
+  const oldText = typeof input.old_string === 'string' ? input.old_string : undefined;
+  const newText = typeof input.new_string === 'string' ? input.new_string : undefined;
+  const editChange: PermissionEditChange | undefined =
+    oldText !== undefined && newText !== undefined
+      ? { oldText, newText, replaceAll: input.replace_all === true }
+      : undefined;
   const facts: AskFact[] = [
     // Why it is asked is part of what the person consents to: it wraps, never cut.
     ...(reason ? [{ label: t`Why`, icon: <InfoIcon />, value: reason, wrap: true }] : []),
@@ -279,7 +298,114 @@ function permissionOperation(
         ]
       : []),
   ];
-  return { facts, command, folders: access?.folders ?? [], paths: access?.paths ?? [] };
+  return { facts, command, editChange, folders: access?.folders ?? [], paths: access?.paths ?? [] };
+}
+
+function previewLines(text: string, maxLines = 4): { lines: string[]; truncated: boolean } {
+  const normalized = text.replace(/\r\n/gu, '\n').replace(/\n$/u, '');
+  if (!normalized) return { lines: [], truncated: false };
+  const all = normalized.split('\n');
+  return {
+    lines: all.slice(0, maxLines),
+    truncated: all.length > maxLines,
+  };
+}
+
+function compactSnippet(text: string, maxChars = 48): string {
+  const single = text.replace(/\s+/gu, ' ').trim();
+  if (!single) return '';
+  return single.length > maxChars ? `${single.slice(0, maxChars - 1)}…` : single;
+}
+
+/** Plain-language summary for a permission card's accessible description across all tools. */
+// Pure helper shared with PermissionResponse so every tool uses one human wording path.
+// oxlint-disable-next-line react/only-export-components
+export function permissionSpokenSummary(
+  interaction: PendingInteraction,
+  title: string | undefined,
+  code: string | undefined,
+  workspace?: WorkspacePlace,
+): string | undefined {
+  if (!title) return undefined;
+  const clip = (value: string) => (value.length > 160 ? `${value.slice(0, 159)}…` : value);
+  if (code) {
+    const lines = code.replace(/\n$/u, '').split('\n');
+    const first = lines.find((line) => line.trim())?.trim() ?? '';
+    return clip(
+      plural(lines.length, {
+        one: `${title}, # line: ${first}`,
+        other: `${title}, # lines: ${first}`,
+      }),
+    );
+  }
+  const call = interaction.payload?.tool_call;
+  const input =
+    call?.input && typeof call.input === 'object' ? (call.input as Record<string, unknown>) : {};
+  const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string) : '');
+  const path = text('path') || text('output_path');
+  const file = path ? workspacePlace(path, workspace) : '';
+  const oldText = typeof input.old_string === 'string' ? input.old_string : undefined;
+  const newText = typeof input.new_string === 'string' ? input.new_string : undefined;
+  if (oldText !== undefined && newText !== undefined) {
+    const before = compactSnippet(oldText);
+    const after = compactSnippet(newText);
+    if (file && before && after) {
+      return clip(t`${title} ${file}: replace "${before}" with "${after}"`);
+    }
+    if (file && after) {
+      return clip(t`${title} ${file}: insert "${after}"`);
+    }
+    if (file) return clip(t`${title}: ${file}`);
+  }
+  const { command } = permissionCommand(interaction);
+  if (command) return clip(t`${title}: ${compactSnippet(command, 100)}`);
+  if (file) return clip(t`${title}: ${file}`);
+  const target = text('url') || text('target') || text('query') || text('host') || text('label');
+  if (target) return clip(t`${title}: ${compactSnippet(target, 100)}`);
+  return title;
+}
+
+function PermissionEditPreview({ change }: { change: PermissionEditChange }) {
+  const removed = previewLines(change.oldText);
+  const added = previewLines(change.newText);
+  if (!removed.lines.length && !added.lines.length) return null;
+  return (
+    <div
+      className="grid gap-1 rounded-md border border-border bg-muted/40 px-2.5 py-2 font-mono text-caption"
+      data-slot="permission-edit-preview"
+    >
+      <div className="flex items-center justify-between gap-2 font-sans text-label text-muted-foreground">
+        <span>{t`Change`}</span>
+        {change.replaceAll ? <span>{t`Replaces all matches`}</span> : null}
+      </div>
+      <div className="grid gap-0.5 overflow-x-auto">
+        {removed.lines.map((line, index) => (
+          <div
+            className="rounded-xs bg-destructive/10 px-1.5 py-0.5 text-destructive-text [overflow-wrap:anywhere]"
+            key={`old-${index}`}
+          >
+            <span aria-hidden="true" className="mr-1.5 select-none opacity-75">
+              -
+            </span>
+            {line}
+          </div>
+        ))}
+        {removed.truncated ? <div className="px-1.5 text-muted-foreground">…</div> : null}
+        {added.lines.map((line, index) => (
+          <div
+            className="rounded-xs bg-emerald-500/10 px-1.5 py-0.5 text-foreground [overflow-wrap:anywhere]"
+            key={`new-${index}`}
+          >
+            <span aria-hidden="true" className="mr-1.5 select-none opacity-75">
+              +
+            </span>
+            {line}
+          </div>
+        ))}
+        {added.truncated ? <div className="px-1.5 text-muted-foreground">…</div> : null}
+      </div>
+    </div>
+  );
 }
 
 /** The files a folder grant touches, for Technical details. */
@@ -328,13 +454,14 @@ export function PermissionOperationDetails({
     const entry = workspaceId ? state.entities.workspaces[workspaceId] : undefined;
     return entry?.display_name || entry?.name;
   });
-  const { facts, command, paths } = permissionOperation(interaction, {
+  const { facts, command, editChange, paths } = permissionOperation(interaction, {
     title,
     workspace: { name, root },
   });
   return (
     <div className="contents" data-slot="permission-operation-details">
       <AskFacts facts={[...facts, ...extraFacts]} />
+      {editChange ? <PermissionEditPreview change={editChange} /> : null}
       {showCommand && command ? <AskCode code={command} label={t`Command to run`} /> : null}
       {pathsInline && paths.length ? (
         <AskSection>

@@ -1,6 +1,10 @@
-import type { PluginEntry, PluginMarketplace } from '@clio/core/v3';
+import type {
+  MarketplaceUpdateStatus,
+  PluginEntry,
+  PluginMarketplace,
+} from '@clio/core/v3';
 import { BoxIcon } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   LOCAL_MARKETPLACE,
   marketplaceRow,
@@ -9,7 +13,7 @@ import {
   formatName,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { MetaLine, TrustBanner } from './extension-parts';
+import { TrustBanner } from './extension-parts';
 import { InstalledPluginList } from './installed-plugin-list';
 import { MarketplaceActions } from './marketplace-actions';
 import { DetailPane } from './primitives/detail-pane';
@@ -18,13 +22,14 @@ import { KeyValueGrid } from './primitives/key-value-grid';
 import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { marketplaceSlot, type MarketplaceManager } from './marketplace-manager';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 /** Where a marketplace comes from and what it holds, beside the list. */
 export function MarketplaceDetailPane({
   marketplace,
   plugins,
   manager,
+  updateStatus,
   onClose,
   onExplorePlugin,
   onBackup,
@@ -38,6 +43,7 @@ export function MarketplaceDetailPane({
   marketplace: PluginMarketplace;
   plugins: readonly PluginEntry[];
   manager: MarketplaceManager;
+  updateStatus?: MarketplaceUpdateStatus;
   onClose: () => void;
   onExplorePlugin: (plugin: PluginEntry) => void;
   onBackup?: () => void;
@@ -56,6 +62,44 @@ export function MarketplaceDetailPane({
   const own = plugins.filter((plugin) => plugin.marketplace === marketplace.name);
   const errors = marketplace.diagnostics.filter((row) => row.severity === 'error').length;
   const name = marketplace.name;
+  const [branchEdit, setBranchEdit] = useState<string | null>(null);
+  const branchDraft = branchEdit ?? (marketplace.ref || 'main');
+  const trimmedBranch = branchDraft.trim();
+  const isGitMarketplace = !local && !placeholder && Boolean(marketplace.source);
+  const branchChanged = trimmedBranch !== (marketplace.ref || '') || marketplace.pinned;
+  const followDisabled = manager.busy || !trimmedBranch || !branchChanged;
+  const followDisabledReason = manager.busy
+    ? t`Another marketplace action is running`
+    : !trimmedBranch
+      ? t`Enter a branch name`
+      : !branchChanged
+        ? t`Already following ${ph({ branch: marketplace.ref || 'main' })}`
+        : undefined;
+  const onShippedCommit =
+    marketplaceShipped(marketplace) &&
+    (!marketplace.floor_commit ||
+      !marketplace.commit ||
+      marketplace.commit === marketplace.floor_commit);
+  const trustStatus: { label: string; tone: 'success' | 'warning' } = !marketplace.trusted
+    ? { label: t`Not trusted`, tone: 'warning' }
+    : pendingUpdates > 0
+      ? {
+          label: plural(pendingUpdates, {
+            one: '# update waits for trust',
+            other: '# updates wait for trust',
+          }),
+          tone: 'warning',
+        }
+      : local
+        ? { label: t`On this host`, tone: 'success' }
+        : onShippedCommit
+          ? { label: t`Shipped with the service`, tone: 'success' }
+          : !marketplace.pinned && marketplace.ref
+            ? {
+                label: t`Trusted, from ${ph({ branch: marketplace.ref })}`,
+                tone: 'success',
+              }
+            : { label: t`Trusted by you`, tone: 'success' };
   return (
     <DetailPane
       className={className}
@@ -68,7 +112,7 @@ export function MarketplaceDetailPane({
             <IconButton
               disabled={manager.busy}
               icon={<RefreshIcon />}
-              label={manager.updating(name) ? t`Updating…` : t`Update`}
+              label={manager.updating(name) ? t`Reloading…` : t`Reload`}
               onClick={() => manager.update(name)}
             />
           ) : null}
@@ -94,8 +138,7 @@ export function MarketplaceDetailPane({
         </>
       }
     >
-      <MetaLine className="block truncate text-xs text-muted-foreground" parts={entry.meta.slice(1)} />
-      <div className="mt-3">
+      <div className="mt-1">
         {!marketplace.trusted || pendingUpdates ? (
           <TrustBanner
             action={marketplaceSlot(marketplace, pendingUpdates, manager)}
@@ -107,6 +150,26 @@ export function MarketplaceDetailPane({
             }
           />
         ) : null}
+        {updateStatus?.status === 'incompatible' ? (
+          <div
+            className="mb-3 rounded-lg border border-warning/30 bg-warning/8 px-3 py-2.5 text-xs text-foreground"
+            data-slot="marketplace-compat-banner"
+          >
+            <p className="font-medium">
+              {updateStatus.required_clio_version || updateStatus.min_clio_version
+                ? t`Update held: requires CLIO ${ph({ version: updateStatus.required_clio_version || updateStatus.min_clio_version })}`
+                : t`Update held: requires a newer CLIO version`}
+            </p>
+            <p className="mt-1 text-muted-foreground">
+              {t`The installed version stays active until CLIO is updated.`}
+            </p>
+          </div>
+        ) : null}
+        {updateStatus?.status === 'error' && (updateStatus.message || updateStatus.error) ? (
+          <p className="mb-3 text-xs text-muted-foreground" data-slot="marketplace-check-error">
+            {updateStatus.message || updateStatus.error}
+          </p>
+        ) : null}
         <KeyValueGrid
           items={[
             ...(local
@@ -115,30 +178,78 @@ export function MarketplaceDetailPane({
                   { label: t`Source`, value: marketplace.source || t`Unknown`, mono: true },
                   { label: t`Format`, value: formatName(marketplace.format) },
                 ]),
+            ...(isGitMarketplace
+              ? [
+                  {
+                    label: t`Branch`,
+                    value: marketplace.pinned
+                      ? t`Pinned commit`
+                      : marketplace.ref || t`Default branch`,
+                    mono: !marketplace.pinned && Boolean(marketplace.ref),
+                  },
+                ]
+              : []),
             ...(marketplace.commit
               ? [{ label: t`Commit`, value: marketplace.commit.slice(0, 12), mono: true }]
+              : []),
+            ...(marketplace.min_clio_version
+              ? [{ label: t`Min CLIO`, value: marketplace.min_clio_version, mono: true }]
               : []),
             {
               label: t`Trust`,
               value: (
                 <StatusIndicator
                   className="justify-end"
-                  label={
-                    !marketplace.trusted
-                      ? t`Not trusted`
-                      : marketplaceShipped(marketplace)
-                        ? t`Shipped with the service`
-                        : local
-                          ? t`On this host`
-                          : t`Trusted by you`
-                  }
-                  tone={marketplace.trusted ? 'success' : 'warning'}
+                  label={trustStatus.label}
+                  tone={trustStatus.tone}
                 />
               ),
             },
             ...(marketplace.parent ? [{ label: t`Added by`, value: marketplace.parent }] : []),
           ]}
         />
+        {isGitMarketplace ? (
+          <form
+            className="mt-3 flex items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const nextRef = branchDraft.trim();
+              if (!nextRef) return;
+              manager.configure(name, { ref: nextRef, pinned: false });
+              setBranchEdit(null);
+            }}
+          >
+            <label className="sr-only" htmlFor={`branch-${name}`}>
+              {t`Followed branch`}
+            </label>
+            <input
+              className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
+              id={`branch-${name}`}
+              onChange={(event) => setBranchEdit(event.target.value)}
+              placeholder="main"
+              type="text"
+              value={branchDraft}
+            />
+            <span
+              className="inline-flex"
+              title={followDisabled ? followDisabledReason : undefined}
+            >
+              <button
+                aria-label={
+                  followDisabled && followDisabledReason
+                    ? `${t`Follow branch`} (${followDisabledReason})`
+                    : undefined
+                }
+                className="h-7 cursor-pointer rounded-md border border-border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+                disabled={followDisabled}
+                title={followDisabled ? followDisabledReason : undefined}
+                type="submit"
+              >
+                {manager.configuring(name) ? t`Saving…` : t`Follow branch`}
+              </button>
+            </span>
+          </form>
+        ) : null}
         {marketplace.diagnostics.length ? (
           <>
             <SettingsGroupLabel>

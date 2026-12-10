@@ -1797,11 +1797,15 @@ If `capabilities.voice = true`:
 If `capabilities.scheduled_sessions = true`. Implemented in clio 3527143
 as session-scoped schedules:
 
-| Method | Path                          | Body          | Response             |
-| ------ | ----------------------------- | ------------- | -------------------- |
-| GET    | `/v1/sessions/{id}/schedules` | —             | `{schedules: [...]}` |
-| POST   | `/v1/sessions/{id}/schedules` | schedule spec | created schedule     |
-| DELETE | `/v1/schedules/{schedule_id}` | —             | `204`                |
+| Method | Path                                      | Body          | Response                                      |
+| ------ | ----------------------------------------- | ------------- | --------------------------------------------- |
+| GET    | `/v1/schedules`                           | —             | `{schedules: [...], cron_timezone}`           |
+| GET    | `/v1/sessions/{id}/schedules`             | —             | `{schedules: [...], cron_timezone}`           |
+| POST   | `/v1/sessions/{id}/schedules`             | schedule spec | created schedule                              |
+| PATCH  | `/v1/sessions/{id}/schedules/{schedule_id}` | `{enabled}` | updated schedule                              |
+| GET    | `/v1/schedules/{schedule_id}/runs`        | —             | `{schedule_id, session_id, runs: [...]}`      |
+| POST   | `/v1/schedules/{schedule_id}/run`         | —             | `{schedule, input_id, session_id}`            |
+| DELETE | `/v1/schedules/{schedule_id}`             | —             | `204`                                         |
 
 ### §6.15b Session sharing (optional)
 
@@ -1986,10 +1990,12 @@ diagnostics. Optional.
 | Method | Path                                     | Notes                                                                                                                                                                                    |
 | ------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/plugins`                            | `{plugins: [PluginEntry], default_marketplace_error}`; plugins whose update waits for trust carry `pending_trust: true`                                                                  |
-| GET    | `/v1/plugins/marketplaces`               | `{marketplaces: [{name, source, commit, format, trusted, trust_reason, default, parent, installed_at, diagnostics}]}`                                                                    |
+| GET    | `/v1/plugins/marketplaces`               | `{marketplaces: [{name, source, ref, pinned, commit, floor_commit, min_clio_version, format, trusted, trust_reason, default, parent, installed_at, diagnostics}]}`                     |
+| GET    | `/v1/plugins/marketplaces/updates`       | query `name?` → async check for newer commits via `ls-remote` + `min_clio_version` compatibility (`{clio_version, checked_at, updates_available, marketplaces: [MarketplaceUpdate]}`)     |
 | POST   | `/v1/plugins/marketplaces`               | `{source, ref?, commit?, name?}` → install summary (`201`); non-default sources wait for the trust step                                                                                  |
+| PATCH  | `/v1/plugins/marketplaces/{name}`        | `{ref?, pinned?}` → configure followed branch or pin lock; returns `{marketplace}`                                                                                                       |
 | POST   | `/v1/plugins/marketplaces/{name}/trust`  | the explicit trust step for the current executable parts                                                                                                                                 |
-| POST   | `/v1/plugins/marketplaces/{name}/update` | re-fetch; changed executable parts wait for trust again                                                                                                                                  |
+| POST   | `/v1/plugins/marketplaces/{name}/update` | re-fetch followed branch (or pinned commit); holds update (`updated: false, held_reason: "clio_version_too_old"`) if incompatible; changed executable parts wait for trust again        |
 | DELETE | `/v1/plugins/marketplaces/{name}`        | uninstall                                                                                                                                                                                |
 | POST   | `/v1/plugins/check`                      | `{installed}` or `{path}` → `{source, ok, targets, diagnostics, text}`                                                                                                                   |
 | GET    | `/v1/agents`                             | `{agents: [AgentEntry]}` — installed agents and user agents (`kind: "user"`, `extends`, `delta`)                                                                                         |

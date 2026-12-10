@@ -6,6 +6,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDuration } from '@/lib/format';
 import { ClioContextCanvasPanel } from './context-canvas-panel';
 import {
+  artifactVersionByToolId,
   asyncProcessDetail,
   agentInteractionActivityItems,
   childProjectionActivityItems,
@@ -16,8 +17,9 @@ import { ClioActivityTimelineList } from './activity-timeline-list';
 import { ActivityRecordFooter, ProvenanceSourceBar } from './observability-provenance';
 import { WorkspaceFoldersBar } from './workspace-folders';
 import { ClioStatus } from './status';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { getToolStatus, getToolSummary } from './tool-presentation';
-import { compactDuration, toolActivityName, toolDurationMs } from './workbench-activity-model';
+import { compactDuration, toolActivityName, toolTimingFact } from './workbench-activity-model';
 import type { SubagentOpenTarget } from './subagent-card';
 
 import type { ObservabilityView } from './observability-view-storage';
@@ -132,6 +134,7 @@ export function ClioObservabilityView({
         .map((process) => [process.owner_session_id ?? process.child_session_id!, process]),
     );
     const knownToolIds = new Set(tools.map((tool) => tool.id));
+    const artifactVersions = artifactVersionByToolId(executionProvenance, tools);
     const items: ObservabilityActivityItem[] = [
       ...runs.map(
         (run): ObservabilityActivityItem => ({
@@ -149,6 +152,9 @@ export function ClioObservabilityView({
         }),
       ),
       ...tools.flatMap((tool): ObservabilityActivityItem[] => {
+        if (isQuestionWaitTool(tool, tools, interactions)) {
+          return [];
+        }
         const eventAt = tool.completed_at ?? tool.started_at;
         const turnContext = toolTurnContext.get(tool.id);
         const process = processByOwner.get(tool.session_id);
@@ -166,15 +172,21 @@ export function ClioObservabilityView({
         ) {
           return [];
         }
-        const duration = toolDurationMs(tool);
+        const timingFact = toolTimingFact(tool);
+        const baseLabel = toolActivityName(tool);
+        const artifactVersion = artifactVersions.get(tool.id);
+        const label =
+          artifactVersion && !new RegExp(`\\b${artifactVersion}\\b`, 'iu').test(baseLabel)
+            ? `${baseLabel} ${artifactVersion}`
+            : baseLabel;
         return [
           {
             id: tool.id,
             kind: 'tool',
             toolName: tool.name,
-            label: toolActivityName(tool),
+            label,
             detail: getToolSummary(tool),
-            fact: duration === undefined ? undefined : compactDuration(duration),
+            fact: timingFact,
             state: getToolStatus(tool),
             at: eventAt ?? turnContext?.at,
             groupId: turnContext?.turnId,
@@ -225,7 +237,19 @@ export function ClioObservabilityView({
             }),
           )),
       ...agentInteractionActivityItems(
-        interactions,
+        interactions.filter((interaction) => {
+          // A native ask_user question already has its own Ask row in `tools`.
+          if (
+            interaction.source.protocol === 'native' &&
+            interaction.source.tool_name === 'ask_user' &&
+            ((interaction.source.invocation_id &&
+              knownToolIds.has(interaction.source.invocation_id)) ||
+              tools.some((tool) => tool.name === 'ask_user' || tool.name === 'ask_question'))
+          ) {
+            return false;
+          }
+          return true;
+        }),
         processes,
         executionProvenance?.root_session_id ?? executionProvenance?.session_id,
       ),
@@ -279,15 +303,23 @@ export function ClioObservabilityView({
     waitTurnContext,
   ]);
 
-  const turnStartedAt = useMemo(
-    () =>
-      runs.reduce<string | undefined>(
-        (latest, run) =>
-          run.started_at && (!latest || run.started_at > latest) ? run.started_at : latest,
-        undefined,
-      ),
-    [runs],
-  );
+  const turnStartedAt = useMemo(() => {
+    const latestRun = runs.reduce<string | undefined>(
+      (latest, run) =>
+        run.started_at && (!latest || run.started_at > latest) ? run.started_at : latest,
+      undefined,
+    );
+    const latestUserMessage = messages.reduce<string | undefined>(
+      (latest, message) =>
+        message.role === 'user' && message.created_at && (!latest || message.created_at > latest)
+          ? message.created_at
+          : latest,
+      undefined,
+    );
+    if (!latestRun) return latestUserMessage;
+    if (!latestUserMessage) return latestRun;
+    return latestUserMessage > latestRun ? latestUserMessage : latestRun;
+  }, [messages, runs]);
   const selectView = (value: string) => {
     if (!OBSERVABILITY_VIEWS.has(value as ObservabilityView)) return;
     const next = value as ObservabilityView;

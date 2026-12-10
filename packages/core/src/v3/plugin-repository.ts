@@ -11,6 +11,7 @@ import {
   defaultMarketplaceRetrySchema,
   type DefaultMarketplaceRetry,
   marketplaceSummarySchema,
+  marketplaceUpdatesResponseSchema,
   pluginCatalogSchema,
   pluginInspectionSchema,
   pluginCheckReportSchema,
@@ -21,6 +22,7 @@ import {
   type AgentEntry,
   type AgentResolution,
   type MarketplaceSummary,
+  type MarketplaceUpdatesResponse,
   type PluginCatalog,
   type PluginInspection,
   type PluginCheckReport,
@@ -147,19 +149,31 @@ export class PluginRepository extends SessionObservabilityRepository {
     });
   }
   /** One plugin's tools with their permission and I/O settings (the tools page). */
-  public toolSettings(ref: string, signal?: AbortSignal): Promise<ToolSettings> {
+  public toolSettings(
+    ref: string,
+    signal?: AbortSignal,
+    options?: { refresh?: boolean },
+  ): Promise<ToolSettings> {
+    const params = new URLSearchParams({ ref });
+    if (options?.refresh) params.set('refresh', '1');
     return this.transport.request({
       method: 'GET',
-      path: `/v1/settings/tools?${new URLSearchParams({ ref })}`,
+      path: `/v1/settings/tools?${params}`,
       signal,
       decode: (value) => toolSettingsSchema.parse(value),
     });
   }
   /** The same page for one MCP server by name, for a server no plugin brings. */
-  public serverToolSettings(server: string, signal?: AbortSignal): Promise<ToolSettings> {
+  public serverToolSettings(
+    server: string,
+    signal?: AbortSignal,
+    options?: { refresh?: boolean },
+  ): Promise<ToolSettings> {
+    const params = new URLSearchParams({ server });
+    if (options?.refresh) params.set('refresh', '1');
     return this.transport.request({
       method: 'GET',
-      path: `/v1/settings/tools?${new URLSearchParams({ server })}`,
+      path: `/v1/settings/tools?${params}`,
       signal,
       decode: (value) => toolSettingsSchema.parse(value),
     });
@@ -242,6 +256,39 @@ export class PluginRepository extends SessionObservabilityRepository {
       signal,
     });
     return result.marketplaces;
+  }
+
+  /** Check git-backed marketplaces for newer commits without blocking startup. */
+  public checkPluginMarketplaceUpdates(
+    name?: string,
+    signal?: AbortSignal,
+  ): Promise<MarketplaceUpdatesResponse> {
+    const query = name ? `?${new URLSearchParams({ name })}` : '';
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/plugins/marketplaces/updates${query}`,
+      decode: (value) => marketplaceUpdatesResponseSchema.parse(value),
+      signal,
+    });
+  }
+
+  /** Configure a marketplace's followed branch or pin lock. */
+  public async configurePluginMarketplace(
+    name: string,
+    input: { ref?: string; pinned?: boolean },
+    signal?: AbortSignal,
+  ): Promise<PluginMarketplace> {
+    const result = await this.transport.request({
+      method: 'PATCH',
+      path: `/v1/plugins/marketplaces/${encodeURIComponent(name)}`,
+      body: {
+        ...(input.ref !== undefined ? { ref: input.ref } : {}),
+        ...(input.pinned !== undefined ? { pinned: input.pinned } : {}),
+      },
+      decode: (value) => z.object({ marketplace: pluginMarketplaceSchema }).parse(value),
+      signal,
+    });
+    return result.marketplace;
   }
 
   /** Install a marketplace from a git URL or folder. Untrusted sources wait for {@link trustPluginMarketplace}. */

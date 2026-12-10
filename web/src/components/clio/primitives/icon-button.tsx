@@ -18,12 +18,16 @@ import { t } from '@lingui/core/macro';
 interface NamedTooltipProps {
   /** The control's name, shown on hover and focus. */
   label: string;
+  /** Optional secondary line (for example a workspace's full path). */
+  detail?: string;
   /** Catalog id of the key that does the same thing. */
   shortcut?: string;
   /** One key of a range shortcut (`strip-position` at 3). */
   shortcutPosition?: number;
   /** Ad hoc keys in Windows form, for a key that is not in the catalog. */
   keys?: readonly string[];
+  /** Additional keys shown after a catalog shortcut (e.g. Escape when maximized). */
+  extraKeys?: readonly string[];
   side?: ComponentProps<typeof TooltipContent>['side'];
   align?: ComponentProps<typeof TooltipContent>['align'];
   /** Held closed, as while a nested target shows its own name or a menu is open. */
@@ -37,9 +41,11 @@ interface NamedTooltipProps {
  */
 export function NamedTooltip({
   label,
+  detail,
   shortcut,
   shortcutPosition,
   keys,
+  extraKeys,
   side = 'bottom',
   align,
   quiet = false,
@@ -47,7 +53,12 @@ export function NamedTooltip({
 }: NamedTooltipProps) {
   const catalogued = useShortcutPresentation(shortcut, shortcutPosition);
   const adHoc = useKeysPresentation(shortcut ? undefined : keys);
-  const presentation = catalogued ?? adHoc;
+  const extra = useKeysPresentation(extraKeys);
+  const base = catalogued ?? adHoc;
+  const alternatives = [
+    ...(base?.alternatives ?? []),
+    ...(extra?.alternatives.filter((text) => !base?.alternatives.includes(text)) ?? []),
+  ];
   const [open, setOpen] = useState(false);
   return (
     <Tooltip
@@ -73,10 +84,15 @@ export function NamedTooltip({
         sideOffset={4}
         data-name-tooltip=""
       >
-        <span>{label}</span>
-        {presentation ? (
+        <span className={detail ? 'flex flex-col gap-0.5' : undefined}>
+          <span>{label}</span>
+          {detail ? (
+            <span className="max-w-72 break-all font-mono text-[11px] opacity-80">{detail}</span>
+          ) : null}
+        </span>
+        {alternatives.length > 0 ? (
           <span className="inline-flex shrink-0 items-center gap-1 justify-self-end">
-            {presentation.alternatives.map((text, index) => (
+            {alternatives.map((text, index) => (
               <Fragment key={text}>
                 {index > 0 ? <span className="text-[0.65625rem] opacity-70">{t`or`}</span> : null}
                 <kbd className={TOOLTIP_KEY}>{text}</kbd>
@@ -98,6 +114,8 @@ export interface IconButtonProps
   shortcut?: string;
   /** One key of a range shortcut (the strip's icons by position). */
   shortcutPosition?: number;
+  /** Additional keys shown after `shortcut` in the tooltip and `aria-keyshortcuts`. */
+  extraKeys?: readonly string[];
   /** Where the held-key badge sits (below by default). */
   shortcutSide?: HeldKeySide;
   /** 28px (default), 26px for the composer's toolbar row, or 22px for dense rows. */
@@ -127,6 +145,7 @@ export const IconButton = memo(function IconButton({
   icon,
   shortcut,
   shortcutPosition,
+  extraKeys,
   shortcutSide,
   size = 'default',
   count,
@@ -141,10 +160,12 @@ export const IconButton = memo(function IconButton({
   ...props
 }: IconButtonProps) {
   const presentation = useShortcutPresentation(shortcut, shortcutPosition);
+  const extraPresentation = useKeysPresentation(extraKeys);
+  const ariaKeyShortcuts = [presentation?.aria, extraPresentation?.aria].filter(Boolean).join(' ') || undefined;
   const button = (
     <Button
       aria-label={label}
-      aria-keyshortcuts={presentation?.aria}
+      aria-keyshortcuts={ariaKeyShortcuts}
       aria-disabled={disabledReason ? true : undefined}
       aria-description={disabledReason}
       data-slot="icon-button"
@@ -190,6 +211,7 @@ export const IconButton = memo(function IconButton({
       label={disabledReason ? `${named}: ${disabledReason}` : named}
       shortcut={shortcut}
       shortcutPosition={shortcutPosition}
+      extraKeys={extraKeys}
       side={tooltipSide}
     >
       {button}

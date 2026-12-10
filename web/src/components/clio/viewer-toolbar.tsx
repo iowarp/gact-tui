@@ -18,20 +18,24 @@ export function ToolbarAction({
   className,
   children,
   size,
+  primary = false,
   ...props
 }: Omit<IconButtonProps, 'icon' | 'size'> & {
   children: ReactNode;
   /** Toolbar actions are 28px; only `icon-xs` asks for the 22px dense size. */
   size?: ComponentProps<typeof Button>['size'];
+  /** Primary viewer controls (like PDF zoom) stay out of the early `tools` fold. */
+  primary?: boolean;
 }) {
   const button = useRef<HTMLButtonElement>(null);
   const pressed = props['aria-pressed'];
   // A menu or popover trigger (`asChild` gives it a ref) stays in the bar: a
   // row clicking its hidden button could not anchor what it opens.
   const trigger = 'ref' in props && Boolean(props.ref);
+  const stayInBar = trigger || primary;
   useFrameTool(
     button,
-    trigger
+    stayInBar
       ? null
       : {
           label,
@@ -45,7 +49,7 @@ export function ToolbarAction({
     <TooltipProvider delayDuration={200}>
       <IconButton
         ref={button}
-        data-frame-tool={trigger ? undefined : ''}
+        data-frame-tool={stayInBar ? undefined : ''}
         label={label}
         icon={children}
         size={size === 'icon-xs' ? 'sm' : 'default'}

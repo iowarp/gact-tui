@@ -29,6 +29,8 @@ import {
   FILE_SIZE_FACT,
   FileViewerFactsRegistry,
   FileViewerTitleRegistry,
+  factText,
+  isErrorFact,
   type FileViewerTitle,
 } from './file-viewer-facts';
 import { fileViewerReference } from './file-viewer-location';
@@ -130,7 +132,7 @@ export function FileViewerShell({
   lineage?: ReactNode;
 }) {
   const [toolbarHost, setToolbarHost] = useState<HTMLDivElement | null>(null);
-  // Long source lines wrap by default; the reader can turn wrapping off.
+  // Line wrap is enabled by default; FileSourceView persists per-file-type overrides.
   const [wrap, setWrap] = useState(true);
   const sourceOptions = useMemo(() => ({ wrap, setWrap }), [wrap]);
   const identity = fileViewerIdentity(source);
@@ -284,14 +286,12 @@ export function FileViewerShell({
   // draws (rows, pages), Source the bytes, Lineage the version and its graph.
   // A viewer that names itself (a dashboard) shows its own facts, not the file's size.
   const size = identity.size === undefined || titled ? [] : [formatBytes(identity.size)];
-  const showingSource = frameActive
-    ? isSourceMode({ value: selectedValue })
-    : sourceMode !== undefined && renderer?.value === sourceMode.value;
-  // A file whose only rendering is its source (code) states its facts there, e.g. its language.
-  // A frame-level Source tab sits beside another rendering, so it states the bytes.
-  const sourceOnly = !frameActive && (renderer?.modes.length ?? 0) < 2;
+  // Only suppress renderer facts when the frame's own raw Source tab is active.
+  // When the active renderer owns its own Source mode (e.g. LaTeX on a failed build),
+  // its registered facts (like "failed just now") remain authoritative.
+  const frameSource = frameActive && isSourceMode({ value: selectedValue });
   const positioned =
-    selectedValue === LINEAGE_VIEW || ((!showingSource || sourceOnly) && rendererFacts.length > 0);
+    selectedValue === LINEAGE_VIEW || (!frameSource && rendererFacts.length > 0);
   // A view with no mode segment (one representation) states its facts and its size.
   const what = !positioned
     ? size
@@ -339,11 +339,14 @@ export function FileViewerShell({
                                 what={what.map((fact, index) => (
                                   <span
                                     key={`${index}:${fact}`}
-                                    className="tabular-nums"
+                                    className={cn(
+                                      'tabular-nums',
+                                      isErrorFact(fact) && 'font-medium text-destructive',
+                                    )}
                                     // The renderer's first fact says where you are; it outlasts the rest.
                                     data-frame-position={index === 0 && positioned ? '' : undefined}
                                   >
-                                    {fact}
+                                    {factText(fact)}
                                   </span>
                                 ))}
                                 format={

@@ -11,6 +11,7 @@ import {
   FolderIcon,
   GaugeIcon,
   GlobeIcon,
+  GraduationCapIcon,
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
@@ -28,6 +29,7 @@ import {
 } from 'lucide-react';
 import { AdjustIcon, InfoIcon, SettingsIcon } from '@/lib/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
+import { brand } from '@brand';
 import { t } from '@lingui/core/macro';
 
 /** Shared names and search terms for application navigation. */
@@ -42,6 +44,7 @@ export interface ApplicationDestination {
 }
 
 const { agent } = vocab;
+const { name: brandName } = brand;
 
 const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   {
@@ -71,6 +74,13 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: BellRingIcon,
     group: 'App',
     keywords: 'sound attention alerts',
+  },
+  {
+    id: 'school',
+    label: t`${brandName} School`,
+    icon: GraduationCapIcon,
+    group: 'App',
+    keywords: 'school tutorials walkthrough tour onboarding learn practice',
   },
   {
     id: 'about',
@@ -140,7 +150,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'session-defaults',
-    label: t`Session defaults`,
+    label: t`Conversation defaults`,
     icon: AdjustIcon,
     group: 'Agent',
     keywords: 'new session defaults model reasoning agent work mode confirmations',
@@ -192,21 +202,21 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'prompts',
-    label: t`Prompts & commands`,
+    label: t`Prompts and commands`,
     icon: ScrollTextIcon,
     group: 'Agent',
     keywords: 'instructions overrides commands',
   },
   {
     id: 'schedules',
-    label: t`Scheduled work`,
+    label: t`Automations`,
     icon: CalendarClockIcon,
     group: 'Agent',
     keywords: 'recurring automation repeat',
   },
   {
     id: 'runtime',
-    label: t`Execution & history`,
+    label: t`Execution and history`,
     icon: AdjustIcon,
     group: 'Agent',
     keywords:

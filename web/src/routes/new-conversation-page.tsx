@@ -62,7 +62,7 @@ import { capitalize, vocab, welcomePlaceholder } from '@/lib/brand-vocabulary';
 import { buildSessionAttentionMap } from '@/lib/session-attention';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { navigateComposerReference } from '@/lib/composer-reference-navigation';
-import { openExternalUrlOrToast } from '@/tauri/external-url';
+import { openLink } from '@/lib/open-link';
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
@@ -216,7 +216,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
         diffs: [],
         openArtifact,
         openDiff,
-        openExternal: openExternalUrlOrToast,
+        openExternal: (url) => void openLink(url),
         openSession: (targetWorkspaceId, targetSessionId) =>
           void navigate(
             `/workspaces/${encodeURIComponent(targetWorkspaceId)}/sessions/${encodeURIComponent(targetSessionId)}`,
@@ -390,7 +390,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
         />
       }
     >
-      <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto px-4 py-8 sm:px-8">
+      <div className="flex h-full min-h-0 flex-col justify-center overflow-y-auto py-8">
         <WorkspaceActionAlerts
           notice={
             // A failed send is reported once, by the composer's own toast with a

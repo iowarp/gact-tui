@@ -30,11 +30,12 @@ import { ClioTurnWaitFeedback } from './turn-wait-feedback';
 import { SessionResponseFeedback } from './goal-check-feedback';
 import { placeCompactions } from './conversation-compaction-placement';
 import { replyRecoveryPoints } from './reply-failure';
+import { turnSignInProvider } from '@/lib/turn-sign-in-provider';
 import { conversationModelBoundaries } from './conversation-model-boundaries';
 import { TranscriptMessagesContext } from './transcript-messages-context';
 import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { useSurfaceQuestionNavigation } from './use-surface-question-navigation';
-import { ClioTranscriptOutline } from './transcript-outline';
+import { ClioTranscriptMinimap } from './transcript-minimap';
 import { useAttentionHighlights } from '@/hooks/use-attention-highlights';
 import type { ClioConversationProps } from './conversation-types';
 import {
@@ -239,6 +240,15 @@ function ConversationBody({
       ),
     [messages],
   );
+  // Show each provider's sign-in card once in the transcript, on its latest failure.
+  const lastSignInMessageByProvider = useMemo(() => {
+    const latest = new Map<string, string>();
+    for (const message of messages) {
+      const provider = turnSignInProvider(message.error_info);
+      if (provider) latest.set(provider.id, message.id);
+    }
+    return latest;
+  }, [messages]);
   // A reopened session that is already waiting has no turn.started event yet;
   // its run is the latest prompt's, as currentTurnAssistantMessages assumes.
   const sessionLive = ['running', 'queued', 'waiting_permission', 'waiting_user'].includes(
@@ -437,10 +447,15 @@ function ConversationBody({
     scrollIntentVersionRef,
     virtualizer,
   });
-  // The outline button floats at the top left; once the column fills the
-  // viewport, a gutter keeps the text from scrolling under it.
-  const outlineGutter =
-    (conversationViewportWidth - (conversationWidth === 'wide' ? 1152 : 896)) / 2 < 32;
+  const minimapVisible = conversationViewportWidth >= 760;
+  // Grow only into the unused margin, leaving a gap before the transcript column.
+  const minimapMarkerWidth = Math.min(
+    56,
+    Math.max(
+      24,
+      (conversationViewportWidth - (conversationWidth === 'wide' ? 1152 : 896)) / 2 - 12,
+    ),
+  );
   useConversationColumn(scrollRef, conversationWidth === 'wide' ? 1152 : 896);
 
   useLayoutEffect(() => {
@@ -502,7 +517,7 @@ function ConversationBody({
   return (
     <div className="relative h-full min-h-0">
       {messages.length > 0 ? (
-        <ClioTranscriptOutline
+        <ClioTranscriptMinimap
           activeIndex={activeMessageIndex}
           attention={entities.attentionData}
           messages={messages}
@@ -510,6 +525,8 @@ function ConversationBody({
           markingMessageId={entities.markingMessageId}
           onMarkMessage={entities.onMarkMessage}
           onJump={jumpToMessage}
+          visible={minimapVisible}
+          maxMarkerWidth={minimapMarkerWidth}
         />
       ) : null}
       {/* `overflow-anchor: none`: the virtualizer and the autoscroll hook own
@@ -523,8 +540,9 @@ function ConversationBody({
           // A column so the control lane rests at the foot of a short
           // transcript; its rows keep their own heights rather than shrinking.
           'clio-scrollbar flex h-full flex-col overflow-y-auto overscroll-contain [overflow-anchor:none] *:shrink-0',
-          outlineGutter && 'pl-3',
+          !minimapVisible && 'pl-3',
         )}
+        data-minimap-visible={minimapVisible || undefined}
         onKeyDown={(event) => {
           const target = event.target as HTMLElement;
           if (['Enter', ' '].includes(event.key) && target.closest('button[aria-expanded]')) {
@@ -604,7 +622,7 @@ function ConversationBody({
               className="h-full"
               description={t`Send a message to begin. Live reasoning, tools, approvals, and artifacts will stay in causal order here.`}
               icon={<GitBranchIcon className="size-7" />}
-              title={t`This session has no messages`}
+              title={t`This conversation has no messages`}
             />
           </>
         ) : (
@@ -637,8 +655,12 @@ function ConversationBody({
               ).map(({ index, start }) => {
                 const message = messages[index];
                 if (!message) return null;
+                const signIn = turnSignInProvider(message.error_info);
+                const showSignInCard =
+                  !signIn || lastSignInMessageByProvider.get(signIn.id) === message.id;
                 return (
                   <ConversationMessageRow
+                    showSignInCard={showSignInCard}
                     liveActivityId={liveActivityId}
                     feedbackMessages={feedback.get(message.id)}
                     injectionMessages={injectionPlacement.before.get(message.id)}
@@ -686,7 +708,7 @@ function ConversationBody({
             data-slot="trailing-surfaces"
           >
             {/* The message column: a view lines up with the turn's file cards. */}
-            <div className="grid w-full min-w-0 max-w-[95%] gap-4">
+            <div className="grid w-full min-w-0 gap-4">
               {detachedSurfaces.map((surface) => (
                 <DeferredA2UISurface
                   actionLifecycle={entities.actionLifecycles?.[surface.id]}

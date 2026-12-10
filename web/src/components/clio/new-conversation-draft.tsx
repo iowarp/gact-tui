@@ -1,9 +1,13 @@
 import { brand } from '@brand';
 import { ChevronRightIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { useConversationWidth } from '@/providers/appearance-provider';
+import { cn } from '@/lib/utils';
 import { BrandIcon } from './brand-icon';
 import { NamedTooltip } from './primitives/icon-button';
+import { conversationColumnClassName } from './use-conversation-column';
 import { WorkspaceCrumbMark } from './workspace-mark';
+import { useLingui } from '@/i18n/react';
 import { t, ph } from '@lingui/core/macro';
 
 /**
@@ -53,16 +57,23 @@ export function NewConversationDraft({
   /** The composer. */
   children: ReactNode;
 }) {
+  useLingui();
+  const conversationWidth = useConversationWidth();
   return (
     <section
       aria-label={t`${ph({ name: brand.name })} new conversation`}
-      className="@container/draft mx-auto flex w-full max-w-2xl flex-col items-center"
+      className={cn(
+        '@container/draft flex min-w-0 flex-col items-center',
+        conversationColumnClassName(conversationWidth),
+      )}
     >
       <BrandIcon className="size-[22px] text-primary" />
       <h1 className="mt-2.5 text-center font-heading text-welcome leading-6 font-medium text-balance">
-        {brand.workspace.greeting}
+        {brand.workspace.greeting === 'What should we investigate?'
+          ? t`What should we investigate?`
+          : brand.workspace.greeting}
       </h1>
-      <div className="mt-3 flex max-w-full min-w-0 items-center gap-1.5 text-menu whitespace-nowrap text-muted-foreground">
+      <div className="mt-3 flex max-w-full min-w-0 flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-menu text-muted-foreground">
         {setup}
       </div>
       <div className="mt-3.5 w-full">{children}</div>

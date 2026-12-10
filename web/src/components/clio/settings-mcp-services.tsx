@@ -1,7 +1,13 @@
-import type { McpServerDefinition, SavedMcpService } from '@clio/core/v3';
+import type {
+  McpServerDefinition,
+  McpUserConfiguration,
+  SavedMcpService,
+  StructuredError,
+} from '@clio/core/v3';
 import {
   FolderIcon,
   GlobeIcon,
+  PencilIcon,
   ServerIcon,
   TerminalIcon,
   UnplugIcon,
@@ -27,18 +33,18 @@ import {
 } from '@/lib/mcp-service-presentation';
 import { reconnectableNamespace } from '@/lib/mcp-preparation';
 import { handleRowMenuKey, ROW_MENU_OPEN_VISIBLE } from '@/lib/settings-row-keys';
-import { cn } from '@/lib/utils';
 import { IconButton } from './primitives/icon-button';
 import { ItemList, ItemRow } from './primitives/item-row';
 import { ShortcutKeys } from './primitives/key-chip';
 import { MenuRow } from './primitives/menu-row';
 import { RowConfirm } from './primitives/row-confirm';
 import { StatusIndicator } from './primitives/status-indicator';
-import { useConnector } from '@/hooks/use-connectors';
+import { useConnector, useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { ConnectorLogo } from './connector-need-rows';
 import { SlotButton } from './extension-parts';
 import { RefreshIndicator } from './refresh-button';
-import { plural, t } from '@lingui/core/macro';
+import { formatStructuredError } from './settings-tools-section';
+import { ph, plural, t } from '@lingui/core/macro';
 
 const KIND_ICONS: Record<McpServiceKind, LucideIcon> = {
   files: FolderIcon,
@@ -76,12 +82,26 @@ function countWords(count: number): string {
  * The meta line: where the service comes from, its tools, and the remote host (mono).
  * Commands stay in the details pane's Connection view.
  */
-export function McpServiceMeta({ entry }: { entry: McpServiceEntry }) {
+export function McpServiceMeta({
+  entry,
+  error,
+  errorReason,
+}: {
+  entry: McpServiceEntry;
+  error?: StructuredError;
+  errorReason?: string;
+}) {
   const origin = serviceOrigin(entry);
   const total = serviceToolTotal(entry);
   const address = serviceTarget(entry);
   const target = address?.kind === 'url' ? address : undefined;
-  const words = [origin, total === undefined ? '' : countWords(total), target?.short ?? '']
+  const parsedError = error || errorReason ? formatStructuredError(error, errorReason) : undefined;
+  const words = [
+    origin,
+    total === undefined ? '' : countWords(total),
+    target?.short ?? '',
+    parsedError?.text ?? '',
+  ]
     .filter(Boolean)
     .join(', ');
   return (
@@ -91,6 +111,14 @@ export function McpServiceMeta({ entry }: { entry: McpServiceEntry }) {
       {total === undefined ? null : <span className="shrink-0">{countWords(total)}</span>}
       {target ? (
         <span className="max-w-full min-w-0 truncate font-mono text-label">{target.short}</span>
+      ) : null}
+      {parsedError?.text ? (
+        <span
+          className="min-w-0 break-words whitespace-normal text-destructive"
+          title={parsedError.technical ?? parsedError.text}
+        >
+          {parsedError.text}
+        </span>
       ) : null}
     </span>
   );
@@ -110,8 +138,12 @@ export function McpServiceList({
   entries,
   label = t`MCP servers`,
   reconnecting,
+  checking,
+  checkedByName,
   selectedKey,
   onDetails,
+  onCheck,
+  onEdit,
   onReconnect,
   onReconnectSession,
   onDisconnect,
@@ -121,9 +153,15 @@ export function McpServiceList({
   label?: string;
   /** The id of the server whose reconnect is in flight. */
   reconnecting?: string;
+  /** The saved service name currently being checked. */
+  checking?: string;
+  /** Live probe results keyed by saved service name. */
+  checkedByName?: Record<string, McpUserConfiguration>;
   /** The entry whose details are open beside the list. */
   selectedKey?: string;
   onDetails?: (entry: McpServiceEntry) => void;
+  onCheck?: (service: SavedMcpService) => void;
+  onEdit?: (service: SavedMcpService) => void;
   onReconnect: (server: McpServerDefinition) => void;
   /** Prepares a conversation's own server again (see `reconnectableNamespace`). */
   onReconnectSession?: (server: McpServerDefinition) => unknown | Promise<unknown>;
@@ -132,9 +170,27 @@ export function McpServiceList({
   /** Removes the saved service once the row's inline confirm says so. */
   onRemoveSaved: (service: SavedMcpService) => unknown;
 }) {
+  const connectors = useConnectors();
+  const connectorActions = useConnectorActions();
+  const connectorsById = new Map((connectors.data ?? []).map((row) => [row.id, row]));
   const rows = entries.map((entry) => {
     const server = entry.server;
-    const status = serviceStatus(server);
+    const connector = connectorsById.get(entry.name);
+    const savedName = entry.saved?.name;
+    const isChecking = Boolean(savedName && checking === savedName);
+    const checked = savedName ? checkedByName?.[savedName] : undefined;
+    const baseStatus = serviceStatus(server, connector);
+    const status = isChecking
+      ? { label: t`Checking…`, tone: 'running' as const }
+      : !server && checked?.status === 'ready'
+        ? { label: t`Ready`, tone: 'success' as const }
+        : !server && checked?.error
+          ? { label: t`Couldn’t start`, tone: 'error' as const, reason: checked.error }
+          : baseStatus;
+    const retryConnector =
+      connector && connector.state.status === 'unreachable'
+        ? () => connectorActions.enable.mutate(connector.id)
+        : undefined;
     const reconnect =
       status.tone === 'running'
         ? undefined
@@ -142,23 +198,33 @@ export function McpServiceList({
           ? () => onReconnect(server)
           : server && onReconnectSession && reconnectableNamespace(server)
             ? () => void onReconnectSession(server)
-            : undefined;
-    return { entry, status, reconnect, failed: status.tone === 'error' && Boolean(reconnect) };
+            : retryConnector;
+    const retrying =
+      Boolean(entry.server && reconnecting === entry.server.id) ||
+      (connectorActions.enable.isPending && connectorActions.enable.variables === connector?.id);
+    return {
+      entry,
+      status,
+      reconnect,
+      retrying,
+      failed: status.tone === 'error' && Boolean(reconnect),
+    };
   });
-  const anySlot = rows.some((row) => row.failed);
   return (
     <ItemList className="border-t border-border/70" label={label}>
-      {rows.map(({ entry, status, reconnect, failed }) => (
+      {rows.map(({ entry, status, reconnect, retrying, failed }) => (
         <McpServiceRow
+          checking={Boolean(entry.saved && checking === entry.saved.name)}
           entry={entry}
           key={entry.key}
+          onCheck={entry.saved && onCheck ? () => onCheck(entry.saved!) : undefined}
           onDetails={onDetails ? () => onDetails(entry) : undefined}
           onDisconnect={runtimeServer(entry.server) ? () => onDisconnect(entry.server!) : undefined}
+          onEdit={entry.saved && onEdit ? () => onEdit(entry.saved!) : undefined}
           onReconnect={reconnect}
           onRemoveSaved={entry.saved ? () => onRemoveSaved(entry.saved!) : undefined}
-          reconnecting={Boolean(entry.server && reconnecting === entry.server.id)}
+          reconnecting={retrying}
           selected={selectedKey === entry.key}
-          showSlot={anySlot}
           failed={failed}
           status={status}
         />
@@ -171,10 +237,12 @@ function McpServiceRow({
   entry,
   status,
   reconnecting,
+  checking,
   selected,
-  showSlot,
   failed,
   onDetails,
+  onCheck,
+  onEdit,
   onReconnect,
   onDisconnect,
   onRemoveSaved,
@@ -182,10 +250,12 @@ function McpServiceRow({
   entry: McpServiceEntry;
   status: ReturnType<typeof serviceStatus>;
   reconnecting: boolean;
+  checking: boolean;
   selected: boolean;
-  showSlot: boolean;
   failed: boolean;
   onDetails?: () => void;
+  onCheck?: () => void;
+  onEdit?: () => void;
   onReconnect?: () => void;
   onDisconnect?: () => unknown;
   onRemoveSaved?: () => unknown;
@@ -199,19 +269,19 @@ function McpServiceRow({
   const confirm =
     asking === 'disconnect' && onDisconnect ? (
       <RowConfirm
-        action="Disconnect"
-        busyAction="Disconnecting…"
+        action={t`Disconnect`}
+        busyAction={t`Disconnecting…`}
         onConfirm={onDisconnect}
         onKeep={keep}
-        question={`Disconnect ${title}?`}
+        question={t`Disconnect ${ph({ name: title })}?`}
       />
     ) : asking === 'remove' && onRemoveSaved ? (
       <RowConfirm
-        action="Remove"
-        busyAction="Removing…"
+        action={t`Remove`}
+        busyAction={t`Removing…`}
         onConfirm={onRemoveSaved}
         onKeep={keep}
-        question={`Remove ${title}?`}
+        question={t`Remove ${ph({ name: title })}?`}
       />
     ) : undefined;
   const open = (event: MouseEvent<HTMLDivElement>) => {
@@ -233,13 +303,17 @@ function McpServiceRow({
       ask();
     }
   };
-  const hasMenu = Boolean(onDetails || onReconnect || onDisconnect || onRemoveSaved);
+  const hasMenu = Boolean(
+    onDetails || onCheck || onEdit || onReconnect || onDisconnect || onRemoveSaved,
+  );
   const slot =
-    showSlot && failed && onReconnect ? (
-      <SlotButton disabled={reconnecting} label={t`Reconnect ${title}`} onClick={onReconnect}>
-        {t`Reconnect`}
+    failed && onReconnect ? (
+      <SlotButton disabled={reconnecting} label={t`Retry ${title}`} onClick={onReconnect}>
+        {t`Retry`}
       </SlotButton>
-    ) : null;
+    ) : undefined;
+  const hasReconnectAction = Boolean(onReconnect && !slot);
+  const actionCount = (onDetails ? 1 : 0) + (hasReconnectAction ? 1 : 0) + 1;
   return (
     <ItemRow
       actions={
@@ -275,7 +349,22 @@ function McpServiceRow({
                 ) : null}
                 {onReconnect ? (
                   <DropdownMenuItem disabled={reconnecting} onSelect={onReconnect}>
-                    <MenuRow icon={<RefreshIcon />} label={t`Reconnect`} />
+                    <MenuRow
+                      icon={<RefreshIcon />}
+                      label={failed ? t`Retry` : t`Reconnect`}
+                    />
+                  </DropdownMenuItem>
+                ) : onCheck ? (
+                  <DropdownMenuItem disabled={checking} onSelect={onCheck}>
+                    <MenuRow
+                      icon={<RefreshIcon />}
+                      label={checking ? t`Checking…` : t`Check server`}
+                    />
+                  </DropdownMenuItem>
+                ) : null}
+                {onEdit ? (
+                  <DropdownMenuItem onSelect={onEdit}>
+                    <MenuRow icon={<PencilIcon />} label={t`Edit`} />
                   </DropdownMenuItem>
                 ) : null}
                 {askDisconnect ? (
@@ -283,12 +372,13 @@ function McpServiceRow({
                     <MenuRow icon={<UnplugIcon />} label={t`Disconnect`} />
                   </DropdownMenuItem>
                 ) : null}
-                {onRemoveSaved && (onDetails || onReconnect || onDisconnect) ? (
+                {onRemoveSaved &&
+                (onDetails || onCheck || onEdit || onReconnect || onDisconnect) ? (
                   <DropdownMenuSeparator />
                 ) : null}
                 {askRemove ? (
                   <DropdownMenuItem onSelect={askRemove}>
-                    <MenuRow icon={<DeleteIcon />} label={t`Remove saved`} />
+                    <MenuRow icon={<DeleteIcon />} label={t`Remove server`} />
                     <ShortcutKeys
                       className="shrink-0 pl-2"
                       keys={['Delete']}
@@ -302,21 +392,25 @@ function McpServiceRow({
           </>
         ) : null
       }
-      actionsVisible={reconnecting}
+      actionsVisible
+      actionsWidth={actionCount >= 3 ? 88 : 60}
       aria-current={selected || undefined}
-      className={cn(onDetails && 'cursor-default', ROW_MENU_OPEN_VISIBLE)}
+      className={ROW_MENU_OPEN_VISIBLE}
       data-mcp-service={entry.key}
       icon={<McpServiceIcon entry={entry} />}
-      meta={<McpServiceMeta entry={entry} />}
+      meta={<McpServiceMeta entry={entry} error={status.error} errorReason={status.reason} />}
       confirm={confirm}
-      onClick={open}
+      onClick={onDetails ? open : undefined}
       onKeyDown={onKeyDown}
       selected={selected}
-      // The slot column exists only while some row needs it, so names get the width.
-      slot={showSlot ? slot : undefined}
+      // Only a failed row carries a Retry slot; healthy rows stay aligned and never shift.
+      slot={slot}
+      slotWidth={92}
       status={<StatusIndicator label={status.label} tone={status.tone} />}
+      statusWidth={152}
       tabIndex={0}
       title={<span title={title}>{title}</span>}
+      wrapMeta
       wrapTitle
     />
   );

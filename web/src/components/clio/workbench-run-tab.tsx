@@ -1,19 +1,23 @@
+import type { SubagentRun } from '@clio/core/v3';
 import { useQuery } from '@tanstack/react-query';
 import { ExternalLinkIcon } from 'lucide-react';
 import { useMemo } from 'react';
 import { Button } from '@/components/ui/button';
+import { useFlowRun } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { openRunsTab } from '@/lib/runs-tab';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { buildRows } from '@/routes/runs-rows';
 import { useLiveStore } from '@/store/live-store';
+import { FlowRunView } from './flow-run-view';
 import { FrameBar, FrameCrumbs } from './primitives/frame-bar';
 import { NamedTooltip } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
 import { runKindName, runStateLabel } from './run-presentation';
 import { RunStateWord } from './run-list-row';
 import { RunSummary } from './run-tab';
+import type { SubagentOpenTarget } from './subagent-card';
 import type { WorkbenchTab } from './workbench-shared';
 import { t } from '@lingui/core/macro';
 
@@ -25,7 +29,13 @@ const RUN_TAB_POLL_MS = 3_000;
  * questions, a delegated run's conversation and where it ran. Open in Runs
  * shows it among the others, with Stop and the run's menu.
  */
-export function WorkbenchRunTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'run' }> }) {
+export function WorkbenchRunTab({
+  tab,
+  onOpenSubagent,
+}: {
+  tab: Extract<WorkbenchTab, { kind: 'run' }>;
+  onOpenSubagent: (subagent: SubagentRun, target: SubagentOpenTarget) => void;
+}) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
   const conversation = useLiveStore((state) => state.entities.sessions[tab.sessionId]);
@@ -50,6 +60,7 @@ export function WorkbenchRunTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'r
   );
   const label = row?.label ?? tab.label;
   const stateLabel = row ? runStateLabel(row, Boolean(row.cancelRequested)) : '';
+  const flowRun = useFlowRun(tab.sessionId, tab.handle, Boolean(row));
   return (
     <section aria-label={t`Run: ${label}`} className="flex h-full min-h-0 flex-col bg-background">
       <FrameBar
@@ -85,7 +96,19 @@ export function WorkbenchRunTab({ tab }: { tab: Extract<WorkbenchTab, { kind: 'r
       />
       <div className="clio-scrollbar min-h-0 flex-1 overflow-y-auto">
         {row ? (
-          <RunSummary row={row} stateLabel={stateLabel} />
+          <>
+            {flowRun.data ? (
+              <div className="border-b p-3">
+                <FlowRunView
+                  handle={tab.handle}
+                  label={label}
+                  onOpenSubagent={onOpenSubagent}
+                  sessionId={tab.sessionId}
+                />
+              </div>
+            ) : null}
+            <RunSummary row={row} stateLabel={stateLabel} />
+          </>
         ) : task.isError ? (
           <StateView
             detail={task.error.message}

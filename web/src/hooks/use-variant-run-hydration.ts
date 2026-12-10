@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { useEffect } from 'react';
+import { createElement, useEffect } from 'react';
 import { toast } from 'sonner';
+import { friendlyErrorMessage, technicalErrorDetail } from '@/lib/friendly-error';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useLiveStore } from '@/store/live-store';
@@ -33,9 +34,34 @@ export function useVariantRunHydration({
   }, [hydration.data]);
   useEffect(() => {
     if (!hydration.error) return;
+    const summary = friendlyErrorMessage(
+      hydration.error,
+      t`The service returned data this version could not read.`,
+    );
+    const detail = technicalErrorDetail(hydration.error);
     toast.error(t`Earlier drafts could not be loaded`, {
       id: `variant-runs:${sessionId}`,
-      description: hydration.error instanceof Error ? hydration.error.message : undefined,
+      description: summary,
+      action:
+        detail && detail !== summary
+          ? {
+              label: t`Details`,
+              onClick: () => {
+                toast.info(t`Technical details`, {
+                  id: `variant-runs-detail:${sessionId}`,
+                  description: createElement(
+                    'pre',
+                    {
+                      className:
+                        'mt-1 max-h-48 overflow-auto whitespace-pre-wrap break-all font-mono text-[11px]',
+                    },
+                    detail,
+                  ),
+                  duration: 15000,
+                });
+              },
+            }
+          : undefined,
     });
   }, [hydration.error, sessionId]);
 }
