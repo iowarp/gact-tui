@@ -2,15 +2,96 @@ import type { PendingInteraction, ToolInvocation, ToolPresentationBlock } from '
 import { interactionAnswerLabels, isCausalQuestionInteraction } from './agent-answer-domain';
 import { ph, t, plural } from '@lingui/core/macro';
 import { formatList } from '@/lib/locale-format';
-
-function stripInlineCode(text: string): string {
-  return text.replace(/`([^`]+)`/gu, '$1');
-}
+import { stripInlineMarkdown } from '@/lib/format';
 
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
     : undefined;
+}
+
+/** Extract the task handle returned by an ask_user / ask_question receipt, if any. */
+function questionReceiptHandle(tool: ToolInvocation): string | undefined {
+  let output = tool.output;
+  if (Array.isArray(output) && output.length === 1) output = record(output[0])?.text;
+  if (typeof output === 'string') {
+    try {
+      output = JSON.parse(output);
+    } catch {
+      output = undefined;
+    }
+  }
+  const outer = record(output);
+  const receipt = record(outer?.structuredContent) ?? record(outer?.structured_content) ?? outer;
+  const candidate = receipt?.handle ?? receipt?.task_handle ?? receipt?.task_id;
+  return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : undefined;
+}
+
+/** Extract all task handles a wait_tasks input or provenance attributes wait on. */
+export function waitedTaskHandles(input: unknown): string[] {
+  const rec = record(input);
+  const inner = record(rec?.kwargs) ?? rec;
+  const raw = inner?.tasks ?? inner?.handles ?? inner?.handle;
+  if (typeof raw === 'string' && raw.trim()) return [raw.trim()];
+  if (Array.isArray(raw)) {
+    return raw.filter((v): v is string => typeof v === 'string' && v.trim().length > 0);
+  }
+  return [];
+}
+
+/** Collect all task/question handles owned by questions in this conversation. */
+export function questionTaskHandles(
+  tools: readonly ToolInvocation[],
+  interactions?: readonly PendingInteraction[],
+): Set<string> {
+  const handles = new Set<string>();
+  for (const item of interactions ?? []) {
+    if (item.kind !== 'question') continue;
+    if (typeof item.id === 'string' && item.id) handles.add(item.id);
+    if (typeof item.task_id === 'string' && item.task_id) handles.add(item.task_id);
+  }
+  for (const tool of tools) {
+    if (tool.name !== 'ask_user' && tool.name !== 'ask_question') continue;
+    const handle = questionReceiptHandle(tool);
+    if (handle) handles.add(handle);
+  }
+  return handles;
+}
+
+/**
+ * Shared rule across Transcript, Run detail log, and Activity:
+ * CLIO waiting on its own question task (`wait_tasks`) is not a separate step
+ * for the person — one question gets one row everywhere.
+ */
+export function isQuestionWaitTool(
+  tool: ToolInvocation,
+  tools: readonly ToolInvocation[],
+  interactions?: readonly PendingInteraction[],
+): boolean {
+  if (tool.name !== 'wait_tasks') return false;
+  if (tool.state === 'failed' || tool.state === 'denied') return false;
+  const summaryIsQuestionWait =
+    tool.presentation?.summary === 'Waiting for your answer' ||
+    tool.presentation?.summary === 'Answer received';
+  const hasAskTool = tools.some(
+    (other) => other.name === 'ask_user' || other.name === 'ask_question',
+  );
+  if (summaryIsQuestionWait && hasAskTool) return true;
+  const handles = waitedTaskHandles(tool.input);
+  if (!handles.length) return false;
+  const knownQuestionHandles = questionTaskHandles(tools, interactions);
+  if (knownQuestionHandles.size > 0 && handles.every((handle) => knownQuestionHandles.has(handle))) {
+    return true;
+  }
+  // Fallback while handles are still resolving: if the presentation itself names a question.
+  const blocks = tool.presentation?.blocks ?? [];
+  const hasQuestionBlock = blocks.some(
+    (block) =>
+      block.type === 'text' &&
+      typeof block.text === 'string' &&
+      (block.id.includes('question') || /waiting for your answer/iu.test(block.text)),
+  );
+  return hasQuestionBlock && hasAskTool;
 }
 
 function questionInput(tool: ToolInvocation): Record<string, unknown> | undefined {
@@ -150,7 +231,7 @@ export function withQuestionPresentation(
   }
   if (rows.length && tool.state === 'failed') {
     // A rejected ask names the question it tried, not the transport's "Task".
-    const prompt = stripInlineCode(String(rows[0]!.question));
+    const prompt = stripInlineMarkdown(String(rows[0]!.question));
     const kept = (tool.presentation?.blocks ?? []).filter((block) => block.severity === 'error');
     return {
       ...tool,
@@ -188,7 +269,7 @@ export function withQuestionPresentation(
         type: 'text',
         label: rows.length === 1 ? t`Question` : t`Question ${ph({ number: index + 1 })}`,
         text:
-          stripInlineCode(String(question.question)) +
+          stripInlineMarkdown(String(question.question)) +
           (options.length
             ? `\n\n${t`Options:`}\n${options.map((option) => `• ${option}`).join('\n')}`
             : ''),

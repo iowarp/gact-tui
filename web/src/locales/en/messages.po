@@ -7619,11 +7619,6 @@ msgstr "Approvals"
 msgid "approve"
 msgstr "approve"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "approve"
-msgstr "approve"
-
 #: src/widget-gallery-demos.ts
 #: src/widget-gallery-scenarios.ts
 msgid "Approve"
@@ -7631,6 +7626,11 @@ msgstr "Approve"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
+msgid "Approve"
+msgstr "Approve"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Approve"
 msgstr "Approve"
 
@@ -9613,11 +9613,6 @@ msgctxt "question outcome"
 msgid "cancelled"
 msgstr "cancelled"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "cancelled"
-msgstr "cancelled"
-
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -9636,6 +9631,11 @@ msgstr "cancelled"
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
+msgid "Cancelled"
+msgstr "Cancelled"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Cancelled"
 msgstr "Cancelled"
 
@@ -15508,11 +15508,6 @@ msgctxt "flow step state"
 msgid "done"
 msgstr "done"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "done"
-msgstr "done"
-
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
@@ -15531,6 +15526,11 @@ msgstr "done"
 #: src/components/clio/transcript-content-picker.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/plan-status.ts
+msgid "Done"
+msgstr "Done"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Done"
 msgstr "Done"
 
@@ -17305,11 +17305,6 @@ msgctxt "flow step state"
 msgid "failed"
 msgstr "failed"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "failed"
-msgstr "failed"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "failed"
@@ -17339,6 +17334,11 @@ msgstr "failed"
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
+msgid "Failed"
+msgstr "Failed"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Failed"
 msgstr "Failed"
 
@@ -19097,8 +19097,8 @@ msgstr "Half-year"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "halted"
-msgstr "halted"
+msgid "Halted"
+msgstr "Halted"
 
 #: src/components/clio/run-record.tsx
 #: src/components/clio/task-activity-row.tsx
@@ -19670,8 +19670,8 @@ msgstr "Identity"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "idle"
-msgstr "idle"
+msgid "Idle"
+msgstr "Idle"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "If access requires your connected NDP account, choose Edit endpoint → Use my NDP sign-in."
@@ -20341,8 +20341,8 @@ msgstr "Inside a file"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "inspect"
-msgstr "inspect"
+msgid "Inspect"
+msgstr "Inspect"
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
@@ -28993,11 +28993,6 @@ msgctxt "goal or loop state"
 msgid "paused"
 msgstr "paused"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "paused"
-msgstr "paused"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/session-rail-content.tsx
@@ -29010,6 +29005,11 @@ msgstr "paused"
 msgid "Paused"
 msgstr "Paused"
 
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Paused"
+msgstr "Paused"
+
 #: src/lib/search-source-status.ts
 msgid "Paused after errors until {time}"
 msgstr "Paused after errors until {time}"
@@ -29017,8 +29017,8 @@ msgstr "Paused after errors until {time}"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "pausing"
-msgstr "pausing"
+msgid "Pausing"
+msgstr "Pausing"
 
 #: src/lib/fleet-usage.ts
 msgid "Pay per use"
@@ -30740,11 +30740,6 @@ msgctxt "activity chip"
 msgid "queued"
 msgstr "queued"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "queued"
-msgstr "queued"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity.tsx
@@ -30758,6 +30753,11 @@ msgstr "queued"
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/compute-job-helpers.ts
+msgid "Queued"
+msgstr "Queued"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Queued"
 msgstr "Queued"
 
@@ -31752,13 +31752,13 @@ msgstr "Recovered conversation context"
 msgid "Recovered from the matching workspace file."
 msgstr "Recovered from the matching workspace file."
 
+#: src/components/clio/status.tsx
+msgid "Recovering"
+msgstr "Recovering"
+
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "recovering"
-msgstr "recovering"
-
-#: src/components/clio/status.tsx
 msgid "Recovering"
 msgstr "Recovering"
 
@@ -32831,13 +32831,13 @@ msgstr "Replay assembly"
 msgid "Replies at once"
 msgstr "Replies at once"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "reply"
-msgstr "reply"
-
 #: src/components/clio/composer.tsx
 #: src/lib/transcript-message-preview.ts
+msgid "Reply"
+msgstr "Reply"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Reply"
 msgstr "Reply"
 
@@ -34230,11 +34230,6 @@ msgctxt "flow step state"
 msgid "running"
 msgstr "running"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "running"
-msgstr "running"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -34255,6 +34250,11 @@ msgstr "running"
 #: src/lib/local-servers.ts
 #: src/lib/managed-service-status.ts
 #: src/lib/mcp-service-presentation.ts
+msgid "Running"
+msgstr "Running"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Running"
 msgstr "Running"
 
@@ -38839,12 +38839,6 @@ msgctxt "goal or loop state"
 msgid "stopped"
 msgstr "stopped"
 
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/workbench-activity-model.ts
-msgctxt "run state"
-msgid "stopped"
-msgstr "stopped"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "stopped"
@@ -38864,6 +38858,12 @@ msgstr "stopped"
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/managed-service-status.ts
+msgid "Stopped"
+msgstr "Stopped"
+
+#: src/components/clio/run-presentation.ts
+#: src/components/clio/workbench-activity-model.ts
+msgctxt "run state"
 msgid "Stopped"
 msgstr "Stopped"
 
@@ -38899,14 +38899,14 @@ msgstr "Stopped with this conversation's Stop. A restart keeps the steps that fi
 msgid "Stopped: {status}"
 msgstr "Stopped: {status}"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/status.tsx
+msgid "Stopping"
+msgstr "Stopping"
+
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "stopping"
-msgstr "stopping"
-
-#: src/components/clio/run-tab.tsx
-#: src/components/clio/status.tsx
 msgid "Stopping"
 msgstr "Stopping"
 
@@ -44742,6 +44742,10 @@ msgstr "Updated"
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "Updated {name}"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Updated {name} to {version}"
+msgstr "Updated {name} to {version}"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"

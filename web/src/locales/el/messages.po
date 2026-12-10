@@ -7620,11 +7620,6 @@ msgstr "Εγκρίσεις"
 msgid "approve"
 msgstr "έγκριση"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "approve"
-msgstr "έγκριση"
-
 #: src/widget-gallery-demos.ts
 #: src/widget-gallery-scenarios.ts
 msgid "Approve"
@@ -7632,6 +7627,11 @@ msgstr "Έγκριση"
 
 #: src/lib/binary-answers.ts
 msgctxt "answer to an ask"
+msgid "Approve"
+msgstr "Έγκριση"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Approve"
 msgstr "Έγκριση"
 
@@ -9614,11 +9614,6 @@ msgctxt "question outcome"
 msgid "cancelled"
 msgstr "ακυρώθηκε"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "cancelled"
-msgstr "ακυρώθηκε"
-
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -9637,6 +9632,11 @@ msgstr "ακυρώθηκε"
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/lib/variant-runs.ts
+msgid "Cancelled"
+msgstr "Ακυρώθηκε"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Cancelled"
 msgstr "Ακυρώθηκε"
 
@@ -15509,11 +15509,6 @@ msgctxt "flow step state"
 msgid "done"
 msgstr "ολοκληρώθηκε"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "done"
-msgstr "ολοκληρώθηκε"
-
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/ask-answered-row.tsx
 #: src/components/clio/comments/comment-editor.tsx
@@ -15532,6 +15527,11 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/transcript-content-picker.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/plan-status.ts
+msgid "Done"
+msgstr "Ολοκληρώθηκε"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
@@ -17306,11 +17306,6 @@ msgctxt "flow step state"
 msgid "failed"
 msgstr "απέτυχε"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "failed"
-msgstr "απέτυχε"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "failed"
@@ -17340,6 +17335,11 @@ msgstr "απέτυχε"
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/lib/compute-job-helpers.ts
 #: src/lib/mcp-preparation.ts
+msgid "Failed"
+msgstr "Απέτυχε"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Failed"
 msgstr "Απέτυχε"
 
@@ -19098,8 +19098,8 @@ msgstr "Εξάμηνο"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "halted"
-msgstr "τερματίστηκε"
+msgid "Halted"
+msgstr "Διακόπηκε"
 
 #: src/components/clio/run-record.tsx
 #: src/components/clio/task-activity-row.tsx
@@ -19671,8 +19671,8 @@ msgstr "Ταυτότητα"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "idle"
-msgstr "αδρανής"
+msgid "Idle"
+msgstr "Αδρανής"
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "If access requires your connected NDP account, choose Edit endpoint → Use my NDP sign-in."
@@ -20342,8 +20342,8 @@ msgstr "Μέσα σε αρχείο"
 
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
-msgid "inspect"
-msgstr "έλεγχος"
+msgid "Inspect"
+msgstr "Έλεγχος"
 
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
@@ -28994,11 +28994,6 @@ msgctxt "goal or loop state"
 msgid "paused"
 msgstr "σε παύση"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "paused"
-msgstr "σε παύση"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-queue.tsx
 #: src/components/clio/session-rail-content.tsx
@@ -29011,6 +29006,11 @@ msgstr "σε παύση"
 msgid "Paused"
 msgstr "Σε παύση"
 
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Paused"
+msgstr "Σε παύση"
+
 #: src/lib/search-source-status.ts
 msgid "Paused after errors until {time}"
 msgstr "Σε παύση λόγω σφαλμάτων έως τις {time}"
@@ -29018,8 +29018,8 @@ msgstr "Σε παύση λόγω σφαλμάτων έως τις {time}"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "pausing"
-msgstr "παύεται"
+msgid "Pausing"
+msgstr "Παύση"
 
 #: src/lib/fleet-usage.ts
 msgid "Pay per use"
@@ -30741,11 +30741,6 @@ msgctxt "activity chip"
 msgid "queued"
 msgstr "σε ουρά"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "queued"
-msgstr "σε αναμονή"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/infrastructure-activity.tsx
@@ -30761,6 +30756,11 @@ msgstr "σε αναμονή"
 #: src/lib/compute-job-helpers.ts
 msgid "Queued"
 msgstr "Σε αναμονή"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Queued"
+msgstr "Σε ουρά"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Queued for the agent"
@@ -31753,15 +31753,15 @@ msgstr "Ανακτημένο πλαίσιο συνομιλίας"
 msgid "Recovered from the matching workspace file."
 msgstr "Ανακτήθηκε από το αντίστοιχο αρχείο του χώρου εργασίας."
 
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/workbench-activity-model.ts
-msgctxt "run state"
-msgid "recovering"
-msgstr "ανάκτηση"
-
 #: src/components/clio/status.tsx
 msgid "Recovering"
 msgstr "Ανάκαμψη"
+
+#: src/components/clio/run-presentation.ts
+#: src/components/clio/workbench-activity-model.ts
+msgctxt "run state"
+msgid "Recovering"
+msgstr "Ανάκτηση"
 
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Recovering recorded work"
@@ -32832,13 +32832,13 @@ msgstr "Επανάληψη συναρμολόγησης"
 msgid "Replies at once"
 msgstr "Ταυτόχρονες απαντήσεις"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "reply"
-msgstr "απάντηση"
-
 #: src/components/clio/composer.tsx
 #: src/lib/transcript-message-preview.ts
+msgid "Reply"
+msgstr "Απάντηση"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Reply"
 msgstr "Απάντηση"
 
@@ -34231,11 +34231,6 @@ msgctxt "flow step state"
 msgid "running"
 msgstr "σε εκτέλεση"
 
-#: src/components/clio/run-presentation.ts
-msgctxt "run state"
-msgid "running"
-msgstr "σε εκτέλεση"
-
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
@@ -34258,6 +34253,11 @@ msgstr "σε εκτέλεση"
 #: src/lib/mcp-service-presentation.ts
 msgid "Running"
 msgstr "Σε εκτέλεση"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Running"
+msgstr "Εκτελείται"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run} ({startup})"
@@ -38840,12 +38840,6 @@ msgctxt "goal or loop state"
 msgid "stopped"
 msgstr "σταματημένος"
 
-#: src/components/clio/run-presentation.ts
-#: src/components/clio/workbench-activity-model.ts
-msgctxt "run state"
-msgid "stopped"
-msgstr "σταματημένο"
-
 #: src/components/clio/tool-compact-row.tsx
 msgctxt "tool outcome"
 msgid "stopped"
@@ -38867,6 +38861,12 @@ msgstr "σταματημένο"
 #: src/lib/managed-service-status.ts
 msgid "Stopped"
 msgstr "Σταματημένο"
+
+#: src/components/clio/run-presentation.ts
+#: src/components/clio/workbench-activity-model.ts
+msgctxt "run state"
+msgid "Stopped"
+msgstr "Διακόπηκε"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Stopped before it finished; no result was returned."
@@ -38900,14 +38900,14 @@ msgstr "Σταμάτησε με τη Διακοπή αυτής της συνομ
 msgid "Stopped: {status}"
 msgstr "Σταμάτησε: {status}"
 
+#: src/components/clio/run-tab.tsx
+#: src/components/clio/status.tsx
+msgid "Stopping"
+msgstr "Διακοπή"
+
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "run state"
-msgid "stopping"
-msgstr "διακόπτεται"
-
-#: src/components/clio/run-tab.tsx
-#: src/components/clio/status.tsx
 msgid "Stopping"
 msgstr "Διακοπή"
 
@@ -44743,6 +44743,10 @@ msgstr "Ενημερώθηκε"
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "Το {name} ενημερώθηκε"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Updated {name} to {version}"
+msgstr "Ενημερώθηκε το {name} σε {version}"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "updated context"

@@ -4,7 +4,7 @@ import { operationalRunStateSchema } from '@clio/core/v3';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
-import { truncate } from '@/lib/format';
+import { stripInlineMarkdown, truncate } from '@/lib/format';
 import { formatClockTime } from '@/lib/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
@@ -219,9 +219,13 @@ export function humanRunLabel(
     fallback?: string;
   } = {},
 ): string {
-  const label = (rawLabel ?? '').trim();
-  const sessionTitle = options.sessionTitle?.trim();
-  const description = options.description?.trim();
+  const label = stripInlineMarkdown((rawLabel ?? '').trim());
+  const sessionTitle = options.sessionTitle?.trim()
+    ? stripInlineMarkdown(options.sessionTitle.trim())
+    : undefined;
+  const description = options.description?.trim()
+    ? stripInlineMarkdown(options.description.trim())
+    : undefined;
   const isSessionLike = options.kind === 'Session' || RAW_SESSION_ID_PATTERN.test(label);
 
   if (isSessionLike && isGenericOrRawSessionLabel(label)) {
@@ -258,7 +262,7 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
   if (isScheduledTask(run)) {
     const instruction = run.description_missing ? undefined : run.description?.trim();
     if (instruction && !isGenericOrRawSessionLabel(instruction)) {
-      const firstLine = instruction.split(/\r?\n/u)[0]?.trim() || instruction;
+      const firstLine = stripInlineMarkdown(instruction.split(/\r?\n/u)[0]?.trim() || instruction);
       return truncate(firstLine, 80);
     }
     const rawLabel = run.label?.trim();
@@ -267,7 +271,7 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
       rawLabel !== targetSession?.title?.trim() &&
       !isGenericOrRawSessionLabel(rawLabel)
     ) {
-      return truncate(rawLabel, 80);
+      return truncate(stripInlineMarkdown(rawLabel), 80);
     }
     return t`Automation`;
   }

@@ -9,6 +9,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ContentMarkdown } from './content-markdown';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { ClioToolInvocation } from './tool-invocation';
 import { getToolStatus } from './tool-presentation';
 import { TranscriptReasoningPassage } from './transcript-reasoning-passage';
@@ -293,7 +294,7 @@ export function FlowMemberTranscript({
                 }
                 if (block.type === 'tool') {
                   const tool = toolsById.get(block.tool_id);
-                  if (!tool) return null;
+                  if (!tool || isQuestionWaitTool(tool, [...toolsById.values()])) return null;
                   return (
                     <ClioToolInvocation
                       compact

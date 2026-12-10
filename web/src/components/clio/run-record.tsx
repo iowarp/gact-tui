@@ -21,6 +21,7 @@ import { GroundedMessageResponse } from '@/components/clio/grounded-message-resp
 import { JobCard } from '@/components/clio/job-card';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { permissionTitle } from '@/components/clio/permission-operation-labels';
+import { isQuestionWaitTool } from '@/components/clio/question-tool-presentation';
 import { runConversationHref, runKindName } from '@/components/clio/run-presentation';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { ClioToolInvocation } from '@/components/clio/tool-invocation';
@@ -34,6 +35,7 @@ import {
 } from '@/hooks/use-run-duration';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useRepository } from '@/hooks/use-repository';
+import { stripInlineMarkdown } from '@/lib/format';
 import { jobFromTask } from '@/lib/job-snapshot';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
@@ -269,6 +271,7 @@ function RunMessages({
   /** A held conversation names who spoke; one turn is all the agent's. */
   speakers?: boolean;
 }) {
+  const allTools = useMemo(() => Array.from(transcript.tools.values()), [transcript.tools]);
   return (
     <ol className="grid min-w-0 gap-3" data-slot="run-messages">
       {transcript.messages.map((message) => (
@@ -286,9 +289,8 @@ function RunMessages({
               return block.text.trim() ? <RecordMessage key={block.id} text={block.text} /> : null;
             if (block.type !== 'tool') return null;
             const tool = transcript.tools.get(block.tool_id);
-            return tool ? (
-              <ClioToolInvocation compact key={block.id} sessionId={sessionId} tool={tool} />
-            ) : null;
+            if (!tool || isQuestionWaitTool(tool, allTools)) return null;
+            return <ClioToolInvocation compact key={block.id} sessionId={sessionId} tool={tool} />;
           })}
         </li>
       ))}
@@ -379,10 +381,6 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
       )}
     </RunSection>
   );
-}
-
-function stripInlineCode(text: string): string {
-  return text.replace(/`([^`]+)`/gu, '$1');
 }
 
 function questionState(question: PendingInteraction): string {
@@ -526,7 +524,7 @@ function RunQuestions({ row, live }: { row: RunRow; live: boolean }) {
               <RecordLine
                 icon={<MessageCircleQuestionIcon />}
                 meta={questionState(question)}
-                text={stripInlineCode(question.prompt?.trim() || question.title)}
+                text={stripInlineMarkdown(question.prompt?.trim() || question.title)}
                 wrap
               />
               <p className="ml-6 min-w-0 text-meta whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">

@@ -2,7 +2,7 @@ import { flowToolDescriptor } from './flow-tool-presentation';
 import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
-import { formatDuration } from '@/lib/format';
+import { formatDuration, stripInlineMarkdown } from '@/lib/format';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
@@ -188,7 +188,23 @@ export function getToolSubject(tool: ToolInvocation): ToolPresentationBlock | un
     const label = flow?.label || (typeof assignedName === 'string' ? assignedName.trim() : '');
     if (label) subject = { ...subject, label };
   }
-  if (!isA2uiCatalogLookup(tool)) return subject;
+  if (!isA2uiCatalogLookup(tool)) {
+    if (!subject) return undefined;
+    if (subject.type === 'text') {
+      return {
+        ...subject,
+        text: subject.text ? stripInlineMarkdown(subject.text) : subject.text,
+        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+      };
+    }
+    if (subject.type === 'link') {
+      return {
+        ...subject,
+        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+      };
+    }
+    return subject;
+  }
   const input = toolInput(tool);
   const paths = [input?.file, ...(Array.isArray(input?.files) ? input.files : [])].filter(
     (path): path is string => typeof path === 'string' && Boolean(path),
