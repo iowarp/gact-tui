@@ -512,7 +512,7 @@ export function RunsExplorer({
 
   const bar = (
     <div
-      className="@container/runbar flex h-10 min-w-0 shrink-0 items-center gap-2 border-b border-border pr-2.5 pl-3.5 whitespace-nowrap"
+      className="@container/runbar flex min-h-10 min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border py-1.5 pr-2.5 pl-3.5"
       data-slot="runs-list-bar"
     >
       <SegmentedControl

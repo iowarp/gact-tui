@@ -217,6 +217,103 @@ const HIGH_SIGNAL_CHILD_KINDS = new Set([
   'resource',
 ]);
 
+const ARTIFACT_WRITE_TOOLS = new Set(['create_artifact', 'write_file', 'edit_file']);
+
+function spanArtifactVersion(span: ExecutionProvenanceResult['spans'][number]): string | undefined {
+  const attrVersion = span.attributes.version ?? span.attributes.artifact_version;
+  if (typeof attrVersion === 'number' && Number.isFinite(attrVersion)) return `v${attrVersion}`;
+  if (typeof attrVersion === 'string' && attrVersion.trim()) {
+    const trimmed = attrVersion.trim();
+    return /^v\d+$/iu.test(trimmed) ? trimmed.toLowerCase() : `v${trimmed}`;
+  }
+  const match = /\b(v\d+)\b/iu.exec(span.label);
+  return match ? match[1]!.toLowerCase() : undefined;
+}
+
+function isInternalArtifactBookkeeping(span: ExecutionProvenanceResult['spans'][number]): boolean {
+  if (
+    span.event_type === 'artifact.transform.recorded' ||
+    span.event_type === 'artifact.proposed' ||
+    span.event_type === 'artifact.alias.updated' ||
+    span.event_type === 'artifact.alias.set' ||
+    span.event_type === 'artifact.dedup' ||
+    span.event_type === 'artifact.reused' ||
+    span.event_type === 'session.artifact.used'
+  ) {
+    return true;
+  }
+  return (
+    span.kind === 'artifact' &&
+    (/\balias\s+['"]latest['"]/iu.test(span.label) ||
+      /\bused existing artifact\b/iu.test(span.label) ||
+      /\(dedup\)/iu.test(span.label))
+  );
+}
+
+function toolOutputArtifactVersion(tool: ToolInvocation): string | undefined {
+  if (!ARTIFACT_WRITE_TOOLS.has(tool.name)) return undefined;
+  const rawOutput: unknown = tool.output;
+  let output: unknown = rawOutput;
+  if (typeof rawOutput === 'string') {
+    try {
+      output = JSON.parse(rawOutput);
+    } catch {
+      const match = /\b(v\d+)\b/iu.exec(rawOutput);
+      return match ? match[1]!.toLowerCase() : undefined;
+    }
+  }
+  if (!output || typeof output !== 'object') return undefined;
+  const record = output as Record<string, unknown>;
+  const nested =
+    (record.structuredContent as Record<string, unknown> | undefined) ??
+    (record.structured_content as Record<string, unknown> | undefined) ??
+    record;
+  const raw = nested.version ?? nested.artifact_version ?? record.version;
+  if (typeof raw === 'number' && Number.isFinite(raw) && raw > 1) return `v${raw}`;
+  if (typeof raw === 'string' && raw.trim()) {
+    const trimmed = raw.trim();
+    const normalized = /^v\d+$/iu.test(trimmed) ? trimmed.toLowerCase() : `v${trimmed}`;
+    return normalized === 'v1' ? undefined : normalized;
+  }
+  return undefined;
+}
+
+/**
+ * Map each artifact-writing tool invocation to the version tag (e.g. `v2`)
+ * recorded by its provenance spans (or tool output), so one save renders as one Activity row.
+ */
+// Pure projection helper exported for Activity dock enrichment.
+// oxlint-disable-next-line react/only-export-components
+export function artifactVersionByToolId(
+  provenance: ExecutionProvenanceResult | undefined,
+  knownTools: readonly ToolInvocation[],
+): Map<string, string> {
+  const versions = new Map<string, string>();
+  for (const tool of knownTools) {
+    const outVersion = toolOutputArtifactVersion(tool);
+    if (outVersion) versions.set(tool.id, outVersion);
+  }
+  if (!provenance?.spans.length || !knownTools.length) return versions;
+  const matchTool = spanToolMatcher(knownTools);
+  const byId = new Map(knownTools.map((tool) => [tool.id, tool]));
+  for (const span of provenance.spans) {
+    if (span.kind !== 'artifact') continue;
+    const version = spanArtifactVersion(span);
+    if (!version) continue;
+    const ownerSessionId = span.owner_session_id ?? span.session_id;
+    const direct = span.invocation_id ? byId.get(span.invocation_id) : undefined;
+    const matched =
+      (direct && ARTIFACT_WRITE_TOOLS.has(direct.name) ? direct : undefined) ??
+      matchTool(ownerSessionId, 'create_artifact', span.start_time, false) ??
+      matchTool(ownerSessionId, 'write_file', span.start_time, false) ??
+      matchTool(ownerSessionId, 'edit_file', span.start_time, false);
+    if (matched) {
+      versions.set(matched.id, version);
+    }
+  }
+  return versions;
+}
+
 /**
  * Build durable activity from CLIO's authoritative projection.
  *
@@ -325,24 +422,16 @@ export function childProjectionActivityItems(
   for (const span of provenance.spans) {
     const ownerSessionId = span.owner_session_id ?? span.session_id;
     if (!HIGH_SIGNAL_CHILD_KINDS.has(span.kind)) continue;
-    // Transform records, proposal designations, and model-step records describe
-    // trace assembly. They remain available in technical provenance, but they
-    // are not extra user actions. The primary graph owns one node for the real
-    // timed tool call.
-    if (span.event_type === 'artifact.transform.recorded') continue;
-    if (span.event_type === 'artifact.proposed') continue;
-    // Updating the 'latest' alias is an internal pointer move for a newly added
-    // artifact version; fold it into the version creation row instead of showing jargon.
+    // Transform records, proposal designations, alias moves, and dedup/reuse
+    // bookkeeping describe trace/storage assembly rather than extra user steps.
+    if (isInternalArtifactBookkeeping(span)) continue;
+    // Fold all artifact provenance spans for a save into the originating tool row.
     if (
-      span.event_type === 'artifact.alias.updated' ||
-      span.event_type === 'artifact.alias.set' ||
-      (span.kind === 'artifact' && /\balias\s+['"]latest['"]/iu.test(span.label))
-    ) {
-      continue;
-    }
-    if (
-      span.event_type === 'artifact.created' &&
-      Boolean(matchTool(ownerSessionId, 'create_artifact', span.start_time, false))
+      span.kind === 'artifact' &&
+      (Boolean(span.invocation_id && knownToolIds.has(span.invocation_id)) ||
+        Boolean(matchTool(ownerSessionId, 'create_artifact', span.start_time, false)) ||
+        Boolean(matchTool(ownerSessionId, 'write_file', span.start_time, false)) ||
+        Boolean(matchTool(ownerSessionId, 'edit_file', span.start_time, false)))
     ) {
       continue;
     }

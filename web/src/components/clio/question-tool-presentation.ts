@@ -117,6 +117,20 @@ export function questionToolSummary(tool: ToolInvocation): string | undefined {
   return count ? plural(count, { one: '# question', other: '# questions' }) : undefined;
 }
 
+/** First authored question text (markdown stripped), for Activity and list titles. */
+export function questionToolTitle(tool: ToolInvocation): string | undefined {
+  const rows = questions(tool);
+  if (!rows.length) return undefined;
+  const first = stripInlineMarkdown(String(rows[0]!.question)).trim();
+  if (!first) return undefined;
+  return rows.length === 1
+    ? first
+    : t({
+        message: `${first} (+${rows.length - 1} more)`,
+        comment: 'First question in a multi-question ask followed by how many more follow',
+      });
+}
+
 /** The questions this call asked, linked by `source.invocation_id` (or its receipt's task handle). */
 function questionLink(
   tool: ToolInvocation,
