@@ -320,10 +320,18 @@ export function childProjectionActivityItems(
   for (const span of provenance.spans) {
     const ownerSessionId = span.owner_session_id ?? span.session_id;
     if (!HIGH_SIGNAL_CHILD_KINDS.has(span.kind)) continue;
-    // Transform records and model-step records describe trace assembly. They
-    // remain available in technical provenance, but they are not extra user
-    // actions. The primary graph owns one node for the real timed tool call.
+    // Transform records, proposal designations, and model-step records describe
+    // trace assembly. They remain available in technical provenance, but they
+    // are not extra user actions. The primary graph owns one node for the real
+    // timed tool call.
     if (span.event_type === 'artifact.transform.recorded') continue;
+    if (span.event_type === 'artifact.proposed') continue;
+    if (
+      span.event_type === 'artifact.created' &&
+      Boolean(matchTool(ownerSessionId, 'create_artifact', span.start_time, false))
+    ) {
+      continue;
+    }
     const toolName = projectedToolName(span.tool_name, span.label);
     if (span.kind === 'tool' && span.event_type === 'react.step.completed') continue;
     // Submission is the child's answer boundary, not a user-visible tool event.

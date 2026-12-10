@@ -66,6 +66,10 @@ msgstr "「{control}」"
 msgid "“{label}” is per-node; a threshold needs per-element values, so the threshold is off."
 msgstr "「{label}」はノードごとの値です。しきい値には要素ごとの値が必要なため、しきい値はオフになっています。"
 
+#: src/routes/settings-page.tsx
+msgid "“{section}” isn’t a settings page."
+msgstr "「{section}」は設定ページではありません。"
+
 #: src/widget-preview-app.tsx
 msgid "“How did Harvey, Maria, and Dorian move, and when did each reach its strongest winds?”"
 msgstr "「Harvey、Maria、Dorianはどのように移動し、それぞれいつ最大風速に達しましたか？」"
@@ -6946,6 +6950,10 @@ msgstr "セッション全体で特定のツール、パス、コマンド、サ
 msgid "Allowance used up until {time}"
 msgstr "{time}まで無料枠を使い切りました"
 
+#: src/components/clio/run-record.tsx
+msgid "allowed"
+msgstr "許可済み"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
@@ -6971,6 +6979,10 @@ msgstr "アクセスルールにより許可"
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by approval mode: {mode}"
 msgstr "承認モードにより許可: {mode}"
+
+#: src/components/clio/run-record.tsx
+msgid "allowed by the agent"
+msgstr "エージェントが許可"
 
 #: src/components/clio/permission-request-text.ts
 msgid "Allowed by the tool’s default permission"
@@ -9314,6 +9326,7 @@ msgid "Can’t reach"
 msgstr "接続できません"
 
 #: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 msgid "Can't reach {agent}"
 msgstr "{agent}に接続できません"
 
@@ -11952,6 +11965,8 @@ msgstr "矛盾"
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/components/clio/workspace-route-surfaces.tsx
+#: src/routes/settings-window.tsx
 #: src/widget-gallery-demos.ts
 msgid "Connect"
 msgstr "接続"
@@ -13994,6 +14009,10 @@ msgstr "作成"
 msgid "Created {file}"
 msgstr "{file}を作成"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Created {name}"
+msgstr "{name} を作成しました"
+
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Created on {hostLabel}. Open the same folder in Obsidian later."
 msgstr "{hostLabel}に作成しました。後で同じフォルダーをObsidianで開いてください。"
@@ -14696,6 +14715,7 @@ msgstr "削除…"
 msgid "Deleted"
 msgstr "削除済み"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/settings-agents.tsx
 msgid "Deleted {name}"
 msgstr "{name}を削除しました"
@@ -27531,6 +27551,10 @@ msgstr "会話全体を別タブで開く"
 msgid "Open full view"
 msgstr "全体表示を開く"
 
+#: src/routes/settings-page.tsx
+msgid "Open General"
+msgstr "一般を開く"
+
 #: src/components/clio/github-source-auth.tsx
 msgid "Open GitHub sign-in"
 msgstr "GitHubサインインを開く"
@@ -28889,6 +28913,7 @@ msgstr "権限：{permissionLabel}"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/message-reply-facts.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-permissions.tsx
 #: src/lib/application-destinations.ts
@@ -31585,6 +31610,10 @@ msgstr "領域のy（%）"
 msgid "Register service"
 msgstr "サービスを登録"
 
+#: src/components/clio/activity-projection-labels.ts
+msgid "Registered {name}"
+msgstr "{name} を登録しました"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Registered workspace resource"
 msgstr "登録済みのワークスペースリソース"
@@ -31641,6 +31670,10 @@ msgstr "拒否"
 #: src/lib/provider-availability.ts
 msgid "Rejected"
 msgstr "拒否"
+
+#: src/components/clio/activity-projection-labels.ts
+msgid "Rejected {name}"
+msgstr "{name} を拒否しました"
 
 #: src/components/clio/science-log-model.ts
 msgid "related branch"
@@ -33433,6 +33466,7 @@ msgstr "元に戻しました、{lines}、{removed}行削除"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Review"
 msgstr "確認"
@@ -36181,6 +36215,10 @@ msgstr "設定の既定値"
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
 msgstr "{host}上の設定ファイル"
+
+#: src/routes/settings-page.tsx
+msgid "Settings page not found"
+msgstr "設定ページが見つかりません"
 
 #: src/components/clio/settings-navigation.tsx
 msgid "Settings sections"
@@ -44212,9 +44250,11 @@ msgstr "ウィジェットを更新"
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runs-explorer.tsx
 msgid "Updated"
 msgstr "更新日時"
 
+#: src/components/clio/activity-projection-labels.ts
 #: src/components/clio/marketplace-manager.tsx
 msgid "Updated {name}"
 msgstr "{name}をアップデートしました"

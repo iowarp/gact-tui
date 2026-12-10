@@ -100,11 +100,13 @@ export function ClioTranscriptOutline({
       <PopoverContent
         align="start"
         aria-label={label}
-        className={cn(
-          'flex w-80 min-w-64 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] flex-col resize overflow-hidden p-2',
-          onlyMarked ? 'min-h-24' : 'h-80 min-h-48',
-        )}
-        style={onlyMarked ? { height: Math.min(320, 40 + OUTLINE_ROW_HEIGHT * count) } : undefined}
+        className="flex w-80 min-w-64 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] min-h-24 flex-col resize overflow-hidden p-2"
+        style={(() => {
+          const visibleCount = onlyMarked ? count : messages.length;
+          return visibleCount > 0
+            ? { height: Math.min(320, 48 + OUTLINE_ROW_HEIGHT * visibleCount) }
+            : undefined;
+        })()}
         side="right"
       >
         <div className="mb-1 flex shrink-0 items-center justify-between px-2">

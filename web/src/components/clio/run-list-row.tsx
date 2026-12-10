@@ -117,9 +117,12 @@ export function RunStatusMark({
 export function RunStateWord({
   row,
   stateLabel,
+  duration,
 }: {
   row: Pick<RunRow, 'state' | 'createdAt' | 'terminalAt' | 'host' | 'source'>;
   stateLabel: string;
+  /** Preferred run duration so header, Result, and Details show the same number. */
+  duration?: string;
 }) {
   const running = RUNNING_STATES.includes(row.state);
   const now = useNow(running);
@@ -139,7 +142,7 @@ export function RunStateWord({
   if (row.state === 'failed') return <span className="text-destructive-text">{t`failed`}</span>;
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-    const time = Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end);
+    const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
     return <span>{time ? t`done in ${time}` : t`done`}</span>;
   }
   const tone = runLook(row).tone;

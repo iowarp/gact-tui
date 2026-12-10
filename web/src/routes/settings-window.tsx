@@ -14,7 +14,9 @@ import {
   SettingsSectionPicker,
 } from '@/components/clio/settings-navigation';
 import { SettingsResults } from '@/components/clio/settings-results';
+import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useRepository } from '@/hooks/use-repository';
+import { vocab } from '@/lib/brand-vocabulary';
 import { useSettingsAgentName } from '@/hooks/use-settings-agent-name';
 import { agentScopeHeading } from '@/lib/settings-agent-name';
 import { useSettingsWorkspaceName } from '@/hooks/use-settings-workspace-name';
@@ -42,7 +44,7 @@ import {
   workspaceIdFromRoute,
 } from '@/lib/workspace-route-memory';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { plural, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 // Only the sections load lazily. The window itself mounts once, with the
 // route, so a dialog opened over it (Ctrl K) is never covered by a window
@@ -66,6 +68,8 @@ export function SettingsWindow() {
   const location = useLocation();
   const navigate = useNavigate();
   const { settings } = useConnectionSettings();
+  const connection = useConnectionIndicatorState({ poll: false });
+  const offline = connection === 'offline';
   // The history entry the window opened on; closing goes back past it.
   const [openedAt] = useState(historyIndex);
   const destinations = settingsDestinations(inTauri());
@@ -211,8 +215,21 @@ export function SettingsWindow() {
     sectionsLoaded,
     showResults,
   ]);
-  if (section === 'desktop') {
-    return <Navigate replace to={`/settings/general${location.search}`} state={location.state} />;
+  const SECTION_ALIASES: Record<string, string> = {
+    desktop: 'general',
+    automations: 'schedules',
+    mcp: 'tools',
+    'mcp-servers': 'tools',
+  };
+  const aliasedSection = SECTION_ALIASES[section];
+  if (aliasedSection) {
+    return (
+      <Navigate
+        replace
+        to={`/settings/${aliasedSection}${location.search}${location.hash}`}
+        state={location.state}
+      />
+    );
   }
   const setQuery = (query: string) =>
     void navigate(
@@ -295,6 +312,20 @@ export function SettingsWindow() {
         data-settings-main=""
       >
         <AnnounceStates />
+        {offline ? (
+          <div className="mb-4" data-slot="settings-offline-banner">
+            <StateView
+              action={{
+                icon: null,
+                label: t`Connect`,
+                onClick: () => void navigate('/?intent=connect'),
+              }}
+              kind="error"
+              size="row"
+              title={t`Can't reach ${ph({ agent: vocab.agent })}`}
+            />
+          </div>
+        ) : null}
         {/* Every Settings page shares the window's content width without per-page caps. */}
         <div className="w-full min-w-0 pb-12">
           <SettingsScopeContext.Provider value={scopeLine}>

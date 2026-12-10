@@ -25,6 +25,7 @@ import { useExtensionsSupported } from '@/hooks/use-session-agent';
 import { environmentNameProblem, isEnvironmentComment } from '@/lib/environment-names';
 import { AddIcon, RemoveIcon } from '@/lib/icon-vocabulary';
 import { connectorStatus } from '@/lib/connector-presentation';
+import { formatStructuredError } from './settings-tools-section';
 import { cn } from '@/lib/utils';
 import { EnvironmentTable } from './environment-table';
 import { SettingsSelectField } from './model-select-field';
@@ -399,8 +400,7 @@ export function McpConnectionDialog({
         else if (created.state.status === 'unreachable')
           toast.error(t`Saved ${ph({ name: created.name })}, but it couldn’t start`, {
             description:
-              created.state.error?.message ||
-              created.state.reason ||
+              formatStructuredError(created.state.error, created.state.reason ?? undefined)?.text ||
               connectorStatus(created).detail ||
               t`Check its settings in its details.`,
           });
