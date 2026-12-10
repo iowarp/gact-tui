@@ -25,7 +25,6 @@ export const TOUR_ANCHORS = [
   'connector-offer',
   // Side panel (4)
   'side-panel-area',
-  'side-panel-list',
   'side-panel-tabs',
   'side-panel-toggle',
   // Providers (3)

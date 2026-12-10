@@ -62,6 +62,9 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
   );
   const loadingIdRef = useRef<TutorialId | undefined>(undefined);
   const offeredRef = useRef<Set<TutorialId>>(new Set());
+  const offerToastsRef = useRef<
+    Map<TutorialId, { toastId: string | number; suppressDecline: () => void }>
+  >(new Map());
 
   useEffect(() => {
     return subscribeSchoolRecord(() => {
@@ -80,6 +83,12 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     (id: TutorialId, options?: StartTutorialOptions) => {
       const entry = findCatalogEntry(id);
       if (!entry) return;
+      const openOffer = offerToastsRef.current.get(id);
+      if (openOffer) {
+        openOffer.suppressDecline();
+        offerToastsRef.current.delete(id);
+        toast.dismiss(openOffer.toastId);
+      }
       void loadSchoolSession();
       void entry.load();
       setActiveTutorial(undefined);
@@ -111,21 +120,33 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       const latest = ensureSchoolRecord();
       if (!isTriggerDue(latest, id, inTauri(), entry.requires)) return;
       offeredRef.current.add(id);
-      let accepted = false;
+      let suppressDecline = false;
       const markDeclined = () => {
-        if (!accepted) setRecord(recordTutorialOutcome(id, 'dismissed'));
+        offerToastsRef.current.delete(id);
+        if (!suppressDecline) setRecord(recordTutorialOutcome(id, 'dismissed'));
       };
-      toast(entry.title, {
+      const toastId = toast(entry.title, {
         description: t`Take a quick practice walkthrough?`,
+        duration: Number.POSITIVE_INFINITY,
         action: {
           label: t`Start`,
           onClick: () => {
-            accepted = true;
+            suppressDecline = true;
+            offerToastsRef.current.delete(id);
             start(id);
           },
         },
         onDismiss: markDeclined,
-        onAutoClose: markDeclined,
+        onAutoClose: () => {
+          offerToastsRef.current.delete(id);
+          offeredRef.current.delete(id);
+        },
+      });
+      offerToastsRef.current.set(id, {
+        toastId,
+        suppressDecline: () => {
+          suppressDecline = true;
+        },
       });
     },
     [active, start],

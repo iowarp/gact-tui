@@ -126,8 +126,6 @@ export function SidePanelStage({ step, stageRef, onEvent }: StageProps) {
         path: 'scripts/plot_bkl1.py',
         workspaceId: SIDE_PANEL_WORKSPACE_ID,
       });
-    } else if (step.id === 'artifacts') {
-      wb.open({ kind: 'resources', section: 'artifacts' });
     } else if (step.id === 'toggle-shortcut') {
       const plot = artifacts[0];
       if (plot) wb.open({ kind: 'artifact', artifact: plot });

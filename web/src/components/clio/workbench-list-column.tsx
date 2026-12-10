@@ -33,7 +33,6 @@ import { artifactEvidenceLabel } from '@/lib/artifact-presentation';
 import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatResourceSize } from '@/lib/format';
 import { AddIcon, MoreIcon } from '@/lib/icon-vocabulary';
-import { tourAnchor } from '@/lib/school/anchors';
 import { cn } from '@/lib/utils';
 import { ArtifactTypeIcon } from './artifact-type-icon';
 import { IconButton } from './primitives/icon-button';
@@ -184,7 +183,11 @@ export const WorkbenchListColumn = memo(function WorkbenchListColumn(
         <ListBody {...props} />
       </div>
     );
-  return <WorkbenchListTabSection title={title}>{body}</WorkbenchListTabSection>;
+  return (
+    <WorkbenchListTabSection title={title} view={view}>
+      {body}
+    </WorkbenchListTabSection>
+  );
 });
 
 /**
@@ -262,13 +265,21 @@ function ActivityViews({ title, ...props }: WorkbenchListColumnProps & { title: 
   );
 }
 
-function WorkbenchListTabSection({ title, children }: { title: string; children: ReactNode }) {
+function WorkbenchListTabSection({
+  title,
+  view,
+  children,
+}: {
+  title: string;
+  view: WorkbenchListView;
+  children: ReactNode;
+}) {
   return (
     <section
       aria-label={t`${title} list`}
       data-slot="workbench-list-tab"
+      data-workbench-list-view={view}
       className="flex h-full min-h-0 flex-col bg-background"
-      {...tourAnchor('side-panel-list')}
     >
       {children}
     </section>
