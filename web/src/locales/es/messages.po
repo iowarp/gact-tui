@@ -2522,6 +2522,10 @@ msgstr "{hidden, plural, one {# más} other {# más}}"
 msgid "{hidden, plural, one {+# more} other {+# more}}"
 msgstr "{hidden, plural, one {+# más} other {+# más}}"
 
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "{hidden, plural, one {and # more category} other {and # more categories}}"
+msgstr "{hidden, plural, one {y # categoría más} other {y # categorías más}}"
+
 #: src/components/clio/knowledge-note-body.tsx
 msgid "{hidden} more"
 msgstr "{hidden} más"
@@ -3785,6 +3789,10 @@ msgstr "{queuedLabel}, {savedLabel}"
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}, con comentario"
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "{reading}, category {category}"
+msgstr "{reading}, categoría {category}"
 
 #: src/components/clio/settings-operations.tsx
 msgid "{ready} of {total} ready"
@@ -25088,6 +25096,10 @@ msgstr "sin datos"
 msgid "No data"
 msgstr "Sin datos"
 
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "No data, category {category}"
+msgstr "Sin datos, categoría {category}"
+
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "No datasets found"
 msgstr "No se encontraron conjuntos de datos"
@@ -25594,6 +25606,10 @@ msgstr "No hay archivos de salida"
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "No hay salida registrada"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "No overlay categories in this view"
+msgstr "No hay categorías de superposición en esta vista"
 
 #: src/components/clio/agent-package-items.ts
 msgid "No package brings commands."
@@ -28381,6 +28397,18 @@ msgstr "Por SSH"
 #: src/lib/latex-diagnostics.ts
 msgid "Overfull box"
 msgstr "Caja sobrellenada"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} at {percent}% opacity"
+msgstr "Superposición {variable} con opacidad del {percent}%"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay {variable} is not shown: {unavailable}"
+msgstr "La superposición {variable} no se muestra: {unavailable}"
+
+#: src/components/clio/raster-overlay-legend.tsx
+msgid "Overlay categories in this view"
+msgstr "Categorías de superposición en esta vista"
 
 #: src/components/clio/host-storage-settings.tsx
 msgid "Override individual folders"
@@ -42314,6 +42342,10 @@ msgstr "Este servidor no informó de herramientas."
 #: src/components/clio/registry-model-card.tsx
 msgid "This service did not report whether the model card is complete."
 msgstr "Este servicio no indicó si la ficha del modelo está completa."
+
+#: src/components/clio/a2ui-raster-viewport.tsx
+msgid "This service did not return {variable}. It may need an update."
+msgstr "Este servicio no devolvió {variable}. Puede que necesite una actualización."
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "This service does not compose agents from plugins."

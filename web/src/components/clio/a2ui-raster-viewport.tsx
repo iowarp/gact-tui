@@ -13,41 +13,40 @@ import { buildZoneReference, type DataZoneReference } from './data-zone-referenc
 import { downloadBlob, filenameStemFromTitle } from './surface-export';
 import { SurfaceFullScreenHost, useSurfaceFullScreen } from './surface-full-screen';
 import { SurfaceToolbar, type SurfaceCapabilities } from './surface-toolbar';
-import {
-  COLORMAP_STOPS,
-  DATA_SCALE_EXEMPTION,
-  colormapRgb,
-  type Colormap,
-} from '@/theme/data-scales';
+import { COLORMAP_STOPS, DATA_SCALE_EXEMPTION, type Colormap } from '@/theme/data-scales';
+import { useThemeKey } from '@/theme/runtime';
 import { t, ph } from '@lingui/core/macro';
+import {
+  DEFAULT_OVERLAY_OPACITY,
+  overlayCategories,
+  overlayCategoryRgb,
+  paintRaster,
+  rasterCsv,
+} from './raster-overlay';
+import { RasterOverlayLegend } from './raster-overlay-legend';
 
 type Extent = [number, number, number, number];
 type Box = { x0: number; y0: number; x1: number; y1: number };
-const colorAt = colormapRgb;
 
 function drawRaster(
   canvas: HTMLCanvasElement,
   sample: ArtifactRasterQueryResult,
   map: Colormap,
+  overlayOpacity: number,
 ): void {
   canvas.width = sample.width;
   canvas.height = sample.height;
   const context = canvas.getContext('2d', { willReadFrequently: true });
   if (!context) return;
   const pixels = context.createImageData(sample.width, sample.height);
-  const span = Math.max((sample.max ?? 1) - (sample.min ?? 0), Number.EPSILON);
-  sample.values.forEach((value, index) => {
-    const offset = index * 4;
-    if (value === null) {
-      pixels.data[offset + 3] = 0;
-      return;
-    }
-    const [r, g, b] = colorAt(map, (value - (sample.min ?? 0)) / span);
-    pixels.data[offset] = r;
-    pixels.data[offset + 1] = g;
-    pixels.data[offset + 2] = b;
-    pixels.data[offset + 3] = 255;
-  });
+  paintRaster(
+    pixels.data,
+    sample,
+    map,
+    sample.overlay
+      ? { values: sample.overlay.values, opacity: overlayOpacity, colorOf: overlayCategoryRgb }
+      : undefined,
+  );
   context.putImageData(pixels, 0, 0);
 }
 
@@ -59,6 +58,14 @@ function rangeForBox(extent: Extent, box: Box): Extent {
     left + Math.max(box.x0, box.x1) * (right - left),
     top + Math.max(box.y0, box.y1) * (bottom - top),
   ];
+}
+
+/** What the pointer is over: the grid value, and the overlay category drawn on it. */
+function hoverText(value: number | null, category: number | null, unit: string): string {
+  const drawn = category !== null && category !== 0;
+  if (value === null) return drawn ? t`No data, category ${category}` : t`No data`;
+  const reading = `${value.toPrecision(5)} ${unit}`.trim();
+  return drawn ? t`${reading}, category ${category}` : reading;
 }
 
 /**
@@ -80,6 +87,7 @@ export function ClioRasterViewport({
   title,
   variable,
   band = 1,
+  overlay,
   selection: sharedSelection,
   selectionField,
   colormap = 'viridis',
@@ -92,6 +100,8 @@ export function ClioRasterViewport({
   title?: string;
   variable?: string;
   band?: number;
+  /** A second, integer variable of the same store drawn over the grid by category. */
+  overlay?: { variable: string; opacity?: number };
   /** The shared selection's value; its first value picks the frame along `selectionField`. */
   selection?: unknown;
   selectionField?: string;
@@ -113,7 +123,15 @@ export function ClioRasterViewport({
   const [boxMode, setBoxMode] = useState(false);
   const [selectedExtent, setSelectedExtent] = useState<Extent>();
   const [draft, setDraft] = useState<Box>();
-  const [hover, setHover] = useState<{ x: number; y: number; value: number | null }>();
+  const [hover, setHover] = useState<{
+    x: number;
+    y: number;
+    value: number | null;
+    category: number | null;
+  }>();
+  const themeKey = useThemeKey();
+  const overlayVariable = overlay?.variable;
+  const overlayOpacity = overlay?.opacity ?? DEFAULT_OVERLAY_OPACITY;
   const frameValue = selectedFrame(sharedSelection, selectionField);
   const select =
     selectionField && frameValue !== undefined ? { [selectionField]: frameValue } : undefined;
@@ -125,6 +143,7 @@ export function ClioRasterViewport({
       artifactId,
       variable,
       band,
+      overlayVariable,
       frameValue,
       extent?.join(','),
       fullscreen,
@@ -139,6 +158,7 @@ export function ClioRasterViewport({
           variable,
           band,
           ...(select ? { select } : {}),
+          ...(overlayVariable ? { overlay: { variable: overlayVariable } } : {}),
         },
         signal,
       ),
@@ -146,8 +166,18 @@ export function ClioRasterViewport({
   });
   const data = sample.data;
   useEffect(() => {
-    if (data && canvasRef.current) drawRaster(canvasRef.current, data, colormap);
-  }, [data, colormap, fullscreen]);
+    if (data && canvasRef.current) drawRaster(canvasRef.current, data, colormap, overlayOpacity);
+  }, [data, colormap, fullscreen, overlayOpacity, themeKey]);
+  const categories = useMemo(
+    () => (data?.overlay ? overlayCategories(data.overlay.values) : []),
+    [data],
+  );
+  // The grid is drawn either way; the person is told why the overlay is not on it.
+  const overlayMissing =
+    overlayVariable && data && !data.overlay
+      ? (data.overlayError?.message ??
+        t`This service did not return ${ph({ variable: overlayVariable })}. It may need an update.`)
+      : undefined;
   const activeExtent = (data?.extent ?? extent) as Extent | undefined;
   const point = (event: PointerEvent<HTMLElement>) => {
     const rect = event.currentTarget.getBoundingClientRect();
@@ -168,7 +198,13 @@ export function ClioRasterViewport({
     if (data) {
       const ix = Math.min(data.width - 1, Math.floor(current.x * data.width));
       const iy = Math.min(data.height - 1, Math.floor(current.y * data.height));
-      setHover({ x: current.x, y: current.y, value: data.values[iy * data.width + ix] ?? null });
+      const cell = iy * data.width + ix;
+      setHover({
+        x: current.x,
+        y: current.y,
+        value: data.values[cell] ?? null,
+        category: data.overlay?.values[cell] ?? null,
+      });
     }
     const drag = dragRef.current;
     if (!drag) return;
@@ -245,6 +281,7 @@ export function ClioRasterViewport({
         rasterUri,
         variable,
         band,
+        ...(data?.overlay ? { overlay: data.overlay.variable } : {}),
         extent: selectedExtent ?? activeExtent,
         selection: selectedExtent ? 'region' : 'visible view',
       },
@@ -254,26 +291,8 @@ export function ClioRasterViewport({
     });
   const csv = () => {
     if (!data) return;
-    const lines = ['x,y,value'];
-    for (let y = 0; y < data.height; y += 1)
-      for (let x = 0; x < data.width; x += 1) {
-        const value = data.values[y * data.width + x];
-        const worldX =
-          data.extent[0] + ((x + 0.5) / data.width) * (data.extent[2] - data.extent[0]);
-        const worldY =
-          data.extent[1] + ((y + 0.5) / data.height) * (data.extent[3] - data.extent[1]);
-        if (
-          selectedExtent &&
-          (worldX < selectedExtent[0] ||
-            worldX > selectedExtent[2] ||
-            (worldY - selectedExtent[1]) * (selectedExtent[3] - selectedExtent[1]) < 0 ||
-            (worldY - selectedExtent[3]) * (selectedExtent[3] - selectedExtent[1]) > 0)
-        )
-          continue;
-        if (value !== null) lines.push(`${worldX},${worldY},${value}`);
-      }
     downloadBlob(
-      new Blob([lines.join('\n')], { type: 'text/csv' }),
+      new Blob([rasterCsv(data, selectedExtent)], { type: 'text/csv' }),
       `${filenameStemFromTitle(heading)}-${selectedExtent ? 'selected-' : ''}sampled.csv`,
     );
   };
@@ -301,7 +320,7 @@ export function ClioRasterViewport({
     ],
   };
   const selection = draft ?? selectedBox;
-  const overlay = selection
+  const selectionFrame = selection
     ? {
         left: `${Math.min(selection.x0, selection.x1) * 100}%`,
         top: `${Math.min(selection.y0, selection.y1) * 100}%`,
@@ -431,10 +450,10 @@ export function ClioRasterViewport({
               role="img"
               style={{ imageRendering: 'pixelated' }}
             />
-            {overlay ? (
+            {selectionFrame ? (
               <div
                 className="pointer-events-none absolute border-2 border-primary bg-primary/10"
-                style={overlay}
+                style={selectionFrame}
               />
             ) : null}
             {sample.isFetching ? (
@@ -444,7 +463,7 @@ export function ClioRasterViewport({
             ) : null}
             {hover && data ? (
               <span className="pointer-events-none absolute bottom-2 left-2 rounded bg-background/85 px-2 py-1 font-mono text-xs">
-                {hover.value === null ? t`No data` : `${hover.value.toPrecision(5)} ${unit}`}
+                {hoverText(hover.value, hover.category, unit)}
               </span>
             ) : null}
             <div className="absolute right-2 top-2 flex flex-col rounded bg-background/80">
@@ -480,6 +499,14 @@ export function ClioRasterViewport({
               {data?.max?.toPrecision(4) ?? '—'} {unit}
             </span>
           </div>
+          {overlayVariable && data ? (
+            <RasterOverlayLegend
+              categories={categories}
+              opacity={overlayOpacity}
+              unavailable={overlayMissing}
+              variable={overlayVariable}
+            />
+          ) : null}
           <p className="mt-1 text-xs text-muted-foreground">
             {selectedExtent
               ? t`Region selected. Use Zoom to selection or Reference this.`
