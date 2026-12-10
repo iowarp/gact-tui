@@ -43,10 +43,15 @@ export function storedContextFailed(errorInfo: Record<string, unknown> | undefin
 export function replyFailureReason(
   code: string,
   message: string | undefined,
-  options?: { providerLabel?: string },
+  options?: { providerLabel?: string; scheduled?: boolean },
 ): string | undefined {
   if (code === 'provider_auth_required' || code === 'github_not_linked') {
     const provider = options?.providerLabel?.trim();
+    if (options?.scheduled) {
+      return provider
+        ? t`${ph({ provider })} needs a sign-in before this scheduled work can run. Sign in below, then run it again.`
+        : t`This model provider needs a sign-in before this scheduled work can run. Sign in below, then run it again.`;
+    }
     return provider
       ? t`${ph({ provider })} needs a sign-in before it can reply. Sign in below, then resend.`
       : t`This model provider needs a sign-in before it can reply. Sign in below, then resend.`;

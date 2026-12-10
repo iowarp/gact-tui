@@ -219,55 +219,57 @@ export const ActivityRow = memo(
           titleCollapses={hasTarget}
           titleHolds={hasTarget}
           description={
-            <>
-              {link ? (
-                // The agent name stays whole when it fits; if the row is narrower, it ends in …
-                // It takes the room before the argument does.
-                <span className="flex w-0 min-w-0 max-w-fit grow-[100] items-center [&>*]:min-w-0 [&>*]:max-w-[16rem]">
-                  {link}
-                </span>
-              ) : null}
-              {argument !== undefined && argument !== null && argument !== '' ? (
-                <span
-                  data-slot="activity-argument"
-                  title={argumentTitle}
-                  // Every row splits function and input the same way: the name in the
-                  // foreground, the input in the spec's argument style, with no separator.
-                  // The target takes the room before a count recap beside it does.
-                  className="w-0 min-w-0 max-w-fit grow-[100] truncate font-mono text-label text-muted-foreground has-[[data-long-label]]:min-w-[min(11ch,50%)]"
-                >
-                  {argument}
-                </span>
-              ) : null}
-              {hasRecap ? (
-                <span
-                  data-slot="activity-metadata"
-                  title={recapTitle}
-                  // Secondary detail folds first (conversation-states, "When space is
-                  // narrow"): it takes what the target leaves, and a narrow row drops it.
-                  // A leading recap keeps its natural width (up to most of the row).
-                  className={cn(
-                    'min-w-0 truncate text-label text-muted-foreground @max-[480px]/activity:hidden',
-                    // A trailing recap keeps a few readable letters and its …, never a sliver of a glyph.
-                    recapLeads ? 'max-w-[75%] shrink-0' : 'w-0 min-w-[min(8ch,30%)] max-w-fit grow',
-                  )}
-                >
-                  {recap}
-                </span>
-              ) : null}
-              {hasOutcome ? (
-                <span
-                  data-slot="activity-outcome"
-                  title={outcomeTitle}
-                  className={cn(
-                    'flex shrink-0 items-center gap-2 text-label',
-                    OUTCOME_TONE[outcomeTone],
-                  )}
-                >
-                  {outcome}
-                </span>
-              ) : null}
-            </>
+            hasTarget || hasRecap || hasOutcome ? (
+              <>
+                {link ? (
+                  // The agent name stays whole when it fits; if the row is narrower, it ends in …
+                  // It takes the room before the argument does.
+                  <span className="flex w-0 min-w-0 max-w-fit grow-[100] items-center [&>*]:min-w-0 [&>*]:max-w-[16rem]">
+                    {link}
+                  </span>
+                ) : null}
+                {argument !== undefined && argument !== null && argument !== '' ? (
+                  <span
+                    data-slot="activity-argument"
+                    title={argumentTitle}
+                    // Every row splits function and input the same way: the name in the
+                    // foreground, the input in the spec's argument style, with no separator.
+                    // The target takes the room before a count recap beside it does.
+                    className="w-0 min-w-0 max-w-fit grow-[100] truncate font-mono text-label text-muted-foreground has-[[data-long-label]]:min-w-[min(11ch,50%)]"
+                  >
+                    {argument}
+                  </span>
+                ) : null}
+                {hasRecap ? (
+                  <span
+                    data-slot="activity-metadata"
+                    title={recapTitle}
+                    // Secondary detail folds first (conversation-states, "When space is
+                    // narrow"): it takes what the target leaves, and a narrow row drops it.
+                    // A leading recap keeps its natural width (up to most of the row).
+                    className={cn(
+                      'min-w-0 truncate text-label text-muted-foreground @max-[480px]/activity:hidden',
+                      // A trailing recap keeps a few readable letters and its …, never a sliver of a glyph.
+                      recapLeads ? 'max-w-[75%] shrink-0' : 'w-0 min-w-[min(8ch,30%)] max-w-fit grow',
+                    )}
+                  >
+                    {recap}
+                  </span>
+                ) : null}
+                {hasOutcome ? (
+                  <span
+                    data-slot="activity-outcome"
+                    title={outcomeTitle}
+                    className={cn(
+                      'flex shrink-0 items-center gap-2 text-label',
+                      OUTCOME_TONE[outcomeTone],
+                    )}
+                  >
+                    {outcome}
+                  </span>
+                ) : null}
+              </>
+            ) : undefined
           }
           columns={
             marks ? <span className="flex shrink-0 items-center gap-1">{marks}</span> : undefined

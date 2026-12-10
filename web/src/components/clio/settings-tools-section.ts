@@ -1,4 +1,5 @@
 import type { StructuredError, ToolSetting } from '@clio/core/v3';
+import { ph, t } from '@lingui/core/macro';
 import type { StatusTone } from './primitives/status-indicator';
 
 export interface ToolTableSection {
@@ -37,25 +38,88 @@ export interface ToolTableSection {
   reserveRows?: number;
 }
 
+function summaryStderrLine(text: string): string {
+  const lines = text
+    .split(/\r?\n/u)
+    .map((line) => line.trim())
+    .filter(Boolean);
+  if (lines.length === 0) return '';
+  // i18n-ignore: Python traceback header detection when summarizing raw stderr
+  if (lines[0]!.startsWith('Traceback (most recent call last):')) {
+    return lines[lines.length - 1] ?? '';
+  }
+  return lines[0] ?? '';
+}
+
+function compactLine(text: string): string {
+  return text.length > 180 ? `${text.slice(0, 179)}…` : text;
+}
+
 /**
- * Formats a structured backend error `{ message, code, detail }` into a plain
- * primary sentence plus optional technical detail, without regex rewriting.
+ * Formats a structured backend error `{ message, code, detail, exit_code?, stderr? }`
+ * into a localized primary sentence plus optional technical detail.
  */
 export function formatStructuredError(
   error: StructuredError | null | undefined,
   fallback?: string,
 ): { text: string; technical?: string } {
-  const message = error?.message?.trim();
-  if (message) {
-    const detail = error?.detail?.trim();
-    const code = error?.code?.trim();
-    const technical =
-      detail && detail !== message
-        ? detail
-        : code && code !== message
-          ? `${code}: ${message}`
-          : undefined;
-    return { text: message, technical };
+  const detail = error?.detail?.trim() ?? '';
+  const code = error?.code?.trim() ?? '';
+  const rawMessage = error?.message?.trim() ?? '';
+  const exitCode =
+    typeof error?.exit_code === 'number' && Number.isInteger(error.exit_code)
+      ? error.exit_code
+      : (() => {
+          const match = /\(exit code (-?\d+)\)/iu.exec(detail || rawMessage);
+          return match ? Number.parseInt(match[1]!, 10) : null;
+        })();
+  const stderrRaw =
+    error?.stderr?.trim() ||
+    (() => {
+      // i18n-ignore: matches backend diagnostic prefix when parsing raw stderr
+      const marker = '; its server wrote:';
+      const source = detail || rawMessage;
+      const idx = source.toLowerCase().indexOf(marker);
+      return idx >= 0 ? source.slice(idx + marker.length).trim() : '';
+    })();
+  const stderrLine = stderrRaw ? compactLine(summaryStderrLine(stderrRaw)) : '';
+  const technical =
+    detail && detail !== rawMessage
+      ? detail
+      : code && rawMessage && code !== rawMessage
+        ? `${code}: ${rawMessage}`
+        : detail || undefined;
+
+  if (exitCode !== null && stderrLine) {
+    return {
+      text: t`Server exited with code ${ph({ code: String(exitCode) })}: ${ph({ detail: stderrLine })}`,
+      technical: detail || rawMessage || technical,
+    };
   }
-  return { text: (fallback ?? '').trim() };
+  if (exitCode !== null) {
+    return {
+      text: t`Server exited with code ${ph({ code: String(exitCode) })}.`,
+      technical: detail || rawMessage || technical,
+    };
+  }
+  if (stderrLine) {
+    return {
+      text: stderrLine,
+      technical: detail || rawMessage || technical,
+    };
+  }
+  if (rawMessage) {
+    if (rawMessage.toLowerCase() === 'connection closed') {
+      return {
+        text: t`The server exited before it could connect.`,
+        technical: detail || rawMessage,
+      };
+    }
+    return { text: rawMessage, technical };
+  }
+  const fallbackTrimmed = (fallback ?? '').trim();
+  if (fallbackTrimmed.toLowerCase() === 'connection closed') {
+    return { text: t`The server exited before it could connect.`, technical: fallbackTrimmed };
+  }
+  return { text: fallbackTrimmed, technical };
 }

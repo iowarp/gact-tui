@@ -3716,6 +3716,10 @@ msgstr ""
 msgid "{provider} needs a sign-in before it can reply. Sign in below, then resend."
 msgstr ""
 
+#: src/components/clio/reply-failure.ts
+msgid "{provider} needs a sign-in before this scheduled work can run. Sign in below, then run it again."
+msgstr ""
+
 #: src/components/ai-elements/model-selector.tsx
 msgid "{provider} provider"
 msgstr ""
@@ -10140,6 +10144,10 @@ msgstr ""
 msgid "Checking goal completion"
 msgstr ""
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Checking its server in the background…"
+msgstr ""
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Checking live cluster status"
 msgstr ""
@@ -14521,6 +14529,12 @@ msgstr ""
 msgid "Delete"
 msgstr ""
 
+#. Keyboard key cap label on Windows/Linux (e.g. Supr in Spanish)
+#: src/lib/shortcuts/keys.ts
+msgctxt "keyboard key"
+msgid "Delete"
+msgstr ""
+
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Delete {label}"
 msgstr ""
@@ -16688,7 +16702,7 @@ msgstr ""
 
 #: src/components/clio/settings-runtime.tsx
 #: src/lib/application-destinations.ts
-msgid "Execution & history"
+msgid "Execution and history"
 msgstr ""
 
 #: src/components/clio/plan-decision-controls.tsx
@@ -29857,7 +29871,7 @@ msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
 #: src/lib/application-destinations.ts
-msgid "Prompts & commands"
+msgid "Prompts and commands"
 msgstr ""
 
 #: src/components/clio/tool-invocation.tsx
@@ -31070,6 +31084,7 @@ msgid "Receiving storage on {hostLabel}"
 msgstr ""
 
 #: src/components/clio/model-picker-filter-ranges.ts
+#: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr ""
@@ -35759,6 +35774,14 @@ msgstr ""
 
 #: src/components/clio/settings-tools.tsx
 msgid "Server details view"
+msgstr ""
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}: {detail}"
+msgstr ""
+
+#: src/components/clio/settings-tools-section.ts
+msgid "Server exited with code {code}."
 msgstr ""
 
 #: src/components/clio/settings-add-server-dialog.tsx
@@ -40804,6 +40827,7 @@ msgstr ""
 msgid "The server did not start, or it closed its connection."
 msgstr ""
 
+#: src/components/clio/settings-tools-section.ts
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr ""
@@ -42065,6 +42089,10 @@ msgstr ""
 
 #: src/components/clio/reply-failure.ts
 msgid "This model provider needs a sign-in before it can reply. Sign in below, then resend."
+msgstr ""
+
+#: src/components/clio/reply-failure.ts
+msgid "This model provider needs a sign-in before this scheduled work can run. Sign in below, then run it again."
 msgstr ""
 
 #: src/components/clio/use-source-tracking-session.tsx

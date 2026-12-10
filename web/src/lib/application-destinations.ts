@@ -192,7 +192,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'prompts',
-    label: t`Prompts & commands`,
+    label: t`Prompts and commands`,
     icon: ScrollTextIcon,
     group: 'Agent',
     keywords: 'instructions overrides commands',
@@ -206,7 +206,7 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   },
   {
     id: 'runtime',
-    label: t`Execution & history`,
+    label: t`Execution and history`,
     icon: AdjustIcon,
     group: 'Agent',
     keywords:

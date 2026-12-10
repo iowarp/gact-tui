@@ -28,6 +28,7 @@ import { formatDateTime, formatList } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { cn } from '@/lib/utils';
+import { DEFAULT_WORKSPACE_ID } from '@/lib/workspace-labels';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { t } from '@lingui/core/macro';
@@ -594,7 +595,7 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const ended = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
   const took =
     !Number.isNaN(started) && !Number.isNaN(ended) && ended >= started
-      ? formatDuration(ended - started)
+      ? formatDuration(ended - started, 'elapsed')
       : undefined;
   const ranOn = row.source === 'flow' ? row.placement : row.host;
   // The agent's own backend ("clio") is not a place; Workspace already says where.
@@ -613,7 +614,9 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
             value: place || t`This computer`,
           },
         ]),
-    { label: t`Workspace`, value: row.workspaceLabel },
+    ...(row.workspaceId && row.workspaceId !== DEFAULT_WORKSPACE_ID
+      ? [{ label: t`Workspace`, value: row.workspaceLabel }]
+      : []),
     ...(when(row.createdAt) ? [{ label: t`Started`, value: when(row.createdAt)! }] : []),
     ...(when(row.terminalAt)
       ? [{ label: t`Ended`, value: when(row.terminalAt)! }]

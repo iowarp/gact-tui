@@ -147,7 +147,7 @@ export function ScheduleDialog({
           title={t`Instruction`}
         >
           <Textarea
-            className="min-h-[1.875rem] resize-none px-2.5 py-1.5 text-menu whitespace-normal md:text-menu"
+            className="min-h-[3.25rem] resize-none px-2.5 py-1.5 text-menu whitespace-normal md:text-menu"
             data-initial-focus=""
             id="schedule-instruction"
             onChange={(event) => update({ question: event.target.value })}

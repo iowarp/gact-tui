@@ -245,7 +245,11 @@ export const ListRow = memo(
               'min-w-0 truncate text-foreground',
               // The name is the row's lead: never quieter than the argument beside it.
               variant === 'activity' && 'font-medium',
-              titleHolds ? 'max-w-[50%] shrink-0' : 'max-w-[45%] shrink-0',
+              description === undefined
+                ? 'flex-1'
+                : titleHolds
+                  ? 'max-w-[50%] shrink-0'
+                  : 'max-w-[45%] shrink-0',
               titleCollapses && '@max-[280px]/activity:sr-only',
             )}
           >
@@ -254,9 +258,11 @@ export const ListRow = memo(
           {/* At least as wide as its outcome: an argument or recap (no intrinsic width)
               gives up its room first. Then a holding name keeps its width; any other
               name gives way, so the outcome stays whole. */}
-          <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
-            {description}
-          </span>
+          {description !== undefined ? (
+            <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
+              {description}
+            </span>
+          ) : null}
           {columns}
           {badge !== undefined ? (
             <span

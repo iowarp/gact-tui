@@ -373,7 +373,7 @@ export function PromptsCommandsSettings({ initialWorkspaceId }: { initialWorkspa
       className="grid min-w-0 grid-cols-[minmax(0,1fr)]"
       onKeyDown={newItemKey(promptsOffered && view !== 'commands' ? () => openEditor() : undefined)}
     >
-      <SettingsSectionHeading info={INFO} title={t`Prompts & commands`} />
+      <SettingsSectionHeading info={INFO} title={t`Prompts and commands`} />
       <div
         className="mb-1.5 flex min-h-[2.125rem] min-w-0 flex-wrap items-center gap-2.5 gap-y-1.5 whitespace-nowrap"
         data-slot="settings-toolbar"
