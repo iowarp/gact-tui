@@ -336,9 +336,13 @@ export function SchoolSession({
     let initial: string | undefined;
     let watched: HTMLElement | undefined;
     const interacted = () => setDoneStep(step.id);
-    const timer = window.setInterval(() => {
+    const check = () => {
       const root = scope();
-      const element = root ? findTourAnchor(anchor, root) : undefined;
+      const element =
+        (root ? findTourAnchor(anchor, root) : undefined) ??
+        openStageLayerElements(stageRef.current)
+          .map((layer) => findTourAnchor(anchor, layer))
+          .find((found): found is HTMLElement => Boolean(found));
       if (!element) return;
       if (wait === 'interact') {
         if (watched === element) return;
@@ -350,7 +354,11 @@ export function SchoolSession({
         return;
       }
       if (!openSettledRef.current) return;
-      const layersOpen = openStageLayerElements(stageRef.current).length > 0;
+      // Ignore any stage layer that contains the anchor itself (e.g. a Select inside DeployClioDialog);
+      // only wait for transient popups/listboxes opened *above* the anchor to close.
+      const layersOpen = openStageLayerElements(stageRef.current).some(
+        (layer) => !layer.contains(element),
+      );
       const signature = anchorSignature(element);
       if (initial === undefined) {
         if (!layersOpen || step.open) initial = signature;
@@ -358,7 +366,9 @@ export function SchoolSession({
         window.clearInterval(timer);
         setDoneStep(step.id);
       }
-    }, POLL_MS);
+    };
+    const timer = window.setInterval(check, POLL_MS);
+    check();
     return () => {
       window.clearInterval(timer);
       watched?.removeEventListener('wheel', interacted, true);
