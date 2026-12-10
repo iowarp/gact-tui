@@ -175,6 +175,7 @@ export interface ScheduleRun {
   manual: boolean;
   summary: string;
   error: string;
+  error_info?: Record<string, unknown>;
 }
 
 export interface ScheduleRuns {

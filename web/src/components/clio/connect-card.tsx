@@ -133,7 +133,7 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
       data-connected={item.connected ? 'true' : 'false'}
       data-slot="connect-card-row"
     >
-      <div className="flex items-center gap-3">
+      <div className="flex items-start gap-3">
         <div
           className="relative flex size-9 shrink-0 items-center justify-center rounded-lg border border-border/50 bg-muted/40"
           data-slot="connect-card-icon"
@@ -151,16 +151,20 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
         </div>
 
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-foreground">{item.name}</div>
+          <div className="break-words text-sm leading-snug font-semibold text-foreground">
+            {item.name}
+          </div>
           {item.connected ? (
             <div
-              className="truncate text-xs font-medium text-emerald-600 dark:text-emerald-400"
+              className="break-words text-xs leading-snug font-medium text-emerald-600 dark:text-emerald-400"
               data-slot="connect-card-status"
             >
               {item.connectedLabel ?? t`Connected`}
             </div>
           ) : item.description ? (
-            <div className="truncate text-xs text-muted-foreground">{item.description}</div>
+            <div className="break-words text-xs leading-snug text-muted-foreground">
+              {item.description}
+            </div>
           ) : null}
         </div>
 
@@ -189,7 +193,7 @@ export function ConnectCardRow({ item }: { item: ConnectCardItem }) {
         ) : null}
       </div>
 
-      {item.detail ? <div className="pl-12">{item.detail}</div> : null}
+      {item.detail ? <div className="pl-0 sm:pl-12">{item.detail}</div> : null}
     </div>
   );
 }

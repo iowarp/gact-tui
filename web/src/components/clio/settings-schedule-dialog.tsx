@@ -157,15 +157,15 @@ export function ScheduleDialog({
           />
         </SettingsRow>
         <SettingsRow
-          info={t`It runs in this session with the session's agent, model, context and access rules.`}
+          info={t`It runs in this conversation with the conversation’s agent, model, context and access rules.`}
           htmlFor="schedule-session"
-          title={t`Session`}
+          title={t`Conversation`}
         >
           <ScheduleSelect
             id="schedule-session"
             onChange={(value) => update({ sessionId: value })}
             options={sessions}
-            placeholder={t`Choose a session`}
+            placeholder={t`Choose a conversation`}
             value={sessionId}
             wrap
           />

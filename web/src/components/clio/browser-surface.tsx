@@ -1,9 +1,10 @@
 import type { BrowserLiveState } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
-import { BanIcon } from 'lucide-react';
+import { BanIcon, CheckIcon, CopyIcon } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { useActiveDeviceSignIn } from '@/lib/device-sign-in';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { BrowserCertificateNotice } from './browser-certificate-notice';
 import { BrowserFrame } from './browser-frame';
@@ -78,6 +79,8 @@ export function BrowserSurface({
   const [ended, setEnded] = useState('');
   const [notice, setNotice] = useState('');
   const [allowing, setAllowing] = useState(false);
+  const [codeCopied, setCodeCopied] = useState(false);
+  const deviceSignIn = useActiveDeviceSignIn();
   const connection = useRef<BrowserLiveConnection | null>(null);
   const pickListeners = useRef(new Set<(anchor: unknown) => void>());
   const subscribePicks = useCallback<SubscribePicks>((listener) => {
@@ -196,6 +199,41 @@ export function BrowserSurface({
         title={state?.title || label}
         url={state?.url ?? ''}
       >
+        {deviceSignIn ? (
+          <div
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/40 px-3 py-1.5 text-xs"
+            data-slot="browser-device-code-bar"
+            role="status"
+          >
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-medium text-foreground">
+                {t`${deviceSignIn.providerLabel} sign-in code`}
+              </span>
+              <code className="rounded bg-background px-2 py-0.5 font-mono text-sm font-semibold tracking-widest text-foreground">
+                {deviceSignIn.userCode}
+              </code>
+            </div>
+            <Button
+              aria-label={codeCopied ? t`Code copied` : t`Copy code`}
+              onClick={() => {
+                void navigator.clipboard.writeText(deviceSignIn.userCode).then(() => {
+                  setCodeCopied(true);
+                  window.setTimeout(() => setCodeCopied(false), 1800);
+                });
+              }}
+              size="sm"
+              type="button"
+              variant="outline"
+            >
+              {codeCopied ? (
+                <CheckIcon aria-hidden="true" className="size-3.5" />
+              ) : (
+                <CopyIcon aria-hidden="true" className="size-3.5" />
+              )}
+              <span>{codeCopied ? t`Copied` : t`Copy code`}</span>
+            </Button>
+          </div>
+        ) : null}
         {blocked ? (
           <div
             role="status"

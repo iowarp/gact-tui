@@ -1,9 +1,11 @@
 import type { ProviderAuthStart } from '@clio/core/v3';
-import { CopyIcon, ExternalLinkIcon } from 'lucide-react';
+import { CheckIcon, CopyIcon, ExternalLinkIcon } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ExternalLink } from '@/components/ui/external-link';
 import { Input } from '@/components/ui/input';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { deviceVerificationUrl } from '@/lib/device-sign-in';
 import { signInBrowserTooltip } from '@/lib/open-link';
 import { InfoTip } from './info-tip';
 import { t } from '@lingui/core/macro';
@@ -42,6 +44,17 @@ export function ProviderAuthPanel({
   onLaunchError,
 }: ProviderAuthPanelProps) {
   const { browser, device } = authFlow;
+  const [copied, setCopied] = useState(false);
+  const deviceHref = device
+    ? deviceVerificationUrl(device.verification_url, device.user_code)
+    : '';
+  const copyDeviceCode = () => {
+    if (!device) return;
+    void navigator.clipboard.writeText(device.user_code).then(() => {
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    });
+  };
   return (
     <div
       aria-label={t`Complete ${providerLabel} sign-in`}
@@ -55,18 +68,23 @@ export function ProviderAuthPanel({
             {device.user_code}
           </code>
           <Button
-            aria-label={t`Copy code`}
-            onClick={() => void navigator.clipboard.writeText(device.user_code)}
-            size="icon-sm"
+            aria-label={copied ? t`Code copied` : t`Copy code`}
+            onClick={copyDeviceCode}
+            size="sm"
             variant="ghost"
           >
-            <CopyIcon aria-hidden="true" />
+            {copied ? (
+              <CheckIcon aria-hidden="true" className="size-3.5" />
+            ) : (
+              <CopyIcon aria-hidden="true" className="size-3.5" />
+            )}
+            <span>{copied ? t`Copied` : t`Copy`}</span>
           </Button>
           <TooltipProvider delayDuration={150}>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild size="sm" variant="outline">
-                  <ExternalLink signIn href={device.verification_url}>
+                  <ExternalLink signIn href={deviceHref}>
                     <ExternalLinkIcon data-icon="inline-start" />
                     {t`Enter the code`}
                   </ExternalLink>

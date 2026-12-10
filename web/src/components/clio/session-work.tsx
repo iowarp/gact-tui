@@ -38,6 +38,7 @@ import { SessionAccess } from './session-access';
 import { StateView } from './primitives/state-view';
 import { SessionPlanBody } from './session-plan-section';
 import { openPlanTab } from '@/lib/plan-tab';
+import { openAutomationsTab } from '@/lib/automations-tab';
 import { planStatusLabel } from '@/lib/plan-status';
 import { plural, t, ph } from '@lingui/core/macro';
 import { formatDateTime } from '@/lib/locale-format';
@@ -84,7 +85,8 @@ export function SessionWorkSummary({
       : data.loop?.state === 'active' || data.loop?.state === 'paused'
         ? data.loop
         : (data.goal ?? data.loop ?? undefined);
-  const scheduledCount = data.schedules.filter((schedule) => schedule.enabled).length;
+  const enabledSchedules = data.schedules.filter((schedule) => schedule.enabled);
+  const scheduledCount = enabledSchedules.length;
   const otherLoop = current === data.goal && data.loop?.state === 'active';
   const kind =
     current === data.goal ? 'goal' : current ? 'loop' : scheduledCount ? 'schedule' : 'todo';
@@ -97,16 +99,23 @@ export function SessionWorkSummary({
           ? ScheduleIcon
           : ListChecksIcon;
   if (!includeTodos && !current && !scheduledCount) return null;
+  const handleClick = () => {
+    if (kind === 'schedule') {
+      openAutomationsTab({ scheduleId: enabledSchedules[0]?.id });
+      return;
+    }
+    onOpen();
+  };
   return (
     <Button
       type="button"
       variant="ghost"
-      onClick={onOpen}
+      onClick={handleClick}
       className={cn(
         'max-w-full min-w-0 justify-start gap-2 px-0 text-left',
         compact ? 'h-7 px-1.5 text-meta' : 'h-7 text-xs',
       )}
-      aria-label={t`Open session Work`}
+      aria-label={kind === 'schedule' ? t`Open scheduled work` : t`Open session Work`}
       title={current?.title}
       data-work-kind={kind}
     >

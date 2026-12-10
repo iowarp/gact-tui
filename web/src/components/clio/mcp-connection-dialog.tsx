@@ -56,6 +56,65 @@ const slug = (text: string) =>
     .replace(/[^a-z0-9-]+/gu, '-')
     .replace(/^-+|-+$/gu, '');
 
+function parseCommandArguments(raw: string): string[] {
+  const trimmed = raw.trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith('[')) {
+    try {
+      const parsed: unknown = JSON.parse(trimmed);
+      if (Array.isArray(parsed) && parsed.every((arg) => typeof arg === 'string')) return parsed;
+    } catch {
+      // Fall through to plain space-separated parsing.
+    }
+  }
+  const tokens: string[] = [];
+  let current = '';
+  let quote: "'" | '"' | null = null;
+  let hasToken = false;
+  for (let i = 0; i < trimmed.length; i += 1) {
+    const ch = trimmed[i]!;
+    if (quote) {
+      if (ch === '\\' && quote === '"' && i + 1 < trimmed.length) {
+        current += trimmed[i + 1]!;
+        i += 1;
+      } else if (ch === quote) {
+        quote = null;
+      } else {
+        current += ch;
+      }
+      hasToken = true;
+    } else if (ch === "'" || ch === '"') {
+      quote = ch;
+      hasToken = true;
+    } else if (/\s/u.test(ch)) {
+      if (hasToken) {
+        tokens.push(current);
+        current = '';
+        hasToken = false;
+      }
+    } else if (ch === '\\' && i + 1 < trimmed.length && /\s|['"\\]/u.test(trimmed[i + 1]!)) {
+      current += trimmed[i + 1]!;
+      i += 1;
+      hasToken = true;
+    } else {
+      current += ch;
+      hasToken = true;
+    }
+  }
+  if (quote) throw new Error(t`Close the quote in the arguments`);
+  if (hasToken) tokens.push(current);
+  return tokens;
+}
+
+function formatCommandArguments(argv?: string[]): string {
+  if (!argv?.length) return '';
+  return argv
+    .map((arg) =>
+      arg === '' || /[\s"'\\]/u.test(arg) ? `"${arg.replace(/["\\]/gu, '\\$&')}"` : arg,
+    )
+    .join(' ');
+}
+
 function processEnvironment(text: string): Record<string, string> {
   const result: Record<string, string> = {};
   for (const raw of text.split('\n')) {
@@ -100,6 +159,7 @@ interface HeaderRow {
 export function McpConnectionDialog({
   kind: initialKind,
   initial,
+  editing,
   connections,
   onClose,
   onSaved,
@@ -107,6 +167,7 @@ export function McpConnectionDialog({
 }: {
   kind: McpConnectionKind;
   initial?: { title?: string; url?: string; command?: string; args?: string[] };
+  editing?: SavedMcpService;
   connections: SavedMcpService[];
   onClose: () => void;
   onSaved: () => Promise<unknown>;
@@ -115,18 +176,29 @@ export function McpConnectionDialog({
   const repository = useRepository();
   const supported = useExtensionsSupported();
   const ids = useId();
-  const [kind, setKind] = useState<McpConnectionKind>(initialKind);
-  const [name, setName] = useState(initial?.title ?? '');
-  const [url, setUrl] = useState(initial?.url ?? '');
-  const [command, setCommand] = useState(initial?.command || 'uvx');
-  const [args, setArgs] = useState(initial?.args ? JSON.stringify(initial.args) : '');
+  const initialTransportKind: McpConnectionKind = editing
+    ? editing.transport === 'stdio'
+      ? 'local'
+      : 'remote'
+    : initialKind;
+  const [kind, setKind] = useState<McpConnectionKind>(initialTransportKind);
+  const editingSpec = editing?.spec;
+  const editingUrl = typeof editingSpec?.url === 'string' ? editingSpec.url : undefined;
+  const editingCommand = typeof editingSpec?.command === 'string' ? editingSpec.command : undefined;
+  const editingArgs = Array.isArray(editingSpec?.args)
+    ? editingSpec.args.filter((item): item is string => typeof item === 'string')
+    : undefined;
+  const [name, setName] = useState(editing?.name ?? initial?.title ?? '');
+  const [url, setUrl] = useState(editingUrl ?? initial?.url ?? '');
+  const [command, setCommand] = useState(editingCommand || initial?.command || 'uvx');
+  const [args, setArgs] = useState(formatCommandArguments(editingArgs ?? initial?.args));
   const [environment, setEnvironment] = useState('');
-  const [everyConversation, setEveryConversation] = useState(false);
+  const [everyConversation, setEveryConversation] = useState(Boolean(editing?.always_load));
   const [headers, setHeaders] = useState<HeaderRow[]>([]);
   const [nextHeader, setNextHeader] = useState(1);
   const [auth, setAuth] = useState<Authentication>('auto');
   const [transport, setTransport] = useState<'http' | 'sse'>(
-    initial?.url?.endsWith('/sse') ? 'sse' : 'http',
+    editing?.transport === 'sse' || initial?.url?.endsWith('/sse') ? 'sse' : 'http',
   );
   const [advanced, setAdvanced] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -149,10 +221,14 @@ export function McpConnectionDialog({
     try {
       if (supported !== true)
         throw new Error(t`Update the connected agent service to use this extension setup`);
-      const rawKey = slug(name);
-      const key = rawKey && !/^[a-z]/u.test(rawKey) ? `mcp-${rawKey}` : rawKey;
+      const rawKey = editing ? editing.name : slug(name);
+      const key = editing
+        ? editing.name
+        : rawKey && !/^[a-z]/u.test(rawKey)
+          ? `mcp-${rawKey}`
+          : rawKey;
       if (!key) throw new Error(t`Include a letter or number in the connection name`);
-      if (connections.some((row) => row.name === key))
+      if (!editing && connections.some((row) => row.name === key))
         throw new Error(t`That connection name already exists. Choose another name.`);
       let input: McpConfigurationInput;
       if (remote) {
@@ -174,14 +250,7 @@ export function McpConnectionDialog({
         };
       } else {
         if (!command.trim()) throw new Error(t`Enter the command that starts the server`);
-        let argv: unknown;
-        try {
-          argv = JSON.parse(args || '[]');
-        } catch {
-          argv = undefined;
-        }
-        if (!Array.isArray(argv) || !argv.every((arg) => typeof arg === 'string'))
-          throw new Error(t`Arguments must be a JSON array of strings`);
+        const argv = parseCommandArguments(args);
         const env = processEnvironment(environment);
         input = {
           transport: 'stdio',
@@ -195,7 +264,7 @@ export function McpConnectionDialog({
       }
       // Only an address or a command: it becomes a connector with no logo (CN1, AQ11),
       // enabled once created; a conversation adds it from its plugins (CN10).
-      if (plainConnector(input)) {
+      if (!editing && plainConnector(input)) {
         const created = await repository.createConnector(
           input.transport === 'stdio'
             ? { command: input.command, args: input.args, name }
@@ -250,7 +319,7 @@ export function McpConnectionDialog({
   return (
     <DialogFrame
       confirm={{
-        label: busy ? t`Adding…` : t`Add`,
+        label: editing ? (busy ? t`Saving…` : t`Save`) : busy ? t`Adding…` : t`Add`,
         onConfirm: () => void save(),
         disabled: busy || supported !== true,
       }}
@@ -259,7 +328,7 @@ export function McpConnectionDialog({
         if (!open && !busy) onClose();
       }}
       open
-      title={t`Add by URL or command`}
+      title={editing ? t`Edit MCP server` : t`Add by URL or command`}
       titleActions={
         <SegmentedControl
           className="mr-1"
@@ -290,7 +359,8 @@ export function McpConnectionDialog({
           <Input
             autoComplete="off"
             className={cn(FIELD, 'font-mono')}
-            data-initial-focus=""
+            data-initial-focus={!editing || undefined}
+            disabled={Boolean(editing)}
             id={`${ids}-name`}
             onChange={(event) => setName(event.target.value)}
             placeholder={remote ? 'home-assistant' : 'my-connection'}
@@ -318,7 +388,7 @@ export function McpConnectionDialog({
         ) : (
           <>
             <SettingsRow
-              description={t`Runs on the connected agent host. The command starts when you add this connection.`}
+              description={t`Runs on the connected agent host. Checked when saved and started when a conversation uses it.`}
               htmlFor={`${ids}-command`}
               title={t`Command`}
             >
@@ -332,7 +402,7 @@ export function McpConnectionDialog({
               />
             </SettingsRow>
             <SettingsRow
-              description={t`A JSON array of strings, passed to the command as they are.`}
+              description={t`Space-separated arguments passed to the command. Use quotes for values with spaces.`}
               htmlFor={`${ids}-args`}
               title={t`Arguments`}
             >
@@ -341,8 +411,8 @@ export function McpConnectionDialog({
                 className="min-h-[1.875rem] py-1 font-mono text-menu"
                 id={`${ids}-args`}
                 onChange={(event) => setArgs(event.target.value)}
-                // i18n-ignore: example JSON arguments
-                placeholder={'["ha-mcp"]'}
+                // i18n-ignore: example command arguments
+                placeholder="mcp-server-time"
                 rows={1}
                 spellCheck={false}
                 value={args}
