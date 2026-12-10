@@ -217,7 +217,52 @@ const HIGH_SIGNAL_CHILD_KINDS = new Set([
   'resource',
 ]);
 
-const ARTIFACT_WRITE_TOOLS = new Set(['create_artifact', 'write_file', 'edit_file']);
+const ARTIFACT_WRITE_TOOLS = new Set([
+  'create_artifact',
+  'write_file',
+  'fs_write_file',
+  'edit_file',
+  'fs_edit_file',
+  'patch_file',
+  'fs_patch_file',
+]);
+
+const ARTIFACT_WINDOW_PAD_MS = 2_000;
+
+function matchArtifactWriteTool(
+  knownTools: readonly ToolInvocation[],
+  byId: ReadonlyMap<string, ToolInvocation>,
+  ownerSessionId: string,
+  span: ExecutionProvenanceResult['spans'][number],
+): ToolInvocation | undefined {
+  if (span.invocation_id) {
+    const direct = byId.get(span.invocation_id);
+    if (direct && ARTIFACT_WRITE_TOOLS.has(direct.name)) return direct;
+  }
+  if (span.start_time === null || !knownTools.length) return undefined;
+  const spanMs = span.start_time * 1_000;
+  let best: ToolInvocation | undefined;
+  let bestDistance = Number.POSITIVE_INFINITY;
+  for (const tool of knownTools) {
+    if (!ARTIFACT_WRITE_TOOLS.has(tool.name) || tool.session_id !== ownerSessionId) continue;
+    const startMs = Date.parse(tool.started_at ?? '');
+    if (Number.isNaN(startMs)) continue;
+    const parsedEnd = Date.parse(tool.completed_at ?? '');
+    const endMs = Number.isNaN(parsedEnd) ? startMs : Math.max(startMs, parsedEnd);
+    if (spanMs < startMs - ARTIFACT_WINDOW_PAD_MS || spanMs > endMs + ARTIFACT_WINDOW_PAD_MS) {
+      continue;
+    }
+    // Prefer the tool whose completion is closest to the artifact span (write/edit
+    // tools emit their artifact span right before completing, even after a long
+    // permission wait).
+    const distance = Math.abs(endMs - spanMs);
+    if (distance < bestDistance) {
+      best = tool;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
 
 function spanArtifactVersion(span: ExecutionProvenanceResult['spans'][number]): string | undefined {
   const attrVersion = span.attributes.version ?? span.attributes.artifact_version;
@@ -246,6 +291,8 @@ function isInternalArtifactBookkeeping(span: ExecutionProvenanceResult['spans'][
     span.kind === 'artifact' &&
     (/\balias\s+['"]latest['"]/iu.test(span.label) ||
       /\bused existing artifact\b/iu.test(span.label) ||
+      /\battached a description to artifact\b/iu.test(span.label) ||
+      /\balready registered\b/iu.test(span.label) ||
       /\(dedup\)/iu.test(span.label))
   );
 }
@@ -294,20 +341,14 @@ export function artifactVersionByToolId(
     if (outVersion) versions.set(tool.id, outVersion);
   }
   if (!provenance?.spans.length || !knownTools.length) return versions;
-  const matchTool = spanToolMatcher(knownTools);
   const byId = new Map(knownTools.map((tool) => [tool.id, tool]));
   for (const span of provenance.spans) {
     if (span.kind !== 'artifact') continue;
     const version = spanArtifactVersion(span);
     if (!version) continue;
     const ownerSessionId = span.owner_session_id ?? span.session_id;
-    const direct = span.invocation_id ? byId.get(span.invocation_id) : undefined;
-    const matched =
-      (direct && ARTIFACT_WRITE_TOOLS.has(direct.name) ? direct : undefined) ??
-      matchTool(ownerSessionId, 'create_artifact', span.start_time, false) ??
-      matchTool(ownerSessionId, 'write_file', span.start_time, false) ??
-      matchTool(ownerSessionId, 'edit_file', span.start_time, false);
-    if (matched) {
+    const matched = matchArtifactWriteTool(knownTools, byId, ownerSessionId, span);
+    if (matched && matched.name === 'create_artifact') {
       versions.set(matched.id, version);
     }
   }
@@ -336,6 +377,7 @@ export function childProjectionActivityItems(
   const lineageBySession = new Map(lineage.map((row) => [row.session_id, row]));
   const processByTask = new Map(processes.map((process) => [process.id, process]));
   const matchTool = spanToolMatcher(knownTools);
+  const toolsById = new Map(knownTools.map((tool) => [tool.id, tool]));
   const questionHandles = questionTaskHandles(knownTools);
   const hasAskTool = knownTools.some(
     (tool) => tool.name === 'ask_user' || tool.name === 'ask_question',
@@ -429,9 +471,7 @@ export function childProjectionActivityItems(
     if (
       span.kind === 'artifact' &&
       (Boolean(span.invocation_id && knownToolIds.has(span.invocation_id)) ||
-        Boolean(matchTool(ownerSessionId, 'create_artifact', span.start_time, false)) ||
-        Boolean(matchTool(ownerSessionId, 'write_file', span.start_time, false)) ||
-        Boolean(matchTool(ownerSessionId, 'edit_file', span.start_time, false)))
+        Boolean(matchArtifactWriteTool(knownTools, toolsById, ownerSessionId, span)))
     ) {
       continue;
     }
