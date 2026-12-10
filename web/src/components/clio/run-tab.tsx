@@ -1,8 +1,10 @@
 import type { SubagentRun } from '@clio/core/v3';
+import { useQuery } from '@tanstack/react-query';
 import { ArrowLeftIcon, CircleStopIcon, ClockIcon, ExternalLinkIcon } from 'lucide-react';
 import { lazy, Suspense, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { ProviderConnectCard } from '@/components/clio/a2ui-connect-card';
 import { FrameBackContext } from '@/components/clio/primitives/frame-back';
 import { FrameBar, FrameCrumbs, FrameTab } from '@/components/clio/primitives/frame-bar';
 import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
@@ -18,9 +20,12 @@ import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import { RunRecord } from '@/components/clio/run-record';
 import { RunRetry } from '@/components/clio/run-retry';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { useRepository } from '@/hooks/use-repository';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { runSourceLabel, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
@@ -85,17 +90,47 @@ export function RunSummary({
   stateLabel: string;
   stop?: { onStop: () => void; stopping: boolean };
 }) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
   const shownProgress = useCountedTaskProgress(row.progress, row.taskId);
   const pendingQuestion = useRunQuestions(row, row.state === 'waiting_user').find(
     (question) => question.status === 'pending',
   );
+  const failedSessionId =
+    row.state === 'failed' ? (row.targetSessionId ?? row.ownerSessionId ?? '') : '';
+  const failedTurnQuery = useQuery({
+    enabled: Boolean(failedSessionId),
+    queryKey: queryKeys.key('run-turn', settings.endpoint, failedSessionId, 'failed-transcript'),
+    queryFn: async ({ signal }) => {
+      const result = await repository.transcript(failedSessionId, signal, { limit: 20 });
+      return result.messages;
+    },
+  });
+  const latestFailedError = Array.isArray(failedTurnQuery.data)
+    ? [...failedTurnQuery.data].reverse().find((item) => item.error_info)?.error_info
+    : undefined;
+  const authDetails =
+    latestFailedError &&
+    typeof latestFailedError.details === 'object' &&
+    latestFailedError.details !== null &&
+    (latestFailedError.details as Record<string, unknown>).reason === 'provider_auth_required'
+      ? (latestFailedError.details as Record<string, unknown>)
+      : undefined;
+  const authProviderId =
+    authDetails && typeof authDetails.provider_id === 'string' ? authDetails.provider_id : '';
+  const authProviderLabel =
+    authDetails && typeof authDetails.provider_label === 'string' && authDetails.provider_label
+      ? authDetails.provider_label
+      : undefined;
+  const latestFailedMessage =
+    typeof latestFailedError?.message === 'string' && latestFailedError.message.trim()
+      ? latestFailedError.message.trim()
+      : undefined;
   const progress = taskProgressLabel(shownProgress, row.taskKind, row.statusDetail);
   // A lost or failed run's last message is its reported issue, kept once under Details and
   // as written; only a live run's status line is tidied.
   const raw =
-    typeof row.progress?.message === 'string' &&
-    row.progress.message.trim() &&
-    row.progress.message.trim() !== row.statusDetail?.trim()
+    typeof row.progress?.message === 'string' && row.progress.message.trim()
       ? row.progress.message.trim()
       : undefined;
   const live = row.state === 'running' || row.state === 'waiting_user' || row.state === 'queued';
@@ -155,10 +190,15 @@ export function RunSummary({
   const headline = waitingQuestion
     ? waitingQuestion
     : row.state === 'failed'
-      ? (message ?? t`The run stopped with an error`)
+      ? (latestFailedMessage ||
+        row.statusDetail?.trim() ||
+        message ||
+        reason ||
+        t`The run stopped with an error`)
       : settled
         ? stateLabel
         : (message ?? (RUNNING_STATES.includes(row.state) ? t`Working` : stateLabel));
+  const secondaryReason = reason && reason !== headline ? reason : undefined;
   const meta =
     progress && progress !== headline && progress !== row.progress?.message
       ? progress
@@ -169,14 +209,23 @@ export function RunSummary({
       : undefined;
   return (
     <div className="grid gap-4 px-3.5 py-2.5">
-      <div className="grid">
+      <div className="grid gap-2">
         <RunLine meta={meta} row={row} text={headline} />
-        {reason ? (
-          <p className="-mt-1 mb-1 ml-6 truncate text-label text-destructive-text" title={reason}>
-            {reason}
+        {secondaryReason ? (
+          <p
+            className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text"
+            title={secondaryReason}
+          >
+            {secondaryReason}
           </p>
         ) : null}
-        <RunRetry row={row} />
+        {authProviderId ? (
+          <div className="ml-6">
+            <ProviderConnectCard providers={[{ id: authProviderId, label: authProviderLabel }]} />
+          </div>
+        ) : (
+          <RunRetry row={row} />
+        )}
         {answerHref ? (
           <Button asChild className="mt-1 ml-6 justify-self-start" size="compact" variant="outline">
             <Link to={answerHref}>{row.state === 'waiting_user' ? t`Answer` : t`Review`}</Link>

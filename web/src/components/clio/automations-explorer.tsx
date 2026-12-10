@@ -32,6 +32,7 @@ import { ItemList } from './primitives/item-row';
 import { StateView } from './primitives/state-view';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
 import { Tag } from './primitives/tag';
+import { ProviderConnectCard } from './a2ui-connect-card';
 import { ScheduleDialog } from './settings-schedule-dialog';
 import { ScheduleWords, type ScheduleSelectOption } from './settings-schedule-fields';
 import { ScheduleRow } from './settings-schedule-row';
@@ -745,6 +746,7 @@ function AutomationDetail({
                   <ScheduleRunRow
                     key={run.id}
                     onOpen={() => onOpenConversation(run.reply_message_id || run.message_id)}
+                    onRunNow={onRunNow}
                     run={run}
                     timezone={timezone}
                   />
@@ -776,51 +778,93 @@ function formatRunDuration(firedAt: string, completedAt?: string): string {
   return remMinutes ? t`${hours}h ${remMinutes}m` : t`${hours}h`;
 }
 
+function scheduleRunAuthRequirement(
+  run: ScheduleRun,
+): { providerId: string; providerLabel?: string; message: string } | undefined {
+  const errorInfo = run.error_info;
+  const details =
+    errorInfo && typeof errorInfo.details === 'object' && errorInfo.details !== null
+      ? (errorInfo.details as Record<string, unknown>)
+      : undefined;
+  if (details && details.reason === 'provider_auth_required') {
+    const providerId = typeof details.provider_id === 'string' ? details.provider_id : '';
+    if (providerId) {
+      return {
+        providerId,
+        providerLabel:
+          typeof details.provider_label === 'string' && details.provider_label
+            ? details.provider_label
+            : undefined,
+        message:
+          (typeof errorInfo?.message === 'string' && errorInfo.message) || run.error || '',
+      };
+    }
+  }
+  return undefined;
+}
+
 function ScheduleRunRow({
   run,
   timezone,
   onOpen,
+  onRunNow,
 }: {
   run: ScheduleRun;
   timezone: string;
   onOpen: () => void;
+  onRunNow: () => void;
 }) {
   const outcome = runOutcomePresentation(run.outcome);
   const when = run.fired_at ? formatDateTime(run.fired_at, timezone) : '';
   const duration = formatRunDuration(run.fired_at, run.completed_at);
   const hasTurnLink = Boolean(run.reply_message_id || run.message_id);
-  const body = run.error || run.summary;
+  const authRequirement = scheduleRunAuthRequirement(run);
+  const body = authRequirement?.message || run.error || run.summary;
 
   return (
-    <button
-      className="flex w-full cursor-pointer flex-col gap-1 rounded-md border border-border/60 bg-background px-2.5 py-2 text-left transition-colors hover:bg-muted/60"
-      onClick={onOpen}
-      title={hasTurnLink ? t`Open run in conversation` : undefined}
-      type="button"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-1.5">
-        <div className="flex items-center gap-1.5">
-          <StatusIndicator label={outcome.label} tone={outcome.tone} />
-          {run.manual ? <Tag width="auto">{t`Manual`}</Tag> : null}
+    <div className="flex w-full flex-col gap-2 rounded-md border border-border/60 bg-background px-2.5 py-2">
+      <button
+        className="flex w-full cursor-pointer flex-col gap-1 text-left transition-colors hover:opacity-85"
+        onClick={onOpen}
+        title={hasTurnLink ? t`Open run in conversation` : undefined}
+        type="button"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-1.5">
+          <div className="flex items-center gap-1.5">
+            <StatusIndicator label={outcome.label} tone={outcome.tone} />
+            {run.manual ? <Tag width="auto">{t`Manual`}</Tag> : null}
+          </div>
+          <div className="flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
+            {duration ? <span>{duration}</span> : null}
+            {when ? <span>{when}</span> : null}
+            {hasTurnLink ? (
+              <ArrowUpRightIcon aria-hidden="true" className="size-3 shrink-0" />
+            ) : null}
+          </div>
         </div>
-        <div className="flex items-center gap-2 text-[11px] text-muted-foreground tabular-nums">
-          {duration ? <span>{duration}</span> : null}
-          {when ? <span>{when}</span> : null}
-          {hasTurnLink ? (
-            <ArrowUpRightIcon aria-hidden="true" className="size-3 shrink-0" />
-          ) : null}
-        </div>
-      </div>
-      {body ? (
-        <p
-          className={cn(
-            'line-clamp-2 text-xs break-words',
-            run.outcome === 'failed' ? 'text-destructive' : 'text-muted-foreground',
-          )}
-        >
-          {body}
-        </p>
+        {body ? (
+          <p
+            className={cn(
+              'line-clamp-3 text-xs break-words',
+              run.outcome === 'failed' ? 'text-destructive' : 'text-muted-foreground',
+            )}
+          >
+            {body}
+          </p>
+        ) : null}
+      </button>
+      {authRequirement ? (
+        <ProviderConnectCard
+          providers={[
+            {
+              id: authRequirement.providerId,
+              label: authRequirement.providerLabel,
+              onConnectedAction: onRunNow,
+              connectedActionLabel: t`Run now`,
+            },
+          ]}
+        />
       ) : null}
-    </button>
+    </div>
   );
 }

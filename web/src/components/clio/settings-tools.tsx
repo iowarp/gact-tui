@@ -1,9 +1,15 @@
 import { workspaceName } from '@/lib/workspace-labels';
-import type { McpServerDefinition, Workspace } from '@clio/core/v3';
+import type {
+  McpServerDefinition,
+  McpUserConfiguration,
+  SavedMcpService,
+  Workspace,
+} from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FolderIcon, WrenchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,6 +39,7 @@ import { newItemKey } from '@/lib/settings-row-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ExtensionAddDialog, ExtensionAddMenu, type ExtensionAdd } from './extension-add-dialog';
 import { McpConnectionDetails } from './mcp-connection-details';
+import { McpConnectionDialog } from './mcp-connection-dialog';
 import { McpServerPreparationNote } from './mcp-server-preparation';
 import { McpSignInDialog } from './mcp-sign-in';
 import { SettingsSelectField } from './model-select-field';
@@ -46,7 +53,7 @@ import { McpServiceIcon, McpServiceList } from './settings-mcp-services';
 import { McpServerToolSettings } from './settings-mcp-tool-settings';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { SchemaSection } from './tool-schema-section';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 function workspaceTitle(workspace: Workspace) {
   return workspaceName(workspace);
@@ -93,6 +100,8 @@ export function ToolsSettings({
   const { settings } = useConnectionSettings();
   const [workspacePreference, setWorkspacePreference] = useState('');
   const [adding, setAdding] = useState<ExtensionAdd>();
+  const [editingSaved, setEditingSaved] = useState<SavedMcpService>();
+  const [checkedByName, setCheckedByName] = useState<Record<string, McpUserConfiguration>>({});
   const [detailKey, setDetailKey] = useState('');
   const [signingIn, setSigningIn] = useState('');
   const saved = useSavedMcpServices();
@@ -168,6 +177,32 @@ export function ToolsSettings({
     onError: (error) => toast.error(error.message),
   });
   const removeSaved = useRemoveSavedMcp();
+  const checkSaved = useMutation({
+    mutationFn: (service: SavedMcpService) => repository.mcpConfiguration(service.name),
+    onSuccess: (result, service) => {
+      setCheckedByName((current) => ({ ...current, [service.name]: result }));
+      const label = service.label || service.name;
+      if (result.status === 'ready') {
+        toast.success(t`${label} is ready`, {
+          description: plural(result.tools_count, {
+            one: '# tool available.',
+            other: '# tools available.',
+          }),
+        });
+      } else if (result.status === 'auth_required') {
+        setSigningIn(service.name);
+      } else {
+        toast.error(t`Couldn’t start ${label}`, {
+          description: result.error || t`Check the command, arguments, or URL in Edit.`,
+        });
+      }
+    },
+    onError: (error, service) => {
+      const label = service.label || service.name;
+      toast.error(t`Couldn’t check ${label}`, { description: error.message });
+    },
+  });
+  const checkingSavedName = checkSaved.isPending ? checkSaved.variables?.name : undefined;
   const reconnecting = reconnectSession.isPending
     ? reconnectSession.variables?.id
     : reconnect.isPending
@@ -176,15 +211,13 @@ export function ToolsSettings({
   const startAdding = () => setAdding({ kind: 'remote' });
 
   const computer = computerLabel || settings.location;
-  const groupLabel = sessionId
-    ? embedded
+  const groupLabel = embedded
+    ? sessionId
       ? t`MCP services in this conversation`
-      : t`Servers in this conversation`
-    : embedded
-      ? computer
+      : computer
         ? t`MCP services on ${ph({ computer })}`
         : t`MCP services on the connected computer`
-      : t`Servers`;
+    : t`MCP servers`;
 
   let list;
   if (workspaces.isPending || servers.isPending)
@@ -216,10 +249,18 @@ export function ToolsSettings({
   else
     list = (
       <McpServiceList
+        checkedByName={checkedByName}
+        checking={checkingSavedName}
         entries={shown}
         label={embedded ? groupLabel : t`MCP servers`}
+        onCheck={(service) => {
+          const match = shown.find((entry) => entry.saved?.name === service.name);
+          if (match) setDetailKey(match.key);
+          checkSaved.mutate(service);
+        }}
         onDetails={(entry) => setDetailKey((key) => (key === entry.key ? '' : entry.key))}
         onDisconnect={(server) => remove.mutateAsync(server)}
+        onEdit={(service) => setEditingSaved(service)}
         onReconnect={(server) => reconnect.mutate(server)}
         onReconnectSession={sessionId ? (server) => reconnectSession.mutate(server) : undefined}
         onRemoveSaved={(service) => removeSaved.mutateAsync(service)}
@@ -310,9 +351,17 @@ export function ToolsSettings({
           detail={
             detailEntry ? (
               <McpServerDetailPane
+                checked={detailEntry.saved ? checkedByName[detailEntry.saved.name] : undefined}
+                checking={Boolean(
+                  detailEntry.saved && checkingSavedName === detailEntry.saved.name,
+                )}
                 entry={detailEntry}
                 key={detailEntry.key}
+                onCheck={
+                  detailEntry.saved ? () => checkSaved.mutate(detailEntry.saved!) : undefined
+                }
                 onClose={() => setDetailKey('')}
+                onEdit={detailEntry.saved ? () => setEditingSaved(detailEntry.saved!) : undefined}
                 onReconnectSession={
                   sessionId ? (server) => reconnectSession.mutateAsync(server) : undefined
                 }
@@ -342,6 +391,24 @@ export function ToolsSettings({
           onSignIn={setSigningIn}
         />
       ) : null}
+      {editingSaved ? (
+        <McpConnectionDialog
+          connections={saved.data ?? []}
+          editing={editingSaved}
+          kind={editingSaved.transport === 'stdio' ? 'local' : 'remote'}
+          onClose={() => setEditingSaved(undefined)}
+          onSaved={async () => {
+            const editedName = editingSaved.name;
+            setCheckedByName((current) => {
+              const next = { ...current };
+              delete next[editedName];
+              return next;
+            });
+            await invalidate();
+          }}
+          onSignIn={setSigningIn}
+        />
+      ) : null}
     </div>
   );
 }
@@ -358,11 +425,19 @@ const DETAIL_VIEWS: { value: DetailView; label: string }[] = [
 /** One server beside the list: its state, then tools, resources, prompts or connection. */
 function McpServerDetailPane({
   entry,
+  checked,
+  checking,
+  onCheck,
+  onEdit,
   onClose,
   onReconnectSession,
   reconnecting,
 }: {
   entry: McpServiceEntry;
+  checked?: McpUserConfiguration;
+  checking?: boolean;
+  onCheck?: () => void;
+  onEdit?: () => void;
   onClose: () => void;
   onReconnectSession?: (server: McpServerDefinition) => Promise<unknown>;
   reconnecting: boolean;
@@ -396,10 +471,22 @@ function McpServerDetailPane({
   const connector = connectors.data?.find(
     (item) => item.name === connectorName || item.id === connectorName,
   );
-  const status =
-    live && detail.isPending
+  const status = checking
+    ? { label: t`Checking…`, tone: 'running' as const }
+    : live && detail.isPending
       ? { label: t`Checking`, tone: 'running' as const }
-      : serviceStatus(server, connector);
+      : !server && checked?.status === 'ready'
+        ? { label: t`Ready`, tone: 'success' as const }
+        : !server && checked?.error
+          ? { label: t`Couldn’t start`, tone: 'error' as const, reason: checked.error }
+          : serviceStatus(server, connector);
+  const checkedToolRows: Array<Record<string, unknown>> = checked?.tool_details?.length
+    ? checked.tool_details.map((tool) => ({
+        name: tool.name,
+        title: tool.title,
+        description: tool.description,
+      }))
+    : (checked?.tools ?? []).map((name) => ({ name }));
   const toolRows: Array<Record<string, unknown>> = toolInventory.data?.length
     ? toolInventory.data
     : entry.tools.length
@@ -408,9 +495,14 @@ function McpServerDetailPane({
           title: tool.title,
           description: tool.description,
         }))
-      : (server?.tools ?? []).map((name) => ({ name }));
+      : checkedToolRows.length
+        ? checkedToolRows
+        : (server?.tools ?? []).map((name) => ({ name }));
   const failure = detail.error ?? toolInventory.error ?? resourceInventory.error;
-  const connectionError = server?.error && !mcpServerPreparation(server) ? server.error : undefined;
+  const connectionError =
+    (server?.error && !mcpServerPreparation(server) ? server.error : undefined) ??
+    checked?.error ??
+    undefined;
   const technical = [connectionError, failure?.message].filter(Boolean) as string[];
 
   return (
@@ -427,9 +519,38 @@ function McpServerDetailPane({
       }
       title={title}
     >
-      <div className="flex min-w-0 items-center gap-3 pb-2 text-meta text-muted-foreground">
-        <StatusIndicator label={status.label} tone={status.tone} />
-        <span className="min-w-0 truncate">{serviceOrigin(entry)}</span>
+      <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 pb-2 text-meta text-muted-foreground">
+        <div className="flex min-w-0 items-center gap-3">
+          <StatusIndicator label={status.label} tone={status.tone} />
+          <span className="min-w-0 truncate">{serviceOrigin(entry)}</span>
+        </div>
+        {onCheck || onEdit ? (
+          <div className="flex shrink-0 items-center gap-1.5">
+            {onCheck ? (
+              <Button
+                className="h-7 px-2.5 text-xs"
+                disabled={checking}
+                onClick={onCheck}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {checking ? t`Checking…` : t`Check`}
+              </Button>
+            ) : null}
+            {onEdit ? (
+              <Button
+                className="h-7 px-2.5 text-xs"
+                onClick={onEdit}
+                size="sm"
+                type="button"
+                variant="outline"
+              >
+                {t`Edit`}
+              </Button>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       {server ? (
         <McpServerPreparationNote
@@ -461,23 +582,34 @@ function McpServerDetailPane({
         />
       ) : null}
       {view === 'tools' ? (
-        <McpServerToolSettings
-          entry={entry}
-          fallback={
-            <InventoryRows
-              empty={
-                live
-                  ? t`This server reported no tools.`
-                  : t`Tools appear when a conversation connects.`
-              }
-              icon={<WrenchIcon aria-hidden="true" />}
-              label={t`Tools of ${title}`}
-              rows={toolRows}
-            />
-          }
-          key={entry.key}
-          title={title}
-        />
+        !live && checked && toolRows.length > 0 ? (
+          <InventoryRows
+            empty={t`This server reported no tools.`}
+            icon={<WrenchIcon aria-hidden="true" />}
+            label={t`Tools of ${title}`}
+            rows={toolRows}
+          />
+        ) : (
+          <McpServerToolSettings
+            entry={entry}
+            fallback={
+              <InventoryRows
+                empty={
+                  live || (checked && !checked.error)
+                    ? t`This server reported no tools.`
+                    : onCheck
+                      ? t`Select Check to verify this server and list its tools, or use it in a conversation.`
+                      : t`Tools appear when a conversation connects.`
+                }
+                icon={<WrenchIcon aria-hidden="true" />}
+                label={t`Tools of ${title}`}
+                rows={toolRows}
+              />
+            }
+            key={entry.key}
+            title={title}
+          />
+        )
       ) : view === 'resources' ? (
         <InventoryRows
           empty={

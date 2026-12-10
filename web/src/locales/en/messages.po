@@ -763,6 +763,11 @@ msgstr "{0, plural, one {# token} other {# tokens}}"
 msgid "{0, plural, one {# tool available. Compose a plugin to add it to an agent.} other {# tools available. Compose a plugin to add it to an agent.}}"
 msgstr "{0, plural, one {# tool available. Compose a plugin to add it to an agent.} other {# tools available. Compose a plugin to add it to an agent.}}"
 
+#. placeholder {0}: result.tools_count
+#: src/components/clio/settings-tools.tsx
+msgid "{0, plural, one {# tool available.} other {# tools available.}}"
+msgstr "{0, plural, one {# tool available.} other {# tools available.}}"
+
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
 msgid "{0, plural, one {# tool available} other {# tools available}}"
@@ -1180,6 +1185,11 @@ msgstr "{0} results"
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
 msgstr "{0} settings"
+
+#. placeholder {0}: deviceSignIn.providerLabel
+#: src/components/clio/browser-surface.tsx
+msgid "{0} sign-in code"
+msgstr "{0} sign-in code"
 
 #. placeholder {0}: current.status.word
 #: src/components/clio/machines/machine-picker.tsx
@@ -2787,6 +2797,10 @@ msgstr "{label} is not known on this computer. Remove it and deploy it again to 
 #: src/lib/html-in-browser.ts
 msgid "{label} is outside the folders this conversation may read, so the browser can't open it."
 msgstr "{label} is outside the folders this conversation may read, so the browser can't open it."
+
+#: src/components/clio/settings-tools.tsx
+msgid "{label} is ready"
+msgstr "{label} is ready"
 
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
@@ -5132,10 +5146,6 @@ msgstr "A hosted or self-run model API."
 #: src/components/clio/managed-service-form.tsx
 msgid "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
 msgstr "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
-
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "A JSON array of strings, passed to the command as they are."
-msgstr "A JSON array of strings, passed to the command as they are."
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
@@ -7694,10 +7704,6 @@ msgstr "Argument {key}"
 msgid "Arguments"
 msgstr "Arguments"
 
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "Arguments must be a JSON array of strings"
-msgstr "Arguments must be a JSON array of strings"
-
 #: src/lib/composer-reference-domain.ts
 msgid "artifact"
 msgstr "artifact"
@@ -9919,6 +9925,7 @@ msgid "Chat models can't hold a conversation."
 msgstr "Chat models can't hold a conversation."
 
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
 msgid "Check"
 msgstr "Check"
@@ -10007,6 +10014,10 @@ msgstr "Check plugins"
 msgid "Check quality"
 msgstr "Check quality"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Check server"
+msgstr "Check server"
+
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Check status"
@@ -10023,6 +10034,10 @@ msgstr "Check that {agent} is running, then retry."
 #: src/components/clio/runs-load-state.tsx
 msgid "Check that it's running, then retry. Runs appear once it answers."
 msgstr "Check that it's running, then retry. Runs appear once it answers."
+
+#: src/components/clio/settings-tools.tsx
+msgid "Check the command, arguments, or URL in Edit."
+msgstr "Check the command, arguments, or URL in Edit."
 
 #: src/widget-gallery-demos.ts
 msgid "Check the Fresno record and schedule a Reno visit."
@@ -10251,6 +10266,8 @@ msgstr "Checking your key…"
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "Checking…"
@@ -10376,6 +10393,7 @@ msgid "Choose a connection"
 msgstr "Choose a connection"
 
 #: src/components/clio/session-access.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Choose a conversation"
 msgstr "Choose a conversation"
@@ -10483,7 +10501,6 @@ msgid "Choose a section"
 msgstr "Choose a section"
 
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedule-dialog.tsx
 msgid "Choose a session"
 msgstr "Choose a session"
 
@@ -11098,6 +11115,10 @@ msgstr "Close tab"
 msgid "Close the conversation rail"
 msgstr "Close the conversation rail"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Close the quote in the arguments"
+msgstr "Close the quote in the arguments"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Close the tab"
 msgstr "Close the tab"
@@ -11171,6 +11192,11 @@ msgstr "Clusters and computers where you can run batch jobs and services."
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "Code"
+
+#: src/components/clio/browser-surface.tsx
+#: src/components/clio/provider-auth-panel.tsx
+msgid "Code copied"
+msgstr "Code copied"
 
 #: src/lib/model-capability-tags.ts
 msgid "Code execution"
@@ -12574,6 +12600,7 @@ msgstr "conversation"
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/routes/activity-page.tsx
 msgid "Conversation"
@@ -12838,10 +12865,12 @@ msgid "Cool"
 msgstr "Cool"
 
 #: src/components/clio/ask-code.tsx
+#: src/components/clio/browser-surface.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -12935,6 +12964,7 @@ msgstr "Copied: {folder}"
 #: src/components/clio/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -13002,6 +13032,7 @@ msgstr "Copy arguments"
 msgid "Copy assignment"
 msgstr "Copy assignment"
 
+#: src/components/clio/browser-surface.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-call-details.tsx
 msgid "Copy code"
@@ -13609,6 +13640,10 @@ msgstr "Could not update marketplace settings"
 msgid "Could not update the provider client."
 msgstr "Could not update the provider client."
 
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t check {label}"
+msgstr "Couldn’t check {label}"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't check {site}"
 msgstr "Couldn't check {site}"
@@ -13740,11 +13775,17 @@ msgstr "Couldn’t set default agent."
 msgid "Couldn’t sign out. Try again."
 msgstr "Couldn’t sign out. Try again."
 
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "Couldn’t start"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t start {label}"
+msgstr "Couldn’t start {label}"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
@@ -14526,6 +14567,10 @@ msgstr "Delete retained data"
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Delete saved draft"
 msgstr "Delete saved draft"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Delete scheduled work"
+msgstr "Delete scheduled work"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
@@ -15804,7 +15849,9 @@ msgstr "Edge"
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-access-rule-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-schedule-row.tsx
+#: src/components/clio/settings-tools.tsx
 msgid "Edit"
 msgstr "Edit"
 
@@ -15876,6 +15923,10 @@ msgstr "Edit locally, publish later"
 #: src/components/clio/model-storage-locations.tsx
 msgid "Edit locations"
 msgstr "Edit locations"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Edit MCP server"
+msgstr "Edit MCP server"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
@@ -20673,8 +20724,8 @@ msgid "It returned no output"
 msgstr "It returned no output"
 
 #: src/components/clio/settings-schedule-dialog.tsx
-msgid "It runs in this session with the session's agent, model, context and access rules."
-msgstr "It runs in this session with the session's agent, model, context and access rules."
+msgid "It runs in this conversation with the conversation’s agent, model, context and access rules."
+msgstr "It runs in this conversation with the conversation’s agent, model, context and access rules."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "It runs once every entry has answered."
@@ -27562,6 +27613,10 @@ msgstr "Open runs"
 msgid "Open saved data"
 msgstr "Open saved data"
 
+#: src/components/clio/session-work.tsx
+msgid "Open scheduled work"
+msgstr "Open scheduled work"
+
 #: src/components/clio/settings-results.tsx
 msgid "Open section"
 msgstr "Open section"
@@ -29908,6 +29963,7 @@ msgid "provider"
 msgstr "provider"
 
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/provider-actions.ts
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/lib/provider-presentation.ts
@@ -30818,13 +30874,16 @@ msgstr "Reads up to {tokens} tokens at once. The model itself reads up to {nativ
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/settings-health-labels.ts
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/mcp-service-presentation.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"
@@ -33860,8 +33919,8 @@ msgid "Runs on {ref}."
 msgstr "Runs on {ref}."
 
 #: src/components/clio/mcp-connection-dialog.tsx
-msgid "Runs on the connected agent host. The command starts when you add this connection."
-msgstr "Runs on the connected agent host. The command starts when you add this connection."
+msgid "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
+msgstr "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Runs on: {label}, {status}"
@@ -34018,6 +34077,7 @@ msgstr "Saturday"
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -34404,6 +34464,7 @@ msgstr "Saving your key…"
 
 #: src/components/clio/globus-receiving-storage.tsx
 #: src/components/clio/host-storage-settings.tsx
+#: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/memory-create.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -35280,6 +35341,10 @@ msgstr "Select an entry to see it"
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 
+#: src/components/clio/settings-tools.tsx
+msgid "Select Check to verify this server and list its tools, or use it in a conversation."
+msgstr "Select Check to verify this server and list its tools, or use it in a conversation."
+
 #: src/components/clio/transcript-content-picker.tsx
 msgid "Select content"
 msgstr "Select content"
@@ -35670,14 +35735,6 @@ msgstr "Server kind"
 msgid "Server parameters"
 msgstr "Server parameters"
 
-#: src/components/clio/settings-tools.tsx
-msgid "Servers"
-msgstr "Servers"
-
-#: src/components/clio/settings-tools.tsx
-msgid "Servers in this conversation"
-msgstr "Servers in this conversation"
-
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
 msgid "Service"
@@ -35795,7 +35852,6 @@ msgstr "Services you can connect"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/settings-schedules.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Session"
@@ -37456,6 +37512,10 @@ msgstr "Sources ({count})"
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sources couldn't be listed"
 msgstr "Sources couldn't be listed"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Space-separated arguments passed to the command. Use quotes for values with spaces."
+msgstr "Space-separated arguments passed to the command. Use quotes for values with spaces."
 
 #: src/lib/model-capability-tags.ts
 msgid "Speech generator"

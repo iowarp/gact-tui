@@ -7,6 +7,11 @@ import type {
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import { useRepository } from '@/hooks/use-repository';
+import {
+  clearActiveDeviceSignIn,
+  deviceVerificationUrl,
+  setActiveDeviceSignIn,
+} from '@/lib/device-sign-in';
 import { prepareLink } from '@/lib/open-link';
 import { translateKnownProviderErrorReason } from '@/lib/provider-availability';
 import { queryKeys } from '@/lib/query-keys';
@@ -203,6 +208,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
    */
   const signInComplete = async () => {
     const name = preset?.label ?? t`the provider`;
+    clearActiveDeviceSignIn(authFlow?.device?.user_code);
     setAuthFlow(undefined);
     setAuthPaste('');
     setStage(`verifying:${name}`);
@@ -311,7 +317,18 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       // authorization page, or for a device-code-only flow (GitHub Copilot) the
       // page where the code is entered. The code stays on screen; the panel's
       // link reopens the page.
-      const signInPage = result.browser?.authorization_url ?? result.device?.verification_url;
+      const signInPage =
+        result.browser?.authorization_url ??
+        (result.device
+          ? deviceVerificationUrl(result.device.verification_url, result.device.user_code)
+          : undefined);
+      if (result.device) {
+        setActiveDeviceSignIn({
+          providerLabel: preset?.label ?? presetId ?? t`Provider`,
+          userCode: result.device.user_code,
+          verificationUrl: signInPage ?? result.device.verification_url,
+        });
+      }
       if (!signInPage) {
         context.signIn.cancel();
         return;

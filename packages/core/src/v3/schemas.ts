@@ -314,6 +314,7 @@ export const scheduleRunSchema = z.object({
   manual: z.boolean().default(false),
   summary: z.string().default(''),
   error: z.string().default(''),
+  error_info: z.record(z.string(), z.unknown()).optional(),
 });
 
 export const scheduleRunsSchema = z.object({

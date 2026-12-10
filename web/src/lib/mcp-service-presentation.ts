@@ -195,7 +195,9 @@ export function serviceStatus(
       reason: connector.state.reason || undefined,
       error: connector.state.error ?? undefined,
     };
-  if (!server || server.status === 'stopped') return { label: t`Not started`, tone: 'stopped' };
+  if (connector?.state.status === 'ready') return { label: t`Ready`, tone: 'success' };
+  if (!server) return { label: t`Starts when used`, tone: 'idle' };
+  if (server.status === 'stopped') return { label: t`Not started`, tone: 'stopped' };
   if (server.status === 'available') return { label: t`Starts when used`, tone: 'idle' };
   return { label: humanizeStatus(server.status), tone: 'warning' };
 }

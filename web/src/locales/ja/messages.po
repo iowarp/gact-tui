@@ -764,6 +764,11 @@ msgstr "{0, plural, one {#トークン} other {#トークン}}"
 msgid "{0, plural, one {# tool available. Compose a plugin to add it to an agent.} other {# tools available. Compose a plugin to add it to an agent.}}"
 msgstr "{0, plural, one {#個のツールが利用可能です。エージェントに追加するにはプラグインを作成してください。} other {#個のツールが利用可能です。エージェントに追加するにはプラグインを作成してください。}}"
 
+#. placeholder {0}: result.tools_count
+#: src/components/clio/settings-tools.tsx
+msgid "{0, plural, one {# tool available.} other {# tools available.}}"
+msgstr "{0, plural, other {# 個のツールが利用可能です。}}"
+
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
 msgid "{0, plural, one {# tool available} other {# tools available}}"
@@ -1181,6 +1186,11 @@ msgstr "{0} 件の結果"
 #: src/components/clio/agent-needs-response.tsx
 msgid "{0} settings"
 msgstr "{0} の設定"
+
+#. placeholder {0}: deviceSignIn.providerLabel
+#: src/components/clio/browser-surface.tsx
+msgid "{0} sign-in code"
+msgstr "{0} サインインコード"
 
 #. placeholder {0}: current.status.word
 #: src/components/clio/machines/machine-picker.tsx
@@ -2788,6 +2798,10 @@ msgstr "{label}はこのコンピューターで認識されていません。�
 #: src/lib/html-in-browser.ts
 msgid "{label} is outside the folders this conversation may read, so the browser can't open it."
 msgstr "{label}はこの会話が読み取れるフォルダーの外にあるため、ブラウザーで開けません。"
+
+#: src/components/clio/settings-tools.tsx
+msgid "{label} is ready"
+msgstr "{label} の準備ができました"
 
 #: src/components/clio/plugin-page-view.tsx
 #: src/components/clio/plugin-tab-view.tsx
@@ -5133,10 +5147,6 @@ msgstr "ホスト型またはセルフホストのモデルAPI。"
 #: src/components/clio/managed-service-form.tsx
 msgid "A Hugging Face GGUF repository and optional quantization. Use this instead of a local model path."
 msgstr "Hugging FaceのGGUFリポジトリと任意の量子化。ローカルのモデルパスの代わりに使用します。"
-
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "A JSON array of strings, passed to the command as they are."
-msgstr "文字列のJSON配列で、そのままコマンドに渡されます。"
 
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "A known runtime, or Other for any OpenAI-compatible address (vLLM or llama.cpp on a cluster node or another machine)."
@@ -7695,10 +7705,6 @@ msgstr "引数{key}"
 msgid "Arguments"
 msgstr "引数"
 
-#: src/components/clio/mcp-connection-dialog.tsx
-msgid "Arguments must be a JSON array of strings"
-msgstr "引数は文字列のJSON配列である必要があります"
-
 #: src/lib/composer-reference-domain.ts
 msgid "artifact"
 msgstr "成果物"
@@ -9920,6 +9926,7 @@ msgid "Chat models can't hold a conversation."
 msgstr "チャットモデルは会話できません。"
 
 #: src/components/clio/settings-model-server-row.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
 msgid "Check"
 msgstr "確認"
@@ -10008,6 +10015,10 @@ msgstr "プラグインを確認"
 msgid "Check quality"
 msgstr "品質を確認"
 
+#: src/components/clio/settings-mcp-services.tsx
+msgid "Check server"
+msgstr "サーバーを確認"
+
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Check status"
@@ -10024,6 +10035,10 @@ msgstr "{agent}が実行中であることを確認してから、再試行し�
 #: src/components/clio/runs-load-state.tsx
 msgid "Check that it's running, then retry. Runs appear once it answers."
 msgstr "実行中かどうか確認してから、再試行してください。応答があり次第、実行が表示されます。"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Check the command, arguments, or URL in Edit."
+msgstr "「編集」でコマンド、引数、または URL を確認してください。"
 
 #: src/widget-gallery-demos.ts
 msgid "Check the Fresno record and schedule a Reno visit."
@@ -10252,6 +10267,8 @@ msgstr "キーを確認中…"
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-mcp-services.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
 msgid "Checking…"
 msgstr "確認中…"
@@ -10377,6 +10394,7 @@ msgid "Choose a connection"
 msgstr "接続を選択"
 
 #: src/components/clio/session-access.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Choose a conversation"
 msgstr "会話を選択"
@@ -10484,7 +10502,6 @@ msgid "Choose a section"
 msgstr "セクションを選択"
 
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedule-dialog.tsx
 msgid "Choose a session"
 msgstr "セッションを選択"
 
@@ -11099,6 +11116,10 @@ msgstr "タブを閉じる"
 msgid "Close the conversation rail"
 msgstr "会話レールを閉じる"
 
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Close the quote in the arguments"
+msgstr "引数の引用符を閉じてください"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Close the tab"
 msgstr "タブを閉じる"
@@ -11172,6 +11193,11 @@ msgstr "バッチジョブやサービスを実行できるクラスターとコ
 #: src/widget-gallery-demos.ts
 msgid "Code"
 msgstr "コード"
+
+#: src/components/clio/browser-surface.tsx
+#: src/components/clio/provider-auth-panel.tsx
+msgid "Code copied"
+msgstr "コードをコピーしました"
 
 #: src/lib/model-capability-tags.ts
 msgid "Code execution"
@@ -12575,6 +12601,7 @@ msgstr "会話"
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-schedule-dialog.tsx
 #: src/lib/composer-reference-domain.ts
 #: src/routes/activity-page.tsx
 msgid "Conversation"
@@ -12839,10 +12866,12 @@ msgid "Cool"
 msgstr "クール"
 
 #: src/components/clio/ask-code.tsx
+#: src/components/clio/browser-surface.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-run-parts.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
@@ -12936,6 +12965,7 @@ msgstr "コピーしました：{folder}"
 #: src/components/clio/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -13003,6 +13033,7 @@ msgstr "引数をコピー"
 msgid "Copy assignment"
 msgstr "割り当てをコピー"
 
+#: src/components/clio/browser-surface.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-call-details.tsx
 msgid "Copy code"
@@ -13610,6 +13641,10 @@ msgstr "マーケットプレイスの設定を更新できませんでした"
 msgid "Could not update the provider client."
 msgstr "プロバイダーのクライアントをアップデートできませんでした。"
 
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t check {label}"
+msgstr "{label} を確認できませんでした"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't check {site}"
 msgstr "{site} を確認できませんでした"
@@ -13741,11 +13776,17 @@ msgstr "既定のエージェントを設定できませんでした。"
 msgid "Couldn’t sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度試してください。"
 
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/lib/mcp-service-presentation.ts
 msgid "Couldn’t start"
 msgstr "起動できませんでした"
+
+#: src/components/clio/settings-tools.tsx
+msgid "Couldn’t start {label}"
+msgstr "{label} を起動できませんでした"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't start adding compute"
@@ -14527,6 +14568,10 @@ msgstr "保持データを削除"
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Delete saved draft"
 msgstr "保存済みの下書きを削除"
+
+#: src/components/clio/permission-operation-labels.ts
+msgid "Delete scheduled work"
+msgstr "スケジュール済みの作業を削除"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Delete source resource"
@@ -15805,7 +15850,9 @@ msgstr "エッジ"
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/settings-access-rule-row.tsx
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-schedule-row.tsx
+#: src/components/clio/settings-tools.tsx
 msgid "Edit"
 msgstr "編集"
 
@@ -15877,6 +15924,10 @@ msgstr "ローカルで編集し、後で公開"
 #: src/components/clio/model-storage-locations.tsx
 msgid "Edit locations"
 msgstr "場所を編集"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Edit MCP server"
+msgstr "MCP サーバーを編集"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Edit modes"
@@ -20674,8 +20725,8 @@ msgid "It returned no output"
 msgstr "出力を返しませんでした"
 
 #: src/components/clio/settings-schedule-dialog.tsx
-msgid "It runs in this session with the session's agent, model, context and access rules."
-msgstr "このセッションで、セッションのエージェント、モデル、コンテキスト、アクセスルールを使って実行されます。"
+msgid "It runs in this conversation with the conversation’s agent, model, context and access rules."
+msgstr "この会話のエージェント、モデル、コンテキスト、アクセスルールで実行されます。"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "It runs once every entry has answered."
@@ -27563,6 +27614,10 @@ msgstr "実行一覧を開く"
 msgid "Open saved data"
 msgstr "保存したデータを開く"
 
+#: src/components/clio/session-work.tsx
+msgid "Open scheduled work"
+msgstr "スケジュール済みの作業を開く"
+
 #: src/components/clio/settings-results.tsx
 msgid "Open section"
 msgstr "セクションを開く"
@@ -29909,6 +29964,7 @@ msgid "provider"
 msgstr "プロバイダー"
 
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/provider-actions.ts
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/workspace-resource-view.tsx
 #: src/lib/provider-presentation.ts
@@ -30819,13 +30875,16 @@ msgstr "一度に最大{tokens}トークンを読み取ります。モデル自�
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/settings-health-labels.ts
+#: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
+#: src/components/clio/settings-tools.tsx
 #: src/components/clio/workbench-sources-list.tsx
 #: src/hooks/use-connection-availability.ts
 #: src/hooks/use-known-connections.ts
 #: src/lib/agent-needs.ts
 #: src/lib/connector-presentation.ts
 #: src/lib/extension-library-entries.ts
+#: src/lib/mcp-service-presentation.ts
 #: src/routes/infrastructure-foundation.ts
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Ready"
@@ -33861,8 +33920,8 @@ msgid "Runs on {ref}."
 msgstr "{ref}で実行。"
 
 #: src/components/clio/mcp-connection-dialog.tsx
-msgid "Runs on the connected agent host. The command starts when you add this connection."
-msgstr "接続されたエージェントホストで実行されます。この接続を追加するとコマンドが開始されます。"
+msgid "Runs on the connected agent host. Checked when saved and started when a conversation uses it."
+msgstr "接続されたエージェントホストで実行されます。保存時に確認され、会話で使用するときに起動します。"
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Runs on: {label}, {status}"
@@ -34019,6 +34078,7 @@ msgstr "土曜日"
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/machines/machines-menu.tsx
+#: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -34405,6 +34465,7 @@ msgstr "キーを保存中…"
 
 #: src/components/clio/globus-receiving-storage.tsx
 #: src/components/clio/host-storage-settings.tsx
+#: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/memory-create.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/offer-list-dialog.tsx
@@ -35281,6 +35342,10 @@ msgstr "表示するエントリーを選択してください"
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "グラフ内のエージェントノードまたはリンクを選択して、プロンプト、結果、所要時間を確認します。"
 
+#: src/components/clio/settings-tools.tsx
+msgid "Select Check to verify this server and list its tools, or use it in a conversation."
+msgstr "「確認」を選んでこのサーバーを検証しツールを一覧表示するか、会話で使用してください。"
+
 #: src/components/clio/transcript-content-picker.tsx
 msgid "Select content"
 msgstr "内容を選択"
@@ -35671,14 +35736,6 @@ msgstr "サーバーの種類"
 msgid "Server parameters"
 msgstr "サーバーのパラメーター"
 
-#: src/components/clio/settings-tools.tsx
-msgid "Servers"
-msgstr "サーバー"
-
-#: src/components/clio/settings-tools.tsx
-msgid "Servers in this conversation"
-msgstr "この会話のサーバー"
-
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
 msgid "Service"
@@ -35796,7 +35853,6 @@ msgstr "接続できるサービス"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
-#: src/components/clio/settings-schedule-dialog.tsx
 #: src/components/clio/settings-schedules.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Session"
@@ -37457,6 +37513,10 @@ msgstr "ソース（{count}）"
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sources couldn't be listed"
 msgstr "ソースを一覧表示できませんでした"
+
+#: src/components/clio/mcp-connection-dialog.tsx
+msgid "Space-separated arguments passed to the command. Use quotes for values with spaces."
+msgstr "コマンドに渡すスペース区切りの引数。スペースを含む値は引用符で囲んでください。"
 
 #: src/lib/model-capability-tags.ts
 msgid "Speech generator"

@@ -103,14 +103,15 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
   const confirmEditor = () => {
     const base = rules.find((rule) => rule.id === editor.editingId)?.policy;
     const policy = policyFromDraft(draft, base);
-    stage(
+    const nextRules =
       editor.editingId === undefined
         ? [...rules, { id: `new-${nextRuleId++}`, policy }]
         : rules.map((rule) =>
             rule.id === editor.editingId ? { ...rule, policy, changed: true } : rule,
-          ),
-    );
+          );
+    stage(nextRules);
     setEditor({ open: false });
+    replace.mutate(nextRules.map((rule) => rule.policy));
   };
 
   return (
@@ -150,7 +151,9 @@ export function PermissionPoliciesPanel({ initialWorkspaceId }: { initialWorkspa
             onKeep={() => setConfirmingId(undefined)}
             onRemove={() => {
               setConfirmingId(undefined);
-              stage(rules.filter((entry) => entry.id !== rule.id));
+              const nextRules = rules.filter((entry) => entry.id !== rule.id);
+              stage(nextRules);
+              replace.mutate(nextRules.map((entry) => entry.policy));
             }}
             policy={rule.policy}
             position={index + 1}
