@@ -138,10 +138,13 @@ export default function App() {
   // so moving between settings sections never re-renders the workspace.
   const [behindSettings, setBehindSettings] = useState<Location>(location);
   // The in-app ways to connect open over the page they came from; the full-page
-  // connect screen is only for a first visit with nothing behind it.
+  // connect screen is for a first visit with nothing behind it or an explicit page=1
+  // link (such as the offline banner's Connect action).
+  const searchParams = new URLSearchParams(location.search);
   const connectOverPage =
     location.pathname === '/' &&
-    new URLSearchParams(location.search).get('intent') === 'connect' &&
+    searchParams.get('intent') === 'connect' &&
+    searchParams.get('page') !== '1' &&
     behindSettings.pathname !== '/';
   const routesLocation = settingsBackground
     ? behindSettings.pathname === settingsBackground

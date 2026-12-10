@@ -358,6 +358,11 @@ export function childProjectionActivityItems(
       permission && permittedTool
         ? matchTool(ownerSessionId, permittedTool, span.start_time, false)
         : undefined;
+    // When the approved tool call is already rendered as its own Activity row, skip
+    // the redundant standalone permission row so one action does not appear twice.
+    if (permission && approvedCall && span.attributes.action !== 'deny' && span.status !== 'failed') {
+      continue;
+    }
     items.push({
       id: `projected:${span.id}`,
       kind: projectedKind(span.kind),

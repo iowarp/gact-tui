@@ -56,7 +56,7 @@ const ConnectorViewDialog = lazy(() =>
 const JOIN_CHOICES: readonly { apply: PluginChangeApply; label: string; hint: string }[] = [
   {
     apply: 'note',
-    label: t`Add as an injection`,
+    label: t`Add for this turn`,
     hint: t`The agent is told about its tools and can call them now; the prompt cache is kept until the next compaction.`,
   },
   {
@@ -363,23 +363,17 @@ export function ConnectorOfferResponse({
   );
 }
 
-/** One line of the card (what it is, or why the agent asks); the whole of it on expand. */
+/** One detail line of the card (what it is, or why the agent asks), wrapping in full. */
 function OneLine({ text, slot, className }: { text: string; slot: string; className?: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <button
-      aria-expanded={open}
+    <p
       className={cn(
-        'min-w-0 rounded-[4px] text-left leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-        open ? 'whitespace-normal [overflow-wrap:anywhere]' : 'truncate',
+        'min-w-0 text-left leading-5 whitespace-normal [overflow-wrap:anywhere]',
         className,
       )}
       data-slot={slot}
-      onClick={() => setOpen((value) => !value)}
-      title={open ? undefined : text}
-      type="button"
     >
       {text}
-    </button>
+    </p>
   );
 }

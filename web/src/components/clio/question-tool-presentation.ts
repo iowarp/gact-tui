@@ -3,6 +3,10 @@ import { interactionAnswerLabels, isCausalQuestionInteraction } from './agent-an
 import { ph, t, plural } from '@lingui/core/macro';
 import { formatList } from '@/lib/locale-format';
 
+function stripInlineCode(text: string): string {
+  return text.replace(/`([^`]+)`/gu, '$1');
+}
+
 function record(value: unknown): Record<string, unknown> | undefined {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
     ? (value as Record<string, unknown>)
@@ -146,7 +150,7 @@ export function withQuestionPresentation(
   }
   if (rows.length && tool.state === 'failed') {
     // A rejected ask names the question it tried, not the transport's "Task".
-    const prompt = String(rows[0]!.question);
+    const prompt = stripInlineCode(String(rows[0]!.question));
     const kept = (tool.presentation?.blocks ?? []).filter((block) => block.severity === 'error');
     return {
       ...tool,
@@ -184,7 +188,7 @@ export function withQuestionPresentation(
         type: 'text',
         label: rows.length === 1 ? t`Question` : t`Question ${ph({ number: index + 1 })}`,
         text:
-          String(question.question) +
+          stripInlineCode(String(question.question)) +
           (options.length
             ? `\n\n${t`Options:`}\n${options.map((option) => `• ${option}`).join('\n')}`
             : ''),

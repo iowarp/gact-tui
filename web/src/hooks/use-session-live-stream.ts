@@ -157,16 +157,21 @@ export function useSessionLiveStream({
     // A drop reads "Resuming updates" at first. Once it has lasted past the
     // reconnect window, a retry that could not reach the service, or a failed
     // /v1/health probe after any other drop, reads offline until it answers.
+    let isOffline = false;
     const reportDrop = async (error?: unknown) => {
       reconcileBeforeConnect = true;
       failingSince ??= performance.now();
+      if (isOffline) return;
       if (performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
         setStreamState('reconnecting');
         return;
       }
       const down =
         serviceUnreachable(error instanceof Error ? error : undefined) || (await serviceDown());
-      if (!controller.signal.aborted) setStreamState(down ? 'offline' : 'reconnecting');
+      if (!controller.signal.aborted) {
+        if (down) isOffline = true;
+        setStreamState(down ? 'offline' : 'reconnecting');
+      }
     };
     const reconcileAfterDisconnect = async () => {
       const [workspaces, sessions, transcript, surfaces] = await Promise.all([
@@ -250,6 +255,7 @@ export function useSessionLiveStream({
           )) {
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
+            isOffline = false;
             setStreamState('live');
             if (frame.eventName === 'lm.provider.changed') {
               clearCachedSessionModelReferences(queryClient, settings.endpoint);

@@ -66,6 +66,7 @@ export function operationSubject(
   const named =
     specificName(label) ||
     child?.title ||
+    specificName(declared?.title) ||
     specificName(declared?.label) ||
     context.taskName?.(handle) ||
     (declared?.text !== handle ? specificName(declared?.text) : undefined);

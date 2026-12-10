@@ -277,7 +277,7 @@ export function PermissionResponse({
       icon={ShieldQuestionIcon}
       id={pendingInteractionDomId(interaction.id)}
       kind="permission"
-      spokenDetail={flowTrust ? undefined : spokenToolCall(toolName, args, script?.code)}
+      spokenDetail={flowTrust ? undefined : spokenToolCall(named || toolName, args, script?.code)}
       title={title}
       titleText={title}
       wrapTitle

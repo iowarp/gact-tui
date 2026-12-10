@@ -48,10 +48,10 @@ export function useConnectionIndicatorState({ poll = true }: { poll?: boolean } 
         ? false
         : (failed) => (failed ? CONNECTION_LOST_PROBE_POLL_MS : CONNECTION_PROBE_POLL_MS),
   });
-  const service: ServiceReachability = capabilities.isError
-    ? 'unreachable'
-    : capabilities.isSuccess
-      ? 'reachable'
+  const service: ServiceReachability = capabilities.isSuccess
+    ? 'reachable'
+    : capabilities.isError || capabilities.failureCount > 0 || Boolean(capabilities.error)
+      ? 'unreachable'
       : 'checking';
   return override ?? connectionIndicatorState({ streamOwned, stream, service });
 }

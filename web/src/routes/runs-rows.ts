@@ -99,7 +99,17 @@ export function buildRows(
 ): RunRow[] {
   const labels = workspaceLabels(workspaces);
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
-  const rows: RunRow[] = runs.map((run) => {
+  const topLevelRuns = runs.filter(
+    (run) =>
+      !(
+        (run.kind === 'Code' ||
+          run.kind === 'Shell' ||
+          run.kind === 'Question' ||
+          run.kind === 'MCP') &&
+        run.owner.parent_handle
+      ),
+  );
+  const rows: RunRow[] = topLevelRuns.map((run) => {
     const targetSessionId = run.owner.session_id;
     const targetSession = targetSessionId ? sessionsById.get(targetSessionId) : undefined;
     const workspaceId = targetSession?.workspace_id;

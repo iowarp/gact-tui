@@ -20,6 +20,7 @@ import { answerText } from '@/components/clio/flow-run-edits';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
 import { JobCard } from '@/components/clio/job-card';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
+import { permissionTitle } from '@/components/clio/permission-operation-labels';
 import { runConversationHref, runKindName } from '@/components/clio/run-presentation';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { ClioToolInvocation } from '@/components/clio/tool-invocation';
@@ -380,18 +381,22 @@ function RunLog({ row, live }: { row: RunRow; live: boolean }) {
   );
 }
 
+function stripInlineCode(text: string): string {
+  return text.replace(/`([^`]+)`/gu, '$1');
+}
+
 function questionState(question: PendingInteraction): string {
   switch (question.status) {
     case 'pending':
-      return t`waiting for you`;
+      return t`Waiting for you`;
     case 'answered':
-      return question.answered_by === 'agent' ? t`answered by the agent` : t`answered`;
+      return question.answered_by === 'agent' ? t`Answered by the agent` : t`Answered`;
     case 'denied':
-      return t`denied`;
+      return t`Denied`;
     case 'cancelled':
-      return t`cancelled`;
+      return t`Cancelled`;
     case 'expired':
-      return t`expired`;
+      return t`Expired`;
     default:
       return String(question.status);
   }
@@ -419,24 +424,22 @@ function automaticDecision(
 function permissionState(permission: PendingInteraction): string {
   switch (permission.status) {
     case 'pending':
-      return t`waiting for you`;
+      return t`Waiting for you`;
     case 'answered':
-      return permission.answered_by === 'agent' ? t`allowed by the agent` : t`allowed`;
+      return permission.answered_by === 'agent' ? t`Allowed by the agent` : t`Allowed`;
     case 'denied':
-      return t`denied`;
+      return t`Denied`;
     case 'cancelled':
-      return t`cancelled`;
+      return t`Cancelled`;
     case 'expired':
-      return t`expired`;
+      return t`Expired`;
     default:
       return String(permission.status);
   }
 }
 
 function permissionLabel(permission: PendingInteraction): string {
-  const tool = permission.source.tool_name?.trim();
-  if (tool) return toolOperationLabel(tool);
-  return permission.prompt?.trim() || permission.title;
+  return permissionTitle(permission);
 }
 
 /**
@@ -523,7 +526,7 @@ function RunQuestions({ row, live }: { row: RunRow; live: boolean }) {
               <RecordLine
                 icon={<MessageCircleQuestionIcon />}
                 meta={questionState(question)}
-                text={question.prompt?.trim() || question.title}
+                text={stripInlineCode(question.prompt?.trim() || question.title)}
                 wrap
               />
               <p className="ml-6 min-w-0 text-meta whitespace-pre-wrap text-muted-foreground [overflow-wrap:anywhere]">

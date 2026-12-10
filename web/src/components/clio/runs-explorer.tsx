@@ -402,7 +402,13 @@ export function RunsExplorer({
     }
     return RUN_GROUP_ORDER.flatMap((group) => {
       const groupRows = byGroup.get(group);
-      return groupRows ? [{ group, rows: groupRows }] : [];
+      if (!groupRows) return [];
+      const sorted = [...groupRows].sort((a, b) => {
+        const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
+        const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
+        return bt - at;
+      });
+      return [{ group, rows: sorted }];
     });
   }, [shownRows]);
   const listedRow = selectedHandle

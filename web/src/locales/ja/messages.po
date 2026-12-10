@@ -6053,10 +6053,6 @@ msgstr "別のコンピューターを追加…"
 msgid "Add answer to chat"
 msgstr "回答をチャットに追加"
 
-#: src/components/clio/connector-offer-response.tsx
-msgid "Add as an injection"
-msgstr "インジェクションとして追加"
-
 #: src/components/clio/composer-file-upload.tsx
 msgid "Add attachments"
 msgstr "添付ファイルを追加"
@@ -6115,6 +6111,10 @@ msgstr "フィルターを追加"
 #: src/components/clio/settings-folders.tsx
 msgid "Add folder"
 msgstr "フォルダーを追加"
+
+#: src/components/clio/connector-offer-response.tsx
+msgid "Add for this turn"
+msgstr "このターンに追加"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Add from a repository or folder"
@@ -6986,11 +6986,8 @@ msgstr "セッション全体で特定のツール、パス、コマンド、サ
 msgid "Allowance used up until {time}"
 msgstr "{time}まで無料枠を使い切りました"
 
-#: src/components/clio/run-record.tsx
-msgid "allowed"
-msgstr "許可済み"
-
 #: src/components/clio/catalog-toolset.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-access-rule-model.ts
 #: src/components/clio/settings-permissions-requests.tsx
 msgid "Allowed"
@@ -7017,7 +7014,7 @@ msgid "Allowed by approval mode: {mode}"
 msgstr "承認モードにより許可: {mode}"
 
 #: src/components/clio/run-record.tsx
-msgid "allowed by the agent"
+msgid "Allowed by the agent"
 msgstr "エージェントが許可"
 
 #: src/components/clio/permission-request-text.ts
@@ -7335,10 +7332,6 @@ msgstr "準備ができたら回答してください。{agent}は作業を続�
 msgid "Answer: {answer}"
 msgstr "回答: {answer}"
 
-#: src/components/clio/run-record.tsx
-msgid "answered"
-msgstr "回答済み"
-
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "request state"
 msgid "answered"
@@ -7370,7 +7363,7 @@ msgid "Answered automatically: nobody was watching this run, so the agent went a
 msgstr "自動的に回答しました：この実行を見ている人がいなかったため、エージェントが自らの判断で進めました"
 
 #: src/components/clio/run-record.tsx
-msgid "answered by the agent"
+msgid "Answered by the agent"
 msgstr "エージェントが回答"
 
 #: src/components/clio/agent-answer-activity.tsx
@@ -9602,7 +9595,6 @@ msgstr "キャンセルを要求しました"
 msgid "Cancellation requested; waiting for settlement"
 msgstr "キャンセルを要求しました。確定を待機中"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "cancelled"
 msgstr "キャンセル済み"
@@ -9640,6 +9632,7 @@ msgstr "キャンセル済み"
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/use-tool-duration.ts
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -14857,7 +14850,6 @@ msgstr "モデルに配信済み"
 msgid "Demo action: {lastAction}"
 msgstr "デモ操作：{lastAction}"
 
-#: src/components/clio/run-record.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "denied"
 msgstr "拒否"
@@ -14868,6 +14860,7 @@ msgid "denied"
 msgstr "拒否"
 
 #: src/components/clio/ask-answered-row.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/use-tool-duration.ts
@@ -15506,7 +15499,6 @@ msgstr "ドメインまたはパターン(例: *.earthscope.org、github.com:22)
 msgid "Domain rules apply per {workspace}."
 msgstr "ドメインルールは{workspace}ごとに適用されます。"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
 msgstr "完了"
@@ -15533,6 +15525,7 @@ msgstr "完了"
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
@@ -15547,8 +15540,8 @@ msgid "Done by CLIO"
 msgstr "CLIO が完了"
 
 #: src/components/clio/run-list-row.tsx
-msgid "done in {time}"
-msgstr "{time}で完了"
+msgid "Done in {time}"
+msgstr "{time} で完了"
 
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
@@ -17087,10 +17080,6 @@ msgstr "展開"
 msgid "Experiment"
 msgstr "実験"
 
-#: src/components/clio/run-record.tsx
-msgid "expired"
-msgstr "期限切れ"
-
 #: src/components/clio/agent-answer-activity.tsx
 msgctxt "question outcome"
 msgid "expired"
@@ -17103,6 +17092,7 @@ msgstr "期限切れ"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/question-tool-presentation.ts
+#: src/components/clio/run-record.tsx
 #: src/lib/variant-runs.ts
 msgid "Expired"
 msgstr "期限切れ"
@@ -17302,7 +17292,6 @@ msgstr "自分で直接伝えた事実"
 msgid "Facts to apply, one per line"
 msgstr "適用する事実 (1行に1つ)"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "failed"
 msgstr "失敗"
@@ -17342,6 +17331,7 @@ msgstr "失敗"
 #: src/components/clio/plugin-check-report.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -30742,7 +30732,6 @@ msgstr "キューは空です"
 msgid "Queue: {0}"
 msgstr "キュー: {0}"
 
-#: src/components/clio/run-list-row.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgid "queued"
 msgstr "待機中"
@@ -30764,6 +30753,7 @@ msgstr "待機中"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
+#: src/components/clio/run-list-row.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -30801,8 +30791,8 @@ msgid "Queued messages"
 msgstr "待機中のメッセージ"
 
 #: src/components/clio/run-list-row.tsx
-msgid "queued on {host}"
-msgstr "{host}で待機中"
+msgid "Queued on {host}"
+msgstr "{host} で待機中"
 
 #: src/components/clio/composer-run-announcer.tsx
 msgid "Queued, waiting to start"
@@ -45929,7 +45919,6 @@ msgstr "アップロード待ち"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
-#: src/components/clio/run-record.tsx
 #: src/components/clio/transcript-activity-summary.ts
 msgid "waiting for you"
 msgstr "あなたの対応待ち"
@@ -45941,6 +45930,7 @@ msgstr "あなたの対応待ち"
 
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/conversation-activity-lane.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/status.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-technical-details.tsx
