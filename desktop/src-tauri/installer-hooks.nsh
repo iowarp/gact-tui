@@ -74,6 +74,8 @@ Var ClioProviderIds
 ; never again overwrite a later Settings/picker change (see
 ; applyInstallerProviderVisibility's apply-once revision check).
 Var ClioInstalledAt
+; " --include-user-data" when the uninstaller removes the data folder too.
+Var ClioRemoveFlags
 
 ; Collect infrastructure and provider visibility as two focused wizard pages
 ; of a MessageBox fired mid-install: nsDialogs pages are deterministically
@@ -649,11 +651,14 @@ FunctionEnd
 ; sweeps the two historical layouts used by 0.9.4.x so a one-gigabyte CTE arena
 ; or an old unpacked runtime cannot survive unnoticed on C:.
 !macro CLIO_REMOVE_MANAGED_STORAGE
-  ; Use the native helper for the large Python tree. It deletes independent
-  ; top-level runtime directories concurrently and stays hidden; the RMDir
-  ; calls below remain as idempotent fallback/sweeps for historical layouts.
+  ; The native helper renames the runtime, caches and CTE store (with
+  ; " --include-user-data" in $ClioRemoveFlags, the whole data folder) to
+  ; short ~rmN folders and leaves a hidden background process to delete them,
+  ; so the uninstaller no longer waits on tens of thousands of files. The
+  ; RMDir calls below remain as idempotent fallback/sweeps for historical
+  ; layouts and are instant once the trees have moved.
   DetailPrint "Removing the CLIO runtime and generated service data..."
-  nsExec::ExecToStack '"$INSTDIR\clio-desktop.exe" --remove-managed-storage'
+  nsExec::ExecToStack '"$INSTDIR\clio-desktop.exe" --remove-managed-storage$ClioRemoveFlags'
   Pop $0
   Pop $1
   RMDir /r "$INSTDIR\gact-runtime"
@@ -844,6 +849,11 @@ FunctionEnd
 
 !macro NSIS_HOOK_PREUNINSTALL
   !insertmacro CLIO_STOP_MANAGED_RUNTIME_FOR_UNINSTALL
+  StrCpy $ClioRemoveFlags ""
+  ${If} $DeleteAppDataCheckboxState = 1
+  ${AndIf} $UpdateMode <> 1
+    StrCpy $ClioRemoveFlags " --include-user-data"
+  ${EndIf}
   !insertmacro CLIO_REMOVE_MANAGED_STORAGE
 !macroend
 

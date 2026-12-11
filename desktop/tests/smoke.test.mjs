@@ -289,8 +289,9 @@ test('bundled installer stops only its managed process tree before replacement o
   assert.match(hooks, /NSIS_HOOK_POSTINSTALL[\s\S]*clio-desktop\.exe" --prepare-runtime/);
   assert.match(
     hooks,
-    /CLIO_REMOVE_MANAGED_STORAGE[\s\S]*clio-desktop\.exe" --remove-managed-storage/,
+    /CLIO_REMOVE_MANAGED_STORAGE[\s\S]*clio-desktop\.exe" --remove-managed-storage\$ClioRemoveFlags/,
   );
+  assert.match(hooks, /StrCpy \$ClioRemoveFlags " --include-user-data"/);
   assert.match(
     hooks,
     /The installation will stop so the application is not left partially configured/,
