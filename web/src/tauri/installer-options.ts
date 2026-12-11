@@ -2,15 +2,14 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 
 /**
  * `llama_cpp`'s possible states. The installer never bundles or installs a
- * llama.cpp runtime itself — this only records whether the user asked for one
- * on the Infrastructure page, so the app can prompt to finish setup.
+ * llama.cpp runtime itself — this only records whether the user ticked llama.cpp
+ * on its Model providers page, so the app can prompt to finish setup.
  */
 export type LlamaCppInstallStatus = 'requested' | 'not_requested';
 
 export type InstallerOptions = {
   schema: number;
   llama_cpp: LlamaCppInstallStatus;
-  clio_kit: 'bundled';
   /**
    * `undefined` (or empty) means "no installer preference recorded" — the
    * file was missing/unreadable, or a fully unattended `/S` install skipped
@@ -40,10 +39,9 @@ export type InstallerOptions = {
 const DEFAULT_INSTALLER_OPTIONS: InstallerOptions = {
   schema: 4,
   llama_cpp: 'not_requested',
-  clio_kit: 'bundled',
 };
 
-/** Read infrastructure choices made in the native desktop installer. */
+/** Read the choices made in the native desktop installer. */
 export async function readInstallerOptions(): Promise<InstallerOptions> {
   if (!inTauri()) return DEFAULT_INSTALLER_OPTIONS;
   const { invoke } = await import('@tauri-apps/api/core');

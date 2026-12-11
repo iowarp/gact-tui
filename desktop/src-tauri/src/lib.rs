@@ -280,7 +280,6 @@ pub fn run() {
             ssh_profiles::ssh_profile_set_hidden,
             ssh_profiles::ssh_profile_delete,
             installer_options::read_installer_options,
-            installer_options::complete_installer_web_search,
             credentials::credential_store,
             credentials::credential_read,
             credentials::credential_delete,

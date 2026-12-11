@@ -18,9 +18,7 @@
 
 Var ClioProvidersChooseHint
 
-Var ClioWebSearchCheckbox
-Var ClioLlamaCppCheckbox
-Var ClioKitCheckbox
+Var ClioProviderCopilotCheckbox
 Var ClioProviderCodexCheckbox
 Var ClioProviderClaudeCodeCheckbox
 Var ClioProviderOpenAICheckbox
@@ -41,10 +39,10 @@ Var ClioProviderNvidiaNimCheckbox
 Var ClioProviderOpenRouterCheckbox
 Var ClioProviderAmscMagCheckbox
 ; Remembered checked/unchecked state ("0"/"1") per provider, so the page
-; restores the user's previous selection instead of resetting to hardcoded
-; defaults whenever the wizard revisits it (Back then Next). Vars start empty,
-; which the restore macro treats the same as "0" (unchecked) — matching the
-; "nothing pre-checked" first-show state below.
+; restores the user's previous selection whenever the wizard revisits it (Back
+; then Next). Vars start empty, which the restore macro treats as unchecked;
+; ClioDetectProviders first sets "1" for each provider found on this computer.
+Var ClioProviderCopilotChecked
 Var ClioProviderCodexChecked
 Var ClioProviderClaudeCodeChecked
 Var ClioProviderOpenAIChecked
@@ -64,9 +62,8 @@ Var ClioProviderBedrockChecked
 Var ClioProviderNvidiaNimChecked
 Var ClioProviderOpenRouterChecked
 Var ClioProviderAmscMagChecked
-Var ClioInstallWebSearch
-Var ClioInstallLlamaCpp
-Var ClioWebSearchStatus
+; "requested" when llama.cpp is ticked on the Providers page: that one box
+; both shows the provider and asks CLIO to prepare its local runtime.
 Var ClioLlamaCppStatus
 Var ClioProviderIds
 ; Stamped once per real (non-passive/non-update) install/reinstall so the web
@@ -77,18 +74,21 @@ Var ClioInstalledAt
 ; " --include-user-data" when the uninstaller removes the data folder too.
 Var ClioRemoveFlags
 
-; Collect infrastructure and provider visibility as two focused wizard pages
-; of a MessageBox fired mid-install: nsDialogs pages are deterministically
-; skipped by NSIS itself in a silent install (`/S`), where a MessageBox's
-; "which button did silent mode press" behavior is ambiguous, and the page's
-; own function can Abort to skip it for a passive/update run — see
-; ClioInfrastructurePage / ClioProvidersPage below.
+; Providers this computer already has, ticked and marked on the providers
+; page. Included after the provider Vars above, which its functions set.
+!include "${__FILEDIR__}\installer-provider-detection.nsh"
+
+; Collect provider visibility on a focused wizard page instead of a MessageBox
+; fired mid-install: nsDialogs pages are deterministically skipped by NSIS
+; itself in a silent install (`/S`), where a MessageBox's "which button did
+; silent mode press" behavior is ambiguous, and the page's own function can
+; Abort to skip it for a passive/update run — see ClioProvidersPage below.
 ;
 ; Pages run in the order they are declared, and Tauri's template includes this
 ; file before its own page sequence, so a `Page custom` here would come before
-; Welcome. MUI_PAGE_WELCOME is redefined to declare these two pages right after
-; Welcome instead: Welcome, Infrastructure, Model providers, then the template's
-; reinstall and folder pages. The body before them is MUI2's own (Pages\Welcome.nsh).
+; Welcome. MUI_PAGE_WELCOME is redefined to declare the page right after
+; Welcome instead: Welcome, Model providers, then the template's reinstall and
+; folder pages. The body before it is MUI2's own (Pages\Welcome.nsh).
 !macroundef MUI_PAGE_WELCOME
 !macro MUI_PAGE_WELCOME
   !verbose push
@@ -102,7 +102,6 @@ Var ClioRemoveFlags
   Function ClioWelcomeShow
     !insertmacro CLIO_FULL_WINDOW_FOOTER $mui.WelcomePage $mui.WelcomePage.Image $mui.WelcomePage.Image.Bitmap
   FunctionEnd
-  Page custom ClioInfrastructurePage ClioInfrastructurePageLeave
   Page custom ClioProvidersPage ClioProvidersPageLeave
   !insertmacro CLIO_STOP_MANAGED_RUNTIME_FUNCTION
 !macroend
@@ -168,6 +167,20 @@ Function un.ClioBrandingText
   !insertmacro CLIO_BRANDING_TEXT
 FunctionEnd
 
+; Silent updates preserve the previous choices and never repeat setup work; a
+; passive (unattended, updater-driven) run is likewise never a place to ask the
+; user anything. Aborting before nsDialogs::Create is the standard NSIS way to
+; skip a custom page.
+;
+; This must NOT read the template's own PassiveMode / UpdateMode Vars: those
+; are declared by Tauri's template AFTER it !includes this file, so a reference
+; to them inside a Function body (compiled at the point this file is included,
+; unlike a !macro body, which compiles at its !insertmacro site; see
+; NSIS_HOOK_PREINSTALL, where the same names ARE safe to read) resolves against
+; undeclared Vars. makensis only WARNS about that, so the check silently always
+; evaluated false and the updater's passive `/P /R /UPDATE` run blocked on a
+; setup page. Read the raw command line instead, via FileFunc.nsh's GetOptions
+; (already included by the base template before this file).
 !macro CLIO_SKIP_SETUP_PAGE_IF_UNATTENDED
   ${GetOptions} $CMDLINE "/P" $R0
   ${IfNot} ${Errors}
@@ -178,69 +191,6 @@ FunctionEnd
     Abort
   ${EndIf}
 !macroend
-
-Function ClioInfrastructurePage
-  ; Silent updates preserve the previous infrastructure choice and never repeat
-  ; setup work; a passive (unattended, updater-driven) run is likewise never a
-  ; place to ask the user anything. Aborting here — before nsDialogs::Create —
-  ; is the standard NSIS way to skip a custom page.
-  ;
-  ; This must NOT read the template's own PassiveMode / UpdateMode Vars:
-  ; those are declared by Tauri's template AFTER it !includes this file, so a
-  ; reference to them inside a Function body — compiled immediately, at the
-  ; point this file is included, unlike a !macro body which is only compiled
-  ; later at its !insertmacro call site (see NSIS_HOOK_PREINSTALL below,
-  ; where the same names ARE safe to read) — resolves against undeclared
-  ; Vars. makensis only WARNS about that, so the check silently always
-  ; evaluated false and the updater's passive `/P /R /UPDATE` run blocked on
-  ; this page. Read the raw command line instead, via FileFunc.nsh's
-  ; GetOptions (already included by the base template before this file, so
-  ; no !include here — and deliberately not redeclaring those template Vars,
-  ; which would be a duplicate Var error).
-  !insertmacro CLIO_SKIP_SETUP_PAGE_IF_UNATTENDED
-
-  !insertmacro MUI_HEADER_TEXT "Infrastructure" "Choose what CLIO sets up now."
-  nsDialogs::Create 1018
-  Pop $0
-  ${If} $0 == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 24u "Choose the optional services CLIO should prepare. You can install or remove them later from Infrastructure."
-  Pop $1
-
-  ${NSD_CreateCheckbox} 0 30u 100% 12u "CLIO Search (native web search, no Docker required)"
-  Pop $ClioWebSearchCheckbox
-  ${NSD_Check} $ClioWebSearchCheckbox
-
-  ${NSD_CreateCheckbox} 0 46u 100% 12u "Local model runtime (llama.cpp)"
-  Pop $ClioLlamaCppCheckbox
-  ${NSD_Uncheck} $ClioLlamaCppCheckbox
-
-  ${NSD_CreateCheckbox} 0 62u 100% 12u "Science tool kit (clio-kit) — bundled"
-  Pop $ClioKitCheckbox
-  ${NSD_Check} $ClioKitCheckbox
-  EnableWindow $ClioKitCheckbox 0
-
-  nsDialogs::Show
-FunctionEnd
-
-Function ClioInfrastructurePageLeave
-  ${NSD_GetState} $ClioWebSearchCheckbox $ClioInstallWebSearch
-  ${If} $ClioInstallWebSearch == ${BST_CHECKED}
-    StrCpy $ClioInstallWebSearch "1"
-  ${Else}
-    StrCpy $ClioInstallWebSearch "0"
-  ${EndIf}
-
-  ${NSD_GetState} $ClioLlamaCppCheckbox $ClioInstallLlamaCpp
-  ${If} $ClioInstallLlamaCpp == ${BST_CHECKED}
-    StrCpy $ClioInstallLlamaCpp "1"
-  ${Else}
-    StrCpy $ClioInstallLlamaCpp "0"
-  ${EndIf}
-
-FunctionEnd
 
 ; Restore this checkbox to whichever state ClioProvidersPageLeave last
 ; remembered for it ("1" checked / anything else, incl. never-set, unchecked).
@@ -265,10 +215,11 @@ FunctionEnd
   ${EndIf}
 !macroend
 
-; All 16 CLIO_REMEMBER_PROVIDER_CHECKBOX calls in one place, shared by
+; Every provider's CLIO_REMEMBER_PROVIDER_CHECKBOX call in one place, shared by
 ; ClioProvidersPageLeave (Next) and ClioProvidersPageOnBack (Back) so both
 ; directions capture the same on-screen state the same way.
 !macro CLIO_REMEMBER_ALL_PROVIDERS
+  !insertmacro CLIO_REMEMBER_PROVIDER_CHECKBOX $ClioProviderCopilotCheckbox $ClioProviderCopilotChecked
   !insertmacro CLIO_REMEMBER_PROVIDER_CHECKBOX $ClioProviderCodexCheckbox $ClioProviderCodexChecked
   !insertmacro CLIO_REMEMBER_PROVIDER_CHECKBOX $ClioProviderClaudeCodeCheckbox $ClioProviderClaudeCodeChecked
   !insertmacro CLIO_REMEMBER_PROVIDER_CHECKBOX $ClioProviderOpenAICheckbox $ClioProviderOpenAIChecked
@@ -310,7 +261,16 @@ FunctionEnd
 Function ClioProvidersPage
   !insertmacro CLIO_SKIP_SETUP_PAGE_IF_UNATTENDED
 
-  !insertmacro MUI_HEADER_TEXT "Model providers" "Choose which providers CLIO shows."
+  ${If} $ClioProvidersDetected != 1
+    StrCpy $ClioProvidersDetected 1
+    Call ClioDetectProviders
+  ${EndIf}
+
+  ${If} $ClioFoundAny == 1
+    !insertmacro MUI_HEADER_TEXT "Model providers" "Choose which providers CLIO shows. Those marked found are already on this computer."
+  ${Else}
+    !insertmacro MUI_HEADER_TEXT "Model providers" "Choose which providers CLIO shows."
+  ${EndIf}
   nsDialogs::Create 1018
   Pop $ClioProvidersDialog
   ${If} $ClioProvidersDialog == error
@@ -337,6 +297,12 @@ Function ClioProvidersPage
   StrCpy $R3 0
   Call ClioDeriveFont
   StrCpy $ClioProvidersStarFont $R9
+  StrCpy $R0 ""
+  StrCpy $R1 90
+  StrCpy $R2 400
+  StrCpy $R3 0
+  Call ClioDeriveFont
+  StrCpy $ClioProvidersNoteFont $R9
 
   ; TTS_ALWAYSTIP|TTS_NOPREFIX. The long auto-pop delay leaves time to read,
   ; and the max tip width makes long explanations wrap.
@@ -353,45 +319,53 @@ Function ClioProvidersPage
   ; Compact three-column groups keep every choice above the wizard footer at
   ; Windows' default DPI. Providers are individual choices: selecting an API
   ; provider never silently exposes its separate subscription/CLI product.
-  ; Nothing is pre-checked: the owner wants installs to stop and make the
-  ; user actively choose at least one provider. Next stays enabled; with
+  ; Nothing is ticked blindly: only providers ClioDetectProviders found on
+  ; this computer start ticked, each marked "found". With nothing found,
+  ; nothing is ticked and the person chooses. Next stays enabled; with
   ; nothing checked it shows "Choose at least one provider" beside the list
-  ; and keeps the page (ClioProvidersPageLeave). Each checkbox restores whatever the user chose the last
-  ; time this page was shown, via ClioProviderXChecked. Recommended providers
-  ; get a "Recommended / Why?" row directly under their checkbox.
+  ; and keeps the page (ClioProvidersPageLeave). Each checkbox restores
+  ; whatever the user chose the last time this page was shown, via
+  ; ClioProviderXChecked. Recommended providers get a "Recommended / Why?"
+  ; row directly under their checkbox.
   ${NSD_CreateLabel} 0 0 31% 12u "Subscription"
   Pop $1
   SendMessage $1 ${WM_SETFONT} $ClioProvidersHeadingFont 0
-  ${NSD_CreateCheckbox} 0 14u 31% 12u "OpenAI Codex"
+  ${NSD_CreateCheckbox} 0 14u 31% 12u "GitHub Copilot"
+  Pop $ClioProviderCopilotCheckbox
+  !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderCopilotCheckbox $ClioProviderCopilotChecked
+  ${NSD_OnClick} $ClioProviderCopilotCheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundCopilot $ClioProviderCopilotCheckbox
+  ${NSD_CreateCheckbox} 0 28u 31% 12u "OpenAI Codex"
   Pop $ClioProviderCodexCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderCodexCheckbox $ClioProviderCodexChecked
   ${NSD_OnClick} $ClioProviderCodexCheckbox ClioProvidersOnToggle
-  !insertmacro CLIO_RECOMMEND $ClioProviderCodexCheckbox 27u "${CLIO_WHY_SUBSCRIPTION}" $ClioWhyCodexLink
-  ${NSD_CreateCheckbox} 0 37u 31% 12u "Claude Code"
+  !insertmacro CLIO_RECOMMEND $ClioProviderCodexCheckbox 41u "${CLIO_WHY_SUBSCRIPTION}" $ClioWhyCodexLink
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundCodex $ClioProviderCodexCheckbox
+  ${NSD_CreateCheckbox} 0 51u 31% 12u "Claude Code"
   Pop $ClioProviderClaudeCodeCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderClaudeCodeCheckbox $ClioProviderClaudeCodeChecked
   ${NSD_OnClick} $ClioProviderClaudeCodeCheckbox ClioProvidersOnToggle
-  !insertmacro CLIO_RECOMMEND $ClioProviderClaudeCodeCheckbox 50u "${CLIO_WHY_SUBSCRIPTION}" $ClioWhyClaudeCodeLink
+  !insertmacro CLIO_RECOMMEND $ClioProviderClaudeCodeCheckbox 64u "${CLIO_WHY_SUBSCRIPTION}" $ClioWhyClaudeCodeLink
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundClaudeCode $ClioProviderClaudeCodeCheckbox
 
-  ${NSD_CreateLabel} 0 64u 31% 12u "Direct APIs"
+  ${NSD_CreateLabel} 0 78u 31% 12u "Direct APIs"
   Pop $1
   SendMessage $1 ${WM_SETFONT} $ClioProvidersHeadingFont 0
-  ${NSD_CreateCheckbox} 0 78u 31% 12u "OpenAI API"
+  ${NSD_CreateCheckbox} 0 92u 31% 12u "OpenAI API"
   Pop $ClioProviderOpenAICheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderOpenAICheckbox $ClioProviderOpenAIChecked
   ${NSD_OnClick} $ClioProviderOpenAICheckbox ClioProvidersOnToggle
-  ${NSD_CreateCheckbox} 0 92u 31% 12u "Anthropic API"
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundOpenAI $ClioProviderOpenAICheckbox
+  ${NSD_CreateCheckbox} 0 106u 31% 12u "Anthropic API"
   Pop $ClioProviderAnthropicCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderAnthropicCheckbox $ClioProviderAnthropicChecked
   ${NSD_OnClick} $ClioProviderAnthropicCheckbox ClioProvidersOnToggle
-  ${NSD_CreateCheckbox} 0 106u 31% 12u "Google Gemini"
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundAnthropic $ClioProviderAnthropicCheckbox
+  ${NSD_CreateCheckbox} 0 120u 31% 12u "Google Gemini"
   Pop $ClioProviderGeminiCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderGeminiCheckbox $ClioProviderGeminiChecked
   ${NSD_OnClick} $ClioProviderGeminiCheckbox ClioProvidersOnToggle
-  ${NSD_CreateCheckbox} 0 120u 31% 12u "Google Vertex AI"
-  Pop $ClioProviderVertexCheckbox
-  !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderVertexCheckbox $ClioProviderVertexChecked
-  ${NSD_OnClick} $ClioProviderVertexCheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundGemini $ClioProviderGeminiCheckbox
 
   ${NSD_CreateLabel} 34% 0 31% 12u "Local / self-hosted"
   Pop $1
@@ -400,16 +374,19 @@ Function ClioProvidersPage
   Pop $ClioProviderLMStudioCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderLMStudioCheckbox $ClioProviderLMStudioChecked
   ${NSD_OnClick} $ClioProviderLMStudioCheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundLMStudio $ClioProviderLMStudioCheckbox
   ${NSD_CreateCheckbox} 34% 28u 31% 12u "Ollama"
   Pop $ClioProviderOllamaCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderOllamaCheckbox $ClioProviderOllamaChecked
   ${NSD_OnClick} $ClioProviderOllamaCheckbox ClioProvidersOnToggle
   !insertmacro CLIO_RECOMMEND $ClioProviderOllamaCheckbox 41u "${CLIO_WHY_OLLAMA}" $ClioWhyOllamaLink
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundOllama $ClioProviderOllamaCheckbox
   ${NSD_CreateCheckbox} 34% 51u 31% 12u "llama.cpp"
   Pop $ClioProviderLlamaCppCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderLlamaCppCheckbox $ClioProviderLlamaCppChecked
   ${NSD_OnClick} $ClioProviderLlamaCppCheckbox ClioProvidersOnToggle
   !insertmacro CLIO_RECOMMEND $ClioProviderLlamaCppCheckbox 64u "${CLIO_WHY_LLAMACPP}" $ClioWhyLlamaCppLink
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundLlamaCpp $ClioProviderLlamaCppCheckbox
   ${NSD_CreateCheckbox} 34% 74u 31% 12u "vLLM"
   Pop $ClioProviderVllmCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderVllmCheckbox $ClioProviderVllmChecked
@@ -418,6 +395,8 @@ Function ClioProvidersPage
   ${NSD_CreateLabel} 34% 90u 31% 12u "Argonne ALCF"
   Pop $1
   SendMessage $1 ${WM_SETFONT} $ClioProvidersHeadingFont 0
+  ; The four systems share one sign-in, so one mark beside the heading.
+  !insertmacro CLIO_MARK_IF_FOUND_LABEL $ClioFoundArgonne $1
   ${NSD_CreateCheckbox} 34% 104u 15% 12u "Sophia"
   Pop $ClioProviderArgonneSophiaCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderArgonneSophiaCheckbox $ClioProviderArgonneSophiaChecked
@@ -437,10 +416,11 @@ Function ClioProvidersPage
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderArgonneTaraCheckbox $ClioProviderArgonneTaraChecked
   ${NSD_OnClick} $ClioProviderArgonneTaraCheckbox ClioProvidersOnToggle
 
-  ${NSD_CreateCheckbox} 68% 99u 32% 12u "AmSC MAG"
+  ${NSD_CreateCheckbox} 68% 106u 32% 12u "AmSC MAG"
   Pop $ClioProviderAmscMagCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderAmscMagCheckbox $ClioProviderAmscMagChecked
   ${NSD_OnClick} $ClioProviderAmscMagCheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundAmscMag $ClioProviderAmscMagCheckbox
 
   ${NSD_CreateLabel} 68% 0 32% 12u "Other clouds"
   Pop $1
@@ -449,19 +429,28 @@ Function ClioProvidersPage
   Pop $ClioProviderAzureOpenAICheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderAzureOpenAICheckbox $ClioProviderAzureOpenAIChecked
   ${NSD_OnClick} $ClioProviderAzureOpenAICheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundAzureOpenAI $ClioProviderAzureOpenAICheckbox
   ${NSD_CreateCheckbox} 68% 28u 32% 12u "Amazon Bedrock"
   Pop $ClioProviderBedrockCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderBedrockCheckbox $ClioProviderBedrockChecked
   ${NSD_OnClick} $ClioProviderBedrockCheckbox ClioProvidersOnToggle
-  ${NSD_CreateCheckbox} 68% 42u 32% 12u "NVIDIA NIM"
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundBedrock $ClioProviderBedrockCheckbox
+  ${NSD_CreateCheckbox} 68% 42u 32% 12u "Google Vertex AI"
+  Pop $ClioProviderVertexCheckbox
+  !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderVertexCheckbox $ClioProviderVertexChecked
+  ${NSD_OnClick} $ClioProviderVertexCheckbox ClioProvidersOnToggle
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundVertex $ClioProviderVertexCheckbox
+  ${NSD_CreateCheckbox} 68% 56u 32% 12u "NVIDIA NIM"
   Pop $ClioProviderNvidiaNimCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderNvidiaNimCheckbox $ClioProviderNvidiaNimChecked
   ${NSD_OnClick} $ClioProviderNvidiaNimCheckbox ClioProvidersOnToggle
-  ${NSD_CreateCheckbox} 68% 56u 32% 12u "OpenRouter"
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundNvidiaNim $ClioProviderNvidiaNimCheckbox
+  ${NSD_CreateCheckbox} 68% 70u 32% 12u "OpenRouter"
   Pop $ClioProviderOpenRouterCheckbox
   !insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX $ClioProviderOpenRouterCheckbox $ClioProviderOpenRouterChecked
   ${NSD_OnClick} $ClioProviderOpenRouterCheckbox ClioProvidersOnToggle
-  !insertmacro CLIO_RECOMMEND $ClioProviderOpenRouterCheckbox 69u "${CLIO_WHY_OPENROUTER}" $ClioWhyOpenRouterLink
+  !insertmacro CLIO_RECOMMEND $ClioProviderOpenRouterCheckbox 83u "${CLIO_WHY_OPENROUTER}" $ClioWhyOpenRouterLink
+  !insertmacro CLIO_MARK_IF_FOUND $ClioFoundOpenRouter $ClioProviderOpenRouterCheckbox
   ; A native tooltip cannot bold a word, so the "free" that matters is
   ; spelled out in bold on the page, under the OpenRouter row, lined up with
   ; the recommendation row above it.
@@ -472,18 +461,18 @@ Function ClioProvidersPage
   System::Call '*$R8(i .R9)'
   System::Free $R8
   IntOp $ClioRecX $R4 + $R9
-  ${NSD_CreateLabel} $ClioRecX 79u 60u 10u "Many models "
+  ${NSD_CreateLabel} $ClioRecX 93u 60u 10u "Many models "
   Pop $R0
   StrCpy $R1 0
   Call ClioFitToText
-  ${NSD_CreateLabel} $R6 79u 30u 10u "free"
+  ${NSD_CreateLabel} $R6 93u 30u 10u "free"
   Pop $R0
   SendMessage $R0 ${WM_SETFONT} $ClioProvidersHeadingFont 0
   StrCpy $R1 1
   Call ClioFitToText
 
   ; Shown by ClioProvidersPageLeave when Next is clicked with nothing checked.
-  ${NSD_CreateLabel} 68% 114u 32% 20u "Choose at least one provider."
+  ${NSD_CreateLabel} 68% 120u 32% 20u "Choose at least one provider."
   Pop $ClioProvidersChooseHint
   SendMessage $ClioProvidersChooseHint ${WM_SETFONT} $ClioProvidersHeadingFont 0
   SetCtlColors $ClioProvidersChooseHint C42B1C transparent
@@ -496,6 +485,7 @@ Function ClioProvidersPage
   System::Call 'gdi32::DeleteObject(p $ClioProvidersHeadingFont)'
   System::Call 'gdi32::DeleteObject(p $ClioProvidersLinkFont)'
   System::Call 'gdi32::DeleteObject(p $ClioProvidersStarFont)'
+  System::Call 'gdi32::DeleteObject(p $ClioProvidersNoteFont)'
 FunctionEnd
 
 !macro CLIO_APPEND_PROVIDER _ID _CHECKBOX
@@ -511,6 +501,7 @@ FunctionEnd
 
 Function ClioProvidersPageLeave
   StrCpy $ClioProviderIds ""
+  !insertmacro CLIO_APPEND_PROVIDER "copilot" $ClioProviderCopilotCheckbox
   !insertmacro CLIO_APPEND_PROVIDER "codex" $ClioProviderCodexCheckbox
   !insertmacro CLIO_APPEND_PROVIDER "claude_code" $ClioProviderClaudeCodeCheckbox
   !insertmacro CLIO_APPEND_PROVIDER "openai" $ClioProviderOpenAICheckbox
@@ -688,8 +679,8 @@ FunctionEnd
 !macroend
 
 ; Every write to installer-options.json goes through this one macro so its
-; shape (schema/web_search/llama_cpp/clio_kit/provider_ids) is defined here;
-; callers set $ClioWebSearchStatus / $ClioLlamaCppStatus first. Uses
+; shape (schema/llama_cpp/provider_ids/installed_at) is defined here; callers
+; set $ClioLlamaCppStatus first. Uses
 ; ${BUNDLEID} — the identifier Tauri actually built this installer with —
 ; rather than a literal, so a brand overlay with a different identifier (see
 ; tauri.conf.json's own `identifier`) still writes into the folder the running
@@ -697,11 +688,9 @@ FunctionEnd
 !macro CLIO_WRITE_INSTALLER_OPTIONS
   CreateDirectory "$LOCALAPPDATA\${BUNDLEID}"
   FileOpen $2 "$LOCALAPPDATA\${BUNDLEID}\installer-options.json" w
-  FileWrite $2 '{$\"schema$\":5,$\"web_search$\":$\"'
-  FileWrite $2 $ClioWebSearchStatus
-  FileWrite $2 '$\",$\"llama_cpp$\":$\"'
+  FileWrite $2 '{$\"schema$\":6,$\"llama_cpp$\":$\"'
   FileWrite $2 $ClioLlamaCppStatus
-  FileWrite $2 '$\",$\"clio_kit$\":$\"bundled$\",$\"provider_ids$\":$\"'
+  FileWrite $2 '$\",$\"provider_ids$\":$\"'
   FileWrite $2 $ClioProviderIds
   FileWrite $2 '$\",$\"installed_at$\":$\"'
   FileWrite $2 $ClioInstalledAt
@@ -729,37 +718,25 @@ FunctionEnd
   RMDir /r "$LOCALAPPDATA\clio-agent-r15-runtime"
 
   ; A silent update/passive run preserves the previous choice and does not
-  ; repeat setup work — both custom pages already Aborted for that case, so
-  ; their choice variables stay empty and nothing is written here.
+  ; repeat setup work — the Providers page already Aborted for that case, so
+  ; its choice variables stay empty and nothing is written here.
   ${If} $PassiveMode <> 1
   ${AndIf} $UpdateMode <> 1
     ; A plain silent (but not passive/update) fresh install skips ALL wizard
-    ; pages, including ours, so the Leave function never ran — fall back to
-    ; the same recommended infrastructure defaults the page shows (Search on,
-    ; local runtime off). Providers are different: nobody was asked, so
-    ; $ClioProviderIds stays "" ("no installer preference"). The web layer
-    ; reads an empty/absent provider selection as "leave visibility
-    ; untouched" (every provider visible) rather than silently guessing
-    ; codex+openai.
-    ${If} $ClioInstallWebSearch == ""
-      StrCpy $ClioInstallWebSearch "1"
-    ${EndIf}
-    ${If} $ClioInstallLlamaCpp == ""
-      StrCpy $ClioInstallLlamaCpp "0"
-    ${EndIf}
-
-    ${If} $ClioInstallWebSearch == "1"
-      StrCpy $ClioWebSearchStatus "native_requested"
-    ${Else}
-      StrCpy $ClioWebSearchStatus "not_requested"
-    ${EndIf}
-    ${If} $ClioInstallLlamaCpp == "1"
+    ; pages, including ours, so the Leave function never ran and nobody was
+    ; asked: llama.cpp stays not_requested and $ClioProviderIds stays ""
+    ; ("no installer preference"). The web layer reads an empty/absent
+    ; provider selection as "leave visibility untouched" (every provider
+    ; visible) rather than silently guessing codex+openai.
+    ;
+    ; The llama.cpp box on the Providers page is the one llama.cpp choice:
+    ; ticking it shows the provider and asks CLIO to prepare its runtime.
+    ${If} $ClioProviderLlamaCppChecked == "1"
       StrCpy $ClioLlamaCppStatus "requested"
     ${Else}
       StrCpy $ClioLlamaCppStatus "not_requested"
     ${EndIf}
-    ; One timestamp per real install/reinstall, shared by every
-    ; CLIO_WRITE_INSTALLER_OPTIONS call in this run (see POSTINSTALL below),
+    ; One timestamp per real install/reinstall, written with the choices,
     ; so the web layer can tell "a new install happened" from "the same
     ; install's options file was rewritten" and apply provider visibility
     ; exactly once per install. $R0-$R6 are saved/restored around GetTime:
@@ -836,15 +813,6 @@ FunctionEnd
     Abort
   ${EndIf}
   DetailPrint "CLIO runtime installed."
-
-  ; Infrastructure choices are requests, not Desktop-owned service actions.
-  ; The managed CLIO applies this request after its API is ready, using the
-  ; same durable driver, progress, recovery, and ownership model as the UI.
-  ${If} $ClioInstallWebSearch == "1"
-    StrCpy $ClioWebSearchStatus "native_requested"
-    !insertmacro CLIO_WRITE_INSTALLER_OPTIONS
-    DetailPrint "CLIO Search will be installed by CLIO on first launch."
-  ${EndIf}
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL
