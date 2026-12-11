@@ -50,14 +50,24 @@ export type RuntimeEcosystemState = z.infer<typeof runtimeEcosystemStateSchema>;
 export const runtimePackageSchema = z.object({
   id: z.string(),
   ecosystem: z.union([runtimeEcosystemSchema, z.string()]),
+  // The normalized name history and actions use; display_name is the name as published.
   name: z.string(),
+  display_name: optionalString,
   version: optionalString,
   state: z.union([z.enum(['installed', 'missing']), z.string()]).default('installed'),
   size_bytes: optionalNumber,
-  location: z.string().default(''),
+  location: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
   origin: z.union([z.enum(['default', 'agent', 'person', 'unknown']), z.string()]),
   installed_at: optionalString,
   installed_by: runtimePackageActorSchema.nullish().transform((value) => value ?? undefined),
+  // Who also asked for a package CLIO already ships; origin and installed_by stay default.
+  requested_by: z
+    .array(runtimePackageActorSchema)
+    .nullish()
+    .transform((value) => value ?? []),
   summary: optionalString,
   required_by: z.array(z.string()).default([]),
   impact: optionalString,

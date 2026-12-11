@@ -1503,6 +1503,10 @@ msgstr ""
 msgid "{agent} hosts"
 msgstr ""
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr ""
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr ""
@@ -5008,6 +5012,34 @@ msgstr ""
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr ""
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} during a conversation"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} in {conversation}"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by you"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, shipped with {agent}"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr ""
@@ -7349,6 +7381,10 @@ msgstr ""
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -21163,6 +21199,10 @@ msgstr ""
 msgid "Installed and Discover"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr ""
@@ -27562,6 +27602,10 @@ msgstr ""
 msgid "Not set"
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
+msgstr ""
+
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
 msgstr ""
@@ -29170,6 +29214,10 @@ msgstr ""
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
 msgstr ""
 
 #: src/tauri/documents.ts
@@ -37791,6 +37839,10 @@ msgstr ""
 msgid "Set up in provider settings"
 msgstr ""
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr ""
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr ""
@@ -37801,6 +37853,10 @@ msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Set up when first needed"
 msgstr ""
 
 #: src/components/clio/sandbox-acknowledgement.ts
@@ -48515,6 +48571,7 @@ msgstr ""
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr ""
 

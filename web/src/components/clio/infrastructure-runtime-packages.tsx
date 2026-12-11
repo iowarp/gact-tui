@@ -160,6 +160,7 @@ export function InfrastructureRuntimePackages() {
       (item) =>
         !needle ||
         item.name.toLocaleLowerCase().includes(needle) ||
+        item.display_name?.toLocaleLowerCase().includes(needle) ||
         (item.summary ?? '').toLocaleLowerCase().includes(needle),
     );
   const shown = ecosystems.filter((ecosystem) => filter === 'all' || ecosystem.id === filter);
