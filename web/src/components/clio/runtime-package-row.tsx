@@ -46,7 +46,11 @@ import {
   ecosystemLabel,
   failedWord,
   operationWord,
+  packageInstalledAs,
   packageStatus,
+  packageTitle,
+  requestedNote,
+  requesterText,
 } from './runtime-package-labels';
 import { ClioRelativeTime } from './relative-time';
 import { TechnicalDetails } from './technical-details';
@@ -87,6 +91,16 @@ function packageFacts(item: RuntimePackage): KeyValueItem[] {
             value: item.size_bytes !== undefined ? formatBytes(item.size_bytes) : t`Not measured`,
           },
         ]),
+    ...(packageInstalledAs(item)
+      ? [
+          {
+            label: t`Installed as`,
+            icon: <TagIcon />,
+            value: packageInstalledAs(item),
+            mono: true,
+          },
+        ]
+      : []),
     {
       label: t`Location`,
       icon: <FolderIcon />,
@@ -103,6 +117,16 @@ function packageFacts(item: RuntimePackage): KeyValueItem[] {
       wrap: true,
     },
     { label: t`When`, icon: <ClockIcon />, value: timeValue(item.installed_at, t`Added`) },
+    ...(item.requested_by.length
+      ? [
+          {
+            label: t`Also requested by`,
+            icon: actorIcon(item.requested_by[0]),
+            value: formatList(item.requested_by.map(requesterText), { and: true }),
+            wrap: true,
+          },
+        ]
+      : []),
     ...(item.installed_by?.session_id
       ? [
           {
@@ -169,8 +193,9 @@ export function RuntimePackageRow({
   const own = history.filter(
     (entry) => entry.ecosystem === item.ecosystem && entry.name === item.name,
   );
+  const title = packageTitle(item);
   const description = !missing
-    ? item.version
+    ? (requestedNote(item) ?? item.version)
     : removed
       ? t`Shipped with ${agent} and removed. Restore puts it back.`
       : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
@@ -201,7 +226,7 @@ export function RuntimePackageRow({
                     },
                   ]),
             ]}
-            label={t`More for ${ph({ name: item.name })}`}
+            label={t`More for ${ph({ name: title })}`}
           />
         }
         className="cursor-pointer"
@@ -214,13 +239,13 @@ export function RuntimePackageRow({
                 <div className="flex">
                   <Button disabled={busy} onClick={restore} size="compact" variant="outline">
                     <ArchiveRestoreIcon aria-hidden="true" />
-                    {t`Restore ${ph({ name: item.name })}`}
+                    {t`Restore ${ph({ name: title })}`}
                   </Button>
                 </div>
               ) : null}
               {own.length ? (
                 <ol
-                  aria-label={t`History of ${ph({ name: item.name })}`}
+                  aria-label={t`History of ${ph({ name: title })}`}
                   className="flex flex-col gap-0.5 text-meta"
                 >
                   {own.map((entry) => (
@@ -257,7 +282,7 @@ export function RuntimePackageRow({
               <IconButton
                 disabled={busy}
                 icon={<ArchiveRestoreIcon />}
-                label={t`Restore ${ph({ name: item.name })}`}
+                label={t`Restore ${ph({ name: title })}`}
                 onClick={restore}
                 size="sm"
               />
@@ -265,7 +290,7 @@ export function RuntimePackageRow({
           ) : null
         }
         status={packageStatus(item, prepared)}
-        title={<span data-hint={item.name}>{item.name}</span>}
+        title={<span data-hint={packageInstalledAs(item) ?? title}>{title}</span>}
       />
       <RemovePackageDialog
         item={item}
@@ -308,7 +333,7 @@ function RemovePackageDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>{t`Remove ${ph({ name: item.name })}?`}</AlertDialogTitle>
+          <AlertDialogTitle>{t`Remove ${ph({ name: packageTitle(item) })}?`}</AlertDialogTitle>
           <AlertDialogDescription>
             {item.origin === 'default'
               ? t`It was shipped with ${agent}. You can put it back later with Restore.`

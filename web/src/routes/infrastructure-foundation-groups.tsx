@@ -12,6 +12,7 @@ const GROUP_LABELS = {
   errors: t`Errors`,
   warnings: t`Warnings`,
   preparing: t`Getting ready`,
+  notStarted: t`Set up on first use`,
   ready: t`Ready and working`,
 } as const;
 
@@ -36,7 +37,7 @@ export function InfrastructureFoundationGroups({
   const groups = foundationGroups(rows);
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      {(['errors', 'warnings', 'preparing', 'ready'] as const).map((kind) =>
+      {(['errors', 'warnings', 'preparing', 'notStarted', 'ready'] as const).map((kind) =>
         groups[kind].length ? (
           <InfraList
             heading={GROUP_LABELS[kind]}

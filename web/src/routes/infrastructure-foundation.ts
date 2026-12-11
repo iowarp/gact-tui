@@ -9,7 +9,7 @@ import type { ClioStatusValue } from '@/components/clio/status';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { healthIntegrationTitle } from '@/lib/health-integration-title';
 import { healthSummary } from '@/lib/health-messages';
-import { preparationFromHealth } from '@/lib/managed-packages-preparation';
+import { preparationFromHealth, preparationNotStarted } from '@/lib/managed-packages-preparation';
 import { t } from '@lingui/core/macro';
 
 export function integrationStatus(status: string): ClioStatusValue {
@@ -56,9 +56,13 @@ export function foundationGroups(integrations: ServiceIntegrationHealth[]) {
   return {
     errors: integrations.filter((row) => integrationStatus(row.status) === 'unavailable'),
     warnings: integrations.filter(
-      (row) => integrationStatus(row.status) === 'degraded' && !preparing(row),
+      (row) =>
+        integrationStatus(row.status) === 'degraded' &&
+        !preparing(row) &&
+        !preparationNotStarted(row),
     ),
     preparing: integrations.filter(preparing),
+    notStarted: integrations.filter(preparationNotStarted),
     ready: integrations.filter((row) => integrationStatus(row.status) === 'healthy'),
   };
 }

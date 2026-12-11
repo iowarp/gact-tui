@@ -1503,6 +1503,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} has not repo
 msgid "{agent} hosts"
 msgstr "{agentNameType, select, common {Agent} other {{agent}}} hosts"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr "{agent} in {conversation}"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "{agentNameType, select, common {Agent} other {{agent}}} install and runtime location"
@@ -5015,6 +5019,18 @@ msgstr "{verb, select, approval {{title} wants approval} question {{title} asked
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr "{version}, also requested by {agent}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr "{version}, also requested by you"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr "{version}, also requested by you and {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, up to date"
@@ -7357,6 +7373,10 @@ msgstr "Also called"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "Also close open relays"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
+msgstr "Also requested by"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -21179,6 +21199,10 @@ msgstr "Installed agents"
 msgid "Installed and Discover"
 msgstr "Installed and Discover"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr "Installed as"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr "Installed Google Chrome"
@@ -27577,6 +27601,14 @@ msgstr "Not sent"
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
 msgstr "Not set"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up on this computer yet"
+msgstr "Not set up on this computer yet"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
+msgstr "Not set up yet"
 
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
@@ -37807,6 +37839,10 @@ msgstr "Set up below"
 msgid "Set up in provider settings"
 msgstr "Set up in provider settings"
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr "Set up on first use"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "Set up protected execution"
@@ -43535,6 +43571,10 @@ msgstr "These instructions and records were saved during this session. Expand an
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+msgstr "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -48532,6 +48572,7 @@ msgstr "Yielded"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr "You"
 

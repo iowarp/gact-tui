@@ -1504,6 +1504,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας δεν έχει α
 msgid "{agent} hosts"
 msgstr "{agentNameType, select, common {Κεντρικοί υπολογιστές του πράκτορα} other {Κεντρικοί υπολογιστές {agent}}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr "{agent} στη συνομιλία {conversation}"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "{agentNameType, select, common {Τοποθεσία εγκατάστασης και εκτέλεσης του πράκτορα} other {Τοποθεσία εγκατάστασης και εκτέλεσης του {agent}}}"
@@ -5016,6 +5020,18 @@ msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{ti
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {Το {title} ολοκληρώθηκε} stopped {Το {title} σταμάτησε} needsRecovery {Το {title} χρειάζεται ανάκτηση} paused {Το {title} τέθηκε σε παύση} other {Το {title} σταμάτησε}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr "{version}, το ζήτησε επίσης ο {agent}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr "{version}, το ζητήσατε επίσης εσείς"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr "{version}, το ζητήσατε επίσης εσείς και ο {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, ενημερωμένο"
@@ -7358,6 +7374,10 @@ msgstr "Αλλιώς"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "Κλείσιμο και των ανοιχτών αναμεταδόσεων"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
+msgstr "Το ζήτησαν επίσης"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -21180,6 +21200,10 @@ msgstr "Εγκατεστημένοι πράκτορες"
 msgid "Installed and Discover"
 msgstr "Εγκατεστημένα και Ανακάλυψη"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr "Εγκαταστάθηκε ως"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr "Εγκατεστημένο Google Chrome"
@@ -27578,6 +27602,14 @@ msgstr "Δεν στάλθηκε"
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
 msgstr "Δεν έχει οριστεί"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up on this computer yet"
+msgstr "Δεν έχει ρυθμιστεί ακόμη σε αυτόν τον υπολογιστή"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
+msgstr "Δεν έχει ρυθμιστεί ακόμη"
 
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
@@ -37808,6 +37840,10 @@ msgstr "Ρυθμίστε παρακάτω"
 msgid "Set up in provider settings"
 msgstr "Ρύθμιση στις ρυθμίσεις παρόχου"
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr "Ρύθμιση στην πρώτη χρήση"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "Ρύθμιση προστατευμένης εκτέλεσης"
@@ -43536,6 +43572,10 @@ msgstr "Αυτές οι οδηγίες και εγγραφές αποθηκεύ�
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}» για επιλογή. Η επιλογή ενός σημείου εδώ δεν έχει αποτέλεσμα."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+msgstr "Ρυθμίζονται την πρώτη φορά που ανοίγετε ένα έγγραφο ή εγκαθιστάτε ένα πακέτο Python. Δεν χρειάζεται διόρθωση."
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -48533,6 +48573,7 @@ msgstr "Παραχωρήθηκε"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr "Εσείς"
 

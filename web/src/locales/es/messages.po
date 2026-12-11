@@ -1504,6 +1504,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} no ha inform
 msgid "{agent} hosts"
 msgstr "Equipos {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr "{agent} en {conversation}"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "Ubicación de instalación y ejecución {agentNameType, select, common {del agente} other {de {agent}}}"
@@ -5016,6 +5020,18 @@ msgstr "{verb, select, approval {{title} solicita aprobación} question {{title}
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title} terminó} stopped {{title} se detuvo} needsRecovery {{title} necesita recuperación} paused {{title} está en pausa} other {{title} se detuvo}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr "{version}, también solicitado por {agent}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr "{version}, también solicitado por ti"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr "{version}, también solicitado por ti y por {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, actualizado"
@@ -7358,6 +7374,10 @@ msgstr "También llamado"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "Cerrar también los relés abiertos"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
+msgstr "También solicitado por"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -21180,6 +21200,10 @@ msgstr "Agentes instalados"
 msgid "Installed and Discover"
 msgstr "Instalados y Descubrir"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr "Instalado como"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr "Google Chrome instalado"
@@ -27578,6 +27602,14 @@ msgstr "Sin enviar"
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
 msgstr "Sin establecer"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up on this computer yet"
+msgstr "Aún no está configurado en este equipo"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
+msgstr "Aún sin configurar"
 
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
@@ -37808,6 +37840,10 @@ msgstr "Configura abajo"
 msgid "Set up in provider settings"
 msgstr "Configurar en los ajustes del proveedor"
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr "Se configura en el primer uso"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "Configurar la ejecución protegida"
@@ -43536,6 +43572,10 @@ msgstr "Estas instrucciones y registros se guardaron durante esta sesión. Expan
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "Estos puntos no tienen ningún valor de “{selectionField}” por el que seleccionar. Seleccionar un punto aquí no tiene efecto."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+msgstr "Se configuran la primera vez que abres un documento o instalas un paquete de Python. No hay nada que corregir."
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -48533,6 +48573,7 @@ msgstr "Cedido"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr "Tú"
 

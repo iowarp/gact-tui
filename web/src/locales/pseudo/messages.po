@@ -1503,6 +1503,10 @@ msgstr ""
 msgid "{agent} hosts"
 msgstr ""
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr ""
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr ""
@@ -5008,6 +5012,18 @@ msgstr ""
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr ""
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr ""
@@ -7349,6 +7365,10 @@ msgstr ""
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
 msgstr ""
 
 #: src/components/clio/flow-step-details.tsx
@@ -21163,6 +21183,10 @@ msgstr ""
 msgid "Installed and Discover"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr ""
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr ""
@@ -27560,6 +27584,14 @@ msgstr ""
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up on this computer yet"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
 msgstr ""
 
 #: src/components/clio/image-reach.ts
@@ -37791,6 +37823,10 @@ msgstr ""
 msgid "Set up in provider settings"
 msgstr ""
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr ""
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr ""
@@ -43518,6 +43554,10 @@ msgstr ""
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+msgstr ""
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -48515,6 +48555,7 @@ msgstr ""
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr ""
 

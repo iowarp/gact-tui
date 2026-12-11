@@ -93,6 +93,49 @@ export function actorIcon(actor: RuntimePackageActor | undefined): ReactNode {
   }
 }
 
+/**
+ * The name a row shows. The published name wins when it only differs in case
+ * (Chromium, PyYAML); otherwise the normalized name keeps the row and its
+ * history under one name.
+ */
+export function packageTitle(item: RuntimePackage): string {
+  return item.display_name && item.display_name.toLowerCase() === item.name.toLowerCase()
+    ? item.display_name
+    : item.name;
+}
+
+/** The published name, when it reads differently from the row's title. */
+export function packageInstalledAs(item: RuntimePackage): string | undefined {
+  return item.display_name && item.display_name !== packageTitle(item)
+    ? item.display_name
+    : undefined;
+}
+
+/** Who asked for a package, in one word or phrase each. */
+export function requesterText(actor: RuntimePackageActor): string {
+  switch (actor.kind) {
+    case 'agent':
+      return actor.session_title
+        ? t`${agent} in ${ph({ conversation: actor.session_title })}`
+        : agent;
+    case 'person':
+      return t`You`;
+    default:
+      return t`Shipped with ${agent}`;
+  }
+}
+
+/** A default someone also asked for: who, after its version. */
+export function requestedNote(item: RuntimePackage): string | undefined {
+  if (item.origin !== 'default' || !item.requested_by.length) return undefined;
+  const person = item.requested_by.some((actor) => actor.kind === 'person');
+  const byAgent = item.requested_by.some((actor) => actor.kind === 'agent');
+  const version = item.version ?? '';
+  if (person && byAgent) return t`${ph({ version })}, also requested by you and ${agent}`;
+  if (byAgent) return t`${ph({ version })}, also requested by ${agent}`;
+  return t`${ph({ version })}, also requested by you`;
+}
+
 /** A package's origin as its status word, so added and removed items stand out. */
 export function packageStatus(item: RuntimePackage, prepared = true): InfraStatus {
   if (item.state === 'missing' && !prepared) return { tone: 'idle', label: t`Not installed yet` };

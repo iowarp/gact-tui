@@ -1504,6 +1504,10 @@ msgstr "{agent}はツールを報告していません。"
 msgid "{agent} hosts"
 msgstr "{agent}のホスト"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent} in {conversation}"
+msgstr "{conversation} の {agent}"
+
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
 msgstr "{agent}のインストールと実行の場所"
@@ -5016,6 +5020,18 @@ msgstr "{verb, select, approval {{title}が承認を求めています} question
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title}が終了しました} stopped {{title}が停止しました} needsRecovery {{title}は復旧が必要です} paused {{title}は一時停止中です} other {{title}が停止しました}}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by {agent}"
+msgstr "{version}、{agent} もリクエスト"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you"
+msgstr "{version}、あなたもリクエスト"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, also requested by you and {agent}"
+msgstr "{version}、あなたと {agent} もリクエスト"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}、最新です"
@@ -7358,6 +7374,10 @@ msgstr "別名"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Also close open relays"
 msgstr "開いているリレーも閉じる"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Also requested by"
+msgstr "ほかのリクエスト元"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Also waits on its forks"
@@ -21180,6 +21200,10 @@ msgstr "インストール済みのエージェント"
 msgid "Installed and Discover"
 msgstr "インストール済みと見つける"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Installed as"
+msgstr "インストール名"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Installed Google Chrome"
 msgstr "インストール済みのGoogle Chrome"
@@ -27578,6 +27602,14 @@ msgstr "未送信"
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
 msgstr "未設定"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up on this computer yet"
+msgstr "このコンピューターではまだセットアップされていません"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Not set up yet"
+msgstr "未セットアップ"
 
 #: src/components/clio/image-reach.ts
 msgid "not shown to the model"
@@ -37808,6 +37840,10 @@ msgstr "下で設定"
 msgid "Set up in provider settings"
 msgstr "プロバイダーの設定でセットアップ"
 
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Set up on first use"
+msgstr "初回使用時にセットアップ"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up protected execution"
 msgstr "保護された実行をセットアップ"
@@ -43536,6 +43572,10 @@ msgstr "これらの指示と記録はこのセッション中に保存されま
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "これらのポイントには選択に使う「{selectionField}」の値がありません。ここでポイントを選択しても何も起こりません。"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
+msgstr "初めてドキュメントを開くか Python パッケージをインストールしたときにセットアップされます。修正の必要はありません。"
+
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/transcript-activity-summary.ts
@@ -48533,6 +48573,7 @@ msgstr "移譲済み"
 
 #: src/components/clio/command-menu-work-groups.tsx
 #: src/components/clio/conversation-inspector.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "You"
 msgstr "あなた"
 

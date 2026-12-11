@@ -16,6 +16,7 @@ export const MANAGED_PACKAGES = 'managed_packages';
 const REASON_PREPARING = 'managed_packages_preparing';
 const REASON_FAILED = 'managed_packages_install_failed';
 const REASON_INTERRUPTED = 'managed_packages_preparation_interrupted';
+const REASON_NOT_PREPARED = 'managed_packages_python_missing';
 
 /** How long to wait before asking again when the service named no delay. Unit: ms. */
 export const PREPARATION_RETRY_MS = 5_000;
@@ -151,6 +152,18 @@ export function viewerPreparation(
   return answer;
 }
 
+/**
+ * Office and the document tools before their environment exists: they are set up the
+ * first time a document or a Python package needs them, so this is not a fault. The
+ * service reads this row degraded with the generic "couldn't be installed" wording;
+ * its typed reason tells the state.
+ */
+export function preparationNotStarted(row: ServiceIntegrationHealth | undefined): boolean {
+  return Boolean(
+    row && row.name === MANAGED_PACKAGES && row.reason === REASON_NOT_PREPARED && !row.progress,
+  );
+}
+
 /** The preparation, when this health row says it failed or stopped before finishing. */
 export function preparationStalled(
   row: ServiceIntegrationHealth | undefined,
@@ -237,13 +250,27 @@ function instant(value: unknown): number | undefined {
 }
 
 /**
- * A health row's status while Office prepares: work in progress, not a problem.
- * Undefined in every other state, which keeps the row's own status.
+ * A health row's status while Office prepares (work in progress, not a problem) or before
+ * its first preparation (not set up yet). Undefined in every other state, which keeps the
+ * row's own status.
  */
 export function preparationStatus(
   integration: ServiceIntegrationHealth,
 ): { tone: StatusTone; label: string } | undefined {
-  return preparationFromHealth(integration)?.state === 'preparing'
-    ? { tone: 'running', label: t`Getting ready` }
+  if (preparationFromHealth(integration)?.state === 'preparing')
+    return { tone: 'running', label: t`Getting ready` };
+  if (preparationNotStarted(integration)) return { tone: 'idle', label: t`Not set up yet` };
+  return undefined;
+}
+
+/** What Office's row says before its first preparation; undefined in any other state. */
+export function preparationNotStartedCopy(
+  integration: ServiceIntegrationHealth,
+): { summary: string; nextAction: string } | undefined {
+  return preparationNotStarted(integration)
+    ? {
+        summary: t`Not set up on this computer yet`,
+        nextAction: t`They are set up the first time you open a document or install a Python package. Nothing needs fixing.`,
+      }
     : undefined;
 }
