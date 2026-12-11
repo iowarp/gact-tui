@@ -15,6 +15,7 @@ import {
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
+  PackageIcon,
   LifeBuoyIcon,
   LayoutDashboardIcon,
   PaletteIcon,
@@ -274,6 +275,7 @@ export type InfrastructureSection =
   | 'tools'
   | 'services'
   | 'models'
+  | 'packages'
   | 'activity';
 
 export const INFRASTRUCTURE_SECTIONS = [
@@ -306,6 +308,12 @@ export const INFRASTRUCTURE_SECTIONS = [
     label: t`Tools`,
     icon: WrenchIcon,
     description: t`Browse the agent’s tool catalog or inspect the tools recorded for this session.`,
+  },
+  {
+    id: 'packages',
+    label: t`Packages`,
+    icon: PackageIcon,
+    description: t`See, add and remove the Python, npm and browser packages ${agent}’s own tools use.`,
   },
   {
     id: 'activity',

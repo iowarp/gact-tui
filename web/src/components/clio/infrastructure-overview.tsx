@@ -1,6 +1,6 @@
 import type { InfrastructureInventory, SavedServer } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CpuIcon, GlobeIcon, HardDriveIcon, HistoryIcon, ServerIcon } from 'lucide-react';
+import { CpuIcon, HardDriveIcon, HistoryIcon, ServerIcon } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
@@ -32,6 +32,7 @@ import {
   OverviewStorage,
 } from './infrastructure-overview-sections';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
+import { OverviewRuntimePackages } from './infrastructure-runtime-packages';
 import { InfraTabActions } from './infrastructure-tab-actions';
 import { InfrastructureTopology, type MapProvider, type MapSite } from './infrastructure-topology';
 import type { ProviderGroup } from './model-picker-model';
@@ -225,17 +226,6 @@ export function InfrastructureOverview({
                 title={named(t`Inference`)}
               />
               {officeTools ? <FoundationRow integration={officeTools} /> : null}
-              <InfraRow
-                className="cursor-pointer"
-                description={named(t`Choose its sources and keys in Settings.`)}
-                icon={<GlobeIcon />}
-                onClick={() => navigate('/settings/web-search')}
-                primaryAction={
-                  <OpenLink label={t`Open web search settings`} to="/settings/web-search" />
-                }
-                status={{ tone: 'idle', label: t`Built in` }}
-                title={named(t`Web search`)}
-              />
             </InfraList>
           </OverviewSection>
           {servers.error ? (
@@ -297,6 +287,7 @@ export function InfrastructureOverview({
         <OverviewRunning clusterJobs={relay.active} />
         <OverviewModels />
         <OverviewStorage data={data} />
+        <OverviewRuntimePackages />
         <OverviewActivity data={data} />
       </div>
     </div>

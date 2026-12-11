@@ -215,6 +215,11 @@ msgstr "{0, plural, one {# κριτήριο αποδοχής} other {# κριτ�
 msgid "{0, plural, one {# action} other {# actions}}"
 msgstr "{0, plural, one {# ενέργεια} other {# ενέργειες}}"
 
+#. placeholder {0}: added.length
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{0, plural, one {# added} other {# added}}"
+msgstr "{0, plural, one {# προστέθηκε} other {# προστέθηκαν}}"
+
 #. placeholder {0}: lanes.length
 #: src/components/clio/observability-activity.tsx
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
@@ -541,7 +546,9 @@ msgid "{0, plural, one {# output} other {# outputs}}"
 msgstr "{0, plural, one {# έξοδος} other {# έξοδοι}}"
 
 #. placeholder {0}: agent.plugins.length
+#. placeholder {0}: installed.length
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{0, plural, one {# package} other {# packages}}"
 msgstr "{0, plural, one {# πακέτο} other {# πακέτα}}"
 
@@ -1609,6 +1616,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας στο {label} δ�
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering (pid {pid}) — Replace it?"
 msgstr "{agentNameType, select, common {Ο πράκτορας στο {label} δεν αποκρίνεται (pid {pid}). Αντικατάσταση;} other {Το {agent} στο {label} δεν αποκρίνεται (pid {pid}). Αντικατάσταση;}}"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
+msgstr "Το {agent} προετοιμάζει το περιβάλλον εκτέλεσής του στην πρώτη χρήση. Τα πακέτα εμφανίζονται εδώ μόλις γίνει."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -3786,6 +3797,10 @@ msgstr "{percent}% σε χρήση"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {Έγκριση} other {# εγκρίσεις}}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{place} environment"
+msgstr "Περιβάλλον {place}"
+
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}, ισχύει για την επιλεγμένη συνομιλία"
@@ -3919,6 +3934,10 @@ msgstr "Κλειδί {providerLabel}"
 msgid "{providerLabel} needs attention. Verify it to try again."
 msgstr "Το {providerLabel} χρειάζεται προσοχή. Επαληθεύστε το για να δοκιμάσετε ξανά."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
+msgstr "{purpose} Προετοιμάζεται την πρώτη φορά που το χρειάζεται ένα εργαλείο ή που εγκαθιστάτε ένα πακέτο."
+
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{questionCount, plural, =1 {Question} other {# questions}}"
 msgstr "{questionCount, plural, =1 {Ερώτηση} other {# ερωτήσεις}}"
@@ -4026,6 +4045,10 @@ msgstr "Απομένουν {remaining} από {limit}"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{removed, plural, =0 {No secrets were found to remove. Your home folder is shown as ~.} one {Removed before showing: # secret. Your home folder is shown as ~.} other {Removed before showing: # secrets. Your home folder is shown as ~.}}"
 msgstr "{removed, plural, =0 {Δεν βρέθηκαν μυστικά για αφαίρεση. Ο προσωπικός σας φάκελος εμφανίζεται ως ~.} one {Αφαιρέθηκε πριν από την εμφάνιση: # μυστικό. Ο προσωπικός σας φάκελος εμφανίζεται ως ~.} other {Αφαιρέθηκαν πριν από την εμφάνιση: # μυστικά. Ο προσωπικός σας φάκελος εμφανίζεται ως ~.}}"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{removed, plural, one {# removed} other {# removed}}"
+msgstr "{removed, plural, one {# αφαιρέθηκε} other {# αφαιρέθηκαν}}"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "{removed, plural, one {# rule removed} other {# rules removed}}"
@@ -4279,6 +4302,10 @@ msgstr "Ισχύουσες παράμετροι του {serviceLabel}"
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} της προσοχής αποδίδεται σε αυτή την κλήση εργαλείου"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{shipped, plural, one {Not prepared yet, # package ships with it} other {Not prepared yet, # packages ship with it}}"
+msgstr "{shipped, plural, one {Δεν έχει προετοιμαστεί ακόμη, περιλαμβάνει # πακέτο} other {Δεν έχει προετοιμαστεί ακόμη, περιλαμβάνει # πακέτα}}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -6504,6 +6531,7 @@ msgstr "προστέθηκε"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/source-review-panel.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -6554,7 +6582,12 @@ msgstr "Προστέθηκε από"
 msgid "added by {addedBy}"
 msgstr "προστέθηκε από {addedBy}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Added by {agent}"
+msgstr "Προστέθηκε από το {agent}"
+
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -6982,6 +7015,7 @@ msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
 msgstr "Ευθυγραμμίστε το κάθετο τοίχωμα 40 mm στο ίδιο επίπεδο με το πίσω άκρο της πλάκας βάσης."
 
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/model-range-scales.ts
@@ -9331,6 +9365,7 @@ msgstr "Περιήγηση…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9436,7 +9471,6 @@ msgid "Built for {value}."
 msgstr "Σχεδιασμένο για {value}."
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/plugin-presentation.ts
@@ -9476,6 +9510,18 @@ msgstr "Ενσωματωμένο Chromium"
 msgid "Buttons on a plugin page send structured actions directly to the server and update the view in place."
 msgstr "Τα κουμπιά σε μια σελίδα πρόσθετου στέλνουν δομημένες ενέργειες απευθείας στον διακομιστή και ενημερώνουν την προβολή επιτόπου."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "By"
+msgstr "Από"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "By {agent} during a conversation"
+msgstr "Από το {agent} κατά τη διάρκεια μιας συνομιλίας"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "By {agent} in {conversation}"
+msgstr "Από το {agent} στη συνομιλία {conversation}"
+
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "από {by}"
@@ -9483,6 +9529,10 @@ msgstr "από {by}"
 #: src/components/clio/settings-usage.tsx
 msgid "By model"
 msgstr "Ανά μοντέλο"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "By you"
+msgstr "Από εσάς"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
@@ -9671,6 +9721,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -11044,10 +11095,6 @@ msgstr "Επιλέξτε το στο πεδίο σύνταξης πριν από
 msgid "Choose it when you start a conversation."
 msgstr "Επιλέξτε τον όταν ξεκινάτε μια συνομιλία."
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Choose its sources and keys in Settings."
-msgstr "Επιλέξτε τις πηγές και τα κλειδιά της στις Ρυθμίσεις."
-
 #: src/components/clio/sftp-authentication-fields.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Choose key file"
@@ -11208,6 +11255,14 @@ msgstr "Επιλέχθηκε"
 msgid "chosen by you"
 msgstr "επιλογή σας"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium"
+msgstr "Chromium"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium for the browser tools"
+msgstr "Chromium για τα εργαλεία περιηγητή"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
 msgstr "Αναφέρεται από"
@@ -11285,6 +11340,7 @@ msgid "Clear measurement {number}"
 msgstr "Διαγραφή μέτρησης {number}"
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -13101,6 +13157,7 @@ msgstr "συνομιλία"
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -14882,6 +14939,7 @@ msgstr "Σε βάθος έρευνα"
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/reasoning-level-segmented.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-tools-picker.tsx
@@ -15717,6 +15775,7 @@ msgstr "Έλεγχος χώρου στον δίσκο"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -17054,6 +17113,7 @@ msgstr "σφάλμα"
 
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
@@ -17719,6 +17779,7 @@ msgstr "απέτυχε"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -19719,6 +19780,7 @@ msgstr "Απόκρυψη ολοκληρωμένων ({count})"
 
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/widget-gallery.tsx
 msgid "Hide details"
 msgstr "Απόκρυψη λεπτομερειών"
@@ -19849,6 +19911,7 @@ msgstr "Ιστορικές παρατηρήσεις προσαρμοσμένες
 msgid "Historical tool"
 msgstr "Ιστορικό εργαλείο"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
 msgid "History"
@@ -19862,9 +19925,17 @@ msgstr "Το παραπάνω ιστορικό αντιγράφηκε. Συνε�
 msgid "History could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "History could not load"
+msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού"
+
 #: src/lib/context-mode.ts
 msgid "History mode"
 msgstr "Λειτουργία ιστορικού"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "History of {name}"
+msgstr "Ιστορικό του {name}"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "History preview is unavailable. Open the conversation to retry."
@@ -20433,6 +20504,7 @@ msgstr "{agentNameType, select, common {Επί τόπου. Ο πράκτορας
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/session-rail-content.tsx
@@ -20939,6 +21011,7 @@ msgid "Inspection details"
 msgstr "Λεπτομέρειες επιθεώρησης"
 
 #: src/components/clio/extension-discover.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -20984,6 +21057,10 @@ msgstr "Εγκατάσταση αγοράς πρόσθετων"
 msgid "Install a marketplace, plugin or Agent Skills folder. The original source stays unchanged."
 msgstr "Εγκαταστήστε μια αγορά πρόσθετων, ένα πρόσθετο ή έναν φάκελο Agent Skills. Η αρχική πηγή παραμένει αμετάβλητη."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install a package"
+msgstr "Εγκατάσταση πακέτου"
+
 #: src/lib/school/catalog.ts
 msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
 msgstr "Εγκαταστήστε μια αγορά πρόσθετων, εμπιστευτείτε τα πρόσθετά της και ενεργοποιήστε συνδέσεις από την Ανακάλυψη."
@@ -21004,6 +21081,10 @@ msgstr "Εγκαταστήστε την υποστήριξη ALCF εκτελών
 msgid "Install and connect"
 msgstr "Εγκατάσταση και σύνδεση"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install Chromium"
+msgstr "Εγκατάσταση Chromium"
+
 #: src/lib/health-messages.ts
 msgid "Install Claude Code support from Models, then check it there."
 msgstr "Εγκαταστήστε την υποστήριξη Claude Code από τα Μοντέλα και ελέγξτε την εκεί."
@@ -21023,6 +21104,10 @@ msgstr "Εγκαταστήστε την υποστήριξη Codex και ελέ
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
 msgstr "Η εγκατάσταση ολοκληρώθηκε. Δείτε τα αρχεία καταγραφής για την έξοδο του διακομιστή."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Install failed"
+msgstr "Η εγκατάσταση απέτυχε"
 
 #: src/lib/health-messages.ts
 msgid "Install GitHub Copilot support from Models, then check it there."
@@ -21074,6 +21159,7 @@ msgid "Installation: {owner}. Port: {port}."
 msgstr "Εγκατάσταση: {owner}. Θύρα: {port}."
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Installed"
 msgstr "Εγκατεστημένα"
 
@@ -21111,6 +21197,7 @@ msgid "Installed plugins"
 msgstr "Εγκατεστημένα πρόσθετα"
 
 #: src/components/clio/provider-action-flows.ts
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/lib/managed-service-status.ts
 msgid "Installing"
@@ -21160,12 +21247,17 @@ msgstr "Εγκατάσταση ενημέρωσης"
 msgid "Installing update…"
 msgstr "Εγκατάσταση ενημέρωσης…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Installing…"
 msgstr "Εγκατάσταση…"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Installs and removals by you or {agent} appear here, with who made them and when."
+msgstr "Οι εγκαταστάσεις και οι αφαιρέσεις από εσάς ή το {agent} εμφανίζονται εδώ, με το ποιος τις έκανε και πότε."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Installs, starts and model downloads on any computer appear here."
@@ -21442,6 +21534,10 @@ msgstr "Δεν εκτελέστηκε."
 msgid "It finished in an earlier conversation load or was removed."
 msgstr "Ολοκληρώθηκε σε προηγούμενη φόρτωση της συνομιλίας ή αφαιρέθηκε."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
+msgstr "Εγκαθίσταται στο δικό περιβάλλον εκτέλεσης του {agent}, όπου μπορούν να το χρησιμοποιούν τα εργαλεία του, και διατηρείται στις ενημερώσεις. Μπορείτε να το αφαιρέσετε εδώ."
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
 msgstr "Συνεχίζει στο παρασκήνιο."
@@ -21542,6 +21638,10 @@ msgstr "Χρησιμοποιεί έναν κατάλογο στοιχείων π
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
 msgstr "Χρησιμοποιεί μια έκδοση A2UI που δεν υποστηρίζει αυτός ο χώρος εργασίας."
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "It was shipped with {agent}. You can put it back later with Restore."
+msgstr "Περιλαμβανόταν στο {agent}. Μπορείτε να το επαναφέρετε αργότερα με την Επαναφορά."
 
 #: src/lib/notebook.ts
 msgid "It’s a version 3 notebook. Only version 4 notebooks are shown as cells."
@@ -21781,6 +21881,10 @@ msgstr "Μετάβαση στο μήνυμα {number} ({role})"
 msgid "Jump to latest"
 msgstr "Μετάβαση στα πιο πρόσφατα"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Just finished"
+msgstr "Μόλις ολοκληρώθηκαν"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
 msgstr "Θέμα Kafka"
@@ -21864,6 +21968,7 @@ msgid "Keep host"
 msgstr "Διατήρηση κεντρικού υπολογιστή"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Keep it"
 msgstr "Διατήρηση"
 
@@ -21989,6 +22094,7 @@ msgid "Keys and sign-ins"
 msgstr "Κλειδιά και συνδέσεις"
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -22096,6 +22202,7 @@ msgstr "Τελευταίο επιλεγμένο βήμα"
 msgid "Later generation: {share} retained source mass"
 msgstr "Μεταγενέστερη παραγωγή: {share} διατηρούμενη μάζα πηγής"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
 msgstr "Πιο πρόσφατη"
@@ -23349,6 +23456,7 @@ msgid "Loading..."
 msgstr "Φόρτωση..."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/offer-list-row.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -23437,6 +23545,7 @@ msgstr "Εντοπισμός αυτού του αρχείου στη συνδε�
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
 #: src/components/clio/primitives/frame-bar.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr "Τοποθεσία"
 
@@ -24892,6 +25001,7 @@ msgid "More for {label}"
 msgstr "Περισσότερα για {label}"
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "More for {name}"
@@ -24920,6 +25030,10 @@ msgstr "Υπάρχουν περισσότεροι σύνδεσμοι από όσ
 #: src/components/clio/model-acquisition.tsx
 msgid "More model actions"
 msgstr "Περισσότερες ενέργειες μοντέλου"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "More package actions"
+msgstr "Περισσότερες ενέργειες πακέτων"
 
 #: src/components/clio/managed-services.tsx
 msgid "More service actions"
@@ -25090,6 +25204,7 @@ msgstr "Ο χώρος εργασίας μου"
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
@@ -25196,6 +25311,14 @@ msgstr "Προβολή NDP"
 #: src/components/clio/session-usage-readout.tsx
 msgid "near limit"
 msgstr "κοντά στο όριο"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by"
+msgstr "Το χρειάζεται"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by {packages}."
+msgstr "Το χρειάζεται: {packages}."
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -25682,6 +25805,10 @@ msgstr "Δεν υπάρχει {facet} στα μοντέλα της λίστας"
 msgid "No {facet} match \"{nameFilter}\""
 msgstr "Κανένα {facet} δεν ταιριάζει με «{nameFilter}»"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No {place} match “{query}”"
+msgstr "Κανένα στοιχείο σε {place} δεν ταιριάζει με «{query}»"
+
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "No {workspace} chosen"
@@ -25847,6 +25974,10 @@ msgstr "Δεν υπάρχει διαθέσιμη καταχώριση καταλ
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No catalog returned by this Endpoint."
 msgstr "Αυτή η διεύθυνση δεν επέστρεψε κατάλογο."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No changes yet"
+msgstr "Δεν υπάρχουν ακόμη αλλαγές"
 
 #: src/components/clio/settings-tools-picker.tsx
 msgid "No choice matches."
@@ -26754,6 +26885,10 @@ msgstr "Καμία εκτέλεση δεν ταιριάζει με την τρέ
 msgid "No runs yet"
 msgstr "Καμία εκτέλεση ακόμα"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No runtime packages yet"
+msgstr "Δεν υπάρχουν ακόμη πακέτα περιβάλλοντος εκτέλεσης"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr "Δεν υπάρχουν αποθηκευμένες πηγές σε αυτόν τον χώρο εργασίας"
@@ -27252,9 +27387,15 @@ msgid "Not inspected yet"
 msgstr "Δεν έχει ελεγχθεί ακόμη"
 
 #: src/components/clio/plugin-explorer.tsx
+#: src/components/clio/runtime-package-labels.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/managed-service-status.ts
 msgid "Not installed"
 msgstr "Δεν έχει εγκατασταθεί"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Not installed yet"
+msgstr "Δεν έχει εγκατασταθεί ακόμη"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
@@ -27275,6 +27416,10 @@ msgstr "Δεν έχει φορτωθεί ακόμη: ο διακομιστής �
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "not made in {agent}"
 msgstr "{agentNameType, select, common {δεν δημιουργήθηκε στον πράκτορα} other {δεν δημιουργήθηκε στο {agent}}}"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Not measured"
+msgstr "Δεν μετρήθηκε"
 
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
@@ -27320,6 +27465,11 @@ msgstr "Δεν προσφέρεται από αυτή την πηγή"
 msgid "Not part of this tutorial"
 msgstr "Δεν περιλαμβάνεται σε αυτόν τον οδηγό"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Not prepared yet"
+msgstr "Δεν έχει προετοιμαστεί ακόμη"
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
 msgstr "Χωρίς προστασία"
@@ -27345,6 +27495,8 @@ msgstr "δεν καταγράφηκε"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-labels.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Not recorded"
 msgstr "Δεν καταγράφηκε"
@@ -27361,6 +27513,7 @@ msgstr "δεν αναφέρθηκε"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -27813,6 +27966,10 @@ msgstr "Τώρα στο {where}"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "npm package installs for skills and tools"
 msgstr "Εγκαταστάσεις πακέτων npm για δεξιότητες και εργαλεία"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages"
+msgstr "Πακέτα npm"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -28304,6 +28461,10 @@ msgstr "Ανοίξτε το {name} για να δείτε ολόκληρη τη�
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Open {path}"
 msgstr "Άνοιγμα {path}"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Open {place}"
+msgstr "Άνοιγμα {place}"
 
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "Open {plugin}"
@@ -28965,10 +29126,6 @@ msgstr "Άνοιγμα ιστοσελίδας"
 msgid "Open web page: {url}"
 msgstr "Άνοιγμα ιστοσελίδας: {url}"
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Open web search settings"
-msgstr "Άνοιγμα ρυθμίσεων αναζήτησης ιστού"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open website"
 msgstr "Άνοιγμα ιστότοπου"
@@ -29341,6 +29498,10 @@ msgstr "Άλλο μοντέλο"
 msgid "Other models can't hold a conversation."
 msgstr "Τα άλλα μοντέλα δεν μπορούν να διεξάγουν συνομιλία."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Other packages need it."
+msgstr "Το χρειάζονται άλλα πακέτα."
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr "Άλλα εξαρτήματα"
@@ -29502,12 +29663,17 @@ msgstr "Μέλη πακέτου"
 msgid "Package"
 msgstr "Πακέτο"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Package source"
+msgstr "Προέλευση πακέτου"
+
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "Package: {plugin}, open it"
 msgstr "Πακέτο: {plugin}, άνοιγμα"
 
 #: src/components/clio/agent-packages.tsx
 #: src/components/clio/agent-subagent-facts.tsx
+#: src/lib/application-destinations.ts
 #: src/lib/plugin-presentation.ts
 msgid "Packages"
 msgstr "Πακέτα"
@@ -30587,6 +30753,7 @@ msgid "Prepare document tools"
 msgstr "Προετοιμασία εργαλείων εγγράφων"
 
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/turn-wait-feedback.tsx
 #: src/lib/mcp-preparation.ts
 msgid "Preparing"
@@ -31502,6 +31669,10 @@ msgstr "Πυρήνας Python"
 msgid "Python package downloads from PyPI"
 msgstr "Λήψεις πακέτων Python από το PyPI"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages"
+msgstr "Πακέτα Python"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Τ1"
@@ -32156,6 +32327,10 @@ msgstr "Ανάγνωση συνομιλίας"
 msgid "reading files"
 msgstr "διαβάζει αρχεία"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading history…"
+msgstr "Ανάγνωση ιστορικού…"
+
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
 msgstr "Ανάγνωση λεπτομερειών μοντέλου…"
@@ -32175,6 +32350,10 @@ msgstr "Ανάγνωση προφίλ"
 #: src/components/clio/service-management-panel.tsx
 msgid "Reading recent logs from {hostLabel}…"
 msgstr "Ανάγνωση πρόσφατων αρχείων καταγραφής ({hostLabel})…"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading runtime packages…"
+msgstr "Ανάγνωση πακέτων περιβάλλοντος…"
 
 #: src/components/clio/a2ui-section.tsx
 msgid "Reading section"
@@ -32285,6 +32464,7 @@ msgstr "Διαβάζει έως {tokens} token ταυτόχρονα. Το ίδι
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -33246,12 +33426,17 @@ msgstr "Απομακρυσμένα εργαλεία και Υπολογισμό�
 msgid "Remote tools ready"
 msgstr "Απομακρυσμένα εργαλεία έτοιμα"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Removal failed"
+msgstr "Η αφαίρεση απέτυχε"
+
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -33320,6 +33505,7 @@ msgstr "Αφαίρεση του {name} από αυτόν τον χώρο εργ�
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
@@ -33348,6 +33534,10 @@ msgstr "Αφαίρεση πράκτορα;"
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
 msgstr "Αφαίρεση και εκ νέου ανάπτυξη"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Remove anyway"
+msgstr "Αφαίρεση ούτως ή άλλως"
 
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Remove attachment"
@@ -33538,6 +33728,7 @@ msgstr "Αφαίρεση του κλειδιού σας για το {source}"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/lib/plugin-presentation.ts
 msgid "Removed"
@@ -33602,6 +33793,7 @@ msgstr "Την αφαιρεί μαζί με την καταγραφή της α�
 
 #: src/components/clio/composer-attachment-chip.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Removing"
 msgstr "Αφαίρεση"
@@ -33622,6 +33814,7 @@ msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -34392,6 +34585,10 @@ msgstr "Επανεκκίνηση και επανασύνδεση"
 msgid "Restore"
 msgstr "Επαναφορά"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restore {name}"
+msgstr "Επαναφορά {name}"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore {title}"
 msgstr "Επαναφορά {title}"
@@ -34399,6 +34596,10 @@ msgstr "Επαναφορά {title}"
 #: src/components/clio/workbench.tsx
 msgid "Restore canvas beside conversation"
 msgstr "Επαναφορά καμβά δίπλα στη συνομιλία"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Restore failed"
+msgstr "Η επαναφορά απέτυχε"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -34417,6 +34618,7 @@ msgid "Restore this version"
 msgstr "Επαναφορά αυτής της έκδοσης"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Restored"
 msgstr "Επαναφέρθηκε"
 
@@ -34427,6 +34629,10 @@ msgstr "Επαναφέρθηκε το {parentName}"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Restores {parentName}’s plugins in this conversation."
 msgstr "Επαναφέρει τα πρόσθετα του {parentName} σε αυτή τη συνομιλία."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Restoring"
+msgstr "Επαναφορά"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Restoring your local workspace"
@@ -34588,6 +34794,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -35493,6 +35700,14 @@ msgstr "Λεπτομέρειες περιβάλλοντος εκτέλεσης"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "Το περιβάλλον εκτέλεσης εγκαταστάθηκε. Επιλέξτε ένα μοντέλο για εξυπηρέτηση."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages"
+msgstr "Πακέτα περιβάλλοντος εκτέλεσης"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages could not load"
+msgstr "Δεν ήταν δυνατή η φόρτωση των πακέτων περιβάλλοντος εκτέλεσης"
 
 #: src/components/clio/managed-services.tsx
 msgid "Runtime removal completed. Inspect storage for retained data."
@@ -36449,6 +36664,10 @@ msgstr "Αναζήτηση οργανισμών"
 msgid "Search organizations…"
 msgstr "Αναζήτηση οργανισμών…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Search packages"
+msgstr "Αναζήτηση πακέτων"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Search past sessions"
 msgstr "Αναζήτηση σε προηγούμενες συνεδρίες"
@@ -36775,6 +36994,10 @@ msgstr "Προβολή σεναρίου"
 #: src/components/clio/extension-discover.tsx
 msgid "See server documentation"
 msgstr "Δείτε την τεκμηρίωση του διακομιστή"
+
+#: src/lib/application-destinations.ts
+msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
+msgstr "Δείτε, προσθέστε και αφαιρέστε τα πακέτα Python, npm και περιηγητή που χρησιμοποιούν τα εργαλεία του {agent}."
 
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-models-form.ts
@@ -37810,14 +38033,23 @@ msgstr "Shift+κλικ για άνοιγμα στο δικό σας πρόγρα
 msgid "Shipped"
 msgstr "Ενσωματωμένο"
 
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
 msgstr "{agentNameType, select, common {Παρέχεται με τον πράκτορα} other {Παρέχεται με το {agent}}}"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Shipped with {agent} and removed. Restore puts it back."
+msgstr "Περιλαμβανόταν στο {agent} και αφαιρέθηκε. Η Επαναφορά το επαναφέρει."
+
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
 msgstr "Παρέχεται με την υπηρεσία"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Ships with {agent}. It is installed when this environment is first prepared."
+msgstr "Περιλαμβάνεται στο {agent}. Εγκαθίσταται όταν προετοιμαστεί για πρώτη φορά αυτό το περιβάλλον."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -37958,6 +38190,7 @@ msgstr "Εμφάνιση ολοκληρωμένων ({count})"
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Show details"
 msgstr "Εμφάνιση λεπτομερειών"
 
@@ -38108,6 +38341,10 @@ msgstr "Η επιλογή Εμφάνιση περισσότερων ανοίγε
 #: src/components/clio/context-sources.tsx
 msgid "Show more sources ({0})"
 msgstr "Εμφάνιση περισσότερων πηγών ({0})"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Show older changes"
+msgstr "Εμφάνιση παλαιότερων αλλαγών"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add skills"
@@ -38700,6 +38937,7 @@ msgstr "Τοποθεσίες του Relay"
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
 #: src/components/clio/registry-model-details.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Size"
 msgstr "Μέγεθος"
@@ -39446,6 +39684,7 @@ msgstr "ξεκίνησε"
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Started"
 msgstr "Ξεκίνησε"
@@ -40794,6 +41033,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -41338,6 +41578,10 @@ msgstr "Το πρόγραμμα περιήγησης απέκλεισε αυτό
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr "Το πρόγραμμα περιήγησης που δείχνει τις σελίδες που ανοίγει ο πράκτορας. Ένα ξεχωριστό πρόγραμμα κρατά τις δικές του συνδέσεις· το ανοιχτό σας Chrome ή Edge έχει τις δικές σας."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The browser tools need it."
+msgstr "Το χρειάζονται τα εργαλεία περιηγητή."
+
 #: src/components/clio/structured-result-reading.ts
 msgid "The call returned no values to show. Technical details has the exact result."
 msgstr "Η κλήση δεν επέστρεψε τιμές για εμφάνιση. Οι Τεχνικές λεπτομέρειες έχουν το ακριβές αποτέλεσμα."
@@ -41369,6 +41613,10 @@ msgstr "Τα ελεγμένα αποτελέσματα θα είναι διαθ�
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
 msgstr "ο επιλεγμένος κεντρικός υπολογιστής SSH"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "The Chromium the browser tools drive."
+msgstr "Το Chromium που χειρίζονται τα εργαλεία περιηγητή."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The clipboard is unavailable here; select the JSON to copy it."
@@ -41843,6 +42091,10 @@ msgstr "Το απομονωμένο περιβάλλον του διαδραστ
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "Το απομονωμένο περιβάλλον του διαδραστικού εργαλείου δεν είναι απομονωμένο από τον χώρο εργασίας."
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "The JavaScript packages {agent}'s document tools use."
+msgstr "Τα πακέτα JavaScript που χρησιμοποιούν τα εργαλεία εγγράφων του {agent}."
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr "Ο κριτής επέλεξε την καταχώριση {winner}"
@@ -42065,6 +42317,14 @@ msgstr "Τα περισσότερα tokens που μπορεί να χρησιμ
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."
 msgstr "Το όνομα και το URL είναι προσυμπληρωμένα για εξάσκηση ώστε τίποτα να μη φεύγει από το πρόγραμμα περιήγησης."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the npm registry."
+msgstr "Το όνομα στο μητρώο npm."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the Python Package Index."
+msgstr "Το όνομα στο Python Package Index."
+
 #: src/components/clio/known-service-actions.tsx
 msgid "The name shown for this service on this device."
 msgstr "Το όνομα που εμφανίζεται για αυτήν την υπηρεσία σε αυτήν τη συσκευή."
@@ -42286,6 +42546,10 @@ msgstr "ο τύπος API του παρόχου"
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
 msgstr "η λίστα μοντέλων του παρόχου"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "The Python environment {agent}'s document and data tools run in."
+msgstr "Το περιβάλλον Python όπου εκτελούνται τα εργαλεία εγγράφων και δεδομένων του {agent}."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the Python package index used by uv and pip"
@@ -43328,6 +43592,10 @@ msgstr "{agentNameType, select, common {Αυτός ο πράκτορας συν�
 msgid "This {agent} did not allow access to connected data."
 msgstr "{agentNameType, select, common {Αυτός ο πράκτορας δεν επέτρεψε την πρόσβαση στα συνδεδεμένα δεδομένα.} other {Αυτός ο {agent} δεν επέτρεψε την πρόσβαση στα συνδεδεμένα δεδομένα.}}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "This {agent} does not list its runtime packages"
+msgstr "Αυτό το {agent} δεν εμφανίζει τα πακέτα περιβάλλοντος εκτέλεσής του"
+
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
 msgstr "{agentNameType, select, common {Αυτός ο πράκτορας δεν αναφέρει τις προτροπές των υποπρακτόρων.} other {Αυτό το {agent} δεν αναφέρει τις προτροπές των υποπρακτόρων.}}"
@@ -43945,6 +44213,10 @@ msgstr "Αυτή η αναφορά δεν κατονομάζει συνομιλ�
 #: src/lib/composer-reference-navigation.ts
 msgid "This reference names no workspace path."
 msgstr "Αυτή η αναφορά δεν κατονομάζει διαδρομή χώρου εργασίας."
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "This removes it from {agent}'s {place}. You can install it again."
+msgstr "Αυτό το αφαιρεί από τα {place} του {agent}. Μπορείτε να το εγκαταστήσετε ξανά."
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This removes the saved SSH profile and any pasted key used only by this profile. Existing deployments and remote files are kept."
@@ -45828,6 +46100,10 @@ msgstr "Ενημέρωση"
 msgid "Update {agent}"
 msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορα} other {Ενημέρωση {agent}}}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Update {agent} to see, add and remove the packages its tools use."
+msgstr "Ενημερώστε το {agent} για να βλέπετε, να προσθέτετε και να αφαιρείτε τα πακέτα που χρησιμοποιούν τα εργαλεία του."
+
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
 msgstr "Ενημέρωση {label}"
@@ -45983,6 +46259,7 @@ msgstr "Ενημέρωση γραφικού στοιχείου"
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-explorer.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Updated"
 msgstr "Ενημερώθηκε"
 
@@ -46734,8 +47011,10 @@ msgstr "Επαλήθευση της ενημέρωσης"
 msgid "Verifying…"
 msgstr "Επαλήθευση…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr "Έκδοση"
@@ -47362,7 +47641,6 @@ msgstr "Πρόγραμμα περιήγησης"
 msgid "Web page"
 msgstr "Ιστοσελίδα"
 
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -47454,6 +47732,10 @@ msgstr "Σε τι έχει πρόσβαση"
 #: src/components/clio/agent-tab-overview.tsx
 msgid "What it can use"
 msgstr "Τι μπορεί να χρησιμοποιήσει"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "What it is"
+msgstr "Τι είναι"
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "What it needs"
@@ -47565,6 +47847,10 @@ msgstr "{agentNameType, select, common {Σε τι εργάζεστε και πώ
 msgid "What's new"
 msgstr "Τι νέο υπάρχει"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "When"
+msgstr "Πότε"
+
 #: src/components/clio/settings-reminders.tsx
 msgid "When {trigger}"
 msgstr "Όταν {trigger}"
@@ -47596,6 +47882,10 @@ msgstr "Πότε να χρησιμοποιείται:"
 #: src/components/clio/extension-library-panes.tsx
 msgid "When used"
 msgstr "Πότε χρησιμοποιείται"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Where"
+msgstr "Πού"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Where {agent}'s models come from: model servers you run, and cloud or subscription accounts."
@@ -47785,6 +48075,10 @@ msgstr "Χωρίς κανόνα, οι εγγραφές σας ρωτούν εν�
 msgid "Without a rule, writes run without asking. Blocked tools stay blocked."
 msgstr "Χωρίς κανόνα, οι εγγραφές εκτελούνται χωρίς ερώτηση. Τα αποκλεισμένα εργαλεία παραμένουν αποκλεισμένα."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Without it"
+msgstr "Χωρίς αυτό"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr "Έγγραφο Word"
@@ -47860,6 +48154,7 @@ msgstr "Ροές εργασιών"
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Working"
 msgstr "Σε εξέλιξη"
 
