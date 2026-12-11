@@ -1746,6 +1746,14 @@ msgstr "{command} was not run"
 msgid "{completed} of {total}"
 msgstr "{completed} of {total}"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready"
+msgstr "{completed} of {total} ready"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready, {elapsed} so far"
+msgstr "{completed} of {total} ready, {elapsed} so far"
+
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied} Files remain shared."
@@ -2315,6 +2323,10 @@ msgstr "{elapsed} elapsed. Setup continues if you leave this page. {agent} will 
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
 msgstr "{elapsed} of {limit}"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{elapsed} so far"
+msgstr "{elapsed} so far"
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
@@ -3337,6 +3349,10 @@ msgstr "{name} install"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr "{name} is in this workspace's Sources."
+
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "{name} is installed."
 
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
@@ -6703,6 +6719,14 @@ msgstr "Agent runs"
 msgid "Agent service version"
 msgstr "Agent service version"
 
+#: src/lib/health-integration-title.ts
+msgid "Agent setup"
+msgstr "Agent setup"
+
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "Agent startup check"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "Agent tries"
@@ -7254,6 +7278,10 @@ msgstr "Another assistant"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "Another command file of the same name wins."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Another component"
+msgstr "Another component"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Another computer or address"
@@ -8694,13 +8722,11 @@ msgstr "Background memory is off because no model is set for {named}. Choose a m
 msgid "Background memory is off."
 msgstr "Background memory is off."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background process ownership"
 msgstr "Background process ownership"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background processes"
 msgstr "Background processes"
 
@@ -9116,7 +9142,6 @@ msgstr "Browse…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9148,6 +9173,10 @@ msgstr "Browser pages couldn't be listed"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Browser return URL"
 msgstr "Browser return URL"
+
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "Browser setup"
 
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
@@ -9241,6 +9270,10 @@ msgstr "Built-in"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Built-in {agent} records"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "Built-in default"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10234,6 +10267,10 @@ msgstr "checked memory"
 msgid "checked now"
 msgstr "checked now"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "Checked while CLIO runs"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11180,6 +11217,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "CLIO settings"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "CLIO step"
@@ -11258,6 +11299,10 @@ msgstr "Close job details"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "Close live view?"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "Close notification"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11522,6 +11567,11 @@ msgstr "Columns"
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Combine installed capabilities and saved connections. Credentials stay with their connection."
 
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "Comes from"
+
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/injection-presentation.ts
@@ -11745,10 +11795,6 @@ msgstr "Compaction history"
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction history unavailable."
 msgstr "Compaction history unavailable."
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Compaction instructions"
-msgstr "Compaction instructions"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction is performed only by the service and remains visible in the history below."
@@ -12038,11 +12084,6 @@ msgstr "Configure the destination"
 #: src/components/clio/source-sftp-target.tsx
 msgid "Configure this connection"
 msgstr "Configure this connection"
-
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "Configured in"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
@@ -12459,6 +12500,10 @@ msgstr "Connection and paths belong to {host}."
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "Connection and paths belong to the connected {agent}."
 
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "Connection check"
+
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
 msgstr "Connection could not be opened. {message}"
@@ -12859,7 +12904,7 @@ msgstr "Conversation changed while being read; another pass can read the new mes
 msgid "Conversation compacted"
 msgstr "Conversation compacted"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation data format"
 msgstr "Conversation data format"
 
@@ -12885,8 +12930,7 @@ msgstr "Conversation ID"
 msgid "Conversation loading"
 msgstr "Conversation loading"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation memory"
 msgstr "Conversation memory"
 
@@ -12909,6 +12953,10 @@ msgstr "Conversation menu"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "Conversation model"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "Conversation model choice"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -12984,7 +13032,7 @@ msgstr "Conversation summaries"
 msgid "Conversation summary"
 msgstr "Conversation summary"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation summary prompt"
 msgstr "Conversation summary prompt"
 
@@ -14431,7 +14479,7 @@ msgstr "Data sources"
 msgid "Data table"
 msgstr "Data table"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "Data upgrades"
 
@@ -14603,6 +14651,10 @@ msgstr "Default {value}"
 msgid "Default agent"
 msgstr "Default agent"
 
+#: src/lib/health-integration-title.ts
+msgid "Default agents"
+msgstr "Default agents"
+
 #: src/components/clio/default-agents-banner.tsx
 msgid "Default agents aren’t installed"
 msgstr "Default agents aren’t installed"
@@ -14619,6 +14671,10 @@ msgstr "Default in {mode}: {permission}. Choose a value to override it."
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "Default mail app"
+
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "Default marketplace"
 
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
@@ -15402,6 +15458,10 @@ msgstr "Discovering providers and models from the connected service."
 msgid "Discuss"
 msgstr "Discuss"
 
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "Disk space check"
+
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -15493,6 +15553,10 @@ msgstr "Document structure"
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Document structure unavailable"
 msgstr "Document structure unavailable"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools"
+msgstr "Document tools"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
@@ -16687,6 +16751,7 @@ msgid "Environment default"
 msgstr "Environment default"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "Environment variables"
 
@@ -16968,8 +17033,7 @@ msgstr "Execution needs the complete plan. Request changes, or choose Exit Plan 
 msgid "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 msgstr "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Execution protection coverage"
 msgstr "Execution protection coverage"
 
@@ -17497,10 +17561,6 @@ msgctxt "menu bar"
 msgid "File"
 msgstr "File"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "File access policy"
-msgstr "File access policy"
-
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File actions"
@@ -17557,8 +17617,8 @@ msgstr "File read"
 msgid "File representations"
 msgstr "File representations"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+#: src/lib/managed-packages-preparation.ts
 msgid "File search"
 msgstr "File search"
 
@@ -17973,6 +18033,10 @@ msgstr "Finishing"
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
 msgstr "Finishing the installation"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Finishing up…"
+msgstr "Finishing up…"
 
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finishing…"
@@ -18847,9 +18911,18 @@ msgstr "Get execution environment"
 msgid "Get notified when {agent} needs you"
 msgstr "Get notified when {agent} needs you"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting Office and the document tools ready…"
+msgstr "Getting Office and the document tools ready…"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Getting Office ready for previews (first time only)…"
 msgstr "Getting Office ready for previews (first time only)…"
+
+#: src/lib/managed-packages-preparation.ts
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
+msgstr "Getting ready"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
@@ -18874,6 +18947,10 @@ msgstr "Git repository or host folder"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "GitHub archive downloads used to install plugins and skills"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "GitHub command-line tool"
+msgstr "GitHub command-line tool"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -19179,6 +19256,10 @@ msgstr "Header values are saved privately on the agent host and hidden after sav
 #: src/lib/application-destinations.ts
 msgid "Health"
 msgstr "Health"
+
+#: src/lib/health-integration-title.ts
+msgid "Health checks"
+msgstr "Health checks"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Health checks that need attention"
@@ -20658,6 +20739,10 @@ msgstr "Installed Google Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "Installed Microsoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "Installed package"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Installed plugins"
@@ -21558,8 +21643,7 @@ msgstr "lab-relay now appears in Remote MCP servers with its tools ready for con
 msgid "Language"
 msgstr "Language"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Language model provider"
 msgstr "Language model provider"
 
@@ -21644,6 +21728,10 @@ msgstr "Latest available client; no new models found. New models may need an off
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Latest context snapshot"
 msgstr "Latest context snapshot"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "LaTeX"
+msgstr "LaTeX"
 
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
@@ -23238,10 +23326,6 @@ msgstr "Managed"
 msgid "Managed by {product}"
 msgstr "Managed by {product}"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Managed packages"
-msgstr "Managed packages"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "Manual"
@@ -23715,37 +23799,69 @@ msgstr "Memory is off"
 msgid "Memory is off for this conversation"
 msgstr "Memory is off for this conversation"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "Memory metadata log"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory recovery"
+msgstr "Memory recovery"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory saving"
+msgstr "Memory saving"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory search"
+msgstr "Memory search"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service attachment"
 msgstr "Memory service attachment"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "Memory service check"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service configuration"
+msgstr "Memory service configuration"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service connection"
 msgstr "Memory service connection"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service log"
+msgstr "Memory service log"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service process"
 msgstr "Memory service process"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service restart"
+msgstr "Memory service restart"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "Memory service settings"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
 msgstr "Memory settings"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "Memory storage"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory store location"
 msgstr "Memory store location"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "Memory store upgrades"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -23755,8 +23871,7 @@ msgstr "Memory view"
 msgid "Memory views"
 msgstr "Memory views"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory working limit"
 msgstr "Memory working limit"
 
@@ -24723,6 +24838,7 @@ msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "Needs the document runtime"
 
@@ -26793,6 +26909,10 @@ msgstr "Not shown to the model"
 msgid "Not signed in"
 msgstr "Not signed in"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "Not signed in."
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27269,9 +27389,30 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Offer"
 
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Office previews are prepared inside a conversation."
+#: src/lib/managed-packages-preparation.ts
+msgid "Office"
+msgstr "Office"
+
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Office and document tools setup"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office couldn't get ready"
+msgstr "Office couldn't get ready"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Office is getting ready"
+msgstr "Office is getting ready"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office setup stopped before it finished"
+msgstr "Office setup stopped before it finished"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -27664,10 +27805,6 @@ msgstr "Open a conversation to add it to a message"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Open a conversation to comment"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "Open a conversation to preview this document"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -28100,6 +28237,10 @@ msgstr "Open the conversation rail"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "Open the Deploy dialog"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28896,6 +29037,10 @@ msgstr "Partition"
 msgid "Parts"
 msgstr "Parts"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "Parts being set up"
+msgstr "Parts being set up"
+
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "Parts list"
@@ -29096,6 +29241,7 @@ msgid "PDF opened in {app}."
 msgstr "PDF opened in {app}."
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "PDF preview failed"
 
@@ -29531,6 +29677,10 @@ msgstr "plugin"
 #: src/lib/extension-library-entries.ts
 msgid "Plugin"
 msgstr "Plugin"
+
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "Plugin and tool settings"
 
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
@@ -30166,8 +30316,11 @@ msgstr "Private sign-in is unavailable in this workspace view."
 msgid "Problems"
 msgstr "Problems"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "Process check"
+
+#: src/lib/health-integration-title.ts
 msgid "Process cleanup"
 msgstr "Process cleanup"
 
@@ -30248,6 +30401,10 @@ msgstr "Program to run on the connected agent host. Pasting a full command split
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Programmatic tool calling: who calls the tool"
+
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "Programs installed on this computer"
 
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -30427,10 +30584,13 @@ msgstr "Protected by a key"
 msgid "Protected command and file execution is active."
 msgstr "Protected command and file execution is active."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Protected execution"
 msgstr "Protected execution"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "Protected execution check"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
@@ -30448,6 +30608,10 @@ msgstr "Protected execution needs attention"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Protected execution setup finished"
+
+#: src/lib/health-integration-title.ts
+msgid "Protected SSH"
+msgstr "Protected SSH"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
@@ -32253,6 +32417,10 @@ msgstr "Reminders"
 msgid "Reminders couldn’t be loaded."
 msgstr "Reminders couldn’t be loaded."
 
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "Remote access check"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
 msgstr "Remote agent port"
@@ -33652,6 +33820,7 @@ msgstr "Retrieval"
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -33755,6 +33924,7 @@ msgid "Retry now"
 msgstr "Retry now"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "Retry preview"
 
@@ -35967,6 +36137,10 @@ msgstr "Select regions on {title}"
 msgid "Select Remote host."
 msgstr "Select Remote host."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
 msgstr "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -36546,6 +36720,10 @@ msgstr "Sessions and tools run here."
 msgid "Set as default"
 msgstr "Set as default"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "Set by CLIO"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Set by the connected service's workspace configuration."
@@ -36621,6 +36799,10 @@ msgstr "Set up, restart {agent} to activate"
 msgid "Setting up"
 msgstr "Setting up"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setting up {part}…"
+msgstr "Setting up {part}…"
+
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (connecting {target})"
 msgstr "Setting up environment (connecting {target})"
@@ -36687,6 +36869,10 @@ msgstr "Settings content"
 msgid "Settings default"
 msgstr "Settings default"
 
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "Settings file {name}"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
 msgstr "Settings file on {host}"
@@ -36732,6 +36918,10 @@ msgstr "Setup needed"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup request disconnected"
 msgstr "Setup request disconnected"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -39024,26 +39214,9 @@ msgstr "Storage statistics unavailable."
 msgid "Stored conversations"
 msgstr "Stored conversations"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data format"
-msgstr "Stored data format"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data upgrades"
-msgstr "Stored data upgrades"
-
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "Stored memory capacity"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory location"
-msgstr "Stored memory location"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory log"
-msgstr "Stored memory log"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -39730,6 +39903,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
@@ -42620,6 +42794,10 @@ msgstr "This forgets the imported host in this app. Your OpenSSH configuration a
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "This happens once. The preview opens by itself when Office is ready."
+msgstr "This happens once. The preview opens by itself when Office is ready."
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
 msgstr "this host"
@@ -43488,7 +43666,7 @@ msgstr "Tool details unavailable"
 msgid "Tool events"
 msgstr "Tool events"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool gateway"
 msgstr "Tool gateway"
 
@@ -43513,7 +43691,7 @@ msgstr "Tool name"
 msgid "Tool name or pattern"
 msgstr "Tool name or pattern"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool packages"
 msgstr "Tool packages"
 
@@ -43544,6 +43722,22 @@ msgstr "Tool scope"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Tool server"
 msgstr "Tool server"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server {subject}"
+msgstr "Tool server {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launcher {subject}"
+msgstr "Tool server launcher {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launchers"
+msgstr "Tool server launchers"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server settings {subject}"
+msgstr "Tool server settings {subject}"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Tool settings are available once this plugin is installed and trusted."
@@ -43578,7 +43772,6 @@ msgstr "tools"
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/lib/application-destinations.ts
@@ -45867,6 +46060,10 @@ msgstr "Wait for records (seconds)"
 msgid "Wait for tasks"
 msgstr "Wait for tasks"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "Wait for the installation to finish, then try again. Other work is unaffected."
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
 msgstr "Wait on page"
@@ -46159,7 +46356,7 @@ msgstr "Web"
 
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "Web browser"
 
@@ -46752,7 +46949,7 @@ msgstr "Workspace edits"
 msgid "Workspace file"
 msgstr "Workspace file"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "Workspace file access"
 
@@ -46827,8 +47024,7 @@ msgstr "Workspace saved"
 msgid "Workspace search"
 msgstr "Workspace search"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace service"
 msgstr "Workspace service"
 

@@ -1747,6 +1747,14 @@ msgstr "{command}は実行されませんでした"
 msgid "{completed} of {total}"
 msgstr "{completed} / {total}"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready"
+msgstr "{total} 件中 {completed} 件準備完了"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready, {elapsed} so far"
+msgstr "{total} 件中 {completed} 件準備完了、経過 {elapsed}"
+
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied}ファイルは引き続き共有されます。"
@@ -2316,6 +2324,10 @@ msgstr "経過時間：{elapsed}。このページを離れてもセットアッ
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
 msgstr "{limit} 中 {elapsed}"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{elapsed} so far"
+msgstr "経過 {elapsed}"
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
@@ -3338,6 +3350,10 @@ msgstr "{name}をインストール"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr "{name}はこのワークスペースのソースにあります。"
+
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "{name}はインストールされました。"
 
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
@@ -6704,6 +6720,14 @@ msgstr "エージェントの実行"
 msgid "Agent service version"
 msgstr "エージェントサービスのバージョン"
 
+#: src/lib/health-integration-title.ts
+msgid "Agent setup"
+msgstr "エージェントの準備"
+
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "エージェント起動時の確認"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "エージェントの試行"
@@ -7255,6 +7279,10 @@ msgstr "別のアシスタント"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "同じ名前の別のコマンドファイルが優先されます。"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Another component"
+msgstr "その他のコンポーネント"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Another computer or address"
@@ -8695,13 +8723,11 @@ msgstr "{named}にモデルが設定されていないため、バックグラ�
 msgid "Background memory is off."
 msgstr "バックグラウンドメモリーはオフです。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background process ownership"
 msgstr "バックグラウンドプロセスの所有"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background processes"
 msgstr "バックグラウンドプロセス"
 
@@ -9117,7 +9143,6 @@ msgstr "参照…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9149,6 +9174,10 @@ msgstr "ブラウザーのページを一覧表示できませんでした"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Browser return URL"
 msgstr "ブラウザーの戻り先URL"
+
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "ブラウザーのセットアップ"
 
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
@@ -9242,6 +9271,10 @@ msgstr "組み込み"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agent}の組み込みレコード"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "組み込みの既定値"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10235,6 +10268,10 @@ msgstr "メモリーを確認しました"
 msgid "checked now"
 msgstr "たった今確認"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "CLIO の実行中に確認"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11181,6 +11218,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "CLIO が XY 平面上に整列した 60 × 40 × 6 mm のベースプレートを生成します。"
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "CLIO の設定"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "CLIO の手順"
@@ -11259,6 +11300,10 @@ msgstr "ジョブ詳細を閉じる"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "ライブビューを閉じますか？"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "通知を閉じる"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11523,6 +11568,11 @@ msgstr "列"
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "インストール済みの機能と保存済みの接続を組み合わせます。認証情報はそれぞれの接続に保持されます。"
 
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "情報元"
+
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/injection-presentation.ts
@@ -11746,10 +11796,6 @@ msgstr "圧縮の履歴"
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction history unavailable."
 msgstr "圧縮の履歴を利用できません。"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Compaction instructions"
-msgstr "圧縮の指示"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction is performed only by the service and remains visible in the history below."
@@ -12039,11 +12085,6 @@ msgstr "接続先を設定"
 #: src/components/clio/source-sftp-target.tsx
 msgid "Configure this connection"
 msgstr "この接続を設定"
-
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "設定場所"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
@@ -12460,6 +12501,10 @@ msgstr "接続とパスは{host}に属します。"
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "接続とパスは接続中の{agent}に属します。"
 
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "接続の確認"
+
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
 msgstr "接続を開けませんでした。{message}"
@@ -12860,7 +12905,7 @@ msgstr "読み取り中に会話が変更されました。次回の処理で新
 msgid "Conversation compacted"
 msgstr "会話を圧縮しました"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation data format"
 msgstr "会話データの形式"
 
@@ -12886,8 +12931,7 @@ msgstr "会話 ID"
 msgid "Conversation loading"
 msgstr "会話を読み込み中"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation memory"
 msgstr "会話のメモリー"
 
@@ -12910,6 +12954,10 @@ msgstr "会話メニュー"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "会話のモデル"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "会話で選んだモデル"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -12985,7 +13033,7 @@ msgstr "会話の要約"
 msgid "Conversation summary"
 msgstr "会話の要約"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation summary prompt"
 msgstr "会話要約プロンプト"
 
@@ -14432,7 +14480,7 @@ msgstr "データソース"
 msgid "Data table"
 msgstr "データ表"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "データのアップグレード"
 
@@ -14604,6 +14652,10 @@ msgstr "既定値：{value}"
 msgid "Default agent"
 msgstr "デフォルトのエージェント"
 
+#: src/lib/health-integration-title.ts
+msgid "Default agents"
+msgstr "既定のエージェント"
+
 #: src/components/clio/default-agents-banner.tsx
 msgid "Default agents aren’t installed"
 msgstr "既定のエージェントがインストールされていません"
@@ -14620,6 +14672,10 @@ msgstr "{mode}でのデフォルト: {permission}。上書きするには値を�
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Default mail app"
 msgstr "既定のメールアプリ"
+
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "既定のマーケットプレイス"
 
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
@@ -15403,6 +15459,10 @@ msgstr "接続されたサービスからプロバイダーとモデルを検出
 msgid "Discuss"
 msgstr "話し合う"
 
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "ディスク容量の確認"
+
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -15494,6 +15554,10 @@ msgstr "ドキュメントの構造"
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Document structure unavailable"
 msgstr "ドキュメント構造は利用できません"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools"
+msgstr "ドキュメントツール"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
@@ -16688,6 +16752,7 @@ msgid "Environment default"
 msgstr "環境の既定値"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "環境変数"
 
@@ -16969,8 +17034,7 @@ msgstr "実行にはプラン全体が必要です。変更をリクエストす
 msgid "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 msgstr "実行またはクリーンアップを確認できませんでした。再試行する前にタスクを確認してください。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Execution protection coverage"
 msgstr "実行保護の適用範囲"
 
@@ -17498,10 +17562,6 @@ msgctxt "menu bar"
 msgid "File"
 msgstr "ファイル"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "File access policy"
-msgstr "ファイルアクセスポリシー"
-
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File actions"
@@ -17558,8 +17618,8 @@ msgstr "ファイルの読み取り"
 msgid "File representations"
 msgstr "ファイルの表示形式"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+#: src/lib/managed-packages-preparation.ts
 msgid "File search"
 msgstr "ファイル検索"
 
@@ -17974,6 +18034,10 @@ msgstr "終了処理中"
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
 msgstr "インストールを完了中"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Finishing up…"
+msgstr "仕上げています…"
 
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finishing…"
@@ -18848,9 +18912,18 @@ msgstr "実行環境を取得"
 msgid "Get notified when {agent} needs you"
 msgstr "{agent}の対応が必要なときに通知を受け取る"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting Office and the document tools ready…"
+msgstr "Office とドキュメントツールを準備しています…"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Getting Office ready for previews (first time only)…"
 msgstr "プレビュー用に Office を準備しています（初回のみ）…"
+
+#: src/lib/managed-packages-preparation.ts
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
+msgstr "準備中"
 
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
@@ -18875,6 +18948,10 @@ msgstr "Gitリポジトリまたはホストのフォルダー"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "GitHub command-line tool"
+msgstr "GitHub コマンドラインツール"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -19180,6 +19257,10 @@ msgstr "ヘッダーの値はエージェントホストに非公開で保存さ
 #: src/lib/application-destinations.ts
 msgid "Health"
 msgstr "状態"
+
+#: src/lib/health-integration-title.ts
+msgid "Health checks"
+msgstr "状態の確認"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Health checks that need attention"
@@ -20659,6 +20740,10 @@ msgstr "インストール済みのGoogle Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "インストール済みのMicrosoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "インストール済みパッケージ"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "インストール済みのプラグイン"
@@ -21559,8 +21644,7 @@ msgstr "lab-relayがリモートMCPサーバーに追加され、会話やプラ
 msgid "Language"
 msgstr "言語"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Language model provider"
 msgstr "言語モデルのプロバイダー"
 
@@ -21645,6 +21729,10 @@ msgstr "利用可能な最新のクライアントです。新しいモデルは
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Latest context snapshot"
 msgstr "最新のコンテキストスナップショット"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "LaTeX"
+msgstr "LaTeX"
 
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
@@ -23239,10 +23327,6 @@ msgstr "管理対象"
 msgid "Managed by {product}"
 msgstr "{product}が管理"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Managed packages"
-msgstr "管理対象パッケージ"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "手動"
@@ -23716,37 +23800,69 @@ msgstr "メモリーはオフです"
 msgid "Memory is off for this conversation"
 msgstr "この会話ではメモリーはオフです"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "メモリーメタデータログ"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory recovery"
+msgstr "メモリーの復元"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory saving"
+msgstr "メモリーの保存"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory search"
+msgstr "メモリーの検索"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service attachment"
 msgstr "メモリーサービスの接続先"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "メモリーサービスの確認"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service configuration"
+msgstr "メモリーサービスの構成"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service connection"
 msgstr "メモリーサービスの接続"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service log"
+msgstr "メモリーサービスのログ"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service process"
 msgstr "メモリーサービスのプロセス"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service restart"
+msgstr "メモリーサービスの再起動"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "メモリーサービスの設定"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
 msgstr "メモリー設定"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "メモリーのストレージ"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory store location"
 msgstr "メモリーストアの場所"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "メモリーストアの更新"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -23756,8 +23872,7 @@ msgstr "メモリービュー"
 msgid "Memory views"
 msgstr "メモリーのビュー"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory working limit"
 msgstr "メモリーの作業上限"
 
@@ -24724,6 +24839,7 @@ msgid "Needs the desktop app"
 msgstr "デスクトップアプリが必要です"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "ドキュメントランタイムが必要です"
 
@@ -26794,6 +26910,10 @@ msgstr "モデルに表示されていません"
 msgid "Not signed in"
 msgstr "未サインイン"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "サインインしていません。"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27270,9 +27390,30 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "提案"
 
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Office ドキュメントのプレビューは会話内で準備されます。"
+#: src/lib/managed-packages-preparation.ts
+msgid "Office"
+msgstr "Office"
+
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Office とドキュメントツールのセットアップ"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Office とドキュメントツールをダウンロードまたはセットアップできませんでした。ほかの作業には影響しません。"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office couldn't get ready"
+msgstr "Office を準備できませんでした"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Office is getting ready"
+msgstr "Office を準備しています"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office setup stopped before it finished"
+msgstr "Office の準備が完了前に止まりました"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -27665,10 +27806,6 @@ msgstr "メッセージに追加するには会話を開いてください"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "コメントするには会話を開いてください"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "このドキュメントをプレビューするには会話を開いてください"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -28101,6 +28238,10 @@ msgstr "会話レールを開く"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "デプロイダイアログを開く"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "ドキュメントをもう一度開いて「再試行」を選んでください。失敗が続く場合は CLIO を再起動してください。CLIO のほかの機能はこれがなくても使えます。"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28897,6 +29038,10 @@ msgstr "パーティション"
 msgid "Parts"
 msgstr "部品"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "Parts being set up"
+msgstr "準備中のコンポーネント"
+
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "部品リスト"
@@ -29097,6 +29242,7 @@ msgid "PDF opened in {app}."
 msgstr "PDFを{app}で開きました。"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "PDFプレビューに失敗しました"
 
@@ -29532,6 +29678,10 @@ msgstr "プラグイン"
 #: src/lib/extension-library-entries.ts
 msgid "Plugin"
 msgstr "プラグイン"
+
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "プラグインとツールの設定"
 
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
@@ -30167,8 +30317,11 @@ msgstr "このワークスペースビューではプライベートサインイ
 msgid "Problems"
 msgstr "問題"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "プロセスの確認"
+
+#: src/lib/health-integration-title.ts
 msgid "Process cleanup"
 msgstr "プロセスのクリーンアップ"
 
@@ -30249,6 +30402,10 @@ msgstr "接続中のエージェントホストで実行するプログラム。
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "プログラムによるツール呼び出し：ツールを呼び出す主体"
+
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "このコンピューターにインストールされたプログラム"
 
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -30428,10 +30585,13 @@ msgstr "キーで保護"
 msgid "Protected command and file execution is active."
 msgstr "コマンドとファイルの保護された実行が有効です。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Protected execution"
 msgstr "保護された実行"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "保護された実行の確認"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
@@ -30449,6 +30609,10 @@ msgstr "保護された実行に対応が必要です"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "保護された実行のセットアップが完了しました"
+
+#: src/lib/health-integration-title.ts
+msgid "Protected SSH"
+msgstr "保護された SSH"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
@@ -32254,6 +32418,10 @@ msgstr "リマインダー"
 msgid "Reminders couldn’t be loaded."
 msgstr "リマインダーを読み込めませんでした。"
 
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "リモートアクセスの確認"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
 msgstr "リモートエージェントのポート"
@@ -33653,6 +33821,7 @@ msgstr "検索取得"
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -33756,6 +33925,7 @@ msgid "Retry now"
 msgstr "今すぐ再試行"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "プレビューを再試行"
 
@@ -35968,6 +36138,10 @@ msgstr "{title}の領域を選択"
 msgid "Select Remote host."
 msgstr "リモートホストを選びます。"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "「再試行」を選んでもう一度お試しください。失敗が続く場合は CLIO を再起動してください。CLIO のほかの機能はこれがなくても使えます。"
+
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
 msgstr "設定サイドバーで「ソース」を選ぶと、利用可能なクラウドストレージが表示されます。"
@@ -36547,6 +36721,10 @@ msgstr "セッションとツールはここで実行されます。"
 msgid "Set as default"
 msgstr "既定に設定"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "CLIO が設定"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "接続中のサービスのワークスペース構成で設定されています。"
@@ -36622,6 +36800,10 @@ msgstr "設定済み。有効にするには{agent}を再起動"
 msgid "Setting up"
 msgstr "セットアップ中"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setting up {part}…"
+msgstr "{part} を準備しています…"
+
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (connecting {target})"
 msgstr "環境をセットアップ中（{target}に接続中）"
@@ -36688,6 +36870,10 @@ msgstr "設定の内容"
 msgid "Settings default"
 msgstr "設定の既定値"
 
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "設定ファイル {name}"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
 msgstr "{host}上の設定ファイル"
@@ -36733,6 +36919,10 @@ msgstr "セットアップが必要"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup request disconnected"
 msgstr "セットアップリクエストが切断されました"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "セットアップが中断されました（CLIO が終了した場合など）。ほかの作業には影響しません。"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -39025,26 +39215,9 @@ msgstr "ストレージの統計を利用できません。"
 msgid "Stored conversations"
 msgstr "保存された会話"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data format"
-msgstr "保存データの形式"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data upgrades"
-msgstr "保存データのアップグレード"
-
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "保存済みメモリーの容量"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory location"
-msgstr "保存済みメモリーの場所"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory log"
-msgstr "保存済みメモリーのログ"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -39731,6 +39904,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
@@ -42621,6 +42795,10 @@ msgstr "このアプリでインポートしたホストを消去します。Ope
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "このglTFは外部のバッファーまたは画像を参照しています。自己完結型のGLBを登録するか、リソースをデータURIとして埋め込んでください。"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "This happens once. The preview opens by itself when Office is ready."
+msgstr "これは初回のみです。Office の準備ができると、プレビューが自動的に開きます。"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
 msgstr "このホスト"
@@ -43489,7 +43667,7 @@ msgstr "ツールの詳細を利用できません"
 msgid "Tool events"
 msgstr "ツールイベント"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool gateway"
 msgstr "ツールゲートウェイ"
 
@@ -43514,7 +43692,7 @@ msgstr "ツール名"
 msgid "Tool name or pattern"
 msgstr "ツール名またはパターン"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool packages"
 msgstr "ツールパッケージ"
 
@@ -43545,6 +43723,22 @@ msgstr "ツールの範囲"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Tool server"
 msgstr "ツールサーバー"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server {subject}"
+msgstr "ツールサーバー {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launcher {subject}"
+msgstr "ツールサーバーの起動ツール {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launchers"
+msgstr "ツールサーバーの起動ツール"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server settings {subject}"
+msgstr "ツールサーバーの設定 {subject}"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Tool settings are available once this plugin is installed and trusted."
@@ -43579,7 +43773,6 @@ msgstr "ツール"
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/lib/application-destinations.ts
@@ -45868,6 +46061,10 @@ msgstr "レコードの待機時間（秒）"
 msgid "Wait for tasks"
 msgstr "タスクを待機"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "インストールが終わるまで待ってから、もう一度お試しください。ほかの作業には影響しません。"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
 msgstr "ページで待機"
@@ -46160,7 +46357,7 @@ msgstr "ウェブ"
 
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
@@ -46753,7 +46950,7 @@ msgstr "ワークスペースの編集"
 msgid "Workspace file"
 msgstr "ワークスペースのファイル"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "ワークスペースのファイルアクセス"
 
@@ -46828,8 +47025,7 @@ msgstr "ワークスペースを保存しました"
 msgid "Workspace search"
 msgstr "ワークスペース検索"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace service"
 msgstr "ワークスペースサービス"
 

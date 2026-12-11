@@ -41,6 +41,7 @@ import { FileViewerShell } from './file-viewer-shell';
 import type { FileViewerSource } from './file-viewer-source';
 import { ImageResourceView } from './image-resource-view';
 import { WorkspaceTextView } from './workspace-text-view';
+import { WorkspaceOfficePreview } from './workspace-office-preview';
 import { useWorkspaceTextProbe } from './use-text-sniff-probe';
 import { t, ph } from '@lingui/core/macro';
 
@@ -227,12 +228,36 @@ export function WorkspaceFileView({
         />
       }
       noSessionFallback={
-        <WorkspaceBinaryView
-          mediaType={resolvedMediaType}
+        <WorkspaceOfficePreview
+          fallback={
+            <WorkspaceBinaryView
+              mediaType={resolvedMediaType}
+              onShowText={() => setForcedText(true)}
+              path={path}
+              size={size}
+              workspaceId={workspaceId}
+            />
+          }
+          fit={embedded ? 'width' : 'page'}
+          loading={
+            <>
+              <PendingZoomControls label={t`PDF zoom`} readout={<PendingPageReadout />} />
+              <ResourceLoading label={t`Opening ${ph({ name: fileName(path) })}`} />
+            </>
+          }
           path={path}
-          reason={t`Office previews are prepared inside a conversation.`}
           size={size}
-          title={t`Open a conversation to preview this document`}
+          unavailable={
+            <WorkspaceBinaryView
+              mediaType={resolvedMediaType}
+              onShowText={() => setForcedText(true)}
+              path={path}
+              reason={t`It can't run here right now.`}
+              size={size}
+              title={t`Preview needs the document runtime`}
+              workspaceId={workspaceId}
+            />
+          }
           workspaceId={workspaceId}
         />
       }

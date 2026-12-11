@@ -8,6 +8,8 @@ import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import type { ClioStatusValue } from '@/components/clio/status';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
+import { healthIntegrationTitle } from '@/lib/health-integration-title';
+import { preparationFromHealth } from '@/lib/managed-packages-preparation';
 import { t } from '@lingui/core/macro';
 
 export function integrationStatus(status: string): ClioStatusValue {
@@ -87,46 +89,19 @@ function plainSentence(text: string | undefined): string {
 
 /** Group every displayed row once, using the same status mapping as its badge. */
 export function foundationGroups(integrations: ServiceIntegrationHealth[]) {
+  // A setup still running in the background is work in progress, not a warning.
+  const preparing = (row: ServiceIntegrationHealth) =>
+    preparationFromHealth(row)?.state === 'preparing';
   return {
     errors: integrations.filter((row) => integrationStatus(row.status) === 'unavailable'),
-    warnings: integrations.filter((row) => integrationStatus(row.status) === 'degraded'),
+    warnings: integrations.filter(
+      (row) => integrationStatus(row.status) === 'degraded' && !preparing(row),
+    ),
+    preparing: integrations.filter(preparing),
     ready: integrations.filter((row) => integrationStatus(row.status) === 'healthy'),
   };
 }
 
 export function foundationTitle(name: string): string {
-  const names: Record<string, string> = {
-    api: t`Workspace service`,
-    arc: t`Conversation memory`,
-    gateway: t`Tool gateway`,
-    file_policy: t`Workspace file access`,
-    lm_provider: t`Language model provider`,
-    sandbox: t`Protected execution`,
-    clio_core: t`Memory storage`,
-    clio_core_attach: t`Memory service attachment`,
-    clio_core_ram_cap: t`Memory working limit`,
-    clio_core_liveness: t`Memory service connection`,
-    clio_core_daemon_memory: t`Memory service process`,
-    cte_cold_tier_disk: t`Stored memory capacity`,
-    cte_store_location: t`Memory store location`,
-    cte_metadata_log: t`Memory metadata log`,
-    arc_store_format: t`Conversation data format`,
-    store_migrations: t`Data upgrades`,
-    compaction_prompt: t`Conversation summary prompt`,
-    browser: t`Web browser`,
-    ripgrep: t`File search`,
-    managed_packages: t`Tool packages`,
-    sandbox_conformance: t`Execution protection coverage`,
-    child_reaper: t`Process cleanup`,
-    child_processes: t`Background processes`,
-    child_parentage: t`Background process ownership`,
-  };
-  if (names[name]) return names[name];
-  // An unknown row still reads as words: internal component names become what they are.
-  const words = name
-    .replaceAll('_', ' ')
-    .replace(/\bclio core\b/giu, 'memory service')
-    .replace(/\bcte\b/giu, 'memory store')
-    .replace(/\barc\b/giu, 'conversation memory');
-  return words.replace(/^./u, (value) => value.toUpperCase());
+  return healthIntegrationTitle(name);
 }

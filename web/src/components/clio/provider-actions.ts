@@ -154,6 +154,9 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     patchProviderAuthFlowState(settings.endpoint, owner, { failedReason: value || undefined });
   const setAuthStage = (value: ProviderActionStage | undefined) =>
     patchProviderAuthFlowState(settings.endpoint, owner, { stage: value });
+  // The service's own word that the provider is signed out: a state, not a failure.
+  const [signedOutNotice, setSignedOutNotice, clearSignedOutNotices] =
+    useOwnedState<string>(owner);
   const [authPasteValue, setAuthPasteValue, clearAuthPastes] = useOwnedState<string>(owner);
   const authPaste = authPasteValue ?? '';
   const setAuthPaste = (value: string) => setAuthPasteValue(value || undefined);
@@ -323,6 +326,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     onSuccess: (result, _method, context) => {
       const label = preset?.label ?? presetId ?? t`Provider`;
       setAuthFailedReason('');
+      setSignedOutNotice(undefined);
       patchProviderAuthFlowState(settings.endpoint, owner, { flow: result, providerLabel: label });
       setAuthLaunchError('');
       setAuthStage('sign-in-waiting');
@@ -474,9 +478,11 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     queryKey: queryKeys.key('provider-auth-status', settings.endpoint, presetId, authFlow?.flow_id),
     queryFn: async ({ signal }) => {
       if (!authFlow) throw new Error(t`No sign-in flow in progress.`);
-      return repository.providerAuthStatus(presetId, authFlow.flow_id, signal);
+      // A flow without an id has no attempt to poll: the answer is whether the
+      // provider is signed in (`signed_in`/`signed_out`).
+      return repository.providerAuthStatus(presetId, authFlow.flow_id || undefined, signal);
     },
-    enabled: Boolean(authFlow?.flow_id),
+    enabled: Boolean(authFlow),
     refetchInterval: (query) => {
       if (query.state.data?.state !== 'pending') return false;
       const consecutivePending = query.state.dataUpdateCount;
@@ -508,13 +514,20 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   const authStatusState = authStatus.data?.state;
   useEffect(() => {
     if (!authFlow) return;
-    if (authStatusState === 'complete') {
+    if (authStatusState === 'complete' || authStatusState === 'signed_in') {
       void signInComplete();
-    } else if (authStatusState === 'failed') {
+    } else if (authStatusState === 'failed' || authStatusState === 'signed_out') {
       clearActiveDeviceSignIn(authFlow.device?.user_code);
       setAuthStage(undefined);
       setAuthFlow(undefined);
-      setAuthFailedReason(authStatus.data?.reason || t`Sign-in failed.`);
+      const reason = authStatus.data?.reason;
+      if (authStatusState === 'signed_out') {
+        // Signed out is a state, not a failed or expired attempt.
+        setAuthFailedReason('');
+        setSignedOutNotice(reason || t`Not signed in.`);
+      } else {
+        setAuthFailedReason(reason || t`Sign-in failed.`);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- signInComplete closes over authFlow/presetId by design
   }, [authStatusState, authFlow?.flow_id]);
@@ -529,12 +542,14 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     clearRefreshNotices();
     clearHandshakeResults();
     clearAuthPastes();
+    clearSignedOutNotices();
     clearStages();
   }, [
     clearAuthPastes,
     clearHandshakeResults,
     clearRefreshResults,
     clearRefreshNotices,
+    clearSignedOutNotices,
     clearStages,
   ]);
   // A stale sign-in/check/install result from the PREVIOUS provider must not
@@ -564,6 +579,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     saveApiKey,
     setAuthLaunchError,
     setAuthPaste,
+    signedOutNotice: preset?.is_authenticated ? undefined : signedOutNotice,
     stage,
   };
 }

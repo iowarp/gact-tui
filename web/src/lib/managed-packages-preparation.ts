@@ -1,0 +1,262 @@
+import type { ServiceIntegrationHealth } from '@clio/core/v3';
+import { TransportError } from '@clio/core/v3';
+import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { i18n } from '@/i18n/instance';
+import { SOURCE_LOCALE } from '@/i18n/locales';
+import { ph, t } from '@lingui/core/macro';
+
+/**
+ * Office and the document tools prepare in the background after install or on first
+ * launch. While they do, the agent answers a PDF rendition with 503
+ * `managed_packages_preparing` and its `/v1/health` row `managed_packages` reads
+ * degraded with a `progress` record. This reads both into one shape.
+ */
+export const MANAGED_PACKAGES = 'managed_packages';
+const REASON_PREPARING = 'managed_packages_preparing';
+const REASON_FAILED = 'managed_packages_install_failed';
+const REASON_INTERRUPTED = 'managed_packages_preparation_interrupted';
+
+/** How long to wait before asking again when the service named no delay. Unit: ms. */
+export const PREPARATION_RETRY_MS = 5_000;
+
+export type PreparationComponentStatus = 'pending' | 'preparing' | 'ready' | 'skipped';
+
+export interface PreparationComponent {
+  key: string;
+  status: PreparationComponentStatus;
+  /** In the interface language when the component is known, else the service's own label. */
+  label: string;
+}
+
+export interface PackagePreparation {
+  state: 'preparing' | 'failed' | 'interrupted';
+  /** What is happening now, in the interface language. */
+  step: string;
+  completed?: number;
+  total?: number;
+  /** When the preparation started, as epoch milliseconds on this computer's clock. */
+  startedAt?: number;
+  components: PreparationComponent[];
+  /** Failed or interrupted: a plain sentence, what to do, and the service's own report. */
+  summary?: string;
+  nextAction?: string;
+  technical?: string;
+}
+
+/**
+ * The preparation a rendition or file preview is waiting on, or undefined for any other
+ * error. The typed reason decides, whatever the status: a service may answer 503 with
+ * progress or 501 `rendition_unavailable` with only the reason.
+ */
+export function preparationFromError(
+  error: unknown,
+  receivedAt = Date.now(),
+): PackagePreparation | undefined {
+  if (!(error instanceof TransportError)) return undefined;
+  const details = record(error.details);
+  if (error.code !== REASON_PREPARING && details.reason !== REASON_PREPARING) return undefined;
+  const elapsed = number(details.elapsed_seconds);
+  return preparing(details, elapsed === undefined ? undefined : receivedAt - elapsed * 1000);
+}
+
+/** How long the service asked a waiting rendition to wait before asking again. Unit: ms. */
+export function preparationRetryMs(error: unknown): number {
+  return error instanceof TransportError && error.retryAfterMs !== undefined
+    ? Math.max(1_000, error.retryAfterMs)
+    : PREPARATION_RETRY_MS;
+}
+
+/**
+ * The `managed_packages` health row as a preparation: preparing, failed or interrupted.
+ * Undefined while it is ready, skipped or not reported. Its `progress` is present only
+ * while it prepares; without it, the row's typed reason still tells the state.
+ */
+export function preparationFromHealth(
+  row: ServiceIntegrationHealth | undefined,
+): PackagePreparation | undefined {
+  if (!row || row.name !== MANAGED_PACKAGES) return undefined;
+  if (row.progress || row.reason === REASON_PREPARING) {
+    const progress = record(row.progress);
+    return preparing(progress, instant(progress.started_at));
+  }
+  if (row.reason === REASON_FAILED || row.reason === REASON_INTERRUPTED) {
+    const interrupted = row.reason === REASON_INTERRUPTED;
+    return {
+      state: interrupted ? 'interrupted' : 'failed',
+      step: interrupted ? t`Office setup stopped before it finished` : t`Office couldn't get ready`,
+      components: [],
+      summary: interrupted
+        ? t`Setup was interrupted, for example when CLIO closed. Other work is unaffected.`
+        : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
+      nextAction: plainNextAction(row.next_action),
+      // The service's summary carries the raw failure and the terminal repair.
+      technical: text(row.summary) ?? text(row.detail),
+    };
+  }
+  return undefined;
+}
+
+/**
+ * A rendition or file preview the service could not make because Office could not be
+ * set up: its next step and its folded report. Undefined for any other error, including
+ * a service too old to name a next step (the file then reads as one with no viewer).
+ */
+export function preparationFailureFromError(error: unknown): PackagePreparation | undefined {
+  if (!(error instanceof TransportError)) return undefined;
+  const details = record(error.details);
+  if (details.reason === REASON_PREPARING || error.code === REASON_PREPARING) return undefined;
+  const nextAction = text(details.next_action);
+  if (error.code !== 'rendition_unavailable' || !nextAction) return undefined;
+  return {
+    state: 'failed',
+    step: t`Office couldn't get ready`,
+    components: [],
+    nextAction: plainNextAction(nextAction),
+    technical: text(details.technical),
+  };
+}
+
+/**
+ * The service's next step in the interface language when it is one of the steps the
+ * service is known to give; any other step stays as the service wrote it.
+ */
+export function plainNextAction(value: string | null | undefined): string | undefined {
+  const action = text(value);
+  if (!action || i18n.locale === SOURCE_LOCALE) return action;
+  const known: Record<string, string> = {
+    // i18n-ignore: the server's English wording for the document viewer, matched to its translation.
+    'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
+    // i18n-ignore: the server's English wording for the health row, matched to its translation.
+    'Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
+    'Wait for the installation to finish, then try again; other work is unaffected.': t`Wait for the installation to finish, then try again. Other work is unaffected.`,
+  };
+  return known[action] ?? action;
+}
+
+/** What Export to PDF says while a preparation keeps it from working. */
+export function preparationExportNote(preparation: PackagePreparation): string {
+  return preparation.state === 'preparing'
+    ? t`Office is getting ready`
+    : preparation.state === 'interrupted'
+      ? t`Office setup stopped before it finished`
+      : t`Office couldn't get ready`;
+}
+
+/** Whether this health row says the preparation is over (ready or skipped). */
+export function preparationFinished(row: ServiceIntegrationHealth | undefined): boolean {
+  if (!row) return false;
+  return row.status === 'ready' && preparationFromHealth(row) === undefined;
+}
+
+/**
+ * What a waiting viewer shows: a failure health reports after the last answer, else the
+ * answer's own progress, or health's progress when the answer named only the reason.
+ */
+export function viewerPreparation(
+  answer: PackagePreparation | undefined,
+  newerHealth: ServiceIntegrationHealth | undefined,
+): PackagePreparation | undefined {
+  if (!answer) return undefined;
+  const reported = preparationFromHealth(newerHealth);
+  if (reported && reported.state !== 'preparing') return reported;
+  if (reported && answer.total === undefined && !answer.components.length)
+    return { ...reported, startedAt: reported.startedAt ?? answer.startedAt };
+  return answer;
+}
+
+/** The preparation, when this health row says it failed or stopped before finishing. */
+export function preparationStalled(
+  row: ServiceIntegrationHealth | undefined,
+): PackagePreparation | undefined {
+  const preparation = preparationFromHealth(row);
+  return preparation?.state === 'preparing' ? undefined : preparation;
+}
+
+function preparing(details: Record<string, unknown>, startedAt?: number): PackagePreparation {
+  const parts = components(details.components);
+  const completed = number(details.completed_count);
+  const total = number(details.total_count);
+  return {
+    state: 'preparing',
+    step: currentStep(text(details.phase), parts),
+    completed: completed ?? (parts.length ? parts.filter(done).length : undefined),
+    total: total ?? (parts.length || undefined),
+    startedAt,
+    components: parts,
+  };
+}
+
+const done = (part: PreparationComponent) => part.status === 'ready' || part.status === 'skipped';
+
+/**
+ * English shows the service's own phase, which can be more specific (a download's
+ * progress). Other languages say the same from the components, in their words.
+ */
+function currentStep(phase: string | undefined, parts: PreparationComponent[]): string {
+  if (phase && i18n.locale === SOURCE_LOCALE) return phase.replace(/\.{3}$/u, '…');
+  const active = parts.find((part) => part.status === 'preparing');
+  const waiting = parts.find((part) => part.status === 'pending');
+  const next = active ?? waiting;
+  if (next) return t`Setting up ${ph({ part: next.label })}…`;
+  if (parts.length) return t`Finishing up…`;
+  return t`Getting Office and the document tools ready…`;
+}
+
+function componentLabel(key: string, label: string | undefined): string {
+  const known: Record<string, string> = {
+    office: t`Office`,
+    packages: t`Document tools`,
+    gh: t`GitHub command-line tool`,
+    rg: t`File search`,
+    tectonic: t`LaTeX`,
+  };
+  if (label && (i18n.locale === SOURCE_LOCALE || !known[key])) return label;
+  return known[key] ?? label ?? t`Another component`;
+}
+
+function components(value: unknown): PreparationComponent[] {
+  return Object.entries(record(value)).map(([key, entry]) => {
+    const item = record(entry);
+    const status = text(item.status);
+    return {
+      key,
+      status:
+        status === 'preparing' || status === 'ready' || status === 'skipped' ? status : 'pending',
+      label: componentLabel(key, text(item.label)),
+    };
+  });
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value && typeof value === 'object' && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : {};
+}
+
+function text(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function number(value: unknown): number | undefined {
+  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+}
+
+/** Epoch seconds or an ISO time, as epoch milliseconds. */
+function instant(value: unknown): number | undefined {
+  const seconds = number(value);
+  if (seconds !== undefined) return seconds * 1000;
+  const parsed = typeof value === 'string' ? Date.parse(value) : Number.NaN;
+  return Number.isFinite(parsed) ? parsed : undefined;
+}
+
+/**
+ * A health row's status while Office prepares: work in progress, not a problem.
+ * Undefined in every other state, which keeps the row's own status.
+ */
+export function preparationStatus(
+  integration: ServiceIntegrationHealth,
+): { tone: StatusTone; label: string } | undefined {
+  return preparationFromHealth(integration)?.state === 'preparing'
+    ? { tone: 'running', label: t`Getting ready` }
+    : undefined;
+}
