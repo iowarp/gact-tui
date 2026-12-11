@@ -152,8 +152,8 @@ export function ManagedServices({
     target === 'local'
       ? t`Local`
       : targets.data?.find((row) => row.id === targetId)?.label || targetLabel(target, sshHost);
-  // The NSIS installer's Infrastructure page records a llama.cpp request as a
-  // PREFERENCE only — it never installs a runtime itself. When set, this
+  // Ticking llama.cpp on the NSIS installer's Model providers page records a
+  // runtime request as a PREFERENCE only — it never installs a runtime itself. When set, this
   // finishes that intent by pointing the user at the model-runtime controls
   // already on this page instead of leaving the choice stranded.
   const installerLlamaCpp = useQuery({

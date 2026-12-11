@@ -105,16 +105,21 @@ const LEGACY_PROVIDER_FAMILIES: Record<string, readonly string[]> = {
   local: ['lm_studio', 'ollama', 'llama_cpp', 'vllm'],
   other: ['azure_openai', 'bedrock', 'nvidia_nim', 'openrouter', 'amsc_mag'],
 };
-const KNOWN_PROVIDER_IDS = new Set(Object.values(LEGACY_PROVIDER_FAMILIES).flat());
+// The Model providers page has offered GitHub Copilot since schema 6.
+const COPILOT_OFFERED_SCHEMA = 6;
+const KNOWN_PROVIDER_IDS = new Set([...Object.values(LEGACY_PROVIDER_FAMILIES).flat(), 'copilot']);
 
 function includePreviouslyUnofferedProviders(options: InstallerOptions, selection: string): string {
-  if (options.schema >= 5) return selection;
+  if (options.schema >= COPILOT_OFFERED_SCHEMA) return selection;
   const visible = new Set(
     selection
       .split(',')
       .map((id) => id.trim())
       .filter(Boolean),
   );
+  // An older wizard never offered Copilot, so its absence is not a choice.
+  visible.add('copilot');
+  if (options.schema >= 5) return [...visible].join(',');
   // Older wizards offered neither MAG nor these two ALCF servers. Their
   // absence cannot represent a deliberate choice to hide those new options.
   visible.add('amsc_mag');
@@ -142,7 +147,7 @@ function migratePreviouslyUnofferedProviders(options: InstallerOptions): void {
         .filter((id) => id !== 'argonne_minerva' && id !== 'argonne_tara'),
     );
     const generatedHidden = [...KNOWN_PROVIDER_IDS]
-      .filter((id) => id !== 'amsc_mag' && !selected.has(id))
+      .filter((id) => id !== 'amsc_mag' && id !== 'copilot' && !selected.has(id))
       .sort();
     let hidden: unknown;
     try {
@@ -257,8 +262,8 @@ export function applyInstallerProviderVisibility(
 }
 
 /**
- * Whether the desktop installer's Infrastructure page recorded a request to
- * set up a local model runtime (llama.cpp). No runtime is installed by the
+ * Whether llama.cpp was ticked on the desktop installer's Model providers
+ * page, which also requests its local model runtime. No runtime is installed by the
  * NSIS installer itself — this only tells the Services view whether to show
  * its "finish setup" prompt for managing one.
  */

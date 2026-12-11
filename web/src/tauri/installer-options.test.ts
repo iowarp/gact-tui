@@ -15,15 +15,12 @@ describe('desktop installer options', () => {
   it('reads the native infrastructure and provider selection (v4 schema)', async () => {
     mocks.invoke.mockResolvedValue({
       schema: 4,
-      web_search: 'deployed',
       llama_cpp: 'requested',
-      clio_kit: 'bundled',
       provider_ids: 'codex,openai,argonne_sophia',
       installed_at: '20260923215032',
     });
     await expect(readInstallerOptions()).resolves.toMatchObject({
       llama_cpp: 'requested',
-      clio_kit: 'bundled',
       provider_ids: 'codex,openai,argonne_sophia',
       installed_at: '20260923215032',
     });
@@ -36,9 +33,7 @@ describe('desktop installer options', () => {
     // nothing recorded — the TS layer must not paper over that.
     mocks.invoke.mockResolvedValue({
       schema: 4,
-      web_search: 'not_requested',
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: null,
       installed_at: null,
     });
@@ -55,7 +50,6 @@ describe('desktop installer options', () => {
     expect(options).toEqual({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
     });
     expect(options.provider_ids).toBeUndefined();
     expect(options.installed_at).toBeUndefined();
