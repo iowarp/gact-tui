@@ -51,6 +51,7 @@ import {
   packageTitle,
   requestedNote,
   requesterText,
+  versionAndActor,
 } from './runtime-package-labels';
 import { ClioRelativeTime } from './relative-time';
 import { TechnicalDetails } from './technical-details';
@@ -342,8 +343,9 @@ function RemovePackageDialog({
         </AlertDialogHeader>
         {impact || requiredBy.length ? (
           <StateView
+            // The server's impact sentence already names the packages that need it.
             detail={
-              requiredBy.length
+              requiredBy.length && !impact
                 ? t`Needed by ${ph({ packages: formatList(requiredBy, { and: true }) })}.`
                 : undefined
             }
@@ -411,7 +413,7 @@ export function RuntimePackageHistoryRow({
   return (
     <InfraRow
       className="cursor-pointer"
-      description={[version, actorText(entry.actor)].filter(Boolean).join(', ')}
+      description={version ? versionAndActor(version, entry.actor) : actorText(entry.actor)}
       details={
         expanded ? (
           <>

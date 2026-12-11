@@ -269,8 +269,8 @@ export function preparationNotStartedCopy(
 ): { summary: string; nextAction: string } | undefined {
   return preparationNotStarted(integration)
     ? {
-        summary: t`Not set up on this computer yet`,
-        nextAction: t`They are set up the first time you open a document or install a Python package. Nothing needs fixing.`,
+        summary: t`Set up when first needed`,
+        nextAction: t`Opening a document or installing a Python package sets them up. Nothing needs fixing.`,
       }
     : undefined;
 }

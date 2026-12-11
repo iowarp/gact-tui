@@ -5031,6 +5031,22 @@ msgstr "{version}, also requested by you"
 msgid "{version}, also requested by you and {agent}"
 msgstr "{version}, also requested by you and {agent}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} during a conversation"
+msgstr "{version}, by {agent} during a conversation"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} in {conversation}"
+msgstr "{version}, by {agent} in {conversation}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by you"
+msgstr "{version}, by you"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, shipped with {agent}"
+msgstr "{version}, shipped with {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, up to date"
@@ -27603,10 +27619,6 @@ msgid "Not set"
 msgstr "Not set"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Not set up on this computer yet"
-msgstr "Not set up on this computer yet"
-
-#: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "Not set up yet"
 
@@ -29219,6 +29231,10 @@ msgstr "Opening {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Opening {name}"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
+msgstr "Opening a document or installing a Python package sets them up. Nothing needs fixing."
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -37855,6 +37871,10 @@ msgstr "Set up provider"
 msgid "Set up runtime"
 msgstr "Set up runtime"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Set up when first needed"
+msgstr "Set up when first needed"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "Set up, restart {agentNameType, select, common {the agent} other {{agent}}} to activate"
@@ -43570,10 +43590,6 @@ msgstr "These instructions and records were saved during this session. Expand an
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
-
-#: src/lib/managed-packages-preparation.ts
-msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
-msgstr "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
 
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts

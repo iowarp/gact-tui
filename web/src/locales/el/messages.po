@@ -5032,6 +5032,22 @@ msgstr "{version}, το ζητήσατε επίσης εσείς"
 msgid "{version}, also requested by you and {agent}"
 msgstr "{version}, το ζητήσατε επίσης εσείς και ο {agent}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} during a conversation"
+msgstr "{version}, από τον {agent} κατά τη διάρκεια συνομιλίας"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} in {conversation}"
+msgstr "{version}, από τον {agent} στη συνομιλία {conversation}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by you"
+msgstr "{version}, από εσάς"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, shipped with {agent}"
+msgstr "{version}, περιλαμβάνεται στον {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, ενημερωμένο"
@@ -27604,10 +27620,6 @@ msgid "Not set"
 msgstr "Δεν έχει οριστεί"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Not set up on this computer yet"
-msgstr "Δεν έχει ρυθμιστεί ακόμη σε αυτόν τον υπολογιστή"
-
-#: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "Δεν έχει ρυθμιστεί ακόμη"
 
@@ -29220,6 +29232,10 @@ msgstr "Άνοιγμα {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Άνοιγμα {name}"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
+msgstr "Ρυθμίζονται όταν ανοίγετε ένα έγγραφο ή εγκαθιστάτε ένα πακέτο Python. Δεν χρειάζεται διόρθωση."
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -37856,6 +37872,10 @@ msgstr "Ρύθμιση παρόχου"
 msgid "Set up runtime"
 msgstr "Ρύθμιση περιβάλλοντος εκτέλεσης"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Set up when first needed"
+msgstr "Ρυθμίζεται όταν χρειαστεί για πρώτη φορά"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "{agentNameType, select, common {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα για ενεργοποίηση} other {Ρυθμίστηκε· επανεκκινήστε το {agent} για ενεργοποίηση}}"
@@ -43571,10 +43591,6 @@ msgstr "Αυτές οι οδηγίες και εγγραφές αποθηκεύ�
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "Αυτά τα σημεία δεν έχουν τιμή «{selectionField}» για επιλογή. Η επιλογή ενός σημείου εδώ δεν έχει αποτέλεσμα."
-
-#: src/lib/managed-packages-preparation.ts
-msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
-msgstr "Ρυθμίζονται την πρώτη φορά που ανοίγετε ένα έγγραφο ή εγκαθιστάτε ένα πακέτο Python. Δεν χρειάζεται διόρθωση."
 
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts

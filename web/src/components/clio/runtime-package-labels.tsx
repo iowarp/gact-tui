@@ -82,6 +82,22 @@ export function actorText(actor: RuntimePackageActor | undefined): string {
   }
 }
 
+/** A change's version and who made it, as one phrase: "1.2.0, by you". */
+export function versionAndActor(version: string, actor: RuntimePackageActor | undefined): string {
+  switch (actor?.kind) {
+    case 'default':
+      return t`${ph({ version })}, shipped with ${agent}`;
+    case 'agent':
+      return actor.session_title
+        ? t`${ph({ version })}, by ${agent} in ${ph({ conversation: actor.session_title })}`
+        : t`${ph({ version })}, by ${agent} during a conversation`;
+    case 'person':
+      return t`${ph({ version })}, by you`;
+    default:
+      return version;
+  }
+}
+
 export function actorIcon(actor: RuntimePackageActor | undefined): ReactNode {
   switch (actor?.kind) {
     case 'agent':

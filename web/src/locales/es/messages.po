@@ -5032,6 +5032,22 @@ msgstr "{version}, también solicitado por ti"
 msgid "{version}, also requested by you and {agent}"
 msgstr "{version}, también solicitado por ti y por {agent}"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} during a conversation"
+msgstr "{version}, por {agent} durante una conversación"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} in {conversation}"
+msgstr "{version}, por {agent} en {conversation}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by you"
+msgstr "{version}, por ti"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, shipped with {agent}"
+msgstr "{version}, incluido con {agent}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}, actualizado"
@@ -27604,10 +27620,6 @@ msgid "Not set"
 msgstr "Sin establecer"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Not set up on this computer yet"
-msgstr "Aún no está configurado en este equipo"
-
-#: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "Aún sin configurar"
 
@@ -29220,6 +29232,10 @@ msgstr "Abriendo {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Abriendo {name}"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
+msgstr "Se configuran al abrir un documento o instalar un paquete de Python. No hay nada que corregir."
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -37856,6 +37872,10 @@ msgstr "Configurar proveedor"
 msgid "Set up runtime"
 msgstr "Configurar entorno de ejecución"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Set up when first needed"
+msgstr "Se configura cuando se necesita por primera vez"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "Configurado; reinicia {agentNameType, select, common {el agente} other {{agent}}} para activarlo"
@@ -43571,10 +43591,6 @@ msgstr "Estas instrucciones y registros se guardaron durante esta sesión. Expan
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "Estos puntos no tienen ningún valor de “{selectionField}” por el que seleccionar. Seleccionar un punto aquí no tiene efecto."
-
-#: src/lib/managed-packages-preparation.ts
-msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
-msgstr "Se configuran la primera vez que abres un documento o instalas un paquete de Python. No hay nada que corregir."
 
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts

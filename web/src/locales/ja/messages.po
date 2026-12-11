@@ -5032,6 +5032,22 @@ msgstr "{version}、あなたもリクエスト"
 msgid "{version}, also requested by you and {agent}"
 msgstr "{version}、あなたと {agent} もリクエスト"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} during a conversation"
+msgstr "{version}、会話中に {agent} が追加"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by {agent} in {conversation}"
+msgstr "{version}、{conversation} で {agent} が追加"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, by you"
+msgstr "{version}、あなたが追加"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{version}, shipped with {agent}"
+msgstr "{version}、{agent} に同梱"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
 msgstr "{version}、最新です"
@@ -27604,10 +27620,6 @@ msgid "Not set"
 msgstr "未設定"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Not set up on this computer yet"
-msgstr "このコンピューターではまだセットアップされていません"
-
-#: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "未セットアップ"
 
@@ -29220,6 +29232,10 @@ msgstr "{label} を開いています"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "{name}を開いています"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
+msgstr "ドキュメントを開くか Python パッケージをインストールするとセットアップされます。修正の必要はありません。"
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -37856,6 +37872,10 @@ msgstr "プロバイダーを設定"
 msgid "Set up runtime"
 msgstr "ランタイムをセットアップ"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Set up when first needed"
+msgstr "初めて必要になったときにセットアップ"
+
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
 msgstr "設定済み。有効にするには{agent}を再起動"
@@ -43571,10 +43591,6 @@ msgstr "これらの指示と記録はこのセッション中に保存されま
 #: src/components/clio/a2ui-map.tsx
 msgid "These points have no “{selectionField}” value to select by. Selecting a point here does nothing."
 msgstr "これらのポイントには選択に使う「{selectionField}」の値がありません。ここでポイントを選択しても何も起こりません。"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "They are set up the first time you open a document or install a Python package. Nothing needs fixing."
-msgstr "初めてドキュメントを開くか Python パッケージをインストールしたときにセットアップされます。修正の必要はありません。"
 
 #: src/components/clio/conversation-turn-model.ts
 #: src/components/clio/settings-connection-runtime.ts
