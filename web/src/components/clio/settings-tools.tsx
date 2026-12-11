@@ -671,7 +671,7 @@ function McpServerDetailPane({
           {t`This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page.`}
         </p>
       ) : (
-        <div className="grid gap-2 py-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 py-1">
           {server || entry.saved ? (
             <McpConnectionDetails server={(server ?? entry.saved)!} />
           ) : null}
