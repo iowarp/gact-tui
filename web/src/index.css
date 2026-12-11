@@ -115,9 +115,10 @@
   [data-radix-popper-content-wrapper]:has(> [data-overlay-layer='nested'][data-state]) {
     z-index: 120 !important;
   }
-  /* The truncation hint reads cut text on any surface, toasts included. It
-     takes no pointer and closes on any input, so it may cover everything. */
-  [data-slot='truncation-hint'] {
+  /* The hover hint (a data-hint or cut text) reads on any surface, toasts
+     included. It takes no pointer and closes on any input, so it may cover
+     everything. */
+  [data-slot='hover-hint'] {
     z-index: 2147483647;
   }
   /* Task cancellation can originate inside a popover. Its confirmation must

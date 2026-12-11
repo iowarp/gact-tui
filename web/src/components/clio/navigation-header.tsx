@@ -88,10 +88,7 @@ export function NavigationHeader({
             data-slot="pocket-header"
           >
             <BrandIcon className="row-span-2 size-7 self-center text-primary" />
-            <span
-              className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground"
-              title={brand.wordmark}
-            >
+            <span className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground">
               {brand.wordmark}
             </span>
             <div className="col-start-3 row-start-1 self-center">{trailing}</div>
@@ -204,13 +201,10 @@ function PocketTagline() {
         'outline-none hover:text-foreground hover:underline focus-visible:underline',
       )}
       href={brand.homeUrl}
-      title={brand.tagline}
     >
       {brand.tagline}
     </ExternalLink>
   ) : (
-    <span className={className} title={brand.tagline}>
-      {brand.tagline}
-    </span>
+    <span className={className}>{brand.tagline}</span>
   );
 }

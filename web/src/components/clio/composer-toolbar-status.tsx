@@ -24,7 +24,7 @@ export function ComposerToolbarStatus({
       <span
         className="flex shrink-0 items-center gap-1 px-1 text-meta whitespace-nowrap text-muted-foreground"
         role="status"
-        title={t`Sends when the service is reachable again. Your message stays here.`}
+        data-hint={t`Sends when the service is reachable again. Your message stays here.`}
       >
         <WifiOffIcon
           aria-hidden="true"
@@ -55,7 +55,7 @@ export function ComposerToolbarStatus({
     <span
       className="shrink-0 px-1 text-meta whitespace-nowrap text-muted-foreground"
       role="status"
-      title={short ? text : undefined}
+      data-hint={short ? text : undefined}
     >
       <span className={short ? '@max-[440px]/composer:sr-only' : undefined}>{text}</span>
       {short ? (

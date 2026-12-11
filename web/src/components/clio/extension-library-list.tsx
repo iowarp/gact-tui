@@ -476,7 +476,7 @@ export function ExtensionLibraryYours({
           {marketplaceUpdatesFetching && !marketplaceUpdatesHasData ? (
             <span>{t`Checking for updates…`}</span>
           ) : marketplaceUpdatesError ? (
-            <span className="truncate" title={marketplaceUpdatesError.message}>
+            <span className="truncate">
               {marketplaceUpdatesError.message}
             </span>
           ) : updatableMarketplaces.length > 0 ? (
@@ -493,7 +493,7 @@ export function ExtensionLibraryYours({
                 : t`Update held: requires a newer CLIO version`}
             </span>
           ) : failedMarketplaceCheck ? (
-            <span className="truncate" title={failedMarketplaceMessage}>
+            <span className="truncate">
               {failedMarketplaceMessage}
             </span>
           ) : (
@@ -527,7 +527,7 @@ export function ExtensionLibraryYours({
 
   if (loadError) {
     return (
-      <div title={loadError.message}>
+      <div data-hint={loadError.message}>
         <StateView
           action={{ label: t`Retry`, onClick: onRetryLoad }}
           kind="error"

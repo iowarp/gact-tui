@@ -49,7 +49,7 @@ export function DataReferenceThisButton({
   }, []);
   if (!registry) return null;
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button

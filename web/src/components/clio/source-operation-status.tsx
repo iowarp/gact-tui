@@ -118,7 +118,7 @@ export function SourceOperationStatus({
       {operation.native_job_id && (
         <p
           className="truncate pl-[22px] font-mono text-caption text-faint"
-          title={operation.native_job_id}
+          data-hint={operation.native_job_id}
         >
           {t`Globus task ${ph({ native_job_id: operation.native_job_id })}`}
         </p>

@@ -91,7 +91,7 @@ createRoot(document.getElementById('root')!).render(
         theme={new URLSearchParams(location.search).get('theme') === 'dark' ? 'dark' : 'light'}
       >
         <AppearanceProvider>
-          <TooltipProvider delayDuration={450}>
+          <TooltipProvider>
             <ClioMotionProvider>
               <ConversationDisplayProvider>
                 <Replay />

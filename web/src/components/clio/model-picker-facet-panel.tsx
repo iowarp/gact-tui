@@ -469,7 +469,7 @@ export const ModelPickerFacetPanel = forwardRef<FacetPanelHandle, ModelPickerFac
             data-slot="facet-range"
             key={row.key}
             onPointerMove={hover}
-            title={slider.hint}
+            data-hint={slider.hint}
           >
             <slider.icon
               aria-hidden="true"
@@ -501,7 +501,7 @@ export const ModelPickerFacetPanel = forwardRef<FacetPanelHandle, ModelPickerFac
             <span
               className="w-[76px] shrink-0 truncate text-right font-mono text-caption text-muted-foreground"
               data-slot="facet-range-token"
-              title={slider.token}
+              data-hint={slider.token}
             >
               {slider.token?.slice(slider.token.indexOf(':') + 1)}
             </span>
@@ -531,7 +531,7 @@ export const ModelPickerFacetPanel = forwardRef<FacetPanelHandle, ModelPickerFac
             onPointerMove={hover}
             role="button"
             tabIndex={0}
-            title={t`Show ${ph({ label: row.label })}`}
+            data-hint={t`Show ${ph({ label: row.label })}`}
           >
             <ListGroupLabel
               action={
@@ -635,7 +635,7 @@ export const ModelPickerFacetPanel = forwardRef<FacetPanelHandle, ModelPickerFac
           title={
             // Every name keeps the spec's one foreground tone; only an empty
             // filter (no listed model has it) reads muted, like the spec's `.dim`.
-            <span className={cn(chip && disabled && 'text-muted-foreground')} title={item.hint}>
+            <span className={cn(chip && disabled && 'text-muted-foreground')} data-hint={item.hint}>
               {item.label}
             </span>
           }

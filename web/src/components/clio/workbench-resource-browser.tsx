@@ -262,9 +262,7 @@ export function FileBrowser({
           <Button size="xs" variant="ghost" onClick={onClearDirectory}>
             {t`All folders`}
           </Button>
-          <span className="truncate" title={directory}>
-            {directory}
-          </span>
+          <span className="truncate">{directory}</span>
         </div>
       ) : null}
       {headed ? (

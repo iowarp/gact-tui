@@ -120,7 +120,10 @@ export const ClioChoicePicker = createComponentImplementation(
               aria-invalid={errors.length ? true : undefined}
               className="w-full justify-between"
             >
-              <span className="truncate" title={selected.map((option) => option.label).join(', ')}>
+              <span
+                className="truncate"
+                data-hint={selected.map((option) => option.label).join(', ')}
+              >
                 {caption}
               </span>
               <ChevronsUpDownIcon aria-hidden="true" className="size-4 shrink-0" />

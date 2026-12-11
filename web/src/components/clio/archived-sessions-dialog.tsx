@@ -134,16 +134,10 @@ export function ClioArchivedSessionsDialog({
                   className="flex h-10 min-w-0 items-center gap-2 border-b border-border px-0.5 last:border-b-0"
                 >
                   <span className="flex min-w-0 flex-1 items-baseline gap-2 whitespace-nowrap">
-                    <span
-                      className="max-w-[60%] shrink-0 truncate text-foreground"
-                      title={session.title}
-                    >
+                    <span className="max-w-[60%] shrink-0 truncate text-foreground">
                       {session.title}
                     </span>
-                    <small
-                      className="min-w-0 truncate text-label text-muted-foreground"
-                      title={detail}
-                    >
+                    <small className="min-w-0 truncate text-label text-muted-foreground">
                       {detail}
                     </small>
                   </span>

@@ -234,7 +234,7 @@ export function ClioMermaidDiagram({
         aria-pressed={view === 'render'}
         onClick={() => setView('render')}
         size="icon-sm"
-        title={t`Rendered diagram`}
+        data-hint={t`Rendered diagram`}
         variant={view === 'render' ? 'secondary' : 'ghost'}
       >
         <GitBranchIcon aria-hidden="true" className="size-3.5" />
@@ -244,7 +244,7 @@ export function ClioMermaidDiagram({
         aria-pressed={view === 'source'}
         onClick={() => setView('source')}
         size="icon-sm"
-        title={t`Mermaid source`}
+        data-hint={t`Mermaid source`}
         variant={view === 'source' ? 'secondary' : 'ghost'}
       >
         <Code2Icon aria-hidden="true" className="size-3.5" />
@@ -258,7 +258,7 @@ export function ClioMermaidDiagram({
       className={actionReveal}
       onClick={copySource}
       size="icon-sm"
-      title={t`Copy source`}
+      data-hint={t`Copy source`}
       variant="ghost"
     >
       <CopyIcon aria-hidden="true" className="size-3.5" />
@@ -267,10 +267,7 @@ export function ClioMermaidDiagram({
 
   const header = (
     <header className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
-      <h3
-        className="min-w-0 flex-1 basis-full break-words text-sm font-medium @md:basis-auto"
-        title={heading}
-      >
+      <h3 className="min-w-0 flex-1 basis-full break-words text-sm font-medium @md:basis-auto">
         {heading}
       </h3>
       {viewSwitch}
@@ -383,10 +380,7 @@ export function ClioMermaidDiagram({
               controls={({ zoomIn, zoomOut, centerView, scalePercent }) => (
                 <header className="mb-2 flex min-w-0 flex-wrap items-center gap-2">
                   {!fullscreen ? (
-                    <h3
-                      className="min-w-0 flex-1 basis-full break-words text-sm font-medium @md:basis-auto"
-                      title={heading}
-                    >
+                    <h3 className="min-w-0 flex-1 basis-full break-words text-sm font-medium @md:basis-auto">
                       {heading}
                     </h3>
                   ) : (
@@ -404,7 +398,7 @@ export function ClioMermaidDiagram({
                       disabled={!svgOutput}
                       onClick={zoomOut}
                       size="icon-sm"
-                      title={t`Zoom out. Scroll over the diagram to zoom, drag to pan`}
+                      data-hint={t`Zoom out. Scroll over the diagram to zoom, drag to pan`}
                       variant="ghost"
                     >
                       <ZoomOutIcon aria-hidden="true" className="size-3.5" />
@@ -417,7 +411,7 @@ export function ClioMermaidDiagram({
                       disabled={!svgOutput}
                       onClick={zoomIn}
                       size="icon-sm"
-                      title={t`Zoom in. Scroll over the diagram to zoom, drag to pan`}
+                      data-hint={t`Zoom in. Scroll over the diagram to zoom, drag to pan`}
                       variant="ghost"
                     >
                       <ZoomInIcon aria-hidden="true" className="size-3.5" />
@@ -427,7 +421,7 @@ export function ClioMermaidDiagram({
                       disabled={!svgOutput}
                       onClick={centerView}
                       size="icon-sm"
-                      title={t`Reset zoom`}
+                      data-hint={t`Reset zoom`}
                       variant="ghost"
                     >
                       <RetryIcon aria-hidden="true" className="size-3.5" />

@@ -789,13 +789,13 @@ function CausalActivityRow({
       </div>
       <div className="min-w-0 py-2">
         <p className="flex min-w-0 items-center justify-between gap-2 text-[0.625rem] leading-3 text-muted-foreground">
-          <span className="truncate" title={lane.label}>
+          <span className="truncate">
             {lane.label}
           </span>
           <time
             className="shrink-0 tabular-nums"
             dateTime={item.at}
-            title={item.timing === 'turn' ? t`Observed in its containing turn` : undefined}
+            data-hint={item.timing === 'turn' ? t`Observed in its containing turn` : undefined}
           >
             {item.timing === 'turn'
               ? t`In this turn`
@@ -828,7 +828,7 @@ function CausalActivityRow({
             aria-label={t`Open ${ph({ label: item.label })} in canvas`}
             onClick={() => item.onOpen?.('canvas')}
             size="icon-xs"
-            title={t`Open in canvas`}
+            data-hint={t`Open in canvas`}
             type="button"
             variant="ghost"
           >

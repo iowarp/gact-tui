@@ -75,7 +75,7 @@ function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string
       <span className="mt-[3px] shrink-0">
         <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
       </span>
-      <span className="min-w-0 flex-1 break-words whitespace-normal" title={text}>
+      <span className="min-w-0 flex-1 break-words whitespace-normal">
         {text}
       </span>
       {meta ? (
@@ -250,10 +250,7 @@ export function RunSummary({
       <div className="grid gap-2">
         <RunLine meta={meta} row={row} text={headline} />
         {secondaryReason ? (
-          <p
-            className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text"
-            title={secondaryReason}
-          >
+          <p className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text">
             {secondaryReason}
           </p>
         ) : null}

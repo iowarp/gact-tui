@@ -499,7 +499,7 @@ const TimelineRow = memo(function TimelineRow({
     activateActivityItem(item, event);
   };
   return (
-    <div data-timeline-selected={selected || undefined} role="listitem" title={hover}>
+    <div data-timeline-selected={selected || undefined} role="listitem" data-hint={hover}>
       <ListRow
         actions={
           hasActions ? (

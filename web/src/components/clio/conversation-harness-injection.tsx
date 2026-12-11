@@ -221,11 +221,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
             />
           }
           icon={<Icon aria-hidden="true" />}
-          name={
-            <span className="block truncate" title={label}>
-              {label}
-            </span>
-          }
+          name={<span className="block truncate">{label}</span>}
           argument={views.length ? formatList(views.map((view) => view[1]!)) : control?.argument}
           argumentTitle={
             views.length

@@ -609,7 +609,7 @@ function ArtifactsList({
         artifact.size !== undefined ? formatResourceSize(artifact.size) : undefined,
       ].filter(Boolean);
       return (
-        <div key={artifact.id} role="listitem" title={facts.join(', ')}>
+        <div key={artifact.id} role="listitem" data-hint={facts.join(', ')}>
           <ListRow
             aria-current={selected || undefined}
             aria-label={t`Open ${name}`}
@@ -699,7 +699,7 @@ function TerminalList({
   return (
     <Rows label={t`Terminals`}>
       {terminals.map((tab) => (
-        <div key={tab.id} role="listitem" title={tab.label}>
+        <div key={tab.id} role="listitem" data-hint={tab.label}>
           <ListRow
             aria-current={tab.id === activeTabId || undefined}
             className="cursor-pointer text-menu"
@@ -794,7 +794,7 @@ function BrowserList({
         const id = `browser:${page.id}`;
         const open = tabs.some((tab) => tab.id === id);
         return (
-          <div key={page.id} role="listitem" title={page.url || browserPageLabel(page)}>
+          <div key={page.id} role="listitem" data-hint={page.url || browserPageLabel(page)}>
             <ListRow
               aria-current={activeTabId === id || undefined}
               badge={

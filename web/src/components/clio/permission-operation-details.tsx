@@ -92,7 +92,7 @@ function Place({
   return (
     <span
       className={cn('inline-flex min-w-0 items-center gap-1.5', fixed && 'max-w-[40%] shrink-0')}
-      title={title ?? children}
+      data-hint={title ?? children}
     >
       {icon ? (
         <span aria-hidden="true" className="shrink-0 text-muted-foreground [&_svg]:size-3.5">

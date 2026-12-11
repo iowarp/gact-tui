@@ -90,7 +90,7 @@ const ResultRow = memo(function ResultRow({
         'relative flex min-h-[30px] min-w-0 shrink-0 items-center gap-[9px] rounded-[6px] px-2 py-[3px] text-menu whitespace-nowrap has-[button:focus-visible]:ring-2 has-[button:focus-visible]:ring-ring/50',
         chosen ? 'bg-accent text-accent-foreground' : 'text-foreground hover:bg-hover',
       )}
-      title={fullDetail ? `${model.repository}\n${fullDetail}` : model.repository}
+      data-hint={fullDetail ? `${model.repository}\n${fullDetail}` : model.repository}
     >
       <ModelSelectorLogo
         aria-hidden="true"
@@ -132,7 +132,7 @@ const ResultRow = memo(function ResultRow({
             <span
               role="img"
               aria-label={t`Requires access`}
-              title={t`Requires access`}
+              data-hint={t`Requires access`}
               className="grid size-4 place-items-center"
             >
               <LockIcon aria-hidden="true" className="size-3.5" />
@@ -142,7 +142,7 @@ const ResultRow = memo(function ResultRow({
             <span
               role="img"
               aria-label={t`Selected`}
-              title={t`Selected`}
+              data-hint={t`Selected`}
               className="grid size-4 place-items-center"
             >
               <CheckIcon aria-hidden="true" className="size-3.5" />
@@ -352,7 +352,7 @@ export function ModelDownloadSearch({
         ) : null}
         {searching ? <StateView kind="loading" size="row" title={t`Searching models…`} /> : null}
         {error && !searching ? (
-          <div title={error.message}>
+          <div data-hint={error.message}>
             <StateView
               action={{ label: t`Retry`, onClick: onSearch }}
               kind="error"

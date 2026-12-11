@@ -161,7 +161,7 @@ export function DataFilterPopover({
   if (!fields.length) return null;
   return (
     <Popover onOpenChange={onOpenChange}>
-      <TooltipProvider delayDuration={150}>
+      <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <PopoverTrigger asChild>

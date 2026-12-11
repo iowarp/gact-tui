@@ -56,7 +56,7 @@ export function ProviderLoginButton({
     </Button>
   );
   const login = showBrowserTooltip ? (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>{rawLogin}</TooltipTrigger>
         <TooltipContent side="top" className="max-w-xs text-xs">

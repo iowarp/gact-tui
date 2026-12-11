@@ -32,6 +32,7 @@ const COPY_ATTRIBUTES = new Set([
   'aria-valuetext',
   'alt',
   'title',
+  'data-hint',
   'placeholder',
   'label',
   'description',

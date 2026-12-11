@@ -52,7 +52,8 @@ export const SourcesContent = ({ className, ...props }: SourcesContentProps) => 
   />
 );
 
-export type SourceProps = ComponentProps<typeof ExternalLink> & {
+export type SourceProps = Omit<ComponentProps<typeof ExternalLink>, 'title'> & {
+  title?: string;
   description?: string;
   asChild?: boolean;
 };

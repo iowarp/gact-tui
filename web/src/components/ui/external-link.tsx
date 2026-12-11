@@ -19,6 +19,8 @@ export interface ExternalLinkProps
    * `onError` handler in React's DOM typings, and that isn't what fires here.
    */
   onOpenError?: (error: unknown) => void;
+  /** Hover hint; defaults to how the link opens. A `title` (from rendered markdown) is used the same way. */
+  'data-hint'?: string;
 }
 
 /**
@@ -36,7 +38,18 @@ export interface ExternalLinkProps
  */
 export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProps>(
   function ExternalLink(
-    { children, className, href, onAuxClick, onClick, onOpenError, signIn, title, ...props },
+    {
+      children,
+      className,
+      href,
+      onAuxClick,
+      onClick,
+      onOpenError,
+      signIn,
+      title,
+      'data-hint': hint,
+      ...props
+    },
     ref,
   ) {
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -59,7 +72,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
       event.preventDefault();
       openLink(href, { newTab: true, onOpenError });
     };
-    const hoverTitle = title ?? (signIn ? signInBrowserTooltip() : linkBrowserTooltip());
+    const hoverHint = hint ?? title ?? (signIn ? signInBrowserTooltip() : linkBrowserTooltip());
 
     return (
       <a
@@ -71,7 +84,7 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
         ref={ref}
         rel="noreferrer"
         target="_blank"
-        title={hoverTitle}
+        data-hint={hoverHint}
       >
         {children}
       </a>

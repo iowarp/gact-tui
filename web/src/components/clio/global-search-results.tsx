@@ -61,7 +61,7 @@ export function ResultDetail({ children, title }: { children: ReactNode; title?:
   return (
     <span
       className="flex h-[1lh] min-w-0 flex-[1_1_0%] flex-wrap overflow-hidden text-label text-faint"
-      title={title}
+      data-hint={title}
     >
       <span aria-hidden="true" className="h-[1lh] w-0" />
       <span className="min-w-16 flex-[1_1_4rem] truncate">{children}</span>
@@ -300,7 +300,7 @@ export function GlobalSearchGroups({
         <p
           className="truncate px-3 py-2 text-xs text-destructive"
           role="alert"
-          title={matches.agentsError.message}
+          data-hint={matches.agentsError.message}
         >
           {t`Agents could not be searched. Try again, or open Settings › Agents.`}
         </p>
@@ -326,7 +326,7 @@ export function GlobalSearchGroups({
               value={`connection:${item.endpoint}`}
             >
               <CableIcon aria-hidden="true" />
-              <span className="min-w-0 flex-[0_1_auto] truncate" title={item.endpoint}>
+              <span className="min-w-0 flex-[0_1_auto] truncate" data-hint={item.endpoint}>
                 <SearchHighlight query={query} text={item.label || connectionName(item.endpoint)} />
               </span>
               {item.location ? <ResultDetail>{item.location}</ResultDetail> : null}
@@ -381,7 +381,7 @@ export function GlobalSearchGroups({
         <p
           className="truncate px-3 py-2 text-xs text-destructive"
           role="alert"
-          title={matches.targetsError.message}
+          data-hint={matches.targetsError.message}
         >
           {t`Hosts could not be searched. Try again, or open Infrastructure.`}
         </p>

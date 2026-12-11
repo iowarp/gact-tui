@@ -43,13 +43,13 @@ function TreeName({ name }: { name: string }) {
  * The row's hover text: its name only while the name is cut, then its detail
  * ("12 lines added, 1.2 KB"). Measured on hover, so an uncut row adds nothing.
  */
-function titleRow(row: HTMLElement, name: string, detail?: string) {
+function hintRow(row: HTMLElement, name: string, detail?: string) {
   const head = row.querySelector<HTMLElement>('[data-tree-name] > [data-full-text]');
-  const title = [head && isTextTruncated(head) ? name : undefined, detail]
+  const hint = [head && isTextTruncated(head) ? name : undefined, detail]
     .filter(Boolean)
     .join('\n');
-  if (title) row.setAttribute('title', title);
-  else row.removeAttribute('title');
+  if (hint) row.setAttribute('data-hint', hint);
+  else row.removeAttribute('data-hint');
 }
 
 /** One flat row of a Files tree; folders and files are keyed by path. */
@@ -341,7 +341,7 @@ function TreeRowView({
             className="px-0"
             kind="error"
             size="row"
-            title={<span title={row.detail}>{row.label}</span>}
+            title={<span data-hint={row.detail}>{row.label}</span>}
           />
         </div>
       );
@@ -381,7 +381,7 @@ function TreeRowView({
               row.depth === 0 && 'font-medium text-foreground',
             )}
             onClick={() => onToggle(row.path)}
-            onPointerEnter={(event) => titleRow(event.currentTarget, row.name)}
+            onPointerEnter={(event) => hintRow(event.currentTarget, row.name)}
             style={{ paddingLeft }}
             type="button"
           >
@@ -438,11 +438,11 @@ function TreeRowView({
                 }
               : undefined
           }
-          onPointerEnter={(event) => titleRow(event.currentTarget, row.name, detail)}
+          onPointerEnter={(event) => hintRow(event.currentTarget, row.name, detail)}
           role="treeitem"
           style={style}
           tabIndex={onSelect ? 0 : undefined}
-          title={detail || undefined}
+          data-hint={detail || undefined}
         >
           {row.alignWithFolders ? <span aria-hidden="true" className="w-3 shrink-0" /> : null}
           <FileTreeIcon

@@ -99,7 +99,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
                   : 'flex min-w-0 items-center gap-[7px] truncate whitespace-nowrap text-left text-foreground',
                 item.mono && 'font-mono text-caption tabular-nums',
               )}
-              title={item.title ?? (typeof item.value === 'string' ? item.value : undefined)}
+              data-hint={item.title ?? (typeof item.value === 'string' ? item.value : undefined)}
             >
               {item.value}
             </dd>
@@ -160,7 +160,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
                 dropNarrow && '@max-[420px]:hidden',
                 narrowOnly && 'hidden @max-[420px]:flex',
               )}
-              title={facts ? item.label : undefined}
+              data-hint={facts ? item.label : undefined}
             >
               {item.icon ? (
                 <span
@@ -195,7 +195,7 @@ export const KeyValueGrid = memo(function KeyValueGrid({
                 dropNarrow && '@max-[420px]:hidden',
                 narrowOnly && (wrap ? 'hidden @max-[420px]:block' : 'hidden @max-[420px]:flex'),
               )}
-              title={item.title ?? (typeof item.value === 'string' ? item.value : undefined)}
+              data-hint={item.title ?? (typeof item.value === 'string' ? item.value : undefined)}
             >
               {narrowValue ? (
                 <>

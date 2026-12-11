@@ -160,7 +160,7 @@ function StoredResponseRating({ sessionId, messageId }: { sessionId: string; mes
                 <DropdownMenuItem asChild onSelect={editComment} disabled={busy}>
                   <Button
                     aria-label={comment ? t`Edit feedback comment` : t`Add feedback comment`}
-                    title={comment ? t`Edit feedback comment` : t`Add feedback comment`}
+                    data-hint={comment ? t`Edit feedback comment` : t`Add feedback comment`}
                     className="size-6 justify-center p-0"
                     size="icon-sm"
                     variant="ghost"

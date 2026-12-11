@@ -517,11 +517,7 @@ function SourceManage({
           className="text-muted-foreground"
         />
         <div className="min-w-0 flex-1 leading-[1.3]">
-          {showName ? (
-            <h3 className="truncate text-ui font-medium" title={source.label}>
-              {source.label}
-            </h3>
-          ) : null}
+          {showName ? <h3 className="truncate text-ui font-medium">{source.label}</h3> : null}
           <p className="flex min-w-0 gap-2.5 truncate text-label whitespace-nowrap text-muted-foreground">
             {sublineParts.map((part) => (
               <span key={part} className="truncate">

@@ -196,7 +196,7 @@ function ProposalRow({
         meta={
           <span className="flex min-w-0 gap-3">
             <span className="shrink-0">{sourceLine(proposal)}</span>
-            <span className="min-w-0 truncate" title={proposal.target}>
+            <span className="min-w-0 truncate" data-hint={proposal.target}>
               {target}
             </span>
           </span>
@@ -209,7 +209,6 @@ function ProposalRow({
               aria-expanded={expanded}
               className="font-semibold"
               onClick={() => (expanded ? onCollapse() : onExpand(false))}
-              title={text}
             >
               {text}
             </ItemRowTrigger>

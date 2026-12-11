@@ -209,11 +209,7 @@ export function OperationProgress({
                       {STEP_STATE_LABELS[step.state]}
                     </span>
                   </p>
-                  {note ? (
-                    <p className="truncate text-xs text-muted-foreground" title={note}>
-                      {note}
-                    </p>
-                  ) : null}
+                  {note ? <p className="truncate text-xs text-muted-foreground">{note}</p> : null}
                   {step.state === 'running' && running ? (
                     <StepBar label={step.label} step={step} />
                   ) : null}

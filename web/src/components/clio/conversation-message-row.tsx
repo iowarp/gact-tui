@@ -352,7 +352,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 data-slot="conversation-message-sender"
               >
                 <span>{message.role === 'system' ? t`System` : t`Unknown sender`}</span>
-                <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
+                <time dateTime={message.created_at} data-hint={formatDateTime(message.created_at)}>
                   {formatClockTime(message.created_at)}
                 </time>
                 <div className="ml-auto">{actions}</div>
@@ -613,7 +613,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                         : 'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
                     )}
                   >
-                    <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
+                    <time
+                      dateTime={message.created_at}
+                      data-hint={formatDateTime(message.created_at)}
+                    >
                       {formatClockTime(message.created_at)}
                     </time>
                     {actions}

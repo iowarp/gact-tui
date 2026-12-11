@@ -213,7 +213,7 @@ function PlanPreview({
           ) : (
             <div className="grid gap-1 text-menu leading-[1.6]">
               {plan?.summary ? <p className="text-foreground/90">{plan.summary}</p> : null}
-              <p className="text-muted-foreground" title={plan?.plan_content_error}>
+              <p className="text-muted-foreground" data-hint={plan?.plan_content_error}>
                 {missingPlanText(plan)}
               </p>
             </div>
@@ -258,7 +258,6 @@ function PlanPreview({
               footer && 'flex-auto',
             )}
             data-plan-summary-stacked={stacked || undefined}
-            title={footer}
           >
             {footer}
           </span>
@@ -481,11 +480,11 @@ export function PlanExitResponse({
       kind="plan"
       meta={
         named ? (
-          <span title={file}>{plainInlineCode(named)}</span>
+          <span data-hint={file}>{plainInlineCode(named)}</span>
         ) : file ? (
-          <span title={file}>{planFileName(file)}</span>
+          <span data-hint={file}>{planFileName(file)}</span>
         ) : plan?.summary ? (
-          <span title={plan.summary}>{plan.summary}</span>
+          <span>{plan.summary}</span>
         ) : undefined
       }
       metaMono={!named && Boolean(file)}

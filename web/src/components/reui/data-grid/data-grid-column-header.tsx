@@ -293,9 +293,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" className={headerButtonClassName} disabled={isLoading}>
               {icon && icon}
-              <span className="min-w-0 truncate" title={resolvedTitle}>
-                {resolvedTitle}
-              </span>
+              <span className="min-w-0 truncate">{resolvedTitle}</span>
               {sortIcon}
             </Button>
           </DropdownMenuTrigger>
@@ -310,7 +308,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
             className="rounded-lg -me-1 size-7"
             onClick={() => column.pin(false)}
             aria-label={t`Unpin ${resolvedTitle} column`}
-            title={t`Unpin ${resolvedTitle} column`}
+            data-hint={t`Unpin ${resolvedTitle} column`}
           >
             <PinOffIcon className="size-3.5! opacity-50!" aria-hidden="true" />
           </Button>
@@ -329,9 +327,7 @@ function DataGridColumnHeaderInner<TData extends object, TValue>({
           onClick={handleSort}
         >
           {icon && icon}
-          <span className="min-w-0 truncate" title={resolvedTitle}>
-            {resolvedTitle}
-          </span>
+          <span className="min-w-0 truncate">{resolvedTitle}</span>
           {sortIcon}
         </Button>
       </div>

@@ -22,7 +22,7 @@ export function ChartZoomActions({
           aria-label={t`Zoom to selection`}
           onClick={onZoom}
           size="icon-sm"
-          title={t`Zoom to selection`}
+          data-hint={t`Zoom to selection`}
           variant="ghost"
         >
           <ZoomInIcon aria-hidden="true" className="size-3.5" />
@@ -34,7 +34,7 @@ export function ChartZoomActions({
           className="shrink-0"
           onClick={onReset}
           size="icon-sm"
-          title={t`Reset zoom`}
+          data-hint={t`Reset zoom`}
           variant="ghost"
         >
           <RetryIcon aria-hidden="true" className="size-3.5" />

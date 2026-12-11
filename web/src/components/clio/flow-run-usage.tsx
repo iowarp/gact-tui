@@ -40,7 +40,7 @@ export function FlowUsageSummary({
       <span
         aria-label={t`What this run used`}
         className="tabular-nums"
-        title={several ? shares : undefined}
+        data-hint={several ? shares : undefined}
       >
         {text}
       </span>
@@ -50,7 +50,7 @@ export function FlowUsageSummary({
     <p
       aria-label={t`What this run used`}
       className="min-w-0 text-xs text-muted-foreground"
-      title={several ? shares : undefined}
+      data-hint={several ? shares : undefined}
     >
       {text}
     </p>

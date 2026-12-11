@@ -554,10 +554,7 @@ export function ConnectionPage() {
                     }
                     description={
                       connecting ? (
-                        <span
-                          className="inline-flex max-w-full min-w-0 items-center gap-1.5"
-                          title={connectingDetail}
-                        >
+                        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
                           <span
                             aria-hidden="true"
                             className="block size-[9px] shrink-0 rounded-full border-[1.5px] border-primary border-t-transparent motion-safe:animate-spin"
@@ -567,7 +564,7 @@ export function ConnectionPage() {
                       ) : failed ? (
                         <span
                           className="inline-flex max-w-full min-w-0 items-center gap-1 text-destructive-foreground"
-                          title={
+                          data-hint={
                             availability.diagnostics
                               ? `${availability.detail}\n\n${availability.diagnostics}`
                               : availability.detail

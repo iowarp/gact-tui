@@ -69,7 +69,6 @@ export function DialogReturnChip({ title, className }: { title: string; classNam
       data-slot="dialog-return"
       onClick={returnDialogs}
       ref={ref}
-      title={label}
       type="button"
       variant="raised"
     >

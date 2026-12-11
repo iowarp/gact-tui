@@ -80,7 +80,7 @@ export function ProviderAuthPanel({
             )}
             <span>{copied ? t`Copied` : t`Copy`}</span>
           </Button>
-          <TooltipProvider delayDuration={150}>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild size="sm" variant="outline">
@@ -99,7 +99,7 @@ export function ProviderAuthPanel({
       ) : null}
       {browser ? (
         <div className="flex items-center gap-1.5">
-          <TooltipProvider delayDuration={150}>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button asChild size="sm" variant="outline">

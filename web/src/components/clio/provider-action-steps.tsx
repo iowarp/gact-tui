@@ -54,7 +54,6 @@ export function ProviderActionSteps({
               key={step.title}
               loading={index + 1 === current}
               step={index + 1}
-              title={step.title}
             >
               <StepperIndicator className="size-5 data-[state=inactive]:bg-muted data-[state=inactive]:text-muted-foreground">
                 {index + 1}

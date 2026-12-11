@@ -118,7 +118,7 @@ export function SessionWorkSummary({
         onClick={handleClick}
         className="h-7 shrink-0 gap-1 px-1.5 text-meta text-muted-foreground hover:text-foreground"
         aria-label={scheduleAriaLabel}
-        title={scheduleAriaLabel}
+        data-hint={scheduleAriaLabel}
         data-work-kind={kind}
       >
         <Icon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -136,7 +136,7 @@ export function SessionWorkSummary({
         compact ? 'h-7 max-w-44 px-1.5 text-meta xl:max-w-64' : 'h-7 text-xs',
       )}
       aria-label={kind === 'schedule' ? t`Open Automations` : t`Open session Work`}
-      title={current?.title}
+      data-hint={current?.title}
       data-work-kind={kind}
     >
       <Icon aria-hidden="true" className={compact ? 'size-3.5 shrink-0' : 'size-4 shrink-0'} />

@@ -224,7 +224,7 @@ export function WorkspaceFileComments({
             disabled={register.isPending || target.isPending}
             onClick={() => register.mutate()}
             size="sm"
-            title={register.error?.message}
+            data-hint={register.error?.message}
             variant="ghost"
           >
             <MessageSquarePlusIcon aria-hidden="true" />
@@ -341,7 +341,7 @@ export function WorkspaceDocumentView({
               disabled={register.isPending || target.isPending}
               onClick={() => register.mutate()}
               size="sm"
-              title={register.error?.message}
+              data-hint={register.error?.message}
               variant="secondary"
             >
               <MessageSquarePlusIcon aria-hidden="true" />

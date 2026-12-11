@@ -143,7 +143,7 @@ export function ContextControl({
             disabled={disabled}
             onClick={() => onDraft({ choice: 'max', tokens: '', strategy: '' })}
             size="sm"
-            title={maximumReason || undefined}
+            data-hint={maximumReason || undefined}
             type="button"
             variant={draft.choice === 'max' ? 'default' : 'outline'}
           >
@@ -163,7 +163,7 @@ export function ContextControl({
             </SelectTrigger>
             <SelectContent>
               {fit.strategies.map((row) => (
-                <SelectItem key={row.id} title={row.description || undefined} value={row.id}>
+                <SelectItem key={row.id} data-hint={row.description || undefined} value={row.id}>
                   {t`Fit to GPU: ${ph({ label: row.label })}`}
                 </SelectItem>
               ))}

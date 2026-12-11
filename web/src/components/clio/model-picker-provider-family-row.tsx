@@ -25,7 +25,7 @@ export function ProviderFamilyRow({
       <span
         className="shrink-0 text-caption text-muted-foreground"
         data-slot="provider-row-status"
-        title={data.group.detail}
+        data-hint={data.group.detail}
       >
         {providerGroupStatus(data.group).label}
       </span>

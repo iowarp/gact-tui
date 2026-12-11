@@ -132,7 +132,7 @@ export function SandboxBoundaryNotice({
                   size="sm"
                   variant="outline"
                   className={placement === 'call' ? 'h-6 gap-1.5 px-2 text-meta' : 'h-7'}
-                  title={root}
+                  data-hint={root}
                   disabled={state[root] === 'pending'}
                   onClick={() => setAsking(root)}
                 >

@@ -109,13 +109,9 @@ export function DeployStageList({ progress }: { progress: DeployProgress }) {
               </span>
             </TimelineHeader>
             {stage.detail && (stage.state === 'running' || stage.state === 'done') ? (
-              <TimelineContent className="truncate text-xs" title={stage.detail}>
-                {stage.detail}
-              </TimelineContent>
+              <TimelineContent className="truncate text-xs">{stage.detail}</TimelineContent>
             ) : stage.state === 'skipped' && stage.skipReason ? (
-              <TimelineContent className="truncate text-xs" title={stage.skipReason}>
-                {stage.skipReason}
-              </TimelineContent>
+              <TimelineContent className="truncate text-xs">{stage.skipReason}</TimelineContent>
             ) : null}
           </TimelineItem>
         );

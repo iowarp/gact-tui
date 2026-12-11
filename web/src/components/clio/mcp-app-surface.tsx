@@ -621,7 +621,7 @@ const McpAppSurfaceInstance = forwardRef<
                 sandbox="allow-scripts allow-same-origin"
                 src={descriptor.sandbox_url}
                 style={fill ? undefined : { height: frameHeight }}
-                title={t`${displayName}, interactive view`}
+                aria-label={t`${displayName}, interactive view`}
               />
               {comments ? <McpAppRegionLayer /> : null}
             </div>

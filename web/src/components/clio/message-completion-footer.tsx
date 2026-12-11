@@ -101,7 +101,7 @@ export function MessageCompletionFooter({
         data-slot="message-actions"
       >
         {children}
-        <time className="ml-2 shrink-0" dateTime={timestamp} title={formatDateTime(timestamp)}>
+        <time className="ml-2 shrink-0" dateTime={timestamp} data-hint={formatDateTime(timestamp)}>
           {formatClockTime(timestamp)}
         </time>
       </div>

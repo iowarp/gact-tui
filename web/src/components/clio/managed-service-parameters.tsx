@@ -192,7 +192,7 @@ export function EffectiveParameters({
             <div
               className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1 px-3 py-2"
               key={row.id}
-              title={row.detail}
+              data-hint={row.detail}
             >
               <dt className="text-sm text-muted-foreground">{row.label}</dt>
               <dd className="font-mono text-sm tabular-nums text-foreground">{row.value}</dd>
