@@ -21,7 +21,11 @@ import { HooksGroup, MetricsGroup, StorageGroup } from './settings-health-views'
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { integrationTitle, statusOf, statusValue } from './settings-health-labels';
-import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
+import {
+  plainNextAction,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
@@ -43,11 +47,15 @@ function integrationCopy(integration: ServiceIntegrationHealth) {
   }
   const stalled = preparationStalled(integration);
   if (stalled?.summary) {
-    return { summary: stalled.summary, nextAction: integration.next_action, fallbackSummary };
+    return {
+      summary: stalled.summary,
+      nextAction: plainNextAction(integration.next_action, 'health') ?? stalled.nextAction,
+      fallbackSummary,
+    };
   }
   return {
     summary: fallbackSummary,
-    nextAction: integration.next_action,
+    nextAction: plainNextAction(integration.next_action, 'health'),
     fallbackSummary,
   };
 }
@@ -107,7 +115,9 @@ function IntegrationDetail({
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-1 grid gap-1.5 border-l border-border pl-3 text-xs text-muted-foreground">
               <p>{copy.fallbackSummary}</p>
-              {recorded ? <p>{t`Recorded next action: ${recorded}`}</p> : null}
+              {recorded && recorded !== copy.nextAction ? (
+                <p>{t`Recorded next action: ${recorded}`}</p>
+              ) : null}
               {integration.endpoint ? (
                 <p className="font-mono break-all">{integration.endpoint}</p>
               ) : null}
@@ -135,7 +145,7 @@ function IntegrationList({
           {integrations.map((integration) => {
             const copy = integrationCopy(integration);
             const status = preparationStatus(integration) ?? statusOf(integration.status);
-            const next = recordedAction(integration) ?? copy.nextAction;
+            const next = plainNextAction(recordedAction(integration), 'health') ?? copy.nextAction;
             const meta =
               next && next !== 'No action required.'
                 ? next

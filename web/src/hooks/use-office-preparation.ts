@@ -7,6 +7,7 @@ import {
   PREPARATION_RETRY_MS,
   type PackagePreparation,
   preparationFinished,
+  preparationFailureFromError,
   preparationFromError,
   preparationFromHealth,
   preparationRetryMs,
@@ -72,5 +73,5 @@ export function useOfficePreparation(pdf: {
   useEffect(() => {
     if (done) void refetch();
   }, [done, refetch]);
-  return viewerPreparation(preparing, newerHealth ?? stillPreparing);
+  return viewerPreparation(preparing, newerHealth ?? stillPreparing) ?? preparationFailureFromError(pdf.error);
 }

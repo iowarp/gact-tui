@@ -19,7 +19,10 @@ import {
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
-import { type PackagePreparation } from '@/lib/managed-packages-preparation';
+import {
+  type PackagePreparation,
+  preparationExportNote,
+} from '@/lib/managed-packages-preparation';
 import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
 import { OfficePreparationState } from './managed-packages-progress';
 import { CommentCapture, CommentToggle } from './comments/comment-capture';
@@ -233,7 +236,7 @@ export function ClioDocumentWorkspace({
     openPending: createWorkingCopy.isPending,
     pdfPending: rendition.isPending,
     pdfUnavailable: preparation
-      ? t`Office is getting ready`
+      ? preparationExportNote(preparation)
       : runtimeMissing
         ? t`Needs the document runtime`
         : undefined,

@@ -3351,6 +3351,10 @@ msgstr "Instalar {name}"
 msgid "{name} is in this workspace's Sources."
 msgstr "{name} está en las fuentes de este espacio de trabajo."
 
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "{name} está instalado."
+
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
 msgstr "{name} ya no está disponible"
@@ -27325,9 +27329,8 @@ msgstr "No se pudieron descargar ni preparar Office y las herramientas de docume
 msgid "Office couldn't get ready"
 msgstr "Office no pudo prepararse"
 
-#: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/managed-packages-preparation.ts
 msgid "Office is getting ready"
 msgstr "Office se está preparando"
 
@@ -28158,6 +28161,10 @@ msgstr "Abrir el panel de conversaciones"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "Abrir el diálogo de despliegue"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Vuelve a abrir el documento y selecciona Reintentar. Si sigue fallando, reinicia CLIO. Las demás funciones de CLIO siguen funcionando sin esto."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -36031,6 +36038,10 @@ msgstr "Seleccionar regiones en {title}"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Select Remote host."
 msgstr "Selecciona Host remoto."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia CLIO. Las demás funciones de CLIO siguen funcionando sin esto."
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -45940,6 +45951,10 @@ msgstr "Esperar registros (segundos)"
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "Esperar tareas"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "Espera a que termine la instalación y vuelve a intentarlo. El resto del trabajo no se ve afectado."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"

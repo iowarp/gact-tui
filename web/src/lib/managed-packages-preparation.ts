@@ -83,19 +83,71 @@ export function preparationFromHealth(
     const interrupted = row.reason === REASON_INTERRUPTED;
     return {
       state: interrupted ? 'interrupted' : 'failed',
-      step: interrupted
-        ? t`Office setup stopped before it finished`
-        : t`Office couldn't get ready`,
+      step: interrupted ? t`Office setup stopped before it finished` : t`Office couldn't get ready`,
       components: [],
-      // The service's summary carries the raw failure (an exception and paths).
       summary: interrupted
         ? t`Setup was interrupted, for example when CLIO closed. Other work is unaffected.`
         : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
-      nextAction: row.next_action,
-      technical: row.summary ?? row.detail,
+      nextAction: plainNextAction(row.next_action),
+      // The service's summary carries the raw failure and the terminal repair.
+      technical: text(row.summary) ?? text(row.detail),
     };
   }
   return undefined;
+}
+
+/**
+ * A rendition or file preview the service could not make because Office could not be
+ * set up: its next step and its folded report. Undefined for any other error, including
+ * a service too old to name a next step (the file then reads as one with no viewer).
+ */
+export function preparationFailureFromError(error: unknown): PackagePreparation | undefined {
+  if (!(error instanceof TransportError)) return undefined;
+  const details = record(error.details);
+  if (details.reason === REASON_PREPARING || error.code === REASON_PREPARING) return undefined;
+  const nextAction = text(details.next_action);
+  if (error.code !== 'rendition_unavailable' || !nextAction) return undefined;
+  return {
+    state: 'failed',
+    step: t`Office couldn't get ready`,
+    components: [],
+    nextAction: plainNextAction(nextAction),
+    technical: text(details.technical),
+  };
+}
+
+/**
+ * The service's next step in the interface language when it is one of the steps the
+ * service is known to give; any other step stays as the service wrote it.
+ */
+/** The server's plain repair advice for a failed Office preparation. */
+const REPAIR_ACTION =
+  'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.';
+
+export function plainNextAction(
+  value: string | null | undefined,
+  place: 'viewer' | 'health' = 'viewer',
+): string | undefined {
+  const action = text(value);
+  if (!action) return action;
+  // Health rows have no Retry button; the server's repair advice points at the document viewer's.
+  if (place === 'health' && action === REPAIR_ACTION)
+    return t`Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`;
+  if (i18n.locale === SOURCE_LOCALE) return action;
+  const known: Record<string, string> = {
+    [REPAIR_ACTION]: t`Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
+    'Wait for the installation to finish, then try again; other work is unaffected.': t`Wait for the installation to finish, then try again. Other work is unaffected.`,
+  };
+  return known[action] ?? action;
+}
+
+/** What Export to PDF says while a preparation keeps it from working. */
+export function preparationExportNote(preparation: PackagePreparation): string {
+  return preparation.state === 'preparing'
+    ? t`Office is getting ready`
+    : preparation.state === 'interrupted'
+      ? t`Office setup stopped before it finished`
+      : t`Office couldn't get ready`;
 }
 
 /** Whether this health row says the preparation is over (ready or skipped). */

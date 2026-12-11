@@ -3351,6 +3351,10 @@ msgstr "Εγκατάσταση {name}"
 msgid "{name} is in this workspace's Sources."
 msgstr "Το {name} βρίσκεται στις πηγές αυτού του χώρου εργασίας."
 
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "Το {name} εγκαταστάθηκε."
+
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
 msgstr "Το {name} δεν είναι πλέον διαθέσιμο"
@@ -27325,9 +27329,8 @@ msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση του Off
 msgid "Office couldn't get ready"
 msgstr "Δεν ήταν δυνατή η προετοιμασία του Office"
 
-#: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/managed-packages-preparation.ts
 msgid "Office is getting ready"
 msgstr "Το Office προετοιμάζεται"
 
@@ -28158,6 +28161,10 @@ msgstr "Άνοιγμα της στήλης συνομιλιών"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "Άνοιγμα διαλόγου ανάπτυξης"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -36031,6 +36038,10 @@ msgstr "Επιλογή περιοχών στο {title}"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Select Remote host."
 msgstr "Επιλέξτε Απομακρυσμένος υπολογιστής."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -45940,6 +45951,10 @@ msgstr "Αναμονή για εγγραφές (δευτερόλεπτα)"
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "Αναμονή για εργασίες"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "Περιμένετε να ολοκληρωθεί η εγκατάσταση και δοκιμάστε ξανά. Η υπόλοιπη εργασία δεν επηρεάζεται."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"

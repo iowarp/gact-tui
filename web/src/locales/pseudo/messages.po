@@ -3348,6 +3348,10 @@ msgstr ""
 msgid "{name} is in this workspace's Sources."
 msgstr ""
 
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr ""
+
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
 msgstr ""
@@ -27308,9 +27312,8 @@ msgstr ""
 msgid "Office couldn't get ready"
 msgstr ""
 
-#: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
-#: src/components/clio/workspace-office-preview.tsx
+#: src/lib/managed-packages-preparation.ts
 msgid "Office is getting ready"
 msgstr ""
 
@@ -28140,6 +28143,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -36013,6 +36020,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Select Remote host."
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
 msgstr ""
 
 #: src/widget-gallery-demos.ts
@@ -45921,6 +45932,10 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts

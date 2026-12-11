@@ -132,23 +132,23 @@ export function OfficePreparationState({
 }) {
   const progress = usePreparationProgressLine(preparation);
   if (preparation.state !== 'preparing') {
-    // Retry is the viewer's one action: the service's advice and report stay folded.
-    const technical = [preparation.technical, preparation.nextAction].filter(Boolean).join('\n\n');
+    // The service's next step is the main text; its report (the cause and the terminal
+    // repair) stays folded away.
     return (
       <StateView
         action={{ label: t`Retry`, onClick: onRetry }}
-        detail={preparation.summary}
+        detail={preparation.nextAction ?? preparation.summary}
         kind="error"
         size="viewer"
         title={preparation.step}
       >
-        {technical ? (
+        {preparation.technical ? (
           <TechnicalDetails
             className="flex max-w-[min(100%,28rem)] flex-col items-center text-meta"
             contentClassName="mt-1.5 max-h-40 overflow-auto rounded-md bg-muted/60 p-2 text-left font-mono text-caption break-all whitespace-pre-wrap text-muted-foreground"
             title={t`Technical details`}
           >
-            {technical}
+            {preparation.technical}
           </TechnicalDetails>
         ) : null}
       </StateView>

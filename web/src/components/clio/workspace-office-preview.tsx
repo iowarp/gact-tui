@@ -6,6 +6,7 @@ import { FileTextIcon } from 'lucide-react';
 import { t } from '@lingui/core/macro';
 import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
 import { useRepository } from '@/hooks/use-repository';
+import { preparationExportNote } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
 import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -90,7 +91,9 @@ export function WorkspaceOfficePreview({
         {
           ...PREPARING_PDF_EXPORT,
           pending: false,
-          description: preparation ? t`Office is getting ready` : t`Needs the document runtime`,
+          description: preparation
+            ? preparationExportNote(preparation)
+            : t`Needs the document runtime`,
         },
       ];
     return [PREPARING_PDF_EXPORT];

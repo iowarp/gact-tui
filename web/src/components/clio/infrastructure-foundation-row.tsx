@@ -41,7 +41,11 @@ import {
   integrationTone,
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
-import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
+import {
+  plainNextAction,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -87,7 +91,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
   const nextStep =
-    integration.next_action ||
+    plainNextAction(integration.next_action, 'health') ||
     action?.description ||
     (status === 'healthy' ? foundationMeaning(integration) || integration.summary : undefined);
   const facts: KeyValueItem[] = [
@@ -168,9 +172,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
       icon={<Icon />}
       onClick={() => setExpanded((open) => !open)}
       primaryAction={<InfraRowChevron expanded={expanded} />}
-      status={
-        preparing ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }
-      }
+      status={preparing ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }}
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>
       }

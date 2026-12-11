@@ -42,6 +42,9 @@ export function ProviderConnectState({ group, preset, actions }: ProviderConnect
   const signedIn = actions.stage
     ? actions.stage.startsWith('verifying:') || actions.stage === 'loading-models'
     : false;
+  // After a finished install the provider is checked; the sentence follows the same stage as its row.
+  const installed =
+    flow === 'install' && (actions.stage === 'checking' || actions.stage === 'finding-models');
   return (
     <Empty className="h-full gap-4 border-0 p-6" data-slot="provider-connect-state">
       <EmptyHeader>
@@ -58,13 +61,15 @@ export function ProviderConnectState({ group, preset, actions }: ProviderConnect
           {failure ??
             (signedIn
               ? t`Signed in to ${ph({ name: group.name })}.`
-              : refused
-                ? translateKnownProviderErrorReason(
-                    group.failure || preset?.status_message || '',
-                    group.name,
-                  )
-                : (flow === 'sign_in' ? actions.signedOutNotice : undefined) ||
-                  providerSetupSentence(group, flow))}
+              : installed
+                ? t`${ph({ name: group.name })} is installed.`
+                : refused
+                  ? translateKnownProviderErrorReason(
+                      group.failure || preset?.status_message || '',
+                      group.name,
+                    )
+                  : (flow === 'sign_in' ? actions.signedOutNotice : undefined) ||
+                    providerSetupSentence(group, flow))}
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="max-w-sm">
