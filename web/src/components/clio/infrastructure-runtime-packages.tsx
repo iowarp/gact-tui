@@ -50,11 +50,12 @@ const PACKAGES_ROUTE = '/infrastructure/packages';
 
 type EcosystemFilter = 'all' | RuntimeEcosystem;
 
-/** Removed defaults first, then what was added, then what shipped; each by name. */
-function packageOrder(a: RuntimePackage, b: RuntimePackage) {
+/** Removed defaults first, then what was added, then what ships; each by name. */
+function packageOrder(prepared: boolean) {
   const rank = (item: RuntimePackage) =>
-    item.state === 'missing' ? 0 : item.origin === 'default' ? 2 : 1;
-  return rank(a) - rank(b) || a.name.localeCompare(b.name);
+    item.state === 'missing' && prepared ? 0 : item.origin === 'default' ? 2 : 1;
+  return (a: RuntimePackage, b: RuntimePackage) =>
+    rank(a) - rank(b) || a.name.localeCompare(b.name);
 }
 
 /** The ecosystems the service reports, then any its packages name that it did not. */
@@ -71,7 +72,17 @@ function ecosystemsOf(
   return listed;
 }
 
-function countWords(items: readonly RuntimePackage[]) {
+/** An ecosystem's contents in words; before it is prepared, what will ship in it. */
+function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePackage[]) {
+  if (ecosystem.state === 'missing') {
+    const shipped = items.filter((item) => item.origin === 'default').length;
+    return shipped
+      ? plural(shipped, {
+          one: 'Not prepared yet, # package ships with it',
+          other: 'Not prepared yet, # packages ship with it',
+        })
+      : t`Not prepared yet`;
+  }
   const installed = items.filter((item) => item.state !== 'missing');
   const added = installed.filter((item) => item.origin === 'agent' || item.origin === 'person');
   const removed = items.length - installed.length;
@@ -137,9 +148,13 @@ export function InfrastructureRuntimePackages() {
       list.push(item);
       groups.set(item.ecosystem, list);
     }
-    for (const list of groups.values()) list.sort(packageOrder);
+    for (const [id, list] of groups) {
+      const prepared =
+        data?.ecosystems.find((ecosystem) => ecosystem.id === id)?.state !== 'missing';
+      list.sort(packageOrder(prepared));
+    }
     return groups;
-  }, [data?.packages]);
+  }, [data]);
   const visible = (id: string) =>
     (byEcosystem.get(id) ?? []).filter(
       (item) =>
@@ -351,7 +366,12 @@ function EcosystemRow({
   return (
     <InfraRow
       className="cursor-pointer"
-      description={ecosystem.error || ecosystemPurpose(ecosystem.id)}
+      description={
+        ecosystem.error ||
+        (ecosystem.state === 'missing' && ecosystem.id !== 'browser'
+          ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is prepared the first time a tool needs it or you install a package.`
+          : ecosystemPurpose(ecosystem.id))
+      }
       details={
         expanded || browserMissing || ecosystem.error ? (
           <>
@@ -383,6 +403,7 @@ function EcosystemRow({
       onClick={() => setExpanded((open) => !open)}
       status={ecosystemStatus(
         browserMissing && ecosystem.state === 'ready' ? 'missing' : ecosystem.state,
+        ecosystem.id,
       )}
       title={
         ecosystem.id === 'browser'
@@ -575,7 +596,7 @@ export function OverviewRuntimePackages() {
                     ? chromium
                       ? [t`Chromium`, chromium.version].filter(Boolean).join(' ')
                       : t`The browser tools need it.`
-                    : countWords(items))
+                    : countWords(ecosystem, items))
                 }
                 details={
                   missing ? (
@@ -608,6 +629,7 @@ export function OverviewRuntimePackages() {
                 }
                 status={ecosystemStatus(
                   missing && ecosystem.state === 'ready' ? 'missing' : ecosystem.state,
+                  ecosystem.id,
                 )}
                 title={ecosystemLabel(ecosystem.id)}
               />

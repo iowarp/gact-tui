@@ -154,16 +154,24 @@ export function RuntimePackageRow({
 }) {
   const [expanded, setExpanded] = useState(defaultOpen);
   const [removeOpen, setRemoveOpen] = useState(false);
+  // A default in an environment CLIO has not prepared yet was never removed.
+  const prepared =
+    state.packages.data?.ecosystems.find((ecosystem) => ecosystem.id === item.ecosystem)?.state !==
+    'missing';
   const missing = item.state === 'missing';
+  const removed = missing && prepared;
+  const canRestore = removed && item.restorable;
   const restore = () => state.restore.mutate({ ecosystem: item.ecosystem, name: item.name });
   const own = history.filter(
     (entry) => entry.ecosystem === item.ecosystem && entry.name === item.name,
   );
-  const description = missing
-    ? item.impact || t`Shipped with ${agent} and removed. Restore puts it back.`
-    : [item.version, item.size_bytes !== undefined ? formatBytes(item.size_bytes) : undefined]
+  const description = !missing
+    ? [item.version, item.size_bytes !== undefined ? formatBytes(item.size_bytes) : undefined]
         .filter(Boolean)
-        .join(', ');
+        .join(', ')
+    : removed
+      ? t`Shipped with ${agent} and removed. Restore puts it back.`
+      : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
   return (
     <>
       <InfraRow
@@ -177,7 +185,7 @@ export function RuntimePackageRow({
                 onSelect: () => setExpanded((open) => !open),
               },
               ...(missing
-                ? item.restorable
+                ? canRestore
                   ? [
                       {
                         icon: <ArchiveRestoreIcon />,
@@ -208,7 +216,7 @@ export function RuntimePackageRow({
           expanded ? (
             <>
               <KeyValueGrid items={packageFacts(item)} />
-              {missing && item.restorable ? (
+              {canRestore ? (
                 <div className="flex">
                   <Button disabled={busy} onClick={restore} size="compact" variant="outline">
                     <ArchiveRestoreIcon aria-hidden="true" />
@@ -250,7 +258,7 @@ export function RuntimePackageRow({
         meta={!missing && item.size_bytes !== undefined ? formatBytes(item.size_bytes) : undefined}
         onClick={() => setExpanded((open) => !open)}
         primaryAction={
-          missing && item.restorable ? (
+          canRestore ? (
             <span onClick={(event) => event.stopPropagation()}>
               <IconButton
                 disabled={busy}
@@ -262,7 +270,7 @@ export function RuntimePackageRow({
             </span>
           ) : null
         }
-        status={packageStatus(item)}
+        status={packageStatus(item, prepared)}
         title={<span data-hint={item.name}>{item.name}</span>}
       />
       <RemovePackageDialog

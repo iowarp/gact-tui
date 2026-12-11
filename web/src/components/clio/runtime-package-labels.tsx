@@ -45,7 +45,10 @@ export function ecosystemPurpose(id: string): string {
   }
 }
 
-export function ecosystemStatus(state: RuntimeEcosystemState['state']): InfraStatus {
+export function ecosystemStatus(
+  state: RuntimeEcosystemState['state'],
+  ecosystem?: RuntimeEcosystemState['id'],
+): InfraStatus {
   switch (state) {
     case 'ready':
       return { tone: 'success', label: t`Ready` };
@@ -54,7 +57,10 @@ export function ecosystemStatus(state: RuntimeEcosystemState['state']): InfraSta
     case 'failed':
       return { tone: 'error', label: t`Failed` };
     case 'missing':
-      return { tone: 'warning', label: t`Not installed` };
+      // Python and npm are prepared on first use; only a missing browser stops tools.
+      return ecosystem === 'browser'
+        ? { tone: 'warning', label: t`Not installed` }
+        : { tone: 'idle', label: t`Not prepared yet` };
     default:
       return { tone: 'idle', label: state };
   }
@@ -88,7 +94,8 @@ export function actorIcon(actor: RuntimePackageActor | undefined): ReactNode {
 }
 
 /** A package's origin as its status word, so added and removed items stand out. */
-export function packageStatus(item: RuntimePackage): InfraStatus {
+export function packageStatus(item: RuntimePackage, prepared = true): InfraStatus {
+  if (item.state === 'missing' && !prepared) return { tone: 'idle', label: t`Not installed yet` };
   if (item.state === 'missing') return { tone: 'warning', label: t`Removed` };
   switch (item.origin) {
     case 'default':

@@ -3922,6 +3922,10 @@ msgstr "Clave de {providerLabel}"
 msgid "{providerLabel} needs attention. Verify it to try again."
 msgstr "{providerLabel} requiere atención. Verifícalo para volver a intentarlo."
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
+msgstr "{purpose} Se prepara la primera vez que una herramienta lo necesita o que instalas un paquete."
+
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{questionCount, plural, =1 {Question} other {# questions}}"
 msgstr "{questionCount, plural, =1 {Pregunta} other {# preguntas}}"
@@ -4286,6 +4290,10 @@ msgstr "Parámetros vigentes de {serviceLabel}"
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} de la atención atribuida a esta llamada a herramienta"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{shipped, plural, one {Not prepared yet, # package ships with it} other {Not prepared yet, # packages ship with it}}"
+msgstr "{shipped, plural, one {Aún no preparado, incluye # paquete} other {Aún no preparado, incluye # paquetes}}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -6562,12 +6570,12 @@ msgstr "Añadido por"
 msgid "added by {addedBy}"
 msgstr "añadido por {addedBy}"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Added by {agent}"
 msgstr "Añadido por {agent}"
 
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -9345,7 +9353,7 @@ msgstr "Explorar…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9494,11 +9502,11 @@ msgstr "Los botones de una página de complemento envían acciones estructuradas
 msgid "By"
 msgstr "Por"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} during a conversation"
 msgstr "Por {agent} durante una conversación"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} in {conversation}"
 msgstr "Por {agent} en {conversation}"
 
@@ -9510,7 +9518,7 @@ msgstr "por {by}"
 msgid "By model"
 msgstr "Por modelo"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "By you"
 msgstr "Por ti"
 
@@ -14919,7 +14927,7 @@ msgstr "Investigación profunda"
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/reasoning-level-segmented.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-tools-picker.tsx
@@ -17758,7 +17766,7 @@ msgstr "falló"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -21084,7 +21092,7 @@ msgstr "Instala la compatibilidad con Codex y comprueba el proveedor en Ajustes.
 msgid "Install completed. View logs for the server output."
 msgstr "Instalación completada. Consulta los registros para ver la salida del servidor."
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Install failed"
 msgstr "Falló la instalación"
 
@@ -21138,7 +21146,7 @@ msgid "Installation: {owner}. Port: {port}."
 msgstr "Instalación: {owner}. Puerto: {port}."
 
 #: src/components/clio/extension-library-toolbar.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Installed"
 msgstr "Instalados"
 
@@ -21176,7 +21184,7 @@ msgid "Installed plugins"
 msgstr "Complementos instalados"
 
 #: src/components/clio/provider-action-flows.ts
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/lib/managed-service-status.ts
 msgid "Installing"
@@ -27362,10 +27370,15 @@ msgid "Not inspected yet"
 msgstr "Aún no inspeccionado"
 
 #: src/components/clio/plugin-explorer.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/lib/managed-service-status.ts
 msgid "Not installed"
 msgstr "No instalado"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Not installed yet"
+msgstr "Aún no instalado"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
@@ -27435,6 +27448,11 @@ msgstr "No lo ofrece esta fuente"
 msgid "Not part of this tutorial"
 msgstr "No forma parte de este tutorial"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Not prepared yet"
+msgstr "Aún no preparado"
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
 msgstr "Sin protección"
@@ -27460,6 +27478,7 @@ msgstr "no registrado"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Not recorded"
@@ -27931,7 +27950,7 @@ msgstr "Ahora en {where}"
 msgid "npm package installs for skills and tools"
 msgstr "Instalaciones de paquetes npm para habilidades y herramientas"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "npm packages"
 msgstr "Paquetes npm"
 
@@ -30709,7 +30728,7 @@ msgid "Prepare document tools"
 msgstr "Preparar herramientas de documentos"
 
 #: src/components/clio/resource-availability.ts
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/turn-wait-feedback.tsx
 #: src/lib/mcp-preparation.ts
 msgid "Preparing"
@@ -31603,7 +31622,7 @@ msgstr "Núcleo de Python"
 msgid "Python package downloads from PyPI"
 msgstr "Descargas de paquetes de Python desde PyPI"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Python packages"
 msgstr "Paquetes de Python"
 
@@ -32398,7 +32417,7 @@ msgstr "Lee hasta {tokens} tokens a la vez. El propio modelo lee hasta {native}.
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -33356,7 +33375,7 @@ msgstr "Herramientas remotas y Cómputo"
 msgid "Remote tools ready"
 msgstr "Herramientas remotas listas"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Removal failed"
 msgstr "Falló la eliminación"
 
@@ -33658,7 +33677,7 @@ msgstr "Quitar tu clave de {source}"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/lib/plugin-presentation.ts
 msgid "Removed"
@@ -33723,7 +33742,7 @@ msgstr "La elimina junto con su registro del servicio. No se puede deshacer."
 
 #: src/components/clio/composer-attachment-chip.tsx
 #: src/components/clio/composer-attachments.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Removing"
 msgstr "Quitando"
@@ -34524,7 +34543,7 @@ msgstr "Restaurar {title}"
 msgid "Restore canvas beside conversation"
 msgstr "Restaurar el lienzo junto a la conversación"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Restore failed"
 msgstr "Falló la restauración"
 
@@ -34545,7 +34564,7 @@ msgid "Restore this version"
 msgstr "Restaurar esta versión"
 
 #: src/components/clio/memory-document-dialog.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Restored"
 msgstr "Restaurado"
 
@@ -34557,7 +34576,7 @@ msgstr "Se restauró {parentName}"
 msgid "Restores {parentName}’s plugins in this conversation."
 msgstr "Restaura los complementos de {parentName} en esta conversación."
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Restoring"
 msgstr "Restaurando"
 
@@ -37960,7 +37979,7 @@ msgstr "Mayús+clic para abrir en tu propio navegador."
 msgid "Shipped"
 msgstr "Incluido"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
@@ -37973,6 +37992,10 @@ msgstr "Venía con {agent} y se quitó. Restaurar lo vuelve a poner."
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
 msgstr "Incluido con el servicio"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Ships with {agent}. It is installed when this environment is first prepared."
+msgstr "Viene con {agent}. Se instala cuando este entorno se prepara por primera vez."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -41537,7 +41560,7 @@ msgstr "Los resultados revisados estarán disponibles para el equipo."
 msgid "the chosen SSH host"
 msgstr "el host SSH elegido"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "The Chromium the browser tools drive."
 msgstr "El Chromium que controlan las herramientas de navegador."
 
@@ -42010,7 +42033,7 @@ msgstr "El entorno aislado de la herramienta interactiva no coincidía con su id
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "El entorno aislado de la herramienta interactiva no está aislado del espacio de trabajo."
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "The JavaScript packages {agent}'s document tools use."
 msgstr "Los paquetes de JavaScript que usan las herramientas de documentos de {agent}."
 
@@ -42466,7 +42489,7 @@ msgstr "el tipo de API del proveedor"
 msgid "the provider's model list"
 msgstr "la lista de modelos del proveedor"
 
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "The Python environment {agent}'s document and data tools run in."
 msgstr "El entorno de Python donde se ejecutan las herramientas de documentos y datos de {agent}."
 
@@ -46178,7 +46201,7 @@ msgstr "Actualizar widget"
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-explorer.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Updated"
 msgstr "Actualizado"
 
@@ -48069,7 +48092,7 @@ msgstr "Flujos de trabajo"
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Working"
 msgstr "Trabajando"
 
