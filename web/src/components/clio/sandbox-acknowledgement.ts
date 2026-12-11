@@ -1,5 +1,6 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
+import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import { humanizeProtocolValue } from './presentation-labels';
 import { t } from '@lingui/core/macro';
 
@@ -22,7 +23,10 @@ export type SandboxVerdictRow = Pick<
   | 'required'
   | 'reason'
   | 'next_action'
+  | 'next_action_key'
+  | 'next_action_params'
   | 'summary'
+  | 'summary_key'
   | 'active'
   | 'acknowledgement_required'
   | 'warning'
@@ -55,7 +59,7 @@ export function sandboxVerdict(
   return {
     key: [row.reason, row.mechanism, row.warning, row.next_action].join('\u0000'),
     warning: row.warning,
-    reason: row.reason ? sandboxReasonLabel(row.reason) : row.summary,
-    nextAction: row.next_action,
+    reason: row.reason ? sandboxReasonLabel(row.reason) : healthSummary(row),
+    nextAction: healthNextAction(row),
   };
 }

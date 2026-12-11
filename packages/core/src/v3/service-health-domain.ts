@@ -9,6 +9,12 @@ export interface ServiceIntegrationHealth {
   summary?: string;
   config_source?: string;
   next_action?: string;
+  /** Stable key of `summary` (`health.<row family>.<reason or state>`), for translation. */
+  summary_key?: string;
+  /** Stable key of `next_action` (`health.no_action`, `health.next.<id>`); absent when uncovered. */
+  next_action_key?: string;
+  /** Values (paths, commands, settings, a provider's name) the next action's sentence fills in. */
+  next_action_params?: Record<string, string>;
   endpoint?: string;
   required?: boolean;
   /** Typed reason token (e.g. `codex_not_installed`); the `sandbox` row's, absent once ready. */

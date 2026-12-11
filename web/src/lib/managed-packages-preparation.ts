@@ -1,6 +1,8 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
+import { vocab } from '@/lib/brand-vocabulary';
+import { healthNextAction } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
 import { SOURCE_LOCALE } from '@/i18n/locales';
 import { ph, t } from '@lingui/core/macro';
@@ -88,9 +90,9 @@ export function preparationFromHealth(
       summary: interrupted
         ? t`Setup was interrupted, for example when CLIO closed. Other work is unaffected.`
         : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
-      nextAction: plainNextAction(row.next_action),
-      // The service's summary carries the raw failure and the terminal repair.
-      technical: text(row.summary) ?? text(row.detail),
+      nextAction: healthNextAction(row),
+      // The probe's own report carries the raw failure and the terminal repair.
+      technical: text(row.detail) ?? text(row.summary),
     };
   }
   return undefined;
@@ -105,32 +107,16 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
   if (!(error instanceof TransportError)) return undefined;
   const details = record(error.details);
   if (details.reason === REASON_PREPARING || error.code === REASON_PREPARING) return undefined;
-  const nextAction = text(details.next_action);
-  if (error.code !== 'rendition_unavailable' || !nextAction) return undefined;
+  if (error.code !== 'rendition_unavailable' || !text(details.next_action)) return undefined;
+  const { agent } = vocab;
   return {
     state: 'failed',
     step: t`Office couldn't get ready`,
     components: [],
-    nextAction: plainNextAction(nextAction),
+    // The viewer's own step for this typed failure, beside its Retry button.
+    nextAction: t`Select Retry to try again. If it keeps failing, restart ${agent}. Other ${agent} features keep working without it.`,
     technical: text(details.technical),
   };
-}
-
-/**
- * The service's next step in the interface language when it is one of the steps the
- * service is known to give; any other step stays as the service wrote it.
- */
-export function plainNextAction(value: string | null | undefined): string | undefined {
-  const action = text(value);
-  if (!action || i18n.locale === SOURCE_LOCALE) return action;
-  const known: Record<string, string> = {
-    // i18n-ignore: the server's English wording for the document viewer, matched to its translation.
-    'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
-    // i18n-ignore: the server's English wording for the health row, matched to its translation.
-    'Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
-    'Wait for the installation to finish, then try again; other work is unaffected.': t`Wait for the installation to finish, then try again. Other work is unaffected.`,
-  };
-  return known[action] ?? action;
 }
 
 /** What Export to PDF says while a preparation keeps it from working. */

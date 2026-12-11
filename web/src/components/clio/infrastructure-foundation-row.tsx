@@ -42,11 +42,8 @@ import {
   integrationTone,
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
-import {
-  plainNextAction,
-  preparationStalled,
-  preparationStatus,
-} from '@/lib/managed-packages-preparation';
+import { healthNextAction } from '@/lib/health-messages';
+import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -92,9 +89,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
   const nextStep =
-    plainNextAction(integration.next_action) ||
-    action?.description ||
-    (status === 'healthy' ? foundationMeaning(integration) || integration.summary : undefined);
+    healthNextAction(integration) || action?.description || foundationMeaning(integration);
   const facts: KeyValueItem[] = [
     {
       label: t`Needed by the agent`,
