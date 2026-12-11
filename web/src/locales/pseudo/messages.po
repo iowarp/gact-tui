@@ -24745,6 +24745,7 @@ msgid "Needs the desktop app"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr ""
 
@@ -26815,6 +26816,14 @@ msgstr ""
 msgid "Not signed in"
 msgstr ""
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr ""
+
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in. {reason}"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27305,11 +27314,8 @@ msgstr ""
 
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Office is getting ready"
-msgstr ""
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
@@ -27706,10 +27712,6 @@ msgstr ""
 #: src/components/clio/client-file-view.tsx
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
-msgstr ""
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
 msgstr ""
 
 #: src/hooks/use-open-file-in-browser.ts
@@ -29143,6 +29145,7 @@ msgid "PDF opened in {app}."
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr ""
 
@@ -33803,6 +33806,7 @@ msgid "Retry now"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr ""
 

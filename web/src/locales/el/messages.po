@@ -24762,6 +24762,7 @@ msgid "Needs the desktop app"
 msgstr "Απαιτεί την εφαρμογή υπολογιστή"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "Απαιτεί το περιβάλλον εκτέλεσης εγγράφων"
 
@@ -26832,6 +26833,14 @@ msgstr "Δεν εμφανίστηκε στο μοντέλο"
 msgid "Not signed in"
 msgstr "Χωρίς σύνδεση"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "Δεν έχετε συνδεθεί."
+
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in. {reason}"
+msgstr "Δεν έχετε συνδεθεί. {reason}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27322,12 +27331,9 @@ msgstr "Δεν ήταν δυνατή η προετοιμασία του Office"
 
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Office is getting ready"
 msgstr "Το Office προετοιμάζεται"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Οι προεπισκοπήσεις εγγράφων Office προετοιμάζονται μέσα σε μια συνομιλία."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office setup stopped before it finished"
@@ -27724,10 +27730,6 @@ msgstr "Ανοίξτε μια συνομιλία για να το προσθέσ
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Ανοίξτε μια συνομιλία για να σχολιάσετε"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "Ανοίξτε μια συνομιλία για προεπισκόπηση αυτού του εγγράφου"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -29160,6 +29162,7 @@ msgid "PDF opened in {app}."
 msgstr "Το PDF άνοιξε στο {app}."
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "Η προεπισκόπηση PDF απέτυχε"
 
@@ -33820,6 +33823,7 @@ msgid "Retry now"
 msgstr "Επανάληψη τώρα"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "Επανάληψη προεπισκόπησης"
 

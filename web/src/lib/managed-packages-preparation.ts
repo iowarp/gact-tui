@@ -43,13 +43,18 @@ export interface PackagePreparation {
   technical?: string;
 }
 
-/** The preparation a rendition is waiting on, or undefined for any other error. */
+/**
+ * The preparation a rendition or file preview is waiting on, or undefined for any other
+ * error. The typed reason decides, whatever the status: a service may answer 503 with
+ * progress or 501 `rendition_unavailable` with only the reason.
+ */
 export function preparationFromError(
   error: unknown,
   receivedAt = Date.now(),
 ): PackagePreparation | undefined {
-  if (!(error instanceof TransportError) || error.code !== REASON_PREPARING) return undefined;
+  if (!(error instanceof TransportError)) return undefined;
   const details = record(error.details);
+  if (error.code !== REASON_PREPARING && details.reason !== REASON_PREPARING) return undefined;
   const elapsed = number(details.elapsed_seconds);
   return preparing(details, elapsed === undefined ? undefined : receivedAt - elapsed * 1000);
 }
@@ -97,6 +102,22 @@ export function preparationFromHealth(
 export function preparationFinished(row: ServiceIntegrationHealth | undefined): boolean {
   if (!row) return false;
   return row.status === 'ready' && preparationFromHealth(row) === undefined;
+}
+
+/**
+ * What a waiting viewer shows: a failure health reports after the last answer, else the
+ * answer's own progress, or health's progress when the answer named only the reason.
+ */
+export function viewerPreparation(
+  answer: PackagePreparation | undefined,
+  newerHealth: ServiceIntegrationHealth | undefined,
+): PackagePreparation | undefined {
+  if (!answer) return undefined;
+  const reported = preparationFromHealth(newerHealth);
+  if (reported && reported.state !== 'preparing') return reported;
+  if (reported && answer.total === undefined && !answer.components.length)
+    return { ...reported, startedAt: reported.startedAt ?? answer.startedAt };
+  return answer;
 }
 
 /** The preparation, when this health row says it failed or stopped before finishing. */

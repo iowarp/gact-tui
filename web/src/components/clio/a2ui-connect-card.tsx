@@ -141,6 +141,7 @@ export function ProviderConnectRow({
     }
     if (
       authState === 'complete' ||
+      authState === 'signed_in' ||
       (wasWaiting.current && !isWaiting && preset?.is_authenticated)
     ) {
       setSignedInHere(true);

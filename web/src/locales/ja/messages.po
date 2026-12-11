@@ -24762,6 +24762,7 @@ msgid "Needs the desktop app"
 msgstr "デスクトップアプリが必要です"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "ドキュメントランタイムが必要です"
 
@@ -26832,6 +26833,14 @@ msgstr "モデルに表示されていません"
 msgid "Not signed in"
 msgstr "未サインイン"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "サインインしていません。"
+
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in. {reason}"
+msgstr "サインインしていません。{reason}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27322,12 +27331,9 @@ msgstr "Office を準備できませんでした"
 
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Office is getting ready"
 msgstr "Office を準備しています"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Office ドキュメントのプレビューは会話内で準備されます。"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office setup stopped before it finished"
@@ -27724,10 +27730,6 @@ msgstr "メッセージに追加するには会話を開いてください"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "コメントするには会話を開いてください"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "このドキュメントをプレビューするには会話を開いてください"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -29160,6 +29162,7 @@ msgid "PDF opened in {app}."
 msgstr "PDFを{app}で開きました。"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "PDFプレビューに失敗しました"
 
@@ -33820,6 +33823,7 @@ msgid "Retry now"
 msgstr "今すぐ再試行"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "プレビューを再試行"
 

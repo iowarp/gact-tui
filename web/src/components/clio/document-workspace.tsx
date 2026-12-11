@@ -6,7 +6,6 @@ import type {
   CommentTarget,
   DocumentManifest,
   DocumentWorkingCopy,
-  ServiceHealth,
 } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -14,22 +13,14 @@ import { MessagesSquareIcon } from 'lucide-react';
 import {
   useCallback,
   useContext,
-  useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { toast } from 'sonner';
-import {
-  MANAGED_PACKAGES,
-  PREPARATION_RETRY_MS,
-  type PackagePreparation,
-  preparationFinished,
-  preparationFromError,
-  preparationRetryMs,
-  preparationStalled,
-} from '@/lib/managed-packages-preparation';
+import { type PackagePreparation } from '@/lib/managed-packages-preparation';
+import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
 import { OfficePreparationState } from './managed-packages-progress';
 import { CommentCapture, CommentToggle } from './comments/comment-capture';
 import type { CommentSurface } from './comments/comment-model';
@@ -136,44 +127,16 @@ export function ClioDocumentWorkspace({
     staleTime: Infinity,
     retry: false as const,
   };
-  const healthKey = queryKeys.key('service-health', settings.endpoint);
-  const managedPackagesRow = () =>
-    queryClient
-      .getQueryData<ServiceHealth>(healthKey)
-      ?.integrations.find((row) => row.name === MANAGED_PACKAGES);
+  const preparationRefetchInterval = usePreparationRefetchInterval();
   const pdfPreview = useQuery({
     ...pdfOptions,
     enabled: needsPdfPreview,
     retryOnMount: false,
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
-    // Office is still preparing in the background: ask again when the service says to,
-    // unless the preparation has since failed (its retry would start it over unasked).
-    refetchInterval: (query) =>
-      preparationFromError(query.state.error) && !preparationStalled(managedPackagesRow())
-        ? preparationRetryMs(query.state.error)
-        : false,
+    refetchInterval: preparationRefetchInterval,
   });
-  const preparing = preparationFromError(pdfPreview.error, pdfPreview.errorUpdatedAt);
-  const managedPackages = useQuery({
-    queryKey: healthKey,
-    queryFn: ({ signal }) => repository.serviceHealth(signal),
-    enabled: preparing !== undefined,
-    refetchInterval: preparing ? PREPARATION_RETRY_MS : false,
-    select: (health) => health.integrations.find((row) => row.name === MANAGED_PACKAGES),
-  });
-  // Health read after the rendition's last answer: newer news about the preparation.
-  const healthIsNewer = managedPackages.dataUpdatedAt >= pdfPreview.errorUpdatedAt;
-  const stalled =
-    preparing && healthIsNewer ? preparationStalled(managedPackages.data) : undefined;
-  const preparation = preparing ? (stalled ?? preparing) : undefined;
-  const preparationDone = Boolean(
-    preparing && healthIsNewer && preparationFinished(managedPackages.data),
-  );
-  const { refetch: refetchPdf } = pdfPreview;
-  useEffect(() => {
-    if (preparationDone) void refetchPdf();
-  }, [preparationDone, refetchPdf]);
+  const preparation = useOfficePreparation(pdfPreview);
   const effectiveManifest = (needsPdfPreview ? pdfPreview.data : undefined) ?? manifest.data;
   // An Office file opens as its PDF, so its loading bar already holds the PDF's zoom.
   const opensAsPdf = manifest.data

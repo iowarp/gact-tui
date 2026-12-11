@@ -474,9 +474,11 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     queryKey: queryKeys.key('provider-auth-status', settings.endpoint, presetId, authFlow?.flow_id),
     queryFn: async ({ signal }) => {
       if (!authFlow) throw new Error(t`No sign-in flow in progress.`);
-      return repository.providerAuthStatus(presetId, authFlow.flow_id, signal);
+      // A flow without an id has no attempt to poll: the answer is whether the
+      // provider is signed in (`signed_in`/`signed_out`).
+      return repository.providerAuthStatus(presetId, authFlow.flow_id || undefined, signal);
     },
-    enabled: Boolean(authFlow?.flow_id),
+    enabled: Boolean(authFlow),
     refetchInterval: (query) => {
       if (query.state.data?.state !== 'pending') return false;
       const consecutivePending = query.state.dataUpdateCount;
@@ -508,13 +510,21 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
   const authStatusState = authStatus.data?.state;
   useEffect(() => {
     if (!authFlow) return;
-    if (authStatusState === 'complete') {
+    if (authStatusState === 'complete' || authStatusState === 'signed_in') {
       void signInComplete();
-    } else if (authStatusState === 'failed') {
+    } else if (authStatusState === 'failed' || authStatusState === 'signed_out') {
       clearActiveDeviceSignIn(authFlow.device?.user_code);
       setAuthStage(undefined);
       setAuthFlow(undefined);
-      setAuthFailedReason(authStatus.data?.reason || t`Sign-in failed.`);
+      const reason = authStatus.data?.reason;
+      // Signed out is not a failed or expired attempt: say so, with the reason.
+      setAuthFailedReason(
+        authStatusState === 'signed_out'
+          ? reason
+            ? t`Not signed in. ${reason}`
+            : t`Not signed in.`
+          : reason || t`Sign-in failed.`,
+      );
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- signInComplete closes over authFlow/presetId by design
   }, [authStatusState, authFlow?.flow_id]);

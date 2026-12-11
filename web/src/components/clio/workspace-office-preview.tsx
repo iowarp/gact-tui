@@ -1,0 +1,126 @@
+import type { ReactNode } from 'react';
+import { useMemo } from 'react';
+import { TransportError } from '@clio/core/v3';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { FileTextIcon } from 'lucide-react';
+import { t } from '@lingui/core/macro';
+import { useOfficePreparation, usePreparationRefetchInterval } from '@/hooks/use-office-preparation';
+import { useRepository } from '@/hooks/use-repository';
+import { queryKeys } from '@/lib/query-keys';
+import { VIEWER_BYTES_GC_TIME_MS } from '@/lib/runtime-limits';
+import { useConnectionSettings } from '@/providers/connection-provider';
+import { documentPdfFileName } from './document-pdf';
+import { PREPARING_PDF_EXPORT } from './document-open-menu';
+import { type FileViewerAction, useFileViewerActions } from './file-viewer-action-context';
+import { OfficePreparationState } from './managed-packages-progress';
+import { ClioPdfPreview } from './pdf-preview';
+import { StateView } from './primitives/state-view';
+import { downloadBytes } from './surface-export';
+
+/**
+ * An Office file opened outside a conversation: the service renders the workspace file's
+ * bytes to PDF without making an artifact, and the PDF shows here. Opening asks again, and
+ * the service reuses the PDF while the bytes are unchanged. While Office prepares in the
+ * background this waits calmly and opens the PDF by itself.
+ */
+export function WorkspaceOfficePreview({
+  workspaceId,
+  path,
+  size,
+  fit,
+  loading,
+  fallback,
+  unavailable,
+}: {
+  workspaceId: string;
+  path: string;
+  /** A changed size means changed bytes: ask for a fresh preview. */
+  size?: number;
+  fit: 'page' | 'width';
+  loading: ReactNode;
+  /** The file as any file with no viewer: a format the service cannot render. */
+  fallback: ReactNode;
+  /** The service has no document runtime to render with. */
+  unavailable: ReactNode;
+}) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const refetchInterval = usePreparationRefetchInterval();
+  const preview = useQuery({
+    queryKey: queryKeys.key('workspace-file-preview', settings.endpoint, workspaceId, path, size),
+    queryFn: ({ signal }) => repository.createWorkspaceFilePreview(workspaceId, path, signal),
+    retry: false,
+    refetchOnReconnect: false,
+    refetchInterval,
+  });
+  const preparation = useOfficePreparation(preview);
+  const contentUrl = preview.data?.content_url;
+  const pdf = useQuery({
+    // The URL names the source bytes, so its PDF never changes.
+    queryKey: queryKeys.key('workspace-file-preview-pdf', settings.endpoint, workspaceId, path, contentUrl),
+    queryFn: ({ signal }) =>
+      repository.workspaceFilePreviewContent({ content_url: contentUrl! }, signal),
+    enabled: Boolean(contentUrl),
+    staleTime: Infinity,
+    gcTime: VIEWER_BYTES_GC_TIME_MS,
+  });
+  const code = preview.error instanceof TransportError ? preview.error.code : undefined;
+  const unsupported = code === 'rendition_unsupported';
+  const runtimeMissing = !preparation && code === 'rendition_unavailable';
+  const { mutate: savePdf, isPending: saving } = useMutation({
+    mutationFn: async () => {
+      if (!pdf.data) return;
+      downloadBytes(pdf.data, 'application/pdf', documentPdfFileName(path));
+    },
+  });
+  const actions = useMemo<FileViewerAction[]>(() => {
+    if (unsupported) return [];
+    if (pdf.data)
+      return [
+        {
+          kind: 'download',
+          label: 'PDF',
+          icon: FileTextIcon,
+          pending: saving,
+          onSelect: () => savePdf(),
+        },
+      ];
+    if (preparation || runtimeMissing)
+      return [
+        {
+          ...PREPARING_PDF_EXPORT,
+          pending: false,
+          description: preparation ? t`Office is getting ready` : t`Needs the document runtime`,
+        },
+      ];
+    return [PREPARING_PDF_EXPORT];
+  }, [unsupported, pdf.data, saving, savePdf, preparation, runtimeMissing]);
+  useFileViewerActions(actions);
+
+  if (preparation)
+    return (
+      <OfficePreparationState onRetry={() => void preview.refetch()} preparation={preparation} />
+    );
+  if (unsupported) return fallback;
+  if (runtimeMissing) return unavailable;
+  const error = preview.error ?? pdf.error;
+  if (error && !preview.isFetching && !pdf.isFetching)
+    return (
+      <StateView
+        action={{
+          label: t`Retry preview`,
+          onClick: () => void (preview.error ? preview.refetch() : pdf.refetch()),
+        }}
+        detail={error.message}
+        kind="error"
+        size="viewer"
+        title={t`PDF preview failed`}
+      />
+    );
+  if (!pdf.data) return loading;
+  return (
+    <div className="h-full min-h-0 w-full">
+      <ClioPdfPreview bytes={pdf.data} fit={fit} name={documentPdfFileName(path)} />
+    </div>
+  );
+}

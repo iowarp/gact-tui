@@ -24761,6 +24761,7 @@ msgid "Needs the desktop app"
 msgstr "Needs the desktop app"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "Needs the document runtime"
 
@@ -26831,6 +26832,14 @@ msgstr "Not shown to the model"
 msgid "Not signed in"
 msgstr "Not signed in"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "Not signed in."
+
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in. {reason}"
+msgstr "Not signed in. {reason}"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27321,12 +27330,9 @@ msgstr "Office couldn't get ready"
 
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/managed-packages-progress.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Office is getting ready"
 msgstr "Office is getting ready"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Office previews are prepared inside a conversation."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office setup stopped before it finished"
@@ -27723,10 +27729,6 @@ msgstr "Open a conversation to add it to a message"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Open a conversation to comment"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "Open a conversation to preview this document"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -29159,6 +29161,7 @@ msgid "PDF opened in {app}."
 msgstr "PDF opened in {app}."
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "PDF preview failed"
 
@@ -33819,6 +33822,7 @@ msgid "Retry now"
 msgstr "Retry now"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "Retry preview"
 
