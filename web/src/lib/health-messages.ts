@@ -189,6 +189,11 @@ function nextSteps(): Record<
       text: () =>
         t`Open the document again and select Retry. If it keeps failing, restart ${agent}. Other ${agent} features keep working without it.`,
     },
+    'health.next.documents_select_retry': {
+      needs: [],
+      text: () =>
+        t`Select Retry to try again. If it keeps failing, restart ${agent}. Other ${agent} features keep working without it.`,
+    },
     'health.next.documents_wait': {
       needs: [],
       text: () => t`Wait for the installation to finish, then try again; other work is unaffected.`,
@@ -375,7 +380,22 @@ function nextSteps(): Record<
   };
 }
 
+function warnings(): Record<string, string> {
+  const { agent } = vocab;
+  return {
+    'health.sandbox.warning.off': t`Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. ${agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them.`,
+    'health.sandbox.warning.pending_restart': t`Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until ${agent} restarts.`,
+  };
+}
+
 const NO_ACTION_KEY = 'health.no_action';
+
+/** The `sandbox` row's warning, translated by its `warning_key`; the server's text when it has none. */
+export function healthWarning(
+  row: Pick<ServiceIntegrationHealth, 'warning' | 'warning_key'>,
+): string | undefined {
+  return (row.warning_key ? warnings()[row.warning_key] : undefined) ?? row.warning;
+}
 
 /** The row's one plain sentence, translated by its key; the server's text when it has none. */
 export function healthSummary(row: HealthMessages): string | undefined {

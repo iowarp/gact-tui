@@ -2372,6 +2372,10 @@ msgstr "Πέρασαν {duration}"
 msgid "{duration}, started {started}"
 msgstr "{duration}, ξεκίνησε {started}"
 
+#: src/components/clio/job-card.tsx
+msgid "{each, plural, one {# rank each} other {# ranks each}}"
+msgstr "{each, plural, one {# διεργασία ο καθένας} other {# διεργασίες ο καθένας}}"
+
 #: src/components/clio/script-run-body.tsx
 msgid "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
 msgstr "{earlier, plural, one {… # προηγούμενη γραμμή} other {… # προηγούμενες γραμμές}}"
@@ -3647,6 +3651,10 @@ msgstr "Ενεργό: {names}"
 msgid "{names}. Values are hidden."
 msgstr "{names}. Οι τιμές είναι κρυφές."
 
+#: src/components/clio/job-card.tsx
+msgid "{nodes, plural, one {# node} other {# nodes}}"
+msgstr "{nodes, plural, one {# κόμβος} other {# κόμβοι}}"
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -3893,6 +3901,14 @@ msgstr "{queued, plural, one {Το μήνυμα μπήκε σε αναμονή. 
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
 msgstr "{queuedLabel}, {savedLabel}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+msgstr "{ranks, plural, one {# διεργασία συνολικά} other {# διεργασίες συνολικά}}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank} other {# ranks}}"
+msgstr "{ranks, plural, one {# διεργασία} other {# διεργασίες}}"
 
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
@@ -29933,6 +29949,11 @@ msgstr "Επίπεδο στο {axis} = {position}, διατηρείται η π�
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Επίπεδο στο {axis} = {position}, διατηρείται η κάτω πλευρά. Οι επιφάνειες τομής γεμίζουν."
 
+#: src/components/clio/job-card.tsx
+msgctxt "job component not submitted yet"
+msgid "Planned"
+msgstr "Προγραμματισμένο"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "Προγραμματισμένοι σταθμοί"
@@ -30937,6 +30958,10 @@ msgstr "Έλεγχος προστατευμένης εκτέλεσης"
 msgid "Protected execution is off"
 msgstr "Η προστατευμένη εκτέλεση είναι απενεργοποιημένη"
 
+#: src/lib/health-messages.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr "Η προστατευμένη εκτέλεση είναι απενεργοποιημένη. Τα εργαλεία του πράκτορα και οι εντολές που εκτελούν δεν περιορίζονται από απομονωμένο περιβάλλον του λειτουργικού συστήματος, οπότε μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας. Το {agent} εξακολουθεί να ελέγχει τις διαδρομές των εργαλείων αρχείων και καταγράφει τις εγγραφές εκτός του χώρου εργασίας σας, αλλά δεν τις αποτρέπει."
+
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution is ready"
@@ -30949,6 +30974,10 @@ msgstr "Η προστατευμένη εκτέλεση χρειάζεται πρ
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης ολοκληρώθηκε"
+
+#: src/lib/health-messages.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
+msgstr "Η προστατευμένη εκτέλεση μόλις ρυθμίστηκε, αλλά οι διακομιστές εργαλείων που ξεκίνησαν πριν από αυτό δεν περιορίζονται ακόμη και μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας μέχρι να γίνει επανεκκίνηση του {agent}."
 
 #: src/lib/health-integration-title.ts
 msgid "Protected SSH"
@@ -36546,7 +36575,7 @@ msgstr "Επιλογή περιοχών στο {title}"
 msgid "Select Remote host."
 msgstr "Επιλέξτε Απομακρυσμένος υπολογιστής."
 
-#: src/lib/managed-packages-preparation.ts
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό."
 

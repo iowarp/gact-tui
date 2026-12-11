@@ -23,6 +23,12 @@ const { getConfig } = await load('@lingui/conf');
 const { getCatalogs } = await load('@lingui/cli/api');
 const { compileMessage } = await load('@lingui/message-utils/compileMessage');
 
+/**
+ * Variables every message can read without the code passing them: the brand
+ * module registers them with `i18n.setVariable` (web/vite-plugin-brand.ts).
+ */
+const GLOBAL_VARIABLES = new Set(['{agentNameType}']);
+
 /** Placeholder names and element tags a message uses, read from its compiled form. */
 export function placeholderSet(message) {
   const set = new Set();
@@ -134,7 +140,9 @@ async function main() {
         }
         const want = placeholderSet(original);
         const lost = [...want].filter((token) => !got.has(token));
-        const invented = [...got].filter((token) => !want.has(token));
+        const invented = [...got].filter(
+          (token) => !want.has(token) && !GLOBAL_VARIABLES.has(token),
+        );
         if (lost.length || invented.length) {
           failures.push(
             `${locale}: ${JSON.stringify(original)} → ${JSON.stringify(entry.translation)}` +

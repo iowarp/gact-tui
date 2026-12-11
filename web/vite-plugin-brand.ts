@@ -18,6 +18,8 @@ interface RawBrand {
   productName?: string;
   /** What the running agent is called in first-person UI copy. Defaults to `name`. */
   agentName?: string;
+  /** Grammar of `agentName`; see {@link AgentNameType}. Defaults to "proper". */
+  agentNameType?: AgentNameType;
   /** The noun for a project/session container, e.g. "workspace". Defaults to "workspace". */
   workspaceNoun?: string;
   /** Release index for the installed desktop product. */
@@ -55,10 +57,19 @@ export interface BrandCopy {
   wordmark?: string;
   tagline?: string;
   agentName?: string;
+  /** See {@link AgentNameType}. */
+  agentNameType?: AgentNameType;
   workspaceNoun?: string;
   landing?: { eyebrow?: string; headline?: string; description?: string };
   workspace?: { greeting?: string; placeholder?: string };
 }
+
+/**
+ * How a language uses the agent's name in a sentence: `proper` for a product
+ * name read bare (CLIO), `common` for a generic noun that takes an article
+ * (Spanish "el agente"). Catalogs read it as the `{agentNameType}` variable.
+ */
+export type AgentNameType = 'proper' | 'common';
 
 export interface ResolvedBrand {
   name: string;
@@ -69,6 +80,7 @@ export interface ResolvedBrand {
   accent: string | null;
   productName: string;
   agentName: string;
+  agentNameType: AgentNameType;
   workspaceNoun: string;
   desktopReleaseUrl: string | null;
   agentReleaseUrl: string | null;
@@ -139,6 +151,12 @@ function trimmed(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
 }
 
+function resolveAgentNameType(value: unknown, where: string): AgentNameType {
+  if (value === undefined) return 'proper';
+  if (value === 'proper' || value === 'common') return value;
+  throw new Error(`[brand] ${where}: agentNameType must be "proper" or "common"`);
+}
+
 /** Keep only the copy fields a brand may translate, dropping empty values. */
 export function resolveBrandLocales(
   locales: RawBrand['locales'],
@@ -157,6 +175,12 @@ export function resolveBrandLocales(
     for (const key of ['wordmark', 'tagline', 'agentName', 'workspaceNoun'] as const) {
       const value = trimmed(copy?.[key]);
       if (value) entry[key] = value;
+    }
+    if (copy?.agentNameType !== undefined) {
+      entry.agentNameType = resolveAgentNameType(
+        copy.agentNameType,
+        `${brandPath}: locales.${locale}`,
+      );
     }
     const landing = {
       eyebrow: trimmed(copy?.landing?.eyebrow),
@@ -195,10 +219,13 @@ export function brandModuleSource(brand: ResolvedBrand, assets: readonly string[
     `  get wordmark() { return activeCopy().wordmark ?? base.wordmark; },`,
     `  get tagline() { return activeCopy().tagline ?? base.tagline; },`,
     `  get agentName() { return activeCopy().agentName ?? base.agentName; },`,
+    `  get agentNameType() { return activeCopy().agentNameType ?? base.agentNameType; },`,
     `  get workspaceNoun() { return activeCopy().workspaceNoun ?? base.workspaceNoun; },`,
     `  get landing() { return { ...base.landing, ...activeCopy().landing }; },`,
     `  get workspace() { return { ...base.workspace, ...activeCopy().workspace }; },`,
     `};`,
+    // Every message can read the name's grammar: {agentNameType, select, common {…} other {…}}.
+    `i18n.setVariable('agentNameType', () => brand.agentNameType);`,
     ...assets,
     `export default brand;`,
   ].join('\n');
@@ -222,6 +249,7 @@ export function loadBrand(brandingRoot: string, profile: string): ResolvedBrand 
     accent: raw.accent?.trim() || null,
     productName: raw.productName?.trim() || `${name} Desktop`,
     agentName: raw.agentName?.trim() || name,
+    agentNameType: resolveAgentNameType(raw.agentNameType, brandPath),
     workspaceNoun: raw.workspaceNoun?.trim() || 'workspace',
     desktopReleaseUrl: raw.desktopReleaseUrl?.trim() || raw.releaseUrl?.trim() || null,
     agentReleaseUrl: raw.agentReleaseUrl?.trim() || raw.releaseUrl?.trim() || null,

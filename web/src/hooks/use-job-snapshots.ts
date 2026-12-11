@@ -6,6 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import {
   jobFromResource,
   jobFromTask,
+  jobKey,
   jobResourceUri,
   jobsFromToolOutput,
   latestJobs,
@@ -177,20 +178,22 @@ function jobResourceRefs(found: TaskJob[], seen: SeenJob[] = []): JobResourceRef
   }
   const newest = new Map(
     latestJobs([...found.map(({ job }) => job), ...seen.map(({ job }) => job)]).map((job) => [
-      job.operation_id,
+      jobKey(job),
       job,
     ]),
   );
   const followedByTask = new Set(
-    found.filter(({ task }) => !task.terminal_at).map(({ job }) => job.operation_id),
+    found.filter(({ task }) => !task.terminal_at).map(({ job }) => jobKey(job)),
   );
   const refs = new Map<string, JobResourceRef>();
   const follow = (sessionId: string, job: JobSnapshot, server?: string) => {
-    const latest = newest.get(job.operation_id) ?? job;
-    if (followedByTask.has(job.operation_id) || !jobInFlight(latest)) return;
+    const latest = newest.get(jobKey(job)) ?? job;
+    if (followedByTask.has(jobKey(job)) || !jobInFlight(latest)) return;
     const namespace = server || bySession.get(sessionId) || anyServer;
     if (!namespace) return;
-    const ref = { sessionId, namespace, uri: jobResourceUri(latest) };
+    const uri = jobResourceUri(latest);
+    if (!uri) return;
+    const ref = { sessionId, namespace, uri };
     refs.set(resourceKey(ref), ref);
   };
   for (const { task, job } of found) follow(task.owner.session_id, job, task.backend?.server);
@@ -311,7 +314,7 @@ function sessionJobs(
       if (call.state === 'running' || call.state === 'pending') taskRunning = true;
     }
     for (const job of jobsFromToolOutput(call.output)) {
-      if (!owners.has(job.operation_id)) owners.set(job.operation_id, row);
+      if (!owners.has(jobKey(job))) owners.set(jobKey(job), row);
       found.push(job);
     }
   }
@@ -347,14 +350,14 @@ export function useSessionJobRows(sessionId: string | undefined): Map<string, Jo
       const row =
         session.rowOf.get(task.invocation_id) ??
         session.rowOf.get(task.handle) ??
-        (owners.has(job.operation_id) ? owners.get(job.operation_id) : undefined);
+        (owners.has(jobKey(job)) ? owners.get(jobKey(job)) : undefined);
       if (!row) continue;
-      if (!owners.has(job.operation_id)) owners.set(job.operation_id, row);
+      if (!owners.has(jobKey(job))) owners.set(jobKey(job), row);
       fromTasks.push(job);
     }
     const rows = new Map<string, JobSnapshot[]>();
     for (const job of latestJobs([...session.jobs, ...fromTasks, ...fromResources])) {
-      const row = owners.get(job.operation_id);
+      const row = owners.get(jobKey(job));
       // A planned job's card belongs to the question that asks to submit it.
       if (row && job.phase !== 'planned') rows.set(row, [...(rows.get(row) ?? []), job]);
     }
@@ -379,9 +382,7 @@ export function useAllJobs(): JobSnapshot[] {
     () =>
       Object.values(tools).flatMap((call) => {
         const sessionId = call.session_id;
-        return sessionId
-          ? jobsFromToolOutput(call.output).map((job) => ({ sessionId, job }))
-          : [];
+        return sessionId ? jobsFromToolOutput(call.output).map((job) => ({ sessionId, job })) : [];
       }),
     [tools],
   );
