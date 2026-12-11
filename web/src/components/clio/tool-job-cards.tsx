@@ -6,7 +6,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { useLiveStore } from '@/store/live-store';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
-import type { JobSnapshot } from '@/lib/job-snapshot';
+import { jobKey, type JobSnapshot } from '@/lib/job-snapshot';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { JobCard } from './job-card';
 import { PresentationNavigation } from './presentation-navigation';
@@ -36,7 +36,7 @@ export function JobCards({
       {jobs.map((job) => (
         <div
           className="min-w-0 rounded-lg border border-border/70 bg-card/40 px-3 py-2.5"
-          key={job.operation_id}
+          key={jobKey(job)}
         >
           <JobCard
             actions={
