@@ -15,6 +15,7 @@ export interface StartupMessage {
 
 const EMPTY: StartupMessage = { text: '', queued: false };
 let current: StartupMessage = EMPTY;
+let carried = false;
 const listeners = new Set<() => void>();
 
 function publish(next: StartupMessage) {
@@ -46,8 +47,17 @@ export function queueStartupMessage(queued: boolean) {
 /** Hand the message to the conversation that takes it, once. */
 export function takeStartupMessage(): StartupMessage {
   const taken = current;
+  if (taken.text.trim().length > 0) carried = true;
   if (taken !== EMPTY) publish(EMPTY);
   return taken;
+}
+
+/**
+ * The person typed a first message while the service started: they are already
+ * working, so first-run guides that would cover the conversation stay away.
+ */
+export function startedWithMessage(): boolean {
+  return carried || hasStartupMessage();
 }
 
 export function useStartupMessage(): StartupMessage {

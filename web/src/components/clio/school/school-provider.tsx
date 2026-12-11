@@ -12,6 +12,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { PRIMARY_SESSION_KINDS } from '@/lib/recent-sessions';
+import { startedWithMessage } from '@/lib/startup-first-message';
 import { findCatalogEntry } from '@/lib/school/catalog';
 import { IN_PLACE_OFFER_CLASS, LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';
 import { useLiveLocation } from '@/lib/live-location';
@@ -340,7 +341,7 @@ function useFirstRunStart(startBasics: () => void, decided: () => void, busy: bo
   useEffect(() => {
     if (checked.current || busy || !credentialsReady || !onWorkspace) return;
     checked.current = true;
-    if (firstRunStep(readSchoolRecord()) !== 'check-service') {
+    if (firstRunStep(readSchoolRecord()) !== 'check-service' || startedWithMessage()) {
       decided();
       return;
     }
