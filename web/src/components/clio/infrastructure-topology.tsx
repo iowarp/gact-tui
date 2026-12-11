@@ -1,5 +1,14 @@
 import type { InfrastructureInventory, InfrastructureTarget } from '@clio/core/v3';
-import { CpuIcon, LaptopIcon, MonitorIcon, PackageIcon, ServerIcon } from 'lucide-react';
+import {
+  BriefcaseIcon,
+  CpuIcon,
+  LaptopIcon,
+  MonitorIcon,
+  NetworkIcon,
+  PackageIcon,
+  ServerIcon,
+  SparklesIcon,
+} from 'lucide-react';
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -13,7 +22,7 @@ import type { SshHost } from '@/lib/ssh-hosts';
 import { cn } from '@/lib/utils';
 import { BrandIcon } from './brand-icon';
 import { AGENT_COMPUTER } from './managed-service-target-utils';
-import { t, ph } from '@lingui/core/macro';
+import { t, ph, plural } from '@lingui/core/macro';
 
 type NodeTone = 'ok' | 'self' | 'active' | 'attention' | 'failed' | 'idle';
 
@@ -32,6 +41,8 @@ interface MapNode {
   detail: string;
   /** A shorter visible line when the edge already says the route ("Sign-in needed"). */
   brief?: string;
+  /** What the computer has ("Linux, 4 GPUs"), on a third quiet line. */
+  facts?: string;
   tone: NodeTone;
   action?: NodeAction;
 }
@@ -44,20 +55,43 @@ interface MapEdge {
   tone?: 'attention' | 'failed';
 }
 
+/** The model the agent answers with, as the map's inference node shows it. */
+export interface MapProvider {
+  id: string;
+  name: string;
+  model?: string;
+  status: string;
+  ready: boolean;
+}
+
+/** A cluster reached through the relay and its jobs running now. */
+export interface MapSite {
+  id: string;
+  name: string;
+  detail: string;
+  active: number;
+}
+
 /** Column positions as percentages of the map width: client, agent, computers, services. */
 const COLUMNS = [
   { left: 0, width: 18 },
   { left: 23, width: 20 },
   { left: 47, width: 23.5 },
   { left: 75, width: 25 },
-] as const;
+];
+/** Without a services column the three used columns spread over the whole map. */
+const THREE_COLUMNS = [
+  { left: 0, width: 22 },
+  { left: 30, width: 28 },
+  { left: 66, width: 34 },
+];
 /** The space between rows; a row is one node height plus this. */
-const ROW_GAP = 12;
+const ROW_GAP = 14;
 /** A node's height while every title fits on one line. */
-const NODE_HEIGHT = 38;
+const NODE_HEIGHT = 48;
 /** A node's border and breathing room around its text, when a title wraps. */
-const NODE_CHROME = 8;
-const PAD = 12;
+const NODE_CHROME = 12;
+const PAD = 14;
 
 interface MapFit {
   /** Every node's height: the tallest node's text decides it, so rows stay even. */
@@ -91,15 +125,19 @@ const EDGE_TONE = {
 } as const;
 
 /**
- * This client, the connected agent, the computers it manages and the services
- * on each, as one left-to-right map. Every node says its state in words and
- * opens what it names; a computer that needs sign-in reconnects from its node.
+ * This client, the connected agent, the model it answers with, the computers
+ * and clusters it reaches and what runs on each, as one left-to-right map.
+ * Every node says its state in words and opens what it names; a computer that
+ * needs sign-in reconnects from its node.
  */
 export function InfrastructureTopology({
   data,
   agentLabel,
   agentRoute = 'Direct',
   client,
+  facts,
+  provider,
+  sites = [],
   onReconnect,
   reconnecting = false,
   className,
@@ -110,14 +148,30 @@ export function InfrastructureTopology({
   agentRoute?: 'Direct' | 'SSH';
   /** Where this client runs ("Desktop app", "Browser"). */
   client: string;
+  /** What each inspected computer has, by target id ("Linux, 4 GPUs"). */
+  facts?: ReadonlyMap<string, string>;
+  /** The model provider the agent answers with; `null` when none is connected. */
+  provider?: MapProvider | null;
+  /** Clusters reached through the relay. */
+  sites?: MapSite[];
   onReconnect?: (host: SshHost) => Promise<unknown>;
   reconnecting?: boolean;
   className?: string;
 }) {
   const canReconnect = Boolean(onReconnect);
   const map = useMemo(
-    () => topologyLayout(data, agentLabel, agentRoute, client, canReconnect),
-    [data, agentLabel, agentRoute, client, canReconnect],
+    () =>
+      topologyLayout({
+        data,
+        agentLabel,
+        agentRoute,
+        client,
+        canReconnect,
+        facts,
+        provider,
+        sites,
+      }),
+    [data, agentLabel, agentRoute, client, canReconnect, facts, provider, sites],
   );
   const frame = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState<MapFit>({ nodeHeight: NODE_HEIGHT, width: 0, labels: {} });
@@ -157,6 +211,7 @@ export function InfrastructureTopology({
   const centerY = (slot: number) => PAD + slot * row + nodeHeight / 2;
   const height = PAD * 2 + (map.rows - 1) * row + nodeHeight;
   const nodes = new Map(map.nodes.map((node) => [node.id, node]));
+  const columns = map.nodes.some((node) => node.column === 3) ? COLUMNS : THREE_COLUMNS;
   return (
     <section
       aria-label={t`Connection map`}
@@ -174,8 +229,8 @@ export function InfrastructureTopology({
             const from = nodes.get(edge.from);
             const to = nodes.get(edge.to);
             if (!from || !to) return null;
-            const x1 = COLUMNS[from.column].left + COLUMNS[from.column].width;
-            const x2 = COLUMNS[to.column].left;
+            const x1 = columns[from.column].left + columns[from.column].width;
+            const x2 = columns[to.column].left;
             const y1 = centerY(from.row);
             const y2 = centerY(to.row);
             const key = `${edge.from}>${edge.to}`;
@@ -233,6 +288,7 @@ export function InfrastructureTopology({
           {map.nodes.map((node) => (
             <MapNodeView
               key={node.id}
+              column={columns[node.column]}
               height={nodeHeight}
               node={node}
               top={PAD + node.row * row}
@@ -248,47 +304,58 @@ export function InfrastructureTopology({
 
 const MapNodeView = memo(function MapNodeView({
   node,
+  column,
   top,
   height,
   onReconnect,
   reconnecting,
 }: {
   node: MapNode;
+  /** The node's column, as percentages of the map width. */
+  column: { left: number; width: number };
   top: number;
   height: number;
   onReconnect?: (host: SshHost) => Promise<unknown>;
   reconnecting: boolean;
 }) {
-  const column = COLUMNS[node.column];
   const className = cn(
-    'flex size-full min-w-0 items-center gap-2 rounded-[7px] border px-2.5 text-left outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
-    node.action && 'hover:bg-hover disabled:opacity-60',
+    'flex size-full min-w-0 items-center gap-2.5 rounded-[8px] border px-3 text-left outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
+    node.action && 'cursor-pointer hover:bg-hover hover:border-foreground/30 disabled:cursor-default disabled:opacity-60',
     NODE_TONE[node.tone],
   );
   const body = (
     <>
       <span
         aria-hidden="true"
-        className="grid size-4 shrink-0 place-items-center text-muted-foreground [&_svg]:size-3.5"
+        className="grid size-5 shrink-0 place-items-center text-muted-foreground [&_svg]:size-4"
         data-slot="map-icon"
       >
         {node.icon}
       </span>
-      <span className="flex min-w-0 flex-col leading-tight" data-slot="map-text">
-        <span className="line-clamp-2 text-meta font-semibold break-words text-foreground">
+      <span className="flex min-w-0 flex-col gap-px leading-tight" data-slot="map-text">
+        <span className="line-clamp-2 text-ui font-semibold break-words text-foreground">
           {node.title}
         </span>
-        <span className="line-clamp-2 text-caption break-words text-muted-foreground">
+        <span className="line-clamp-2 text-meta break-words text-muted-foreground">
           {node.brief ?? node.detail}
         </span>
+        {node.facts ? (
+          <span className="truncate text-caption text-faint">{node.facts}</span>
+        ) : null}
       </span>
     </>
   );
   const action = node.action;
-  const name = `${node.title}, ${node.detail}`;
+  const name = node.facts
+    ? `${node.title}, ${node.detail}, ${node.facts}`
+    : `${node.title}, ${node.detail}`;
   const trigger =
     action?.kind === 'link' ? (
-      <Link aria-label={`${action.label}, ${node.detail}`} className={className} to={action.to}>
+      <Link
+        aria-label={`${action.label}, ${node.facts ? `${node.detail}, ${node.facts}` : node.detail}`}
+        className={className}
+        to={action.to}
+      >
         {body}
       </Link>
     ) : action?.kind === 'reconnect' ? (
@@ -318,20 +385,37 @@ const MapNodeView = memo(function MapNodeView({
         <TooltipContent className="flex-col items-start gap-0.5 px-[9px] py-1.5" side="bottom" sideOffset={4}>
           <span className="font-semibold">{node.title}</span>
           <span>{action ? `${node.detail}. ${action.hint}` : node.detail}</span>
+          {node.facts ? <span>{node.facts}</span> : null}
         </TooltipContent>
       </Tooltip>
     </div>
   );
 });
 
-/** One band per computer, its services stacked beside it; the agent sits in the middle. */
-function topologyLayout(
-  data: InfrastructureInventory,
-  agentLabel: string,
-  agentRoute: 'Direct' | 'SSH',
-  client: string,
-  canReconnect: boolean,
-): { nodes: MapNode[]; edges: MapEdge[]; rows: number } {
+/**
+ * The model the agent answers with on top, then one band per computer (its
+ * services stacked beside it), then each cluster through the relay (its
+ * running jobs beside it); the agent sits in the middle.
+ */
+function topologyLayout({
+  data,
+  agentLabel,
+  agentRoute,
+  client,
+  canReconnect,
+  facts,
+  provider,
+  sites,
+}: {
+  data: InfrastructureInventory;
+  agentLabel: string;
+  agentRoute: 'Direct' | 'SSH';
+  client: string;
+  canReconnect: boolean;
+  facts?: ReadonlyMap<string, string>;
+  provider?: MapProvider | null;
+  sites: MapSite[];
+}): { nodes: MapNode[]; edges: MapEdge[]; rows: number } {
   const nodes: MapNode[] = [];
   const edges: MapEdge[] = [];
   const local = data.targets.find((target) => target.kind === 'local');
@@ -344,6 +428,49 @@ function topologyLayout(
   for (const target of remote) bands.push({ target, id: target.id });
 
   let row = 0;
+  if (provider !== undefined) {
+    nodes.push(
+      provider
+        ? {
+            id: 'provider',
+            column: 2,
+            row,
+            icon: <SparklesIcon />,
+            title: provider.name,
+            detail: provider.model ? `${provider.model}, ${provider.status}` : provider.status,
+            brief: provider.model || provider.status,
+            tone: provider.ready ? 'ok' : 'attention',
+            action: {
+              kind: 'link',
+              to: `/settings/providers?provider=${encodeURIComponent(provider.id)}`,
+              label: t`Model provider ${ph({ name: provider.name })}`,
+              hint: t`Enter to open its settings.`,
+            },
+          }
+        : {
+            id: 'provider',
+            column: 2,
+            row,
+            icon: <SparklesIcon />,
+            title: t`Models`,
+            detail: t`None connected`,
+            tone: 'idle',
+            action: {
+              kind: 'link',
+              to: '/settings/providers',
+              label: t`Connect a model`,
+              hint: t`Enter to connect one.`,
+            },
+          },
+    );
+    edges.push({
+      from: 'agent',
+      to: 'provider',
+      label: t({ message: 'Inference', context: 'map edge' }),
+      dashed: !provider?.ready,
+    });
+    row += 1;
+  }
   const labelled = new Set<string>();
   for (const band of bands) {
     const services = servicesOn(band.id);
@@ -361,6 +488,7 @@ function topologyLayout(
       title: hostName,
       detail: isLocal ? t`Local` : state!.detail,
       brief: state?.brief,
+      facts: facts?.get(band.id),
       tone: state?.tone ?? 'ok',
       action:
         state?.reconnect && canReconnect && host?.ssh
@@ -444,6 +572,49 @@ function topologyLayout(
     edges.push({ from: 'agent', to: 'add-computer', dashed: true });
     row += 1;
   }
+  sites.forEach((site, index) => {
+    const id = `site:${site.id}`;
+    nodes.push({
+      id,
+      column: 2,
+      row,
+      icon: <NetworkIcon />,
+      title: site.name,
+      detail: site.detail,
+      tone: 'ok',
+      action: {
+        kind: 'link',
+        to: `/compute?site=${encodeURIComponent(site.id)}`,
+        label: t`Cluster ${ph({ name: site.name })}`,
+        hint: t`Enter to open its jobs.`,
+      },
+    });
+    edges.push({
+      from: 'agent',
+      to: id,
+      label: index === 0 ? t({ message: 'Relay', context: 'network route' }) : undefined,
+    });
+    if (site.active) {
+      const jobs = `jobs:${site.id}`;
+      nodes.push({
+        id: jobs,
+        column: 3,
+        row,
+        icon: <BriefcaseIcon />,
+        title: plural(site.active, { one: '# job running', other: '# jobs running' }),
+        detail: site.name,
+        tone: 'active',
+        action: {
+          kind: 'link',
+          to: `/compute?site=${encodeURIComponent(site.id)}`,
+          label: t`Jobs on ${ph({ name: site.name })}`,
+          hint: t`Enter to open them.`,
+        },
+      });
+      edges.push({ from: id, to: jobs });
+    }
+    row += 1;
+  });
   const middle = (row - 1) / 2;
   nodes.unshift(
     {
@@ -454,14 +625,21 @@ function topologyLayout(
       title: t`This client`,
       detail: client,
       tone: 'ok',
+      action: {
+        kind: 'link',
+        to: '/settings/connections',
+        label: t`Connection settings`,
+        hint: t`Enter to choose which ${ph({ agent: vocab.agent })} it connects to.`,
+      },
     },
     {
       id: 'agent',
       column: 1,
       row: middle,
-      icon: <BrandIcon className="size-3.5" />,
+      icon: <BrandIcon className="size-4" />,
       title: t`Connected ${ph({ agent: vocab.agent })}`,
       detail: agentLabel,
+      facts: facts?.get(localId),
       tone: 'self',
       action: {
         kind: 'link',

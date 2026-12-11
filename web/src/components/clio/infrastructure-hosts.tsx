@@ -13,8 +13,8 @@ import { vocab } from '@/lib/brand-vocabulary';
 import { AddIcon } from '@/lib/icon-vocabulary';
 import { withAddressBreaks } from '@/lib/address-breaks';
 import type { SshHost } from '@/lib/ssh-hosts';
-import { computerConnectionLabel } from '@/lib/infrastructure-service-labels';
 import { InfrastructureHostInspection } from './infrastructure-host-inspection';
+import { connectionStatus } from './infrastructure-connection-status';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
 import { InfraRowMenu } from './infrastructure-row-menu';
 import { InfraRowChevron, InfraRowToggle, InfraRowActions } from './infrastructure-row-toggle';
@@ -23,18 +23,6 @@ import { InfoTip } from './info-tip';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
 import { t, ph } from '@lingui/core/macro';
-
-/** The words and mark for a computer's connection; never the colour alone. */
-function connectionStatus(local: boolean, state: string): InfraStatus {
-  if (local) return { tone: 'success', label: t`Connected` };
-  const label = computerConnectionLabel(state);
-  if (state === 'connected') return { tone: 'success', label };
-  if (state === 'connecting' || state === 'reconnecting') return { tone: 'running', label };
-  if (state === 'awaiting_input' || state === 'reauthentication_required')
-    return { tone: 'waiting', label };
-  if (state === 'failed') return { tone: 'error', label };
-  return { tone: 'idle', label };
-}
 
 /**
  * The connected agent's own health (`children`), then one row per computer
@@ -139,11 +127,16 @@ export function InfrastructureHosts({
   );
 }
 
-function ComputerRow({
+/**
+ * One computer: its name, connection and what it has. Opening it shows the
+ * inspected facts; its menu opens its services and models.
+ */
+export function ComputerRow({
   id,
   label,
   local,
   address,
+  summary,
   status,
   attention,
   onInspect,
@@ -154,9 +147,11 @@ function ComputerRow({
   label: string;
   local: boolean;
   address: string;
+  /** What the computer has ("Linux, 64-bit. 4 × A100, 40 GB"), when it was inspected. */
+  summary?: string;
   status: InfraStatus;
   attention: string[];
-  onInspect: () => void;
+  onInspect?: () => void;
   onReconnect?: () => Promise<unknown>;
   pending: boolean;
 }) {
@@ -188,6 +183,8 @@ function ComputerRow({
           <span className="text-warning-foreground" data-hint={attention.join(', ')}>
             {t`Needs attention: ${ph({ services: attention.join(', ') })}.`}
           </span>
+        ) : summary ? (
+          <span data-hint={`${summary} ${address}`}>{summary}</span>
         ) : (
           address
         )
@@ -195,7 +192,7 @@ function ComputerRow({
       details={open ? <InfrastructureHostInspection targetId={id} /> : undefined}
       icon={<Icon />}
       onClick={() => {
-        if (!open) onInspect();
+        if (!open) onInspect?.();
         setOpen(!open);
       }}
       primaryAction={

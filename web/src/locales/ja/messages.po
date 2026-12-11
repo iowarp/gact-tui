@@ -293,6 +293,11 @@ msgstr "{0, plural, other {被引用 # 件}}"
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
 msgstr "{0, plural, one {#件のコメントをエージェントに送信しました。} other {#件のコメントをエージェントに送信しました。}}"
 
+#. placeholder {0}: accounts.length
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{0, plural, one {# connected} other {# connected}}"
+msgstr "{0, plural, one {#件接続済み} other {#件接続済み}}"
+
 #. placeholder {0}: datasets.length
 #. placeholder {0}: total !== undefined && total > catalog.datasets.length && !searching ? total : catalog.datasets.length
 #. placeholder {0}: visibleDatasets.length
@@ -393,6 +398,11 @@ msgstr "{0, plural, one {#個のフラグメントが{1, plural, one {#個のセ
 msgid "{0, plural, one {# fragment} other {# fragments}}"
 msgstr "{0, plural, one {#個のフラグメント} other {#個のフラグメント}}"
 
+#. placeholder {0}: session.child_count
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{0, plural, one {# helper working} other {# helpers working}}"
+msgstr "{0, plural, one {#個のヘルパーが作業中} other {#個のヘルパーが作業中}}"
+
 #. placeholder {0}: 1
 #: src/components/clio/settings-schema-copy.ts
 msgid "{0, plural, one {# hour} other {# hours}}"
@@ -421,6 +431,13 @@ msgstr "{0, plural, one {#個の項目} other {#個の項目}}"
 #: src/components/clio/session-work.tsx
 msgid "{0, plural, one {# iteration} other {# iterations}}"
 msgstr "{0, plural, one {#回の反復} other {#回の反復}}"
+
+#. placeholder {0}: active.length
+#. placeholder {0}: site.active
+#: src/components/clio/infrastructure-overview-sections.tsx
+#: src/components/clio/infrastructure-topology.tsx
+msgid "{0, plural, one {# job running} other {# jobs running}}"
+msgstr "{0, plural, one {#件のジョブを実行中} other {#件のジョブを実行中}}"
 
 #. placeholder {0}: regions.length
 #: src/lib/sent-data-references.ts
@@ -2213,6 +2230,10 @@ msgstr "{count} ({detail})"
 msgid "{count} {0}"
 msgstr "{count} {0}"
 
+#: src/components/clio/managed-service-gpus.ts
+msgid "{count} × {label}"
+msgstr "{count} × {label}"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} awaiting review"
 msgstr "{count}件がレビュー待ち"
@@ -2535,6 +2556,10 @@ msgstr "{format}を読み取れませんでした: {reason}"
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "{format} has non-finite vertex coordinates."
 msgstr "{format}に有限でない頂点座標があります。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{free} free of {total}"
+msgstr "{total}中{free}空き"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "{free} free on {hostLabel}"
@@ -3269,6 +3294,10 @@ msgstr "{model}：トークンの{percent}%"
 msgid "{modelCount, plural, one {# model} other {# models}}"
 msgstr "{modelCount, plural, one {#個のモデル} other {#個のモデル}}"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{models, plural, one {# model} other {# models}}"
+msgstr "{models, plural, one {#個のモデル} other {#個のモデル}}"
+
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
 msgstr "{n, plural, one {#件の{protocol}サーフェス} other {#件の{protocol}サーフェス}}"
@@ -3914,6 +3943,10 @@ msgstr "{ranks, plural, one {#ランク} other {#ランク}}"
 msgid "{ratingLabel}, with comment"
 msgstr "{ratingLabel}、コメントあり"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{ready, plural, one {# model available} other {# models available}}"
+msgstr "{ready, plural, one {#個のモデルが利用可能} other {#個のモデルが利用可能}}"
+
 #: src/components/clio/settings-operations.tsx
 msgid "{ready} of {total} ready"
 msgstr "{total}件中{ready}件準備完了"
@@ -4488,6 +4521,22 @@ msgstr "{surfaces, plural, one {{a2ui}サーフェス#件} other {{a2ui}サー�
 msgid "{system}, {arch}. {gpu}"
 msgstr "{system}、{arch}。{gpu}"
 
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, {count, plural, one {# GPU} other {# GPUs}}"
+msgstr "{system}、{count, plural, one {#基のGPU} other {#基のGPU}}"
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, AMD GPU"
+msgstr "{system}、AMD GPU"
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, no GPU"
+msgstr "{system}、GPUなし"
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, NVIDIA GPU"
+msgstr "{system}、NVIDIA GPU"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{system}. {gpu}"
 msgstr "{system}。{gpu}"
@@ -4878,6 +4927,7 @@ msgstr "{used} / {limit}"
 msgid "{used}; last {date}"
 msgstr "{used}、最終{date}"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{used}% used"
@@ -5884,6 +5934,7 @@ msgstr "アカウントの使用量: {summary}"
 
 #. placeholder {0}: site.account
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Account: {0}"
 msgstr "アカウント: {0}"
 
@@ -6113,14 +6164,23 @@ msgstr "{name}をこの会話に追加しますか？"
 msgid "Add {name} to this workspace"
 msgstr "{name}をこのワークスペースに追加"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add a cluster"
+msgstr "クラスターを追加"
+
 #: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Add a comment"
 msgstr "コメントを追加"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Add a computer"
 msgstr "コンピューターを追加"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add a GPU workstation, a cloud host or a cluster login node over SSH. Its services and models then appear here."
+msgstr "GPUワークステーション、クラウドホスト、またはクラスターのログインノードをSSHで追加します。そのサービスとモデルがここに表示されます。"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Add a jump host"
@@ -6351,6 +6411,14 @@ msgstr "件名を追加"
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
 msgstr "このプラグインのツールを使うには、拡張機能で「{connection}」接続を追加してください。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add the cluster's login node, scheduler and account in Compute."
+msgstr "計算資源で、クラスターのログインノード、スケジューラー、アカウントを追加します。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add the relay plugin to submit and watch jobs on an HPC cluster from here."
+msgstr "リレープラグインを追加すると、ここからHPCクラスターにジョブを投入して見守れます。"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Add this folder to message"
@@ -7560,6 +7628,10 @@ msgstr "回答には地図、グラフ、表を含めることができます。
 #: src/components/clio/settings-fleet.tsx
 msgid "Answers questions and finds conversations, messages, and files. Press Tab in search to use it."
 msgstr "質問に回答し、会話、メッセージ、ファイルを見つけます。検索でTabキーを押すと使用できます。"
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Answers with {model}"
+msgstr "{model}で応答"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any {scope}"
@@ -9355,10 +9427,6 @@ msgstr "{value}向けに構築。"
 msgid "Built in"
 msgstr "組み込み"
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Built in. Choose its sources and keys in Settings."
-msgstr "組み込み済みです。ソースとキーは設定で選べます。"
-
 #: src/components/clio/latex-model.ts
 msgid "built just now"
 msgstr "たった今ビルド"
@@ -9791,7 +9859,7 @@ msgstr "キャンセル済み"
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/model-inventory-row.tsx
@@ -10960,6 +11028,10 @@ msgstr "送信前に入力欄で選択してください"
 msgid "Choose it when you start a conversation."
 msgstr "会話を開始するときに選択してください。"
 
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Choose its sources and keys in Settings."
+msgstr "ソースとキーは設定で選べます。"
+
 #: src/components/clio/sftp-authentication-fields.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Choose key file"
@@ -11535,9 +11607,25 @@ msgstr "クラウドおよびサブスクリプションのプロバイダー"
 msgid "Cloud and subscription providers are set up from the model picker."
 msgstr "クラウドおよびサブスクリプションのプロバイダーは、モデル選択から設定します。"
 
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Cluster {name}"
+msgstr "クラスター {name}"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Cluster jobs"
+msgstr "クラスターのジョブ"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Clusters"
+msgstr "クラスター"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Clusters and computers where you can run batch jobs and services."
 msgstr "バッチジョブやサービスを実行できるクラスターとコンピューターです。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Clusters could not load"
+msgstr "クラスターを読み込めませんでした"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/server-surface-refusal-row.tsx
@@ -12010,6 +12098,7 @@ msgstr "完了"
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/session-rail-content.tsx
@@ -12123,6 +12212,7 @@ msgid "Computer: {selectedName}"
 msgstr "コンピューター: {selectedName}"
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Computers"
 msgstr "コンピューター"
@@ -12295,6 +12385,10 @@ msgstr "{source}を接続"
 msgid "Connect {title}"
 msgstr "{title}を接続"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Connect a cluster"
+msgstr "クラスターを接続"
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Connect a computer"
 msgstr "コンピューターを接続"
@@ -12333,6 +12427,12 @@ msgstr "マシンを接続…"
 #: src/tauri/native-copy.ts
 msgid "Connect a Machine…"
 msgstr "マシンに接続…"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Connect a model"
+msgstr "モデルを接続"
 
 #: src/lib/school/catalog.ts
 msgid "Connect a remote tool server by URL and add and test a compute site on the Compute page."
@@ -12378,6 +12478,10 @@ msgstr "研究室のマシンやクラスターノードで動くvLLMやllama.cp
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "アドレスで接続"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Connect cloud drives and notes the agent can read."
+msgstr "エージェントが読めるクラウドドライブやノートを接続します。"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Connect data"
@@ -12455,7 +12559,7 @@ msgstr "このデータソースにアクセスするにはアカウントを接
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
-#: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-connection-status.ts
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
@@ -12471,6 +12575,7 @@ msgid "Connected · {account}"
 msgstr "接続済み · {account}"
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/ssh-host-picker.tsx
@@ -12653,6 +12758,10 @@ msgstr "接続マップ"
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
 msgstr "接続経路"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Connection settings"
+msgstr "接続設定"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection succeeded"
@@ -13757,6 +13866,7 @@ msgstr "添付ファイルのストレージを確認できませんでした"
 msgid "Could not confirm your feedback. Please try again."
 msgstr "フィードバックを確認できませんでした。もう一度試してください。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Could not connect this computer"
 msgstr "このコンピューターを接続できませんでした"
@@ -14596,6 +14706,7 @@ msgstr "データの選択"
 msgid "Data source accounts"
 msgstr "データソースのアカウント"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/settings-data-sources.tsx
 #: src/lib/application-destinations.ts
 msgid "Data sources"
@@ -15816,7 +15927,7 @@ msgstr "{filename}をダウンロード"
 msgid "Download {name}"
 msgstr "{name}をダウンロード"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Download {repository}"
 msgstr "{repository}をダウンロード"
 
@@ -16850,12 +16961,32 @@ msgid "Enter to add one."
 msgstr "Enterで追加します。"
 
 #: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to choose which {agent} it connects to."
+msgstr "Enterで接続先の{agent}を選択します。"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to connect one."
+msgstr "Enterで接続します。"
+
+#: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to manage it."
 msgstr "Enterで管理します。"
 
 #: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open its jobs."
+msgstr "Enterでジョブを開きます。"
+
+#: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to open its services."
 msgstr "Enterでサービスを開きます。"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open its settings."
+msgstr "Enterで設定を開きます。"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open them."
+msgstr "Enterで開きます。"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to reconnect."
@@ -17560,6 +17691,7 @@ msgstr "失敗"
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -19315,6 +19447,10 @@ msgid "Got it"
 msgstr "OK"
 
 #: src/components/clio/managed-service-gpus.ts
+msgid "GPU"
+msgstr "GPU"
+
+#: src/components/clio/managed-service-gpus.ts
 msgid "GPU {device}"
 msgstr "GPU {device}"
 
@@ -20335,6 +20471,10 @@ msgstr "使用中"
 msgid "In use, it is also where SPOTTER and the provenance views read from."
 msgstr "使用中の場合、SPOTTERと来歴ビューもここから読み取ります。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "In use: {model}"
+msgstr "使用中: {model}"
+
 #: src/components/clio/browser-frame.tsx
 msgid "In your browser"
 msgstr "お使いのブラウザーで"
@@ -20483,6 +20623,11 @@ msgstr "インデックス中…"
 
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/managed-service-groups.ts
+msgid "Inference"
+msgstr "推論"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgctxt "map edge"
 msgid "Inference"
 msgstr "推論"
 
@@ -20768,6 +20913,10 @@ msgstr "モデルストレージを検査中…"
 msgid "Inspecting this computer"
 msgstr "このコンピューターを検査中"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Inspecting…"
+msgstr "確認中…"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Inspection details"
 msgstr "調査の詳細"
@@ -20797,7 +20946,7 @@ msgstr "{agent} {version} をインストール"
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr "SSH経由で{agent}をインストールし、プライベートトンネルで接続"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
 msgstr "{label}をインストール"
@@ -21000,6 +21149,10 @@ msgstr "アップデートをインストール中…"
 #: src/components/clio/service-management-panel.tsx
 msgid "Installing…"
 msgstr "インストール中…"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Installs, starts and model downloads on any computer appear here."
+msgstr "どのコンピューターでのインストール、起動、モデルのダウンロードもここに表示されます。"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Instance logs"
@@ -21548,6 +21701,18 @@ msgstr "{site} のジョブ"
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
 msgstr "ジョブ"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Jobs and runs"
+msgstr "ジョブと実行"
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Jobs on {name}"
+msgstr "{name}のジョブ"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Jobs, cluster runs and working conversations appear here while they run."
+msgstr "ジョブ、クラスターでの実行、作業中の会話は、実行中にここに表示されます。"
 
 #: src/components/clio/a2ui-chart.tsx
 msgid "JPG image"
@@ -23182,9 +23347,10 @@ msgstr "読み込み中…"
 msgid "Loads on first use"
 msgstr "初回使用時に読み込み"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-inventory.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
@@ -23512,6 +23678,10 @@ msgstr "コネクターを管理"
 #: src/lib/application-destinations.ts
 msgid "Manage inference, web research, and remote execution on the host you choose."
 msgstr "選択したホストで、推論、Webリサーチ、リモート実行を管理します。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Manage models"
+msgstr "モデルを管理"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
@@ -24470,6 +24640,10 @@ msgstr "モデルのダウンロード"
 msgid "Model for new work. Also the service default."
 msgstr "新しい作業用のモデル。サービスのデフォルトでもあります。"
 
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Model provider {name}"
+msgstr "モデルプロバイダー {name}"
+
 #: src/lib/tool-domain-labels.ts
 msgid "Model providers"
 msgstr "モデルプロバイダー"
@@ -24529,7 +24703,9 @@ msgstr "モデル：{modelText}、この会話用に変更済み"
 
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/host-storage-settings.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/application-destinations.ts
@@ -24540,6 +24716,10 @@ msgstr "モデル"
 #: src/lib/application-destinations.ts
 msgid "Models & storage"
 msgstr "モデルとストレージ"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Models and storage on {name}"
+msgstr "{name}のモデルとストレージ"
 
 #: src/components/clio/settings-model-server-details.tsx
 msgid "Models appear here once it answers."
@@ -25056,6 +25236,7 @@ msgstr "1つのワークスペースで承認が必要"
 msgid "Needs approval, set by you"
 msgstr "承認が必要（あなたが設定）"
 
+#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-health-labels.ts
@@ -25518,6 +25699,10 @@ msgstr "一致するアクティビティはありません"
 msgid "No activity reported yet"
 msgstr "まだアクティビティは報告されていません"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No activity yet"
+msgstr "まだアクティビティはありません"
+
 #: src/components/clio/settings-folders.tsx
 msgid "No additional folders. Commands write only in the primary folder."
 msgstr "追加のフォルダーはありません。コマンドはプライマリフォルダーにのみ書き込みます。"
@@ -25646,6 +25831,14 @@ msgstr "このアドレスはカタログを返しませんでした。"
 #: src/components/clio/settings-tools-picker.tsx
 msgid "No choice matches."
 msgstr "一致する選択肢はありません。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No cluster sites yet"
+msgstr "まだクラスターサイトはありません"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No clusters connected"
+msgstr "接続済みのクラスターはありません"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "No code was included with this review."
@@ -25971,6 +26164,10 @@ msgstr "項目なし"
 msgid "No jobs are running or queued right now."
 msgstr "現在実行中または待機中のジョブはありません。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No jobs running"
+msgstr "実行中のジョブはありません"
+
 #: src/lib/search-source-text.ts
 msgid "No key needed"
 msgstr "キー不要"
@@ -26155,6 +26352,10 @@ msgstr "メッセージはまだありません"
 #: src/components/clio/settings-models.tsx
 msgid "No model chosen yet"
 msgstr "まだモデルが選択されていません"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No model connected"
+msgstr "接続済みのモデルはありません"
 
 #: src/components/clio/workspace-resource-view.tsx
 msgid "No model delivery has been recorded yet."
@@ -26807,7 +27008,9 @@ msgstr "アクティブなものはありません"
 msgid "None added"
 msgstr "追加なし"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
 msgid "None connected"
 msgstr "接続なし"
 
@@ -26927,6 +27130,7 @@ msgstr "未ビルド"
 msgid "Not built yet"
 msgstr "未ビルド"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-services-section.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -27486,6 +27690,10 @@ msgstr "まだ記録はありません"
 msgid "Nothing running"
 msgstr "実行中のものはありません"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Nothing running right now"
+msgstr "現在実行中のものはありません"
+
 #: src/components/clio/private-local-library.tsx
 msgid "Nothing saved here yet."
 msgstr "まだ何も保存されていません。"
@@ -27701,6 +27909,10 @@ msgstr "提案"
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
+
+#: src/lib/health-integration-title.ts
+msgid "Office and document tools"
+msgstr "Officeとドキュメントのツール"
 
 #: src/lib/health-messages.ts
 msgid "Office and document tools are getting ready in the background."
@@ -27945,6 +28157,10 @@ msgstr "選択したエントリーとそのリンクのみ"
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr "SKILL.mdの冒頭のみを表示しています。残りはファイルを開いて確認してください。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Only this computer so far"
+msgstr "今のところこのコンピューターのみ"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
 msgstr "今のところこのコンピューターのみです。クラスターのログインノード、研究室のサーバー、クラウド VM を接続し、ここで切り替えられます。"
@@ -28044,6 +28260,7 @@ msgstr "{label}を開く、{status}"
 #: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/artifact-rail-row.tsx
 #: src/components/clio/composer-attachment-chip.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -28054,6 +28271,10 @@ msgstr "{label}を開く、{status}"
 #: src/routes/connection-page.tsx
 msgid "Open {name}"
 msgstr "{name}を開く"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open {name} in Compute"
+msgstr "{name}を計算資源で開く"
 
 #: src/components/clio/artifact-markdown-image.tsx
 msgid "Open {name} to view the full image"
@@ -28159,6 +28380,10 @@ msgstr "共有ブラウザーでウェブサイトを開く"
 msgid "Open a workspace file"
 msgstr "ワークスペースのファイルを開く"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open Activity"
+msgstr "アクティビティを開く"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr "エージェントを開く"
@@ -28207,6 +28432,7 @@ msgstr "オープンな引用リンク。文献が何を引用し、誰に引用
 msgid "Open complete saved output"
 msgstr "保存された完全な出力を開く"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/routes/activity-page.tsx
@@ -28215,6 +28441,7 @@ msgstr "計算資源を開く"
 
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -28226,6 +28453,10 @@ msgstr "会話を開く"
 #: src/components/clio/resource-viewers.tsx
 msgid "Open current workspace file"
 msgstr "現在のワークスペースファイルを開く"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open data sources"
+msgstr "データソースを開く"
 
 #: src/lib/a2ui/kernel-catalog.tsx
 msgid "Open diff"
@@ -28405,6 +28636,10 @@ msgstr "モデル選択を開く"
 #: src/components/clio/turn-provider-sign-in.tsx
 msgid "Open Models"
 msgstr "モデルを開く"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open Models & storage"
+msgstr "モデルとストレージを開く"
 
 #: src/lib/health-messages.ts
 msgid "Open Models and check Claude Code to confirm the sign-in."
@@ -29746,6 +29981,10 @@ msgstr "同じ説明用の場で高さを選び、「これを参照」を使っ
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
 msgstr "レベルを選んでください。"
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Pick a model when you start a conversation."
+msgstr "会話を始めるときにモデルを選んでください。"
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a policy."
@@ -31310,6 +31549,7 @@ msgstr "キューは空です"
 
 #. placeholder {0}: site.queue
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Queue: {0}"
 msgstr "キュー: {0}"
 
@@ -31324,7 +31564,7 @@ msgstr "待機中"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
@@ -31823,6 +32063,10 @@ msgstr "{file}の{group}を読み込み中…"
 msgid "Reading captures"
 msgstr "キャプチャを読み込み中"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading clusters…"
+msgstr "クラスターを読み込み中…"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Reading conversation"
 msgstr "会話を読み取り中"
@@ -31834,6 +32078,10 @@ msgstr "ファイルを読み取り中"
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
 msgstr "モデルの詳細を読み取り中…"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading model providers…"
+msgstr "モデルプロバイダーを読み込み中…"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Reading plugin…"
@@ -31854,6 +32102,10 @@ msgstr "断面を読み込み中"
 #: src/components/clio/source-files-browser.tsx
 msgid "Reading source files…"
 msgstr "ソースのファイルを読み取り中…"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading storage…"
+msgstr "ストレージを読み込み中…"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Reading the call's record…"
@@ -32137,6 +32389,10 @@ msgstr "{hostLabel}の受信用ストレージ"
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
 msgstr "最近"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Recent activity"
+msgstr "最近のアクティビティ"
 
 #: src/components/clio/command-menu-result-groups.tsx
 msgid "Recent conversations"
@@ -32663,6 +32919,11 @@ msgstr "リポジトリからの相対パス"
 msgid "Relative to workspace"
 msgstr "ワークスペースからの相対パス"
 
+#: src/components/clio/infrastructure-topology.tsx
+msgctxt "network route"
+msgid "Relay"
+msgstr "リレー"
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Relay can't check {site}"
 msgstr "Relay は {site} を確認できません"
@@ -32674,6 +32935,10 @@ msgstr "{where} に Relay がインストールされていません"
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
 msgstr "以前のバージョンのリレー配置は変換されません。各リモートサーバーをURLで再度追加してください。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Relay waiting for trust"
+msgstr "リレーは信頼の承認待ち"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
@@ -32932,7 +33197,7 @@ msgstr "{filename}を削除"
 msgid "Remove {id}"
 msgstr "{id}を削除"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Remove {label}"
@@ -33185,7 +33450,7 @@ msgid "Remove your {source} key"
 msgstr "{source}のキーを削除"
 
 #: src/components/clio/diff-lines.tsx
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
 #: src/components/clio/tool-result-primitives.tsx
@@ -33960,7 +34225,7 @@ msgstr "{agent}を再起動してください。"
 msgid "Restart {agent}. If this keeps happening, report it with the technical details."
 msgstr "{agent}を再起動してください。繰り返し発生する場合は、技術的な詳細を添えて報告してください。"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Restart {label}"
 msgstr "{label}を再起動"
 
@@ -34558,6 +34823,10 @@ msgstr "その制約を踏まえて、利用可能なアクティビティを確
 msgid "Review the data"
 msgstr "データを確認"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Review the relay"
+msgstr "リレーを確認"
+
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Review the technical details before using work that depends on this service."
 msgstr "このサービスに依存する作業を使う前に、技術的な詳細を確認してください。"
@@ -34880,7 +35149,7 @@ msgstr "実行中"
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
@@ -35485,6 +35754,7 @@ msgid "Saved call"
 msgstr "保存された呼び出し"
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Saved computer"
 msgstr "保存済みのコンピューター"
 
@@ -35717,6 +35987,7 @@ msgstr "スケジューラージョブ"
 
 #. placeholder {0}: site.scheduler
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr "スケジューラー: {0}"
 
@@ -38087,6 +38358,10 @@ msgstr "{provider} にサインインするか、API キーを追加してくだ
 msgid "Sign in to {providerLabel} to use its models."
 msgstr "{providerLabel}のモデルを使うには、サインインしてください。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Sign in to a model provider or add a model server so {agent} can answer."
+msgstr "{agent}が応答できるよう、モデルプロバイダーにサインインするか、モデルサーバーを追加してください。"
+
 #: src/lib/health-messages.ts
 msgid "Sign in to ALCF once by running {command}."
 msgstr "{command} を実行して ALCF に一度サインインしてください。"
@@ -38779,6 +39054,10 @@ msgstr "音声生成"
 msgid "Speech generators can't hold a conversation."
 msgstr "音声生成モデルは会話できません。"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Spending: {policy}"
+msgstr "支出: {policy}"
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "Spent here, including delegated work"
 msgstr "ここでの消費量(委任された作業を含む)"
@@ -38946,7 +39225,7 @@ msgstr "開始"
 msgid "Start {agent}."
 msgstr "{agent}を起動してください。"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Start {label}"
 msgstr "{label}を開始"
@@ -39468,7 +39747,7 @@ msgstr "{agent}を停止し、技術的な詳細を添えて報告してくだ�
 msgid "Stop {agent}, run {command}, then start {agent} again."
 msgstr "{agent}を停止し、{command} を実行してから、{agent}をもう一度起動してください。"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/rail-runs.tsx
 msgid "Stop {label}"
@@ -39670,6 +39949,7 @@ msgstr "モデルの実行を停止中"
 msgid "Stopping…"
 msgstr "停止中…"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-operations.tsx
 msgid "Storage"
@@ -39678,6 +39958,10 @@ msgstr "ストレージ"
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Storage and removal"
 msgstr "ストレージと削除"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Storage could not be read"
+msgstr "ストレージを読み取れませんでした"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Storage details aren’t available from this host."
@@ -41944,6 +42228,14 @@ msgstr "参照されたキャプチャまたは集計プロファイルは利用
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "the referenced file is not a valid {shape} workflow: {error}"
 msgstr "参照先のファイルは有効な{shape}ワークフローではありません：{error}"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "The relay plugin did not answer."
+msgstr "リレープラグインが応答しませんでした。"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "The relay plugin is installed but not trusted yet, so it cannot reach a cluster."
+msgstr "リレープラグインはインストール済みですが、まだ信頼されていないため、クラスターに接続できません。"
 
 #: src/tauri/desktop-updater.ts
 msgid "The release target is missing. Check for updates again."
@@ -44277,10 +44569,6 @@ msgstr "ツール名"
 msgid "Tool name or pattern"
 msgstr "ツール名またはパターン"
 
-#: src/lib/health-integration-title.ts
-msgid "Tool packages"
-msgstr "ツールパッケージ"
-
 #: src/lib/application-destinations.ts
 msgid "Tool permissions"
 msgstr "ツールの権限"
@@ -45348,6 +45636,7 @@ msgid "Untitled"
 msgstr "無題"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -45440,7 +45729,7 @@ msgstr "アップデート"
 msgid "Update {agent}"
 msgstr "{agent}をアップデート"
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
 msgstr "{label}を更新"
 
@@ -46469,6 +46758,10 @@ msgstr "アクティビティを表示"
 msgid "View agent payload"
 msgstr "エージェントのペイロードを表示"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "View all"
+msgstr "すべて表示"
+
 #: src/components/clio/async-task-list.tsx
 msgid "View assignment"
 msgstr "割り当てを表示"
@@ -47456,11 +47749,16 @@ msgstr "ワークフローを利用できません"
 msgid "Workflows"
 msgstr "ワークフロー"
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Working"
 msgstr "処理中"
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Working conversations"
+msgstr "作業中の会話"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Working copy closed. Its saved revisions remain."

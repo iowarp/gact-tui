@@ -36,7 +36,7 @@ function knownTitles(): Record<string, string> {
     file_policy: t`Workspace file access`,
     gateway: t`Tool gateway`,
     lm_provider: t`Language model provider`,
-    managed_packages: t`Tool packages`,
+    managed_packages: t`Office and document tools`,
     mcp_launchers: t`Tool server launchers`,
     ripgrep: t`File search`,
     sandbox: t`Protected execution`,
