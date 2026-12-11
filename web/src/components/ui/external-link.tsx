@@ -11,6 +11,11 @@ export interface ExternalLinkProps
    */
   signIn?: boolean;
   /**
+   * Suppress the native `title` attribute when a parent already provides a
+   * shared Tooltip (for example, source cards).
+   */
+  suppressTitle?: boolean;
+  /**
    * Reports a failed open outside CLIO (the in-app Browser shows its own).
    * Defaults to a toast; pass this to surface the error inline (e.g. next to
    * the control that triggered it) instead.
@@ -36,7 +41,18 @@ export interface ExternalLinkProps
  */
 export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProps>(
   function ExternalLink(
-    { children, className, href, onAuxClick, onClick, onOpenError, signIn, title, ...props },
+    {
+      children,
+      className,
+      href,
+      onAuxClick,
+      onClick,
+      onOpenError,
+      signIn,
+      suppressTitle,
+      title,
+      ...props
+    },
     ref,
   ) {
     const handleClick = (event: React.MouseEvent<HTMLAnchorElement>) => {
@@ -59,7 +75,9 @@ export const ExternalLink = React.forwardRef<HTMLAnchorElement, ExternalLinkProp
       event.preventDefault();
       openLink(href, { newTab: true, onOpenError });
     };
-    const hoverTitle = title ?? (signIn ? signInBrowserTooltip() : linkBrowserTooltip());
+    const hoverTitle = suppressTitle
+      ? undefined
+      : (title ?? (signIn ? signInBrowserTooltip() : linkBrowserTooltip()));
 
     return (
       <a

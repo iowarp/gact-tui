@@ -6939,6 +6939,10 @@ msgstr "Όλοι οι τύποι"
 msgid "All types ({count})"
 msgstr "Όλοι οι τύποι ({count})"
 
+#: src/lib/turn-memory-sources.ts
+msgid "All workspaces"
+msgstr "Όλοι οι χώροι εργασίας"
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "all write and delete tools"
 msgstr "όλα τα εργαλεία εγγραφής και διαγραφής"
@@ -12797,6 +12801,7 @@ msgstr "Χειριστήρια"
 msgid "conversation"
 msgstr "συνομιλία"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -23646,14 +23651,17 @@ msgstr "Αναμνήσεις"
 msgid "Memories could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των μνημών."
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Memory"
 msgstr "Μνήμη"
 
@@ -27748,6 +27756,7 @@ msgstr "Άνοιγμα πλήρους αποθηκευμένης εξόδου"
 msgid "Open Compute"
 msgstr "Άνοιγμα Υπολογιστών"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/run-actions.tsx
@@ -27773,6 +27782,14 @@ msgstr "Άνοιγμα λήψεων"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "Άνοιγμα προηγούμενης απόπειρας ροής"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel"
+msgstr "Άνοιγμα αρχείου στον πλαϊνό πίνακα"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel: {path}"
+msgstr "Άνοιγμα αρχείου στον πλαϊνό πίνακα: {path}"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
@@ -27853,6 +27870,12 @@ msgstr "Άνοιγμα στον φάκελο"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Open in Mail"
 msgstr "Άνοιγμα στο Mail"
+
+#: src/components/ai-elements/sources.tsx
+#: src/components/clio/markdown-content-link.tsx
+#: src/lib/turn-memory-sources.ts
+msgid "Open in memory"
+msgstr "Άνοιγμα στη μνήμη"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open in new tab"
@@ -27995,6 +28018,10 @@ msgstr "Άνοιγμα εκτέλεσης στη συνομιλία"
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"
 msgstr "Άνοιγμα εκτελέσεων"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open saved artifact"
+msgstr "Άνοιγμα αποθηκευμένου τεχνουργήματος"
 
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Open saved data"
@@ -28190,6 +28217,14 @@ msgstr "Άνοιγμα διάρθρωσης πρακτικών"
 msgid "Open transcript outline with attention"
 msgstr "Άνοιγμα διάρθρωσης πρακτικών με προσοχή"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page"
+msgstr "Άνοιγμα ιστοσελίδας"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page: {url}"
+msgstr "Άνοιγμα ιστοσελίδας: {url}"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open web search settings"
 msgstr "Άνοιγμα ρυθμίσεων αναζήτησης ιστού"
@@ -28205,6 +28240,10 @@ msgstr "Άνοιγμα Εργασιών"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "Άνοιγμα χώρου εργασίας"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open workspace resource"
+msgstr "Άνοιγμα πόρου χώρου εργασίας"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -34861,6 +34900,10 @@ msgstr "Αποθηκευμένος ορισμός πράκτορα"
 msgid "Saved and imported SSH hosts"
 msgstr "Αποθηκευμένοι και εισαγόμενοι κεντρικοί υπολογιστές SSH"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Saved artifact"
+msgstr "Αποθηκευμένο τεχνούργημα"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "Αποθηκευμένο τεχνούργημα, έκδοση {version}"
@@ -37916,6 +37959,7 @@ msgid "source"
 msgstr "πηγή"
 
 #: src/components/ai-elements/attachments.tsx
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -43118,6 +43162,7 @@ msgstr "Αυτό το παράθυρο ενδέχεται να μην μπορε
 
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
+#: src/lib/turn-memory-sources.ts
 msgid "This workspace"
 msgstr "Αυτός ο χώρος εργασίας"
 
@@ -46144,6 +46189,10 @@ msgstr "Ιστός"
 msgid "Web browser"
 msgstr "Πρόγραμμα περιήγησης"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Web page"
+msgstr "Ιστοσελίδα"
+
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
@@ -46694,6 +46743,7 @@ msgstr "Λειτουργεί μόνο μέσω των πρακτόρων του 
 #: src/components/clio/settings-tools.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Workspace"
 msgstr "Χώρος εργασίας"
 
@@ -46728,6 +46778,7 @@ msgstr "Αντίγραφο στον χώρο εργασίας"
 msgid "Workspace edits"
 msgstr "Επεξεργασίες χώρου εργασίας"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -46793,6 +46844,10 @@ msgstr "Ο χώρος εργασίας καρφιτσώθηκε"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "Πρωτόκολλο χώρου εργασίας"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Workspace resource"
+msgstr "Πόρος χώρου εργασίας"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx

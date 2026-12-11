@@ -6939,6 +6939,10 @@ msgstr "Todos los tipos"
 msgid "All types ({count})"
 msgstr "Todos los tipos ({count})"
 
+#: src/lib/turn-memory-sources.ts
+msgid "All workspaces"
+msgstr "Todos los espacios de trabajo"
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "all write and delete tools"
 msgstr "todas las herramientas de escritura y eliminación"
@@ -12797,6 +12801,7 @@ msgstr "Controles"
 msgid "conversation"
 msgstr "conversación"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -23646,14 +23651,17 @@ msgstr "Recuerdos"
 msgid "Memories could not be loaded."
 msgstr "No se pudieron cargar las memorias."
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Memory"
 msgstr "Memoria"
 
@@ -27748,6 +27756,7 @@ msgstr "Abrir la salida guardada completa"
 msgid "Open Compute"
 msgstr "Abrir Cómputo"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/run-actions.tsx
@@ -27773,6 +27782,14 @@ msgstr "Abrir descargas"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "Abrir el intento anterior del flujo"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel"
+msgstr "Abrir archivo en el panel lateral"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel: {path}"
+msgstr "Abrir archivo en el panel lateral: {path}"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
@@ -27853,6 +27870,12 @@ msgstr "Abrir en la carpeta"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Open in Mail"
 msgstr "Abrir en Mail"
+
+#: src/components/ai-elements/sources.tsx
+#: src/components/clio/markdown-content-link.tsx
+#: src/lib/turn-memory-sources.ts
+msgid "Open in memory"
+msgstr "Abrir en memoria"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open in new tab"
@@ -27995,6 +28018,10 @@ msgstr "Abrir ejecución en la conversación"
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"
 msgstr "Abrir ejecuciones"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open saved artifact"
+msgstr "Abrir artefacto guardado"
 
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Open saved data"
@@ -28190,6 +28217,14 @@ msgstr "Abrir el esquema de la transcripción"
 msgid "Open transcript outline with attention"
 msgstr "Abrir el esquema de la transcripción con atención"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page"
+msgstr "Abrir página web"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page: {url}"
+msgstr "Abrir página web: {url}"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open web search settings"
 msgstr "Abrir la configuración de búsqueda web"
@@ -28205,6 +28240,10 @@ msgstr "Abrir Trabajo"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "Abrir espacio de trabajo"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open workspace resource"
+msgstr "Abrir recurso del espacio de trabajo"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -34861,6 +34900,10 @@ msgstr "Definición de agente guardada"
 msgid "Saved and imported SSH hosts"
 msgstr "Hosts SSH guardados e importados"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Saved artifact"
+msgstr "Artefacto guardado"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "Artefacto guardado, versión {version}"
@@ -37916,6 +37959,7 @@ msgid "source"
 msgstr "fuente"
 
 #: src/components/ai-elements/attachments.tsx
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -43118,6 +43162,7 @@ msgstr "Puede que esta ventana no pueda abrir la vista en directo de esta págin
 
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
+#: src/lib/turn-memory-sources.ts
 msgid "This workspace"
 msgstr "Este espacio de trabajo"
 
@@ -46144,6 +46189,10 @@ msgstr "Web"
 msgid "Web browser"
 msgstr "Navegador web"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Web page"
+msgstr "Página web"
+
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
@@ -46694,6 +46743,7 @@ msgstr "Funciona solo a través de los agentes de {agent}: no abre archivos, no 
 #: src/components/clio/settings-tools.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Workspace"
 msgstr "Espacio de trabajo"
 
@@ -46728,6 +46778,7 @@ msgstr "Copia en el espacio de trabajo"
 msgid "Workspace edits"
 msgstr "Ediciones en el espacio de trabajo"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -46793,6 +46844,10 @@ msgstr "Espacio de trabajo fijado"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "Protocolo del espacio de trabajo"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Workspace resource"
+msgstr "Recurso del espacio de trabajo"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx

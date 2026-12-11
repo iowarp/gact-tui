@@ -6939,6 +6939,10 @@ msgstr "すべての種類"
 msgid "All types ({count})"
 msgstr "すべての種類（{count}）"
 
+#: src/lib/turn-memory-sources.ts
+msgid "All workspaces"
+msgstr "すべてのワークスペース"
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "all write and delete tools"
 msgstr "すべての書き込み・削除ツール"
@@ -12797,6 +12801,7 @@ msgstr "コントロール"
 msgid "conversation"
 msgstr "会話"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -23646,14 +23651,17 @@ msgstr "メモリー"
 msgid "Memories could not be loaded."
 msgstr "メモリーを読み込めませんでした。"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Memory"
 msgstr "メモリー"
 
@@ -27748,6 +27756,7 @@ msgstr "保存された完全な出力を開く"
 msgid "Open Compute"
 msgstr "計算資源を開く"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/run-actions.tsx
@@ -27773,6 +27782,14 @@ msgstr "ダウンロードを開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
 msgstr "以前のフローの試行を開く"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel"
+msgstr "サイドパネルでファイルを開く"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel: {path}"
+msgstr "サイドパネルでファイルを開く: {path}"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Open files, artifacts and Shift+clicked items stay in the tab bar alongside Activity so you can jump back and forth."
@@ -27853,6 +27870,12 @@ msgstr "フォルダーで開く"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Open in Mail"
 msgstr "メールで開く"
+
+#: src/components/ai-elements/sources.tsx
+#: src/components/clio/markdown-content-link.tsx
+#: src/lib/turn-memory-sources.ts
+msgid "Open in memory"
+msgstr "メモリーで開く"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open in new tab"
@@ -27995,6 +28018,10 @@ msgstr "会話内で実行を開く"
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"
 msgstr "実行一覧を開く"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open saved artifact"
+msgstr "保存された成果物を開く"
 
 #: src/components/clio/ndp-capture-result.tsx
 msgid "Open saved data"
@@ -28190,6 +28217,14 @@ msgstr "トランスクリプトのアウトラインを開く"
 msgid "Open transcript outline with attention"
 msgstr "アテンション付きでトランスクリプトのアウトラインを開く"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page"
+msgstr "Web ページを開く"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page: {url}"
+msgstr "Web ページを開く: {url}"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open web search settings"
 msgstr "ウェブ検索の設定を開く"
@@ -28205,6 +28240,10 @@ msgstr "作業を開く"
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
 msgstr "ワークスペースを開く"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open workspace resource"
+msgstr "ワークスペースのリソースを開く"
 
 #: src/components/clio/source-fields.tsx
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
@@ -34861,6 +34900,10 @@ msgstr "保存済みのエージェント定義"
 msgid "Saved and imported SSH hosts"
 msgstr "保存済みおよびインポート済みのSSHホスト"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Saved artifact"
+msgstr "保存された成果物"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr "保存された成果物、バージョン{version}"
@@ -37916,6 +37959,7 @@ msgid "source"
 msgstr "ソース"
 
 #: src/components/ai-elements/attachments.tsx
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -43118,6 +43162,7 @@ msgstr "このウィンドウではこのページのライブビューを開け
 
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
+#: src/lib/turn-memory-sources.ts
 msgid "This workspace"
 msgstr "このワークスペース"
 
@@ -46144,6 +46189,10 @@ msgstr "ウェブ"
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
+#: src/components/ai-elements/sources.tsx
+msgid "Web page"
+msgstr "Web ページ"
+
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
@@ -46694,6 +46743,7 @@ msgstr "{agent}のエージェントを通じてのみ動作します。自ら�
 #: src/components/clio/settings-tools.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Workspace"
 msgstr "ワークスペース"
 
@@ -46728,6 +46778,7 @@ msgstr "ワークスペースのコピー"
 msgid "Workspace edits"
 msgstr "ワークスペースの編集"
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -46793,6 +46844,10 @@ msgstr "ワークスペースをピン留めしました"
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
 msgstr "ワークスペースプロトコル"
+
+#: src/components/ai-elements/sources.tsx
+msgid "Workspace resource"
+msgstr "ワークスペースのリソース"
 
 #: src/components/clio/tool-result-presentation.tsx
 #: src/components/clio/workspace-resource-browser.tsx

@@ -1,7 +1,18 @@
+export type GroundedSourceKind =
+  | 'web'
+  | 'file'
+  | 'memory'
+  | 'artifact'
+  | 'resource'
+  | 'session'
+  | 'other';
+
 export interface GroundedMessageSource {
   description?: string;
   href: string;
+  kind?: GroundedSourceKind;
   title: string;
+  tooltip?: string;
 }
 
 export type GroundedMessageSegment =
@@ -9,10 +20,23 @@ export type GroundedMessageSegment =
   | { kind: 'sources'; sources: GroundedMessageSource[] };
 
 const SOURCE_LINE =
-  /^\s*(?:[-*+]\s+|\d+[.)]\s+)(?:\*\*)?Source(?:\*\*)?:\s*\[([^\]]+)\]\(((?:https?:\/\/|workspace-file:|artifact:|resource:|session:|\/workspaces\/)[^\s]+)\)(?:\s*(.*?))?\s*$/u;
+  /^\s*(?:[-*+]\s+|\d+[.)]\s+)(?:\*\*)?Source(?:\*\*)?:\s*\[([^\]]+)\]\(((?:https?:\/\/|workspace-file:|artifact:|resource:|session:|memory:|\/workspaces\/)[^\s]+)\)(?:\s*(.*?))?\s*$/u;
 const SOURCE_HEADING = /^\s*(?:#{1,6}\s+)?(?:\*\*)?(?:Sources|References)(?:\*\*)?:?\s*$/iu;
 const NUMBERED_SOURCE =
-  /^\s*(\d+)[.)]\s+\[([^\]]+)\]\(((?:https?:\/\/|workspace-file:|artifact:|resource:|session:|\/workspaces\/)[^\s]+)\)(?:\s*(.*?))?\s*$/u;
+  /^\s*(\d+)[.)]\s+\[([^\]]+)\]\(((?:https?:\/\/|workspace-file:|artifact:|resource:|session:|memory:|\/workspaces\/)[^\s]+)\)(?:\s*(.*?))?\s*$/u;
+const BULLETED_SOURCE =
+  /^\s*[-*+]\s+\[([^\]]+)\]\(((?:https?:\/\/|workspace-file:|artifact:|resource:|session:|memory:|\/workspaces\/)[^\s]+)\)(?:\s*(.*?))?\s*$/u;
+
+export function sourceKindFromHref(href: string | undefined): GroundedSourceKind {
+  if (!href) return 'other';
+  if (/^https?:\/\//iu.test(href)) return 'web';
+  if (/^workspace-file:/iu.test(href)) return 'file';
+  if (/^memory:/iu.test(href)) return 'memory';
+  if (/^artifact:/iu.test(href)) return 'artifact';
+  if (/^resource:/iu.test(href)) return 'resource';
+  if (/^(?:session:|\/workspaces\/[^/?#]+\/sessions\/)/iu.test(href)) return 'session';
+  return 'other';
+}
 
 function sourceFromLine(line: string, bibliography: boolean): GroundedMessageSource | undefined {
   const numbered = bibliography ? NUMBERED_SOURCE.exec(line) : null;
@@ -21,6 +45,17 @@ function sourceFromLine(line: string, bibliography: boolean): GroundedMessageSou
     return {
       title: `[${numbered[1]}] ${numbered[2].trim()}`,
       href: numbered[3],
+      kind: sourceKindFromHref(numbered[3]),
+      ...(description ? { description } : {}),
+    };
+  }
+  const bulleted = bibliography ? BULLETED_SOURCE.exec(line) : null;
+  if (bulleted?.[1] && bulleted[2]) {
+    const description = bulleted[3]?.trim().replace(/^[—–-]\s*/u, '');
+    return {
+      title: bulleted[1].trim(),
+      href: bulleted[2],
+      kind: sourceKindFromHref(bulleted[2]),
       ...(description ? { description } : {}),
     };
   }
@@ -30,6 +65,7 @@ function sourceFromLine(line: string, bibliography: boolean): GroundedMessageSou
   return {
     title: match[1].trim(),
     href: match[2],
+    kind: sourceKindFromHref(match[2]),
     ...(description ? { description } : {}),
   };
 }
@@ -73,9 +109,10 @@ export function groundedMessageSegments(text: string): GroundedMessageSegment[] 
       if (delimiter) fence = { marker: delimiter[1][0], length: delimiter[1].length };
       continue;
     }
+    const nextNonEmpty = lines.slice(index + 1).find((next) => next.trim()) ?? '';
     if (
       SOURCE_HEADING.test(line) &&
-      NUMBERED_SOURCE.test(lines.slice(index + 1).find((next) => next.trim()) ?? '')
+      (NUMBERED_SOURCE.test(nextNonEmpty) || BULLETED_SOURCE.test(nextNonEmpty))
     ) {
       flushMarkdown();
       flushSources();
