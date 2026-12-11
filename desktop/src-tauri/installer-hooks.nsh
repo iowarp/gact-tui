@@ -6,6 +6,8 @@
 !include LogicLib.nsh
 ; Recommended-provider markers, "Why?" tooltips and their layout helpers.
 !include "${__FILEDIR__}\installer-recommendations.nsh"
+; Install-folder page: ask for Windows long paths, or refuse a too-deep folder.
+!include "${__FILEDIR__}\installer-long-paths.nsh"
 
 Var ClioRemoveUserDataCheckbox
 Var ClioRemoveUserData
