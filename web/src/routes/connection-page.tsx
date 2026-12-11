@@ -371,6 +371,29 @@ export function ConnectionPage() {
     );
   }
 
+  // The local service started but could not open its workspace: the typed message
+  // stays in view with the reason and a retry, as when the service could not start.
+  const failedAttempt = mutation.variables;
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    attemptIsLocal &&
+    mutation.error &&
+    !waiting.waiting &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopBoot
+        failure={{
+          message: mutation.error.message,
+          onConnectElsewhere: () => void navigate('/?intent=connect'),
+          onRetry: failedAttempt ? () => mutation.mutate(failedAttempt) : undefined,
+        }}
+        stage="opening_workspace"
+      />
+    );
+  }
+
   // Connecting to an agent elsewhere shows its progress in that agent's row (spec
   // connect-infrastructure "Connecting"): one line, one action.
   const connectingEndpoint =
