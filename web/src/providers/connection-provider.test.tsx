@@ -172,7 +172,8 @@ describe('connection provider credentials', () => {
         },
       ]),
     );
-    mocks.inTauri.mockReturnValue(false);
+    mocks.inTauri.mockReturnValue(true);
+    mocks.waitForManagedBackend.mockReturnValue(new Promise(() => {}));
 
     render(
       <ConnectionProvider>
@@ -185,6 +186,21 @@ describe('connection provider credentials', () => {
     expect(JSON.parse(localStorage.getItem('clio.recent-connections') ?? '[]')).toEqual([
       expect.objectContaining({ endpoint: 'http://127.0.0.1:17800', label: 'Homelab CLIO' }),
     ]);
+  });
+
+  it('keeps a browser connection to a local agent named This computer across a reload', () => {
+    const saved = [{ endpoint: 'http://127.0.0.1:18431', label: 'This computer' }];
+    localStorage.setItem('clio.recent-connections', JSON.stringify(saved));
+    mocks.inTauri.mockReturnValue(false);
+
+    render(
+      <ConnectionProvider>
+        <ConnectionState />
+      </ConnectionProvider>,
+    );
+
+    expect(screen.getByLabelText('active endpoint')).toHaveTextContent('http://127.0.0.1:18431');
+    expect(JSON.parse(localStorage.getItem('clio.recent-connections') ?? '[]')).toEqual(saved);
   });
 
   it('resolves a remembered remote CLIO through its owning infrastructure record', async () => {

@@ -269,7 +269,11 @@ function readRecents(): SavedConnection[] {
     // are stale process addresses, not distinct agents, and cannot reconnect
     // after the next launch. Remove those legacy rows while retaining named
     // tunnels such as a homelab connection that also terminates on loopback.
-    const migrated = parsed.filter((connection) => !isLegacyManagedConnection(connection));
+    // Only Desktop wrote those rows. In a browser, a loopback agent the person
+    // named "This computer" is their real connection and must survive reloads.
+    const migrated = inTauri()
+      ? parsed.filter((connection) => !isLegacyManagedConnection(connection))
+      : parsed;
     if (migrated.length !== parsed.length) {
       localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(migrated));
     }
