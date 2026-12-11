@@ -7,25 +7,26 @@ use std::sync::Once;
 use tauri::Manager;
 
 const INSTALLER_OPTIONS_FILE: &str = "installer-options.json";
-const CURRENT_SCHEMA: u8 = 4;
+/// The first schema that records individual `provider_ids`. Older files are
+/// migrated up to it, and a missing file reads as it. Installers write newer
+/// schemas (5 offered MAG and the extra ALCF servers; 6 dropped the removed
+/// `web_search` and constant `clio_kit` fields), which parse directly: serde
+/// ignores fields this struct no longer has.
+const PROVIDER_IDS_SCHEMA: u8 = 4;
 
-/// Infrastructure choices recorded by the NSIS installer's "Infrastructure" page
-/// (see `installer-hooks.nsh`) and read back once the desktop app first connects
+/// Choices recorded by the NSIS installer's Model providers page (see
+/// `installer-hooks.nsh`) and read back once the desktop app first connects
 /// to its managed backend (`finishInstallerInfrastructure` in the web layer).
 ///
-/// `web_search` folds what used to be v1's separate `web_search: bool` +
-/// `web_search_status: String` pair into one status string — "not_requested" now
-/// carries both "wasn't asked for" and "false" in a single value. `llama_cpp` and
-/// `clio_kit` are new in v2: the installer records a preference only (no llama.cpp
-/// binary ships with the installer), and `clio_kit` is always "bundled" since the
-/// science tool kit always ships in the installer image. v4 records individual
-/// provider ids instead of coupling distinct products into provider families.
+/// `llama_cpp` is "requested" when the person ticked llama.cpp on that page.
+/// The installer records a preference only (no llama.cpp binary ships with
+/// it); the app's Services view then offers to finish preparing the runtime.
 ///
 /// `provider_ids` is `None` when there is no recorded installer preference at
 /// all — a missing/unreadable installer-options file, or a schema migrated
 /// from a version that never recorded providers (v1, or pre-v4 with no
-/// `provider_families`). It is `Some("")` for a schema-4 file that recorded
-/// an explicit empty provider list: this is current, live behavior for a
+/// `provider_families`). It is `Some("")` for a file that recorded an
+/// explicit empty provider list: this is current, live behavior for a
 /// genuinely unattended `/S` install (the wizard never ran, so nothing was
 /// asked), and can also still exist on disk from a pre-fix installer run
 /// whose Leave validation once let an empty wizard selection through. The
@@ -34,30 +35,31 @@ const CURRENT_SCHEMA: u8 = 4;
 /// each — see `resolveInstallerProviderSelection` in
 /// `installer-infrastructure.ts`.
 ///
-/// `installed_at` is the NSIS-stamped install timestamp (added alongside this
-/// fix). It is the "installer-options revision" the web layer compares
-/// against localStorage to apply provider visibility exactly once per real
-/// install (`applyInstallerProviderVisibility` in `installer-infrastructure.ts`).
+/// `installed_at` is the NSIS-stamped install timestamp. It is the
+/// "installer-options revision" the web layer compares against localStorage
+/// to apply provider visibility exactly once per real install
+/// (`applyInstallerProviderVisibility` in `installer-infrastructure.ts`).
 /// It is `None` for files written before this field existed.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct InstallerOptions {
     pub schema: u8,
-    pub web_search: String,
+    #[serde(default = "not_requested")]
     pub llama_cpp: String,
-    pub clio_kit: String,
     #[serde(default)]
     pub provider_ids: Option<String>,
     #[serde(default)]
     pub installed_at: Option<String>,
 }
 
+fn not_requested() -> String {
+    "not_requested".into()
+}
+
 impl Default for InstallerOptions {
     fn default() -> Self {
         Self {
-            schema: CURRENT_SCHEMA,
-            web_search: "not_requested".into(),
-            llama_cpp: "not_requested".into(),
-            clio_kit: "bundled".into(),
+            schema: PROVIDER_IDS_SCHEMA,
+            llama_cpp: not_requested(),
             provider_ids: None,
             installed_at: None,
         }
@@ -69,10 +71,10 @@ fn options_path(root: &Path) -> PathBuf {
 }
 
 /// Recognize a v1 installer-options.json (`{"version":1,"web_search":bool,
-/// "web_search_status":str}`, written by installers before the Infrastructure
-/// page existed) and migrate it into the current shape. v1 predates the
-/// llama.cpp / clio-kit choices, so those take their defaults. Returns `None`
-/// for anything that is not recognizably v1, so the caller falls through to a
+/// "web_search_status":str}`, written by installers before any setup page
+/// existed) and migrate it into the current shape. v1 predates the llama.cpp
+/// and provider choices, so those take their defaults. Returns `None` for
+/// anything that is not recognizably v1, so the caller falls through to a
 /// direct schema migration or parse.
 ///
 /// This is a pure data transform — no filesystem access — so it stays directly
@@ -84,21 +86,9 @@ fn migrate_v1(value: &Value) -> Option<InstallerOptions> {
     if !is_v1 {
         return None;
     }
-    let web_search = value
-        .get("web_search_status")
-        .and_then(Value::as_str)
-        .unwrap_or("not_requested")
-        .to_string();
-    Some(InstallerOptions {
-        schema: CURRENT_SCHEMA,
-        web_search,
-        llama_cpp: "not_requested".into(),
-        clio_kit: "bundled".into(),
-        // v1 predates per-provider visibility entirely — there is no
-        // recorded preference to migrate, not a "codex,openai" default.
-        provider_ids: None,
-        installed_at: None,
-    })
+    // v1 predates per-provider visibility entirely — there is no recorded
+    // preference to migrate, not a "codex,openai" default.
+    Some(InstallerOptions::default())
 }
 
 fn expand_legacy_provider_families(families: &str) -> String {
@@ -129,33 +119,20 @@ fn expand_legacy_provider_families(families: &str) -> String {
 
 fn migrate_pre_v4(value: &Value) -> Option<InstallerOptions> {
     let schema = value.get("schema").and_then(Value::as_u64)?;
-    if schema >= u64::from(CURRENT_SCHEMA) {
+    if schema >= u64::from(PROVIDER_IDS_SCHEMA) {
         return None;
     }
-    let web_search = value
-        .get("web_search")
-        .and_then(Value::as_str)
-        .unwrap_or("not_requested")
-        .to_string();
     let llama_cpp = value
         .get("llama_cpp")
         .and_then(Value::as_str)
-        .unwrap_or("not_requested")
-        .to_string();
-    let clio_kit = value
-        .get("clio_kit")
-        .and_then(Value::as_str)
-        .unwrap_or("bundled")
-        .to_string();
+        .map_or_else(not_requested, str::to_string);
     let providers = value
         .get("provider_families")
         .and_then(Value::as_str)
         .map(expand_legacy_provider_families);
     Some(InstallerOptions {
-        schema: CURRENT_SCHEMA,
-        web_search,
+        schema: PROVIDER_IDS_SCHEMA,
         llama_cpp,
-        clio_kit,
         provider_ids: providers,
         // Pre-v4 schemas never recorded an install timestamp.
         installed_at: None,
@@ -191,38 +168,6 @@ fn log_absent_once() {
     });
 }
 
-/// The three distinguishable outcomes of trying to read installer-options.json.
-/// Kept separate from the degraded [`InstallerOptions`] value that most
-/// callers want (see [`read_options`]) because at least one caller
-/// (`complete_installer_web_search`) needs to tell "genuinely never recorded"
-/// apart from "present but failed to read" — the latter is a real problem
-/// that must surface as an error, not be silently reinterpreted as "Web
-/// Search was not selected."
-enum OptionsReadOutcome {
-    Present(InstallerOptions),
-    Missing,
-    Unreadable(String),
-}
-
-fn read_options_outcome(root: &Path) -> Result<OptionsReadOutcome, String> {
-    let path = options_path(root);
-    if !path.exists() {
-        log_absent_once();
-        return Ok(OptionsReadOutcome::Missing);
-    }
-    match fs::read_to_string(&path) {
-        Ok(contents) => parse_options(&contents).map(OptionsReadOutcome::Present),
-        Err(error) => {
-            let message = format!("Could not read installer choices: {error}");
-            boot_log_line(&format!(
-                "installer options file unreadable ({error}) — no installer provider \
-                 preference recorded, leaving provider visibility untouched"
-            ));
-            Ok(OptionsReadOutcome::Unreadable(message))
-        }
-    }
-}
-
 /// Read the installer's recorded choices, degrading to "no installer
 /// preference" (the typed [`InstallerOptions::default`], with
 /// `provider_ids: None`) when the file is missing or cannot be read at all —
@@ -234,35 +179,23 @@ fn read_options_outcome(root: &Path) -> Result<OptionsReadOutcome, String> {
 /// A file that IS readable but contains invalid JSON is a different, louder
 /// failure (`corrupt_installer_options_surface_a_readable_error_instead_of_panicking`):
 /// that still returns `Err`, since a corrupt file is evidence of a real
-/// problem rather than "nobody set a preference." This is the right
-/// degradation for most callers (e.g. provider visibility, where "we
-/// couldn't read it" and "nobody set one" both mean "leave it alone"), but
-/// `complete_installer_web_search` needs the finer-grained
-/// [`read_options_outcome`] instead — see [`complete_web_search_at`].
+/// problem rather than "nobody set a preference."
 fn read_options(root: &Path) -> Result<InstallerOptions, String> {
-    match read_options_outcome(root)? {
-        OptionsReadOutcome::Present(options) => Ok(options),
-        OptionsReadOutcome::Missing | OptionsReadOutcome::Unreadable(_) => {
+    let path = options_path(root);
+    if !path.exists() {
+        log_absent_once();
+        return Ok(InstallerOptions::default());
+    }
+    match fs::read_to_string(&path) {
+        Ok(contents) => parse_options(&contents),
+        Err(error) => {
+            boot_log_line(&format!(
+                "installer options file unreadable ({error}) — no installer provider \
+                 preference recorded, leaving provider visibility untouched"
+            ));
             Ok(InstallerOptions::default())
         }
     }
-}
-
-fn write_options(root: &Path, options: &InstallerOptions) -> Result<(), String> {
-    fs::create_dir_all(root)
-        .map_err(|error| format!("Could not prepare desktop settings: {error}"))?;
-    let path = options_path(root);
-    let temporary = root.join(format!("{INSTALLER_OPTIONS_FILE}.tmp"));
-    let contents = serde_json::to_vec_pretty(options)
-        .map_err(|error| format!("Could not encode installer choices: {error}"))?;
-    fs::write(&temporary, contents)
-        .map_err(|error| format!("Could not save installer choices: {error}"))?;
-    if path.exists() {
-        fs::remove_file(&path)
-            .map_err(|error| format!("Could not replace installer choices: {error}"))?;
-    }
-    fs::rename(&temporary, &path)
-        .map_err(|error| format!("Could not finalize installer choices: {error}"))
 }
 
 fn app_data_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
@@ -271,38 +204,10 @@ fn app_data_root(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| format!("Could not locate desktop settings: {error}"))
 }
 
-/// Read the optional infrastructure choices recorded by the desktop installer.
+/// Read the choices recorded by the desktop installer.
 #[tauri::command]
 pub fn read_installer_options(app: tauri::AppHandle) -> Result<InstallerOptions, String> {
     read_options(&app_data_root(&app)?)
-}
-
-/// Mark the install-selected Web Search setup as registered with CLIO.
-#[tauri::command]
-pub fn complete_installer_web_search(app: tauri::AppHandle) -> Result<(), String> {
-    complete_web_search_at(&app_data_root(&app)?)
-}
-
-/// The testable body of [`complete_installer_web_search`], taking a plain
-/// root path instead of a `tauri::AppHandle`.
-///
-/// A missing file genuinely means "Web Search was never requested" — that is
-/// an accurate, user-facing error. A present-but-unreadable file is a
-/// different problem (a corrupted or inaccessible installer-options.json)
-/// and must surface its real read error instead: silently reinterpreting it
-/// as "not selected" would send the user to redo an installer choice when
-/// the actual fix is something else entirely.
-fn complete_web_search_at(root: &Path) -> Result<(), String> {
-    let mut options = match read_options_outcome(root)? {
-        OptionsReadOutcome::Present(options) => options,
-        OptionsReadOutcome::Missing => InstallerOptions::default(),
-        OptionsReadOutcome::Unreadable(message) => return Err(message),
-    };
-    if options.web_search == "not_requested" {
-        return Err("Web Search was not selected during installation.".into());
-    }
-    options.web_search = "configured".into();
-    write_options(root, &options)
 }
 
 #[cfg(test)]
@@ -313,11 +218,28 @@ mod tests {
 
     static NEXT_TEST_ROOT: AtomicU64 = AtomicU64::new(0);
 
+    fn write_options(root: &Path, options: &InstallerOptions) {
+        fs::create_dir_all(root).unwrap();
+        fs::write(options_path(root), serde_json::to_vec(options).unwrap()).unwrap();
+    }
+
     #[test]
-    fn schema5_native_search_and_individual_provider_choices_are_preserved() {
+    fn schema6_llama_cpp_request_and_individual_provider_choices_are_preserved() {
+        let options = parse_options(r#"{"schema":6,"llama_cpp":"requested","provider_ids":"llama_cpp,amsc_mag,argonne_minerva","installed_at":"r5-install"}"#).unwrap();
+        assert_eq!(options.schema, 6);
+        assert_eq!(options.llama_cpp, "requested");
+        assert_eq!(
+            options.provider_ids.as_deref(),
+            Some("llama_cpp,amsc_mag,argonne_minerva")
+        );
+        assert_eq!(options.installed_at.as_deref(), Some("r5-install"));
+    }
+
+    #[test]
+    fn schema5_files_with_the_removed_search_and_kit_fields_still_parse() {
         let options = parse_options(r#"{"schema":5,"web_search":"native_requested","llama_cpp":"not_requested","clio_kit":"bundled","provider_ids":"amsc_mag,argonne_minerva,argonne_tara","installed_at":"beta71-install"}"#).unwrap();
         assert_eq!(options.schema, 5);
-        assert_eq!(options.web_search, "native_requested");
+        assert_eq!(options.llama_cpp, "not_requested");
         assert_eq!(
             options.provider_ids.as_deref(),
             Some("amsc_mag,argonne_minerva,argonne_tara")
@@ -351,11 +273,10 @@ mod tests {
 
     #[test]
     fn unreadable_installer_options_degrade_to_absent_instead_of_erroring() {
-        // A directory at the options path is not valid UTF-8 file content but
-        // still reports `exists() == true`; fs::read_to_string fails on it on
-        // every desktop OS, exercising the "unreadable" branch (distinct from
-        // "missing" and from "readable but corrupt JSON") without needing
-        // OS-specific permission APIs.
+        // A directory at the options path still reports `exists() == true`;
+        // fs::read_to_string fails on it on every desktop OS, exercising the
+        // "unreadable" branch (distinct from "missing" and from "readable but
+        // corrupt JSON") without needing OS-specific permission APIs.
         let root = test_root();
         fs::create_dir_all(options_path(&root)).unwrap();
 
@@ -379,62 +300,28 @@ mod tests {
     }
 
     #[test]
-    fn complete_web_search_reports_not_selected_when_the_file_is_genuinely_missing() {
-        let root = test_root();
-        let error = complete_web_search_at(&root).unwrap_err();
-        assert!(error.contains("was not selected"), "got: {error}");
-    }
-
-    #[test]
-    fn complete_web_search_surfaces_the_real_error_for_an_unreadable_file_instead_of_not_selected()
-    {
-        // A present-but-unreadable file is a different failure than "nobody
-        // requested Web Search" — masking it as "was not selected" would
-        // send the user to redo a choice instead of fixing the real problem
-        // (a corrupted/inaccessible installer-options.json).
-        let root = test_root();
-        fs::create_dir_all(options_path(&root)).unwrap();
-
-        let error = complete_web_search_at(&root).unwrap_err();
-        assert!(
-            !error.contains("was not selected"),
-            "must not mask a read failure as 'not selected', got: {error}"
-        );
-        let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn installer_options_v4_roundtrip_with_every_known_provider() {
+    fn installer_options_roundtrip_with_every_known_provider() {
         let root = test_root();
         let all_provider_ids = "codex,claude_code,openai,anthropic,gemini,vertex_ai,lm_studio,\
              ollama,llama_cpp,vllm,argonne_sophia,argonne_metis,azure_openai,bedrock,\
              nvidia_nim,openrouter";
         let options = InstallerOptions {
-            schema: 4,
-            web_search: "deployed".into(),
+            schema: 6,
             llama_cpp: "requested".into(),
-            clio_kit: "bundled".into(),
             provider_ids: Some(all_provider_ids.into()),
             installed_at: Some("20260923215032".into()),
         };
-        write_options(&root, &options).unwrap();
+        write_options(&root, &options);
         let read_back = read_options(&root).unwrap();
         assert_eq!(read_back, options);
         // Every selected id must survive the round trip verbatim — this is
         // the Rust half of the "claude/ALCF went missing" chain: nothing here
-        // truncates the string, rejects schema 4, or filters by an allowlist.
+        // truncates the string, rejects the schema, or filters by an allowlist.
         assert_eq!(
             read_back.provider_ids.as_deref(),
             Some(all_provider_ids),
             "a provider id was dropped or reordered by the Rust read path"
         );
-
-        let configured = InstallerOptions {
-            web_search: "configured".into(),
-            ..options
-        };
-        write_options(&root, &configured).unwrap();
-        assert_eq!(read_options(&root).unwrap(), configured);
         let _ = fs::remove_dir_all(root);
     }
 
@@ -450,7 +337,7 @@ mod tests {
             installed_at: Some("20260101120000".into()),
             ..InstallerOptions::default()
         };
-        write_options(&root, &first_install).unwrap();
+        write_options(&root, &first_install);
         assert_eq!(
             read_options(&root).unwrap().installed_at.as_deref(),
             Some("20260101120000")
@@ -460,7 +347,7 @@ mod tests {
             installed_at: Some("20260923215032".into()),
             ..first_install
         };
-        write_options(&root, &reinstall).unwrap();
+        write_options(&root, &reinstall);
         assert_eq!(
             read_options(&root).unwrap().installed_at.as_deref(),
             Some("20260923215032"),
@@ -470,54 +357,14 @@ mod tests {
     }
 
     #[test]
-    fn installer_options_v1_migrates_to_current() {
-        let root = test_root();
-        fs::create_dir_all(&root).unwrap();
-        fs::write(
-            options_path(&root),
+    fn installer_options_v1_migrates_to_no_preference() {
+        for v1 in [
             r#"{"version":1,"web_search":true,"web_search_status":"deployed"}"#,
-        )
-        .unwrap();
-
-        assert_eq!(
-            read_options(&root).unwrap(),
-            InstallerOptions {
-                schema: 4,
-                web_search: "deployed".into(),
-                llama_cpp: "not_requested".into(),
-                clio_kit: "bundled".into(),
-                provider_ids: None,
-                installed_at: None,
-            }
-        );
-        let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn installer_options_v1_not_requested_migrates_cleanly() {
-        let root = test_root();
-        fs::create_dir_all(&root).unwrap();
-        fs::write(
-            options_path(&root),
             r#"{"version":1,"web_search":false,"web_search_status":"not_requested"}"#,
-        )
-        .unwrap();
-
-        assert_eq!(read_options(&root).unwrap(), InstallerOptions::default());
-        let _ = fs::remove_dir_all(root);
-    }
-
-    #[test]
-    fn v1_migration_defaults_a_missing_status_to_not_requested() {
-        // A hand-edited or truncated v1 file that dropped web_search_status must
-        // not panic or surface an internal Option — it degrades to the same
-        // "not_requested" default a missing file gets.
-        let value: Value = serde_json::from_str(r#"{"version":1,"web_search":true}"#).unwrap();
-        let migrated = migrate_v1(&value).expect("recognized as v1");
-        assert_eq!(migrated.web_search, "not_requested");
-        assert_eq!(migrated.llama_cpp, "not_requested");
-        assert_eq!(migrated.clio_kit, "bundled");
-        assert_eq!(migrated.provider_ids, None);
+            r#"{"version":1,"web_search":true}"#,
+        ] {
+            assert_eq!(parse_options(v1).unwrap(), InstallerOptions::default());
+        }
     }
 
     #[test]
@@ -525,12 +372,13 @@ mod tests {
         // v2's web_search is a string, not a bool — migrate_v1 must key off the
         // actual v1 shape (version:1 AND a boolean web_search), not just the
         // presence of a "version"-like field, or a genuine v2 file would be
-        // silently reinterpreted and lose its llama_cpp/clio_kit fields.
+        // silently reinterpreted and lose its llama_cpp request.
         let value: Value = serde_json::from_str(
             r#"{"schema":2,"web_search":"deployed","llama_cpp":"requested","clio_kit":"bundled"}"#,
         )
         .unwrap();
         assert!(migrate_v1(&value).is_none());
+        assert_eq!(migrate_pre_v4(&value).unwrap().llama_cpp, "requested");
     }
 
     #[test]
