@@ -8,6 +8,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
+import { sandboxSetupAttentionDescription } from './sandbox-acknowledgement';
 import { t, ph } from '@lingui/core/macro';
 
 const { agent } = vocab;
@@ -59,9 +60,7 @@ export function SandboxSetupNotification() {
           id,
           description: ready
             ? t`Finished in ${ph({ elapsed: formatDuration(progress.elapsed_seconds * 1000) })}.`
-            : progress.status === 'failed'
-              ? progress.detail
-              : row.next_action || progress.detail,
+            : sandboxSetupAttentionDescription(row),
           action: { label: t`View status`, onClick: () => navigate('/infrastructure/agent') },
           duration: 10000,
         },

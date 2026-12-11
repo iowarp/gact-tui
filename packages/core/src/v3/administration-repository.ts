@@ -122,6 +122,7 @@ const sandboxVerdictFields = {
   active: optionalFlag,
   acknowledgement_required: optionalFlag,
   warning: optionalText,
+  warning_key: optionalText,
 };
 const serviceHealthSchema = z.object({
   healthy: z.boolean(),

@@ -19,6 +19,8 @@ export interface ServiceIntegrationHealth {
   acknowledgement_required?: boolean;
   /** `sandbox` row only: the warning to show, present exactly when acknowledgement is required. */
   warning?: string;
+  /** `sandbox` row only: stable message key for `warning` (e.g. `health.sandbox.warning.off`). */
+  warning_key?: string;
 }
 
 export interface ServiceHealth {

@@ -1472,6 +1472,18 @@ msgstr "Το {agent} εγκαθιστά εκεί τον πράκτορά του,
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
 msgstr "Ο {agent} εκτελείται ήδη στο {url}, αλλά αυτή η εφαρμογή δεν μπορεί να συνδεθεί σε αυτόν: {reason}. Σταματήστε αυτόν τον {agent} ή επανεκκινήστε τον με αυτήν την έκδοση και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python"
+msgstr "Το {agent} εκτελείται με Python από το Microsoft Store"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
+msgstr "Το {agent} εκτελείται με Python από το Microsoft Store ({path}), την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
+msgstr "Το {agent} εκτελείται με Python από το Microsoft Store, την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει."
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
 msgstr "Ενημερώνεται: {agent}, για τα επιλεγμένα πρόσθετα και τις συνδέσεις που δεν έχει μια συνομιλία, ώστε να προτείνει ένα όταν το χρειάζεται ένα αίτημα. Οι αλλαγές ισχύουν από την επόμενη σειρά του."
@@ -27981,6 +27993,14 @@ msgstr "Άνοιγμα πρωτοτύπου"
 msgid "Open plan"
 msgstr "Άνοιγμα σχεδίου"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution"
+msgstr "Ανοίξτε την Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution to verify it"
+msgstr "Ανοίξτε την Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης για να την επαληθεύσετε"
+
 #: src/components/clio/settings-usage.tsx
 msgid "Open Providers"
 msgstr "Άνοιγμα Παρόχων"
@@ -30456,9 +30476,21 @@ msgstr "Η προστατευμένη εκτέλεση εντολών και α�
 msgid "Protected execution"
 msgstr "Προστατευμένη εκτέλεση"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution did not pass verification on this computer"
+msgstr "Η προστατευμένη εκτέλεση δεν πέρασε την επαλήθευση σε αυτόν τον υπολογιστή"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution failed to start"
+msgstr "Η προστατευμένη εκτέλεση απέτυχε να ξεκινήσει"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
 msgstr "Η προστατευμένη εκτέλεση είναι απενεργοποιημένη"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr "Η προστατευμένη εκτέλεση είναι απενεργοποιημένη. Τα εργαλεία του πράκτορα και οι εντολές που εκτελούν δεν περιορίζονται από sandbox του λειτουργικού συστήματος, οπότε μπορούν να τροποποιήσουν οποιοδήποτε αρχείο μπορεί ο λογαριασμός σας. Το {agent} εξακολουθεί να ελέγχει τις διαδρομές εργαλείων αρχείων και να καταγράφει εγγραφές εκτός του χώρου εργασίας σας, αλλά δεν τις αποτρέπει."
 
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -30472,6 +30504,22 @@ msgstr "Η προστατευμένη εκτέλεση χρειάζεται πρ
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης ολοκληρώθηκε"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup is already running"
+msgstr "Η ρύθμιση προστατευμένης εκτέλεσης εκτελείται ήδη"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification failed"
+msgstr "Η επαλήθευση προστατευμένης εκτέλεσης απέτυχε"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification timed out"
+msgstr "Η επαλήθευση προστατευμένης εκτέλεσης έληξε λόγω χρονικού ορίου"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
+msgstr "Η προστατευμένη εκτέλεση μόλις ρυθμίστηκε, αλλά οι διακομιστές εργαλείων που ξεκίνησαν νωρίτερα παραμένουν χωρίς περιορισμό και μπορούν να τροποποιήσουν οποιοδήποτε αρχείο μπορεί ο λογαριασμός σας μέχρι να επανεκκινηθεί το {agent}."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
@@ -32055,6 +32103,10 @@ msgstr "Καταχώριση αρχείου"
 msgid "Reinstall"
 msgstr "Επανεγκατάσταση"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
+msgstr "Επανεγκαταστήστε το {agent} με το πρόγραμμα εγκατάστασης ή ανακατασκευάστε ένα αντίγραφο πηγαίου κώδικα με Python που διαχειρίζεται το uv και, στη συνέχεια, επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης"
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
 msgstr "Επανεγκατάσταση του {label} από την αρχή;"
@@ -33397,6 +33449,10 @@ msgstr "Επανεκκινήστε τον {agent} για να ενεργοποι
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
 msgstr "Επανεκκινήστε το {agent} για ολοκλήρωση"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Restart {agent} to protect already-running tool servers"
+msgstr "Επανεκκινήστε το {agent} για να προστατεύσετε τους διακομιστές εργαλείων που εκτελούνται ήδη"
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -40750,6 +40806,10 @@ msgstr "Η είσοδος δεν φορτώθηκε: {message}"
 msgid "The install failed."
 msgstr "Η εγκατάσταση απέτυχε."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The installed Codex version does not support Windows protected execution"
+msgstr "Η εγκατεστημένη έκδοση του Codex δεν υποστηρίζει προστατευμένη εκτέλεση στα Windows"
+
 #: src/components/clio/settings-plugins.tsx
 msgid "The installed version stays active until CLIO is updated."
 msgstr "Η εγκατεστημένη έκδοση παραμένει ενεργή μέχρι να ενημερωθεί το CLIO."
@@ -45888,6 +45948,10 @@ msgstr "Αναμονή για μετατροπή"
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Wait for records (seconds)"
 msgstr "Αναμονή για εγγραφές (δευτερόλεπτα)"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Wait for setup to finish, then select Set up protected execution again"
+msgstr "Περιμένετε να ολοκληρωθεί η ρύθμιση και, στη συνέχεια, επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
