@@ -93,6 +93,8 @@ const Toaster = ({
         } as React.CSSProperties
       }
       toastOptions={{
+        // The library's default close label is English ("Close toast").
+        closeButtonAriaLabel: t`Close notification`,
         ...toastOptions,
         unstyled: true,
         classNames: { ...TOAST_CLASSES, ...toastOptions?.classNames },

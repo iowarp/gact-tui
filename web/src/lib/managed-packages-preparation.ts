@@ -120,22 +120,14 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
  * The service's next step in the interface language when it is one of the steps the
  * service is known to give; any other step stays as the service wrote it.
  */
-/** The server's plain repair advice for a failed Office preparation. */
-const REPAIR_ACTION =
-  'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.';
-
-export function plainNextAction(
-  value: string | null | undefined,
-  place: 'viewer' | 'health' = 'viewer',
-): string | undefined {
+export function plainNextAction(value: string | null | undefined): string | undefined {
   const action = text(value);
-  if (!action) return action;
-  // Health rows have no Retry button; the server's repair advice points at the document viewer's.
-  if (place === 'health' && action === REPAIR_ACTION)
-    return t`Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`;
-  if (i18n.locale === SOURCE_LOCALE) return action;
+  if (!action || i18n.locale === SOURCE_LOCALE) return action;
   const known: Record<string, string> = {
-    [REPAIR_ACTION]: t`Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
+    // i18n-ignore: the server's English wording for the document viewer, matched to its translation.
+    'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
+    // i18n-ignore: the server's English wording for the health row, matched to its translation.
+    'Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.': t`Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it.`,
     'Wait for the installation to finish, then try again; other work is unaffected.': t`Wait for the installation to finish, then try again. Other work is unaffected.`,
   };
   return known[action] ?? action;

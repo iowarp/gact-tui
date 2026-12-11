@@ -24,7 +24,8 @@ import { cn } from '@/lib/utils';
  * to the row's edge and a 24px action column, in 25px rows (spec `.c3kv`).
  * Pass `actionColumn` so the column is kept when no fact has an action.
  */
-export const INFRA_FACTS_GRID = 'auto-rows-[25px] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0';
+export const INFRA_FACTS_GRID =
+  'auto-rows-[minmax(25px,auto)] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0';
 
 interface InfraColumns {
   /** Status column: mark and words ("Running", "2 connected"). */

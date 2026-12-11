@@ -49,13 +49,13 @@ function integrationCopy(integration: ServiceIntegrationHealth) {
   if (stalled?.summary) {
     return {
       summary: stalled.summary,
-      nextAction: plainNextAction(integration.next_action, 'health') ?? stalled.nextAction,
+      nextAction: plainNextAction(integration.next_action) ?? stalled.nextAction,
       fallbackSummary,
     };
   }
   return {
     summary: fallbackSummary,
-    nextAction: plainNextAction(integration.next_action, 'health'),
+    nextAction: plainNextAction(integration.next_action),
     fallbackSummary,
   };
 }
@@ -145,7 +145,7 @@ function IntegrationList({
           {integrations.map((integration) => {
             const copy = integrationCopy(integration);
             const status = preparationStatus(integration) ?? statusOf(integration.status);
-            const next = plainNextAction(recordedAction(integration), 'health') ?? copy.nextAction;
+            const next = plainNextAction(recordedAction(integration)) ?? copy.nextAction;
             const meta =
               next && next !== 'No action required.'
                 ? next

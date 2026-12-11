@@ -6720,6 +6720,10 @@ msgstr "エージェントの実行"
 msgid "Agent service version"
 msgstr "エージェントサービスのバージョン"
 
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "エージェント起動時の確認"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "エージェントの試行"
@@ -9170,6 +9174,10 @@ msgstr "ブラウザーのページを一覧表示できませんでした"
 msgid "Browser return URL"
 msgstr "ブラウザーの戻り先URL"
 
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "ブラウザーのセットアップ"
+
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
 msgstr "ブラウザー: {label}"
@@ -9262,6 +9270,10 @@ msgstr "組み込み"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agent}の組み込みレコード"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "組み込みの既定値"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10255,6 +10267,10 @@ msgstr "メモリーを確認しました"
 msgid "checked now"
 msgstr "たった今確認"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "CLIO の実行中に確認"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11201,6 +11217,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "CLIO が XY 平面上に整列した 60 × 40 × 6 mm のベースプレートを生成します。"
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "CLIO の設定"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "CLIO の手順"
@@ -11279,6 +11299,10 @@ msgstr "ジョブ詳細を閉じる"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "ライブビューを閉じますか？"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "通知を閉じる"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11542,6 +11566,11 @@ msgstr "列"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "インストール済みの機能と保存済みの接続を組み合わせます。認証情報はそれぞれの接続に保持されます。"
+
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "情報元"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
@@ -12060,11 +12089,6 @@ msgstr "接続先を設定"
 msgid "Configure this connection"
 msgstr "この接続を設定"
 
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "設定場所"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "確認"
@@ -12479,6 +12503,10 @@ msgstr "接続とパスは{host}に属します。"
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "接続とパスは接続中の{agent}に属します。"
+
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "接続の確認"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
@@ -12930,6 +12958,10 @@ msgstr "会話メニュー"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "会話のモデル"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "会話で選んだモデル"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -14641,6 +14673,10 @@ msgstr "{mode}でのデフォルト: {permission}。上書きするには値を�
 msgid "Default mail app"
 msgstr "既定のメールアプリ"
 
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "既定のマーケットプレイス"
+
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/settings-search-rows.ts
@@ -15422,6 +15458,10 @@ msgstr "接続されたサービスからプロバイダーとモデルを検出
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "Discuss"
 msgstr "話し合う"
+
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "ディスク容量の確認"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -16712,6 +16752,7 @@ msgid "Environment default"
 msgstr "環境の既定値"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "環境変数"
 
@@ -20697,6 +20738,10 @@ msgstr "インストール済みのGoogle Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "インストール済みのMicrosoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "インストール済みパッケージ"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "インストール済みのプラグイン"
@@ -23767,6 +23812,10 @@ msgstr "メモリーメタデータログ"
 msgid "Memory service attachment"
 msgstr "メモリーサービスの接続先"
 
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "メモリーサービスの確認"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service connection"
@@ -23776,6 +23825,10 @@ msgstr "メモリーサービスの接続"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service process"
 msgstr "メモリーサービスのプロセス"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "メモリーサービスの設定"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
@@ -23789,6 +23842,10 @@ msgstr "メモリーのストレージ"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory store location"
 msgstr "メモリーストアの場所"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "メモリーストアの更新"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -27321,6 +27378,10 @@ msgstr "提案"
 msgid "Office"
 msgstr "Office"
 
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Office とドキュメントツールのセットアップ"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
 msgstr "Office とドキュメントツールをダウンロードまたはセットアップできませんでした。ほかの作業には影響しません。"
@@ -29602,6 +29663,10 @@ msgstr "プラグイン"
 msgid "Plugin"
 msgstr "プラグイン"
 
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "プラグインとツールの設定"
+
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
 msgstr "圧縮待ちのプラグインの変更"
@@ -30236,6 +30301,10 @@ msgstr "このワークスペースビューではプライベートサインイ
 msgid "Problems"
 msgstr "問題"
 
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "プロセスの確認"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Process cleanup"
@@ -30318,6 +30387,10 @@ msgstr "接続中のエージェントホストで実行するプログラム。
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "プログラムによるツール呼び出し：ツールを呼び出す主体"
+
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "このコンピューターにインストールされたプログラム"
 
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -30501,6 +30574,10 @@ msgstr "コマンドとファイルの保護された実行が有効です。"
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "保護された実行"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "保護された実行の確認"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
@@ -32322,6 +32399,10 @@ msgstr "リマインダー"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "リマインダーを読み込めませんでした。"
+
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "リモートアクセスの確認"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -36622,6 +36703,10 @@ msgstr "セッションとツールはここで実行されます。"
 msgid "Set as default"
 msgstr "既定に設定"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "CLIO が設定"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "接続中のサービスのワークスペース構成で設定されています。"
@@ -36766,6 +36851,10 @@ msgstr "設定の内容"
 #: src/components/clio/composer-spotter-model.tsx
 msgid "Settings default"
 msgstr "設定の既定値"
+
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "設定ファイル {name}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
