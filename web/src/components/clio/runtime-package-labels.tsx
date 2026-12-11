@@ -60,7 +60,7 @@ export function ecosystemStatus(
       // Python and npm are prepared on first use; only a missing browser stops tools.
       return ecosystem === 'browser'
         ? { tone: 'warning', label: t`Not installed` }
-        : { tone: 'idle', label: t`Not prepared yet` };
+        : { tone: 'idle', label: t`Not set up yet` };
     default:
       return { tone: 'idle', label: state };
   }
@@ -154,7 +154,7 @@ export function requestedNote(item: RuntimePackage): string | undefined {
 
 /** A package's origin as its status word, so added and removed items stand out. */
 export function packageStatus(item: RuntimePackage, prepared = true): InfraStatus {
-  if (item.state === 'missing' && !prepared) return { tone: 'idle', label: t`Not installed yet` };
+  if (item.state === 'missing' && !prepared) return { tone: 'idle', label: t`Not set up yet` };
   if (item.state === 'missing') return { tone: 'warning', label: t`Removed` };
   switch (item.origin) {
     case 'default':

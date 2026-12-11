@@ -120,6 +120,8 @@ function summaries(): Record<string, string> {
     'health.managed_packages.degraded': t`Document tools couldn't be installed, so documents can't be previewed.`,
     'health.managed_packages.skipped': t`Document tools are installed the first time you open a document.`,
     'health.managed_packages.managed_packages_preparing': t`Office and document tools are getting ready in the background.`,
+    'health.managed_packages.managed_packages_not_prepared': t`Document tools aren't set up yet; they are installed the first time you use them.`,
+    'health.managed_packages.managed_packages_python_missing': t`Document tools need repair because their Python environment is missing.`,
     'health.child_reaper.ready': t`${agent}'s background processes stop when ${agent} stops.`,
     'health.child_reaper.degraded': t`Some background processes may keep running after ${agent} stops.`,
     'health.child_processes.ready': t`${agent}'s background processes are running normally.`,
@@ -197,6 +199,11 @@ function nextSteps(): Record<
     'health.next.documents_wait': {
       needs: [],
       text: () => t`Wait for the installation to finish, then try again; other work is unaffected.`,
+    },
+    'health.next.documents_repair': {
+      needs: [],
+      text: () =>
+        t`Restart ${agent} to rebuild the document tools, or open a document and select Retry.`,
     },
     'health.next.end_leftover_processes': {
       needs: [],

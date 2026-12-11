@@ -1,7 +1,7 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { healthNextAction } from '@/lib/health-messages';
+import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
 import { SOURCE_LOCALE } from '@/i18n/locales';
 import { ph, t } from '@lingui/core/macro';
@@ -16,7 +16,8 @@ export const MANAGED_PACKAGES = 'managed_packages';
 const REASON_PREPARING = 'managed_packages_preparing';
 const REASON_FAILED = 'managed_packages_install_failed';
 const REASON_INTERRUPTED = 'managed_packages_preparation_interrupted';
-const REASON_NOT_PREPARED = 'managed_packages_python_missing';
+const REASON_NOT_PREPARED = 'managed_packages_not_prepared';
+const REASON_PYTHON_MISSING = 'managed_packages_python_missing';
 
 /** How long to wait before asking again when the service named no delay. Unit: ms. */
 export const PREPARATION_RETRY_MS = 5_000;
@@ -153,14 +154,23 @@ export function viewerPreparation(
 }
 
 /**
- * Office and the document tools before their environment exists: they are set up the
- * first time a document or a Python package needs them, so this is not a fault. The
- * service reads this row degraded with the generic "couldn't be installed" wording;
- * its typed reason tells the state.
+ * Office and the document tools before their environment was ever prepared: they are
+ * set up the first time a document or a Python package needs them, so this is not a
+ * fault.
  */
 export function preparationNotStarted(row: ServiceIntegrationHealth | undefined): boolean {
   return Boolean(
     row && row.name === MANAGED_PACKAGES && row.reason === REASON_NOT_PREPARED && !row.progress,
+  );
+}
+
+/**
+ * Office and the document tools were ready once, but their Python environment is gone.
+ * Unlike a first setup, this needs a repair.
+ */
+export function preparationNeedsRepair(row: ServiceIntegrationHealth | undefined): boolean {
+  return Boolean(
+    row && row.name === MANAGED_PACKAGES && row.reason === REASON_PYTHON_MISSING && !row.progress,
   );
 }
 
@@ -260,17 +270,23 @@ export function preparationStatus(
   if (preparationFromHealth(integration)?.state === 'preparing')
     return { tone: 'running', label: t`Getting ready` };
   if (preparationNotStarted(integration)) return { tone: 'idle', label: t`Not set up yet` };
+  if (preparationNeedsRepair(integration)) return { tone: 'warning', label: t`Needs repair` };
   return undefined;
 }
 
-/** What Office's row says before its first preparation; undefined in any other state. */
+/**
+ * What Office's row says before its first preparation, from the service's own keys: its
+ * sentence, and no next step because nothing needs doing. Undefined in any other state.
+ */
 export function preparationNotStartedCopy(
   integration: ServiceIntegrationHealth,
-): { summary: string; nextAction: string } | undefined {
+): { summary: string; nextAction: string | undefined } | undefined {
   return preparationNotStarted(integration)
     ? {
-        summary: t`Set up when first needed`,
-        nextAction: t`Opening a document or installing a Python package sets them up. Nothing needs fixing.`,
+        summary:
+          healthSummary(integration) ??
+          t`Document tools aren't set up yet; they are installed the first time you use them.`,
+        nextAction: healthNextAction(integration),
       }
     : undefined;
 }

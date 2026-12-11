@@ -4308,8 +4308,8 @@ msgid "{share} of attention traced to this tool call"
 msgstr "{share} de la atención atribuida a esta llamada a herramienta"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
-msgid "{shipped, plural, one {Not prepared yet, # package ships with it} other {Not prepared yet, # packages ship with it}}"
-msgstr "{shipped, plural, one {Aún no preparado, incluye # paquete} other {Aún no preparado, incluye # paquetes}}"
+msgid "{shipped, plural, one {Not set up yet, # package ships with it} other {Not set up yet, # packages ship with it}}"
+msgstr "{shipped, plural, one {Aún sin configurar, incluye # paquete} other {Aún sin configurar, incluye # paquetes}}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -15919,8 +15919,17 @@ msgid "Document tools are installed."
 msgstr "Las herramientas de documentos están instaladas."
 
 #: src/lib/health-messages.ts
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools aren't set up yet; they are installed the first time you use them."
+msgstr "Las herramientas de documentos aún no están configuradas; se instalan la primera vez que las usas."
+
+#: src/lib/health-messages.ts
 msgid "Document tools couldn't be installed, so documents can't be previewed."
 msgstr "No se pudieron instalar las herramientas de documentos, así que no se pueden previsualizar documentos."
+
+#: src/lib/health-messages.ts
+msgid "Document tools need repair because their Python environment is missing."
+msgstr "Las herramientas de documentos necesitan reparación porque falta su entorno de Python."
 
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
@@ -24187,6 +24196,10 @@ msgstr "Servicios MCP en {computer}"
 msgid "MCP services on the connected computer"
 msgstr "Servicios MCP en el equipo conectado"
 
+#: src/components/clio/settings-tools.tsx
+msgid "MCP services on this computer"
+msgstr "Servicios MCP en este equipo"
+
 #: src/components/clio/permission-request-text.ts
 msgid "MCP tool {name} allowed by an access rule"
 msgstr "Herramienta MCP {name} permitida por una regla de acceso"
@@ -24795,6 +24808,10 @@ msgstr "Servicios de Model Context Protocol que usa el {agentNameType, select, c
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on this computer uses."
 msgstr "Servicios de Model Context Protocol que usa el {agentNameType, select, common {agente} other {{agent}}} en este equipo."
+
+#: src/components/clio/managed-services.tsx
+msgid "Model Context Protocol services the {agent} uses."
+msgstr "Servicios de Model Context Protocol que usa el {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/lib/reasoning-levels.ts
@@ -25491,6 +25508,10 @@ msgstr "Requiere una versión más reciente de CLIO"
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
 msgstr "Requiere procesamiento"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Needs repair"
+msgstr "Necesita reparación"
 
 #: src/lib/connector-presentation.ts
 #: src/lib/provider-availability.ts
@@ -27445,10 +27466,6 @@ msgstr "Aún no inspeccionado"
 msgid "Not installed"
 msgstr "No instalado"
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not installed yet"
-msgstr "Aún no instalado"
-
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "Sin vincular"
@@ -27516,11 +27533,6 @@ msgstr "No lo ofrece esta fuente"
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "Not part of this tutorial"
 msgstr "No forma parte de este tutorial"
-
-#: src/components/clio/infrastructure-runtime-packages.tsx
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not prepared yet"
-msgstr "Aún no preparado"
 
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
@@ -27631,6 +27643,8 @@ msgstr "Sin enviar"
 msgid "Not set"
 msgstr "Sin establecer"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "Aún sin configurar"
@@ -29244,10 +29258,6 @@ msgstr "Abriendo {label}"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "Abriendo {name}"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
-msgstr "Se configuran al abrir un documento o instalar un paquete de Python. No hay nada que corregir."
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -33991,6 +34001,10 @@ msgstr "Reordenar host de salto {number}"
 msgid "Reorder queued message"
 msgstr "Reordenar el mensaje en cola"
 
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repair"
+msgstr "Reparar"
+
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "repaired"
@@ -33999,6 +34013,10 @@ msgstr "reparado"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Repaired"
 msgstr "Reparado"
+
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repairing…"
+msgstr "Reparando…"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Repeat"
@@ -34550,6 +34568,10 @@ msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} par
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
 msgstr "Reinicia {agent} para proteger los servidores de herramientas que ya están en ejecución"
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to rebuild the document tools, or open a document and select Retry."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para reconstruir las herramientas de documentos, o abre un documento y selecciona Reintentar."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -37887,10 +37909,6 @@ msgstr "Configurar proveedor"
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"
 msgstr "Configurar entorno de ejecución"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Set up when first needed"
-msgstr "Se configura cuando se necesita por primera vez"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"

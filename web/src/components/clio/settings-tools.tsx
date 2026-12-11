@@ -1,4 +1,5 @@
 import { workspaceName } from '@/lib/workspace-labels';
+import { connectionIsLocal } from '@/lib/connection';
 import type {
   McpServerDefinition,
   McpUserConfiguration,
@@ -85,6 +86,7 @@ export function ToolsSettings({
   embedded = false,
   heading = true,
   computerLabel,
+  onThisComputer,
   filter = '',
   showAdd = true,
 }: {
@@ -94,12 +96,14 @@ export function ToolsSettings({
   /** False when a surrounding page (Tools and MCP servers tabs) owns the h1. */
   heading?: boolean;
   computerLabel?: string;
+  /** Whether the agent runs on this computer; read from the connection when omitted. */
+  onThisComputer?: boolean;
   filter?: string;
   showAdd?: boolean;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { isManagedConnection, settings } = useConnectionSettings();
   const [workspacePreference, setWorkspacePreference] = useState('');
   const [adding, setAdding] = useState<ExtensionAdd>();
   const [editingSaved, setEditingSaved] = useState<SavedMcpService>();
@@ -213,13 +217,16 @@ export function ToolsSettings({
       : undefined;
   const startAdding = () => setAdding({ kind: 'remote' });
 
-  const computer = computerLabel || settings.location;
+  const local = onThisComputer ?? connectionIsLocal(settings, isManagedConnection);
+  const computer = local ? undefined : computerLabel || settings.location;
   const groupLabel = embedded
     ? sessionId
       ? t`MCP services in this conversation`
-      : computer
-        ? t`MCP services on ${ph({ computer })}`
-        : t`MCP services on the connected computer`
+      : local
+        ? t`MCP services on this computer`
+        : computer
+          ? t`MCP services on ${ph({ computer })}`
+          : t`MCP services on the connected computer`
     : t`MCP servers`;
 
   let list;
