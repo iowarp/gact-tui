@@ -69,7 +69,8 @@ function useStatusColumnFit(list: RefObject<HTMLDivElement | null>, minimum: num
         );
       }
       const cap = Math.max(minimum, Math.min(STATUS_MAX, element.clientWidth * STATUS_MAX_SHARE));
-      const width = Math.min(cap, Math.max(minimum, Math.ceil(widest)));
+      // scrollWidth rounds a 100.4px word down to 100, which still ends it in an ellipsis.
+      const width = Math.min(cap, Math.max(minimum, Math.ceil(widest) + 1));
       if (element.style.getPropertyValue('--infra-status') !== `${width}px`) {
         element.style.setProperty('--infra-status', `${width}px`);
       }
@@ -193,6 +194,12 @@ const NARROW_ACTIONS =
  */
 const NARROW_TEXT =
   '@max-[480px]/infra:[&_[data-slot=list-row-text]>span]:whitespace-normal @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:break-words @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:[word-break:auto-phrase] @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:[line-break:strict]';
+/**
+ * The same whole-word wrapping at every width, for a container of summary rows
+ * (the Overview) whose sub-lines are sentences rather than scannable facts.
+ */
+export const INFRA_WRAPPED_TEXT =
+  '[&_[data-slot=list-row-text]>span]:whitespace-normal [&_[data-slot=list-row-text]>span]:break-words [&_[data-slot=list-row-text]>span]:[word-break:auto-phrase] [&_[data-slot=list-row-text]>span]:[line-break:strict]';
 /**
  * Under 300px of list (a 260px or 300px window at interface size 150, 260px at 125,
  * or a 390px window at 150% browser zoom) the text column would be narrower than a word

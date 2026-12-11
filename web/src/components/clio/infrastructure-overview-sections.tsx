@@ -40,7 +40,13 @@ import {
   useActiveSessions,
   type RelaySite,
 } from './infrastructure-overview-data';
-import { InfraList, InfraProgress, InfraRow, type InfraStatus } from './infrastructure-row';
+import {
+  INFRA_WRAPPED_TEXT,
+  InfraList,
+  InfraProgress,
+  InfraRow,
+  type InfraStatus,
+} from './infrastructure-row';
 import { ComputerConnectionContent } from './managed-service-host-selector';
 import type { ProviderGroup } from './model-picker-model';
 import { providerGroupStatus } from './model-picker-model';
@@ -68,7 +74,7 @@ export function OverviewSection({
   return (
     <section
       aria-labelledby={id}
-      className={cn('flex min-w-0 flex-col', className)}
+      className={cn('flex min-w-0 flex-col', INFRA_WRAPPED_TEXT, className)}
       data-slot={`overview-${slot}`}
     >
       <ListGroupLabel action={action} id={id} wrap>
@@ -578,7 +584,8 @@ export function OverviewStorage({ data }: { data: InfrastructureInventory }) {
       slot="storage"
       title={t`Storage`}
     >
-      <InfraList label={t`Storage`} meta={96} status={150}>
+      {/* Wide enough for "100.7 GB ελεύθερα από 953.9 GB" whole. */}
+      <InfraList label={t`Storage`} meta={96} status={190}>
         {targets.map((target) => (
           <StorageRow
             key={target.id}
