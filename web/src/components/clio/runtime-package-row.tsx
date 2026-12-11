@@ -194,13 +194,7 @@ export function RuntimePackageRow({
   const ecosystem = state.packages.data?.ecosystems.find(
     (candidate) => candidate.id === item.ecosystem,
   );
-  // The service reads an environment ready once its interpreter is back, while the
-  // repair is still putting the packages in.
-  const repairing = state.packages.data?.running.some(
-    (operation) =>
-      operation.action === 'repair' && operation.title_params?.ecosystem === item.ecosystem,
-  );
-  const environment = repairing ? 'preparing' : (ecosystem?.state ?? 'ready');
+  const environment = ecosystem?.state ?? 'ready';
   const missing = item.state === 'missing';
   const removed = missing && (environment === 'ready' || environment === 'failed');
   const canRestore = removed && item.restorable;
