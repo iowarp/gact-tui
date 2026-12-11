@@ -13733,6 +13733,7 @@ msgstr "Copy log"
 msgid "Copy log for {title}"
 msgstr "Copy log for {title}"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/mcp-server-output.tsx
 msgid "Copy log location"
 msgstr "Copy log location"
@@ -14319,6 +14320,10 @@ msgstr "Couldn't copy source"
 msgid "Couldn't download {label}"
 msgstr "Couldn't download {label}"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Couldn’t download the log"
+msgstr "Couldn’t download the log"
+
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "Couldn't draw the lineage. Reopen the tab to try again."
 msgstr "Couldn't draw the lineage. Reopen the tab to try again."
@@ -14380,6 +14385,10 @@ msgstr "Couldn't read it"
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "Couldn't read its lineage"
 msgstr "Couldn't read its lineage"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Couldn’t read this server’s log."
+msgstr "Couldn’t read this server’s log."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't read what {agent} can reach"
@@ -16027,6 +16036,7 @@ msgstr "Dot files and folders"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
@@ -16515,6 +16525,10 @@ msgstr "Earlier messages didn’t load"
 msgid "Earlier messages weren’t summarized<0>: {factList}</0>"
 msgstr "Earlier messages weren’t summarized<0>: {factList}</0>"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Earlier output is above. Scroll up to read it."
+msgstr "Earlier output is above. Scroll up to read it."
+
 #: src/components/clio/operation-log-terminal.tsx
 msgid "Earlier output is no longer kept by the service."
 msgstr "Earlier output is no longer kept by the service."
@@ -16526,6 +16540,10 @@ msgstr "Earlier output was recorded in an older format and can't be shown."
 #: src/components/clio/session-rail-layout.ts
 msgid "Earlier plans"
 msgstr "Earlier plans"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Earlier runs"
+msgstr "Earlier runs"
 
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/document-workspace.tsx
@@ -17322,6 +17340,10 @@ msgstr "Every weekday"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
 msgstr "Every workspace"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Everything the server wrote to its error output, as it wrote it."
+msgstr "Everything the server wrote to its error output, as it wrote it."
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
@@ -19499,6 +19521,14 @@ msgstr "Go to question {number}"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Go to service"
 msgstr "Go to service"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Go to the newest output"
+msgstr "Go to the newest output"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Go to the start"
+msgstr "Go to the start"
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Go to your message"
@@ -22261,6 +22291,10 @@ msgstr "Last selected step"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Later generation: {share} retained source mass"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Later output is below. Scroll down to read it."
+msgstr "Later output is below. Scroll down to read it."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -28762,6 +28796,10 @@ msgstr "Open full context view"
 msgid "Open full conversation in a separate tab"
 msgstr "Open full conversation in a separate tab"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Open full log"
+msgstr "Open full log"
+
 #: src/components/clio/conversation-rail.tsx
 msgid "Open full view"
 msgstr "Open full view"
@@ -29656,6 +29694,10 @@ msgstr "Output dataset"
 #: src/components/clio/permission-operation-details.tsx
 msgid "Output folder"
 msgstr "Output folder"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Output of {title}"
+msgstr "Output of {title}"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -32392,6 +32434,10 @@ msgstr "Reading clusters…"
 msgid "Reading conversation"
 msgstr "Reading conversation"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading earlier output…"
+msgstr "Reading earlier output…"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "reading files"
 msgstr "reading files"
@@ -32399,6 +32445,10 @@ msgstr "reading files"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading history…"
 msgstr "Reading history…"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading later output…"
+msgstr "Reading later output…"
 
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
@@ -32447,6 +32497,10 @@ msgstr "Reading the conversation"
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
 msgstr "Reading the log"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading the log…"
+msgstr "Reading the log…"
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Reading the model and this host’s GPUs…"
@@ -34887,6 +34941,7 @@ msgstr "Retrieval"
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-error-line.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
@@ -35603,6 +35658,17 @@ msgstr "Running means the service is responding. Connect makes it available to {
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr "Running now"
+
+#. placeholder {0}: formatBytes(row.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Running now, {0}"
+msgstr "Running now, {0}"
+
+#. placeholder {0}: runLabel(run)
+#. placeholder {1}: formatBytes(run.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Running now, started {0}, {1}"
+msgstr "Running now, started {0}, {1}"
 
 #: src/hooks/use-known-connections.ts
 msgid "Running on {label}."
@@ -37600,6 +37666,10 @@ msgstr "Server exited with code {code}."
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
 msgstr "Server kind"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Server output"
+msgstr "Server output"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
@@ -39719,6 +39789,10 @@ msgstr "Start it and connect ({version})"
 msgid "Start line"
 msgstr "Start line"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Start of log"
+msgstr "Start of log"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
 msgstr "Start Podman, then check again."
@@ -39777,6 +39851,12 @@ msgstr "started"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Started"
 msgstr "Started"
+
+#. placeholder {0}: runLabel(run)
+#. placeholder {1}: formatBytes(run.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Started {0}, {1}"
+msgstr "Started {0}, {1}"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Started {target} as you asked"
@@ -42232,6 +42312,10 @@ msgstr "The language model's software isn't installed."
 msgid "The language of menus, settings and messages from this app. Conversations stay in the language you and the agent write in. Changing it reloads the window."
 msgstr "The language of menus, settings and messages from this app. Conversations stay in the language you and the agent write in. Changing it reloads the window."
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "The last 10 runs are kept."
+msgstr "The last 10 runs are kept."
+
 #: src/lib/managed-service-status.ts
 msgid "The last installation did not finish. Install it to use it."
 msgstr "The last installation did not finish. Install it to use it."
@@ -44403,6 +44487,10 @@ msgstr "This server couldn’t start. Check its command, arguments, or URL in Ed
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
 msgstr "This server doesn’t report its inputs here yet."
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "This server hasn’t written a log yet."
+msgstr "This server hasn’t written a log yet."
 
 #: src/components/clio/settings-tools.tsx
 msgid "This server reported no resources."

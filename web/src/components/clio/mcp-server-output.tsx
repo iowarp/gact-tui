@@ -1,6 +1,9 @@
-import type { McpServerStderrLog } from '@clio/core/v3';
-import { useCallback } from 'react';
+import type { McpServerLogScope, McpServerStderrLog } from '@clio/core/v3';
+import { ScrollTextIcon } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { formatBytes } from '@/lib/format';
+import { McpServerLogDialog } from './mcp-server-log-viewer';
 import { TechnicalDetails } from './technical-details';
 import { CopyAction } from './tool-compact-row';
 import { t } from '@lingui/core/macro';
@@ -10,7 +13,19 @@ import { t } from '@lingui/core/macro';
  * disclosure deeper, with where the whole log lives. Nothing for a server
  * without a log: remote servers, and local ones this agent has not started.
  */
-export function McpServerOutput({ log }: { log?: McpServerStderrLog }) {
+export function McpServerOutput({
+  log,
+  name,
+  title,
+  scope = {},
+}: {
+  log?: McpServerStderrLog;
+  /** The server's name for the log routes; without it the whole log has no viewer here. */
+  name?: string;
+  title?: string;
+  scope?: McpServerLogScope;
+}) {
+  const [viewing, setViewing] = useState(false);
   const tail = log?.tail;
   // Recent output reads from its newest line, like a terminal: on opening and on new output.
   const output = useCallback(
@@ -49,7 +64,29 @@ export function McpServerOutput({ log }: { log?: McpServerStderrLog }) {
           </p>
         </div>
         <CopyAction label={t`Copy log location`} value={log.path} />
+        {name ? (
+          <Button
+            className="h-[22px] shrink-0 cursor-pointer gap-1 px-1.5 text-xs"
+            onClick={() => setViewing(true)}
+            size="sm"
+            variant="ghost"
+          >
+            <ScrollTextIcon aria-hidden="true" className="size-3.5" />
+            {t`Open full log`}
+          </Button>
+        ) : null}
       </div>
+      {name ? (
+        <McpServerLogDialog
+          name={name}
+          onOpenChange={setViewing}
+          open={viewing}
+          path={log.path}
+          pathRunId={log.run_id}
+          scope={scope}
+          title={title ?? name}
+        />
+      ) : null}
     </TechnicalDetails>
   );
 }

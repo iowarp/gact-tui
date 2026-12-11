@@ -2,6 +2,7 @@ import { workspaceName } from '@/lib/workspace-labels';
 import { connectionIsLocal } from '@/lib/connection';
 import type {
   McpServerDefinition,
+  McpServerLogScope,
   McpUserConfiguration,
   SavedMcpService,
   Workspace,
@@ -376,6 +377,7 @@ export function ToolsSettings({
                   sessionId ? (server) => reconnectSession.mutateAsync(server) : undefined
                 }
                 reconnecting={Boolean(detailEntry.server && reconnecting === detailEntry.server.id)}
+                scope={{ workspaceId: workspaceId || undefined, sessionId }}
               />
             ) : undefined
           }
@@ -461,6 +463,7 @@ function McpServerDetailPane({
   onClose,
   onReconnectSession,
   reconnecting,
+  scope,
 }: {
   entry: McpServiceEntry;
   checked?: McpUserConfiguration;
@@ -470,6 +473,8 @@ function McpServerDetailPane({
   onClose: () => void;
   onReconnectSession?: (server: McpServerDefinition) => Promise<unknown>;
   reconnecting: boolean;
+  /** The workspace and conversation whose servers are listed, for scoped reads. */
+  scope: McpServerLogScope;
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
@@ -684,6 +689,9 @@ function McpServerDetailPane({
           ) : null}
           <McpServerOutput
             log={server?.stderr_log ?? checked?.stderr_log ?? entry.saved?.stderr_log}
+            name={connectorName}
+            scope={scope}
+            title={title}
           />
           {entry.saved?.always_load ? (
             <p className="text-xs text-muted-foreground">{t`Available in every conversation`}</p>
