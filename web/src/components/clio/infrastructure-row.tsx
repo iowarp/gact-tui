@@ -23,9 +23,11 @@ import { cn } from '@/lib/utils';
  * Infrastructure facts across the row: a 40% label column, values right-aligned
  * to the row's edge and a 24px action column, in 25px rows (spec `.c3kv`).
  * Pass `actionColumn` so the column is kept when no fact has an action.
+ * A label too long for its column (a wide locale on a phone) wraps instead of
+ * ending in an ellipsis.
  */
 export const INFRA_FACTS_GRID =
-  'auto-rows-[minmax(25px,auto)] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0';
+  'auto-rows-[minmax(25px,auto)] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0 [&_dt>span:last-child]:whitespace-normal [&_dt>span:last-child]:py-1 [&_dt>span:last-child]:leading-4';
 
 interface InfraColumns {
   /** Status column: mark and words ("Running", "2 connected"). */

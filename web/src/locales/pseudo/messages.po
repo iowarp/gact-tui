@@ -6712,6 +6712,10 @@ msgstr ""
 msgid "Agent service version"
 msgstr ""
 
+#: src/lib/health-integration-title.ts
+msgid "Agent setup"
+msgstr ""
+
 #: src/lib/config-source-label.ts
 msgid "Agent startup check"
 msgstr ""
@@ -8711,13 +8715,11 @@ msgstr ""
 msgid "Background memory is off."
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background process ownership"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background processes"
 msgstr ""
 
@@ -9133,7 +9135,6 @@ msgstr ""
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -11788,10 +11789,6 @@ msgstr ""
 msgid "Compaction history unavailable."
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Compaction instructions"
-msgstr ""
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction is performed only by the service and remains visible in the history below."
 msgstr ""
@@ -12900,7 +12897,7 @@ msgstr ""
 msgid "Conversation compacted"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation data format"
 msgstr ""
 
@@ -12926,8 +12923,7 @@ msgstr ""
 msgid "Conversation loading"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation memory"
 msgstr ""
 
@@ -13029,7 +13025,7 @@ msgstr ""
 msgid "Conversation summary"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation summary prompt"
 msgstr ""
 
@@ -14476,7 +14472,7 @@ msgstr ""
 msgid "Data table"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr ""
 
@@ -14646,6 +14642,10 @@ msgstr ""
 
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Default agent"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Default agents"
 msgstr ""
 
 #: src/components/clio/default-agents-banner.tsx
@@ -17026,8 +17026,7 @@ msgstr ""
 msgid "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Execution protection coverage"
 msgstr ""
 
@@ -17555,10 +17554,6 @@ msgctxt "menu bar"
 msgid "File"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-msgid "File access policy"
-msgstr ""
-
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File actions"
@@ -17615,9 +17610,8 @@ msgstr ""
 msgid "File representations"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
-#: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr ""
 
@@ -19250,6 +19244,10 @@ msgstr ""
 #: src/components/clio/settings-usage.tsx
 #: src/lib/application-destinations.ts
 msgid "Health"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Health checks"
 msgstr ""
 
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -21625,8 +21623,7 @@ msgstr ""
 msgid "Language"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Language model provider"
 msgstr ""
 
@@ -23309,10 +23306,6 @@ msgstr ""
 msgid "Managed by {product}"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Managed packages"
-msgstr ""
-
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr ""
@@ -23786,12 +23779,23 @@ msgstr ""
 msgid "Memory is off for this conversation"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory recovery"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Memory saving"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Memory search"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service attachment"
 msgstr ""
 
@@ -23799,14 +23803,24 @@ msgstr ""
 msgid "Memory service check"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service configuration"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service connection"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service log"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service process"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service restart"
 msgstr ""
 
 #: src/lib/config-source-label.ts
@@ -23817,12 +23831,11 @@ msgstr ""
 msgid "Memory settings"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory store location"
 msgstr ""
 
@@ -23838,8 +23851,7 @@ msgstr ""
 msgid "Memory views"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory working limit"
 msgstr ""
 
@@ -30288,8 +30300,7 @@ msgstr ""
 msgid "Process check"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Process cleanup"
 msgstr ""
 
@@ -30553,8 +30564,7 @@ msgstr ""
 msgid "Protected command and file execution is active."
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Protected execution"
 msgstr ""
 
@@ -30577,6 +30587,10 @@ msgstr ""
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Protected SSH"
 msgstr ""
 
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -39179,25 +39193,8 @@ msgstr ""
 msgid "Stored conversations"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data format"
-msgstr ""
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data upgrades"
-msgstr ""
-
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
-msgstr ""
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory location"
-msgstr ""
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory log"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -43644,7 +43641,7 @@ msgstr ""
 msgid "Tool events"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool gateway"
 msgstr ""
 
@@ -43669,7 +43666,7 @@ msgstr ""
 msgid "Tool name or pattern"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool packages"
 msgstr ""
 
@@ -43699,6 +43696,22 @@ msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Tool server"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server {subject}"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launcher {subject}"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launchers"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server settings {subject}"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -43734,7 +43747,6 @@ msgstr ""
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/lib/application-destinations.ts
@@ -46319,7 +46331,7 @@ msgstr ""
 
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr ""
 
@@ -46912,7 +46924,7 @@ msgstr ""
 msgid "Workspace file"
 msgstr ""
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr ""
 
@@ -46987,8 +46999,7 @@ msgstr ""
 msgid "Workspace search"
 msgstr ""
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace service"
 msgstr ""
 

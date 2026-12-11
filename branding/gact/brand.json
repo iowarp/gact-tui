@@ -22,6 +22,7 @@
   "locales": {
     "es": {
       "wordmark": "Espacio de trabajo",
+      "agentName": "Agente",
       "tagline": "Un espacio de trabajo para agentes, sin marca de producto",
       "landing": {
         "eyebrow": "Espacio de trabajo para agentes",
@@ -34,6 +35,7 @@
     },
     "ja": {
       "wordmark": "ワークスペース",
+      "agentName": "エージェント",
       "tagline": "製品ブランドに依存しないエージェントワークスペース",
       "landing": {
         "eyebrow": "エージェントワークスペース",
