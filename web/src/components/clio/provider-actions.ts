@@ -154,6 +154,9 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     patchProviderAuthFlowState(settings.endpoint, owner, { failedReason: value || undefined });
   const setAuthStage = (value: ProviderActionStage | undefined) =>
     patchProviderAuthFlowState(settings.endpoint, owner, { stage: value });
+  // The service's own word that the provider is signed out: a state, not a failure.
+  const [signedOutNotice, setSignedOutNotice, clearSignedOutNotices] =
+    useOwnedState<string>(owner);
   const [authPasteValue, setAuthPasteValue, clearAuthPastes] = useOwnedState<string>(owner);
   const authPaste = authPasteValue ?? '';
   const setAuthPaste = (value: string) => setAuthPasteValue(value || undefined);
@@ -323,6 +326,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     onSuccess: (result, _method, context) => {
       const label = preset?.label ?? presetId ?? t`Provider`;
       setAuthFailedReason('');
+      setSignedOutNotice(undefined);
       patchProviderAuthFlowState(settings.endpoint, owner, { flow: result, providerLabel: label });
       setAuthLaunchError('');
       setAuthStage('sign-in-waiting');
@@ -517,14 +521,13 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
       setAuthStage(undefined);
       setAuthFlow(undefined);
       const reason = authStatus.data?.reason;
-      // Signed out is not a failed or expired attempt: say so, with the reason.
-      setAuthFailedReason(
-        authStatusState === 'signed_out'
-          ? reason
-            ? t`Not signed in. ${reason}`
-            : t`Not signed in.`
-          : reason || t`Sign-in failed.`,
-      );
+      if (authStatusState === 'signed_out') {
+        // Signed out is a state, not a failed or expired attempt.
+        setAuthFailedReason('');
+        setSignedOutNotice(reason || t`Not signed in.`);
+      } else {
+        setAuthFailedReason(reason || t`Sign-in failed.`);
+      }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- signInComplete closes over authFlow/presetId by design
   }, [authStatusState, authFlow?.flow_id]);
@@ -539,12 +542,14 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     clearRefreshNotices();
     clearHandshakeResults();
     clearAuthPastes();
+    clearSignedOutNotices();
     clearStages();
   }, [
     clearAuthPastes,
     clearHandshakeResults,
     clearRefreshResults,
     clearRefreshNotices,
+    clearSignedOutNotices,
     clearStages,
   ]);
   // A stale sign-in/check/install result from the PREVIOUS provider must not
@@ -574,6 +579,7 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
     saveApiKey,
     setAuthLaunchError,
     setAuthPaste,
+    signedOutNotice: preset?.is_authenticated ? undefined : signedOutNotice,
     stage,
   };
 }

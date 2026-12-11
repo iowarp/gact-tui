@@ -121,7 +121,7 @@ function failedState(part: PackagePreparation['components'][number]): StepListSt
 /**
  * A document viewer's body while Office prepares in the background: a calm wait with
  * the current step, how far it has got and its parts. When the preparation failed or
- * stopped: the service's plain reason, what to do and a way to try again.
+ * stopped: a plain reason and a way to try again, with the service's report folded away.
  */
 export function OfficePreparationState({
   preparation,
@@ -131,7 +131,9 @@ export function OfficePreparationState({
   onRetry: () => void;
 }) {
   const progress = usePreparationProgressLine(preparation);
-  if (preparation.state !== 'preparing')
+  if (preparation.state !== 'preparing') {
+    // Retry is the viewer's one action: the service's advice and report stay folded.
+    const technical = [preparation.technical, preparation.nextAction].filter(Boolean).join('\n\n');
     return (
       <StateView
         action={{ label: t`Retry`, onClick: onRetry }}
@@ -140,22 +142,18 @@ export function OfficePreparationState({
         size="viewer"
         title={preparation.step}
       >
-        {preparation.nextAction ? (
-          <p className="max-w-[min(100%,22rem)] text-meta leading-normal text-balance text-foreground/90">
-            {preparation.nextAction}
-          </p>
-        ) : null}
-        {preparation.technical ? (
+        {technical ? (
           <TechnicalDetails
             className="flex max-w-[min(100%,28rem)] flex-col items-center text-meta"
             contentClassName="mt-1.5 max-h-40 overflow-auto rounded-md bg-muted/60 p-2 text-left font-mono text-caption break-all whitespace-pre-wrap text-muted-foreground"
             title={t`Technical details`}
           >
-            {preparation.technical}
+            {technical}
           </TechnicalDetails>
         ) : null}
       </StateView>
     );
+  }
   return (
     <StateView
       detail={t`This happens once. The preview opens by itself when Office is ready.`}

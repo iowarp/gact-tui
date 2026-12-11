@@ -26837,10 +26837,6 @@ msgstr "未サインイン"
 msgid "Not signed in."
 msgstr "サインインしていません。"
 
-#: src/components/clio/provider-actions.ts
-msgid "Not signed in. {reason}"
-msgstr "サインインしていません。{reason}"
-
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx

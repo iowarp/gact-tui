@@ -26837,10 +26837,6 @@ msgstr "Χωρίς σύνδεση"
 msgid "Not signed in."
 msgstr "Δεν έχετε συνδεθεί."
 
-#: src/components/clio/provider-actions.ts
-msgid "Not signed in. {reason}"
-msgstr "Δεν έχετε συνδεθεί. {reason}"
-
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx

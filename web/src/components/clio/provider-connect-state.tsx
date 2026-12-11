@@ -63,7 +63,8 @@ export function ProviderConnectState({ group, preset, actions }: ProviderConnect
                     group.failure || preset?.status_message || '',
                     group.name,
                   )
-                : providerSetupSentence(group, flow))}
+                : (flow === 'sign_in' ? actions.signedOutNotice : undefined) ||
+                  providerSetupSentence(group, flow))}
         </EmptyDescription>
       </EmptyHeader>
       <EmptyContent className="max-w-sm">

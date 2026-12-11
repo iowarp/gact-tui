@@ -26836,10 +26836,6 @@ msgstr "Not signed in"
 msgid "Not signed in."
 msgstr "Not signed in."
 
-#: src/components/clio/provider-actions.ts
-msgid "Not signed in. {reason}"
-msgstr "Not signed in. {reason}"
-
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
