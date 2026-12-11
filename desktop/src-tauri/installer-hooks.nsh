@@ -770,6 +770,8 @@ FunctionEnd
   ; essentials and the chosen providers' support, from installer-options.json),
   ; while the person can already type. A failure there is the app's own error
   ; with Retry, not a setup that stops half-configured.
+  ; The progress page has nothing left to read, so it goes on to Finish by itself.
+  SetAutoClose true
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

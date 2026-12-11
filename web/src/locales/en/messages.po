@@ -1447,6 +1447,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be
 msgid "{agent} could not be reached."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be reached."
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} could not start on this computer. Your message is kept."
+msgstr "{agent} could not start on this computer. Your message is kept."
+
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't check its services."
@@ -12622,6 +12626,7 @@ msgstr "Connect an NDP endpoint with streaming first"
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Connect by address"
@@ -23695,6 +23700,7 @@ msgstr "Loads on first use"
 msgid "Local"
 msgstr "Local"
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "Local {agentNameType, select, common {agent} other {{agent}}} could not start"
@@ -27816,6 +27822,7 @@ msgstr "Not signed in"
 msgid "Not signed in."
 msgstr "Not signed in."
 
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -37799,6 +37806,10 @@ msgstr "Sending…"
 msgid "Sends each request to a model chosen for it."
 msgstr "Sends each request to a model chosen for it."
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends once {agent} starts"
+msgstr "Sends once {agent} starts"
+
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
@@ -45811,6 +45822,7 @@ msgstr "Try {number} selected"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx

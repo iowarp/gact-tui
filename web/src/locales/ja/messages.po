@@ -1448,6 +1448,10 @@ msgstr "アップデート後に{agent}に接続できませんでした。"
 msgid "{agent} could not be reached."
 msgstr "{agent}に接続できませんでした。"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} could not start on this computer. Your message is kept."
+msgstr "{agent} をこのコンピューターで起動できませんでした。メッセージは保持されています。"
+
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agent}はサービスを確認できませんでした。"
@@ -12623,6 +12627,7 @@ msgstr "先にストリーミング対応のNDPアドレスを接続してくだ
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "研究室のマシンやクラスターノードで動くvLLMやllama.cppなどのOpenAI互換サーバーを接続します。"
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "アドレスで接続"
@@ -23696,6 +23701,7 @@ msgstr "初回使用時に読み込み"
 msgid "Local"
 msgstr "ローカル"
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "ローカルの{agent}を開始できませんでした"
@@ -27817,6 +27823,7 @@ msgstr "未サインイン"
 msgid "Not signed in."
 msgstr "サインインしていません。"
 
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -37800,6 +37807,10 @@ msgstr "送信中…"
 msgid "Sends each request to a model chosen for it."
 msgstr "各リクエストを、そのために選ばれたモデルに送信します。"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends once {agent} starts"
+msgstr "{agent} が起動したら送信します"
+
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "設定済みのモデルと権限を使って、この既存のエージェントに送信します。実行中のエージェントは、次に対応可能な区切りでフォローアップを受け取ります。パネルを閉じても下書きは保持されます。"
@@ -45812,6 +45823,7 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx

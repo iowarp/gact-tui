@@ -1447,6 +1447,10 @@ msgstr ""
 msgid "{agent} could not be reached."
 msgstr ""
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} could not start on this computer. Your message is kept."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr ""
@@ -12615,6 +12619,7 @@ msgstr ""
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr ""
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr ""
@@ -23679,6 +23684,7 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
+#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr ""
@@ -27800,6 +27806,7 @@ msgstr ""
 msgid "Not signed in."
 msgstr ""
 
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -37783,6 +37790,10 @@ msgstr ""
 msgid "Sends each request to a model chosen for it."
 msgstr ""
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends once {agent} starts"
+msgstr ""
+
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr ""
@@ -45794,6 +45805,7 @@ msgstr ""
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx

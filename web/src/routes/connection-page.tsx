@@ -13,8 +13,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
 import { DesktopBoot } from '@/components/clio/desktop-boot';
-import { managedBootStage } from '@/lib/desktop-boot-stage';
-import { hasStartupMessage } from '@/lib/startup-first-message';
+import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
+import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -123,10 +123,10 @@ export function ConnectionPage() {
   } = useConnectionSettings();
   // The DEFAULT view: every CLIO the person can click without typing an
   // address (recents, the desktop-managed local service, reachable
-  // Infrastructure deployments ??? see the hook). The manual "Connect by
+  // Infrastructure deployments — see the hook). The manual "Connect by
   // address" form is secondary, reached only through `manualModeRequested`
-  // (an explicit "Add an agent???" click) or because there is nothing known
-  // yet to list at all ??? CLIO is for non-technical people, and ip:port is
+  // (an explicit "Add an agent…" click) or because there is nothing known
+  // yet to list at all — CLIO is for non-technical people, and ip:port is
   // the non-default way in.
   const knownConnections = useKnownConnections();
   const initialKnownConnection =
@@ -172,6 +172,14 @@ export function ConnectionPage() {
     (recents.length > 0 || managedConnectionReady || servedProbe.pending || servedProbe.answered) &&
     connectionIntent !== 'connect';
   const waitingForManagedService = inTauri() && !credentialsReady && connectionIntent !== 'connect';
+  // The step the local service last reached, to mark where it stopped if it fails.
+  const liveBootStage =
+    managedBackendStatus?.kind === 'starting' || managedBackendStatus?.kind === 'needs_install'
+      ? managedBootStage(managedBackendStatus)
+      : undefined;
+  const [lastBootStage, setLastBootStage] = useState<DesktopBootStage>('checking_existing');
+  if (liveBootStage && liveBootStage !== lastBootStage) setLastBootStage(liveBootStage);
+  const startupMessage = useStartupMessage();
   const autoConnectTarget = useMemo<ConnectionSettings>(
     () =>
       recents.length === 0 && !managedConnectionReady && servedAgent
@@ -302,12 +310,39 @@ export function ConnectionPage() {
     );
   }
 
+  // A message typed while the local service started stays in its composer when the
+  // service fails: the failure and its retry show beside it, not the address form.
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    credentialError &&
+    !managedConnectionReady &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopBoot
+        failure={{
+          message: credentialError,
+          onConnectElsewhere: () => void navigate('/?intent=connect'),
+          onRetry: retryManagedService
+            ? () => {
+                void retryManagedService().catch((error: unknown) => {
+                  console.error('Could not restart the local service', error);
+                });
+              }
+            : undefined,
+        }}
+        stage={lastBootStage}
+      />
+    );
+  }
+
   const bootHold =
     shouldConnectAutomatically &&
     // `mutation.status === 'idle'` alone used to gate this, to cover the one
     // render between mount and the auto-connect effect actually dispatching
     // (avoiding a flash of the form first). But `mutation.reset()` ALSO
-    // returns status to 'idle' -- "Add an agent???" and its Cancel call
+    // returns status to 'idle' -- "Add an agent…" and its Cancel call
     // it to clear a stale error/success from a previous attempt -- which
     // made the boot hold come BACK after the one-shot auto-connect (gated by
     // `autoConnectStarted`, see the effect above) had already settled and
@@ -357,7 +392,7 @@ export function ConnectionPage() {
           endpoint: connectingEndpoint,
           label: mutation.variables?.label,
           source: 'recent',
-          availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting???` },
+          availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting…` },
         }
       : undefined;
   const rows = connectingRow ? [connectingRow, ...knownConnections] : knownConnections;
@@ -384,7 +419,7 @@ export function ConnectionPage() {
   // In the list, progress shows only in the connecting row; the manual form has no row.
   const submitLabel = showManualForm
     ? mutation.isPending
-      ? t`Connecting???`
+      ? t`Connecting…`
       : t({ message: 'Connect', context: 'verb' })
     : t`Open workspace`;
   // A known service that does not answer cannot be opened; its row says so and offers Retry.
@@ -392,7 +427,7 @@ export function ConnectionPage() {
     knownMode &&
     selectedConnection !== undefined &&
     availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation));
-  // The row already carries "no answer from ???", so the form does not repeat it.
+  // The row already carries "no answer from …", so the form does not repeat it.
   const errorShownInRow =
     selectedFailed &&
     selectedConnection !== undefined &&
@@ -523,7 +558,7 @@ export function ConnectionPage() {
                 const failed = !connecting && availabilityFailed(availability);
                 const connectingDetail = connection.availability.starting
                   ? connection.availability.detail
-                  : t`Connecting???`;
+                  : t`Connecting…`;
                 return (
                   <ListRow
                     className="min-h-[30px]"
@@ -651,7 +686,7 @@ export function ConnectionPage() {
                 type="button"
               >
                 <AddIcon aria-hidden="true" className="size-4" />
-                {t`Add an agent???`}
+                {t`Add an agent…`}
               </button>
             </div>
           ) : (

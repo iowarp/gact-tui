@@ -34,17 +34,20 @@ const STAGE_DETAIL: Record<DesktopBootStage, string> = {
  */
 export function DesktopBoot({
   detail,
+  failure,
   install,
   stage,
 }: {
   /** What the service says it is still loading, in place of the stage's own detail. */
   detail?: string;
+  /** The local service stopped at `stage`; the typed message stays in the composer. */
+  failure?: { message: string; onConnectElsewhere: () => void; onRetry?: () => void };
   /** A first-use install's progress (download MB, unpacking, packages), under its step. */
   install?: RuntimeInstallProgress;
   stage: DesktopBootStage;
 }) {
   const log = useStartupLog(inTauri(), true);
-  const installing = stage === 'installing_runtime' && install !== undefined;
+  const installing = !failure && stage === 'installing_runtime' && install !== undefined;
   const now = useSecondClock(installing);
   const progress = installing ? describeInstallProgress(install, now) : undefined;
   return (
@@ -52,22 +55,46 @@ export function DesktopBoot({
       <div className="flex min-h-0 flex-col items-center justify-center px-4 py-12">
         <NewConversationDraft
           setup={
-            <span>{t`${ph({ agent: vocab.agent })} is starting on this computer. You can type now.`}</span>
+            <span>
+              {failure
+                ? t`${ph({ agent: vocab.agent })} could not start on this computer. Your message is kept.`
+                : t`${ph({ agent: vocab.agent })} is starting on this computer. You can type now.`}
+            </span>
           }
         >
-          <StartupComposer />
+          <StartupComposer failed={Boolean(failure)} />
         </NewConversationDraft>
         <section className="mt-8 flex w-full max-w-[420px] flex-col">
           <h2 className="m-0 mb-2 font-heading text-menu font-medium text-muted-foreground">
-            {t`Starting local ${ph({ agent: vocab.agent })}`}
+            {failure
+              ? t`Local ${ph({ agent: vocab.agent })} could not start`
+              : t`Starting local ${ph({ agent: vocab.agent })}`}
           </h2>
           <LocalStartupSteps
             current={STARTUP_STEP_OF[stage]}
-            detail={detail ?? STAGE_DETAIL[stage]}
+            detail={failure ? undefined : (detail ?? STAGE_DETAIL[stage])}
+            failed={Boolean(failure)}
             log={log}
             progress={progress}
-            running
+            running={!failure}
           />
+          {failure ? (
+            <div className="mt-3 flex flex-col gap-3">
+              <p role="alert" className="m-0 text-menu break-words text-destructive">
+                {failure.message}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {failure.onRetry ? (
+                  <Button onClick={failure.onRetry} size="sm" type="button">
+                    {t`Try again`}
+                  </Button>
+                ) : null}
+                <Button onClick={failure.onConnectElsewhere} size="sm" type="button" variant="ghost">
+                  {t`Connect by address`}
+                </Button>
+              </div>
+            </div>
+          ) : null}
         </section>
       </div>
     </main>
@@ -79,7 +106,7 @@ export function DesktopBoot({
  * send once the service answers; the status says so in words, and "Don't send" takes
  * it back. Nothing here waits on the service, so typing works from the first frame.
  */
-function StartupComposer() {
+function StartupComposer({ failed = false }: { failed?: boolean }) {
   const message = useStartupMessage();
   const sendable = message.text.trim().length > 0;
   return (
@@ -108,7 +135,13 @@ function StartupComposer() {
       />
       <div className="mt-3 flex min-h-[30px] items-center gap-2">
         <p role="status" className="m-0 min-w-0 flex-1 truncate text-menu text-muted-foreground">
-          {message.queued ? t`Sends when ${ph({ agent: vocab.agent })} is ready` : t`Starting???`}
+          {failed
+            ? message.queued
+              ? t`Sends once ${ph({ agent: vocab.agent })} starts`
+              : t`Not started`
+            : message.queued
+              ? t`Sends when ${ph({ agent: vocab.agent })} is ready`
+              : t`Starting…`}
         </p>
         {message.queued ? (
           <Button
