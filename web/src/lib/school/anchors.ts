@@ -31,11 +31,9 @@ export const TOUR_ANCHORS = [
   'provider-servers',
   'provider-cloud',
   'provider-add-server',
-  // Marketplace (5)
+  // Marketplace (3)
   'extensions-show',
   'extensions-add',
-  'marketplace-install',
-  'marketplace-row',
   'discover-card',
   // Relay (3)
   'remote-tools',
@@ -66,7 +64,11 @@ function isHiddenOrInert(element: HTMLElement, scope: ParentNode): boolean {
     return true;
   }
   const stopNode = scope instanceof HTMLElement ? scope.parentElement : null;
-  for (let node: HTMLElement | null = element; node && node !== stopNode; node = node.parentElement) {
+  for (
+    let node: HTMLElement | null = element;
+    node && node !== stopNode;
+    node = node.parentElement
+  ) {
     // SchoolSession marks #root inert while pointing at real shell controls outside the stage.
     const isAppRootInDocument = scope === document && node.id === 'root';
     if (!isAppRootInDocument && node.hasAttribute('inert')) {

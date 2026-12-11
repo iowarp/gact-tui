@@ -5588,10 +5588,6 @@ msgstr "Μια URL αποθετηρίου ή ένας φάκελος στον κ
 msgid "A restart keeps the steps that finished."
 msgstr "Μια επανεκκίνηση διατηρεί τα βήματα που ολοκληρώθηκαν."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "A sample repository URL is prefilled. Installing fetches the metadata; plugins do not load until you trust it."
-msgstr "Έχει προσυμπληρωθεί ένα δείγμα URL αποθετηρίου. Η εγκατάσταση φέρνει τα μεταδεδομένα, ενώ τα πρόσθετα δεν φορτώνονται μέχρι να το εμπιστευτείτε."
-
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr "Ένας αποθηκευμένος κεντρικός υπολογιστής SSH ή δικό σας endpoint"
@@ -6292,6 +6288,7 @@ msgstr "Προσθήκη τοπικού MCP"
 
 #: src/components/clio/extension-discover.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/lib/school/tutorials/marketplace.ts
 msgid "Add a marketplace"
 msgstr "Προσθήκη αγοράς πρόσθετων"
 
@@ -6302,10 +6299,6 @@ msgstr "Προσθήκη διακομιστή μοντέλων"
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "Προσθέστε έναν διακομιστή μοντέλων σε αυτόν τον υπολογιστή, σε άλλο μηχάνημα ή σε κόμβο συστοιχίας."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Add a plugin marketplace"
-msgstr "Προσθήκη αγοράς πρόσθετων"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Add a practice API key"
@@ -6582,6 +6575,10 @@ msgstr "Προσθέστε το κλειδί API σας για το {providerLab
 #: src/components/clio/search-source-row.tsx
 msgid "Add your {source} key"
 msgstr "Προσθέστε το κλειδί σας για το {source}"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
+msgstr "Η Προσθήκη και μετά Αγορά πρόσθετων… φέρνει τα plugins που μοιράζεται το εργαστήριό σας από ένα αποθετήριο git ή φάκελο. Τα plugins ενός marketplace τρίτου φορτώνουν μόλις το εμπιστευτείτε."
 
 #: src/components/clio/flow-run-edits.ts
 msgctxt "workflow change"
@@ -9391,6 +9388,10 @@ msgstr "Περιήγηση δεδομένων"
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Browse Discover"
 msgstr "Περιήγηση στην Ανακάλυψη"
+
+#: src/lib/school/catalog.ts
+msgid "Browse everything your marketplaces offer in Discover, turn on connectors and plugins, and add a marketplace."
+msgstr "Δείτε στην Ανακάλυψη ό,τι προσφέρουν τα marketplaces σας, ενεργοποιήστε connectors και plugins, και προσθέστε ένα marketplace."
 
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Browse extensions"
@@ -12956,10 +12957,6 @@ msgstr "Σύνδεσμος που προσθέσατε"
 msgid "Connectors"
 msgstr "Σύνδεσμοι"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Connectors add ready-made integrations without writing configuration by hand."
-msgstr "Οι συνδέσεις προσθέτουν έτοιμες ενσωματώσεις χωρίς χειροκίνητη ρύθμιση."
-
 #: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
 msgstr "{agentNameType, select, common {Οι σύνδεσμοι και τα πρόσθετα προσθέτουν εργαλεία σε μια συνομιλία. Απλώς ζητήστε το και ο πράκτορας προτείνει ό,τι ταιριάζει, όπως σε αυτή την κάρτα, ή εξερευνήστε την Ανακάλυψη στις Ρυθμίσεις.} other {Οι σύνδεσμοι και τα πρόσθετα προσθέτουν εργαλεία σε μια συνομιλία. Απλώς ζητήστε το και ο {agent} προτείνει ό,τι ταιριάζει, όπως σε αυτή την κάρτα, ή εξερευνήστε την Ανακάλυψη στις Ρυθμίσεις.}}"
@@ -15879,6 +15876,10 @@ msgstr "Αποσύνδεση…"
 msgid "Discover"
 msgstr "Ανακάλυψη"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "Η Ανακάλυψη είναι ο πραγματικός κατάλογός σας: κάθε connector και plugin από τα marketplaces που προσθέσατε."
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr "Ανακαλύψτε επιστημονικά σύνολα δεδομένων στον κατάλογο NDP."
@@ -16955,10 +16956,6 @@ msgstr "Ενεργοποιήστε το ({name}) για να το προσθέσ
 msgid "Enable {plugin} in Extensions to use its tools."
 msgstr "Ενεργοποιήστε το {plugin} στις Επεκτάσεις για να χρησιμοποιήσετε τα εργαλεία του."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enable a connector"
-msgstr "Ενεργοποίηση σύνδεσης"
-
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
 msgstr "Ενεργοποίηση όλων"
@@ -16977,10 +16974,6 @@ msgstr "Ενεργό. Προσθέστε το ({name}) σε μια συνομι�
 #: src/lib/agent-needs.ts
 msgid "Enabling {names}…"
 msgstr "Ενεργοποίηση: {names}…"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enabling a connector turns its tools on for your conversations."
-msgstr "Η ενεργοποίηση μιας σύνδεσης διαθέτει τα εργαλεία της στις συνομιλίες σας."
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Enabling needs a newer agent service"
@@ -17827,10 +17820,6 @@ msgstr "Επεκτάσεις"
 msgid "Extensions and connectors"
 msgstr "Επεκτάσεις και σύνδεσμοι"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Extensions and connectors has two views: Installed shows what is active now, and Discover browses available connectors. Everything here is scripted."
-msgstr "Οι Επεκτάσεις και συνδέσεις έχουν δύο προβολές: Εγκατεστημένα για όσα είναι ενεργά και Ανακάλυψη για διαθέσιμες συνδέσεις. Όλα εδώ είναι προσομοιωμένα."
-
 #: src/lib/school/catalog.ts
 msgid "Extensions and marketplaces"
 msgstr "Επεκτάσεις και αγορές"
@@ -18020,10 +18009,6 @@ msgstr "Τροφοδοτεί"
 #: src/components/clio/tool-presentation.ts
 msgid "Fetch page"
 msgstr "Ανάκτηση σελίδας"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Fetch the marketplace"
-msgstr "Ανάκτηση της αγοράς"
 
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
@@ -21246,10 +21231,6 @@ msgstr "Εγκαταστήστε μια αγορά πρόσθετων, ένα π
 msgid "Install a package"
 msgstr "Εγκατάσταση πακέτου"
 
-#: src/lib/school/catalog.ts
-msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
-msgstr "Εγκαταστήστε μια αγορά πρόσθετων, εμπιστευτείτε τα πρόσθετά της και ενεργοποιήστε συνδέσεις από την Ανακάλυψη."
-
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service"
 msgstr "Εγκατάσταση υπηρεσίας"
@@ -21388,6 +21369,10 @@ msgstr "Εγκατεστημένο πακέτο"
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Εγκατεστημένα πρόσθετα"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Installed shows what is on now. Discover lists everything your marketplaces offer, turned on or not."
+msgstr "Τα Εγκατεστημένα δείχνουν ό,τι είναι ενεργό τώρα. Η Ανακάλυψη δείχνει ό,τι προσφέρουν τα marketplaces σας, ενεργό ή όχι."
 
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/runtime-package-labels.tsx
@@ -24189,10 +24174,6 @@ msgstr "Αγορά πρόσθετων…"
 #: src/lib/extension-library-entries.ts
 msgid "Marketplaces"
 msgstr "Αγορές πρόσθετων"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Marketplaces bundle plugins from a git repository or folder so your lab can share tools."
-msgstr "Οι αγορές συγκεντρώνουν πρόσθετα από ένα αποθετήριο git ή φάκελο ώστε το εργαστήριό σας να μοιράζεται εργαλεία."
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Mass stays comparable"
@@ -27578,6 +27559,7 @@ msgstr "Δεν δηλώνεται από τον διακομιστή"
 msgid "Not enabled"
 msgstr "Ανενεργό"
 
+#: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/connector-offer-response.tsx
 msgid "Not enabled (Add turns it on)"
 msgstr "Ανενεργό (η προσθήκη το ενεργοποιεί)"
@@ -29228,10 +29210,6 @@ msgstr "Άνοιγμα συνέχειας ροής {flow}: {title}"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
 msgstr "Άνοιγμα εκτέλεσης ροής {flow}: {title}"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Open the Add menu and choose Marketplace."
-msgstr "Ανοίξτε το μενού Προσθήκη και επιλέξτε Αγορά."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Open the cancelled step"
@@ -31172,10 +31150,6 @@ msgstr "Πατήστε Ανάπτυξη και σύνδεση για να ξεκ
 msgid "Press Enter or the send button."
 msgstr "Πατήστε Enter ή το κουμπί αποστολής."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press Install."
-msgstr "Πατήστε Εγκατάσταση."
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "Πάτημα πλήκτρου στη σελίδα"
@@ -31199,10 +31173,6 @@ msgstr "Πατήστε το κουμπί + δίπλα στους Διακομι�
 #: src/lib/school/tutorials/relay.ts
 msgid "Press the + button on Remote MCP servers."
 msgstr "Πατήστε το κουμπί + στους Απομακρυσμένους διακομιστές MCP."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press the + button on the Geo connector card."
-msgstr "Πατήστε το κουμπί + στην κάρτα της σύνδεσης Geo."
 
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
@@ -35535,10 +35505,6 @@ msgstr "Έλεγχος αχρησιμοποίητων αναμνήσεων με�
 #: src/components/clio/subagent-card.tsx
 msgid "Reviewing"
 msgstr "Αξιολόγηση σε εξέλιξη"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Reviewing and trusting a third-party marketplace allows its plugins to load."
-msgstr "Ο έλεγχος και η εμπιστοσύνη σε αγορά τρίτων επιτρέπει τη φόρτωση των πρόσθετών της."
 
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
@@ -41175,8 +41141,8 @@ msgid "Switch agent"
 msgstr "Εναλλαγή πράκτορα"
 
 #: src/lib/school/tutorials/marketplace.ts
-msgid "Switch back to Installed anytime to inspect, update, or turn off plugins and connectors."
-msgstr "Επιστρέψτε στα Εγκατεστημένα ανά πάσα στιγμή για έλεγχο, ενημέρωση ή απενεργοποίηση πρόσθετων και συνδέσεων."
+msgid "Switch back to Installed anytime to inspect, update or turn off what you added."
+msgstr "Επιστρέψτε όποτε θέλετε στα Εγκατεστημένα για να ελέγξετε, να ενημερώσετε ή να απενεργοποιήσετε ό,τι προσθέσατε."
 
 #: src/components/clio/school/stages/deploy-stage.tsx
 msgid "Switch between this computer and remote hosts running {agent}."
@@ -41235,17 +41201,9 @@ msgstr "Εναλλαγή σε Εντολή"
 msgid "Switch to dark mode"
 msgstr "Εναλλαγή σε σκούρα λειτουργία"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Discover, then choose Connectors."
-msgstr "Μεταβείτε στο Ανακάλυψη και στη συνέχεια επιλέξτε Συνδέσεις."
-
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Εναλλαγή σε φωτεινή λειτουργία"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Marketplaces if needed, press Trust on earth-plugins, and confirm."
-msgstr "Μεταβείτε στις Αγορές αν χρειάζεται, πατήστε Εμπιστοσύνη στο earth-plugins και επιβεβαιώστε."
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -41375,6 +41333,10 @@ msgstr "Οι ετικέτες και τα commit καθηλώνουν μια έ�
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "Θέλετε μια σύντομη πρακτική ξενάγηση;"
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick walkthrough of this page?"
+msgstr "Θέλετε μια σύντομη ξενάγηση σε αυτήν τη σελίδα;"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
@@ -41728,6 +41690,10 @@ msgstr "Το πρόσθετο {plugin}"
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "Το επίπεδο πράκτορα {via} επιλέγει αυτό το πρόσθετο."
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
+msgstr "Το + σε μια κάρτα το ενεργοποιεί. Αν χρειάζεται σύνδεση ή κλειδί, ρωτάει πρώτα. Μια συνομιλία μπορεί επίσης να προσθέσει ένα από την Προσθήκη πακέτου."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "The <0/> button in the notifications bell opens this page."
@@ -45756,10 +45722,6 @@ msgstr "Εμπιστοσύνη στην αγορά πρόσθετων"
 msgid "Trust step failed"
 msgstr "Το βήμα εμπιστοσύνης απέτυχε"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Trust the marketplace"
-msgstr "Εμπιστοσύνη στην αγορά"
-
 #: src/components/clio/plugin-explorer.tsx
 msgid "Trust the update from {marketplace}"
 msgstr "Εμπιστοσύνη στην ενημέρωση από το {marketplace}"
@@ -45899,6 +45861,10 @@ msgstr "Όριο γύρων"
 msgid "Turn off"
 msgstr "Απενεργοποίηση"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Turn one on"
+msgstr "Ενεργοποιήστε ένα"
+
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
 msgstr "{agentNameType, select, common {Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε τον πράκτορα.} other {Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε το {agent}.}}"
@@ -45920,6 +45886,14 @@ msgstr "Ενεργοποίηση…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "Απενεργοποίηση…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
+msgstr "Ενεργοποίηση {name}…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turns {name} on and adds it to this conversation."
+msgstr "Ενεργοποιεί το {name} και το προσθέτει σε αυτήν τη συνομιλία."
 
 #: src/lib/agent-needs.ts
 msgid "turns it on"

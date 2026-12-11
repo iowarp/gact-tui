@@ -182,7 +182,7 @@ export const ItemRow = memo(
         data-selected={selected || undefined}
         style={columns}
         className={cn(
-          'group/item-row relative grid min-w-0 grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status)_var(--item-actions)_var(--item-slot)] items-center gap-x-2.5 border-b border-border/70 px-2 whitespace-nowrap outline-none',
+          'group/item-row relative grid min-w-0 grid-cols-[var(--item-icon)_minmax(0,1fr)_var(--item-status)_var(--item-actions)_minmax(var(--item-slot),max-content)] items-center gap-x-2.5 border-b border-border/70 px-2 whitespace-nowrap outline-none',
           'hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
           // A stretched trigger holds the focus; the row shows the ring.
           'has-[[data-slot=item-row-trigger]:focus-visible]:ring-1 has-[[data-slot=item-row-trigger]:focus-visible]:ring-ring has-[[data-slot=item-row-trigger]:focus-visible]:ring-inset',
@@ -192,10 +192,11 @@ export const ItemRow = memo(
           'data-confirm:bg-destructive/[0.08] data-confirm:hover:bg-destructive/[0.08]',
           // A confirm sizes to its question and buttons; the name gives way, not the question.
           'data-confirm:grid-cols-[var(--item-icon)_minmax(0,1fr)_auto]!',
-          '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_var(--item-slot)]',
+          // The slot track fits its button: a localized "Enable" outgrows the fixed column.
+          '@max-2xl:grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-actions)_minmax(var(--item-slot),max-content)]',
           overlay &&
             (keepSlot
-              ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_var(--item-slot)]!'
+              ? 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)_minmax(var(--item-slot),max-content)]!'
               : 'grid-cols-[var(--item-icon)_minmax(0,1fr)_min(var(--item-status),9.875rem)]!'),
           // Stacked, the slot track fits its button: a localized "Update" outgrows the fixed column.
           stacks &&

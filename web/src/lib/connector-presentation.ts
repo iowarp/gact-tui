@@ -2,13 +2,7 @@
  * One state, in words, for a connector everywhere it appears (CN3): the Extensions
  * list, its setup card, and the card in the conversation.
  */
-import type {
-  Connector,
-  ConnectorNeed,
-  ConnectorState,
-  PluginConnector,
-  PluginEntry,
-} from '@clio/core/v3';
+import type { Connector, ConnectorNeed, ConnectorState, PluginConnector } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { plural, t } from '@lingui/core/macro';
 import { formatDuration } from '@/lib/format';
@@ -137,18 +131,6 @@ export function connectorStatus(
     label: t`State not known`,
     detail: state.reason ?? t`This version can’t read the connector’s state`,
   };
-}
-
-/**
- * Plugins a person can pick for a conversation or an agent. A connector's plugin is
- * offered while its connector is enabled (CN10): it is how a conversation takes the
- * connector's tools. One whose connector is off is left out; Extensions (or the agent's
- * offer in the conversation) turns the connector on first.
- */
-export function offeredPlugins<T extends Pick<PluginEntry, 'follows' | 'connector'>>(
-  plugins: readonly T[] | undefined,
-): T[] | undefined {
-  return plugins?.filter((plugin) => !plugin.follows || plugin.connector?.enabled === true);
 }
 
 /**

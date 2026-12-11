@@ -5588,10 +5588,6 @@ msgstr "リポジトリのURL、またはエージェントホスト上のフォ
 msgid "A restart keeps the steps that finished."
 msgstr "再開しても、完了したステップは保持されます。"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "A sample repository URL is prefilled. Installing fetches the metadata; plugins do not load until you trust it."
-msgstr "サンプルのリポジトリURLが入力済みです。インストールするとメタデータを取得しますが、信頼するまでプラグインは読み込まれません。"
-
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr "保存済みの SSH ホスト、または独自のエンドポイント"
@@ -6292,6 +6288,7 @@ msgstr "ローカルMCPを追加"
 
 #: src/components/clio/extension-discover.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/lib/school/tutorials/marketplace.ts
 msgid "Add a marketplace"
 msgstr "マーケットプレイスを追加"
 
@@ -6302,10 +6299,6 @@ msgstr "モデルサーバーを追加"
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "このコンピューター、別のマシン、またはクラスターノード上のモデルサーバーを追加します。"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Add a plugin marketplace"
-msgstr "プラグインマーケットプレイスを追加"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Add a practice API key"
@@ -6582,6 +6575,10 @@ msgstr "{providerLabel}のAPIキーを追加してください。"
 #: src/components/clio/search-source-row.tsx
 msgid "Add your {source} key"
 msgstr "{source}のキーを追加"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
+msgstr "「追加」から「マーケットプレイス…」を選ぶと、ラボが git リポジトリやフォルダーで共有するプラグインを取得します。サードパーティのマーケットプレイスのプラグインは、信頼すると読み込まれます。"
 
 #: src/components/clio/flow-run-edits.ts
 msgctxt "workflow change"
@@ -9391,6 +9388,10 @@ msgstr "データを参照"
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Browse Discover"
 msgstr "見つけるを閲覧"
+
+#: src/lib/school/catalog.ts
+msgid "Browse everything your marketplaces offer in Discover, turn on connectors and plugins, and add a marketplace."
+msgstr "「見つける」でマーケットプレイスが提供するものをすべて閲覧し、コネクターやプラグインをオンにし、マーケットプレイスを追加します。"
 
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Browse extensions"
@@ -12956,10 +12957,6 @@ msgstr "追加したコネクター"
 msgid "Connectors"
 msgstr "コネクター"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Connectors add ready-made integrations without writing configuration by hand."
-msgstr "コネクターを使うと、手動で設定を書かずに既製の連携機能を追加できます。"
-
 #: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
 msgstr "コネクターとプラグインは会話にツールを追加します。頼むだけで、このカードのように{agent}が合うものを提案します。設定の「見つける」から探すこともできます。"
@@ -15879,6 +15876,10 @@ msgstr "切断中…"
 msgid "Discover"
 msgstr "見つける"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "「見つける」が実際のカタログです。追加したマーケットプレイスのすべてのコネクターとプラグインがあります。"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr "NDPカタログで科学データセットを探します。"
@@ -16955,10 +16956,6 @@ msgstr "{name}を有効にすると、必要な会話に追加できます。"
 msgid "Enable {plugin} in Extensions to use its tools."
 msgstr "ツールを使うには、拡張機能で {plugin} を有効にしてください。"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enable a connector"
-msgstr "コネクターを有効化"
-
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
 msgstr "すべて有効にする"
@@ -16977,10 +16974,6 @@ msgstr "有効です。{name}はプラグインから会話に追加します。
 #: src/lib/agent-needs.ts
 msgid "Enabling {names}…"
 msgstr "{names} を有効にしています…"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enabling a connector turns its tools on for your conversations."
-msgstr "コネクターを有効にすると、会話でそのツールが使えるようになります。"
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Enabling needs a newer agent service"
@@ -17827,10 +17820,6 @@ msgstr "拡張機能"
 msgid "Extensions and connectors"
 msgstr "拡張機能とコネクター"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Extensions and connectors has two views: Installed shows what is active now, and Discover browses available connectors. Everything here is scripted."
-msgstr "拡張機能とコネクターには2つの表示があります。インストール済みは現在の有効項目、見つけるは利用可能なコネクター一覧です。ここはすべて練習用の模擬データです。"
-
 #: src/lib/school/catalog.ts
 msgid "Extensions and marketplaces"
 msgstr "拡張機能とマーケットプレイス"
@@ -18020,10 +18009,6 @@ msgstr "渡す"
 #: src/components/clio/tool-presentation.ts
 msgid "Fetch page"
 msgstr "ページを取得"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Fetch the marketplace"
-msgstr "マーケットプレイスを取得"
 
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
@@ -21246,10 +21231,6 @@ msgstr "マーケットプレイス、プラグイン、またはAgent Skillsフ
 msgid "Install a package"
 msgstr "パッケージをインストール"
 
-#: src/lib/school/catalog.ts
-msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
-msgstr "プラグインマーケットプレイスをインストールして信頼し、見つけるからコネクターを有効化します。"
-
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service"
 msgstr "サービスをインストール"
@@ -21388,6 +21369,10 @@ msgstr "インストール済みパッケージ"
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "インストール済みのプラグイン"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Installed shows what is on now. Discover lists everything your marketplaces offer, turned on or not."
+msgstr "「インストール済み」には現在オンのものが表示されます。「見つける」には、オンかどうかにかかわらず、マーケットプレイスが提供するものがすべて表示されます。"
 
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/runtime-package-labels.tsx
@@ -24189,10 +24174,6 @@ msgstr "マーケットプレイス…"
 #: src/lib/extension-library-entries.ts
 msgid "Marketplaces"
 msgstr "マーケットプレイス"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Marketplaces bundle plugins from a git repository or folder so your lab can share tools."
-msgstr "マーケットプレイスはGitリポジトリやフォルダーのプラグインをまとめ、研究室でツールを共有できるようにします。"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Mass stays comparable"
@@ -27578,6 +27559,7 @@ msgstr "サーバーから宣言されていません"
 msgid "Not enabled"
 msgstr "無効"
 
+#: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/connector-offer-response.tsx
 msgid "Not enabled (Add turns it on)"
 msgstr "無効（追加すると有効になります）"
@@ -29228,10 +29210,6 @@ msgstr "{flow}のフォローアップを開く：{title}"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
 msgstr "{flow}の実行を開く：{title}"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Open the Add menu and choose Marketplace."
-msgstr "追加メニューを開き、マーケットプレイスを選びます。"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Open the cancelled step"
@@ -31172,10 +31150,6 @@ msgstr "「デプロイして接続」を押して、ガイド付きデプロイ
 msgid "Press Enter or the send button."
 msgstr "Enterキーまたは送信ボタンを押してください。"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press Install."
-msgstr "インストールを押します。"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "ページ上でキーを押す"
@@ -31199,10 +31173,6 @@ msgstr "モデルサーバー横の+ボタンを押します。"
 #: src/lib/school/tutorials/relay.ts
 msgid "Press the + button on Remote MCP servers."
 msgstr "リモートMCPサーバーの+ボタンを押します。"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press the + button on the Geo connector card."
-msgstr "Geo コネクターカードの + ボタンを押します。"
 
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
@@ -35535,10 +35505,6 @@ msgstr "未使用メモリーの確認までの期間"
 #: src/components/clio/subagent-card.tsx
 msgid "Reviewing"
 msgstr "レビュー中"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Reviewing and trusting a third-party marketplace allows its plugins to load."
-msgstr "サードパーティ製マーケットプレイスを確認して信頼すると、プラグインを読み込めます。"
 
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
@@ -41175,8 +41141,8 @@ msgid "Switch agent"
 msgstr "エージェントを切り替え"
 
 #: src/lib/school/tutorials/marketplace.ts
-msgid "Switch back to Installed anytime to inspect, update, or turn off plugins and connectors."
-msgstr "いつでもインストール済みに戻って、プラグインやコネクターの確認・更新・無効化ができます。"
+msgid "Switch back to Installed anytime to inspect, update or turn off what you added."
+msgstr "追加したものの確認、更新、オフは、いつでも「インストール済み」に戻って行えます。"
 
 #: src/components/clio/school/stages/deploy-stage.tsx
 msgid "Switch between this computer and remote hosts running {agent}."
@@ -41235,17 +41201,9 @@ msgstr "コマンドに切り替え"
 msgid "Switch to dark mode"
 msgstr "ダークモードに切り替え"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Discover, then choose Connectors."
-msgstr "「見つける」に切り替えてから「コネクター」を選択します。"
-
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "ライトモードに切り替え"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Marketplaces if needed, press Trust on earth-plugins, and confirm."
-msgstr "必要に応じてマーケットプレイスに切り替え、earth-pluginsで信頼を押して確定します。"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -41375,6 +41333,10 @@ msgstr "タグとコミットはバージョンを固定します。変更を公
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "短い練習ガイドを試しますか？"
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick walkthrough of this page?"
+msgstr "このページを簡単に案内しましょうか？"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
@@ -41728,6 +41690,10 @@ msgstr "{plugin}プラグイン"
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "{via}エージェントレイヤーがこのプラグインを選択しています。"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
+msgstr "カードの + でオンになります。サインインやキーが必要な場合は、先に確認されます。会話の「パッケージを追加」から追加することもできます。"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "The <0/> button in the notifications bell opens this page."
@@ -45756,10 +45722,6 @@ msgstr "マーケットプレイスを信頼"
 msgid "Trust step failed"
 msgstr "信頼の手順に失敗しました"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Trust the marketplace"
-msgstr "マーケットプレイスを信頼"
-
 #: src/components/clio/plugin-explorer.tsx
 msgid "Trust the update from {marketplace}"
 msgstr "{marketplace}からのアップデートを信頼"
@@ -45899,6 +45861,10 @@ msgstr "ターン数の上限"
 msgid "Turn off"
 msgstr "オフにする"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Turn one on"
+msgstr "オンにする"
+
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
 msgstr "設定 {setting} で保護をオンに戻してから、{agent}を再起動してください。"
@@ -45920,6 +45886,14 @@ msgstr "有効にしています…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "オフにしています…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
+msgstr "{name} をオンにしています…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turns {name} on and adds it to this conversation."
+msgstr "{name} をオンにして、この会話に追加します。"
 
 #: src/lib/agent-needs.ts
 msgid "turns it on"
