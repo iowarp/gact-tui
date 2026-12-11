@@ -8033,7 +8033,7 @@ msgstr "Ερώτηση στον {name}"
 
 #: src/lib/brand-vocabulary.ts
 msgid "Ask {name} anything, or describe a task…"
-msgstr "Ρωτήστε τον {name} οτιδήποτε ή περιγράψτε μια εργασία…"
+msgstr "{name}: ρωτήστε οτιδήποτε ή περιγράψτε μια εργασία…"
 
 #: src/components/clio/more-details-panel.tsx
 msgid "Ask a follow-up about this passage…"
