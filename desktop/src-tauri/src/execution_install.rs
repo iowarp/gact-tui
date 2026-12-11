@@ -315,6 +315,55 @@ const PREPARE_TOOL_SERVERS_ENV: &str = "CLIO_INSTALL_PREPARE_TOOL_SERVERS";
 /// progress, and starts it again at launch if it did not finish.
 const DEFER_OPTIONAL: &str = "--defer-optional";
 
+/// The installer argument that installs the named providers' support (their SDK and
+/// client) during the install, so a provider chosen in setup works on first launch.
+#[cfg(any(windows, test))]
+const PROVIDER_SUPPORT: &str = "--provider-support";
+
+/// The `--prepare-runtime` argument that carries the provider ids chosen in setup
+/// (the installer's `provider_ids`, comma-separated).
+#[cfg(any(windows, test))]
+pub(crate) const PROVIDER_IDS_ARGUMENT: &str = "--provider-ids";
+
+/// The provider ids after [`PROVIDER_IDS_ARGUMENT`] on a command line, or "".
+#[cfg(any(windows, test))]
+pub(crate) fn provider_ids_argument(args: impl IntoIterator<Item = std::ffi::OsString>) -> String {
+    let mut args = args.into_iter();
+    while let Some(arg) = args.next() {
+        if arg == PROVIDER_IDS_ARGUMENT {
+            return args
+                .next()
+                .map(|value| value.to_string_lossy().into_owned())
+                .unwrap_or_default();
+        }
+    }
+    String::new()
+}
+
+/// The installable provider kinds among the chosen provider ids, comma-separated in
+/// a stable order. These are clio-agent's `PROVIDER_SUPPORT` kinds
+/// (providers/dependencies.py): every ALCF endpoint shares the `argonne` sign-in.
+/// The other providers need nothing installed in the agent's environment.
+#[cfg(any(windows, test))]
+fn provider_support_kinds(provider_ids: &str) -> String {
+    let chosen: Vec<&str> = provider_ids
+        .split(',')
+        .map(str::trim)
+        .filter(|id| !id.is_empty())
+        .collect();
+    let wanted = |kind: &str| {
+        chosen.iter().any(|id| match kind {
+            "argonne" => *id == "argonne" || id.starts_with("argonne_"),
+            _ => *id == kind,
+        })
+    };
+    ["copilot", "claude_code", "argonne"]
+        .into_iter()
+        .filter(|kind| wanted(kind))
+        .collect::<Vec<_>>()
+        .join(",")
+}
+
 /// Whether this install was asked to build the agents' tool servers. By default it is
 /// not: CLIO asks in the conversation when an agent needs a server that is not
 /// enabled, and enabling it downloads it then (clio-agent ledger LZ-D1).
@@ -329,20 +378,34 @@ fn tool_servers_wanted(value: Option<std::ffi::OsString>) -> bool {
 /// An install asked for the tool servers ([`tool_servers_wanted`], an offline or
 /// air-gapped machine) prepares everything now. Otherwise it defers the optional
 /// packages, so setup ends once CLIO can start; a runtime without that keeps the
-/// full install.
+/// full install. The support of the providers chosen in setup installs now in
+/// either case, so the first conversation with them does not stop to install it.
 #[cfg(any(windows, test))]
 fn with_install_options(
     mut install: Command,
     help: Command,
     tool_servers: bool,
+    provider_ids: &str,
     log: &(impl Fn(&str) + Sync),
 ) -> Result<Command, String> {
     let help = installer_help(help)?;
+    let kinds = provider_support_kinds(provider_ids);
+    if !kinds.is_empty() {
+        if offers_argument(&help, PROVIDER_SUPPORT) {
+            install.arg(PROVIDER_SUPPORT).arg(&kinds);
+        } else {
+            log(&format!(
+                "This CLIO runtime predates install-time provider support; CLIO installs it for {kinds} when first used"
+            ));
+        }
+    }
     if tool_servers {
         if offers_argument(&help, PREPARE_TOOL_SERVERS) {
             install.arg(PREPARE_TOOL_SERVERS);
         } else {
-            log("This CLIO runtime predates install-time tool servers; their first use builds them");
+            log(
+                "This CLIO runtime predates install-time tool servers; their first use builds them",
+            );
         }
     } else if offers_argument(&help, DEFER_OPTIONAL) {
         install.arg(DEFER_OPTIONAL);
@@ -353,10 +416,12 @@ fn with_install_options(
 }
 
 /// The installer's explicit package setup (no reuse of earlier checks).
+/// `provider_ids` are the providers chosen in setup ("" when none were asked).
 pub(crate) fn prepare_packages_for_install(
     runtime: &Path,
     workspace: &Path,
     user: &Path,
+    #[cfg_attr(not(windows), allow(unused_variables))] provider_ids: &str,
 ) -> Result<(), String> {
     // The `--prepare-runtime` step runs without a window, from a terminal or an
     // install script: keep it in their process group so Ctrl+C still reaches it.
@@ -370,6 +435,7 @@ pub(crate) fn prepare_packages_for_install(
             command,
             help,
             tool_servers_wanted(std::env::var_os(PREPARE_TOOL_SERVERS_ENV)),
+            provider_ids,
             &boot_log_line,
         )?;
     }
@@ -719,6 +785,12 @@ mod tests {
                 );
                 std::process::exit(0);
             }
+            Ok("providers") => {
+                println!(
+                    "usage: document_install.py [--reuse-installed] [--provider-support KINDS] [--defer-optional]"
+                );
+                std::process::exit(0);
+            }
             Ok("failed") => {
                 eprintln!("ImportError: package setup could not load");
                 std::process::exit(2);
@@ -804,7 +876,10 @@ mod tests {
         assert!(!tool_servers_wanted(Some("0".into())));
         assert!(!tool_servers_wanted(Some("yes".into())));
         assert!(tool_servers_wanted(Some("1".into())));
-        assert_eq!(PREPARE_TOOL_SERVERS_ENV, "CLIO_INSTALL_PREPARE_TOOL_SERVERS");
+        assert_eq!(
+            PREPARE_TOOL_SERVERS_ENV,
+            "CLIO_INSTALL_PREPARE_TOOL_SERVERS"
+        );
     }
 
     #[test]
@@ -813,6 +888,7 @@ mod tests {
             Command::new("installer"),
             help_fixture("defer"),
             true,
+            "",
             &|_| {},
         )
         .unwrap();
@@ -824,6 +900,7 @@ mod tests {
             Command::new("installer"),
             help_fixture("modern"),
             true,
+            "",
             &|line| lines.lock().unwrap().push(line.to_string()),
         )
         .unwrap();
@@ -838,6 +915,7 @@ mod tests {
             Command::new("installer"),
             help_fixture("failed"),
             false,
+            "",
             &|_| {},
         )
         .unwrap_err();
@@ -850,6 +928,7 @@ mod tests {
             Command::new("installer"),
             help_fixture("defer"),
             false,
+            "",
             &|_| {},
         )
         .unwrap();
@@ -860,10 +939,76 @@ mod tests {
             Command::new("installer"),
             help_fixture("tool_servers"),
             false,
+            "",
             &|_| {},
         )
         .unwrap();
         assert_eq!(full.get_args().count(), 0);
+    }
+
+    #[test]
+    fn chosen_providers_map_to_the_support_clio_agent_installs() {
+        assert_eq!(provider_support_kinds(""), "");
+        assert_eq!(provider_support_kinds("codex,openai,ollama,llama_cpp"), "");
+        assert_eq!(
+            provider_support_kinds("argonne_tara,claude_code, copilot,argonne_sophia"),
+            "copilot,claude_code,argonne"
+        );
+        let args = [
+            "clio-desktop.exe",
+            "--prepare-runtime",
+            "--provider-ids",
+            "copilot,codex",
+        ]
+        .map(std::ffi::OsString::from);
+        assert_eq!(provider_ids_argument(args), "copilot,codex");
+        assert_eq!(
+            provider_ids_argument(["clio-desktop.exe", "--prepare-runtime"].map(Into::into)),
+            ""
+        );
+    }
+
+    #[test]
+    fn installs_chosen_provider_support_only_when_the_runtime_offers_it() {
+        let offered = with_install_options(
+            Command::new("installer"),
+            help_fixture("providers"),
+            false,
+            "codex,copilot,argonne_metis",
+            &|_| {},
+        )
+        .unwrap();
+        let args: Vec<_> = offered.get_args().collect();
+        assert_eq!(
+            args,
+            [PROVIDER_SUPPORT, "copilot,argonne", DEFER_OPTIONAL].map(std::ffi::OsStr::new)
+        );
+
+        let none_chosen = with_install_options(
+            Command::new("installer"),
+            help_fixture("providers"),
+            false,
+            "codex",
+            &|_| {},
+        )
+        .unwrap();
+        assert!(!none_chosen.get_args().any(|arg| arg == PROVIDER_SUPPORT));
+
+        let lines = Mutex::new(Vec::new());
+        let older = with_install_options(
+            Command::new("installer"),
+            help_fixture("defer"),
+            false,
+            "copilot",
+            &|line| lines.lock().unwrap().push(line.to_string()),
+        )
+        .unwrap();
+        assert!(!older.get_args().any(|arg| arg == PROVIDER_SUPPORT));
+        assert!(lines
+            .into_inner()
+            .unwrap()
+            .iter()
+            .any(|line| line.contains("predates install-time provider support")));
     }
 
     #[test]

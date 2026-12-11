@@ -183,13 +183,7 @@ impl Session {
 
 #[cfg(windows)]
 fn kill_process_tree(pid: u32) {
-    use crate::supervisor_shutdown::{
-        owned_descendants, windows_process_snapshot, windows_terminate,
-    };
-    let descendants = owned_descendants(&windows_process_snapshot(), &[pid]);
-    for child in descendants.into_iter().rev() {
-        windows_terminate(child);
-    }
+    crate::supervisor_shutdown::windows_kill_descendants(pid);
 }
 
 #[cfg(unix)]
