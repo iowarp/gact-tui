@@ -13734,6 +13734,7 @@ msgstr "Αντιγραφή αρχείου καταγραφής"
 msgid "Copy log for {title}"
 msgstr "Αντιγραφή αρχείου καταγραφής για {title}"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/mcp-server-output.tsx
 msgid "Copy log location"
 msgstr "Αντιγραφή θέσης αρχείου καταγραφής"
@@ -14320,6 +14321,10 @@ msgstr "Δεν ήταν δυνατή η αντιγραφή του πηγαίου
 msgid "Couldn't download {label}"
 msgstr "Η λήψη του {label} απέτυχε"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Couldn’t download the log"
+msgstr "Δεν ήταν δυνατή η λήψη του αρχείου καταγραφής"
+
 #: src/components/clio/artifact-lineage-graph.tsx
 msgid "Couldn't draw the lineage. Reopen the tab to try again."
 msgstr "Δεν ήταν δυνατή η σχεδίαση της γενεαλογίας. Ανοίξτε ξανά την καρτέλα για να δοκιμάσετε ξανά."
@@ -14381,6 +14386,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση"
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "Couldn't read its lineage"
 msgstr "Δεν ήταν δυνατή η ανάγνωση της γενεαλογίας του"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Couldn’t read this server’s log."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής αυτού του διακομιστή."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Couldn't read what {agent} can reach"
@@ -16028,6 +16037,7 @@ msgstr "Αρχεία και φάκελοι με τελεία"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
@@ -16516,6 +16526,10 @@ msgstr "Τα προηγούμενα μηνύματα δεν φορτώθηκαν
 msgid "Earlier messages weren’t summarized<0>: {factList}</0>"
 msgstr "Τα παλαιότερα μηνύματα δεν συνοψίστηκαν<0>: {factList}</0>"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Earlier output is above. Scroll up to read it."
+msgstr "Υπάρχει προηγούμενη έξοδος πιο πάνω. Κάντε κύλιση προς τα πάνω για να τη διαβάσετε."
+
 #: src/components/clio/operation-log-terminal.tsx
 msgid "Earlier output is no longer kept by the service."
 msgstr "Η υπηρεσία δεν διατηρεί πλέον την προηγούμενη έξοδο."
@@ -16527,6 +16541,10 @@ msgstr "Η προηγούμενη έξοδος καταγράφηκε σε πα�
 #: src/components/clio/session-rail-layout.ts
 msgid "Earlier plans"
 msgstr "Προηγούμενα σχέδια"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Earlier runs"
+msgstr "Προηγούμενες εκτελέσεις"
 
 #: src/components/clio/comments/file-comments.tsx
 #: src/components/clio/document-workspace.tsx
@@ -17323,6 +17341,10 @@ msgstr "Κάθε εργάσιμη"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
 msgstr "Κάθε χώρος εργασίας"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Everything the server wrote to its error output, as it wrote it."
+msgstr "Όλα όσα έγραψε ο διακομιστής στην έξοδο σφαλμάτων του, όπως τα έγραψε."
 
 #: src/components/clio/memory-inbox.tsx
 #: src/components/clio/question-choice-context.tsx
@@ -19500,6 +19522,14 @@ msgstr "Μετάβαση στην ερώτηση {number}"
 #: src/components/clio/infrastructure-activity-row.tsx
 msgid "Go to service"
 msgstr "Μετάβαση στην υπηρεσία"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Go to the newest output"
+msgstr "Μετάβαση στην πιο πρόσφατη έξοδο"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Go to the start"
+msgstr "Μετάβαση στην αρχή"
 
 #: src/components/clio/variant-pick-card.tsx
 msgid "Go to your message"
@@ -22262,6 +22292,10 @@ msgstr "Τελευταίο επιλεγμένο βήμα"
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
 msgstr "Μεταγενέστερη παραγωγή: {share} διατηρούμενη μάζα πηγής"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Later output is below. Scroll down to read it."
+msgstr "Υπάρχει επόμενη έξοδος πιο κάτω. Κάντε κύλιση προς τα κάτω για να τη διαβάσετε."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -28763,6 +28797,10 @@ msgstr "Άνοιγμα πλήρους προβολής πλαισίου"
 msgid "Open full conversation in a separate tab"
 msgstr "Άνοιγμα πλήρους συνομιλίας σε ξεχωριστή καρτέλα"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Open full log"
+msgstr "Άνοιγμα πλήρους αρχείου καταγραφής"
+
 #: src/components/clio/conversation-rail.tsx
 msgid "Open full view"
 msgstr "Άνοιγμα πλήρους προβολής"
@@ -29657,6 +29695,10 @@ msgstr "Σύνολο δεδομένων εξόδου"
 #: src/components/clio/permission-operation-details.tsx
 msgid "Output folder"
 msgstr "Φάκελος εξόδου"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Output of {title}"
+msgstr "Έξοδος του {title}"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -32393,6 +32435,10 @@ msgstr "Ανάγνωση συστοιχιών…"
 msgid "Reading conversation"
 msgstr "Ανάγνωση συνομιλίας"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading earlier output…"
+msgstr "Ανάγνωση προηγούμενης εξόδου…"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "reading files"
 msgstr "διαβάζει αρχεία"
@@ -32400,6 +32446,10 @@ msgstr "διαβάζει αρχεία"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading history…"
 msgstr "Ανάγνωση ιστορικού…"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading later output…"
+msgstr "Ανάγνωση επόμενης εξόδου…"
 
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
@@ -32448,6 +32498,10 @@ msgstr "Ανάγνωση της συνομιλίας"
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
 msgstr "Ανάγνωση του αρχείου καταγραφής"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Reading the log…"
+msgstr "Ανάγνωση του αρχείου καταγραφής…"
 
 #: src/components/clio/managed-service-context.tsx
 msgid "Reading the model and this host’s GPUs…"
@@ -34888,6 +34942,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
+#: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-error-line.tsx
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
@@ -35604,6 +35659,17 @@ msgstr "{agentNameType, select, common {«Σε εκτέλεση» σημαίνε
 #: src/routes/activity-page.tsx
 msgid "Running now"
 msgstr "Σε εξέλιξη τώρα"
+
+#. placeholder {0}: formatBytes(row.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Running now, {0}"
+msgstr "Εκτελείται τώρα, {0}"
+
+#. placeholder {0}: runLabel(run)
+#. placeholder {1}: formatBytes(run.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Running now, started {0}, {1}"
+msgstr "Εκτελείται τώρα, ξεκίνησε {0}, {1}"
 
 #: src/hooks/use-known-connections.ts
 msgid "Running on {label}."
@@ -37601,6 +37667,10 @@ msgstr "Ο διακομιστής τερμάτισε με κωδικό {code}."
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Server kind"
 msgstr "Είδος διακομιστή"
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Server output"
+msgstr "Έξοδος διακομιστή"
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
@@ -39720,6 +39790,10 @@ msgstr "Εκκίνηση και σύνδεση ({version})"
 msgid "Start line"
 msgstr "Γραμμή έναρξης"
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Start of log"
+msgstr "Αρχή του αρχείου καταγραφής"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "Start Podman, then check again."
 msgstr "Εκκινήστε το Podman και ελέγξτε ξανά."
@@ -39778,6 +39852,12 @@ msgstr "ξεκίνησε"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Started"
 msgstr "Ξεκίνησε"
+
+#. placeholder {0}: runLabel(run)
+#. placeholder {1}: formatBytes(run.bytes)
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "Started {0}, {1}"
+msgstr "Ξεκίνησε {0}, {1}"
 
 #: src/components/clio/conversation-summoned-work.tsx
 msgid "Started {target} as you asked"
@@ -42233,6 +42313,10 @@ msgstr "Το λογισμικό του γλωσσικού μοντέλου δε�
 msgid "The language of menus, settings and messages from this app. Conversations stay in the language you and the agent write in. Changing it reloads the window."
 msgstr "Η γλώσσα των μενού, των ρυθμίσεων και των μηνυμάτων αυτής της εφαρμογής. Οι συνομιλίες παραμένουν στη γλώσσα στην οποία γράφετε εσείς και ο πράκτορας. Η αλλαγή της επαναφορτώνει το παράθυρο."
 
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "The last 10 runs are kept."
+msgstr "Διατηρούνται οι τελευταίες 10 εκτελέσεις."
+
 #: src/lib/managed-service-status.ts
 msgid "The last installation did not finish. Install it to use it."
 msgstr "Η τελευταία εγκατάσταση δεν ολοκληρώθηκε. Εγκαταστήστε το για να το χρησιμοποιήσετε."
@@ -44404,6 +44488,10 @@ msgstr "Δεν ήταν δυνατή η εκκίνηση αυτού του δι�
 #: src/components/clio/settings-tool-detail.tsx
 msgid "This server doesn’t report its inputs here yet."
 msgstr "Αυτός ο διακομιστής δεν αναφέρει ακόμη εδώ τις εισόδους του."
+
+#: src/components/clio/mcp-server-log-viewer.tsx
+msgid "This server hasn’t written a log yet."
+msgstr "Αυτός ο διακομιστής δεν έχει γράψει ακόμη αρχείο καταγραφής."
 
 #: src/components/clio/settings-tools.tsx
 msgid "This server reported no resources."

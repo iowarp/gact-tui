@@ -454,11 +454,27 @@ export const mcpServerPreparationSchema = z.object({
 });
 
 /** A stdio server's run log (`McpServerStderrLog`); absent until this agent has started it. */
+export const mcpServerLogRunSchema = z.object({
+  run_id: z.string(),
+  bytes: z.number().nonnegative().default(0),
+  started_at: z.string().default(''),
+  modified_at: z.string().default(''),
+  current: z.boolean().default(false),
+});
+
+export const mcpServerLogRunsSchema = z.object({
+  server: z.string(),
+  current_run_id: z.string().default(''),
+  runs: z.array(mcpServerLogRunSchema).default([]),
+});
+
 export const mcpServerStderrLogSchema = z.object({
   path: z.string(),
   tail: z.string().default(''),
   bytes: z.number().nonnegative().default(0),
   truncated: z.boolean().default(false),
+  run_id: z.string().optional().catch(undefined),
+  runs: z.array(mcpServerLogRunSchema).optional().catch(undefined),
 });
 
 export const mcpServerDefinitionSchema = z.object({

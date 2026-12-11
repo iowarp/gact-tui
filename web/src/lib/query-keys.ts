@@ -45,6 +45,7 @@ export type ClioQueryNamespace =
   | 'machine-compute'
   | 'machine-facts'
   | 'mcp-server'
+  | 'mcp-server-log-runs'
   | 'mcp-server-resource'
   | 'mcp-configuration'
   | 'mcp-server-inventory'
