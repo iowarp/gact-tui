@@ -356,7 +356,7 @@ export function WorkflowBounds({ view }: { view: WorkflowView }) {
       aria-label={t`Can change while running: ${detail}`}
       className="w-fit cursor-help text-xs text-muted-foreground underline decoration-dotted underline-offset-4"
       tabIndex={0}
-      title={detail}
+      data-hint={detail}
     >
       {t`Can change while running`}
     </span>

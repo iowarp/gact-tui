@@ -240,10 +240,7 @@ function StackedField({
       </Label>
       {children}
       {description ? (
-        <p
-          className="truncate text-label leading-snug text-muted-foreground"
-          title={description}
-        >
+        <p className="truncate text-label leading-snug text-muted-foreground">
           {description}
         </p>
       ) : null}

@@ -126,7 +126,7 @@ export function McpServerToolSettings({
     }
     return (
       <div className="grid min-w-0 gap-1">
-        <p className="truncate text-xs text-faint" title={view.error.message}>
+        <p className="truncate text-xs text-faint" data-hint={view.error.message}>
           {t`This agent doesn’t report permission and caller settings for this server’s tools.`}
         </p>
         {fallback}

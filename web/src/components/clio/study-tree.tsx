@@ -166,7 +166,7 @@ export function StudyTree({
               data-relation={node.branchRelation}
               key={node.key}
               role="listitem"
-              title={tooltip(node)}
+              data-hint={tooltip(node)}
             >
               <ListRow
                 aria-expanded={nested}
@@ -201,7 +201,7 @@ export function StudyTree({
               const key = `view:${view.entry}`;
               const title = view.title || t`Untitled view`;
               return (
-                <div key={view.entry} role="listitem" title={view.purpose || title}>
+                <div key={view.entry} role="listitem" data-hint={view.purpose || title}>
                   <ListRow
                     aria-disabled={onOpenView ? undefined : true}
                     aria-label={t`View: ${title}`}

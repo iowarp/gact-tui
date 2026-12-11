@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils';
 import type { ComponentProps } from 'react';
 import { t } from '@lingui/core/macro';
 
-export type ConversationEmptyStateProps = ComponentProps<'div'> & {
+export type ConversationEmptyStateProps = Omit<ComponentProps<'div'>, 'title'> & {
   title?: string;
   description?: string;
   icon?: React.ReactNode;

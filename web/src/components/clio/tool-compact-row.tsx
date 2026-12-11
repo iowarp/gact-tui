@@ -318,7 +318,7 @@ export function ToolCompactRow({
         return (
           <span
             data-slot="tool-duration"
-            title={
+            data-hint={
               timing?.waitMs || timing?.startupMs
                 ? label
                 : active

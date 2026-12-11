@@ -59,7 +59,7 @@ export function MemoryPicker({
           icon={chosen?.icon}
           id={id}
           placeholder={placeholder}
-          title={chosen?.label ?? placeholder}
+          data-hint={chosen?.label ?? placeholder}
           value={chosen?.label}
           wrap
         />
@@ -97,9 +97,7 @@ export function MemoryPicker({
                     {option.icon}
                   </span>
                 ) : null}
-                <span className="min-w-0 flex-1 truncate" title={option.label}>
-                  {option.label}
-                </span>
+                <span className="min-w-0 flex-1 truncate">{option.label}</span>
                 {option.value === value ? (
                   <CheckIcon aria-hidden="true" className="ml-auto shrink-0" />
                 ) : null}
@@ -154,7 +152,7 @@ export function MemoryScopePicker({
             className="flex min-w-0 items-center gap-2 px-3 py-1.5 text-xs text-destructive"
             role="alert"
           >
-            <span className="min-w-0 truncate" title={workspacesError}>
+            <span className="min-w-0 truncate" data-hint={workspacesError}>
               {t`Workspaces could not be loaded. ${workspacesError}`}
             </span>
             <button

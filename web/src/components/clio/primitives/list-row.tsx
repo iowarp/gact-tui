@@ -233,7 +233,7 @@ export const ListRow = memo(
           {icon ? (
             <span
               aria-hidden="true"
-              title={typeof title === 'string' ? title : undefined}
+              data-hint={typeof title === 'string' ? title : undefined}
               className="grid size-3.5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
             >
               {icon}
@@ -285,7 +285,7 @@ export const ListRow = memo(
           ) : null}
           {meta !== undefined ? (
             <span
-              title={typeof meta === 'string' ? meta : undefined}
+              data-hint={typeof meta === 'string' ? meta : undefined}
               className={cn(
                 'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
                 metaYields && '@max-[480px]/activity:hidden',

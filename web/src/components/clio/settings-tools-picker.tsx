@@ -170,7 +170,7 @@ export function ChoicePicker<Value extends string>({
             />
           }
           role="combobox"
-          title={title}
+          data-hint={title}
           value={
             <span
               className={cn(
@@ -238,7 +238,7 @@ function OptionItem<Value extends string>({
             <span className="shrink-0 text-xs text-muted-foreground">{t`Default`}</span>
           ) : null}
         </span>
-        <span className="truncate text-xs text-muted-foreground" title={option.description}>
+        <span className="truncate text-xs text-muted-foreground">
           {option.description}
         </span>
       </span>
@@ -295,7 +295,7 @@ export function SummaryPicker({
             className,
           )}
           disabled={disabled}
-          title={name}
+          data-hint={name}
           type="button"
         >
           <ChevronRightIcon aria-hidden="true" className="size-4" />
@@ -339,7 +339,7 @@ export function SummaryPicker({
                     }}
                     value={action.label}
                   >
-                    <span className="truncate" title={action.label}>
+                    <span className="truncate">
                       {action.label}
                     </span>
                   </CommandItem>
@@ -447,7 +447,7 @@ export function ToolFilterField({
         type="search"
         value={value}
       />
-      <span aria-hidden="true" title={t`Press / to filter`}>
+      <span aria-hidden="true" data-hint={t`Press / to filter`}>
         <KeyCap>/</KeyCap>
       </span>
     </label>

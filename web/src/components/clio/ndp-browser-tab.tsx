@@ -339,7 +339,7 @@ export function NdpBrowserTab({ workspaceId, label }: { workspaceId: string; lab
               disabled={!picked || add.isPending || add.isSuccess}
               onClick={() => picked && add.mutate(picked)}
               size="sm"
-              title={
+              data-hint={
                 pickedResource
                   ? t`Add ${ph({ name: pickedResource.name })} to this workspace`
                   : t`Pick a resource in the tree first`

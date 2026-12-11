@@ -728,7 +728,7 @@ createRoot(document.getElementById('root')!).render(
       <ForcedTheme theme={theme}>
         <AppearanceProvider>
           <ClioMotionProvider>
-            <TooltipProvider delayDuration={450}>
+            <TooltipProvider>
               <ConversationDisplayProvider>
                 <Review />
               </ConversationDisplayProvider>

@@ -263,7 +263,7 @@ export function PendingA2UIResponse({
             // resize behavior (click/Enter/Space to toggle min/max). Leaving
             // this in the tab order would visit the same affordance twice.
             tabIndex={-1}
-            title={t`Drag to resize interactive surface`}
+            data-hint={t`Drag to resize interactive surface`}
             type="button"
           >
             <MoveDiagonal2Icon aria-hidden="true" className="size-3.5" />

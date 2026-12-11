@@ -232,7 +232,7 @@ export function MarketplaceDetailPane({
             />
             <span
               className="inline-flex"
-              title={followDisabled ? followDisabledReason : undefined}
+              data-hint={followDisabled ? followDisabledReason : undefined}
             >
               <button
                 aria-label={
@@ -242,7 +242,7 @@ export function MarketplaceDetailPane({
                 }
                 className="h-7 cursor-pointer rounded-md border border-border bg-secondary px-2.5 text-xs font-medium text-secondary-foreground transition-colors hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
                 disabled={followDisabled}
-                title={followDisabled ? followDisabledReason : undefined}
+                data-hint={followDisabled ? followDisabledReason : undefined}
                 type="submit"
               >
                 {manager.configuring(name) ? t`Saving…` : t`Follow branch`}

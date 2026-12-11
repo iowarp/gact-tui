@@ -62,7 +62,7 @@ function FolderRow({ folder, note }: { folder: WorkspaceSourceFolder; note: stri
             ?.writeText(folder.path)
             .then(() => toast.success(t`Folder path copied`, { description: folder.path }));
         }}
-        title={folder.path}
+        data-hint={folder.path}
         variant="ghost"
       >
         <Icon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />

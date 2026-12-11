@@ -68,8 +68,8 @@ function scopeCut(scope: HTMLElement): boolean {
 /**
  * The nearest element at or above `start` that cuts its text and is cut now,
  * or the line scope holding it. Stops at `data-truncation-hint="off"` and at
- * editable fields. Text under a `title` is left to the native tooltip, which
- * already reads it on hover.
+ * editable fields. Text inside an element with its own hover hint (`data-hint`,
+ * see `@/lib/hover-hint`) reads that hint instead.
  */
 export function truncatedTextAt(start: EventTarget | null): HTMLElement | null {
   const from =
@@ -83,10 +83,10 @@ export function truncatedTextAt(start: EventTarget | null): HTMLElement | null {
       const cut = scope ? node : (node.closest<HTMLElement>(SCOPE) ?? node);
       // A part of a line that names itself (its status dot) raises no second hint.
       if (cut.matches(SCOPE)) {
-        const titled = from?.closest('[title], [data-slot="status-indicator"]');
+        const titled = from?.closest('[data-hint], [data-slot="status-indicator"]');
         if (titled && cut.contains(titled)) return null;
       }
-      return cut.closest('[title], [data-truncation-hint="off"]') ? null : cut;
+      return cut.closest('[data-hint], [data-truncation-hint="off"]') ? null : cut;
     }
   }
   return null;
@@ -94,7 +94,7 @@ export function truncatedTextAt(start: EventTarget | null): HTMLElement | null {
 
 /**
  * Every cut text inside `root` (itself included), for a focused row or
- * control. Keyboard focus shows no native tooltip, so titled text counts. A
+ * control. Text under a `data-hint` counts: focus on the row raises no hint of its own. A
  * focused region (a whole list or log) is not a row and reads nothing.
  */
 export function truncatedTextWithin(root: HTMLElement, limit = 60): HTMLElement[] {

@@ -55,7 +55,7 @@ import { t, ph } from '@lingui/core/macro';
 
 export function Outcome({ value, className }: { value: ToolOutcome; className?: string }) {
   return (
-    <span className={cn('flex min-w-0', className)} title={OUTCOME_TITLE[value]}>
+    <span className={cn('flex min-w-0', className)} data-hint={OUTCOME_TITLE[value]}>
       <StatusIndicator
         className={cn(
           value === 'covered' && 'text-info',
@@ -80,7 +80,7 @@ function OutcomeMark({
   className?: string;
 }) {
   return (
-    <span className={cn('flex min-w-0', className)} title={OUTCOME_TITLE[value]}>
+    <span className={cn('flex min-w-0', className)} data-hint={OUTCOME_TITLE[value]}>
       <span className={cn('text-xs', !statusWordClass(OUTCOME_TONE[value]) && 'text-muted-foreground')}>
         <StatusIndicator
           className={cn('text-xs', !statusWordClass(OUTCOME_TONE[value]) && 'text-muted-foreground')}
@@ -183,7 +183,7 @@ export const ToolRow = memo(function ToolRow({
         aria-label={kind.label}
         className="grid place-items-center text-muted-foreground"
         role="img"
-        title={kind.label}
+        data-hint={kind.label}
       >
         <kind.icon className="size-4" />
       </span>
@@ -196,7 +196,7 @@ export const ToolRow = memo(function ToolRow({
             className="relative z-10 max-w-full min-w-0 cursor-pointer justify-self-start truncate rounded-[3px] text-left text-menu font-medium text-foreground underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
             data-tool-open=""
             onClick={() => onOpen(tool)}
-            title={hoverTitle}
+            data-hint={hoverTitle}
             type="button"
           >
             {displayName}
@@ -204,13 +204,13 @@ export const ToolRow = memo(function ToolRow({
         ) : (
           <span
             className="max-w-full min-w-0 truncate text-menu font-medium text-foreground"
-            title={hoverTitle}
+            data-hint={hoverTitle}
           >
             {displayName}
           </span>
         )}
         {status?.kind === 'error' ? (
-          <span className="truncate text-xs text-destructive" role="alert" title={status.message}>
+          <span className="truncate text-xs text-destructive" role="alert">
             {status.message}
           </span>
         ) : (
@@ -259,10 +259,7 @@ export const ToolRow = memo(function ToolRow({
               />
             ) : null}
             {provenance && shows(1) ? (
-              <span
-                className="hidden max-w-full min-w-0 truncate @min-[32rem]/tools:inline"
-                title={provenance}
-              >
+              <span className="hidden max-w-full min-w-0 truncate @min-[32rem]/tools:inline">
                 {provenance}
               </span>
             ) : null}
@@ -344,7 +341,7 @@ function ToolFacts({ tool, mode }: { tool: ToolSetting; mode: string }) {
     <>
       <span className="font-mono text-foreground">{tool.name}</span>
       {tool.description ? (
-        <span className="line-clamp-2" title={tool.description}>
+        <span className="line-clamp-2">
           {tool.description}
         </span>
       ) : null}
@@ -392,7 +389,7 @@ function RowSlot({
           aria-label={t`Saved`}
           className="grid place-items-center text-primary group-hover/row:invisible group-has-[:focus-visible]/row:invisible"
           role="status"
-          title={t`Saved`}
+          data-hint={t`Saved`}
         >
           <CheckIcon className="size-[15px]" />
         </span>
@@ -400,7 +397,7 @@ function RowSlot({
         <span
           aria-hidden="true"
           className="grid place-items-center text-destructive group-hover/row:invisible group-has-[:focus-visible]/row:invisible"
-          title={status.message}
+          data-hint={status.message}
         >
           <CircleAlertIcon className="size-[15px]" />
         </span>
@@ -413,7 +410,7 @@ function RowSlot({
               'absolute inset-0 grid place-items-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:visible focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:visible',
               'invisible group-hover/row:visible',
             )}
-            title={t`Rules and reset`}
+            data-hint={t`Rules and reset`}
             type="button"
           >
             <MoreIcon className="size-4" />
@@ -430,7 +427,7 @@ function RowSlot({
               key={`${action.label}:${index}`}
               onSelect={action.onSelect}
             >
-              <span className="truncate" title={action.label}>
+              <span className="truncate">
                 {action.label}
               </span>
             </DropdownMenuItem>

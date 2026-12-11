@@ -385,7 +385,7 @@ function ServiceChooser({
                     size="sm"
                     slot={
                       blocked ? (
-                        <span className="text-xs text-faint" title={reason}>
+                        <span className="text-xs text-faint" data-hint={reason}>
                           {t`Unavailable`}
                         </span>
                       ) : namedOnly ? (

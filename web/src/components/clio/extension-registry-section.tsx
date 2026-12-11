@@ -59,7 +59,7 @@ export function McpRegistrySection({
         <StateView kind="loading" size="row" title={t`Searching the MCP Registry…`} />
       ) : null}
       {registry.error ? (
-        <div title={registry.error.message}>
+        <div data-hint={registry.error.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void registry.refetch() }}
             kind="error"

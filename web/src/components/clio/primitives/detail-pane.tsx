@@ -98,11 +98,7 @@ export const DetailPane = memo(function DetailPane({
             {icon}
           </span>
         ) : null}
-        <h2
-          className="min-w-0 flex-1 truncate text-[0.875rem] font-semibold"
-          id={titleId}
-          title={title}
-        >
+        <h2 className="min-w-0 flex-1 truncate text-[0.875rem] font-semibold" id={titleId}>
           {title}
         </h2>
         {actions}

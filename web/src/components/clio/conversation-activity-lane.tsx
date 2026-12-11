@@ -319,7 +319,7 @@ function ActivityLaneView({
           outcomeTone="muted"
           elapsed={
             groupElapsed ? (
-              <span data-slot="group-duration" title={groupElapsed}>
+              <span data-slot="group-duration">
                 {groupElapsed}
               </span>
             ) : undefined

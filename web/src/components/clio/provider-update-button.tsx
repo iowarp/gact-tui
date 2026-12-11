@@ -59,7 +59,7 @@ export function ProviderUpdateButton({
       disabled={disabled}
       onClick={onUpdate}
       size="xs"
-      title={full}
+      data-hint={full}
       type="button"
       variant="outline"
     >

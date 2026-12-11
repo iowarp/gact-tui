@@ -316,7 +316,7 @@ function PackageRow({
       meta={
         <span
           className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5"
-          title={[provenanceDetail(plugin.provenance) || provenance, meta]
+          data-hint={[provenanceDetail(plugin.provenance) || provenance, meta]
             .filter(Boolean)
             .join(', ')}
         >
@@ -333,7 +333,7 @@ function PackageRow({
           disabled={!expandable}
           onClick={onToggle}
           onKeyDown={key}
-          title={plugin.description || plugin.id}
+          data-hint={plugin.description || plugin.id}
         >
           {name}
         </ItemRowTrigger>

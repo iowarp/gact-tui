@@ -53,7 +53,7 @@ export const InlineCitationCardBody = ({ className, ...props }: InlineCitationCa
   <HoverCardContent className={cn('relative w-80 p-0', className)} {...props} />
 );
 
-export type InlineCitationSourceProps = ComponentProps<'div'> & {
+export type InlineCitationSourceProps = Omit<ComponentProps<'div'>, 'title'> & {
   title?: string;
   url?: string;
   description?: string;

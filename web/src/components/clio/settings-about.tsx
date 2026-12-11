@@ -181,7 +181,6 @@ function AboutValue({
               : 'text-menu text-muted-foreground',
         )}
         data-slot="settings-value"
-        title={value}
       >
         {value}
       </span>

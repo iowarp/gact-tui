@@ -128,7 +128,7 @@ function IntegrationList({
                   status.tone === 'running' ? (
                     <PreparationProgressLine integration={integration} />
                   ) : meta ? (
-                    <span title={meta}>{meta}</span>
+                    <span>{meta}</span>
                   ) : undefined
                 }
                 onClick={toggle}

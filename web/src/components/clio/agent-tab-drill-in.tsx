@@ -75,9 +75,7 @@ export function AgentDrillIn({
           size="sm"
         />
         <h3 className="shrink-0 font-medium text-foreground">{title}</h3>
-        <span className="min-w-0 truncate text-muted-foreground" title={value}>
-          {value}
-        </span>
+        <span className="min-w-0 truncate text-muted-foreground">{value}</span>
         {!readOnly && kind !== 'instructions' ? (
           <AgentPluginMenu
             delta={delta}

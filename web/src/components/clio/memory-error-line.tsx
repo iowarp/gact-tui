@@ -24,10 +24,7 @@ export function MemoryErrorLine({
       data-slot="memory-error"
       role="alert"
     >
-      <span
-        className="min-w-0 truncate max-[599px]:overflow-visible max-[599px]:whitespace-normal max-[599px]:[overflow-wrap:break-word] @max-[12rem]:hyphens-auto @max-[12rem]:[hyphenate-limit-chars:10_4_4]"
-        title={text}
-      >
+      <span className="min-w-0 truncate max-[599px]:overflow-visible max-[599px]:whitespace-normal max-[599px]:[overflow-wrap:break-word] @max-[12rem]:hyphens-auto @max-[12rem]:[hyphenate-limit-chars:10_4_4]">
         {text}
       </span>
       {onRetry ? (

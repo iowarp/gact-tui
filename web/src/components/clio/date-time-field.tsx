@@ -125,7 +125,7 @@ export function DateTimeField({
               // i18n-ignore: element ids
               aria-labelledby={`${id}-label ${id}-value`}
               className="w-full justify-start font-normal"
-              title={compact ? fullCaption : undefined}
+              data-hint={compact ? fullCaption : undefined}
             >
               <CalendarDaysIcon aria-hidden="true" className="size-4 shrink-0" />
               <span id={`${id}-value`} className="truncate">

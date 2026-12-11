@@ -271,7 +271,7 @@ export function ClioWeather(props: WeatherProps) {
                 <div
                   className="min-w-23 flex-none rounded-md px-2 py-1.5 text-center text-xs"
                   key={`${hour.time}-${index}`}
-                  title={hour.condition}
+                  data-hint={hour.condition}
                 >
                   <p className="whitespace-nowrap text-caption text-muted-foreground">{day}</p>
                   <p className="mt-0.5 font-medium tabular-nums">{time}</p>
@@ -309,7 +309,6 @@ export function ClioWeather(props: WeatherProps) {
                 <div
                   className="w-38 min-w-0 flex-none px-2 py-1 text-xs"
                   key={`${day.date}-${index}`}
-                  title={day.condition}
                 >
                   <div className="flex min-w-0 items-center gap-2">
                     <DayIcon

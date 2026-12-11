@@ -56,7 +56,7 @@ export function RegistryModelCard({ model }: { model: ModelRegistryDetails }) {
         ) : status === 'complete' ? (
           <p className="text-sm text-muted-foreground">{t`This model card is empty.`}</p>
         ) : null}
-        <p className="border-t pt-4 text-xs text-muted-foreground" title={revision}>
+        <p className="border-t pt-4 text-xs text-muted-foreground" data-hint={revision}>
           {model.metadata_repository !== repository
             ? t`Card: ${repository}, revision ${ph({ revision: revision.slice(0, 12) })}. Capability metadata: ${ph({ metadata: model.metadata_repository })}`
             : t`Card: ${repository}, revision ${ph({ revision: revision.slice(0, 12) })}`}

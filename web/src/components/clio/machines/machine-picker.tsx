@@ -50,7 +50,7 @@ export function MachinePicker() {
             )}
             data-connection-state={stream}
             data-slot="machine-picker"
-            title={collapsed ? t`${where}, agent ${agent}: ${statusLine}` : undefined}
+            data-hint={collapsed ? t`${where}, agent ${agent}: ${statusLine}` : undefined}
             type="button"
           >
             <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />

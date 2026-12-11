@@ -368,15 +368,10 @@ function AgentComposition({
       {library && !view && !item ? packages : null}
       {library && !view && !item ? <AgentUseRows onOpen={setView} values={values} /> : null}
       {changed ? (
-        <p className="truncate px-3.5 pb-2 text-meta text-muted-foreground" title={summary}>
-          {summary}
-        </p>
+        <p className="truncate px-3.5 pb-2 text-meta text-muted-foreground">{summary}</p>
       ) : null}
       {readOnly ? (
-        <p
-          className="truncate px-3.5 pb-2 text-meta text-muted-foreground"
-          title={t`This conversation runs a defined subagent. Its plugins follow the conversation that started it.`}
-        >
+        <p className="truncate px-3.5 pb-2 text-meta text-muted-foreground">
           {t`This conversation runs a defined subagent. Its plugins follow the conversation that started it.`}
         </p>
       ) : null}

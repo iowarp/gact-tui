@@ -465,7 +465,7 @@ export function McpConnectionDialog({
     >
       <div
         className="-mx-[18px] -mt-3 max-h-[min(62dvh,34rem)] overflow-y-auto px-[18px] pt-1"
-        title={
+        data-hint={
           supported === false
             ? t`Update the connected agent service to add MCP connections`
             : undefined

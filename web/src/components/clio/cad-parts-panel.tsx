@@ -77,7 +77,7 @@ export function CadPartsList({
                 )}
                 disabled={off}
                 onClick={() => onSelect(isSelected ? undefined : index)}
-                title={isSelected ? t`Clear the selection` : t`Select ${ph({ name })}`}
+                data-hint={isSelected ? t`Clear the selection` : t`Select ${ph({ name })}`}
                 type="button"
               >
                 {name}
