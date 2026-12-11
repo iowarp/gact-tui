@@ -1701,8 +1701,13 @@ msgstr "Los procesos en segundo plano {agentNameType, select, common {del agente
 msgid "{agent}'s background processes stop when {agent} stops."
 msgstr "Los procesos en segundo plano {agentNameType, select, common {del agente} other {de {agent}}} se detienen cuando {agentNameType, select, common {el agente} other {{agent}}} se detiene."
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent}'s built-in Node.js runtime and npm package manager will stop working."
+msgstr "El entorno de Node.js integrado de {agent} y el gestor de paquetes npm dejarán de funcionar."
+
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
+#: src/lib/infrastructure-target-name.ts
 msgid "{agent}'s computer"
 msgstr "Equipo {agentNameType, select, common {del agente} other {de {agent}}}"
 
@@ -3801,10 +3806,6 @@ msgstr "{percent}% usado"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {Aprobación} other {# aprobaciones}}"
 
-#: src/components/clio/infrastructure-runtime-packages.tsx
-msgid "{place} environment"
-msgstr "Entorno de {place}"
-
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}, se aplica a la conversación seleccionada"
@@ -3937,6 +3938,10 @@ msgstr "Clave de {providerLabel}"
 #: src/lib/provider-availability.ts
 msgid "{providerLabel} needs attention. Verify it to try again."
 msgstr "{providerLabel} requiere atención. Verifícalo para volver a intentarlo."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} It is missing; Repair rebuilds it with its packages."
+msgstr "{purpose} Falta; Reparar lo reconstruye con sus paquetes."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
@@ -11295,7 +11300,7 @@ msgstr "elegido por ti"
 msgid "Chromium"
 msgstr "Chromium"
 
-#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Chromium for the browser tools"
 msgstr "Chromium para las herramientas de navegador"
 
@@ -13485,6 +13490,10 @@ msgstr "Estado de la conversión"
 msgid "Converting"
 msgstr "Convirtiendo"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Converting and resizing images in document tools will stop working."
+msgstr "Convertir y cambiar el tamaño de imágenes en las herramientas de documentos dejará de funcionar."
+
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
 msgid "Cool"
@@ -14587,6 +14596,10 @@ msgstr "Crea un archivo independiente en otro espacio de trabajo de este agente 
 msgid "Creating and editing agents"
 msgstr "Creación y edición de agentes"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Creating and editing Word (.docx) documents will stop working."
+msgstr "Crear y editar documentos de Word (.docx) dejará de funcionar."
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Creating link…"
 msgstr "Creando enlace…"
@@ -14598,6 +14611,10 @@ msgstr "creando memorias"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Creating memories"
 msgstr "Creando memorias"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Creating PowerPoint (.pptx) presentations will stop working."
+msgstr "Crear presentaciones de PowerPoint (.pptx) dejará de funcionar."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Creating vault…"
@@ -14842,6 +14859,10 @@ msgstr "Fuentes de datos"
 msgid "Data table"
 msgstr "Tabla de datos"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Data tables, CSV/Excel analysis, and dataframe processing in Python will stop working."
+msgstr "Las tablas de datos, el análisis de CSV/Excel y el procesamiento de dataframes en Python dejarán de funcionar."
+
 #: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "Actualizaciones de datos"
@@ -14976,6 +14997,10 @@ msgstr "Rechazada en esta sesión"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Decoded host"
 msgstr "Host decodificado"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Decompressing zstd-compressed runtime archives will stop working."
+msgstr "Descomprimir archivos del entorno comprimidos con zstd dejará de funcionar."
 
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/session-behavior-options.ts
@@ -17778,6 +17803,10 @@ msgstr "Externos (0)"
 msgid "Extra high"
 msgstr "Extra alto"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Extracting tables and structured text from PDF documents will stop working."
+msgstr "Extraer tablas y texto estructurado de documentos PDF dejará de funcionar."
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Extraction model"
 msgstr "Modelo de extracción"
@@ -19332,6 +19361,14 @@ msgstr "Salida generada"
 #: src/lib/model-capability-tags.ts
 msgid "Generates up to {tokens} tokens per response. This is separate from the input context limit."
 msgstr "Genera hasta {tokens} tokens por respuesta. Esto es independiente del límite de contexto de entrada."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Generating charts and plots in Python will stop working."
+msgstr "Generar gráficos en Python dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Generating PDF documents from Python will stop working."
+msgstr "Generar documentos PDF desde Python dejará de funcionar."
 
 #: src/components/clio/a2ui-map-geojson-source.tsx
 msgid "GeoJSON data"
@@ -21085,6 +21122,10 @@ msgstr "Inspeccionando {hostLabel}"
 msgid "Inspecting model storage…"
 msgstr "Inspeccionando el almacenamiento de modelos…"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Inspecting system and process health from Python will stop working."
+msgstr "Inspeccionar el estado del sistema y de los procesos desde Python dejará de funcionar."
+
 #: src/components/clio/managed-services.tsx
 msgid "Inspecting this computer"
 msgstr "Inspeccionando este equipo"
@@ -21761,6 +21802,14 @@ msgstr "Sus argumentos no eran válidos."
 #: src/components/clio/delegate-calls.tsx
 msgid "Its calls could not be loaded"
 msgstr "No se pudieron cargar sus llamadas"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Its environment is missing. Repair rebuilds it."
+msgstr "Falta su entorno. Reparar lo reconstruye."
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Its environment is missing. Repairing the environment puts it back."
+msgstr "Falta su entorno. Al reparar el entorno vuelve a instalarse."
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Its files and history stay as they are."
@@ -25543,6 +25592,7 @@ msgstr "Requiere una versión más reciente de CLIO"
 msgid "Needs processing"
 msgstr "Requiere procesamiento"
 
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Needs repair"
 msgstr "Necesita reparación"
@@ -28075,6 +28125,10 @@ msgstr "Instalaciones de paquetes npm para habilidades y herramientas"
 msgid "npm packages"
 msgstr "Paquetes npm"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages environment"
+msgstr "Entorno de paquetes de npm"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -28083,6 +28137,10 @@ msgstr "Número"
 #: src/widget-gallery-demos.ts
 msgid "Numeric slider"
 msgstr "Control deslizante numérico"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Numerical computation and scientific array processing in Python will stop working."
+msgstr "El cálculo numérico y el procesamiento científico de matrices en Python dejarán de funcionar."
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "NVIDIA GPU detected."
@@ -29379,9 +29437,17 @@ msgstr "Abriendo el espacio de trabajo"
 msgid "Opening tunnel"
 msgstr "Abriendo túnel"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Opening web pages, reading live websites, and taking browser screenshots will stop working."
+msgstr "Abrir páginas web, leer sitios en vivo y tomar capturas del navegador dejará de funcionar."
+
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Opening your default mail app"
 msgstr "Abriendo tu aplicación de correo predeterminada"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Opening, converting, and resizing images in Python will stop working."
+msgstr "Abrir, convertir y cambiar el tamaño de imágenes en Python dejará de funcionar."
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
@@ -29914,6 +29980,14 @@ msgstr "Parte"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Part {number}"
 msgstr "Pieza {number}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Part of {agent}'s default Node.js document stack; removing it may break document generation."
+msgstr "Forma parte del conjunto de documentos de Node.js predeterminado de {agent}; quitarlo puede impedir generar documentos."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Part of {agent}'s default Python runtime; removing it may break built-in document tools."
+msgstr "Forma parte del entorno de Python predeterminado de {agent}; quitarlo puede romper las herramientas de documentos integradas."
 
 #: src/lib/health-messages.ts
 msgid "Part of the stored memory was set aside because it couldn't be read."
@@ -31785,6 +31859,10 @@ msgstr "Descargas de paquetes de Python desde PyPI"
 msgid "Python packages"
 msgstr "Paquetes de Python"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages environment"
+msgstr "Entorno de paquetes de Python"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "T1"
@@ -32423,6 +32501,18 @@ msgstr "Legible"
 msgid "Reading {group} in {file}…"
 msgstr "Leyendo {group} en {file}…"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and creating PowerPoint (.pptx) presentations in Python will stop working."
+msgstr "Leer y crear presentaciones de PowerPoint (.pptx) en Python dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and creating Word (.docx) documents in Python will stop working."
+msgstr "Leer y crear documentos de Word (.docx) en Python dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and writing XML-based Office and scientific files will stop working."
+msgstr "Leer y escribir archivos de Office y científicos basados en XML dejará de funcionar."
+
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Reading captures"
 msgstr "Leyendo capturas"
@@ -32458,6 +32548,10 @@ msgstr "Leyendo detalles del modelo…"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Reading model providers…"
 msgstr "Leyendo proveedores de modelos…"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading OpenDocument (.odt, .ods, .odp) files will stop working."
+msgstr "Leer archivos OpenDocument (.odt, .ods, .odp) dejará de funcionar."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Reading plugin…"
@@ -32530,6 +32624,18 @@ msgstr "Leyendo las capacidades de este equipo"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Reading usage…"
 msgstr "Leyendo el uso…"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
+msgstr "Leer, editar y recalcular hojas de cálculo de Excel (.xlsx) dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, rendering, and extracting text from PDF documents will stop working."
+msgstr "Leer, mostrar y extraer texto de documentos PDF dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, splitting, and merging PDF documents will stop working."
+msgstr "Leer, dividir y combinar documentos PDF dejará de funcionar."
 
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -33926,6 +34032,10 @@ msgstr "La elimina junto con su registro del servicio. No se puede deshacer."
 msgid "Removing"
 msgstr "Quitando"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Removing {name} may break tools that depend on it."
+msgstr "Quitar {name} puede romper las herramientas que dependen de él."
+
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Removing attachment"
 msgstr "Quitando el adjunto"
@@ -34059,14 +34169,23 @@ msgstr "Reordenar el mensaje en cola"
 msgid "Repair"
 msgstr "Reparar"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Repair failed"
+msgstr "Error al reparar"
+
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "repaired"
 msgstr "reparado"
 
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Repaired"
 msgstr "Reparado"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Repairing"
+msgstr "Reparando"
 
 #: src/components/clio/managed-packages-repair.tsx
 msgid "Repairing…"
@@ -34622,10 +34741,6 @@ msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} par
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
 msgstr "Reinicia {agent} para proteger los servidores de herramientas que ya están en ejecución"
-
-#: src/lib/health-messages.ts
-msgid "Restart {agent} to rebuild the document tools, or open a document and select Retry."
-msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para reconstruir las herramientas de documentos, o abre un documento y selecciona Reintentar."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -35687,6 +35802,10 @@ msgstr "realizando búsquedas"
 msgid "Running tools pick up folder changes when they finish."
 msgstr "Las herramientas en ejecución aplican los cambios de carpetas cuando terminan."
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Running TypeScript document scripts will stop working."
+msgstr "Ejecutar scripts de documentos en TypeScript dejará de funcionar."
+
 #: src/lib/local-servers.ts
 msgid "Running, but no model is loaded yet."
 msgstr "En ejecución, pero aún no hay ningún modelo cargado."
@@ -35877,6 +35996,14 @@ msgstr "Versión del entorno de ejecución"
 msgctxt "Saturday, two letters"
 msgid "Sa"
 msgstr "Sá"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Safe coordination of {agent}'s managed Python environment will stop working."
+msgstr "La coordinación segura del entorno de Python administrado por {agent} dejará de funcionar."
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Safely parsing XML inside Office documents will stop working."
+msgstr "Analizar de forma segura el XML de los documentos de Office dejará de funcionar."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Same as {names}"
@@ -37315,6 +37442,10 @@ msgid "Select Remote host."
 msgstr "Selecciona Host remoto."
 
 #: src/lib/health-messages.ts
+msgid "Select Repair to rebuild the document tools. Other {agent} features keep working without them."
+msgstr "Selecciona Reparar para reconstruir las herramientas de documentos. Las demás funciones de {agent} siguen funcionando sin ellas."
+
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia {agentNameType, select, common {el agente} other {{agent}}}. Las demás funciones {agentNameType, select, common {del agente} other {de {agent}}} siguen funcionando sin ello."
 
@@ -38007,6 +38138,10 @@ msgstr "Configurando el entorno (cargando {target})"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (retrying {target})"
 msgstr "Configurando el entorno (reintentando {target})"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Setting up its packages…"
+msgstr "Instalando sus paquetes…"
 
 #: src/components/clio/sandbox-setup-notification.tsx
 msgid "Setting up protected execution"
@@ -47018,6 +47153,10 @@ msgstr "Usar el complemento {plugin}"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "using tools"
 msgstr "usando herramientas"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Using your computer's trusted TLS certificates in Python will stop working."
+msgstr "Usar en Python los certificados TLS de confianza de tu equipo dejará de funcionar."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Utah cluster"

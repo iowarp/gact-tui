@@ -15,6 +15,7 @@ import {
   PackagePlusIcon,
   TagIcon,
   TriangleAlertIcon,
+  WrenchIcon,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
@@ -44,8 +45,10 @@ import {
   actorText,
   ecosystemIcon,
   ecosystemLabel,
+  ecosystemTitle,
   failedWord,
   operationWord,
+  packageImpact,
   packageInstalledAs,
   packageStatus,
   packageTitle,
@@ -151,12 +154,12 @@ function packageFacts(item: RuntimePackage): KeyValueItem[] {
           },
         ]
       : []),
-    ...(item.impact
+    ...(item.impact || item.impact_key
       ? [
           {
             label: t`Without it`,
             icon: <TriangleAlertIcon />,
-            value: item.impact,
+            value: packageImpact(item.impact_key, item.impact, packageTitle(item)),
             wrap: true,
           },
         ]
@@ -183,12 +186,13 @@ export function RuntimePackageRow({
 }) {
   const [expanded, setExpanded] = useState(defaultOpen);
   const [removeOpen, setRemoveOpen] = useState(false);
-  // A default in an environment CLIO has not prepared yet was never removed.
-  const prepared =
-    state.packages.data?.ecosystems.find((ecosystem) => ecosystem.id === item.ecosystem)?.state !==
-    'missing';
+  // A default in an environment CLIO has not prepared yet was never removed, and one in
+  // an environment that needs repair comes back with that repair.
+  const environment =
+    state.packages.data?.ecosystems.find((ecosystem) => ecosystem.id === item.ecosystem)?.state ??
+    'ready';
   const missing = item.state === 'missing';
-  const removed = missing && prepared;
+  const removed = missing && environment !== 'missing' && environment !== 'needs_repair';
   const canRestore = removed && item.restorable;
   const restore = () => state.restore.mutate({ ecosystem: item.ecosystem, name: item.name });
   const own = history.filter(
@@ -199,7 +203,9 @@ export function RuntimePackageRow({
     ? (requestedNote(item) ?? item.version)
     : removed
       ? t`Shipped with ${agent} and removed. Restore puts it back.`
-      : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
+      : environment === 'needs_repair'
+        ? t`Its environment is missing. Repairing the environment puts it back.`
+        : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
   return (
     <>
       <InfraRow
@@ -290,7 +296,7 @@ export function RuntimePackageRow({
             </span>
           ) : null
         }
-        status={packageStatus(item, prepared)}
+        status={packageStatus(item, environment)}
         title={<span data-hint={packageInstalledAs(item) ?? title}>{title}</span>}
       />
       <RemovePackageDialog
@@ -320,7 +326,9 @@ function RemovePackageDialog({
   state: RuntimePackagesState;
 }) {
   const refused = runtimePackageImpact(state.uninstall.error);
-  const impact = refused?.impact ?? item.impact;
+  const impact = refused
+    ? packageImpact(refused.impact_key, refused.impact, packageTitle(item))
+    : packageImpact(item.impact_key, item.impact, packageTitle(item));
   const requiredBy = refused?.required_by.length ? refused.required_by : item.required_by;
   const warned = item.origin === 'default' || Boolean(impact) || requiredBy.length > 0;
   const pending = state.uninstall.isPending;
@@ -430,6 +438,8 @@ export function RuntimePackageHistoryRow({
           <PackageMinusIcon />
         ) : entry.action === 'restore' ? (
           <HistoryIcon />
+        ) : entry.action === 'repair' ? (
+          <WrenchIcon />
         ) : (
           <PackagePlusIcon />
         )
@@ -451,7 +461,8 @@ export function RuntimePackageHistoryRow({
               label: actionWord(entry.action),
             }
       }
-      title={entry.name}
+      // A repair is recorded under its ecosystem's id; it reads as that environment.
+      title={entry.action === 'repair' ? ecosystemTitle(entry.ecosystem) : entry.name}
     />
   );
 }
@@ -462,7 +473,15 @@ export function RuntimeOperationRow({ operation }: { operation: InfrastructureOp
   return (
     <InfraRow
       description={line || undefined}
-      icon={operation.action === 'uninstall' ? <PackageMinusIcon /> : <PackagePlusIcon />}
+      icon={
+        operation.action === 'uninstall' ? (
+          <PackageMinusIcon />
+        ) : operation.action === 'repair' ? (
+          <WrenchIcon />
+        ) : (
+          <PackagePlusIcon />
+        )
+      }
       meta={
         <ClioRelativeTime
           className="text-meta text-muted-foreground"

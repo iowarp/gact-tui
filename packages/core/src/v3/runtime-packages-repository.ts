@@ -38,7 +38,9 @@ export type RuntimePackageActor = z.infer<typeof runtimePackageActorSchema>;
 export const runtimeEcosystemStateSchema = z.object({
   // An unknown ecosystem from a newer service still lists, under its own name.
   id: z.union([runtimeEcosystemSchema, z.string()]),
-  state: z.union([z.enum(['ready', 'preparing', 'failed', 'missing']), z.string()]),
+  state: z.union([z.enum(['ready', 'preparing', 'failed', 'missing', 'needs_repair']), z.string()]),
+  // Why the state holds, e.g. managed_packages_python_missing; the same reason health reports.
+  reason: optionalString,
   location: z.string().default(''),
   tool_version: optionalString,
   size_bytes: optionalNumber,
@@ -71,6 +73,8 @@ export const runtimePackageSchema = z.object({
   summary: optionalString,
   required_by: z.array(z.string()).default([]),
   impact: optionalString,
+  // runtime_packages.impact.<ecosystem>.<slug>, .<ecosystem>.default or .required_by.
+  impact_key: optionalString,
   removable: z.boolean().default(false),
   restorable: z.boolean().default(false),
 });
@@ -88,7 +92,7 @@ export type RuntimePackages = z.infer<typeof runtimePackagesSchema>;
 export const runtimePackageHistoryEntrySchema = z.object({
   id: z.string(),
   at: z.string(),
-  action: z.union([z.enum(['install', 'uninstall', 'restore', 'update']), z.string()]),
+  action: z.union([z.enum(['install', 'uninstall', 'restore', 'update', 'repair']), z.string()]),
   ecosystem: z.string(),
   name: z.string(),
   version: optionalString,
@@ -117,6 +121,7 @@ export interface RuntimePackageInstallInput {
 /** What removing an item stops, as the service states it before it removes a default. */
 export interface RuntimePackageImpact {
   impact?: string;
+  impact_key?: string;
   required_by: string[];
 }
 
@@ -129,6 +134,7 @@ export function runtimePackageImpact(error: unknown): RuntimePackageImpact | und
   if (code !== 'runtime_package_impact') return undefined;
   return {
     impact: typeof nested.impact === 'string' ? nested.impact : undefined,
+    impact_key: typeof nested.impact_key === 'string' ? nested.impact_key : undefined,
     required_by: Array.isArray(nested.required_by)
       ? nested.required_by.filter((item): item is string => typeof item === 'string')
       : [],
@@ -202,6 +208,22 @@ export class RuntimePackagesRepository extends SearchSettingsRepository {
     return this.transport.request({
       method: 'POST',
       path: `${packagePath(ecosystem, name)}/restore`,
+      decode: (value) => infrastructureOperationSchema.parse(value),
+      signal,
+    });
+  }
+
+  /**
+   * Rebuild an ecosystem with its defaults and the additions still on record. Health
+   * names the same route as the managed_packages endpoint when Python needs repair.
+   */
+  public repairRuntimeEcosystem(
+    ecosystem: string,
+    signal?: AbortSignal,
+  ): Promise<InfrastructureOperation> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/runtime/packages/${encodeURIComponent(ecosystem)}/repair`,
       decode: (value) => infrastructureOperationSchema.parse(value),
       signal,
     });
