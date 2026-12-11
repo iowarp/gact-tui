@@ -3417,6 +3417,22 @@ msgstr "{name}（{count}）"
 msgid "{name} (fork of {forkOf})"
 msgstr "{name}（{forkOf}のフォーク）"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} (npm package)"
+msgstr "{name}（npm パッケージ）"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} (Python package)"
+msgstr "{name}（Python パッケージ）"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} {version} (npm package)"
+msgstr "{name} {version}（npm パッケージ）"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} {version} (Python package)"
+msgstr "{name} {version}（Python パッケージ）"
+
 #: src/components/clio/job-card.tsx
 msgid "{name} ×{nodes}"
 msgstr "{name} ×{nodes}"
@@ -3946,6 +3962,14 @@ msgstr "{purpose} 見つかりません。「修復」で、パッケージご�
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
 msgstr "{purpose} ツールが初めて必要としたとき、またはパッケージをインストールしたときに準備されます。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} Node.js and npm are missing; Repair puts them back with their packages."
+msgstr "{purpose} Node.js と npm が見つかりません。「修復」でパッケージとともに元に戻します。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} They run on the Node.js inside the Python environment, which is missing; repairing Python fixes both."
+msgstr "{purpose} これらは Python 環境内の Node.js で動作しますが、その環境が見つかりません。Python を修復すると両方が直ります。"
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{questionCount, plural, =1 {Question} other {# questions}}"
@@ -11297,8 +11321,13 @@ msgid "chosen by you"
 msgstr "あなたが選択"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/lib/infrastructure-operation-text.ts
 msgid "Chromium"
 msgstr "Chromium"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Chromium {version}"
+msgstr "Chromium {version}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Chromium for the browser tools"
@@ -14081,6 +14110,10 @@ msgstr "{storage_root}を検査できませんでした。最後の観測結果�
 msgid "Could not inspect this computer. Check its connection, then try again."
 msgstr "このコンピューターを調査できませんでした。接続を確認してから、もう一度お試しください。"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not install {target}"
+msgstr "{target} をインストールできませんでした"
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "Could not keep the draft comments"
 msgstr "下書きのコメントを保持できませんでした"
@@ -14197,6 +14230,10 @@ msgstr "重複した添付ファイルを解放できませんでした"
 msgid "Could not remove {name}"
 msgstr "{name}を削除できませんでした"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not remove {target}"
+msgstr "{target} を削除できませんでした"
+
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/use-composer-source-attachments.tsx
 msgid "Could not remove attachment"
@@ -14218,10 +14255,26 @@ msgstr "ソースを削除できませんでした"
 msgid "Could not reopen {displayName}"
 msgstr "{displayName}を再度開けませんでした"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium を修復できませんでした"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair the npm packages environment"
+msgstr "npm パッケージ環境を修復できませんでした"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair the Python packages environment"
+msgstr "Python パッケージ環境を修復できませんでした"
+
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
 msgstr "{agent}を再起動できませんでした"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not restore {target}"
+msgstr "{target} を復元できませんでした"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -21177,6 +21230,10 @@ msgstr "{program} をインストールし、このコンピューターで {com
 msgid "Install {program} so {agent} can find it, then restart {agent}."
 msgstr "{agent}が見つけられるように {program} をインストールしてから、{agent}を再起動してください。"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Install {target}"
+msgstr "{target} をインストール"
+
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
 msgstr "マーケットプレイスをインストール"
@@ -21299,6 +21356,10 @@ msgstr "{marketplace}をインストールしました"
 msgid "Installed {name}"
 msgstr "インストール済みの{name}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Installed {target}"
+msgstr "{target} をインストールしました"
+
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-agents.tsx
 msgid "Installed agents"
@@ -21342,6 +21403,10 @@ msgstr "{agent}をインストール中"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
 msgstr "{agent} のインストールには SSH アクセスが必要です"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Installing {target}"
+msgstr "{target} をインストール中"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing and connecting"
@@ -21686,6 +21751,10 @@ msgstr "設定で信頼済みのアドレスです"
 msgid "It is answered in that conversation."
 msgstr "その会話で回答します。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "環境の準備中にインストールされます。"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "このコンピューター上にあり、{name} が提供しています"
@@ -21730,6 +21799,10 @@ msgstr "まだ実行中か、最終更新が欠落している可能性があり
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
 msgstr "あなたが設定するものはありません。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
+msgstr "Python 環境が必要ですが、見つかりません。Python を修復すると元に戻ります。"
 
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
@@ -27299,6 +27372,10 @@ msgstr "いいえ、返信の結果のみ"
 msgid "Node {first}"
 msgstr "ノード {first}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Node.js and npm are missing. Repair puts them back."
+msgstr "Node.js と npm が見つかりません。「修復」で元に戻します。"
+
 #: src/components/clio/job-card.tsx
 msgid "Nodes {first} to {last}"
 msgstr "ノード {first}〜{last}"
@@ -28128,6 +28205,10 @@ msgstr "npm パッケージ"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "npm packages environment"
 msgstr "npm パッケージ環境"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "npm packages need the Python environment. Repairing Python fixes both."
+msgstr "npm パッケージには Python 環境が必要です。Python を修復すると両方が直ります。"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -33745,6 +33826,10 @@ msgstr "{name}をこのワークスペースから削除しますか？"
 msgid "Remove {name}?"
 msgstr "{name}を削除しますか？"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Remove {target}"
+msgstr "{target} を削除"
+
 #: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}"
 msgstr "{title}を削除"
@@ -33984,6 +34069,10 @@ msgstr "{name}を削除しました"
 msgid "Removed {packages}."
 msgstr "{packages} を削除しました。"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Removed {target}"
+msgstr "{target} を削除しました"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Removed {where}"
 msgstr "{where} を削除しました"
@@ -34035,6 +34124,10 @@ msgstr "削除中"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Removing {name} may break tools that depend on it."
 msgstr "{name} を削除すると、それに依存するツールが動作しなくなる場合があります。"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Removing {target}"
+msgstr "{target} を削除中"
 
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Removing attachment"
@@ -34169,9 +34262,25 @@ msgstr "待機中のメッセージを並べ替え"
 msgid "Repair"
 msgstr "修復"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium を修復"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repair failed"
 msgstr "修復に失敗しました"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Repair Python"
+msgstr "Python を修復"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair the npm packages environment"
+msgstr "npm パッケージ環境を修復"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair the Python packages environment"
+msgstr "Python パッケージ環境を修復"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -34183,9 +34292,33 @@ msgstr "修復済み"
 msgid "Repaired"
 msgstr "修復済み"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium を修復しました"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired the npm packages environment"
+msgstr "npm パッケージ環境を修復しました"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired the Python packages environment"
+msgstr "Python パッケージ環境を修復しました"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repairing"
 msgstr "修復中"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium を修復中"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing the npm packages environment"
+msgstr "npm パッケージ環境を修復中"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing the Python packages environment"
+msgstr "Python パッケージ環境を修復中"
 
 #: src/components/clio/managed-packages-repair.tsx
 msgid "Repairing…"
@@ -34844,6 +34977,10 @@ msgstr "復元"
 msgid "Restore {name}"
 msgstr "{name} を復元"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restore {target}"
+msgstr "{target} を復元"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore {title}"
 msgstr "{title}を復元"
@@ -34881,6 +35018,10 @@ msgstr "復元済み"
 msgid "Restored {parentName}"
 msgstr "{parentName}を復元しました"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restored {target}"
+msgstr "{target} を復元しました"
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Restores {parentName}’s plugins in this conversation."
 msgstr "この会話で{parentName}のプラグインを復元します。"
@@ -34888,6 +35029,10 @@ msgstr "この会話で{parentName}のプラグインを復元します。"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Restoring"
 msgstr "復元中"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restoring {target}"
+msgstr "{target} を復元中"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Restoring your local workspace"
@@ -47849,9 +47994,33 @@ msgstr "待機中: {reason}"
 msgid "Waiting on {reason}, position {position}"
 msgstr "待機中: {reason}、キューの {position} 番目"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to install {target}"
+msgstr "{target} のインストール待ち"
+
 #: src/components/clio/provider-actions.ts
 msgid "Waiting to install…"
 msgstr "インストール待ち…"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to remove {target}"
+msgstr "{target} の削除待ち"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium の修復待ち"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair the npm packages environment"
+msgstr "npm パッケージ環境の修復待ち"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair the Python packages environment"
+msgstr "Python パッケージ環境の修復待ち"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to restore {target}"
+msgstr "{target} の復元待ち"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "waiting to see the view"

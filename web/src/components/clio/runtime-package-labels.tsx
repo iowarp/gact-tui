@@ -181,6 +181,8 @@ export function packageStatus(
     return { tone: 'idle', label: t`Not set up yet` };
   if (item.state === 'missing' && environment === 'needs_repair')
     return { tone: 'warning', label: t`Needs repair` };
+  if (item.state === 'missing' && environment === 'preparing')
+    return { tone: 'running', label: t`Preparing` };
   if (item.state === 'missing') return { tone: 'warning', label: t`Removed` };
   switch (item.origin) {
     case 'default':
