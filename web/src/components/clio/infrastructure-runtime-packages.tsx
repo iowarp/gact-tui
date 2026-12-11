@@ -35,6 +35,7 @@ import {
   ecosystemLabel,
   ecosystemPurpose,
   ecosystemStatus,
+  ecosystemTitle,
   packageKey,
 } from './runtime-package-labels';
 import {
@@ -42,6 +43,7 @@ import {
   RuntimePackageHistoryRow,
   RuntimePackageRow,
 } from './runtime-package-row';
+import { ManagedPackagesRepair } from './managed-packages-repair';
 import { plural, ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
@@ -72,8 +74,20 @@ function ecosystemsOf(
   return listed;
 }
 
+/**
+ * The environment to offer Repair for: one the service says needs repair, or one whose
+ * preparation failed. The service decides the state; the client only reads it.
+ */
+function repairableEcosystem(ecosystem: RuntimeEcosystemState): RuntimeEcosystem | undefined {
+  if (ecosystem.state !== 'needs_repair' && ecosystem.state !== 'failed') return undefined;
+  return ecosystem.id === 'python' || ecosystem.id === 'npm' || ecosystem.id === 'browser'
+    ? ecosystem.id
+    : undefined;
+}
+
 /** An ecosystem's contents in words; before it is prepared, what will ship in it. */
 function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePackage[]) {
+  if (ecosystem.state === 'needs_repair') return t`Its environment is missing. Repair rebuilds it.`;
   if (ecosystem.state === 'missing') {
     const shipped = items.filter((item) => item.origin === 'default').length;
     return shipped
@@ -84,6 +98,7 @@ function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePac
       : t`Not set up yet`;
   }
   const installed = items.filter((item) => item.state !== 'missing');
+  if (ecosystem.state === 'preparing' && !installed.length) return t`Setting up its packages…`;
   const added = installed.filter((item) => item.origin === 'agent' || item.origin === 'person');
   const removed = items.length - installed.length;
   return [
@@ -138,7 +153,7 @@ export function InfrastructureRuntimePackages() {
     );
   const data = packages.data;
   const running = data?.running ?? [];
-  const busy = running.length > 0;
+  const busy = state.busy;
   const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
   const needle = query.trim().toLocaleLowerCase();
   const byEcosystem = useMemo(() => {
@@ -384,18 +399,22 @@ function EcosystemRow({
   const browserMissing =
     ecosystem.id === 'browser' && !items.some((item) => item.state === 'installed');
   const installBrowser = () => state.install.mutate({ ecosystem: 'browser', name: 'chromium' });
+  const repair = repairableEcosystem(ecosystem);
   return (
     <InfraRow
       className="cursor-pointer"
       description={
         ecosystem.error ||
-        (ecosystem.state === 'missing' && ecosystem.id !== 'browser'
-          ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is prepared the first time a tool needs it or you install a package.`
-          : ecosystemPurpose(ecosystem.id))
+        (ecosystem.state === 'needs_repair'
+          ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is missing; Repair rebuilds it with its packages.`
+          : ecosystem.state === 'missing' && ecosystem.id !== 'browser'
+            ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is prepared the first time a tool needs it or you install a package.`
+            : ecosystemPurpose(ecosystem.id))
       }
       details={
-        expanded || browserMissing || ecosystem.error ? (
+        expanded || browserMissing || ecosystem.error || repair ? (
           <>
+            {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
             {ecosystem.location ? (
               <p className="font-mono text-meta break-all text-muted-foreground">
                 {ecosystem.location}
@@ -407,7 +426,7 @@ function EcosystemRow({
             {browserMissing ? (
               <div className="flex">
                 <Button
-                  disabled={state.install.isPending || Boolean(state.packages.data?.running.length)}
+                  disabled={state.busy}
                   onClick={installBrowser}
                   size="compact"
                   variant="outline"
@@ -426,11 +445,7 @@ function EcosystemRow({
         browserMissing && ecosystem.state === 'ready' ? 'missing' : ecosystem.state,
         ecosystem.id,
       )}
-      title={
-        ecosystem.id === 'browser'
-          ? t`Chromium for the browser tools`
-          : t`${ph({ place: ecosystemLabel(ecosystem.id) })} environment`
-      }
+      title={ecosystemTitle(ecosystem.id)}
     />
   );
 }
@@ -607,6 +622,7 @@ export function OverviewRuntimePackages() {
             const browser = ecosystem.id === 'browser';
             const chromium = items.find((item) => item.state === 'installed');
             const missing = browser && !chromium;
+            const repair = repairableEcosystem(ecosystem);
             const to = `${PACKAGES_ROUTE}?ecosystem=${encodeURIComponent(ecosystem.id)}`;
             return (
               <InfraRow
@@ -620,14 +636,16 @@ export function OverviewRuntimePackages() {
                     : countWords(ecosystem, items))
                 }
                 details={
-                  missing ? (
+                  repair ? (
+                    <ManagedPackagesRepair ecosystem={repair} />
+                  ) : missing ? (
                     <div className="flex">
                       <Button
                         onClick={(event) => {
                           event.stopPropagation();
                           state.install.mutate({ ecosystem: 'browser', name: 'chromium' });
                         }}
-                        disabled={state.install.isPending || Boolean(data?.running.length)}
+                        disabled={state.busy}
                         size="compact"
                         variant="outline"
                       >

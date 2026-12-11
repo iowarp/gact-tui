@@ -203,7 +203,7 @@ function nextSteps(): Record<
     'health.next.documents_repair': {
       needs: [],
       text: () =>
-        t`Restart ${agent} to rebuild the document tools, or open a document and select Retry.`,
+        t`Select Repair to rebuild the document tools. Other ${agent} features keep working without them.`,
     },
     'health.next.end_leftover_processes': {
       needs: [],

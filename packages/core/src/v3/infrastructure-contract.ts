@@ -23,6 +23,11 @@ export const sshRouteSchema = z.object({
 export const infrastructureTargetSchema = z.object({
   id: z.string(),
   label: z.string(),
+  // A label the client translates (infrastructure.target.local); label is its English.
+  label_key: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
   kind: z.enum(['local', 'ssh', 'direct']),
   install_root: z.string().default(''),
   ssh: sshRouteSchema.nullish().transform((value) => value ?? undefined),
@@ -80,6 +85,10 @@ export const gpuFactSchema = z.object({
 export const targetFactsSchema = z.object({
   target_id: z.string(),
   label: z.string(),
+  label_key: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? undefined),
   os: z.string(),
   arch: z.string(),
   identity: targetIdentitySchema.optional(),
@@ -354,9 +363,7 @@ export const operationLogLineSchema = z.object({
 export const operationLogPageSchema = z.object({
   operation_id: z.string(),
   state: z.string(),
-  lines: z.array(
-    operationLogLineSchema.extend({ id: z.number(), at: z.string().default('') }),
-  ),
+  lines: z.array(operationLogLineSchema.extend({ id: z.number(), at: z.string().default('') })),
   next_cursor: z.number(),
   truncated: z.boolean().default(false),
   complete: z.boolean().default(false),
