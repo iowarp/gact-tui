@@ -6720,6 +6720,10 @@ msgstr "エージェントの実行"
 msgid "Agent service version"
 msgstr "エージェントサービスのバージョン"
 
+#: src/lib/health-integration-title.ts
+msgid "Agent setup"
+msgstr "エージェントの準備"
+
 #: src/lib/config-source-label.ts
 msgid "Agent startup check"
 msgstr "エージェント起動時の確認"
@@ -8719,13 +8723,11 @@ msgstr "{named}にモデルが設定されていないため、バックグラ�
 msgid "Background memory is off."
 msgstr "バックグラウンドメモリーはオフです。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background process ownership"
 msgstr "バックグラウンドプロセスの所有"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background processes"
 msgstr "バックグラウンドプロセス"
 
@@ -9141,7 +9143,6 @@ msgstr "参照…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -11796,10 +11797,6 @@ msgstr "圧縮の履歴"
 msgid "Compaction history unavailable."
 msgstr "圧縮の履歴を利用できません。"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Compaction instructions"
-msgstr "圧縮の指示"
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction is performed only by the service and remains visible in the history below."
 msgstr "圧縮はサービスによってのみ実行され、下の履歴に表示され続けます。"
@@ -12908,7 +12905,7 @@ msgstr "読み取り中に会話が変更されました。次回の処理で新
 msgid "Conversation compacted"
 msgstr "会話を圧縮しました"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation data format"
 msgstr "会話データの形式"
 
@@ -12934,8 +12931,7 @@ msgstr "会話 ID"
 msgid "Conversation loading"
 msgstr "会話を読み込み中"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation memory"
 msgstr "会話のメモリー"
 
@@ -13037,7 +13033,7 @@ msgstr "会話の要約"
 msgid "Conversation summary"
 msgstr "会話の要約"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation summary prompt"
 msgstr "会話要約プロンプト"
 
@@ -14484,7 +14480,7 @@ msgstr "データソース"
 msgid "Data table"
 msgstr "データ表"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "データのアップグレード"
 
@@ -14655,6 +14651,10 @@ msgstr "既定値：{value}"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Default agent"
 msgstr "デフォルトのエージェント"
+
+#: src/lib/health-integration-title.ts
+msgid "Default agents"
+msgstr "既定のエージェント"
 
 #: src/components/clio/default-agents-banner.tsx
 msgid "Default agents aren’t installed"
@@ -17034,8 +17034,7 @@ msgstr "実行にはプラン全体が必要です。変更をリクエストす
 msgid "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 msgstr "実行またはクリーンアップを確認できませんでした。再試行する前にタスクを確認してください。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Execution protection coverage"
 msgstr "実行保護の適用範囲"
 
@@ -17563,10 +17562,6 @@ msgctxt "menu bar"
 msgid "File"
 msgstr "ファイル"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "File access policy"
-msgstr "ファイルアクセスポリシー"
-
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File actions"
@@ -17623,9 +17618,8 @@ msgstr "ファイルの読み取り"
 msgid "File representations"
 msgstr "ファイルの表示形式"
 
-#: src/components/clio/settings-health-labels.ts
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
-#: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr "ファイル検索"
 
@@ -19259,6 +19253,10 @@ msgstr "ヘッダーの値はエージェントホストに非公開で保存さ
 #: src/lib/application-destinations.ts
 msgid "Health"
 msgstr "状態"
+
+#: src/lib/health-integration-title.ts
+msgid "Health checks"
+msgstr "状態の確認"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Health checks that need attention"
@@ -21642,8 +21640,7 @@ msgstr "lab-relayがリモートMCPサーバーに追加され、会話やプラ
 msgid "Language"
 msgstr "言語"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Language model provider"
 msgstr "言語モデルのプロバイダー"
 
@@ -23326,10 +23323,6 @@ msgstr "管理対象"
 msgid "Managed by {product}"
 msgstr "{product}が管理"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Managed packages"
-msgstr "管理対象パッケージ"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "手動"
@@ -23803,12 +23796,23 @@ msgstr "メモリーはオフです"
 msgid "Memory is off for this conversation"
 msgstr "この会話ではメモリーはオフです"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "メモリーメタデータログ"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory recovery"
+msgstr "メモリーの復元"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory saving"
+msgstr "メモリーの保存"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory search"
+msgstr "メモリーの検索"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service attachment"
 msgstr "メモリーサービスの接続先"
 
@@ -23816,15 +23820,25 @@ msgstr "メモリーサービスの接続先"
 msgid "Memory service check"
 msgstr "メモリーサービスの確認"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service configuration"
+msgstr "メモリーサービスの構成"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service connection"
 msgstr "メモリーサービスの接続"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service log"
+msgstr "メモリーサービスのログ"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service process"
 msgstr "メモリーサービスのプロセス"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service restart"
+msgstr "メモリーサービスの再起動"
 
 #: src/lib/config-source-label.ts
 msgid "Memory service settings"
@@ -23834,12 +23848,11 @@ msgstr "メモリーサービスの設定"
 msgid "Memory settings"
 msgstr "メモリー設定"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "メモリーのストレージ"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory store location"
 msgstr "メモリーストアの場所"
 
@@ -23855,8 +23868,7 @@ msgstr "メモリービュー"
 msgid "Memory views"
 msgstr "メモリーのビュー"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory working limit"
 msgstr "メモリーの作業上限"
 
@@ -30305,8 +30317,7 @@ msgstr "問題"
 msgid "Process check"
 msgstr "プロセスの確認"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Process cleanup"
 msgstr "プロセスのクリーンアップ"
 
@@ -30570,8 +30581,7 @@ msgstr "キーで保護"
 msgid "Protected command and file execution is active."
 msgstr "コマンドとファイルの保護された実行が有効です。"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Protected execution"
 msgstr "保護された実行"
 
@@ -30595,6 +30605,10 @@ msgstr "保護された実行に対応が必要です"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "保護された実行のセットアップが完了しました"
+
+#: src/lib/health-integration-title.ts
+msgid "Protected SSH"
+msgstr "保護された SSH"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
@@ -39197,26 +39211,9 @@ msgstr "ストレージの統計を利用できません。"
 msgid "Stored conversations"
 msgstr "保存された会話"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data format"
-msgstr "保存データの形式"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data upgrades"
-msgstr "保存データのアップグレード"
-
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "保存済みメモリーの容量"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory location"
-msgstr "保存済みメモリーの場所"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory log"
-msgstr "保存済みメモリーのログ"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -43662,7 +43659,7 @@ msgstr "ツールの詳細を利用できません"
 msgid "Tool events"
 msgstr "ツールイベント"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool gateway"
 msgstr "ツールゲートウェイ"
 
@@ -43687,7 +43684,7 @@ msgstr "ツール名"
 msgid "Tool name or pattern"
 msgstr "ツール名またはパターン"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool packages"
 msgstr "ツールパッケージ"
 
@@ -43718,6 +43715,22 @@ msgstr "ツールの範囲"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Tool server"
 msgstr "ツールサーバー"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server {subject}"
+msgstr "ツールサーバー {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launcher {subject}"
+msgstr "ツールサーバーの起動ツール {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launchers"
+msgstr "ツールサーバーの起動ツール"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server settings {subject}"
+msgstr "ツールサーバーの設定 {subject}"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Tool settings are available once this plugin is installed and trusted."
@@ -43752,7 +43765,6 @@ msgstr "ツール"
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/lib/application-destinations.ts
@@ -46337,7 +46349,7 @@ msgstr "ウェブ"
 
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "ウェブブラウザー"
 
@@ -46930,7 +46942,7 @@ msgstr "ワークスペースの編集"
 msgid "Workspace file"
 msgstr "ワークスペースのファイル"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "ワークスペースのファイルアクセス"
 
@@ -47005,8 +47017,7 @@ msgstr "ワークスペースを保存しました"
 msgid "Workspace search"
 msgstr "ワークスペース検索"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace service"
 msgstr "ワークスペースサービス"
 
