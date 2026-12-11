@@ -15876,6 +15876,10 @@ msgstr "Desconectando…"
 msgid "Discover"
 msgstr "Descubrir"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "Descubrir es tu catálogo real: todos los conectores y plugins de los marketplaces que añadiste."
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr "Descubre conjuntos de datos científicos en el catálogo de NDP."
@@ -44498,10 +44502,6 @@ msgstr "Este es un archivo NetCDF clásico; el visor de matrices lee NetCDF-4, q
 msgid "This is the primary folder."
 msgstr "Esta es la carpeta principal."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "This is your real catalogue: every connector and plugin from the marketplaces you added."
-msgstr "Este es tu catálogo real: todos los conectores y plugins de los marketplaces que añadiste."
-
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Esta lista está truncada: el espacio de trabajo tiene más archivos de los que se pueden mostrar a la vez."
@@ -45886,6 +45886,10 @@ msgstr "Activando…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "Desactivando…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
+msgstr "Activando {name}…"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Turns {name} on and adds it to this conversation."

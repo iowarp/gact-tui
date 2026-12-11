@@ -14,7 +14,7 @@ const getSteps = localizedSteps<Step>(() => [
     anchor: 'extensions-show',
     press: 'button[data-segment-value="discover"]',
     title: t`Browse Discover`,
-    body: t`This is your real catalogue: every connector and plugin from the marketplaces you added.`,
+    body: t`Discover is your real catalogue: every connector and plugin from the marketplaces you added.`,
   },
   {
     id: 'turn-on',

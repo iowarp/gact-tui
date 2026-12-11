@@ -74,7 +74,8 @@ export function SchoolSettings() {
                   data-school-launch={entry.id}
                   onClick={() => {
                     school.start(entry.id);
-                    close?.();
+                    // A page tutorial opens its own Settings page; others run over a workspace.
+                    if (!entry.route) close?.();
                   }}
                   size="sm"
                   variant="outline"

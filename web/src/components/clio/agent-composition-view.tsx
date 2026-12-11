@@ -227,8 +227,15 @@ function AgentComposition({
       return;
     }
     addPlugin(plugin, async () => {
-      const result = await enable.mutateAsync(off.id);
-      return result.state.status !== 'unreachable';
+      // Its tools may download first; the enable reports ready or failed itself.
+      const name = pluginName(plugin);
+      const progress = toast.loading(t`Turning on ${name}…`);
+      try {
+        const result = await enable.mutateAsync(off.id);
+        return result.state.status !== 'unreachable';
+      } finally {
+        toast.dismiss(progress);
+      }
     });
   };
   const setupConnector = setupFor

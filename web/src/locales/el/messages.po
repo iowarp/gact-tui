@@ -15876,6 +15876,10 @@ msgstr "Αποσύνδεση…"
 msgid "Discover"
 msgstr "Ανακάλυψη"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "Η Ανακάλυψη είναι ο πραγματικός κατάλογός σας: κάθε connector και plugin από τα marketplaces που προσθέσατε."
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr "Ανακαλύψτε επιστημονικά σύνολα δεδομένων στον κατάλογο NDP."
@@ -44498,10 +44502,6 @@ msgstr "Αυτό είναι κλασικό αρχείο NetCDF· το πρόγρ
 msgid "This is the primary folder."
 msgstr "Αυτός είναι ο κύριος φάκελος."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "This is your real catalogue: every connector and plugin from the marketplaces you added."
-msgstr "Αυτός είναι ο πραγματικός κατάλογός σας: κάθε connector και plugin από τα marketplaces που προσθέσατε."
-
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Αυτή η λίστα είναι περικομμένη — ο χώρος εργασίας έχει περισσότερα αρχεία από όσα μπορούν να εμφανιστούν ταυτόχρονα."
@@ -45886,6 +45886,10 @@ msgstr "Ενεργοποίηση…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "Απενεργοποίηση…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
+msgstr "Ενεργοποίηση {name}…"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Turns {name} on and adds it to this conversation."

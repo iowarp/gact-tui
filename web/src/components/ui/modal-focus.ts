@@ -65,13 +65,17 @@ export function subscribeToModals(listener: () => void): () => void {
  * Whether an app dialog or sheet is open, as opposed to one inside a CLIO
  * School practice stage. A tutorial yields the screen to it.
  */
-export function isAppModalOpen(): boolean {
-  for (const practice of openModals.values()) if (!practice) return true;
+export function isAppModalOpen(except?: string): boolean {
+  for (const [node, practice] of openModals) {
+    if (!practice && !(except && node.matches(except))) return true;
+  }
   return false;
 }
 
-export function useAppModalOpen(): boolean {
-  return React.useSyncExternalStore(subscribeToModals, isAppModalOpen, () => false);
+/** `except` names a modal that hosts the caller (a live tutorial's window) rather than covering it. */
+export function useAppModalOpen(except?: string): boolean {
+  const open = React.useCallback(() => isAppModalOpen(except), [except]);
+  return React.useSyncExternalStore(subscribeToModals, open, () => false);
 }
 
 let lastBlurred: HTMLElement | null = null;

@@ -15876,6 +15876,10 @@ msgstr "切断中…"
 msgid "Discover"
 msgstr "見つける"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "「見つける」が実際のカタログです。追加したマーケットプレイスのすべてのコネクターとプラグインがあります。"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr "NDPカタログで科学データセットを探します。"
@@ -44498,10 +44502,6 @@ msgstr "これはクラシックNetCDFファイルです。配列ビューアー
 msgid "This is the primary folder."
 msgstr "これはプライマリフォルダーです。"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "This is your real catalogue: every connector and plugin from the marketplaces you added."
-msgstr "これは実際のカタログです。追加したマーケットプレイスのすべてのコネクターとプラグインがあります。"
-
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "このリストは省略されています — ワークスペースには一度に表示できる数を超えるファイルがあります。"
@@ -45886,6 +45886,10 @@ msgstr "有効にしています…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "オフにしています…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
+msgstr "{name} をオンにしています…"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Turns {name} on and adds it to this conversation."

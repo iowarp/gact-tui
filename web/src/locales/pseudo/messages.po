@@ -15868,6 +15868,10 @@ msgstr ""
 msgid "Discover"
 msgstr ""
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Discover is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr ""
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Discover scientific datasets in the NDP catalog."
 msgstr ""
@@ -44480,10 +44484,6 @@ msgstr ""
 msgid "This is the primary folder."
 msgstr ""
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "This is your real catalogue: every connector and plugin from the marketplaces you added."
-msgstr ""
-
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr ""
@@ -45867,6 +45867,10 @@ msgstr ""
 #: src/lib/connector-presentation.ts
 #: src/lib/discover-card.ts
 msgid "Turning off…"
+msgstr ""
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turning on {name}…"
 msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
