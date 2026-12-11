@@ -20721,6 +20721,10 @@ msgstr ""
 msgid "Installed Microsoft Edge"
 msgstr ""
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr ""
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr ""
@@ -30367,6 +30371,10 @@ msgstr ""
 msgid "Programmatic tool calling: who calls the tool"
 msgstr ""
 
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr ""
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -30548,6 +30556,10 @@ msgstr ""
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
+msgstr ""
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
 msgstr ""
 
 #: src/components/clio/sandbox-inactive-banner.tsx

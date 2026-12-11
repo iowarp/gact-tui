@@ -20738,6 +20738,10 @@ msgstr "インストール済みのGoogle Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "インストール済みのMicrosoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "インストール済みパッケージ"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "インストール済みのプラグイン"
@@ -30384,6 +30388,10 @@ msgstr "接続中のエージェントホストで実行するプログラム。
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "プログラムによるツール呼び出し：ツールを呼び出す主体"
 
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "このコンピューターにインストールされたプログラム"
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -30566,6 +30574,10 @@ msgstr "コマンドとファイルの保護された実行が有効です。"
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "保護された実行"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "保護された実行の確認"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"

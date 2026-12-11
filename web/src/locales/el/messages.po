@@ -20738,6 +20738,10 @@ msgstr "Εγκατεστημένο Google Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "Εγκατεστημένο Microsoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "Εγκατεστημένο πακέτο"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Εγκατεστημένα πρόσθετα"
@@ -30384,6 +30388,10 @@ msgstr "Πρόγραμμα προς εκτέλεση στον συνδεδεμέ
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Προγραμματιστική κλήση εργαλείων: ποιος καλεί το εργαλείο"
 
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "Προγράμματα εγκατεστημένα σε αυτόν τον υπολογιστή"
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -30566,6 +30574,10 @@ msgstr "Η προστατευμένη εκτέλεση εντολών και α�
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "Προστατευμένη εκτέλεση"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "Έλεγχος προστατευμένης εκτέλεσης"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"

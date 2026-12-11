@@ -20737,6 +20737,10 @@ msgstr "Installed Google Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "Installed Microsoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "Installed package"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Installed plugins"
@@ -30383,6 +30387,10 @@ msgstr "Program to run on the connected agent host. Pasting a full command split
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Programmatic tool calling: who calls the tool"
 
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "Programs installed on this computer"
+
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Progress"
@@ -30565,6 +30573,10 @@ msgstr "Protected command and file execution is active."
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "Protected execution"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "Protected execution check"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"

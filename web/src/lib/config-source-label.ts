@@ -16,6 +16,8 @@ const RUNTIME_CHECKS: Record<string, () => string> = {
   fence_ssh: () => t`Remote access check`,
   'filesystem-size': () => t`Disk space check`,
   'filesystem-allocation': () => t`Disk space check`,
+  sandbox: () => t`Protected execution check`,
+  sandbox_conformance: () => t`Protected execution check`,
 };
 
 const NAMED_SOURCES: Record<string, () => string> = {
@@ -26,6 +28,11 @@ const NAMED_SOURCES: Record<string, () => string> = {
   'clio-core markers (clio-agent migrate)': () => t`Memory store upgrades`,
   'in-process:agent_construct': () => t`Agent startup check`,
   'in-process:boot-collection': () => t`Agent startup check`,
+  'current FastAPI app state': () => t`Checked while CLIO runs`,
+  'host PATH': () => t`Programs installed on this computer`,
+  // The built-in compaction prompt's scope.
+  core: () => t`Built-in default`,
+  builtin: () => t`Built-in default`,
 };
 
 const MEMORY_SERVICE_SOURCES = new Set([
@@ -56,7 +63,8 @@ function sourcePartLabel(part: string): string {
     return t`Settings file ${ph({ name: fileName(part.slice('file:'.length)) })}`;
   }
   if (/^(arc|cte)\./.test(part)) return t`Memory service settings`;
-  if (['builtin', 'global', 'workspace', 'session'].includes(part)) return scopeLabel(part);
+  if (part.startsWith('pip:')) return t`Installed package`;
+  if (['global', 'workspace', 'session'].includes(part)) return scopeLabel(part);
   if (looksLikeFile(part)) return t`Settings file ${ph({ name: fileName(part) })}`;
   if (/^[a-z_]+(\.[a-z_]+)+$/.test(part)) return t`CLIO settings`;
   return t`Set by CLIO`;
@@ -65,7 +73,7 @@ function sourcePartLabel(part: string): string {
 /** Where a health fact comes from, in words: each distinct origin once, as a list. */
 export function configSourceLabel(source: string): string {
   const labels = source
-    .split(/,\s*/)
+    .split(/[,;]\s*/)
     .map((part) => part.trim())
     .filter(Boolean)
     .map(sourcePartLabel);
