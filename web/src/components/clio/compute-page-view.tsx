@@ -12,7 +12,7 @@ import {
   SlidersHorizontalIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import { isComputeJobActive } from '@/lib/compute-job-helpers';
@@ -84,8 +84,12 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
 
-  const [tab, setTab] = useState<ComputeTab>('jobs');
-  const [selectedSite, setSelectedSite] = useState<string>('all');
+  // The Overview opens a site or the Sites tab directly: /compute?tab=sites&site=ares.
+  const [params] = useSearchParams();
+  const [tab, setTab] = useState<ComputeTab>(() =>
+    params.get('tab') === 'sites' ? 'sites' : 'jobs',
+  );
+  const [selectedSite, setSelectedSite] = useState<string>(() => params.get('site') ?? 'all');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(true);
   const [manageOpen, setManageOpen] = useState(false);

@@ -4502,7 +4502,15 @@ msgid "{system}, {count, plural, one {# GPU} other {# GPUs}}"
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, AMD GPU"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "{system}, no GPU"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, NVIDIA GPU"
 msgstr ""
 
 #: src/components/clio/managed-service-target-utils.ts
@@ -9395,10 +9403,6 @@ msgstr ""
 msgid "Built in"
 msgstr ""
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Built in. Choose its sources and keys in Settings."
-msgstr ""
-
 #: src/components/clio/latex-model.ts
 msgid "built just now"
 msgstr ""
@@ -10998,6 +11002,10 @@ msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Choose it when you start a conversation."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Choose its sources and keys in Settings."
 msgstr ""
 
 #: src/components/clio/sftp-authentication-fields.tsx
@@ -29939,6 +29947,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Pick a model when you start a conversation."
 msgstr ""
 
 #: src/lib/school/tutorials/basics.ts

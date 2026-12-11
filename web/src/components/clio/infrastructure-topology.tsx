@@ -78,7 +78,13 @@ const COLUMNS = [
   { left: 23, width: 20 },
   { left: 47, width: 23.5 },
   { left: 75, width: 25 },
-] as const;
+];
+/** Without a services column the three used columns spread over the whole map. */
+const THREE_COLUMNS = [
+  { left: 0, width: 22 },
+  { left: 30, width: 28 },
+  { left: 66, width: 34 },
+];
 /** The space between rows; a row is one node height plus this. */
 const ROW_GAP = 14;
 /** A node's height while every title fits on one line. */
@@ -205,6 +211,7 @@ export function InfrastructureTopology({
   const centerY = (slot: number) => PAD + slot * row + nodeHeight / 2;
   const height = PAD * 2 + (map.rows - 1) * row + nodeHeight;
   const nodes = new Map(map.nodes.map((node) => [node.id, node]));
+  const columns = map.nodes.some((node) => node.column === 3) ? COLUMNS : THREE_COLUMNS;
   return (
     <section
       aria-label={t`Connection map`}
@@ -222,8 +229,8 @@ export function InfrastructureTopology({
             const from = nodes.get(edge.from);
             const to = nodes.get(edge.to);
             if (!from || !to) return null;
-            const x1 = COLUMNS[from.column].left + COLUMNS[from.column].width;
-            const x2 = COLUMNS[to.column].left;
+            const x1 = columns[from.column].left + columns[from.column].width;
+            const x2 = columns[to.column].left;
             const y1 = centerY(from.row);
             const y2 = centerY(to.row);
             const key = `${edge.from}>${edge.to}`;
@@ -281,6 +288,7 @@ export function InfrastructureTopology({
           {map.nodes.map((node) => (
             <MapNodeView
               key={node.id}
+              column={columns[node.column]}
               height={nodeHeight}
               node={node}
               top={PAD + node.row * row}
@@ -296,18 +304,20 @@ export function InfrastructureTopology({
 
 const MapNodeView = memo(function MapNodeView({
   node,
+  column,
   top,
   height,
   onReconnect,
   reconnecting,
 }: {
   node: MapNode;
+  /** The node's column, as percentages of the map width. */
+  column: { left: number; width: number };
   top: number;
   height: number;
   onReconnect?: (host: SshHost) => Promise<unknown>;
   reconnecting: boolean;
 }) {
-  const column = COLUMNS[node.column];
   const className = cn(
     'flex size-full min-w-0 items-center gap-2.5 rounded-[8px] border px-3 text-left outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
     node.action && 'cursor-pointer hover:bg-hover hover:border-foreground/30 disabled:cursor-default disabled:opacity-60',
@@ -574,7 +584,7 @@ function topologyLayout({
       tone: 'ok',
       action: {
         kind: 'link',
-        to: '/compute',
+        to: `/compute?site=${encodeURIComponent(site.id)}`,
         label: t`Cluster ${ph({ name: site.name })}`,
         hint: t`Enter to open its jobs.`,
       },
@@ -596,7 +606,7 @@ function topologyLayout({
         tone: 'active',
         action: {
           kind: 'link',
-          to: '/compute',
+          to: `/compute?site=${encodeURIComponent(site.id)}`,
           label: t`Jobs on ${ph({ name: site.name })}`,
           hint: t`Enter to open them.`,
         },

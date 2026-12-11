@@ -4510,8 +4510,16 @@ msgid "{system}, {count, plural, one {# GPU} other {# GPUs}}"
 msgstr "{system}, {count, plural, one {# GPU} other {# GPU}}"
 
 #: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, AMD GPU"
+msgstr "{system}, GPU AMD"
+
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "{system}, no GPU"
 msgstr "{system}, sin GPU"
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, NVIDIA GPU"
+msgstr "{system}, GPU NVIDIA"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{system}. {gpu}"
@@ -9403,10 +9411,6 @@ msgstr "Creado para {value}."
 msgid "Built in"
 msgstr "Integrado"
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Built in. Choose its sources and keys in Settings."
-msgstr "Integrada. Elige sus fuentes y claves en Configuración."
-
 #: src/components/clio/latex-model.ts
 msgid "built just now"
 msgstr "compilado ahora mismo"
@@ -11007,6 +11011,10 @@ msgstr "Elígelo en el redactor antes de enviar"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Choose it when you start a conversation."
 msgstr "Elígelo cuando inicies una conversación."
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Choose its sources and keys in Settings."
+msgstr "Elige sus fuentes y claves en Ajustes."
 
 #: src/components/clio/sftp-authentication-fields.tsx
 #: src/components/clio/ssh-host-dialog.tsx
@@ -29957,6 +29965,10 @@ msgstr "Elige una altura en el mismo campo ilustrativo y luego usa Referenciar e
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a level."
 msgstr "Elige un nivel."
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Pick a model when you start a conversation."
+msgstr "Elige un modelo al iniciar una conversación."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Pick a policy."

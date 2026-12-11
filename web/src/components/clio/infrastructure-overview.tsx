@@ -114,11 +114,15 @@ export function InfrastructureOverview({
   });
   const activeId = configuration.data?.provider_id;
   const activeGroup = activeId ? groups.find((group) => group.id === activeId) : undefined;
+  // With no default provider saved, a signed-in provider still answers: the
+  // person picks its model when a conversation starts.
+  const readyGroups = groups.filter((group) => group.health === 'healthy');
   const inference = inferenceRow(
     servers.data,
     Boolean(servers.error),
     activeGroup,
     configuration.data?.model,
+    readyGroups,
   );
   const agent = agentDetail(settings.label, settings.endpoint, settings.location);
   const officeTools = health.data?.integrations.find(
@@ -130,17 +134,19 @@ export function InfrastructureOverview({
     !servers.isLoading &&
     !servers.error &&
     !activeGroup &&
+    !readyGroups.length &&
     !servers.data?.length;
   const factBriefs = new Map([...facts].map(([id, row]) => [id, computerBrief(row)]));
+  const mapGroup = activeGroup ?? readyGroups[0];
   const provider: MapProvider | null | undefined = configuration.isLoading
     ? undefined
-    : activeGroup
+    : mapGroup
       ? {
-          id: activeGroup.id,
-          name: activeGroup.name,
-          model: configuration.data?.model,
-          status: providerGroupStatus(activeGroup).label,
-          ready: activeGroup.health === 'healthy',
+          id: mapGroup.id,
+          name: activeGroup ? activeGroup.name : readyGroups.map((group) => group.name).join(', '),
+          model: activeGroup ? configuration.data?.model : undefined,
+          status: providerGroupStatus(mapGroup).label,
+          ready: mapGroup.health === 'healthy',
         }
       : null;
   const sites: MapSite[] = relay.rows.map(({ site, active }) => ({
@@ -221,7 +227,7 @@ export function InfrastructureOverview({
               {officeTools ? <FoundationRow integration={officeTools} /> : null}
               <InfraRow
                 className="cursor-pointer"
-                description={named(t`Built in. Choose its sources and keys in Settings.`)}
+                description={named(t`Choose its sources and keys in Settings.`)}
                 icon={<GlobeIcon />}
                 onClick={() => navigate('/settings/web-search')}
                 primaryAction={
@@ -306,8 +312,18 @@ function inferenceRow(
   failed: boolean,
   provider: ProviderGroup | undefined,
   model: string | undefined,
+  ready: readonly ProviderGroup[],
 ): { status: InfraStatus; meta?: string; description: string; to: string } {
   const serverNames = [...new Set((servers ?? []).map((row) => row.label))].join(', ');
+  if (!provider && ready[0])
+    return {
+      status: { tone: 'success', label: providerGroupStatus(ready[0]).label },
+      meta: ready.map((group) => group.name).join(', '),
+      description: [t`Pick a model when you start a conversation.`, serverNames]
+        .filter(Boolean)
+        .join(', '),
+      to: '/settings/providers',
+    };
   if (provider) {
     const status = providerGroupStatus(provider);
     const tone: InfraStatus['tone'] =

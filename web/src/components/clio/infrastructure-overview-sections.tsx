@@ -79,6 +79,9 @@ export function OverviewSection({
   );
 }
 
+/** Compute, filtered to one cluster's jobs. */
+const siteRoute = (id: string) => `/compute?site=${encodeURIComponent(id)}`;
+
 /** A quiet text button beside a section's name: "Add a computer", "View all". */
 export function SectionAction({
   label,
@@ -171,7 +174,11 @@ export function OverviewComputers({
     onConnectComputer ? setConnectOpen(true) : navigate('/infrastructure/agent');
   return (
     <OverviewSection
-      action={<SectionAction icon={<AddIcon />} label={t`Add a computer`} onClick={add} />}
+      action={
+        remote.length ? (
+          <SectionAction icon={<AddIcon />} label={t`Add a computer`} onClick={add} />
+        ) : undefined
+      }
       slot="computers"
       title={t`Computers`}
     >
@@ -216,6 +223,7 @@ export function OverviewComputers({
           kind="empty"
           size="row"
           title={t`Only this computer so far`}
+          wrapDetail
         />
       ) : null}
       {error ? (
@@ -283,6 +291,7 @@ export function OverviewClusters({
           kind="empty"
           size="row"
           title={t`No clusters connected`}
+          wrapDetail
         />
       ) : !trusted ? (
         <StateView
@@ -291,14 +300,16 @@ export function OverviewClusters({
           kind="empty"
           size="row"
           title={t`Relay waiting for trust`}
+          wrapDetail
         />
       ) : !rows.length ? (
         <StateView
-          action={{ label: t`Add a cluster`, onClick: () => navigate('/compute') }}
+          action={{ label: t`Add a cluster`, onClick: () => navigate('/compute?tab=sites') }}
           detail={t`Add the cluster's login node, scheduler and account in Compute.`}
           kind="empty"
           size="row"
           title={t`No cluster sites yet`}
+          wrapDetail
         />
       ) : (
         <InfraList label={t`Clusters`} meta={120} status={120}>
@@ -322,8 +333,10 @@ export function OverviewClusters({
                 icon={<NetworkIcon />}
                 key={site.id}
                 meta={site.address ? named(site.address) : undefined}
-                onClick={() => navigate('/compute')}
-                primaryAction={<OpenLink label={t`Open ${ph({ name: site.name })} in Compute`} to="/compute" />}
+                onClick={() => navigate(siteRoute(site.id))}
+                primaryAction={
+                  <OpenLink label={t`Open ${ph({ name: site.name })} in Compute`} to={siteRoute(site.id)} />
+                }
                 status={status}
                 title={site.name}
               />
@@ -362,11 +375,11 @@ export function OverviewRunning({ clusterJobs }: { clusterJobs: RelaySite['activ
     >
       {empty ? (
         <StateView
-          action={{ label: t`Open Activity`, onClick: () => navigate('/activity') }}
           detail={t`Jobs, cluster runs and working conversations appear here while they run.`}
           kind="empty"
           size="row"
           title={t`Nothing running right now`}
+          wrapDetail
         />
       ) : (
         <div className="flex min-w-0 flex-col gap-2">
@@ -453,6 +466,7 @@ export function OverviewModels() {
           kind="empty"
           size="row"
           title={t`No model connected`}
+          wrapDetail
         />
       ) : (
         <InfraList label={t`Models`} meta={0} status={120}>
@@ -556,11 +570,8 @@ export function OverviewStorage({ data }: { data: InfrastructureInventory }) {
     retry: false,
   });
   const targets = data.targets.filter((target) => target.kind !== 'direct' && reachable(target));
-  const accounts = (sources.data?.providers ?? []).filter(
-    (provider) =>
-      (provider.authentication === 'browser' || provider.id === 'obsidian') &&
-      (provider.configured || provider.authenticated),
-  );
+  // `configured` only means a source can be set up; it is connected once signed in.
+  const accounts = (sources.data?.providers ?? []).filter((provider) => provider.authenticated);
   return (
     <OverviewSection
       action={<SectionAction label={t`Open Models & storage`} to="/infrastructure/models" />}
@@ -632,6 +643,7 @@ export function OverviewActivity({ data }: { data: InfrastructureInventory }) {
           kind="empty"
           size="row"
           title={t`No activity yet`}
+          wrapDetail
         />
       )}
     </OverviewSection>

@@ -57,9 +57,11 @@ export function computerSummary(facts: TargetFacts): string {
 export function computerBrief(facts: TargetFacts): string {
   const count = facts.gpus?.length ?? 0;
   const system = systemName({ os: facts.os, arch: '' });
-  return count
-    ? t`${system}, ${plural(count, { one: '# GPU', other: '# GPUs' })}`
-    : t`${system}, no GPU`;
+  if (count) return t`${system}, ${plural(count, { one: '# GPU', other: '# GPUs' })}`;
+  // Inspection can name the GPU vendor without listing the devices.
+  if (facts.accelerator === 'nvidia') return t`${system}, NVIDIA GPU`;
+  if (facts.accelerator === 'amd') return t`${system}, AMD GPU`;
+  return t`${system}, no GPU`;
 }
 
 export interface RelaySite {
