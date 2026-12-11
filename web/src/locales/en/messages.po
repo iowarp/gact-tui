@@ -18915,6 +18915,10 @@ msgstr "Get notified when {agent} needs you"
 msgid "Getting Office and the document tools ready…"
 msgstr "Getting Office and the document tools ready…"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr "Getting Office ready for previews (first time only)…"
+
 #: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation-groups.tsx
 msgid "Getting ready"
@@ -41261,6 +41265,10 @@ msgstr "The plugin's review could not be loaded, so it can't be checked here."
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "The points you selected go with your next message, so {agent} works with exactly those."
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
+msgstr "The preview opens by itself when it is ready."
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."

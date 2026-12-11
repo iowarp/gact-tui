@@ -327,7 +327,12 @@ test('bundled installer stops only its managed process tree before replacement o
     uninstallStop,
     /\/TIMEOUT=\d+ '"\$INSTDIR\\clio-desktop\.exe" --stop-managed-runtime "\$INSTDIR"'/,
   );
-  assert.match(hooks, /NSIS_HOOK_PREINSTALL\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME\r?\n/);
+  // The helper copy runs from a function so it stays out of "Space required".
+  assert.match(
+    hooks,
+    /Function ClioStopManagedRuntime\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME\r?\n\s+FunctionEnd/,
+  );
+  assert.match(hooks, /NSIS_HOOK_PREINSTALL\r?\n\s+Call ClioStopManagedRuntime\r?\n/);
   assert.match(
     hooks,
     /NSIS_HOOK_PREUNINSTALL\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME_FOR_UNINSTALL/,
