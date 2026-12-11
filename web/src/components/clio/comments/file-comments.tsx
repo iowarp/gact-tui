@@ -270,8 +270,8 @@ export function officeMediaType(path: string): string | undefined {
  * comments belong to an artifact version, so in a conversation the file is registered as
  * one when it opens and shows straight away as its rendered preview, with its comments
  * and threads. Registering is idempotent: a file already registered keeps its version.
- * Outside a conversation, or when registering fails, the file reads as `fallback`, and
- * Preview and comment tries again.
+ * Outside a conversation an unregistered file shows as `noSessionFallback` (its sessionless
+ * preview); when registering fails, it reads as `fallback`, and Preview and comment tries again.
  */
 export function WorkspaceDocumentView({
   workspaceId,
@@ -286,7 +286,7 @@ export function WorkspaceDocumentView({
   path: string;
   mediaType: string;
   fallback: ReactNode;
-  /** Shown when no conversation is active and the file has no artifact yet. */
+  /** Shown when no conversation is active and the file has no artifact yet: its preview. */
   noSessionFallback?: ReactNode;
   /** Shown while the file's artifact version is found or registered. */
   loading: ReactNode;

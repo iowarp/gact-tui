@@ -34,6 +34,8 @@ interface ProviderPanelFooterProps {
   group: ProviderGroup;
   /** The provider-level actions (Refresh and Reload models act on the whole provider). */
   actions?: ProviderActions;
+  /** What a provider in setup is doing (an install, then its check) when it has no actions. */
+  stage?: string;
   settings?: ReactNode;
   /** Present only when the provider supports it. */
   logOut?: ProviderLogOut;
@@ -103,6 +105,7 @@ function statusWithAge(status: string, checked: string): [string, string] {
 export function ProviderPanelFooter({
   group,
   actions,
+  stage: setupStage,
   settings,
   logOut,
   error,
@@ -115,7 +118,8 @@ export function ProviderPanelFooter({
   setupItems,
   className,
 }: ProviderPanelFooterProps) {
-  const busy = Boolean(actions?.stage) || Boolean(logOut?.busy);
+  const stage = actions?.stage ?? setupStage;
+  const busy = Boolean(stage) || Boolean(logOut?.busy);
   const age = group.freshness ? freshnessAge(group.freshness) : undefined;
   const manage = variant === 'manage';
   const status = providerGroupStatus(group);
@@ -163,11 +167,11 @@ export function ProviderPanelFooter({
           aria-hidden="true"
           className={cn(
             'size-[7px] shrink-0 rounded-full bg-current',
-            (actions?.stage ? providerHealthPresentation('checking') : status).color,
+            (stage ? providerHealthPresentation('checking') : status).color,
           )}
           data-slot="provider-bar-status"
         />
-        {manage && !actions?.stage && !error && !(!busy && info) ? (
+        {manage && !stage && !error && !(!busy && info) ? (
           // Ready says so with its age ("● Ready, checked 2m ago"); anything else says what is wrong.
           <>
             <span
@@ -196,7 +200,7 @@ export function ProviderPanelFooter({
             ) : null}
           </>
         ) : null}
-        {!manage && !actions?.stage ? (
+        {!manage && !stage ? (
           // The dot never stands alone: the bar says the state in words too.
           <span
             className={cn(
@@ -209,7 +213,7 @@ export function ProviderPanelFooter({
             {status.label}
           </span>
         ) : null}
-        {age && !manage && !actions?.stage ? (
+        {age && !manage && !stage ? (
           <span
             className="shrink-0 font-mono text-caption text-muted-foreground @max-[20rem]/provider-bar:hidden"
             title={t`Checked ${ph({ time: formatFreshness(group.freshness!) })}`}
@@ -217,14 +221,14 @@ export function ProviderPanelFooter({
             {age.short}
           </span>
         ) : null}
-        {actions?.stage ? (
+        {stage ? (
           <span
             className="flex min-w-0 flex-1 items-center gap-1.5 truncate text-muted-foreground"
             data-slot="provider-panel-stage"
             role="status"
           >
             <LoaderCircleIcon aria-hidden="true" className="size-3.5 shrink-0 animate-spin" />
-            <span className="truncate">{providerActionStageLabel(actions.stage)}</span>
+            <span className="truncate">{providerActionStageLabel(stage)}</span>
           </span>
         ) : error ? (
           <span className="min-w-0 flex-1 truncate text-destructive" role="alert" title={error}>
@@ -283,7 +287,7 @@ export function ProviderPanelFooter({
               </DropdownMenuContent>
             </DropdownMenu>
           ) : null}
-          {manage && !fold && setup && !actions?.stage ? setup : null}
+          {manage && !fold && setup && !stage ? setup : null}
           {providerActions && !(manage && fold) ? (
             <>
               <RefreshButton

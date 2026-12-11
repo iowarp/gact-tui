@@ -3,6 +3,7 @@ import type {
   DocumentManifest,
   DocumentRendition,
   DocumentWorkingCopy,
+  WorkspaceFilePreview,
 } from './document-domain.js';
 import { readBytesPath } from './artifact-custody.js';
 import { PluginRepository } from './plugin-repository.js';
@@ -203,6 +204,40 @@ export class DocumentRepository extends PluginRepository {
       signal,
       timeoutMs: DOCUMENT_RENDITION_TIMEOUT_MS,
     });
+  }
+
+  public createWorkspaceFilePreview(
+    workspaceId: string,
+    path: string,
+    signal?: AbortSignal,
+  ): Promise<WorkspaceFilePreview> {
+    return this.transport.request({
+      method: 'POST',
+      path: `/v1/workspaces/${encodeURIComponent(workspaceId)}/file-previews`,
+      body: { path, format: 'pdf' },
+      decode: (value) =>
+        z
+          .object({
+            workspace_id: z.string(),
+            path: z.string(),
+            name: z.string(),
+            source_sha256: z.string(),
+            pdf_sha256: z.string(),
+            pdf_bytes: z.number(),
+            content_url: z.string().startsWith('/v1/'),
+            reused: z.boolean().default(false),
+          })
+          .parse(value),
+      signal,
+      timeoutMs: DOCUMENT_RENDITION_TIMEOUT_MS,
+    });
+  }
+
+  public workspaceFilePreviewContent(
+    preview: Pick<WorkspaceFilePreview, 'content_url'>,
+    signal?: AbortSignal,
+  ): Promise<Uint8Array> {
+    return readBytesPath(this.transport, preview.content_url, signal);
   }
 
   public createDocumentWorkingCopy(

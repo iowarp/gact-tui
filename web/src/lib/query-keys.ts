@@ -128,6 +128,8 @@ export type ClioQueryNamespace =
   | 'workspace-file'
   | 'workspace-file-bytes'
   | 'workspace-file-integrity'
+  | 'workspace-file-preview'
+  | 'workspace-file-preview-pdf'
   | 'workspace-file-text-probe'
   | 'workspace-files'
   | 'workspace-resources'

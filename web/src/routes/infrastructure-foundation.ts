@@ -8,6 +8,7 @@ import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import type { ClioStatusValue } from '@/components/clio/status';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { vocab } from '@/lib/brand-vocabulary';
+import { preparationFromHealth } from '@/lib/managed-packages-preparation';
 import { t } from '@lingui/core/macro';
 
 export function integrationStatus(status: string): ClioStatusValue {
@@ -87,9 +88,15 @@ function plainSentence(text: string | undefined): string {
 
 /** Group every displayed row once, using the same status mapping as its badge. */
 export function foundationGroups(integrations: ServiceIntegrationHealth[]) {
+  // A setup still running in the background is work in progress, not a warning.
+  const preparing = (row: ServiceIntegrationHealth) =>
+    preparationFromHealth(row)?.state === 'preparing';
   return {
     errors: integrations.filter((row) => integrationStatus(row.status) === 'unavailable'),
-    warnings: integrations.filter((row) => integrationStatus(row.status) === 'degraded'),
+    warnings: integrations.filter(
+      (row) => integrationStatus(row.status) === 'degraded' && !preparing(row),
+    ),
+    preparing: integrations.filter(preparing),
     ready: integrations.filter((row) => integrationStatus(row.status) === 'healthy'),
   };
 }
