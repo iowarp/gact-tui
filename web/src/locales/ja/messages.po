@@ -1513,6 +1513,18 @@ msgstr "{agent}はすでに{url}で実行中ですが、このアプリからサ
 msgid "{agent} is connected to memory storage."
 msgstr "{agent}はメモリーのストレージに接続しています。"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python"
+msgstr "{agent} は Microsoft Store 版 Python 上で動作しています"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
+msgstr "{agent} は Microsoft Store 版 Python ({path}) 上で動作しているため、Windows の保護実行では起動できません。"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
+msgstr "{agent} は Microsoft Store 版 Python 上で動作しているため、Windows の保護実行では起動できません。"
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agent}はまだバックグラウンドプロセスを確認しています。"
@@ -28693,6 +28705,14 @@ msgstr "元のデータを開く"
 msgid "Open plan"
 msgstr "プランを開く"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution"
+msgstr "保護実行を開き、「保護実行をセットアップ」を選択してください"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution to verify it"
+msgstr "保護実行を開き、「保護実行をセットアップ」を選択して検証してください"
+
 #: src/lib/health-messages.ts
 msgid "Open Provider setup, select Codex and refresh its models."
 msgstr "プロバイダーのセットアップを開き、Codex を選択してモデルを更新してください。"
@@ -31232,10 +31252,19 @@ msgstr "保護された実行"
 msgid "Protected execution check"
 msgstr "保護された実行の確認"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution did not pass verification on this computer"
+msgstr "このコンピューターで保護実行の検証に合格しませんでした"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution failed to start"
+msgstr "保護実行の開始に失敗しました"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
 msgstr "保護された実行はオフです"
 
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
 msgstr "保護された実行はオフです。エージェントのツールとそれが実行するコマンドはOSのサンドボックスで制限されないため、ユーザーアカウントが変更できるすべてのファイルを変更できます。{agent}はファイルツールのパスを確認し、ワークスペース外への書き込みを記録しますが、それを防ぐことはありません。"
@@ -31253,6 +31282,19 @@ msgstr "保護された実行に対応が必要です"
 msgid "Protected execution setup finished"
 msgstr "保護された実行のセットアップが完了しました"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup is already running"
+msgstr "保護実行のセットアップはすでに実行中です"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification failed"
+msgstr "保護実行の検証に失敗しました"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification timed out"
+msgstr "保護実行の検証がタイムアウトしました"
+
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
 msgstr "保護された実行のセットアップが完了しましたが、それより前に起動したツールサーバーはまだ制限されておらず、{agent}を再起動するまではユーザーアカウントが変更できるすべてのファイルを変更できます。"
@@ -32868,6 +32910,10 @@ msgstr "再インストール"
 msgid "Reinstall {agent} to restore support for {format} files."
 msgstr "{agent}を再インストールして {format} ファイルのサポートを復元してください。"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
+msgstr "インストーラーで {agent} を再インストールするか、uv 管理の Python でソースチェックアウトを再構築してから、「保護実行をセットアップ」をもう一度選択してください"
+
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
 msgstr "インストーラーで{agent}を再インストールしてから、もう一度「保護された実行をセットアップ」を選択してください。"
@@ -34243,6 +34289,10 @@ msgstr "すでに実行中のバックグラウンドのツールプロセスで
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
 msgstr "完了するには{agent}を再起動"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Restart {agent} to protect already-running tool servers"
+msgstr "すでに実行中のツールサーバーを保護するため {agent} を再起動してください"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -41769,6 +41819,10 @@ msgstr "入力を読み込めませんでした: {message}"
 msgid "The install failed."
 msgstr "インストールに失敗しました。"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The installed Codex version does not support Windows protected execution"
+msgstr "インストールされている Codex のバージョンは Windows の保護実行に対応していません"
+
 #: src/components/clio/settings-plugins.tsx
 msgid "The installed version stays active until CLIO is updated."
 msgstr "CLIO が更新されるまで、インストール済みのバージョンが維持されます。"
@@ -46995,6 +47049,10 @@ msgstr "変換を待機"
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Wait for records (seconds)"
 msgstr "レコードの待機時間（秒）"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Wait for setup to finish, then select Set up protected execution again"
+msgstr "セットアップが完了するまで待ってから、「保護実行をセットアップ」をもう一度選択してください"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
