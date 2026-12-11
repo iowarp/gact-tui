@@ -6720,6 +6720,10 @@ msgstr "Εκτελέσεις πρακτόρων"
 msgid "Agent service version"
 msgstr "Έκδοση υπηρεσίας πρακτόρων"
 
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "Έλεγχος κατά την εκκίνηση του πράκτορα"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "Προσπάθειες πράκτορα"
@@ -9170,6 +9174,10 @@ msgstr "Δεν ήταν δυνατή η εμφάνιση λίστας σελίδ
 msgid "Browser return URL"
 msgstr "URL επιστροφής προγράμματος περιήγησης"
 
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "Διαμόρφωση προγράμματος περιήγησης"
+
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
 msgstr "Πρόγραμμα περιήγησης: {label}"
@@ -9262,6 +9270,10 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Ενσωματωμένες εγγραφές του {agent}"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "Ενσωματωμένη προεπιλογή"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10255,6 +10267,10 @@ msgstr "έλεγξε τη μνήμη"
 msgid "checked now"
 msgstr "ελέγχθηκε τώρα"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "Ελέγχεται ενώ εκτελείται το CLIO"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11201,6 +11217,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "Το CLIO δημιουργεί την πλάκα βάσης 60 × 40 × 6 mm ευθυγραμμισμένη στο επίπεδο XY."
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "Ρυθμίσεις CLIO"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "Βήμα CLIO"
@@ -11279,6 +11299,10 @@ msgstr "Κλείσιμο λεπτομερειών εργασίας"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "Κλείσιμο ζωντανής προβολής;"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "Κλείσιμο ειδοποίησης"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11542,6 +11566,11 @@ msgstr "Στήλες"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Συνδυάστε εγκατεστημένες δυνατότητες και αποθηκευμένες συνδέσεις. Τα διαπιστευτήρια παραμένουν στη σύνδεσή τους."
+
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "Προέλευση"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
@@ -12060,11 +12089,6 @@ msgstr "Ρύθμιση του προορισμού"
 msgid "Configure this connection"
 msgstr "Ρύθμιση αυτής της σύνδεσης"
 
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "Ρυθμίζεται σε"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "Επιβεβαίωση"
@@ -12479,6 +12503,10 @@ msgstr "Η σύνδεση και οι διαδρομές ανήκουν στο {
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "Η σύνδεση και οι διαδρομές ανήκουν στο συνδεδεμένο {agent}."
+
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "Έλεγχος σύνδεσης"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
@@ -12930,6 +12958,10 @@ msgstr "Μενού συνομιλίας"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "Μοντέλο συνομιλίας"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "Μοντέλο που επιλέχθηκε για τη συνομιλία"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -14641,6 +14673,10 @@ msgstr "Προεπιλογή στη λειτουργία {mode}: {permission}. �
 msgid "Default mail app"
 msgstr "Προεπιλεγμένη εφαρμογή αλληλογραφίας"
 
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "Προεπιλεγμένη αγορά πρόσθετων"
+
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/settings-search-rows.ts
@@ -15422,6 +15458,10 @@ msgstr "Εντοπισμός παρόχων και μοντέλων από τη 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "Discuss"
 msgstr "Συζήτηση"
+
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "Έλεγχος χώρου στον δίσκο"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -16712,6 +16752,7 @@ msgid "Environment default"
 msgstr "Προεπιλογή περιβάλλοντος"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "Μεταβλητές περιβάλλοντος"
 
@@ -20697,6 +20738,10 @@ msgstr "Εγκατεστημένο Google Chrome"
 msgid "Installed Microsoft Edge"
 msgstr "Εγκατεστημένο Microsoft Edge"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "Εγκατεστημένο πακέτο"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Εγκατεστημένα πρόσθετα"
@@ -23767,6 +23812,10 @@ msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμη�
 msgid "Memory service attachment"
 msgstr "Σύνδεση υπηρεσίας μνήμης"
 
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "Έλεγχος υπηρεσίας μνήμης"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service connection"
@@ -23776,6 +23825,10 @@ msgstr "Σύνδεση με την υπηρεσία μνήμης"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service process"
 msgstr "Διεργασία υπηρεσίας μνήμης"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "Ρυθμίσεις υπηρεσίας μνήμης"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
@@ -23789,6 +23842,10 @@ msgstr "Αποθήκευση μνήμης"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory store location"
 msgstr "Θέση χώρου αποθήκευσης μνήμης"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "Αναβαθμίσεις χώρου αποθήκευσης μνήμης"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -27321,6 +27378,10 @@ msgstr "Πρόταση"
 msgid "Office"
 msgstr "Office"
 
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Προετοιμασία του Office και των εργαλείων εγγράφων"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
 msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση του Office και των εργαλείων εγγράφων. Η υπόλοιπη εργασία δεν επηρεάζεται."
@@ -29602,6 +29663,10 @@ msgstr "πρόσθετο"
 msgid "Plugin"
 msgstr "Πρόσθετο"
 
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "Ρυθμίσεις πρόσθετων και εργαλείων"
+
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
 msgstr "Αλλαγές πρόσθετων σε αναμονή συμπύκνωσης"
@@ -30236,6 +30301,10 @@ msgstr "Η ιδιωτική σύνδεση δεν είναι διαθέσιμη 
 msgid "Problems"
 msgstr "Προβλήματα"
 
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "Έλεγχος διεργασιών"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Process cleanup"
@@ -30318,6 +30387,10 @@ msgstr "Πρόγραμμα προς εκτέλεση στον συνδεδεμέ
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Προγραμματιστική κλήση εργαλείων: ποιος καλεί το εργαλείο"
+
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "Προγράμματα εγκατεστημένα σε αυτόν τον υπολογιστή"
 
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -30501,6 +30574,10 @@ msgstr "Η προστατευμένη εκτέλεση εντολών και α�
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "Προστατευμένη εκτέλεση"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "Έλεγχος προστατευμένης εκτέλεσης"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
@@ -32322,6 +32399,10 @@ msgstr "Υπενθυμίσεις"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των υπενθυμίσεων."
+
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "Έλεγχος απομακρυσμένης πρόσβασης"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -36622,6 +36703,10 @@ msgstr "Οι συνεδρίες και τα εργαλεία εκτελούντ�
 msgid "Set as default"
 msgstr "Ορισμός ως προεπιλογή"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "Ορίστηκε από το CLIO"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Ορίζεται από τη διαμόρφωση χώρου εργασίας της συνδεδεμένης υπηρεσίας."
@@ -36766,6 +36851,10 @@ msgstr "Περιεχόμενο ρυθμίσεων"
 #: src/components/clio/composer-spotter-model.tsx
 msgid "Settings default"
 msgstr "Προεπιλογή ρυθμίσεων"
+
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "Αρχείο ρυθμίσεων {name}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"

@@ -6720,6 +6720,10 @@ msgstr "Ejecuciones de agentes"
 msgid "Agent service version"
 msgstr "Versión del servicio de agentes"
 
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "Comprobación al iniciar el agente"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "Intentos del agente"
@@ -9170,6 +9174,10 @@ msgstr "No se pudieron listar las páginas del navegador"
 msgid "Browser return URL"
 msgstr "URL de retorno del navegador"
 
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "Configuración del navegador"
+
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
 msgstr "Navegador: {label}"
@@ -9262,6 +9270,10 @@ msgstr "Integrado"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Registros integrados de {agent}"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "Valor predeterminado integrado"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10255,6 +10267,10 @@ msgstr "consultó la memoria"
 msgid "checked now"
 msgstr "comprobado ahora"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "Comprobado mientras CLIO se ejecuta"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11201,6 +11217,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "CLIO genera la placa base de 60 × 40 × 6 mm alineada en el plano XY."
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "Configuración de CLIO"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "Paso de CLIO"
@@ -11279,6 +11299,10 @@ msgstr "Cerrar detalles del trabajo"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "¿Cerrar vista en vivo?"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "Cerrar notificación"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11542,6 +11566,11 @@ msgstr "Columnas"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Combina capacidades instaladas y conexiones guardadas. Las credenciales permanecen con su conexión."
+
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "Procede de"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
@@ -12060,11 +12089,6 @@ msgstr "Configurar el destino"
 msgid "Configure this connection"
 msgstr "Configurar esta conexión"
 
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "Configurado en"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "Confirmar"
@@ -12479,6 +12503,10 @@ msgstr "La conexión y las rutas pertenecen a {host}."
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "La conexión y las rutas pertenecen al {agent} conectado."
+
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "Comprobación de la conexión"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
@@ -12930,6 +12958,10 @@ msgstr "Menú de la conversación"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "Modelo de la conversación"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "Modelo elegido para la conversación"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -14641,6 +14673,10 @@ msgstr "Por defecto en {mode}: {permission}. Elige un valor para anularlo."
 msgid "Default mail app"
 msgstr "Aplicación de correo predeterminada"
 
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "Catálogo de complementos predeterminado"
+
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/settings-search-rows.ts
@@ -15422,6 +15458,10 @@ msgstr "Descubriendo proveedores y modelos del servicio conectado."
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "Discuss"
 msgstr "Comentar"
+
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "Comprobación del espacio en disco"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -16712,6 +16752,7 @@ msgid "Environment default"
 msgstr "Predeterminado del entorno"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "Variables de entorno"
 
@@ -20697,6 +20738,10 @@ msgstr "Google Chrome instalado"
 msgid "Installed Microsoft Edge"
 msgstr "Microsoft Edge instalado"
 
+#: src/lib/config-source-label.ts
+msgid "Installed package"
+msgstr "Paquete instalado"
+
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Complementos instalados"
@@ -23767,6 +23812,10 @@ msgstr "Registro de metadatos de memoria"
 msgid "Memory service attachment"
 msgstr "Vinculación del servicio de memoria"
 
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "Comprobación del servicio de memoria"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service connection"
@@ -23776,6 +23825,10 @@ msgstr "Conexión del servicio de memoria"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service process"
 msgstr "Proceso del servicio de memoria"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "Configuración del servicio de memoria"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
@@ -23789,6 +23842,10 @@ msgstr "Almacenamiento de memoria"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory store location"
 msgstr "Ubicación del almacén de memoria"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "Actualizaciones del almacén de memoria"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -27321,6 +27378,10 @@ msgstr "Ofrecer"
 msgid "Office"
 msgstr "Office"
 
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Preparación de Office y las herramientas de documentos"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
 msgstr "No se pudieron descargar ni preparar Office y las herramientas de documentos. El resto del trabajo no se ve afectado."
@@ -29602,6 +29663,10 @@ msgstr "plugin"
 msgid "Plugin"
 msgstr "Complemento"
 
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "Configuración de complementos y herramientas"
+
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
 msgstr "Cambios de complementos en espera de compactación"
@@ -30236,6 +30301,10 @@ msgstr "El inicio de sesión privado no está disponible en esta vista del espac
 msgid "Problems"
 msgstr "Problemas"
 
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "Comprobación de procesos"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Process cleanup"
@@ -30318,6 +30387,10 @@ msgstr "Programa que se ejecutará en el host del agente conectado. Si pegas un 
 #: src/components/clio/settings-tools-header.tsx
 msgid "Programmatic tool calling: who calls the tool"
 msgstr "Llamada programática a herramientas: quién llama a la herramienta"
+
+#: src/lib/config-source-label.ts
+msgid "Programs installed on this computer"
+msgstr "Programas instalados en este equipo"
 
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
@@ -30501,6 +30574,10 @@ msgstr "La ejecución protegida de comandos y archivos está activa."
 #: src/routes/infrastructure-foundation.ts
 msgid "Protected execution"
 msgstr "Ejecución protegida"
+
+#: src/lib/config-source-label.ts
+msgid "Protected execution check"
+msgstr "Comprobación de la ejecución protegida"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
@@ -32322,6 +32399,10 @@ msgstr "Recordatorios"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "No se pudieron cargar los recordatorios."
+
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "Comprobación del acceso remoto"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -36622,6 +36703,10 @@ msgstr "Las sesiones y las herramientas se ejecutan aquí."
 msgid "Set as default"
 msgstr "Usar como predeterminado"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "Establecido por CLIO"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Lo define la configuración del espacio de trabajo del servicio conectado."
@@ -36766,6 +36851,10 @@ msgstr "Contenido de ajustes"
 #: src/components/clio/composer-spotter-model.tsx
 msgid "Settings default"
 msgstr "Predeterminado de ajustes"
+
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "Archivo de configuración {name}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"
