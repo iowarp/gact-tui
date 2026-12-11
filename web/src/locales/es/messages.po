@@ -21751,6 +21751,10 @@ msgstr "Es una dirección de confianza en tu configuración"
 msgid "It is answered in that conversation."
 msgstr "Se responde en esa conversación."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "Se instala mientras se prepara su entorno."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "Está en este equipo y la sirve {name}"

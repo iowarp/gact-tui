@@ -21751,6 +21751,10 @@ msgstr "Είναι αξιόπιστη διεύθυνση στις ρυθμίσε
 msgid "It is answered in that conversation."
 msgstr "Απαντάται σε εκείνη τη συνομιλία."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "Εγκαθίσταται όσο προετοιμάζεται το περιβάλλον του."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "Βρίσκεται σε αυτόν τον υπολογιστή και την εξυπηρετεί το {name}"

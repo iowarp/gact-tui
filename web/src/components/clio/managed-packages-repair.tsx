@@ -1,4 +1,4 @@
-import type { RuntimeEcosystem } from '@clio/core/v3';
+import type { RuntimeEcosystem, ServiceHealth } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { WrenchIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -9,6 +9,9 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
+
+const HEALTH_RECHECK_MS = 2_000;
+const HEALTH_SETTLE_MS = 40_000;
 
 /**
  * Rebuild one of CLIO's runtime environments: its defaults and the packages added to it.
@@ -29,13 +32,25 @@ export function ManagedPackagesRepair({
   const operation = state.packages.data?.running.find((item) => item.action === 'repair');
   const running = state.repair.isPending || Boolean(operation);
   const wasRunning = useRef(running);
-  // The health row reads ready again once the environment is back.
+  // The health row reads ready again once the environment is back. The service keeps a
+  // health report for up to half a minute, so read it again until the row catches up.
   useEffect(() => {
-    if (wasRunning.current && !running)
-      void queryClient.invalidateQueries({
-        queryKey: queryKeys.key('service-health', settings.endpoint),
-      });
+    const ended = wasRunning.current && !running;
     wasRunning.current = running;
+    if (!ended) return;
+    const key = queryKeys.key('service-health', settings.endpoint);
+    const settled = () =>
+      queryClient
+        .getQueryData<ServiceHealth>(key)
+        ?.integrations.find((integration) => integration.name === 'managed_packages')?.status ===
+      'ready';
+    void queryClient.invalidateQueries({ queryKey: key });
+    const startedAt = Date.now();
+    const timer = window.setInterval(() => {
+      if (settled() || Date.now() - startedAt > HEALTH_SETTLE_MS) window.clearInterval(timer);
+      else void queryClient.invalidateQueries({ queryKey: key });
+    }, HEALTH_RECHECK_MS);
+    return () => window.clearInterval(timer);
   }, [queryClient, running, settings.endpoint]);
   return (
     <div className="flex min-w-0 flex-col gap-1.5">

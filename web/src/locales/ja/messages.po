@@ -21751,6 +21751,10 @@ msgstr "設定で信頼済みのアドレスです"
 msgid "It is answered in that conversation."
 msgstr "その会話で回答します。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "環境の準備中にインストールされます。"
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "このコンピューター上にあり、{name} が提供しています"

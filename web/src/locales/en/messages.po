@@ -21750,6 +21750,10 @@ msgstr "It is a trusted address in your settings"
 msgid "It is answered in that conversation."
 msgstr "It is answered in that conversation."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "It is installed while its environment is prepared."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "It is on this computer, served by {name}"

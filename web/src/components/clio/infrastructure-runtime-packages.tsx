@@ -1,4 +1,9 @@
-import type { RuntimeEcosystem, RuntimeEcosystemState, RuntimePackage } from '@clio/core/v3';
+import type {
+  InfrastructureOperation,
+  RuntimeEcosystem,
+  RuntimeEcosystemState,
+  RuntimePackage,
+} from '@clio/core/v3';
 import { PackageIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -61,12 +66,25 @@ function packageOrder(prepared: boolean) {
     rank(a) - rank(b) || a.name.localeCompare(b.name);
 }
 
-/** The ecosystems the service reports, then any its packages name that it did not. */
+/**
+ * The ecosystems the service reports, then any its packages name that it did not. The
+ * service reads an environment ready once its interpreter is back, while a repair is
+ * still putting its packages in; until that repair ends it reads as preparing.
+ */
 function ecosystemsOf(
   ecosystems: readonly RuntimeEcosystemState[],
   packages: readonly RuntimePackage[],
+  running: readonly InfrastructureOperation[] = [],
 ): RuntimeEcosystemState[] {
-  const listed = [...ecosystems];
+  const listed = ecosystems.map((ecosystem) =>
+    ecosystem.state === 'ready' &&
+    running.some(
+      (operation) =>
+        operation.action === 'repair' && operation.title_params?.ecosystem === ecosystem.id,
+    )
+      ? { ...ecosystem, state: 'preparing' as const }
+      : ecosystem,
+  );
   for (const item of packages) {
     if (!listed.some((ecosystem) => ecosystem.id === item.ecosystem)) {
       listed.push({ id: item.ecosystem, state: 'ready', location: '' });
@@ -109,7 +127,7 @@ function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePac
   const installed = items.filter((item) => item.state !== 'missing');
   if (ecosystem.state === 'preparing' && !installed.length) return t`Setting up its packages…`;
   const added = installed.filter((item) => item.origin === 'agent' || item.origin === 'person');
-  const removed = items.length - installed.length;
+  const removed = ecosystem.state === 'preparing' ? 0 : items.length - installed.length;
   return [
     plural(installed.length, { one: '# package', other: '# packages' }),
     added.length ? plural(added.length, { one: '# added', other: '# added' }) : undefined,
@@ -163,7 +181,7 @@ export function InfrastructureRuntimePackages() {
   const data = packages.data;
   const running = data?.running ?? [];
   const busy = state.busy;
-  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
+  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? [], data?.running);
   const needle = query.trim().toLocaleLowerCase();
   const byEcosystem = useMemo(() => {
     const groups = new Map<string, RuntimePackage[]>();
@@ -595,7 +613,7 @@ export function OverviewRuntimePackages() {
   const state = useRuntimePackages();
   const { packages, historyEntries } = state;
   const data = packages.data;
-  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
+  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? [], data?.running);
   const recent = historyEntries.filter((entry) => entry.actor.kind !== 'default').slice(0, 3);
   const install = `${PACKAGES_ROUTE}?install=1`;
   return (
