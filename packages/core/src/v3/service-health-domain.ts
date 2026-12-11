@@ -25,6 +25,8 @@ export interface ServiceIntegrationHealth {
   acknowledgement_required?: boolean;
   /** `sandbox` row only: the warning to show, present exactly when acknowledgement is required. */
   warning?: string;
+  /** Stable key of `warning` (`health.sandbox.warning.<id>`), for translation. */
+  warning_key?: string;
   /**
    * A long setup's progress while it runs; only `managed_packages` while it prepares:
    * phase, completed_count, total_count, components and started_at (epoch seconds).
