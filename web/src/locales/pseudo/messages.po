@@ -292,6 +292,11 @@ msgstr ""
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
 msgstr ""
 
+#. placeholder {0}: accounts.length
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{0, plural, one {# connected} other {# connected}}"
+msgstr ""
+
 #. placeholder {0}: datasets.length
 #. placeholder {0}: total !== undefined && total > catalog.datasets.length && !searching ? total : catalog.datasets.length
 #. placeholder {0}: visibleDatasets.length
@@ -392,6 +397,11 @@ msgstr ""
 msgid "{0, plural, one {# fragment} other {# fragments}}"
 msgstr ""
 
+#. placeholder {0}: session.child_count
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{0, plural, one {# helper working} other {# helpers working}}"
+msgstr ""
+
 #. placeholder {0}: 1
 #: src/components/clio/settings-schema-copy.ts
 msgid "{0, plural, one {# hour} other {# hours}}"
@@ -419,6 +429,13 @@ msgstr ""
 #. placeholder {0}: record.iterations
 #: src/components/clio/session-work.tsx
 msgid "{0, plural, one {# iteration} other {# iterations}}"
+msgstr ""
+
+#. placeholder {0}: active.length
+#. placeholder {0}: site.active
+#: src/components/clio/infrastructure-overview-sections.tsx
+#: src/components/clio/infrastructure-topology.tsx
+msgid "{0, plural, one {# job running} other {# jobs running}}"
 msgstr ""
 
 #. placeholder {0}: regions.length
@@ -2212,6 +2229,10 @@ msgstr ""
 msgid "{count} {0}"
 msgstr ""
 
+#: src/components/clio/managed-service-gpus.ts
+msgid "{count} × {label}"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} awaiting review"
 msgstr ""
@@ -2529,6 +2550,10 @@ msgstr ""
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "{format} has non-finite vertex coordinates."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{free} free of {total}"
 msgstr ""
 
 #: src/components/clio/model-acquisition.tsx
@@ -3264,6 +3289,10 @@ msgstr ""
 msgid "{modelCount, plural, one {# model} other {# models}}"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{models, plural, one {# model} other {# models}}"
+msgstr ""
+
 #: src/lib/session-attention.ts
 msgid "{n, plural, one {# {protocol} surface} other {# {protocol} surfaces}}"
 msgstr ""
@@ -3890,6 +3919,10 @@ msgstr ""
 msgid "{ratingLabel}, with comment"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "{ready, plural, one {# model available} other {# models available}}"
+msgstr ""
+
 #: src/components/clio/settings-operations.tsx
 msgid "{ready} of {total} ready"
 msgstr ""
@@ -4464,6 +4497,14 @@ msgstr ""
 msgid "{system}, {arch}. {gpu}"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, {count, plural, one {# GPU} other {# GPUs}}"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-data.ts
+msgid "{system}, no GPU"
+msgstr ""
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{system}. {gpu}"
 msgstr ""
@@ -4854,6 +4895,7 @@ msgstr ""
 msgid "{used}; last {date}"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
 msgid "{used}% used"
@@ -5860,6 +5902,7 @@ msgstr ""
 
 #. placeholder {0}: site.account
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Account: {0}"
 msgstr ""
 
@@ -6089,13 +6132,22 @@ msgstr ""
 msgid "Add {name} to this workspace"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add a cluster"
+msgstr ""
+
 #: src/components/clio/ask-comment.tsx
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Add a comment"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Add a computer"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add a GPU workstation, a cloud host or a cluster login node over SSH. Its services and models then appear here."
 msgstr ""
 
 #: src/components/clio/ssh-host-dialog.tsx
@@ -6326,6 +6378,14 @@ msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Add the “{connection}” connection in Extensions to use this plugin’s tools."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add the cluster's login node, scheduler and account in Compute."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Add the relay plugin to submit and watch jobs on an HPC cluster from here."
 msgstr ""
 
 #: src/components/clio/connected-source-detail.tsx
@@ -7535,6 +7595,10 @@ msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Answers questions and finds conversations, messages, and files. Press Tab in search to use it."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview.tsx
+msgid "Answers with {model}"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -9767,7 +9831,7 @@ msgstr ""
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/model-inventory-row.tsx
@@ -11511,8 +11575,24 @@ msgstr ""
 msgid "Cloud and subscription providers are set up from the model picker."
 msgstr ""
 
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Cluster {name}"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Cluster jobs"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Clusters"
+msgstr ""
+
 #: src/components/clio/compute-page-view.tsx
 msgid "Clusters and computers where you can run batch jobs and services."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Clusters could not load"
 msgstr ""
 
 #: src/components/clio/a2ui-presentation.ts
@@ -11986,6 +12066,7 @@ msgstr ""
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/session-rail-content.tsx
@@ -12099,6 +12180,7 @@ msgid "Computer: {selectedName}"
 msgstr ""
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Computers"
 msgstr ""
@@ -12271,6 +12353,10 @@ msgstr ""
 msgid "Connect {title}"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Connect a cluster"
+msgstr ""
+
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Connect a computer"
 msgstr ""
@@ -12308,6 +12394,12 @@ msgstr ""
 
 #: src/tauri/native-copy.ts
 msgid "Connect a Machine…"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+#: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Connect a model"
 msgstr ""
 
 #: src/lib/school/catalog.ts
@@ -12353,6 +12445,10 @@ msgstr ""
 
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Connect cloud drives and notes the agent can read."
 msgstr ""
 
 #: src/components/clio/connected-data-setup-link.tsx
@@ -12431,7 +12527,7 @@ msgstr ""
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-detail.tsx
-#: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-connection-status.ts
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
@@ -12447,6 +12543,7 @@ msgid "Connected · {account}"
 msgstr ""
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/ssh-host-picker.tsx
@@ -12628,6 +12725,10 @@ msgstr ""
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Connection route"
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Connection settings"
 msgstr ""
 
 #: src/components/clio/ssh-host-dialog.tsx
@@ -13733,6 +13834,7 @@ msgstr ""
 msgid "Could not confirm your feedback. Please try again."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Could not connect this computer"
 msgstr ""
@@ -14572,6 +14674,7 @@ msgstr ""
 msgid "Data source accounts"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/settings-data-sources.tsx
 #: src/lib/application-destinations.ts
 msgid "Data sources"
@@ -15792,7 +15895,7 @@ msgstr ""
 msgid "Download {name}"
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Download {repository}"
 msgstr ""
 
@@ -16826,11 +16929,31 @@ msgid "Enter to add one."
 msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to choose which {agent} it connects to."
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to connect one."
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to manage it."
 msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open its jobs."
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to open its services."
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open its settings."
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Enter to open them."
 msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
@@ -17536,6 +17659,7 @@ msgstr ""
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/memory-creation-log.tsx
@@ -19291,6 +19415,10 @@ msgid "Got it"
 msgstr ""
 
 #: src/components/clio/managed-service-gpus.ts
+msgid "GPU"
+msgstr ""
+
+#: src/components/clio/managed-service-gpus.ts
 msgid "GPU {device}"
 msgstr ""
 
@@ -20302,6 +20430,10 @@ msgstr ""
 msgid "In use, it is also where SPOTTER and the provenance views read from."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "In use: {model}"
+msgstr ""
+
 #: src/components/clio/browser-frame.tsx
 msgid "In your browser"
 msgstr ""
@@ -20450,6 +20582,11 @@ msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/managed-service-groups.ts
+msgid "Inference"
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgctxt "map edge"
 msgid "Inference"
 msgstr ""
 
@@ -20735,6 +20872,10 @@ msgstr ""
 msgid "Inspecting this computer"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Inspecting…"
+msgstr ""
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Inspection details"
 msgstr ""
@@ -20764,7 +20905,7 @@ msgstr ""
 msgid "Install {agent} over SSH and connect through a private tunnel"
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Install {label}"
 msgstr ""
@@ -20966,6 +21107,10 @@ msgstr ""
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Installing…"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Installs, starts and model downloads on any computer appear here."
 msgstr ""
 
 #: src/components/clio/managed-service-parameters.tsx
@@ -21514,6 +21659,18 @@ msgstr ""
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Jobs and runs"
+msgstr ""
+
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Jobs on {name}"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr ""
 
 #: src/components/clio/a2ui-chart.tsx
@@ -23149,9 +23306,10 @@ msgstr ""
 msgid "Loads on first use"
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-inventory.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-services.tsx
@@ -23478,6 +23636,10 @@ msgstr ""
 
 #: src/lib/application-destinations.ts
 msgid "Manage inference, web research, and remote execution on the host you choose."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Manage models"
 msgstr ""
 
 #: src/components/clio/infrastructure-topology.tsx
@@ -24437,6 +24599,10 @@ msgstr ""
 msgid "Model for new work. Also the service default."
 msgstr ""
 
+#: src/components/clio/infrastructure-topology.tsx
+msgid "Model provider {name}"
+msgstr ""
+
 #: src/lib/tool-domain-labels.ts
 msgid "Model providers"
 msgstr ""
@@ -24496,7 +24662,9 @@ msgstr ""
 
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/host-storage-settings.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/application-destinations.ts
@@ -24506,6 +24674,10 @@ msgstr ""
 #: src/components/clio/infrastructure-overview.tsx
 #: src/lib/application-destinations.ts
 msgid "Models & storage"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Models and storage on {name}"
 msgstr ""
 
 #: src/components/clio/settings-model-server-details.tsx
@@ -25023,6 +25195,7 @@ msgstr ""
 msgid "Needs approval, set by you"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/settings-app-updates.tsx
 #: src/components/clio/settings-health-labels.ts
@@ -25485,6 +25658,10 @@ msgstr ""
 msgid "No activity reported yet"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No activity yet"
+msgstr ""
+
 #: src/components/clio/settings-folders.tsx
 msgid "No additional folders. Commands write only in the primary folder."
 msgstr ""
@@ -25612,6 +25789,14 @@ msgstr ""
 
 #: src/components/clio/settings-tools-picker.tsx
 msgid "No choice matches."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No cluster sites yet"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No clusters connected"
 msgstr ""
 
 #: src/components/clio/plugin-review-dialog.tsx
@@ -25938,6 +26123,10 @@ msgstr ""
 msgid "No jobs are running or queued right now."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No jobs running"
+msgstr ""
+
 #: src/lib/search-source-text.ts
 msgid "No key needed"
 msgstr ""
@@ -26121,6 +26310,10 @@ msgstr ""
 
 #: src/components/clio/settings-models.tsx
 msgid "No model chosen yet"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "No model connected"
 msgstr ""
 
 #: src/components/clio/workspace-resource-view.tsx
@@ -26774,7 +26967,9 @@ msgstr ""
 msgid "None added"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-topology.tsx
 msgid "None connected"
 msgstr ""
 
@@ -26894,6 +27089,7 @@ msgstr ""
 msgid "Not built yet"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-services-section.tsx
 #: src/components/clio/managed-service-host-selector.tsx
@@ -27453,6 +27649,10 @@ msgstr ""
 msgid "Nothing running"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Nothing running right now"
+msgstr ""
+
 #: src/components/clio/private-local-library.tsx
 msgid "Nothing saved here yet."
 msgstr ""
@@ -27667,6 +27867,10 @@ msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
+msgstr ""
+
+#: src/lib/health-integration-title.ts
+msgid "Office and document tools"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -27912,6 +28116,10 @@ msgstr ""
 msgid "Only the start of SKILL.md is shown; open its files for the rest."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Only this computer so far"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
 msgstr ""
@@ -28011,6 +28219,7 @@ msgstr ""
 #: src/components/clio/artifact-markdown-image.tsx
 #: src/components/clio/artifact-rail-row.tsx
 #: src/components/clio/composer-attachment-chip.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/tool-result-workspace-file.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -28020,6 +28229,10 @@ msgstr ""
 #: src/components/clio/workspace-resource-browser.tsx
 #: src/routes/connection-page.tsx
 msgid "Open {name}"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open {name} in Compute"
 msgstr ""
 
 #: src/components/clio/artifact-markdown-image.tsx
@@ -28126,6 +28339,10 @@ msgstr ""
 msgid "Open a workspace file"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open Activity"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open Agent"
 msgstr ""
@@ -28174,6 +28391,7 @@ msgstr ""
 msgid "Open complete saved output"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/routes/activity-page.tsx
@@ -28182,6 +28400,7 @@ msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/run-actions.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -28192,6 +28411,10 @@ msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
 msgid "Open current workspace file"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open data sources"
 msgstr ""
 
 #: src/lib/a2ui/kernel-catalog.tsx
@@ -28371,6 +28594,10 @@ msgstr ""
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/turn-provider-sign-in.tsx
 msgid "Open Models"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Open Models & storage"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -31264,6 +31491,7 @@ msgstr ""
 
 #. placeholder {0}: site.queue
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Queue: {0}"
 msgstr ""
 
@@ -31278,7 +31506,7 @@ msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-message-row.tsx
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts
@@ -31777,6 +32005,10 @@ msgstr ""
 msgid "Reading captures"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading clusters…"
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Reading conversation"
 msgstr ""
@@ -31787,6 +32019,10 @@ msgstr ""
 
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading model providers…"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
@@ -31807,6 +32043,10 @@ msgstr ""
 
 #: src/components/clio/source-files-browser.tsx
 msgid "Reading source files…"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Reading storage…"
 msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
@@ -32090,6 +32330,10 @@ msgstr ""
 #: src/components/clio/run-presentation.ts
 #: src/lib/model-capability-tags.ts
 msgid "Recent"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Recent activity"
 msgstr ""
 
 #: src/components/clio/command-menu-result-groups.tsx
@@ -32617,6 +32861,11 @@ msgstr ""
 msgid "Relative to workspace"
 msgstr ""
 
+#: src/components/clio/infrastructure-topology.tsx
+msgctxt "network route"
+msgid "Relay"
+msgstr ""
+
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Relay can't check {site}"
 msgstr ""
@@ -32627,6 +32876,10 @@ msgstr ""
 
 #: src/components/clio/relay-settings.tsx
 msgid "Relay placements from earlier versions are not converted. Add each remote server again by its URL."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Relay waiting for trust"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-dialog.tsx
@@ -32886,7 +33139,7 @@ msgstr ""
 msgid "Remove {id}"
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Remove {label}"
@@ -33139,7 +33392,7 @@ msgid "Remove your {source} key"
 msgstr ""
 
 #: src/components/clio/diff-lines.tsx
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
 #: src/components/clio/tool-result-primitives.tsx
@@ -33914,7 +34167,7 @@ msgstr ""
 msgid "Restart {agent}. If this keeps happening, report it with the technical details."
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Restart {label}"
 msgstr ""
 
@@ -34512,6 +34765,10 @@ msgstr ""
 msgid "Review the data"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Review the relay"
+msgstr ""
+
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Review the technical details before using work that depends on this service."
 msgstr ""
@@ -34834,7 +35091,7 @@ msgstr ""
 #: src/components/clio/flow-diagram-source.ts
 #: src/components/clio/flow-member-transcript.tsx
 #: src/components/clio/flow-run-presentation.ts
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
@@ -35439,6 +35696,7 @@ msgid "Saved call"
 msgstr ""
 
 #: src/components/clio/infrastructure-hosts.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Saved computer"
 msgstr ""
 
@@ -35671,6 +35929,7 @@ msgstr ""
 
 #. placeholder {0}: site.scheduler
 #: src/components/clio/compute-page-view.tsx
+#: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr ""
 
@@ -38041,6 +38300,10 @@ msgstr ""
 msgid "Sign in to {providerLabel} to use its models."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Sign in to a model provider or add a model server so {agent} can answer."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Sign in to ALCF once by running {command}."
 msgstr ""
@@ -38733,6 +38996,10 @@ msgstr ""
 msgid "Speech generators can't hold a conversation."
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Spending: {policy}"
+msgstr ""
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "Spent here, including delegated work"
 msgstr ""
@@ -38899,7 +39166,7 @@ msgstr ""
 msgid "Start {agent}."
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Start {label}"
 msgstr ""
@@ -39421,7 +39688,7 @@ msgstr ""
 msgid "Stop {agent}, run {command}, then start {agent} again."
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/rail-runs.tsx
 msgid "Stop {label}"
@@ -39623,6 +39890,7 @@ msgstr ""
 msgid "Stopping…"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-operations.tsx
 msgid "Storage"
@@ -39630,6 +39898,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Storage and removal"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Storage could not be read"
 msgstr ""
 
 #: src/components/clio/private-local-details.tsx
@@ -41896,6 +42168,14 @@ msgstr ""
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "the referenced file is not a valid {shape} workflow: {error}"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "The relay plugin did not answer."
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "The relay plugin is installed but not trusted yet, so it cannot reach a cluster."
 msgstr ""
 
 #: src/tauri/desktop-updater.ts
@@ -44230,10 +44510,6 @@ msgstr ""
 msgid "Tool name or pattern"
 msgstr ""
 
-#: src/lib/health-integration-title.ts
-msgid "Tool packages"
-msgstr ""
-
 #: src/lib/application-destinations.ts
 msgid "Tool permissions"
 msgstr ""
@@ -45301,6 +45577,7 @@ msgid "Untitled"
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -45393,7 +45670,7 @@ msgstr ""
 msgid "Update {agent}"
 msgstr ""
 
-#: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
 msgstr ""
 
@@ -46422,6 +46699,10 @@ msgstr ""
 msgid "View agent payload"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "View all"
+msgstr ""
+
 #: src/components/clio/async-task-list.tsx
 msgid "View assignment"
 msgstr ""
@@ -47409,10 +47690,15 @@ msgstr ""
 msgid "Workflows"
 msgstr ""
 
+#: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
 msgid "Working"
+msgstr ""
+
+#: src/components/clio/infrastructure-overview-sections.tsx
+msgid "Working conversations"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx

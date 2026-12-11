@@ -1,14 +1,8 @@
 import type { InfrastructureInventory, SavedServer } from '@clio/core/v3';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import {
-  ChevronRightIcon,
-  CpuIcon,
-  GlobeIcon,
-  HardDriveIcon,
-  HistoryIcon,
-  ServerIcon,
-} from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { CpuIcon, GlobeIcon, HardDriveIcon, HistoryIcon, ServerIcon } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';
@@ -19,11 +13,30 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { cn } from '@/lib/utils';
 import { BrandIcon } from './brand-icon';
 import { agentIdentity } from './connection-names';
+import { FoundationRow } from './infrastructure-foundation-row';
+import {
+  computerBrief,
+  siteDetail,
+  useComputerFacts,
+  useHealthAttention,
+  useRelayCompute,
+} from './infrastructure-overview-data';
+import {
+  OpenLink,
+  OverviewActivity,
+  OverviewClusters,
+  OverviewComputers,
+  OverviewModels,
+  OverviewRunning,
+  OverviewSection,
+  OverviewStorage,
+} from './infrastructure-overview-sections';
 import { InfraList, InfraRow, type InfraStatus } from './infrastructure-row';
-import { InfrastructureJobs } from './infrastructure-jobs';
 import { InfraTabActions } from './infrastructure-tab-actions';
-import { InfrastructureTopology } from './infrastructure-topology';
-import { IconButton, NamedTooltip } from './primitives/icon-button';
+import { InfrastructureTopology, type MapProvider, type MapSite } from './infrastructure-topology';
+import type { ProviderGroup } from './model-picker-model';
+import { providerGroupStatus } from './model-picker-model';
+import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
 import { ph, t } from '@lingui/core/macro';
 
@@ -48,24 +61,40 @@ const MORE = [
   },
 ] as const;
 
-/** Where the agent and inference stand, where web search is set up, then the map of what connects to what. */
+/** The health row that names the Office and document tools; shown in the setup list, not under attention. */
+const OFFICE_TOOLS = 'managed_packages';
+
+/**
+ * The person's picture of their compute and the place they act from: what
+ * needs attention, the live map of what connects to what beside the setup
+ * rows, then computers, clusters, what runs now, models, storage and recent
+ * activity. Every empty part names its next step with a real action.
+ */
 export function InfrastructureOverview({
   data,
   targetId,
   onReconnect,
+  onConnectComputer,
   reconnecting = false,
   reconnectError,
 }: {
   data: InfrastructureInventory;
   /** The selected computer; Inspect again re-reads its capabilities too. */
   targetId: string;
-  /** Reconnect a computer that needs sign-in, from its node on the map. */
+  /** Reconnect a computer that needs sign-in, from its node on the map or its row. */
   onReconnect?: (host: SshHost) => Promise<unknown>;
+  /** Add a computer over SSH; absent outside the Desktop app. */
+  onConnectComputer?: (host: SshHost) => Promise<unknown>;
   reconnecting?: boolean;
   reconnectError?: string;
 }) {
+  const navigate = useNavigate();
   const { settings } = useConnectionSettings();
   const { servers } = useSavedServers();
+  const { configuration, groups } = useProviderGroups();
+  const { health, attention } = useHealthAttention();
+  const relay = useRelayCompute();
+  const facts = useComputerFacts(data.targets);
   const queryClient = useQueryClient();
   const inspect = useMutation({
     mutationFn: () =>
@@ -79,12 +108,49 @@ export function InfrastructureOverview({
           exact: true,
         }),
         servers.refetch(),
+        health.refetch(),
+        relay.sites.refetch(),
       ]),
   });
-  const inference = inferenceRow(servers.data, Boolean(servers.error));
+  const activeId = configuration.data?.provider_id;
+  const activeGroup = activeId ? groups.find((group) => group.id === activeId) : undefined;
+  const inference = inferenceRow(
+    servers.data,
+    Boolean(servers.error),
+    activeGroup,
+    configuration.data?.model,
+  );
   const agent = agentDetail(settings.label, settings.endpoint, settings.location);
+  const officeTools = health.data?.integrations.find(
+    (integration) => integration.name === OFFICE_TOOLS,
+  );
+  const needs = attention.filter((integration) => integration.name !== OFFICE_TOOLS);
+  const noModel =
+    !configuration.isLoading &&
+    !servers.isLoading &&
+    !servers.error &&
+    !activeGroup &&
+    !servers.data?.length;
+  const factBriefs = new Map([...facts].map(([id, row]) => [id, computerBrief(row)]));
+  const provider: MapProvider | null | undefined = configuration.isLoading
+    ? undefined
+    : activeGroup
+      ? {
+          id: activeGroup.id,
+          name: activeGroup.name,
+          model: configuration.data?.model,
+          status: providerGroupStatus(activeGroup).label,
+          ready: activeGroup.health === 'healthy',
+        }
+      : null;
+  const sites: MapSite[] = relay.rows.map(({ site, active }) => ({
+    id: site.id,
+    name: site.name,
+    detail: siteDetail(site) || site.address,
+    active: active.length,
+  }));
   return (
-    <div className="@container/overview flex min-w-0 flex-1 flex-col pt-1">
+    <div className="@container/overview flex min-w-0 flex-1 flex-col gap-5 pt-1 pb-6">
       <InfraTabActions>
         <IconButton
           aria-busy={inspect.isPending || undefined}
@@ -94,121 +160,183 @@ export function InfrastructureOverview({
           onClick={() => inspect.mutate()}
         />
       </InfraTabActions>
-      <InfraList label={t`Your setup`} meta={110} status={112}>
-        <InfraRow
-          description={named(t`Sessions and tools run here.`)}
-          icon={<BrandIcon className="size-4" />}
-          meta={agent}
-          primaryAction={<OpenLink label={t`Open Agent`} to="/infrastructure/agent" />}
-          status={{ tone: 'success', label: t`Connected` }}
-          title={named(t`Agent`)}
-        />
-        <InfraRow
-          description={named(t`Connect an API or a model server on any host.`)}
-          icon={<CpuIcon />}
-          meta={inference.meta}
-          primaryAction={<OpenLink label={t`Open Inference`} to="/infrastructure/services" />}
-          status={inference.status}
-          title={named(t`Inference`)}
-        />
-        <InfraRow
-          description={named(t`Built in. Choose its sources and keys in Settings.`)}
-          icon={<GlobeIcon />}
-          primaryAction={
-            <OpenLink label={t`Open web search settings`} to="/settings/web-search" />
+      {needs.length ? (
+        <OverviewSection slot="attention" title={t`Needs attention`}>
+          <InfraList label={t`Needs attention`}>
+            {needs.map((integration) => (
+              <FoundationRow integration={integration} key={integration.name} />
+            ))}
+          </InfraList>
+        </OverviewSection>
+      ) : null}
+      <div className="grid min-w-0 gap-5 @[1100px]/overview:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
+        <InfrastructureTopology
+          agentLabel={agent}
+          agentRoute={
+            settings.infrastructure?.targetId && settings.infrastructure.targetId !== 'local'
+              ? 'SSH'
+              : 'Direct'
           }
-          status={{ tone: 'idle', label: t`Built in` }}
-          title={named(t`Web search`)}
+          className="hidden min-w-0 flex-col self-start rounded-lg border border-border @[520px]/overview:flex"
+          client={inTauri() ? t`Desktop app` : t`Browser`}
+          data={data}
+          facts={factBriefs}
+          provider={provider}
+          reconnecting={reconnecting}
+          sites={relay.installed ? sites : []}
+          onReconnect={onReconnect}
         />
-      </InfraList>
-      <InfrastructureJobs />
-      {servers.error ? (
-        <StateView
-          kind="error"
-          size="row"
-          title={t`Saved model servers could not load`}
-          detail={servers.error.message}
-          action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
-        />
-      ) : null}
-      {reconnectError ? (
-        <StateView
-          kind="error"
-          size="row"
-          title={t`Could not connect this computer`}
-          detail={reconnectError}
-        />
-      ) : null}
-      <nav
-        aria-label={t`More infrastructure`}
-        className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5 pt-2 pb-1"
-      >
-        {MORE.map(({ to, label, short, icon: Icon }) => (
-          <Button
-            asChild
-            className="shrink-0 gap-1.5 text-foreground [&_svg]:size-3.5"
-            key={to}
-            size="compact"
-            variant="ghost"
+        <div className="flex min-w-0 flex-col">
+          <OverviewSection slot="setup" title={t`Your setup`}>
+            <InfraList label={t`Your setup`} meta={110} status={120}>
+              <InfraRow
+                className="cursor-pointer"
+                description={named(t`Sessions and tools run here.`)}
+                icon={<BrandIcon className="size-4" />}
+                meta={agent}
+                onClick={() => navigate('/infrastructure/agent')}
+                primaryAction={<OpenLink label={t`Open Agent`} to="/infrastructure/agent" />}
+                status={{ tone: 'success', label: t`Connected` }}
+                title={named(t`Agent`)}
+              />
+              <InfraRow
+                className="cursor-pointer"
+                description={named(inference.description)}
+                icon={<CpuIcon />}
+                meta={inference.meta}
+                onClick={() => navigate(inference.to)}
+                primaryAction={<OpenLink label={t`Open Inference`} to={inference.to} />}
+                details={
+                  noModel ? (
+                    <div className="flex">
+                      <Button asChild size="compact" variant="outline">
+                        <Link to="/settings/providers">{t`Connect a model`}</Link>
+                      </Button>
+                    </div>
+                  ) : undefined
+                }
+                status={inference.status}
+                title={named(t`Inference`)}
+              />
+              {officeTools ? <FoundationRow integration={officeTools} /> : null}
+              <InfraRow
+                className="cursor-pointer"
+                description={named(t`Built in. Choose its sources and keys in Settings.`)}
+                icon={<GlobeIcon />}
+                onClick={() => navigate('/settings/web-search')}
+                primaryAction={
+                  <OpenLink label={t`Open web search settings`} to="/settings/web-search" />
+                }
+                status={{ tone: 'idle', label: t`Built in` }}
+                title={named(t`Web search`)}
+              />
+            </InfraList>
+          </OverviewSection>
+          {servers.error ? (
+            <StateView
+              kind="error"
+              size="row"
+              title={t`Saved model servers could not load`}
+              detail={servers.error.message}
+              action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
+            />
+          ) : null}
+          {reconnectError ? (
+            <StateView
+              kind="error"
+              size="row"
+              title={t`Could not connect this computer`}
+              detail={reconnectError}
+            />
+          ) : null}
+          <nav
+            aria-label={t`More infrastructure`}
+            className="flex min-w-0 flex-wrap items-center gap-1.5 px-0.5 pt-2 pb-1"
           >
-            {/* A phone-width overview names each link by its place; the links wrap
-                rather than clip. */}
-            <Link aria-label={label} title={label} to={to}>
-              <Icon aria-hidden="true" />
-              <span className="@max-[440px]/overview:hidden">{label}</span>
-              <span className="hidden @max-[440px]/overview:inline">{short}</span>
-            </Link>
-          </Button>
-        ))}
-      </nav>
-      <InfrastructureTopology
-        agentLabel={agent}
-        agentRoute={
-          settings.infrastructure?.targetId && settings.infrastructure.targetId !== 'local'
-            ? 'SSH'
-            : 'Direct'
-        }
-        className="mt-1.5 hidden flex-col border-t border-border @[520px]/overview:flex"
-        client={inTauri() ? t`Desktop app` : t`Browser`}
-        data={data}
-        reconnecting={reconnecting}
-        onReconnect={onReconnect}
-      />
+            {MORE.map(({ to, label, short, icon: Icon }) => (
+              <Button
+                asChild
+                className="shrink-0 gap-1.5 text-foreground [&_svg]:size-3.5"
+                key={to}
+                size="compact"
+                variant="ghost"
+              >
+                {/* A phone-width overview names each link by its place; the links wrap
+                    rather than clip. */}
+                <Link aria-label={label} title={label} to={to}>
+                  <Icon aria-hidden="true" />
+                  <span className="@max-[440px]/overview:hidden">{label}</span>
+                  <span className="hidden @max-[440px]/overview:inline">{short}</span>
+                </Link>
+              </Button>
+            ))}
+          </nav>
+        </div>
+      </div>
+      <div className="grid min-w-0 items-start gap-x-6 gap-y-5 @[760px]/overview:grid-cols-2 @[1320px]/overview:grid-cols-3">
+        <OverviewComputers
+          data={data}
+          error={reconnectError}
+          facts={facts}
+          onConnectComputer={onConnectComputer}
+          pending={reconnecting}
+        />
+        <OverviewClusters
+          failed={relay.sites.isError}
+          installed={relay.installed}
+          loading={relay.sites.isLoading}
+          rows={relay.rows}
+          trusted={Boolean(relay.sites.data?.trusted)}
+        />
+        <OverviewRunning clusterJobs={relay.active} />
+        <OverviewModels />
+        <OverviewStorage data={data} />
+        <OverviewActivity data={data} />
+      </div>
     </div>
   );
 }
 
-/** A row's pinned arrow: opens the tab that manages it, named on hover. */
-function OpenLink({ label, to }: { label: string; to: string }) {
-  return (
-    <NamedTooltip label={label}>
-      <Button
-        asChild
-        className="rounded-[5px] text-muted-foreground hover:bg-hover hover:text-foreground"
-        size="icon-xs"
-        variant="ghost"
-      >
-        <Link aria-label={label} to={to}>
-          <ChevronRightIcon aria-hidden="true" className="size-3.5" />
-        </Link>
-      </Button>
-    </NamedTooltip>
-  );
-}
-
-/** Row text that keeps its full wording on hover when it is cut short. */
-function named(text: string) {
-  return <span title={text}>{text}</span>;
-}
-
-/** Saved model servers summarised: how many answered their last check, and which. */
+/**
+ * Inference in words: the provider the agent answers with, then the saved
+ * model servers, how many answered their last check and which.
+ */
 function inferenceRow(
   servers: SavedServer[] | undefined,
   failed: boolean,
-): { status: InfraStatus; meta?: string } {
-  if (failed) return { status: { tone: 'error', label: t`Could not load` } };
-  if (!servers) return { status: { tone: 'running', label: t`Loading` } };
-  if (!servers.length) return { status: { tone: 'idle', label: t`None connected` } };
+  provider: ProviderGroup | undefined,
+  model: string | undefined,
+): { status: InfraStatus; meta?: string; description: string; to: string } {
+  const serverNames = [...new Set((servers ?? []).map((row) => row.label))].join(', ');
+  if (provider) {
+    const status = providerGroupStatus(provider);
+    const tone: InfraStatus['tone'] =
+      provider.health === 'healthy'
+        ? 'success'
+        : provider.health === 'checking'
+          ? 'running'
+          : provider.health === 'setup'
+            ? 'waiting'
+            : 'error';
+    return {
+      status: { tone, label: status.label },
+      meta: provider.name,
+      description: [model ? t`Answers with ${model}` : provider.name, serverNames]
+        .filter(Boolean)
+        .join(', '),
+      to: `/settings/providers?provider=${encodeURIComponent(provider.id)}`,
+    };
+  }
+  const description = t`Connect an API or a model server on any host.`;
+  const to = '/infrastructure/services';
+  if (failed) return { status: { tone: 'error', label: t`Could not load` }, description, to };
+  if (!servers) return { status: { tone: 'running', label: t`Loading` }, description, to };
+  if (!servers.length)
+    return {
+      status: { tone: 'idle', label: t`None connected` },
+      description,
+      to: '/settings/providers',
+    };
   const reachable = servers.filter((server) => server.check?.reachable);
   const meta = [...new Set((reachable.length ? reachable : servers).map((row) => row.label))].join(
     ', ',
@@ -217,10 +345,12 @@ function inferenceRow(
     return {
       status: { tone: 'success', label: t`${ph({ count: reachable.length })} connected` },
       meta,
+      description,
+      to,
     };
   if (servers.some((server) => server.check))
-    return { status: { tone: 'warning', label: t`Not reachable` }, meta };
-  return { status: { tone: 'idle', label: t`Not checked` }, meta };
+    return { status: { tone: 'warning', label: t`Not reachable` }, meta, description, to };
+  return { status: { tone: 'idle', label: t`Not checked` }, meta, description, to };
 }
 
 /** The agent row names the computer it runs on: its given name, or its host, never a URL. */
@@ -229,4 +359,9 @@ function agentDetail(label: string | undefined, endpoint: string, location?: str
   return identity.kind === 'local' && identity.name === `${vocab.agent} local`
     ? t`This computer`
     : identity.name;
+}
+
+/** Row text that keeps its full wording on hover when it is cut short. */
+function named(text: string) {
+  return <span title={text}>{text}</span>;
 }
