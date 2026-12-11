@@ -60,7 +60,6 @@ export function RowConfirm({
       <span
         className="min-w-0 truncate text-menu text-destructive"
         role="alert"
-        title={question}
       >
         {question}
       </span>

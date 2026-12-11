@@ -326,7 +326,6 @@ export function ToolOperationResult({
                 value={task.key}
                 key={task.key}
                 className="h-auto min-w-0 max-w-full flex-none px-3 py-1.5 text-sm"
-                title={task.subject.label || task.key}
               >
                 <span className="max-w-64 truncate">{task.subject.label || task.key}</span>
                 {!assignment && statusWords(task) ? (

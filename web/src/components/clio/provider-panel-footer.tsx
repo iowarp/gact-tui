@@ -178,7 +178,7 @@ export function ProviderPanelFooter({
               // Its own width, no floor: the update action never gives way to empty room.
               className={cn('min-w-0 grow truncate', !ready && status.color)}
               data-slot="provider-manage-status"
-              title={
+              data-hint={
                 (!ready && group.detail) ||
                 (group.freshness
                   ? t`Checked ${ph({ time: formatFreshness(group.freshness) })}`
@@ -208,7 +208,6 @@ export function ProviderPanelFooter({
               !ready && status.color,
             )}
             data-slot="provider-bar-word"
-            title={status.label}
           >
             {status.label}
           </span>
@@ -216,7 +215,7 @@ export function ProviderPanelFooter({
         {age && !manage && !stage ? (
           <span
             className="shrink-0 font-mono text-caption text-muted-foreground @max-[20rem]/provider-bar:hidden"
-            title={t`Checked ${ph({ time: formatFreshness(group.freshness!) })}`}
+            data-hint={t`Checked ${ph({ time: formatFreshness(group.freshness!) })}`}
           >
             {age.short}
           </span>
@@ -231,15 +230,11 @@ export function ProviderPanelFooter({
             <span className="truncate">{providerActionStageLabel(stage)}</span>
           </span>
         ) : error ? (
-          <span className="min-w-0 flex-1 truncate text-destructive" role="alert" title={error}>
+          <span className="min-w-0 flex-1 truncate text-destructive" role="alert">
             {error}
           </span>
         ) : !busy && info ? (
-          <span
-            className="min-w-0 flex-1 truncate text-muted-foreground"
-            role="status"
-            title={info}
-          >
+          <span className="min-w-0 flex-1 truncate text-muted-foreground" role="status">
             {info}
           </span>
         ) : null}
@@ -295,7 +290,7 @@ export function ProviderPanelFooter({
                 iconOnly
                 label={t`Refresh`}
                 idleIcon={CheckConnectionIcon}
-                title={t`Refresh: check connection, sign-in and models`}
+                hint={t`Refresh: check connection, sign-in and models`}
                 refreshing={providerActions.handshake.isPending}
                 disabled={busy}
                 onRefresh={() => providerActions.handshake.mutateAsync()}
@@ -307,7 +302,7 @@ export function ProviderPanelFooter({
                 className={cn('shrink-0 text-muted-foreground hover:text-foreground', iconClass)}
                 iconOnly
                 label={t`Reload models`}
-                title={t`Reload models, updating the provider client first if needed`}
+                hint={t`Reload models, updating the provider client first if needed`}
                 refreshing={providerActions.refreshModels.isPending}
                 disabled={busy}
                 onRefresh={() => providerActions.refreshModels.mutateAsync()}

@@ -13,8 +13,28 @@ export const JOB_META_KEY = 'io.iowarp.clio-relay/job';
  * announces it updated on each change, also after the task that started the job
  * has ended, so a card read here follows the job to its end.
  */
-export function jobResourceUri(job: { operation_id: string; resource?: string | null }): string {
-  return job.resource || `relay://jobs/${encodeURIComponent(job.operation_id)}`;
+export function jobResourceUri(job: { operation_id: string; resource?: string | null }): string;
+export function jobResourceUri(job: {
+  operation_id?: string | null;
+  resource?: string | null;
+}): string | null;
+export function jobResourceUri(job: {
+  operation_id?: string | null;
+  resource?: string | null;
+}): string | null {
+  if (job.resource) return job.resource;
+  return job.operation_id ? `relay://jobs/${encodeURIComponent(job.operation_id)}` : null;
+}
+
+/**
+ * What tells one job's snapshots apart from another's: its operation, else the command a
+ * planned card is bound to, else the planned card itself.
+ */
+export function jobKey(
+  job: Pick<JobSnapshot, 'operation_id' | 'argv_sha256' | 'revision'>,
+): string {
+  if (job.operation_id) return job.operation_id;
+  return job.argv_sha256 ? `plan:${job.argv_sha256}` : `plan:${job.revision}`;
 }
 
 /** The card a job resource read carries: its first JSON text. */
@@ -79,7 +99,12 @@ const advisoriesSchema = z
 
 export const jobSnapshotSchema = z.object({
   version: z.number().nullish().catch(null),
-  operation_id: z.string(),
+  /**
+   * Relay's operation for the job. A guarded command's planned card (`kind` `exec_plan`)
+   * comes before any operation exists, so it has none; `argv_sha256` binds it instead.
+   */
+  operation_id: z.string().min(1).nullish().catch(null),
+  argv_sha256: optionalText,
   job_id: z.union([z.string(), z.number()]).nullish().catch(null),
   revision: z.number().catch(0),
   updated_at: optionalText,
@@ -276,8 +301,9 @@ export function latestJobs(jobs: Iterable<JobSnapshot | null | undefined>): JobS
   const latest = new Map<string, JobSnapshot>();
   for (const job of jobs) {
     if (!job) continue;
-    const current = latest.get(job.operation_id);
-    if (!current || job.revision >= current.revision) latest.set(job.operation_id, job);
+    const key = jobKey(job);
+    const current = latest.get(key);
+    if (!current || job.revision >= current.revision) latest.set(key, job);
   }
   return [...latest.values()];
 }

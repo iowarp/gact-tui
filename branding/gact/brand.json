@@ -20,9 +20,13 @@
   "desktopReleaseUrl": "https://github.com/iowarp/gact-tui/releases",
   "agentReleaseUrl": "https://github.com/iowarp/gact-tui/releases",
   "locales": {
+    "en": {
+      "agentNameType": "common"
+    },
     "es": {
       "wordmark": "Espacio de trabajo",
       "agentName": "Agente",
+      "agentNameType": "common",
       "tagline": "Un espacio de trabajo para agentes, sin marca de producto",
       "landing": {
         "eyebrow": "Espacio de trabajo para agentes",
@@ -48,6 +52,8 @@
     },
     "el": {
       "wordmark": "Χώρος εργασίας",
+      "agentName": "Πράκτορας",
+      "agentNameType": "common",
       "tagline": "Ένας ουδέτερος χώρος εργασίας για πράκτορες",
       "landing": {
         "eyebrow": "Χώρος εργασίας πρακτόρων",

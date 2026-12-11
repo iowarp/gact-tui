@@ -8,6 +8,8 @@ declare module '@brand' {
     accent: string | null;
     productName: string;
     agentName: string;
+    /** `common` when the active language reads the agent's name as a noun with an article. */
+    agentNameType: 'proper' | 'common';
     workspaceNoun: string;
     desktopReleaseUrl: string | null;
     agentReleaseUrl: string | null;
@@ -30,5 +32,7 @@ declare module '@brand' {
     wordmarkImage: string | null;
   }
   export const brand: Brand;
+  /** The agent name's grammar in a language, before that language is active. */
+  export function agentNameTypeIn(locale: string): Brand['agentNameType'];
   export default brand;
 }

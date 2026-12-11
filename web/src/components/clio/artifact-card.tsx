@@ -274,7 +274,6 @@ function ArtifactCardContent({
               aria-label={t`Open ${displayName}`}
               className="block w-full truncate text-left text-sm font-medium text-foreground outline-none after:absolute after:inset-0 after:z-10 after:cursor-pointer after:rounded-lg after:content-[''] group-hover/artifact:text-primary focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-ring"
               onClick={(event) => onOpen(artifact, event as unknown as MouseEvent<HTMLDivElement>)}
-              title={displayName}
               type="button"
             >
               {displayName}
@@ -284,7 +283,7 @@ function ArtifactCardContent({
           )}
           <ArtifactDescription
             className="flex gap-2 truncate text-xs"
-            title={artifact.media_type || t`Media type unavailable`}
+            data-hint={artifact.media_type || t`Media type unavailable`}
           >
             {paper ? (
               // A paper reads as what it is: "Paper", "IEEE conference", "4 pages".
@@ -334,7 +333,7 @@ function ArtifactCardContent({
                   variant="ghost"
                   size="icon-sm"
                   aria-label={t`Provenance for ${displayName}`}
-                  title={t`Artifact provenance`}
+                  data-hint={t`Artifact provenance`}
                 >
                   <GitBranchIcon aria-hidden="true" className="size-3.5" />
                 </Button>
@@ -352,7 +351,7 @@ function ArtifactCardContent({
               variant="ghost"
               size="icon-sm"
               aria-label={t`Download ${displayName}`}
-              title={t`Download original file`}
+              data-hint={t`Download original file`}
               disabled={downloading}
               onClick={() => void downloadOriginal()}
             >

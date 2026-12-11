@@ -1,6 +1,6 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
-import { healthNextAction, healthSummary } from '@/lib/health-messages';
+import { healthNextAction, healthSummary, healthWarning } from '@/lib/health-messages';
 import { humanizeProtocolValue } from './presentation-labels';
 import { t } from '@lingui/core/macro';
 
@@ -31,6 +31,7 @@ export type SandboxVerdictRow = Pick<
   | 'active'
   | 'acknowledgement_required'
   | 'warning'
+  | 'warning_key'
 > & { resolved?: boolean; mechanism?: string };
 
 export interface SandboxInactive {
@@ -59,7 +60,7 @@ export function sandboxVerdict(
   if (!inactive) return 'active';
   return {
     key: [row.reason, row.mechanism, row.warning, row.next_action].join('\u0000'),
-    warning: row.warning,
+    warning: healthWarning(row),
     reason:
       sandboxReasonLabel(row.reason) ||
       healthSummary(row) ||

@@ -287,7 +287,7 @@ export const InfraRow = memo(
                 <span
                   className="hidden shrink-0 items-center justify-end gap-1.5 overflow-hidden text-caption text-muted-foreground @lg/infra:flex"
                   style={{ width: columns.meta }}
-                  title={metaTitle}
+                  data-hint={metaTitle}
                 >
                   {typeof meta === 'string' ? <span className="truncate">{meta}</span> : meta}
                 </span>

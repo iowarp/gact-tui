@@ -10,6 +10,7 @@ import {
   parseMathMarkdownBlocks,
   remarkStandardMath,
 } from '@/lib/remark-standard-math';
+import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { markdownCode } from './markdown-code';
 
@@ -54,12 +55,14 @@ function MarkdownLink({
   className,
   href,
   node: _node,
+  title,
   ...props
 }: ComponentProps<'a'> & ExtraProps) {
-  if (!href) return <a {...props} />;
+  if (!href) return <a {...props} {...hintProps(title)} />;
   return (
     <ExternalLink
       {...props}
+      data-hint={title}
       className={cn('wrap-anywhere font-medium text-link underline', className)}
       href={href}
     />

@@ -247,7 +247,7 @@ export function AsyncTaskList({
                         variant="ghost"
                         size="icon"
                         aria-label={`${action} ${kind}: ${task.title}`}
-                        title={`${action === 'pause' ? 'Pause' : 'Resume'} ${taskFlow(task) ? 'flow' : 'agent'}`}
+                        data-hint={`${action === 'pause' ? 'Pause' : 'Resume'} ${taskFlow(task) ? 'flow' : 'agent'}`}
                         disabled={Boolean(
                           controlling[handle] || cancelling || status === 'pause_requested',
                         )}
@@ -265,7 +265,7 @@ export function AsyncTaskList({
                     variant="ghost"
                     size="icon"
                     aria-label={t`More actions for ${ph({ title: task.title })}`}
-                    title={t`More actions`}
+                    data-hint={t`More actions`}
                     disabled={Boolean(controlling[handle] || cancelling)}
                   >
                     <MoreIcon aria-hidden="true" className="size-4" />
@@ -284,7 +284,7 @@ export function AsyncTaskList({
                 variant="ghost"
                 size="icon"
                 aria-label={t`Cancel ${kind}: ${ph({ title: task.title })}`}
-                title={t`Cancel task`}
+                data-hint={t`Cancel task`}
                 disabled={Boolean(cancelling)}
                 onClick={() => {
                   setError('');

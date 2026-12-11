@@ -131,7 +131,7 @@ export function SourceFilesBrowser({
             <button
               type="button"
               className="min-w-0 truncate text-left font-mono text-caption text-muted-foreground hover:text-foreground"
-              title={t`Back to the top of the source from ${folderName}`}
+              data-hint={t`Back to the top of the source from ${folderName}`}
               onClick={() => onGo('')}
             >
               {t`Source / ${folderName}`}
@@ -197,13 +197,13 @@ export function SourceFilesBrowser({
                 <button
                   type="button"
                   className="min-w-0 flex-1 truncate text-left hover:underline hover:underline-offset-4"
-                  title={full}
+                  data-hint={full}
                   onClick={() => onGo(entry.path, entry.remote_path)}
                 >
                   {name}
                 </button>
               ) : (
-                <span className="min-w-0 flex-1 truncate" title={full}>
+                <span className="min-w-0 flex-1 truncate" data-hint={full}>
                   {name}
                 </span>
               )}
@@ -215,7 +215,7 @@ export function SourceFilesBrowser({
               {act ? (
                 <span
                   className={cn('shrink-0', act.disabled && 'cursor-not-allowed')}
-                  title={act.disabled ? act.reason : undefined}
+                  data-hint={act.disabled ? act.reason : undefined}
                 >
                   <Button
                     type="button"

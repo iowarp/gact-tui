@@ -110,15 +110,11 @@ export function CommentEditor({
           {label}
         </span>
         {repeats(title, detail) ? null : (
-          <span className="min-w-0 truncate font-semibold" title={title}>
-            {title}
-          </span>
+          <span className="min-w-0 truncate font-semibold">{title}</span>
         )}
       </p>
       {detail && !coordinates ? (
-        <p className="mb-2 line-clamp-3 text-xs text-muted-foreground" title={detail}>
-          {detail}
-        </p>
+        <p className="mb-2 line-clamp-3 text-xs text-muted-foreground">{detail}</p>
       ) : null}
       <textarea
         aria-label={t`Comment for ${label}`}
@@ -141,11 +137,7 @@ export function CommentEditor({
           <summary className="cursor-pointer text-muted-foreground select-none">
             {t`Adjust region`}
           </summary>
-          {detail ? (
-            <p className="mt-1 line-clamp-3 text-muted-foreground" title={detail}>
-              {detail}
-            </p>
-          ) : null}
+          {detail ? <p className="mt-1 line-clamp-3 text-muted-foreground">{detail}</p> : null}
           <RegionCoordinateInputs box={coordinates.box} onChange={coordinates.onChange} />
         </details>
       ) : null}

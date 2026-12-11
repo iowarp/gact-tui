@@ -160,7 +160,7 @@ export function WorkspaceResourceDerivativesView({
             disabled={cancelProcessing.isPending}
             onClick={() => cancelProcessing.mutate()}
             size="icon-sm"
-            title={t`Cancel conversion`}
+            data-hint={t`Cancel conversion`}
             variant="ghost"
           >
             <CircleStopIcon aria-hidden="true" />
@@ -172,7 +172,6 @@ export function WorkspaceResourceDerivativesView({
           refreshing={reprocess.isPending || processingActive}
           onRefresh={() => reprocess.mutateAsync()}
           size="icon-sm"
-          title={t`Reprocess resource`}
           variant="ghost"
         />
       </div>

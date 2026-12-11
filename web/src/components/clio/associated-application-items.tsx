@@ -21,7 +21,7 @@ export function AssociatedApplicationItems({
 }) {
   if (pending || error || applications.length === 0)
     return (
-      <DropdownMenuItem disabled title={error}>
+      <DropdownMenuItem disabled data-hint={error}>
         {pending
           ? t`Finding apps…`
           : error
@@ -33,7 +33,7 @@ export function AssociatedApplicationItems({
     <DropdownMenuItem
       key={app.id}
       aria-label={`${app.name}${app.is_default ? ' (default)' : ''}`}
-      title={pdfCopy ? t`Open a PDF copy in ${ph({ name: app.name })}` : app.name}
+      data-hint={pdfCopy ? t`Open a PDF copy in ${ph({ name: app.name })}` : app.name}
       disabled={disabled}
       onSelect={() => onSelect(app)}
     >

@@ -195,11 +195,7 @@ export function ProvidersSettings() {
         )}
       </div>
       {apply.error ? (
-        <p
-          className="mt-2 truncate text-xs text-destructive"
-          role="alert"
-          title={apply.error.message}
-        >
+        <p className="mt-2 truncate text-xs text-destructive" role="alert">
           {apply.error.message}
         </p>
       ) : null}
@@ -246,7 +242,7 @@ export function ProvidersSettings() {
         title={t`Providers`}
       />
       {error ? (
-        <div className={SETTINGS_COLUMN} title={error.message}>
+        <div className={SETTINGS_COLUMN} data-hint={error.message}>
           <StateView
             action={{
               label: t`Retry`,

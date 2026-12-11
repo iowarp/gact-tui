@@ -121,7 +121,7 @@ function EntryCard({ data }: NodeProps<EntryNode>) {
         )}
         disabled={entry.missing}
         onClick={() => data.onSelect(entry.id)}
-        title={`${kind}: ${entry.title}${entry.branch ? ` (${entry.branch})` : ''}`}
+        data-hint={`${kind}: ${entry.title}${entry.branch ? ` (${entry.branch})` : ''}`}
         type="button"
       >
         <EntryKindIcon className="row-span-2 text-muted-foreground" type={type} />

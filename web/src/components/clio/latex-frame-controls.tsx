@@ -72,7 +72,7 @@ function ProblemsButton({
   );
   if (!problems.length) return null;
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider>
       <NamedTooltip label={label}>
         <button
           aria-label={label}

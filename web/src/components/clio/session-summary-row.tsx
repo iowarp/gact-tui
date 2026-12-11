@@ -51,7 +51,7 @@ export function SessionSummaryRow({
         aria-label={t`Open ${label}`}
         className={className}
         onClick={onOpen}
-        title={description}
+        data-hint={description}
         type="button"
         variant="ghost"
       >
@@ -63,13 +63,13 @@ export function SessionSummaryRow({
       <ExternalLink
         className={cn(className, 'hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring')}
         href={href}
-        title={description}
+        data-hint={description}
       >
         {content}
       </ExternalLink>
     );
   return (
-    <div className={className} title={description}>
+    <div className={className} data-hint={description}>
       {content}
     </div>
   );

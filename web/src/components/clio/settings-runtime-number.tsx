@@ -79,7 +79,7 @@ export function SettingsNumberInput({
         value={value}
       />
       {unit ? (
-        <InputGroupText className={UNIT} title={UNIT_NAMES[unit] ?? unit}>
+        <InputGroupText className={UNIT} data-hint={UNIT_NAMES[unit] ?? unit}>
           {SHORT_UNITS[unit] ?? unit}
         </InputGroupText>
       ) : null}

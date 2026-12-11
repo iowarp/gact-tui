@@ -261,7 +261,7 @@ function FrameFileModes({
           />
         ) : null,
       )}
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider>
         <TabsList
           aria-label={label}
           data-slot="viewer-modes"

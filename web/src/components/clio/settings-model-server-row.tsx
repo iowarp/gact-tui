@@ -214,7 +214,7 @@ export function ModelServerRow({
       />
     ) : (
       <span className="flex min-w-0 items-baseline gap-3">
-        <span className="min-w-0 truncate font-mono" title={address}>
+        <span className="min-w-0 truncate font-mono" data-hint={address}>
           {shortServerAddress(address)}
         </span>
         {detail ? (
@@ -225,7 +225,6 @@ export function ModelServerRow({
               error ? 'text-destructive' : '@max-sm:hidden',
             )}
             role={error ? 'alert' : undefined}
-            title={detail}
           >
             {detail}
           </span>
@@ -401,7 +400,7 @@ export function ModelServerRow({
       slotWidth={84}
       status={
         // A live status: a check that changes the state is announced.
-        <span className="flex min-w-0" role="status" title={state.hint}>
+        <span className="flex min-w-0" role="status" data-hint={state.hint}>
           {/* A long localized status wraps inside its column rather than ending in an ellipsis. */}
           <StatusIndicator
             className="[&>span:last-child]:break-words [&>span:last-child]:whitespace-normal [&>span:last-child]:[word-break:auto-phrase] [&>span:last-child]:[line-break:strict]"
@@ -414,9 +413,7 @@ export function ModelServerRow({
       tabIndex={0}
       // On a phone-width list a long name wraps whole rather than ending in an ellipsis.
       title={
-        <span className="@max-sm:block @max-sm:break-words @max-sm:whitespace-normal" title={label}>
-          {label}
-        </span>
+        <span className="@max-sm:block @max-sm:break-words @max-sm:whitespace-normal">{label}</span>
       }
     />
   );

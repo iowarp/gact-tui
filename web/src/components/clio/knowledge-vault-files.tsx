@@ -106,7 +106,7 @@ export function KnowledgeVaultFiles({
                     selected={selected === note.path}
                     className="cursor-pointer"
                     icon={note.kind === 'attachment' ? <PaperclipIcon /> : <FileTextIcon />}
-                    title={<span title={note.path}>{note.title}</span>}
+                    title={<span data-hint={note.path}>{note.title}</span>}
                     description={
                       folder ? (
                         // The folder wraps onto a clipped second line when it does not fit, so it is dropped whole, never cut mid-word.

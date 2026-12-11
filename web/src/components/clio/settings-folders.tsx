@@ -115,14 +115,14 @@ export function FoldersSettings({ initialWorkspaceId }: { initialWorkspaceId?: s
                   icon={<FolderIcon />}
                   id="folders-workspace"
                   placeholder={t`Choose a workspace`}
-                  title={workspace?.path}
+                  data-hint={workspace?.path}
                   value={workspace ? workspaceName(workspace) : undefined}
                 />
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="max-w-80">
                 <DropdownMenuRadioGroup onValueChange={setPickedId} value={workspaceId}>
                   {list.map((item) => (
-                    <DropdownMenuRadioItem key={item.id} title={item.path} value={item.id}>
+                    <DropdownMenuRadioItem key={item.id} data-hint={item.path} value={item.id}>
                       <span className="truncate">{workspaceName(item)}</span>
                     </DropdownMenuRadioItem>
                   ))}
@@ -146,7 +146,10 @@ interface Draft {
 function FolderTitle({ folder }: { folder: WorkspaceSourceFolder }) {
   return (
     // Wraps after its separators rather than ending in an ellipsis, so the leaf folder shows.
-    <span className="block font-mono text-menu font-normal whitespace-normal" title={folder.path}>
+    <span
+      className="block font-mono text-menu font-normal whitespace-normal"
+      data-hint={folder.path}
+    >
       <PathText path={folder.path} />
     </span>
   );
@@ -284,7 +287,7 @@ function WorkspaceFolders({ workspace }: { workspace: Workspace }) {
             disabled={save.isPending}
             id="folders-name"
             onChange={(event) => setDraft((current) => ({ ...current, name: event.target.value }))}
-            title={name}
+            data-hint={name}
             value={name}
           />
         </SettingsRow>

@@ -1,5 +1,5 @@
-import { t } from '@lingui/core/macro';
-import { MonitorIcon, PackageIcon } from 'lucide-react';
+import { plural, t } from '@lingui/core/macro';
+import { MonitorIcon, PackageIcon, ServerIcon } from 'lucide-react';
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { Fragment, type ReactNode } from 'react';
 import { formatDuration } from '@/lib/format';
@@ -98,8 +98,8 @@ function componentRunState(state: string | null | undefined): RunState | null {
 }
 
 /** A component's state line: the run row's mark beside the words. */
-function ComponentState({ component }: { component: JobComponent }) {
-  const label = componentStateLabel(component);
+function ComponentState({ component, phase }: { component: JobComponent; phase: string }) {
+  const label = componentStateLabel(component, phase);
   const state = componentRunState(component.state);
   if (!label) return null;
   return (
@@ -154,13 +154,13 @@ function stepPercent(job: JobSnapshot): { percent: number; counted?: string } | 
   return { percent, counted };
 }
 
-function componentStateLabel(component: JobComponent): string | null {
+function componentStateLabel(component: JobComponent, phase: string): string | null {
   const nodes = component.nodes ?? 0;
   const running = component.nodes_running ?? 0;
-  switch (component.state) {
+  // A planned job's components are planned too, whether or not the card says so.
+  switch (component.state ?? (phase === 'planned' ? 'planned' : null)) {
     case 'planned':
-      // The planned shape is the stack and its count; a line would only repeat them.
-      return null;
+      return t({ message: 'Planned', context: 'job component not submitted yet' });
     case 'waiting':
       return t`Waiting for nodes`;
     case 'starting':
@@ -182,6 +182,28 @@ function componentStateLabel(component: JobComponent): string | null {
 
 function componentName(component: JobComponent): string {
   return component.label || component.id;
+}
+
+/**
+ * What a compute node says on its face: the ranks it runs (each node's share when the
+ * component spans several and they divide evenly), else how many nodes the component
+ * takes. Nothing when the plan states neither.
+ */
+function nodeFace(component: JobComponent): string | null {
+  const nodes = component.nodes ?? null;
+  const ranks = component.ranks ?? null;
+  if (ranks != null && ranks > 0) {
+    if (nodes != null && nodes > 1) {
+      if (ranks % nodes === 0) {
+        const each = ranks / nodes;
+        return plural(each, { one: '# rank each', other: '# ranks each' });
+      }
+      return plural(ranks, { one: '# rank in all', other: '# ranks in all' });
+    }
+    return plural(ranks, { one: '# rank', other: '# ranks' });
+  }
+  if (nodes != null && nodes > 0) return plural(nodes, { one: '# node', other: '# nodes' });
+  return null;
 }
 
 type NodeLook = 'planned' | 'allocated' | 'running' | 'done' | 'failed';
@@ -265,10 +287,18 @@ function NodeStack({
   const depth = slots[slots.length - 1] ?? 0;
   const width = geometry.width + depth * geometry.stepX;
   const height = geometry.height + depth * geometry.stepY;
-  const Icon = shape === 'service' ? MonitorIcon : shape === 'install' ? PackageIcon : null;
+  const face = shape === 'nodes' ? nodeFace(component) : null;
+  // A compute node always says something: its ranks or count, else the server it is.
+  const Icon =
+    shape === 'service'
+      ? MonitorIcon
+      : shape === 'install'
+        ? PackageIcon
+        : face
+          ? null
+          : ServerIcon;
   return (
     <span
-      aria-hidden="true"
       className={cn('relative inline-block shrink-0', shape === 'service' && '[perspective:240px]')}
       data-drawn-nodes={looks.length}
       style={{ width, height }}
@@ -278,6 +308,7 @@ function NodeStack({
         .reverse()
         .map(({ look, index, slot }) => (
           <span
+            aria-hidden={index === 0 && face ? undefined : true}
             className={cn(
               'absolute flex items-center justify-center overflow-hidden border bg-background',
               geometry.box,
@@ -293,8 +324,15 @@ function NodeStack({
             }}
           >
             <span className={cn('absolute inset-0', NODE_TINT[look])} />
-            {index === 0 && Icon ? (
-              <Icon className="relative size-4 text-muted-foreground" />
+            {index === 0 && face ? (
+              <span
+                className="relative px-1 text-center text-meta leading-tight text-foreground tabular-nums"
+                data-slot="job-node-face"
+              >
+                {face}
+              </span>
+            ) : index === 0 && Icon ? (
+              <Icon aria-hidden="true" className="relative size-4 text-muted-foreground" />
             ) : null}
           </span>
         ))}
@@ -327,7 +365,7 @@ function ComponentBlock({
       data-component-id={component.id}
       data-component-state={component.state ?? undefined}
       data-slot="job-component"
-      title={hosts}
+      data-hint={hosts}
     >
       <NodeStack component={component} phase={phase} shape={shape} />
       {named ? (
@@ -335,7 +373,7 @@ function ComponentBlock({
           <span className="line-clamp-2 max-w-44 font-medium break-words text-foreground">
             {counted ? t`${name} ×${nodes}` : name}
           </span>
-          <ComponentState component={component} />
+          <ComponentState component={component} phase={phase} />
         </>
       ) : null}
       {placed && component.host_slice ? (
@@ -584,9 +622,7 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
         <div className="flex min-w-0 items-start gap-2" data-slot="job-head">
           <RunStatusMark cancelRequested={false} className="mt-[3px]" row={{ state: run.state }} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate font-medium text-foreground" title={name}>
-              {name}
-            </span>
+            <span className="truncate font-medium text-foreground">{name}</span>
             {run.detail ? (
               <span
                 className={cn(

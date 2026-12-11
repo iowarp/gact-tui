@@ -119,7 +119,7 @@ function RecordLine({
             ? 'min-w-0 flex-1 py-1 whitespace-pre-wrap [overflow-wrap:anywhere]'
             : 'min-w-0 flex-1 truncate'
         }
-        title={!wrap && typeof text === 'string' ? text : undefined}
+        data-hint={!wrap && typeof text === 'string' ? text : undefined}
       >
         {text}
       </span>

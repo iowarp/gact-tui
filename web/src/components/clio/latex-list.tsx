@@ -123,7 +123,7 @@ export function LatexListSections({
                   className="min-w-0 rounded-sm"
                   data-slot="latex-problem-item"
                   role="listitem"
-                  title={`${severity}: ${problem.detail}`}
+                  data-hint={`${severity}: ${problem.detail}`}
                 >
                   <div
                     aria-disabled={problem.file ? undefined : true}
@@ -154,7 +154,6 @@ export function LatexListSections({
                         <code
                           className="inline-block max-w-full whitespace-pre-wrap [overflow-wrap:anywhere] rounded-xs bg-muted/60 px-1 py-0.5 font-mono text-meta leading-snug text-foreground/85"
                           data-slot="latex-problem-snippet"
-                          title={problem.snippet}
                         >
                           {problem.snippet}
                         </code>

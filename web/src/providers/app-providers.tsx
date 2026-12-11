@@ -3,7 +3,6 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useState, type PropsWithChildren } from 'react';
 import { ClioMotionProvider } from '@/components/clio/motion';
 import { ShortcutSheetLauncher } from '@/components/clio/primitives/shortcut-sheet';
-import { TruncationHints } from '@/components/clio/primitives/truncated-text';
 import { ProviderInstallMonitor } from '@/components/clio/provider-install-jobs';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { readRetryDelayMs, retryRead } from '@/lib/connection-attempt';
@@ -36,10 +35,9 @@ export function AppProviders({ children }: PropsWithChildren) {
           <NotificationPreferencesProvider>
             <ConversationDisplayProvider>
               <ClioMotionProvider>
-                <TooltipProvider delayDuration={450}>
+                <TooltipProvider>
                   {children}
                   <ShortcutSheetLauncher />
-                  <TruncationHints />
                   <ProviderInstallMonitor />
                 </TooltipProvider>
               </ClioMotionProvider>

@@ -139,7 +139,7 @@ export function AccessRuleRow({
   const notSaved = dirty ? <span className="ml-2.5 text-primary">{t`Not saved`}</span> : null;
   const meta = (
     <span
-      title={[
+      data-hint={[
         ...parts,
         ...shippedParts,
         scope.missingId ? t`Identifier ${ph({ missingId: scope.missingId })}` : '',
@@ -171,7 +171,6 @@ export function AccessRuleRow({
           ? 'block line-clamp-2 text-menu leading-snug font-normal break-words whitespace-normal [word-break:auto-phrase] [line-break:strict]'
           : 'font-mono text-menu font-normal'
       }
-      title={target}
     >
       {target}
     </span>

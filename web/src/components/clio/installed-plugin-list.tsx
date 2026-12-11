@@ -43,7 +43,7 @@ export function InstalledPluginList({
   if (pending) return <StateView kind="loading" size="row" title={t`Loading plugins…`} />;
   if (error)
     return (
-      <div title={error}>
+      <div data-hint={error}>
         <StateView kind="error" size="row" title={t`Plugins couldn’t be loaded.`} />
       </div>
     );

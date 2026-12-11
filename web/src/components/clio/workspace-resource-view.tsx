@@ -126,10 +126,7 @@ function WorkspaceResourceThumbnail({ resource, workspaceId }: WorkspaceResource
 /** A folder has no picture: its icon and name, so several folders stay apart. */
 function HostFolderThumbnail({ name }: { name: string }) {
   return (
-    <div
-      className="flex aspect-square size-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-muted/50 p-1.5"
-      title={name}
-    >
+    <div className="flex aspect-square size-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md bg-muted/50 p-1.5">
       <AttachedFolderIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <span className="w-full truncate text-center text-[0.625rem] leading-tight">{name}</span>
     </div>
@@ -162,7 +159,7 @@ function UploadedResourceThumbnail({ resource, workspaceId }: WorkspaceResourceV
         type: 'file',
         url: previewUrl ?? '',
       }}
-      title={resourceDisplayName(resource)}
+      data-hint={resourceDisplayName(resource)}
     >
       <AttachmentPreview />
     </Attachment>

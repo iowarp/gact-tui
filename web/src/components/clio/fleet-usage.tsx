@@ -86,7 +86,7 @@ export function UsageSummary({
       {snapshot.balance && snapshot.balance.remaining !== null ? (
         <p
           className="text-xs tabular-nums"
-          title={`${snapshot.balance.remaining} ${snapshot.balance.currency}`}
+          data-hint={`${snapshot.balance.remaining} ${snapshot.balance.currency}`}
         >
           {snapshot.balance.limit !== null
             ? t`${ph({ amount: balanceAmount(snapshot.balance.remaining, snapshot.balance.currency) })} left of ${ph({ limit: snapshot.balance.limit })}`

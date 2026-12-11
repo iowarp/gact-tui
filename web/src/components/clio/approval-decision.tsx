@@ -127,7 +127,7 @@ export function ApprovalDecision({
                 </DropdownMenuItem>
               ))}
               {unavailable.map((row) => (
-                <DropdownMenuItem disabled key={row.label} title={row.title}>
+                <DropdownMenuItem disabled key={row.label} data-hint={row.title}>
                   <MenuRow description={row.title} label={row.label} muted wrapDescription />
                 </DropdownMenuItem>
               ))}

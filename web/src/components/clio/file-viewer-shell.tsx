@@ -315,7 +315,7 @@ export function FileViewerShell({
                           data-slot="file-viewer"
                           className="@container/viewer flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-background"
                         >
-                          <TooltipProvider delayDuration={200}>
+                          <TooltipProvider>
                             <Tabs
                               className="h-full min-h-0 min-w-0 gap-0 overflow-hidden"
                               value={selectedValue}

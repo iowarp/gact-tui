@@ -59,7 +59,7 @@ export function ColourSwatches({
             }}
             role="radio"
             tabIndex={checked ? 0 : -1}
-            title={colour.label}
+            data-hint={colour.label}
             type="button"
           />
         );
@@ -89,7 +89,7 @@ export function IconSelect({
           className="w-[9.375rem] max-w-full"
           icon={<current.Icon />}
           id={id}
-          title={current.label}
+          data-hint={current.label}
           value={current.label}
         />
       </DropdownMenuTrigger>

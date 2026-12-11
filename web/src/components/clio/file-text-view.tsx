@@ -178,7 +178,7 @@ export function FileTextView({
             <TextFileCopyAction name={name} readText={readText} />
           </ViewerToolbarContent>
         ) : (
-          <TooltipProvider delayDuration={200}>
+          <TooltipProvider>
             <FrameBar
               label={t`File`}
               where={<FrameCrumbs parts={[{ label: name }]} />}

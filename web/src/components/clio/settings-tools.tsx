@@ -226,7 +226,7 @@ export function ToolsSettings({
     list = <StateView kind="loading" size="row" title={t`Loading MCP servers…`} />;
   else if (servers.error)
     list = (
-      <div title={servers.error.message}>
+      <div data-hint={servers.error.message}>
         <StateView
           action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
           kind="error"
@@ -294,7 +294,7 @@ export function ToolsSettings({
                   icon={<FolderIcon aria-hidden="true" />}
                   id="tools-workspace"
                   placeholder={t`Choose a workspace`}
-                  title={workspace?.path || undefined}
+                  data-hint={workspace?.path || undefined}
                   value={workspace ? workspaceTitle(workspace) : undefined}
                 />
               </DropdownMenuTrigger>
@@ -306,7 +306,7 @@ export function ToolsSettings({
                   {workspaces.data.map((row) => (
                     <DropdownMenuRadioItem
                       key={row.id}
-                      title={row.path || undefined}
+                      data-hint={row.path || undefined}
                       value={row.id}
                     >
                       {workspaceTitle(row)}
@@ -340,7 +340,7 @@ export function ToolsSettings({
           {groupLabel}
         </SettingsGroupLabel>
         {tools.error ? (
-          <div title={tools.error.message}>
+          <div data-hint={tools.error.message}>
             <StateView
               action={{ label: t`Retry`, onClick: () => void tools.refetch() }}
               kind="error"
@@ -759,7 +759,7 @@ function InventoryRows({
               size="sm"
               tabIndex={schema ? 0 : undefined}
               title={
-                <span title={[name, description].filter(Boolean).join('\n')}>
+                <span data-hint={[name, description].filter(Boolean).join('\n')}>
                   {inventoryTitle(row)}
                 </span>
               }

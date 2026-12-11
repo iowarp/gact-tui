@@ -564,7 +564,7 @@ function ExtensionLibraryContents({
         view={view}
       />
       {catalog.data?.default_marketplace_error ? (
-        <div className="mt-3" title={catalog.data.default_marketplace_error.message}>
+        <div className="mt-3" data-hint={catalog.data.default_marketplace_error.message}>
           <StateView
             kind="error"
             size="row"

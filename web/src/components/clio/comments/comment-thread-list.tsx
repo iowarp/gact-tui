@@ -243,9 +243,7 @@ function ThreadRow({ thread, head }: { thread: ArtifactReview; head: number }) {
         />
         <span className="text-xs text-muted-foreground">{t`Version ${ph({ artifact_version: thread.artifact_version })}`}</span>
       </div>
-      <p className="truncate text-xs text-muted-foreground" title={anchorPreview(thread.anchor)}>
-        {anchorPreview(thread.anchor)}
-      </p>
+      <p className="truncate text-xs text-muted-foreground">{anchorPreview(thread.anchor)}</p>
       <p className="mt-1 whitespace-pre-wrap">{thread.text || t`(no comment)`}</p>
       {state ? <p className="mt-1 text-xs text-muted-foreground">{state}</p> : null}
       {older && (thread.anchor.profile === 'region' || thread.anchor.profile === 'dom') ? (

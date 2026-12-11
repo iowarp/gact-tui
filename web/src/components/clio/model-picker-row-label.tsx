@@ -146,7 +146,7 @@ export function PickerRowLabel({
           <span
             className="shrink-0 text-caption text-muted-foreground"
             data-slot="provider-row-status"
-            title={node.data.group.detail}
+            data-hint={node.data.group.detail}
           >
             {providerGroupStatus(node.data.group).label}
           </span>
@@ -154,7 +154,7 @@ export function PickerRowLabel({
           <span
             className="shrink-0 text-caption text-muted-foreground"
             data-slot="provider-row-status"
-            title={providerActionStageLabel(stage)}
+            data-hint={providerActionStageLabel(stage)}
           >
             {providerActionStageWord(stage)}
           </span>

@@ -613,7 +613,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         style={sectionBounds}
       >
         <WorkbenchTabListProvider slot={tabList.slot}>
-          <TooltipProvider delayDuration={450}>
+          <TooltipProvider>
             <Tabs
               className="min-h-0 min-w-0 flex-1 gap-0"
               onValueChange={setActiveTabId}

@@ -84,7 +84,7 @@ export function ComposerAttachmentChip({
       <button
         type="button"
         aria-label={t`Open ${name}`}
-        title={failed && stages.upload.detail ? `${name}: ${stages.upload.detail}` : name}
+        data-hint={failed && stages.upload.detail ? `${name}: ${stages.upload.detail}` : name}
         onClick={onOpen}
         className="flex min-w-0 items-center gap-1.5 outline-none after:absolute after:inset-0 after:rounded-[6px] after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-ring"
       >
@@ -112,7 +112,7 @@ export function ComposerAttachmentChip({
         <button
           type="button"
           aria-label={t`Retry upload for ${name}`}
-          title={t`Retry upload`}
+          data-hint={t`Retry upload`}
           onClick={onRetry}
           className={CHIP_ACTION}
         >
@@ -123,7 +123,7 @@ export function ComposerAttachmentChip({
         type="button"
         aria-label={t`Remove ${name}`}
         aria-disabled={removing || undefined}
-        title={
+        data-hint={
           removing
             ? t`Removing attachment`
             : inFlight

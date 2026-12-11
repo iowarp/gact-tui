@@ -131,7 +131,7 @@ export function OpenLink({ label, to }: { label: string; to: string }) {
 
 /** Row text that keeps its full wording on hover when it is cut short. */
 function named(text: string) {
-  return <span title={text}>{text}</span>;
+  return <span>{text}</span>;
 }
 
 function sshHost(host: InfrastructureTarget): SshHost {

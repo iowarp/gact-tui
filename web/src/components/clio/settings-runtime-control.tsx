@@ -70,7 +70,7 @@ export function RuntimeSettingControl({
           onChange={(event) => onChange(event.target.value)}
           placeholder={t`Not set`}
           spellCheck={false}
-          title={String(value) || undefined}
+          data-hint={String(value) || undefined}
           type="text"
           value={String(value)}
         />

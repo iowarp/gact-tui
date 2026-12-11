@@ -100,9 +100,9 @@ export function PermissionRequests() {
               }
               icon={<KeyRoundIcon />}
               key={permission.id}
-              meta={meta ? <span title={meta}>{meta}</span> : undefined}
+              meta={meta ? <span>{meta}</span> : undefined}
               status={<StatusIndicator label={status.label} tone={status.tone} />}
-              title={<span title={title}>{title}</span>}
+              title={<span>{title}</span>}
               wrapTitle
             />
           );

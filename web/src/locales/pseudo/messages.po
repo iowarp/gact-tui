@@ -2392,6 +2392,10 @@ msgstr ""
 msgid "{duration}, started {started}"
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "{each, plural, one {# rank each} other {# ranks each}}"
+msgstr ""
+
 #: src/components/clio/script-run-body.tsx
 msgid "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
 msgstr ""
@@ -3669,6 +3673,10 @@ msgstr ""
 msgid "{names}. Values are hidden."
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "{nodes, plural, one {# node} other {# nodes}}"
+msgstr ""
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -3913,6 +3921,14 @@ msgstr ""
 
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank} other {# ranks}}"
 msgstr ""
 
 #: src/components/clio/response-rating.tsx
@@ -30155,6 +30171,11 @@ msgstr ""
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgctxt "job component not submitted yet"
+msgid "Planned"
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr ""
@@ -31159,6 +31180,10 @@ msgstr ""
 msgid "Protected execution is off"
 msgstr ""
 
+#: src/lib/health-messages.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr ""
+
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution is ready"
@@ -31170,6 +31195,10 @@ msgstr ""
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
 msgstr ""
 
 #: src/lib/health-integration-title.ts
@@ -36800,7 +36829,7 @@ msgstr ""
 msgid "Select Remote host."
 msgstr ""
 
-#: src/lib/managed-packages-preparation.ts
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr ""
 

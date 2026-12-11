@@ -102,7 +102,7 @@ function PlanReadiness({ plan }: { plan: PlanExit | undefined }) {
         ready ? 'font-medium text-foreground' : 'text-muted-foreground',
       )}
       data-plan-readiness={ready ? 'complete' : (status ?? 'writing')}
-      title={state.title}
+      data-hint={state.title}
     >
       <Icon
         aria-hidden="true"
@@ -167,7 +167,7 @@ function PlanModeMenu({
                 bypass && 'focus:bg-destructive/10 dark:focus:bg-destructive/20',
               )}
               disabled={Boolean(off)}
-              title={off?.detail || undefined}
+              data-hint={off?.detail || undefined}
               value={mode}
             >
               <MenuRow
@@ -385,7 +385,7 @@ function PlanDecisionControlsView({
           </AskButton>
         ) : null}
         {unknown.map((value) => (
-          <AskButton disabled key={value} title={t`This client cannot offer "${value}" yet.`}>
+          <AskButton disabled key={value} data-hint={t`This client cannot offer "${value}" yet.`}>
             {value}
           </AskButton>
         ))}
@@ -504,11 +504,7 @@ function ModePhrase({ phrase, mode }: { phrase: string; mode: string }) {
   useStubFree(restRef);
   const at = phrase.indexOf(mode);
   if (at < 0) {
-    return (
-      <span className="block truncate" title={phrase}>
-        {phrase}
-      </span>
-    );
+    return <span className="block truncate">{phrase}</span>;
   }
   const lead = phrase.slice(0, at);
   const rest = phrase.slice(at + mode.length);
@@ -516,7 +512,7 @@ function ModePhrase({ phrase, mode }: { phrase: string; mode: string }) {
   // collapses to nothing before the lead-in loses a pixel. Proportional shrink
   // would take a sliver from the lead-in early and show its ellipsis.
   return (
-    <span data-slot="plan-mode-phrase" className="flex min-w-0" title={phrase}>
+    <span data-slot="plan-mode-phrase" className="flex min-w-0" data-hint={phrase}>
       <span className="flex max-w-full shrink-0">
         {lead ? (
           <span data-slot="plan-mode-lead" className={cn(PHRASE_PART, 'shrink')}>

@@ -92,7 +92,7 @@ export function MetricsGroup({ metrics }: { metrics: RuntimeMetrics }) {
                   </span>
                 }
                 statusWidth={136}
-                title={<span title={name}>{metricTitle(name)}</span>}
+                title={<span data-hint={name}>{metricTitle(name)}</span>}
               />
             );
           })}
@@ -247,7 +247,7 @@ export function HooksGroup({ hooks }: { hooks: HookInspection }) {
                         <span className="mr-2.5">{eventLabel(invocation.event)}</span>
                       ) : null}
                       {tool ? (
-                        <span className="mr-2.5" title={tool}>
+                        <span className="mr-2.5" data-hint={tool}>
                           {toolLabel(tool)}
                         </span>
                       ) : null}

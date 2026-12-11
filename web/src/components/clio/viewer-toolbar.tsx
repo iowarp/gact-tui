@@ -46,7 +46,7 @@ export function ToolbarAction({
         },
   );
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider>
       <IconButton
         ref={button}
         data-frame-tool={stayInBar ? undefined : ''}

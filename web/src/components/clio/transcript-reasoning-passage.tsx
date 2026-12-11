@@ -94,7 +94,7 @@ export function TranscriptReasoningPassage({
         }
         icon={<BrainIcon aria-hidden="true" />}
         name={
-          <span data-slot="reasoning-summary" title={headingTitle || undefined}>
+          <span data-slot="reasoning-summary" data-hint={headingTitle || undefined}>
             {name}
           </span>
         }

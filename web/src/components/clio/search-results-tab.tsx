@@ -154,7 +154,6 @@ export function SearchResultsTab({
           <span
             className="min-w-0 shrink truncate text-menu font-semibold text-foreground"
             data-frame-fit="name"
-            title={query}
           >
             {query}
           </span>

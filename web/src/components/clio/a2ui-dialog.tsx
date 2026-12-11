@@ -345,7 +345,6 @@ export function ClioDialog({
       disabled={!testing && !testEnabled}
       // Stop is Test's busy state: it lets go of the wait, not the call.
       onClick={() => (testing ? setBusy(undefined) : press('test', raw.test?.action))}
-      title={testing ? t`Stop` : props.test.label}
       type="button"
       variant="outline"
     >
@@ -374,7 +373,7 @@ export function ClioDialog({
           <TabsTrigger
             className="group/tab h-8 flex-none gap-1.5 px-2.5 text-menu"
             key={tab.id}
-            title={tab.title}
+            data-hint={tab.title}
             value={tab.id}
           >
             <TabTitle icon={tab.icon} iconsOnly={props.width === 'narrow'} title={tab.title} />

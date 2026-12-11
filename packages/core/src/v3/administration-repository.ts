@@ -122,6 +122,7 @@ const sandboxVerdictFields = {
   active: optionalFlag,
   acknowledgement_required: optionalFlag,
   warning: optionalText,
+  warning_key: optionalText,
 };
 /** Stable message keys a client translates instead of matching the English sentences. */
 const healthMessageKeyFields = {

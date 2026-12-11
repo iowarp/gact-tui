@@ -35,15 +35,12 @@ export function NodeFolder({
           aria-label={t`Open the folder of ${name}`}
           className="min-w-0 text-left font-mono underline decoration-border underline-offset-2 [overflow-wrap:anywhere] hover:text-primary"
           onClick={() => onOpen(path)}
-          title={path}
           type="button"
         >
           {path}
         </button>
       ) : (
-        <span className="min-w-0 font-mono [overflow-wrap:anywhere]" title={path}>
-          {path}
-        </span>
+        <span className="min-w-0 font-mono [overflow-wrap:anywhere]">{path}</span>
       )}
     </p>
   );

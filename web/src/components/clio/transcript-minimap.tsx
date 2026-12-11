@@ -145,7 +145,7 @@ function MinimapRail({
                   aria-current={active ? 'location' : undefined}
                   className="group absolute left-0 flex w-full items-center outline-none"
                   onClick={() => onJump(row.index)}
-                  title={t`Jump to ${role} message ${number}`}
+                  data-hint={t`Jump to ${role} message ${number}`}
                   style={{
                     height: placed[position]?.height ?? ROW_HEIGHT,
                     // i18n-ignore: CSS transform, not copy

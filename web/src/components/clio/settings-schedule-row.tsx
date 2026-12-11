@@ -132,11 +132,7 @@ export const ScheduleRow = memo(function ScheduleRow({
         {place ? <MetaGap /> : null}
         <ScheduleWords schedule={schedule} />
       </span>
-      {nextLabel ? (
-        <span className="min-w-0 truncate" title={nextLabel}>
-          {nextLabel}
-        </span>
-      ) : null}
+      {nextLabel ? <span className="min-w-0 truncate">{nextLabel}</span> : null}
     </span>
   ) : (
     <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -149,11 +145,9 @@ export const ScheduleRow = memo(function ScheduleRow({
   );
   const pauseLabel = schedule.enabled ? t`Pause` : t`Resume`;
   const titleNode = onSelect ? (
-    <ItemRowTrigger onClick={() => onSelect(schedule)} title={schedule.question}>
-      {schedule.question}
-    </ItemRowTrigger>
+    <ItemRowTrigger onClick={() => onSelect(schedule)}>{schedule.question}</ItemRowTrigger>
   ) : (
-    <span title={schedule.question}>{schedule.question}</span>
+    <span>{schedule.question}</span>
   );
   if (confirming)
     return (
@@ -164,7 +158,7 @@ export const ScheduleRow = memo(function ScheduleRow({
             <span
               className="shrink-0 text-menu text-destructive"
               role="alert"
-              title={t`Future runs are removed. Completed work stays in the conversation history.`}
+              data-hint={t`Future runs are removed. Completed work stays in the conversation history.`}
             >
               {t`Delete this automation?`}
             </span>
@@ -202,7 +196,7 @@ export const ScheduleRow = memo(function ScheduleRow({
         role="group"
         // Focusable so Keep can hand focus back to the row before it re-renders.
         tabIndex={-1}
-        title={<span title={schedule.question}>{schedule.question}</span>}
+        title={<span>{schedule.question}</span>}
       />
     );
   return (
@@ -244,15 +238,11 @@ export const ScheduleRow = memo(function ScheduleRow({
             >
               <DropdownMenuLabel className="grid gap-0.5 font-normal">
                 {scheduleDetails(schedule, serviceTimezone).map((line) => (
-                  <span className="truncate" key={line} title={line}>
+                  <span className="truncate" key={line}>
                     {line}
                   </span>
                 ))}
-                {status.detail ? (
-                  <span className="truncate" title={status.detail}>
-                    {status.detail}
-                  </span>
-                ) : null}
+                {status.detail ? <span className="truncate">{status.detail}</span> : null}
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {onRunNow ? (
@@ -323,7 +313,7 @@ export const ScheduleRow = memo(function ScheduleRow({
       slotWidth={SWITCH_SLOT_WIDTH}
       status={
         compact ? undefined : (
-          <span className="flex min-w-0" title={status.detail || undefined}>
+          <span className="flex min-w-0" data-hint={status.detail || undefined}>
             <StatusIndicator label={status.label} tone={status.tone} />
           </span>
         )

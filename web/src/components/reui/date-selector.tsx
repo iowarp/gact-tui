@@ -633,7 +633,7 @@ function DateSelectorPeriodTabs({
               variant="ghost"
               className="size-8.5"
               onClick={() => onMonthChange(new Date())}
-              title={i18n.today}
+              data-hint={i18n.today}
               aria-label={i18n.today}
             >
               {monthPosition === 'future' ? (

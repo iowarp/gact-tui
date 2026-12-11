@@ -18,7 +18,6 @@ export function UsageFigure({ children, className }: { children: string; classNa
         'w-full min-w-0 truncate text-right text-xs text-muted-foreground tabular-nums',
         className,
       )}
-      title={children}
     >
       {children}
     </span>
@@ -51,7 +50,7 @@ export function SpendRow({
       meta={meta}
       size={size}
       status={<UsageFigure className="@max-sm:text-left">{tokens}</UsageFigure>}
-      title={<span title={title}>{title}</span>}
+      title={<span>{title}</span>}
     />
   );
 }

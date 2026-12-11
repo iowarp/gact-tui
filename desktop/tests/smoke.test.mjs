@@ -295,10 +295,13 @@ test('bundled installer stops only its managed process tree before replacement o
     hooks,
     /The installation will stop so the application is not left partially configured/,
   );
-  assert.match(hooks, /Also remove CLIO settings, sessions, and local data/);
+  // One uninstall data choice: Tauri's confirm-page checkbox, reworded and
+  // explained; our hook removes the install-folder data only when it is checked.
+  assert.doesNotMatch(hooks, /UninstPage custom/);
+  assert.match(hooks, /Also delete my settings and conversations/);
   assert.match(hooks, /\$LOCALAPPDATA\\\$\{BUNDLEID\}/);
   assert.match(hooks, /\$APPDATA\\\$\{BUNDLEID\}/);
-  assert.match(hooks, /\$ClioRemoveUserData == \$\{BST_CHECKED\}/);
+  assert.match(hooks, /\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1/);
 
   // #I1: the deterministic Rust process sweep replaces the old encoded
   // PowerShell one-liner + fixed `Sleep 1500` — the daemon's clean stop and
@@ -443,18 +446,15 @@ test('the providers page remembers choices across re-shows and disables Next unt
   assert.equal(appendCalls.length, 19, 'expected one CLIO_APPEND_PROVIDER call per provider');
   assert.match(leave, /!insertmacro CLIO_REMEMBER_ALL_PROVIDERS/);
 
-  // Next is disabled (not refused with a message box) until a provider is
-  // checked: every provider checkbox re-syncs it on click, and the page syncs
-  // it once on show so restored choices (Back, then Next) enable it at once.
-  const syncNext = hooks.match(/Function ClioProvidersSyncNext\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  assert.equal(
-    (syncNext.match(/!insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED \$ClioProvider\w+Checkbox/g) ?? [])
-      .length,
-    19,
-    'Next must consider every provider checkbox',
+  // Next stays enabled. With nothing checked, Next shows a "Choose at least
+  // one provider" note beside the list (hidden when the page is built) and
+  // keeps the page; any checkbox click hides the note again.
+  assert.match(
+    providersPageBody,
+    /NSD_CreateLabel\}[^\n]*"Choose at least one provider\."\r?\n\s*Pop \$ClioProvidersChooseHint/,
   );
-  assert.match(syncNext, /GetDlgItem \$R1 \$HWNDPARENT 1/);
-  assert.match(syncNext, /EnableWindow \$R1 \$R0/);
+  assert.match(providersPageBody, /ShowWindow \$ClioProvidersChooseHint \$\{SW_HIDE\}/);
+  assert.doesNotMatch(hooks, /EnableWindow/);
   assert.equal(
     (
       providersPageBody.match(
@@ -462,26 +462,17 @@ test('the providers page remembers choices across re-shows and disables Next unt
       ) ?? []
     ).length,
     19,
-    'every provider checkbox must re-sync Next when clicked',
-  );
-  const syncAt = providersPageBody.indexOf('Call ClioProvidersSyncNext');
-  const lastRestoreAt = providersPageBody.lastIndexOf(
-    '!insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX',
-  );
-  const showAt = providersPageBody.indexOf('nsDialogs::Show');
-  assert.ok(
-    syncAt > lastRestoreAt && syncAt < showAt,
-    'Next must be synced after the remembered choices are restored and before the page shows',
+    'every provider checkbox must clear the note when clicked',
   );
   const onToggle = hooks.match(/Function ClioProvidersOnToggle\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
   assert.match(onToggle, /Pop \$R0/);
-  assert.match(onToggle, /Call ClioProvidersSyncNext/);
+  assert.match(onToggle, /ShowWindow \$ClioProvidersChooseHint \$\{SW_HIDE\}/);
 
-  // Leave keeps only a silent assertion of that invariant: no message box.
+  // Leave shows the note and stays on the page: no message box.
   assert.doesNotMatch(leave, /MessageBox/);
   assert.match(
     leave.match(/\$\{If\} \$ClioProviderIds == ""[\s\S]*?\$\{EndIf\}/)?.[0] ?? '',
-    /Abort/,
+    /ShowWindow \$ClioProvidersChooseHint \$\{SW_SHOW\}\s+Abort/,
   );
 
   // The removed silent fallback must not reappear anywhere in the file.
