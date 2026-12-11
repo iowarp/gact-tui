@@ -13734,6 +13734,10 @@ msgstr "ログをコピー"
 msgid "Copy log for {title}"
 msgstr "{title}のログをコピー"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Copy log location"
+msgstr "ログの場所をコピー"
+
 #: src/components/clio/message-row-actions.tsx
 #: src/components/clio/subagent-card.tsx
 msgid "Copy message"
@@ -19213,6 +19217,14 @@ msgstr "完全コピー"
 #: src/components/clio/host-folder.ts
 msgid "Full copy. {agent} works on its own copy, and your originals stay untouched."
 msgstr "完全コピー。{agent}は独自のコピーで作業し、元のファイルは変更されません。"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log"
+msgstr "ログ全体"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log, shown above as its start and end"
+msgstr "ログ全体（上には先頭と末尾を表示）"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -32727,6 +32739,10 @@ msgstr "最近のログ"
 msgid "Recent logs on {hostLabel}"
 msgstr "{hostLabel}の最近のログ"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Recent output"
+msgstr "最近の出力"
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Recent replies"
 msgstr "最近の返信"
@@ -42893,6 +42909,10 @@ msgstr "サーバーが起動しなかったか、接続を閉じました。"
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "接続できる前にサーバーが終了しました。"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "The server hasn’t written any output."
+msgstr "サーバーはまだ何も出力していません。"
 
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"

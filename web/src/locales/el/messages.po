@@ -13734,6 +13734,10 @@ msgstr "Αντιγραφή αρχείου καταγραφής"
 msgid "Copy log for {title}"
 msgstr "Αντιγραφή αρχείου καταγραφής για {title}"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Copy log location"
+msgstr "Αντιγραφή θέσης αρχείου καταγραφής"
+
 #: src/components/clio/message-row-actions.tsx
 #: src/components/clio/subagent-card.tsx
 msgid "Copy message"
@@ -19213,6 +19217,14 @@ msgstr "Πλήρες αντίγραφο"
 #: src/components/clio/host-folder.ts
 msgid "Full copy. {agent} works on its own copy, and your originals stay untouched."
 msgstr "{agentNameType, select, common {Πλήρες αντίγραφο. Ο πράκτορας εργάζεται στο δικό του αντίγραφο και τα πρωτότυπά σας μένουν ανέγγιχτα.} other {Πλήρες αντίγραφο. Ο {agent} εργάζεται στο δικό του αντίγραφο και τα πρωτότυπά σας μένουν ανέγγιχτα.}}"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log"
+msgstr "Πλήρες αρχείο καταγραφής"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log, shown above as its start and end"
+msgstr "Πλήρες αρχείο καταγραφής (παραπάνω η αρχή και το τέλος του)"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -32727,6 +32739,10 @@ msgstr "Πρόσφατη καταγραφή"
 msgid "Recent logs on {hostLabel}"
 msgstr "Πρόσφατα αρχεία καταγραφής ({hostLabel})"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Recent output"
+msgstr "Πρόσφατη έξοδος"
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Recent replies"
 msgstr "Πρόσφατες απαντήσεις"
@@ -42893,6 +42909,10 @@ msgstr "Ο διακομιστής δεν ξεκίνησε ή έκλεισε τη
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "Ο διακομιστής τερματίστηκε πριν συνδεθεί."
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "The server hasn’t written any output."
+msgstr "Ο διακομιστής δεν έχει γράψει καμία έξοδο."
 
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"

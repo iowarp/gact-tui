@@ -10,7 +10,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CpuIcon, LinkIcon, PlugIcon } from 'lucide-react';
 import { RefreshButton } from './refresh-button';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useLocation, useSearchParams } from 'react-router-dom';
+import {
+  returnRouteFromState,
+  sessionIdFromRoute,
+  workspaceIdFromRoute,
+} from '@/lib/workspace-route-memory';
 import { useInfrastructureState } from '@/hooks/use-infrastructure-state';
 import { useInfrastructureTargetSelection } from '@/hooks/use-infrastructure-target-selection';
 import { useRegisterInfrastructureTarget } from '@/hooks/use-register-infrastructure-target';
@@ -129,6 +134,8 @@ export function ManagedServices({
   // The latest operation per service, kept past its end for the failure view.
   const lastOperations = useRef<Record<string, string>>({});
   const [searchParams, setSearchParams] = useSearchParams();
+  // The conversation Infrastructure was opened from also lists its agent's plugin servers.
+  const returnRoute = returnRouteFromState(useLocation().state, settings.endpoint);
   const requestedTarget = searchParams.get('target');
   const requestedModel = searchParams.get('model');
   const appliedModelLink = useRef('');
@@ -621,7 +628,12 @@ export function ManagedServices({
         title={t`MCP services`}
       >
         <div className="clio-scrollbar max-h-[60dvh] overflow-y-auto">
-          <ToolsSettings embedded computerLabel={mcpComputerLabel} />
+          <ToolsSettings
+            embedded
+            computerLabel={mcpComputerLabel}
+            initialSessionId={sessionIdFromRoute(returnRoute)}
+            initialWorkspaceId={workspaceIdFromRoute(returnRoute)}
+          />
         </div>
       </DialogFrame>
       <DialogFrame

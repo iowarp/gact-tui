@@ -42,6 +42,7 @@ import { ExtensionAddDialog, ExtensionAddMenu, type ExtensionAdd } from './exten
 import { McpConnectionDetails } from './mcp-connection-details';
 import { McpConnectionDialog } from './mcp-connection-dialog';
 import { McpServerPreparationNote } from './mcp-server-preparation';
+import { McpServerOutput } from './mcp-server-output';
 import { McpSignInDialog } from './mcp-sign-in';
 import { SettingsSelectField } from './model-select-field';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
@@ -529,7 +530,8 @@ function McpServerDetailPane({
     checked?.error ??
     connectorError ??
     (status.tone === 'error'
-      ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
+      ? status.reason ||
+        t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
       : undefined);
   const formattedError = connectionError
     ? formatStructuredError(status.error, connectionError)
@@ -669,10 +671,13 @@ function McpServerDetailPane({
           {t`This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page.`}
         </p>
       ) : (
-        <div className="grid gap-2 py-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 py-1">
           {server || entry.saved ? (
             <McpConnectionDetails server={(server ?? entry.saved)!} />
           ) : null}
+          <McpServerOutput
+            log={server?.stderr_log ?? checked?.stderr_log ?? entry.saved?.stderr_log}
+          />
           {entry.saved?.always_load ? (
             <p className="text-xs text-muted-foreground">{t`Available in every conversation`}</p>
           ) : null}
@@ -703,11 +708,7 @@ function rowText(row: Record<string, unknown>, key: string) {
 function inventoryTitle(row: Record<string, unknown>) {
   const name = rowText(row, 'name');
   return (
-    rowText(row, 'title') ||
-    name ||
-    rowText(row, 'uri') ||
-    rowText(row, 'id') ||
-    t`Untitled item`
+    rowText(row, 'title') || name || rowText(row, 'uri') || rowText(row, 'id') || t`Untitled item`
   );
 }
 

@@ -2,7 +2,11 @@ import { z } from 'zod';
 import type { McpServerDefinition, McpUserConfiguration } from './domain.js';
 import { LatexRepository } from './latex-repository.js';
 import { mcpServerListSchema } from './repository-decoders.js';
-import { mcpServerDefinitionSchema, mcpServerPreparationSchema } from './schemas.js';
+import {
+  mcpServerDefinitionSchema,
+  mcpServerPreparationSchema,
+  mcpServerStderrLogSchema,
+} from './schemas.js';
 
 const mcpUserConfigurationSchema = z.object({
   name: z.string(),
@@ -17,6 +21,7 @@ const mcpUserConfigurationSchema = z.object({
   error: z.string().optional(),
   retryable: z.boolean(),
   removed: z.boolean().optional(),
+  stderr_log: mcpServerStderrLogSchema.optional().catch(undefined),
 });
 
 export type McpConfigurationInput =
@@ -45,6 +50,7 @@ const savedMcpServiceSchema = z.object({
   transport: z.string(),
   always_load: z.boolean(),
   spec: z.record(z.string(), z.unknown()).default({}),
+  stderr_log: mcpServerStderrLogSchema.optional().catch(undefined),
 });
 
 /** A service the person saved (Settings or `clio-agent mcp add`), not yet started. */
