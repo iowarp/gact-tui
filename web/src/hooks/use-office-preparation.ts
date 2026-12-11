@@ -8,6 +8,7 @@ import {
   type PackagePreparation,
   preparationFinished,
   preparationFromError,
+  preparationFromHealth,
   preparationRetryMs,
   preparationStalled,
   viewerPreparation,
@@ -55,9 +56,15 @@ export function useOfficePreparation(pdf: {
     refetchInterval: preparing ? PREPARATION_RETRY_MS : false,
     select: (health) => health.integrations.find((row) => row.name === MANAGED_PACKAGES),
   });
-  // Health read after the last answer is newer news about the preparation.
+  // Health read after the last answer is newer news about the preparation: only it can
+  // say the preparation finished or failed. Any health that still says preparing can
+  // fill in the progress an answer leaves out.
   const newerHealth =
     preparing && managedPackages.dataUpdatedAt >= pdf.errorUpdatedAt
+      ? managedPackages.data
+      : undefined;
+  const stillPreparing =
+    preparationFromHealth(managedPackages.data)?.state === 'preparing'
       ? managedPackages.data
       : undefined;
   const done = Boolean(preparing && preparationFinished(newerHealth));
@@ -65,5 +72,5 @@ export function useOfficePreparation(pdf: {
   useEffect(() => {
     if (done) void refetch();
   }, [done, refetch]);
-  return viewerPreparation(preparing, newerHealth);
+  return viewerPreparation(preparing, newerHealth ?? stillPreparing);
 }
