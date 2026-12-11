@@ -51,6 +51,9 @@ const { workspace } = vocab;
  * crowded and the actions move to the second row too. A name that still does not
  * fit wraps, whole, between words.
  */
+/** The overview is a dashboard; it uses the width a wide window offers, while lists keep a reading measure. */
+const WIDE: Partial<Record<InfrastructureSection, string>> = { overview: 'max-w-[1680px] sm:px-5' };
+
 const TAB_ROW =
   'mx-auto grid min-h-11 max-w-[840px] min-w-0 grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 px-2 whitespace-nowrap sm:px-3 data-crowded:h-auto data-crowded:grid-cols-[auto_minmax(0,1fr)] data-crowded:grid-rows-[minmax(2.75rem,auto)_auto] @max-[600px]/infra-page:has-[>[data-slot=infrastructure-tab-actions]>[data-tab-fold]]:gap-x-1.5 @max-[600px]/infra-page:has-[>[data-slot=infrastructure-tab-actions]>:nth-child(2)]:h-auto @max-[600px]/infra-page:has-[>[data-slot=infrastructure-tab-actions]>:nth-child(2)]:grid-cols-[auto_minmax(0,1fr)] @max-[600px]/infra-page:has-[>[data-slot=infrastructure-tab-actions]>:nth-child(2)]:grid-rows-[minmax(2.75rem,auto)_auto]';
 const TAB_ACTIONS =
@@ -212,7 +215,7 @@ export function InfrastructurePage() {
     >
       <div className="sticky top-0 z-10 border-b border-border bg-background/95 backdrop-blur">
         <FrameClioMenu className="bottom-0 left-2 sm:left-3" covered={settingsWindowOpen} />
-        <div className={TAB_ROW} ref={setTabRow}>
+        <div className={cn(TAB_ROW, WIDE[currentSection])} ref={setTabRow}>
           <NamedTooltip label={t`Back to ${workspace}`}>
             <Button asChild className="text-muted-foreground" size="icon-sm" variant="ghost">
               <Link aria-label={t`Back to ${workspace}`} to={workspaceRoute}>
@@ -231,7 +234,7 @@ export function InfrastructurePage() {
       </div>
       <InfraTabActionsProvider value={tabActions}>
         <AgentUnansweredProvider value={agentUnanswered}>
-          <div className="mx-auto max-w-[840px] px-2 sm:px-3">
+          <div className={cn('mx-auto max-w-[840px] px-2 sm:px-3', WIDE[currentSection])}>
             <section
               aria-label={sectionDefinition.label}
               className={cn('min-w-0 pt-1.5', currentSection === 'overview' ? 'pb-3' : 'pb-12')}
