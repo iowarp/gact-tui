@@ -51,7 +51,7 @@ fn prepare() -> Result<(), String> {
         .map_err(|error| format!("prepare the desktop workspace: {error}"))?;
     let user = sidecar_setup::prepare_desktop_user_dir(&managed_storage)
         .map_err(|error| format!("prepare desktop storage: {error}"))?;
-    execution_install::prepare_packages_for_install(&runtime, &workspace, &user)?;
+    execution_install::prepare_packages_for_install(&runtime, &workspace, &user, "")?;
     install_log::line(&format!(
         "Installer checkpoint: managed packages ready {:.3}s",
         started.elapsed().as_secs_f64()

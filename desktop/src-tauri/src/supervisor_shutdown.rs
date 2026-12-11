@@ -96,7 +96,10 @@ pub(crate) struct ProcessEntry {
 /// need to survive a dying intermediate must walk a snapshot taken before it
 /// exited (see the pre-drain snapshot + pinning in
 /// `reap_child_tree_with_shutdown`).
-#[cfg_attr(not(windows), allow(dead_code))]
+///
+/// Production walks use [`owned_descendants_by_age`]; this unchecked form
+/// remains for tests that tear down their own synthetic trees.
+#[cfg(test)]
 pub(crate) fn owned_descendants(snapshot: &[ProcessEntry], roots: &[u32]) -> Vec<u32> {
     let mut by_parent: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
     for process in snapshot {
@@ -115,6 +118,57 @@ pub(crate) fn owned_descendants(snapshot: &[ProcessEntry], roots: &[u32]) -> Vec
             }
             descendants.push(process.pid);
             queue.push_back(process.pid);
+        }
+    }
+    descendants
+}
+
+/// Walk `snapshot` breadth-first from one running `root`, collecting every
+/// descendant except the clio-core daemon and anything beneath it (see
+/// [`is_bundled_daemon_image`]), and following a parent→child link only
+/// when the child was created no earlier than that parent.
+///
+/// Windows never clears a dead process's PID from its children's
+/// `parent_pid`, so once that PID is reused — for example by our launcher —
+/// an unrelated, older process (observed: a `git fsmonitor--daemon` started
+/// the day before) still names it as parent. A real child cannot be older
+/// than its parent, so the age check drops exactly those stale links and
+/// everything beneath them.
+///
+/// `open` resolves a PID to the caller's held handle and that process's
+/// creation time, so the age check and any later use act on the same
+/// process object; `None` means it is already gone.
+#[cfg_attr(not(windows), allow(dead_code))]
+pub(crate) fn owned_descendants_by_age<P>(
+    snapshot: &[ProcessEntry],
+    root: u32,
+    root_created_at: u64,
+    mut open: impl FnMut(u32) -> Option<(P, u64)>,
+) -> Vec<P> {
+    let mut by_parent: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
+    for process in snapshot {
+        by_parent
+            .entry(process.parent_pid)
+            .or_default()
+            .push(process);
+    }
+    let mut queue: VecDeque<(u32, u64)> = VecDeque::from([(root, root_created_at)]);
+    let mut visited: HashSet<u32> = HashSet::from([root]);
+    let mut descendants = Vec::new();
+    while let Some((parent, parent_created_at)) = queue.pop_front() {
+        for process in by_parent.get(&parent).into_iter().flatten() {
+            if is_bundled_daemon_image(&process.name) || visited.contains(&process.pid) {
+                continue;
+            }
+            let Some((opened, created_at)) = open(process.pid) else {
+                continue;
+            };
+            if created_at < parent_created_at {
+                continue;
+            }
+            visited.insert(process.pid);
+            descendants.push(opened);
+            queue.push_back((process.pid, created_at));
         }
     }
     descendants
@@ -217,16 +271,14 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     // gate rather than silently disabling it).
     #[cfg(windows)]
     let launcher_created_at = windows_handle_created_at(child.as_raw_handle() as HANDLE);
+    // Without the launcher's creation time, its own links stay unchecked
+    // (deeper links are still age-checked), as before.
     #[cfg(windows)]
-    let pinned: Vec<PinnedProcess> = owned_descendants(&windows_process_snapshot(), &[child.id()])
-        .into_iter()
-        .filter_map(|pid| {
-            windows_pin_process(
-                pid,
-                PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
-            )
-        })
-        .collect();
+    let pinned: Vec<PinnedProcess> = windows_owned_tree(
+        child.id(),
+        launcher_created_at.unwrap_or(0),
+        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
+    );
 
     let graceful_requested =
         handle.is_some_and(|h| request_graceful_shutdown(&h.url, &h.bearer_token));
@@ -241,7 +293,11 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 // alone — see `windows_everything_gone`.
                 #[cfg(windows)]
                 {
-                    if windows_everything_gone(&pinned, child.id()) {
+                    if windows_everything_gone(
+                        &pinned,
+                        child.id(),
+                        launcher_created_at.unwrap_or(0),
+                    ) {
                         return;
                     }
                 }
@@ -259,6 +315,31 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 return;
             }
             if Instant::now() >= deadline {
+                #[cfg(windows)]
+                {
+                    let mut alive: Vec<u32> = pinned
+                        .iter()
+                        .filter(|p| windows_handle_is_alive(p.handle))
+                        .map(|p| p.pid)
+                        .collect();
+                    alive.extend(
+                        windows_owned_tree(
+                            child.id(),
+                            launcher_created_at.unwrap_or(0),
+                            PROCESS_QUERY_LIMITED_INFORMATION,
+                        )
+                        .iter()
+                        .filter(|p| windows_handle_is_alive(p.handle))
+                        .map(|p| p.pid),
+                    );
+                    alive.sort_unstable();
+                    alive.dedup();
+                    eprintln!(
+                        "[supervisor_shutdown] graceful shutdown stalled after {:?}; \
+                         launcher exited: {launcher_exited}; descendants still running: {alive:?}",
+                        GRACEFUL_SHUTDOWN_STALL
+                    );
+                }
                 break;
             }
             thread::sleep(Duration::from_millis(100));
@@ -299,15 +380,11 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 // SAME handle — never a second OpenProcess-by-PID, which
                 // would reopen a fresh (and possibly PID-reused) process in
                 // the gap between the read and the kill.
-                let live_pinned: Vec<PinnedProcess> = windows_owned_descendants_now(child.id())
-                    .into_iter()
-                    .filter_map(|pid| {
-                        windows_pin_process(
-                            pid,
-                            PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
-                        )
-                    })
-                    .collect();
+                let live_pinned: Vec<PinnedProcess> = windows_owned_tree(
+                    child.id(),
+                    created_at,
+                    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+                );
                 let live_candidates: Vec<KillCandidate> = live_pinned
                     .iter()
                     .map(|p| KillCandidate {
@@ -450,13 +527,41 @@ pub(crate) fn windows_process_snapshot() -> Vec<ProcessEntry> {
     processes
 }
 
-/// Fresh, live descendants of `launcher_pid` from a snapshot taken right
-/// now. Cannot, by construction, reach a descendant whose intermediate
-/// parent has already exited — see the `pinned` pre-drain walk in
-/// `reap_child_tree_with_shutdown` for that case.
+/// Live descendants of `root` from a snapshot taken right now, each pinned
+/// with `access` (which must include `PROCESS_QUERY_LIMITED_INFORMATION`)
+/// and reached only through age-consistent links — see
+/// [`owned_descendants_by_age`]. Cannot, by construction, reach a
+/// descendant whose intermediate parent has already exited — see the
+/// `pinned` pre-drain walk in `reap_child_tree_with_shutdown` for that case.
 #[cfg(windows)]
-fn windows_owned_descendants_now(launcher_pid: u32) -> Vec<u32> {
-    owned_descendants(&windows_process_snapshot(), &[launcher_pid])
+fn windows_owned_tree(root: u32, root_created_at: u64, access: u32) -> Vec<PinnedProcess> {
+    owned_descendants_by_age(&windows_process_snapshot(), root, root_created_at, |pid| {
+        windows_pin_process(pid, access).map(|process| {
+            let created_at = process.created_at;
+            (process, created_at)
+        })
+    })
+}
+
+/// Terminate every live descendant of `pid`, following only age-consistent
+/// links (see [`owned_descendants_by_age`]) so a process that merely names a
+/// dead predecessor of `pid` as its parent is left alone. When `pid` itself
+/// is already gone its own links cannot be checked and are followed as
+/// before.
+#[cfg(windows)]
+pub(crate) fn windows_kill_descendants(pid: u32) {
+    let root_created_at = windows_pin_process(pid, PROCESS_QUERY_LIMITED_INFORMATION)
+        .map_or(0, |root| root.created_at);
+    let tree = windows_owned_tree(
+        pid,
+        root_created_at,
+        PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+    );
+    for process in tree.iter().rev() {
+        unsafe {
+            TerminateProcess(process.handle, 1);
+        }
+    }
 }
 
 /// A held `OpenProcess` handle for a descendant discovered in the pre-drain
@@ -538,16 +643,27 @@ fn windows_handle_is_alive(handle: HANDLE) -> bool {
 }
 
 /// Everything we would need to kill is already gone: every pinned
-/// descendant has exited AND a fresh live re-walk from `launcher_pid` finds
-/// nothing new. Checked from the held handles directly (not a snapshot), so
-/// it is precise for the set we pinned; the live re-walk exists only to
-/// catch something spawned after the pre-drain snapshot.
+/// descendant has exited AND a fresh, age-checked live re-walk from
+/// `launcher_pid` finds nothing running. Checked from the held handles
+/// directly (not a snapshot), so it is precise for the set we pinned; the
+/// live re-walk exists only to catch something spawned after the pre-drain
+/// snapshot.
 #[cfg(windows)]
-fn windows_everything_gone(pinned: &[PinnedProcess], launcher_pid: u32) -> bool {
+fn windows_everything_gone(
+    pinned: &[PinnedProcess],
+    launcher_pid: u32,
+    launcher_created_at: u64,
+) -> bool {
     if pinned.iter().any(|p| windows_handle_is_alive(p.handle)) {
         return false;
     }
-    windows_owned_descendants_now(launcher_pid).is_empty()
+    windows_owned_tree(
+        launcher_pid,
+        launcher_created_at,
+        PROCESS_QUERY_LIMITED_INFORMATION,
+    )
+    .iter()
+    .all(|p| !windows_handle_is_alive(p.handle))
 }
 
 #[cfg(windows)]
@@ -676,6 +792,28 @@ mod tests {
     #[test]
     fn owned_descendants_empty_snapshot_yields_no_descendants() {
         assert!(owned_descendants(&[], &[100]).is_empty());
+    }
+
+    #[test]
+    fn owned_descendants_by_age_ignores_an_older_process_naming_a_reused_parent_pid() {
+        // The launcher (pid 100, created at 50) reused the PID of a process
+        // that died long ago. A git daemon created at 10 still names 100 as
+        // its parent, and a child it spawned at 60 passes a launcher-age-only
+        // check. Neither is ours; the real worker and its child are.
+        let snapshot = vec![
+            entry(201, 100, "worker.exe"),
+            entry(301, 201, "worker-child.exe"),
+            entry(63352, 100, "git.exe"),
+            entry(63400, 63352, "git.exe"),
+        ];
+        let created_at = HashMap::from([(201, 51), (301, 52), (63352, 10), (63400, 60)]);
+
+        let mut descendants = owned_descendants_by_age(&snapshot, 100, 50, |pid| {
+            created_at.get(&pid).map(|&created| (pid, created))
+        });
+        descendants.sort_unstable();
+
+        assert_eq!(descendants, vec![201, 301]);
     }
 
     #[test]
