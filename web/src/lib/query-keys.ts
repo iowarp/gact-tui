@@ -97,6 +97,8 @@ export type ClioQueryNamespace =
   | 'transform-record'
   | 'tasks'
   | 'runtime-metrics'
+  | 'runtime-packages'
+  | 'runtime-package-history'
   | 'runtime-settings'
   | 'sandbox-setup'
   | 'sandbox-status'

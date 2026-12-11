@@ -215,6 +215,11 @@ msgstr "{0, plural, one {#件の受け入れ条件} other {#件の受け入れ�
 msgid "{0, plural, one {# action} other {# actions}}"
 msgstr "{0, plural, one {#件のアクション} other {#件のアクション}}"
 
+#. placeholder {0}: added.length
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{0, plural, one {# added} other {# added}}"
+msgstr "{0, plural, other {# 件追加}}"
+
 #. placeholder {0}: lanes.length
 #: src/components/clio/observability-activity.tsx
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
@@ -541,7 +546,9 @@ msgid "{0, plural, one {# output} other {# outputs}}"
 msgstr "{0, plural, one {#件の出力} other {#件の出力}}"
 
 #. placeholder {0}: agent.plugins.length
+#. placeholder {0}: installed.length
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{0, plural, one {# package} other {# packages}}"
 msgstr "{0, plural, one {#個のパッケージ} other {#個のパッケージ}}"
 
@@ -1597,6 +1604,10 @@ msgstr "{label}上の{agent}が応答しません。置き換えますか？"
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering (pid {pid}) — Replace it?"
 msgstr "{label}上の{agent}が応答しません（pid {pid}）。置き換えますか？"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
+msgstr "{agent} は初回使用時に実行環境を準備します。準備が済むとパッケージがここに表示されます。"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -3774,6 +3785,10 @@ msgstr "{percent}%使用"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {承認} other {#件の承認}}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{place} environment"
+msgstr "{place} の環境"
+
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}、選択中の会話に適用"
@@ -4014,6 +4029,10 @@ msgstr "残り{remaining} / {limit}"
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{removed, plural, =0 {No secrets were found to remove. Your home folder is shown as ~.} one {Removed before showing: # secret. Your home folder is shown as ~.} other {Removed before showing: # secrets. Your home folder is shown as ~.}}"
 msgstr "{removed, plural, =0 {削除が必要な秘密情報は見つかりませんでした。ホームフォルダーは~と表示されます。} other {表示前に#件の秘密情報を削除しました。ホームフォルダーは~と表示されます。}}"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{removed, plural, one {# removed} other {# removed}}"
+msgstr "{removed, plural, other {# 件削除}}"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "{removed, plural, one {# rule removed} other {# rules removed}}"
@@ -6492,6 +6511,7 @@ msgstr "追加"
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/source-review-panel.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -6542,7 +6562,12 @@ msgstr "追加者"
 msgid "added by {addedBy}"
 msgstr "{addedBy}が追加"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Added by {agent}"
+msgstr "{agent} が追加"
+
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -6970,6 +6995,7 @@ msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
 msgstr "40 mm の垂直壁をベースプレートの後端にぴったり合わせます。"
 
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/model-range-scales.ts
@@ -9319,6 +9345,7 @@ msgstr "参照…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9424,7 +9451,6 @@ msgid "Built for {value}."
 msgstr "{value}向けに構築。"
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/plugin-presentation.ts
@@ -9464,6 +9490,18 @@ msgstr "同梱のChromium"
 msgid "Buttons on a plugin page send structured actions directly to the server and update the view in place."
 msgstr "プラグインページのボタンは構造化アクションをサーバーへ直接送信し、その場で表示を更新します。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "By"
+msgstr "実行者"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By {agent} during a conversation"
+msgstr "会話中に {agent} が実行"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By {agent} in {conversation}"
+msgstr "{conversation} で {agent} が実行"
+
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr "{by}による"
@@ -9471,6 +9509,10 @@ msgstr "{by}による"
 #: src/components/clio/settings-usage.tsx
 msgid "By model"
 msgstr "モデル別"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By you"
+msgstr "あなたが実行"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
@@ -9659,6 +9701,7 @@ msgstr "起動できません"
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -11032,10 +11075,6 @@ msgstr "送信前に入力欄で選択してください"
 msgid "Choose it when you start a conversation."
 msgstr "会話を開始するときに選択してください。"
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Choose its sources and keys in Settings."
-msgstr "ソースとキーは設定で選べます。"
-
 #: src/components/clio/sftp-authentication-fields.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Choose key file"
@@ -11196,6 +11235,14 @@ msgstr "選択済み"
 msgid "chosen by you"
 msgstr "あなたが選択"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium"
+msgstr "Chromium"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium for the browser tools"
+msgstr "ブラウザーツール用の Chromium"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
 msgstr "被引用"
@@ -11273,6 +11320,7 @@ msgid "Clear measurement {number}"
 msgstr "測定 {number} を消去"
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -13089,6 +13137,7 @@ msgstr "会話"
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -14870,6 +14919,7 @@ msgstr "ディープリサーチ"
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/reasoning-level-segmented.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-tools-picker.tsx
@@ -17042,6 +17092,7 @@ msgstr "エラー"
 
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
@@ -17707,6 +17758,7 @@ msgstr "失敗"
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -19707,6 +19759,7 @@ msgstr "完了済み{count}件を非表示"
 
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/widget-gallery.tsx
 msgid "Hide details"
 msgstr "詳細を隠す"
@@ -19837,6 +19890,7 @@ msgstr "このギャラリー用にNOAA HURDAT2から加工した過去の観測
 msgid "Historical tool"
 msgstr "過去のツール"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
 msgid "History"
@@ -19850,9 +19904,17 @@ msgstr "上の履歴はコピーされました。以下で独立して続けて
 msgid "History could not be loaded."
 msgstr "履歴を読み込めませんでした。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "History could not load"
+msgstr "履歴を読み込めませんでした"
+
 #: src/lib/context-mode.ts
 msgid "History mode"
 msgstr "履歴モード"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "History of {name}"
+msgstr "{name} の履歴"
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "History preview is unavailable. Open the conversation to retry."
@@ -20421,6 +20483,7 @@ msgstr "その場で使用。{agent}は元のフォルダーで作業し、そ�
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/session-rail-content.tsx
@@ -20927,6 +20990,7 @@ msgid "Inspection details"
 msgstr "調査の詳細"
 
 #: src/components/clio/extension-discover.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -20972,6 +21036,10 @@ msgstr "マーケットプレイスをインストール"
 msgid "Install a marketplace, plugin or Agent Skills folder. The original source stays unchanged."
 msgstr "マーケットプレイス、プラグイン、またはAgent Skillsフォルダーをインストールします。元のソースは変更されません。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install a package"
+msgstr "パッケージをインストール"
+
 #: src/lib/school/catalog.ts
 msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
 msgstr "プラグインマーケットプレイスをインストールして信頼し、見つけるからコネクターを有効化します。"
@@ -20992,6 +21060,10 @@ msgstr "{command} を実行して ALCF のサポートをインストールし�
 msgid "Install and connect"
 msgstr "インストールして接続"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install Chromium"
+msgstr "Chromium をインストール"
+
 #: src/lib/health-messages.ts
 msgid "Install Claude Code support from Models, then check it there."
 msgstr "モデルから Claude Code のサポートをインストールし、そこで確認してください。"
@@ -21011,6 +21083,10 @@ msgstr "Codex のサポートをインストールしてから、設定でプロ
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
 msgstr "インストールが完了しました。サーバーの出力はログで確認できます。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Install failed"
+msgstr "インストールに失敗しました"
 
 #: src/lib/health-messages.ts
 msgid "Install GitHub Copilot support from Models, then check it there."
@@ -21062,6 +21138,7 @@ msgid "Installation: {owner}. Port: {port}."
 msgstr "インストール：{owner}。ポート：{port}。"
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Installed"
 msgstr "インストール済み"
 
@@ -21099,6 +21176,7 @@ msgid "Installed plugins"
 msgstr "インストール済みのプラグイン"
 
 #: src/components/clio/provider-action-flows.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/lib/managed-service-status.ts
 msgid "Installing"
@@ -21148,12 +21226,17 @@ msgstr "アップデートをインストール中"
 msgid "Installing update…"
 msgstr "アップデートをインストール中…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Installing…"
 msgstr "インストール中…"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Installs and removals by you or {agent} appear here, with who made them and when."
+msgstr "あなたや {agent} によるインストールと削除が、実行者と日時とともにここに表示されます。"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Installs, starts and model downloads on any computer appear here."
@@ -21430,6 +21513,10 @@ msgstr "実行されませんでした。"
 msgid "It finished in an earlier conversation load or was removed."
 msgstr "以前の会話の読み込み時に終了したか、削除されました。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
+msgstr "{agent} 自身の実行環境に入り、そのツールから使えます。更新後も残ります。ここから削除できます。"
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
 msgstr "バックグラウンドで続行します。"
@@ -21530,6 +21617,10 @@ msgstr "インストールされていないコンポーネントカタログを
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
 msgstr "このワークスペースが対応していない A2UI バージョンを使用しています。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "It was shipped with {agent}. You can put it back later with Restore."
+msgstr "{agent} に同梱されていたものです。後で「復元」で元に戻せます。"
 
 #: src/lib/notebook.ts
 msgid "It’s a version 3 notebook. Only version 4 notebooks are shown as cells."
@@ -21852,6 +21943,7 @@ msgid "Keep host"
 msgstr "ホストを保持"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Keep it"
 msgstr "保持する"
 
@@ -21977,6 +22069,7 @@ msgid "Keys and sign-ins"
 msgstr "キーとサインイン"
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -22084,6 +22177,7 @@ msgstr "最後に選択したステップ"
 msgid "Later generation: {share} retained source mass"
 msgstr "後続の生成: 保持されたソース質量{share}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
 msgstr "最新"
@@ -23337,6 +23431,7 @@ msgid "Loading..."
 msgstr "読み込み中..."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/offer-list-row.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -23425,6 +23520,7 @@ msgstr "接続されたサービス上でこのファイルを探しています
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
 #: src/components/clio/primitives/frame-bar.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr "場所"
 
@@ -24880,6 +24976,7 @@ msgid "More for {label}"
 msgstr "{label}のその他の操作"
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "More for {name}"
@@ -24908,6 +25005,10 @@ msgstr "表示されている以上のリンクがあります。リンクされ
 #: src/components/clio/model-acquisition.tsx
 msgid "More model actions"
 msgstr "その他のモデル操作"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "More package actions"
+msgstr "その他のパッケージ操作"
 
 #: src/components/clio/managed-services.tsx
 msgid "More service actions"
@@ -25078,6 +25179,7 @@ msgstr "マイワークスペース"
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
@@ -25184,6 +25286,14 @@ msgstr "NDPビュー"
 #: src/components/clio/session-usage-readout.tsx
 msgid "near limit"
 msgstr "上限間近"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by"
+msgstr "依存元"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by {packages}."
+msgstr "{packages} が必要としています。"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -25670,6 +25780,10 @@ msgstr "一覧のモデルに{facet}はありません"
 msgid "No {facet} match \"{nameFilter}\""
 msgstr "「{nameFilter}」に一致する{facet}はありません"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No {place} match “{query}”"
+msgstr "{place} に「{query}」に一致するものはありません"
+
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "No {workspace} chosen"
@@ -25835,6 +25949,10 @@ msgstr "`{name}`のカタログエントリはありません。"
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No catalog returned by this Endpoint."
 msgstr "このアドレスはカタログを返しませんでした。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No changes yet"
+msgstr "まだ変更はありません"
 
 #: src/components/clio/settings-tools-picker.tsx
 msgid "No choice matches."
@@ -26742,6 +26860,10 @@ msgstr "現在の検索とフィルターに一致する実行はありません
 msgid "No runs yet"
 msgstr "実行履歴はまだありません"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No runtime packages yet"
+msgstr "ランタイムパッケージはまだありません"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr "このワークスペースに保存済みのソースはありません"
@@ -27240,6 +27362,7 @@ msgid "Not inspected yet"
 msgstr "未検査"
 
 #: src/components/clio/plugin-explorer.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/managed-service-status.ts
 msgid "Not installed"
 msgstr "未インストール"
@@ -27263,6 +27386,10 @@ msgstr "まだ読み込まれていません: 読み込み時にサーバーが{
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "not made in {agent}"
 msgstr "{agent}以外で作成"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Not measured"
+msgstr "未計測"
 
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
@@ -27333,6 +27460,7 @@ msgstr "記録なし"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Not recorded"
 msgstr "記録なし"
@@ -27349,6 +27477,7 @@ msgstr "未報告"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -27801,6 +27930,10 @@ msgstr "{where} に切り替えました"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "npm package installs for skills and tools"
 msgstr "スキルやツール用の npm パッケージのインストール"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "npm packages"
+msgstr "npm パッケージ"
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -28292,6 +28425,10 @@ msgstr "画像全体を表示するには{name}を開いてください"
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Open {path}"
 msgstr "{path}を開く"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Open {place}"
+msgstr "{place} を開く"
 
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "Open {plugin}"
@@ -28945,10 +29082,6 @@ msgstr "Web ページを開く"
 msgid "Open web page: {url}"
 msgstr "Web ページを開く: {url}"
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Open web search settings"
-msgstr "ウェブ検索の設定を開く"
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open website"
 msgstr "Web サイトを開く"
@@ -29321,6 +29454,10 @@ msgstr "その他のモデル"
 msgid "Other models can't hold a conversation."
 msgstr "その他のモデルは会話できません。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Other packages need it."
+msgstr "ほかのパッケージが必要としています。"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr "他の部品"
@@ -29482,12 +29619,17 @@ msgstr "パックのメンバー"
 msgid "Package"
 msgstr "パッケージ"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Package source"
+msgstr "パッケージの種類"
+
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "Package: {plugin}, open it"
 msgstr "パッケージ：{plugin}、開く"
 
 #: src/components/clio/agent-packages.tsx
 #: src/components/clio/agent-subagent-facts.tsx
+#: src/lib/application-destinations.ts
 #: src/lib/plugin-presentation.ts
 msgid "Packages"
 msgstr "パッケージ"
@@ -30567,6 +30709,7 @@ msgid "Prepare document tools"
 msgstr "ドキュメントツールを準備"
 
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/turn-wait-feedback.tsx
 #: src/lib/mcp-preparation.ts
 msgid "Preparing"
@@ -31460,6 +31603,10 @@ msgstr "Python カーネル"
 msgid "Python package downloads from PyPI"
 msgstr "PyPI からの Python パッケージのダウンロード"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Python packages"
+msgstr "Python パッケージ"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Q1"
@@ -32114,6 +32261,10 @@ msgstr "会話を読み取り中"
 msgid "reading files"
 msgstr "ファイルを読み取り中"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading history…"
+msgstr "履歴を読み込み中…"
+
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
 msgstr "モデルの詳細を読み取り中…"
@@ -32133,6 +32284,10 @@ msgstr "プロファイルを読み込み中"
 #: src/components/clio/service-management-panel.tsx
 msgid "Reading recent logs from {hostLabel}…"
 msgstr "{hostLabel}から最近のログを読み込み中…"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading runtime packages…"
+msgstr "ランタイムパッケージを読み込み中…"
 
 #: src/components/clio/a2ui-section.tsx
 msgid "Reading section"
@@ -32243,6 +32398,7 @@ msgstr "一度に最大{tokens}トークンを読み取ります。モデル自�
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -33200,12 +33356,17 @@ msgstr "リモートツールとコンピュート"
 msgid "Remote tools ready"
 msgstr "リモートツールの準備完了"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Removal failed"
+msgstr "削除に失敗しました"
+
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -33274,6 +33435,7 @@ msgstr "{name}をこのワークスペースから削除しますか？"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
@@ -33302,6 +33464,10 @@ msgstr "エージェントを削除しますか？"
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
 msgstr "削除して再デプロイ"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Remove anyway"
+msgstr "それでも削除"
 
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Remove attachment"
@@ -33492,6 +33658,7 @@ msgstr "{source}のキーを削除"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/lib/plugin-presentation.ts
 msgid "Removed"
@@ -33556,6 +33723,7 @@ msgstr "会話とその記録をサービスから削除します。この操作
 
 #: src/components/clio/composer-attachment-chip.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Removing"
 msgstr "削除中"
@@ -33576,6 +33744,7 @@ msgstr "ランタイムを削除しても、これらのフォルダーは保持
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -34338,9 +34507,14 @@ msgid "Restarting and reconnecting"
 msgstr "再起動して再接続中"
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "復元"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restore {name}"
+msgstr "{name} を復元"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore {title}"
@@ -34349,6 +34523,10 @@ msgstr "{title}を復元"
 #: src/components/clio/workbench.tsx
 msgid "Restore canvas beside conversation"
 msgstr "キャンバスを会話の横に戻す"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restore failed"
+msgstr "復元に失敗しました"
 
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore one to the sidebar, or delete it for good."
@@ -34367,6 +34545,7 @@ msgid "Restore this version"
 msgstr "このバージョンを復元"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Restored"
 msgstr "復元済み"
 
@@ -34377,6 +34556,10 @@ msgstr "{parentName}を復元しました"
 #: src/components/clio/agent-composition-view.tsx
 msgid "Restores {parentName}’s plugins in this conversation."
 msgstr "この会話で{parentName}のプラグインを復元します。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restoring"
+msgstr "復元中"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Restoring your local workspace"
@@ -34538,6 +34721,7 @@ msgstr "検索取得"
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -35443,6 +35627,14 @@ msgstr "ランタイムの詳細"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "ランタイムをインストールしました。提供するモデルを選択してください。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages"
+msgstr "ランタイムパッケージ"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages could not load"
+msgstr "ランタイムパッケージを読み込めませんでした"
 
 #: src/components/clio/managed-services.tsx
 msgid "Runtime removal completed. Inspect storage for retained data."
@@ -36399,6 +36591,10 @@ msgstr "組織を検索"
 msgid "Search organizations…"
 msgstr "組織を検索…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Search packages"
+msgstr "パッケージを検索"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Search past sessions"
 msgstr "過去のセッションを検索"
@@ -36725,6 +36921,10 @@ msgstr "スクリプトを表示"
 #: src/components/clio/extension-discover.tsx
 msgid "See server documentation"
 msgstr "サーバーのドキュメントを参照"
+
+#: src/lib/application-destinations.ts
+msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
+msgstr "{agent} 自身のツールが使う Python、npm、ブラウザーのパッケージを確認、追加、削除します。"
 
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-models-form.ts
@@ -37760,10 +37960,15 @@ msgstr "Shift+クリックでお使いのブラウザで開きます。"
 msgid "Shipped"
 msgstr "同梱"
 
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
 msgstr "{agent}に同梱"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Shipped with {agent} and removed. Restore puts it back."
+msgstr "{agent} に同梱されていましたが削除されました。「復元」で元に戻せます。"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
@@ -37908,6 +38113,7 @@ msgstr "完了済み{count}件を表示"
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Show details"
 msgstr "詳細を表示"
 
@@ -38058,6 +38264,10 @@ msgstr "「さらに表示」で結果全体が開きます。差分のプレビ
 #: src/components/clio/context-sources.tsx
 msgid "Show more sources ({0})"
 msgstr "さらにソースを表示（{0}）"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Show older changes"
+msgstr "以前の変更を表示"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Show only the plugins that add skills"
@@ -38650,6 +38860,7 @@ msgstr "Relay が提供するサイト"
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
 #: src/components/clio/registry-model-details.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Size"
 msgstr "サイズ"
@@ -39396,6 +39607,7 @@ msgstr "開始済み"
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Started"
 msgstr "開始済み"
@@ -40744,6 +40956,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -41288,6 +41501,10 @@ msgstr "ブラウザーがこのリンクをブロックしました。承諾さ
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr "エージェントが開くページを表示するブラウザーです。別のブラウザーは独自のサインイン情報を保持し、実行中のChromeまたはEdgeにはあなたのサインイン情報があります。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The browser tools need it."
+msgstr "ブラウザーツールに必要です。"
+
 #: src/components/clio/structured-result-reading.ts
 msgid "The call returned no values to show. Technical details has the exact result."
 msgstr "表示する値は返されませんでした。正確な結果は技術的な詳細にあります。"
@@ -41319,6 +41536,10 @@ msgstr "確認済みの結果はチームで利用できるようになります
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
 msgstr "選択したSSHホスト"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "The Chromium the browser tools drive."
+msgstr "ブラウザーツールが操作する Chromium です。"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The clipboard is unavailable here; select the JSON to copy it."
@@ -41789,6 +42010,10 @@ msgstr "インタラクティブツールのサンドボックスが機能IDと�
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr "インタラクティブツールのサンドボックスがワークスペースから分離されていません。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "The JavaScript packages {agent}'s document tools use."
+msgstr "{agent} のドキュメントツールが使う JavaScript パッケージです。"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr "ジャッジがエントリー{winner}を選択しました"
@@ -42011,6 +42236,14 @@ msgstr "1回の応答で使えるトークンの最大数です。"
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."
 msgstr "名前とURLは練習用に入力済みのため、ブラウザー外へ送信されません。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the npm registry."
+msgstr "npm レジストリでの名前です。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the Python Package Index."
+msgstr "Python Package Index での名前です。"
+
 #: src/components/clio/known-service-actions.tsx
 msgid "The name shown for this service on this device."
 msgstr "このデバイスでこのサービスに表示される名前。"
@@ -42232,6 +42465,10 @@ msgstr "プロバイダーのAPIの種類"
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
 msgstr "プロバイダーのモデル一覧"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "The Python environment {agent}'s document and data tools run in."
+msgstr "{agent} のドキュメントツールとデータツールが動作する Python 環境です。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the Python package index used by uv and pip"
@@ -43274,6 +43511,10 @@ msgstr "この{agent}はサービスに接続します。デプロイとデー�
 msgid "This {agent} did not allow access to connected data."
 msgstr "この{agent}は接続済みデータへのアクセスを許可しませんでした。"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "This {agent} does not list its runtime packages"
+msgstr "この {agent} はランタイムパッケージを一覧表示しません"
+
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
 msgstr "この{agent}はサブエージェントのプロンプトを報告しません。"
@@ -43891,6 +44132,10 @@ msgstr "この参照には開く会話が指定されていません。"
 #: src/lib/composer-reference-navigation.ts
 msgid "This reference names no workspace path."
 msgstr "この参照にはワークスペースのパスが指定されていません。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "This removes it from {agent}'s {place}. You can install it again."
+msgstr "{agent} の {place} から削除します。再度インストールできます。"
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This removes the saved SSH profile and any pasted key used only by this profile. Existing deployments and remote files are kept."
@@ -45774,6 +46019,10 @@ msgstr "アップデート"
 msgid "Update {agent}"
 msgstr "{agent}をアップデート"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Update {agent} to see, add and remove the packages its tools use."
+msgstr "{agent} を更新すると、そのツールが使うパッケージを確認、追加、削除できます。"
+
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
 msgstr "{label}を更新"
@@ -45929,6 +46178,7 @@ msgstr "ウィジェットを更新"
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-explorer.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Updated"
 msgstr "更新日時"
 
@@ -46680,8 +46930,10 @@ msgstr "アップデートを検証中"
 msgid "Verifying…"
 msgstr "検証中…"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr "バージョン"
@@ -47304,7 +47556,6 @@ msgstr "ウェブブラウザー"
 msgid "Web page"
 msgstr "Web ページ"
 
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -47396,6 +47647,10 @@ msgstr "アクセスできる範囲"
 #: src/components/clio/agent-tab-overview.tsx
 msgid "What it can use"
 msgstr "使用できるもの"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "What it is"
+msgstr "内容"
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "What it needs"
@@ -47507,6 +47762,10 @@ msgstr "あなたの取り組んでいる内容と進め方です。このコン
 msgid "What's new"
 msgstr "新機能"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "When"
+msgstr "日時"
+
 #: src/components/clio/settings-reminders.tsx
 msgid "When {trigger}"
 msgstr "{trigger}のとき"
@@ -47538,6 +47797,10 @@ msgstr "使用する場面："
 #: src/components/clio/extension-library-panes.tsx
 msgid "When used"
 msgstr "使用するタイミング"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Where"
+msgstr "場所"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Where {agent}'s models come from: model servers you run, and cloud or subscription accounts."
@@ -47727,6 +47990,10 @@ msgstr "ルールがない場合、SPOTTERエージェントが監視する間�
 msgid "Without a rule, writes run without asking. Blocked tools stay blocked."
 msgstr "ルールがない場合、書き込みは確認なしで実行されます。ブロックされたツールはブロックされたままです。"
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Without it"
+msgstr "削除した場合"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr "Word文書"
@@ -47802,6 +48069,7 @@ msgstr "ワークフロー"
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Working"
 msgstr "処理中"
 

@@ -214,6 +214,11 @@ msgstr ""
 msgid "{0, plural, one {# action} other {# actions}}"
 msgstr ""
 
+#. placeholder {0}: added.length
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{0, plural, one {# added} other {# added}}"
+msgstr ""
+
 #. placeholder {0}: lanes.length
 #: src/components/clio/observability-activity.tsx
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
@@ -540,7 +545,9 @@ msgid "{0, plural, one {# output} other {# outputs}}"
 msgstr ""
 
 #. placeholder {0}: agent.plugins.length
+#. placeholder {0}: installed.length
 #: src/components/clio/agent-library-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{0, plural, one {# package} other {# packages}}"
 msgstr ""
 
@@ -1595,6 +1602,10 @@ msgstr ""
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering (pid {pid}) — Replace it?"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
 msgstr ""
 
 #: src/components/clio/folder-attach-form.tsx
@@ -3766,6 +3777,10 @@ msgstr ""
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{place} environment"
+msgstr ""
+
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr ""
@@ -4005,6 +4020,10 @@ msgstr ""
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "{removed, plural, =0 {No secrets were found to remove. Your home folder is shown as ~.} one {Removed before showing: # secret. Your home folder is shown as ~.} other {Removed before showing: # secrets. Your home folder is shown as ~.}}"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{removed, plural, one {# removed} other {# removed}}"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -6484,6 +6503,7 @@ msgstr ""
 #: src/components/clio/flow-step-details.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/source-review-panel.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -6534,7 +6554,12 @@ msgstr ""
 msgid "added by {addedBy}"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Added by {agent}"
+msgstr ""
+
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/discover-card.ts
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-presentation.ts
@@ -6962,6 +6987,7 @@ msgid "Align the 40 mm upright wall flush with the rear edge of the base plate."
 msgstr ""
 
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/model-range-scales.ts
@@ -9311,6 +9337,7 @@ msgstr ""
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -9416,7 +9443,6 @@ msgid "Built for {value}."
 msgstr ""
 
 #: src/components/clio/catalog-toolset.tsx
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/mcp-service-presentation.ts
 #: src/lib/plugin-presentation.ts
@@ -9456,12 +9482,28 @@ msgstr ""
 msgid "Buttons on a plugin page send structured actions directly to the server and update the view in place."
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "By"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By {agent} during a conversation"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By {agent} in {conversation}"
+msgstr ""
+
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
 msgstr ""
 
 #: src/components/clio/settings-usage.tsx
 msgid "By model"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "By you"
 msgstr ""
 
 #: src/components/clio/agent-tab-run-settings.tsx
@@ -9651,6 +9693,7 @@ msgstr ""
 #: src/components/clio/desktop-window-lifecycle.tsx
 #: src/components/clio/file-copy-dialog.tsx
 #: src/components/clio/host-path-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/managed-service-instance.tsx
@@ -11024,10 +11067,6 @@ msgstr ""
 msgid "Choose it when you start a conversation."
 msgstr ""
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Choose its sources and keys in Settings."
-msgstr ""
-
 #: src/components/clio/sftp-authentication-fields.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Choose key file"
@@ -11188,6 +11227,14 @@ msgstr ""
 msgid "chosen by you"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Chromium for the browser tools"
+msgstr ""
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
 msgstr ""
@@ -11265,6 +11312,7 @@ msgid "Clear measurement {number}"
 msgstr ""
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/settings-navigation.tsx
@@ -13081,6 +13129,7 @@ msgstr ""
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -14862,6 +14911,7 @@ msgstr ""
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/offer-list-dialog.tsx
 #: src/components/clio/reasoning-level-segmented.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-agents.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-tools-picker.tsx
@@ -17034,6 +17084,7 @@ msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/flow-run-parts.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workspace-resource-derivatives.tsx
@@ -17699,6 +17750,7 @@ msgstr ""
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -19690,6 +19742,7 @@ msgstr ""
 
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/widget-gallery.tsx
 msgid "Hide details"
 msgstr ""
@@ -19820,6 +19873,7 @@ msgstr ""
 msgid "Historical tool"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/memory-documents.tsx
 msgid "History"
@@ -19833,8 +19887,16 @@ msgstr ""
 msgid "History could not be loaded."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "History could not load"
+msgstr ""
+
 #: src/lib/context-mode.ts
 msgid "History mode"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "History of {name}"
 msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
@@ -20404,6 +20466,7 @@ msgstr ""
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/infrastructure-activity.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/resource-availability.ts
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/session-rail-content.tsx
@@ -20910,6 +20973,7 @@ msgid "Inspection details"
 msgstr ""
 
 #: src/components/clio/extension-discover.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/managed-service-inventory.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
@@ -20955,6 +21019,10 @@ msgstr ""
 msgid "Install a marketplace, plugin or Agent Skills folder. The original source stays unchanged."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install a package"
+msgstr ""
+
 #: src/lib/school/catalog.ts
 msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
 msgstr ""
@@ -20975,6 +21043,10 @@ msgstr ""
 msgid "Install and connect"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Install Chromium"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Install Claude Code support from Models, then check it there."
 msgstr ""
@@ -20993,6 +21065,10 @@ msgstr ""
 
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Install failed"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -21045,6 +21121,7 @@ msgid "Installation: {owner}. Port: {port}."
 msgstr ""
 
 #: src/components/clio/extension-library-toolbar.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Installed"
 msgstr ""
 
@@ -21082,6 +21159,7 @@ msgid "Installed plugins"
 msgstr ""
 
 #: src/components/clio/provider-action-flows.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/lib/managed-service-status.ts
 msgid "Installing"
@@ -21131,11 +21209,16 @@ msgstr ""
 msgid "Installing update…"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/provider-actions.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Installing…"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Installs and removals by you or {agent} appear here, with who made them and when."
 msgstr ""
 
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -21413,6 +21496,10 @@ msgstr ""
 msgid "It finished in an earlier conversation load or was removed."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
+msgstr ""
+
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
 msgstr ""
@@ -21512,6 +21599,10 @@ msgstr ""
 
 #: src/lib/a2ui/server-surface.ts
 msgid "It uses an A2UI version this workspace does not support."
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "It was shipped with {agent}. You can put it back later with Restore."
 msgstr ""
 
 #: src/lib/notebook.ts
@@ -21835,6 +21926,7 @@ msgid "Keep host"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Keep it"
 msgstr ""
 
@@ -21960,6 +22052,7 @@ msgid "Keys and sign-ins"
 msgstr ""
 
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -22067,6 +22160,7 @@ msgstr ""
 msgid "Later generation: {share} retained source mass"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Latest"
 msgstr ""
@@ -23320,6 +23414,7 @@ msgid "Loading..."
 msgstr ""
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/offer-list-row.tsx
 #: src/components/clio/runs-explorer.tsx
@@ -23408,6 +23503,7 @@ msgstr ""
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/ndp-station-filters.tsx
 #: src/components/clio/primitives/frame-bar.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Location"
 msgstr ""
 
@@ -24863,6 +24959,7 @@ msgid "More for {label}"
 msgstr ""
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "More for {name}"
@@ -24890,6 +24987,10 @@ msgstr ""
 
 #: src/components/clio/model-acquisition.tsx
 msgid "More model actions"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "More package actions"
 msgstr ""
 
 #: src/components/clio/managed-services.tsx
@@ -25061,6 +25162,7 @@ msgstr ""
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/desktop-folder-upload.tsx
 #: src/components/clio/extension-add-dialog.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/known-service-actions.tsx
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
@@ -25166,6 +25268,14 @@ msgstr ""
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "near limit"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Needed by {packages}."
 msgstr ""
 
 #: src/components/clio/infrastructure-foundation-row.tsx
@@ -25653,6 +25763,10 @@ msgstr ""
 msgid "No {facet} match \"{nameFilter}\""
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No {place} match “{query}”"
+msgstr ""
+
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "No {workspace} chosen"
@@ -25817,6 +25931,10 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "No catalog returned by this Endpoint."
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No changes yet"
 msgstr ""
 
 #: src/components/clio/settings-tools-picker.tsx
@@ -26725,6 +26843,10 @@ msgstr ""
 msgid "No runs yet"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "No runtime packages yet"
+msgstr ""
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "No saved sources in this workspace"
 msgstr ""
@@ -27223,6 +27345,7 @@ msgid "Not inspected yet"
 msgstr ""
 
 #: src/components/clio/plugin-explorer.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/managed-service-status.ts
 msgid "Not installed"
 msgstr ""
@@ -27245,6 +27368,10 @@ msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "not made in {agent}"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Not measured"
 msgstr ""
 
 #: src/components/clio/context-composition-model.ts
@@ -27316,6 +27443,7 @@ msgstr ""
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/lib/session-export/archive-timeline.tsx
 msgid "Not recorded"
 msgstr ""
@@ -27332,6 +27460,7 @@ msgstr ""
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -27783,6 +27912,10 @@ msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "npm package installs for skills and tools"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "npm packages"
 msgstr ""
 
 #: src/components/clio/settings-models-rows.tsx
@@ -28274,6 +28407,10 @@ msgstr ""
 #: src/components/clio/agent-item-details.tsx
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Open {path}"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Open {place}"
 msgstr ""
 
 #: src/components/clio/agent-package-item-detail.tsx
@@ -28928,10 +29065,6 @@ msgstr ""
 msgid "Open web page: {url}"
 msgstr ""
 
-#: src/components/clio/infrastructure-overview.tsx
-msgid "Open web search settings"
-msgstr ""
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Open website"
 msgstr ""
@@ -29304,6 +29437,10 @@ msgstr ""
 msgid "Other models can't hold a conversation."
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Other packages need it."
+msgstr ""
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Other parts"
 msgstr ""
@@ -29465,12 +29602,17 @@ msgstr ""
 msgid "Package"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Package source"
+msgstr ""
+
 #: src/components/clio/agent-package-item-detail.tsx
 msgid "Package: {plugin}, open it"
 msgstr ""
 
 #: src/components/clio/agent-packages.tsx
 #: src/components/clio/agent-subagent-facts.tsx
+#: src/lib/application-destinations.ts
 #: src/lib/plugin-presentation.ts
 msgid "Packages"
 msgstr ""
@@ -30550,6 +30692,7 @@ msgid "Prepare document tools"
 msgstr ""
 
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/turn-wait-feedback.tsx
 #: src/lib/mcp-preparation.ts
 msgid "Preparing"
@@ -31443,6 +31586,10 @@ msgstr ""
 msgid "Python package downloads from PyPI"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Python packages"
+msgstr ""
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr ""
@@ -32097,6 +32244,10 @@ msgstr ""
 msgid "reading files"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading history…"
+msgstr ""
+
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
 msgstr ""
@@ -32115,6 +32266,10 @@ msgstr ""
 
 #: src/components/clio/service-management-panel.tsx
 msgid "Reading recent logs from {hostLabel}…"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Reading runtime packages…"
 msgstr ""
 
 #: src/components/clio/a2ui-section.tsx
@@ -32226,6 +32381,7 @@ msgstr ""
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/model-picker-model.ts
 #: src/components/clio/resource-availability.ts
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-prompts.tsx
@@ -33183,12 +33339,17 @@ msgstr ""
 msgid "Remote tools ready"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Removal failed"
+msgstr ""
+
 #: src/components/ai-elements/attachments.tsx
 #: src/components/clio/connected-source-detail.tsx
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/environment-table.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -33257,6 +33418,7 @@ msgstr ""
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/ndp-endpoint-actions.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-connection-dialogs.tsx
 #: src/components/clio/settings-mcp-services.tsx
 msgid "Remove {name}?"
@@ -33284,6 +33446,10 @@ msgstr ""
 
 #: src/routes/connection-page.tsx
 msgid "Remove and redeploy"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Remove anyway"
 msgstr ""
 
 #: src/components/clio/composer-attachment-chip.tsx
@@ -33475,6 +33641,7 @@ msgstr ""
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/plugin-change-pending-notice.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/lib/plugin-presentation.ts
 msgid "Removed"
@@ -33539,6 +33706,7 @@ msgstr ""
 
 #: src/components/clio/composer-attachment-chip.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-model-server-row.tsx
 msgid "Removing"
 msgstr ""
@@ -33559,6 +33727,7 @@ msgstr ""
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/resource-dialogs.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-folders.tsx
 #: src/components/clio/settings-mcp-services.tsx
@@ -34321,8 +34490,13 @@ msgid "Restarting and reconnecting"
 msgstr ""
 
 #: src/components/clio/archived-sessions-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restore {name}"
 msgstr ""
 
 #: src/components/clio/archived-sessions-dialog.tsx
@@ -34331,6 +34505,10 @@ msgstr ""
 
 #: src/components/clio/workbench.tsx
 msgid "Restore canvas beside conversation"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restore failed"
 msgstr ""
 
 #: src/components/clio/archived-sessions-dialog.tsx
@@ -34350,6 +34528,7 @@ msgid "Restore this version"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Restored"
 msgstr ""
 
@@ -34359,6 +34538,10 @@ msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Restores {parentName}’s plugins in this conversation."
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Restoring"
 msgstr ""
 
 #: src/components/clio/desktop-boot.tsx
@@ -34521,6 +34704,7 @@ msgstr ""
 #: src/components/clio/host-storage-settings.tsx
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -35425,6 +35609,14 @@ msgstr ""
 
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Runtime packages could not load"
 msgstr ""
 
 #: src/components/clio/managed-services.tsx
@@ -36382,6 +36574,10 @@ msgstr ""
 msgid "Search organizations…"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Search packages"
+msgstr ""
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Search past sessions"
 msgstr ""
@@ -36707,6 +36903,10 @@ msgstr ""
 
 #: src/components/clio/extension-discover.tsx
 msgid "See server documentation"
+msgstr ""
+
+#: src/lib/application-destinations.ts
+msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
 msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
@@ -37743,9 +37943,14 @@ msgstr ""
 msgid "Shipped"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Shipped with {agent} and removed. Restore puts it back."
 msgstr ""
 
 #: src/components/clio/settings-plugins.tsx
@@ -37891,6 +38096,7 @@ msgstr ""
 #: src/components/clio/job-card.tsx
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Show details"
 msgstr ""
 
@@ -38040,6 +38246,10 @@ msgstr ""
 #. placeholder {0}: rows.length - shown
 #: src/components/clio/context-sources.tsx
 msgid "Show more sources ({0})"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Show older changes"
 msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
@@ -38633,6 +38843,7 @@ msgstr ""
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/model-picker-filter-ranges.ts
 #: src/components/clio/registry-model-details.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/tool-result-resource-memory.tsx
 msgid "Size"
 msgstr ""
@@ -39378,6 +39589,7 @@ msgstr ""
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Started"
 msgstr ""
@@ -40726,6 +40938,7 @@ msgstr ""
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -41270,6 +41483,10 @@ msgstr ""
 msgid "The browser that shows the pages the agent opens. A separate browser keeps its own sign-ins; your running Chrome or Edge has yours."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The browser tools need it."
+msgstr ""
+
 #: src/components/clio/structured-result-reading.ts
 msgid "The call returned no values to show. Technical details has the exact result."
 msgstr ""
@@ -41300,6 +41517,10 @@ msgstr ""
 
 #: src/components/clio/source-fields.tsx
 msgid "the chosen SSH host"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "The Chromium the browser tools drive."
 msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
@@ -41771,6 +41992,10 @@ msgstr ""
 msgid "The interactive tool sandbox is not isolated from the workspace."
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "The JavaScript packages {agent}'s document tools use."
+msgstr ""
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr ""
@@ -41993,6 +42218,14 @@ msgstr ""
 msgid "The name and URL are prefilled for practice so nothing leaves this browser."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the npm registry."
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "The name on the Python Package Index."
+msgstr ""
+
 #: src/components/clio/known-service-actions.tsx
 msgid "The name shown for this service on this device."
 msgstr ""
@@ -42213,6 +42446,10 @@ msgstr ""
 
 #: src/lib/model-capability-tags.ts
 msgid "the provider's model list"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "The Python environment {agent}'s document and data tools run in."
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -43256,6 +43493,10 @@ msgstr ""
 msgid "This {agent} did not allow access to connected data."
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "This {agent} does not list its runtime packages"
+msgstr ""
+
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
 msgstr ""
@@ -43872,6 +44113,10 @@ msgstr ""
 
 #: src/lib/composer-reference-navigation.ts
 msgid "This reference names no workspace path."
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "This removes it from {agent}'s {place}. You can install it again."
 msgstr ""
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
@@ -45756,6 +46001,10 @@ msgstr ""
 msgid "Update {agent}"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Update {agent} to see, add and remove the packages its tools use."
+msgstr ""
+
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"
 msgstr ""
@@ -45911,6 +46160,7 @@ msgstr ""
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-explorer.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Updated"
 msgstr ""
 
@@ -46662,8 +46912,10 @@ msgstr ""
 msgid "Verifying…"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
+#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Version"
 msgstr ""
@@ -47286,7 +47538,6 @@ msgstr ""
 msgid "Web page"
 msgstr ""
 
-#: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
 #: src/lib/model-capability-tags.ts
@@ -47377,6 +47628,10 @@ msgstr ""
 
 #: src/components/clio/agent-tab-overview.tsx
 msgid "What it can use"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "What it is"
 msgstr ""
 
 #: src/components/clio/agent-needs-response.tsx
@@ -47489,6 +47744,10 @@ msgstr ""
 msgid "What's new"
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "When"
+msgstr ""
+
 #: src/components/clio/settings-reminders.tsx
 msgid "When {trigger}"
 msgstr ""
@@ -47519,6 +47778,10 @@ msgstr ""
 
 #: src/components/clio/extension-library-panes.tsx
 msgid "When used"
+msgstr ""
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Where"
 msgstr ""
 
 #: src/components/clio/settings-providers.tsx
@@ -47709,6 +47972,10 @@ msgstr ""
 msgid "Without a rule, writes run without asking. Blocked tools stay blocked."
 msgstr ""
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "Without it"
+msgstr ""
+
 #: src/components/clio/document-workspace.tsx
 msgid "Word document"
 msgstr ""
@@ -47784,6 +48051,7 @@ msgstr ""
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/runtime-package-row.tsx
 msgid "Working"
 msgstr ""
 

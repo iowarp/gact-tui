@@ -66,7 +66,7 @@ import {
   type CursorPageOptions,
 } from './transport.js';
 import { mergeA2uiClientMetadata } from './a2ui/index.js';
-import { SearchSettingsRepository } from './search-settings-repository.js';
+import { RuntimePackagesRepository } from './runtime-packages-repository.js';
 import { decodeCapabilities } from './capability-negotiation.js';
 import { decodeTranscript } from './transcript-decoder.js';
 
@@ -83,7 +83,7 @@ const ARTIFACT_PAGE_SIZE = 200;
  * silently swallowed.
  */
 const MAX_ARTIFACT_PAGES = 100;
-export class ClioRepository extends SearchSettingsRepository {
+export class ClioRepository extends RuntimePackagesRepository {
   public constructor(transport: ClioTransport) {
     super(transport);
   }
