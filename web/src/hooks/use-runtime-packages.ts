@@ -75,13 +75,19 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   });
   const running = packages.data?.running.length ?? 0;
   const wasRunning = useRef(running);
-  // A settled operation adds its history entry; read it when the last one ends.
+  // An operation changes health (Office reads its environment) when it starts and when
+  // it settles; a settled one also adds its history entry. Read them at those moments.
   useEffect(() => {
+    const healthKey = queryKeys.key('service-health', settings.endpoint);
+    if (!wasRunning.current && running) {
+      void queryClient.invalidateQueries({ queryKey: healthKey });
+    }
     if (wasRunning.current && !running) {
       void queryClient.invalidateQueries({ queryKey: historyKey });
+      void queryClient.invalidateQueries({ queryKey: healthKey });
     }
     wasRunning.current = running;
-  }, [historyKey, queryClient, running]);
+  }, [historyKey, queryClient, running, settings.endpoint]);
   const refresh = async () => {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: packagesKey }),
