@@ -10,7 +10,10 @@ import { queryKeys } from '@/lib/query-keys';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
+import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
+import { GroundedSourcesList } from './grounded-message-response';
+import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
@@ -240,6 +243,21 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
             : undefined;
   const executionMode = specialMessageExecutionMode(message);
   const messageAttentionIndex = useMessageAttentionIndex(entities.attentionData, message);
+  const turnMemorySources = useTurnMemorySources(message, entities.tools, entities.workspaceId);
+  const revisedBlockIds =
+    message.role === 'assistant' ? answerRevisions(message.blocks) : undefined;
+  const lastAnswerTextBlockId =
+    message.role === 'assistant'
+      ? [...message.blocks]
+          .reverse()
+          .find(
+            (block) =>
+              block.type === 'text' &&
+              !block.streaming &&
+              block.text.trim().length > 0 &&
+              !revisedBlockIds?.has(block.id),
+          )?.id
+      : undefined;
 
   if (mcpAppResponse) {
     return (
@@ -467,6 +485,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             />
                           ) : (
                             <MessageBlockSequence
+                              additionalSources={turnMemorySources}
+                              additionalSourcesBlockId={lastAnswerTextBlockId}
                               blocks={[segment.block]}
                               messageBlocks={message.blocks}
                               key={segment.block.id}
@@ -535,6 +555,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <VariantRunsForMessage message={message} />
                     <MessageBlockSequence
+                      additionalSources={turnMemorySources}
+                      additionalSourcesBlockId={lastAnswerTextBlockId}
                       blocks={message.blocks}
                       messageId={message.id}
                       messageAttentionIndex={messageAttentionIndex}
@@ -546,6 +568,12 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
                 )}
+                {message.role === 'assistant' &&
+                turnMemorySources.length > 0 &&
+                !lastAnswerTextBlockId &&
+                !turnLive ? (
+                  <GroundedSourcesList className="mt-1.5" sources={turnMemorySources} />
+                ) : null}
                 {message.role === 'assistant' && message.canvas ? (
                   <DiffusionCanvas canvas={message.canvas} />
                 ) : null}
