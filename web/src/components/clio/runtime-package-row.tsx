@@ -32,6 +32,8 @@ import {
 import type { RuntimePackagesState } from '@/hooks/use-runtime-packages';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
+import { operationProgressText } from '@/lib/infrastructure-operation-text';
+import { NPM_DEPENDS_ON_PYTHON } from '@/lib/managed-packages-preparation';
 import { DeleteIcon, InfoIcon } from '@/lib/icon-vocabulary';
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { InfraRow } from './infrastructure-row';
@@ -188,9 +190,10 @@ export function RuntimePackageRow({
   const [removeOpen, setRemoveOpen] = useState(false);
   // A default in an environment CLIO has not prepared yet was never removed, and one in
   // an environment that needs repair comes back with that repair.
-  const environment =
-    state.packages.data?.ecosystems.find((ecosystem) => ecosystem.id === item.ecosystem)?.state ??
-    'ready';
+  const ecosystem = state.packages.data?.ecosystems.find(
+    (candidate) => candidate.id === item.ecosystem,
+  );
+  const environment = ecosystem?.state ?? 'ready';
   const missing = item.state === 'missing';
   const removed = missing && environment !== 'missing' && environment !== 'needs_repair';
   const canRestore = removed && item.restorable;
@@ -204,7 +207,9 @@ export function RuntimePackageRow({
     : removed
       ? t`Shipped with ${agent} and removed. Restore puts it back.`
       : environment === 'needs_repair'
-        ? t`Its environment is missing. Repairing the environment puts it back.`
+        ? ecosystem?.reason === NPM_DEPENDS_ON_PYTHON
+          ? t`It needs the Python environment, which is missing. Repairing Python puts it back.`
+          : t`Its environment is missing. Repairing the environment puts it back.`
         : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
   return (
     <>
@@ -491,7 +496,7 @@ export function RuntimeOperationRow({ operation }: { operation: InfrastructureOp
         />
       }
       status={{ tone: 'running', label: operationWord(operation) }}
-      title={operation.progress || operationWord(operation)}
+      title={operationProgressText(operation) || operationWord(operation)}
     />
   );
 }

@@ -22,6 +22,7 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { AddIcon } from '@/lib/icon-vocabulary';
+import { NPM_DEPENDS_ON_PYTHON, NPM_MISSING } from '@/lib/managed-packages-preparation';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { OpenLink, OverviewSection, SectionAction } from './infrastructure-overview-sections';
 import { InfraList, InfraRow } from './infrastructure-row';
@@ -80,6 +81,8 @@ function ecosystemsOf(
  */
 function repairableEcosystem(ecosystem: RuntimeEcosystemState): RuntimeEcosystem | undefined {
   if (ecosystem.state !== 'needs_repair' && ecosystem.state !== 'failed') return undefined;
+  // Managed Node lives inside the Python environment, so repairing Python brings npm back.
+  if (ecosystem.reason === NPM_DEPENDS_ON_PYTHON) return 'python';
   return ecosystem.id === 'python' || ecosystem.id === 'npm' || ecosystem.id === 'browser'
     ? ecosystem.id
     : undefined;
@@ -87,7 +90,13 @@ function repairableEcosystem(ecosystem: RuntimeEcosystemState): RuntimeEcosystem
 
 /** An ecosystem's contents in words; before it is prepared, what will ship in it. */
 function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePackage[]) {
-  if (ecosystem.state === 'needs_repair') return t`Its environment is missing. Repair rebuilds it.`;
+  if (ecosystem.state === 'needs_repair') {
+    if (ecosystem.reason === NPM_DEPENDS_ON_PYTHON)
+      return t`npm packages need the Python environment. Repairing Python fixes both.`;
+    if (ecosystem.reason === NPM_MISSING)
+      return t`Node.js and npm are missing. Repair puts them back.`;
+    return t`Its environment is missing. Repair rebuilds it.`;
+  }
   if (ecosystem.state === 'missing') {
     const shipped = items.filter((item) => item.origin === 'default').length;
     return shipped
@@ -406,7 +415,11 @@ function EcosystemRow({
       description={
         ecosystem.error ||
         (ecosystem.state === 'needs_repair'
-          ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is missing; Repair rebuilds it with its packages.`
+          ? ecosystem.reason === NPM_DEPENDS_ON_PYTHON
+            ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} They run on the Node.js inside the Python environment, which is missing; repairing Python fixes both.`
+            : ecosystem.reason === NPM_MISSING
+              ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} Node.js and npm are missing; Repair puts them back with their packages.`
+              : t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is missing; Repair rebuilds it with its packages.`
           : ecosystem.state === 'missing' && ecosystem.id !== 'browser'
             ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is prepared the first time a tool needs it or you install a package.`
             : ecosystemPurpose(ecosystem.id))
@@ -414,7 +427,12 @@ function EcosystemRow({
       details={
         expanded || browserMissing || ecosystem.error || repair ? (
           <>
-            {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
+            {repair ? (
+              <ManagedPackagesRepair
+                ecosystem={repair}
+                label={repair === ecosystem.id ? undefined : t`Repair Python`}
+              />
+            ) : null}
             {ecosystem.location ? (
               <p className="font-mono text-meta break-all text-muted-foreground">
                 {ecosystem.location}
@@ -622,7 +640,10 @@ export function OverviewRuntimePackages() {
             const browser = ecosystem.id === 'browser';
             const chromium = items.find((item) => item.state === 'installed');
             const missing = browser && !chromium;
-            const repair = repairableEcosystem(ecosystem);
+            const repair =
+              ecosystem.reason === NPM_DEPENDS_ON_PYTHON
+                ? undefined
+                : repairableEcosystem(ecosystem);
             const to = `${PACKAGES_ROUTE}?ecosystem=${encodeURIComponent(ecosystem.id)}`;
             return (
               <InfraRow

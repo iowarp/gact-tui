@@ -4,6 +4,7 @@ import { WrenchIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRuntimePackages } from '@/hooks/use-runtime-packages';
+import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from './primitives/state-view';
@@ -14,7 +15,14 @@ import { t } from '@lingui/core/macro';
  * The service names the environment (a health row's repair endpoint or an ecosystem in
  * needs repair); its entry shows in the packages history.
  */
-export function ManagedPackagesRepair({ ecosystem }: { ecosystem: RuntimeEcosystem }) {
+export function ManagedPackagesRepair({
+  ecosystem,
+  label,
+}: {
+  ecosystem: RuntimeEcosystem;
+  /** Names the environment when it is not the row's own (npm rows repair Python). */
+  label?: string;
+}) {
   const state = useRuntimePackages({ history: false });
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -43,10 +51,12 @@ export function ManagedPackagesRepair({ ecosystem }: { ecosystem: RuntimeEcosyst
           variant="outline"
         >
           <WrenchIcon aria-hidden="true" />
-          {running ? t`Repairing…` : t`Repair`}
+          {running ? t`Repairing…` : (label ?? t`Repair`)}
         </Button>
         {operation?.progress ? (
-          <span className="min-w-0 text-meta text-muted-foreground">{operation.progress}</span>
+          <span className="min-w-0 text-meta text-muted-foreground">
+            {operationProgressText(operation)}
+          </span>
         ) : null}
       </div>
       {state.repair.error ? (

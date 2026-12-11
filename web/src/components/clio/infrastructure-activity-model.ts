@@ -1,5 +1,6 @@
 import type { InfrastructureInventory } from '@clio/core/v3';
 import { infrastructureServiceName } from '@/lib/infrastructure-service-labels';
+import { operationProgressText, operationTitleText } from '@/lib/infrastructure-operation-text';
 import type { InfrastructureActivityItem } from './infrastructure-activity-row';
 import { t, ph } from '@lingui/core/macro';
 
@@ -48,10 +49,12 @@ export function activityHistory(data: InfrastructureInventory): InfrastructureAc
     ...data.operations.map((operation) => ({
       id: operation.id,
       target: operation.target_id,
-      title: operationTitle(operation.action.toLocaleLowerCase(), operation.service_id),
+      title:
+        operationTitleText(operation) ??
+        operationTitle(operation.action.toLocaleLowerCase(), operation.service_id),
       state: operation.state,
       time: new Date(operation.updated_at).getTime(),
-      detail: operation.error || operation.progress,
+      detail: operation.error || operationProgressText(operation),
       logs: operation.logs,
       model: undefined,
       operation,
