@@ -1585,6 +1585,10 @@ msgstr "La actualización de {agent} está incompleta: la aplicación está en {
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
 msgstr "La actualización de {agent} está incompleta: el entorno de ejecución está en {runtime} y se esperaba {target}."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "{agent} updates"
+msgstr "Actualizaciones de {agent}"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
 msgstr "{agent} ejecutará comandos sin aislamiento del sistema operativo."
@@ -11936,7 +11940,7 @@ msgstr "Cómputo"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
-msgstr "Sitios de Cómputo que añadió"
+msgstr "Sitios de Cómputo que añadiste"
 
 #: src/components/clio/infrastructure-host-inspection.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -12182,8 +12186,8 @@ msgid "Connect a Machine…"
 msgstr "Conectar una máquina…"
 
 #: src/lib/school/catalog.ts
-msgid "Connect a remote tool server by URL and add and test a compute endpoint on the Compute page."
-msgstr "Conecta un servidor de herramientas remoto por URL y añade y prueba un punto de cómputo en la página Compute."
+msgid "Connect a remote tool server by URL and add and test a compute site on the Compute page."
+msgstr "Conecta un servidor de herramientas remoto por URL y añade y prueba un sitio de cómputo en la página de Cómputo."
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a repository folder at a chosen branch, tag or commit. Public repositories work without signing in; sign in for private repositories."
@@ -17284,7 +17288,7 @@ msgstr "Extensiones y conectores tiene dos vistas: Instalados muestra lo activo 
 
 #: src/lib/school/catalog.ts
 msgid "Extensions and marketplaces"
-msgstr "Extensiones y mercados"
+msgstr "Extensiones y catálogos de complementos"
 
 #: src/components/clio/extension-library-list.tsx
 msgid "Extensions couldn’t be loaded."
@@ -27321,6 +27325,10 @@ msgstr "Office no pudo prepararse"
 msgid "Office is getting ready"
 msgstr "Office se está preparando"
 
+#: src/components/clio/workspace-file-view.tsx
+msgid "Office previews are prepared inside a conversation."
+msgstr "Las vistas previas de documentos de Office se preparan dentro de una conversación."
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office setup stopped before it finished"
 msgstr "La preparación de Office se detuvo antes de terminar"
@@ -27716,6 +27724,10 @@ msgstr "Abre una conversación para añadirlo a un mensaje"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Abre una conversación para comentar"
+
+#: src/components/clio/workspace-file-view.tsx
+msgid "Open a conversation to preview this document"
+msgstr "Abre una conversación para previsualizar este documento"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -32175,7 +32187,7 @@ msgstr "Las ubicaciones de relé de versiones anteriores no se convierten. Vuelv
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Relay's ssh connections to the sites you added on its Compute page and to their jump hosts, as their ssh settings name them. Other private hosts still ask."
-msgstr "Las conexiones ssh de Relay a los sitios que añadió en su página de Cómputo y a sus hosts de salto, tal como los nombra su configuración de ssh. Los demás hosts privados siguen preguntando."
+msgstr "Las conexiones SSH a los sitios que añadiste en tu página de Cómputo y a sus hosts de salto, tal como los nombra tu configuración de SSH. Los demás hosts privados siguen preguntando."
 
 #: src/lib/model-facets.ts
 msgid "Release"
@@ -32348,8 +32360,8 @@ msgid "Remote MCP servers couldn’t be listed."
 msgstr "No se pudieron listar los servidores MCP remotos."
 
 #: src/lib/school/tutorials/relay.ts
-msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or relay gateway over HTTPS."
-msgstr "Los servidores MCP remotos exponen herramientas que se ejecutan en un servidor de laboratorio, nodo de acceso o pasarela relay por HTTPS."
+msgid "Remote MCP servers expose tools running on a lab server, cluster login node, or remote gateway over HTTPS."
+msgstr "Los servidores MCP remotos exponen herramientas que se ejecutan en un servidor de laboratorio, nodo de acceso o puerta de enlace remota por HTTPS."
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Remote platform"
@@ -32383,8 +32395,8 @@ msgid "Remote tools"
 msgstr "Herramientas remotas"
 
 #: src/lib/school/catalog.ts
-msgid "Remote tools and Relay Compute"
-msgstr "Herramientas remotas y Relay Compute"
+msgid "Remote tools and Compute"
+msgstr "Herramientas remotas y Cómputo"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote tools ready"
