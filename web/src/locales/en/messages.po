@@ -6719,6 +6719,10 @@ msgstr "Agent runs"
 msgid "Agent service version"
 msgstr "Agent service version"
 
+#: src/lib/config-source-label.ts
+msgid "Agent startup check"
+msgstr "Agent startup check"
+
 #: src/lib/variant-runs.ts
 msgid "Agent tries"
 msgstr "Agent tries"
@@ -9169,6 +9173,10 @@ msgstr "Browser pages couldn't be listed"
 msgid "Browser return URL"
 msgstr "Browser return URL"
 
+#: src/lib/config-source-label.ts
+msgid "Browser setup"
+msgstr "Browser setup"
+
 #: src/components/clio/browser-frame.tsx
 msgid "Browser: {label}"
 msgstr "Browser: {label}"
@@ -9261,6 +9269,10 @@ msgstr "Built-in"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "Built-in {agent} records"
+
+#: src/lib/config-source-label.ts
+msgid "Built-in default"
+msgstr "Built-in default"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10254,6 +10266,10 @@ msgstr "checked memory"
 msgid "checked now"
 msgstr "checked now"
 
+#: src/lib/config-source-label.ts
+msgid "Checked while CLIO runs"
+msgstr "Checked while CLIO runs"
+
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/session-usage-readout.tsx
@@ -11200,6 +11216,10 @@ msgstr "CLIO"
 msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 msgstr "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
 
+#: src/lib/config-source-label.ts
+msgid "CLIO settings"
+msgstr "CLIO settings"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "CLIO step"
 msgstr "CLIO step"
@@ -11278,6 +11298,10 @@ msgstr "Close job details"
 #: src/routes/activity-page.tsx
 msgid "Close live view?"
 msgstr "Close live view?"
+
+#: src/components/ui/sonner.tsx
+msgid "Close notification"
+msgstr "Close notification"
 
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Close others"
@@ -11541,6 +11565,11 @@ msgstr "Columns"
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Combine installed capabilities and saved connections. Credentials stay with their connection."
 msgstr "Combine installed capabilities and saved connections. Credentials stay with their connection."
+
+#: src/components/clio/infrastructure-foundation-row.tsx
+#: src/routes/infrastructure-sandbox-row.tsx
+msgid "Comes from"
+msgstr "Comes from"
 
 #: src/components/ai-elements/terminal.tsx
 #: src/components/clio/agent-package-items.ts
@@ -12059,11 +12088,6 @@ msgstr "Configure the destination"
 msgid "Configure this connection"
 msgstr "Configure this connection"
 
-#: src/components/clio/infrastructure-foundation-row.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
-msgid "Configured in"
-msgstr "Configured in"
-
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Confirm"
 msgstr "Confirm"
@@ -12478,6 +12502,10 @@ msgstr "Connection and paths belong to {host}."
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
 msgstr "Connection and paths belong to the connected {agent}."
+
+#: src/lib/config-source-label.ts
+msgid "Connection check"
+msgstr "Connection check"
 
 #: src/components/clio/global-search-results.tsx
 msgid "Connection could not be opened. {message}"
@@ -12929,6 +12957,10 @@ msgstr "Conversation menu"
 #: src/components/clio/settings-fleet.tsx
 msgid "Conversation model"
 msgstr "Conversation model"
+
+#: src/lib/config-source-label.ts
+msgid "Conversation model choice"
+msgstr "Conversation model choice"
 
 #: src/components/clio/connection-empty-service.tsx
 msgid "Conversation name"
@@ -14640,6 +14672,10 @@ msgstr "Default in {mode}: {permission}. Choose a value to override it."
 msgid "Default mail app"
 msgstr "Default mail app"
 
+#: src/lib/config-source-label.ts
+msgid "Default marketplace"
+msgstr "Default marketplace"
+
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/settings-search-rows.ts
@@ -15421,6 +15457,10 @@ msgstr "Discovering providers and models from the connected service."
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "Discuss"
 msgstr "Discuss"
+
+#: src/lib/config-source-label.ts
+msgid "Disk space check"
+msgstr "Disk space check"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -16711,6 +16751,7 @@ msgid "Environment default"
 msgstr "Environment default"
 
 #: src/components/clio/mcp-connection-dialog.tsx
+#: src/lib/config-source-label.ts
 msgid "Environment variables"
 msgstr "Environment variables"
 
@@ -23766,6 +23807,10 @@ msgstr "Memory metadata log"
 msgid "Memory service attachment"
 msgstr "Memory service attachment"
 
+#: src/lib/config-source-label.ts
+msgid "Memory service check"
+msgstr "Memory service check"
+
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service connection"
@@ -23775,6 +23820,10 @@ msgstr "Memory service connection"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory service process"
 msgstr "Memory service process"
+
+#: src/lib/config-source-label.ts
+msgid "Memory service settings"
+msgstr "Memory service settings"
 
 #: src/components/clio/infrastructure-foundation-row.tsx
 msgid "Memory settings"
@@ -23788,6 +23837,10 @@ msgstr "Memory storage"
 #: src/routes/infrastructure-foundation.ts
 msgid "Memory store location"
 msgstr "Memory store location"
+
+#: src/lib/config-source-label.ts
+msgid "Memory store upgrades"
+msgstr "Memory store upgrades"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -27320,6 +27373,10 @@ msgstr "Offer"
 msgid "Office"
 msgstr "Office"
 
+#: src/lib/config-source-label.ts
+msgid "Office and document tools setup"
+msgstr "Office and document tools setup"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
 msgstr "Office and the document tools could not be downloaded or set up. Other work is unaffected."
@@ -29601,6 +29658,10 @@ msgstr "plugin"
 msgid "Plugin"
 msgstr "Plugin"
 
+#: src/lib/config-source-label.ts
+msgid "Plugin and tool settings"
+msgstr "Plugin and tool settings"
+
 #: src/components/clio/plugin-change-pending-notice.tsx
 msgid "Plugin changes waiting for compaction"
 msgstr "Plugin changes waiting for compaction"
@@ -30234,6 +30295,10 @@ msgstr "Private sign-in is unavailable in this workspace view."
 #: src/components/clio/latex-list.tsx
 msgid "Problems"
 msgstr "Problems"
+
+#: src/lib/config-source-label.ts
+msgid "Process check"
+msgstr "Process check"
 
 #: src/components/clio/settings-health-labels.ts
 #: src/routes/infrastructure-foundation.ts
@@ -32321,6 +32386,10 @@ msgstr "Reminders"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reminders couldn’t be loaded."
 msgstr "Reminders couldn’t be loaded."
+
+#: src/lib/config-source-label.ts
+msgid "Remote access check"
+msgstr "Remote access check"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote agent port"
@@ -36621,6 +36690,10 @@ msgstr "Sessions and tools run here."
 msgid "Set as default"
 msgstr "Set as default"
 
+#: src/lib/config-source-label.ts
+msgid "Set by CLIO"
+msgstr "Set by CLIO"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
 msgstr "Set by the connected service's workspace configuration."
@@ -36765,6 +36838,10 @@ msgstr "Settings content"
 #: src/components/clio/composer-spotter-model.tsx
 msgid "Settings default"
 msgstr "Settings default"
+
+#: src/lib/config-source-label.ts
+msgid "Settings file {name}"
+msgstr "Settings file {name}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Settings file on {host}"

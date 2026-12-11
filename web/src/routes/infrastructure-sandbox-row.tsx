@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
+import { configSourceLabel } from '@/lib/config-source-label';
 import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { sandboxReasonLabel } from '@/components/clio/sandbox-acknowledgement';
@@ -217,10 +218,9 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
     ...(integration.config_source
       ? [
           {
-            label: t`Configured in`,
+            label: t`Comes from`,
             icon: <FolderIcon />,
-            value: integration.config_source,
-            mono: true,
+            value: configSourceLabel(integration.config_source),
           },
         ]
       : []),
@@ -316,10 +316,12 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
                 {t`Restart ${agent} to activate protected execution for background tool processes already running.`}
               </p>
             ) : null}
-            {integration.summary || integration.detail ? (
+            {integration.summary || integration.detail || integration.config_source ? (
               <TechnicalDetails className="text-meta" title={t`Technical details`}>
                 <pre className="clio-scrollbar mt-1 max-h-48 overflow-auto font-mono text-caption whitespace-pre-wrap break-words text-muted-foreground">
-                  {[integration.summary, integration.detail].filter(Boolean).join('\n')}
+                  {[integration.summary, integration.detail, integration.config_source]
+                    .filter(Boolean)
+                    .join('\n')}
                 </pre>
               </TechnicalDetails>
             ) : null}

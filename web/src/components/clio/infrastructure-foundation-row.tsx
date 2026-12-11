@@ -32,6 +32,7 @@ import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructur
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { configSourceLabel } from '@/lib/config-source-label';
 import {
   foundationMeaning,
   foundationSummary,
@@ -107,10 +108,9 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
     ...(integration.config_source
       ? [
           {
-            label: t`Configured in`,
+            label: t`Comes from`,
             icon: <FolderIcon />,
-            value: integration.config_source,
-            mono: true,
+            value: configSourceLabel(integration.config_source),
           },
         ]
       : []),
@@ -118,8 +118,11 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   // The raw health record stands in when the server gave no summary, so the
   // row always offers its technical details beside the fix.
   const technical =
-    [...new Set([integration.summary, integration.detail].filter(Boolean))].join('\n') ||
-    JSON.stringify(integration, null, 2);
+    [
+      ...new Set(
+        [integration.summary, integration.detail, integration.config_source].filter(Boolean),
+      ),
+    ].join('\n') || JSON.stringify(integration, null, 2);
   const actionLink = action ? (
     <Button asChild className="px-[9px] text-label" size="xs" variant="outline">
       <Link to={action.to}>

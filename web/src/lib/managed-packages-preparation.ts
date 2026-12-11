@@ -122,6 +122,7 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
  */
 /** The server's plain repair advice for a failed Office preparation. */
 const REPAIR_ACTION =
+  // i18n-ignore: the server's English wording, matched to pick its translation below.
   'Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it.';
 
 export function plainNextAction(
