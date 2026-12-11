@@ -572,37 +572,152 @@ fn remove_dir_if_present(path: &Path) -> Result<(), String> {
 }
 
 /// Remove the large generated trees that live below a managed Windows
-/// installation.
+/// installation, and with `include_user_data` the whole install-folder data
+/// directory (the uninstaller's "Also delete my settings and conversations").
 ///
-/// NSIS' recursive directory instruction reports and interprets every Python
-/// file itself, which makes uninstall look frozen for minutes. Split the
-/// bundled Python tree across a small worker set, then let NSIS remove the now
-/// empty/small outer directories. All roots are derived from the executable's
-/// own directory; no caller-provided deletion target is accepted.
+/// Deleting the expanded Python environment, the agent's caches and the CTE
+/// store file by file kept the uninstaller on "Removing the CLIO runtime" for
+/// over a minute. Each tree is instead renamed to a short `~rmN` folder at the
+/// top of the install directory (a same-volume rename, so instant), and one
+/// hidden detached `cmd` deletes those folders after the uninstaller returns.
+/// The new names are never longer than the paths they replace, so `rd` stays
+/// within Windows' 260-character limit whenever the original files did. A tree
+/// that cannot be renamed is deleted in place as before. All roots are derived
+/// from the executable's own directory; no caller-provided target is accepted.
 #[cfg(windows)]
-pub(crate) fn remove_managed_install_storage(resource_dir: &Path) -> Result<(), String> {
-    for runtime_root in [
-        resource_dir.join("gact-runtime"),
-        resource_dir.join("data/bundled-runtime/gact-runtime"),
-        resource_dir.join("data/bundled-runtime.installing/gact-runtime"),
-        resource_dir.join("data/bundled-runtime.previous/gact-runtime"),
-    ] {
-        remove_runtime_tree_parallel(&runtime_root)?;
+pub(crate) fn remove_managed_install_storage(
+    resource_dir: &Path,
+    include_user_data: bool,
+) -> Result<(), String> {
+    let mut roots = vec![resource_dir.join("gact-runtime")];
+    if include_user_data {
+        roots.push(resource_dir.join("data"));
+    } else {
+        roots.extend(
+            [
+                "data/bundled-runtime",
+                "data/bundled-runtime.installing",
+                "data/bundled-runtime.previous",
+                "data/clio-user/data/cte",
+                "data/clio-user/cache",
+                "data/clio-agent/data/cte",
+                "data/clio-agent/cache",
+                "data/huggingface",
+            ]
+            .map(|relative| resource_dir.join(relative)),
+        );
     }
 
-    for generated_root in [
-        resource_dir.join("data/bundled-runtime"),
-        resource_dir.join("data/bundled-runtime.installing"),
-        resource_dir.join("data/bundled-runtime.previous"),
-        resource_dir.join("data/clio-user/data/cte"),
-        resource_dir.join("data/clio-user/cache"),
-        resource_dir.join("data/clio-agent/data/cte"),
-        resource_dir.join("data/clio-agent/cache"),
-        resource_dir.join("data/huggingface"),
-    ] {
-        remove_dir_if_present(&generated_root)?;
+    // Folders an earlier removal renamed aside but did not finish deleting.
+    let mut moved_aside: Vec<PathBuf> = fs::read_dir(resource_dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|entry| is_removal_folder_name(&entry.file_name().to_string_lossy()))
+        .map(|entry| entry.path())
+        .collect();
+    let mut next_index = 0usize;
+    for root in roots.into_iter().filter(|root| root.exists()) {
+        let aside = loop {
+            let candidate = resource_dir.join(format!("{REMOVAL_FOLDER_PREFIX}{next_index}"));
+            next_index += 1;
+            if !candidate.exists() {
+                break candidate;
+            }
+        };
+        match installer_dir_swap::rename_with_retry(
+            &root,
+            &aside,
+            &format!("move {root:?} aside for removal"),
+        ) {
+            Ok(()) => moved_aside.push(aside),
+            Err(error) => {
+                eprintln!("CLIO runtime removal: {error}; deleting in place");
+                remove_runtime_tree_parallel(&root.join("bundled-runtime/gact-runtime"))?;
+                remove_runtime_tree_parallel(&root.join("gact-runtime"))?;
+                remove_runtime_tree_parallel(&root)?;
+            }
+        }
+    }
+    if moved_aside.is_empty() {
+        return Ok(());
+    }
+    if let Err(error) = spawn_background_removal(resource_dir, &moved_aside) {
+        eprintln!("CLIO runtime removal: background removal unavailable ({error}); deleting now");
+        for aside in &moved_aside {
+            remove_runtime_tree_parallel(aside)?;
+        }
     }
     Ok(())
+}
+
+#[cfg(windows)]
+const REMOVAL_FOLDER_PREFIX: &str = "~rm";
+
+#[cfg(windows)]
+fn is_removal_folder_name(name: &str) -> bool {
+    name.strip_prefix(REMOVAL_FOLDER_PREFIX)
+        .is_some_and(|index| !index.is_empty() && index.bytes().all(|b| b.is_ascii_digit()))
+}
+
+/// Start one hidden `cmd` that deletes the renamed folders and then the
+/// install directory itself if nothing else is left in it. It outlives this
+/// helper and the uninstaller. The install directory reaches `cmd` through an
+/// environment variable so no path character is ever parsed as syntax.
+#[cfg(windows)]
+fn spawn_background_removal(resource_dir: &Path, folders: &[PathBuf]) -> Result<(), String> {
+    use std::os::windows::io::AsRawHandle;
+    use std::os::windows::process::CommandExt;
+    use std::process::{Command, Stdio};
+    use windows_sys::Win32::Foundation::{SetHandleInformation, HANDLE_FLAG_INHERIT};
+
+    const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+    const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+    const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
+
+    // nsExec reads this helper's output through inherited pipe handles. The
+    // deleter must not inherit them, or the uninstaller would wait for it.
+    for handle in [
+        std::io::stdin().as_raw_handle(),
+        std::io::stdout().as_raw_handle(),
+        std::io::stderr().as_raw_handle(),
+    ] {
+        if !handle.is_null() {
+            unsafe { SetHandleInformation(handle, HANDLE_FLAG_INHERIT, 0) };
+        }
+    }
+
+    let mut script = String::new();
+    for folder in folders {
+        let name = folder
+            .file_name()
+            .map(|name| name.to_string_lossy().into_owned())
+            .filter(|name| is_removal_folder_name(name))
+            .ok_or_else(|| format!("unexpected removal folder {folder:?}"))?;
+        script.push_str(&format!("rd /s /q \"%CLIO_REMOVE_ROOT%\\{name}\" & "));
+    }
+    script.push_str("rd \"%CLIO_REMOVE_ROOT%\"");
+
+    let cmd = std::env::var_os("SystemRoot")
+        .map(|root| PathBuf::from(root).join("System32").join("cmd.exe"))
+        .unwrap_or_else(|| PathBuf::from("cmd.exe"));
+    let parent = resource_dir.parent().unwrap_or(resource_dir);
+    let spawn = |flags: u32| {
+        Command::new(&cmd)
+            .raw_arg(format!("/d /q /v:off /c \"{script}\""))
+            .env("CLIO_REMOVE_ROOT", resource_dir)
+            .current_dir(parent)
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .creation_flags(flags)
+            .spawn()
+    };
+    let base = CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP;
+    spawn(base | CREATE_BREAKAWAY_FROM_JOB)
+        .or_else(|_| spawn(base))
+        .map(|_| ())
+        .map_err(|error| format!("start {cmd:?}: {error}"))
 }
 
 #[cfg(windows)]
@@ -906,10 +1021,12 @@ mod tests {
             fs::write(path, b"test").expect("test file");
         }
 
-        remove_managed_install_storage(&root).expect("remove generated storage");
+        remove_managed_install_storage(&root, false).expect("remove generated storage");
         assert!(!root.join("data/bundled-runtime").exists());
         assert!(!root.join("data/clio-user/data/cte").exists());
         assert!(!root.join("data/huggingface").exists());
-        fs::remove_dir_all(root).expect("cleanup");
+        // The renamed trees are deleted by a detached process; it may still
+        // be running.
+        let _ = fs::remove_dir_all(root);
     }
 }

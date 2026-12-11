@@ -609,14 +609,16 @@ pub fn prepare_runtime_command() -> Result<(), String> {
 
 /// Remove installer-owned runtime, CTE, and model-cache storage without
 /// making NSIS interpret each file in the expanded Python environment.
+/// `include_user_data` also removes the install-folder data directory, for
+/// the uninstaller's "Also delete my settings and conversations".
 #[cfg(windows)]
-pub fn remove_managed_storage_for_uninstall() -> Result<(), String> {
+pub fn remove_managed_storage_for_uninstall(include_user_data: bool) -> Result<(), String> {
     let executable = std::env::current_exe()
         .map_err(|error| format!("resolve installed desktop executable: {error}"))?;
     let resource_dir = executable
         .parent()
         .ok_or_else(|| format!("installed desktop executable has no parent: {executable:?}"))?;
-    runtime_pack::remove_managed_install_storage(resource_dir)
+    runtime_pack::remove_managed_install_storage(resource_dir, include_user_data)
 }
 
 /// The `--stop-managed-runtime <install dir>` installer step: stop every
