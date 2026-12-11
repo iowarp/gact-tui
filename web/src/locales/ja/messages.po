@@ -18916,6 +18916,10 @@ msgstr "{agent}の対応が必要なときに通知を受け取る"
 msgid "Getting Office and the document tools ready…"
 msgstr "Office とドキュメントツールを準備しています…"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr "プレビュー用に Office を準備しています（初回のみ）…"
+
 #: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation-groups.tsx
 msgid "Getting ready"
@@ -41262,6 +41266,10 @@ msgstr "プラグインのレビューを読み込めなかったため、ここ
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "選択したポイントは次のメッセージとともに送られるため、{agent}はまさにそのポイントを使って作業します。"
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
+msgstr "準備ができるとプレビューが自動的に開きます。"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."

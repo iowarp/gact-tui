@@ -110,7 +110,7 @@ pub(crate) fn prepare_packages(
         let fence = owned_package_command(fence, &launcher);
         if !check_fence(help, fence, &boot_log_line)? {
             boot_log_line("Runtime predates independent protected execution; checking managed packages before start");
-            run_check(runtime, workspace, user, true, &boot_log_line)?;
+            run_check(runtime, workspace, user, &boot_log_line)?;
             return Ok(PackageLaunch::Checked);
         }
     }
@@ -130,7 +130,6 @@ pub(crate) fn prepare_packages(
                 runtime.to_path_buf(),
                 workspace.to_path_buf(),
                 user.to_path_buf(),
-                true,
             );
             Ok(PackageLaunch::CheckingAlongside)
         }
@@ -156,12 +155,7 @@ fn check_fence(
 /// whatever no longer matches its receipt); every outcome is a typed boot-log line.
 /// A failure, or a check stopped because the desktop quit, forgets the stamp so the
 /// next launch checks again.
-pub(crate) fn check_packages_in_background(
-    runtime: PathBuf,
-    workspace: PathBuf,
-    user: PathBuf,
-    probe: bool,
-) {
+pub(crate) fn check_packages_in_background(runtime: PathBuf, workspace: PathBuf, user: PathBuf) {
     thread::spawn(move || {
         let started = std::time::Instant::now();
         let reused = std::sync::atomic::AtomicBool::new(false);
@@ -171,7 +165,7 @@ pub(crate) fn check_packages_in_background(
             }
             boot_log_line(line);
         };
-        match run_check(&runtime, &workspace, &user, probe, &log) {
+        match run_check(&runtime, &workspace, &user, &log) {
             Ok(true) => {
                 let reason = if reused.load(std::sync::atomic::Ordering::Relaxed) {
                     "managed_packages_unchanged"
@@ -201,27 +195,23 @@ pub(crate) fn check_packages_in_background(
     });
 }
 
-/// Run `document_install --reuse-installed` (after a `--help` probe for runtimes that
-/// predate reuse when `probe`), and record the launch stamp when it verified.
+/// Run `document_install --reuse-installed` after a `--help` probe, and record the
+/// launch stamp when it verified. The probe finds runtimes that predate reuse, and
+/// runtimes whose agent prepares its optional packages itself.
 fn run_check(
     runtime: &Path,
     workspace: &Path,
     user: &Path,
-    probe: bool,
     log: &(impl Fn(&str) + Sync),
 ) -> Result<bool, String> {
     let startup = startup_command(runtime, workspace, user)?;
     #[cfg(windows)]
     let startup = owned_package_command(startup, &crate::supervisor_launcher::locate_launcher()?);
-    let verified = if probe {
-        let mut help = install_command(runtime, workspace, user)?;
-        help.arg("--help");
-        #[cfg(windows)]
-        let help = owned_package_command(help, &crate::supervisor_launcher::locate_launcher()?);
-        prepare_startup(help, startup, log)?
-    } else {
-        run_install(startup, log).map(|()| true)?
-    };
+    let mut help = install_command(runtime, workspace, user)?;
+    help.arg("--help");
+    #[cfg(windows)]
+    let help = owned_package_command(help, &crate::supervisor_launcher::locate_launcher()?);
+    let verified = prepare_startup(help, startup, log)?;
     if verified {
         record_stamp(runtime, workspace, user);
     }
@@ -258,20 +248,29 @@ fn record_stamp(runtime: &Path, workspace: &Path, user: &Path) {
 }
 
 /// Run the startup check; `Ok(true)` when it verified the packages, `Ok(false)` when
-/// the runtime predates package reuse and nothing was checked.
+/// nothing was checked: the runtime predates package reuse, or its agent checks and
+/// prepares the optional packages itself.
 fn prepare_startup(
     probe: Command,
     startup: Command,
     log: &(impl Fn(&str) + Sync),
 ) -> Result<bool, String> {
-    if !supports_installer_argument(probe, "--reuse-installed")? {
+    let help = installer_help(probe)?;
+    if offers_argument(&help, DEFER_OPTIONAL) {
+        // Its agent starts the same check at every start (one owner), and runs the
+        // optional setup in its own background worker. A second check here would
+        // install the same packages alongside that worker.
+        log("Managed packages are checked by the agent, which prepares them in the background reason=managed_packages_prepared_by_agent");
+        return Ok(false);
+    }
+    if !offers_argument(&help, "--reuse-installed") {
         log("This CLIO runtime predates package reuse. Keeping its installed packages; update CLIO from System version.");
         return Ok(false);
     }
     run_install(startup, log).map(|()| true)
 }
 
-fn supports_installer_argument(mut probe: Command, argument: &str) -> Result<bool, String> {
+fn installer_help(mut probe: Command) -> Result<String, String> {
     let help = probe
         .output()
         .map_err(|error| format!("inspect managed package setup: {error}"))?;
@@ -282,9 +281,17 @@ fn supports_installer_argument(mut probe: Command, argument: &str) -> Result<boo
             String::from_utf8_lossy(&help.stderr)
         ));
     }
-    Ok(String::from_utf8_lossy(&help.stdout)
-        .split_whitespace()
-        .any(|arg| arg.trim_matches(|c: char| matches!(c, '[' | ']' | ',')) == argument))
+    Ok(String::from_utf8_lossy(&help.stdout).into_owned())
+}
+
+fn offers_argument(help: &str, argument: &str) -> bool {
+    help.split_whitespace()
+        .any(|arg| arg.trim_matches(|c: char| matches!(c, '[' | ']' | ',')) == argument)
+}
+
+#[cfg(any(windows, test))]
+fn supports_installer_argument(probe: Command, argument: &str) -> Result<bool, String> {
+    installer_help(probe).map(|help| offers_argument(&help, argument))
 }
 
 fn startup_command(runtime: &Path, workspace: &Path, user: &Path) -> Result<Command, String> {
@@ -302,6 +309,12 @@ const PREPARE_TOOL_SERVERS: &str = "--prepare-tool-servers";
 #[cfg(any(windows, test))]
 const PREPARE_TOOL_SERVERS_ENV: &str = "CLIO_INSTALL_PREPARE_TOOL_SERVERS";
 
+/// The installer argument that finishes only the startup essentials during an install
+/// and prepares Office, the document tools, gh, rg and Tectonic in a detached
+/// background worker. That worker outlives the installer; the agent reports its
+/// progress, and starts it again at launch if it did not finish.
+const DEFER_OPTIONAL: &str = "--defer-optional";
+
 /// Whether this install was asked to build the agents' tool servers. By default it is
 /// not: CLIO asks in the conversation when an agent needs a server that is not
 /// enabled, and enabling it downloads it then (clio-agent ledger LZ-D1).
@@ -310,19 +323,31 @@ fn tool_servers_wanted(value: Option<std::ffi::OsString>) -> bool {
     value.is_some_and(|value| value == "1")
 }
 
-/// Build the agents' clio-kit tool servers inside the install too, when asked
-/// ([`tool_servers_wanted`]). Older runtimes reject the argument, so it is added
-/// only when their installer's `--help` lists it.
+/// The install's optional arguments, each added only when the runtime's `--help`
+/// lists it (older runtimes reject unknown arguments).
+///
+/// An install asked for the tool servers ([`tool_servers_wanted`], an offline or
+/// air-gapped machine) prepares everything now. Otherwise it defers the optional
+/// packages, so setup ends once CLIO can start; a runtime without that keeps the
+/// full install.
 #[cfg(any(windows, test))]
-fn with_tool_servers(
+fn with_install_options(
     mut install: Command,
     help: Command,
+    tool_servers: bool,
     log: &(impl Fn(&str) + Sync),
 ) -> Result<Command, String> {
-    if supports_installer_argument(help, PREPARE_TOOL_SERVERS)? {
-        install.arg(PREPARE_TOOL_SERVERS);
+    let help = installer_help(help)?;
+    if tool_servers {
+        if offers_argument(&help, PREPARE_TOOL_SERVERS) {
+            install.arg(PREPARE_TOOL_SERVERS);
+        } else {
+            log("This CLIO runtime predates install-time tool servers; their first use builds them");
+        }
+    } else if offers_argument(&help, DEFER_OPTIONAL) {
+        install.arg(DEFER_OPTIONAL);
     } else {
-        log("This CLIO runtime predates install-time tool servers; their first use builds them");
+        log("This CLIO runtime prepares Office and the document tools during setup");
     }
     Ok(install)
 }
@@ -338,10 +363,15 @@ pub(crate) fn prepare_packages_for_install(
     #[allow(unused_mut)]
     let mut command = explicit_install_command(runtime, workspace, user)?;
     #[cfg(windows)]
-    if tool_servers_wanted(std::env::var_os(PREPARE_TOOL_SERVERS_ENV)) {
+    {
         let mut help = install_command(runtime, workspace, user)?;
         help.arg("--help");
-        command = with_tool_servers(command, help, &boot_log_line)?;
+        command = with_install_options(
+            command,
+            help,
+            tool_servers_wanted(std::env::var_os(PREPARE_TOOL_SERVERS_ENV)),
+            &boot_log_line,
+        )?;
     }
     run_foreground_install(command, &boot_log_line)?;
     // The first launch after this install starts the agent without re-checking.
@@ -683,6 +713,12 @@ mod tests {
                 println!("usage: document_install.py [--reuse-installed] [--prepare-tool-servers]");
                 std::process::exit(0);
             }
+            Ok("defer") => {
+                println!(
+                    "usage: document_install.py [--reuse-installed] [--prepare-tool-servers] [--defer-optional]"
+                );
+                std::process::exit(0);
+            }
             Ok("failed") => {
                 eprintln!("ImportError: package setup could not load");
                 std::process::exit(2);
@@ -773,18 +809,23 @@ mod tests {
 
     #[test]
     fn installs_build_tool_servers_only_when_the_runtime_offers_it() {
-        let offered = with_tool_servers(
+        let offered = with_install_options(
             Command::new("installer"),
-            help_fixture("tool_servers"),
+            help_fixture("defer"),
+            true,
             &|_| {},
         )
         .unwrap();
         assert!(offered.get_args().any(|arg| arg == PREPARE_TOOL_SERVERS));
+        assert!(!offered.get_args().any(|arg| arg == DEFER_OPTIONAL));
 
         let lines = Mutex::new(Vec::new());
-        let older = with_tool_servers(Command::new("installer"), help_fixture("modern"), &|line| {
-            lines.lock().unwrap().push(line.to_string())
-        })
+        let older = with_install_options(
+            Command::new("installer"),
+            help_fixture("modern"),
+            true,
+            &|line| lines.lock().unwrap().push(line.to_string()),
+        )
         .unwrap();
         assert!(!older.get_args().any(|arg| arg == PREPARE_TOOL_SERVERS));
         assert!(lines
@@ -793,9 +834,53 @@ mod tests {
             .iter()
             .any(|line| line.contains("predates install-time tool servers")));
 
-        let error = with_tool_servers(Command::new("installer"), help_fixture("failed"), &|_| {})
-            .unwrap_err();
+        let error = with_install_options(
+            Command::new("installer"),
+            help_fixture("failed"),
+            false,
+            &|_| {},
+        )
+        .unwrap_err();
         assert!(error.contains("ImportError: package setup could not load"));
+    }
+
+    #[test]
+    fn installs_defer_optional_packages_only_when_the_runtime_offers_it() {
+        let deferred = with_install_options(
+            Command::new("installer"),
+            help_fixture("defer"),
+            false,
+            &|_| {},
+        )
+        .unwrap();
+        assert!(deferred.get_args().any(|arg| arg == DEFER_OPTIONAL));
+        assert!(!deferred.get_args().any(|arg| arg == PREPARE_TOOL_SERVERS));
+
+        let full = with_install_options(
+            Command::new("installer"),
+            help_fixture("tool_servers"),
+            false,
+            &|_| {},
+        )
+        .unwrap();
+        assert_eq!(full.get_args().count(), 0);
+    }
+
+    #[test]
+    fn startup_leaves_packages_to_an_agent_that_prepares_them_itself() {
+        let lines = Mutex::new(Vec::new());
+        let verified = prepare_startup(
+            help_fixture("defer"),
+            Command::new("must-not-run-a-second-installer"),
+            &|line| lines.lock().unwrap().push(line.to_string()),
+        )
+        .unwrap();
+        assert!(!verified);
+        assert!(lines
+            .into_inner()
+            .unwrap()
+            .iter()
+            .any(|line| line.contains("reason=managed_packages_prepared_by_agent")));
     }
 
     #[test]

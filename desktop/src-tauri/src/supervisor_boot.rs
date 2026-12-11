@@ -144,9 +144,7 @@ pub(crate) fn boot_sidecar(
             ));
             state.set_handle_and_child(handle, child);
             if let Some((runtime, workspace, user)) = check_after_start {
-                crate::execution_install::check_packages_in_background(
-                    runtime, workspace, user, false,
-                );
+                crate::execution_install::check_packages_in_background(runtime, workspace, user);
             }
         }
         // The launcher exited 2 (sidecar not found): this is a fresh install,

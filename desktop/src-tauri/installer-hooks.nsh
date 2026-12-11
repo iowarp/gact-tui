@@ -9,6 +9,13 @@
 ; Install-folder page: ask for Windows long paths, or refuse a too-deep folder.
 !include "${__FILEDIR__}\installer-long-paths.nsh"
 
+; Disk space (KiB) an installation occupies once its runtime is unpacked and its
+; managed packages, Office and the browser included, are prepared: the sum of
+; file sizes under a fresh 0.7.3 install folder (runtime 1.3 GB, CLIO home 3.0 GB
+; with its 1 GB store). The folder page shows it as "Space required"
+; (NSIS_HOOK_PREINSTALL). Measure again when the runtime grows.
+!define CLIO_PREPARED_INSTALL_KB 4543149
+
 Var ClioRemoveUserDataCheckbox
 Var ClioRemoveUserData
 
@@ -76,16 +83,41 @@ Var ClioInstalledAt
 ; own function can Abort to skip it for a passive/update run — see
 ; ClioInfrastructurePage / ClioProvidersPage below.
 ;
-; F2 (accepted, not fixed here): this `Page custom` is textually the FIRST
-; page instruction in the compiled script, since Tauri's template !includes
-; this file before its own `!insertmacro MUI_PAGE_WELCOME` / MUI_PAGE_LICENSE
-; sequence — so ClioInfrastructurePage renders BEFORE Welcome/License, not
-; alongside Directory/InstFiles where a "what should we set up" prompt would
-; more naturally sit. Reordering would require either patching the vendored
-; template or duplicating its whole page sequence in this file; accepted for
-; now as a page-order quirk, not a functional bug.
-Page custom ClioInfrastructurePage ClioInfrastructurePageLeave
-Page custom ClioProvidersPage ClioProvidersPageLeave
+; Pages run in the order they are declared, and Tauri's template includes this
+; file before its own page sequence, so a `Page custom` here would come before
+; Welcome. MUI_PAGE_WELCOME is redefined to declare these two pages right after
+; Welcome instead: Welcome, Infrastructure, Model providers, then the template's
+; reinstall and folder pages. The body before them is MUI2's own (Pages\Welcome.nsh).
+!macroundef MUI_PAGE_WELCOME
+!macro MUI_PAGE_WELCOME
+  !verbose push
+  !verbose ${MUI_VERBOSE}
+  !insertmacro MUI_PAGE_INIT
+  !insertmacro MUI_PAGEDECLARATION_WELCOME
+  !verbose pop
+  Page custom ClioInfrastructurePage ClioInfrastructurePageLeave
+  Page custom ClioProvidersPage ClioProvidersPageLeave
+  !insertmacro CLIO_STOP_MANAGED_RUNTIME_FUNCTION
+!macroend
+
+; The text along the bottom edge of every page. Tauri fills it from
+; bundle.copyright, which brands leave empty, and NSIS then shows its own
+; "Nullsoft Install System" version. Show the product's name instead; MUI2
+; draws it twice (1028 behind the line, 1256 over it).
+!define MUI_CUSTOMFUNCTION_GUIINIT ClioBrandingText
+!define MUI_CUSTOMFUNCTION_UNGUIINIT un.ClioBrandingText
+!macro CLIO_BRANDING_TEXT
+  GetDlgItem $0 $HWNDPARENT 1028
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:$(^Name) "
+  GetDlgItem $0 $HWNDPARENT 1256
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:$(^Name) "
+!macroend
+Function ClioBrandingText
+  !insertmacro CLIO_BRANDING_TEXT
+FunctionEnd
+Function un.ClioBrandingText
+  !insertmacro CLIO_BRANDING_TEXT
+FunctionEnd
 
 !macro CLIO_SKIP_SETUP_PAGE_IF_UNATTENDED
   ${GetOptions} $CMDLINE "/P" $R0
@@ -495,7 +527,7 @@ FunctionEnd
 UninstPage custom un.ClioRemoveUserDataPage un.ClioRemoveUserDataPageLeave
 
 Function un.ClioRemoveUserDataPage
-  !insertmacro MUI_HEADER_TEXT "Remove CLIO Desktop" "Choose what to keep on this computer."
+  !insertmacro MUI_HEADER_TEXT "Remove $(^Name)" "Choose what to keep on this computer."
   nsDialogs::Create 1018
   Pop $0
   ${If} $0 == error
@@ -558,6 +590,17 @@ FunctionEnd
     !insertmacro CLIO_REPORT_RUNTIME_STOP
     Delete "$PLUGINSDIR\clio-runtime-stop.exe"
   ${EndIf}
+!macroend
+
+; A File inside a section counts toward the folder page's "Space required";
+; inside a function it does not. The helper copy goes to $PLUGINSDIR, not the
+; install folder, so it runs from a function. MAINBINARYSRCPATH is defined only
+; after the template includes this file, so MUI_PAGE_WELCOME (above) declares
+; the function once the template has defined it.
+!macro CLIO_STOP_MANAGED_RUNTIME_FUNCTION
+  Function ClioStopManagedRuntime
+    !insertmacro CLIO_STOP_MANAGED_RUNTIME
+  FunctionEnd
 !macroend
 
 ; Uninstall path. The uninstaller was written by the same installer run as
@@ -634,7 +677,13 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_PREINSTALL
-  !insertmacro CLIO_STOP_MANAGED_RUNTIME
+  Call ClioStopManagedRuntime
+  ; "Space required" on the folder page is this section's size. The section
+  ; holds only the desktop and the runtime manifest; the runtime itself is
+  ; unpacked and prepared into $INSTDIR after copying. Count that too, so the
+  ; page shows what the folder will hold and refuses a drive without the room.
+  !define /math CLIO_PREPARED_EXTRA_KB ${CLIO_PREPARED_INSTALL_KB} - ${ESTIMATEDSIZE}
+  AddSize ${CLIO_PREPARED_EXTRA_KB}
   ; Bundled resources contain a directory tree that the generated NSIS file
   ; manifest does not reliably remove. Clear only that owned subtree before an
   ; upgrade so stale Python packages cannot survive into the new runtime.
