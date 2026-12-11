@@ -82,6 +82,22 @@ export function actorText(actor: RuntimePackageActor | undefined): string {
   }
 }
 
+/** A change's version and who made it, as one phrase: "1.2.0, by you". */
+export function versionAndActor(version: string, actor: RuntimePackageActor | undefined): string {
+  switch (actor?.kind) {
+    case 'default':
+      return t`${ph({ version })}, shipped with ${agent}`;
+    case 'agent':
+      return actor.session_title
+        ? t`${ph({ version })}, by ${agent} in ${ph({ conversation: actor.session_title })}`
+        : t`${ph({ version })}, by ${agent} during a conversation`;
+    case 'person':
+      return t`${ph({ version })}, by you`;
+    default:
+      return version;
+  }
+}
+
 export function actorIcon(actor: RuntimePackageActor | undefined): ReactNode {
   switch (actor?.kind) {
     case 'agent':
@@ -91,6 +107,49 @@ export function actorIcon(actor: RuntimePackageActor | undefined): ReactNode {
     default:
       return <PackageIcon />;
   }
+}
+
+/**
+ * The name a row shows. The published name wins when it only differs in case
+ * (Chromium, PyYAML); otherwise the normalized name keeps the row and its
+ * history under one name.
+ */
+export function packageTitle(item: RuntimePackage): string {
+  return item.display_name && item.display_name.toLowerCase() === item.name.toLowerCase()
+    ? item.display_name
+    : item.name;
+}
+
+/** The published name, when it reads differently from the row's title. */
+export function packageInstalledAs(item: RuntimePackage): string | undefined {
+  return item.display_name && item.display_name !== packageTitle(item)
+    ? item.display_name
+    : undefined;
+}
+
+/** Who asked for a package, in one word or phrase each. */
+export function requesterText(actor: RuntimePackageActor): string {
+  switch (actor.kind) {
+    case 'agent':
+      return actor.session_title
+        ? t`${agent} in ${ph({ conversation: actor.session_title })}`
+        : agent;
+    case 'person':
+      return t`You`;
+    default:
+      return t`Shipped with ${agent}`;
+  }
+}
+
+/** A default someone also asked for: who, after its version. */
+export function requestedNote(item: RuntimePackage): string | undefined {
+  if (item.origin !== 'default' || !item.requested_by.length) return undefined;
+  const person = item.requested_by.some((actor) => actor.kind === 'person');
+  const byAgent = item.requested_by.some((actor) => actor.kind === 'agent');
+  const version = item.version ?? '';
+  if (person && byAgent) return t`${ph({ version })}, also requested by you and ${agent}`;
+  if (byAgent) return t`${ph({ version })}, also requested by ${agent}`;
+  return t`${ph({ version })}, also requested by you`;
 }
 
 /** A package's origin as its status word, so added and removed items stand out. */

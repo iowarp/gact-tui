@@ -43,7 +43,11 @@ import {
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
 import { healthNextAction } from '@/lib/health-messages';
-import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
+import {
+  preparationNotStartedCopy,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -84,12 +88,15 @@ export function FoundationRow({ integration }: { integration: ServiceIntegration
 function HealthFoundationRow({ integration }: { integration: ServiceIntegrationHealth }) {
   const [expanded, setExpanded] = useState(false);
   const status = integrationStatus(integration.status);
-  const preparing = preparationStatus(integration);
+  const preparation = preparationStatus(integration);
+  const preparing = preparation?.tone === 'running';
+  const notStarted = preparationNotStartedCopy(integration);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
   const nextStep =
-    healthNextAction(integration) || action?.description || foundationMeaning(integration);
+    notStarted?.nextAction ??
+    (healthNextAction(integration) || action?.description || foundationMeaning(integration));
   const facts: KeyValueItem[] = [
     {
       label: t`Needed by the agent`,
@@ -137,7 +144,9 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
         preparing ? (
           <PreparationProgressLine integration={integration} />
         ) : (
-          (preparationStalled(integration)?.summary ?? foundationSummary(integration))
+          (notStarted?.summary ??
+          preparationStalled(integration)?.summary ??
+          foundationSummary(integration))
         )
       }
       details={
@@ -174,7 +183,9 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
       icon={<Icon />}
       onClick={() => setExpanded((open) => !open)}
       primaryAction={<InfraRowChevron expanded={expanded} />}
-      status={preparing ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }}
+      status={
+        preparation ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }
+      }
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>
       }

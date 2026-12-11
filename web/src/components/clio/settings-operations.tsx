@@ -22,12 +22,18 @@ import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { integrationTitle, statusOf, statusValue } from './settings-health-labels';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
-import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
+import {
+  preparationNotStartedCopy,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
 /** The row's sentence and next step in the interface language, by the server's message keys. */
 function integrationCopy(integration: ServiceIntegrationHealth) {
+  const notStarted = preparationNotStartedCopy(integration);
+  if (notStarted) return notStarted;
   const stalled = preparationStalled(integration);
   return {
     summary:
