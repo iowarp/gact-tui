@@ -1412,6 +1412,10 @@ msgstr "Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδ
 msgid "{agent} closed the SSH connection before attaching it (code {code})."
 msgstr "Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code})."
 
+#: src/lib/health-messages.ts
+msgid "{agent} confirms the language model sign-in when a conversation starts."
+msgstr "Το {agent} επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία."
+
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
 msgstr "Δεν ήταν δυνατή η επικοινωνία με τον {agent} μετά την ενημέρωση."
@@ -1419,6 +1423,18 @@ msgstr "Δεν ήταν δυνατή η επικοινωνία με τον {agen
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "{agent} could not be reached."
 msgstr "Δεν ήταν δυνατή η σύνδεση με: {agent}."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't check its services."
+msgstr "Το {agent} δεν μπόρεσε να ελέγξει τις υπηρεσίες του."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't confirm the language model sign-in."
+msgstr "Το {agent} δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
+msgstr "Το {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1448,6 +1464,10 @@ msgstr "Ο {agent} κατεβάζει και προετοιμάζει {thing}. �
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "Η εγκατάσταση του {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση."
 
+#: src/lib/health-messages.ts
+msgid "{agent} has checked its services."
+msgstr "Το {agent} έλεγξε τις υπηρεσίες του."
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "Το {agent} δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο."
@@ -1472,6 +1492,22 @@ msgstr "Το {agent} εγκαθιστά εκεί τον πράκτορά του,
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
 msgstr "Ο {agent} εκτελείται ήδη στο {url}, αλλά αυτή η εφαρμογή δεν μπορεί να συνδεθεί σε αυτόν: {reason}. Σταματήστε αυτόν τον {agent} ή επανεκκινήστε τον με αυτήν την έκδοση και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή."
 
+#: src/lib/health-messages.ts
+msgid "{agent} is connected to memory storage."
+msgstr "Το {agent} είναι συνδεδεμένο στην αποθήκευση μνήμης."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking its background processes."
+msgstr "Το {agent} ελέγχει ακόμη τις διεργασίες παρασκηνίου του."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking its services."
+msgstr "Το {agent} ελέγχει ακόμη τις υπηρεσίες του."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking the language model."
+msgstr "Το {agent} ελέγχει ακόμη το γλωσσικό μοντέλο."
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
 msgstr "Ενημερώνεται: {agent}, για τα επιλεγμένα πρόσθετα και τις συνδέσεις που δεν έχει μια συνομιλία, ώστε να προτείνει ένα όταν το χρειάζεται ένα αίτημα. Οι αλλαγές ισχύουν από την επόμενη σειρά του."
@@ -1479,6 +1515,10 @@ msgstr "Ενημερώνεται: {agent}, για τα επιλεγμένα πρ
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
 msgstr "Το {agent} είναι ενημερωμένο"
+
+#: src/lib/health-messages.ts
+msgid "{agent} is watching its connection to memory storage."
+msgstr "Το {agent} παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
@@ -1488,6 +1528,10 @@ msgstr "Ο {agent} διατηρεί ένα αποκλειστικό αντίγρ
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agent} (τοπικό)"
+
+#: src/lib/health-messages.ts
+msgid "{agent} lost its connection to memory storage."
+msgstr "Το {agent} έχασε τη σύνδεσή του με την αποθήκευση μνήμης."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} makes its own copy to work on. Your originals stay untouched. Copying a large folder takes time and needs as much free disk space as the folder."
@@ -1601,10 +1645,30 @@ msgstr "Χώρος εργασίας {agent}"
 msgid "{agent}: saved file"
 msgstr "{agent}: αποθηκευμένο αρχείο"
 
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes are running normally."
+msgstr "Οι διεργασίες παρασκηνίου του {agent} λειτουργούν κανονικά."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes need attention."
+msgstr "Οι διεργασίες παρασκηνίου του {agent} χρειάζονται προσοχή."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes stop when {agent} stops."
+msgstr "Οι διεργασίες παρασκηνίου του {agent} σταματούν όταν σταματά το {agent}."
+
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent}'s computer"
 msgstr "Υπολογιστής του {agent}"
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s default agents are installed."
+msgstr "Οι προεπιλεγμένοι πράκτορες του {agent} είναι εγκατεστημένοι."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s default agents aren't installed."
+msgstr "Οι προεπιλεγμένοι πράκτορες του {agent} δεν είναι εγκατεστημένοι."
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model database"
@@ -1613,6 +1677,18 @@ msgstr "Βάση δεδομένων μοντέλων του {agent}"
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
 msgstr "Σημειώσεις μοντέλων του {agent}"
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service can't be reached."
+msgstr "Η υπηρεσία του {agent} δεν είναι προσβάσιμη."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service is running."
+msgstr "Η υπηρεσία του {agent} λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service isn't fully working."
+msgstr "Η υπηρεσία του {agent} δεν λειτουργεί πλήρως."
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "{agentName} records where a file came from when a tool writes or reads it. Nothing in this conversation has yet."
@@ -5406,6 +5482,10 @@ msgstr "Μια ειδοποίηση συστήματος και ένας ήχο�
 msgid "a tool result"
 msgstr "ένα αποτέλεσμα εργαλείου"
 
+#: src/lib/health-messages.ts
+msgid "A tool settings file can't be read, so the tools it lists aren't available."
+msgstr "Ένα αρχείο ρυθμίσεων εργαλείων δεν διαβάζεται, οπότε τα εργαλεία που περιέχει δεν είναι διαθέσιμα."
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
 msgstr "Η σήμανση μόνο για ανάγνωση και οι προεπιλεγμένοι καλούντες ενός εργαλείου γίνονται γνωστοί μόλις το χρησιμοποιήσει μια συνομιλία. Μέχρι τότε εμφανίζεται ως εργαλείο εγγραφής."
@@ -6619,6 +6699,10 @@ msgstr "Ο πράκτορας ρώτησε"
 msgid "Agent can't call it"
 msgstr "Ο πράκτορας δεν μπορεί να το καλέσει"
 
+#: src/lib/health-messages.ts
+msgid "Agent commands run with operating-system protection."
+msgstr "Οι εντολές του πράκτορα εκτελούνται με την προστασία του λειτουργικού συστήματος."
+
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Agent connection"
 msgstr "Σύνδεση πράκτορα"
@@ -6689,10 +6773,6 @@ msgstr "Θύρα πράκτορα"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Agent port on {destination}"
 msgstr "Θύρα πράκτορα στο {destination}"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Agent processes are using the configured execution protection."
-msgstr "Οι διεργασίες του πράκτορα χρησιμοποιούν τη ρυθμισμένη προστασία εκτέλεσης."
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Agent responded"
@@ -6907,6 +6987,10 @@ msgstr "Όλα τα μοντέλα"
 msgid "All new and updated memories"
 msgstr "Όλες τις νέες και ενημερωμένες αναμνήσεις"
 
+#: src/lib/health-messages.ts
+msgid "All of {agent}'s background processes belong to this {agent}."
+msgstr "Όλες οι διεργασίες παρασκηνίου του {agent} ανήκουν σε αυτό το {agent}."
+
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
 msgstr "Όλοι οι οργανισμοί"
@@ -7027,6 +7111,10 @@ msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτή τη�
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this site in your browser settings."
 msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτόν τον ιστότοπο στις ρυθμίσεις του προγράμματος περιήγησής σας."
+
+#: src/lib/health-messages.ts
+msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
+msgstr "Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε το {agent}."
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -7270,6 +7358,10 @@ msgstr "Γωνία"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Announced to the agent"
 msgstr "Ανακοινώθηκε στον πράκτορα"
+
+#: src/lib/health-messages.ts
+msgid "Another {agent} is using your conversation data."
+msgstr "Ένα άλλο {agent} χρησιμοποιεί τα δεδομένα των συνομιλιών σας."
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Another assistant"
@@ -8731,10 +8823,6 @@ msgstr "Κατοχή διεργασιών παρασκηνίου"
 msgid "Background processes"
 msgstr "Διεργασίες παρασκηνίου"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Background processes will be cleaned up with the agent service."
-msgstr "Οι διεργασίες παρασκηνίου θα εκκαθαριστούν μαζί με την υπηρεσία του πράκτορα."
-
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/tool-operation-data.ts
 msgid "Background task"
@@ -8751,10 +8839,6 @@ msgstr "Εργασία στο παρασκήνιο, {host}"
 #: src/components/clio/async-task-list.tsx
 msgid "Background work"
 msgstr "Εργασία στο παρασκήνιο"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Background work remains attached to this agent service."
-msgstr "Η εργασία παρασκηνίου παραμένει συνδεδεμένη με αυτήν την υπηρεσία πράκτορα."
 
 #: src/components/clio/observability-dock.tsx
 msgid "Background work unavailable"
@@ -10172,6 +10256,10 @@ msgstr "Έλεγχος για ενημερώσεις"
 msgid "Check for Updates…"
 msgstr "Έλεγχος για ενημερώσεις…"
 
+#: src/lib/health-messages.ts
+msgid "Check GitHub Copilot in Models to read the account's models again."
+msgstr "Ελέγξτε το GitHub Copilot στα Μοντέλα για να διαβαστούν ξανά τα μοντέλα του λογαριασμού."
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check goal"
 msgstr "Έλεγχος στόχου"
@@ -10216,9 +10304,17 @@ msgstr "Έλεγχος κατάστασης εργασίας"
 msgid "Check that {agent} is running, then retry."
 msgstr "Βεβαιωθείτε ότι το {agent} εκτελείται και δοκιμάστε ξανά."
 
+#: src/lib/health-messages.ts
+msgid "Check that {provider} is running correctly, then try again."
+msgstr "Ελέγξτε ότι το {provider} λειτουργεί σωστά και δοκιμάστε ξανά."
+
 #: src/components/clio/runs-load-state.tsx
 msgid "Check that it's running, then retry. Runs appear once it answers."
 msgstr "Βεβαιωθείτε ότι εκτελείται και δοκιμάστε ξανά. Οι εκτελέσεις θα εμφανιστούν μόλις απαντήσει."
+
+#: src/lib/health-messages.ts
+msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
+msgstr "Ελέγξτε ότι ο δίσκος με τη μνήμη του {agent} έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -10228,13 +10324,13 @@ msgstr "Ελέγξτε την εντολή, τα ορίσματα ή το URL σ
 msgid "Check the Fresno record and schedule a Reno visit."
 msgstr "Ελέγξτε την εγγραφή του Fresno και προγραμματίστε επίσκεψη στο Reno."
 
+#: src/lib/health-messages.ts
+msgid "Check the other rows here for what needs attention."
+msgstr "Δείτε τις άλλες γραμμές εδώ για ό,τι χρειάζεται προσοχή."
+
 #: src/components/clio/model-picker.tsx
 msgid "Check the provider connection or configuration, then try discovery again."
 msgstr "Ελέγξτε τη σύνδεση ή τη διαμόρφωση του παρόχου και δοκιμάστε ξανά τον εντοπισμό."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Check the selected provider connection to confirm it is ready."
-msgstr "Ελέγξτε τη σύνδεση του επιλεγμένου παρόχου για να επιβεβαιώσετε ότι είναι έτοιμη."
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Check this Endpoint’s required identity issuer and role."
@@ -10632,6 +10728,14 @@ msgstr "Επιλέξτε μια μελλοντική ημερομηνία και
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose a GGUF model file on this computer."
 msgstr "Επιλέξτε ένα αρχείο μοντέλου GGUF σε αυτόν τον υπολογιστή."
+
+#: src/lib/health-messages.ts
+msgid "Choose a language model in the model picker."
+msgstr "Επιλέξτε ένα γλωσσικό μοντέλο στην επιλογή μοντέλου."
+
+#: src/lib/health-messages.ts
+msgid "Choose a language model when starting a session."
+msgstr "Επιλέξτε ένα γλωσσικό μοντέλο όταν ξεκινάτε μια συνεδρία."
 
 #: src/providers/connection-provider.tsx
 msgid "Choose a lower port to start another agent."
@@ -11275,6 +11379,10 @@ msgstr "Κλείσιμο {name}"
 #: src/components/clio/cad-tool-panel.tsx
 msgid "Close {title}"
 msgstr "Κλείσιμο {title}"
+
+#: src/lib/health-messages.ts
+msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
+msgstr "Κλείστε ό,τι χρησιμοποιεί το {old_path} ή το {new_path} και επανεκκινήστε το {agent} για να ολοκληρωθεί η μετακίνηση της αποθήκευσης μνήμης."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Close browser page"
@@ -12311,6 +12419,10 @@ msgstr "Σύνδεση σε χώρο εργασίας…"
 msgid "Connect to the {agent} on this execution host to configure its local provenance settings."
 msgstr "Συνδεθείτε με τον {agent} σε αυτόν τον κεντρικό υπολογιστή εκτέλεσης για να διαμορφώσετε τις τοπικές ρυθμίσεις προέλευσης."
 
+#: src/lib/health-messages.ts
+msgid "Connect to the internet; {agent} downloads the search tool the next time it searches files. Or run {command}."
+msgstr "Συνδεθείτε στο διαδίκτυο· το {agent} κατεβάζει το εργαλείο αναζήτησης την επόμενη φορά που θα αναζητήσει αρχεία. Ή εκτελέστε {command}."
+
 #: src/routes/connection-page.tsx
 msgid "Connect to the service first."
 msgstr "Συνδεθείτε πρώτα στην υπηρεσία."
@@ -12401,10 +12513,6 @@ msgstr "Συνδεθήκατε ξανά με {agent}"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
 msgstr "Συνδέθηκε στον απομακρυσμένο πράκτορα"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Connected tools are available to agents."
-msgstr "Τα συνδεδεμένα εργαλεία είναι διαθέσιμα στους πράκτορες."
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -12935,17 +13043,21 @@ msgstr "Φόρτωση συνομιλίας"
 msgid "Conversation memory"
 msgstr "Μνήμη συνομιλίας"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Conversation memory is available."
-msgstr "Η μνήμη συνομιλίας είναι διαθέσιμη."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is still starting."
+msgstr "Η μνήμη συνομιλίας ξεκινά ακόμη."
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Conversation memory is using a limited local fallback."
-msgstr "Η μνήμη συνομιλίας χρησιμοποιεί μια περιορισμένη τοπική εναλλακτική λύση."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is unavailable. Conversations still work, with limited memory."
+msgstr "Η μνήμη συνομιλίας δεν είναι διαθέσιμη. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Conversation memory is using a limited local store. Some retention and cross-session recall features may be unavailable."
-msgstr "Η μνήμη συνομιλίας χρησιμοποιεί περιορισμένο τοπικό χώρο αποθήκευσης. Ορισμένες λειτουργίες διατήρησης και ανάκλησης μεταξύ συνεδριών ενδέχεται να μην είναι διαθέσιμες."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is working."
+msgstr "Η μνήμη συνομιλίας λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "Conversation memory isn't fully working. Conversations still work, with limited memory."
+msgstr "Η μνήμη συνομιλίας δεν λειτουργεί πλήρως. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
 
 #: src/components/clio/session-context-bar.tsx
 msgid "Conversation menu"
@@ -14484,10 +14596,6 @@ msgstr "Πίνακας δεδομένων"
 msgid "Data upgrades"
 msgstr "Αναβαθμίσεις δεδομένων"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Data upgrades ran at startup because installation skipped them."
-msgstr "Οι αναβαθμίσεις δεδομένων εκτελέστηκαν κατά την εκκίνηση επειδή η εγκατάσταση τις παρέλειψε."
-
 #: src/components/clio/source-fields.tsx
 msgid "Dataset"
 msgstr "Σύνολο δεδομένων"
@@ -15559,6 +15667,18 @@ msgstr "Η δομή του εγγράφου δεν είναι διαθέσιμη
 msgid "Document tools"
 msgstr "Εργαλεία εγγράφων"
 
+#: src/lib/health-messages.ts
+msgid "Document tools are installed the first time you open a document."
+msgstr "Τα εργαλεία εγγράφων εγκαθίστανται την πρώτη φορά που ανοίγετε ένα έγγραφο."
+
+#: src/lib/health-messages.ts
+msgid "Document tools are installed."
+msgstr "Τα εργαλεία εγγράφων είναι εγκατεστημένα."
+
+#: src/lib/health-messages.ts
+msgid "Document tools couldn't be installed, so documents can't be previewed."
+msgstr "Δεν ήταν δυνατή η εγκατάσταση των εργαλείων εγγράφων, οπότε τα έγγραφα δεν μπορούν να προβληθούν."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
 msgstr "Χώρος εργασίας εγγράφου"
@@ -16518,6 +16638,10 @@ msgstr "Η ενεργοποίηση μιας σύνδεσης διαθέτει �
 msgid "Enabling needs a newer agent service"
 msgstr "Η ενεργοποίηση χρειάζεται νεότερη υπηρεσία πράκτορα"
 
+#: src/lib/health-messages.ts
+msgid "End the leftover processes named in the technical details, or restart this computer."
+msgstr "Τερματίστε τις διεργασίες που απέμειναν και αναφέρονται στις τεχνικές λεπτομέρειες ή επανεκκινήστε αυτόν τον υπολογιστή."
+
 #: src/components/clio/ndp-station-filters.tsx
 msgid "End time"
 msgstr "Ώρα λήξης"
@@ -16836,6 +16960,10 @@ msgstr "Όλα τα {workspace}"
 #: src/lib/plugin-presentation.ts
 msgid "Every agent carries the core plugin. It cannot be removed."
 msgstr "Κάθε πράκτορας περιλαμβάνει το βασικό πρόσθετο. Δεν μπορεί να αφαιρεθεί."
+
+#: src/lib/health-messages.ts
+msgid "Every agent process runs with the configured protection."
+msgstr "Κάθε διεργασία του πράκτορα εκτελείται με την προστασία που έχει ρυθμιστεί."
 
 #: src/components/clio/structured-result-reading.ts
 msgid "Every available package is staged."
@@ -17355,10 +17483,6 @@ msgstr "Εξωτερικά (0)"
 msgid "Extra high"
 msgstr "Πολύ υψηλή"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Extra operating-system confinement is not enabled. {agent} still applies {workspace} access rules and records out-of-{workspace} attempts."
-msgstr "Ο πρόσθετος περιορισμός του λειτουργικού συστήματος δεν είναι ενεργοποιημένος. Ο {agent} εξακολουθεί να εφαρμόζει τους κανόνες πρόσβασης του {workspace} και καταγράφει απόπειρες εκτός του {workspace}."
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Extraction model"
 msgstr "Μοντέλο εξαγωγής"
@@ -17486,6 +17610,14 @@ msgstr "Απέτυχε, {observed}"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Failed: {error}"
 msgstr "Απέτυχε: {error}"
+
+#: src/lib/health-messages.ts
+msgid "Fast file search is available."
+msgstr "Η γρήγορη αναζήτηση αρχείων είναι διαθέσιμη."
+
+#: src/lib/health-messages.ts
+msgid "Fast file search isn't available, so searching files is slower."
+msgstr "Η γρήγορη αναζήτηση αρχείων δεν είναι διαθέσιμη, οπότε η αναζήτηση αρχείων είναι πιο αργή."
 
 #: src/components/clio/search-assistant.tsx
 #: src/components/clio/settings-fleet.tsx
@@ -18120,6 +18252,10 @@ msgstr "Προσαρμογή προβολής"
 msgid "Fits: {free}."
 msgstr "Χωράει: {free}."
 
+#: src/lib/health-messages.ts
+msgid "Fix or replace the file {path}, then restart {agent}."
+msgstr "Διορθώστε ή αντικαταστήστε το αρχείο {path} και επανεκκινήστε το {agent}."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
 msgstr "Διορθώστε τα σφάλματα επικύρωσης πριν από την αποθήκευση."
@@ -18589,6 +18725,10 @@ msgstr "Ελεύθερος χώρος"
 #: src/components/clio/model-acquisition.tsx
 msgid "Free space in {path}"
 msgstr "Ελεύθερος χώρος στο {path}"
+
+#: src/lib/health-messages.ts
+msgid "Free up disk space, or raise the limit with the {setting} setting."
+msgstr "Ελευθερώστε χώρο στον δίσκο ή αυξήστε το όριο με τη ρύθμιση {setting}."
 
 #: src/components/clio/search-source-row.tsx
 msgid "Free use: {freeUse}"
@@ -19234,6 +19374,14 @@ msgstr "Harvey, Maria και Dorian, 212 παρατηρήσεις. Ο χάρτη
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Has errors"
 msgstr "Έχει σφάλματα"
+
+#: src/lib/health-messages.ts
+msgid "HDF5 files can be read."
+msgstr "Τα αρχεία HDF5 μπορούν να διαβαστούν."
+
+#: src/lib/health-messages.ts
+msgid "HDF5 files can't be read."
+msgstr "Τα αρχεία HDF5 δεν μπορούν να διαβαστούν."
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "HDF5 viewer: {path}"
@@ -20638,6 +20786,14 @@ msgstr "Εγκατάσταση του {agent} μέσω SSH και σύνδεση
 msgid "Install {label}"
 msgstr "Εγκατάσταση {label}"
 
+#: src/lib/health-messages.ts
+msgid "Install {program} and run {command} once on this computer."
+msgstr "Εγκαταστήστε το {program} και εκτελέστε μία φορά το {command} σε αυτόν τον υπολογιστή."
+
+#: src/lib/health-messages.ts
+msgid "Install {program} so {agent} can find it, then restart {agent}."
+msgstr "Εγκαταστήστε το {program} ώστε να το βρίσκει το {agent} και επανεκκινήστε το {agent}."
+
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
 msgstr "Εγκατάσταση αγοράς πρόσθετων"
@@ -20658,13 +20814,37 @@ msgstr "Εγκατάσταση υπηρεσίας"
 msgid "Install a service or connect one you already run."
 msgstr "Εγκαταστήστε μια υπηρεσία ή συνδέστε μια που ήδη εκτελείτε."
 
+#: src/lib/health-messages.ts
+msgid "Install ALCF support by running {command}."
+msgstr "Εγκαταστήστε την υποστήριξη ALCF εκτελώντας {command}."
+
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install and connect"
 msgstr "Εγκατάσταση και σύνδεση"
 
+#: src/lib/health-messages.ts
+msgid "Install Claude Code support from Models, then check it there."
+msgstr "Εγκαταστήστε την υποστήριξη Claude Code από τα Μοντέλα και ελέγξτε την εκεί."
+
+#: src/lib/health-messages.ts
+msgid "Install clio-kit by running {command}, then restart {agent}."
+msgstr "Εγκαταστήστε το clio-kit εκτελώντας {command} και επανεκκινήστε το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Install Codex by running {command}, then restart {agent}."
+msgstr "Εγκαταστήστε το Codex εκτελώντας {command} και επανεκκινήστε το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Install Codex support, then check the provider in Settings."
+msgstr "Εγκαταστήστε την υποστήριξη Codex και ελέγξτε τον πάροχο στις Ρυθμίσεις."
+
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
 msgstr "Η εγκατάσταση ολοκληρώθηκε. Δείτε τα αρχεία καταγραφής για την έξοδο του διακομιστή."
+
+#: src/lib/health-messages.ts
+msgid "Install GitHub Copilot support from Models, then check it there."
+msgstr "Εγκαταστήστε την υποστήριξη GitHub Copilot από τα Μοντέλα και ελέγξτε την εκεί."
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Install packages"
@@ -22136,6 +22316,10 @@ msgstr "Ζωντανά, δεν υπάρχουν ακόμη καταχωρίσε�
 msgid "llama.cpp needs a GGUF file. This download does not identify one."
 msgstr "Το llama.cpp χρειάζεται αρχείο GGUF. Αυτή η λήψη δεν προσδιορίζει κάποιο."
 
+#: src/lib/health-messages.ts
+msgid "Load a chat model in {provider}."
+msgstr "Φορτώστε ένα μοντέλο συνομιλίας στο {provider}."
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Load complete content"
 msgstr "Φόρτωση πλήρους περιεχομένου"
@@ -23124,6 +23308,10 @@ msgstr "Αρχεία καταγραφής"
 msgid "Long accented test copy"
 msgstr "Μεγάλο δοκιμαστικό κείμενο με τόνους"
 
+#: src/lib/health-messages.ts
+msgid "Long conversations can be summarized to save space."
+msgstr "Οι μεγάλες συνομιλίες μπορούν να συνοψιστούν για εξοικονόμηση χώρου."
+
 #: src/components/clio/settings-models-form.ts
 msgid "Longest reply"
 msgstr "Μέγιστη απάντηση"
@@ -23800,6 +23988,14 @@ msgstr "Η μνήμη είναι απενεργοποιημένη"
 msgid "Memory is off for this conversation"
 msgstr "Η μνήμη είναι απενεργοποιημένη για αυτή τη συνομιλία"
 
+#: src/lib/health-messages.ts
+msgid "Memory is stored in another folder and used there."
+msgstr "Η μνήμη αποθηκεύεται σε άλλον φάκελο και χρησιμοποιείται από εκεί."
+
+#: src/lib/health-messages.ts
+msgid "Memory is stored where {agent} expects it."
+msgstr "Η μνήμη αποθηκεύεται εκεί που την περιμένει το {agent}."
+
 #: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμης"
@@ -23855,6 +24051,86 @@ msgstr "Ρυθμίσεις μνήμης"
 #: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "Αποθήκευση μνήμης"
+
+#: src/lib/health-messages.ts
+msgid "Memory storage has space set aside; this computer can't show how much is used."
+msgstr "Η αποθήκευση μνήμης έχει δεσμευμένο χώρο· αυτός ο υπολογιστής δεν μπορεί να δείξει πόσος χρησιμοποιείται."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running out of space."
+msgstr "Ο χώρος της αποθήκευσης μνήμης εξαντλείται."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running with settings from an earlier start."
+msgstr "Η αποθήκευση μνήμης λειτουργεί με ρυθμίσεις από προηγούμενη εκκίνηση."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running."
+msgstr "Η αποθήκευση μνήμης λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is still starting."
+msgstr "Η αποθήκευση μνήμης ξεκινά ακόμη."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is using a lot of this computer's memory."
+msgstr "Η αποθήκευση μνήμης χρησιμοποιεί πολλή από τη μνήμη αυτού του υπολογιστή."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is writing too much to its log and may slow {agent} down."
+msgstr "Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
+msgstr "Η αποθήκευση μνήμης δεν λειτουργεί πλήρως. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage isn't running. Conversations still work, with limited memory."
+msgstr "Η αποθήκευση μνήμης δεν λειτουργεί. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage keeps its memory use within a set limit."
+msgstr "Η αποθήκευση μνήμης διατηρεί τη χρήση μνήμης εντός ορισμένου ορίου."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage may use more of this computer's memory than intended."
+msgstr "Η αποθήκευση μνήμης μπορεί να χρησιμοποιεί περισσότερη μνήμη αυτού του υπολογιστή από όση προβλέπεται."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage moves to its new folder the next time {agent} starts."
+msgstr "Η αποθήκευση μνήμης μεταφέρεται στον νέο φάκελό της την επόμενη φορά που θα ξεκινήσει το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage still points at its old folder."
+msgstr "Η αποθήκευση μνήμης δείχνει ακόμη στον παλιό φάκελό της."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage uses this {agent}'s settings."
+msgstr "Η αποθήκευση μνήμης χρησιμοποιεί τις ρυθμίσεις αυτού του {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage was restarted and is working."
+msgstr "Η αποθήκευση μνήμης επανεκκινήθηκε και λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage was restarted unexpectedly."
+msgstr "Η αποθήκευση μνήμης επανεκκινήθηκε απροσδόκητα."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's index is a normal size."
+msgstr "Το ευρετήριο της αποθήκευσης μνήμης έχει κανονικό μέγεθος."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's index is very large and may slow {agent} down."
+msgstr "Το ευρετήριο της αποθήκευσης μνήμης είναι πολύ μεγάλο και μπορεί να επιβραδύνει το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's log is back to normal."
+msgstr "Το αρχείο καταγραφής της αποθήκευσης μνήμης επανήλθε στο κανονικό."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's memory use is normal."
+msgstr "Η χρήση μνήμης της αποθήκευσης μνήμης είναι κανονική."
 
 #: src/lib/health-integration-title.ts
 msgid "Memory store location"
@@ -24774,6 +25050,10 @@ msgstr "Απαιτεί έγκριση, ορίστηκε από εσάς"
 msgid "Needs attention"
 msgstr "Χρειάζεται προσοχή"
 
+#: src/lib/health-messages.ts
+msgid "Needs attention; the technical details say why."
+msgstr "Χρειάζεται προσοχή· οι τεχνικές λεπτομέρειες εξηγούν γιατί."
+
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Needs attention: {services}."
 msgstr "Χρειάζεται προσοχή: {services}."
@@ -25306,6 +25586,10 @@ msgstr "Δεν υπάρχουν διαθέσιμα μοντέλα"
 #: src/components/clio/memory-creation-log.tsx
 msgid "No background check recorded yet."
 msgstr "Δεν έχει καταγραφεί ακόμη έλεγχος παρασκηνίου."
+
+#: src/lib/health-messages.ts
+msgid "No background processes are running."
+msgstr "Δεν εκτελούνται διεργασίες παρασκηνίου."
 
 #: src/tauri/desktop-updater.ts
 msgid "No beta release feed is configured."
@@ -26371,6 +26655,10 @@ msgstr "Δεν υπάρχει τερματικό εδώ"
 msgid "No todos in this list"
 msgstr "Δεν υπάρχουν εκκρεμότητες σε αυτή τη λίστα"
 
+#: src/lib/health-messages.ts
+msgid "No tools are available to the agent."
+msgstr "Δεν υπάρχουν διαθέσιμα εργαλεία για τον πράκτορα."
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools from this source."
 msgstr "Δεν υπάρχουν εργαλεία από αυτή την πηγή."
@@ -26390,10 +26678,6 @@ msgstr "Δεν αναφέρθηκαν εργαλεία."
 #: src/components/clio/flow-member-transcript.tsx
 msgid "No transcript messages are recorded for this participant yet."
 msgstr "Δεν έχουν καταγραφεί ακόμα μηνύματα μεταγραφής για αυτόν τον συμμετέχοντα."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "No unexpected background work is running."
-msgstr "Δεν εκτελείται καμία απρόσμενη εργασία παρασκηνίου."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -26610,6 +26894,10 @@ msgstr "Δεν είναι διαθέσιμο εδώ. Ο {agent} εκτελείτ
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
 msgstr "Μη διαθέσιμο σε αυτόν τον πράκτορα"
+
+#: src/lib/health-messages.ts
+msgid "Not available; the technical details say why."
+msgstr "Μη διαθέσιμο· οι τεχνικές λεπτομέρειες εξηγούν γιατί."
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Not available: this caller is not allowed for this tool"
@@ -27100,6 +27388,10 @@ msgstr "Τίποτα σε αυτή τη μελέτη δεν ταιριάζει"
 msgid "Nothing is moved or copied"
 msgstr "Τίποτα δεν μετακινείται ή αντιγράφεται"
 
+#: src/lib/health-messages.ts
+msgid "Nothing is needed to keep working. To use this {agent}'s settings, quit every {agent} on this computer, then start this one first."
+msgstr "Δεν χρειάζεται τίποτα για να συνεχίσετε. Για να χρησιμοποιηθούν οι ρυθμίσεις αυτού του {agent}, κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε πρώτα αυτό."
+
 #: src/components/clio/rail-runs.tsx
 msgid "Nothing is running"
 msgstr "Τίποτα δεν εκτελείται"
@@ -27393,6 +27685,10 @@ msgstr "Πρόταση"
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
+
+#: src/lib/health-messages.ts
+msgid "Office and document tools are getting ready in the background."
+msgstr "Το Office και τα εργαλεία εγγράφων προετοιμάζονται στο παρασκήνιο."
 
 #: src/lib/config-source-label.ts
 msgid "Office and document tools setup"
@@ -28053,6 +28349,10 @@ msgstr "Άνοιγμα συμπεριλαμβανόμενου αρχείου π�
 msgid "Open Inference"
 msgstr "Άνοιγμα Συμπερασμού"
 
+#: src/lib/health-messages.ts
+msgid "Open Infrastructure > {agent} hosts > Protected execution and select Set up protected execution, or run {command}."
+msgstr "Ανοίξτε Υποδομή > Κεντρικοί υπολογιστές {agent} > Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης ή εκτελέστε {command}."
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
 msgstr "Άνοιγμα της διαδραστικής επιφάνειας σε πλήρη οθόνη"
@@ -28090,6 +28390,14 @@ msgstr "Άνοιγμα επιλογής μοντέλου"
 msgid "Open Models"
 msgstr "Άνοιγμα Μοντέλων"
 
+#: src/lib/health-messages.ts
+msgid "Open Models and check Claude Code to confirm the sign-in."
+msgstr "Ανοίξτε τα Μοντέλα και ελέγξτε το Claude Code για να επιβεβαιωθεί η σύνδεση."
+
+#: src/lib/health-messages.ts
+msgid "Open Models and check the language model to confirm the sign-in."
+msgstr "Ανοίξτε τα Μοντέλα και ελέγξτε το γλωσσικό μοντέλο για να επιβεβαιωθεί η σύνδεση."
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Ανοίξτε τα Μοντέλα για να εγκαταστήσετε το Claude Code στον συνδεδεμένο πράκτορα."
@@ -28110,6 +28418,10 @@ msgstr "Άνοιγμα πρωτοτύπου"
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "Open plan"
 msgstr "Άνοιγμα σχεδίου"
+
+#: src/lib/health-messages.ts
+msgid "Open Provider setup, select Codex and refresh its models."
+msgstr "Ανοίξτε τη Ρύθμιση παρόχου, επιλέξτε Codex και ανανεώστε τα μοντέλα του."
 
 #: src/components/clio/settings-usage.tsx
 msgid "Open Providers"
@@ -28239,9 +28551,9 @@ msgstr "Άνοιγμα της στήλης συνομιλιών"
 msgid "Open the Deploy dialog"
 msgstr "Άνοιγμα διαλόγου ανάπτυξης"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
-msgstr "Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
+#: src/lib/health-messages.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
+msgstr "Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28527,6 +28839,14 @@ msgstr "Το OpenSSH αποσυνδέθηκε από το {host}."
 #: src/lib/plugin-presentation.ts
 msgid "Operating guidelines"
 msgstr "Οδηγίες λειτουργίας"
+
+#: src/lib/health-messages.ts
+msgid "Operating-system protection is off; the agent still follows workspace access rules."
+msgstr "Η προστασία του λειτουργικού συστήματος είναι απενεργοποιημένη· ο πράκτορας τηρεί ακόμη τους κανόνες πρόσβασης του χώρου εργασίας."
+
+#: src/lib/health-messages.ts
+msgid "Operating-system protection isn't set up; the agent still follows workspace access rules."
+msgstr "Η προστασία του λειτουργικού συστήματος δεν έχει ρυθμιστεί· ο πράκτορας τηρεί ακόμη τους κανόνες πρόσβασης του χώρου εργασίας."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
@@ -28985,6 +29305,14 @@ msgstr "Γονικός φάκελος"
 msgid "Parent source folder"
 msgstr "Γονικός φάκελος πηγής"
 
+#: src/lib/health-messages.ts
+msgid "Parquet files can be read."
+msgstr "Τα αρχεία Parquet μπορούν να διαβαστούν."
+
+#: src/lib/health-messages.ts
+msgid "Parquet files can't be read."
+msgstr "Τα αρχεία Parquet δεν μπορούν να διαβαστούν."
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Parsed collections and their first available node."
 msgstr "Αναλυμένες συλλογές και ο πρώτος διαθέσιμος κόμβος τους."
@@ -28998,6 +29326,10 @@ msgstr "Τμήμα"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Part {number}"
 msgstr "Τμήμα {number}"
+
+#: src/lib/health-messages.ts
+msgid "Part of the stored memory was set aside because it couldn't be read."
+msgstr "Μέρος της αποθηκευμένης μνήμης τέθηκε στην άκρη επειδή δεν ήταν δυνατό να διαβαστεί."
 
 #: src/components/clio/reply-failure.ts
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
@@ -30581,9 +30913,17 @@ msgstr "Προστατευμένη ενέργεια"
 msgid "Protected by a key"
 msgstr "Προστατεύεται με κλειδί"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Protected command and file execution is active."
-msgstr "Η προστατευμένη εκτέλεση εντολών και αρχείων είναι ενεργή."
+#: src/lib/health-messages.ts
+msgid "Protected commands can use ssh."
+msgstr "Οι προστατευμένες εντολές μπορούν να χρησιμοποιούν ssh."
+
+#: src/lib/health-messages.ts
+msgid "Protected commands can't use ssh."
+msgstr "Οι προστατευμένες εντολές δεν μπορούν να χρησιμοποιούν ssh."
+
+#: src/lib/health-messages.ts
+msgid "Protected commands don't need ssh support on this computer."
+msgstr "Οι προστατευμένες εντολές δεν χρειάζονται υποστήριξη ssh σε αυτόν τον υπολογιστή."
 
 #: src/lib/health-integration-title.ts
 msgid "Protected execution"
@@ -31015,6 +31355,10 @@ msgstr "Σε αναμονή για έναρξη"
 msgid "Queues a run while the last is still going"
 msgstr "Θέτει μια εκτέλεση σε αναμονή ενώ η προηγούμενη συνεχίζεται"
 
+#: src/lib/health-messages.ts
+msgid "Quit {agent} normally rather than ending it by force, so its background processes stop with it."
+msgstr "Κλείστε το {agent} κανονικά αντί να το τερματίσετε με τη βία, ώστε να σταματούν μαζί του και οι διεργασίες παρασκηνίου."
+
 #: src/tauri/native-copy.ts
 msgid "Quit {name}"
 msgstr "Τερματισμός {name}"
@@ -31026,6 +31370,10 @@ msgstr "Έξοδος από το {product}"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}?"
 msgstr "Έξοδος από το {product};"
+
+#: src/lib/health-messages.ts
+msgid "Quit every {agent} on this computer, then start {agent} again."
+msgstr "Κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε ξανά το {agent}."
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -31905,10 +32253,6 @@ msgstr "Αναφορά καταγεγραμμένου περιεχομένου"
 msgid "Recorded details for this result."
 msgstr "Καταγεγραμμένες λεπτομέρειες για αυτό το αποτέλεσμα."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Recorded next action: {recorded}"
-msgstr "Καταγεγραμμένη επόμενη ενέργεια: {recorded}"
-
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Recorded reason"
 msgstr "Καταγεγραμμένος λόγος"
@@ -32196,6 +32540,18 @@ msgstr "Καταχώριση αρχείου"
 msgid "Reinstall"
 msgstr "Επανεγκατάσταση"
 
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent} to restore support for {format} files."
+msgstr "Εγκαταστήστε ξανά το {agent} για να επανέλθει η υποστήριξη αρχείων {format}."
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
+msgstr "Εγκαταστήστε ξανά το {agent} με το πρόγραμμα εγκατάστασης και επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης."
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent}."
+msgstr "Εγκαταστήστε ξανά το {agent}."
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
 msgstr "Επανεγκατάσταση του {label} από την αρχή;"
@@ -32207,6 +32563,10 @@ msgstr "Επανεγκατάσταση του περιβάλλοντος εκτ�
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label}?"
 msgstr "Επανεγκατάσταση του {label};"
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {product}."
+msgstr "Εγκαταστήστε ξανά το {product}."
 
 #: src/components/clio/managed-services.tsx
 msgid "Reinstall completed. View logs for the server output."
@@ -32755,6 +33115,10 @@ msgstr "Αφαίρεση διακομιστή"
 msgid "Remove source"
 msgstr "Αφαίρεση πηγής"
 
+#: src/lib/health-messages.ts
+msgid "Remove the {setting} setting, then restart {agent}."
+msgstr "Αφαιρέστε τη ρύθμιση {setting} και επανεκκινήστε το {agent}."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the copy and its local edits? Originals are kept."
 msgstr "Αφαίρεση του αντιγράφου και των τοπικών επεξεργασιών του; Τα πρωτότυπα διατηρούνται."
@@ -33112,6 +33476,10 @@ msgstr "Ετοιμότητα αναφοράς"
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "Report this"
 msgstr "Αναφορά"
+
+#: src/lib/health-messages.ts
+msgid "Report this with the technical details. {agent} keeps working meanwhile."
+msgstr "Αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Στο μεταξύ το {agent} συνεχίζει να λειτουργεί."
 
 #: src/lib/model-options.ts
 msgid "Reported but not verified"
@@ -33542,6 +33910,26 @@ msgstr "Επανεκκινήστε τον {agent} για να ενεργοποι
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
 msgstr "Επανεκκινήστε το {agent} για ολοκλήρωση"
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to try installing its default agents again."
+msgstr "Επανεκκινήστε το {agent} για να επιχειρηθεί ξανά η εγκατάσταση των προεπιλεγμένων πρακτόρων του."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to turn on operating-system protection."
+msgstr "Επανεκκινήστε το {agent} για να ενεργοποιηθεί η προστασία του λειτουργικού συστήματος."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}, or run {command}."
+msgstr "Επανεκκινήστε το {agent} ή εκτελέστε {command}."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}."
+msgstr "Επανεκκινήστε το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}. If this keeps happening, report it with the technical details."
+msgstr "Επανεκκινήστε το {agent}. Αν συνεχίσει να συμβαίνει, αναφέρετέ το με τις τεχνικές λεπτομέρειες."
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -34085,10 +34473,6 @@ msgstr "Έλεγχος ενέργειας"
 msgid "Review and publish"
 msgstr "Έλεγχος και δημοσίευση"
 
-#: src/components/clio/settings-operations.tsx
-msgid "Review and stop orphaned background work, then restart the affected task."
-msgstr "Ελέγξτε και σταματήστε τις ορφανές εργασίες παρασκηνίου και, στη συνέχεια, επανεκκινήστε την επηρεαζόμενη εργασία."
-
 #: src/widget-gallery-demos.ts
 msgid "Review before publishing"
 msgstr "Έλεγχος πριν από τη δημοσίευση"
@@ -34294,6 +34678,10 @@ msgstr "οι κανόνες αποθηκεύονται μαζί"
 #: src/components/clio/workbench-open-request.ts
 msgid "Run"
 msgstr "Εκτέλεση"
+
+#: src/lib/health-messages.ts
+msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
+msgstr "Εκτελέστε το {agent} ως κανονικός χρήστης, όχι ως root, σε σύστημα που επιτρέπει χώρους ονομάτων χρηστών."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Run {agent} on this computer or install it on a computer reached with SSH."
@@ -35224,6 +35612,14 @@ msgstr "Αποθήκευση αξιολόγησης απόκρισης"
 msgid "Saving to {target}…"
 msgstr "Αποθήκευση σε {target}…"
 
+#: src/lib/health-messages.ts
+msgid "Saving to memory isn't working."
+msgstr "Η αποθήκευση στη μνήμη δεν λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "Saving to memory works."
+msgstr "Η αποθήκευση στη μνήμη λειτουργεί."
+
 #: src/components/clio/provider-action-flows.ts
 msgid "Saving your key"
 msgstr "Αποθήκευση του κλειδιού σας"
@@ -35859,6 +36255,14 @@ msgstr "Αναζήτηση"
 msgid "Searching conversations…"
 msgstr "Αναζήτηση στις συνομιλίες…"
 
+#: src/lib/health-messages.ts
+msgid "Searching memory isn't working."
+msgstr "Η αναζήτηση στη μνήμη δεν λειτουργεί."
+
+#: src/lib/health-messages.ts
+msgid "Searching memory works."
+msgstr "Η αναζήτηση στη μνήμη λειτουργεί."
+
 #: src/components/clio/model-download-search.tsx
 msgid "Searching models…"
 msgstr "Αναζήτηση μοντέλων…"
@@ -36078,6 +36482,10 @@ msgstr "Επιλέξτε μια καταχώριση για να τη δείτε
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "Επιλέξτε οποιονδήποτε κόμβο πράκτορα ή σύνδεσμο στο γράφημα για να επιθεωρήσετε την εντολή, το αποτέλεσμα και τους χρόνους του."
 
+#: src/lib/health-messages.ts
+msgid "Select Check provider in Settings to confirm the sign-in."
+msgstr "Επιλέξτε Έλεγχος παρόχου στις Ρυθμίσεις για να επιβεβαιωθεί η σύνδεση."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Select Check to verify this server and list its tools, or use it in a conversation."
 msgstr "Επιλέξτε Έλεγχος για να επαληθεύσετε αυτόν τον διακομιστή και να δείτε τα εργαλεία του ή χρησιμοποιήστε τον σε μια συνομιλία."
@@ -36139,8 +36547,8 @@ msgid "Select Remote host."
 msgstr "Επιλέξτε Απομακρυσμένος υπολογιστής."
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
-msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
+msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
+msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό."
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -36716,6 +37124,10 @@ msgstr "Συνεδρίες"
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Sessions and tools run here."
 msgstr "Οι συνεδρίες και τα εργαλεία εκτελούνται εδώ."
+
+#: src/lib/health-messages.ts
+msgid "Set a memory limit with the {setting} setting (for example 2GB), then restart {agent}."
+msgstr "Ορίστε όριο μνήμης με τη ρύθμιση {setting} (για παράδειγμα 2GB) και επανεκκινήστε το {agent}."
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37634,17 +38046,37 @@ msgstr "Συνδεθείτε στο {name}."
 msgid "Sign in to {provider}"
 msgstr "Σύνδεση σε {provider}"
 
+#: src/lib/health-messages.ts
+msgid "Sign in to {provider} again, or check its API key."
+msgstr "Συνδεθείτε ξανά στο {provider} ή ελέγξτε το κλειδί API του."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to {provider}, or add its API key."
+msgstr "Συνδεθείτε στο {provider} ή προσθέστε το κλειδί API του."
+
 #: src/lib/provider-availability.ts
 msgid "Sign in to {providerLabel} to use its models."
 msgstr "Συνδεθείτε στο {providerLabel} για να χρησιμοποιήσετε τα μοντέλα του."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to ALCF once by running {command}."
+msgstr "Συνδεθείτε μία φορά στο ALCF εκτελώντας {command}."
 
 #: src/lib/provider-availability.ts
 msgid "Sign in to ALCF to use its models."
 msgstr "Συνδεθείτε στο ALCF για να χρησιμοποιήσετε τα μοντέλα του."
 
+#: src/lib/health-messages.ts
+msgid "Sign in to Codex in Settings."
+msgstr "Συνδεθείτε στο Codex από τις Ρυθμίσεις."
+
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign in to data source"
 msgstr "Σύνδεση στην πηγή δεδομένων"
+
+#: src/lib/health-messages.ts
+msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
+msgstr "Συνδεθείτε στο GitHub από το {agent} και ελέγξτε το GitHub Copilot στα Μοντέλα."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
@@ -37669,6 +38101,10 @@ msgstr "Σύνδεση στο Obsidian"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Συνδεθείτε στις υπηρεσίες που απαιτούν λογαριασμό και, στη συνέχεια, συνδέστε τα δεδομένα τους σε έναν χώρο εργασίας ή δημιουργήστε ένα νέο θησαυροφυλάκιο γνώσης. Οι λογαριασμοί είναι κοινόχρηστοι μεταξύ των χώρων εργασίας αυτής της υπηρεσίας. Η σύνδεση δεν επισυνάπτει δεδομένα ούτε παραχωρεί σε πράκτορα πρόσβαση σε σύνολο δεδομένων. Διαχειριστείτε τις επισυναπτόμενες πηγές στην προβολή Αρχεία του χώρου εργασίας."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to the language model provider to use it."
+msgstr "Συνδεθείτε στον πάροχο του γλωσσικού μοντέλου για να το χρησιμοποιήσετε."
 
 #: src/components/clio/a2ui-connect-card.tsx
 msgid "Sign in to use this model provider"
@@ -38012,13 +38448,17 @@ msgstr "Ορισμένη δραστηριότητα δεν έχει καταγε
 msgid "Some activity is not shown"
 msgstr "Ορισμένη δραστηριότητα δεν εμφανίζεται"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Some background processes are no longer attached to this agent service."
-msgstr "Ορισμένες διεργασίες παρασκηνίου δεν είναι πλέον συνδεδεμένες με αυτήν την υπηρεσία πράκτορα."
+#: src/lib/health-messages.ts
+msgid "Some agent processes run without the configured protection."
+msgstr "Ορισμένες διεργασίες του πράκτορα εκτελούνται χωρίς την προστασία που έχει ρυθμιστεί."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Some background work is no longer attached to this service and may continue after the service stops."
-msgstr "Ορισμένες εργασίες παρασκηνίου δεν συνδέονται πλέον με αυτή την υπηρεσία και ενδέχεται να συνεχίσουν μετά τη διακοπή της."
+#: src/lib/health-messages.ts
+msgid "Some background processes are no longer attached to {agent}."
+msgstr "Ορισμένες διεργασίες παρασκηνίου δεν συνδέονται πλέον με το {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Some background processes may keep running after {agent} stops."
+msgstr "Ορισμένες διεργασίες παρασκηνίου μπορεί να συνεχίσουν να εκτελούνται αφού σταματήσει το {agent}."
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls need attention"
@@ -38070,6 +38510,14 @@ msgstr "Ορισμένα αρχεία υπερβαίνουν το μέγιστο
 msgid "Some of its files could not be read ({files}), so what they do can't be read from the code"
 msgstr "Ορισμένα από τα αρχεία του δεν ήταν δυνατό να διαβαστούν ({files}), οπότε το τι κάνουν δεν μπορεί να διαβαστεί από τον κώδικα"
 
+#: src/lib/health-messages.ts
+msgid "Some of your conversation data needs attention."
+msgstr "Ορισμένα δεδομένα των συνομιλιών σας χρειάζονται προσοχή."
+
+#: src/lib/health-messages.ts
+msgid "Some programs that start tools are missing, so those tools won't run."
+msgstr "Λείπουν ορισμένα προγράμματα που εκκινούν εργαλεία, οπότε αυτά τα εργαλεία δεν θα εκτελεστούν."
+
 #: src/components/clio/observability-provenance.tsx
 msgid "Some records may be missing"
 msgstr "Ορισμένες εγγραφές μπορεί να λείπουν"
@@ -38081,6 +38529,10 @@ msgstr "Ορισμένοι απομακρυσμένοι διακομιστές �
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Some responses could not be read"
 msgstr "Δεν ήταν δυνατή η ανάγνωση ορισμένων αποκρίσεων"
+
+#: src/lib/health-messages.ts
+msgid "Some saved conversations couldn't be read back."
+msgstr "Ορισμένες αποθηκευμένες συνομιλίες δεν ήταν δυνατό να διαβαστούν ξανά."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Some source files could not be fully included."
@@ -38461,6 +38913,10 @@ msgctxt "verb"
 msgid "Start"
 msgstr "Εκκίνηση"
 
+#: src/lib/health-messages.ts
+msgid "Start {agent}."
+msgstr "Ξεκινήστε το {agent}."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Start {label}"
@@ -38477,6 +38933,10 @@ msgstr "Εκκινήστε το {label} και μετά επιλέξτε Χρή�
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "Start {name}"
 msgstr "Εκκίνηση {name}"
+
+#: src/lib/health-messages.ts
+msgid "Start {provider}, or choose another language model in the model picker."
+msgstr "Ξεκινήστε το {provider} ή επιλέξτε άλλο γλωσσικό μοντέλο στην επιλογή μοντέλου."
 
 #: src/components/ai-elements/conversation.tsx
 msgid "Start a conversation to see messages here"
@@ -38971,6 +39431,14 @@ msgctxt "verb"
 msgid "Stop"
 msgstr "Διακοπή"
 
+#: src/lib/health-messages.ts
+msgid "Stop {agent} and report this with the technical details. Don't delete {agent}'s stored memory."
+msgstr "Σταματήστε το {agent} και αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Μη διαγράψετε την αποθηκευμένη μνήμη του {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Stop {agent}, run {command}, then start {agent} again."
+msgstr "Σταματήστε το {agent}, εκτελέστε {command} και ξεκινήστε ξανά το {agent}."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/rail-runs.tsx
@@ -39218,6 +39686,14 @@ msgstr "Αποθηκευμένες συνομιλίες"
 #: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "Χωρητικότητα αποθηκευμένης μνήμης"
+
+#: src/lib/health-messages.ts
+msgid "Stored memory couldn't be read fully, so some conversations may be missing."
+msgstr "Η αποθηκευμένη μνήμη δεν διαβάστηκε πλήρως, οπότε μπορεί να λείπουν ορισμένες συνομιλίες."
+
+#: src/lib/health-messages.ts
+msgid "Stored memory was checked and repaired where needed."
+msgstr "Η αποθηκευμένη μνήμη ελέγχθηκε και επιδιορθώθηκε όπου χρειαζόταν."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -40233,6 +40709,10 @@ msgstr "Ο πράκτορας δεν μπόρεσε να κάνει αναζήτ
 msgid "The agent couldn't be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση του πράκτορα"
 
+#: src/lib/health-messages.ts
+msgid "The agent couldn't start, so conversations can't run."
+msgstr "Ο πράκτορας δεν μπόρεσε να ξεκινήσει, οπότε οι συνομιλίες δεν μπορούν να εκτελεστούν."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "Ο πράκτορας δεν απάντησε. Ελέγξτε ότι εκτελείται και δοκιμάστε ξανά."
@@ -40248,6 +40728,10 @@ msgstr "Ο πράκτορας δεν είχε καταγράψει την προ
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "The agent has kept no todos in this conversation."
 msgstr "Ο πράκτορας δεν έχει κρατήσει εκκρεμότητες σε αυτή τη συνομιλία."
+
+#: src/lib/health-messages.ts
+msgid "The agent is ready."
+msgstr "Ο πράκτορας είναι έτοιμος."
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."
@@ -40291,6 +40775,10 @@ msgstr "Ο πράκτορας που εκτελούν οι νέες συνεδρ
 msgid "The agent places it"
 msgstr "Ο πράκτορας τον τοποθετεί"
 
+#: src/lib/health-messages.ts
+msgid "The agent reads and writes files only in allowed folders."
+msgstr "Ο πράκτορας διαβάζει και γράφει αρχεία μόνο σε επιτρεπόμενους φακέλους."
+
 #: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. It is continuing on its own."
 msgstr "Η υπηρεσία του πράκτορα επανεκκινήθηκε πριν ολοκληρωθεί αυτή η απάντηση. Συνεχίζει μόνη της."
@@ -40326,6 +40814,30 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση της αναφοράς
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "The agent’s turn failed"
 msgstr "Η σειρά του πράκτορα απέτυχε"
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser can't be used."
+msgstr "Το πρόγραμμα περιήγησης του πράκτορα δεν μπορεί να χρησιμοποιηθεί."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser couldn't be installed."
+msgstr "Δεν ήταν δυνατή η εγκατάσταση του προγράμματος περιήγησης του πράκτορα."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is being installed."
+msgstr "Το πρόγραμμα περιήγησης του πράκτορα εγκαθίσταται."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is installed the first time it opens a page."
+msgstr "Το πρόγραμμα περιήγησης του πράκτορα εγκαθίσταται την πρώτη φορά που ανοίγει μια σελίδα."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is installed."
+msgstr "Το πρόγραμμα περιήγησης του πράκτορα είναι εγκατεστημένο."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser needs attention."
+msgstr "Το πρόγραμμα περιήγησης του πράκτορα χρειάζεται προσοχή."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "The answer could not be loaded: {message}"
@@ -40579,6 +41091,10 @@ msgstr "Η συνομιλία ξεκινά με την εκτέλεση."
 msgid "The conversation store is refusing writes."
 msgstr "Ο χώρος αποθήκευσης συνομιλιών απορρίπτει τις εγγραφές."
 
+#: src/lib/health-messages.ts
+msgid "The conversation summary prompt is broken, so long conversations may not fit."
+msgstr "Η οδηγία σύνοψης συνομιλιών είναι κατεστραμμένη, οπότε οι μεγάλες συνομιλίες μπορεί να μη χωρούν."
+
 #: src/components/clio/study-views.tsx
 msgid "The conversation that attached this view has since deleted its dashboard."
 msgstr "Η συνομιλία που επισύναψε αυτήν την προβολή έχει διαγράψει στο μεταξύ τον πίνακα ελέγχου της."
@@ -40706,6 +41222,10 @@ msgstr "Το ακριβές κείμενο που προστέθηκε στο π
 #: src/components/clio/memory-tool-result.tsx
 msgid "The facts were not retained with this result."
 msgstr "Τα γεγονότα δεν διατηρήθηκαν με αυτό το αποτέλεσμα."
+
+#: src/lib/health-messages.ts
+msgid "The file access rules have a problem, so file tools may not work."
+msgstr "Οι κανόνες πρόσβασης αρχείων έχουν πρόβλημα, οπότε τα εργαλεία αρχείων μπορεί να μη λειτουργούν."
 
 #: src/lib/notebook.ts
 msgid "The file has no cells."
@@ -40848,10 +41368,6 @@ msgstr "Το όνομα του φακέλου"
 msgid "The folder or vault name"
 msgstr "Το όνομα του φακέλου ή του θησαυροφυλακίου"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "The full conversation-memory service is available."
-msgstr "Η πλήρης υπηρεσία μνήμης συνομιλίας είναι διαθέσιμη."
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του {agent}"
@@ -40939,6 +41455,26 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου �
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "The key is saved securely and never shown again."
 msgstr "Το κλειδί αποθηκεύεται με ασφάλεια και δεν εμφανίζεται ξανά."
+
+#: src/lib/health-messages.ts
+msgid "The language model can't be reached, so conversations can't run."
+msgstr "Το γλωσσικό μοντέλο δεν είναι προσβάσιμο, οπότε οι συνομιλίες δεν μπορούν να εκτελεστούν."
+
+#: src/lib/health-messages.ts
+msgid "The language model is ready."
+msgstr "Το γλωσσικό μοντέλο είναι έτοιμο."
+
+#: src/lib/health-messages.ts
+msgid "The language model is set up; {agent} checks it when a conversation starts."
+msgstr "Το γλωσσικό μοντέλο έχει ρυθμιστεί· το {agent} το ελέγχει όταν ξεκινά μια συνομιλία."
+
+#: src/lib/health-messages.ts
+msgid "The language model isn't fully working, so conversations may fail."
+msgstr "Το γλωσσικό μοντέλο δεν λειτουργεί πλήρως, οπότε οι συνομιλίες μπορεί να αποτύχουν."
+
+#: src/lib/health-messages.ts
+msgid "The language model's software isn't installed."
+msgstr "Το λογισμικό του γλωσσικού μοντέλου δεν είναι εγκατεστημένο."
 
 #: src/components/clio/settings-language.tsx
 msgid "The language of menus, settings and messages from this app. Conversations stay in the language you and the agent write in. Changing it reloads the window."
@@ -41291,6 +41827,18 @@ msgstr "Τα προφίλ δεν μπόρεσαν να διαβαστούν"
 msgid "The program that runs this server is not installed on the agent’s computer."
 msgstr "Το πρόγραμμα που εκτελεί αυτόν τον διακομιστή δεν είναι εγκατεστημένο στον υπολογιστή του πράκτορα."
 
+#: src/lib/health-messages.ts
+msgid "The program that starts some tools is missing, so those tools won't run."
+msgstr "Λείπει το πρόγραμμα που εκκινεί ορισμένα εργαλεία, οπότε αυτά τα εργαλεία δεν θα εκτελεστούν."
+
+#: src/lib/health-messages.ts
+msgid "The program that starts these tools is available."
+msgstr "Το πρόγραμμα που εκκινεί αυτά τα εργαλεία είναι διαθέσιμο."
+
+#: src/lib/health-messages.ts
+msgid "The programs that start tools are available."
+msgstr "Τα προγράμματα που εκκινούν εργαλεία είναι διαθέσιμα."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The prompt couldn’t be checked. Try again."
 msgstr "Δεν ήταν δυνατός ο έλεγχος της προτροπής. Δοκιμάστε ξανά."
@@ -41569,10 +42117,6 @@ msgstr "Η τομή δεν είναι καταχωρημένο αρχείο"
 #: src/components/clio/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "Η επιλεγμένη καρτέλα του πίνακα ελέγχου δεν είναι διαθέσιμη."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "The selected language model is ready."
-msgstr "Το επιλεγμένο γλωσσικό μοντέλο είναι έτοιμο."
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The selected note"
@@ -42056,6 +42600,10 @@ msgstr "Ο χρόνος για επιλογή εξαντλήθηκε. {unused}"
 msgid "The tool answered with an error."
 msgstr "Το εργαλείο απάντησε με σφάλμα."
 
+#: src/lib/health-messages.ts
+msgid "The tool settings file can be read."
+msgstr "Το αρχείο ρυθμίσεων εργαλείων μπορεί να διαβαστεί."
+
 #: src/components/clio/settings-tools-header.tsx
 msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
 msgstr "Το εργαλείο, τι κάνει και τυχόν εξαίρεση στην άδειά του στη λειτουργία που επιλέχθηκε παραπάνω."
@@ -42236,10 +42784,6 @@ msgstr "Ο χώρος εργασίας είναι ακόμη διαθέσιμο�
 msgid "The workspace resource has since changed; this reference delivered an earlier revision to the model."
 msgstr "Ο πόρος του χώρου εργασίας έχει αλλάξει από τότε· αυτή η αναφορά παρέδωσε προηγούμενη αναθεώρηση στο μοντέλο."
 
-#: src/routes/infrastructure-foundation.ts
-msgid "The workspace service is available."
-msgstr "Η υπηρεσία χώρου εργασίας είναι διαθέσιμη."
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Their answer"
 msgstr "Η απάντησή του"
@@ -42260,6 +42804,14 @@ msgstr "Δεν υπάρχουν ακόμη σημειώσεις. Προσθέσ�
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr "Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον {agent} να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση."
+
+#: src/lib/health-messages.ts
+msgid "There is no protection to check because it isn't set up."
+msgstr "Δεν υπάρχει προστασία για έλεγχο, επειδή δεν έχει ρυθμιστεί."
+
+#: src/lib/health-messages.ts
+msgid "There is room to store memory."
+msgstr "Υπάρχει χώρος για αποθήκευση μνήμης."
 
 #: src/hooks/use-plugin-change.ts
 msgid "There was nothing to compact, so the change applies from the next call."
@@ -42340,6 +42892,10 @@ msgstr "αυτό το {agent}"
 #: src/lib/service-version-error.ts
 msgid "This {agent} and this app are different releases. Update both to the same release."
 msgstr "Αυτός ο {agent} και αυτή η εφαρμογή είναι διαφορετικές εκδόσεις. Ενημερώστε και τα δύο στην ίδια έκδοση."
+
+#: src/lib/health-messages.ts
+msgid "This {agent} can't read your conversation data."
+msgstr "Αυτό το {agent} δεν μπορεί να διαβάσει τα δεδομένα των συνομιλιών σας."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; its deployment and data stay under the service owner's control. Verification writes a small provenance record and reads it back. Attention readiness needs a separate instrumented inference check."
@@ -43804,9 +44360,17 @@ msgstr "Τα εργαλεία εμφανίζονται μόλις ξεκινήσ
 msgid "Tools appear when a conversation connects."
 msgstr "Τα εργαλεία εμφανίζονται όταν συνδεθεί μια συνομιλία."
 
+#: src/lib/health-messages.ts
+msgid "Tools are available to the agent."
+msgstr "Υπάρχουν διαθέσιμα εργαλεία για τον πράκτορα."
+
 #: src/routes/new-conversation-page.tsx
 msgid "Tools could not be prepared in advance: {reason}. You can still send a message."
 msgstr "Δεν ήταν δυνατή η εκ των προτέρων προετοιμασία των εργαλείων: {reason}. Μπορείτε ακόμη να στείλετε μήνυμα."
+
+#: src/lib/health-messages.ts
+msgid "Tools couldn't be loaded for the agent."
+msgstr "Δεν ήταν δυνατή η φόρτωση εργαλείων για τον πράκτορα."
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "tools loaded when needed"
@@ -44132,6 +44696,10 @@ msgstr "Δοκιμάστε ξανά"
 msgid "Try again from the Services tab, then install."
 msgstr "Δοκιμάστε ξανά από την καρτέλα Υπηρεσίες και, στη συνέχεια, κάντε εγκατάσταση."
 
+#: src/lib/health-messages.ts
+msgid "Try again in a moment."
+msgstr "Δοκιμάστε ξανά σε λίγο."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Try again."
 msgstr "Δοκιμάστε ξανά."
@@ -44180,6 +44748,10 @@ msgstr "Όριο γύρων"
 #: src/components/clio/connector-pane.tsx
 msgid "Turn off"
 msgstr "Απενεργοποίηση"
+
+#: src/lib/health-messages.ts
+msgid "Turn protection back on with the {setting} setting, then restart {agent}."
+msgstr "Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε το {agent}."
 
 #: src/components/clio/attention-center.tsx
 msgid "Turn them on in Settings › Notifications at any time."
@@ -45447,10 +46019,6 @@ msgstr "Χρήση του SSH agent ή της διαμόρφωσης OpenSSH"
 msgid "Use the SSH agent or OpenSSH configuration instead"
 msgstr "Χρήση του SSH agent ή της διαμόρφωσης OpenSSH αντί αυτού"
 
-#: src/components/clio/settings-operations.tsx
-msgid "Use the standard memory service when you need complete retention and recall."
-msgstr "Χρησιμοποιήστε την τυπική υπηρεσία μνήμης όταν χρειάζεστε πλήρη διατήρηση και ανάκληση."
-
 #: src/components/clio/managed-service-form.tsx
 msgid "Use this computer’s service folder"
 msgstr "Χρήση του φακέλου υπηρεσιών αυτού του υπολογιστή"
@@ -46036,6 +46604,10 @@ msgstr "Πρόταση οπτικής προβολής"
 msgid "Voice input"
 msgstr "Φωνητική είσοδος"
 
+#: src/lib/health-messages.ts
+msgid "Wait a moment; this updates on its own."
+msgstr "Περιμένετε λίγο· αυτό ενημερώνεται μόνο του."
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for"
@@ -46061,9 +46633,9 @@ msgstr "Αναμονή για εγγραφές (δευτερόλεπτα)"
 msgid "Wait for tasks"
 msgstr "Αναμονή για εργασίες"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Wait for the installation to finish, then try again. Other work is unaffected."
-msgstr "Περιμένετε να ολοκληρωθεί η εγκατάσταση και δοκιμάστε ξανά. Η υπόλοιπη εργασία δεν επηρεάζεται."
+#: src/lib/health-messages.ts
+msgid "Wait for the installation to finish, then try again; other work is unaffected."
+msgstr "Περιμένετε να ολοκληρωθεί η εγκατάσταση και δοκιμάστε ξανά· η υπόλοιπη εργασία δεν επηρεάζεται."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
@@ -46871,6 +47443,10 @@ msgstr "Το αντίγραφο εργασίας έκλεισε. Οι αποθη
 msgid "Working folder"
 msgstr "Φάκελος εργασίας"
 
+#: src/lib/health-messages.ts
+msgid "Working normally."
+msgstr "Λειτουργεί κανονικά."
+
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Working now"
@@ -46953,10 +47529,6 @@ msgstr "Αρχείο χώρου εργασίας"
 #: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "Πρόσβαση σε αρχεία του χώρου εργασίας"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Workspace file access rules are active."
-msgstr "Οι κανόνες πρόσβασης σε αρχεία του χώρου εργασίας είναι ενεργοί."
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Workspace file preview"
@@ -47422,9 +47994,25 @@ msgstr "Το σχόλιό σας: <0>{0}</0>"
 msgid "Your connected sources"
 msgstr "Οι συνδεδεμένες πηγές σας"
 
+#: src/lib/health-messages.ts
+msgid "Your conversation data can be read."
+msgstr "Τα δεδομένα των συνομιλιών σας μπορούν να διαβαστούν."
+
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
 msgstr "Η συνομιλία σας με τον {agent} εμφανίζεται εδώ."
+
+#: src/lib/health-messages.ts
+msgid "Your data couldn't be upgraded."
+msgstr "Δεν ήταν δυνατή η αναβάθμιση των δεδομένων σας."
+
+#: src/lib/health-messages.ts
+msgid "Your data is up to date."
+msgstr "Τα δεδομένα σας είναι ενημερωμένα."
+
+#: src/lib/health-messages.ts
+msgid "Your data was upgraded when {agent} started, because installation skipped it."
+msgstr "Τα δεδομένα σας αναβαθμίστηκαν όταν ξεκίνησε το {agent}, επειδή η εγκατάσταση το παρέλειψε."
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"

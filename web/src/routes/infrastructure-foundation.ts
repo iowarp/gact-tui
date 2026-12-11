@@ -7,8 +7,8 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import type { ClioStatusValue } from '@/components/clio/status';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { vocab } from '@/lib/brand-vocabulary';
 import { healthIntegrationTitle } from '@/lib/health-integration-title';
+import { healthSummary } from '@/lib/health-messages';
 import { preparationFromHealth } from '@/lib/managed-packages-preparation';
 import { t } from '@lingui/core/macro';
 
@@ -32,23 +32,11 @@ export function integrationTone(status: ClioStatusValue): StatusTone {
   return 'error';
 }
 
-const READY_MEANING: Record<string, string> = {
-  api: t`The workspace service is available.`,
-  arc: t`Conversation memory is available.`,
-  gateway: t`Connected tools are available to agents.`,
-  file_policy: t`Workspace file access rules are active.`,
-  lm_provider: t`The selected language model is ready.`,
-  sandbox: t`Protected command and file execution is active.`,
-  clio_core: t`The full conversation-memory service is available.`,
-  sandbox_conformance: t`Agent processes are using the configured execution protection.`,
-  child_reaper: t`Background processes will be cleaned up with the agent service.`,
-  child_processes: t`No unexpected background work is running.`,
-  child_parentage: t`Background work remains attached to this agent service.`,
-};
-
 /** What a ready row means, for its opened details; the row itself reads only "Ready". */
 export function foundationMeaning(integration: ServiceIntegrationHealth): string | undefined {
-  return READY_MEANING[integration.name];
+  return integrationStatus(integration.status) === 'healthy'
+    ? healthSummary(integration)
+    : undefined;
 }
 
 /**
@@ -56,35 +44,8 @@ export function foundationMeaning(integration: ServiceIntegrationHealth): string
  * "Ready"); only rows that need attention or are unavailable explain why.
  */
 export function foundationSummary(integration: ServiceIntegrationHealth): string | undefined {
-  const { agent, workspace } = vocab;
-  const degraded: Record<string, string> = {
-    arc: t`Conversation memory is using a limited local fallback.`,
-    sandbox: t`Extra operating-system confinement is not enabled. ${agent} still applies ${workspace} access rules and records out-of-${workspace} attempts.`,
-    child_parentage: t`Some background processes are no longer attached to this agent service.`,
-    store_migrations: t`Data upgrades ran at startup because installation skipped them.`,
-  };
   if (integrationStatus(integration.status) === 'healthy') return undefined;
-  if (integration.name === 'lm_provider') {
-    return integration.summary || t`Check the selected provider connection to confirm it is ready.`;
-  }
-  return (
-    degraded[integration.name] ??
-    (plainSentence(integration.summary) || t`This supporting service needs attention.`)
-  );
-}
-
-/**
- * A server summary as one plain sentence for the row: code quotes become words and
- * the first clause stands alone. The full text stays in the row's technical details.
- */
-function plainSentence(text: string | undefined): string {
-  const plain = (text ?? '')
-    .replace(/``(.+?)``/gu, '$1')
-    .replace(/`([^`]+)`/gu, '$1')
-    .replace(/\s+/gu, ' ')
-    .trim();
-  const first = plain.split(/;\s|(?<=[.!?])\s/u)[0]?.trim() ?? '';
-  return first && !/[.!?]$/u.test(first) ? `${first}.` : first;
+  return healthSummary(integration) || t`This supporting service needs attention.`;
 }
 
 /** Group every displayed row once, using the same status mapping as its badge. */
