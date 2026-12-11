@@ -1,3 +1,4 @@
+import type { RuntimeEcosystem } from '@clio/core/v3';
 import { useQueryClient } from '@tanstack/react-query';
 import { WrenchIcon } from 'lucide-react';
 import { useEffect, useRef } from 'react';
@@ -9,20 +10,17 @@ import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
 
 /**
- * Rebuild Office and the document tools after their Python environment went missing.
- * Restoring one of the Python packages CLIO ships prepares the whole environment again
- * first, so this reuses that operation; its entry shows in the packages history.
+ * Rebuild one of CLIO's runtime environments: its defaults and the packages added to it.
+ * The service names the environment (a health row's repair endpoint or an ecosystem in
+ * needs repair); its entry shows in the packages history.
  */
-export function ManagedPackagesRepair() {
+export function ManagedPackagesRepair({ ecosystem }: { ecosystem: RuntimeEcosystem }) {
   const state = useRuntimePackages({ history: false });
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
-  const python = state.packages.data?.packages.filter(
-    (item) => item.ecosystem === 'python' && item.origin === 'default',
-  );
-  const target = python?.find((item) => item.restorable) ?? python?.[0];
-  const operation = state.packages.data?.running.find((item) => item.action === 'restore');
-  const running = state.restore.isPending || Boolean(operation);
+  const operation = state.packages.data?.running.find((item) => item.action === 'repair');
+  const busy = Boolean(state.packages.data?.running.length);
+  const running = state.repair.isPending || Boolean(operation);
   const wasRunning = useRef(running);
   // The health row reads ready again once the environment is back.
   useEffect(() => {
@@ -32,16 +30,15 @@ export function ManagedPackagesRepair() {
       });
     wasRunning.current = running;
   }, [queryClient, running, settings.endpoint]);
-  if (!target && !running) return null;
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           aria-busy={running || undefined}
-          disabled={running || !target}
+          disabled={running || busy}
           onClick={(event) => {
             event.stopPropagation();
-            if (target) state.restore.mutate({ ecosystem: target.ecosystem, name: target.name });
+            state.repair.mutate(ecosystem);
           }}
           size="compact"
           variant="outline"
@@ -53,8 +50,8 @@ export function ManagedPackagesRepair() {
           <span className="min-w-0 text-meta text-muted-foreground">{operation.progress}</span>
         ) : null}
       </div>
-      {state.restore.error ? (
-        <StateView kind="error" size="row" title={state.restore.error.message} />
+      {state.repair.error ? (
+        <StateView kind="error" size="row" title={state.repair.error.message} />
       ) : null}
     </div>
   );

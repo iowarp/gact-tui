@@ -107,6 +107,11 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
     onSuccess: follow,
     onSettled: refresh,
   });
+  const repair = useMutation({
+    mutationFn: (ecosystem: RuntimeEcosystem) => repository.repairRuntimeEcosystem(ecosystem),
+    onSuccess: follow,
+    onSettled: refresh,
+  });
   const historyEntries: RuntimePackageHistoryEntry[] =
     entries.data?.pages.flatMap((page) => page.entries) ?? [];
   const finished = historyEntries.filter(
@@ -132,6 +137,7 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
     install,
     uninstall,
     restore,
+    repair,
     refresh,
   };
 }

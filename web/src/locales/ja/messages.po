@@ -1701,8 +1701,13 @@ msgstr "{agent}のバックグラウンドプロセスに対応が必要です�
 msgid "{agent}'s background processes stop when {agent} stops."
 msgstr "{agent}のバックグラウンドプロセスは{agent}の停止とともに停止します。"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "{agent}'s built-in Node.js runtime and npm package manager will stop working."
+msgstr "{agent} に組み込まれた Node.js ランタイムと npm パッケージマネージャーが動作しなくなります。"
+
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
+#: src/lib/infrastructure-target-name.ts
 msgid "{agent}'s computer"
 msgstr "{agent}のコンピューター"
 
@@ -3801,7 +3806,7 @@ msgstr "{percent}%使用"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {承認} other {#件の承認}}"
 
-#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "{place} environment"
 msgstr "{place} の環境"
 
@@ -3937,6 +3942,10 @@ msgstr "{providerLabel}のキー"
 #: src/lib/provider-availability.ts
 msgid "{providerLabel} needs attention. Verify it to try again."
 msgstr "{providerLabel}に対応が必要です。検証してもう一度お試しください。"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} It is missing; Repair rebuilds it with its packages."
+msgstr "{purpose} 見つかりません。「修復」で、パッケージごと作り直します。"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
@@ -11295,7 +11304,7 @@ msgstr "あなたが選択"
 msgid "Chromium"
 msgstr "Chromium"
 
-#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Chromium for the browser tools"
 msgstr "ブラウザーツール用の Chromium"
 
@@ -13485,6 +13494,10 @@ msgstr "変換の状態"
 msgid "Converting"
 msgstr "変換中"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Converting and resizing images in document tools will stop working."
+msgstr "ドキュメントツールでの画像の変換とサイズ変更ができなくなります。"
+
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
 msgid "Cool"
@@ -14587,6 +14600,10 @@ msgstr "この接続中のエージェント上の別のワークスペースに
 msgid "Creating and editing agents"
 msgstr "エージェントの作成と編集"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Creating and editing Word (.docx) documents will stop working."
+msgstr "Word (.docx) 文書の作成と編集ができなくなります。"
+
 #: src/components/clio/share-session-dialog.tsx
 msgid "Creating link…"
 msgstr "リンクを作成中…"
@@ -14598,6 +14615,10 @@ msgstr "メモリーを作成中"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Creating memories"
 msgstr "メモリーを作成中"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Creating PowerPoint (.pptx) presentations will stop working."
+msgstr "PowerPoint (.pptx) プレゼンテーションの作成ができなくなります。"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Creating vault…"
@@ -14842,6 +14863,10 @@ msgstr "データソース"
 msgid "Data table"
 msgstr "データ表"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Data tables, CSV/Excel analysis, and dataframe processing in Python will stop working."
+msgstr "Python でのデータ表、CSV/Excel の分析、データフレーム処理ができなくなります。"
+
 #: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "データのアップグレード"
@@ -14976,6 +15001,10 @@ msgstr "このセッションでは拒否"
 #: src/components/clio/question-interaction-forms.tsx
 msgid "Decoded host"
 msgstr "デコードされたホスト"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Decompressing zstd-compressed runtime archives will stop working."
+msgstr "zstd で圧縮されたランタイムアーカイブの展開ができなくなります。"
 
 #: src/components/clio/conversation-message-row.tsx
 #: src/components/clio/session-behavior-options.ts
@@ -17778,6 +17807,10 @@ msgstr "外部（0）"
 msgid "Extra high"
 msgstr "最高"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Extracting tables and structured text from PDF documents will stop working."
+msgstr "PDF 文書から表や構造化テキストを抽出できなくなります。"
+
 #: src/components/clio/memory-creation-log.tsx
 msgid "Extraction model"
 msgstr "抽出モデル"
@@ -19332,6 +19365,14 @@ msgstr "生成された出力"
 #: src/lib/model-capability-tags.ts
 msgid "Generates up to {tokens} tokens per response. This is separate from the input context limit."
 msgstr "1回の応答で最大{tokens}トークンを生成します。これは入力コンテキストの上限とは別です。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Generating charts and plots in Python will stop working."
+msgstr "Python でのグラフやプロットの作成ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Generating PDF documents from Python will stop working."
+msgstr "Python から PDF 文書を生成できなくなります。"
 
 #: src/components/clio/a2ui-map-geojson-source.tsx
 msgid "GeoJSON data"
@@ -21085,6 +21126,10 @@ msgstr "{hostLabel}を検査中"
 msgid "Inspecting model storage…"
 msgstr "モデルストレージを検査中…"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Inspecting system and process health from Python will stop working."
+msgstr "Python からシステムとプロセスの状態を調べられなくなります。"
+
 #: src/components/clio/managed-services.tsx
 msgid "Inspecting this computer"
 msgstr "このコンピューターを検査中"
@@ -21761,6 +21806,14 @@ msgstr "引数が無効でした。"
 #: src/components/clio/delegate-calls.tsx
 msgid "Its calls could not be loaded"
 msgstr "呼び出しを読み込めませんでした"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Its environment is missing. Repair rebuilds it."
+msgstr "環境が見つかりません。「修復」で作り直します。"
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "Its environment is missing. Repairing the environment puts it back."
+msgstr "環境が見つかりません。環境を修復すると元に戻ります。"
 
 #: src/components/clio/resource-dialogs.tsx
 msgid "Its files and history stay as they are."
@@ -25543,6 +25596,7 @@ msgstr "新しい CLIO が必要"
 msgid "Needs processing"
 msgstr "処理が必要"
 
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Needs repair"
 msgstr "修復が必要"
@@ -28084,6 +28138,10 @@ msgstr "数値"
 msgid "Numeric slider"
 msgstr "数値スライダー"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Numerical computation and scientific array processing in Python will stop working."
+msgstr "Python での数値計算と科学技術向けの配列処理ができなくなります。"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "NVIDIA GPU detected."
 msgstr "NVIDIA GPUが検出されました。"
@@ -29379,9 +29437,17 @@ msgstr "ワークスペースを開いています"
 msgid "Opening tunnel"
 msgstr "トンネルを開いています"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Opening web pages, reading live websites, and taking browser screenshots will stop working."
+msgstr "Web ページを開く、公開中のサイトを読む、ブラウザーのスクリーンショットを撮る、といった操作ができなくなります。"
+
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Opening your default mail app"
 msgstr "既定のメールアプリを開いています"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Opening, converting, and resizing images in Python will stop working."
+msgstr "Python での画像を開く、変換する、サイズを変更する操作ができなくなります。"
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
@@ -29914,6 +29980,14 @@ msgstr "パーツ"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Part {number}"
 msgstr "部品 {number}"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Part of {agent}'s default Node.js document stack; removing it may break document generation."
+msgstr "{agent} の既定の Node.js ドキュメント環境の一部です。削除すると文書を生成できなくなる場合があります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Part of {agent}'s default Python runtime; removing it may break built-in document tools."
+msgstr "{agent} の既定の Python ランタイムの一部です。削除すると組み込みのドキュメントツールが動作しなくなる場合があります。"
 
 #: src/lib/health-messages.ts
 msgid "Part of the stored memory was set aside because it couldn't be read."
@@ -32423,6 +32497,18 @@ msgstr "読みやすい表示"
 msgid "Reading {group} in {file}…"
 msgstr "{file}の{group}を読み込み中…"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and creating PowerPoint (.pptx) presentations in Python will stop working."
+msgstr "Python での PowerPoint (.pptx) プレゼンテーションの読み込みと作成ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and creating Word (.docx) documents in Python will stop working."
+msgstr "Python での Word (.docx) 文書の読み込みと作成ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading and writing XML-based Office and scientific files will stop working."
+msgstr "XML ベースの Office ファイルや科学データファイルの読み書きができなくなります。"
+
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Reading captures"
 msgstr "キャプチャを読み込み中"
@@ -32458,6 +32544,10 @@ msgstr "モデルの詳細を読み取り中…"
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Reading model providers…"
 msgstr "モデルプロバイダーを読み込み中…"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading OpenDocument (.odt, .ods, .odp) files will stop working."
+msgstr "OpenDocument (.odt、.ods、.odp) ファイルを読み込めなくなります。"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Reading plugin…"
@@ -32530,6 +32620,18 @@ msgstr "このコンピューターの機能を読み取り中"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Reading usage…"
 msgstr "使用量を読み取り中…"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working."
+msgstr "Excel (.xlsx) スプレッドシートの読み込み、編集、再計算ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, rendering, and extracting text from PDF documents will stop working."
+msgstr "PDF 文書の読み込み、表示、テキスト抽出ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Reading, splitting, and merging PDF documents will stop working."
+msgstr "PDF 文書の読み込み、分割、結合ができなくなります。"
 
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/machines/machines-menu.tsx
@@ -33926,6 +34028,10 @@ msgstr "会話とその記録をサービスから削除します。この操作
 msgid "Removing"
 msgstr "削除中"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Removing {name} may break tools that depend on it."
+msgstr "{name} を削除すると、それに依存するツールが動作しなくなる場合があります。"
+
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Removing attachment"
 msgstr "添付ファイルを削除中"
@@ -34059,14 +34165,23 @@ msgstr "待機中のメッセージを並べ替え"
 msgid "Repair"
 msgstr "修復"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Repair failed"
+msgstr "修復に失敗しました"
+
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "repaired"
 msgstr "修復済み"
 
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/runtime-package-labels.tsx
 msgid "Repaired"
 msgstr "修復済み"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Repairing"
+msgstr "修復中"
 
 #: src/components/clio/managed-packages-repair.tsx
 msgid "Repairing…"
@@ -34622,10 +34737,6 @@ msgstr "完了するには{agent}を再起動"
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
 msgstr "すでに実行中のツールサーバーを保護するため {agent} を再起動してください"
-
-#: src/lib/health-messages.ts
-msgid "Restart {agent} to rebuild the document tools, or open a document and select Retry."
-msgstr "{agent}を再起動してドキュメントツールを再構築するか、ドキュメントを開いて「再試行」を選択してください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -35687,6 +35798,10 @@ msgstr "検索中"
 msgid "Running tools pick up folder changes when they finish."
 msgstr "実行中のツールは、終了時にフォルダーの変更を反映します。"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Running TypeScript document scripts will stop working."
+msgstr "TypeScript のドキュメントスクリプトを実行できなくなります。"
+
 #: src/lib/local-servers.ts
 msgid "Running, but no model is loaded yet."
 msgstr "実行中ですが、モデルはまだ読み込まれていません。"
@@ -35877,6 +35992,14 @@ msgstr "ランタイムのバージョン"
 msgctxt "Saturday, two letters"
 msgid "Sa"
 msgstr "土"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Safe coordination of {agent}'s managed Python environment will stop working."
+msgstr "{agent} が管理する Python 環境の安全な調整ができなくなります。"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Safely parsing XML inside Office documents will stop working."
+msgstr "Office 文書内の XML を安全に解析できなくなります。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Same as {names}"
@@ -37315,6 +37438,10 @@ msgid "Select Remote host."
 msgstr "リモートホストを選びます。"
 
 #: src/lib/health-messages.ts
+msgid "Select Repair to rebuild the document tools. Other {agent} features keep working without them."
+msgstr "「修復」を選択すると、ドキュメントツールを作り直します。{agent} のほかの機能は、これがなくても動作します。"
+
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr "「再試行」を選択してもう一度お試しください。失敗が続く場合は{agent}を再起動してください。{agent}の他の機能はこれがなくても使えます。"
 
@@ -38007,6 +38134,10 @@ msgstr "環境をセットアップ中（{target}を読み込み中）"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (retrying {target})"
 msgstr "環境をセットアップ中（{target}を再試行中）"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Setting up its packages…"
+msgstr "パッケージを準備しています…"
 
 #: src/components/clio/sandbox-setup-notification.tsx
 msgid "Setting up protected execution"
@@ -47018,6 +47149,10 @@ msgstr "プラグイン {plugin} を使用"
 #: src/components/clio/transcript-activity-summary.ts
 msgid "using tools"
 msgstr "ツールを使用中"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Using your computer's trusted TLS certificates in Python will stop working."
+msgstr "Python でこのコンピューターの信頼済み TLS 証明書を使えなくなります。"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Utah cluster"

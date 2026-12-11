@@ -31,6 +31,13 @@ export function ecosystemIcon(id: string): ReactNode {
   return id === 'browser' ? <AppWindowIcon /> : <PackageIcon />;
 }
 
+/** An ecosystem's own row title: the environment, or the browser the tools drive. */
+export function ecosystemTitle(id: string): string {
+  return id === 'browser'
+    ? t`Chromium for the browser tools`
+    : t`${ph({ place: ecosystemLabel(id) })} environment`;
+}
+
 /** What each ecosystem is for, in one line. */
 export function ecosystemPurpose(id: string): string {
   switch (id) {
@@ -56,6 +63,8 @@ export function ecosystemStatus(
       return { tone: 'running', label: t`Preparing` };
     case 'failed':
       return { tone: 'error', label: t`Failed` };
+    case 'needs_repair':
+      return { tone: 'warning', label: t`Needs repair` };
     case 'missing':
       // Python and npm are prepared on first use; only a missing browser stops tools.
       return ecosystem === 'browser'
@@ -152,9 +161,19 @@ export function requestedNote(item: RuntimePackage): string | undefined {
   return t`${ph({ version })}, also requested by you`;
 }
 
-/** A package's origin as its status word, so added and removed items stand out. */
-export function packageStatus(item: RuntimePackage, prepared = true): InfraStatus {
-  if (item.state === 'missing' && !prepared) return { tone: 'idle', label: t`Not set up yet` };
+/**
+ * A package's origin as its status word, so added and removed items stand out. Before
+ * its environment is prepared a default is not set up yet; while the environment needs
+ * repair, its packages wait for that repair rather than reading as removed.
+ */
+export function packageStatus(
+  item: RuntimePackage,
+  environment: RuntimeEcosystemState['state'] = 'ready',
+): InfraStatus {
+  if (item.state === 'missing' && environment === 'missing')
+    return { tone: 'idle', label: t`Not set up yet` };
+  if (item.state === 'missing' && environment === 'needs_repair')
+    return { tone: 'warning', label: t`Needs repair` };
   if (item.state === 'missing') return { tone: 'warning', label: t`Removed` };
   switch (item.origin) {
     case 'default':
@@ -178,6 +197,8 @@ export function actionWord(action: RuntimePackageHistoryEntry['action']): string
       return t`Restored`;
     case 'update':
       return t`Updated`;
+    case 'repair':
+      return t`Repaired`;
     default:
       return action;
   }
@@ -191,6 +212,8 @@ export function failedWord(action: RuntimePackageHistoryEntry['action']): string
       return t`Removal failed`;
     case 'restore':
       return t`Restore failed`;
+    case 'repair':
+      return t`Repair failed`;
     default:
       return t`Failed`;
   }
@@ -205,6 +228,8 @@ export function operationWord(operation: InfrastructureOperation): string {
       return t`Removing`;
     case 'restore':
       return t`Restoring`;
+    case 'repair':
+      return t`Repairing`;
     default:
       return t`Working`;
   }
@@ -212,4 +237,78 @@ export function operationWord(operation: InfrastructureOperation): string {
 
 export function packageKey(ecosystem: string, name: string) {
   return `${ecosystem}:${name}`;
+}
+
+/**
+ * What removing a package stops, in the interface language. The service names each
+ * sentence with a key; an unknown key keeps the service's English sentence.
+ */
+export function packageImpact(
+  impactKey: string | undefined,
+  impact: string | undefined,
+  name: string,
+): string | undefined {
+  const text = impactKey ? impactText(impactKey, name) : undefined;
+  return text ?? impact;
+}
+
+function impactText(key: string, name: string): string | undefined {
+  switch (key) {
+    case 'runtime_packages.impact.python.pymupdf':
+      return t`Reading, rendering, and extracting text from PDF documents will stop working.`;
+    case 'runtime_packages.impact.python.pypdf':
+      return t`Reading, splitting, and merging PDF documents will stop working.`;
+    case 'runtime_packages.impact.python.pdfplumber':
+      return t`Extracting tables and structured text from PDF documents will stop working.`;
+    case 'runtime_packages.impact.python.reportlab':
+      return t`Generating PDF documents from Python will stop working.`;
+    case 'runtime_packages.impact.python.python_docx':
+      return t`Reading and creating Word (.docx) documents in Python will stop working.`;
+    case 'runtime_packages.impact.python.python_pptx':
+      return t`Reading and creating PowerPoint (.pptx) presentations in Python will stop working.`;
+    case 'runtime_packages.impact.python.openpyxl':
+      return t`Reading, editing, and recalculating Excel (.xlsx) spreadsheets will stop working.`;
+    case 'runtime_packages.impact.python.odfpy':
+      return t`Reading OpenDocument (.odt, .ods, .odp) files will stop working.`;
+    case 'runtime_packages.impact.python.pillow':
+      return t`Opening, converting, and resizing images in Python will stop working.`;
+    case 'runtime_packages.impact.python.numpy':
+      return t`Numerical computation and scientific array processing in Python will stop working.`;
+    case 'runtime_packages.impact.python.pandas':
+      return t`Data tables, CSV/Excel analysis, and dataframe processing in Python will stop working.`;
+    case 'runtime_packages.impact.python.matplotlib':
+      return t`Generating charts and plots in Python will stop working.`;
+    case 'runtime_packages.impact.python.lxml':
+      return t`Reading and writing XML-based Office and scientific files will stop working.`;
+    case 'runtime_packages.impact.python.defusedxml':
+      return t`Safely parsing XML inside Office documents will stop working.`;
+    case 'runtime_packages.impact.python.nodejs_wheel_binaries':
+      return t`${agent}'s built-in Node.js runtime and npm package manager will stop working.`;
+    case 'runtime_packages.impact.python.filelock':
+      return t`Safe coordination of ${agent}'s managed Python environment will stop working.`;
+    case 'runtime_packages.impact.python.truststore':
+      return t`Using your computer's trusted TLS certificates in Python will stop working.`;
+    case 'runtime_packages.impact.python.zstandard':
+      return t`Decompressing zstd-compressed runtime archives will stop working.`;
+    case 'runtime_packages.impact.python.psutil':
+      return t`Inspecting system and process health from Python will stop working.`;
+    case 'runtime_packages.impact.npm.docx':
+      return t`Creating and editing Word (.docx) documents will stop working.`;
+    case 'runtime_packages.impact.npm.pptxgenjs':
+      return t`Creating PowerPoint (.pptx) presentations will stop working.`;
+    case 'runtime_packages.impact.npm.sharp':
+      return t`Converting and resizing images in document tools will stop working.`;
+    case 'runtime_packages.impact.npm.tsx':
+      return t`Running TypeScript document scripts will stop working.`;
+    case 'runtime_packages.impact.browser.chromium':
+      return t`Opening web pages, reading live websites, and taking browser screenshots will stop working.`;
+    case 'runtime_packages.impact.python.default':
+      return t`Part of ${agent}'s default Python runtime; removing it may break built-in document tools.`;
+    case 'runtime_packages.impact.npm.default':
+      return t`Part of ${agent}'s default Node.js document stack; removing it may break document generation.`;
+    case 'runtime_packages.impact.required_by':
+      return t`Removing ${ph({ name })} may break tools that depend on it.`;
+    default:
+      return undefined;
+  }
 }

@@ -1,4 +1,4 @@
-import type { ServiceIntegrationHealth } from '@clio/core/v3';
+import type { RuntimeEcosystem, ServiceIntegrationHealth } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
@@ -172,6 +172,20 @@ export function preparationNeedsRepair(row: ServiceIntegrationHealth | undefined
   return Boolean(
     row && row.name === MANAGED_PACKAGES && row.reason === REASON_PYTHON_MISSING && !row.progress,
   );
+}
+
+/**
+ * The runtime environment this health row asks to repair, from the repair endpoint the
+ * service names (needs repair or failed). A service that predates the endpoint still
+ * names the missing Python environment by its reason.
+ */
+export function preparationRepairEcosystem(
+  row: ServiceIntegrationHealth | undefined,
+): RuntimeEcosystem | undefined {
+  if (!row || row.name !== MANAGED_PACKAGES || row.progress) return undefined;
+  const match = row.endpoint?.match(/^\/v1\/runtime\/packages\/(python|npm|browser)\/repair$/u);
+  if (match) return match[1] as RuntimeEcosystem;
+  return preparationNeedsRepair(row) ? 'python' : undefined;
 }
 
 /** The preparation, when this health row says it failed or stopped before finishing. */

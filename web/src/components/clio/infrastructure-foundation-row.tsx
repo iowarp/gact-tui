@@ -44,7 +44,7 @@ import {
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
 import { healthNextAction } from '@/lib/health-messages';
 import {
-  preparationNeedsRepair,
+  preparationRepairEcosystem,
   preparationNotStartedCopy,
   preparationStalled,
   preparationStatus,
@@ -93,7 +93,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const preparation = preparationStatus(integration);
   const preparing = preparation?.tone === 'running';
   const notStarted = preparationNotStartedCopy(integration);
-  const repair = preparationNeedsRepair(integration);
+  const repair = preparationRepairEcosystem(integration);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
@@ -155,7 +155,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
       details={
         expanded ? (
           <>
-            {repair ? <ManagedPackagesRepair /> : null}
+            {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
             {preparing ? (
               <PreparationProgress className="text-meta" integration={integration} />
             ) : null}
@@ -183,7 +183,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
             ) : null}
           </>
         ) : repair ? (
-          <ManagedPackagesRepair />
+          <ManagedPackagesRepair ecosystem={repair} />
         ) : undefined
       }
       icon={<Icon />}
