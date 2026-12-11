@@ -18848,6 +18848,10 @@ msgstr "Obtener entorno de ejecución"
 msgid "Get notified when {agent} needs you"
 msgstr "Recibe una notificación cuando {agent} te necesite"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr "Preparando Office para las vistas previas (solo la primera vez)…"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr "Atenuar el resto"
@@ -41088,6 +41092,10 @@ msgstr "No se pudo cargar la revisión del complemento, así que no se puede com
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "Los puntos que seleccionaste van con tu próximo mensaje, así que {agent} trabaja exactamente con esos."
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
+msgstr "La vista previa se abre sola cuando esté lista."
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."

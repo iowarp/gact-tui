@@ -18848,6 +18848,10 @@ msgstr "実行環境を取得"
 msgid "Get notified when {agent} needs you"
 msgstr "{agent}の対応が必要なときに通知を受け取る"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr "プレビュー用に Office を準備しています（初回のみ）…"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr "他を半透明に"
@@ -41088,6 +41092,10 @@ msgstr "プラグインのレビューを読み込めなかったため、ここ
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "選択したポイントは次のメッセージとともに送られるため、{agent}はまさにそのポイントを使って作業します。"
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
+msgstr "準備ができるとプレビューが自動的に開きます。"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."

@@ -18840,6 +18840,10 @@ msgstr ""
 msgid "Get notified when {agent} needs you"
 msgstr ""
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr ""
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr ""
@@ -41069,6 +41073,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
+msgstr ""
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx

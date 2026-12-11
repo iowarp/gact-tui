@@ -18848,6 +18848,10 @@ msgstr "Λήψη περιβάλλοντος εκτέλεσης"
 msgid "Get notified when {agent} needs you"
 msgstr "Λάβετε ειδοποίηση όταν ο {agent} σας χρειάζεται"
 
+#: src/components/clio/document-workspace.tsx
+msgid "Getting Office ready for previews (first time only)…"
+msgstr "Προετοιμασία του Office για προεπισκοπήσεις (μόνο την πρώτη φορά)…"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr "Διαφάνεια στα άλλα"
@@ -41088,6 +41092,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ελέγχου τ�
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
 msgstr "Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο {agent} εργάζεται ακριβώς με αυτά."
+
+#: src/components/clio/document-workspace.tsx
+msgid "The preview opens by itself when it is ready."
+msgstr "Η προεπισκόπηση ανοίγει μόνη της μόλις είναι έτοιμη."
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The preview uses the connected service’s current agents, tools, commands, memory, permissions, provider and active pack."

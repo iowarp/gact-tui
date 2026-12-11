@@ -114,6 +114,11 @@ export function ClioDocumentWorkspace({
   };
   const pdfPreview = useQuery({
     ...pdfOptions,
+    // On a fresh install Office finishes setting up in the background after first launch;
+    // the preview waits for it instead of reporting a failure.
+    retry: (failures, error) => officePreparing(error) && failures < OFFICE_PREPARING_RETRIES,
+    retryDelay: (_, error) =>
+      error instanceof TransportError && error.retryAfterMs ? error.retryAfterMs : 5_000,
     enabled: needsPdfPreview,
     retryOnMount: false,
     refetchOnWindowFocus: false,
@@ -450,6 +455,11 @@ export function ClioDocumentWorkspace({
                             ? t`Loading PDF preview…`
                             : t`Rendering PDF preview…`
                         }
+                        previewWaiting={
+                          officePreparing(pdfPreview.failureReason)
+                            ? t`Getting Office ready for previews (first time only)…`
+                            : undefined
+                        }
                         onRetryPreview={() => {
                           if (pdfPreview.isError) void pdfPreview.refetch();
                           else void content.refetch();
@@ -546,6 +556,7 @@ function DocumentPreview({
   previewError,
   previewPending,
   previewLabel,
+  previewWaiting,
   onRetryPreview,
   runtimeMissing,
   text,
@@ -562,6 +573,8 @@ function DocumentPreview({
   previewError?: string;
   previewPending: boolean;
   previewLabel: string;
+  /** A first-time wait long enough to explain, shown in words instead of the skeleton. */
+  previewWaiting?: string;
   onRetryPreview: () => void;
   runtimeMissing: boolean;
   text?: string;
@@ -587,6 +600,16 @@ function DocumentPreview({
         kind="error"
         size="viewer"
         title={t`PDF preview failed`}
+      />
+    );
+  }
+  if (previewPending && !content && previewWaiting) {
+    return (
+      <StateView
+        className="h-full"
+        detail={t`The preview opens by itself when it is ready.`}
+        kind="loading"
+        title={previewWaiting}
       />
     );
   }
@@ -628,6 +651,13 @@ function DocumentPreview({
     );
   }
   return fallback;
+}
+
+const OFFICE_PREPARING_RETRIES = 120;
+
+/** Office and document tools are still being set up in the background (first time only). */
+function officePreparing(error: unknown): boolean {
+  return error instanceof TransportError && error.code === 'managed_packages_preparing';
 }
 
 /** The server could not make a PDF because its document runtime is missing or still preparing. */
