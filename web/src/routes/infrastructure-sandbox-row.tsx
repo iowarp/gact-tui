@@ -33,6 +33,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { restartClio } from '@/tauri/managed-backend';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
+import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import {
   foundationMeaning,
   foundationSummary,
@@ -114,7 +115,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
     },
     onSuccess: (result) => {
       const outcome =
-        result.row?.summary ||
+        (result.row ? healthSummary(result.row) : undefined) ||
         result.row?.detail ||
         (result.reason
           ? humanizeProtocolValue(result.reason)
@@ -127,7 +128,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
           : t`Protected execution setup finished`,
         {
           id: `sandbox-setup:${settings.endpoint}`,
-          description: result.row?.next_action || outcome,
+          description: (result.row ? healthNextAction(result.row) : undefined) || outcome,
         },
       );
       // 501: nothing to provision on this platform — hide the button rather
@@ -174,19 +175,22 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   };
 
   const status = integrationStatus(row?.status ?? integration.status);
-  const reasonLabel = row?.reason ? sandboxReasonLabel(row.reason) : undefined;
+  const reasonLabel = sandboxReasonLabel(row?.reason);
   const pendingRestart = row?.reason === 'sandbox_fence_pending_restart';
   const summary = pendingRestart
     ? t`Setup finished. Restart ${agent} to protect tool processes that were already running.`
     : row?.reason === 'codex_enforcement_unverified'
       ? t`Protection has not been verified on this computer. Complete setup before retrying commands.`
-      : row?.summary ||
+      : (row ? healthSummary(row) : undefined) ||
         row?.detail ||
         foundationSummary(integration) ||
-        foundationMeaning(integration) ||
-        integration.summary;
+        foundationMeaning(integration);
+  const nextAction = row ? healthNextAction(row) : healthNextAction(integration);
 
   const working = setup.isPending || polling;
+  // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
+  const description =
+    status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary);
   const setupOffered = (status !== 'healthy' || working) && !setupUnsupported;
   const rowStatus: InfraStatus = working
     ? { tone: 'running', label: t`Setting up` }
@@ -241,16 +245,15 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   return (
     <InfraRow
       className="cursor-pointer"
-      description={
-        // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
-        status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary)
-      }
+      description={description}
       details={
         expanded ? (
           <>
-            <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
-            {row?.next_action ? (
-              <p className="text-meta whitespace-normal text-muted-foreground">{row.next_action}</p>
+            {summary && summary !== description ? (
+              <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
+            ) : null}
+            {nextAction ? (
+              <p className="text-meta whitespace-normal text-muted-foreground">{nextAction}</p>
             ) : null}
             <KeyValueGrid actionColumn className={INFRA_FACTS_GRID} items={facts} />
             {setupOutcome ? (

@@ -1412,6 +1412,10 @@ msgstr "{agent} cerró la conexión SSH antes de vincularla (código {code}: {re
 msgid "{agent} closed the SSH connection before attaching it (code {code})."
 msgstr "{agent} cerró la conexión SSH antes de vincularla (código {code})."
 
+#: src/lib/health-messages.ts
+msgid "{agent} confirms the language model sign-in when a conversation starts."
+msgstr "{agent} confirma el inicio de sesión del modelo de lenguaje cuando empieza una conversación."
+
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
 msgstr "No se pudo contactar con {agent} después de la actualización."
@@ -1419,6 +1423,18 @@ msgstr "No se pudo contactar con {agent} después de la actualización."
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "{agent} could not be reached."
 msgstr "No se pudo contactar con {agent}."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't check its services."
+msgstr "{agent} no pudo comprobar sus servicios."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't confirm the language model sign-in."
+msgstr "{agent} no pudo confirmar el inicio de sesión del modelo de lenguaje."
+
+#: src/lib/health-messages.ts
+msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
+msgstr "{agent} no pudo conectarse al almacenamiento de memoria. Las conversaciones siguen funcionando, con memoria limitada."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1448,6 +1464,10 @@ msgstr "{agent} descarga y prepara {thing}. Esto puede tardar varios minutos."
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agent} terminó de instalarse, pero la aplicación no encontró el servicio instalado para iniciarlo. Vuelve a abrir la aplicación para reparar la instalación."
 
+#: src/lib/health-messages.ts
+msgid "{agent} has checked its services."
+msgstr "{agent} ha comprobado sus servicios."
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
 msgstr "{agent} no tiene registro de qué creó este archivo."
@@ -1472,6 +1492,22 @@ msgstr "{agent} instala allí su agente, lo inicia y se conecta por la ruta SSH.
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
 msgstr "{agent} ya está en ejecución en {url}, pero esta aplicación no puede iniciar sesión en él: {reason}. Detén ese {agent} o reinícialo con esta versión y luego vuelve a abrir la aplicación."
 
+#: src/lib/health-messages.ts
+msgid "{agent} is connected to memory storage."
+msgstr "{agent} está conectado al almacenamiento de memoria."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking its background processes."
+msgstr "{agent} sigue comprobando sus procesos en segundo plano."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking its services."
+msgstr "{agent} sigue comprobando sus servicios."
+
+#: src/lib/health-messages.ts
+msgid "{agent} is still checking the language model."
+msgstr "{agent} sigue comprobando el modelo de lenguaje."
+
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
 msgstr "Se informa a {agent} de los plugins y conectores marcados que una conversación no tiene, para que pueda ofrecer uno cuando una solicitud lo necesite. Los cambios se aplican desde su siguiente turno."
@@ -1479,6 +1515,10 @@ msgstr "Se informa a {agent} de los plugins y conectores marcados que una conver
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
 msgstr "{agent} está actualizado"
+
+#: src/lib/health-messages.ts
+msgid "{agent} is watching its connection to memory storage."
+msgstr "{agent} está vigilando su conexión con el almacenamiento de memoria."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
@@ -1488,6 +1528,10 @@ msgstr "{agent} mantiene una copia dedicada en {hostLabel}. La dirección de sin
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
 msgstr "{agent} local"
+
+#: src/lib/health-messages.ts
+msgid "{agent} lost its connection to memory storage."
+msgstr "{agent} perdió la conexión con el almacenamiento de memoria."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} makes its own copy to work on. Your originals stay untouched. Copying a large folder takes time and needs as much free disk space as the folder."
@@ -1601,10 +1645,30 @@ msgstr "Espacio de trabajo de {agent}"
 msgid "{agent}: saved file"
 msgstr "{agent}: archivo guardado"
 
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes are running normally."
+msgstr "Los procesos en segundo plano de {agent} funcionan con normalidad."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes need attention."
+msgstr "Los procesos en segundo plano de {agent} necesitan atención."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s background processes stop when {agent} stops."
+msgstr "Los procesos en segundo plano de {agent} se detienen cuando {agent} se detiene."
+
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent}'s computer"
 msgstr "Equipo de {agent}"
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s default agents are installed."
+msgstr "Los agentes predeterminados de {agent} están instalados."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s default agents aren't installed."
+msgstr "Los agentes predeterminados de {agent} no están instalados."
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model database"
@@ -1613,6 +1677,18 @@ msgstr "Base de datos de modelos de {agent}"
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
 msgstr "Notas de modelos de {agent}"
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service can't be reached."
+msgstr "No se puede acceder al servicio de {agent}."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service is running."
+msgstr "El servicio de {agent} está en marcha."
+
+#: src/lib/health-messages.ts
+msgid "{agent}'s service isn't fully working."
+msgstr "El servicio de {agent} no funciona del todo."
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "{agentName} records where a file came from when a tool writes or reads it. Nothing in this conversation has yet."
@@ -5406,6 +5482,10 @@ msgstr "Un aviso del sistema y un sonido cuando una conversación necesita tu re
 msgid "a tool result"
 msgstr "un resultado de herramienta"
 
+#: src/lib/health-messages.ts
+msgid "A tool settings file can't be read, so the tools it lists aren't available."
+msgstr "No se puede leer un archivo de ajustes de herramientas, así que las herramientas que incluye no están disponibles."
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
 msgstr "El indicador de solo lectura y los llamadores predeterminados de una herramienta se conocen cuando una conversación la ha usado. Hasta entonces figura como herramienta de escritura."
@@ -6619,6 +6699,10 @@ msgstr "El agente preguntó"
 msgid "Agent can't call it"
 msgstr "El agente no puede llamarla"
 
+#: src/lib/health-messages.ts
+msgid "Agent commands run with operating-system protection."
+msgstr "Los comandos del agente se ejecutan con la protección del sistema operativo."
+
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Agent connection"
 msgstr "Conexión del agente"
@@ -6689,10 +6773,6 @@ msgstr "Puerto del agente"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Agent port on {destination}"
 msgstr "Puerto del agente en {destination}"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Agent processes are using the configured execution protection."
-msgstr "Los procesos del agente usan la protección de ejecución configurada."
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "Agent responded"
@@ -6907,6 +6987,10 @@ msgstr "Todos los modelos"
 msgid "All new and updated memories"
 msgstr "Todos los recuerdos nuevos y actualizados"
 
+#: src/lib/health-messages.ts
+msgid "All of {agent}'s background processes belong to this {agent}."
+msgstr "Todos los procesos en segundo plano de {agent} pertenecen a este {agent}."
+
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
 msgstr "Todas las organizaciones"
@@ -7027,6 +7111,10 @@ msgstr "Permite las notificaciones de esta aplicación en Configuración del sis
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this site in your browser settings."
 msgstr "Permite las notificaciones de este sitio en los ajustes de tu navegador."
+
+#: src/lib/health-messages.ts
+msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
+msgstr "Permite los espacios de nombres de usuario sin privilegios en este equipo (ejecuta {command}) y reinicia {agent}."
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -7270,6 +7358,10 @@ msgstr "Ángulo"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Announced to the agent"
 msgstr "Anunciado al agente"
+
+#: src/lib/health-messages.ts
+msgid "Another {agent} is using your conversation data."
+msgstr "Otro {agent} está usando los datos de tus conversaciones."
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Another assistant"
@@ -8731,10 +8823,6 @@ msgstr "Propiedad de los procesos en segundo plano"
 msgid "Background processes"
 msgstr "Procesos en segundo plano"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Background processes will be cleaned up with the agent service."
-msgstr "Los procesos en segundo plano se limpiarán junto con el servicio del agente."
-
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/tool-operation-data.ts
 msgid "Background task"
@@ -8751,10 +8839,6 @@ msgstr "Tarea en segundo plano, {host}"
 #: src/components/clio/async-task-list.tsx
 msgid "Background work"
 msgstr "Trabajo en segundo plano"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Background work remains attached to this agent service."
-msgstr "El trabajo en segundo plano sigue vinculado a este servicio del agente."
 
 #: src/components/clio/observability-dock.tsx
 msgid "Background work unavailable"
@@ -10172,6 +10256,10 @@ msgstr "Buscar actualizaciones"
 msgid "Check for Updates…"
 msgstr "Buscar actualizaciones…"
 
+#: src/lib/health-messages.ts
+msgid "Check GitHub Copilot in Models to read the account's models again."
+msgstr "Comprueba GitHub Copilot en Modelos para volver a leer los modelos de la cuenta."
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Check goal"
 msgstr "Comprobar objetivo"
@@ -10216,9 +10304,17 @@ msgstr "Comprobar el estado de la tarea"
 msgid "Check that {agent} is running, then retry."
 msgstr "Comprueba que {agent} esté en ejecución y vuelve a intentarlo."
 
+#: src/lib/health-messages.ts
+msgid "Check that {provider} is running correctly, then try again."
+msgstr "Comprueba que {provider} funciona correctamente y vuelve a intentarlo."
+
 #: src/components/clio/runs-load-state.tsx
 msgid "Check that it's running, then retry. Runs appear once it answers."
 msgstr "Comprueba que esté en marcha y vuelve a intentarlo. Las ejecuciones aparecerán en cuanto responda."
+
+#: src/lib/health-messages.ts
+msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
+msgstr "Comprueba que el disco que guarda la memoria de {agent} tiene espacio libre. Esto se resuelve tras el siguiente guardado correcto."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -10228,13 +10324,13 @@ msgstr "Comprueba el comando, los argumentos o la URL en Editar."
 msgid "Check the Fresno record and schedule a Reno visit."
 msgstr "Revisa el registro de Fresno y programa una visita a Reno."
 
+#: src/lib/health-messages.ts
+msgid "Check the other rows here for what needs attention."
+msgstr "Revisa las demás filas para ver qué necesita atención."
+
 #: src/components/clio/model-picker.tsx
 msgid "Check the provider connection or configuration, then try discovery again."
 msgstr "Revisa la conexión o la configuración del proveedor y vuelve a intentar el descubrimiento."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Check the selected provider connection to confirm it is ready."
-msgstr "Comprueba la conexión del proveedor seleccionado para confirmar que está lista."
 
 #: src/components/clio/ndp-endpoint-browser.tsx
 msgid "Check this Endpoint’s required identity issuer and role."
@@ -10632,6 +10728,14 @@ msgstr "Elige una fecha y hora futuras que existan en {deviceTimezone}."
 #: src/components/clio/service-management-panel.tsx
 msgid "Choose a GGUF model file on this computer."
 msgstr "Elige un archivo de modelo GGUF en este equipo."
+
+#: src/lib/health-messages.ts
+msgid "Choose a language model in the model picker."
+msgstr "Elige un modelo de lenguaje en el selector de modelos."
+
+#: src/lib/health-messages.ts
+msgid "Choose a language model when starting a session."
+msgstr "Elige un modelo de lenguaje al iniciar una sesión."
 
 #: src/providers/connection-provider.tsx
 msgid "Choose a lower port to start another agent."
@@ -11275,6 +11379,10 @@ msgstr "Cerrar {name}"
 #: src/components/clio/cad-tool-panel.tsx
 msgid "Close {title}"
 msgstr "Cerrar {title}"
+
+#: src/lib/health-messages.ts
+msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
+msgstr "Cierra lo que esté usando {old_path} o {new_path} y reinicia {agent} para terminar de mover el almacenamiento de memoria."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Close browser page"
@@ -12311,6 +12419,10 @@ msgstr "Conectar a un espacio de trabajo…"
 msgid "Connect to the {agent} on this execution host to configure its local provenance settings."
 msgstr "Conéctate al {agent} de este host de ejecución para configurar sus ajustes locales de procedencia."
 
+#: src/lib/health-messages.ts
+msgid "Connect to the internet; {agent} downloads the search tool the next time it searches files. Or run {command}."
+msgstr "Conéctate a internet; {agent} descargará la herramienta de búsqueda la próxima vez que busque archivos. O ejecuta {command}."
+
 #: src/routes/connection-page.tsx
 msgid "Connect to the service first."
 msgstr "Conéctate primero al servicio."
@@ -12401,10 +12513,6 @@ msgstr "Conectado de nuevo a {agent}"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
 msgstr "Conectado a tu agente remoto"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Connected tools are available to agents."
-msgstr "Las herramientas conectadas están disponibles para los agentes."
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -12935,17 +13043,21 @@ msgstr "Cargando conversación"
 msgid "Conversation memory"
 msgstr "Memoria de la conversación"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Conversation memory is available."
-msgstr "La memoria de conversación está disponible."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is still starting."
+msgstr "La memoria de la conversación aún se está iniciando."
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Conversation memory is using a limited local fallback."
-msgstr "La memoria de conversación usa una alternativa local limitada."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is unavailable. Conversations still work, with limited memory."
+msgstr "La memoria de la conversación no está disponible. Las conversaciones siguen funcionando, con memoria limitada."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Conversation memory is using a limited local store. Some retention and cross-session recall features may be unavailable."
-msgstr "La memoria de la conversación usa un almacén local limitado. Algunas funciones de retención y de recuperación entre sesiones podrían no estar disponibles."
+#: src/lib/health-messages.ts
+msgid "Conversation memory is working."
+msgstr "La memoria de la conversación funciona."
+
+#: src/lib/health-messages.ts
+msgid "Conversation memory isn't fully working. Conversations still work, with limited memory."
+msgstr "La memoria de la conversación no funciona del todo. Las conversaciones siguen funcionando, con memoria limitada."
 
 #: src/components/clio/session-context-bar.tsx
 msgid "Conversation menu"
@@ -14484,10 +14596,6 @@ msgstr "Tabla de datos"
 msgid "Data upgrades"
 msgstr "Actualizaciones de datos"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Data upgrades ran at startup because installation skipped them."
-msgstr "Las actualizaciones de datos se ejecutaron al iniciar porque la instalación las omitió."
-
 #: src/components/clio/source-fields.tsx
 msgid "Dataset"
 msgstr "Conjunto de datos"
@@ -15559,6 +15667,18 @@ msgstr "Estructura del documento no disponible"
 msgid "Document tools"
 msgstr "Herramientas de documentos"
 
+#: src/lib/health-messages.ts
+msgid "Document tools are installed the first time you open a document."
+msgstr "Las herramientas de documentos se instalan la primera vez que abres un documento."
+
+#: src/lib/health-messages.ts
+msgid "Document tools are installed."
+msgstr "Las herramientas de documentos están instaladas."
+
+#: src/lib/health-messages.ts
+msgid "Document tools couldn't be installed, so documents can't be previewed."
+msgstr "No se pudieron instalar las herramientas de documentos, así que no se pueden previsualizar documentos."
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
 msgstr "Espacio de trabajo del documento"
@@ -16518,6 +16638,10 @@ msgstr "Al activar un conector sus herramientas quedan disponibles en tus conver
 msgid "Enabling needs a newer agent service"
 msgstr "Para activarlo hace falta un servicio de agente más reciente"
 
+#: src/lib/health-messages.ts
+msgid "End the leftover processes named in the technical details, or restart this computer."
+msgstr "Termina los procesos sobrantes indicados en los detalles técnicos o reinicia este equipo."
+
 #: src/components/clio/ndp-station-filters.tsx
 msgid "End time"
 msgstr "Hora de fin"
@@ -16836,6 +16960,10 @@ msgstr "Cada {workspace}"
 #: src/lib/plugin-presentation.ts
 msgid "Every agent carries the core plugin. It cannot be removed."
 msgstr "Todos los agentes llevan el complemento principal. No se puede quitar."
+
+#: src/lib/health-messages.ts
+msgid "Every agent process runs with the configured protection."
+msgstr "Todos los procesos del agente se ejecutan con la protección configurada."
 
 #: src/components/clio/structured-result-reading.ts
 msgid "Every available package is staged."
@@ -17355,10 +17483,6 @@ msgstr "Externos (0)"
 msgid "Extra high"
 msgstr "Extra alto"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Extra operating-system confinement is not enabled. {agent} still applies {workspace} access rules and records out-of-{workspace} attempts."
-msgstr "El confinamiento adicional del sistema operativo no está activado. {agent} sigue aplicando las reglas de acceso de {workspace} y registra los intentos fuera de {workspace}."
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Extraction model"
 msgstr "Modelo de extracción"
@@ -17486,6 +17610,14 @@ msgstr "Falló, {observed}"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Failed: {error}"
 msgstr "Falló: {error}"
+
+#: src/lib/health-messages.ts
+msgid "Fast file search is available."
+msgstr "La búsqueda rápida de archivos está disponible."
+
+#: src/lib/health-messages.ts
+msgid "Fast file search isn't available, so searching files is slower."
+msgstr "La búsqueda rápida de archivos no está disponible, así que buscar archivos es más lento."
 
 #: src/components/clio/search-assistant.tsx
 #: src/components/clio/settings-fleet.tsx
@@ -18120,6 +18252,10 @@ msgstr "Ajustar vista"
 msgid "Fits: {free}."
 msgstr "Cabe: {free}."
 
+#: src/lib/health-messages.ts
+msgid "Fix or replace the file {path}, then restart {agent}."
+msgstr "Corrige o sustituye el archivo {path} y reinicia {agent}."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
 msgstr "Corrige los errores de validación antes de guardar."
@@ -18589,6 +18725,10 @@ msgstr "Espacio libre"
 #: src/components/clio/model-acquisition.tsx
 msgid "Free space in {path}"
 msgstr "Espacio libre en {path}"
+
+#: src/lib/health-messages.ts
+msgid "Free up disk space, or raise the limit with the {setting} setting."
+msgstr "Libera espacio en disco o aumenta el límite con el ajuste {setting}."
 
 #: src/components/clio/search-source-row.tsx
 msgid "Free use: {freeUse}"
@@ -19234,6 +19374,14 @@ msgstr "Harvey, Maria y Dorian, 212 observaciones. El mapa y la tabla comparten 
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Has errors"
 msgstr "Tiene errores"
+
+#: src/lib/health-messages.ts
+msgid "HDF5 files can be read."
+msgstr "Se pueden leer archivos HDF5."
+
+#: src/lib/health-messages.ts
+msgid "HDF5 files can't be read."
+msgstr "No se pueden leer archivos HDF5."
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "HDF5 viewer: {path}"
@@ -20638,6 +20786,14 @@ msgstr "Instala {agent} por SSH y conéctate a través de un túnel privado"
 msgid "Install {label}"
 msgstr "Instalar {label}"
 
+#: src/lib/health-messages.ts
+msgid "Install {program} and run {command} once on this computer."
+msgstr "Instala {program} y ejecuta {command} una vez en este equipo."
+
+#: src/lib/health-messages.ts
+msgid "Install {program} so {agent} can find it, then restart {agent}."
+msgstr "Instala {program} para que {agent} pueda encontrarlo y reinicia {agent}."
+
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
 msgstr "Instalar un catálogo de complementos"
@@ -20658,13 +20814,37 @@ msgstr "Instalar un servicio"
 msgid "Install a service or connect one you already run."
 msgstr "Instala un servicio o conecta uno que ya ejecutes."
 
+#: src/lib/health-messages.ts
+msgid "Install ALCF support by running {command}."
+msgstr "Instala la compatibilidad con ALCF ejecutando {command}."
+
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install and connect"
 msgstr "Instalar y conectar"
 
+#: src/lib/health-messages.ts
+msgid "Install Claude Code support from Models, then check it there."
+msgstr "Instala la compatibilidad con Claude Code desde Modelos y compruébala allí."
+
+#: src/lib/health-messages.ts
+msgid "Install clio-kit by running {command}, then restart {agent}."
+msgstr "Instala clio-kit ejecutando {command} y reinicia {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Install Codex by running {command}, then restart {agent}."
+msgstr "Instala Codex ejecutando {command} y reinicia {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Install Codex support, then check the provider in Settings."
+msgstr "Instala la compatibilidad con Codex y comprueba el proveedor en Ajustes."
+
 #: src/components/clio/managed-services.tsx
 msgid "Install completed. View logs for the server output."
 msgstr "Instalación completada. Consulta los registros para ver la salida del servidor."
+
+#: src/lib/health-messages.ts
+msgid "Install GitHub Copilot support from Models, then check it there."
+msgstr "Instala la compatibilidad con GitHub Copilot desde Modelos y compruébala allí."
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Install packages"
@@ -22136,6 +22316,10 @@ msgstr "En vivo, aún sin entradas."
 msgid "llama.cpp needs a GGUF file. This download does not identify one."
 msgstr "llama.cpp necesita un archivo GGUF. Esta descarga no identifica ninguno."
 
+#: src/lib/health-messages.ts
+msgid "Load a chat model in {provider}."
+msgstr "Carga un modelo de chat en {provider}."
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Load complete content"
 msgstr "Cargar el contenido completo"
@@ -23124,6 +23308,10 @@ msgstr "Registros"
 msgid "Long accented test copy"
 msgstr "Texto de prueba largo con acentos"
 
+#: src/lib/health-messages.ts
+msgid "Long conversations can be summarized to save space."
+msgstr "Las conversaciones largas se pueden resumir para ahorrar espacio."
+
 #: src/components/clio/settings-models-form.ts
 msgid "Longest reply"
 msgstr "Respuesta más larga"
@@ -23800,6 +23988,14 @@ msgstr "La memoria está desactivada"
 msgid "Memory is off for this conversation"
 msgstr "La memoria está desactivada para esta conversación"
 
+#: src/lib/health-messages.ts
+msgid "Memory is stored in another folder and used there."
+msgstr "La memoria se guarda en otra carpeta y se usa allí."
+
+#: src/lib/health-messages.ts
+msgid "Memory is stored where {agent} expects it."
+msgstr "La memoria se guarda donde {agent} la espera."
+
 #: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "Registro de metadatos de memoria"
@@ -23855,6 +24051,86 @@ msgstr "Ajustes de memoria"
 #: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "Almacenamiento de memoria"
+
+#: src/lib/health-messages.ts
+msgid "Memory storage has space set aside; this computer can't show how much is used."
+msgstr "El almacenamiento de memoria tiene espacio reservado; este equipo no puede mostrar cuánto se usa."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running out of space."
+msgstr "El almacenamiento de memoria se está quedando sin espacio."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running with settings from an earlier start."
+msgstr "El almacenamiento de memoria funciona con ajustes de un inicio anterior."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is running."
+msgstr "El almacenamiento de memoria está en marcha."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is still starting."
+msgstr "El almacenamiento de memoria aún se está iniciando."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is using a lot of this computer's memory."
+msgstr "El almacenamiento de memoria está usando mucha memoria de este equipo."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage is writing too much to its log and may slow {agent} down."
+msgstr "El almacenamiento de memoria escribe demasiado en su registro y puede ralentizar {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
+msgstr "El almacenamiento de memoria no funciona del todo. Las conversaciones siguen funcionando, con memoria limitada."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage isn't running. Conversations still work, with limited memory."
+msgstr "El almacenamiento de memoria no está en marcha. Las conversaciones siguen funcionando, con memoria limitada."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage keeps its memory use within a set limit."
+msgstr "El almacenamiento de memoria mantiene su uso de memoria dentro de un límite fijado."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage may use more of this computer's memory than intended."
+msgstr "El almacenamiento de memoria puede usar más memoria de este equipo de la prevista."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage moves to its new folder the next time {agent} starts."
+msgstr "El almacenamiento de memoria se moverá a su nueva carpeta la próxima vez que se inicie {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage still points at its old folder."
+msgstr "El almacenamiento de memoria aún apunta a su carpeta anterior."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage uses this {agent}'s settings."
+msgstr "El almacenamiento de memoria usa los ajustes de este {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage was restarted and is working."
+msgstr "El almacenamiento de memoria se reinició y funciona."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage was restarted unexpectedly."
+msgstr "El almacenamiento de memoria se reinició de forma inesperada."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's index is a normal size."
+msgstr "El índice del almacenamiento de memoria tiene un tamaño normal."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's index is very large and may slow {agent} down."
+msgstr "El índice del almacenamiento de memoria es muy grande y puede ralentizar {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's log is back to normal."
+msgstr "El registro del almacenamiento de memoria ha vuelto a la normalidad."
+
+#: src/lib/health-messages.ts
+msgid "Memory storage's memory use is normal."
+msgstr "El uso de memoria del almacenamiento de memoria es normal."
 
 #: src/lib/health-integration-title.ts
 msgid "Memory store location"
@@ -24774,6 +25050,10 @@ msgstr "Requiere aprobación, establecido por ti"
 msgid "Needs attention"
 msgstr "Requiere atención"
 
+#: src/lib/health-messages.ts
+msgid "Needs attention; the technical details say why."
+msgstr "Necesita atención; los detalles técnicos indican el motivo."
+
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Needs attention: {services}."
 msgstr "Requiere atención: {services}."
@@ -25306,6 +25586,10 @@ msgstr "No hay modelos disponibles"
 #: src/components/clio/memory-creation-log.tsx
 msgid "No background check recorded yet."
 msgstr "Aún no se ha registrado ninguna comprobación en segundo plano."
+
+#: src/lib/health-messages.ts
+msgid "No background processes are running."
+msgstr "No hay procesos en segundo plano en marcha."
 
 #: src/tauri/desktop-updater.ts
 msgid "No beta release feed is configured."
@@ -26371,6 +26655,10 @@ msgstr "No hay ningún terminal aquí"
 msgid "No todos in this list"
 msgstr "No hay pendientes en esta lista"
 
+#: src/lib/health-messages.ts
+msgid "No tools are available to the agent."
+msgstr "El agente no tiene herramientas disponibles."
+
 #: src/components/clio/catalog-toolset.tsx
 msgid "No tools from this source."
 msgstr "No hay herramientas de esta fuente."
@@ -26390,10 +26678,6 @@ msgstr "No se informó de ninguna herramienta."
 #: src/components/clio/flow-member-transcript.tsx
 msgid "No transcript messages are recorded for this participant yet."
 msgstr "Aún no se han registrado mensajes de transcripción para este participante."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "No unexpected background work is running."
-msgstr "No hay trabajo inesperado en segundo plano en ejecución."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "No unpublished edits"
@@ -26610,6 +26894,10 @@ msgstr "No disponible aquí. {agent} se ejecuta en otro equipo, así que no pued
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
 msgstr "No disponible en este agente"
+
+#: src/lib/health-messages.ts
+msgid "Not available; the technical details say why."
+msgstr "No disponible; los detalles técnicos indican el motivo."
 
 #: src/components/clio/plugin-tool-settings-text.ts
 msgid "Not available: this caller is not allowed for this tool"
@@ -27100,6 +27388,10 @@ msgstr "Nada en este estudio coincide"
 msgid "Nothing is moved or copied"
 msgstr "No se mueve ni se copia nada"
 
+#: src/lib/health-messages.ts
+msgid "Nothing is needed to keep working. To use this {agent}'s settings, quit every {agent} on this computer, then start this one first."
+msgstr "No hace falta nada para seguir trabajando. Para usar los ajustes de este {agent}, cierra todos los {agent} de este equipo e inicia este primero."
+
 #: src/components/clio/rail-runs.tsx
 msgid "Nothing is running"
 msgstr "No hay nada en ejecución"
@@ -27393,6 +27685,10 @@ msgstr "Ofrecer"
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
+
+#: src/lib/health-messages.ts
+msgid "Office and document tools are getting ready in the background."
+msgstr "Office y las herramientas de documentos se están preparando en segundo plano."
 
 #: src/lib/config-source-label.ts
 msgid "Office and document tools setup"
@@ -28053,6 +28349,10 @@ msgstr "Abrir archivo fuente incluido: {name}"
 msgid "Open Inference"
 msgstr "Abrir Inferencia"
 
+#: src/lib/health-messages.ts
+msgid "Open Infrastructure > {agent} hosts > Protected execution and select Set up protected execution, or run {command}."
+msgstr "Abre Infraestructura > Equipos de {agent} > Ejecución protegida y selecciona Configurar la ejecución protegida, o ejecuta {command}."
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
 msgstr "Abrir la superficie interactiva a pantalla completa"
@@ -28090,6 +28390,14 @@ msgstr "Abrir selector de modelos"
 msgid "Open Models"
 msgstr "Abrir Modelos"
 
+#: src/lib/health-messages.ts
+msgid "Open Models and check Claude Code to confirm the sign-in."
+msgstr "Abre Modelos y comprueba Claude Code para confirmar el inicio de sesión."
+
+#: src/lib/health-messages.ts
+msgid "Open Models and check the language model to confirm the sign-in."
+msgstr "Abre Modelos y comprueba el modelo de lenguaje para confirmar el inicio de sesión."
+
 #: src/lib/installer-infrastructure.ts
 msgid "Open Models to install Claude Code on the connected agent."
 msgstr "Abre Modelos para instalar Claude Code en el agente conectado."
@@ -28110,6 +28418,10 @@ msgstr "Abrir original"
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "Open plan"
 msgstr "Abrir plan"
+
+#: src/lib/health-messages.ts
+msgid "Open Provider setup, select Codex and refresh its models."
+msgstr "Abre Configuración del proveedor, selecciona Codex y actualiza sus modelos."
 
 #: src/components/clio/settings-usage.tsx
 msgid "Open Providers"
@@ -28239,9 +28551,9 @@ msgstr "Abrir el panel de conversaciones"
 msgid "Open the Deploy dialog"
 msgstr "Abrir el diálogo de despliegue"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
-msgstr "Vuelve a abrir el documento y selecciona Reintentar. Si sigue fallando, reinicia CLIO. Las demás funciones de CLIO siguen funcionando sin esto."
+#: src/lib/health-messages.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
+msgstr "Vuelve a abrir el documento y selecciona Reintentar. Si sigue fallando, reinicia {agent}. Las demás funciones de {agent} siguen funcionando sin ello."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28527,6 +28839,14 @@ msgstr "OpenSSH se desconectó de {host}."
 #: src/lib/plugin-presentation.ts
 msgid "Operating guidelines"
 msgstr "Pautas de funcionamiento"
+
+#: src/lib/health-messages.ts
+msgid "Operating-system protection is off; the agent still follows workspace access rules."
+msgstr "La protección del sistema operativo está desactivada; el agente sigue respetando las reglas de acceso del espacio de trabajo."
+
+#: src/lib/health-messages.ts
+msgid "Operating-system protection isn't set up; the agent still follows workspace access rules."
+msgstr "La protección del sistema operativo no está configurada; el agente sigue respetando las reglas de acceso del espacio de trabajo."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
@@ -28985,6 +29305,14 @@ msgstr "Carpeta superior"
 msgid "Parent source folder"
 msgstr "Carpeta superior de la fuente"
 
+#: src/lib/health-messages.ts
+msgid "Parquet files can be read."
+msgstr "Se pueden leer archivos Parquet."
+
+#: src/lib/health-messages.ts
+msgid "Parquet files can't be read."
+msgstr "No se pueden leer archivos Parquet."
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Parsed collections and their first available node."
 msgstr "Colecciones analizadas y su primer nodo disponible."
@@ -28998,6 +29326,10 @@ msgstr "Parte"
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Part {number}"
 msgstr "Pieza {number}"
+
+#: src/lib/health-messages.ts
+msgid "Part of the stored memory was set aside because it couldn't be read."
+msgstr "Parte de la memoria guardada se apartó porque no se pudo leer."
 
 #: src/components/clio/reply-failure.ts
 msgid "Part of this conversation’s saved history can’t be read back, so the agent can’t continue from it."
@@ -30581,9 +30913,17 @@ msgstr "Acción protegida"
 msgid "Protected by a key"
 msgstr "Protegido con una clave"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Protected command and file execution is active."
-msgstr "La ejecución protegida de comandos y archivos está activa."
+#: src/lib/health-messages.ts
+msgid "Protected commands can use ssh."
+msgstr "Los comandos protegidos pueden usar ssh."
+
+#: src/lib/health-messages.ts
+msgid "Protected commands can't use ssh."
+msgstr "Los comandos protegidos no pueden usar ssh."
+
+#: src/lib/health-messages.ts
+msgid "Protected commands don't need ssh support on this computer."
+msgstr "Los comandos protegidos no necesitan compatibilidad con ssh en este equipo."
 
 #: src/lib/health-integration-title.ts
 msgid "Protected execution"
@@ -31015,6 +31355,10 @@ msgstr "En cola, esperando para empezar"
 msgid "Queues a run while the last is still going"
 msgstr "Pone en cola una ejecución mientras la anterior sigue en curso"
 
+#: src/lib/health-messages.ts
+msgid "Quit {agent} normally rather than ending it by force, so its background processes stop with it."
+msgstr "Cierra {agent} con normalidad en lugar de forzar su cierre, para que sus procesos en segundo plano se detengan con él."
+
 #: src/tauri/native-copy.ts
 msgid "Quit {name}"
 msgstr "Salir de {name}"
@@ -31026,6 +31370,10 @@ msgstr "Salir de {product}"
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "Quit {product}?"
 msgstr "¿Salir de {product}?"
+
+#: src/lib/health-messages.ts
+msgid "Quit every {agent} on this computer, then start {agent} again."
+msgstr "Cierra todos los {agent} de este equipo y vuelve a iniciar {agent}."
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -31905,10 +32253,6 @@ msgstr "Referencia de contenido registrado"
 msgid "Recorded details for this result."
 msgstr "Detalles registrados de este resultado."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Recorded next action: {recorded}"
-msgstr "Siguiente acción registrada: {recorded}"
-
 #: src/components/clio/flow-run-edit-list.tsx
 msgid "Recorded reason"
 msgstr "Motivo registrado"
@@ -32196,6 +32540,18 @@ msgstr "Registrando el archivo"
 msgid "Reinstall"
 msgstr "Reinstalar"
 
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent} to restore support for {format} files."
+msgstr "Reinstala {agent} para recuperar la compatibilidad con archivos {format}."
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
+msgstr "Reinstala {agent} con el instalador y vuelve a seleccionar Configurar la ejecución protegida."
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {agent}."
+msgstr "Reinstala {agent}."
+
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
 msgstr "¿Reinstalar {label} desde cero?"
@@ -32207,6 +32563,10 @@ msgstr "¿Reinstalar el entorno de ejecución de {label}?"
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label}?"
 msgstr "¿Reinstalar {label}?"
+
+#: src/lib/health-messages.ts
+msgid "Reinstall {product}."
+msgstr "Reinstala {product}."
 
 #: src/components/clio/managed-services.tsx
 msgid "Reinstall completed. View logs for the server output."
@@ -32755,6 +33115,10 @@ msgstr "Quitar servidor"
 msgid "Remove source"
 msgstr "Quitar fuente"
 
+#: src/lib/health-messages.ts
+msgid "Remove the {setting} setting, then restart {agent}."
+msgstr "Quita el ajuste {setting} y reinicia {agent}."
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the copy and its local edits? Originals are kept."
 msgstr "¿Quitar la copia y sus ediciones locales? Los originales se conservan."
@@ -33112,6 +33476,10 @@ msgstr "Preparación del informe"
 #: src/components/clio/conversation-message-blocks.tsx
 msgid "Report this"
 msgstr "Informar"
+
+#: src/lib/health-messages.ts
+msgid "Report this with the technical details. {agent} keeps working meanwhile."
+msgstr "Informa de esto con los detalles técnicos. Mientras tanto, {agent} sigue funcionando."
 
 #: src/lib/model-options.ts
 msgid "Reported but not verified"
@@ -33542,6 +33910,26 @@ msgstr "Reinicia {agent} para activar la ejecución protegida en los procesos de
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
 msgstr "Reinicia {agent} para terminar"
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to try installing its default agents again."
+msgstr "Reinicia {agent} para volver a intentar instalar sus agentes predeterminados."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to turn on operating-system protection."
+msgstr "Reinicia {agent} para activar la protección del sistema operativo."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}, or run {command}."
+msgstr "Reinicia {agent} o ejecuta {command}."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}."
+msgstr "Reinicia {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent}. If this keeps happening, report it with the technical details."
+msgstr "Reinicia {agent}. Si sigue ocurriendo, informa de ello con los detalles técnicos."
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -34085,10 +34473,6 @@ msgstr "Revisar acción"
 msgid "Review and publish"
 msgstr "Revisar y publicar"
 
-#: src/components/clio/settings-operations.tsx
-msgid "Review and stop orphaned background work, then restart the affected task."
-msgstr "Revisa y detén el trabajo en segundo plano huérfano y luego reinicia la tarea afectada."
-
 #: src/widget-gallery-demos.ts
 msgid "Review before publishing"
 msgstr "Revisar antes de publicar"
@@ -34294,6 +34678,10 @@ msgstr "las reglas se guardan juntas"
 #: src/components/clio/workbench-open-request.ts
 msgid "Run"
 msgstr "Ejecutar"
+
+#: src/lib/health-messages.ts
+msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
+msgstr "Ejecuta {agent} como usuario normal, no como root, en un sistema que permita espacios de nombres de usuario."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Run {agent} on this computer or install it on a computer reached with SSH."
@@ -35224,6 +35612,14 @@ msgstr "Guardando la valoración de la respuesta"
 msgid "Saving to {target}…"
 msgstr "Guardando en {target}…"
 
+#: src/lib/health-messages.ts
+msgid "Saving to memory isn't working."
+msgstr "Guardar en la memoria no funciona."
+
+#: src/lib/health-messages.ts
+msgid "Saving to memory works."
+msgstr "Guardar en la memoria funciona."
+
 #: src/components/clio/provider-action-flows.ts
 msgid "Saving your key"
 msgstr "Guardando tu clave"
@@ -35859,6 +36255,14 @@ msgstr "Buscando"
 msgid "Searching conversations…"
 msgstr "Buscando en las conversaciones…"
 
+#: src/lib/health-messages.ts
+msgid "Searching memory isn't working."
+msgstr "Buscar en la memoria no funciona."
+
+#: src/lib/health-messages.ts
+msgid "Searching memory works."
+msgstr "Buscar en la memoria funciona."
+
 #: src/components/clio/model-download-search.tsx
 msgid "Searching models…"
 msgstr "Buscando modelos…"
@@ -36078,6 +36482,10 @@ msgstr "Selecciona una entrada para verla"
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "Selecciona cualquier nodo de agente o enlace en el grafo para inspeccionar su instrucción, resultado y tiempos."
 
+#: src/lib/health-messages.ts
+msgid "Select Check provider in Settings to confirm the sign-in."
+msgstr "Selecciona Comprobar proveedor en Ajustes para confirmar el inicio de sesión."
+
 #: src/components/clio/settings-tools.tsx
 msgid "Select Check to verify this server and list its tools, or use it in a conversation."
 msgstr "Selecciona Comprobar para verificar este servidor y listar sus herramientas, o úsalo en una conversación."
@@ -36139,8 +36547,8 @@ msgid "Select Remote host."
 msgstr "Selecciona Host remoto."
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
-msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia CLIO. Las demás funciones de CLIO siguen funcionando sin esto."
+msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
+msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia {agent}. Las demás funciones de {agent} siguen funcionando sin ello."
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -36716,6 +37124,10 @@ msgstr "Sesiones"
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Sessions and tools run here."
 msgstr "Las sesiones y las herramientas se ejecutan aquí."
+
+#: src/lib/health-messages.ts
+msgid "Set a memory limit with the {setting} setting (for example 2GB), then restart {agent}."
+msgstr "Fija un límite de memoria con el ajuste {setting} (por ejemplo, 2GB) y reinicia {agent}."
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37634,17 +38046,37 @@ msgstr "Inicia sesión en {name}."
 msgid "Sign in to {provider}"
 msgstr "Iniciar sesión en {provider}"
 
+#: src/lib/health-messages.ts
+msgid "Sign in to {provider} again, or check its API key."
+msgstr "Vuelve a iniciar sesión en {provider} o comprueba su clave de API."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to {provider}, or add its API key."
+msgstr "Inicia sesión en {provider} o añade su clave de API."
+
 #: src/lib/provider-availability.ts
 msgid "Sign in to {providerLabel} to use its models."
 msgstr "Inicia sesión en {providerLabel} para usar sus modelos."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to ALCF once by running {command}."
+msgstr "Inicia sesión en ALCF una vez ejecutando {command}."
 
 #: src/lib/provider-availability.ts
 msgid "Sign in to ALCF to use its models."
 msgstr "Inicia sesión en ALCF para usar sus modelos."
 
+#: src/lib/health-messages.ts
+msgid "Sign in to Codex in Settings."
+msgstr "Inicia sesión en Codex en Ajustes."
+
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign in to data source"
 msgstr "Iniciar sesión en la fuente de datos"
+
+#: src/lib/health-messages.ts
+msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
+msgstr "Inicia sesión en GitHub en {agent} y comprueba GitHub Copilot en Modelos."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
@@ -37669,6 +38101,10 @@ msgstr "Iniciar sesión en Obsidian"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in to services that require an account, then connect their data to a workspace or create a new knowledge vault. Accounts are shared across workspaces on this service. Signing in does not attach data or grant an agent access to a dataset. Manage attached sources in the workspace Files view."
 msgstr "Inicia sesión en los servicios que requieren una cuenta y luego conecta sus datos a un espacio de trabajo o crea una nueva bóveda de conocimiento. Las cuentas se comparten entre los espacios de trabajo de este servicio. Iniciar sesión no adjunta datos ni concede a un agente acceso a un conjunto de datos. Gestiona las fuentes adjuntas en la vista Archivos del espacio de trabajo."
+
+#: src/lib/health-messages.ts
+msgid "Sign in to the language model provider to use it."
+msgstr "Inicia sesión en el proveedor del modelo de lenguaje para usarlo."
 
 #: src/components/clio/a2ui-connect-card.tsx
 msgid "Sign in to use this model provider"
@@ -38012,13 +38448,17 @@ msgstr "Parte de la actividad no tiene un final registrado"
 msgid "Some activity is not shown"
 msgstr "Parte de la actividad no se muestra"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "Some background processes are no longer attached to this agent service."
-msgstr "Algunos procesos en segundo plano ya no están vinculados a este servicio del agente."
+#: src/lib/health-messages.ts
+msgid "Some agent processes run without the configured protection."
+msgstr "Algunos procesos del agente se ejecutan sin la protección configurada."
 
-#: src/components/clio/settings-operations.tsx
-msgid "Some background work is no longer attached to this service and may continue after the service stops."
-msgstr "Parte del trabajo en segundo plano ya no está vinculado a este servicio y podría continuar después de que el servicio se detenga."
+#: src/lib/health-messages.ts
+msgid "Some background processes are no longer attached to {agent}."
+msgstr "Algunos procesos en segundo plano ya no están vinculados a {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Some background processes may keep running after {agent} stops."
+msgstr "Algunos procesos en segundo plano pueden seguir en marcha después de que {agent} se detenga."
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls need attention"
@@ -38070,6 +38510,14 @@ msgstr "Algunos archivos superan el tamaño máximo."
 msgid "Some of its files could not be read ({files}), so what they do can't be read from the code"
 msgstr "No se pudieron leer algunos de sus archivos ({files}), así que no se puede saber por el código lo que hacen"
 
+#: src/lib/health-messages.ts
+msgid "Some of your conversation data needs attention."
+msgstr "Parte de los datos de tus conversaciones necesita atención."
+
+#: src/lib/health-messages.ts
+msgid "Some programs that start tools are missing, so those tools won't run."
+msgstr "Faltan algunos programas que inician herramientas, así que esas herramientas no se ejecutarán."
+
 #: src/components/clio/observability-provenance.tsx
 msgid "Some records may be missing"
 msgstr "Puede que falten algunos registros"
@@ -38081,6 +38529,10 @@ msgstr "Algunos servidores remotos y complementos ofrecen páginas interactivas,
 #: src/components/clio/pending-interaction-notices.tsx
 msgid "Some responses could not be read"
 msgstr "No se pudieron leer algunas respuestas"
+
+#: src/lib/health-messages.ts
+msgid "Some saved conversations couldn't be read back."
+msgstr "No se pudieron volver a leer algunas conversaciones guardadas."
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Some source files could not be fully included."
@@ -38461,6 +38913,10 @@ msgctxt "verb"
 msgid "Start"
 msgstr "Iniciar"
 
+#: src/lib/health-messages.ts
+msgid "Start {agent}."
+msgstr "Inicia {agent}."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Start {label}"
@@ -38477,6 +38933,10 @@ msgstr "Inicia {label} y luego elige Usar"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "Start {name}"
 msgstr "Iniciar {name}"
+
+#: src/lib/health-messages.ts
+msgid "Start {provider}, or choose another language model in the model picker."
+msgstr "Inicia {provider} o elige otro modelo de lenguaje en el selector de modelos."
 
 #: src/components/ai-elements/conversation.tsx
 msgid "Start a conversation to see messages here"
@@ -38971,6 +39431,14 @@ msgctxt "verb"
 msgid "Stop"
 msgstr "Detener"
 
+#: src/lib/health-messages.ts
+msgid "Stop {agent} and report this with the technical details. Don't delete {agent}'s stored memory."
+msgstr "Detén {agent} e informa de esto con los detalles técnicos. No borres la memoria guardada de {agent}."
+
+#: src/lib/health-messages.ts
+msgid "Stop {agent}, run {command}, then start {agent} again."
+msgstr "Detén {agent}, ejecuta {command} y vuelve a iniciar {agent}."
+
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
 #: src/components/clio/rail-runs.tsx
@@ -39218,6 +39686,14 @@ msgstr "Conversaciones almacenadas"
 #: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "Capacidad de la memoria almacenada"
+
+#: src/lib/health-messages.ts
+msgid "Stored memory couldn't be read fully, so some conversations may be missing."
+msgstr "La memoria guardada no se pudo leer por completo, así que pueden faltar algunas conversaciones."
+
+#: src/lib/health-messages.ts
+msgid "Stored memory was checked and repaired where needed."
+msgstr "La memoria guardada se comprobó y se reparó donde hacía falta."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -40233,6 +40709,10 @@ msgstr "El agente no pudo buscar en Hugging Face."
 msgid "The agent couldn't be loaded"
 msgstr "No se pudo cargar el agente"
 
+#: src/lib/health-messages.ts
+msgid "The agent couldn't start, so conversations can't run."
+msgstr "El agente no pudo iniciarse, así que las conversaciones no pueden ejecutarse."
+
 #: src/components/clio/settings-connection-runtime.ts
 msgid "The agent did not answer. Check that it is running, then retry."
 msgstr "El agente no respondió. Comprueba que esté en ejecución y vuelve a intentarlo."
@@ -40248,6 +40728,10 @@ msgstr "El agente no había registrado su instrucción del sistema cuando se eje
 #: src/components/clio/workbench-plan-tab.tsx
 msgid "The agent has kept no todos in this conversation."
 msgstr "El agente no ha llevado pendientes en esta conversación."
+
+#: src/lib/health-messages.ts
+msgid "The agent is ready."
+msgstr "El agente está listo."
 
 #: src/components/clio/plan-exit-interaction.tsx
 msgid "The agent is still writing the plan."
@@ -40291,6 +40775,10 @@ msgstr "El agente que ejecutan las sesiones nuevas. Sus complementos aportan her
 msgid "The agent places it"
 msgstr "El agente la coloca"
 
+#: src/lib/health-messages.ts
+msgid "The agent reads and writes files only in allowed folders."
+msgstr "El agente lee y escribe archivos solo en las carpetas permitidas."
+
 #: src/components/clio/reply-ending.ts
 msgid "The agent service restarted before this reply finished. It is continuing on its own."
 msgstr "El servicio del agente se reinició antes de que terminara esta respuesta. Está continuando por sí solo."
@@ -40326,6 +40814,30 @@ msgstr "No se pudo leer el informe del agente; la incidencia solo incluirá lo q
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "The agent’s turn failed"
 msgstr "El turno del agente falló"
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser can't be used."
+msgstr "No se puede usar el navegador web del agente."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser couldn't be installed."
+msgstr "No se pudo instalar el navegador web del agente."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is being installed."
+msgstr "Se está instalando el navegador web del agente."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is installed the first time it opens a page."
+msgstr "El navegador web del agente se instala la primera vez que abre una página."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser is installed."
+msgstr "El navegador web del agente está instalado."
+
+#: src/lib/health-messages.ts
+msgid "The agent's web browser needs attention."
+msgstr "El navegador web del agente necesita atención."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "The answer could not be loaded: {message}"
@@ -40579,6 +41091,10 @@ msgstr "La conversación empieza cuando empiece la ejecución."
 msgid "The conversation store is refusing writes."
 msgstr "El almacén de conversaciones está rechazando las escrituras."
 
+#: src/lib/health-messages.ts
+msgid "The conversation summary prompt is broken, so long conversations may not fit."
+msgstr "La instrucción para resumir conversaciones está dañada, así que puede que las conversaciones largas no quepan."
+
 #: src/components/clio/study-views.tsx
 msgid "The conversation that attached this view has since deleted its dashboard."
 msgstr "La conversación que adjuntó esta vista ha eliminado su panel desde entonces."
@@ -40706,6 +41222,10 @@ msgstr "El texto exacto añadido al contexto del agente."
 #: src/components/clio/memory-tool-result.tsx
 msgid "The facts were not retained with this result."
 msgstr "Los datos no se conservaron con este resultado."
+
+#: src/lib/health-messages.ts
+msgid "The file access rules have a problem, so file tools may not work."
+msgstr "Las reglas de acceso a archivos tienen un problema, así que puede que las herramientas de archivos no funcionen."
 
 #: src/lib/notebook.ts
 msgid "The file has no cells."
@@ -40848,10 +41368,6 @@ msgstr "El nombre de la carpeta"
 msgid "The folder or vault name"
 msgstr "El nombre de la carpeta o bóveda"
 
-#: src/routes/infrastructure-foundation.ts
-msgid "The full conversation-memory service is available."
-msgstr "El servicio completo de memoria de conversación está disponible."
-
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
 msgstr "la API de GitHub usada por gh y el almacenamiento de {agent}"
@@ -40939,6 +41455,26 @@ msgstr "No se pudo leer el archivo de clave. Vuelve a elegirlo."
 #: src/components/clio/search-source-key-dialog.tsx
 msgid "The key is saved securely and never shown again."
 msgstr "La clave se guarda de forma segura y no se vuelve a mostrar."
+
+#: src/lib/health-messages.ts
+msgid "The language model can't be reached, so conversations can't run."
+msgstr "No se puede acceder al modelo de lenguaje, así que las conversaciones no pueden ejecutarse."
+
+#: src/lib/health-messages.ts
+msgid "The language model is ready."
+msgstr "El modelo de lenguaje está listo."
+
+#: src/lib/health-messages.ts
+msgid "The language model is set up; {agent} checks it when a conversation starts."
+msgstr "El modelo de lenguaje está configurado; {agent} lo comprueba cuando empieza una conversación."
+
+#: src/lib/health-messages.ts
+msgid "The language model isn't fully working, so conversations may fail."
+msgstr "El modelo de lenguaje no funciona del todo, así que las conversaciones pueden fallar."
+
+#: src/lib/health-messages.ts
+msgid "The language model's software isn't installed."
+msgstr "El software del modelo de lenguaje no está instalado."
 
 #: src/components/clio/settings-language.tsx
 msgid "The language of menus, settings and messages from this app. Conversations stay in the language you and the agent write in. Changing it reloads the window."
@@ -41291,6 +41827,18 @@ msgstr "No se pudieron leer los perfiles"
 msgid "The program that runs this server is not installed on the agent’s computer."
 msgstr "El programa que ejecuta este servidor no está instalado en el equipo del agente."
 
+#: src/lib/health-messages.ts
+msgid "The program that starts some tools is missing, so those tools won't run."
+msgstr "Falta el programa que inicia algunas herramientas, así que esas herramientas no se ejecutarán."
+
+#: src/lib/health-messages.ts
+msgid "The program that starts these tools is available."
+msgstr "El programa que inicia estas herramientas está disponible."
+
+#: src/lib/health-messages.ts
+msgid "The programs that start tools are available."
+msgstr "Los programas que inician herramientas están disponibles."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "The prompt couldn’t be checked. Try again."
 msgstr "No se pudo comprobar la instrucción. Vuelve a intentarlo."
@@ -41569,10 +42117,6 @@ msgstr "La sección no es un archivo registrado"
 #: src/components/clio/a2ui-tabs.tsx
 msgid "The selected dashboard tab is unavailable."
 msgstr "La pestaña seleccionada del panel no está disponible."
-
-#: src/routes/infrastructure-foundation.ts
-msgid "The selected language model is ready."
-msgstr "El modelo de lenguaje seleccionado está listo."
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "The selected note"
@@ -42056,6 +42600,10 @@ msgstr "Se agotó el tiempo para elegir. {unused}"
 msgid "The tool answered with an error."
 msgstr "La herramienta respondió con un error."
 
+#: src/lib/health-messages.ts
+msgid "The tool settings file can be read."
+msgstr "El archivo de ajustes de herramientas se puede leer."
+
 #: src/components/clio/settings-tools-header.tsx
 msgid "The tool, what it does, and any exception to its permission in the mode chosen above."
 msgstr "La herramienta, qué hace y cualquier excepción a su permiso en el modo elegido arriba."
@@ -42236,10 +42784,6 @@ msgstr "El espacio de trabajo sigue disponible. Actualiza la referencia y vuelve
 msgid "The workspace resource has since changed; this reference delivered an earlier revision to the model."
 msgstr "El recurso del espacio de trabajo ha cambiado desde entonces; esta referencia entregó una revisión anterior al modelo."
 
-#: src/routes/infrastructure-foundation.ts
-msgid "The workspace service is available."
-msgstr "El servicio del espacio de trabajo está disponible."
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Their answer"
 msgstr "Su respuesta"
@@ -42260,6 +42804,14 @@ msgstr "Aún no hay notas. Añade archivos Markdown a la carpeta y elige Actuali
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
 msgstr "Aún no hay notas. Pide a {agent} que cree notas en esta bóveda, o añade archivos Markdown a la carpeta y elige Actualizar."
+
+#: src/lib/health-messages.ts
+msgid "There is no protection to check because it isn't set up."
+msgstr "No hay protección que comprobar porque no está configurada."
+
+#: src/lib/health-messages.ts
+msgid "There is room to store memory."
+msgstr "Hay espacio para guardar memoria."
 
 #: src/hooks/use-plugin-change.ts
 msgid "There was nothing to compact, so the change applies from the next call."
@@ -42340,6 +42892,10 @@ msgstr "este {agent}"
 #: src/lib/service-version-error.ts
 msgid "This {agent} and this app are different releases. Update both to the same release."
 msgstr "Este {agent} y esta aplicación son de versiones distintas. Actualiza ambos a la misma versión."
+
+#: src/lib/health-messages.ts
+msgid "This {agent} can't read your conversation data."
+msgstr "Este {agent} no puede leer los datos de tus conversaciones."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; its deployment and data stay under the service owner's control. Verification writes a small provenance record and reads it back. Attention readiness needs a separate instrumented inference check."
@@ -43804,9 +44360,17 @@ msgstr "Las herramientas aparecerán cuando se inicie este servidor."
 msgid "Tools appear when a conversation connects."
 msgstr "Las herramientas aparecen cuando se conecta una conversación."
 
+#: src/lib/health-messages.ts
+msgid "Tools are available to the agent."
+msgstr "El agente tiene herramientas disponibles."
+
 #: src/routes/new-conversation-page.tsx
 msgid "Tools could not be prepared in advance: {reason}. You can still send a message."
 msgstr "No se pudieron preparar las herramientas de antemano: {reason}. Aún puedes enviar un mensaje."
+
+#: src/lib/health-messages.ts
+msgid "Tools couldn't be loaded for the agent."
+msgstr "No se pudieron cargar las herramientas del agente."
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "tools loaded when needed"
@@ -44132,6 +44696,10 @@ msgstr "Volver a intentarlo"
 msgid "Try again from the Services tab, then install."
 msgstr "Vuelve a intentarlo desde la pestaña Servicios y luego instala."
 
+#: src/lib/health-messages.ts
+msgid "Try again in a moment."
+msgstr "Vuelve a intentarlo en un momento."
+
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Try again."
 msgstr "Vuelve a intentarlo."
@@ -44180,6 +44748,10 @@ msgstr "Límite de turnos"
 #: src/components/clio/connector-pane.tsx
 msgid "Turn off"
 msgstr "Desactivar"
+
+#: src/lib/health-messages.ts
+msgid "Turn protection back on with the {setting} setting, then restart {agent}."
+msgstr "Vuelve a activar la protección con el ajuste {setting} y reinicia {agent}."
 
 #: src/components/clio/attention-center.tsx
 msgid "Turn them on in Settings › Notifications at any time."
@@ -45447,10 +46019,6 @@ msgstr "Usar el agente SSH o la configuración de OpenSSH"
 msgid "Use the SSH agent or OpenSSH configuration instead"
 msgstr "Usar en su lugar el agente SSH o la configuración de OpenSSH"
 
-#: src/components/clio/settings-operations.tsx
-msgid "Use the standard memory service when you need complete retention and recall."
-msgstr "Usa el servicio de memoria estándar cuando necesites retención y recuperación completas."
-
 #: src/components/clio/managed-service-form.tsx
 msgid "Use this computer’s service folder"
 msgstr "Usar la carpeta de servicios de este equipo"
@@ -46036,6 +46604,10 @@ msgstr "Sugerencia de vista visual"
 msgid "Voice input"
 msgstr "Entrada de voz"
 
+#: src/lib/health-messages.ts
+msgid "Wait a moment; this updates on its own."
+msgstr "Espera un momento; esto se actualiza solo."
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for"
@@ -46061,9 +46633,9 @@ msgstr "Esperar registros (segundos)"
 msgid "Wait for tasks"
 msgstr "Esperar tareas"
 
-#: src/lib/managed-packages-preparation.ts
-msgid "Wait for the installation to finish, then try again. Other work is unaffected."
-msgstr "Espera a que termine la instalación y vuelve a intentarlo. El resto del trabajo no se ve afectado."
+#: src/lib/health-messages.ts
+msgid "Wait for the installation to finish, then try again; other work is unaffected."
+msgstr "Espera a que termine la instalación y vuelve a intentarlo; el resto del trabajo no se ve afectado."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"
@@ -46871,6 +47443,10 @@ msgstr "Copia de trabajo cerrada. Sus revisiones guardadas se conservan."
 msgid "Working folder"
 msgstr "Carpeta de trabajo"
 
+#: src/lib/health-messages.ts
+msgid "Working normally."
+msgstr "Funciona con normalidad."
+
 #: src/components/clio/conversation-list-groups.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Working now"
@@ -46953,10 +47529,6 @@ msgstr "Archivo del espacio de trabajo"
 #: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "Acceso a archivos del espacio de trabajo"
-
-#: src/routes/infrastructure-foundation.ts
-msgid "Workspace file access rules are active."
-msgstr "Las reglas de acceso a archivos del espacio de trabajo están activas."
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Workspace file preview"
@@ -47422,9 +47994,25 @@ msgstr "Tu comentario: <0>{0}</0>"
 msgid "Your connected sources"
 msgstr "Tus fuentes conectadas"
 
+#: src/lib/health-messages.ts
+msgid "Your conversation data can be read."
+msgstr "Los datos de tus conversaciones se pueden leer."
+
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
 msgstr "Tu conversación con {agent} aparece aquí."
+
+#: src/lib/health-messages.ts
+msgid "Your data couldn't be upgraded."
+msgstr "No se pudieron actualizar tus datos."
+
+#: src/lib/health-messages.ts
+msgid "Your data is up to date."
+msgstr "Tus datos están al día."
+
+#: src/lib/health-messages.ts
+msgid "Your data was upgraded when {agent} started, because installation skipped it."
+msgstr "Tus datos se actualizaron al iniciarse {agent}, porque la instalación no lo hizo."
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"
