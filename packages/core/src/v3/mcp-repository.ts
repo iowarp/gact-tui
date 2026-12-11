@@ -1,12 +1,22 @@
 import { z } from 'zod';
-import type { McpServerDefinition, McpUserConfiguration } from './domain.js';
+import type { McpServerDefinition, McpUserConfiguration, WorkspaceFileRange } from './domain.js';
+import type { McpServerLogRuns, McpServerLogScope } from './mcp-preparation-domain.js';
 import { LatexRepository } from './latex-repository.js';
 import { mcpServerListSchema } from './repository-decoders.js';
 import {
   mcpServerDefinitionSchema,
+  mcpServerLogRunsSchema,
   mcpServerPreparationSchema,
   mcpServerStderrLogSchema,
 } from './schemas.js';
+
+function logScopeQuery(scope: McpServerLogScope, extra: Record<string, string> = {}): string {
+  const query = new URLSearchParams(extra);
+  if (scope.workspaceId) query.set('workspace_id', scope.workspaceId);
+  if (scope.sessionId) query.set('session_id', scope.sessionId);
+  const text = query.toString();
+  return text ? `?${text}` : '';
+}
 
 const mcpUserConfigurationSchema = z.object({
   name: z.string(),
@@ -333,6 +343,49 @@ export class McpRepository extends LatexRepository {
       method: 'DELETE',
       path: `/v1/mcp/servers/${encodeURIComponent(serverId)}`,
       decode: () => undefined,
+      signal,
+    });
+  }
+
+  /** A stdio server's kept log runs, newest first, in the scope its listing used. */
+  public mcpServerLogRuns(
+    name: string,
+    scope: McpServerLogScope = {},
+    signal?: AbortSignal,
+  ): Promise<McpServerLogRuns> {
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/mcp/servers/${encodeURIComponent(name)}/logs${logScopeQuery(scope)}`,
+      decode: (value) => mcpServerLogRunsSchema.parse(value),
+      signal,
+    });
+  }
+
+  /**
+   * A stdio server's redacted log, whole or as one inclusive byte range. Without a
+   * run, the current (or newest) run. Nothing is capped: every byte can be read.
+   */
+  public readMcpServerLog(
+    name: string,
+    options: { runId?: string; range?: WorkspaceFileRange } & McpServerLogScope = {},
+    signal?: AbortSignal,
+  ): Promise<Uint8Array> {
+    const { runId, range, ...scope } = options;
+    const query = logScopeQuery(scope, runId ? { run_id: runId } : {});
+    return this.transport.request({
+      method: 'GET',
+      path: `/v1/mcp/servers/${encodeURIComponent(name)}/log${query}`,
+      headers: range
+        ? {
+            Range:
+              'suffix' in range ? `bytes=-${range.suffix}` : `bytes=${range.start}-${range.end}`,
+          }
+        : undefined,
+      responseType: 'bytes',
+      decode: (value) => {
+        if (!(value instanceof Uint8Array)) throw new TypeError('Expected a binary response');
+        return value;
+      },
       signal,
     });
   }
