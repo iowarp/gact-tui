@@ -185,7 +185,7 @@ function ComputerRow({
       className="cursor-pointer"
       description={
         attention.length ? (
-          <span className="text-warning-foreground" title={attention.join(', ')}>
+          <span className="text-warning-foreground" data-hint={attention.join(', ')}>
             {t`Needs attention: ${ph({ services: attention.join(', ') })}.`}
           </span>
         ) : (

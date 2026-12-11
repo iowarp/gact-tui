@@ -49,7 +49,7 @@ export function MetaLine({
   return (
     <span
       className={cn(wrap && 'flex min-w-0 flex-wrap gap-x-2.5 whitespace-normal', className)}
-      title={rows.map((part) => part.text).join(', ')}
+      data-hint={rows.map((part) => part.text).join(', ')}
     >
       {rows.map((part, index) => (
         <span
@@ -106,7 +106,7 @@ export function SlotButton({
     </Button>
   );
   return disabled && reason ? (
-    <span className="inline-flex cursor-help" title={reason}>
+    <span className="inline-flex cursor-help" data-hint={reason}>
       {button}
     </span>
   ) : (
@@ -136,7 +136,7 @@ export function TrustBanner({
         <TriangleAlertIcon aria-hidden="true" className="size-4 shrink-0 text-warning" />
         <p
           className="line-clamp-2 min-w-0 flex-1 text-ui leading-5"
-          title={detail ? `${message} ${detail}` : message}
+          data-hint={detail ? `${message} ${detail}` : message}
         >
           {message}
         </p>
@@ -233,11 +233,7 @@ export function ExtensionRow({
           <span className="flex min-w-0 flex-col">
             {meta?.length ? <MetaLine parts={meta} wrap /> : null}
             {description ? (
-              <span
-                className="block truncate"
-                data-slot="extension-description"
-                title={description}
-              >
+              <span className="block truncate" data-slot="extension-description">
                 {description}
               </span>
             ) : null}
@@ -258,7 +254,7 @@ export function ExtensionRow({
       tabIndex={onExplore ? 0 : undefined}
       // A long name wraps whole rather than ending in an ellipsis.
       title={
-        <span className="block break-words whitespace-normal" title={title}>
+        <span className="block break-words whitespace-normal" data-hint={title}>
           <HyphenBreaks text={title} />
         </span>
       }

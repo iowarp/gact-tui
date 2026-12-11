@@ -72,10 +72,7 @@ export function SettingsNavigation({
     <div className="flex flex-col">
       {groups.map(({ group, items }) => (
         <section key={group} aria-label={scopeLabels[group] ?? group}>
-          <h2
-            className="mt-2 flex h-7 min-w-0 items-center gap-2 px-2 text-xs font-medium text-muted-foreground first:mt-0"
-            title={scopeLabels[group] ?? group}
-          >
+          <h2 className="mt-2 flex h-7 min-w-0 items-center gap-2 px-2 text-xs font-medium text-muted-foreground first:mt-0">
             <SettingsScopeIcon group={group} />
             <span className="min-w-0 truncate">{scopeLabels[group] ?? group}</span>
           </h2>
@@ -93,7 +90,7 @@ export function SettingsNavigation({
               key={id}
               replace
               state={linkState}
-              title={unavailable[id] ? `${label}: ${unavailable[id]}` : label}
+              data-hint={unavailable[id] ? `${label}: ${unavailable[id]}` : label}
               to={`/settings/${id}`}
             >
               <span className="line-clamp-2 min-w-0 text-pretty break-words">{label}</span>
@@ -125,7 +122,7 @@ export function SettingsSearchButton({ autoFocus = false }: { autoFocus?: boolea
         'hover:border-ring/60 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30',
       )}
       onClick={openGlobalSearch}
-      title={t`Search settings and everything else`}
+      data-hint={t`Search settings and everything else`}
       type="button"
     >
       <SearchIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
@@ -266,7 +263,7 @@ export function SettingsSectionPicker({
             'flex h-7 max-w-[calc(100vw-9rem)] min-w-0 shrink items-center gap-1.5 rounded-md border border-input px-2 text-ui font-medium whitespace-nowrap text-foreground outline-none',
             'hover:bg-hover focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 aria-expanded:bg-hover',
           )}
-          title={
+          data-hint={
             counts
               ? t`Search results: choose a section`
               : active
@@ -359,7 +356,7 @@ export function SettingsSectionPicker({
                         'min-w-0 flex-1 truncate',
                         (unavailable[id] || (counts && !counts[id])) && 'text-faint',
                       )}
-                      title={unavailable[id] ? `${label}: ${unavailable[id]}` : label}
+                      data-hint={unavailable[id] ? `${label}: ${unavailable[id]}` : label}
                     >
                       {label}
                     </span>

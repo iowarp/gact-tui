@@ -309,7 +309,7 @@ function WorkspaceTextWindowView({
         title={
           <>
             <span className="@max-[420px]/text-window:hidden">{status}</span>
-            <span className="hidden @max-[420px]/text-window:inline" title={status}>
+            <span className="hidden @max-[420px]/text-window:inline" data-hint={status}>
               {shortStatus}
             </span>
           </>

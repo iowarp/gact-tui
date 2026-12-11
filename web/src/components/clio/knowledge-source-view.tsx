@@ -138,7 +138,7 @@ export function KnowledgeSourceView({
           <span
             className="tabular-nums"
             data-frame-position=""
-            title={accessWords(source?.link_access)}
+            data-hint={accessWords(source?.link_access)}
           >
             {attachments
               ? plural(graph.data.total, { one: '# item', other: '# items' })
@@ -153,7 +153,7 @@ export function KnowledgeSourceView({
       ) : null}
       {focus ? <span>{t`Linked to ${ph({ note: focus.split('/').at(-1) ?? focus })}`}</span> : null}
       {headless ? (
-        <span title={syncError}>
+        <span data-hint={syncError}>
           {sync.data?.state === 'running'
             ? t`Sync running`
             : sync.data?.state === 'failed'
@@ -164,12 +164,12 @@ export function KnowledgeSourceView({
         </span>
       ) : null}
       {warnings.length ? (
-        <span title={warnings.join('\n')}>
+        <span data-hint={warnings.join('\n')}>
           {plural(warnings.length, { one: '# indexing warning', other: '# indexing warnings' })}
         </span>
       ) : null}
       {sources.error ? (
-        <span role="alert" className="text-destructive" title={sources.error.message}>
+        <span role="alert" className="text-destructive">
           {sources.error.message}
         </span>
       ) : null}
@@ -217,7 +217,7 @@ export function KnowledgeSourceView({
     <StateView kind="loading" size="viewer" title={t`Opening the note`} />
   ) : null;
   return (
-    <TooltipProvider delayDuration={200}>
+    <TooltipProvider>
       <div
         ref={region}
         aria-label={t`Knowledge source`}

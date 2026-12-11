@@ -129,7 +129,7 @@ export function SettingsRow({
                 htmlFor={htmlFor}
                 className="block min-w-0 text-ui leading-snug font-normal text-pretty break-words [word-break:auto-phrase] [line-break:strict]"
                 data-slot="settings-label"
-                title={title}
+                data-hint={title}
               >
                 {name}
               </Label>
@@ -137,7 +137,7 @@ export function SettingsRow({
               <h2
                 className="min-w-0 text-ui leading-snug font-normal text-pretty break-words [word-break:auto-phrase] [line-break:strict]"
                 data-slot="settings-label"
-                title={title}
+                data-hint={title}
               >
                 {name}
               </h2>
@@ -303,7 +303,7 @@ export function SettingsChoice({
           key={option}
           htmlFor={`${id}-${option}`}
           // Icon choices drop to icon-only when their names don't fit; the title keeps the name.
-          title={Icon ? (description ? `${name}: ${description}` : name) : description}
+          data-hint={Icon ? (description ? `${name}: ${description}` : name) : description}
           className={cn(
             'flex h-6 min-w-0 cursor-pointer items-center gap-1.5 rounded-[0.3125rem] px-2.5 text-xs font-normal whitespace-nowrap text-muted-foreground hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring',
             value === option && 'bg-menu-highlight text-foreground',

@@ -115,7 +115,7 @@ export function AppUpdateSettings() {
     <>
       <SettingsGroupLabel>{t`Updates`}</SettingsGroupLabel>
       <SettingsRow
-        error={detail ? <span title={detail}>{detail}</span> : undefined}
+        error={detail ? <span>{detail}</span> : undefined}
         note={available?.repair ? t`Restore the runtime to match the installed app.` : undefined}
         title={t`${agent} app`}
       >
@@ -127,10 +127,7 @@ export function AppUpdateSettings() {
           />
         </span>
         {versions ? (
-          <span
-            className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums"
-            title={versions}
-          >
+          <span className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums">
             {versions}
           </span>
         ) : null}
@@ -242,10 +239,7 @@ export function WebUpdateCheckRow({
         />
       </span>
       {versions ? (
-        <span
-          className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums"
-          title={versions}
-        >
+        <span className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums">
           {versions}
         </span>
       ) : null}

@@ -171,7 +171,7 @@ function PlanTabMenu({ path, onOpenFile }: { path: string; onOpenFile: (path: st
         <Button
           aria-label={t`More actions for the plan`}
           size="icon-sm"
-          title={t`More actions`}
+          data-hint={t`More actions`}
           type="button"
           variant="ghost"
         >

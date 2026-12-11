@@ -46,7 +46,7 @@ export function ProviderEyeToggle({
       onPressedChange={onToggle}
       pressed={hidden}
       size="sm"
-      title={hidden ? t`Show ${ph({ name: group.name })}` : t`Hide ${ph({ name: group.name })}`}
+      data-hint={hidden ? t`Show ${ph({ name: group.name })}` : t`Hide ${ph({ name: group.name })}`}
     >
       {asStaticElement ? (
         <span role="button" tabIndex={-1}>

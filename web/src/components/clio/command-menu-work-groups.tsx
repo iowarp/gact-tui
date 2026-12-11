@@ -96,7 +96,7 @@ export function FileResultGroup({
         return (
           <CommandItem key={file.path} onSelect={() => onOpen(file.path)} value={file.path}>
             <FileIcon aria-hidden="true" />
-            <span className="min-w-0 flex-[0_1_auto] truncate" title={file.path}>
+            <span className="min-w-0 flex-[0_1_auto] truncate" data-hint={file.path}>
               <SearchHighlight text={name} query={query} />
             </span>
             {folder ? (

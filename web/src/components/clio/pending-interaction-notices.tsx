@@ -76,7 +76,9 @@ export function OwnerAttribution({
     <span
       className="flex h-5 min-w-0 items-center gap-1.5 text-label text-muted-foreground"
       data-slot="pending-interaction-owner"
-      title={ownerLabel ?? t`Requested by session ${ph({ session: interaction.owner_session_id })}`}
+      data-hint={
+        ownerLabel ?? t`Requested by session ${ph({ session: interaction.owner_session_id })}`
+      }
     >
       <BotIcon aria-hidden="true" className="size-3 shrink-0" />
       <span className="truncate">{ownerLabel ?? unlistedOwnerName()}</span>

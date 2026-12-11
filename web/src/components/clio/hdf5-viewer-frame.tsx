@@ -283,7 +283,7 @@ export function Hdf5ViewerFrame({
           data-hdf5-viewer={path}
           ref={iframeRef}
           src={viewer.src}
-          title={t`HDF5 viewer: ${path}`}
+          aria-label={t`HDF5 viewer: ${path}`}
         />
         {settled === fileKey ? null : (
           <ResourceLoading
@@ -343,7 +343,7 @@ function Hdf5Modes({
   );
   return (
     <ViewerToolbarContent>
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider>
         {view.modes.length ? (
           <div
             aria-label={t`Show as`}

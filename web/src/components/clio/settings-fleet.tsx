@@ -76,7 +76,7 @@ export function FleetSettingsPanel() {
     return (
       <section aria-labelledby="settings-helper-models">
         {heading}
-        <div className="w-full" title={fleet.error?.message}>
+        <div className="w-full" data-hint={fleet.error?.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void fleet.refetch() }}
             kind="error"
@@ -248,7 +248,7 @@ function DelegationSettings() {
       {fleet.isPending ? (
         <StateView kind="loading" size="row" title={t`Loading accounts…`} />
       ) : fleet.error ? (
-        <div className="w-full" title={fleet.error.message}>
+        <div className="w-full" data-hint={fleet.error.message}>
           <StateView
             action={{ label: t`Retry`, onClick: () => void fleet.refetch() }}
             kind="error"

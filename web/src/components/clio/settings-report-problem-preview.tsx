@@ -116,7 +116,7 @@ function Fact({ label, value, mono = false }: { label: string; value: ReactNode;
           mono ? 'font-mono text-xs text-muted-foreground' : 'text-menu text-muted-foreground',
         )}
         data-slot="settings-value"
-        title={typeof value === 'string' ? value : undefined}
+        data-hint={typeof value === 'string' ? value : undefined}
       >
         {value}
       </span>
@@ -231,9 +231,7 @@ function LogBox({ source }: { source: LogSource }) {
     <section aria-label={title} className="mt-2 min-w-0">
       <div className="mb-1 flex min-w-0 flex-wrap items-baseline gap-x-2">
         <h3 className="text-menu font-medium text-foreground">{title}</h3>
-        <span className="min-w-0 truncate font-mono text-caption text-faint" title={source.path}>
-          {source.path}
-        </span>
+        <span className="min-w-0 truncate font-mono text-caption text-faint">{source.path}</span>
       </div>
       {source.lines.length ? (
         <pre

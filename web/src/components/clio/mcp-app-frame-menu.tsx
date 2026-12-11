@@ -24,7 +24,7 @@ export function McpAppFrameMenu({ label, onReload }: { label: string; onReload: 
         <Button
           aria-label={t`More actions for ${label}`}
           size="icon-sm"
-          title={t`More actions`}
+          data-hint={t`More actions`}
           type="button"
           variant="ghost"
         >

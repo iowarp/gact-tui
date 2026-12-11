@@ -83,7 +83,7 @@ export const ModelSelectorLogo = ({ provider, className, ...props }: ModelSelect
       )}
       data-provider-logo=""
       role="img"
-      title={t`${provider} provider`}
+      data-hint={t`${provider} provider`}
     >
       <span
         aria-hidden="true"

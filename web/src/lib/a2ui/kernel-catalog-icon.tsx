@@ -82,7 +82,7 @@ export const KernelIcon = createComponentImplementation(
           aria-label={label ?? t`Icon`}
           className="inline-flex"
           role="img"
-          title={title}
+          data-hint={title}
         >
           <FallbackIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </span>

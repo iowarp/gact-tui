@@ -208,7 +208,7 @@ function ShortcutSheetBody({ onColumns }: { onColumns: (columns: number) => void
           />
           <DialogClose
             aria-label={t`Close`}
-            title={t`Close`}
+            data-hint={t`Close`}
             className="rounded-[5px] outline-none focus-visible:ring-1 focus-visible:ring-ring max-[599px]:order-1 max-[599px]:grid max-[599px]:size-7 max-[599px]:place-items-center max-[599px]:text-muted-foreground max-[599px]:hover:text-foreground"
           >
             <KeyCap className="max-[599px]:hidden">
@@ -244,7 +244,7 @@ function ShortcutSheetBody({ onColumns }: { onColumns: (columns: number) => void
                           // A long name (Greek) wraps whole; the keys keep their column.
                           className="min-w-0 flex-1 leading-snug text-pretty break-words"
                           // Mid-line labels are case-folded; safe in every offered language.
-                          title={
+                          data-hint={
                             row.when
                               ? t`${ph({ name: row.name })}: ${ph({ when: row.when.toLocaleLowerCase(formatLocale()) })}`
                               : row.name

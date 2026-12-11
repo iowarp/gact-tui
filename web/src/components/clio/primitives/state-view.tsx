@@ -232,7 +232,7 @@ export const StateView = memo(function StateView({
           )}
         >
           <span
-            title={typeof title === 'string' ? title : undefined}
+            data-hint={typeof title === 'string' ? title : undefined}
             className={cn(
               'min-w-0 max-w-full',
               // A row's title is a sentence: in a narrow column it wraps between words rather
@@ -249,7 +249,7 @@ export const StateView = memo(function StateView({
           </span>
           {detail ? (
             <span
-              title={row && !wrapDetail ? detail : undefined}
+              data-hint={row && !wrapDetail ? detail : undefined}
               className={cn(
                 row && wrapDetail
                   ? 'min-w-0 max-w-full font-mono text-caption text-muted-foreground tabular-nums whitespace-normal [overflow-wrap:break-word] @max-[12rem]:hyphens-auto @max-[12rem]:[hyphenate-limit-chars:10_4_4]'
@@ -385,10 +385,7 @@ function ViewerState({
         {title}
       </span>
       {detail ? (
-        <span
-          title={detail}
-          className="line-clamp-4 max-w-[min(100%,256px)] text-meta leading-normal break-words text-muted-foreground"
-        >
+        <span className="line-clamp-4 max-w-[min(100%,256px)] text-meta leading-normal break-words text-muted-foreground">
           {detail}
         </span>
       ) : null}

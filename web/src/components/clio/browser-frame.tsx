@@ -120,7 +120,7 @@ function BrowserAddress({
         placeholder={t`Enter a URL`}
         readOnly={!editable}
         spellCheck={false}
-        title={url || undefined}
+        data-hint={url || undefined}
         value={draft ?? url}
       />
     </form>
@@ -251,7 +251,7 @@ export function BrowserFrame({
       data-slot="file-viewer"
       role="region"
     >
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider>
         <FrameBar
           label={t`Browser`}
           className="[&>div:first-child]:gap-1"

@@ -124,7 +124,7 @@ function CompactionRow({ event, session }: { event: MemoryEvent; session?: Sessi
       icon={<FileArchiveIcon />}
       meta={
         <span
-          title={[
+          data-hint={[
             event.focus,
             archived,
             source,

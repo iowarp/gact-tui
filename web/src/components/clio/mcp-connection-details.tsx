@@ -29,7 +29,7 @@ export function McpConnectionDetails({
           <dt className="font-medium">{label}</dt>
           <dd
             className={mono ? 'mt-1 truncate font-mono text-meta' : 'mt-1'}
-            title={mono ? value : undefined}
+            data-hint={mono ? value : undefined}
           >
             {value}
           </dd>
@@ -41,7 +41,7 @@ export function McpConnectionDetails({
           <dd className="mt-1 min-w-0">
             <ol className="list-inside list-decimal space-y-1">
               {args.map((argument, index) => (
-                <li key={index} className="truncate font-mono text-meta" title={argument}>
+                <li key={index} className="truncate font-mono text-meta">
                   {argument}
                 </li>
               ))}

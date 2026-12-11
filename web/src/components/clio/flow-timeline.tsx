@@ -173,7 +173,7 @@ export function FlowParallelTimeline({
               <div className="flex min-w-0 items-center gap-2 text-xs">
                 <span
                   className="min-w-0 flex-1 truncate font-medium text-foreground"
-                  title={node.fullRole || node.label}
+                  data-hint={node.fullRole || node.label}
                 >
                   {node.label}
                 </span>
@@ -192,10 +192,7 @@ export function FlowParallelTimeline({
               </div>
 
               {node.fullRole && node.fullRole !== node.label ? (
-                <p
-                  className="line-clamp-1 text-[11px] text-muted-foreground"
-                  title={node.fullRole}
-                >
+                <p className="line-clamp-1 text-[11px] text-muted-foreground">
                   {node.fullRole}
                 </p>
               ) : null}

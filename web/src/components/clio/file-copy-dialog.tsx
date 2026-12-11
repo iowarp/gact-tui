@@ -105,9 +105,7 @@ export function FileCopyDialog({
             {t`Creates an independent file in another workspace on this connected agent. The original stays in its workspace.`}
           </DialogDescription>
         </DialogHeader>
-        <p className="truncate text-sm font-medium" title={identity.name}>
-          {identity.name}
-        </p>
+        <p className="truncate text-sm font-medium">{identity.name}</p>
         <Select onValueChange={setDestination} value={destination} disabled={copy.isPending}>
           <SelectTrigger aria-label={t`Destination workspace`}>
             {destination

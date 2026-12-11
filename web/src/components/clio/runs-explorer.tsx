@@ -623,7 +623,7 @@ export function RunsExplorer({
               setSearchOpen(false);
             }}
             placeholder={category === 'flows' ? t`Search flows` : t`Search runs`}
-            title={
+            data-hint={
               category === 'flows'
                 ? t`Search flow, workspace, or state`
                 : t`Search run, workspace, state, host, or task`

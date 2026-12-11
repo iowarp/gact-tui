@@ -142,7 +142,11 @@ export function QuestionResponse(props: {
             </AskButton>
           ) : null}
           {unknown.map((action) => (
-            <AskButton disabled key={action} title={t`This client cannot offer "${action}" yet.`}>
+            <AskButton
+              disabled
+              key={action}
+              data-hint={t`This client cannot offer "${action}" yet.`}
+            >
               {action}
             </AskButton>
           ))}

@@ -282,7 +282,7 @@ export function ModelInventoryRow({
         onClick={() => setExpanded((open) => !open)}
         primaryAction={primaryAction ? <span onClick={stop}>{primaryAction}</span> : null}
         status={modelStatus(model, runtimeUnavailable)}
-        title={<span title={model.repository}>{withAddressBreaks(model.repository)}</span>}
+        title={<span data-hint={model.repository}>{withAddressBreaks(model.repository)}</span>}
       />
       <Dialog open={cardOpen} onOpenChange={setCardOpen}>
         <DialogContent className="flex max-h-[90dvh] flex-col overflow-hidden sm:max-w-3xl">
@@ -307,9 +307,7 @@ export function ModelInventoryRow({
               {t`This removes this download from ${hostLabel} and frees its model files. You can download it again. The operation receipt is retained.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <p className="truncate font-mono text-xs text-muted-foreground" title={model.destination}>
-            {model.destination}
-          </p>
+          <p className="truncate font-mono text-xs text-muted-foreground">{model.destination}</p>
           {remove.error ? <StateView kind="error" size="row" title={remove.error.message} /> : null}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={remove.isPending}>{t`Keep model`}</AlertDialogCancel>

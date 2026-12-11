@@ -306,7 +306,7 @@ export function ClioComposerBehaviorControls({
                       bypass && 'focus:bg-destructive/10 dark:focus:bg-destructive/20',
                     )}
                     disabled={option.disabled}
-                    title={option.unavailableDetail || undefined}
+                    data-hint={option.unavailableDetail || undefined}
                     value={option.value}
                   >
                     <MenuRow

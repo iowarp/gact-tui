@@ -108,7 +108,7 @@ export function ClioTranscriptOutline({
           )}
           data-attention={heat ? '' : undefined}
           size="icon-xs"
-          title={triggerName}
+          data-hint={triggerName}
           variant="outline"
         >
           {markedOnly ? (
@@ -323,7 +323,9 @@ function TranscriptOutlineItem({
                 <span
                   className={cn(heat.heated && 'text-chart-5')}
                   data-slot="transcript-outline-attention"
-                  title={percent ? t`${percent} of the attention on the conversation` : undefined}
+                  data-hint={
+                    percent ? t`${percent} of the attention on the conversation` : undefined
+                  }
                 >
                   {formatSharePercent(heat.conversationShare)}
                 </span>

@@ -412,7 +412,7 @@ function ExtensionSourceDialog({
           </>
         ) : null}
         {error ? (
-          <p className="pt-2 text-xs text-destructive" role="alert" title={error}>
+          <p className="pt-2 text-xs text-destructive" role="alert" data-hint={error}>
             {plainAddError(error, source)}
           </p>
         ) : null}

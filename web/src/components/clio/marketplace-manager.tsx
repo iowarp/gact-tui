@@ -228,7 +228,7 @@ export function useMarketplaceManager(options?: {
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
           {target?.source ? (
-            <p className="mt-2 truncate font-mono text-xs text-faint" title={target.source}>
+            <p className="mt-2 truncate font-mono text-xs text-faint">
               {target.source}
             </p>
           ) : null}

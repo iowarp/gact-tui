@@ -29,7 +29,7 @@ export function ValueSummary({
         chosen ? 'text-primary' : 'text-muted-foreground',
         className,
       )}
-      title={title}
+      data-hint={title}
     >
       <ValueMark beside={markBeside && isDefault} icon={icon} isDefault={isDefault} />
       {label}

@@ -351,7 +351,7 @@ function ActivityOperationDialog({
                 {row.operation.steps.map((step) => (
                   <li key={step.id} className="text-sm">
                     <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-medium" title={step.label}>
+                      <span className="font-medium" data-hint={step.label}>
                         {step.id === 'inspect'
                           ? t`Inspect computer`
                           : step.id.startsWith('command-') && step.label.startsWith('Run ')

@@ -19,7 +19,7 @@ export function BehaviorMenuItem<T extends string>({
     <DropdownMenuRadioItem
       className={cn('items-start', destructive && 'text-destructive focus:text-destructive')}
       disabled={disabled}
-      title={title}
+      data-hint={title}
       value={option.value}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0" />

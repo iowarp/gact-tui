@@ -84,7 +84,9 @@ function appendToken(root: HTMLDivElement, selection: InlineReferenceSelection):
     'aria-label',
     t`Open ${ph({ kind: referenceKindLabel(selection.reference.kind) })} ${ph({ label: selection.reference.label })}`,
   );
-  open.title = [selection.reference.label, selection.reference.detail].filter(Boolean).join(' — ');
+  open.dataset.hint = [selection.reference.label, selection.reference.detail]
+    .filter(Boolean)
+    .join(' — ');
   open.type = 'button';
   open.textContent = `@${selection.reference.label}`;
 

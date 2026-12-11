@@ -104,7 +104,7 @@ export function PresentationItem({ block }: { block: ToolPresentationBlock }) {
             ) : null}
           </div>
         ) : block.detail ? (
-          <p className="truncate text-xs text-muted-foreground" title={block.detail}>
+          <p className="truncate text-xs text-muted-foreground" data-hint={block.detail}>
             {block.detail.split('\n')[0]}
           </p>
         ) : null}

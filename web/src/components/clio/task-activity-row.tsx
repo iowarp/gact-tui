@@ -110,7 +110,7 @@ export function TaskActivityRow({
           <button
             type="button"
             aria-label={t`Task details: ${title}`}
-            title={title}
+            data-hint={title}
             className={`flex min-w-0 flex-1 cursor-pointer items-center rounded-sm text-left outline-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring ${compact ? 'min-h-9 gap-1.5 px-1 py-1' : 'min-h-14 gap-2.5 px-2 py-2'}`}
           >
             <WorkKindStatus
@@ -247,7 +247,7 @@ export function TaskActivityRow({
                 size="sm"
                 className="h-8 px-0"
                 aria-label={t`Open child conversation ${ph({ title: conversation.title })}`}
-                title={SUBAGENT_OPEN_HINT}
+                data-hint={SUBAGENT_OPEN_HINT}
                 onClick={(event) => onOpenSubagent(conversation, subagentOpenTarget(event))}
               >
                 {t`Open conversation`}
@@ -256,7 +256,7 @@ export function TaskActivityRow({
                 variant="ghost"
                 size="icon"
                 aria-label={t`Open ${ph({ title: conversation.title })} in the center`}
-                title={t`Open in the center`}
+                data-hint={t`Open in the center`}
                 onClick={() => onOpenSubagent(conversation, 'conversation')}
               >
                 <PanelRightOpenIcon aria-hidden="true" />

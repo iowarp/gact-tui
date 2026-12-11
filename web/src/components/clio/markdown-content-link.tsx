@@ -7,6 +7,7 @@ import {
   isMarkdownContentReference,
   parseMarkdownContentReference,
 } from '@/lib/markdown-content-reference';
+import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
 import { PresentationNavigation } from './presentation-navigation';
 import { ScopedDocumentNavigation, SCOPED_DOCUMENT_LINK } from './scoped-document-navigation';
@@ -31,8 +32,11 @@ export function MarkdownContentLink({
   children,
   node: _node,
   presentation = 'citation',
-  ...props
+  title: linkTitle,
+  ...rest
 }: ContentLinkProps) {
+  // A markdown link title (`[text](url "title")`) is the shared hover hint, not a native one.
+  const props = { ...rest, ...hintProps(linkTitle) };
   const navigation = useContext(PresentationNavigation);
   const bundle = useContext(ScopedDocumentNavigation);
   const inRouter = useInRouterContext();
@@ -101,7 +105,7 @@ export function MarkdownContentLink({
         <span
           aria-disabled="true"
           className={className}
-          title={t`Conversation navigation unavailable`}
+          data-hint={t`Conversation navigation unavailable`}
         >
           {children}
         </span>
@@ -188,7 +192,7 @@ export function MarkdownContentLink({
       <span
         aria-disabled="true"
         className={className}
-        title={t`Source unavailable in this conversation`}
+        data-hint={t`Source unavailable in this conversation`}
       >
         {children}
       </span>
@@ -204,7 +208,7 @@ export function MarkdownContentLink({
         event.preventDefault();
         open();
       }}
-      title={reference?.kind === 'file' ? reference.path : undefined}
+      data-hint={reference?.kind === 'file' ? reference.path : undefined}
     >
       {linkText}
     </a>,

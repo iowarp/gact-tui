@@ -59,7 +59,7 @@ function DocumentRow({
       meta={factCountLabel(liveFactCount(document))}
       selected={selected}
       title={
-        <ItemRowTrigger aria-current={selected || undefined} onClick={onOpen} title={title}>
+        <ItemRowTrigger aria-current={selected || undefined} onClick={onOpen}>
           {title}
         </ItemRowTrigger>
       }

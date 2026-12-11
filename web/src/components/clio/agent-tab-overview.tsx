@@ -51,7 +51,7 @@ export function AgentTabHeader({
       {titleShown ? (
         <>
           <BotIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          <h2 className="min-w-0 truncate font-medium text-foreground" title={title}>
+          <h2 className="min-w-0 truncate font-medium text-foreground">
             {title}
           </h2>
         </>
@@ -69,7 +69,7 @@ export function AgentTabHeader({
           disabled={reset.disabled}
           onClick={reset.onReset}
           size="xs"
-          title={reset.description}
+          data-hint={reset.description}
           variant="ghost"
         >
           <RetryIcon aria-hidden="true" /> {reset.label}
@@ -148,7 +148,7 @@ export function SaveAsSetupLink({
           disabled ? 'cursor-default text-muted-foreground' : 'cursor-pointer text-changed hover:underline',
         )}
         onClick={disabled ? undefined : onSave}
-        title={disabled ? disabledReason : undefined}
+        data-hint={disabled ? disabledReason : undefined}
         type="button"
       >
         {label}

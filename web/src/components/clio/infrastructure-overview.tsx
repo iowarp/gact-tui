@@ -153,7 +153,7 @@ export function InfrastructureOverview({
           >
             {/* A phone-width overview names each link by its place; the links wrap
                 rather than clip. */}
-            <Link aria-label={label} title={label} to={to}>
+            <Link aria-label={label} to={to}>
               <Icon aria-hidden="true" />
               <span className="@max-[440px]/overview:hidden">{label}</span>
               <span className="hidden @max-[440px]/overview:inline">{short}</span>
@@ -198,7 +198,7 @@ function OpenLink({ label, to }: { label: string; to: string }) {
 
 /** Row text that keeps its full wording on hover when it is cut short. */
 function named(text: string) {
-  return <span title={text}>{text}</span>;
+  return <span>{text}</span>;
 }
 
 /** Saved model servers summarised: how many answered their last check, and which. */

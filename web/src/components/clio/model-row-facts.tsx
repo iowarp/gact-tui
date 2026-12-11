@@ -55,7 +55,7 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
         <span
           className="inline-flex items-center gap-1"
           data-tag={contextTag ? `context:${contextTag.value}` : undefined}
-          title={contextTag ? tagTitle(contextTag) : t`Context window`}
+          data-hint={contextTag ? tagTitle(contextTag) : t`Context window`}
         >
           {contextTag ? createElement(tagIcon(contextTag), { 'aria-hidden': true }) : null}
           {formatContextSize(contextWindow)}
@@ -67,13 +67,16 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
           className="inline-flex items-center gap-1 text-success @max-[37.5rem]/model-picker:hidden"
           data-tag={`${freeTag.axis}:${freeTag.value}`}
           role="img"
-          title={tagTitle(freeTag)}
+          data-hint={tagTitle(freeTag)}
         >
           {createElement(tagIcon(freeTag), { 'aria-hidden': true })}
           {t`free`}
         </span>
       ) : inputPrice?.kind === 'usd' ? (
-        <span className="@max-[37.5rem]/model-picker:hidden" title={t`Input price per 1M tokens`}>
+        <span
+          className="@max-[37.5rem]/model-picker:hidden"
+          data-hint={t`Input price per 1M tokens`}
+        >
           {formatPricePer1m(inputPrice.per1m)}
         </span>
       ) : null}
@@ -89,7 +92,7 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
                 data-tag={`${tag.axis}:${tag.value}`}
                 key={`${tag.axis}:${tag.value}`}
                 role="img"
-                title={tagTitle(tag)}
+                data-hint={tagTitle(tag)}
               >
                 <Icon aria-hidden="true" />
               </span>
@@ -99,7 +102,7 @@ export function ModelRowFacts({ contextWindow, inputPrice, tags, className }: Mo
             <span
               aria-label={t`${ph({ count: folded.length })} more: ${ph({ tags: folded.map(modelCapabilityTagLabel).join(', ') })}`}
               role="img"
-              title={folded.map(modelCapabilityTagLabel).join(', ')}
+              data-hint={folded.map(modelCapabilityTagLabel).join(', ')}
             >
               +{folded.length}
             </span>

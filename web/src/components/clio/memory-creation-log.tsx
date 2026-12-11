@@ -232,7 +232,7 @@ function Run({
           />
         }
         title={
-          <ItemRowTrigger aria-expanded={expanded} onClick={onToggle} title={title}>
+          <ItemRowTrigger aria-expanded={expanded} onClick={onToggle}>
             {title}
           </ItemRowTrigger>
         }
@@ -272,7 +272,7 @@ function Run({
             ) : null}
           </div>
           {run.source_session && !source ? (
-            <p className="min-w-0 truncate text-muted-foreground" title={run.source_session}>
+            <p className="min-w-0 truncate text-muted-foreground">
               <Trans>
                 Source conversation is not loaded:{' '}
                 <span className="font-mono">{run.source_session}</span>

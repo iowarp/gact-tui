@@ -365,7 +365,7 @@ function ComponentBlock({
       data-component-id={component.id}
       data-component-state={component.state ?? undefined}
       data-slot="job-component"
-      title={hosts}
+      data-hint={hosts}
     >
       <NodeStack component={component} phase={phase} shape={shape} />
       {named ? (
@@ -622,9 +622,7 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
         <div className="flex min-w-0 items-start gap-2" data-slot="job-head">
           <RunStatusMark cancelRequested={false} className="mt-[3px]" row={{ state: run.state }} />
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="truncate font-medium text-foreground" title={name}>
-              {name}
-            </span>
+            <span className="truncate font-medium text-foreground">{name}</span>
             {run.detail ? (
               <span
                 className={cn(

@@ -52,7 +52,7 @@ export function OpenQuestionList({
                     size="icon-sm"
                     variant="ghost"
                     aria-label={t`Go to question ${ph({ number: index + 1 })}`}
-                    title={t`Go to question`}
+                    data-hint={t`Go to question`}
                     onClick={() => {
                       onNavigate?.();
                       followTranscriptLink(link);
@@ -71,7 +71,7 @@ export function OpenQuestionList({
                         : t`Expand question ${ph({ number: index + 1 })}`
                     }
                     aria-controls={`${id}-${index}`}
-                    title={open ? t`Show less` : t`Show full question`}
+                    data-hint={open ? t`Show less` : t`Show full question`}
                     className="group"
                   >
                     <ChevronDownIcon className="size-3.5 transition-transform group-data-[state=open]:rotate-180" />

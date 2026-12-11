@@ -41,7 +41,7 @@ export function ManagedServiceState({ service }: { service: ManagedServiceDefini
   const status = managedServiceStatus(service);
   return (
     <span
-      title={t`Running means the service is responding. Connect makes it available to ${ph({ agent: vocab.agent })}; stopping the service does not remove its configuration.`}
+      data-hint={t`Running means the service is responding. Connect makes it available to ${ph({ agent: vocab.agent })}; stopping the service does not remove its configuration.`}
     >
       <ClioStatus label={status.label} value={status.value} />
     </span>

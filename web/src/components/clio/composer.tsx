@@ -638,7 +638,7 @@ export function ClioComposer({
             form?.requestSubmit();
           }}
         />
-        <TooltipProvider delayDuration={450}>
+        <TooltipProvider>
           <PromptInputFooter
             className="@container/composer mt-3 -ml-1.5 min-h-[30px] w-[calc(100%+0.375rem)] min-w-0 cursor-default flex-nowrap justify-start gap-[2px] p-0 font-normal group-has-[>input]/input-group:pb-0"
             data-slot="composer-toolbar"

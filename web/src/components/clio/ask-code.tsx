@@ -215,7 +215,7 @@ export function AskCode({
             {...askKeyAttributes(['o'])}
             className="ml-auto h-6 max-w-full min-w-0 shrink px-2 text-meta @max-[420px]/ask:h-6 @max-[420px]/ask:min-h-0 @max-[420px]/ask:py-0"
             onClick={onOpen ?? (() => setExpanded(true))}
-            title={onOpen ? openLabel : undefined}
+            data-hint={onOpen ? openLabel : undefined}
           >
             <span className="flex min-w-0 items-center gap-1.5">
               {onOpen ? <PanelRightIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}

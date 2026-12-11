@@ -98,7 +98,7 @@ export function ScienceLogList({
                 className={selected ? 'text-accent-foreground' : 'text-muted-foreground'}
                 type={entry.type}
               />
-              <span className="min-w-0 truncate" title={entrySummary(entry) || undefined}>
+              <span className="min-w-0 truncate" data-hint={entrySummary(entry) || undefined}>
                 {entrySummary(entry) || ENTRY_TYPE_LABELS[entry.type]}
               </span>
               <ScienceStatus
@@ -154,7 +154,7 @@ function EntryDetails({
         className="min-w-0 truncate text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
         key={id}
         onClick={() => onSelectEntry(id)}
-        title={`${text}${branch}`}
+        data-hint={`${text}${branch}`}
         type="button"
       >
         {text}
@@ -236,13 +236,7 @@ function FactGrid({ label, rows }: { label: string; rows: readonly Row[] }) {
           <dt className="truncate text-muted-foreground">{name}</dt>
           {/* One line each: a fact ellipsizes with its full text on hover; never a broken word. */}
           <dd className="min-w-0 text-foreground/90">
-            {typeof value === 'string' ? (
-              <span className="block truncate" title={value}>
-                {value}
-              </span>
-            ) : (
-              value
-            )}
+            {typeof value === 'string' ? <span className="block truncate">{value}</span> : value}
           </dd>
         </Fragment>
       ))}
@@ -261,7 +255,7 @@ function CitesValue({ items }: { items: readonly CiteItem[] }) {
       {rest.length ? (
         <span
           className="shrink-0 text-muted-foreground tabular-nums"
-          title={rest.map((item) => item.label).join('\n')}
+          data-hint={rest.map((item) => item.label).join('\n')}
         >
           +{rest.length}
         </span>
@@ -440,15 +434,12 @@ function citeItems(
             aria-label={t`${label}: view call ${ph({ callId: row.callId })} in transcript`}
             className="min-w-0 truncate text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
             onClick={() => links.onViewCall!(row.session, row.callId)}
-            title={label}
             type="button"
           >
             {label}
           </button>
         ) : (
-          <span className="min-w-0 truncate" title={label}>
-            {label}
-          </span>
+          <span className="min-w-0 truncate">{label}</span>
         );
       return { key, label, node };
     });

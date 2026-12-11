@@ -602,7 +602,7 @@ export function ToolPermissionsSettings() {
   } else if (catalog.error || servers.error) {
     const loadError = catalog.error ?? servers.error;
     body = (
-      <div title={loadError?.message}>
+      <div data-hint={loadError?.message}>
         <StateView
           action={{
             label: t`Retry`,

@@ -38,7 +38,7 @@ function KnowledgeMarkdownLink(props: ComponentProps<'a'> & ExtraProps) {
   const note = wiki?.resolve(decoded(href.slice(WIKI_NOTE_LINK.length)));
   if (!wiki || !note) {
     return (
-      <span className="text-muted-foreground" title={t`Not in this vault`}>
+      <span className="text-muted-foreground" data-hint={t`Not in this vault`}>
         {children}
       </span>
     );
@@ -47,7 +47,7 @@ function KnowledgeMarkdownLink(props: ComponentProps<'a'> & ExtraProps) {
     <a
       href="#"
       className="font-medium text-link no-underline hover:underline"
-      title={note.path}
+      data-hint={note.path}
       onClick={(event) => {
         event.preventDefault();
         wiki.open(note.path);
