@@ -6720,6 +6720,10 @@ msgstr "Εκτελέσεις πρακτόρων"
 msgid "Agent service version"
 msgstr "Έκδοση υπηρεσίας πρακτόρων"
 
+#: src/lib/health-integration-title.ts
+msgid "Agent setup"
+msgstr "Προετοιμασία πράκτορα"
+
 #: src/lib/config-source-label.ts
 msgid "Agent startup check"
 msgstr "Έλεγχος κατά την εκκίνηση του πράκτορα"
@@ -8719,13 +8723,11 @@ msgstr "Η μνήμη παρασκηνίου είναι απενεργοποιη
 msgid "Background memory is off."
 msgstr "Η μνήμη παρασκηνίου είναι απενεργοποιημένη."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background process ownership"
 msgstr "Κατοχή διεργασιών παρασκηνίου"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Background processes"
 msgstr "Διεργασίες παρασκηνίου"
 
@@ -9141,7 +9143,6 @@ msgstr "Περιήγηση…"
 
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/infrastructure-overview.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/use-browser-pages.ts
 #: src/components/clio/use-tool-duration.ts
@@ -11796,10 +11797,6 @@ msgstr "Ιστορικό συμπύκνωσης"
 msgid "Compaction history unavailable."
 msgstr "Το ιστορικό συμπύκνωσης δεν είναι διαθέσιμο."
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Compaction instructions"
-msgstr "Οδηγίες συμπύκνωσης"
-
 #: src/components/clio/settings-context-history.tsx
 msgid "Compaction is performed only by the service and remains visible in the history below."
 msgstr "Η συμπύκνωση εκτελείται μόνο από την υπηρεσία και παραμένει ορατή στο παρακάτω ιστορικό."
@@ -12908,7 +12905,7 @@ msgstr "Η συνομιλία άλλαξε ενώ διαβαζόταν· ένα 
 msgid "Conversation compacted"
 msgstr "Η συνομιλία συμπτύχθηκε"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation data format"
 msgstr "Μορφή δεδομένων συνομιλίας"
 
@@ -12934,8 +12931,7 @@ msgstr "Αναγνωριστικό συνομιλίας"
 msgid "Conversation loading"
 msgstr "Φόρτωση συνομιλίας"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation memory"
 msgstr "Μνήμη συνομιλίας"
 
@@ -13037,7 +13033,7 @@ msgstr "Περιλήψεις συνομιλιών"
 msgid "Conversation summary"
 msgstr "Σύνοψη συνομιλίας"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Conversation summary prompt"
 msgstr "Προτροπή σύνοψης συνομιλίας"
 
@@ -14484,7 +14480,7 @@ msgstr "Πηγές δεδομένων"
 msgid "Data table"
 msgstr "Πίνακας δεδομένων"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Data upgrades"
 msgstr "Αναβαθμίσεις δεδομένων"
 
@@ -14655,6 +14651,10 @@ msgstr "Προεπιλογή: {value}"
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Default agent"
 msgstr "Προεπιλεγμένος πράκτορας"
+
+#: src/lib/health-integration-title.ts
+msgid "Default agents"
+msgstr "Προεπιλεγμένοι πράκτορες"
 
 #: src/components/clio/default-agents-banner.tsx
 msgid "Default agents aren’t installed"
@@ -17034,8 +17034,7 @@ msgstr "Η εκτέλεση χρειάζεται το πλήρες σχέδιο.
 msgid "Execution or cleanup could not be confirmed. Inspect the task before retrying."
 msgstr "Δεν ήταν δυνατή η επιβεβαίωση της εκτέλεσης ή του καθαρισμού. Ελέγξτε την εργασία πριν από την επανάληψη."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Execution protection coverage"
 msgstr "Κάλυψη προστασίας εκτέλεσης"
 
@@ -17563,10 +17562,6 @@ msgctxt "menu bar"
 msgid "File"
 msgstr "Αρχείο"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "File access policy"
-msgstr "Πολιτική πρόσβασης σε αρχεία"
-
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/file-viewer-actions.tsx
 msgid "File actions"
@@ -17623,9 +17618,8 @@ msgstr "Ανάγνωση αρχείων"
 msgid "File representations"
 msgstr "Αναπαραστάσεις αρχείου"
 
-#: src/components/clio/settings-health-labels.ts
+#: src/lib/health-integration-title.ts
 #: src/lib/managed-packages-preparation.ts
-#: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr "Αναζήτηση αρχείων"
 
@@ -19259,6 +19253,10 @@ msgstr "Οι τιμές των κεφαλίδων αποθηκεύονται ι�
 #: src/lib/application-destinations.ts
 msgid "Health"
 msgstr "Κατάσταση"
+
+#: src/lib/health-integration-title.ts
+msgid "Health checks"
+msgstr "Έλεγχοι κατάστασης"
 
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Health checks that need attention"
@@ -21642,8 +21640,7 @@ msgstr "Το lab-relay εμφανίζεται πλέον στους Απομακ
 msgid "Language"
 msgstr "Γλώσσα"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Language model provider"
 msgstr "Πάροχος γλωσσικού μοντέλου"
 
@@ -23326,10 +23323,6 @@ msgstr "Διαχειριζόμενο"
 msgid "Managed by {product}"
 msgstr "Διαχειρίζεται από {product}"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Managed packages"
-msgstr "Διαχειριζόμενα πακέτα"
-
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
 msgstr "Χειροκίνητη"
@@ -23803,12 +23796,23 @@ msgstr "Η μνήμη είναι απενεργοποιημένη"
 msgid "Memory is off for this conversation"
 msgstr "Η μνήμη είναι απενεργοποιημένη για αυτή τη συνομιλία"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
 msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμης"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory recovery"
+msgstr "Ανάκτηση μνήμης"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory saving"
+msgstr "Αποθήκευση στη μνήμη"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory search"
+msgstr "Αναζήτηση στη μνήμη"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service attachment"
 msgstr "Σύνδεση υπηρεσίας μνήμης"
 
@@ -23816,15 +23820,25 @@ msgstr "Σύνδεση υπηρεσίας μνήμης"
 msgid "Memory service check"
 msgstr "Έλεγχος υπηρεσίας μνήμης"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service configuration"
+msgstr "Διαμόρφωση υπηρεσίας μνήμης"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service connection"
 msgstr "Σύνδεση με την υπηρεσία μνήμης"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
+msgid "Memory service log"
+msgstr "Αρχείο καταγραφής υπηρεσίας μνήμης"
+
+#: src/lib/health-integration-title.ts
 msgid "Memory service process"
 msgstr "Διεργασία υπηρεσίας μνήμης"
+
+#: src/lib/health-integration-title.ts
+msgid "Memory service restart"
+msgstr "Επανεκκίνηση υπηρεσίας μνήμης"
 
 #: src/lib/config-source-label.ts
 msgid "Memory service settings"
@@ -23834,12 +23848,11 @@ msgstr "Ρυθμίσεις υπηρεσίας μνήμης"
 msgid "Memory settings"
 msgstr "Ρυθμίσεις μνήμης"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory storage"
 msgstr "Αποθήκευση μνήμης"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory store location"
 msgstr "Θέση χώρου αποθήκευσης μνήμης"
 
@@ -23855,8 +23868,7 @@ msgstr "Προβολή μνήμης"
 msgid "Memory views"
 msgstr "Προβολές μνήμης"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Memory working limit"
 msgstr "Όριο εργασίας μνήμης"
 
@@ -30305,8 +30317,7 @@ msgstr "Προβλήματα"
 msgid "Process check"
 msgstr "Έλεγχος διεργασιών"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Process cleanup"
 msgstr "Εκκαθάριση διεργασιών"
 
@@ -30570,8 +30581,7 @@ msgstr "Προστατεύεται με κλειδί"
 msgid "Protected command and file execution is active."
 msgstr "Η προστατευμένη εκτέλεση εντολών και αρχείων είναι ενεργή."
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Protected execution"
 msgstr "Προστατευμένη εκτέλεση"
 
@@ -30595,6 +30605,10 @@ msgstr "Η προστατευμένη εκτέλεση χρειάζεται πρ
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης ολοκληρώθηκε"
+
+#: src/lib/health-integration-title.ts
+msgid "Protected SSH"
+msgstr "Προστατευμένο SSH"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protection has not been verified on this computer. Complete setup before retrying commands."
@@ -39197,26 +39211,9 @@ msgstr "Τα στατιστικά αποθήκευσης δεν είναι δι�
 msgid "Stored conversations"
 msgstr "Αποθηκευμένες συνομιλίες"
 
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data format"
-msgstr "Μορφή αποθηκευμένων δεδομένων"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored data upgrades"
-msgstr "Αναβαθμίσεις αποθηκευμένων δεδομένων"
-
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Stored memory capacity"
 msgstr "Χωρητικότητα αποθηκευμένης μνήμης"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory location"
-msgstr "Τοποθεσία αποθηκευμένης μνήμης"
-
-#: src/components/clio/settings-health-labels.ts
-msgid "Stored memory log"
-msgstr "Αρχείο καταγραφής αποθηκευμένης μνήμης"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Stored sign-in tokens and API keys"
@@ -43662,7 +43659,7 @@ msgstr "Οι λεπτομέρειες του εργαλείου δεν είνα�
 msgid "Tool events"
 msgstr "Συμβάντα εργαλείων"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool gateway"
 msgstr "Πύλη εργαλείων"
 
@@ -43687,7 +43684,7 @@ msgstr "Όνομα εργαλείου"
 msgid "Tool name or pattern"
 msgstr "Όνομα εργαλείου ή μοτίβο"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Tool packages"
 msgstr "Πακέτα εργαλείων"
 
@@ -43718,6 +43715,22 @@ msgstr "Εμβέλεια εργαλείου"
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Tool server"
 msgstr "Διακομιστής εργαλείων"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server {subject}"
+msgstr "Διακομιστής εργαλείων {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launcher {subject}"
+msgstr "Εκκινητής διακομιστή εργαλείων {subject}"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server launchers"
+msgstr "Εκκινητές διακομιστών εργαλείων"
+
+#: src/lib/health-integration-title.ts
+msgid "Tool server settings {subject}"
+msgstr "Ρυθμίσεις διακομιστή εργαλείων {subject}"
 
 #: src/components/clio/plugin-explorer.tsx
 msgid "Tool settings are available once this plugin is installed and trusted."
@@ -43752,7 +43765,6 @@ msgstr "εργαλεία"
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/plugin-explorer.tsx
-#: src/components/clio/settings-health-labels.ts
 #: src/components/clio/settings-tools-tabs.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/lib/application-destinations.ts
@@ -46337,7 +46349,7 @@ msgstr "Ιστός"
 
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Web browser"
 msgstr "Πρόγραμμα περιήγησης"
 
@@ -46930,7 +46942,7 @@ msgstr "Επεξεργασίες χώρου εργασίας"
 msgid "Workspace file"
 msgstr "Αρχείο χώρου εργασίας"
 
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace file access"
 msgstr "Πρόσβαση σε αρχεία του χώρου εργασίας"
 
@@ -47005,8 +47017,7 @@ msgstr "Ο χώρος εργασίας αποθηκεύτηκε"
 msgid "Workspace search"
 msgstr "Αναζήτηση χώρου εργασίας"
 
-#: src/components/clio/settings-health-labels.ts
-#: src/routes/infrastructure-foundation.ts
+#: src/lib/health-integration-title.ts
 msgid "Workspace service"
 msgstr "Υπηρεσία χώρου εργασίας"
 
