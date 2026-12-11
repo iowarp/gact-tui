@@ -2371,6 +2371,10 @@ msgstr "{duration} elapsed"
 msgid "{duration}, started {started}"
 msgstr "{duration}, started {started}"
 
+#: src/components/clio/job-card.tsx
+msgid "{each, plural, one {# rank each} other {# ranks each}}"
+msgstr "{each, plural, one {# rank each} other {# ranks each}}"
+
 #: src/components/clio/script-run-body.tsx
 msgid "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
 msgstr "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
@@ -3646,6 +3650,10 @@ msgstr "{names} enabled"
 msgid "{names}. Values are hidden."
 msgstr "{names}. Values are hidden."
 
+#: src/components/clio/job-card.tsx
+msgid "{nodes, plural, one {# node} other {# nodes}}"
+msgstr "{nodes, plural, one {# node} other {# nodes}}"
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -3892,6 +3900,14 @@ msgstr "{queued, plural, one {Message queued. # queued message} other {Message q
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
 msgstr "{queuedLabel}, {savedLabel}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+msgstr "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank} other {# ranks}}"
+msgstr "{ranks, plural, one {# rank} other {# ranks}}"
 
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
@@ -29932,6 +29948,11 @@ msgstr "Plane at {axis} = {position}, keeping the side above. Cut faces are fill
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 
+#: src/components/clio/job-card.tsx
+msgctxt "job component not submitted yet"
+msgid "Planned"
+msgstr "Planned"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "Planned stations"
@@ -30936,6 +30957,10 @@ msgstr "Protected execution check"
 msgid "Protected execution is off"
 msgstr "Protected execution is off"
 
+#: src/lib/health-messages.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution is ready"
@@ -30948,6 +30973,10 @@ msgstr "Protected execution needs attention"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Protected execution setup finished"
+
+#: src/lib/health-messages.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
+msgstr "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
 
 #: src/lib/health-integration-title.ts
 msgid "Protected SSH"
@@ -36545,7 +36574,7 @@ msgstr "Select regions on {title}"
 msgid "Select Remote host."
 msgstr "Select Remote host."
 
-#: src/lib/managed-packages-preparation.ts
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 

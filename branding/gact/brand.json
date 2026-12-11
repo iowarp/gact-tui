@@ -23,6 +23,7 @@
     "es": {
       "wordmark": "Espacio de trabajo",
       "agentName": "Agente",
+      "agentNameType": "common",
       "tagline": "Un espacio de trabajo para agentes, sin marca de producto",
       "landing": {
         "eyebrow": "Espacio de trabajo para agentes",

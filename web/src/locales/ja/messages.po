@@ -2372,6 +2372,10 @@ msgstr "{duration}経過"
 msgid "{duration}, started {started}"
 msgstr "{duration}、開始{started}"
 
+#: src/components/clio/job-card.tsx
+msgid "{each, plural, one {# rank each} other {# ranks each}}"
+msgstr "{each, plural, one {各#ランク} other {各#ランク}}"
+
 #: src/components/clio/script-run-body.tsx
 msgid "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
 msgstr "{earlier, plural, one {… 前の#行} other {… 前の#行}}"
@@ -3647,6 +3651,10 @@ msgstr "{names} を有効にしました"
 msgid "{names}. Values are hidden."
 msgstr "{names}。値は非表示です。"
 
+#: src/components/clio/job-card.tsx
+msgid "{nodes, plural, one {# node} other {# nodes}}"
+msgstr "{nodes, plural, one {#ノード} other {#ノード}}"
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -3893,6 +3901,14 @@ msgstr "{queued, plural, one {メッセージを待機列に追加しました�
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
 msgstr "{queuedLabel}、{savedLabel}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+msgstr "{ranks, plural, one {合計#ランク} other {合計#ランク}}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank} other {# ranks}}"
+msgstr "{ranks, plural, one {#ランク} other {#ランク}}"
 
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
@@ -29933,6 +29949,11 @@ msgstr "{axis} = {position} の平面。上側を残します。断面は塗り�
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "{axis} = {position} の平面。下側を残します。断面は塗りつぶされます。"
 
+#: src/components/clio/job-card.tsx
+msgctxt "job component not submitted yet"
+msgid "Planned"
+msgstr "予定"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "予定の観測点"
@@ -30937,6 +30958,10 @@ msgstr "保護された実行の確認"
 msgid "Protected execution is off"
 msgstr "保護された実行はオフです"
 
+#: src/lib/health-messages.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr "保護された実行はオフです。エージェントのツールとそれが実行するコマンドはOSのサンドボックスで制限されないため、ユーザーアカウントが変更できるすべてのファイルを変更できます。{agent}はファイルツールのパスを確認し、ワークスペース外への書き込みを記録しますが、それを防ぐことはありません。"
+
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution is ready"
@@ -30949,6 +30974,10 @@ msgstr "保護された実行に対応が必要です"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "保護された実行のセットアップが完了しました"
+
+#: src/lib/health-messages.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
+msgstr "保護された実行のセットアップが完了しましたが、それより前に起動したツールサーバーはまだ制限されておらず、{agent}を再起動するまではユーザーアカウントが変更できるすべてのファイルを変更できます。"
 
 #: src/lib/health-integration-title.ts
 msgid "Protected SSH"
@@ -36546,7 +36575,7 @@ msgstr "{title}の領域を選択"
 msgid "Select Remote host."
 msgstr "リモートホストを選びます。"
 
-#: src/lib/managed-packages-preparation.ts
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
 msgstr "「再試行」を選択してもう一度お試しください。失敗が続く場合は{agent}を再起動してください。{agent}の他の機能はこれがなくても使えます。"
 

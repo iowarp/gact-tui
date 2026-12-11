@@ -8,6 +8,8 @@ declare module '@brand' {
     accent: string | null;
     productName: string;
     agentName: string;
+    /** `common` when the active language reads the agent's name as a noun with an article. */
+    agentNameType: 'proper' | 'common';
     workspaceNoun: string;
     desktopReleaseUrl: string | null;
     agentReleaseUrl: string | null;

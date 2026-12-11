@@ -1107,7 +1107,7 @@ msgstr "{0, plural, one {Se muestra el principio de este archivo (# byte en tota
 #. placeholder {0}: rows.length
 #: src/components/clio/host-folder-view.tsx
 msgid "{0, plural, one {Showing the first # item. {agent} can read the whole folder.} other {Showing the first # items. {agent} can read the whole folder.}}"
-msgstr "{0, plural, one {Se muestra el primer elemento (#). {agent} puede leer toda la carpeta.} other {Se muestran los primeros # elementos. {agent} puede leer toda la carpeta.}}"
+msgstr "{0, plural, one {Se muestra el primer elemento (#). {agentNameType, select, common {El agente} other {{agent}}} puede leer toda la carpeta.} other {Se muestran los primeros # elementos. {agentNameType, select, common {El agente} other {{agent}}} puede leer toda la carpeta.}}"
 
 #. placeholder {0}: logs.lines_requested
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -1346,55 +1346,55 @@ msgstr "{agent_ref} (no instalado)"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent} {installedVersion} is already running (pid {pid})."
-msgstr "{agent} {installedVersion} ya está en ejecución (pid {pid})."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} {installedVersion} ya está en ejecución (pid {pid})."
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent} {installedVersion} is installed but not running."
-msgstr "{agent} {installedVersion} está instalado, pero no está en ejecución."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} {installedVersion} está instalado, pero no está en ejecución."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is already running on {label} (pid {pid})."
-msgstr "{agent} {version} ya se está ejecutando en {label} (pid {pid})."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} {version} ya se está ejecutando en {label} (pid {pid})."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is already running on {label}."
-msgstr "{agent} {version} ya se está ejecutando en {label}."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} {version} ya se está ejecutando en {label}."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is installed on {label} but not running."
-msgstr "{agent} {version} está instalado en {label} pero no se está ejecutando."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} {version} está instalado en {label} pero no se está ejecutando."
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} accepts SSH connections only from this app's own window, and refused this one."
-msgstr "{agent} solo acepta conexiones SSH desde la propia ventana de esta aplicación y rechazó esta."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} solo acepta conexiones SSH desde la propia ventana de esta aplicación y rechazó esta."
 
 #: src/providers/connection-provider.tsx
 msgid "{agent} already on {conflictLabel}"
-msgstr "{agent} ya está en {conflictLabel}"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ya está en {conflictLabel}"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "{agent} app"
-msgstr "Aplicación {agent}"
+msgstr "Aplicación {agentNameType, select, common {del agente} other {{agent}}}"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "{agent} artifact registry"
-msgstr "Registro de artefactos de {agent}"
+msgstr "Registro de artefactos {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} asked a question"
-msgstr "{agent} hizo una pregunta"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} hizo una pregunta"
 
 #: src/components/clio/interaction-frame-header.tsx
 msgid "{agent} asks"
-msgstr "{agent} pregunta"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} pregunta"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} can attach an SSH connection only to an SSH host, and this host is not one."
-msgstr "{agent} solo puede vincular una conexión SSH a un host SSH, y este host no lo es."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} solo puede vincular una conexión SSH a un host SSH, y este host no lo es."
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
-msgstr "{agent} puede cambiar archivos aquí, incluso después de reiniciar, hasta que quites estas carpetas. Las conversaciones en la carpeta principal comparten este acceso."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede cambiar archivos aquí, incluso después de reiniciar, hasta que quites estas carpetas. Las conversaciones en la carpeta principal comparten este acceso."
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
@@ -1406,107 +1406,107 @@ msgstr "{agent} aún no puede usar ningún recurso de cómputo"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code}: {reason})."
-msgstr "{agent} cerró la conexión SSH antes de vincularla (código {code}: {reason})."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} cerró la conexión SSH antes de vincularla (código {code}: {reason})."
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code})."
-msgstr "{agent} cerró la conexión SSH antes de vincularla (código {code})."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} cerró la conexión SSH antes de vincularla (código {code})."
 
 #: src/lib/health-messages.ts
 msgid "{agent} confirms the language model sign-in when a conversation starts."
-msgstr "{agent} confirma el inicio de sesión del modelo de lenguaje cuando empieza una conversación."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} confirma el inicio de sesión del modelo de lenguaje cuando empieza una conversación."
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
-msgstr "No se pudo contactar con {agent} después de la actualización."
+msgstr "No se pudo contactar con {agentNameType, select, common {el agente} other {{agent}}} después de la actualización."
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "{agent} could not be reached."
-msgstr "No se pudo contactar con {agent}."
+msgstr "No se pudo contactar con {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
-msgstr "{agent} no pudo comprobar sus servicios."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo comprobar sus servicios."
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't confirm the language model sign-in."
-msgstr "{agent} no pudo confirmar el inicio de sesión del modelo de lenguaje."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo confirmar el inicio de sesión del modelo de lenguaje."
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
-msgstr "{agent} no pudo conectarse al almacenamiento de memoria. Las conversaciones siguen funcionando, con memoria limitada."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no pudo conectarse al almacenamiento de memoria. Las conversaciones siguen funcionando, con memoria limitada."
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
-msgstr "Predeterminado de {agent}"
+msgstr "Predeterminado {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "{agent} detects Globus Connect Personal on this host. Institutional collections can be connected once here. Every workspace reuses this receiving collection; transfers are checked before files become available in the workspace."
-msgstr "{agent} detecta Globus Connect Personal en este host. Las colecciones institucionales se pueden conectar una sola vez aquí. Todos los espacios de trabajo reutilizan esta colección receptora; las transferencias se verifican antes de que los archivos estén disponibles en el espacio de trabajo."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} detecta Globus Connect Personal en este host. Las colecciones institucionales se pueden conectar una sola vez aquí. Todos los espacios de trabajo reutilizan esta colección receptora; las transferencias se verifican antes de que los archivos estén disponibles en el espacio de trabajo."
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} did not accept this app's sign-in for the SSH connection. Reconnect to {agent}, then deploy again."
-msgstr "{agent} no aceptó el inicio de sesión de esta aplicación para la conexión SSH. Vuelve a conectarte a {agent} y despliega de nuevo."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no aceptó el inicio de sesión de esta aplicación para la conexión SSH. Vuelve a conectarte {agentNameType, select, common {al agente} other {a {agent}}} y despliega de nuevo."
 
 #: src/components/clio/settings-connection.tsx
 msgid "{agent} did not answer."
-msgstr "{agent} no respondió."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no respondió."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "{agent} did not start"
-msgstr "{agent} no se inició"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no se inició"
 
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
-msgstr "{agent} descarga y prepara {thing}. Esto puede tardar varios minutos."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} descarga y prepara {thing}. Esto puede tardar varios minutos."
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
-msgstr "{agent} terminó de instalarse, pero la aplicación no encontró el servicio instalado para iniciarlo. Vuelve a abrir la aplicación para reparar la instalación."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} terminó de instalarse, pero la aplicación no encontró el servicio instalado para iniciarlo. Vuelve a abrir la aplicación para reparar la instalación."
 
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
-msgstr "{agent} ha comprobado sus servicios."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ha comprobado sus servicios."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
-msgstr "{agent} no tiene registro de qué creó este archivo."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no tiene registro de qué creó este archivo."
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "{agent} has not reported any tools."
-msgstr "{agent} no ha informado de ninguna herramienta."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} no ha informado de ninguna herramienta."
 
 #: src/lib/application-destinations.ts
 msgid "{agent} hosts"
-msgstr "Equipos de {agent}"
+msgstr "Equipos {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
-msgstr "Ubicación de instalación y ejecución de {agent}"
+msgstr "Ubicación de instalación y ejecución {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "{agent} installs its agent there, starts it, and connects through the SSH route."
-msgstr "{agent} instala allí su agente, lo inicia y se conecta por la ruta SSH."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} instala allí su agente, lo inicia y se conecta por la ruta SSH."
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
-msgstr "{agent} ya está en ejecución en {url}, pero esta aplicación no puede iniciar sesión en él: {reason}. Detén ese {agent} o reinícialo con esta versión y luego vuelve a abrir la aplicación."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ya está en ejecución en {url}, pero esta aplicación no puede iniciar sesión en él: {reason}. Detén ese {agentNameType, select, common {agente} other {{agent}}} o reinícialo con esta versión y luego vuelve a abrir la aplicación."
 
 #: src/lib/health-messages.ts
 msgid "{agent} is connected to memory storage."
-msgstr "{agent} está conectado al almacenamiento de memoria."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} está conectado al almacenamiento de memoria."
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
-msgstr "{agent} sigue comprobando sus procesos en segundo plano."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} sigue comprobando sus procesos en segundo plano."
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its services."
-msgstr "{agent} sigue comprobando sus servicios."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} sigue comprobando sus servicios."
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
-msgstr "{agent} sigue comprobando el modelo de lenguaje."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} sigue comprobando el modelo de lenguaje."
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1514,15 +1514,15 @@ msgstr "Se informa a {agent} de los plugins y conectores marcados que una conver
 
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
-msgstr "{agent} está actualizado"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} está actualizado"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is watching its connection to memory storage."
-msgstr "{agent} está vigilando su conexión con el almacenamiento de memoria."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} está vigilando su conexión con el almacenamiento de memoria."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
-msgstr "{agent} mantiene una copia dedicada en {hostLabel}. La dirección de sincronización es independiente de la edición."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} mantiene una copia dedicada en {hostLabel}. La dirección de sincronización es independiente de la edición."
 
 #: src/components/clio/connection-names.ts
 #: src/components/clio/school/stages/settings-stage.tsx
@@ -1531,35 +1531,35 @@ msgstr "{agent} local"
 
 #: src/lib/health-messages.ts
 msgid "{agent} lost its connection to memory storage."
-msgstr "{agent} perdió la conexión con el almacenamiento de memoria."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} perdió la conexión con el almacenamiento de memoria."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} makes its own copy to work on. Your originals stay untouched. Copying a large folder takes time and needs as much free disk space as the folder."
-msgstr "{agent} hace su propia copia para trabajar. Tus originales no se modifican. Copiar una carpeta grande lleva tiempo y requiere tanto espacio libre en disco como ocupa la carpeta."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} hace su propia copia para trabajar. Tus originales no se modifican. Copiar una carpeta grande lleva tiempo y requiere tanto espacio libre en disco como ocupa la carpeta."
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "{agent} manages its own model-call timeouts and doesn't offer this setting yet."
-msgstr "{agent} gestiona sus propios tiempos de espera de llamadas al modelo y todavía no ofrece este ajuste."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} gestiona sus propios tiempos de espera de llamadas al modelo y todavía no ofrece este ajuste."
 
 #: src/components/clio/source-fields.tsx
 msgid "{agent} manages this synced copy on {hostLabel}. Direction is separate from permission to edit notes."
-msgstr "{agent} gestiona esta copia sincronizada en {hostLabel}. La dirección es independiente del permiso para editar notas."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} gestiona esta copia sincronizada en {hostLabel}. La dirección es independiente del permiso para editar notas."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "{agent} may still be setting up protection. Checking its status. {message}"
-msgstr "Es posible que {agent} aún esté configurando la protección. Comprobando su estado. {message}"
+msgstr "Es posible que {agentNameType, select, common {el agente} other {{agent}}} aún esté configurando la protección. Comprobando su estado. {message}"
 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use {label} for delegated work"
-msgstr "{agent} puede usar {label} para trabajo delegado"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede usar {label} para trabajo delegado"
 
 #: src/components/clio/settings-usage.tsx
 msgid "{agent} may use this account"
-msgstr "{agent} puede usar esta cuenta"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede usar esta cuenta"
 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use this account for delegated work"
-msgstr "{agent} puede usar esta cuenta para trabajo delegado"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} puede usar esta cuenta para trabajo delegado"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} needs Relay to reach compute"
@@ -1567,27 +1567,27 @@ msgstr "{agent} necesita Relay para usar recursos de cómputo"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} needs your answer to continue."
-msgstr "{agent} necesita tu respuesta para continuar."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} necesita tu respuesta para continuar."
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} no longer has this SSH host saved. Choose the host again, then deploy."
-msgstr "{agent} ya no tiene guardado este host SSH. Vuelve a elegir el host y luego despliega."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ya no tiene guardado este host SSH. Vuelve a elegir el host y luego despliega."
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering — Replace it?"
-msgstr "{agent} en {label} no responde. ¿Reemplazarlo?"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} en {label} no responde. ¿Reemplazarlo?"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering (pid {pid}) — Replace it?"
-msgstr "{agent} en {label} no responde (pid {pid}). ¿Reemplazarlo?"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} en {label} no responde (pid {pid}). ¿Reemplazarlo?"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
-msgstr "{agent} lee y modifica tu carpeta original. No se copia nada, así que está lista al instante, y cada cambio afecta a tus originales."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} lee y modifica tu carpeta original. No se copia nada, así que está lista al instante, y cada cambio afecta a tus originales."
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} refused the SSH connection before it opened and gave no reason. An older {agent} does not report one; update {agent} and try again."
-msgstr "{agent} rechazó la conexión SSH antes de abrirla y no dio ningún motivo. Las versiones antiguas de {agent} no lo informan; actualiza {agent} y vuelve a intentarlo."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} rechazó la conexión SSH antes de abrirla y no dio ningún motivo. Las versiones antiguas {agentNameType, select, common {del agente} other {de {agent}}} no lo informan; actualiza {agentNameType, select, common {el agente} other {{agent}}} y vuelve a intentarlo."
 
 #: src/lib/infrastructure-service-labels.ts
 msgid "{agent} Relay"
@@ -1603,15 +1603,15 @@ msgstr "{agent} en ejecución; {inspectionLabel}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
-msgstr "Búsqueda de {agent}"
+msgstr "Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
-msgstr "No se pudo cerrar la Búsqueda de {agent}"
+msgstr "No se pudo cerrar la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
-msgstr "{agent} se detuvo antes de terminar este turno"
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} se detuvo antes de terminar este turno"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -1619,27 +1619,27 @@ msgstr "Intentos de {agent}"
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} update failed."
-msgstr "Falló la actualización de {agent}."
+msgstr "Falló la actualización {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/tauri/clio-update-verification.ts
 msgid "{agent} update is incomplete: the app is {installed}, expected {target}."
-msgstr "La actualización de {agent} está incompleta: la aplicación está en {installed} y se esperaba {target}."
+msgstr "La actualización {agentNameType, select, common {del agente} other {de {agent}}} está incompleta: la aplicación está en {installed} y se esperaba {target}."
 
 #: src/tauri/clio-update-verification.ts
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
-msgstr "La actualización de {agent} está incompleta: el entorno de ejecución está en {runtime} y se esperaba {target}."
+msgstr "La actualización {agentNameType, select, common {del agente} other {de {agent}}} está incompleta: el entorno de ejecución está en {runtime} y se esperaba {target}."
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "{agent} updates"
-msgstr "Actualizaciones de {agent}"
+msgstr "Actualizaciones {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
-msgstr "{agent} ejecutará comandos sin aislamiento del sistema operativo."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} ejecutará comandos sin aislamiento del sistema operativo."
 
 #: src/gallery-skill-dialog.tsx
 msgid "{agent} workspace"
-msgstr "Espacio de trabajo de {agent}"
+msgstr "Espacio de trabajo {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "{agent}: saved file"
@@ -1647,61 +1647,61 @@ msgstr "{agent}: archivo guardado"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes are running normally."
-msgstr "Los procesos en segundo plano de {agent} funcionan con normalidad."
+msgstr "Los procesos en segundo plano {agentNameType, select, common {del agente} other {de {agent}}} funcionan con normalidad."
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes need attention."
-msgstr "Los procesos en segundo plano de {agent} necesitan atención."
+msgstr "Los procesos en segundo plano {agentNameType, select, common {del agente} other {de {agent}}} necesitan atención."
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes stop when {agent} stops."
-msgstr "Los procesos en segundo plano de {agent} se detienen cuando {agent} se detiene."
+msgstr "Los procesos en segundo plano {agentNameType, select, common {del agente} other {de {agent}}} se detienen cuando {agentNameType, select, common {el agente} other {{agent}}} se detiene."
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent}'s computer"
-msgstr "Equipo de {agent}"
+msgstr "Equipo {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents are installed."
-msgstr "Los agentes predeterminados de {agent} están instalados."
+msgstr "Los agentes predeterminados {agentNameType, select, common {del agente} other {de {agent}}} están instalados."
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents aren't installed."
-msgstr "Los agentes predeterminados de {agent} no están instalados."
+msgstr "Los agentes predeterminados {agentNameType, select, common {del agente} other {de {agent}}} no están instalados."
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model database"
-msgstr "Base de datos de modelos de {agent}"
+msgstr "Base de datos de modelos {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
-msgstr "Notas de modelos de {agent}"
+msgstr "Notas de modelos {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service can't be reached."
-msgstr "No se puede acceder al servicio de {agent}."
+msgstr "No se puede acceder al servicio {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service is running."
-msgstr "El servicio de {agent} está en marcha."
+msgstr "El servicio {agentNameType, select, common {del agente} other {de {agent}}} está en marcha."
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service isn't fully working."
-msgstr "El servicio de {agent} no funciona del todo."
+msgstr "El servicio {agentNameType, select, common {del agente} other {de {agent}}} no funciona del todo."
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "{agentName} records where a file came from when a tool writes or reads it. Nothing in this conversation has yet."
-msgstr "{agentName} registra de dónde procede un archivo cuando una herramienta lo escribe o lo lee. Todavía no ha ocurrido nada así en esta conversación."
+msgstr "{agentNameType, select, common {El agente} other {{agentName}}} registra de dónde procede un archivo cuando una herramienta lo escribe o lo lee. Todavía no ha ocurrido nada así en esta conversación."
 
 #: src/components/clio/document-working-copy.tsx
 msgid "{agentName} saved a newer version while you were editing. Keep its version, or save yours as the next one."
-msgstr "{agentName} guardó una versión más reciente mientras editabas. Conserva su versión o guarda la tuya como la siguiente."
+msgstr "{agentNameType, select, common {El agente} other {{agentName}}} guardó una versión más reciente mientras editabas. Conserva su versión o guarda la tuya como la siguiente."
 
 #. placeholder {0}: headVersion + 1
 #: src/components/clio/document-working-copy.tsx
 msgid "{agentName} saved version {headVersion} while you were editing. Keep its version, or save yours as version {0}."
-msgstr "{agentName} guardó la versión {headVersion} mientras editabas. Conserva su versión o guarda la tuya como versión {0}."
+msgstr "{agentNameType, select, common {El agente} other {{agentName}}} guardó la versión {headVersion} mientras editabas. Conserva su versión o guarda la tuya como versión {0}."
 
 #: src/components/clio/composed-prompt-view.tsx
 msgid "{agentName} system prompt"
@@ -1841,7 +1841,7 @@ msgstr "{count, plural, =1 {Cambio guardado} other {# cambios guardados}}"
 
 #: src/components/clio/pending-question-notice.tsx
 msgid "{count, plural, one {{agent} asked you a question} other {{agent} asked you # questions}}"
-msgstr "{count, plural, one {{agent} te hizo una pregunta} other {{agent} te hizo # preguntas}}"
+msgstr "{count, plural, one {{agentNameType, select, common {El agente} other {{agent}}} te hizo una pregunta} other {{agentNameType, select, common {El agente} other {{agent}}} te hizo # preguntas}}"
 
 #: src/components/clio/study-tree.tsx
 msgid "{count, plural, one {{kind}: {title}, {state}, # entry} other {{kind}: {title}, {state}, # entries}}"
@@ -2313,7 +2313,7 @@ msgstr "{description} Las reglas del espacio de trabajo y de la organización si
 
 #: src/components/clio/sandbox-setup-notification.tsx
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
-msgstr "{detail} ({elapsed}) Puedes seguir usando {agent} mientras termina."
+msgstr "{detail} ({elapsed}) Puedes seguir usando {agentNameType, select, common {el agente} other {{agent}}} mientras termina."
 
 #: src/components/clio/tool-presentation.ts
 msgid "{detail} (exit code {code})"
@@ -2372,6 +2372,10 @@ msgstr "{duration} transcurrido"
 msgid "{duration}, started {started}"
 msgstr "{duration}, iniciado {started}"
 
+#: src/components/clio/job-card.tsx
+msgid "{each, plural, one {# rank each} other {# ranks each}}"
+msgstr "{each, plural, one {# rango cada uno} other {# rangos cada uno}}"
+
 #: src/components/clio/script-run-body.tsx
 msgid "{earlier, plural, one {… # earlier line} other {… # earlier lines}}"
 msgstr "{earlier, plural, one {… # línea anterior} other {… # líneas anteriores}}"
@@ -2395,7 +2399,7 @@ msgstr "{edited, plural, one {editó # archivo} other {editó # archivos}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "{elapsed} elapsed. Setup continues if you leave this page. {agent} will notify you when it finishes."
-msgstr "Tiempo transcurrido: {elapsed}. La configuración continúa si sales de esta página. {agent} te avisará cuando termine."
+msgstr "Tiempo transcurrido: {elapsed}. La configuración continúa si sales de esta página. {agentNameType, select, common {El agente} other {{agent}}} te avisará cuando termine."
 
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
@@ -3368,7 +3372,7 @@ msgstr "{name}: aplicar configuración"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{name} changed outside {agent}, so the record breaks here. Opens the file."
-msgstr "{name} cambió fuera de {agent}, así que el registro se interrumpe aquí. Abre el archivo."
+msgstr "{name} cambió fuera {agentNameType, select, common {del agente} other {de {agent}}}, así que el registro se interrumpe aquí. Abre el archivo."
 
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} check status"
@@ -3647,6 +3651,10 @@ msgstr "Activado: {names}"
 msgid "{names}. Values are hidden."
 msgstr "{names}. Los valores están ocultos."
 
+#: src/components/clio/job-card.tsx
+msgid "{nodes, plural, one {# node} other {# nodes}}"
+msgstr "{nodes, plural, one {# nodo} other {# nodos}}"
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -3763,7 +3771,7 @@ msgstr "Hooks de {plugin}"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
-msgstr "{plugin} no está instalado desde un catálogo que este {agent} pueda leer."
+msgstr "{plugin} no está instalado desde un catálogo que este {agentNameType, select, common {agente} other {{agent}}} pueda leer."
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} MCP servers"
@@ -3816,7 +3824,7 @@ msgstr "{problems, plural, one {# problema por corregir} other {# problemas por 
 
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
-msgstr "{product} y {agent} están actualizados"
+msgstr "{product} y {agentNameType, select, common {el agente} other {{agent}}} están actualizados"
 
 #: src/tauri/managed-backend.ts
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
@@ -3893,6 +3901,14 @@ msgstr "{queued, plural, one {Mensaje en cola. # mensaje en cola} other {Mensaje
 #: src/components/clio/composer-queue.tsx
 msgid "{queuedLabel}, {savedLabel}"
 msgstr "{queuedLabel}, {savedLabel}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank in all} other {# ranks in all}}"
+msgstr "{ranks, plural, one {# rango en total} other {# rangos en total}}"
+
+#: src/components/clio/job-card.tsx
+msgid "{ranks, plural, one {# rank} other {# ranks}}"
+msgstr "{ranks, plural, one {# rango} other {# rangos}}"
 
 #: src/components/clio/response-rating.tsx
 msgid "{ratingLabel}, with comment"
@@ -5058,7 +5074,7 @@ msgstr "<0>Efecto:</0> {0}"
 
 #: src/components/clio/attention-center.tsx
 msgid "<0>Get notified</0> when {agentName} needs you"
-msgstr "<0>Recibe una notificación</0> cuando {agentName} te necesite"
+msgstr "<0>Recibe una notificación</0> cuando {agentNameType, select, common {el agente} other {{agentName}}} te necesite"
 
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -5203,11 +5219,11 @@ msgstr "Un .zip guardado con Exportar. Los datos se combinan por id, así que im
 
 #: src/lib/search-source-text.ts
 msgid "A {agent} search service your site runs (search.service.url)."
-msgstr "Un servicio de búsqueda de {agent} que ejecuta tu organización (search.service.url)."
+msgstr "Un servicio de búsqueda {agentNameType, select, common {del agente} other {de {agent}}} que ejecuta tu organización (search.service.url)."
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "A {agent}-looking process (pid {pid}) is on the port but isn't answering."
-msgstr "Un proceso que parece de {agent} (pid {pid}) ocupa el puerto, pero no responde."
+msgstr "Un proceso que parece {agentNameType, select, common {del agente} other {de {agent}}} (pid {pid}) ocupa el puerto, pero no responde."
 
 #: src/components/clio/variant-try-steps.tsx
 msgid "A {type} step part this version cannot display."
@@ -5272,7 +5288,7 @@ msgstr "Una bifurcación de {step}"
 
 #: src/lib/search-source-text.ts
 msgid "A free key ($1 a day budget); {agent} can request one with your email."
-msgstr "Una clave gratuita (presupuesto de 1 $ al día); {agent} puede solicitarla con tu correo."
+msgstr "Una clave gratuita (presupuesto de 1 $ al día); {agentNameType, select, common {el agente} other {{agent}}} puede solicitarla con tu correo."
 
 #: src/lib/model-capability-tags.ts
 msgid "A general model: it can hold a conversation."
@@ -5308,7 +5324,7 @@ msgstr "Un bloque de diseño o de control del catálogo Basic de A2UI."
 
 #: src/components/clio/source-detail-access.tsx
 msgid "A link reads the originals when {agent} needs them. A download saves a copy in this workspace."
-msgstr "Un vínculo lee los originales cuando {agent} los necesita. Una descarga guarda una copia en este espacio de trabajo."
+msgstr "Un vínculo lee los originales cuando {agentNameType, select, common {el agente} other {{agent}}} los necesita. Una descarga guarda una copia en este espacio de trabajo."
 
 #: src/lib/model-capability-tags.ts
 msgid "a live check"
@@ -5396,7 +5412,7 @@ msgstr "Una cuota privada y listas de sitios permitidos."
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
-msgstr "Un perfil de la configuración de AWS del equipo donde se ejecuta {agent}."
+msgstr "Un perfil de la configuración de AWS del equipo donde se ejecuta {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
@@ -5847,7 +5863,7 @@ msgstr "Cuenta (en todos los espacios de trabajo)"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Account limits and usage recorded by {agent}."
-msgstr "Límites de la cuenta y uso registrado por {agent}."
+msgstr "Límites de la cuenta y uso registrado por {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/fleet-usage.tsx
 #: src/lib/fleet-usage.ts
@@ -6989,7 +7005,7 @@ msgstr "Todos los recuerdos nuevos y actualizados"
 
 #: src/lib/health-messages.ts
 msgid "All of {agent}'s background processes belong to this {agent}."
-msgstr "Todos los procesos en segundo plano de {agent} pertenecen a este {agent}."
+msgstr "Todos los procesos en segundo plano {agentNameType, select, common {del agente} other {de {agent}}} pertenecen a este {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
@@ -7114,7 +7130,7 @@ msgstr "Permite las notificaciones de este sitio en los ajustes de tu navegador.
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr "Permite los espacios de nombres de usuario sin privilegios en este equipo (ejecuta {command}) y reinicia {agent}."
+msgstr "Permite los espacios de nombres de usuario sin privilegios en este equipo (ejecuta {command}) y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -7311,7 +7327,7 @@ msgstr "Un adjunto no tiene Markdown"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "An empty knowledge vault managed by {agent}"
-msgstr "Una bóveda de conocimiento vacía administrada por {agent}"
+msgstr "Una bóveda de conocimiento vacía administrada por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
@@ -7361,7 +7377,7 @@ msgstr "Anunciado al agente"
 
 #: src/lib/health-messages.ts
 msgid "Another {agent} is using your conversation data."
-msgstr "Otro {agent} está usando los datos de tus conversaciones."
+msgstr "Otro {agentNameType, select, common {agente} other {{agent}}} está usando los datos de tus conversaciones."
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Another assistant"
@@ -7477,11 +7493,11 @@ msgstr "Responde cuando quieras"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer when ready. {agent} can continue working and will receive your answer automatically."
-msgstr "Responde cuando quieras. {agent} puede seguir trabajando y recibirá tu respuesta automáticamente."
+msgstr "Responde cuando quieras. {agentNameType, select, common {El agente} other {{agent}}} puede seguir trabajando y recibirá tu respuesta automáticamente."
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer when ready. {agent} can continue working; your answer enters the message queue."
-msgstr "Responde cuando quieras. {agent} puede seguir trabajando; tu respuesta entra en la cola de mensajes."
+msgstr "Responde cuando quieras. {agentNameType, select, common {El agente} other {{agent}}} puede seguir trabajando; tu respuesta entra en la cola de mensajes."
 
 #: src/components/clio/run-record.tsx
 msgid "Answer: {answer}"
@@ -8005,11 +8021,11 @@ msgstr "Preguntar"
 
 #: src/components/clio/command-menu.tsx
 msgid "Ask {agent}"
-msgstr "Preguntar a {agent}"
+msgstr "Preguntar {agentNameType, select, common {al agente} other {a {agent}}}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Ask {agent} Search"
-msgstr "Preguntar a la Búsqueda de {agent}"
+msgstr "Preguntar a la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
@@ -8458,7 +8474,7 @@ msgstr "Autenticación: {0}"
 
 #: src/lib/plugin-review.ts
 msgid "Authored by {agent}"
-msgstr "Creado por {agent}"
+msgstr "Creado por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Authorization code or redirect URL"
@@ -9285,7 +9301,7 @@ msgstr "Compilar"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
-msgstr "Crea un grafo de conocimiento a partir de notas Markdown, enlaces, etiquetas y alias. Crea una bóveda nueva en {agent} o conecta una carpeta de notas existente; no se necesita instalar Obsidian ni tener una cuenta. Obsidian es una aplicación de conocimiento popular que puedes usar para abrir y revisar la misma bóveda y el mismo grafo. {agent} también puede gestionar su servicio opcional de pago Sync entre dispositivos."
+msgstr "Crea un grafo de conocimiento a partir de notas Markdown, enlaces, etiquetas y alias. Crea una bóveda nueva en {agentNameType, select, common {el agente} other {{agent}}} o conecta una carpeta de notas existente; no se necesita instalar Obsidian ni tener una cuenta. Obsidian es una aplicación de conocimiento popular que puedes usar para abrir y revisar la misma bóveda y el mismo grafo. {agentNameType, select, common {El agente} other {{agent}}} también puede gestionar su servicio opcional de pago Sync entre dispositivos."
 
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
@@ -9354,7 +9370,7 @@ msgstr "Integrado"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
-msgstr "Registros integrados de {agent}"
+msgstr "Registros integrados {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
@@ -9534,12 +9550,12 @@ msgstr "No se puede conectar"
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/routes/settings-window.tsx
 msgid "Can't reach {agent}"
-msgstr "No se puede conectar con {agent}"
+msgstr "No se puede conectar con {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/connection-announcer.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Can't reach {agent}, retrying"
-msgstr "No se puede contactar con {agent}; reintentando"
+msgstr "No se puede contactar con {agentNameType, select, common {el agente} other {{agent}}}; reintentando"
 
 #: src/routes/infrastructure-page.tsx
 msgid "Can't reach {name}"
@@ -9547,15 +9563,15 @@ msgstr "No se puede conectar con {name}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}"
-msgstr "No se puede conectar con {agent}"
+msgstr "No se puede conectar con {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}, retrying"
-msgstr "No se puede conectar con {agent}; reintentando"
+msgstr "No se puede conectar con {agentNameType, select, common {el agente} other {{agent}}}; reintentando"
 
 #: src/routes/connection-page.tsx
 msgid "Can't sign in to the running {agent}"
-msgstr "No se puede iniciar sesión en el {agent} en ejecución"
+msgstr "No se puede iniciar sesión en el {agentNameType, select, common {agente} other {{agent}}} en ejecución"
 
 #: src/hooks/use-connection-availability.ts
 msgid "Can't start"
@@ -10302,7 +10318,7 @@ msgstr "Comprobar el estado de la tarea"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Check that {agent} is running, then retry."
-msgstr "Comprueba que {agent} esté en ejecución y vuelve a intentarlo."
+msgstr "Comprueba que {agentNameType, select, common {el agente} other {{agent}}} esté en ejecución y vuelve a intentarlo."
 
 #: src/lib/health-messages.ts
 msgid "Check that {provider} is running correctly, then try again."
@@ -10314,7 +10330,7 @@ msgstr "Comprueba que esté en marcha y vuelve a intentarlo. Las ejecuciones apa
 
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
-msgstr "Comprueba que el disco que guarda la memoria de {agent} tiene espacio libre. Esto se resuelve tras el siguiente guardado correcto."
+msgstr "Comprueba que el disco que guarda la memoria {agentNameType, select, common {del agente} other {de {agent}}} tiene espacio libre. Esto se resuelve tras el siguiente guardado correcto."
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -10384,7 +10400,7 @@ msgstr "Comprobando"
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "Checking {agent} components"
-msgstr "Comprobando los componentes de {agent}"
+msgstr "Comprobando los componentes {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
@@ -10417,7 +10433,7 @@ msgstr "Buscando una versión más reciente."
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking for a running {agent}"
-msgstr "Buscando un {agent} en ejecución"
+msgstr "Buscando un {agentNameType, select, common {agente} other {{agent}}} en ejecución"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Checking for missed updates"
@@ -10462,11 +10478,11 @@ msgstr "Comprobando Obsidian Sync…"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
-msgstr "Comprobando instalaciones guardadas de {agent}"
+msgstr "Comprobando instalaciones guardadas {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/saved-hosts-check.tsx
 msgid "Checking saved {agent} installs {progress}"
-msgstr "Comprobando las instalaciones guardadas de {agent} {progress}"
+msgstr "Comprobando las instalaciones guardadas {agentNameType, select, common {del agente} other {de {agent}}} {progress}"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Checking service health…"
@@ -10488,7 +10504,7 @@ msgstr "Comprobando el servicio de agente…"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Checking the connected {agent}…"
-msgstr "Comprobando el {agent} conectado…"
+msgstr "Comprobando el {agentNameType, select, common {agente} other {{agent}}} conectado…"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Checking the local service"
@@ -10504,11 +10520,11 @@ msgstr "Comprobando la conexión MCP…"
 
 #: src/components/clio/managed-services.tsx
 msgid "Checking the operating system, Docker, local runtimes, acceleration, and existing {agent} services."
-msgstr "Comprobando el sistema operativo, Docker, los entornos de ejecución locales, la aceleración y los servicios de {agent} existentes."
+msgstr "Comprobando el sistema operativo, Docker, los entornos de ejecución locales, la aceleración y los servicios {agentNameType, select, common {del agente} other {de {agent}}} existentes."
 
 #: src/components/clio/managed-services.tsx
 msgid "Checking the SSH connection, operating system, Docker, runtimes, acceleration, and existing {agent} services."
-msgstr "Comprobando la conexión SSH, el sistema operativo, Docker, los entornos de ejecución, la aceleración y los servicios de {agent} existentes."
+msgstr "Comprobando la conexión SSH, el sistema operativo, Docker, los entornos de ejecución, la aceleración y los servicios {agentNameType, select, common {del agente} other {de {agent}}} existentes."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Checking this connection…"
@@ -10639,7 +10655,7 @@ msgstr "Elegir {0}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Choose {agent} Search model"
-msgstr "Elegir el modelo de la Búsqueda de {agent}"
+msgstr "Elegir el modelo de la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/date-time-field.tsx
 msgid "Choose {label}"
@@ -10999,11 +11015,11 @@ msgstr "Elegir complementos sugeridos"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose the browser that shows the pages {agent} opens. It runs on the computer {agent} runs on."
-msgstr "Elige el navegador que muestra las páginas que abre {agent}. Se ejecuta en el equipo donde se ejecuta {agent}."
+msgstr "Elige el navegador que muestra las páginas que abre {agentNameType, select, common {el agente} other {{agent}}}. Se ejecuta en el equipo donde se ejecuta {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Choose the computer where {agent} should run."
-msgstr "Elige el equipo donde debe ejecutarse {agent}."
+msgstr "Elige el equipo donde debe ejecutarse {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Choose the conversation's model"
@@ -11055,7 +11071,7 @@ msgstr "Elegir hora"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose what {agent} remembers about you and how it learns."
-msgstr "Elige qué recuerda {agent} de ti y cómo aprende."
+msgstr "Elige qué recuerda {agentNameType, select, common {el agente} other {{agent}}} de ti y cómo aprende."
 
 #: src/components/clio/session-access.tsx
 msgid "Choose what this session’s agent can do in another conversation."
@@ -11067,11 +11083,11 @@ msgstr "Elige dónde puede trabajar el agente y luego abre su primera conversaci
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Choose where to run services. Your {agent} stays connected."
-msgstr "Elige dónde ejecutar los servicios. Tu {agent} sigue conectado."
+msgstr "Elige dónde ejecutar los servicios. Tu {agentNameType, select, common {agente} other {{agent}}} sigue conectado."
 
 #: src/providers/connection-provider.tsx
 msgid "Choose whether to connect to the running {agent} or replace it."
-msgstr "Elige si quieres conectarte al {agent} en ejecución o reemplazarlo."
+msgstr "Elige si quieres conectarte al {agentNameType, select, common {agente} other {{agent}}} en ejecución o reemplazarlo."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
@@ -11288,7 +11304,7 @@ msgstr "Al hacer clic en un archivo se abre directamente en el panel. Mayús+cli
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Client {version} is managed by {agent}."
-msgstr "{agent} administra el cliente {version}."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} administra el cliente {version}."
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Client ID"
@@ -11382,7 +11398,7 @@ msgstr "Cerrar {title}"
 
 #: src/lib/health-messages.ts
 msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
-msgstr "Cierra lo que esté usando {old_path} o {new_path} y reinicia {agent} para terminar de mover el almacenamiento de memoria."
+msgstr "Cierra lo que esté usando {old_path} o {new_path} y reinicia {agentNameType, select, common {el agente} other {{agent}}} para terminar de mover el almacenamiento de memoria."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Close browser page"
@@ -12204,7 +12220,7 @@ msgstr "Confirmar operación"
 
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
-msgstr "Confirma que {agent} y los componentes de los que depende están listos."
+msgstr "Confirma que {agentNameType, select, common {el agente} other {{agent}}} y los componentes de los que depende están listos."
 
 #: src/components/clio/ndp-device-auth.tsx
 msgid "Confirm this code on NDP:"
@@ -12256,7 +12272,7 @@ msgstr "Conectar"
 
 #: src/components/clio/ndp-device-auth.tsx
 msgid "Connect {agent} using your existing NDP login. Reused across workspaces."
-msgstr "Conecta {agent} con tu inicio de sesión de NDP existente. Se reutiliza en todos los espacios de trabajo."
+msgstr "Conecta {agentNameType, select, common {el agente} other {{agent}}} con tu inicio de sesión de NDP existente. Se reutiliza en todos los espacios de trabajo."
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect {executionHostLabel} through Desktop to inspect and manage its services."
@@ -12290,7 +12306,7 @@ msgstr "Conectar una fuente de datos"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a folder already on the host running {agent}. Choose which folder the workspace can access."
-msgstr "Conecta una carpeta que ya esté en el host donde se ejecuta {agent}. Elige a qué carpeta puede acceder el espacio de trabajo."
+msgstr "Conecta una carpeta que ya esté en el host donde se ejecuta {agentNameType, select, common {el agente} other {{agent}}}. Elige a qué carpeta puede acceder el espacio de trabajo."
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a folder on an SSH host using SFTP. Choose a saved host or set up a new connection, then select its folder."
@@ -12417,11 +12433,11 @@ msgstr "Conectar a un espacio de trabajo…"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect to the {agent} on this execution host to configure its local provenance settings."
-msgstr "Conéctate al {agent} de este host de ejecución para configurar sus ajustes locales de procedencia."
+msgstr "Conéctate al {agentNameType, select, common {agente} other {{agent}}} de este host de ejecución para configurar sus ajustes locales de procedencia."
 
 #: src/lib/health-messages.ts
 msgid "Connect to the internet; {agent} downloads the search tool the next time it searches files. Or run {command}."
-msgstr "Conéctate a internet; {agent} descargará la herramienta de búsqueda la próxima vez que busque archivos. O ejecuta {command}."
+msgstr "Conéctate a internet; {agentNameType, select, common {el agente} other {{agent}}} descargará la herramienta de búsqueda la próxima vez que busque archivos. O ejecuta {command}."
 
 #: src/routes/connection-page.tsx
 msgid "Connect to the service first."
@@ -12476,7 +12492,7 @@ msgstr "No se pudieron cargar los datos conectados. Vuelve a intentarlo en un mo
 
 #: src/components/clio/connected-source-error.ts
 msgid "Connected data is not available on this {agent}."
-msgstr "Los datos conectados no están disponibles en este {agent}."
+msgstr "Los datos conectados no están disponibles en este {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "Connected endpoint"
@@ -12504,11 +12520,11 @@ msgstr "No se pudieron cargar las fuentes conectadas."
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Connected to {agent}"
-msgstr "Conectado a {agent}"
+msgstr "Conectado {agentNameType, select, common {al agente} other {a {agent}}}"
 
 #: src/components/clio/connection-announcer.tsx
 msgid "Connected to {agent} again"
-msgstr "Conectado de nuevo a {agent}"
+msgstr "Conectado de nuevo {agentNameType, select, common {al agente} other {a {agent}}}"
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
@@ -12550,7 +12566,7 @@ msgstr "Conectando el servidor para esta conversación; sus herramientas se inco
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Connecting to {agent}"
-msgstr "Conectando con {agent}"
+msgstr "Conectando con {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connecting to {host}"
@@ -12607,7 +12623,7 @@ msgstr "La conexión y las rutas pertenecen a {host}."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
-msgstr "La conexión y las rutas pertenecen al {agent} conectado."
+msgstr "La conexión y las rutas pertenecen al {agentNameType, select, common {agente} other {{agent}}} conectado."
 
 #: src/lib/config-source-label.ts
 msgid "Connection check"
@@ -12627,7 +12643,7 @@ msgstr "Falló la conexión"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Connection makes this service available to {agent}. Its runtime can be stopped separately."
-msgstr "La conexión pone este servicio a disposición de {agent}. Su entorno de ejecución se puede detener por separado."
+msgstr "La conexión pone este servicio a disposición {agentNameType, select, common {del agente} other {de {agent}}}. Su entorno de ejecución se puede detener por separado."
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Connection map"
@@ -12695,7 +12711,7 @@ msgstr "Los conectores añaden integraciones listas para usar sin escribir confi
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
-msgstr "Los conectores y complementos añaden herramientas a una conversación. Solo pídelo y {agent} te ofrece lo que encaja, como en esta tarjeta, o explora Descubrir en Ajustes."
+msgstr "Los conectores y complementos añaden herramientas a una conversación. Solo pídelo y {agentNameType, select, common {el agente} other {{agent}}} te ofrece lo que encaja, como en esta tarjeta, o explora Descubrir en Ajustes."
 
 #: src/lib/plugin-presentation.ts
 msgid "Connectors changed"
@@ -12711,7 +12727,7 @@ msgstr "Conectores, plugins, marketplaces y habilidades para tus agentes."
 
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Connects from {hostLabel}. A selected key or password is sent privately to this {agent} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
-msgstr "Se conecta desde {hostLabel}. La clave o contraseña seleccionada se envía de forma privada a este {agent} y se mantiene en memoria hasta la desconexión o el reinicio. Nunca se incluye en la conversación. Sin una clave seleccionada, se usan las claves configuradas de este host o el agente SSH. Duo/2FA interactivo, las solicitudes de llave de seguridad y Kerberos requieren {product}."
+msgstr "Se conecta desde {hostLabel}. La clave o contraseña seleccionada se envía de forma privada a este {agentNameType, select, common {agente} other {{agent}}} y se mantiene en memoria hasta la desconexión o el reinicio. Nunca se incluye en la conversación. Sin una clave seleccionada, se usan las claves configuradas de este host o el agente SSH. Duo/2FA interactivo, las solicitudes de llave de seguridad y Kerberos requieren {product}."
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -12805,7 +12821,7 @@ msgstr "Contexto de la vista de una herramienta"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Context fullness at which {agent} prepares a summary. Session preferences take precedence."
-msgstr "Nivel de llenado del contexto en el que {agent} prepara un resumen. Las preferencias de la sesión tienen prioridad."
+msgstr "Nivel de llenado del contexto en el que {agentNameType, select, common {el agente} other {{agent}}} prepara un resumen. Las preferencias de la sesión tienen prioridad."
 
 #: src/components/clio/context-control.tsx
 msgid "Context length"
@@ -13475,7 +13491,7 @@ msgstr "Copiar archivo"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Copy files or a folder to {agent}'s computer."
-msgstr "Copia archivos o una carpeta al equipo de {agent}."
+msgstr "Copia archivos o una carpeta al equipo {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/workspace-actions-menu.tsx
 msgid "Copy folder path"
@@ -13971,7 +13987,7 @@ msgstr "No se pudo volver a abrir {displayName}"
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
-msgstr "No se pudo reiniciar {agent}"
+msgstr "No se pudo reiniciar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -14659,7 +14675,7 @@ msgstr "Máximo con decaimiento"
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Decide what {agent} may do without asking you first. Ask first is the safest choice."
-msgstr "Decide qué puede hacer {agent} sin preguntarte antes. Preguntar primero es la opción más segura."
+msgstr "Decide qué puede hacer {agentNameType, select, common {el agente} other {{agent}}} sin preguntarte antes. Preguntar primero es la opción más segura."
 
 #: src/components/clio/attention-center.tsx
 msgid "Decide: {request}"
@@ -15091,7 +15107,7 @@ msgstr "Denegar"
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
 msgid "Deploy {agent}"
-msgstr "Desplegar {agent}"
+msgstr "Desplegar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploy and connect"
@@ -15694,7 +15710,7 @@ msgstr "Documentos"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Does {agent} run there?"
-msgstr "¿{agent} se ejecuta allí?"
+msgstr "¿{agentNameType, select, common {El agente} other {{agent}}} se ejecuta allí?"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Does the work, within the policy."
@@ -15922,7 +15938,7 @@ msgstr "Descargar fuente"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "Download the repository's files into a dedicated folder on this host. {agent} resolves an immutable revision, checks free space, and verifies the files. This does not load model code or start inference."
-msgstr "Descarga los archivos del repositorio en una carpeta dedicada de este host. {agent} resuelve una revisión inmutable, comprueba el espacio libre y verifica los archivos. Esto no carga código del modelo ni inicia la inferencia."
+msgstr "Descarga los archivos del repositorio en una carpeta dedicada de este host. {agentNameType, select, common {El agente} other {{agent}}} resuelve una revisión inmutable, comprueba el espacio libre y verifica los archivos. Esto no carga código del modelo ni inicia la inferencia."
 
 #: src/components/clio/model-acquisition.tsx
 msgid "Download to {hostLabel}"
@@ -15960,7 +15976,7 @@ msgstr "Archivos descargados"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Downloaded files are saved on {agent}'s computer. Upload copies files from your computer to this workspace. Changes to the originals are not copied automatically."
-msgstr "Los archivos descargados se guardan en el equipo de {agent}. Subir copia archivos de tu equipo a este espacio de trabajo. Los cambios en los originales no se copian automáticamente."
+msgstr "Los archivos descargados se guardan en el equipo {agentNameType, select, common {del agente} other {de {agent}}}. Subir copia archivos de tu equipo a este espacio de trabajo. Los cambios en los originales no se copian automáticamente."
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Downloaded files are saved on this computer. Upload copies files from your computer to this workspace. Changes to the originals are not copied automatically."
@@ -16494,11 +16510,11 @@ msgstr "Las ediciones requieren revisión"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits stay in {agent} until you publish them."
-msgstr "Las ediciones permanecen en {agent} hasta que las publiques."
+msgstr "Las ediciones permanecen en {agentNameType, select, common {el agente} other {{agent}}} hasta que las publiques."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits stay in {agent} until you publish them. Selected edits are published together in one commit."
-msgstr "Las ediciones permanecen en {agent} hasta que las publiques. Las ediciones seleccionadas se publican juntas en un solo commit."
+msgstr "Las ediciones permanecen en {agentNameType, select, common {el agente} other {{agent}}} hasta que las publiques. Las ediciones seleccionadas se publican juntas en un solo commit."
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits to publish"
@@ -17350,11 +17366,11 @@ msgstr "Explore"
 
 #: src/widget-preview-app.tsx
 msgid "Explore {agent}"
-msgstr "Explorar {agent}"
+msgstr "Explorar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/widget-preview-app.tsx
 msgid "Explore {agent}’s interactive components and connected views."
-msgstr "Explora los componentes interactivos y las vistas conectadas de {agent}."
+msgstr "Explora los componentes interactivos y las vistas conectadas {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Explore {id} files"
@@ -17803,7 +17819,7 @@ msgstr "Los archivos se añaden a este mensaje y se pueden editar antes de envia
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Files are saved on {agent}'s computer"
-msgstr "Los archivos se guardan en el equipo de {agent}"
+msgstr "Los archivos se guardan en el equipo {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Files are saved on this computer"
@@ -18111,11 +18127,11 @@ msgstr "Completa el inicio de sesión en la ventana del navegador."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
-msgstr "Termina de iniciar sesión con {provider}. {agent} se conectará automáticamente al volver."
+msgstr "Termina de iniciar sesión con {provider}. {agentNameType, select, common {El agente} other {{agent}}} se conectará automáticamente al volver."
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
-msgstr "Termina de iniciar sesión con Google. {agent} se conectará automáticamente cuando vuelvas."
+msgstr "Termina de iniciar sesión con Google. {agentNameType, select, common {El agente} other {{agent}}} se conectará automáticamente cuando vuelvas."
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Finish the connection route first"
@@ -18254,7 +18270,7 @@ msgstr "Cabe: {free}."
 
 #: src/lib/health-messages.ts
 msgid "Fix or replace the file {path}, then restart {agent}."
-msgstr "Corrige o sustituye el archivo {path} y reinicia {agent}."
+msgstr "Corrige o sustituye el archivo {path} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
@@ -18712,11 +18728,11 @@ msgstr "Gratis"
 
 #: src/lib/search-source-status.ts
 msgid "Free allowance used by {agent}: {used} of {limit} this hour"
-msgstr "Cuota gratuita usada por {agent}: {used} de {limit} en esta hora"
+msgstr "Cuota gratuita usada por {agentNameType, select, common {el agente} other {{agent}}}: {used} de {limit} en esta hora"
 
 #: src/lib/search-source-status.ts
 msgid "Free allowance used by {agent}: {used} of {limit} today"
-msgstr "Cuota gratuita usada por {agent}: {used} de {limit} hoy"
+msgstr "Cuota gratuita usada por {agentNameType, select, common {el agente} other {{agent}}}: {used} de {limit} hoy"
 
 #: src/components/clio/context-usage.tsx
 msgid "Free space"
@@ -18950,7 +18966,7 @@ msgstr "Copia completa"
 
 #: src/components/clio/host-folder.ts
 msgid "Full copy. {agent} works on its own copy, and your originals stay untouched."
-msgstr "Copia completa. {agent} trabaja en su propia copia y tus originales no se modifican."
+msgstr "Copia completa. {agentNameType, select, common {El agente} other {{agent}}} trabaja en su propia copia y tus originales no se modifican."
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -19050,7 +19066,7 @@ msgstr "Obtener entorno de ejecución"
 
 #: src/components/clio/attention-center.tsx
 msgid "Get notified when {agent} needs you"
-msgstr "Recibe una notificación cuando {agent} te necesite"
+msgstr "Recibe una notificación cuando {agentNameType, select, common {el agente} other {{agent}}} te necesite"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Getting Office and the document tools ready…"
@@ -19119,7 +19135,7 @@ msgstr "¿Dar {asked} a {name}?"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Give the {agent} GitHub app access to the repository"
-msgstr "Da acceso al repositorio a la app de GitHub de {agent}"
+msgstr "Da acceso al repositorio a la app de GitHub {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/deploy-name.ts
 msgid "Give this service a name."
@@ -19139,7 +19155,7 @@ msgstr "Global"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Global defaults for the connected {agent} service. Session and workspace overrides take precedence."
-msgstr "Valores predeterminados globales del servicio {agent} conectado. Las sustituciones de sesión y de espacio de trabajo tienen prioridad."
+msgstr "Valores predeterminados globales del servicio {agentNameType, select, common {del agente} other {{agent}}} conectado. Las sustituciones de sesión y de espacio de trabajo tienen prioridad."
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "Globus Connect Personal detected"
@@ -19792,7 +19808,7 @@ msgstr "horas"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
-msgstr "Cómo te avisa {agent} cuando una conversación necesita tu aprobación o respuesta. El indicador de atención de la barra lateral sigue visible aunque el sonido y las alertas estén desactivados."
+msgstr "Cómo te avisa {agentNameType, select, common {el agente} other {{agent}}} cuando una conversación necesita tu aprobación o respuesta. El indicador de atención de la barra lateral sigue visible aunque el sonido y las alertas estén desactivados."
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
@@ -20125,15 +20141,15 @@ msgstr "Importando…"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {running} running"
-msgstr "En la cola de {agent}: {running} en curso"
+msgstr "En la cola {agentNameType, select, common {del agente} other {de {agent}}}: {running} en curso"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {running} running, {waiting} waiting"
-msgstr "En la cola de {agent}: {running} en curso, {waiting} en espera"
+msgstr "En la cola {agentNameType, select, common {del agente} other {de {agent}}}: {running} en curso, {waiting} en espera"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {waiting} waiting"
-msgstr "En la cola de {agent}: {waiting} en espera"
+msgstr "En la cola {agentNameType, select, common {del agente} other {de {agent}}}: {waiting} en espera"
 
 #: src/components/clio/tool-operation.ts
 msgid "in {delay}"
@@ -20260,7 +20276,7 @@ msgstr "En su ubicación"
 
 #: src/components/clio/host-folder.ts
 msgid "In place. {agent} works on your original folder, and its changes affect your files."
-msgstr "En su ubicación. {agent} trabaja en tu carpeta original y sus cambios afectan a tus archivos."
+msgstr "En su ubicación. {agentNameType, select, common {El agente} other {{agent}}} trabaja en tu carpeta original y sus cambios afectan a tus archivos."
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/infrastructure-activity.tsx
@@ -20381,7 +20397,7 @@ msgstr "Archivos incluidos"
 
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
-msgstr "Incluido con {agent} y disponible en este {workspace}."
+msgstr "Incluido con {agentNameType, select, common {el agente} other {{agent}}} y disponible en este {workspace}."
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Included, {tokens}"
@@ -20771,15 +20787,15 @@ msgstr "Instalar"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install {agent}"
-msgstr "Instalar {agent}"
+msgstr "Instalar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install {agent} {version}"
-msgstr "Instalar {agent} {version}"
+msgstr "Instalar {agentNameType, select, common {el agente} other {{agent}}} {version}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Install {agent} over SSH and connect through a private tunnel"
-msgstr "Instala {agent} por SSH y conéctate a través de un túnel privado"
+msgstr "Instala {agentNameType, select, common {el agente} other {{agent}}} por SSH y conéctate a través de un túnel privado"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -20792,7 +20808,7 @@ msgstr "Instala {program} y ejecuta {command} una vez en este equipo."
 
 #: src/lib/health-messages.ts
 msgid "Install {program} so {agent} can find it, then restart {agent}."
-msgstr "Instala {program} para que {agent} pueda encontrarlo y reinicia {agent}."
+msgstr "Instala {program} para que {agentNameType, select, common {el agente} other {{agent}}} pueda encontrarlo y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -20828,11 +20844,11 @@ msgstr "Instala la compatibilidad con Claude Code desde Modelos y compruébala a
 
 #: src/lib/health-messages.ts
 msgid "Install clio-kit by running {command}, then restart {agent}."
-msgstr "Instala clio-kit ejecutando {command} y reinicia {agent}."
+msgstr "Instala clio-kit ejecutando {command} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Install Codex by running {command}, then restart {agent}."
-msgstr "Instala Codex ejecutando {command} y reinicia {agent}."
+msgstr "Instala Codex ejecutando {command} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Install Codex support, then check the provider in Settings."
@@ -20936,11 +20952,11 @@ msgstr "Instalando"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Installing {agent}"
-msgstr "Instalando {agent}"
+msgstr "Instalando {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
-msgstr "Instalar {agent} requiere acceso SSH"
+msgstr "Instalar {agentNameType, select, common {el agente} other {{agent}}} requiere acceso SSH"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing and connecting"
@@ -21480,7 +21496,7 @@ msgstr "Su servidor no se está ejecutando en esta conversación."
 
 #: src/components/clio/resource-states.tsx
 msgid "Its size isn't verified, so it wasn't loaded. {ways} {agentName} can still read all of it."
-msgstr "Su tamaño no está verificado, así que no se cargó. {ways} {agentName} aún puede leerlo entero."
+msgstr "Su tamaño no está verificado, así que no se cargó. {ways} {agentNameType, select, common {el agente} other {{agentName}}} aún puede leerlo entero."
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its source is not known"
@@ -21738,7 +21754,7 @@ msgstr "Conserva la región de la imagen y la fuente registrada. El mapa de calo
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
-msgstr "{agent} la guarda en el equipo donde se ejecuta, solo para esta fuente; los scripts y las herramientas nunca la ven."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} la guarda en el equipo donde se ejecuta, solo para esta fuente; los scripts y las herramientas nunca la ven."
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Kept in"
@@ -23180,7 +23196,7 @@ msgstr "Local"
 
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
-msgstr "El {agent} local no pudo iniciarse"
+msgstr "El {agentNameType, select, common {agente} other {{agent}}} local no pudo iniciarse"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Local agent definition"
@@ -23209,11 +23225,11 @@ msgstr "Archivo local"
 
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
-msgstr "Local es el equipo de {agent} conectado. Otros equipos ejecutan servicios para este agente mediante SSH de escritorio. Añadir uno no cambia la conexión de tu agente."
+msgstr "Local es el equipo {agentNameType, select, common {del agente} other {de {agent}}} conectado. Otros equipos ejecutan servicios para este agente mediante SSH de escritorio. Añadir uno no cambia la conexión de tu agente."
 
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection. Add SSH computers in the Desktop app."
-msgstr "Local es el equipo de {agent} conectado. Otros equipos ejecutan servicios para este agente mediante SSH de escritorio. Añadir uno no cambia la conexión de tu agente. Añade equipos SSH en la aplicación de escritorio."
+msgstr "Local es el equipo {agentNameType, select, common {del agente} other {de {agent}}} conectado. Otros equipos ejecutan servicios para este agente mediante SSH de escritorio. Añadir uno no cambia la conexión de tu agente. Añade equipos SSH en la aplicación de escritorio."
 
 #: src/components/clio/private-local-details.tsx
 msgid "Local marketplace details"
@@ -23338,7 +23354,7 @@ msgstr "Advertencia de dirección similar"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Looking for a local {agent} service"
-msgstr "Buscando un servicio {agent} local"
+msgstr "Buscando un servicio {agentNameType, select, common {del agente} other {{agent}}} local"
 
 #: src/components/clio/session-work.tsx
 msgid "Loop"
@@ -23362,7 +23378,7 @@ msgstr "Bucles"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Lost touch with {agent} while waiting: {lostReason}. Try again once it reconnects."
-msgstr "Se perdió el contacto con {agent} durante la espera: {lostReason}. Vuelve a intentarlo cuando se reconecte."
+msgstr "Se perdió el contacto con {agentNameType, select, common {el agente} other {{agent}}} durante la espera: {lostReason}. Vuelve a intentarlo cuando se reconecte."
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -23499,7 +23515,7 @@ msgstr "Administra la inferencia, la investigación web y la ejecución remota e
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
-msgstr "Gestionar servicios en {agent} {agentLabel} conectado"
+msgstr "Gestionar servicios en {agentNameType, select, common {el agente} other {{agent}}} {agentLabel} conectado"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/source-ssh-target.tsx
@@ -23994,7 +24010,7 @@ msgstr "La memoria se guarda en otra carpeta y se usa allí."
 
 #: src/lib/health-messages.ts
 msgid "Memory is stored where {agent} expects it."
-msgstr "La memoria se guarda donde {agent} la espera."
+msgstr "La memoria se guarda donde {agentNameType, select, common {el agente} other {{agent}}} la espera."
 
 #: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
@@ -24078,7 +24094,7 @@ msgstr "El almacenamiento de memoria está usando mucha memoria de este equipo."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage is writing too much to its log and may slow {agent} down."
-msgstr "El almacenamiento de memoria escribe demasiado en su registro y puede ralentizar {agent}."
+msgstr "El almacenamiento de memoria escribe demasiado en su registro y puede ralentizar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
@@ -24098,7 +24114,7 @@ msgstr "El almacenamiento de memoria puede usar más memoria de este equipo de l
 
 #: src/lib/health-messages.ts
 msgid "Memory storage moves to its new folder the next time {agent} starts."
-msgstr "El almacenamiento de memoria se moverá a su nueva carpeta la próxima vez que se inicie {agent}."
+msgstr "El almacenamiento de memoria se moverá a su nueva carpeta la próxima vez que se inicie {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage still points at its old folder."
@@ -24106,7 +24122,7 @@ msgstr "El almacenamiento de memoria aún apunta a su carpeta anterior."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage uses this {agent}'s settings."
-msgstr "El almacenamiento de memoria usa los ajustes de este {agent}."
+msgstr "El almacenamiento de memoria usa los ajustes de este {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage was restarted and is working."
@@ -24122,7 +24138,7 @@ msgstr "El índice del almacenamiento de memoria tiene un tamaño normal."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's index is very large and may slow {agent} down."
-msgstr "El índice del almacenamiento de memoria es muy grande y puede ralentizar {agent}."
+msgstr "El índice del almacenamiento de memoria es muy grande y puede ralentizar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's log is back to normal."
@@ -24415,7 +24431,7 @@ msgstr "Ficha del modelo"
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Model catalog refreshed. Client updated; restart {agent} to use it."
-msgstr "Catálogo de modelos actualizado. Cliente actualizado; reinicia {agent} para usarlo."
+msgstr "Catálogo de modelos actualizado. Cliente actualizado; reinicia {agentNameType, select, common {el agente} other {{agent}}} para usarlo."
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Model catalog refreshed. No compatible client update is available yet; wait for an official {company} client release."
@@ -24423,11 +24439,11 @@ msgstr "Catálogo de modelos actualizado. Aún no hay ninguna actualización com
 
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on {mcpComputerLabel} uses."
-msgstr "Servicios de Model Context Protocol que usa el {agent} en {mcpComputerLabel}."
+msgstr "Servicios de Model Context Protocol que usa el {agentNameType, select, common {agente} other {{agent}}} en {mcpComputerLabel}."
 
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on this computer uses."
-msgstr "Servicios de Model Context Protocol que usa el {agent} en este equipo."
+msgstr "Servicios de Model Context Protocol que usa el {agentNameType, select, common {agente} other {{agent}}} en este equipo."
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/lib/reasoning-levels.ts
@@ -25002,7 +25018,7 @@ msgstr "Necesita {size}; solo hay {free}."
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Needs a {agent} this app manages"
-msgstr "Requiere un {agent} gestionado por esta aplicación"
+msgstr "Requiere un {agentNameType, select, common {agente} other {{agent}}} gestionado por esta aplicación"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Needs a connection"
@@ -25508,7 +25524,7 @@ msgstr "No hay carpetas adicionales. Los comandos solo escriben en la carpeta pr
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
-msgstr "No hay ningún agente en marcha en {destination}. Elige «Instalar {agent}» para instalar uno allí."
+msgstr "No hay ningún agente en marcha en {destination}. Elige «Instalar {agentNameType, select, common {el agente} other {{agent}}}» para instalar uno allí."
 
 #: src/components/clio/settings-agents.tsx
 msgid "No agents are installed."
@@ -26889,7 +26905,7 @@ msgstr "No disponible aquí."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "Not available here. {agent} runs on another computer, so it can't open a folder on yours. Use a full copy."
-msgstr "No disponible aquí. {agent} se ejecuta en otro equipo, así que no puede abrir una carpeta del tuyo. Usa una copia completa."
+msgstr "No disponible aquí. {agentNameType, select, common {El agente} other {{agent}}} se ejecuta en otro equipo, así que no puede abrir una carpeta del tuyo. Usa una copia completa."
 
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
@@ -26954,7 +26970,7 @@ msgstr "No conectado"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Not connected to {agent}"
-msgstr "No conectado a {agent}"
+msgstr "No conectado {agentNameType, select, common {al agente} other {a {agent}}}"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-tools-options.ts
@@ -27034,7 +27050,7 @@ msgstr "Aún no está cargado: el servidor le asignará {tokens} tokens cuando s
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "not made in {agent}"
-msgstr "no creado en {agent}"
+msgstr "no creado en {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
@@ -27046,7 +27062,7 @@ msgstr "No es necesario: conectado directamente"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Not needed: the {agent} already running there was reused"
-msgstr "No es necesario: se reutilizó el {agent} que ya se estaba ejecutando allí"
+msgstr "No es necesario: se reutilizó el {agentNameType, select, common {agente} other {{agent}}} que ya se estaba ejecutando allí"
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
@@ -27390,7 +27406,7 @@ msgstr "No se mueve ni se copia nada"
 
 #: src/lib/health-messages.ts
 msgid "Nothing is needed to keep working. To use this {agent}'s settings, quit every {agent} on this computer, then start this one first."
-msgstr "No hace falta nada para seguir trabajando. Para usar los ajustes de este {agent}, cierra todos los {agent} de este equipo e inicia este primero."
+msgstr "No hace falta nada para seguir trabajando. Para usar los ajustes de este {agentNameType, select, common {agente} other {{agent}}}, cierra todos los {agentNameType, select, common {agentes} other {{agent}}} de este equipo e inicia este primero."
 
 #: src/components/clio/rail-runs.tsx
 msgid "Nothing is running"
@@ -27666,7 +27682,7 @@ msgstr "Desactivada"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Off: {agent} protects it with a key it makes and sends for you."
-msgstr "Desactivado: {agent} lo protege con una clave que crea y envía por ti."
+msgstr "Desactivado: {agentNameType, select, common {el agente} other {{agent}}} lo protege con una clave que crea y envía por ti."
 
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -28351,7 +28367,7 @@ msgstr "Abrir Inferencia"
 
 #: src/lib/health-messages.ts
 msgid "Open Infrastructure > {agent} hosts > Protected execution and select Set up protected execution, or run {command}."
-msgstr "Abre Infraestructura > Equipos de {agent} > Ejecución protegida y selecciona Configurar la ejecución protegida, o ejecuta {command}."
+msgstr "Abre Infraestructura > Equipos {agentNameType, select, common {del agente} other {de {agent}}} > Ejecución protegida y selecciona Configurar la ejecución protegida, o ejecuta {command}."
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
@@ -28553,7 +28569,7 @@ msgstr "Abrir el diálogo de despliegue"
 
 #: src/lib/health-messages.ts
 msgid "Open the document again and select Retry. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "Vuelve a abrir el documento y selecciona Reintentar. Si sigue fallando, reinicia {agent}. Las demás funciones de {agent} siguen funcionando sin ello."
+msgstr "Vuelve a abrir el documento y selecciona Reintentar. Si sigue fallando, reinicia {agentNameType, select, common {el agente} other {{agent}}}. Las demás funciones {agentNameType, select, common {del agente} other {de {agent}}} siguen funcionando sin ello."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -29149,7 +29165,7 @@ msgstr "Salidas no disponibles"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
-msgstr "fuera de {agent}"
+msgstr "fuera {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -29237,7 +29253,7 @@ msgstr "Aquí aparecen las páginas que abres tú o el agente."
 
 #: src/components/clio/search-source-row.tsx
 msgid "Paid plan: {agent} sets no free allowance and runs more requests at once"
-msgstr "Plan de pago: {agent} no aplica cuota gratuita y envía más solicitudes a la vez"
+msgstr "Plan de pago: {agentNameType, select, common {el agente} other {{agent}}} no aplica cuota gratuita y envía más solicitudes a la vez"
 
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/latex-frame-controls.tsx
@@ -29933,6 +29949,11 @@ msgstr "Plano en {axis} = {position}, se conserva el lado superior. Las caras co
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Plano en {axis} = {position}, se conserva el lado inferior. Las caras cortadas se rellenan."
 
+#: src/components/clio/job-card.tsx
+msgctxt "job component not submitted yet"
+msgid "Planned"
+msgstr "Previsto"
+
 #: src/widget-gallery-demos.ts
 msgid "Planned stations"
 msgstr "Estaciones previstas"
@@ -30057,7 +30078,7 @@ msgstr "Lista de plugins"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. {agent} fetches the source; you trust it in the next step."
-msgstr "Se admiten mercados de plugins en formato Agent Plugins o Claude Code. {agent} obtiene el origen; tú confías en él en el siguiente paso."
+msgstr "Se admiten mercados de plugins en formato Agent Plugins o Claude Code. {agentNameType, select, common {El agente} other {{agent}}} obtiene el origen; tú confías en él en el siguiente paso."
 
 #: src/components/clio/school/stages/relay-stage.tsx
 msgid "Plugin pages"
@@ -30176,7 +30197,7 @@ msgstr "Captura PNG"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Point {agent} at a remote MCP endpoint to bring its tools into your workspace."
-msgstr "Apunta {agent} a un endpoint MCP remoto para traer sus herramientas a tu espacio de trabajo."
+msgstr "Apunta {agentNameType, select, common {el agente} other {{agent}}} a un endpoint MCP remoto para traer sus herramientas a tu espacio de trabajo."
 
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
@@ -30287,7 +30308,7 @@ msgstr "Preparando (iniciando)"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Preparing {agent} for first use"
-msgstr "Preparando {agent} para el primer uso"
+msgstr "Preparando {agentNameType, select, common {el agente} other {{agent}}} para el primer uso"
 
 #: src/components/clio/session-export-download.ts
 msgid "Preparing {format} export for {title}…"
@@ -30409,7 +30430,7 @@ msgstr "Pulsa Continuar en el aviso de contraseña."
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Press Deploy {agent} to open the deployment dialog."
-msgstr "Pulsa Desplegar {agent} para abrir el diálogo de despliegue."
+msgstr "Pulsa Desplegar {agentNameType, select, common {el agente} other {{agent}}} para abrir el diálogo de despliegue."
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Press Deploy and connect to start the scripted deployment."
@@ -30519,7 +30540,7 @@ msgstr "Vista previa omitida porque esta imagen supera el límite de {size} de l
 
 #: src/components/clio/resource-states.tsx
 msgid "Previews stop at {limit} to keep the panel quick. {ways} {agentName} can still read all of it."
-msgstr "Las vistas previas se detienen en {limit} para que el panel sea rápido. {ways} {agentName} aún puede leerlo entero."
+msgstr "Las vistas previas se detienen en {limit} para que el panel sea rápido. {ways} {agentNameType, select, common {el agente} other {{agentName}}} aún puede leerlo entero."
 
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -30937,6 +30958,10 @@ msgstr "Comprobación de la ejecución protegida"
 msgid "Protected execution is off"
 msgstr "La ejecución protegida está desactivada"
 
+#: src/lib/health-messages.ts
+msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
+msgstr "La ejecución protegida está desactivada. Las herramientas del agente y los comandos que ejecutan no están confinados en un entorno aislado del sistema operativo, así que pueden modificar cualquier archivo al que tenga acceso tu cuenta de usuario. {agentNameType, select, common {El agente} other {{agent}}} sigue comprobando las rutas de las herramientas de archivos y registra las escrituras fuera de tu espacio de trabajo, pero no las impide."
+
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution is ready"
@@ -30949,6 +30974,10 @@ msgstr "La ejecución protegida requiere atención"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Configuración de la ejecución protegida finalizada"
+
+#: src/lib/health-messages.ts
+msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
+msgstr "La ejecución protegida se acaba de configurar, pero los servidores de herramientas que se iniciaron antes siguen sin confinar y pueden modificar cualquier archivo al que tenga acceso tu cuenta de usuario hasta que {agentNameType, select, common {el agente} other {{agent}}} se reinicie."
 
 #: src/lib/health-integration-title.ts
 msgid "Protected SSH"
@@ -30985,7 +31014,7 @@ msgstr "Procedencia verificada"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
-msgstr "Indica la URL de su API de consultas y un archivo de ajustes de Flowcept que ya esté en este host de {agent}. El archivo contiene sus ajustes de conexión de Redis/Mongo. El recolector externo sigue siendo el único responsable de la persistencia; este cliente no inicia otro recolector."
+msgstr "Indica la URL de su API de consultas y un archivo de ajustes de Flowcept que ya esté en este host {agentNameType, select, common {del agente} other {de {agent}}}. El archivo contiene sus ajustes de conexión de Redis/Mongo. El recolector externo sigue siendo el único responsable de la persistencia; este cliente no inicia otro recolector."
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "provider"
@@ -31357,7 +31386,7 @@ msgstr "Pone en cola una ejecución mientras la anterior sigue en curso"
 
 #: src/lib/health-messages.ts
 msgid "Quit {agent} normally rather than ending it by force, so its background processes stop with it."
-msgstr "Cierra {agent} con normalidad en lugar de forzar su cierre, para que sus procesos en segundo plano se detengan con él."
+msgstr "Cierra {agentNameType, select, common {el agente} other {{agent}}} con normalidad en lugar de forzar su cierre, para que sus procesos en segundo plano se detengan con él."
 
 #: src/tauri/native-copy.ts
 msgid "Quit {name}"
@@ -31373,7 +31402,7 @@ msgstr "¿Salir de {product}?"
 
 #: src/lib/health-messages.ts
 msgid "Quit every {agent} on this computer, then start {agent} again."
-msgstr "Cierra todos los {agent} de este equipo y vuelve a iniciar {agent}."
+msgstr "Cierra todos los {agentNameType, select, common {agentes} other {{agent}}} de este equipo y vuelve a iniciar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -31405,7 +31434,7 @@ msgstr "Ejecutado por"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Ran by {agent}. Opens in Activity."
-msgstr "Ejecutado por {agent}. Se abre en Actividad."
+msgstr "Ejecutado por {agentNameType, select, common {el agente} other {{agent}}}. Se abre en Actividad."
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "ran commands"
@@ -32185,7 +32214,7 @@ msgstr "La reconexión falló"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Reconnect to the running {agent} ({version})"
-msgstr "Reconectar al {agent} en ejecución ({version})"
+msgstr "Reconectar al {agentNameType, select, common {agente} other {{agent}}} en ejecución ({version})"
 
 #: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnected {name}"
@@ -32239,7 +32268,7 @@ msgstr "Acción registrada"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Recorded by {agent}"
-msgstr "Registrado por {agent}"
+msgstr "Registrado por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recorded content is available in the information panel."
@@ -32542,15 +32571,15 @@ msgstr "Reinstalar"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} to restore support for {format} files."
-msgstr "Reinstala {agent} para recuperar la compatibilidad con archivos {format}."
+msgstr "Reinstala {agentNameType, select, common {el agente} other {{agent}}} para recuperar la compatibilidad con archivos {format}."
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
-msgstr "Reinstala {agent} con el instalador y vuelve a seleccionar Configurar la ejecución protegida."
+msgstr "Reinstala {agentNameType, select, common {el agente} other {{agent}}} con el instalador y vuelve a seleccionar Configurar la ejecución protegida."
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent}."
-msgstr "Reinstala {agent}."
+msgstr "Reinstala {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
@@ -33117,7 +33146,7 @@ msgstr "Quitar fuente"
 
 #: src/lib/health-messages.ts
 msgid "Remove the {setting} setting, then restart {agent}."
-msgstr "Quita el ajuste {setting} y reinicia {agent}."
+msgstr "Quita el ajuste {setting} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the copy and its local edits? Originals are kept."
@@ -33479,7 +33508,7 @@ msgstr "Informar"
 
 #: src/lib/health-messages.ts
 msgid "Report this with the technical details. {agent} keeps working meanwhile."
-msgstr "Informa de esto con los detalles técnicos. Mientras tanto, {agent} sigue funcionando."
+msgstr "Informa de esto con los detalles técnicos. Mientras tanto, {agentNameType, select, common {el agente} other {{agent}}} sigue funcionando."
 
 #: src/lib/model-options.ts
 msgid "Reported but not verified"
@@ -33901,35 +33930,35 @@ msgstr "Reiniciar"
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart {agent}"
-msgstr "Reiniciar {agent}"
+msgstr "Reiniciar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart {agent} to activate protected execution for background tool processes already running."
-msgstr "Reinicia {agent} para activar la ejecución protegida en los procesos de herramientas en segundo plano que ya están en ejecución."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para activar la ejecución protegida en los procesos de herramientas en segundo plano que ya están en ejecución."
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
-msgstr "Reinicia {agent} para terminar"
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para terminar"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
-msgstr "Reinicia {agent} para volver a intentar instalar sus agentes predeterminados."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para volver a intentar instalar sus agentes predeterminados."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to turn on operating-system protection."
-msgstr "Reinicia {agent} para activar la protección del sistema operativo."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para activar la protección del sistema operativo."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}, or run {command}."
-msgstr "Reinicia {agent} o ejecuta {command}."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} o ejecuta {command}."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}."
-msgstr "Reinicia {agent}."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}. If this keeps happening, report it with the technical details."
-msgstr "Reinicia {agent}. Si sigue ocurriendo, informa de ello con los detalles técnicos."
+msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}}. Si sigue ocurriendo, informa de ello con los detalles técnicos."
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -33966,15 +33995,15 @@ msgstr "Reiniciar subagente"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service for this change to take effect."
-msgstr "Reinicia el servicio {agent} conectado para que el cambio surta efecto."
+msgstr "Reinicia el servicio {agentNameType, select, common {del agente} other {{agent}}} conectado para que el cambio surta efecto."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service to update existing model clients."
-msgstr "Reinicia el servicio {agent} conectado para actualizar los clientes de modelo existentes."
+msgstr "Reinicia el servicio {agentNameType, select, common {del agente} other {{agent}}} conectado para actualizar los clientes de modelo existentes."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service to update existing tool clients."
-msgstr "Reinicia el servicio {agent} conectado para actualizar los clientes de herramientas existentes."
+msgstr "Reinicia el servicio {agentNameType, select, common {del agente} other {{agent}}} conectado para actualizar los clientes de herramientas existentes."
 
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Restart the shell"
@@ -34351,7 +34380,7 @@ msgstr "Reintentando…"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Return to {agent}"
-msgstr "Volver a {agent}"
+msgstr "Volver {agentNameType, select, common {al agente} other {a {agent}}}"
 
 #: src/components/clio/child-session-footer.tsx
 msgid "Return to {parentTitle}"
@@ -34379,7 +34408,7 @@ msgstr "Volver a la conversación principal {title}"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Return to the {agent} window where you started signing in. You can paste this page’s address into its sign-in form."
-msgstr "Vuelve a la ventana de {agent} donde empezaste a iniciar sesión. Puedes pegar la dirección de esta página en su formulario de inicio de sesión."
+msgstr "Vuelve a la ventana {agentNameType, select, common {del agente} other {de {agent}}} donde empezaste a iniciar sesión. Puedes pegar la dirección de esta página en su formulario de inicio de sesión."
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Return URL after authorization"
@@ -34681,11 +34710,11 @@ msgstr "Ejecutar"
 
 #: src/lib/health-messages.ts
 msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
-msgstr "Ejecuta {agent} como usuario normal, no como root, en un sistema que permita espacios de nombres de usuario."
+msgstr "Ejecuta {agentNameType, select, common {el agente} other {{agent}}} como usuario normal, no como root, en un sistema que permita espacios de nombres de usuario."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Run {agent} on this computer or install it on a computer reached with SSH."
-msgstr "Ejecuta {agent} en este equipo o instálalo en un equipo accesible por SSH."
+msgstr "Ejecuta {agentNameType, select, common {el agente} other {{agent}}} en este equipo o instálalo en un equipo accesible por SSH."
 
 #: src/components/clio/observability-dock.tsx
 msgid "Run {id}"
@@ -34919,7 +34948,7 @@ msgstr "Trabajos en ejecución"
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr "En ejecución significa que el servicio responde. Conectar lo pone a disposición de {agent}; detener el servicio no elimina su configuración."
+msgstr "En ejecución significa que el servicio responde. Conectar lo pone a disposición {agentNameType, select, common {del agente} other {de {agent}}}; detener el servicio no elimina su configuración."
 
 #: src/routes/activity-page.tsx
 msgid "Running now"
@@ -35578,7 +35607,7 @@ msgstr "Guardado. {agent} usa esta lista desde su siguiente turno."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
-msgstr "Guardado. Reinicia el {agent} conectado para aplicar esta elección."
+msgstr "Guardado. Reinicia el {agentNameType, select, common {agente} other {{agent}}} conectado para aplicar esta elección."
 
 #: src/components/clio/connector-need-rows.tsx
 msgid "Saved. Type a new one to replace it"
@@ -35869,7 +35898,7 @@ msgstr "Buscar {0}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search {agent}"
-msgstr "Buscar en {agent}"
+msgstr "Buscar en {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/a2ui-choice-picker.tsx
 msgid "Search {label}"
@@ -36200,7 +36229,7 @@ msgstr "Buscar en la web"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Search with {agent}"
-msgstr "Buscar con {agent}"
+msgstr "Buscar con {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/model-picker-no-match.tsx
 msgid "Search without {filter}"
@@ -36546,9 +36575,9 @@ msgstr "Seleccionar regiones en {title}"
 msgid "Select Remote host."
 msgstr "Selecciona Host remoto."
 
-#: src/lib/managed-packages-preparation.ts
+#: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia {agent}. Las demás funciones de {agent} siguen funcionando sin ello."
+msgstr "Selecciona Reintentar para volver a intentarlo. Si sigue fallando, reinicia {agentNameType, select, common {el agente} other {{agent}}}. Las demás funciones {agentNameType, select, common {del agente} other {de {agent}}} siguen funcionando sin ello."
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -36844,7 +36873,7 @@ msgstr "Mensaje enviado a un agente"
 
 #: src/components/clio/managed-service-target.tsx
 msgid "Sent only to this OpenSSH process; {agent} never saves it."
-msgstr "Se envía solo a este proceso de OpenSSH; {agent} nunca la guarda."
+msgstr "Se envía solo a este proceso de OpenSSH; {agentNameType, select, common {el agente} other {{agent}}} nunca la guarda."
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Sent to the agent"
@@ -36989,7 +37018,7 @@ msgstr "Servicio no disponible"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Service URL from this {agent}"
-msgstr "URL del servicio desde este {agent}"
+msgstr "URL del servicio desde este {agentNameType, select, common {agente} other {{agent}}}"
 
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-data.ts
@@ -37127,7 +37156,7 @@ msgstr "Las sesiones y las herramientas se ejecutan aquí."
 
 #: src/lib/health-messages.ts
 msgid "Set a memory limit with the {setting} setting (for example 2GB), then restart {agent}."
-msgstr "Fija un límite de memoria con el ajuste {setting} (por ejemplo, 2GB) y reinicia {agent}."
+msgstr "Fija un límite de memoria con el ajuste {setting} (por ejemplo, 2GB) y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37155,7 +37184,7 @@ msgstr "Lo establece el proveedor de este modelo"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
-msgstr "Establece los límites de agentes secundarios sin reiniciar {agent}. Cada agente también puede tener un límite menor de lotes en paralelo en Agentes."
+msgstr "Establece los límites de agentes secundarios sin reiniciar {agentNameType, select, common {el agente} other {{agent}}}. Cada agente también puede tener un límite menor de lotes en paralelo en Agentes."
 
 #: src/components/clio/managed-service-inventory.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -37206,7 +37235,7 @@ msgstr "Configurar entorno de ejecución"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
-msgstr "Configurado; reinicia {agent} para activarlo"
+msgstr "Configurado; reinicia {agentNameType, select, common {el agente} other {{agent}}} para activarlo"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setting up"
@@ -37314,7 +37343,7 @@ msgstr "Configuración"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup continues if you leave this page. {agent} will notify you when it finishes."
-msgstr "La configuración continúa si sales de esta página. {agent} te avisará cuando termine."
+msgstr "La configuración continúa si sales de esta página. {agentNameType, select, common {El agente} other {{agent}}} te avisará cuando termine."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup finished. Inspect the current status below."
@@ -37322,7 +37351,7 @@ msgstr "Configuración finalizada. Revisa el estado actual a continuación."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup finished. Restart {agent} to protect tool processes that were already running."
-msgstr "Configuración finalizada. Reinicia {agent} para proteger los procesos de herramientas que ya estaban en ejecución."
+msgstr "Configuración finalizada. Reinicia {agentNameType, select, common {el agente} other {{agent}}} para proteger los procesos de herramientas que ya estaban en ejecución."
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Setup needed"
@@ -37375,7 +37404,7 @@ msgstr "Caché compartida"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
-msgstr "Caché compartida, gestionada fuera de {agent}"
+msgstr "Caché compartida, gestionada fuera {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/agent-packages.tsx
 msgid "Shared packages"
@@ -37420,7 +37449,7 @@ msgstr "Incluido"
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
-msgstr "Incluida con {agent}"
+msgstr "Incluida con {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
@@ -38013,7 +38042,7 @@ msgstr "Volver a iniciar sesión"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Sign in and let {agent} manage a synced copy"
-msgstr "Inicia sesión y deja que {agent} administre una copia sincronizada"
+msgstr "Inicia sesión y deja que {agentNameType, select, common {el agente} other {{agent}}} administre una copia sincronizada"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
@@ -38076,7 +38105,7 @@ msgstr "Iniciar sesión en la fuente de datos"
 
 #: src/lib/health-messages.ts
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
-msgstr "Inicia sesión en GitHub en {agent} y comprueba GitHub Copilot en Modelos."
+msgstr "Inicia sesión en GitHub en {agentNameType, select, common {el agente} other {{agent}}} y comprueba GitHub Copilot en Modelos."
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
@@ -38189,7 +38218,7 @@ msgstr "Falló el inicio de sesión."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign-in for this provider is unavailable on this {agent}."
-msgstr "El inicio de sesión para este proveedor no está disponible en este {agent}."
+msgstr "El inicio de sesión para este proveedor no está disponible en este {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Sign-in is not available here."
@@ -38213,7 +38242,7 @@ msgstr "Se necesita iniciar sesión"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Sign-in runs privately in your browser, outside the agent conversation. The agent receives only status and the data references you approve. Paths belong to the connected {agent}."
-msgstr "El inicio de sesión se realiza de forma privada en tu navegador, fuera de la conversación con el agente. El agente solo recibe el estado y las referencias de datos que apruebes. Las rutas pertenecen al {agent} conectado."
+msgstr "El inicio de sesión se realiza de forma privada en tu navegador, fuera de la conversación con el agente. El agente solo recibe el estado y las referencias de datos que apruebes. Las rutas pertenecen al {agentNameType, select, common {agente} other {{agent}}} conectado."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign-in stays private. The agent receives status and approved source references."
@@ -38454,11 +38483,11 @@ msgstr "Algunos procesos del agente se ejecutan sin la protección configurada."
 
 #: src/lib/health-messages.ts
 msgid "Some background processes are no longer attached to {agent}."
-msgstr "Algunos procesos en segundo plano ya no están vinculados a {agent}."
+msgstr "Algunos procesos en segundo plano ya no están vinculados {agentNameType, select, common {al agente} other {a {agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Some background processes may keep running after {agent} stops."
-msgstr "Algunos procesos en segundo plano pueden seguir en marcha después de que {agent} se detenga."
+msgstr "Algunos procesos en segundo plano pueden seguir en marcha después de que {agentNameType, select, common {el agente} other {{agent}}} se detenga."
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls need attention"
@@ -38844,7 +38873,7 @@ msgstr "Las rutas SSH solo se pueden guardar en {product}."
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 msgid "SSH starts on the connected {agent}. Add hops to reach the computer hosting the API."
-msgstr "SSH empieza en el {agent} conectado. Añade saltos para llegar al equipo que aloja la API."
+msgstr "SSH empieza en el {agentNameType, select, common {agente} other {{agent}}} conectado. Añade saltos para llegar al equipo que aloja la API."
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "SSH: {words}"
@@ -38915,7 +38944,7 @@ msgstr "Iniciar"
 
 #: src/lib/health-messages.ts
 msgid "Start {agent}."
-msgstr "Inicia {agent}."
+msgstr "Inicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -39085,7 +39114,7 @@ msgstr "Iniciando"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
-msgstr "Iniciando {agent}…"
+msgstr "Iniciando {agentNameType, select, common {el agente} other {{agent}}}…"
 
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Starting agent"
@@ -39109,7 +39138,7 @@ msgstr "Iniciando su servidor."
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Starting local {agent}"
-msgstr "Iniciando {agent} local"
+msgstr "Iniciando {agentNameType, select, common {el agente} other {{agent}}} local"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -39400,7 +39429,7 @@ msgstr "Aún esperando la respuesta de {label}."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Still waiting. This is taking longer than expected. Check {agent} directly, or try again."
-msgstr "Sigue en espera. Está tardando más de lo esperado. Comprueba {agent} directamente o vuelve a intentarlo."
+msgstr "Sigue en espera. Está tardando más de lo esperado. Comprueba {agentNameType, select, common {el agente} other {{agent}}} directamente o vuelve a intentarlo."
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Still working."
@@ -39433,11 +39462,11 @@ msgstr "Detener"
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent} and report this with the technical details. Don't delete {agent}'s stored memory."
-msgstr "Detén {agent} e informa de esto con los detalles técnicos. No borres la memoria guardada de {agent}."
+msgstr "Detén {agentNameType, select, common {el agente} other {{agent}}} e informa de esto con los detalles técnicos. No borres la memoria guardada {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent}, run {command}, then start {agent} again."
-msgstr "Detén {agent}, ejecuta {command} y vuelve a iniciar {agent}."
+msgstr "Detén {agentNameType, select, common {el agente} other {{agent}}}, ejecuta {command} y vuelve a iniciar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -40084,7 +40113,7 @@ msgstr "Vuelve a Instalados en cualquier momento para inspeccionar, actualizar o
 
 #: src/components/clio/school/stages/deploy-stage.tsx
 msgid "Switch between this computer and remote hosts running {agent}."
-msgstr "Cambia entre este equipo y equipos remotos que ejecutan {agent}."
+msgstr "Cambia entre este equipo y equipos remotos que ejecutan {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
@@ -40200,7 +40229,7 @@ msgstr "Sincronizar desde Obsidian"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Sync is optional. {agent} installs and manages the official client on this service. An <0>Obsidian Sync subscription</0> is required to use account sync."
-msgstr "Sync es opcional. {agent} instala y administra el cliente oficial en este servicio. Se necesita una <0>suscripción a Obsidian Sync</0> para usar la sincronización de la cuenta."
+msgstr "Sync es opcional. {agentNameType, select, common {El agente} other {{agent}}} instala y administra el cliente oficial en este servicio. Se necesita una <0>suscripción a Obsidian Sync</0> para usar la sincronización de la cuenta."
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Sync running"
@@ -40594,27 +40623,27 @@ msgstr "Esa vista no es una de las vistas de estudio de esta conversación."
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} answered with an error. Retry in a moment."
-msgstr "{agent} respondió con un error. Vuelve a intentarlo en un momento."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} respondió con un error. Vuelve a intentarlo en un momento."
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} can't be reached."
-msgstr "No se puede conectar con {agent}."
+msgstr "No se puede conectar con {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} hasn't answered yet."
-msgstr "{agent} aún no ha respondido."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} aún no ha respondido."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "The {agent} service bundled with this app"
-msgstr "El servicio {agent} incluido con esta aplicación"
+msgstr "El servicio {agentNameType, select, common {del agente} other {{agent}}} incluido con esta aplicación"
 
 #: src/tauri/managed-backend.ts
 msgid "The {agent} service could not be installed: {tail}"
-msgstr "No se pudo instalar el servicio de {agent}: {tail}"
+msgstr "No se pudo instalar el servicio {agentNameType, select, common {del agente} other {de {agent}}}: {tail}"
 
 #: src/tauri/managed-backend.ts
 msgid "The {agent} service could not be installed."
-msgstr "No se pudo instalar el servicio de {agent}."
+msgstr "No se pudo instalar el servicio {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/flow-name.tsx
 msgid "The {id} flow"
@@ -41012,7 +41041,7 @@ msgstr "La página de Cómputo no está disponible"
 #: src/components/clio/sftp-source-login.tsx
 #: src/components/clio/source-ssh-target.tsx
 msgid "the connected {agent}"
-msgstr "el {agent} conectado"
+msgstr "el {agentNameType, select, common {agente} other {{agent}}} conectado"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "the connected agent"
@@ -41370,7 +41399,7 @@ msgstr "El nombre de la carpeta o bóveda"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
-msgstr "la API de GitHub usada por gh y el almacenamiento de {agent}"
+msgstr "la API de GitHub usada por gh y el almacenamiento {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The GLB file has no valid glTF header."
@@ -41466,7 +41495,7 @@ msgstr "El modelo de lenguaje está listo."
 
 #: src/lib/health-messages.ts
 msgid "The language model is set up; {agent} checks it when a conversation starts."
-msgstr "El modelo de lenguaje está configurado; {agent} lo comprueba cuando empieza una conversación."
+msgstr "El modelo de lenguaje está configurado; {agentNameType, select, common {el agente} other {{agent}}} lo comprueba cuando empieza una conversación."
 
 #: src/lib/health-messages.ts
 msgid "The language model isn't fully working, so conversations may fail."
@@ -41538,7 +41567,7 @@ msgstr "La vista en directo solo se abre en una conversación; esta es su grabac
 
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
-msgstr "El servicio local de {agent} no informó de la versión que ejecuta."
+msgstr "El servicio local {agentNameType, select, common {del agente} other {de {agent}}} no informó de la versión que ejecuta."
 
 #: src/tauri/desktop-updater.ts
 msgid "The local installation needs repair"
@@ -41567,19 +41596,19 @@ msgstr "El archivo de registro está vacío."
 
 #: src/tauri/managed-backend.ts
 msgid "The managed {agent} service could not start."
-msgstr "El servicio administrado de {agent} no pudo iniciarse."
+msgstr "El servicio administrado {agentNameType, select, common {del agente} other {de {agent}}} no pudo iniciarse."
 
 #: src/tauri/managed-backend.ts
 msgid "The managed {agent} service did not become ready in time."
-msgstr "El servicio administrado de {agent} no estuvo listo a tiempo."
+msgstr "El servicio administrado {agentNameType, select, common {del agente} other {de {agent}}} no estuvo listo a tiempo."
 
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is not running on {host}."
-msgstr "El servicio administrado de {agent} no está en ejecución en {host}."
+msgstr "El servicio administrado {agentNameType, select, common {del agente} other {de {agent}}} no está en ejecución en {host}."
 
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is unavailable."
-msgstr "El servicio administrado de {agent} no está disponible."
+msgstr "El servicio administrado {agentNameType, select, common {del agente} other {de {agent}}} no está disponible."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
@@ -41801,7 +41830,7 @@ msgstr "No se pudo cargar la revisión del complemento, así que no se puede com
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
-msgstr "Los puntos que seleccionaste van con tu próximo mensaje, así que {agent} trabaja exactamente con esos."
+msgstr "Los puntos que seleccionaste van con tu próximo mensaje, así que {agentNameType, select, common {el agente} other {{agent}}} trabaja exactamente con esos."
 
 #: src/components/clio/document-workspace.tsx
 msgid "The preview opens by itself when it is ready."
@@ -42185,7 +42214,7 @@ msgstr "El servicio añade un punto de control; los mensajes anteriores permanec
 
 #: src/lib/service-version-error.ts
 msgid "The service at this address is not a {agent} this app can open."
-msgstr "El servicio en esta dirección no es un {agent} que esta aplicación pueda abrir."
+msgstr "El servicio en esta dirección no es un {agentNameType, select, common {agente} other {{agent}}} que esta aplicación pueda abrir."
 
 #: src/components/clio/composer-failure.ts
 msgid "The service can't be reached."
@@ -42484,7 +42513,7 @@ msgstr "el host SSH"
 
 #: src/gallery-skill-dialog.tsx
 msgid "The standard agent's composed prompt, the {agent} presentation skill, and component catalogs."
-msgstr "La instrucción compuesta del agente estándar, la habilidad de presentación de {agent} y los catálogos de componentes."
+msgstr "La instrucción compuesta del agente estándar, la habilidad de presentación {agentNameType, select, common {del agente} other {de {agent}}} y los catálogos de componentes."
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
@@ -42534,7 +42563,7 @@ msgstr "El resumen sustituyó todos los mensajes anteriores"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "The Sync client is not installed in {agent} yet."
-msgstr "El cliente de Sync aún no está instalado en {agent}."
+msgstr "El cliente de Sync aún no está instalado en {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The synthesis"
@@ -42626,7 +42655,7 @@ msgstr "El servicio de actualizaciones no respondió."
 
 #: src/tauri/clio-update-verification.ts
 msgid "The update target was not retained. Check {agent} versions before retrying."
-msgstr "No se conservó la versión de destino de la actualización. Comprueba las versiones de {agent} antes de reintentar."
+msgstr "No se conservó la versión de destino de la actualización. Comprueba las versiones {agentNameType, select, common {del agente} other {de {agent}}} antes de reintentar."
 
 #: src/components/clio/version-check-issue.ts
 msgid "The update was rejected: its signature did not match."
@@ -42634,7 +42663,7 @@ msgstr "Se rechazó la actualización: su firma no coincidía."
 
 #: src/tauri/clio-update-verification.ts
 msgid "The updated local {agent} service is not ready."
-msgstr "El servicio local de {agent} actualizado no está listo."
+msgstr "El servicio local {agentNameType, select, common {del agente} other {de {agent}}} actualizado no está listo."
 
 #: src/tauri/clio-update-verification.ts
 msgid "The updated local service could not start: {detail}"
@@ -42803,7 +42832,7 @@ msgstr "Aún no hay notas. Añade archivos Markdown a la carpeta y elige Actuali
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
-msgstr "Aún no hay notas. Pide a {agent} que cree notas en esta bóveda, o añade archivos Markdown a la carpeta y elige Actualizar."
+msgstr "Aún no hay notas. Pide {agentNameType, select, common {al agente} other {a {agent}}} que cree notas en esta bóveda, o añade archivos Markdown a la carpeta y elige Actualizar."
 
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
@@ -42887,47 +42916,47 @@ msgstr "Se rechazó esta superficie de {a2ui}: estaba dirigida a otra sesión."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "this {agent}"
-msgstr "este {agent}"
+msgstr "este {agentNameType, select, common {agente} other {{agent}}}"
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} and this app are different releases. Update both to the same release."
-msgstr "Este {agent} y esta aplicación son de versiones distintas. Actualiza ambos a la misma versión."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} y esta aplicación son de versiones distintas. Actualiza ambos a la misma versión."
 
 #: src/lib/health-messages.ts
 msgid "This {agent} can't read your conversation data."
-msgstr "Este {agent} no puede leer los datos de tus conversaciones."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} no puede leer los datos de tus conversaciones."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; its deployment and data stay under the service owner's control. Verification writes a small provenance record and reads it back. Attention readiness needs a separate instrumented inference check."
-msgstr "Este {agent} se conecta al servicio; su implementación y sus datos siguen bajo el control del propietario del servicio. La verificación escribe un pequeño registro de procedencia y lo vuelve a leer. Para la preparación de atención se necesita una comprobación de inferencia instrumentada aparte."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} se conecta al servicio; su implementación y sus datos siguen bajo el control del propietario del servicio. La verificación escribe un pequeño registro de procedencia y lo vuelve a leer. Para la preparación de atención se necesita una comprobación de inferencia instrumentada aparte."
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; the owner keeps its deployment and data."
-msgstr "Este {agent} se conecta al servicio; el propietario conserva su implementación y sus datos."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} se conecta al servicio; el propietario conserva su implementación y sus datos."
 
 #: src/components/clio/connected-source-error.ts
 msgid "This {agent} did not allow access to connected data."
-msgstr "Este {agent} no permitió el acceso a los datos conectados."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} no permitió el acceso a los datos conectados."
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
-msgstr "Este {agent} no informa de las instrucciones de los subagentes."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} no informa de las instrucciones de los subagentes."
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} is newer than this app. Update this app to open it."
-msgstr "Este {agent} es más reciente que esta aplicación. Actualiza esta aplicación para abrirlo."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} es más reciente que esta aplicación. Actualiza esta aplicación para abrirlo."
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} is older than this app. Update {agent} to open it here."
-msgstr "Este {agent} es más antiguo que esta aplicación. Actualiza {agent} para abrirlo aquí."
+msgstr "Este {agentNameType, select, common {agente} other {{agent}}} es más antiguo que esta aplicación. Actualiza {agentNameType, select, common {el agente} other {{agent}}} para abrirlo aquí."
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "This {agent} version doesn't offer a separate fast model, so these calls use the default model."
-msgstr "Esta versión de {agent} no ofrece un modelo rápido aparte, así que estas llamadas usan el modelo predeterminado."
+msgstr "Esta versión {agentNameType, select, common {del agente} other {de {agent}}} no ofrece un modelo rápido aparte, así que estas llamadas usan el modelo predeterminado."
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "This {agent} version has no fast model"
-msgstr "Esta versión de {agent} no tiene modelo rápido"
+msgstr "Esta versión {agentNameType, select, common {del agente} other {de {agent}}} no tiene modelo rápido"
 
 #: src/components/clio/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
@@ -43337,7 +43366,7 @@ msgstr "No se pudo dibujar el diagrama de este flujo. Así es como se escribió:
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "This folder is available to {agent} on {hostLabel}. Add it to your message so the agent knows which files to use."
-msgstr "Esta carpeta está disponible para {agent} en {hostLabel}. Añádela a tu mensaje para que el agente sepa qué archivos usar."
+msgstr "Esta carpeta está disponible para {agentNameType, select, common {el agente} other {{agent}}} en {hostLabel}. Añádela a tu mensaje para que el agente sepa qué archivos usar."
 
 #: src/components/clio/host-folder-view.tsx
 msgid "This folder is empty."
@@ -43702,7 +43731,7 @@ msgstr "Las instrucciones de este servicio son comandos. En una conversación qu
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "This session has not recorded an effective {agent} toolset yet."
-msgstr "Esta sesión aún no ha registrado un conjunto de herramientas efectivo de {agent}."
+msgstr "Esta sesión aún no ha registrado un conjunto de herramientas efectivo {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/science-log-tab.tsx
 msgid "This session is not part of a study"
@@ -43710,7 +43739,7 @@ msgstr "Esta sesión no forma parte de un estudio"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "This setup belongs to a different {agent}. Reconnect to the original host."
-msgstr "Esta configuración pertenece a otro {agent}. Vuelve a conectarte al host original."
+msgstr "Esta configuración pertenece a otro {agentNameType, select, common {agente} other {{agent}}}. Vuelve a conectarte al host original."
 
 #: src/components/clio/connector-setup-response.tsx
 msgid "This setup request can’t be read by this version."
@@ -43718,15 +43747,15 @@ msgstr "Esta versión no puede leer esta solicitud de configuración."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
-msgstr "No se pudo verificar esta acción de inicio de sesión con el {agent} conectado."
+msgstr "No se pudo verificar esta acción de inicio de sesión con el {agentNameType, select, common {agente} other {{agent}}} conectado."
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "This signs you out across all workspaces on this {agent}."
-msgstr "Esto cierra tu sesión en todos los espacios de trabajo de este {agent}."
+msgstr "Esto cierra tu sesión en todos los espacios de trabajo de este {agentNameType, select, common {agente} other {{agent}}}."
 
 #: src/components/clio/connected-account-actions.tsx
 msgid "This signs you out across all workspaces on this {agent}. Downloaded files stay available. Linked folders will need you to sign in again."
-msgstr "Esto cierra tu sesión en todos los espacios de trabajo de este {agent}. Los archivos descargados siguen disponibles. Las carpetas vinculadas te pedirán que vuelvas a iniciar sesión."
+msgstr "Esto cierra tu sesión en todos los espacios de trabajo de este {agentNameType, select, common {agente} other {{agent}}}. Los archivos descargados siguen disponibles. Las carpetas vinculadas te pedirán que vuelvas a iniciar sesión."
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This skill has no SKILL.md."
@@ -43840,7 +43869,7 @@ msgstr "Esta vista no está vinculada a una conversación, así que no se pueden
 
 #: src/widget-gallery-demos.ts
 msgid "This view needs a registered artifact in a connected {agent} workspace."
-msgstr "Esta vista necesita un artefacto registrado en un espacio de trabajo de {agent} conectado."
+msgstr "Esta vista necesita un artefacto registrado en un espacio de trabajo {agentNameType, select, common {del agente} other {de {agent}}} conectado."
 
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
@@ -44735,11 +44764,11 @@ msgstr "Turno {turnNumber}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
-msgstr "Activa una cuenta para que {agent} ejecute trabajo delegado en ella sin preguntar."
+msgstr "Activa una cuenta para que {agentNameType, select, common {el agente} other {{agent}}} ejecute trabajo delegado en ella sin preguntar."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking. An account that is off is asked about once per conversation."
-msgstr "Activa una cuenta para que {agent} ejecute trabajo delegado en ella sin preguntar. Por una cuenta desactivada se pregunta una vez por conversación."
+msgstr "Activa una cuenta para que {agentNameType, select, common {el agente} other {{agent}}} ejecute trabajo delegado en ella sin preguntar. Por una cuenta desactivada se pregunta una vez por conversación."
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Turn limit"
@@ -44751,7 +44780,7 @@ msgstr "Desactivar"
 
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
-msgstr "Vuelve a activar la protección con el ajuste {setting} y reinicia {agent}."
+msgstr "Vuelve a activar la protección con el ajuste {setting} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/attention-center.tsx
 msgid "Turn them on in Settings › Notifications at any time."
@@ -45409,7 +45438,7 @@ msgstr "Actualizar"
 #: src/components/clio/settings-app-updates.tsx
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
-msgstr "Actualizar {agent}"
+msgstr "Actualizar {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Update {label}"
@@ -45489,7 +45518,7 @@ msgstr "Actualizar el vínculo"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Update only the files you select. {agent} checks for changes to the originals first. If an update fails, some files may already have been saved."
-msgstr "Actualiza solo los archivos que selecciones. {agent} comprueba primero si hay cambios en los originales. Si una actualización falla, es posible que algunos archivos ya se hayan guardado."
+msgstr "Actualiza solo los archivos que selecciones. {agentNameType, select, common {El agente} other {{agent}}} comprueba primero si hay cambios en los originales. Si una actualización falla, es posible que algunos archivos ya se hayan guardado."
 
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/source-access.ts
@@ -45851,7 +45880,7 @@ msgstr "Usa una columna de lectura centrada o da más espacio a las tablas y dia
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on {agent}'s computer"
-msgstr "Usar una carpeta del equipo de {agent}"
+msgstr "Usar una carpeta del equipo {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on this computer"
@@ -45917,7 +45946,7 @@ msgstr "Usa letras o números."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Use local {agent}"
-msgstr "Usar {agent} local"
+msgstr "Usar {agentNameType, select, common {el agente} other {{agent}}} local"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Use memory"
@@ -47130,7 +47159,7 @@ msgstr "Lo que invocaste no tiene página propia."
 
 #: src/components/clio/settings-profile.tsx
 msgid "What you work on and how. Kept on this computer; not sent to {agent} yet."
-msgstr "En qué trabajas y cómo. Se guarda en este equipo; aún no se envía a {agent}."
+msgstr "En qué trabajas y cómo. Se guarda en este equipo; aún no se envía {agentNameType, select, common {al agente} other {a {agent}}}."
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What's new"
@@ -47170,7 +47199,7 @@ msgstr "Cuándo se usa"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Where {agent}'s models come from: model servers you run, and cloud or subscription accounts."
-msgstr "De dónde vienen los modelos de {agent}: servidores de modelos que ejecutas y cuentas en la nube o por suscripción."
+msgstr "De dónde vienen los modelos {agentNameType, select, common {del agente} other {de {agent}}}: servidores de modelos que ejecutas y cuentas en la nube o por suscripción."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Where a finished or stopped run tells you. Desktop alert also shows a system notice while the app is in the background."
@@ -47186,7 +47215,7 @@ msgstr "dónde se propuso"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
-msgstr "Dónde llega esta aplicación a {agent}. Al abrirse, se vuelve a conectar a la última dirección."
+msgstr "Dónde llega esta aplicación {agentNameType, select, common {al agente} other {a {agent}}}. Al abrirse, se vuelve a conectar a la última dirección."
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Where this tab's services and models run."
@@ -47219,7 +47248,7 @@ msgstr "Quién"
 
 #: src/components/clio/settings-profile.tsx
 msgid "Who you are, for {agent}. Saved only on this computer."
-msgstr "Quién eres, para {agent}. Solo se guarda en este equipo."
+msgstr "Quién eres, para {agentNameType, select, common {el agente} other {{agent}}}. Solo se guarda en este equipo."
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -47476,7 +47505,7 @@ msgstr "Funciona en esta pantalla"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Works only through {agent}'s agents: it does not open files, use the network or run commands itself."
-msgstr "Funciona solo a través de los agentes de {agent}: no abre archivos, no usa la red ni ejecuta comandos por sí mismo."
+msgstr "Funciona solo a través de los agentes {agentNameType, select, common {del agente} other {de {agent}}}: no abre archivos, no usa la red ni ejecuta comandos por sí mismo."
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
@@ -47716,11 +47745,11 @@ msgstr "Escrito"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}"
-msgstr "Escrito por {agent}"
+msgstr "Escrito por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}, version {version}"
-msgstr "Escrito por {agent}, versión {version}"
+msgstr "Escrito por {agentNameType, select, common {el agente} other {{agent}}}, versión {version}"
 
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by {owner}"
@@ -47867,7 +47896,7 @@ msgstr "Puedes iniciar el agente local incluido o desplegarlo en una máquina re
 
 #: src/components/clio/resource-states.tsx
 msgid "You can still @ it, comment on it, copy it, or open it in another app. {agentName} reads it with its own tools."
-msgstr "Aún puedes mencionarlo con @, comentarlo, copiarlo o abrirlo en otra aplicación. {agentName} lo lee con sus propias herramientas."
+msgstr "Aún puedes mencionarlo con @, comentarlo, copiarlo o abrirlo en otra aplicación. {agentNameType, select, common {El agente} other {{agentName}}} lo lee con sus propias herramientas."
 
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
@@ -48000,7 +48029,7 @@ msgstr "Los datos de tus conversaciones se pueden leer."
 
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
-msgstr "Tu conversación con {agent} aparece aquí."
+msgstr "Tu conversación con {agentNameType, select, common {el agente} other {{agent}}} aparece aquí."
 
 #: src/lib/health-messages.ts
 msgid "Your data couldn't be upgraded."
@@ -48012,7 +48041,7 @@ msgstr "Tus datos están al día."
 
 #: src/lib/health-messages.ts
 msgid "Your data was upgraded when {agent} started, because installation skipped it."
-msgstr "Tus datos se actualizaron al iniciarse {agent}, porque la instalación no lo hizo."
+msgstr "Tus datos se actualizaron al iniciarse {agentNameType, select, common {el agente} other {{agent}}}, porque la instalación no lo hizo."
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"
@@ -48096,11 +48125,11 @@ msgstr "Tu configuración"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Your sign-in is saved on this {agent} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
-msgstr "Tu inicio de sesión se guarda en este {agent} y se puede usar en cualquiera de tus espacios de trabajo. Tu contraseña y tus códigos de inicio de sesión nunca se añaden a una conversación."
+msgstr "Tu inicio de sesión se guarda en este {agentNameType, select, common {agente} other {{agent}}} y se puede usar en cualquiera de tus espacios de trabajo. Tu contraseña y tus códigos de inicio de sesión nunca se añaden a una conversación."
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
-msgstr "El retorno de tu inicio de sesión se envió a la ventana que lo abrió. {agent} comprobará la conexión allí."
+msgstr "El retorno de tu inicio de sesión se envió a la ventana que lo abrió. {agentNameType, select, common {El agente} other {{agent}}} comprobará la conexión allí."
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
