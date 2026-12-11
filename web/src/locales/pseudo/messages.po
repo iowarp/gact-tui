@@ -1746,6 +1746,14 @@ msgstr ""
 msgid "{completed} of {total}"
 msgstr ""
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready"
+msgstr ""
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready, {elapsed} so far"
+msgstr ""
+
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr ""
@@ -2314,6 +2322,10 @@ msgstr ""
 
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
+msgstr ""
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{elapsed} so far"
 msgstr ""
 
 #: src/components/clio/desktop-window-lifecycle.tsx
@@ -3334,6 +3346,10 @@ msgstr ""
 
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
+msgstr ""
+
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
 msgstr ""
 
 #: src/components/clio/tool-result-workspace-file.tsx
@@ -7246,6 +7262,10 @@ msgstr ""
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Another component"
 msgstr ""
 
 #: src/components/clio/machines/machine-compute.tsx
@@ -15487,6 +15507,10 @@ msgstr ""
 msgid "Document structure unavailable"
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools"
+msgstr ""
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
 msgstr ""
@@ -17551,6 +17575,7 @@ msgid "File representations"
 msgstr ""
 
 #: src/components/clio/settings-health-labels.ts
+#: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr ""
@@ -17965,6 +17990,10 @@ msgstr ""
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Finishing up…"
 msgstr ""
 
 #: src/components/clio/provider-auth-panel.tsx
@@ -18840,6 +18869,15 @@ msgstr ""
 msgid "Get notified when {agent} needs you"
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting Office and the document tools ready…"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
+msgstr ""
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr ""
@@ -18862,6 +18900,10 @@ msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "GitHub command-line tool"
 msgstr ""
 
 #: src/components/clio/github-source-auth.tsx
@@ -21623,6 +21665,10 @@ msgstr ""
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Latest context snapshot"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "LaTeX"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
@@ -24703,6 +24749,7 @@ msgid "Needs the desktop app"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr ""
 
@@ -26773,6 +26820,10 @@ msgstr ""
 msgid "Not signed in"
 msgstr ""
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr ""
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27249,8 +27300,25 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr ""
 
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
+#: src/lib/managed-packages-preparation.ts
+msgid "Office"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office couldn't get ready"
+msgstr ""
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Office is getting ready"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office setup stopped before it finished"
 msgstr ""
 
 #: src/components/clio/subagent-canvas-view.tsx
@@ -27643,10 +27711,6 @@ msgstr ""
 #: src/components/clio/client-file-view.tsx
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
-msgstr ""
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
 msgstr ""
 
 #: src/hooks/use-open-file-in-browser.ts
@@ -28079,6 +28143,10 @@ msgstr ""
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
 msgstr ""
 
 #: src/components/clio/file-viewer-take-hooks.tsx
@@ -28876,6 +28944,10 @@ msgstr ""
 msgid "Parts"
 msgstr ""
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "Parts being set up"
+msgstr ""
+
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr ""
@@ -29076,6 +29148,7 @@ msgid "PDF opened in {app}."
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr ""
 
@@ -33632,6 +33705,7 @@ msgstr ""
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -33735,6 +33809,7 @@ msgid "Retry now"
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr ""
 
@@ -35947,6 +36022,10 @@ msgstr ""
 msgid "Select Remote host."
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr ""
+
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
 msgstr ""
@@ -36601,6 +36680,10 @@ msgstr ""
 msgid "Setting up"
 msgstr ""
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setting up {part}…"
+msgstr ""
+
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (connecting {target})"
 msgstr ""
@@ -36711,6 +36794,10 @@ msgstr ""
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup request disconnected"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
 msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
@@ -39709,6 +39796,7 @@ msgstr ""
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
@@ -42593,6 +42681,10 @@ msgstr ""
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
+msgstr ""
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "This happens once. The preview opens by itself when Office is ready."
 msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
@@ -45840,6 +45932,10 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts

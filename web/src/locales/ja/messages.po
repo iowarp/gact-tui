@@ -1747,6 +1747,14 @@ msgstr "{command}は実行されませんでした"
 msgid "{completed} of {total}"
 msgstr "{completed} / {total}"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready"
+msgstr "{total} 件中 {completed} 件準備完了"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready, {elapsed} so far"
+msgstr "{total} 件中 {completed} 件準備完了、経過 {elapsed}"
+
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied}ファイルは引き続き共有されます。"
@@ -2316,6 +2324,10 @@ msgstr "経過時間：{elapsed}。このページを離れてもセットアッ
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
 msgstr "{limit} 中 {elapsed}"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{elapsed} so far"
+msgstr "経過 {elapsed}"
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
@@ -3338,6 +3350,10 @@ msgstr "{name}をインストール"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr "{name}はこのワークスペースのソースにあります。"
+
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "{name}はインストールされました。"
 
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
@@ -7255,6 +7271,10 @@ msgstr "別のアシスタント"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "同じ名前の別のコマンドファイルが優先されます。"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Another component"
+msgstr "その他のコンポーネント"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Another computer or address"
@@ -15495,6 +15515,10 @@ msgstr "ドキュメントの構造"
 msgid "Document structure unavailable"
 msgstr "ドキュメント構造は利用できません"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools"
+msgstr "ドキュメントツール"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
 msgstr "ドキュメントワークスペース"
@@ -17559,6 +17583,7 @@ msgid "File representations"
 msgstr "ファイルの表示形式"
 
 #: src/components/clio/settings-health-labels.ts
+#: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr "ファイル検索"
@@ -17974,6 +17999,10 @@ msgstr "終了処理中"
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
 msgstr "インストールを完了中"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Finishing up…"
+msgstr "仕上げています…"
 
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finishing…"
@@ -18848,6 +18877,15 @@ msgstr "実行環境を取得"
 msgid "Get notified when {agent} needs you"
 msgstr "{agent}の対応が必要なときに通知を受け取る"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting Office and the document tools ready…"
+msgstr "Office とドキュメントツールを準備しています…"
+
+#: src/lib/managed-packages-preparation.ts
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
+msgstr "準備中"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr "他を半透明に"
@@ -18871,6 +18909,10 @@ msgstr "Gitリポジトリまたはホストのフォルダー"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "プラグインやスキルのインストールに使用される GitHub アーカイブのダウンロード"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "GitHub command-line tool"
+msgstr "GitHub コマンドラインツール"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -21641,6 +21683,10 @@ msgstr "利用可能な最新のクライアントです。新しいモデルは
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Latest context snapshot"
 msgstr "最新のコンテキストスナップショット"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "LaTeX"
+msgstr "LaTeX"
 
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
@@ -24720,6 +24766,7 @@ msgid "Needs the desktop app"
 msgstr "デスクトップアプリが必要です"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "ドキュメントランタイムが必要です"
 
@@ -26790,6 +26837,10 @@ msgstr "モデルに表示されていません"
 msgid "Not signed in"
 msgstr "未サインイン"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "サインインしていません。"
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27266,9 +27317,26 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "提案"
 
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Office ドキュメントのプレビューは会話内で準備されます。"
+#: src/lib/managed-packages-preparation.ts
+msgid "Office"
+msgstr "Office"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Office とドキュメントツールをダウンロードまたはセットアップできませんでした。ほかの作業には影響しません。"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office couldn't get ready"
+msgstr "Office を準備できませんでした"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Office is getting ready"
+msgstr "Office を準備しています"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office setup stopped before it finished"
+msgstr "Office の準備が完了前に止まりました"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -27661,10 +27729,6 @@ msgstr "メッセージに追加するには会話を開いてください"
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "コメントするには会話を開いてください"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "このドキュメントをプレビューするには会話を開いてください"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -28097,6 +28161,10 @@ msgstr "会話レールを開く"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "デプロイダイアログを開く"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "ドキュメントをもう一度開いて「再試行」を選んでください。失敗が続く場合は CLIO を再起動してください。CLIO のほかの機能はこれがなくても使えます。"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28893,6 +28961,10 @@ msgstr "パーティション"
 msgid "Parts"
 msgstr "部品"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "Parts being set up"
+msgstr "準備中のコンポーネント"
+
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "部品リスト"
@@ -29093,6 +29165,7 @@ msgid "PDF opened in {app}."
 msgstr "PDFを{app}で開きました。"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "PDFプレビューに失敗しました"
 
@@ -33649,6 +33722,7 @@ msgstr "検索取得"
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -33752,6 +33826,7 @@ msgid "Retry now"
 msgstr "今すぐ再試行"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "プレビューを再試行"
 
@@ -35964,6 +36039,10 @@ msgstr "{title}の領域を選択"
 msgid "Select Remote host."
 msgstr "リモートホストを選びます。"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "「再試行」を選んでもう一度お試しください。失敗が続く場合は CLIO を再起動してください。CLIO のほかの機能はこれがなくても使えます。"
+
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
 msgstr "設定サイドバーで「ソース」を選ぶと、利用可能なクラウドストレージが表示されます。"
@@ -36618,6 +36697,10 @@ msgstr "設定済み。有効にするには{agent}を再起動"
 msgid "Setting up"
 msgstr "セットアップ中"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setting up {part}…"
+msgstr "{part} を準備しています…"
+
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (connecting {target})"
 msgstr "環境をセットアップ中（{target}に接続中）"
@@ -36729,6 +36812,10 @@ msgstr "セットアップが必要"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup request disconnected"
 msgstr "セットアップリクエストが切断されました"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "セットアップが中断されました（CLIO が終了した場合など）。ほかの作業には影響しません。"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -39727,6 +39814,7 @@ msgstr "タスクとプロセス"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
@@ -42612,6 +42700,10 @@ msgstr "このアプリでインポートしたホストを消去します。Ope
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "このglTFは外部のバッファーまたは画像を参照しています。自己完結型のGLBを登録するか、リソースをデータURIとして埋め込んでください。"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "This happens once. The preview opens by itself when Office is ready."
+msgstr "これは初回のみです。Office の準備ができると、プレビューが自動的に開きます。"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
@@ -45859,6 +45951,10 @@ msgstr "レコードの待機時間（秒）"
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "タスクを待機"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "インストールが終わるまで待ってから、もう一度お試しください。ほかの作業には影響しません。"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"

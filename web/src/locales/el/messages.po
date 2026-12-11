@@ -1747,6 +1747,14 @@ msgstr "Η εντολή {command} δεν εκτελέστηκε"
 msgid "{completed} of {total}"
 msgstr "{completed} από {total}"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready"
+msgstr "{completed} από {total} έτοιμα"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{completed} of {total} ready, {elapsed} so far"
+msgstr "{completed} από {total} έτοιμα, {elapsed} μέχρι τώρα"
+
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied} Τα αρχεία παραμένουν κοινόχρηστα."
@@ -2316,6 +2324,10 @@ msgstr "Πέρασαν {elapsed}. Η ρύθμιση συνεχίζεται αν 
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
 msgstr "{elapsed} από {limit}"
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "{elapsed} so far"
+msgstr "{elapsed} μέχρι τώρα"
 
 #: src/components/clio/desktop-window-lifecycle.tsx
 msgid "{endpoints, plural, one {Stops the relay services on your site and this computer. Running jobs keep running.} other {Stops the relay services on your # sites and this computer. Running jobs keep running.}}"
@@ -3338,6 +3350,10 @@ msgstr "Εγκατάσταση {name}"
 #: src/components/clio/ndp-browser-tab.tsx
 msgid "{name} is in this workspace's Sources."
 msgstr "Το {name} βρίσκεται στις πηγές αυτού του χώρου εργασίας."
+
+#: src/components/clio/provider-connect-state.tsx
+msgid "{name} is installed."
+msgstr "Το {name} εγκαταστάθηκε."
 
 #: src/components/clio/tool-result-workspace-file.tsx
 msgid "{name} is no longer available"
@@ -7255,6 +7271,10 @@ msgstr "Άλλος βοηθός"
 #: src/components/clio/settings-prompts.tsx
 msgid "Another command file of the same name wins."
 msgstr "Υπερισχύει άλλο αρχείο εντολής με το ίδιο όνομα."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Another component"
+msgstr "Άλλο στοιχείο"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "Another computer or address"
@@ -15495,6 +15515,10 @@ msgstr "Δομή εγγράφου"
 msgid "Document structure unavailable"
 msgstr "Η δομή του εγγράφου δεν είναι διαθέσιμη"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools"
+msgstr "Εργαλεία εγγράφων"
+
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
 msgstr "Χώρος εργασίας εγγράφου"
@@ -17559,6 +17583,7 @@ msgid "File representations"
 msgstr "Αναπαραστάσεις αρχείου"
 
 #: src/components/clio/settings-health-labels.ts
+#: src/lib/managed-packages-preparation.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "File search"
 msgstr "Αναζήτηση αρχείων"
@@ -17974,6 +17999,10 @@ msgstr "Ολοκληρώνεται"
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
 msgstr "Ολοκλήρωση της εγκατάστασης"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Finishing up…"
+msgstr "Ολοκλήρωση…"
 
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Finishing…"
@@ -18848,6 +18877,15 @@ msgstr "Λήψη περιβάλλοντος εκτέλεσης"
 msgid "Get notified when {agent} needs you"
 msgstr "Λάβετε ειδοποίηση όταν ο {agent} σας χρειάζεται"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Getting Office and the document tools ready…"
+msgstr "Προετοιμασία του Office και των εργαλείων εγγράφων…"
+
+#: src/lib/managed-packages-preparation.ts
+#: src/routes/infrastructure-foundation-groups.tsx
+msgid "Getting ready"
+msgstr "Προετοιμάζεται"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Ghost others"
 msgstr "Διαφάνεια στα άλλα"
@@ -18871,6 +18909,10 @@ msgstr "Αποθετήριο Git ή φάκελος κεντρικού υπολο
 #: src/components/clio/settings-access-rule-model.ts
 msgid "GitHub archive downloads used to install plugins and skills"
 msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση προσθέτων και δεξιοτήτων"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "GitHub command-line tool"
+msgstr "Εργαλείο γραμμής εντολών GitHub"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -21641,6 +21683,10 @@ msgstr "Τελευταίος διαθέσιμος πελάτης· δεν βρέ
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Latest context snapshot"
 msgstr "Τελευταίο στιγμιότυπο πλαισίου"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "LaTeX"
+msgstr "LaTeX"
 
 #: src/components/clio/document-workspace.tsx
 msgid "LaTeX document"
@@ -24720,6 +24766,7 @@ msgid "Needs the desktop app"
 msgstr "Απαιτεί την εφαρμογή υπολογιστή"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Needs the document runtime"
 msgstr "Απαιτεί το περιβάλλον εκτέλεσης εγγράφων"
 
@@ -26790,6 +26837,10 @@ msgstr "Δεν εμφανίστηκε στο μοντέλο"
 msgid "Not signed in"
 msgstr "Χωρίς σύνδεση"
 
+#: src/components/clio/provider-actions.ts
+msgid "Not signed in."
+msgstr "Δεν έχετε συνδεθεί."
+
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -27266,9 +27317,26 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Πρόταση"
 
-#: src/components/clio/workspace-file-view.tsx
-msgid "Office previews are prepared inside a conversation."
-msgstr "Οι προεπισκοπήσεις εγγράφων Office προετοιμάζονται μέσα σε μια συνομιλία."
+#: src/lib/managed-packages-preparation.ts
+msgid "Office"
+msgstr "Office"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση του Office και των εργαλείων εγγράφων. Η υπόλοιπη εργασία δεν επηρεάζεται."
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office couldn't get ready"
+msgstr "Δεν ήταν δυνατή η προετοιμασία του Office"
+
+#: src/components/clio/managed-packages-progress.tsx
+#: src/lib/managed-packages-preparation.ts
+msgid "Office is getting ready"
+msgstr "Το Office προετοιμάζεται"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Office setup stopped before it finished"
+msgstr "Η προετοιμασία του Office σταμάτησε πριν ολοκληρωθεί"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgctxt "transcript connection state"
@@ -27661,10 +27729,6 @@ msgstr "Ανοίξτε μια συνομιλία για να το προσθέσ
 #: src/components/clio/comments/file-comments.tsx
 msgid "Open a conversation to comment"
 msgstr "Ανοίξτε μια συνομιλία για να σχολιάσετε"
-
-#: src/components/clio/workspace-file-view.tsx
-msgid "Open a conversation to preview this document"
-msgstr "Ανοίξτε μια συνομιλία για προεπισκόπηση αυτού του εγγράφου"
 
 #: src/hooks/use-open-file-in-browser.ts
 msgid "Open a conversation to view HTML files in its browser."
@@ -28097,6 +28161,10 @@ msgstr "Άνοιγμα της στήλης συνομιλιών"
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Open the Deploy dialog"
 msgstr "Άνοιγμα διαλόγου ανάπτυξης"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Open the document again and select Retry. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -28893,6 +28961,10 @@ msgstr "Διαμέρισμα"
 msgid "Parts"
 msgstr "Τμήματα"
 
+#: src/components/clio/managed-packages-progress.tsx
+msgid "Parts being set up"
+msgstr "Στοιχεία που προετοιμάζονται"
+
 #: src/components/clio/cad-model-view.tsx
 msgid "Parts list"
 msgstr "Λίστα τμημάτων"
@@ -29093,6 +29165,7 @@ msgid "PDF opened in {app}."
 msgstr "Το PDF άνοιξε στο {app}."
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "PDF preview failed"
 msgstr "Η προεπισκόπηση PDF απέτυχε"
 
@@ -33649,6 +33722,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/memory-error-line.tsx
@@ -33752,6 +33826,7 @@ msgid "Retry now"
 msgstr "Επανάληψη τώρα"
 
 #: src/components/clio/document-workspace.tsx
+#: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
 msgstr "Επανάληψη προεπισκόπησης"
 
@@ -35964,6 +36039,10 @@ msgstr "Επιλογή περιοχών στο {title}"
 msgid "Select Remote host."
 msgstr "Επιλέξτε Απομακρυσμένος υπολογιστής."
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Select Retry to try again. If it keeps failing, restart CLIO. Other CLIO features keep working without it."
+msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν η αποτυχία συνεχίζεται, επανεκκινήστε το CLIO. Οι υπόλοιπες λειτουργίες του CLIO συνεχίζουν να λειτουργούν χωρίς αυτό."
+
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
 msgstr "Επιλέξτε Πηγές στην πλαϊνή γραμμή των Ρυθμίσεων για να δείτε τους διαθέσιμους παρόχους αποθήκευσης cloud."
@@ -36618,6 +36697,10 @@ msgstr "Ρυθμίστηκε· επανεκκινήστε το {agent} για ε
 msgid "Setting up"
 msgstr "Ρύθμιση σε εξέλιξη"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setting up {part}…"
+msgstr "Προετοιμασία: {part}…"
+
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up environment (connecting {target})"
 msgstr "Ρύθμιση περιβάλλοντος (σύνδεση {target})"
@@ -36729,6 +36812,10 @@ msgstr "Απαιτείται ρύθμιση"
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup request disconnected"
 msgstr "Το αίτημα ρύθμισης αποσυνδέθηκε"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "Η ρύθμιση διακόπηκε, για παράδειγμα όταν έκλεισε το CLIO. Η υπόλοιπη εργασία δεν επηρεάζεται."
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -39727,6 +39814,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx
@@ -42612,6 +42700,10 @@ msgstr "Αυτό διαγράφει τον εισαγόμενο κεντρικό
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "This glTF references an external buffer or image. Register a self-contained GLB or embed resources as data URIs."
 msgstr "Αυτό το glTF αναφέρεται σε εξωτερικό buffer ή εικόνα. Καταχωρίστε ένα αυτόνομο GLB ή ενσωματώστε τους πόρους ως URI δεδομένων."
+
+#: src/components/clio/managed-packages-progress.tsx
+msgid "This happens once. The preview opens by itself when Office is ready."
+msgstr "Αυτό γίνεται μόνο μία φορά. Η προεπισκόπηση θα ανοίξει μόνη της όταν το Office είναι έτοιμο."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "this host"
@@ -45859,6 +45951,10 @@ msgstr "Αναμονή για εγγραφές (δευτερόλεπτα)"
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"
 msgstr "Αναμονή για εργασίες"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Wait for the installation to finish, then try again. Other work is unaffected."
+msgstr "Περιμένετε να ολοκληρωθεί η εγκατάσταση και δοκιμάστε ξανά. Η υπόλοιπη εργασία δεν επηρεάζεται."
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Wait on page"

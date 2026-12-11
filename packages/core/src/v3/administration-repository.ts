@@ -153,6 +153,11 @@ const serviceHealthSchema = z.object({
         .transform((value) => value ?? undefined),
       required: z.boolean().default(true),
       ...sandboxVerdictFields,
+      progress: z
+        .record(z.string(), z.unknown())
+        .nullish()
+        .catch(undefined)
+        .transform((value) => value ?? undefined),
     }),
   ),
   tool_hooks_installed: z
