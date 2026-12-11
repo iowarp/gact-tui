@@ -4300,7 +4300,7 @@ msgid "{share} of attention traced to this tool call"
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
-msgid "{shipped, plural, one {Not prepared yet, # package ships with it} other {Not prepared yet, # packages ship with it}}"
+msgid "{shipped, plural, one {Not set up yet, # package ships with it} other {Not set up yet, # packages ship with it}}"
 msgstr ""
 
 #: src/components/clio/model-picker-search.tsx
@@ -15911,7 +15911,16 @@ msgid "Document tools are installed."
 msgstr ""
 
 #: src/lib/health-messages.ts
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools aren't set up yet; they are installed the first time you use them."
+msgstr ""
+
+#: src/lib/health-messages.ts
 msgid "Document tools couldn't be installed, so documents can't be previewed."
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Document tools need repair because their Python environment is missing."
 msgstr ""
 
 #: src/components/clio/document-workspace.tsx
@@ -24170,6 +24179,10 @@ msgstr ""
 msgid "MCP services on the connected computer"
 msgstr ""
 
+#: src/components/clio/settings-tools.tsx
+msgid "MCP services on this computer"
+msgstr ""
+
 #: src/components/clio/permission-request-text.ts
 msgid "MCP tool {name} allowed by an access rule"
 msgstr ""
@@ -24777,6 +24790,10 @@ msgstr ""
 
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on this computer uses."
+msgstr ""
+
+#: src/components/clio/managed-services.tsx
+msgid "Model Context Protocol services the {agent} uses."
 msgstr ""
 
 #: src/components/clio/composer-behavior-controls.tsx
@@ -25473,6 +25490,10 @@ msgstr ""
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
+msgstr ""
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Needs repair"
 msgstr ""
 
 #: src/lib/connector-presentation.ts
@@ -27428,10 +27449,6 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not installed yet"
-msgstr ""
-
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr ""
@@ -27498,11 +27515,6 @@ msgstr ""
 
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "Not part of this tutorial"
-msgstr ""
-
-#: src/components/clio/infrastructure-runtime-packages.tsx
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not prepared yet"
 msgstr ""
 
 #: src/components/clio/service-management-facts.tsx
@@ -27614,6 +27626,8 @@ msgstr ""
 msgid "Not set"
 msgstr ""
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr ""
@@ -29226,10 +29240,6 @@ msgstr ""
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
-msgstr ""
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
 msgstr ""
 
 #: src/tauri/documents.ts
@@ -33974,6 +33984,10 @@ msgstr ""
 msgid "Reorder queued message"
 msgstr ""
 
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repair"
+msgstr ""
+
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "repaired"
@@ -33981,6 +33995,10 @@ msgstr ""
 
 #: src/components/clio/flow-run-presentation.ts
 msgid "Repaired"
+msgstr ""
+
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repairing…"
 msgstr ""
 
 #: src/components/clio/settings-schedule-dialog.tsx
@@ -34532,6 +34550,10 @@ msgstr ""
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
+msgstr ""
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to rebuild the document tools, or open a document and select Retry."
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -37869,10 +37891,6 @@ msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"
-msgstr ""
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Set up when first needed"
 msgstr ""
 
 #: src/components/clio/sandbox-acknowledgement.ts

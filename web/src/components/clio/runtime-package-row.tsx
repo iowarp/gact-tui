@@ -343,9 +343,8 @@ function RemovePackageDialog({
         </AlertDialogHeader>
         {impact || requiredBy.length ? (
           <StateView
-            // The server's impact sentence already names the packages that need it.
             detail={
-              requiredBy.length && !impact
+              requiredBy.length
                 ? t`Needed by ${ph({ packages: formatList(requiredBy, { and: true }) })}.`
                 : undefined
             }

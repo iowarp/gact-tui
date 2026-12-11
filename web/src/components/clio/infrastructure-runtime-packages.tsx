@@ -78,10 +78,10 @@ function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePac
     const shipped = items.filter((item) => item.origin === 'default').length;
     return shipped
       ? plural(shipped, {
-          one: 'Not prepared yet, # package ships with it',
-          other: 'Not prepared yet, # packages ship with it',
+          one: 'Not set up yet, # package ships with it',
+          other: 'Not set up yet, # packages ship with it',
         })
-      : t`Not prepared yet`;
+      : t`Not set up yet`;
   }
   const installed = items.filter((item) => item.state !== 'missing');
   const added = installed.filter((item) => item.origin === 'agent' || item.origin === 'person');
