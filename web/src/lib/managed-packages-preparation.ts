@@ -1,7 +1,6 @@
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
-import { vocab } from '@/lib/brand-vocabulary';
 import { healthNextAction } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
 import { SOURCE_LOCALE } from '@/i18n/locales';
@@ -108,13 +107,15 @@ export function preparationFailureFromError(error: unknown): PackagePreparation 
   const details = record(error.details);
   if (details.reason === REASON_PREPARING || error.code === REASON_PREPARING) return undefined;
   if (error.code !== 'rendition_unavailable' || !text(details.next_action)) return undefined;
-  const { agent } = vocab;
   return {
     state: 'failed',
     step: t`Office couldn't get ready`,
     components: [],
-    // The viewer's own step for this typed failure, beside its Retry button.
-    nextAction: t`Select Retry to try again. If it keeps failing, restart ${agent}. Other ${agent} features keep working without it.`,
+    // The step beside the viewer's Retry button (health.next.documents_select_retry).
+    nextAction: healthNextAction({
+      next_action: text(details.next_action),
+      next_action_key: text(details.next_action_key) ?? 'health.next.documents_select_retry',
+    }),
     technical: text(details.technical),
   };
 }

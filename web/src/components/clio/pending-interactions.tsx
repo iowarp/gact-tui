@@ -174,16 +174,20 @@ export function ClioPendingInteractions({
     if (!dock || !conversation) return;
     // Above the composer the dock also gets only the room the composer's column leaves it (see
     // dockRoom), so a card capped to it never makes the dock scroll its header away, and the cap
-    // grows back with the window.
-    const stack = dock.parentElement?.matches('[data-slot=clio-composer-stack]')
-      ? dock.parentElement
-      : null;
+    // grows back with the window. The welcome's column only wraps its content, so it gives no room
+    // to measure: there the card keeps the conversation's own caps.
+    const stack =
+      dock.parentElement?.matches('[data-slot=clio-composer-stack]') &&
+      dock.parentElement.classList.contains('clio-composer-docked')
+        ? dock.parentElement
+        : null;
     const column = stack?.parentElement;
     const update = () => {
       const conversationHeight = conversation.clientHeight;
       dock.style.setProperty('--conversation-h', `${conversationHeight}px`);
       const room = stack && column ? dockRoom(dock, stack, column) : Infinity;
       if (Number.isFinite(room)) dock.style.setProperty('--dock-room', `${room}px`);
+      else dock.style.removeProperty('--dock-room');
       // The ceiling in pixels, so a card can fit its parts to it (see AskCard).
       dock.style.setProperty('--dock-ceiling', `${Math.min(conversationHeight * 0.75, room)}px`);
     };

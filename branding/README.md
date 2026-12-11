@@ -46,7 +46,7 @@ Only `name` is required. The workspace currently consumes:
 | `workspace.greeting`    | Welcome line on the new-conversation screen                                                                                                    |
 | `workspace.placeholder` | Optional welcome composer invitation; `{agent}` is replaced by the chosen agent's name                                                         |
 
-| `locales` | Optional copy in other interface languages, keyed by locale: `wordmark`, `tagline`, `agentName`, `workspaceNoun`, `landing.*`, `workspace.greeting`, `workspace.placeholder` |
+| `locales` | Optional copy in other interface languages, keyed by locale: `wordmark`, `tagline`, `agentName`, `agentNameType`, `workspaceNoun`, `landing.*`, `workspace.greeting`, `workspace.placeholder` |
 
 The landing fields are deliberately product-owned. Transport versions, replay
 cursors, process topology, and similar implementation details do not belong in
@@ -56,7 +56,17 @@ The interface itself is translated (see [docs/i18n.md](../docs/i18n.md)), but a
 brand's own words are the brand's. `locales` gives them in other languages;
 fields a locale leaves out stay in the base language. A product name such as
 CLIO stays the same in every language. Translate `wordmark` only when it is a
-generic noun, as in the neutral profile's "Workspace". For example:
+generic noun, as in the neutral profile's "Workspace".
+
+`agentNameType` says how a language reads `agentName` inside a sentence. It is
+`proper` (the default) for a product name read bare, as in "CLIO está
+conectado", and `common` when the name is that language's ordinary word for an
+agent, which takes an article: the neutral profile's Spanish "El agente está
+conectado" and "reinicia el agente". Catalogs choose the wording with
+`{agentNameType, select, common {…} other {…}}`; the `common` branch writes the
+word itself, so set `common` only when `agentName` is the plain word for agent.
+
+For example:
 
 ```json
 "locales": {
