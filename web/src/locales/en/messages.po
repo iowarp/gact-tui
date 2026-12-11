@@ -13733,6 +13733,10 @@ msgstr "Copy log"
 msgid "Copy log for {title}"
 msgstr "Copy log for {title}"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Copy log location"
+msgstr "Copy log location"
+
 #: src/components/clio/message-row-actions.tsx
 #: src/components/clio/subagent-card.tsx
 msgid "Copy message"
@@ -19212,6 +19216,14 @@ msgstr "Full copy"
 #: src/components/clio/host-folder.ts
 msgid "Full copy. {agent} works on its own copy, and your originals stay untouched."
 msgstr "Full copy. {agentNameType, select, common {The agent} other {{agent}}} works on its own copy, and your originals stay untouched."
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log"
+msgstr "Full log"
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "Full log, shown above as its start and end"
+msgstr "Full log, shown above as its start and end"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -32726,6 +32738,10 @@ msgstr "Recent log"
 msgid "Recent logs on {hostLabel}"
 msgstr "Recent logs on {hostLabel}"
 
+#: src/components/clio/mcp-server-output.tsx
+msgid "Recent output"
+msgstr "Recent output"
+
 #: src/components/clio/settings-report-problem-preview.tsx
 msgid "Recent replies"
 msgstr "Recent replies"
@@ -42892,6 +42908,10 @@ msgstr "The server did not start, or it closed its connection."
 #: src/components/clio/settings-tools.tsx
 msgid "The server exited before it could connect."
 msgstr "The server exited before it could connect."
+
+#: src/components/clio/mcp-server-output.tsx
+msgid "The server hasn’t written any output."
+msgstr "The server hasn’t written any output."
 
 #: src/components/clio/table-query-rows.ts
 msgid "the server refused the data query at {where}: {reason}"
