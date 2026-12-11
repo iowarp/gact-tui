@@ -41,7 +41,7 @@ import {
   integrationTone,
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
-import { preparationStatus } from '@/lib/managed-packages-preparation';
+import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -131,7 +131,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
         preparing ? (
           <PreparationProgressLine integration={integration} />
         ) : (
-          foundationSummary(integration)
+          (preparationStalled(integration)?.summary ?? foundationSummary(integration))
         )
       }
       details={

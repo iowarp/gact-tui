@@ -21,7 +21,7 @@ import { HooksGroup, MetricsGroup, StorageGroup } from './settings-health-views'
 import { SettingsGroupLabel } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { integrationTitle, statusOf, statusValue } from './settings-health-labels';
-import { preparationStatus } from '@/lib/managed-packages-preparation';
+import { preparationStalled, preparationStatus } from '@/lib/managed-packages-preparation';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
@@ -40,6 +40,10 @@ function integrationCopy(integration: ServiceIntegrationHealth) {
       nextAction: t`Review and stop orphaned background work, then restart the affected task.`,
       fallbackSummary,
     };
+  }
+  const stalled = preparationStalled(integration);
+  if (stalled?.summary) {
+    return { summary: stalled.summary, nextAction: integration.next_action, fallbackSummary };
   }
   return {
     summary: fallbackSummary,
@@ -80,7 +84,7 @@ function IntegrationDetail({
       <div className="grid gap-3 pt-1 leading-5">
         <StatusIndicator label={status.label} tone={status.tone} />
         {preparing ? (
-          <PreparationProgress integration={integration} />
+          <PreparationProgress integration={integration} withProgress />
         ) : (
           <p className="text-muted-foreground">{copy.summary}</p>
         )}

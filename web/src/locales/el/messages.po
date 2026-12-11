@@ -27309,6 +27309,10 @@ msgid "Office"
 msgstr "Office"
 
 #: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "Δεν ήταν δυνατή η λήψη ή η ρύθμιση του Office και των εργαλείων εγγράφων. Η υπόλοιπη εργασία δεν επηρεάζεται."
+
+#: src/lib/managed-packages-preparation.ts
 msgid "Office couldn't get ready"
 msgstr "Δεν ήταν δυνατή η προετοιμασία του Office"
 
@@ -36786,6 +36790,10 @@ msgstr "Απαιτείται ρύθμιση"
 msgid "Setup request disconnected"
 msgstr "Το αίτημα ρύθμισης αποσυνδέθηκε"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "Η ρύθμιση διακόπηκε, για παράδειγμα όταν έκλεισε το CLIO. Η υπόλοιπη εργασία δεν επηρεάζεται."
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
 msgstr "Διαμόρφωση: {setupName}"
@@ -39783,6 +39791,7 @@ msgstr "Εργασίες και διεργασίες"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx

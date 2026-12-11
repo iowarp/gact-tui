@@ -37,9 +37,10 @@ export interface PackagePreparation {
   /** When the preparation started, as epoch milliseconds on this computer's clock. */
   startedAt?: number;
   components: PreparationComponent[];
-  /** Failed or interrupted: the service's plain sentence and what to do about it. */
+  /** Failed or interrupted: a plain sentence, what to do, and the service's own report. */
   summary?: string;
   nextAction?: string;
+  technical?: string;
 }
 
 /** The preparation a rendition is waiting on, or undefined for any other error. */
@@ -81,8 +82,12 @@ export function preparationFromHealth(
         ? t`Office setup stopped before it finished`
         : t`Office couldn't get ready`,
       components: [],
-      summary: row.summary ?? row.detail,
+      // The service's summary carries the raw failure (an exception and paths).
+      summary: interrupted
+        ? t`Setup was interrupted, for example when CLIO closed. Other work is unaffected.`
+        : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
       nextAction: row.next_action,
+      technical: row.summary ?? row.detail,
     };
   }
   return undefined;

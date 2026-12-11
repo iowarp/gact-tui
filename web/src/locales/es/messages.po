@@ -27309,6 +27309,10 @@ msgid "Office"
 msgstr "Office"
 
 #: src/lib/managed-packages-preparation.ts
+msgid "Office and the document tools could not be downloaded or set up. Other work is unaffected."
+msgstr "No se pudieron descargar ni preparar Office y las herramientas de documentos. El resto del trabajo no se ve afectado."
+
+#: src/lib/managed-packages-preparation.ts
 msgid "Office couldn't get ready"
 msgstr "Office no pudo prepararse"
 
@@ -36786,6 +36790,10 @@ msgstr "Requiere configuración"
 msgid "Setup request disconnected"
 msgstr "Solicitud de configuración desconectada"
 
+#: src/lib/managed-packages-preparation.ts
+msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgstr "La preparación se interrumpió, por ejemplo al cerrarse CLIO. El resto del trabajo no se ve afectado."
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
 msgstr "Configuración: {setupName}"
@@ -39783,6 +39791,7 @@ msgstr "Tareas y procesos"
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/host-folder-view.tsx
 #: src/components/clio/infrastructure-foundation-row.tsx
+#: src/components/clio/managed-packages-progress.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/permission-response.tsx

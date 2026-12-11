@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { RingSpinner } from './primitives/ring-spinner';
 import { StateView } from './primitives/state-view';
 import { StepList, type StepListStep } from './primitives/step-list';
+import { TechnicalDetails } from './technical-details';
 import { t, ph } from '@lingui/core/macro';
 
 const STEP_STATE: Record<PackagePreparation['components'][number]['status'], StepListStep['state']> =
@@ -51,36 +52,35 @@ function PreparingLine({ preparation }: { preparation: PackagePreparation }) {
   return <span className="tabular-nums">{progress ?? preparation.step}</span>;
 }
 
-/** A health row's opened progress while Office prepares: the step, how far, the parts. */
+/**
+ * A health row's opened progress while Office prepares: the step, how far (unless the
+ * row beside it already says so) and the parts.
+ */
 export function PreparationProgress({
   integration,
+  withProgress = false,
   className,
 }: {
   integration: ServiceIntegrationHealth;
+  withProgress?: boolean;
   className?: string;
 }) {
   const preparation = preparationFromHealth(integration);
   if (preparation?.state !== 'preparing') return null;
-  return <PreparingDetail className={className} preparation={preparation} />;
-}
-
-function PreparingDetail({
-  preparation,
-  className,
-}: {
-  preparation: PackagePreparation;
-  className?: string;
-}) {
-  const progress = usePreparationProgressLine(preparation);
   return (
     <div className={cn('grid min-w-0 gap-1.5', className)}>
       <p className="text-foreground/90">{preparation.step}</p>
-      {progress ? (
-        <p className="text-meta text-muted-foreground tabular-nums">{progress}</p>
-      ) : null}
+      {withProgress ? <PreparingProgress preparation={preparation} /> : null}
       <PreparationComponents preparation={preparation} />
     </div>
   );
+}
+
+function PreparingProgress({ preparation }: { preparation: PackagePreparation }) {
+  const progress = usePreparationProgressLine(preparation);
+  return progress ? (
+    <p className="text-meta text-muted-foreground tabular-nums">{progress}</p>
+  ) : null;
 }
 
 /**
@@ -144,6 +144,15 @@ export function OfficePreparationState({
           <p className="max-w-[min(100%,22rem)] text-meta leading-normal text-balance text-foreground/90">
             {preparation.nextAction}
           </p>
+        ) : null}
+        {preparation.technical ? (
+          <TechnicalDetails
+            className="flex max-w-[min(100%,28rem)] flex-col items-center text-meta"
+            contentClassName="mt-1.5 max-h-40 overflow-auto rounded-md bg-muted/60 p-2 text-left font-mono text-caption break-all whitespace-pre-wrap text-muted-foreground"
+            title={t`Technical details`}
+          >
+            {preparation.technical}
+          </TechnicalDetails>
         ) : null}
       </StateView>
     );
