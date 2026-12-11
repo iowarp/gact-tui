@@ -37810,6 +37810,10 @@ msgstr "Sends each request to a model chosen for it."
 msgid "Sends once {agent} starts"
 msgstr "Sends once {agent} starts"
 
+#: src/components/clio/composer-toolbar-status.tsx
+msgid "Sends once you choose a model"
+msgstr "Sends once you choose a model"
+
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
