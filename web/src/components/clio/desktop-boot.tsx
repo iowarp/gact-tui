@@ -1,12 +1,21 @@
+import { brand } from '@brand';
+import { ArrowUpIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { vocab } from '@/lib/brand-vocabulary';
+import { Button } from '@/components/ui/button';
+import { vocab, welcomePlaceholder } from '@/lib/brand-vocabulary';
 import { STARTUP_STEP_OF, type DesktopBootStage } from '@/lib/desktop-boot-stage';
 import {
   describeInstallProgress,
   type RuntimeInstallProgress,
 } from '@/lib/runtime-install-progress';
 import { inTauri } from '@/lib/transport/tauri-runtime';
-import { BrandIcon } from './brand-icon';
+import {
+  queueStartupMessage,
+  setStartupMessageText,
+  useStartupMessage,
+} from '@/lib/startup-first-message';
+import { NewConversationDraft } from './new-conversation-draft';
+import { IconButton } from './primitives/icon-button';
 import { LocalStartupSteps } from './local-startup-steps';
 import { useStartupLog } from './use-startup-log';
 import { t, ph } from '@lingui/core/macro';
@@ -19,8 +28,9 @@ const STAGE_DETAIL: Record<DesktopBootStage, string> = {
 };
 
 /**
- * The local startup page: one heading row saying what is starting, the steps as status
- * lines, and the tool output in Startup details on request.
+ * The local startup page. It opens like a new conversation: the greeting and a composer
+ * that takes the first message at once and sends it when the local service is ready.
+ * Below it, what is starting, as status lines, with the tool output in Startup details.
  */
 export function DesktopBoot({
   detail,
@@ -39,23 +49,89 @@ export function DesktopBoot({
   const progress = installing ? describeInstallProgress(install, now) : undefined;
   return (
     <main className="relative grid h-full min-h-0 overflow-y-auto bg-background text-foreground">
-      <section className="mx-auto flex w-full max-w-[420px] flex-col justify-center px-6 py-16">
-        <h1 className="m-0 mb-2.5 flex items-center gap-2.5 font-heading text-[1rem] font-semibold">
-          <BrandIcon className="size-[22px] shrink-0 text-primary" />
-          {t`Starting local ${ph({ agent: vocab.agent })}`}
-        </h1>
-        <LocalStartupSteps
-          current={STARTUP_STEP_OF[stage]}
-          detail={detail ?? STAGE_DETAIL[stage]}
-          log={log}
-          progress={progress}
-          running
-        />
-      </section>
+      <div className="flex min-h-0 flex-col items-center justify-center px-4 py-12">
+        <NewConversationDraft
+          setup={
+            <span>{t`${ph({ agent: vocab.agent })} is starting on this computer. You can type now.`}</span>
+          }
+        >
+          <StartupComposer />
+        </NewConversationDraft>
+        <section className="mt-8 flex w-full max-w-[420px] flex-col">
+          <h2 className="m-0 mb-2 font-heading text-menu font-medium text-muted-foreground">
+            {t`Starting local ${ph({ agent: vocab.agent })}`}
+          </h2>
+          <LocalStartupSteps
+            current={STARTUP_STEP_OF[stage]}
+            detail={detail ?? STAGE_DETAIL[stage]}
+            log={log}
+            progress={progress}
+            running
+          />
+        </section>
+      </div>
     </main>
   );
 }
 
+/**
+ * The first message, typed before the service is ready. Send (or Enter) keeps it to
+ * send once the service answers; the status says so in words, and "Don't send" takes
+ * it back. Nothing here waits on the service, so typing works from the first frame.
+ */
+function StartupComposer() {
+  const message = useStartupMessage();
+  const sendable = message.text.trim().length > 0;
+  return (
+    <form
+      className="mx-auto flex w-full flex-col rounded-[12px] border border-input bg-background pt-[14px] pr-[10px] pb-[8px] pl-[14px] focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50"
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (sendable) queueStartupMessage(true);
+      }}
+    >
+      <textarea
+        aria-label={t`Ask ${ph({ name: brand.name })}`}
+        // The startup page opens with the cursor in the composer.
+        // eslint-disable-next-line jsx-a11y/no-autofocus
+        autoFocus
+        className="field-sizing-content max-h-48 min-h-6 w-full resize-none border-0 bg-transparent p-0 text-ui leading-6 outline-none placeholder:text-muted-foreground"
+        onChange={(event) => setStartupMessageText(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key !== 'Enter' || event.shiftKey || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          if (sendable) queueStartupMessage(true);
+        }}
+        placeholder={welcomePlaceholder()}
+        rows={1}
+        value={message.text}
+      />
+      <div className="mt-3 flex min-h-[30px] items-center gap-2">
+        <p role="status" className="m-0 min-w-0 flex-1 truncate text-menu text-muted-foreground">
+          {message.queued ? t`Sends when ${ph({ agent: vocab.agent })} is ready` : t`Starting???`}
+        </p>
+        {message.queued ? (
+          <Button
+            onClick={() => queueStartupMessage(false)}
+            size="sm"
+            type="button"
+            variant="ghost"
+          >
+            {t`Don't send`}
+          </Button>
+        ) : null}
+        <IconButton
+          className="size-7 shrink-0 rounded-[8px] border-0 bg-foreground/10 text-foreground hover:bg-foreground/15 hover:text-foreground disabled:bg-foreground/5 disabled:text-muted-foreground disabled:opacity-100 [&_svg:not([class*=size-])]:size-3.5"
+          disabled={!sendable || message.queued}
+          icon={<ArrowUpIcon />}
+          label={t`Send when ready`}
+          tooltipSide="top"
+          type="submit"
+        />
+      </div>
+    </form>
+  );
+}
 /** The time, re-read every second while `running`. */
 function useSecondClock(running: boolean): number {
   const [now, setNow] = useState(() => Date.now());

@@ -24,6 +24,7 @@ mod document_path;
 mod downloads;
 mod execution_install;
 mod file_reveal;
+mod first_launch_setup;
 mod gact_http;
 mod gact_http_response;
 #[cfg(test)]
@@ -380,6 +381,14 @@ pub fn run() {
                 sup.set_working_dir(desktop_workspace);
                 sup.set_user_dir(desktop_user_dir);
                 sup.set_bundled_runtime(resource_dir, managed_storage);
+                match installer_options::read_options(&app_data) {
+                    Ok(options) => sup.set_setup_choices(
+                        first_launch_setup::SetupChoices::from_options(&options),
+                    ),
+                    Err(error) => supervisor_boot_log::boot_log_line(&format!(
+                        "setup choices unavailable: {error}"
+                    )),
+                }
                 if brand_backend::is_managed_install() {
                     match supervisor::locate_launcher() {
                         Ok(launcher) => sup.start(launcher),

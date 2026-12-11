@@ -1536,6 +1536,10 @@ msgstr "Το {agent} εκτελείται με Python από το Microsoft Stor
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "Το {agent} εκτελείται με Python από το Microsoft Store, την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει."
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} is starting on this computer. You can type now."
+msgstr "{agentNameType, select, common {Ο πράκτορας ξεκινά σε αυτόν τον υπολογιστή. Μπορείτε να πληκτρολογήσετε ήδη.} other {Ο {agent} ξεκινά σε αυτόν τον υπολογιστή. Μπορείτε να πληκτρολογήσετε ήδη.}}"
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη τις διεργασίες παρασκηνίου του.} other {Το {agent} ελέγχει ακόμη τις διεργασίες παρασκηνίου του.}}"
@@ -8212,6 +8216,7 @@ msgid "Ask {agent} Search"
 msgstr "{agentNameType, select, common {Ερώτηση στην Αναζήτηση του πράκτορα} other {Ερώτηση στην Αναζήτηση {agent}}}"
 
 #: src/components/clio/composer.tsx
+#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "Ερώτηση στον {name}"
 
@@ -16061,6 +16066,10 @@ msgstr "Τομέας ή μοτίβο, όπως *.earthscope.org ή github.com:22
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Οι κανόνες τομέα ισχύουν ανά {workspace}."
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Don't send"
+msgstr "Να μη σταλεί"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -37758,6 +37767,10 @@ msgstr "Αποστολή στον πράκτορα"
 msgid "Send to background"
 msgstr "Αποστολή στο παρασκήνιο"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Send when ready"
+msgstr "Αποστολή μόλις είναι έτοιμο"
+
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Αποστολή του αποθηκευμένου token λογαριασμού NDP σε αυτό το API. Η διεύθυνση πρέπει να αποδέχεται τον λογαριασμό σας και να παραχωρεί πρόσβαση."
@@ -37790,6 +37803,10 @@ msgstr "Στέλνει κάθε αίτημα σε μοντέλο που επιλ
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Αποστέλλεται σε αυτόν τον υπάρχοντα πράκτορα με το διαμορφωμένο μοντέλο και τα δικαιώματά του. Ένας πράκτορας σε εκτέλεση λαμβάνει τη συμπληρωματική οδηγία στο επόμενο υποστηριζόμενο σημείο. Το κλείσιμο του πλαισίου διατηρεί το πρόχειρο."
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends when {agent} is ready"
+msgstr "{agentNameType, select, common {Θα σταλεί μόλις ο πράκτορας είναι έτοιμος} other {Θα σταλεί μόλις ο {agent} είναι έτοιμος}}"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -40214,6 +40231,7 @@ msgstr "Εκκίνηση, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts

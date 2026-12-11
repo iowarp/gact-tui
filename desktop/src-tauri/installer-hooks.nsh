@@ -82,7 +82,7 @@ Var ClioRemoveFlags
 ; fired mid-install: nsDialogs pages are deterministically skipped by NSIS
 ; itself in a silent install (`/S`), where a MessageBox's "which button did
 ; silent mode press" behavior is ambiguous, and the page's own function can
-; Abort to skip it for a passive/update run — see ClioProvidersPage below.
+; Abort to skip it for a passive/update run â€” see ClioProvidersPage below.
 ;
 ; Pages run in the order they are declared, and Tauri's template includes this
 ; file before its own page sequence, so a `Page custom` here would come before
@@ -244,7 +244,7 @@ FunctionEnd
 ; nsDialogs only invokes a custom page's Leave function (ClioProvidersPageLeave
 ; below) when the user clicks Next. Clicking Back skips it entirely, so
 ; without this dedicated callback, ticks made just before Back would be lost
-; the next time this page is shown — CLIO_RESTORE_PROVIDER_CHECKBOX would
+; the next time this page is shown â€” CLIO_RESTORE_PROVIDER_CHECKBOX would
 ; restore the stale state from the last successful Next instead. ${NSD_OnBack}
 ; (nsDialogs.nsh) registers a function that runs specifically on Back.
 Function ClioProvidersPageOnBack
@@ -681,7 +681,7 @@ FunctionEnd
 ; Every write to installer-options.json goes through this one macro so its
 ; shape (schema/llama_cpp/provider_ids/installed_at) is defined here; callers
 ; set $ClioLlamaCppStatus first. Uses
-; ${BUNDLEID} — the identifier Tauri actually built this installer with —
+; ${BUNDLEID} â€” the identifier Tauri actually built this installer with â€”
 ; rather than a literal, so a brand overlay with a different identifier (see
 ; tauri.conf.json's own `identifier`) still writes into the folder the running
 ; app actually reads from.
@@ -718,7 +718,7 @@ FunctionEnd
   RMDir /r "$LOCALAPPDATA\clio-agent-r15-runtime"
 
   ; A silent update/passive run preserves the previous choice and does not
-  ; repeat setup work — the Providers page already Aborted for that case, so
+  ; repeat setup work â€” the Providers page already Aborted for that case, so
   ; its choice variables stay empty and nothing is written here.
   ${If} $PassiveMode <> 1
   ${AndIf} $UpdateMode <> 1
@@ -764,57 +764,12 @@ FunctionEnd
 !macroend
 
 !macro NSIS_HOOK_POSTINSTALL
-  ; The runtime is shipped as one zstd archive so NSIS does not spend minutes
-  ; processing tens of thousands of Python files. Expand it here, invisibly,
-  ; before the user can launch CLIO. The executable installs it below $INSTDIR
-  ; so a D: selection includes the runtime, CTE, workspace, and model cache.
-  DetailPrint "Preparing the CLIO runtime..."
-  ; Stream verified setup stages instead of hiding all work behind one line.
-  ; The chosen providers go along so the support each needs (Copilot, Claude
-  ; Code, the ALCF sign-in) is installed now and works on first launch.
-  nsExec::ExecToLog '"$INSTDIR\clio-desktop.exe" --prepare-runtime --provider-ids "$ClioProviderIds"'
-  Pop $0
-  ${If} $0 != 0
-    StrCpy $1 ""
-    ${If} ${FileExists} "$INSTDIR\data\runtime-install-error.log"
-      FileOpen $3 "$INSTDIR\data\runtime-install-error.log" r
-      clio_runtime_error_read:
-        ClearErrors
-        FileRead $3 $4
-        IfErrors clio_runtime_error_read_done
-        StrCpy $1 "$1$4"
-        StrLen $5 $1
-        ${If} $5 < 3000
-          Goto clio_runtime_error_read
-        ${EndIf}
-      clio_runtime_error_read_done:
-      FileClose $3
-    ${EndIf}
-    ; A helper that dies before reporting (killed, crashed) leaves $1 empty;
-    ; never show the user a blank reason.
-    ${If} $1 == ""
-      StrCpy $1 "The runtime helper stopped with exit code $0. See the installation details above for its output."
-    ${EndIf}
-    ; $1 is the saved real error; stdout/stderr also remain in the install log.
-    ; The helper also records the brand's new-issue URL next to that log so
-    ; the user can report the failure with the log attached.
-    StrCpy $2 ""
-    ${If} ${FileExists} "$INSTDIR\data\runtime-install-issue-url.txt"
-      FileOpen $3 "$INSTDIR\data\runtime-install-issue-url.txt" r
-      FileRead $3 $2
-      FileClose $3
-    ${EndIf}
-    ${If} $2 == ""
-      MessageBox MB_ICONSTOP|MB_OK "CLIO could not install its bundled runtime:$\r$\n$\r$\n$1$\r$\n$\r$\nThe installation will stop so the application is not left partially configured." /SD IDOK
-    ${Else}
-      MessageBox MB_ICONSTOP|MB_YESNO "CLIO could not install its bundled runtime:$\r$\n$\r$\n$1$\r$\n$\r$\nThe installation will stop so the application is not left partially configured.$\r$\n$\r$\nPlease report this with the log file attached. Open the issue page and the log folder now?" /SD IDNO IDNO clio_runtime_report_done
-      ExecShell "open" "$2"
-      ExecShell "open" "$INSTDIR\data"
-      clio_runtime_report_done:
-    ${EndIf}
-    Abort
-  ${EndIf}
-  DetailPrint "CLIO runtime installed."
+  ; Nothing waits here: the setup lays down the shell and its Finish page opens
+  ; CLIO at once. The app unpacks the runtime archive behind its window, then
+  ; prepares it once for this setup (protected execution, the startup
+  ; essentials and the chosen providers' support, from installer-options.json),
+  ; while the person can already type. A failure there is the app's own error
+  ; with Retry, not a setup that stops half-configured.
 !macroend
 
 !macro NSIS_HOOK_PREUNINSTALL

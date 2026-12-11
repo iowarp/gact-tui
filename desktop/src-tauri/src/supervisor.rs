@@ -24,6 +24,7 @@
 
 use std::{path::PathBuf, thread};
 
+use crate::first_launch_setup::SetupChoices;
 use crate::supervisor_boot::{boot_attach_only, boot_sidecar};
 pub use crate::supervisor_launcher::locate_launcher;
 use crate::supervisor_state::SupervisorState;
@@ -36,6 +37,7 @@ pub struct Supervisor {
     user_dir: Option<PathBuf>,
     runtime_resource_dir: Option<PathBuf>,
     app_local_data_dir: Option<PathBuf>,
+    setup_choices: Option<SetupChoices>,
 }
 
 impl Supervisor {
@@ -49,6 +51,7 @@ impl Supervisor {
             user_dir: None,
             runtime_resource_dir: None,
             app_local_data_dir: None,
+            setup_choices: None,
         }
     }
 
@@ -72,6 +75,11 @@ impl Supervisor {
     pub fn set_bundled_runtime(&mut self, resource_dir: PathBuf, app_local_data_dir: PathBuf) {
         self.runtime_resource_dir = Some(resource_dir);
         self.app_local_data_dir = Some(app_local_data_dir);
+    }
+
+    /// Sets the choices the setup recorded, which the first launch after it prepares.
+    pub(crate) fn set_setup_choices(&mut self, choices: SetupChoices) {
+        self.setup_choices = Some(choices);
     }
 
     /// Writable runtime selected for this installed desktop, when one exists.
@@ -129,6 +137,7 @@ impl Supervisor {
         let user_dir = self.user_dir.clone();
         let runtime_resource_dir = self.runtime_resource_dir.clone();
         let app_local_data_dir = self.app_local_data_dir.clone();
+        let setup_choices = self.setup_choices.clone();
         thread::spawn(move || {
             boot_sidecar(
                 state,
@@ -137,6 +146,7 @@ impl Supervisor {
                 user_dir,
                 runtime_resource_dir,
                 app_local_data_dir,
+                setup_choices,
             );
         });
     }

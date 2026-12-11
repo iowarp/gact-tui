@@ -128,6 +128,11 @@ export interface ClioComposerProps extends ComposerQueueControls {
    * on touch screens so arriving on the page doesn't raise the on-screen keyboard.
    */
   autoFocus?: boolean;
+  /**
+   * Send the text it opens with once, as soon as sending is possible: a first message
+   * typed and sent while the local service was still starting.
+   */
+  sendOnArrival?: boolean;
   variant?: 'docked' | 'welcome';
   /**
    * Hint shown in the empty editor. Defaults to steering copy in a conversation

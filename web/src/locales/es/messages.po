@@ -1536,6 +1536,10 @@ msgstr "{agent} se ejecuta con Python de Microsoft Store ({path}), que la ejecuc
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} se ejecuta con Python de Microsoft Store, que la ejecución protegida de Windows no puede iniciar."
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} is starting on this computer. You can type now."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} se está iniciando en este equipo. Ya puedes escribir."
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} sigue comprobando sus procesos en segundo plano."
@@ -8212,6 +8216,7 @@ msgid "Ask {agent} Search"
 msgstr "Preguntar a la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/composer.tsx
+#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "Preguntar a {name}"
 
@@ -16061,6 +16066,10 @@ msgstr "Dominio o patrón, como *.earthscope.org o github.com:22"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Las reglas de dominio se aplican por {workspace}."
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Don't send"
+msgstr "No enviar"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -37758,6 +37767,10 @@ msgstr "Enviar al agente"
 msgid "Send to background"
 msgstr "Enviar a segundo plano"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Send when ready"
+msgstr "Enviar cuando esté listo"
+
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Envía tu token de cuenta de NDP guardado a esta API. La dirección debe aceptar tu cuenta y concederte acceso."
@@ -37790,6 +37803,10 @@ msgstr "Envía cada solicitud a un modelo elegido para ella."
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Se envía a este agente existente con su modelo y permisos configurados. Un agente en ejecución recibe el seguimiento en el siguiente punto admitido. Cerrar el panel conserva el borrador."
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends when {agent} is ready"
+msgstr "Se enviará cuando {agentNameType, select, common {el agente} other {{agent}}} esté listo"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -40214,6 +40231,7 @@ msgstr "Iniciando, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts

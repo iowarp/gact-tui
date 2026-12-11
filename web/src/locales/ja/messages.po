@@ -1536,6 +1536,10 @@ msgstr "{agent} は Microsoft Store 版 Python ({path}) 上で動作している
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} は Microsoft Store 版 Python 上で動作しているため、Windows の保護実行では起動できません。"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "{agent} is starting on this computer. You can type now."
+msgstr "このコンピューターで{agent}を起動しています。今すぐ入力できます。"
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agent}はまだバックグラウンドプロセスを確認しています。"
@@ -8212,6 +8216,7 @@ msgid "Ask {agent} Search"
 msgstr "{agent}検索に質問"
 
 #: src/components/clio/composer.tsx
+#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "{name}に質問"
 
@@ -16061,6 +16066,10 @@ msgstr "ドメインまたはパターン(例: *.earthscope.org、github.com:22)
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "ドメインルールは{workspace}ごとに適用されます。"
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Don't send"
+msgstr "送信しない"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -37758,6 +37767,10 @@ msgstr "エージェントに送信"
 msgid "Send to background"
 msgstr "バックグラウンドへ送る"
 
+#: src/components/clio/desktop-boot.tsx
+msgid "Send when ready"
+msgstr "準備ができたら送信"
+
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "保存済みのNDPアカウントトークンをこのAPIに送信します。アドレス側があなたのアカウントを受け入れ、アクセスを許可する必要があります。"
@@ -37790,6 +37803,10 @@ msgstr "各リクエストを、そのために選ばれたモデルに送信し
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "設定済みのモデルと権限を使って、この既存のエージェントに送信します。実行中のエージェントは、次に対応可能な区切りでフォローアップを受け取ります。パネルを閉じても下書きは保持されます。"
+
+#: src/components/clio/desktop-boot.tsx
+msgid "Sends when {agent} is ready"
+msgstr "{agent}の準備ができたら送信します"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -40214,6 +40231,7 @@ msgstr "起動中、{elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts

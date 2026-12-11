@@ -14,6 +14,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
 import { DesktopBoot } from '@/components/clio/desktop-boot';
 import { managedBootStage } from '@/lib/desktop-boot-stage';
+import { hasStartupMessage } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -114,6 +115,7 @@ export function ConnectionPage() {
     managedBackendStatus,
     managedInstallProgress,
     credentialError,
+    retryManagedService,
     resolveConnection,
     connect,
     forget,
@@ -121,10 +123,10 @@ export function ConnectionPage() {
   } = useConnectionSettings();
   // The DEFAULT view: every CLIO the person can click without typing an
   // address (recents, the desktop-managed local service, reachable
-  // Infrastructure deployments — see the hook). The manual "Connect by
+  // Infrastructure deployments ??? see the hook). The manual "Connect by
   // address" form is secondary, reached only through `manualModeRequested`
-  // (an explicit "Add an agent…" click) or because there is nothing known
-  // yet to list at all — CLIO is for non-technical people, and ip:port is
+  // (an explicit "Add an agent???" click) or because there is nothing known
+  // yet to list at all ??? CLIO is for non-technical people, and ip:port is
   // the non-default way in.
   const knownConnections = useKnownConnections();
   const initialKnownConnection =
@@ -206,11 +208,13 @@ export function ConnectionPage() {
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
       // Opening a service must never persist an unused conversation. Defer the
       // route transition while search is open, including an in-flight startup.
-      const route = target
-        ? connectionSessionRoute(target)
-        : workspace
-          ? newConversationRoute(workspace.id)
-          : undefined;
+      // A message typed while the local service started opens a new conversation.
+      const route =
+        target && !hasStartupMessage()
+          ? connectionSessionRoute(target)
+          : workspace
+            ? newConversationRoute(workspace.id)
+            : undefined;
       return { next, capabilities, sessions, target: target ?? workspace, workspaces, route };
     },
   });
@@ -303,7 +307,7 @@ export function ConnectionPage() {
     // `mutation.status === 'idle'` alone used to gate this, to cover the one
     // render between mount and the auto-connect effect actually dispatching
     // (avoiding a flash of the form first). But `mutation.reset()` ALSO
-    // returns status to 'idle' -- "Add an agent…" and its Cancel call
+    // returns status to 'idle' -- "Add an agent???" and its Cancel call
     // it to clear a stale error/success from a previous attempt -- which
     // made the boot hold come BACK after the one-shot auto-connect (gated by
     // `autoConnectStarted`, see the effect above) had already settled and
@@ -353,7 +357,7 @@ export function ConnectionPage() {
           endpoint: connectingEndpoint,
           label: mutation.variables?.label,
           source: 'recent',
-          availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting…` },
+          availability: { state: 'checking', label: t`Connecting`, detail: t`Connecting???` },
         }
       : undefined;
   const rows = connectingRow ? [connectingRow, ...knownConnections] : knownConnections;
@@ -380,7 +384,7 @@ export function ConnectionPage() {
   // In the list, progress shows only in the connecting row; the manual form has no row.
   const submitLabel = showManualForm
     ? mutation.isPending
-      ? t`Connecting…`
+      ? t`Connecting???`
       : t({ message: 'Connect', context: 'verb' })
     : t`Open workspace`;
   // A known service that does not answer cannot be opened; its row says so and offers Retry.
@@ -388,7 +392,7 @@ export function ConnectionPage() {
     knownMode &&
     selectedConnection !== undefined &&
     availabilityFailed(availabilityAfterAttempt(selectedConnection, mutation));
-  // The row already carries "no answer from …", so the form does not repeat it.
+  // The row already carries "no answer from ???", so the form does not repeat it.
   const errorShownInRow =
     selectedFailed &&
     selectedConnection !== undefined &&
@@ -519,7 +523,7 @@ export function ConnectionPage() {
                 const failed = !connecting && availabilityFailed(availability);
                 const connectingDetail = connection.availability.starting
                   ? connection.availability.detail
-                  : t`Connecting…`;
+                  : t`Connecting???`;
                 return (
                   <ListRow
                     className="min-h-[30px]"
@@ -647,7 +651,7 @@ export function ConnectionPage() {
                 type="button"
               >
                 <AddIcon aria-hidden="true" className="size-4" />
-                {t`Add an agent…`}
+                {t`Add an agent???`}
               </button>
             </div>
           ) : (
@@ -697,6 +701,15 @@ export function ConnectionPage() {
           {!mutation.error && credentialError ? (
             <ConnectErrorLine
               error={new Error(credentialError)}
+              onRetry={
+                retryManagedService
+                  ? () => {
+                      void retryManagedService().catch((error: unknown) => {
+                        console.error('Could not restart the local service', error);
+                      });
+                    }
+                  : undefined
+              }
               title={
                 managedBackendStatus?.kind === 'auth_unavailable'
                   ? t`Can't sign in to the running ${agent}`

@@ -180,7 +180,7 @@ fn log_absent_once() {
 /// failure (`corrupt_installer_options_surface_a_readable_error_instead_of_panicking`):
 /// that still returns `Err`, since a corrupt file is evidence of a real
 /// problem rather than "nobody set a preference."
-fn read_options(root: &Path) -> Result<InstallerOptions, String> {
+pub(crate) fn read_options(root: &Path) -> Result<InstallerOptions, String> {
     let path = options_path(root);
     if !path.exists() {
         log_absent_once();

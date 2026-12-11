@@ -11,15 +11,15 @@
 use std::os::windows::process::CommandExt;
 use std::path::{Component, Path, PathBuf};
 use std::process::{Child, Command, Stdio};
-#[cfg(unix)]
-use std::{
-    sync::atomic::{AtomicBool, Ordering},
-    time::{Duration, Instant},
-};
 use std::{
     io::{BufRead, BufReader},
     sync::Mutex,
     thread,
+};
+#[cfg(unix)]
+use std::{
+    sync::atomic::{AtomicBool, Ordering},
+    time::{Duration, Instant},
 };
 
 use crate::package_stamp::{self, LaunchCheck};
@@ -301,12 +301,10 @@ fn startup_command(runtime: &Path, workspace: &Path, user: &Path) -> Result<Comm
 }
 
 /// The installer argument that builds the agents' clio-kit tool servers during an install.
-#[cfg(any(windows, test))]
 const PREPARE_TOOL_SERVERS: &str = "--prepare-tool-servers";
 
 /// The environment variable that asks an install to build the tool servers too
 /// (`install.ps1 -PrepareToolServers` sets it, for offline or air-gapped machines).
-#[cfg(any(windows, test))]
 const PREPARE_TOOL_SERVERS_ENV: &str = "CLIO_INSTALL_PREPARE_TOOL_SERVERS";
 
 /// The installer argument that finishes only the startup essentials during an install
@@ -317,7 +315,6 @@ const DEFER_OPTIONAL: &str = "--defer-optional";
 
 /// The installer argument that installs the named providers' support (their SDK and
 /// client) during the install, so a provider chosen in setup works on first launch.
-#[cfg(any(windows, test))]
 const PROVIDER_SUPPORT: &str = "--provider-support";
 
 /// The `--prepare-runtime` argument that carries the provider ids chosen in setup
@@ -344,7 +341,6 @@ pub(crate) fn provider_ids_argument(args: impl IntoIterator<Item = std::ffi::OsS
 /// a stable order. These are clio-agent's `PROVIDER_SUPPORT` kinds
 /// (providers/dependencies.py): every ALCF endpoint shares the `argonne` sign-in.
 /// The other providers need nothing installed in the agent's environment.
-#[cfg(any(windows, test))]
 fn provider_support_kinds(provider_ids: &str) -> String {
     let chosen: Vec<&str> = provider_ids
         .split(',')
@@ -367,7 +363,6 @@ fn provider_support_kinds(provider_ids: &str) -> String {
 /// Whether this install was asked to build the agents' tool servers. By default it is
 /// not: CLIO asks in the conversation when an agent needs a server that is not
 /// enabled, and enabling it downloads it then (clio-agent ledger LZ-D1).
-#[cfg(any(windows, test))]
 fn tool_servers_wanted(value: Option<std::ffi::OsString>) -> bool {
     value.is_some_and(|value| value == "1")
 }
@@ -380,7 +375,6 @@ fn tool_servers_wanted(value: Option<std::ffi::OsString>) -> bool {
 /// packages, so setup ends once CLIO can start; a runtime without that keeps the
 /// full install. The support of the providers chosen in setup installs now in
 /// either case, so the first conversation with them does not stop to install it.
-#[cfg(any(windows, test))]
 fn with_install_options(
     mut install: Command,
     help: Command,
@@ -441,6 +435,47 @@ pub(crate) fn prepare_packages_for_install(
     }
     run_foreground_install(command, &boot_log_line)?;
     // The first launch after this install starts the agent without re-checking.
+    record_stamp(runtime, workspace, user);
+    Ok(())
+}
+
+/// Whether the first launch after a setup prepares the runtime before the agent
+/// starts. Windows always does: its setup no longer runs the protected-execution
+/// setup and the startup essentials itself. macOS and Linux do only when the setup
+/// chose a provider whose support installs into the agent's environment; otherwise
+/// [`prepare_packages`] already checks the packages alongside the agent.
+pub(crate) fn setup_step_wanted(provider_ids: &str) -> bool {
+    cfg!(windows) || !provider_support_kinds(provider_ids).is_empty()
+}
+
+/// The setup's runtime preparation, run by the first launch behind the open window:
+/// `document_install` with the one-time protected execution on Windows, the support
+/// of the providers chosen in setup, and `--defer-optional` when the runtime offers it
+/// (each option probed through `--help`). The desktop owns the process, so quitting
+/// stops it. On success the launch stamp is recorded, so the agent starts without a
+/// second check.
+pub(crate) fn prepare_packages_after_setup(
+    runtime: &Path,
+    workspace: &Path,
+    user: &Path,
+    provider_ids: &str,
+) -> Result<(), String> {
+    let mut help = install_command(runtime, workspace, user)?;
+    help.arg("--help");
+    #[cfg(windows)]
+    let launcher = crate::supervisor_launcher::locate_launcher()?;
+    #[cfg(windows)]
+    let help = owned_package_command(help, &launcher);
+    let command = with_install_options(
+        explicit_install_command(runtime, workspace, user)?,
+        help,
+        tool_servers_wanted(std::env::var_os(PREPARE_TOOL_SERVERS_ENV)),
+        provider_ids,
+        &boot_log_line,
+    )?;
+    #[cfg(windows)]
+    let command = owned_package_command(command, &launcher);
+    run_install(command, &boot_log_line)?;
     record_stamp(runtime, workspace, user);
     Ok(())
 }
@@ -1129,7 +1164,10 @@ mod stop_tests {
     fn wait_until(ready: impl Fn() -> bool) {
         let deadline = Instant::now() + Duration::from_secs(10);
         while !ready() {
-            assert!(Instant::now() < deadline, "the fake installer never started");
+            assert!(
+                Instant::now() < deadline,
+                "the fake installer never started"
+            );
             thread::sleep(Duration::from_millis(20));
         }
     }

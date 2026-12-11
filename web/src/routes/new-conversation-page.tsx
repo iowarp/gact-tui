@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ComponentProps } from 'react
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { connectionScope } from '@/lib/connection-scope';
 import { serviceUnreachable } from '@/lib/connection-attempt';
+import { readStartupMessage, takeStartupMessage } from '@/lib/startup-first-message';
 import { ConnectedSourcePicker } from '@/components/clio/connected-source-picker';
 import { SourceWorkOwnerContext } from '@/components/clio/source-work-owner';
 import type { ObsidianChoice } from '@/components/clio/obsidian-source-form';
@@ -157,9 +158,13 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
     data.capabilities.data?.active_model?.model_id;
   const [agentChoice, setAgentChoice] = useState<string | undefined>(moved?.agentRef);
   const pickedModel = useRef<{ provider: string; model: string }>(undefined);
+  // The first message typed while the desktop's local service was starting.
+  const [startup] = useState(readStartupMessage);
   useEffect(() => {
     // Once, on arrival: the moved draft's text, unless this workspace's draft has its own.
     if (moved?.text && !draft.readValue()) draft.onValueChange(moved.text);
+    else if (startup.text.trim() && !draft.readValue()) draft.onValueChange(startup.text);
+    if (startup.text) takeStartupMessage();
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only the arrival state
   }, []);
   // Plugin changes made to the agent before the first message (the Agent tab).
@@ -461,6 +466,7 @@ function WorkspaceDraft({ workspaceId }: { workspaceId: string }) {
           <DraftComposer
             draft={draft}
             autoFocus
+            sendOnArrival={startup.queued && Boolean(startup.text.trim())}
             attachments={canUploadWorkspaceResources(data.capabilities.data?.capabilities)}
             contextReferences={canUseContextReferences(data.capabilities.data?.capabilities)}
             capabilitiesPending={data.capabilities.isPending}
