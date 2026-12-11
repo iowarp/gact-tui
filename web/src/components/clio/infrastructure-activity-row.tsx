@@ -26,6 +26,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useRepository } from '@/hooks/use-repository';
 import { copyText } from '@/lib/clipboard';
 import { withAddressBreaks } from '@/lib/address-breaks';
+import { stepLabelText, stepMessageText } from '@/lib/infrastructure-operation-text';
 import { CloseIcon, DeleteIcon, RefreshIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ModelDownloadProgress } from './model-download-progress';
@@ -348,28 +349,32 @@ function ActivityOperationDialog({
             {row.model ? <ModelDownloadProgress model={row.model} /> : null}
             {row.operation?.steps.length ? (
               <ol className="space-y-3">
-                {row.operation.steps.map((step) => (
-                  <li key={step.id} className="text-sm">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <span className="font-medium" data-hint={step.label}>
-                        {step.id === 'inspect'
-                          ? t`Inspect computer`
-                          : step.id.startsWith('command-') && step.label.startsWith('Run ')
-                            ? title
-                            : step.label}
-                      </span>
-                      <StatusIndicator
-                        label={step.state.replaceAll('_', ' ')}
-                        tone={STATE_TONES[step.state] ?? 'idle'}
-                      />
-                    </div>
-                    {['failed', 'running'].includes(step.state) &&
-                    step.message &&
-                    step.message !== step.label ? (
-                      <p className="text-muted-foreground">{step.message}</p>
-                    ) : null}
-                  </li>
-                ))}
+                {row.operation.steps.map((step) => {
+                  const label = stepLabelText(step);
+                  const message = stepMessageText(step);
+                  return (
+                    <li key={step.id} className="text-sm">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="font-medium" data-hint={label}>
+                          {step.id === 'inspect'
+                            ? t`Inspect computer`
+                            : step.id.startsWith('command-') && step.label.startsWith('Run ')
+                              ? title
+                              : label}
+                        </span>
+                        <StatusIndicator
+                          label={step.state.replaceAll('_', ' ')}
+                          tone={STATE_TONES[step.state] ?? 'idle'}
+                        />
+                      </div>
+                      {['failed', 'running'].includes(step.state) &&
+                      message &&
+                      message !== label ? (
+                        <p className="text-muted-foreground">{message}</p>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ol>
             ) : null}
             {row.operation?.elapsed_seconds != null ? (

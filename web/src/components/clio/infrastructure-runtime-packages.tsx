@@ -1,4 +1,9 @@
-import type { RuntimeEcosystem, RuntimeEcosystemState, RuntimePackage } from '@clio/core/v3';
+import type {
+  InfrastructureOperation,
+  RuntimeEcosystem,
+  RuntimeEcosystemState,
+  RuntimePackage,
+} from '@clio/core/v3';
 import { PackageIcon, SearchIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -22,6 +27,7 @@ import {
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatBytes } from '@/lib/format';
 import { AddIcon } from '@/lib/icon-vocabulary';
+import { NPM_DEPENDS_ON_PYTHON, NPM_MISSING } from '@/lib/managed-packages-preparation';
 import { InfraFilterMenu, InfraSearchField } from './infrastructure-filter-menu';
 import { OpenLink, OverviewSection, SectionAction } from './infrastructure-overview-sections';
 import { InfraList, InfraRow } from './infrastructure-row';
@@ -60,12 +66,25 @@ function packageOrder(prepared: boolean) {
     rank(a) - rank(b) || a.name.localeCompare(b.name);
 }
 
-/** The ecosystems the service reports, then any its packages name that it did not. */
+/**
+ * The ecosystems the service reports, then any its packages name that it did not. The
+ * service reads an environment ready once its interpreter is back, while a repair is
+ * still putting its packages in; until that repair ends it reads as preparing.
+ */
 function ecosystemsOf(
   ecosystems: readonly RuntimeEcosystemState[],
   packages: readonly RuntimePackage[],
+  running: readonly InfrastructureOperation[] = [],
 ): RuntimeEcosystemState[] {
-  const listed = [...ecosystems];
+  const listed = ecosystems.map((ecosystem) =>
+    ecosystem.state === 'ready' &&
+    running.some(
+      (operation) =>
+        operation.action === 'repair' && operation.title_params?.ecosystem === ecosystem.id,
+    )
+      ? { ...ecosystem, state: 'preparing' as const }
+      : ecosystem,
+  );
   for (const item of packages) {
     if (!listed.some((ecosystem) => ecosystem.id === item.ecosystem)) {
       listed.push({ id: item.ecosystem, state: 'ready', location: '' });
@@ -80,6 +99,8 @@ function ecosystemsOf(
  */
 function repairableEcosystem(ecosystem: RuntimeEcosystemState): RuntimeEcosystem | undefined {
   if (ecosystem.state !== 'needs_repair' && ecosystem.state !== 'failed') return undefined;
+  // Managed Node lives inside the Python environment, so repairing Python brings npm back.
+  if (ecosystem.reason === NPM_DEPENDS_ON_PYTHON) return 'python';
   return ecosystem.id === 'python' || ecosystem.id === 'npm' || ecosystem.id === 'browser'
     ? ecosystem.id
     : undefined;
@@ -87,7 +108,13 @@ function repairableEcosystem(ecosystem: RuntimeEcosystemState): RuntimeEcosystem
 
 /** An ecosystem's contents in words; before it is prepared, what will ship in it. */
 function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePackage[]) {
-  if (ecosystem.state === 'needs_repair') return t`Its environment is missing. Repair rebuilds it.`;
+  if (ecosystem.state === 'needs_repair') {
+    if (ecosystem.reason === NPM_DEPENDS_ON_PYTHON)
+      return t`npm packages need the Python environment. Repairing Python fixes both.`;
+    if (ecosystem.reason === NPM_MISSING)
+      return t`Node.js and npm are missing. Repair puts them back.`;
+    return t`Its environment is missing. Repair rebuilds it.`;
+  }
   if (ecosystem.state === 'missing') {
     const shipped = items.filter((item) => item.origin === 'default').length;
     return shipped
@@ -100,7 +127,7 @@ function countWords(ecosystem: RuntimeEcosystemState, items: readonly RuntimePac
   const installed = items.filter((item) => item.state !== 'missing');
   if (ecosystem.state === 'preparing' && !installed.length) return t`Setting up its packages…`;
   const added = installed.filter((item) => item.origin === 'agent' || item.origin === 'person');
-  const removed = items.length - installed.length;
+  const removed = ecosystem.state === 'preparing' ? 0 : items.length - installed.length;
   return [
     plural(installed.length, { one: '# package', other: '# packages' }),
     added.length ? plural(added.length, { one: '# added', other: '# added' }) : undefined,
@@ -154,7 +181,7 @@ export function InfrastructureRuntimePackages() {
   const data = packages.data;
   const running = data?.running ?? [];
   const busy = state.busy;
-  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
+  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? [], data?.running);
   const needle = query.trim().toLocaleLowerCase();
   const byEcosystem = useMemo(() => {
     const groups = new Map<string, RuntimePackage[]>();
@@ -406,7 +433,11 @@ function EcosystemRow({
       description={
         ecosystem.error ||
         (ecosystem.state === 'needs_repair'
-          ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is missing; Repair rebuilds it with its packages.`
+          ? ecosystem.reason === NPM_DEPENDS_ON_PYTHON
+            ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} They run on the Node.js inside the Python environment, which is missing; repairing Python fixes both.`
+            : ecosystem.reason === NPM_MISSING
+              ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} Node.js and npm are missing; Repair puts them back with their packages.`
+              : t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is missing; Repair rebuilds it with its packages.`
           : ecosystem.state === 'missing' && ecosystem.id !== 'browser'
             ? t`${ph({ purpose: ecosystemPurpose(ecosystem.id) })} It is prepared the first time a tool needs it or you install a package.`
             : ecosystemPurpose(ecosystem.id))
@@ -414,7 +445,12 @@ function EcosystemRow({
       details={
         expanded || browserMissing || ecosystem.error || repair ? (
           <>
-            {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
+            {repair ? (
+              <ManagedPackagesRepair
+                ecosystem={repair}
+                label={repair === ecosystem.id ? undefined : t`Repair Python`}
+              />
+            ) : null}
             {ecosystem.location ? (
               <p className="font-mono text-meta break-all text-muted-foreground">
                 {ecosystem.location}
@@ -577,7 +613,7 @@ export function OverviewRuntimePackages() {
   const state = useRuntimePackages();
   const { packages, historyEntries } = state;
   const data = packages.data;
-  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
+  const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? [], data?.running);
   const recent = historyEntries.filter((entry) => entry.actor.kind !== 'default').slice(0, 3);
   const install = `${PACKAGES_ROUTE}?install=1`;
   return (
@@ -622,7 +658,10 @@ export function OverviewRuntimePackages() {
             const browser = ecosystem.id === 'browser';
             const chromium = items.find((item) => item.state === 'installed');
             const missing = browser && !chromium;
-            const repair = repairableEcosystem(ecosystem);
+            const repair =
+              ecosystem.reason === NPM_DEPENDS_ON_PYTHON
+                ? undefined
+                : repairableEcosystem(ecosystem);
             const to = `${PACKAGES_ROUTE}?ecosystem=${encodeURIComponent(ecosystem.id)}`;
             return (
               <InfraRow

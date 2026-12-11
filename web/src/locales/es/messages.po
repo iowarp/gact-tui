@@ -3417,6 +3417,22 @@ msgstr "{name} ({count})"
 msgid "{name} (fork of {forkOf})"
 msgstr "{name} (bifurcación de {forkOf})"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} (npm package)"
+msgstr "{name} (paquete npm)"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} (Python package)"
+msgstr "{name} (paquete de Python)"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} {version} (npm package)"
+msgstr "{name} {version} (paquete npm)"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "{name} {version} (Python package)"
+msgstr "{name} {version} (paquete de Python)"
+
 #: src/components/clio/job-card.tsx
 msgid "{name} ×{nodes}"
 msgstr "{name} ×{nodes}"
@@ -3946,6 +3962,14 @@ msgstr "{purpose} Falta; Reparar lo reconstruye con sus paquetes."
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{purpose} It is prepared the first time a tool needs it or you install a package."
 msgstr "{purpose} Se prepara la primera vez que una herramienta lo necesita o que instalas un paquete."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} Node.js and npm are missing; Repair puts them back with their packages."
+msgstr "{purpose} Faltan Node.js y npm; Reparar los devuelve con sus paquetes."
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "{purpose} They run on the Node.js inside the Python environment, which is missing; repairing Python fixes both."
+msgstr "{purpose} Se ejecutan con el Node.js del entorno de Python, que falta; reparar Python arregla ambos."
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "{questionCount, plural, =1 {Question} other {# questions}}"
@@ -11297,8 +11321,13 @@ msgid "chosen by you"
 msgstr "elegido por ti"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/lib/infrastructure-operation-text.ts
 msgid "Chromium"
 msgstr "Chromium"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Chromium {version}"
+msgstr "Chromium {version}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Chromium for the browser tools"
@@ -14081,6 +14110,10 @@ msgstr "No se pudo inspeccionar {storage_root}. Se muestra la última observaci�
 msgid "Could not inspect this computer. Check its connection, then try again."
 msgstr "No se pudo inspeccionar este equipo. Comprueba su conexión y vuelve a intentarlo."
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not install {target}"
+msgstr "No se pudo instalar {target}"
+
 #: src/components/clio/comments/comment-session.tsx
 msgid "Could not keep the draft comments"
 msgstr "No se pudieron conservar los borradores de comentarios"
@@ -14197,6 +14230,10 @@ msgstr "No se pudo liberar el adjunto duplicado"
 msgid "Could not remove {name}"
 msgstr "No se pudo quitar {name}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not remove {target}"
+msgstr "No se pudo quitar {target}"
+
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/use-composer-source-attachments.tsx
 msgid "Could not remove attachment"
@@ -14218,10 +14255,26 @@ msgstr "No se pudo quitar la fuente"
 msgid "Could not reopen {displayName}"
 msgstr "No se pudo volver a abrir {displayName}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair Chromium for the browser tools"
+msgstr "No se pudo reparar Chromium para las herramientas de navegador"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair the npm packages environment"
+msgstr "No se pudo reparar el entorno de paquetes de npm"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not repair the Python packages environment"
+msgstr "No se pudo reparar el entorno de paquetes de Python"
+
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
 msgstr "No se pudo reiniciar {agentNameType, select, common {el agente} other {{agent}}}"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Could not restore {target}"
+msgstr "No se pudo restaurar {target}"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -21177,6 +21230,10 @@ msgstr "Instala {program} y ejecuta {command} una vez en este equipo."
 msgid "Install {program} so {agent} can find it, then restart {agent}."
 msgstr "Instala {program} para que {agentNameType, select, common {el agente} other {{agent}}} pueda encontrarlo y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Install {target}"
+msgstr "Instalar {target}"
+
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
 msgstr "Instalar un catálogo de complementos"
@@ -21299,6 +21356,10 @@ msgstr "Se instaló {marketplace}"
 msgid "Installed {name}"
 msgstr "{name} instalado"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Installed {target}"
+msgstr "Se instaló {target}"
+
 #: src/components/clio/new-conversation-chips.tsx
 #: src/components/clio/settings-agents.tsx
 msgid "Installed agents"
@@ -21342,6 +21403,10 @@ msgstr "Instalando {agentNameType, select, common {el agente} other {{agent}}}"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
 msgstr "Instalar {agentNameType, select, common {el agente} other {{agent}}} requiere acceso SSH"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Installing {target}"
+msgstr "Instalando {target}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing and connecting"
@@ -21686,6 +21751,10 @@ msgstr "Es una dirección de confianza en tu configuración"
 msgid "It is answered in that conversation."
 msgstr "Se responde en esa conversación."
 
+#: src/components/clio/runtime-package-row.tsx
+msgid "It is installed while its environment is prepared."
+msgstr "Se instala mientras se prepara su entorno."
+
 #: src/components/clio/question-interaction-forms.tsx
 msgid "It is on this computer, served by {name}"
 msgstr "Está en este equipo y la sirve {name}"
@@ -21730,6 +21799,10 @@ msgstr "Puede que siga en ejecución o que falte su actualización final."
 #: src/components/clio/connector-pane.tsx
 msgid "It needs nothing from you."
 msgstr "No necesita nada de ti."
+
+#: src/components/clio/runtime-package-row.tsx
+msgid "It needs the Python environment, which is missing. Repairing Python puts it back."
+msgstr "Necesita el entorno de Python, que falta. Reparar Python lo devuelve."
 
 #: src/components/clio/diff-canvas-view.tsx
 msgid "It refuses if the file changed after the agent wrote it."
@@ -27299,6 +27372,10 @@ msgstr "No, solo el resultado de las respuestas"
 msgid "Node {first}"
 msgstr "Nodo {first}"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Node.js and npm are missing. Repair puts them back."
+msgstr "Faltan Node.js y npm. Reparar los devuelve."
+
 #: src/components/clio/job-card.tsx
 msgid "Nodes {first} to {last}"
 msgstr "Nodos {first} a {last}"
@@ -28128,6 +28205,10 @@ msgstr "Paquetes npm"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "npm packages environment"
 msgstr "Entorno de paquetes de npm"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "npm packages need the Python environment. Repairing Python fixes both."
+msgstr "Los paquetes npm necesitan el entorno de Python. Reparar Python arregla ambos."
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -33745,6 +33826,10 @@ msgstr "¿Quitar {name} de este espacio de trabajo?"
 msgid "Remove {name}?"
 msgstr "¿Quitar {name}?"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Remove {target}"
+msgstr "Quitar {target}"
+
 #: src/components/clio/extension-library-list.tsx
 msgid "Remove {title}"
 msgstr "Quitar {title}"
@@ -33984,6 +34069,10 @@ msgstr "Se quitó {name}"
 msgid "Removed {packages}."
 msgstr "Se quitó {packages}."
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Removed {target}"
+msgstr "Se quitó {target}"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Removed {where}"
 msgstr "Se quitó {where}"
@@ -34035,6 +34124,10 @@ msgstr "Quitando"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Removing {name} may break tools that depend on it."
 msgstr "Quitar {name} puede romper las herramientas que dependen de él."
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Removing {target}"
+msgstr "Quitando {target}"
 
 #: src/components/clio/composer-attachment-chip.tsx
 msgid "Removing attachment"
@@ -34169,9 +34262,25 @@ msgstr "Reordenar el mensaje en cola"
 msgid "Repair"
 msgstr "Reparar"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair Chromium for the browser tools"
+msgstr "Reparar Chromium para las herramientas de navegador"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repair failed"
 msgstr "Error al reparar"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Repair Python"
+msgstr "Reparar Python"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair the npm packages environment"
+msgstr "Reparar el entorno de paquetes de npm"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repair the Python packages environment"
+msgstr "Reparar el entorno de paquetes de Python"
 
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
@@ -34183,9 +34292,33 @@ msgstr "reparado"
 msgid "Repaired"
 msgstr "Reparado"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired Chromium for the browser tools"
+msgstr "Se reparó Chromium para las herramientas de navegador"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired the npm packages environment"
+msgstr "Se reparó el entorno de paquetes de npm"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repaired the Python packages environment"
+msgstr "Se reparó el entorno de paquetes de Python"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repairing"
 msgstr "Reparando"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing Chromium for the browser tools"
+msgstr "Reparando Chromium para las herramientas de navegador"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing the npm packages environment"
+msgstr "Reparando el entorno de paquetes de npm"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Repairing the Python packages environment"
+msgstr "Reparando el entorno de paquetes de Python"
 
 #: src/components/clio/managed-packages-repair.tsx
 msgid "Repairing…"
@@ -34844,6 +34977,10 @@ msgstr "Restaurar"
 msgid "Restore {name}"
 msgstr "Restaurar {name}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restore {target}"
+msgstr "Restaurar {target}"
+
 #: src/components/clio/archived-sessions-dialog.tsx
 msgid "Restore {title}"
 msgstr "Restaurar {title}"
@@ -34881,6 +35018,10 @@ msgstr "Restaurado"
 msgid "Restored {parentName}"
 msgstr "Se restauró {parentName}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restored {target}"
+msgstr "Se restauró {target}"
+
 #: src/components/clio/agent-composition-view.tsx
 msgid "Restores {parentName}’s plugins in this conversation."
 msgstr "Restaura los complementos de {parentName} en esta conversación."
@@ -34888,6 +35029,10 @@ msgstr "Restaura los complementos de {parentName} en esta conversación."
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Restoring"
 msgstr "Restaurando"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Restoring {target}"
+msgstr "Restaurando {target}"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Restoring your local workspace"
@@ -47849,9 +47994,33 @@ msgstr "Esperando: {reason}"
 msgid "Waiting on {reason}, position {position}"
 msgstr "Esperando: {reason}, posición {position}"
 
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to install {target}"
+msgstr "En espera para instalar {target}"
+
 #: src/components/clio/provider-actions.ts
 msgid "Waiting to install…"
 msgstr "Esperando para instalar…"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to remove {target}"
+msgstr "En espera para quitar {target}"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair Chromium for the browser tools"
+msgstr "En espera para reparar Chromium para las herramientas de navegador"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair the npm packages environment"
+msgstr "En espera para reparar el entorno de paquetes de npm"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to repair the Python packages environment"
+msgstr "En espera para reparar el entorno de paquetes de Python"
+
+#: src/lib/infrastructure-operation-text.ts
+msgid "Waiting to restore {target}"
+msgstr "En espera para restaurar {target}"
 
 #: src/components/clio/mcp-app-look-waiting-notice.tsx
 msgid "waiting to see the view"

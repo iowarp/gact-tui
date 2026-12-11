@@ -18,6 +18,10 @@ const REASON_FAILED = 'managed_packages_install_failed';
 const REASON_INTERRUPTED = 'managed_packages_preparation_interrupted';
 const REASON_NOT_PREPARED = 'managed_packages_not_prepared';
 const REASON_PYTHON_MISSING = 'managed_packages_python_missing';
+/** The Python environment is gone, and managed Node.js lived inside it. */
+export const NPM_DEPENDS_ON_PYTHON = 'managed_packages_npm_depends_on_python';
+/** Python is ready but its Node.js and npm are missing. */
+export const NPM_MISSING = 'managed_packages_npm_missing';
 
 /** How long to wait before asking again when the service named no delay. Unit: ms. */
 export const PREPARATION_RETRY_MS = 5_000;

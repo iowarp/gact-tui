@@ -15,6 +15,11 @@ import { Progress } from '@/components/ui/progress';
 import { Spinner } from '@/components/ui/spinner';
 import { useOperationStream } from '@/hooks/use-operation-stream';
 import { cn } from '@/lib/utils';
+import {
+  operationProgressText,
+  stepLabelText,
+  stepMessageText,
+} from '@/lib/infrastructure-operation-text';
 import { formatElapsed } from './deploy-progress-model';
 import { useNow } from '@/hooks/use-now';
 import { InstallExpectation } from './install-expectation';
@@ -124,7 +129,7 @@ export function OperationProgress({
   const stream = useOperationStream(operationId, initial);
   const operation = stream.operation ?? initial;
   const state = operation?.state ?? 'running';
-  const progressText = operation?.progress || fallbackProgress;
+  const progressText = (operation && operationProgressText(operation)) || fallbackProgress;
   const running = state === 'queued' || state === 'running';
   const now = useNow(running);
   const steps = operation?.steps ?? [];
@@ -167,15 +172,17 @@ export function OperationProgress({
       {steps.length ? (
         <ol aria-label={t`Steps`} className="space-y-2">
           {steps.map((step, index) => {
+            const label = stepLabelText(step);
+            const message = stepMessageText(step);
             const counter = stepCounter(step.progress);
             const time = stepElapsed(step, now);
             const note =
               step.state === 'skipped'
                 ? skippedStepReason(step, state)
-                : [counter, step.message].filter(Boolean).join(', ');
+                : [counter, message].filter(Boolean).join(', ');
             return (
               <li
-                aria-label={`${step.label}: ${STEP_STATE_LABELS[step.state]}${
+                aria-label={`${label}: ${STEP_STATE_LABELS[step.state]}${
                   step.state === 'skipped' && note ? `. ${note}` : ''
                 }`}
                 className="grid grid-cols-[1.25rem_minmax(0,1fr)_auto] items-start gap-x-2"
@@ -204,14 +211,14 @@ export function OperationProgress({
                       step.state === 'failed' && 'text-destructive',
                     )}
                   >
-                    {step.label}{' '}
+                    {label}{' '}
                     <span className="ml-1 text-xs text-muted-foreground">
                       {STEP_STATE_LABELS[step.state]}
                     </span>
                   </p>
                   {note ? <p className="truncate text-xs text-muted-foreground">{note}</p> : null}
                   {step.state === 'running' && running ? (
-                    <StepBar label={step.label} step={step} />
+                    <StepBar label={label} step={step} />
                   ) : null}
                 </div>
                 <span className="text-xs tabular-nums text-muted-foreground">{time}</span>
