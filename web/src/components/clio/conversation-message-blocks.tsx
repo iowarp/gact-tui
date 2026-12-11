@@ -42,6 +42,7 @@ import { TechnicalDetails } from './technical-details';
 import { ClioStatus } from './status';
 import { TranscriptResourceAttachments } from './transcript-resource-attachment';
 import { TranscriptTextBlock } from './transcript-text-block';
+import type { GroundedMessageSource } from '@/lib/grounded-message-sources';
 import { toolOutputDiffKey, toolShowsDiff } from './declared-diff-key';
 import { TranscriptDiffCard } from './transcript-diff-card';
 import { surfaceAwaitsPendingResponse } from './conversation-message-projection';
@@ -187,6 +188,9 @@ type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   inlineReferences?: readonly InlineReferenceBlock[];
   /** The message already shows answer text, so an error stopped it partway. */
   replyStarted?: boolean;
+  /** Extra turn-level sources (such as memories read or loaded) attached to one text block. */
+  additionalSources?: readonly GroundedMessageSource[];
+  additionalSourcesBlockId?: string;
 };
 
 /**
@@ -328,11 +332,18 @@ function MessageBlockView({
   onRetryMessage,
   replyStarted,
   retryingMessageId,
+  additionalSources,
+  additionalSourcesBlockId,
 }: MessageBlockViewProps) {
   switch (block.type) {
     case 'text': {
       return (
         <TranscriptTextBlock
+          additionalSources={
+            additionalSources?.length && block.id === additionalSourcesBlockId
+              ? additionalSources
+              : undefined
+          }
           block={block}
           messageId={messageId}
           compactReferences={compactReferences}

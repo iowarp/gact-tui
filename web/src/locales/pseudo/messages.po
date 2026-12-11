@@ -7127,6 +7127,10 @@ msgstr ""
 msgid "All types ({count})"
 msgstr ""
 
+#: src/lib/turn-memory-sources.ts
+msgid "All workspaces"
+msgstr ""
+
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "all write and delete tools"
 msgstr ""
@@ -13071,6 +13075,7 @@ msgstr ""
 msgid "conversation"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/conversation.tsx
 #: src/components/clio/markdown-content-link.tsx
@@ -24095,14 +24100,17 @@ msgstr ""
 msgid "Memories could not be loaded."
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/context-canvas-panel.tsx
 #: src/components/clio/conversation-harness-injection.tsx
+#: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Memory"
 msgstr ""
 
@@ -28422,6 +28430,7 @@ msgstr ""
 msgid "Open Compute"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/conversation-inspector.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
@@ -28451,6 +28460,14 @@ msgstr ""
 
 #: src/components/clio/task-activity-row.tsx
 msgid "Open earlier flow attempt"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open file in side panel: {path}"
 msgstr ""
 
 #: src/lib/school/tutorials/side-panel.ts
@@ -28531,6 +28548,12 @@ msgstr ""
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Open in Mail"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+#: src/components/clio/markdown-content-link.tsx
+#: src/lib/turn-memory-sources.ts
+msgid "Open in memory"
 msgstr ""
 
 #: src/components/clio/flow-communication-inspector.tsx
@@ -28693,6 +28716,10 @@ msgstr ""
 
 #: src/components/clio/run-tab.tsx
 msgid "Open runs"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open saved artifact"
 msgstr ""
 
 #: src/components/clio/ndp-capture-result.tsx
@@ -28893,6 +28920,14 @@ msgstr ""
 msgid "Open transcript outline with attention"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open web page: {url}"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Open web search settings"
 msgstr ""
@@ -28907,6 +28942,10 @@ msgstr ""
 
 #: src/routes/connection-page.tsx
 msgid "Open workspace"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Open workspace resource"
 msgstr ""
 
 #: src/components/clio/source-fields.tsx
@@ -35716,6 +35755,10 @@ msgstr ""
 msgid "Saved and imported SSH hosts"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
+msgid "Saved artifact"
+msgstr ""
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Saved artifact, version {version}"
 msgstr ""
@@ -38861,6 +38904,7 @@ msgid "source"
 msgstr ""
 
 #: src/components/ai-elements/attachments.tsx
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/connector-pane.tsx
@@ -44175,6 +44219,7 @@ msgstr ""
 
 #: src/components/clio/browser-certificate-notice.tsx
 #: src/hooks/use-settings-workspace-name.ts
+#: src/lib/turn-memory-sources.ts
 msgid "This workspace"
 msgstr ""
 
@@ -47237,6 +47282,10 @@ msgstr ""
 msgid "Web browser"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
+msgid "Web page"
+msgstr ""
+
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/lib/application-destinations.ts
@@ -47796,6 +47845,7 @@ msgstr ""
 #: src/components/clio/settings-tools.tsx
 #: src/hooks/use-settings-workspace-name.ts
 #: src/lib/global-search-commands.ts
+#: src/lib/turn-memory-sources.ts
 msgid "Workspace"
 msgstr ""
 
@@ -47830,6 +47880,7 @@ msgstr ""
 msgid "Workspace edits"
 msgstr ""
 
+#: src/components/ai-elements/sources.tsx
 #: src/components/clio/file-viewer-source.ts
 #: src/components/clio/markdown-content-link.tsx
 msgid "Workspace file"
@@ -47890,6 +47941,10 @@ msgstr ""
 
 #: src/components/clio/settings-about.tsx
 msgid "Workspace protocol"
+msgstr ""
+
+#: src/components/ai-elements/sources.tsx
+msgid "Workspace resource"
 msgstr ""
 
 #: src/components/clio/tool-result-presentation.tsx
