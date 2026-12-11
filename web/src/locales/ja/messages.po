@@ -15763,6 +15763,7 @@ msgstr "ディスク容量の確認"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21868,6 +21869,10 @@ msgstr "{role}のメッセージ{number}に移動"
 msgid "Jump to latest"
 msgstr "最新に移動"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Just finished"
+msgstr "完了したばかり"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
 msgstr "Kafkaトピック"
@@ -25790,7 +25795,7 @@ msgstr "「{nameFilter}」に一致する{facet}はありません"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No {place} match “{query}”"
-msgstr "{place} に「{query}」に一致するものはありません"
+msgstr "{place}に「{query}」と一致するものはありません"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -32282,7 +32287,7 @@ msgstr "ファイルを読み取り中"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading history…"
-msgstr "履歴を読み込み中…"
+msgstr "履歴を読み込んでいます…"
 
 #: src/components/clio/registry-model-details.tsx
 msgid "Reading model details…"
@@ -32306,7 +32311,7 @@ msgstr "{hostLabel}から最近のログを読み込み中…"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading runtime packages…"
-msgstr "ランタイムパッケージを読み込み中…"
+msgstr "ランタイムパッケージを読み込んでいます…"
 
 #: src/components/clio/a2ui-section.tsx
 msgid "Reading section"
@@ -34526,7 +34531,6 @@ msgid "Restarting and reconnecting"
 msgstr "再起動して再接続中"
 
 #: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "復元"

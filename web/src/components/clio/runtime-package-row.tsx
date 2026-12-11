@@ -78,11 +78,15 @@ function packageFacts(item: RuntimePackage): KeyValueItem[] {
       value: item.version ?? t`Not installed`,
       mono: Boolean(item.version),
     },
-    {
-      label: t`Size`,
-      icon: <HardDriveIcon />,
-      value: item.size_bytes !== undefined ? formatBytes(item.size_bytes) : t`Not measured`,
-    },
+    ...(item.state === 'missing'
+      ? []
+      : [
+          {
+            label: t`Size`,
+            icon: <HardDriveIcon />,
+            value: item.size_bytes !== undefined ? formatBytes(item.size_bytes) : t`Not measured`,
+          },
+        ]),
     {
       label: t`Location`,
       icon: <FolderIcon />,
@@ -166,9 +170,7 @@ export function RuntimePackageRow({
     (entry) => entry.ecosystem === item.ecosystem && entry.name === item.name,
   );
   const description = !missing
-    ? [item.version, item.size_bytes !== undefined ? formatBytes(item.size_bytes) : undefined]
-        .filter(Boolean)
-        .join(', ')
+    ? item.version
     : removed
       ? t`Shipped with ${agent} and removed. Restore puts it back.`
       : t`Ships with ${agent}. It is installed when this environment is first prepared.`;
@@ -184,17 +186,9 @@ export function RuntimePackageRow({
                 expanded,
                 onSelect: () => setExpanded((open) => !open),
               },
+              // Restore is the row's primary action, so the menu does not repeat it.
               ...(missing
-                ? canRestore
-                  ? [
-                      {
-                        icon: <ArchiveRestoreIcon />,
-                        label: t`Restore`,
-                        disabled: busy,
-                        onSelect: restore,
-                      },
-                    ]
-                  : []
+                ? []
                 : [
                     {
                       icon: <DeleteIcon />,
@@ -360,8 +354,14 @@ function RemovePackageDialog({
 }
 
 /** One change in the history: what, by whom and when; open it for the full entry. */
-export function RuntimePackageHistoryRow({ entry }: { entry: RuntimePackageHistoryEntry }) {
-  const [expanded, setExpanded] = useState(false);
+export function RuntimePackageHistoryRow({
+  entry,
+  defaultOpen = false,
+}: {
+  entry: RuntimePackageHistoryEntry;
+  defaultOpen?: boolean;
+}) {
+  const [expanded, setExpanded] = useState(defaultOpen);
   const failed = entry.outcome === 'failed';
   const version =
     entry.previous_version && entry.version && entry.previous_version !== entry.version

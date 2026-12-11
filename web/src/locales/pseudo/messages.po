@@ -15755,6 +15755,7 @@ msgstr ""
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21849,6 +21850,10 @@ msgstr ""
 
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Jump to latest"
+msgstr ""
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Just finished"
 msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
@@ -34509,7 +34514,6 @@ msgid "Restarting and reconnecting"
 msgstr ""
 
 #: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr ""

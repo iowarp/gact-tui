@@ -15762,6 +15762,7 @@ msgstr "Disk space check"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21866,6 +21867,10 @@ msgstr "Jump to {role} message {number}"
 #: src/components/clio/transcript-inline-states.tsx
 msgid "Jump to latest"
 msgstr "Jump to latest"
+
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Just finished"
+msgstr "Just finished"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
@@ -34525,7 +34530,6 @@ msgid "Restarting and reconnecting"
 msgstr "Restarting and reconnecting"
 
 #: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Restore"

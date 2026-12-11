@@ -15763,6 +15763,7 @@ msgstr "Έλεγχος χώρου στον δίσκο"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/settings-web-search.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21868,6 +21869,10 @@ msgstr "Μετάβαση στο μήνυμα {number} ({role})"
 msgid "Jump to latest"
 msgstr "Μετάβαση στα πιο πρόσφατα"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+msgid "Just finished"
+msgstr "Μόλις ολοκληρώθηκαν"
+
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
 msgstr "Θέμα Kafka"
@@ -25790,7 +25795,7 @@ msgstr "Κανένα {facet} δεν ταιριάζει με «{nameFilter}»"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "No {place} match “{query}”"
-msgstr "Κανένα από τα {place} δεν ταιριάζει με «{query}»"
+msgstr "Κανένα στοιχείο σε {place} δεν ταιριάζει με «{query}»"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -32306,7 +32311,7 @@ msgstr "Ανάγνωση πρόσφατων αρχείων καταγραφής 
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Reading runtime packages…"
-msgstr "Ανάγνωση πακέτων περιβάλλοντος εκτέλεσης…"
+msgstr "Ανάγνωση πακέτων περιβάλλοντος…"
 
 #: src/components/clio/a2ui-section.tsx
 msgid "Reading section"
@@ -34526,7 +34531,6 @@ msgid "Restarting and reconnecting"
 msgstr "Επανεκκίνηση και επανασύνδεση"
 
 #: src/components/clio/archived-sessions-dialog.tsx
-#: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/window-controls.tsx
 msgid "Restore"
 msgstr "Επαναφορά"

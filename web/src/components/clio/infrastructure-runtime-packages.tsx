@@ -245,6 +245,26 @@ export function InfrastructureRuntimePackages() {
               ))}
             </InfraList>
           ) : null}
+          {state.finished.length ? (
+            <InfraList
+              headingAction={
+                <Button onClick={state.dismissFinished} size="sm" type="button" variant="ghost">
+                  {t`Dismiss`}
+                </Button>
+              }
+              heading={t`Just finished`}
+              meta={72}
+              status={110}
+            >
+              {state.finished.map((entry) => (
+                <RuntimePackageHistoryRow
+                  defaultOpen={entry.outcome === 'failed'}
+                  entry={entry}
+                  key={entry.id}
+                />
+              ))}
+            </InfraList>
+          ) : null}
           {!ecosystems.length ? (
             <StateView
               action={{ label: t`Install a package`, onClick: startInstall }}
@@ -270,7 +290,7 @@ export function InfrastructureRuntimePackages() {
                       </span>
                     ) : undefined
                   }
-                  hover={26}
+                  hover={52}
                   meta={72}
                   status={130}
                 >

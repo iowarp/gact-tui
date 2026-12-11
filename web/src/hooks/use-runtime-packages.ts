@@ -1,11 +1,18 @@
 import {
   TransportError,
   type RuntimeEcosystem,
+  type RuntimePackageHistory,
   type RuntimePackageHistoryEntry,
   type RuntimePackageInstallInput,
 } from '@clio/core/v3';
-import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import {
+  type InfiniteData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { queryKeys } from '@/lib/query-keys';
 import { ACTIVE_SESSION_POLL_MS, INFRASTRUCTURE_POLL_MS } from '@/lib/runtime-limits';
@@ -27,6 +34,18 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   const { settings } = useConnectionSettings();
   const packagesKey = queryKeys.key('runtime-packages', settings.endpoint);
   const historyKey = queryKeys.key('runtime-package-history', settings.endpoint);
+  // Operations this view started, so their outcome shows where the person is looking.
+  const [followed, setFollowed] = useState<readonly string[]>([]);
+  const follow = (operation: { id: string }) =>
+    setFollowed((ids) => (ids.includes(operation.id) ? ids : [operation.id, ...ids]));
+  // Until each followed operation has its history entry, read quickly: a short
+  // install can finish between two reads of what is running.
+  const waitingFor = (pages: readonly RuntimePackageHistory[] | undefined) => {
+    const settled = new Set(pages?.flatMap((page) => page.entries.map((e) => e.operation_id)));
+    return followed.some((id) => !settled.has(id));
+  };
+  const waiting = () =>
+    waitingFor(queryClient.getQueryData<InfiniteData<RuntimePackageHistory>>(historyKey)?.pages);
   const packages = useQuery({
     queryKey: packagesKey,
     queryFn: ({ signal }) => repository.runtimePackages(signal),
@@ -34,7 +53,7 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
     refetchInterval: (query) =>
       runtimePackagesUnsupported(query.state.error)
         ? false
-        : query.state.data?.running.length
+        : query.state.data?.running.length || waiting()
           ? ACTIVE_SESSION_POLL_MS
           : INFRASTRUCTURE_POLL_MS,
   });
@@ -45,6 +64,8 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
     queryFn: ({ signal, pageParam }) =>
       repository.runtimePackageHistory({ limit: 50, before: pageParam }, signal),
     getNextPageParam: (page) => page.next_before,
+    refetchInterval: (query) =>
+      waitingFor(query.state.data?.pages) ? ACTIVE_SESSION_POLL_MS : false,
     retry: (count, error) => !runtimePackagesUnsupported(error) && count < 2,
   });
   const running = packages.data?.running.length ?? 0;
@@ -64,6 +85,7 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   };
   const install = useMutation({
     mutationFn: (input: RuntimePackageInstallInput) => repository.installRuntimePackage(input),
+    onSuccess: follow,
     onSettled: refresh,
   });
   const uninstall = useMutation({
@@ -76,19 +98,36 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
       name: string;
       confirm: boolean;
     }) => repository.uninstallRuntimePackage(ecosystem, name, confirm),
+    onSuccess: follow,
     onSettled: refresh,
   });
   const restore = useMutation({
     mutationFn: ({ ecosystem, name }: { ecosystem: string; name: string }) =>
       repository.restoreRuntimePackage(ecosystem, name),
+    onSuccess: follow,
     onSettled: refresh,
   });
   const historyEntries: RuntimePackageHistoryEntry[] =
     entries.data?.pages.flatMap((page) => page.entries) ?? [];
+  const finished = historyEntries.filter(
+    (entry) => entry.operation_id && followed.includes(entry.operation_id),
+  );
+  // The history entry can land between two reads of the packages; read them
+  // again so the list matches the outcome it reports.
+  const settledCount = finished.length;
+  const wasSettled = useRef(settledCount);
+  useEffect(() => {
+    if (settledCount > wasSettled.current) {
+      void queryClient.invalidateQueries({ queryKey: packagesKey });
+    }
+    wasSettled.current = settledCount;
+  }, [packagesKey, queryClient, settledCount]);
   return {
     packages,
     history: entries,
     historyEntries,
+    finished,
+    dismissFinished: () => setFollowed([]),
     unsupported: runtimePackagesUnsupported(packages.error),
     install,
     uninstall,
