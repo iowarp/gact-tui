@@ -220,7 +220,11 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
           {
             label: t`Comes from`,
             icon: <FolderIcon />,
-            value: configSourceLabel(integration.config_source),
+            value: (
+              <span className="block whitespace-normal py-1 leading-4">
+                {configSourceLabel(integration.config_source)}
+              </span>
+            ),
           },
         ]
       : []),
