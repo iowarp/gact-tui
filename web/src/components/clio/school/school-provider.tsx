@@ -36,6 +36,8 @@ const SchoolSession = lazy(() =>
 
 /** Poll interval while another dialog or Settings window is still closing. */
 const WAIT_MS = 250;
+/** How long a walkthrough offer stays up before fading unanswered. */
+const OFFER_DURATION_MS = 15_000;
 
 interface PendingRequest {
   id: TutorialId;
@@ -83,12 +85,14 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     (id: TutorialId, options?: StartTutorialOptions) => {
       const entry = findCatalogEntry(id);
       if (!entry) return;
-      const openOffer = offerToastsRef.current.get(id);
-      if (openOffer) {
+      // One guide at a time: a starting tutorial withdraws every open offer
+      // without counting it as declined.
+      for (const [offeredId, openOffer] of offerToastsRef.current) {
         openOffer.suppressDecline();
-        offerToastsRef.current.delete(id);
         toast.dismiss(openOffer.toastId);
+        offeredRef.current.delete(offeredId);
       }
+      offerToastsRef.current.clear();
       void loadSchoolSession();
       void entry.load();
       setActiveTutorial(undefined);
@@ -114,7 +118,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
 
   const offer = useCallback(
     (id: TutorialId) => {
-      if (active || pendingRequest || offeredRef.current.has(id)) return;
+      if (active || deciding || pendingRequest || offeredRef.current.has(id)) return;
       const entry = findCatalogEntry(id);
       if (!entry) return;
       const latest = ensureSchoolRecord();
@@ -127,7 +131,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
       };
       const toastId = toast(entry.title, {
         description: t`Take a quick practice walkthrough?`,
-        duration: Number.POSITIVE_INFINITY,
+        duration: OFFER_DURATION_MS,
         action: {
           label: t`Start`,
           onClick: () => {
@@ -137,9 +141,10 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
           },
         },
         onDismiss: markDeclined,
+        // An unanswered offer is neither accepted nor declined: it fades and
+        // stays quiet for the rest of this launch.
         onAutoClose: () => {
           offerToastsRef.current.delete(id);
-          offeredRef.current.delete(id);
         },
       });
       offerToastsRef.current.set(id, {
@@ -149,7 +154,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         },
       });
     },
-    [active, start],
+    [active, deciding, start],
   );
 
   const setAutoStart = useCallback((autoStart: boolean) => {
