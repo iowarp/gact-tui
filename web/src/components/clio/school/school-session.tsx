@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { useOverlayContainer } from '@/components/ui/overlay-container';
 import { isAppModalOpen, useAppModalOpen } from '@/components/ui/modal-focus';
 import { findTourAnchor } from '@/lib/school/anchors';
+import { LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';
 import type { Placement, Tutorial, TutorialStatus } from '@/lib/school/types';
 import { SchoolOverlay } from './school-overlay';
 import { findStepTarget, openStageLayerElements } from './school-spotlight';
@@ -110,12 +111,37 @@ export function SchoolSession({
   );
 
   // The app behind the tutorial is look-only: focus and clicks stay in the tutorial.
+  // A live tutorial teaches the real page, so its spotlighted control stays usable.
+  const live = Boolean(tutorial.live);
+  // A live tutorial in a window (Settings) runs on that window, which hosts it
+  // rather than covering it; other dialogs still take the screen.
+  const host = live && tutorial.placement === 'window' ? LIVE_TUTORIAL_HOST : undefined;
   useLayoutEffect(() => {
+    if (live) return;
     const root = document.getElementById('root');
     if (!root || root.hasAttribute('inert')) return;
     root.setAttribute('inert', '');
     return () => root.removeAttribute('inert');
-  }, []);
+  }, [live]);
+
+  // The host window traps focus inside itself; the tour card beside it still
+  // takes focus, so its buttons answer the keyboard.
+  useEffect(() => {
+    if (!host) return;
+    const inCard = (node: EventTarget | null) =>
+      node instanceof Element && Boolean(node.closest('[data-tour-card]'));
+    const keep = (event: FocusEvent) => {
+      if (inCard(event.type === 'focusin' ? event.target : event.relatedTarget)) {
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener('focusin', keep, true);
+    window.addEventListener('focusout', keep, true);
+    return () => {
+      window.removeEventListener('focusin', keep, true);
+      window.removeEventListener('focusout', keep, true);
+    };
+  }, [host]);
 
   const scope = useCallback(
     (): ParentNode | null => (inStage && stageRef.current ? stageRef.current : document),
@@ -142,8 +168,9 @@ export function SchoolSession({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
-      if (isAppModalOpen()) return;
-      if (openStageLayerElements(stageRef.current).length > 0) return;
+      if (isAppModalOpen(host)) return;
+      const layers = openStageLayerElements(stageRef.current);
+      if (layers.some((layer) => !(host && layer.matches(host)))) return;
       event.preventDefault();
       event.stopPropagation();
       toast.dismiss();
@@ -151,10 +178,12 @@ export function SchoolSession({
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [onFinish]);
+  }, [host, onFinish]);
 
   // Focus containment: keep Tab and focusin strictly within card + practice stage + open portals.
+  // A live tutorial leaves the real page reachable.
   useEffect(() => {
+    if (live) return;
     const PORTAL_SELECTOR =
       '[data-radix-popper-content-wrapper], [role="menu"], [role="listbox"], [role="dialog"], [role="alertdialog"], [data-slot="popover-content"], [data-slot="dropdown-menu-content"], [data-slot="select-content"], [data-slot="dialog-content"]';
     const onFocusIn = (event: FocusEvent) => {
@@ -190,7 +219,7 @@ export function SchoolSession({
       document.removeEventListener('focusin', onFocusIn, true);
       window.removeEventListener('keydown', onTab, true);
     };
-  }, [allowedFocusContainers]);
+  }, [allowedFocusContainers, live]);
 
   // Expand the collapsed desktop left rail or mobile overlay sheet on navigation/settings
   // steps so workspaces, conversations, and Settings are actually visible.
@@ -275,7 +304,9 @@ export function SchoolSession({
     if (step.waitFor !== 'press' || step.press || !step.anchor) return;
     const anchor = step.anchor;
     const nextAnchor = tutorial.steps[index + 1]?.anchor;
-    const findVisibleAnchor = (name: Parameters<typeof findTourAnchor>[0]): HTMLElement | undefined => {
+    const findVisibleAnchor = (
+      name: Parameters<typeof findTourAnchor>[0],
+    ): HTMLElement | undefined => {
       const root = scope();
       const direct = root ? findTourAnchor(name, root) : undefined;
       if (direct) {
@@ -414,7 +445,7 @@ export function SchoolSession({
   // An app dialog (Quit, a shortcut's dialog) owns the screen: the whole tutorial
   // drops just under the modal layer (50), so its dim covers the card, and
   // takes no input until the dialog closes.
-  const underModal = useAppModalOpen();
+  const underModal = useAppModalOpen(host);
   const content = (
     <div
       className={underModal ? 'relative z-[49]' : 'contents'}

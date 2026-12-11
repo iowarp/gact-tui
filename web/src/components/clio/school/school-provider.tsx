@@ -13,6 +13,10 @@ import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { PRIMARY_SESSION_KINDS } from '@/lib/recent-sessions';
 import { findCatalogEntry } from '@/lib/school/catalog';
+import { IN_PLACE_OFFER_CLASS, LIVE_TUTORIAL_HOST } from '@/lib/school/live-host';
+import { useLiveLocation } from '@/lib/live-location';
+import { isSettingsRoute } from '@/lib/settings-window-route';
+import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { SchoolContext, type StartTutorialOptions } from '@/lib/school/context';
 import {
   ensureSchoolRecord,
@@ -24,7 +28,14 @@ import {
   subscribeSchoolRecord,
   updateSchoolAutoStart,
 } from '@/lib/school/record';
-import type { Placement, Resume, SchoolRecord, Tutorial, TutorialId, TutorialStatus } from '@/lib/school/types';
+import type {
+  Placement,
+  Resume,
+  SchoolRecord,
+  Tutorial,
+  TutorialId,
+  TutorialStatus,
+} from '@/lib/school/types';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { t } from '@lingui/core/macro';
@@ -51,7 +62,8 @@ interface PendingRequest {
 let pendingRequest: PendingRequest | undefined;
 
 export function SchoolProvider({ children }: { children: ReactNode }) {
-  const location = useLocation();
+  // Settings sections move the live location only; a page tutorial follows them.
+  const location = useLiveLocation();
   const navigate = useNavigate();
   const [record, setRecord] = useState<SchoolRecord>(() => ensureSchoolRecord());
   const [pending, setPendingState] = useState<PendingRequest | undefined>(() => pendingRequest);
@@ -130,7 +142,10 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         if (!suppressDecline) setRecord(recordTutorialOutcome(id, 'dismissed'));
       };
       const toastId = toast(entry.title, {
-        description: t`Take a quick practice walkthrough?`,
+        description: entry.route
+          ? t`Take a quick walkthrough of this page?`
+          : t`Take a quick practice walkthrough?`,
+        className: entry.route ? IN_PLACE_OFFER_CLASS : undefined,
         duration: OFFER_DURATION_MS,
         action: {
           label: t`Start`,
@@ -172,6 +187,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
   );
 
   const onWorkspace = location.pathname.startsWith('/workspaces/');
+  const { endpoint } = useConnectionSettings().settings;
 
   useEffect(() => {
     if (!pending) return;
@@ -182,9 +198,26 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     if (!entry) return;
     const needsWorkspace = entry.placement !== 'window';
     if (needsWorkspace && !onWorkspace) return;
+    if (entry.route && !location.pathname.startsWith(entry.route)) {
+      // Keep the page behind Settings: inside Settings the window's own state, from
+      // a workspace that workspace. Losing it remounts the app mid-start.
+      const state = isSettingsRoute(location.pathname)
+        ? location.state
+        : {
+            endpoint,
+            from: onWorkspace ? location.pathname : returnRouteFromState(location.state, endpoint),
+          };
+      void navigate(entry.route, { state });
+      return;
+    }
 
+    // A page tutorial runs inside the window that shows its page; any other
+    // dialog has to close first.
+    const blocking = entry.route
+      ? `:is([data-slot="dialog-content"], [role="alertdialog"]):not(${LIVE_TUTORIAL_HOST})`
+      : '[data-slot="dialog-content"], [role="alertdialog"]';
     const timer = window.setInterval(() => {
-      if (document.querySelector('[data-slot="dialog-content"], [role="alertdialog"]')) return;
+      if (document.querySelector(blocking)) return;
       window.clearInterval(timer);
       if (loadingIdRef.current === entry.id) return;
       loadingIdRef.current = entry.id;
@@ -204,7 +237,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         });
     }, WAIT_MS);
     return () => window.clearInterval(timer);
-  }, [location.pathname, onWorkspace, pending, setPending]);
+  }, [endpoint, location.pathname, location.state, navigate, onWorkspace, pending, setPending]);
 
   const finish = useCallback(
     (status: TutorialStatus) => {
@@ -234,6 +267,30 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     const timer = window.setTimeout(() => finish('dismissed'), 0);
     return () => window.clearTimeout(timer);
   }, [active, activePlacement, finish, onWorkspace]);
+
+  // A page tutorial ends when its page closes (Esc or × on Settings).
+  const activeRoute = activeTutorial ? findCatalogEntry(activeTutorial.id)?.route : undefined;
+  const offRoute = Boolean(activeRoute && !location.pathname.startsWith(activeRoute));
+  useEffect(() => {
+    if (!active || !offRoute) return;
+    const timer = window.setTimeout(() => finish('dismissed'), 0);
+    return () => window.clearTimeout(timer);
+  }, [active, finish, offRoute]);
+
+  // Closing a detached Settings window remounts the app; the guide it hosted
+  // still counts as dismissed.
+  const activeIdRef = useRef<TutorialId | undefined>(undefined);
+  const activeId = active ? activeTutorial?.id : undefined;
+  useEffect(() => {
+    activeIdRef.current = activeId;
+  }, [activeId]);
+  useEffect(
+    () => () => {
+      const id = activeIdRef.current;
+      if (id) recordTutorialOutcome(id, 'dismissed');
+    },
+    [],
+  );
 
   const holdPrompts = active || Boolean(pending) || deciding;
   const controls = useMemo(
