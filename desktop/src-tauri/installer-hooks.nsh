@@ -770,7 +770,9 @@ FunctionEnd
   ; so a D: selection includes the runtime, CTE, workspace, and model cache.
   DetailPrint "Preparing the CLIO runtime..."
   ; Stream verified setup stages instead of hiding all work behind one line.
-  nsExec::ExecToLog '"$INSTDIR\clio-desktop.exe" --prepare-runtime'
+  ; The chosen providers go along so the support each needs (Copilot, Claude
+  ; Code, the ALCF sign-in) is installed now and works on first launch.
+  nsExec::ExecToLog '"$INSTDIR\clio-desktop.exe" --prepare-runtime --provider-ids "$ClioProviderIds"'
   Pop $0
   ${If} $0 != 0
     StrCpy $1 ""

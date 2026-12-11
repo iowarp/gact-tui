@@ -7,7 +7,7 @@
 //! managed backend, a CLI, a dev server — shares it and registers itself as a
 //! client. The daemon is normally released by the Python server's own
 //! `atexit` hook (`clio_agent.arc.storage.release_runtime_client`) on a
-//! graceful shutdown, but `supervisor_shutdown`'s `owned_descendants` sweep
+//! graceful shutdown, but `supervisor_shutdown`'s `owned_descendants_by_age` sweep
 //! deliberately SPARES the daemon from the force-kill tree — so if the
 //! graceful request stalls past `GRACEFUL_SHUTDOWN_STALL` and this desktop
 //! falls through to `TerminateProcess` on its own backend, that backstop

@@ -19,7 +19,7 @@
 ; one registry value, written by Microsoft's reg.exe, is the only elevated
 ; step. The value is read again afterwards. If the person says no, or the
 ; prompt is declined or cannot open, the page refuses to leave. Nothing has
-; been installed yet, so they can choose a shorter folder, or click Next to be
+; been installed yet, so they can choose a shorter folder, or click Install to be
 ; asked again. Silent installs and updates never show this page; the
 ; backend's launch-time check remains their backstop.
 
@@ -46,13 +46,18 @@ Var ClioLongPathReason
 ; !includes the hooks after MUI2.nsh and declares that page with a plain
 ; `!insertmacro MUI_PAGE_DIRECTORY` and no leave callback of its own, so
 ; this wrapper adds one around MUI2's own declaration (the body below is
-; MUI2's MUI_PAGE_DIRECTORY verbatim).
+; MUI2's MUI_PAGE_DIRECTORY verbatim). Its show callback names the button
+; that starts the install.
 !macroundef MUI_PAGE_DIRECTORY
 !macro MUI_PAGE_DIRECTORY
   !ifdef MUI_PAGE_CUSTOMFUNCTION_LEAVE
     !error "Tauri's installer template now gives the install-folder page its own leave callback: call ClioDirectoryPageLeave from it instead of wrapping MUI_PAGE_DIRECTORY."
   !endif
+  !ifdef MUI_PAGE_CUSTOMFUNCTION_SHOW
+    !error "Tauri's installer template now gives the install-folder page its own show callback: call ClioDirectoryPageShow from it instead of wrapping MUI_PAGE_DIRECTORY."
+  !endif
   !define MUI_PAGE_CUSTOMFUNCTION_LEAVE ClioDirectoryPageLeave
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW ClioDirectoryPageShow
 
   !verbose push
   !verbose ${MUI_VERBOSE}
@@ -62,6 +67,19 @@ Var ClioLongPathReason
 
   !verbose pop
 !macroend
+
+; This page starts the install. NSIS words its button and text from the page
+; declared next, which is Tauri's Start Menu page; that page is always skipped
+; (no start menu folder is configured), so NSIS would say "Next" here. Use
+; NSIS's own Install wording instead ($_CLICK inside $(^DirText) is read-only,
+; so the sentence is written out with $(^ClickInstall) in its place).
+Function ClioDirectoryPageShow
+  FindWindow $1 "#32770" "" $HWNDPARENT
+  GetDlgItem $1 $1 1006
+  SendMessage $1 ${WM_SETTEXT} 0 "STR:Setup will install $(^NameDA) in the following folder. To install in a different folder, click Browse and select another folder. $(^ClickInstall)"
+  GetDlgItem $0 $HWNDPARENT 1
+  SendMessage $0 ${WM_SETTEXT} 0 "STR:$(^InstallBtn)"
+FunctionEnd
 
 ; $0 = 1 when Windows long paths are on, otherwise 0. HKLM\SYSTEM is shared
 ; between the 32- and 64-bit registry views.
@@ -211,7 +229,7 @@ Function ClioDirectoryPageLeave
   ${Else}
     StrCpy $3 "Set $ClioLongPathVariable to a folder of at most $ClioLongPathMax characters (for example D:\clio)"
   ${EndIf}
-  MessageBox MB_OK|MB_ICONSTOP "Can't install here: $ClioLongPathName $ClioLongPathPath is $ClioLongPathLength characters, which is too deep for Windows' 260-character limit and long paths are off ($ClioLongPathReason).$\r$\n$\r$\nNothing has been installed. $3, or turn long paths on: click Next again and approve the Windows administrator prompt." /SD IDOK
+  MessageBox MB_OK|MB_ICONSTOP "Can't install here: $ClioLongPathName $ClioLongPathPath is $ClioLongPathLength characters, which is too deep for Windows' 260-character limit and long paths are off ($ClioLongPathReason).$\r$\n$\r$\nNothing has been installed. $3, or turn long paths on: click Install again and approve the Windows administrator prompt." /SD IDOK
   Pop $5
   Pop $4
   Pop $3

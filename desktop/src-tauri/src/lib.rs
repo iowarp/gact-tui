@@ -562,7 +562,11 @@ pub fn prepare_runtime_for_install() -> Result<(), String> {
         .map_err(|error| format!("prepare package workspace: {error}"))?;
     let user = sidecar_setup::prepare_desktop_user_dir(&managed_storage)
         .map_err(|error| format!("prepare package storage: {error}"))?;
-    execution_install::prepare_packages_for_install(&runtime, &workspace, &user)?;
+    // The providers chosen on the setup's Providers page, so their support is
+    // installed now and works on first launch.
+    let provider_ids = execution_install::provider_ids_argument(std::env::args_os());
+    install_log::line(&format!("Installer providers: {provider_ids}"));
+    execution_install::prepare_packages_for_install(&runtime, &workspace, &user, &provider_ids)?;
     install_log::line(&format!(
         "Installer checkpoint: managed packages ready {:.3}s",
         started.elapsed().as_secs_f64()
@@ -811,7 +815,7 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     // whichever exit path it took — a graceful atexit release, or the forced
     // TerminateProcess fallthrough that skips it) is already gone. The shared
     // clio-core daemon deliberately survives that process-tree reap
-    // (`supervisor_shutdown::owned_descendants` spares the clio-core daemon for
+    // (`supervisor_shutdown::owned_descendants_by_age` spares the clio-core daemon for
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
     release_idle_clio_core_daemon();
