@@ -23,6 +23,7 @@ import { StateView } from '@/components/clio/primitives/state-view';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { Button } from '@/components/ui/button';
 import { InfrastructureTools } from '@/components/clio/infrastructure-tools';
+import { InfrastructureRuntimePackages } from '@/components/clio/infrastructure-runtime-packages';
 import { InfraTabActionsProvider } from '@/components/clio/infrastructure-tab-actions';
 import { AgentUnansweredProvider } from '@/components/clio/infrastructure-reachability';
 import { agentIdentity } from '@/components/clio/connection-names';
@@ -273,6 +274,8 @@ export function InfrastructurePage() {
               ) : null}
 
               {currentSection === 'services' ? <InfrastructureServicesSection /> : null}
+
+              {currentSection === 'packages' ? <InfrastructureRuntimePackages /> : null}
 
               {currentSection === 'agent' ? <InfrastructureAgentHosts health={health} /> : null}
             </section>
