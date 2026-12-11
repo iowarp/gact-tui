@@ -32,5 +32,7 @@ declare module '@brand' {
     wordmarkImage: string | null;
   }
   export const brand: Brand;
+  /** The agent name's grammar in a language, before that language is active. */
+  export function agentNameTypeIn(locale: string): Brand['agentNameType'];
   export default brand;
 }

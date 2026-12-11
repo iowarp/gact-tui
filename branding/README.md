@@ -65,6 +65,9 @@ agent, which takes an article: the neutral profile's Spanish "El agente está
 conectado" and "reinicia el agente". Catalogs choose the wording with
 `{agentNameType, select, common {…} other {…}}`; the `common` branch writes the
 word itself, so set `common` only when `agentName` is the plain word for agent.
+The neutral profile sets it for English, Spanish and Greek. A language set to
+`common` always loads its catalog, English included, because the source text
+cannot carry that grammar.
 
 For example:
 
