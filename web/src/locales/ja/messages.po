@@ -4308,8 +4308,8 @@ msgid "{share} of attention traced to this tool call"
 msgstr "このツール呼び出しに帰属するアテンション{share}"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
-msgid "{shipped, plural, one {Not prepared yet, # package ships with it} other {Not prepared yet, # packages ship with it}}"
-msgstr "{shipped, plural, other {まだ準備されていません。# 個のパッケージが付属します}}"
+msgid "{shipped, plural, one {Not set up yet, # package ships with it} other {Not set up yet, # packages ship with it}}"
+msgstr "{shipped, plural, other {未セットアップ、#個のパッケージを同梱}}"
 
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} loaded results"
@@ -15919,8 +15919,17 @@ msgid "Document tools are installed."
 msgstr "ドキュメントツールはインストール済みです。"
 
 #: src/lib/health-messages.ts
+#: src/lib/managed-packages-preparation.ts
+msgid "Document tools aren't set up yet; they are installed the first time you use them."
+msgstr "ドキュメントツールはまだセットアップされていません。初めて使うときにインストールされます。"
+
+#: src/lib/health-messages.ts
 msgid "Document tools couldn't be installed, so documents can't be previewed."
 msgstr "ドキュメントツールをインストールできなかったため、ドキュメントをプレビューできません。"
+
+#: src/lib/health-messages.ts
+msgid "Document tools need repair because their Python environment is missing."
+msgstr "Python環境が見つからないため、ドキュメントツールの修復が必要です。"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Document workspace"
@@ -24187,6 +24196,10 @@ msgstr "{computer}上のMCPサービス"
 msgid "MCP services on the connected computer"
 msgstr "接続先コンピューターのMCPサービス"
 
+#: src/components/clio/settings-tools.tsx
+msgid "MCP services on this computer"
+msgstr "このコンピューターのMCPサービス"
+
 #: src/components/clio/permission-request-text.ts
 msgid "MCP tool {name} allowed by an access rule"
 msgstr "MCP ツール {name} はアクセスルールにより許可"
@@ -24795,6 +24808,10 @@ msgstr "{mcpComputerLabel}上の{agent}が使用するModel Context Protocolサ�
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on this computer uses."
 msgstr "このコンピューター上の{agent}が使用するModel Context Protocolサービスです。"
+
+#: src/components/clio/managed-services.tsx
+msgid "Model Context Protocol services the {agent} uses."
+msgstr "{agent}が使用するModel Context Protocolサービスです。"
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/lib/reasoning-levels.ts
@@ -25491,6 +25508,10 @@ msgstr "新しい CLIO が必要"
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
 msgstr "処理が必要"
+
+#: src/lib/managed-packages-preparation.ts
+msgid "Needs repair"
+msgstr "修復が必要"
 
 #: src/lib/connector-presentation.ts
 #: src/lib/provider-availability.ts
@@ -27445,10 +27466,6 @@ msgstr "未検査"
 msgid "Not installed"
 msgstr "未インストール"
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not installed yet"
-msgstr "未インストール"
-
 #: src/components/clio/connected-source-detail.tsx
 msgid "Not linked"
 msgstr "未リンク"
@@ -27516,11 +27533,6 @@ msgstr "このソースでは提供されていません"
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "Not part of this tutorial"
 msgstr "このチュートリアルの対象外"
-
-#: src/components/clio/infrastructure-runtime-packages.tsx
-#: src/components/clio/runtime-package-labels.tsx
-msgid "Not prepared yet"
-msgstr "未準備"
 
 #: src/components/clio/service-management-facts.tsx
 msgid "Not protected"
@@ -27631,6 +27643,8 @@ msgstr "未送信"
 msgid "Not set"
 msgstr "未設定"
 
+#: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/runtime-package-labels.tsx
 #: src/lib/managed-packages-preparation.ts
 msgid "Not set up yet"
 msgstr "未セットアップ"
@@ -29244,10 +29258,6 @@ msgstr "{label} を開いています"
 #: src/components/clio/workspace-file-view.tsx
 msgid "Opening {name}"
 msgstr "{name}を開いています"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Opening a document or installing a Python package sets them up. Nothing needs fixing."
-msgstr "ドキュメントを開くか Python パッケージをインストールするとセットアップされます。修正の必要はありません。"
 
 #: src/tauri/documents.ts
 msgid "Opening a folder requires the desktop application."
@@ -33991,6 +34001,10 @@ msgstr "ジャンプホスト{number}を並べ替え"
 msgid "Reorder queued message"
 msgstr "待機中のメッセージを並べ替え"
 
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repair"
+msgstr "修復"
+
 #: src/components/clio/flow-run-presentation.ts
 msgctxt "flow step state"
 msgid "repaired"
@@ -33999,6 +34013,10 @@ msgstr "修復済み"
 #: src/components/clio/flow-run-presentation.ts
 msgid "Repaired"
 msgstr "修復済み"
+
+#: src/components/clio/managed-packages-repair.tsx
+msgid "Repairing…"
+msgstr "修復中…"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Repeat"
@@ -34550,6 +34568,10 @@ msgstr "完了するには{agent}を再起動"
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
 msgstr "すでに実行中のツールサーバーを保護するため {agent} を再起動してください"
+
+#: src/lib/health-messages.ts
+msgid "Restart {agent} to rebuild the document tools, or open a document and select Retry."
+msgstr "{agent}を再起動してドキュメントツールを再構築するか、ドキュメントを開いて「再試行」を選択してください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -37887,10 +37909,6 @@ msgstr "プロバイダーを設定"
 #: src/components/clio/model-inventory-row.tsx
 msgid "Set up runtime"
 msgstr "ランタイムをセットアップ"
-
-#: src/lib/managed-packages-preparation.ts
-msgid "Set up when first needed"
-msgstr "初めて必要になったときにセットアップ"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"

@@ -44,10 +44,12 @@ import {
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
 import { healthNextAction } from '@/lib/health-messages';
 import {
+  preparationNeedsRepair,
   preparationNotStartedCopy,
   preparationStalled,
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
+import { ManagedPackagesRepair } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -91,12 +93,13 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const preparation = preparationStatus(integration);
   const preparing = preparation?.tone === 'running';
   const notStarted = preparationNotStartedCopy(integration);
+  const repair = preparationNeedsRepair(integration);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
-  const nextStep =
-    notStarted?.nextAction ??
-    (healthNextAction(integration) || action?.description || foundationMeaning(integration));
+  const nextStep = notStarted
+    ? notStarted.nextAction
+    : healthNextAction(integration) || action?.description || foundationMeaning(integration);
   const facts: KeyValueItem[] = [
     {
       label: t`Needed by the agent`,
@@ -152,6 +155,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
       details={
         expanded ? (
           <>
+            {repair ? <ManagedPackagesRepair /> : null}
             {preparing ? (
               <PreparationProgress className="text-meta" integration={integration} />
             ) : null}
@@ -178,6 +182,8 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
               <div className="flex min-w-0 items-center gap-1">{actionLink}</div>
             ) : null}
           </>
+        ) : repair ? (
+          <ManagedPackagesRepair />
         ) : undefined
       }
       icon={<Icon />}

@@ -63,7 +63,9 @@ export function foundationGroups(integrations: ServiceIntegrationHealth[]) {
     ),
     preparing: integrations.filter(preparing),
     notStarted: integrations.filter(preparationNotStarted),
-    ready: integrations.filter((row) => integrationStatus(row.status) === 'healthy'),
+    ready: integrations.filter(
+      (row) => integrationStatus(row.status) === 'healthy' && !preparationNotStarted(row),
+    ),
   };
 }
 

@@ -25,6 +25,7 @@ import { AddIcon, InfoIcon } from '@/lib/icon-vocabulary';
 import { useRepository } from '@/hooks/use-repository';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { vocab } from '@/lib/brand-vocabulary';
+import { connectionIsLocal } from '@/lib/connection';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ToolsSettings } from './settings-tools';
 import {
@@ -441,8 +442,12 @@ export function ManagedServices({
     transportStatus?.state ??
     targets.data?.find((row) => row.id === targetId)?.transport_state ??
     'state_unknown';
-  const mcpComputerLabel =
-    connectedAgentLocation || targets.data?.find((item) => item.kind === 'local')?.label;
+  // The agent's own computer is named in the interface language, never by the service's
+  // English target label; a remote connection keeps the name the person gave it.
+  const mcpOnThisComputer = connectionIsLocal(settings, isManagedConnection);
+  const mcpComputerLabel = mcpOnThisComputer
+    ? undefined
+    : connectedAgentLocation?.trim() || undefined;
   const startInstall = () => {
     setSelectedProvider('');
     setDeploying(true);
@@ -618,9 +623,11 @@ export function ManagedServices({
       <DialogFrame
         className="w-[clamp(360px,52vw,720px)]"
         description={
-          mcpComputerLabel
-            ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on ${mcpComputerLabel} uses.`
-            : t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on this computer uses.`
+          mcpOnThisComputer
+            ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on this computer uses.`
+            : mcpComputerLabel
+              ? t`Model Context Protocol services the ${ph({ agent: vocab.agent })} on ${mcpComputerLabel} uses.`
+              : t`Model Context Protocol services the ${ph({ agent: vocab.agent })} uses.`
         }
         icon={<PlugIcon />}
         onOpenChange={setMcpOpen}
@@ -631,6 +638,7 @@ export function ManagedServices({
           <ToolsSettings
             embedded
             computerLabel={mcpComputerLabel}
+            onThisComputer={mcpOnThisComputer}
             initialSessionId={sessionIdFromRoute(returnRoute)}
             initialWorkspaceId={workspaceIdFromRoute(returnRoute)}
           />
