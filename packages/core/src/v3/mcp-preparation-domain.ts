@@ -15,3 +15,15 @@ export interface McpServerPreparation {
   tool_count?: number;
   elapsed_s?: number;
 }
+
+/**
+ * The redacted standard-error log of a local (stdio) MCP server's current run, as
+ * the agent keeps it. ``path`` is the whole log. ``tail`` is its recent output; when
+ * ``truncated``, it is the log's head, a line naming the omitted bytes, then its tail.
+ */
+export interface McpServerStderrLog {
+  path: string;
+  tail: string;
+  bytes: number;
+  truncated: boolean;
+}
