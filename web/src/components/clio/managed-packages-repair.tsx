@@ -19,7 +19,6 @@ export function ManagedPackagesRepair({ ecosystem }: { ecosystem: RuntimeEcosyst
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const operation = state.packages.data?.running.find((item) => item.action === 'repair');
-  const busy = Boolean(state.packages.data?.running.length);
   const running = state.repair.isPending || Boolean(operation);
   const wasRunning = useRef(running);
   // The health row reads ready again once the environment is back.
@@ -35,7 +34,7 @@ export function ManagedPackagesRepair({ ecosystem }: { ecosystem: RuntimeEcosyst
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <Button
           aria-busy={running || undefined}
-          disabled={running || busy}
+          disabled={running || state.busy}
           onClick={(event) => {
             event.stopPropagation();
             state.repair.mutate(ecosystem);

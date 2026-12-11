@@ -153,7 +153,7 @@ export function InfrastructureRuntimePackages() {
     );
   const data = packages.data;
   const running = data?.running ?? [];
-  const busy = running.length > 0;
+  const busy = state.busy;
   const ecosystems = ecosystemsOf(data?.ecosystems ?? [], data?.packages ?? []);
   const needle = query.trim().toLocaleLowerCase();
   const byEcosystem = useMemo(() => {
@@ -426,7 +426,7 @@ function EcosystemRow({
             {browserMissing ? (
               <div className="flex">
                 <Button
-                  disabled={state.install.isPending || Boolean(state.packages.data?.running.length)}
+                  disabled={state.busy}
                   onClick={installBrowser}
                   size="compact"
                   variant="outline"
@@ -645,7 +645,7 @@ export function OverviewRuntimePackages() {
                           event.stopPropagation();
                           state.install.mutate({ ecosystem: 'browser', name: 'chromium' });
                         }}
-                        disabled={state.install.isPending || Boolean(data?.running.length)}
+                        disabled={state.busy}
                         size="compact"
                         variant="outline"
                       >

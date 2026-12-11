@@ -33,9 +33,16 @@ export function ecosystemIcon(id: string): ReactNode {
 
 /** An ecosystem's own row title: the environment, or the browser the tools drive. */
 export function ecosystemTitle(id: string): string {
-  return id === 'browser'
-    ? t`Chromium for the browser tools`
-    : t`${ph({ place: ecosystemLabel(id) })} environment`;
+  switch (id) {
+    case 'browser':
+      return t`Chromium for the browser tools`;
+    case 'python':
+      return t`Python packages environment`;
+    case 'npm':
+      return t`npm packages environment`;
+    default:
+      return id;
+  }
 }
 
 /** What each ecosystem is for, in one line. */

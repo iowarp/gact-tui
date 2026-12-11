@@ -3806,10 +3806,6 @@ msgstr "{percent}% σε χρήση"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {Έγκριση} other {# εγκρίσεις}}"
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "{place} environment"
-msgstr "Περιβάλλον {place}"
-
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}, ισχύει για την επιλεγμένη συνομιλία"
@@ -28129,6 +28125,10 @@ msgstr "Εγκαταστάσεις πακέτων npm για δεξιότητε�
 msgid "npm packages"
 msgstr "Πακέτα npm"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages environment"
+msgstr "Περιβάλλον πακέτων npm"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -31859,6 +31859,10 @@ msgstr "Λήψεις πακέτων Python από το PyPI"
 msgid "Python packages"
 msgstr "Πακέτα Python"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages environment"
+msgstr "Περιβάλλον πακέτων Python"
+
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
 msgstr "Τ1"
@@ -34177,15 +34181,15 @@ msgstr "επιδιορθώθηκε"
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repaired"
-msgstr "Επιδιορθώθηκε"
+msgstr "Επισκευάστηκε"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Repairing"
-msgstr "Επισκευή"
+msgstr "Επισκευάζεται"
 
 #: src/components/clio/managed-packages-repair.tsx
 msgid "Repairing…"
-msgstr "Επισκευή…"
+msgstr "Επισκευάζεται…"
 
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Repeat"

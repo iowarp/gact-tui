@@ -8,6 +8,7 @@ import {
 import {
   type InfiniteData,
   useInfiniteQuery,
+  useIsMutating,
   useMutation,
   useQuery,
   useQueryClient,
@@ -34,6 +35,10 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   const { settings } = useConnectionSettings();
   const packagesKey = queryKeys.key('runtime-packages', settings.endpoint);
   const historyKey = queryKeys.key('runtime-package-history', settings.endpoint);
+  // Every view's changes share one key, so all of them hold their buttons while any
+  // request is still on its way, before the service lists the operation as running.
+  const mutationKey = [...packagesKey, 'change'];
+  const starting = useIsMutating({ mutationKey }) > 0;
   // Operations this view started, so their outcome shows where the person is looking.
   const [followed, setFollowed] = useState<readonly string[]>([]);
   const follow = (operation: { id: string }) =>
@@ -85,6 +90,7 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
   };
   const install = useMutation({
     mutationFn: (input: RuntimePackageInstallInput) => repository.installRuntimePackage(input),
+    mutationKey,
     onSuccess: follow,
     onSettled: refresh,
   });
@@ -98,17 +104,20 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
       name: string;
       confirm: boolean;
     }) => repository.uninstallRuntimePackage(ecosystem, name, confirm),
+    mutationKey,
     onSuccess: follow,
     onSettled: refresh,
   });
   const restore = useMutation({
     mutationFn: ({ ecosystem, name }: { ecosystem: string; name: string }) =>
       repository.restoreRuntimePackage(ecosystem, name),
+    mutationKey,
     onSuccess: follow,
     onSettled: refresh,
   });
   const repair = useMutation({
     mutationFn: (ecosystem: RuntimeEcosystem) => repository.repairRuntimeEcosystem(ecosystem),
+    mutationKey,
     onSuccess: follow,
     onSettled: refresh,
   });
@@ -139,6 +148,8 @@ export function useRuntimePackages({ history = true }: { history?: boolean } = {
     restore,
     repair,
     refresh,
+    /** A change is starting or running; hold the controls that start another. */
+    busy: starting || running > 0,
   };
 }
 

@@ -3805,10 +3805,6 @@ msgstr "{percent}% used"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "{place} environment"
-msgstr "{place} environment"
-
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}, applies to the selected conversation"
@@ -28128,6 +28124,10 @@ msgstr "npm package installs for skills and tools"
 msgid "npm packages"
 msgstr "npm packages"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages environment"
+msgstr "npm packages environment"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -31857,6 +31857,10 @@ msgstr "Python package downloads from PyPI"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Python packages"
 msgstr "Python packages"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages environment"
+msgstr "Python packages environment"
 
 #: src/components/reui/date-selector.tsx
 msgid "Q1"

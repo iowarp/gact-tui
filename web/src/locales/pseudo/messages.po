@@ -3798,10 +3798,6 @@ msgstr ""
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr ""
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "{place} environment"
-msgstr ""
-
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr ""
@@ -28112,6 +28108,10 @@ msgstr ""
 msgid "npm packages"
 msgstr ""
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages environment"
+msgstr ""
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -31840,6 +31840,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Python packages"
+msgstr ""
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages environment"
 msgstr ""
 
 #: src/components/reui/date-selector.tsx

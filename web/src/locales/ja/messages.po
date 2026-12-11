@@ -3806,10 +3806,6 @@ msgstr "{percent}%使用"
 msgid "{permissionCount, plural, =1 {Approval} other {# approvals}}"
 msgstr "{permissionCount, plural, =1 {承認} other {#件の承認}}"
 
-#: src/components/clio/runtime-package-labels.tsx
-msgid "{place} environment"
-msgstr "{place} の環境"
-
 #: src/components/clio/settings-schedules.tsx
 msgid "{place}, applies to the selected conversation"
 msgstr "{place}、選択中の会話に適用"
@@ -28129,6 +28125,10 @@ msgstr "スキルやツール用の npm パッケージのインストール"
 msgid "npm packages"
 msgstr "npm パッケージ"
 
+#: src/components/clio/runtime-package-labels.tsx
+msgid "npm packages environment"
+msgstr "npm パッケージ環境"
+
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
 msgid "Number"
@@ -31858,6 +31858,10 @@ msgstr "PyPI からの Python パッケージのダウンロード"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Python packages"
 msgstr "Python パッケージ"
+
+#: src/components/clio/runtime-package-labels.tsx
+msgid "Python packages environment"
+msgstr "Python パッケージ環境"
 
 #: src/components/reui/date-selector.tsx
 msgid "Q1"
