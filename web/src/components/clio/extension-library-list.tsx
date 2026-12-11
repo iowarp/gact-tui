@@ -28,7 +28,6 @@ import {
   type ExtensionType,
 } from '@/lib/extension-library-entries';
 import { DeleteIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { tourAnchor } from '@/lib/school/anchors';
 import { serviceTarget } from '@/lib/mcp-service-presentation';
 import { ConnectorLogo } from './connector-need-rows';
 import { ExtensionRow, SlotButton } from './extension-parts';
@@ -213,11 +212,7 @@ export function ExtensionLibraryYours({
               </SlotButton>
             ) : undefined
           }
-          status={
-            unavailablePage
-              ? { tone: 'error', label: t`Page unavailable` }
-              : entry.status
-          }
+          status={unavailablePage ? { tone: 'error', label: t`Page unavailable` } : entry.status}
           actions={
             marketplace && marketplace.name !== LOCAL_MARKETPLACE ? (
               <IconButton
@@ -286,7 +281,7 @@ export function ExtensionLibraryYours({
             ? updateStatus.message
             : undefined;
       return (
-        <div key={entry.key} {...(!local ? tourAnchor('marketplace-row') : undefined)}>
+        <div key={entry.key}>
           <ExtensionRow
             icon={<BoxIcon />}
             meta={entry.meta}
@@ -476,9 +471,7 @@ export function ExtensionLibraryYours({
           {marketplaceUpdatesFetching && !marketplaceUpdatesHasData ? (
             <span>{t`Checking for updates…`}</span>
           ) : marketplaceUpdatesError ? (
-            <span className="truncate">
-              {marketplaceUpdatesError.message}
-            </span>
+            <span className="truncate">{marketplaceUpdatesError.message}</span>
           ) : updatableMarketplaces.length > 0 ? (
             <span className="font-medium text-foreground">
               {plural(updatableMarketplaces.length, {
@@ -493,9 +486,7 @@ export function ExtensionLibraryYours({
                 : t`Update held: requires a newer CLIO version`}
             </span>
           ) : failedMarketplaceCheck ? (
-            <span className="truncate">
-              {failedMarketplaceMessage}
-            </span>
+            <span className="truncate">{failedMarketplaceMessage}</span>
           ) : (
             <span>{t`Up to date`}</span>
           )}
@@ -602,10 +593,7 @@ export function ExtensionLibraryYours({
         </div>
       ) : null}
       {allOptionalPlugins.length ? (
-        <div
-          className={operationalPlugins.length ? 'mt-4' : ''}
-          data-slot="optional-plugins-group"
-        >
+        <div className={operationalPlugins.length ? 'mt-4' : ''} data-slot="optional-plugins-group">
           <div className="mb-1 px-1 py-1 text-meta font-medium text-muted-foreground">
             {optionalHeading}
           </div>

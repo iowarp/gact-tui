@@ -11,8 +11,6 @@ import {
 import { Field, FieldDescription, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 import { vocab } from '@/lib/brand-vocabulary';
-import { tourAnchor } from '@/lib/school/anchors';
-import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { t } from '@lingui/core/macro';
 
 const { agent } = vocab;
@@ -42,16 +40,13 @@ export function PluginMarketplaceDialog({
   onOpenChange: (open: boolean) => void;
   onInstall: (input: PluginMarketplaceInput) => void;
 }) {
-  const inPractice = usePracticeLayer();
-  const [source, setSource] = useState(() =>
-    inPractice ? 'https://github.com/example-lab/earth-plugins.git' : '',
-  );
+  const [source, setSource] = useState('');
   const [ref, setRef] = useState('');
   const [commit, setCommit] = useState('');
   const [name, setName] = useState('');
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg" {...tourAnchor('marketplace-install')}>
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{t`Install a marketplace`}</DialogTitle>
           <DialogDescription>

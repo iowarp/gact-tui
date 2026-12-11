@@ -5588,10 +5588,6 @@ msgstr "Una URL de repositorio o una carpeta en el host del agente."
 msgid "A restart keeps the steps that finished."
 msgstr "Un reinicio conserva los pasos que terminaron."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "A sample repository URL is prefilled. Installing fetches the metadata; plugins do not load until you trust it."
-msgstr "Hay una URL de repositorio de ejemplo rellenada. Al instalar se obtienen los metadatos; los complementos no se cargan hasta que confías en él."
-
 #: src/components/clio/machines/machine-compute.tsx
 msgid "A saved SSH host or your own endpoint"
 msgstr "Un host SSH guardado o tu propio punto de conexión"
@@ -6292,6 +6288,7 @@ msgstr "Añadir un MCP local"
 
 #: src/components/clio/extension-discover.tsx
 #: src/components/clio/extension-library-list.tsx
+#: src/lib/school/tutorials/marketplace.ts
 msgid "Add a marketplace"
 msgstr "Añadir un catálogo de complementos"
 
@@ -6302,10 +6299,6 @@ msgstr "Añadir un servidor de modelos"
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "Add a model server on this computer, another machine or a cluster node."
 msgstr "Añade un servidor de modelos en este equipo, otra máquina o un nodo de clúster."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Add a plugin marketplace"
-msgstr "Añadir un mercado de complementos"
 
 #: src/lib/school/tutorials/providers.ts
 msgid "Add a practice API key"
@@ -6582,6 +6575,10 @@ msgstr "Añade tu clave de API de {providerLabel}."
 #: src/components/clio/search-source-row.tsx
 msgid "Add your {source} key"
 msgstr "Añade tu clave de {source}"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Add, then Marketplace…, fetches plugins your lab shares from a git repository or folder. A third-party marketplace's plugins load once you trust it."
+msgstr "Añadir y luego Catálogo de complementos… trae los plugins que tu laboratorio comparte desde un repositorio git o una carpeta. Los plugins de un marketplace de terceros se cargan cuando confías en él."
 
 #: src/components/clio/flow-run-edits.ts
 msgctxt "workflow change"
@@ -9391,6 +9388,10 @@ msgstr "Explorar datos"
 #: src/lib/school/tutorials/marketplace.ts
 msgid "Browse Discover"
 msgstr "Explorar Descubrir"
+
+#: src/lib/school/catalog.ts
+msgid "Browse everything your marketplaces offer in Discover, turn on connectors and plugins, and add a marketplace."
+msgstr "Explora en Descubrir todo lo que ofrecen tus marketplaces, activa conectores y plugins, y añade un marketplace."
 
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Browse extensions"
@@ -12955,10 +12956,6 @@ msgstr "Conector que añadiste"
 #: src/widget-gallery-demos.ts
 msgid "Connectors"
 msgstr "Conectores"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Connectors add ready-made integrations without writing configuration by hand."
-msgstr "Los conectores añaden integraciones listas para usar sin escribir configuración a mano."
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
@@ -16955,10 +16952,6 @@ msgstr "Activa {name} para añadirlo a las conversaciones que lo necesiten."
 msgid "Enable {plugin} in Extensions to use its tools."
 msgstr "Activa {plugin} en Extensiones para usar sus herramientas."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enable a connector"
-msgstr "Activar un conector"
-
 #: src/components/clio/agent-needs-response.tsx
 msgid "Enable all"
 msgstr "Activar todo"
@@ -16977,10 +16970,6 @@ msgstr "Activado. Añade {name} a una conversación desde sus plugins; las demá
 #: src/lib/agent-needs.ts
 msgid "Enabling {names}…"
 msgstr "Activando {names}…"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Enabling a connector turns its tools on for your conversations."
-msgstr "Al activar un conector sus herramientas quedan disponibles en tus conversaciones."
 
 #: src/components/clio/discover-catalog.tsx
 msgid "Enabling needs a newer agent service"
@@ -17827,10 +17816,6 @@ msgstr "Extensiones"
 msgid "Extensions and connectors"
 msgstr "Extensiones y conectores"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Extensions and connectors has two views: Installed shows what is active now, and Discover browses available connectors. Everything here is scripted."
-msgstr "Extensiones y conectores tiene dos vistas: Instalados muestra lo activo ahora y Descubrir explora conectores disponibles. Todo aquí es simulado."
-
 #: src/lib/school/catalog.ts
 msgid "Extensions and marketplaces"
 msgstr "Extensiones y catálogos de complementos"
@@ -18020,10 +18005,6 @@ msgstr "Alimenta"
 #: src/components/clio/tool-presentation.ts
 msgid "Fetch page"
 msgstr "Obtener página"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Fetch the marketplace"
-msgstr "Obtener el mercado"
 
 #: src/components/clio/table-query-rows.ts
 msgid "fewer"
@@ -21246,10 +21227,6 @@ msgstr "Instala un catálogo de complementos, un complemento o una carpeta de Ag
 msgid "Install a package"
 msgstr "Instalar un paquete"
 
-#: src/lib/school/catalog.ts
-msgid "Install a plugin marketplace, trust its plugins, and enable connectors from Discover."
-msgstr "Instala un mercado de complementos, confía en sus complementos y activa conectores desde Descubrir."
-
 #: src/components/clio/managed-service-inventory.tsx
 msgid "Install a service"
 msgstr "Instalar un servicio"
@@ -21388,6 +21365,10 @@ msgstr "Paquete instalado"
 #: src/components/clio/installed-plugin-list.tsx
 msgid "Installed plugins"
 msgstr "Complementos instalados"
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Installed shows what is on now. Discover lists everything your marketplaces offer, turned on or not."
+msgstr "Instalados muestra lo que está activo ahora. Descubrir enumera todo lo que ofrecen tus marketplaces, activo o no."
 
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/runtime-package-labels.tsx
@@ -24189,10 +24170,6 @@ msgstr "Catálogo de complementos…"
 #: src/lib/extension-library-entries.ts
 msgid "Marketplaces"
 msgstr "Catálogos de complementos"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Marketplaces bundle plugins from a git repository or folder so your lab can share tools."
-msgstr "Los mercados agrupan complementos desde un repositorio git o carpeta para compartir herramientas en tu laboratorio."
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Mass stays comparable"
@@ -27578,6 +27555,7 @@ msgstr "No declarado por el servidor"
 msgid "Not enabled"
 msgstr "No activado"
 
+#: src/components/clio/agent-plugin-menu.tsx
 #: src/components/clio/connector-offer-response.tsx
 msgid "Not enabled (Add turns it on)"
 msgstr "No activado (Añadir lo activa)"
@@ -29228,10 +29206,6 @@ msgstr "Abrir el seguimiento de {flow}: {title}"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open the {flow} run: {title}"
 msgstr "Abrir la ejecución de {flow}: {title}"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Open the Add menu and choose Marketplace."
-msgstr "Abre el menú Añadir y elige Mercado."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Open the cancelled step"
@@ -31172,10 +31146,6 @@ msgstr "Pulsa Desplegar y conectar para iniciar el despliegue guiado."
 msgid "Press Enter or the send button."
 msgstr "Pulsa Enter o el botón de enviar."
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press Install."
-msgstr "Pulsa Instalar."
-
 #: src/components/clio/tool-operation-contract.ts
 msgid "Press key on page"
 msgstr "Pulsar tecla en la página"
@@ -31199,10 +31169,6 @@ msgstr "Pulsa el botón + junto a Servidores de modelos."
 #: src/lib/school/tutorials/relay.ts
 msgid "Press the + button on Remote MCP servers."
 msgstr "Pulsa el botón + en Servidores MCP remotos."
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Press the + button on the Geo connector card."
-msgstr "Pulsa el botón + en la tarjeta del conector Geo."
 
 #: src/widget-gallery-demos.ts
 msgid "Press Use"
@@ -35535,10 +35501,6 @@ msgstr "Revisar recuerdos sin usar tras"
 #: src/components/clio/subagent-card.tsx
 msgid "Reviewing"
 msgstr "Revisando"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Reviewing and trusting a third-party marketplace allows its plugins to load."
-msgstr "Revisar y confiar en un mercado de terceros permite cargar sus complementos."
 
 #: src/components/clio/subagent-card.tsx
 msgid "reviewing this session"
@@ -41175,8 +41137,8 @@ msgid "Switch agent"
 msgstr "Cambiar de agente"
 
 #: src/lib/school/tutorials/marketplace.ts
-msgid "Switch back to Installed anytime to inspect, update, or turn off plugins and connectors."
-msgstr "Vuelve a Instalados en cualquier momento para inspeccionar, actualizar o desactivar complementos y conectores."
+msgid "Switch back to Installed anytime to inspect, update or turn off what you added."
+msgstr "Vuelve a Instalados cuando quieras para revisar, actualizar o desactivar lo que añadiste."
 
 #: src/components/clio/school/stages/deploy-stage.tsx
 msgid "Switch between this computer and remote hosts running {agent}."
@@ -41235,17 +41197,9 @@ msgstr "Cambiar a Comando"
 msgid "Switch to dark mode"
 msgstr "Cambiar al modo oscuro"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Discover, then choose Connectors."
-msgstr "Cambia a Descubrir y luego elige Conectores."
-
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Cambiar al modo claro"
-
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Switch to Marketplaces if needed, press Trust on earth-plugins, and confirm."
-msgstr "Cambia a Catálogos de complementos si es necesario, pulsa Confiar en earth-plugins y confirma."
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -41375,6 +41329,10 @@ msgstr "Las etiquetas y los commits fijan una versión. Elige una rama para publ
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "¿Quieres hacer un recorrido guiado de práctica?"
+
+#: src/components/clio/school/school-provider.tsx
+msgid "Take a quick walkthrough of this page?"
+msgstr "¿Quieres un recorrido rápido por esta página?"
 
 #: src/lib/composer-reference-domain.ts
 msgid "takes {inputs}"
@@ -41728,6 +41686,10 @@ msgstr "El complemento {plugin}"
 #: src/lib/plugin-presentation.ts
 msgid "The {via} agent layer selects this plugin."
 msgstr "La capa de agente {via} selecciona este complemento."
+
+#: src/lib/school/tutorials/marketplace.ts
+msgid "The + on a card turns it on. If it needs a sign-in or a key, it asks first. A conversation can also add one from Add package."
+msgstr "El + de una tarjeta lo activa. Si necesita un inicio de sesión o una clave, lo pide antes. Una conversación también puede añadir uno desde Añadir paquete."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "The <0/> button in the notifications bell opens this page."
@@ -44536,6 +44498,10 @@ msgstr "Este es un archivo NetCDF clásico; el visor de matrices lee NetCDF-4, q
 msgid "This is the primary folder."
 msgstr "Esta es la carpeta principal."
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "This is your real catalogue: every connector and plugin from the marketplaces you added."
+msgstr "Este es tu catálogo real: todos los conectores y plugins de los marketplaces que añadiste."
+
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Esta lista está truncada: el espacio de trabajo tiene más archivos de los que se pueden mostrar a la vez."
@@ -45756,10 +45722,6 @@ msgstr "Confiar en el catálogo de complementos"
 msgid "Trust step failed"
 msgstr "Error en el paso de confianza"
 
-#: src/lib/school/tutorials/marketplace.ts
-msgid "Trust the marketplace"
-msgstr "Confiar en el mercado"
-
 #: src/components/clio/plugin-explorer.tsx
 msgid "Trust the update from {marketplace}"
 msgstr "Confiar en la actualización de {marketplace}"
@@ -45899,6 +45861,10 @@ msgstr "Límite de turnos"
 msgid "Turn off"
 msgstr "Desactivar"
 
+#: src/lib/school/tutorials/marketplace.ts
+msgid "Turn one on"
+msgstr "Activa uno"
+
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
 msgstr "Vuelve a activar la protección con el ajuste {setting} y reinicia {agentNameType, select, common {el agente} other {{agent}}}."
@@ -45920,6 +45886,10 @@ msgstr "Activando…"
 #: src/lib/discover-card.ts
 msgid "Turning off…"
 msgstr "Desactivando…"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Turns {name} on and adds it to this conversation."
+msgstr "Activa {name} y lo añade a esta conversación."
 
 #: src/lib/agent-needs.ts
 msgid "turns it on"

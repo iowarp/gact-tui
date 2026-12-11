@@ -39,9 +39,10 @@ export function schoolCatalog(): readonly CatalogEntry[] {
       id: 'marketplace',
       level: 'advanced',
       title: t`Extensions and marketplaces`,
-      summary: t`Install a plugin marketplace, trust its plugins, and enable connectors from Discover.`,
-      minutes: 3,
+      summary: t`Browse everything your marketplaces offer in Discover, turn on connectors and plugins, and add a marketplace.`,
+      minutes: 2,
       placement: 'window',
+      route: '/settings/plugins',
       load: () => import('./tutorials/marketplace'),
     },
     {

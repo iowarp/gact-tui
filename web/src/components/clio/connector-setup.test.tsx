@@ -1,6 +1,6 @@
 import { connectorSchema, pluginEntrySchema, type Connector } from '@clio/core/v3';
 import { describe, expect, it } from 'vitest';
-import { offeredPlugins, pluginConnectorStatus } from '@/lib/connector-presentation';
+import { pluginConnectorStatus } from '@/lib/connector-presentation';
 import { extensionEntries } from '@/lib/extension-library-entries';
 import { draftValues, unfilledRequired } from '@/lib/connector-draft';
 
@@ -29,7 +29,7 @@ const connector = (value: Partial<Record<string, unknown>> = {}): Connector =>
   });
 
 describe('connector state in words', () => {
-  it('lists connectors first; pickers offer a connector plugin only while it is on', () => {
+  it('lists connectors first and names a connector plugin by its state', () => {
     const plugins = [
       pluginEntrySchema.parse({ id: 'tools', ref: 'lab/tools', marketplace: 'lab', trusted: true }),
       pluginEntrySchema.parse({
@@ -62,10 +62,6 @@ describe('connector state in words', () => {
       ['plugin', 'tools'],
     ]);
     expect(rows[0]!.status?.label).toBe('Needs server address and a sign-in');
-    expect(offeredPlugins(plugins)?.map((plugin) => plugin.id)).toEqual([
-      'tools',
-      'connector-fixture-on',
-    ]);
     expect(pluginConnectorStatus(plugins[2]!.connector!)).toBe('Ready');
   });
 

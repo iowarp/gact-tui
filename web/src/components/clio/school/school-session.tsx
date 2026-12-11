@@ -110,12 +110,15 @@ export function SchoolSession({
   );
 
   // The app behind the tutorial is look-only: focus and clicks stay in the tutorial.
+  // A live tutorial teaches the real page, so its spotlighted control stays usable.
+  const live = Boolean(tutorial.live);
   useLayoutEffect(() => {
+    if (live) return;
     const root = document.getElementById('root');
     if (!root || root.hasAttribute('inert')) return;
     root.setAttribute('inert', '');
     return () => root.removeAttribute('inert');
-  }, []);
+  }, [live]);
 
   const scope = useCallback(
     (): ParentNode | null => (inStage && stageRef.current ? stageRef.current : document),
@@ -275,7 +278,9 @@ export function SchoolSession({
     if (step.waitFor !== 'press' || step.press || !step.anchor) return;
     const anchor = step.anchor;
     const nextAnchor = tutorial.steps[index + 1]?.anchor;
-    const findVisibleAnchor = (name: Parameters<typeof findTourAnchor>[0]): HTMLElement | undefined => {
+    const findVisibleAnchor = (
+      name: Parameters<typeof findTourAnchor>[0],
+    ): HTMLElement | undefined => {
       const root = scope();
       const direct = root ? findTourAnchor(name, root) : undefined;
       if (direct) {

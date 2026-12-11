@@ -28,6 +28,24 @@ export interface PluginChange {
   removing?: string;
   /** How the dialog names the plugin being removed: a connector's plugin by its connector. */
   removingName?: string;
+  /**
+   * Runs once the person confirms, before the change: turning on the connector a plugin
+   * follows. Resolves false (or throws) when it did not, and the change is dropped; it
+   * reports its own failure.
+   */
+  prepare?: () => Promise<boolean>;
+}
+
+/** Runs a change's `prepare`, then the change itself; `settle` runs when it is dropped. */
+export function afterPrepare(change: PluginChange, run: () => void, settle: () => void) {
+  if (!change.prepare) {
+    run();
+    return;
+  }
+  change.prepare().then(
+    (ready) => (ready ? run() : settle()),
+    () => settle(),
+  );
 }
 
 const NOTE_APPLIED = t`Sent to the agent as an injection. Its system prompt changes at the next compaction.`;
@@ -86,15 +104,23 @@ export function usePluginChange(sessionId: string) {
   };
   const apply = (next: PluginChange, mode: PluginChangeApply) => {
     setApplying(mode);
-    update.mutate(
-      { delta: next.delta, ref: next.ref, apply: mode },
-      {
-        onSuccess: (result) => report(next, mode, result),
-        onError: (error) => toast.error(next.failure, { description: error.message }),
-        onSettled: () => {
-          setApplying(undefined);
-          close();
-        },
+    afterPrepare(
+      next,
+      () =>
+        update.mutate(
+          { delta: next.delta, ref: next.ref, apply: mode },
+          {
+            onSuccess: (result) => report(next, mode, result),
+            onError: (error) => toast.error(next.failure, { description: error.message }),
+            onSettled: () => {
+              setApplying(undefined);
+              close();
+            },
+          },
+        ),
+      () => {
+        setApplying(undefined);
+        close();
       },
     );
   };

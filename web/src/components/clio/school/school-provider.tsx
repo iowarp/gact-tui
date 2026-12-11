@@ -24,7 +24,14 @@ import {
   subscribeSchoolRecord,
   updateSchoolAutoStart,
 } from '@/lib/school/record';
-import type { Placement, Resume, SchoolRecord, Tutorial, TutorialId, TutorialStatus } from '@/lib/school/types';
+import type {
+  Placement,
+  Resume,
+  SchoolRecord,
+  Tutorial,
+  TutorialId,
+  TutorialStatus,
+} from '@/lib/school/types';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { t } from '@lingui/core/macro';
@@ -130,7 +137,9 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         if (!suppressDecline) setRecord(recordTutorialOutcome(id, 'dismissed'));
       };
       const toastId = toast(entry.title, {
-        description: t`Take a quick practice walkthrough?`,
+        description: entry.route
+          ? t`Take a quick walkthrough of this page?`
+          : t`Take a quick practice walkthrough?`,
         duration: OFFER_DURATION_MS,
         action: {
           label: t`Start`,
@@ -182,6 +191,10 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
     if (!entry) return;
     const needsWorkspace = entry.placement !== 'window';
     if (needsWorkspace && !onWorkspace) return;
+    if (entry.route && !location.pathname.startsWith(entry.route)) {
+      void navigate(entry.route);
+      return;
+    }
 
     const timer = window.setInterval(() => {
       if (document.querySelector('[data-slot="dialog-content"], [role="alertdialog"]')) return;
@@ -204,7 +217,7 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
         });
     }, WAIT_MS);
     return () => window.clearInterval(timer);
-  }, [location.pathname, onWorkspace, pending, setPending]);
+  }, [location.pathname, navigate, onWorkspace, pending, setPending]);
 
   const finish = useCallback(
     (status: TutorialStatus) => {

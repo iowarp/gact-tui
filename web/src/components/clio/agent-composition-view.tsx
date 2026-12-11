@@ -11,10 +11,11 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useRepository } from '@/hooks/use-repository';
+import { useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { useDraftAgentChange, type DraftAgent } from '@/hooks/use-draft-agent-change';
 import { usePluginChange, type PluginChange } from '@/hooks/use-plugin-change';
 import { useInstalledAgents, usePluginCatalog } from '@/hooks/use-session-agent';
-import { offeredPlugins } from '@/lib/connector-presentation';
+import { cardNeedsWords } from '@/lib/discover-card';
 import { agentDisplayName, resolvedPluginName } from '@/lib/plugin-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -40,6 +41,9 @@ const loadDrillIn = () => import('./agent-tab-drill-in');
 const AgentDrillIn = lazy(() => loadDrillIn().then((module) => ({ default: module.AgentDrillIn })));
 const PluginExplorer = lazy(() =>
   import('./plugin-explorer').then((module) => ({ default: module.PluginExplorer })),
+);
+const ConnectorViewDialog = lazy(() =>
+  import('./connector-view-dialog').then((module) => ({ default: module.ConnectorViewDialog })),
 );
 
 /** What the agent panel reads and changes: a conversation's agent, or a new conversation's draft. */
@@ -139,6 +143,9 @@ function AgentComposition({
   const { settings } = useConnectionSettings();
   const { supported, agent, update, compact, propose, dialog } = source;
   const catalog = usePluginCatalog();
+  const connectors = useConnectors();
+  const { enable } = useConnectorActions();
+  const [setupFor, setSetupFor] = useState<{ connector: string; plugin: string }>();
   const agents = useInstalledAgents();
   const conversationTitle = useLiveStore((state) =>
     sessionId ? state.entities.sessions[sessionId]?.title : undefined,
@@ -192,14 +199,47 @@ function AgentComposition({
     const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
     return entry?.title || entry?.connector?.name || id;
   };
-  const add = (plugin: string) => {
+  const addPlugin = (plugin: string, prepare?: PluginChange['prepare']) => {
     const name = pluginName(plugin);
     change(deltaWith(delta, { add: plugin }), {
-      summary: t`Adds ${name} to this conversation.`,
+      summary: prepare
+        ? t`Turns ${name} on and adds it to this conversation.`
+        : t`Adds ${name} to this conversation.`,
       success: t`Added ${name}`,
       failure: t`${name} was not added`,
+      prepare,
     });
   };
+  // A plugin whose connector is off is offered too. Adding it turns the connector on
+  // first, as Discover's "+" does: at once when it needs nothing, through its setup
+  // when a required value is missing, then it joins the conversation.
+  const add = (plugin: string) => {
+    const id = pluginReferenceId(plugin);
+    const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
+    const off = entry?.connector && !entry.connector.enabled ? entry.connector : undefined;
+    if (!off) {
+      addPlugin(plugin);
+      return;
+    }
+    const connector = connectors.data?.find((row) => row.id === off.id);
+    if (connector && cardNeedsWords(connector)) {
+      setSetupFor({ connector: connector.id, plugin });
+      return;
+    }
+    addPlugin(plugin, async () => {
+      const result = await enable.mutateAsync(off.id);
+      return result.state.status !== 'unreachable';
+    });
+  };
+  const setupConnector = setupFor
+    ? connectors.data?.find((row) => row.id === setupFor.connector)
+    : undefined;
+  useEffect(() => {
+    if (!setupFor || !setupConnector?.enabled) return;
+    setSetupFor(undefined);
+    addPlugin(setupFor.plugin);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- adds once the setup turns it on
+  }, [setupFor, setupConnector?.enabled]);
   const remove = (plugin: string) => {
     const name = pluginName(plugin);
     change(deltaWith(delta, { remove: plugin }), {
@@ -323,7 +363,7 @@ function AgentComposition({
       onRemove={remove}
       onViewChange={setPackagesView}
       pending={update.isPending}
-      plugins={offeredPlugins(catalog.data?.plugins)}
+      plugins={catalog.data?.plugins}
       pluginsError={catalog.error?.message}
       readOnly={readOnly}
       resolution={resolution}
@@ -424,7 +464,7 @@ function AgentComposition({
             onOpenItem={setItem}
             onRemove={remove}
             pending={update.isPending}
-            plugins={offeredPlugins(catalog.data?.plugins)}
+            plugins={catalog.data?.plugins}
             pluginsError={catalog.error?.message}
             readOnly={readOnly}
             resolution={resolution}
@@ -452,6 +492,11 @@ function AgentComposition({
         </>
       )}
       <PluginChangeDialog {...dialog} />
+      {setupConnector && !setupConnector.enabled ? (
+        <Suspense fallback={null}>
+          <ConnectorViewDialog connector={setupConnector} onClose={() => setSetupFor(undefined)} />
+        </Suspense>
+      ) : null}
       {exploring ? (
         <Suspense fallback={null}>
           <PluginExplorer

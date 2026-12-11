@@ -50,8 +50,7 @@ function openPopupBoxes(
     // rather than expanding the spotlight ring to the enclosing dialog.
     if (anchor && (node === anchor || node.contains(anchor))) continue;
     const isDialog =
-      node.getAttribute('data-slot') === 'dialog-content' ||
-      node.getAttribute('role') === 'dialog';
+      node.getAttribute('data-slot') === 'dialog-content' || node.getAttribute('role') === 'dialog';
     if (isDialog) hasModalDialog = true;
     const box = visibleBox(node.getBoundingClientRect(), undefined, vw, vh);
     if (box) boxes.push(box);
@@ -116,7 +115,6 @@ const CONTENT_AVOID_ANCHORS = [
   'interactive-surface',
   'side-panel-tabs',
   'provider-cloud',
-  'marketplace-row',
   'discover-card',
   'extensions-show',
   'extensions-add',
@@ -288,9 +286,7 @@ function useAnchorMeasurement(
       if (!element && step.anchor && !warned && performance.now() - started > ANCHOR_GRACE_MS) {
         warned = true;
         if (import.meta.env.DEV) {
-          console.warn(
-            `School: anchor "${step.anchor}" is not on screen; showing a centred card.`,
-          );
+          console.warn(`School: anchor "${step.anchor}" is not on screen; showing a centred card.`);
         }
       }
 
@@ -401,7 +397,10 @@ function useAnchorMeasurement(
       const lane = targetScroller?.querySelector('[data-slot="transcript-control-lane"]');
       const laneTop = lane?.getBoundingClientRect().top;
       const focusBounds =
-        targetBounds && laneTop !== undefined && laneTop > targetBounds.top && laneTop < targetBounds.bottom
+        targetBounds &&
+        laneTop !== undefined &&
+        laneTop > targetBounds.top &&
+        laneTop < targetBounds.bottom
           ? new DOMRect(
               targetBounds.left,
               targetBounds.top,
@@ -417,8 +416,7 @@ function useAnchorMeasurement(
           const rect = tightTargetRect(scrollTarget);
           const above = rect.top - focusBounds.top;
           const below = rect.bottom - focusBounds.bottom;
-          const delta =
-            above < 0 ? above - 8 : below > 0 ? Math.min(below + 8, above) : 0;
+          const delta = above < 0 ? above - 8 : below > 0 ? Math.min(below + 8, above) : 0;
           if (Math.abs(delta) > 1) {
             focusScrollAttempts += 1;
             stillFrames = 0;
@@ -558,7 +556,15 @@ export function SchoolOverlay({
     avoidBoxes,
     containerHints,
   );
-  const box = clearOfCard(anchorBox, position, cardHeight, SPOTLIGHT_GAP, focus, viewportW, viewportH);
+  const box = clearOfCard(
+    anchorBox,
+    position,
+    cardHeight,
+    SPOTLIGHT_GAP,
+    focus,
+    viewportW,
+    viewportH,
+  );
   const last = index === count - 1;
   const titleId = `tour-step-${step.id}-title`;
   const bodyId = `tour-step-${step.id}-body`;
@@ -596,7 +602,10 @@ export function SchoolOverlay({
       {box ? (
         <div
           aria-hidden="true"
-          className={cn('pointer-events-none fixed z-[115] rounded-lg ring-2 ring-primary', transition)}
+          className={cn(
+            'pointer-events-none fixed z-[115] rounded-lg ring-2 ring-primary',
+            transition,
+          )}
           data-tour-ring=""
           style={box}
         />
