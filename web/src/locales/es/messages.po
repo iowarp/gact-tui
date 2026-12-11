@@ -1513,6 +1513,18 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} ya está en 
 msgid "{agent} is connected to memory storage."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} está conectado al almacenamiento de memoria."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python"
+msgstr "{agent} se ejecuta con Python de Microsoft Store"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
+msgstr "{agent} se ejecuta con Python de Microsoft Store ({path}), que la ejecución protegida de Windows no puede iniciar."
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
+msgstr "{agent} se ejecuta con Python de Microsoft Store, que la ejecución protegida de Windows no puede iniciar."
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} sigue comprobando sus procesos en segundo plano."
@@ -28693,6 +28705,14 @@ msgstr "Abrir original"
 msgid "Open plan"
 msgstr "Abrir plan"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution"
+msgstr "Abre Ejecución protegida y selecciona Configurar ejecución protegida"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution to verify it"
+msgstr "Abre Ejecución protegida y selecciona Configurar ejecución protegida para verificarla"
+
 #: src/lib/health-messages.ts
 msgid "Open Provider setup, select Codex and refresh its models."
 msgstr "Abre Configuración del proveedor, selecciona Codex y actualiza sus modelos."
@@ -31232,10 +31252,19 @@ msgstr "Ejecución protegida"
 msgid "Protected execution check"
 msgstr "Comprobación de la ejecución protegida"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution did not pass verification on this computer"
+msgstr "La ejecución protegida no superó la verificación en este equipo"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution failed to start"
+msgstr "No se pudo iniciar la ejecución protegida"
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
 msgstr "La ejecución protegida está desactivada"
 
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
 msgstr "La ejecución protegida está desactivada. Las herramientas del agente y los comandos que ejecutan no están confinados en un entorno aislado del sistema operativo, así que pueden modificar cualquier archivo al que tenga acceso tu cuenta de usuario. {agentNameType, select, common {El agente} other {{agent}}} sigue comprobando las rutas de las herramientas de archivos y registra las escrituras fuera de tu espacio de trabajo, pero no las impide."
@@ -31253,6 +31282,19 @@ msgstr "La ejecución protegida requiere atención"
 msgid "Protected execution setup finished"
 msgstr "Configuración de la ejecución protegida finalizada"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup is already running"
+msgstr "La configuración de la ejecución protegida ya está en curso"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification failed"
+msgstr "Error en la verificación de la ejecución protegida"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification timed out"
+msgstr "Se agotó el tiempo de espera de la verificación de la ejecución protegida"
+
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
 msgstr "La ejecución protegida se acaba de configurar, pero los servidores de herramientas que se iniciaron antes siguen sin confinar y pueden modificar cualquier archivo al que tenga acceso tu cuenta de usuario hasta que {agentNameType, select, common {el agente} other {{agent}}} se reinicie."
@@ -32868,6 +32910,10 @@ msgstr "Reinstalar"
 msgid "Reinstall {agent} to restore support for {format} files."
 msgstr "Reinstala {agentNameType, select, common {el agente} other {{agent}}} para recuperar la compatibilidad con archivos {format}."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
+msgstr "Vuelve a instalar {agent} con el instalador, o recompila una copia del código fuente con Python gestionado por uv, y luego vuelve a seleccionar Configurar ejecución protegida"
+
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
 msgstr "Reinstala {agentNameType, select, common {el agente} other {{agent}}} con el instalador y vuelve a seleccionar Configurar la ejecución protegida."
@@ -34243,6 +34289,10 @@ msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} par
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
 msgstr "Reinicia {agentNameType, select, common {el agente} other {{agent}}} para terminar"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Restart {agent} to protect already-running tool servers"
+msgstr "Reinicia {agent} para proteger los servidores de herramientas que ya están en ejecución"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -41769,6 +41819,10 @@ msgstr "No se pudo cargar la entrada: {message}"
 msgid "The install failed."
 msgstr "Falló la instalación."
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The installed Codex version does not support Windows protected execution"
+msgstr "La versión instalada de Codex no admite la ejecución protegida de Windows"
+
 #: src/components/clio/settings-plugins.tsx
 msgid "The installed version stays active until CLIO is updated."
 msgstr "La versión instalada permanece activa hasta actualizar CLIO."
@@ -46995,6 +47049,10 @@ msgstr "Esperar la conversión"
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Wait for records (seconds)"
 msgstr "Esperar registros (segundos)"
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Wait for setup to finish, then select Set up protected execution again"
+msgstr "Espera a que termine la configuración y vuelve a seleccionar Configurar ejecución protegida"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Wait for tasks"

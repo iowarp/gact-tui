@@ -1512,6 +1512,18 @@ msgstr ""
 msgid "{agent} is connected to memory storage."
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr ""
@@ -28676,6 +28688,14 @@ msgstr ""
 msgid "Open plan"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Open Protected execution and select Set up protected execution to verify it"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Open Provider setup, select Codex and refresh its models."
 msgstr ""
@@ -31215,10 +31235,19 @@ msgstr ""
 msgid "Protected execution check"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution did not pass verification on this computer"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution failed to start"
+msgstr ""
+
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "Protected execution is off"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
 msgstr ""
@@ -31236,6 +31265,19 @@ msgstr ""
 msgid "Protected execution setup finished"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup is already running"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification failed"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution verification timed out"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
 #: src/lib/health-messages.ts
 msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
 msgstr ""
@@ -32851,6 +32893,10 @@ msgstr ""
 msgid "Reinstall {agent} to restore support for {format} files."
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
 msgstr ""
@@ -34225,6 +34271,10 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Restart {agent} to protect already-running tool servers"
 msgstr ""
 
 #: src/lib/health-messages.ts
@@ -41751,6 +41801,10 @@ msgstr ""
 msgid "The install failed."
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "The installed Codex version does not support Windows protected execution"
+msgstr ""
+
 #: src/components/clio/settings-plugins.tsx
 msgid "The installed version stays active until CLIO is updated."
 msgstr ""
@@ -46976,6 +47030,10 @@ msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Wait for records (seconds)"
+msgstr ""
+
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Wait for setup to finish, then select Set up protected execution again"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
