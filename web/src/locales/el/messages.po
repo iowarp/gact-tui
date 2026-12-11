@@ -1107,7 +1107,7 @@ msgstr "{0, plural, one {Εμφανίζεται η αρχή αυτού του α
 #. placeholder {0}: rows.length
 #: src/components/clio/host-folder-view.tsx
 msgid "{0, plural, one {Showing the first # item. {agent} can read the whole folder.} other {Showing the first # items. {agent} can read the whole folder.}}"
-msgstr "{0, plural, one {Εμφανίζεται το πρώτο # στοιχείο. Ο {agent} μπορεί να διαβάσει ολόκληρο τον φάκελο.} other {Εμφανίζονται τα πρώτα # στοιχεία. Ο {agent} μπορεί να διαβάσει ολόκληρο τον φάκελο.}}"
+msgstr "{agentNameType, select, common {{0, plural, one {Εμφανίζεται το πρώτο # στοιχείο. Ο πράκτορας μπορεί να διαβάσει ολόκληρο τον φάκελο.} other {Εμφανίζονται τα πρώτα # στοιχεία. Ο πράκτορας μπορεί να διαβάσει ολόκληρο τον φάκελο.}}} other {{0, plural, one {Εμφανίζεται το πρώτο # στοιχείο. Ο {agent} μπορεί να διαβάσει ολόκληρο τον φάκελο.} other {Εμφανίζονται τα πρώτα # στοιχεία. Ο {agent} μπορεί να διαβάσει ολόκληρο τον φάκελο.}}}}"
 
 #. placeholder {0}: logs.lines_requested
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -1346,55 +1346,55 @@ msgstr "{agent_ref} (δεν έχει εγκατασταθεί)"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent} {installedVersion} is already running (pid {pid})."
-msgstr "Το {agent} {installedVersion} εκτελείται ήδη (pid {pid})."
+msgstr "{agentNameType, select, common {Ο πράκτορας {installedVersion} εκτελείται ήδη (pid {pid}).} other {Το {agent} {installedVersion} εκτελείται ήδη (pid {pid}).}}"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent} {installedVersion} is installed but not running."
-msgstr "Το {agent} {installedVersion} είναι εγκατεστημένο αλλά δεν εκτελείται."
+msgstr "{agentNameType, select, common {Ο πράκτορας {installedVersion} είναι εγκατεστημένος αλλά δεν εκτελείται.} other {Το {agent} {installedVersion} είναι εγκατεστημένο αλλά δεν εκτελείται.}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is already running on {label} (pid {pid})."
-msgstr "Το {agent} {version} εκτελείται ήδη στο {label} (pid {pid})."
+msgstr "{agentNameType, select, common {Ο πράκτορας {version} εκτελείται ήδη στο {label} (pid {pid}).} other {Το {agent} {version} εκτελείται ήδη στο {label} (pid {pid}).}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is already running on {label}."
-msgstr "Το {agent} {version} εκτελείται ήδη στο {label}."
+msgstr "{agentNameType, select, common {Ο πράκτορας {version} εκτελείται ήδη στο {label}.} other {Το {agent} {version} εκτελείται ήδη στο {label}.}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} {version} is installed on {label} but not running."
-msgstr "Το {agent} {version} είναι εγκατεστημένο στο {label} αλλά δεν εκτελείται."
+msgstr "{agentNameType, select, common {Ο πράκτορας {version} είναι εγκατεστημένος στο {label} αλλά δεν εκτελείται.} other {Το {agent} {version} είναι εγκατεστημένο στο {label} αλλά δεν εκτελείται.}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} accepts SSH connections only from this app's own window, and refused this one."
-msgstr "Ο {agent} δέχεται συνδέσεις SSH μόνο από το παράθυρο αυτής της εφαρμογής και απέρριψε αυτήν."
+msgstr "{agentNameType, select, common {Ο πράκτορας δέχεται συνδέσεις SSH μόνο από το παράθυρο αυτής της εφαρμογής και απέρριψε αυτήν.} other {Ο {agent} δέχεται συνδέσεις SSH μόνο από το παράθυρο αυτής της εφαρμογής και απέρριψε αυτήν.}}"
 
 #: src/providers/connection-provider.tsx
 msgid "{agent} already on {conflictLabel}"
-msgstr "Ο {agent} βρίσκεται ήδη στο {conflictLabel}"
+msgstr "{agentNameType, select, common {Ο πράκτορας βρίσκεται ήδη στο {conflictLabel}} other {Ο {agent} βρίσκεται ήδη στο {conflictLabel}}}"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "{agent} app"
-msgstr "Εφαρμογή {agent}"
+msgstr "{agentNameType, select, common {Εφαρμογή του πράκτορα} other {Εφαρμογή {agent}}}"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "{agent} artifact registry"
-msgstr "Μητρώο τεχνουργημάτων του {agent}"
+msgstr "{agentNameType, select, common {Μητρώο τεχνουργημάτων του πράκτορα} other {Μητρώο τεχνουργημάτων του {agent}}}"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} asked a question"
-msgstr "Ο {agent} έκανε μια ερώτηση"
+msgstr "{agentNameType, select, common {Ο πράκτορας έκανε μια ερώτηση} other {Ο {agent} έκανε μια ερώτηση}}"
 
 #: src/components/clio/interaction-frame-header.tsx
 msgid "{agent} asks"
-msgstr "{agent}: ερώτηση"
+msgstr "{agentNameType, select, common {Ο πράκτορας ρωτά} other {{agent}: ερώτηση}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} can attach an SSH connection only to an SSH host, and this host is not one."
-msgstr "Ο {agent} μπορεί να συνδέσει μια σύνδεση SSH μόνο σε κεντρικό υπολογιστή SSH, και αυτός ο κεντρικός υπολογιστής δεν είναι."
+msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να συνδέσει μια σύνδεση SSH μόνο σε κεντρικό υπολογιστή SSH, και αυτός ο κεντρικός υπολογιστής δεν είναι.} other {Ο {agent} μπορεί να συνδέσει μια σύνδεση SSH μόνο σε κεντρικό υπολογιστή SSH, και αυτός ο κεντρικός υπολογιστής δεν είναι.}}"
 
 #: src/components/clio/permission-operation-details.tsx
 msgid "{agent} can change files here, including after restart, until you remove these folders. Conversations on the primary folder share this access."
-msgstr "Ο {agent} μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση."
+msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση.} other {Ο {agent} μπορεί να αλλάζει αρχεία εδώ, ακόμη και μετά από επανεκκίνηση, μέχρι να αφαιρέσετε αυτούς τους φακέλους. Οι συνομιλίες στον κύριο φάκελο μοιράζονται αυτήν την πρόσβαση.}}"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} can reach"
@@ -1406,107 +1406,107 @@ msgstr "Το {agent} δεν έχει ακόμη πρόσβαση σε υπολο
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code}: {reason})."
-msgstr "Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}: {reason})."
+msgstr "{agentNameType, select, common {Ο πράκτορας έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}: {reason}).} other {Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}: {reason}).}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} closed the SSH connection before attaching it (code {code})."
-msgstr "Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code})."
+msgstr "{agentNameType, select, common {Ο πράκτορας έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}).} other {Ο {agent} έκλεισε τη σύνδεση SSH πριν τη συνδέσει (κωδικός {code}).}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} confirms the language model sign-in when a conversation starts."
-msgstr "Το {agent} επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία."
+msgstr "{agentNameType, select, common {Ο πράκτορας επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία.} other {Το {agent} επιβεβαιώνει τη σύνδεση του γλωσσικού μοντέλου όταν ξεκινά μια συνομιλία.}}"
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
-msgstr "Δεν ήταν δυνατή η επικοινωνία με τον {agent} μετά την ενημέρωση."
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η επικοινωνία με τον πράκτορα μετά την ενημέρωση.} other {Δεν ήταν δυνατή η επικοινωνία με τον {agent} μετά την ενημέρωση.}}"
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "{agent} could not be reached."
-msgstr "Δεν ήταν δυνατή η σύνδεση με: {agent}."
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η σύνδεση με τον πράκτορα.} other {Δεν ήταν δυνατή η σύνδεση με: {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
-msgstr "Το {agent} δεν μπόρεσε να ελέγξει τις υπηρεσίες του."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να ελέγξει τις υπηρεσίες του.} other {Το {agent} δεν μπόρεσε να ελέγξει τις υπηρεσίες του.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't confirm the language model sign-in."
-msgstr "Το {agent} δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου.} other {Το {agent} δεν μπόρεσε να επιβεβαιώσει τη σύνδεση του γλωσσικού μοντέλου.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
-msgstr "Το {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.} other {Το {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.}}"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
-msgstr "Προεπιλογή {agent}"
+msgstr "{agentNameType, select, common {Προεπιλογή του πράκτορα} other {Προεπιλογή {agent}}}"
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "{agent} detects Globus Connect Personal on this host. Institutional collections can be connected once here. Every workspace reuses this receiving collection; transfers are checked before files become available in the workspace."
-msgstr "Ο {agent} εντοπίζει το Globus Connect Personal σε αυτόν τον κεντρικό υπολογιστή. Οι θεσμικές συλλογές μπορούν να συνδεθούν μία φορά εδώ. Κάθε χώρος εργασίας επαναχρησιμοποιεί αυτήν τη συλλογή λήψης. Οι μεταφορές ελέγχονται πριν τα αρχεία γίνουν διαθέσιμα στον χώρο εργασίας."
+msgstr "{agentNameType, select, common {Ο πράκτορας εντοπίζει το Globus Connect Personal σε αυτόν τον κεντρικό υπολογιστή. Οι θεσμικές συλλογές μπορούν να συνδεθούν μία φορά εδώ. Κάθε χώρος εργασίας επαναχρησιμοποιεί αυτήν τη συλλογή λήψης. Οι μεταφορές ελέγχονται πριν τα αρχεία γίνουν διαθέσιμα στον χώρο εργασίας.} other {Ο {agent} εντοπίζει το Globus Connect Personal σε αυτόν τον κεντρικό υπολογιστή. Οι θεσμικές συλλογές μπορούν να συνδεθούν μία φορά εδώ. Κάθε χώρος εργασίας επαναχρησιμοποιεί αυτήν τη συλλογή λήψης. Οι μεταφορές ελέγχονται πριν τα αρχεία γίνουν διαθέσιμα στον χώρο εργασίας.}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} did not accept this app's sign-in for the SSH connection. Reconnect to {agent}, then deploy again."
-msgstr "Ο {agent} δεν αποδέχτηκε τη σύνδεση αυτής της εφαρμογής για τη σύνδεση SSH. Συνδεθείτε ξανά στον {agent} και, στη συνέχεια, κάντε ξανά ανάπτυξη."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν αποδέχτηκε τη σύνδεση αυτής της εφαρμογής για τη σύνδεση SSH. Συνδεθείτε ξανά στον πράκτορα και, στη συνέχεια, κάντε ξανά ανάπτυξη.} other {Ο {agent} δεν αποδέχτηκε τη σύνδεση αυτής της εφαρμογής για τη σύνδεση SSH. Συνδεθείτε ξανά στον {agent} και, στη συνέχεια, κάντε ξανά ανάπτυξη.}}"
 
 #: src/components/clio/settings-connection.tsx
 msgid "{agent} did not answer."
-msgstr "Το {agent} δεν απάντησε."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν απάντησε.} other {Το {agent} δεν απάντησε.}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "{agent} did not start"
-msgstr "Το {agent} δεν ξεκίνησε"
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν ξεκίνησε} other {Το {agent} δεν ξεκίνησε}}"
 
 #: src/components/clio/install-expectation-model.ts
 msgid "{agent} downloads and prepares {thing}. This can take several minutes."
-msgstr "Ο {agent} κατεβάζει και προετοιμάζει {thing}. Αυτό μπορεί να διαρκέσει αρκετά λεπτά."
+msgstr "{agentNameType, select, common {Ο πράκτορας κατεβάζει και προετοιμάζει {thing}. Αυτό μπορεί να διαρκέσει αρκετά λεπτά.} other {Ο {agent} κατεβάζει και προετοιμάζει {thing}. Αυτό μπορεί να διαρκέσει αρκετά λεπτά.}}"
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
-msgstr "Η εγκατάσταση του {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση."
+msgstr "{agentNameType, select, common {Η εγκατάσταση του πράκτορα ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση.} other {Η εγκατάσταση του {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
-msgstr "Το {agent} έλεγξε τις υπηρεσίες του."
+msgstr "{agentNameType, select, common {Ο πράκτορας έλεγξε τις υπηρεσίες του.} other {Το {agent} έλεγξε τις υπηρεσίες του.}}"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
-msgstr "Το {agent} δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο.} other {Το {agent} δεν έχει καταγραφή για το τι δημιούργησε αυτό το αρχείο.}}"
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "{agent} has not reported any tools."
-msgstr "Ο {agent} δεν έχει αναφέρει κανένα εργαλείο."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν έχει αναφέρει κανένα εργαλείο.} other {Ο {agent} δεν έχει αναφέρει κανένα εργαλείο.}}"
 
 #: src/lib/application-destinations.ts
 msgid "{agent} hosts"
-msgstr "Κεντρικοί υπολογιστές {agent}"
+msgstr "{agentNameType, select, common {Κεντρικοί υπολογιστές του πράκτορα} other {Κεντρικοί υπολογιστές {agent}}}"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
-msgstr "Τοποθεσία εγκατάστασης και εκτέλεσης του {agent}"
+msgstr "{agentNameType, select, common {Τοποθεσία εγκατάστασης και εκτέλεσης του πράκτορα} other {Τοποθεσία εγκατάστασης και εκτέλεσης του {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "{agent} installs its agent there, starts it, and connects through the SSH route."
-msgstr "Το {agent} εγκαθιστά εκεί τον πράκτορά του, τον ξεκινά και συνδέεται μέσω της διαδρομής SSH."
+msgstr "{agentNameType, select, common {Ο πράκτορας εγκαθιστά εκεί τον πράκτορά του, τον ξεκινά και συνδέεται μέσω της διαδρομής SSH.} other {Το {agent} εγκαθιστά εκεί τον πράκτορά του, τον ξεκινά και συνδέεται μέσω της διαδρομής SSH.}}"
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} is already running at {url}, but this app can't sign in to it: {reason}. Stop that {agent} or restart it with this version, then reopen the app."
-msgstr "Ο {agent} εκτελείται ήδη στο {url}, αλλά αυτή η εφαρμογή δεν μπορεί να συνδεθεί σε αυτόν: {reason}. Σταματήστε αυτόν τον {agent} ή επανεκκινήστε τον με αυτήν την έκδοση και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή."
+msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται ήδη στο {url}, αλλά αυτή η εφαρμογή δεν μπορεί να συνδεθεί σε αυτόν: {reason}. Σταματήστε αυτόν τον πράκτορα ή επανεκκινήστε τον με αυτήν την έκδοση και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή.} other {Ο {agent} εκτελείται ήδη στο {url}, αλλά αυτή η εφαρμογή δεν μπορεί να συνδεθεί σε αυτόν: {reason}. Σταματήστε αυτόν τον {agent} ή επανεκκινήστε τον με αυτήν την έκδοση και, στη συνέχεια, ανοίξτε ξανά την εφαρμογή.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is connected to memory storage."
-msgstr "Το {agent} είναι συνδεδεμένο στην αποθήκευση μνήμης."
+msgstr "{agentNameType, select, common {Ο πράκτορας είναι συνδεδεμένος στην αποθήκευση μνήμης.} other {Το {agent} είναι συνδεδεμένο στην αποθήκευση μνήμης.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
-msgstr "Το {agent} ελέγχει ακόμη τις διεργασίες παρασκηνίου του."
+msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη τις διεργασίες παρασκηνίου του.} other {Το {agent} ελέγχει ακόμη τις διεργασίες παρασκηνίου του.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its services."
-msgstr "Το {agent} ελέγχει ακόμη τις υπηρεσίες του."
+msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη τις υπηρεσίες του.} other {Το {agent} ελέγχει ακόμη τις υπηρεσίες του.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
-msgstr "Το {agent} ελέγχει ακόμη το γλωσσικό μοντέλο."
+msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη το γλωσσικό μοντέλο.} other {Το {agent} ελέγχει ακόμη το γλωσσικό μοντέλο.}}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1514,15 +1514,15 @@ msgstr "Ενημερώνεται: {agent}, για τα επιλεγμένα πρ
 
 #: src/hooks/use-system-version-status.ts
 msgid "{agent} is up to date"
-msgstr "Το {agent} είναι ενημερωμένο"
+msgstr "{agentNameType, select, common {Ο πράκτορας είναι ενημερωμένος} other {Το {agent} είναι ενημερωμένο}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is watching its connection to memory storage."
-msgstr "Το {agent} παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης."
+msgstr "{agentNameType, select, common {Ο πράκτορας παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης.} other {Το {agent} παρακολουθεί τη σύνδεσή του με την αποθήκευση μνήμης.}}"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
-msgstr "Ο {agent} διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία."
+msgstr "{agentNameType, select, common {Ο πράκτορας διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.} other {Ο {agent} διατηρεί ένα αποκλειστικό αντίγραφο ({hostLabel}). Η κατεύθυνση συγχρονισμού είναι ανεξάρτητη από την επεξεργασία.}}"
 
 #: src/components/clio/connection-names.ts
 #: src/components/clio/school/stages/settings-stage.tsx
@@ -1531,35 +1531,35 @@ msgstr "{agent} (τοπικό)"
 
 #: src/lib/health-messages.ts
 msgid "{agent} lost its connection to memory storage."
-msgstr "Το {agent} έχασε τη σύνδεσή του με την αποθήκευση μνήμης."
+msgstr "{agentNameType, select, common {Ο πράκτορας έχασε τη σύνδεσή του με την αποθήκευση μνήμης.} other {Το {agent} έχασε τη σύνδεσή του με την αποθήκευση μνήμης.}}"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} makes its own copy to work on. Your originals stay untouched. Copying a large folder takes time and needs as much free disk space as the folder."
-msgstr "Ο {agent} δημιουργεί δικό του αντίγραφο για να εργαστεί. Τα πρωτότυπά σας μένουν ανέγγιχτα. Η αντιγραφή ενός μεγάλου φακέλου απαιτεί χρόνο και τόσο ελεύθερο χώρο στον δίσκο όσο ο φάκελος."
+msgstr "{agentNameType, select, common {Ο πράκτορας δημιουργεί δικό του αντίγραφο για να εργαστεί. Τα πρωτότυπά σας μένουν ανέγγιχτα. Η αντιγραφή ενός μεγάλου φακέλου απαιτεί χρόνο και τόσο ελεύθερο χώρο στον δίσκο όσο ο φάκελος.} other {Ο {agent} δημιουργεί δικό του αντίγραφο για να εργαστεί. Τα πρωτότυπά σας μένουν ανέγγιχτα. Η αντιγραφή ενός μεγάλου φακέλου απαιτεί χρόνο και τόσο ελεύθερο χώρο στον δίσκο όσο ο φάκελος.}}"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "{agent} manages its own model-call timeouts and doesn't offer this setting yet."
-msgstr "Το {agent} διαχειρίζεται τα δικά του χρονικά όρια κλήσεων μοντέλου και δεν προσφέρει ακόμη αυτή τη ρύθμιση."
+msgstr "{agentNameType, select, common {Ο πράκτορας διαχειρίζεται τα δικά του χρονικά όρια κλήσεων μοντέλου και δεν προσφέρει ακόμη αυτή τη ρύθμιση.} other {Το {agent} διαχειρίζεται τα δικά του χρονικά όρια κλήσεων μοντέλου και δεν προσφέρει ακόμη αυτή τη ρύθμιση.}}"
 
 #: src/components/clio/source-fields.tsx
 msgid "{agent} manages this synced copy on {hostLabel}. Direction is separate from permission to edit notes."
-msgstr "Ο {agent} διαχειρίζεται αυτό το συγχρονισμένο αντίγραφο ({hostLabel}). Η κατεύθυνση είναι ξεχωριστή από το δικαίωμα επεξεργασίας σημειώσεων."
+msgstr "{agentNameType, select, common {Ο πράκτορας διαχειρίζεται αυτό το συγχρονισμένο αντίγραφο ({hostLabel}). Η κατεύθυνση είναι ξεχωριστή από το δικαίωμα επεξεργασίας σημειώσεων.} other {Ο {agent} διαχειρίζεται αυτό το συγχρονισμένο αντίγραφο ({hostLabel}). Η κατεύθυνση είναι ξεχωριστή από το δικαίωμα επεξεργασίας σημειώσεων.}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "{agent} may still be setting up protection. Checking its status. {message}"
-msgstr "Ο {agent} ίσως εξακολουθεί να ρυθμίζει την προστασία. Γίνεται έλεγχος της κατάστασής του. {message}"
+msgstr "{agentNameType, select, common {Ο πράκτορας ίσως εξακολουθεί να ρυθμίζει την προστασία. Γίνεται έλεγχος της κατάστασής του. {message}} other {Ο {agent} ίσως εξακολουθεί να ρυθμίζει την προστασία. Γίνεται έλεγχος της κατάστασής του. {message}}}"
 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use {label} for delegated work"
-msgstr "Ο {agent} μπορεί να χρησιμοποιεί το {label} για ανατεθειμένη εργασία"
+msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να χρησιμοποιεί το {label} για ανατεθειμένη εργασία} other {Ο {agent} μπορεί να χρησιμοποιεί το {label} για ανατεθειμένη εργασία}}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "{agent} may use this account"
-msgstr "Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό"
+msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό} other {Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό}}"
 
 #: src/components/clio/delegation-switch.tsx
 msgid "{agent} may use this account for delegated work"
-msgstr "Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό για ανατεθειμένη εργασία"
+msgstr "{agentNameType, select, common {Ο πράκτορας μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό για ανατεθειμένη εργασία} other {Ο {agent} μπορεί να χρησιμοποιεί αυτόν τον λογαριασμό για ανατεθειμένη εργασία}}"
 
 #: src/components/clio/machines/machine-compute.tsx
 msgid "{agent} needs Relay to reach compute"
@@ -1567,27 +1567,27 @@ msgstr "Το {agent} χρειάζεται το Relay για πρόσβαση σ�
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "{agent} needs your answer to continue."
-msgstr "{agent}: απαιτείται η απάντησή σας για να συνεχιστεί η εργασία."
+msgstr "{agentNameType, select, common {Ο πράκτορας χρειάζεται την απάντησή σας για να συνεχίσει.} other {{agent}: απαιτείται η απάντησή σας για να συνεχιστεί η εργασία.}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} no longer has this SSH host saved. Choose the host again, then deploy."
-msgstr "Ο {agent} δεν έχει πλέον αποθηκευμένο αυτόν τον κεντρικό υπολογιστή SSH. Επιλέξτε ξανά τον κεντρικό υπολογιστή και, στη συνέχεια, κάντε ανάπτυξη."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν έχει πλέον αποθηκευμένο αυτόν τον κεντρικό υπολογιστή SSH. Επιλέξτε ξανά τον κεντρικό υπολογιστή και, στη συνέχεια, κάντε ανάπτυξη.} other {Ο {agent} δεν έχει πλέον αποθηκευμένο αυτόν τον κεντρικό υπολογιστή SSH. Επιλέξτε ξανά τον κεντρικό υπολογιστή και, στη συνέχεια, κάντε ανάπτυξη.}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering — Replace it?"
-msgstr "Το {agent} στο {label} δεν αποκρίνεται. Αντικατάσταση;"
+msgstr "{agentNameType, select, common {Ο πράκτορας στο {label} δεν αποκρίνεται. Αντικατάσταση;} other {Το {agent} στο {label} δεν αποκρίνεται. Αντικατάσταση;}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "{agent} on {label} isn't answering (pid {pid}) — Replace it?"
-msgstr "Το {agent} στο {label} δεν αποκρίνεται (pid {pid}). Αντικατάσταση;"
+msgstr "{agentNameType, select, common {Ο πράκτορας στο {label} δεν αποκρίνεται (pid {pid}). Αντικατάσταση;} other {Το {agent} στο {label} δεν αποκρίνεται (pid {pid}). Αντικατάσταση;}}"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
-msgstr "Ο {agent} διαβάζει και αλλάζει τον αρχικό φάκελό σας. Δεν αντιγράφεται τίποτα, οπότε είναι έτοιμος αμέσως, και κάθε αλλαγή επηρεάζει τα πρωτότυπά σας."
+msgstr "{agentNameType, select, common {Ο πράκτορας διαβάζει και αλλάζει τον αρχικό φάκελό σας. Δεν αντιγράφεται τίποτα, οπότε είναι έτοιμος αμέσως, και κάθε αλλαγή επηρεάζει τα πρωτότυπά σας.} other {Ο {agent} διαβάζει και αλλάζει τον αρχικό φάκελό σας. Δεν αντιγράφεται τίποτα, οπότε είναι έτοιμος αμέσως, και κάθε αλλαγή επηρεάζει τα πρωτότυπά σας.}}"
 
 #: src/tauri/ssh-transport-attachment.ts
 msgid "{agent} refused the SSH connection before it opened and gave no reason. An older {agent} does not report one; update {agent} and try again."
-msgstr "Ο {agent} απέρριψε τη σύνδεση SSH πριν ανοίξει και δεν έδωσε αιτία. Οι παλαιότερες εκδόσεις του {agent} δεν την αναφέρουν· ενημερώστε τον {agent} και δοκιμάστε ξανά."
+msgstr "{agentNameType, select, common {Ο πράκτορας απέρριψε τη σύνδεση SSH πριν ανοίξει και δεν έδωσε αιτία. Οι παλαιότερες εκδόσεις του πράκτορα δεν την αναφέρουν· ενημερώστε τον πράκτορα και δοκιμάστε ξανά.} other {Ο {agent} απέρριψε τη σύνδεση SSH πριν ανοίξει και δεν έδωσε αιτία. Οι παλαιότερες εκδόσεις του {agent} δεν την αναφέρουν· ενημερώστε τον {agent} και δοκιμάστε ξανά.}}"
 
 #: src/lib/infrastructure-service-labels.ts
 msgid "{agent} Relay"
@@ -1603,15 +1603,15 @@ msgstr "Το {agent} εκτελείται· {inspectionLabel}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search"
-msgstr "Αναζήτηση {agent}"
+msgstr "{agentNameType, select, common {Αναζήτηση του πράκτορα} other {Αναζήτηση {agent}}}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
-msgstr "Δεν ήταν δυνατό το κλείσιμο της Αναζήτησης {agent}"
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατό το κλείσιμο της Αναζήτησης του πράκτορα} other {Δεν ήταν δυνατό το κλείσιμο της Αναζήτησης {agent}}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
-msgstr "Ο {agent} σταμάτησε πριν ολοκληρώσει αυτόν τον γύρο"
+msgstr "{agentNameType, select, common {Ο πράκτορας σταμάτησε πριν ολοκληρώσει αυτόν τον γύρο} other {Ο {agent} σταμάτησε πριν ολοκληρώσει αυτόν τον γύρο}}"
 
 #: src/lib/variant-runs.ts
 msgid "{agent} tries"
@@ -1619,27 +1619,27 @@ msgstr "Προσπάθειες του {agent}"
 
 #: src/tauri/managed-backend.ts
 msgid "{agent} update failed."
-msgstr "Η ενημέρωση του {agent} απέτυχε."
+msgstr "{agentNameType, select, common {Η ενημέρωση του πράκτορα απέτυχε.} other {Η ενημέρωση του {agent} απέτυχε.}}"
 
 #: src/tauri/clio-update-verification.ts
 msgid "{agent} update is incomplete: the app is {installed}, expected {target}."
-msgstr "{agent}: η ενημέρωση δεν ολοκληρώθηκε. Η εφαρμογή είναι στην έκδοση {installed}, ενώ αναμενόταν η {target}."
+msgstr "{agentNameType, select, common {Η ενημέρωση του πράκτορα δεν ολοκληρώθηκε. Η εφαρμογή είναι στην έκδοση {installed}, ενώ αναμενόταν η {target}.} other {{agent}: η ενημέρωση δεν ολοκληρώθηκε. Η εφαρμογή είναι στην έκδοση {installed}, ενώ αναμενόταν η {target}.}}"
 
 #: src/tauri/clio-update-verification.ts
 msgid "{agent} update is incomplete: the runtime is {runtime}, expected {target}."
-msgstr "{agent}: η ενημέρωση δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}."
+msgstr "{agentNameType, select, common {Η ενημέρωση του πράκτορα δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}.} other {{agent}: η ενημέρωση δεν ολοκληρώθηκε. Το περιβάλλον εκτέλεσης είναι στην έκδοση {runtime}, ενώ αναμενόταν η {target}.}}"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "{agent} updates"
-msgstr "Ενημερώσεις {agent}"
+msgstr "{agentNameType, select, common {Ενημερώσεις του πράκτορα} other {Ενημερώσεις {agent}}}"
 
 #: src/components/clio/sandbox-inactive-banner.tsx
 msgid "{agent} will run commands without OS isolation."
-msgstr "Το {agent} θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος."
+msgstr "{agentNameType, select, common {Ο πράκτορας θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος.} other {Το {agent} θα εκτελεί εντολές χωρίς απομόνωση λειτουργικού συστήματος.}}"
 
 #: src/gallery-skill-dialog.tsx
 msgid "{agent} workspace"
-msgstr "Χώρος εργασίας {agent}"
+msgstr "{agentNameType, select, common {Χώρος εργασίας του πράκτορα} other {Χώρος εργασίας {agent}}}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "{agent}: saved file"
@@ -1647,61 +1647,61 @@ msgstr "{agent}: αποθηκευμένο αρχείο"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes are running normally."
-msgstr "Οι διεργασίες παρασκηνίου του {agent} λειτουργούν κανονικά."
+msgstr "{agentNameType, select, common {Οι διεργασίες παρασκηνίου του πράκτορα λειτουργούν κανονικά.} other {Οι διεργασίες παρασκηνίου του {agent} λειτουργούν κανονικά.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes need attention."
-msgstr "Οι διεργασίες παρασκηνίου του {agent} χρειάζονται προσοχή."
+msgstr "{agentNameType, select, common {Οι διεργασίες παρασκηνίου του πράκτορα χρειάζονται προσοχή.} other {Οι διεργασίες παρασκηνίου του {agent} χρειάζονται προσοχή.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes stop when {agent} stops."
-msgstr "Οι διεργασίες παρασκηνίου του {agent} σταματούν όταν σταματά το {agent}."
+msgstr "{agentNameType, select, common {Οι διεργασίες παρασκηνίου του πράκτορα σταματούν όταν σταματά ο πράκτορας.} other {Οι διεργασίες παρασκηνίου του {agent} σταματούν όταν σταματά το {agent}.}}"
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
 msgid "{agent}'s computer"
-msgstr "Υπολογιστής του {agent}"
+msgstr "{agentNameType, select, common {Υπολογιστής του πράκτορα} other {Υπολογιστής του {agent}}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents are installed."
-msgstr "Οι προεπιλεγμένοι πράκτορες του {agent} είναι εγκατεστημένοι."
+msgstr "{agentNameType, select, common {Οι προεπιλεγμένοι πράκτορες του πράκτορα είναι εγκατεστημένοι.} other {Οι προεπιλεγμένοι πράκτορες του {agent} είναι εγκατεστημένοι.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents aren't installed."
-msgstr "Οι προεπιλεγμένοι πράκτορες του {agent} δεν είναι εγκατεστημένοι."
+msgstr "{agentNameType, select, common {Οι προεπιλεγμένοι πράκτορες του πράκτορα δεν είναι εγκατεστημένοι.} other {Οι προεπιλεγμένοι πράκτορες του {agent} δεν είναι εγκατεστημένοι.}}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model database"
-msgstr "Βάση δεδομένων μοντέλων του {agent}"
+msgstr "{agentNameType, select, common {Βάση δεδομένων μοντέλων του πράκτορα} other {Βάση δεδομένων μοντέλων του {agent}}}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model notes"
-msgstr "Σημειώσεις μοντέλων του {agent}"
+msgstr "{agentNameType, select, common {Σημειώσεις μοντέλων του πράκτορα} other {Σημειώσεις μοντέλων του {agent}}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service can't be reached."
-msgstr "Η υπηρεσία του {agent} δεν είναι προσβάσιμη."
+msgstr "{agentNameType, select, common {Η υπηρεσία του πράκτορα δεν είναι προσβάσιμη.} other {Η υπηρεσία του {agent} δεν είναι προσβάσιμη.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service is running."
-msgstr "Η υπηρεσία του {agent} λειτουργεί."
+msgstr "{agentNameType, select, common {Η υπηρεσία του πράκτορα λειτουργεί.} other {Η υπηρεσία του {agent} λειτουργεί.}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service isn't fully working."
-msgstr "Η υπηρεσία του {agent} δεν λειτουργεί πλήρως."
+msgstr "{agentNameType, select, common {Η υπηρεσία του πράκτορα δεν λειτουργεί πλήρως.} other {Η υπηρεσία του {agent} δεν λειτουργεί πλήρως.}}"
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "{agentName} records where a file came from when a tool writes or reads it. Nothing in this conversation has yet."
-msgstr "Το {agentName} καταγράφει την προέλευση ενός αρχείου όταν ένα εργαλείο το γράφει ή το διαβάζει. Δεν έχει συμβεί ακόμη κάτι τέτοιο σε αυτή τη συνομιλία."
+msgstr "{agentNameType, select, common {Ο πράκτορας καταγράφει την προέλευση ενός αρχείου όταν ένα εργαλείο το γράφει ή το διαβάζει. Δεν έχει συμβεί ακόμη κάτι τέτοιο σε αυτή τη συνομιλία.} other {Το {agentName} καταγράφει την προέλευση ενός αρχείου όταν ένα εργαλείο το γράφει ή το διαβάζει. Δεν έχει συμβεί ακόμη κάτι τέτοιο σε αυτή τη συνομιλία.}}"
 
 #: src/components/clio/document-working-copy.tsx
 msgid "{agentName} saved a newer version while you were editing. Keep its version, or save yours as the next one."
-msgstr "Ο {agentName} αποθήκευσε νεότερη έκδοση ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως την επόμενη."
+msgstr "{agentNameType, select, common {Ο πράκτορας αποθήκευσε νεότερη έκδοση ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως την επόμενη.} other {Ο {agentName} αποθήκευσε νεότερη έκδοση ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως την επόμενη.}}"
 
 #. placeholder {0}: headVersion + 1
 #: src/components/clio/document-working-copy.tsx
 msgid "{agentName} saved version {headVersion} while you were editing. Keep its version, or save yours as version {0}."
-msgstr "Ο {agentName} αποθήκευσε την έκδοση {headVersion} ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως έκδοση {0}."
+msgstr "{agentNameType, select, common {Ο πράκτορας αποθήκευσε την έκδοση {headVersion} ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως έκδοση {0}.} other {Ο {agentName} αποθήκευσε την έκδοση {headVersion} ενώ κάνατε επεξεργασία. Διατηρήστε την έκδοσή του ή αποθηκεύστε τη δική σας ως έκδοση {0}.}}"
 
 #: src/components/clio/composed-prompt-view.tsx
 msgid "{agentName} system prompt"
@@ -1841,7 +1841,7 @@ msgstr "{count, plural, =1 {Η αλλαγή αποθηκεύτηκε} other {Α�
 
 #: src/components/clio/pending-question-notice.tsx
 msgid "{count, plural, one {{agent} asked you a question} other {{agent} asked you # questions}}"
-msgstr "{count, plural, one {Ο {agent} σάς έκανε μια ερώτηση} other {Ο {agent} σάς έκανε # ερωτήσεις}}"
+msgstr "{agentNameType, select, common {{count, plural, one {Ο πράκτορας σάς έκανε μια ερώτηση} other {Ο πράκτορας σάς έκανε # ερωτήσεις}}} other {{count, plural, one {Ο {agent} σάς έκανε μια ερώτηση} other {Ο {agent} σάς έκανε # ερωτήσεις}}}}"
 
 #: src/components/clio/study-tree.tsx
 msgid "{count, plural, one {{kind}: {title}, {state}, # entry} other {{kind}: {title}, {state}, # entries}}"
@@ -2313,7 +2313,7 @@ msgstr "{description} Οι κανόνες του χώρου εργασίας κ�
 
 #: src/components/clio/sandbox-setup-notification.tsx
 msgid "{detail} ({elapsed}) You can keep using {agent} while this finishes."
-msgstr "{detail} ({elapsed}) Μπορείτε να συνεχίσετε να χρησιμοποιείτε το {agent} μέχρι να ολοκληρωθεί."
+msgstr "{agentNameType, select, common {{detail} ({elapsed}) Μπορείτε να συνεχίσετε να χρησιμοποιείτε τον πράκτορα μέχρι να ολοκληρωθεί.} other {{detail} ({elapsed}) Μπορείτε να συνεχίσετε να χρησιμοποιείτε το {agent} μέχρι να ολοκληρωθεί.}}"
 
 #: src/components/clio/tool-presentation.ts
 msgid "{detail} (exit code {code})"
@@ -2399,7 +2399,7 @@ msgstr "{edited, plural, one {επεξεργάστηκε # αρχείο} other {
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "{elapsed} elapsed. Setup continues if you leave this page. {agent} will notify you when it finishes."
-msgstr "Πέρασαν {elapsed}. Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο {agent} θα σας ειδοποιήσει όταν ολοκληρωθεί."
+msgstr "{agentNameType, select, common {Πέρασαν {elapsed}. Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο πράκτορας θα σας ειδοποιήσει όταν ολοκληρωθεί.} other {Πέρασαν {elapsed}. Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο {agent} θα σας ειδοποιήσει όταν ολοκληρωθεί.}}"
 
 #: src/components/clio/job-card.tsx
 msgid "{elapsed} of {limit}"
@@ -3372,7 +3372,7 @@ msgstr "{name}: εφαρμογή διαμόρφωσης"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{name} changed outside {agent}, so the record breaks here. Opens the file."
-msgstr "Το {name} άλλαξε εκτός {agent}, οπότε η καταγραφή διακόπτεται εδώ. Ανοίγει το αρχείο."
+msgstr "{agentNameType, select, common {Το {name} άλλαξε εκτός του πράκτορα, οπότε η καταγραφή διακόπτεται εδώ. Ανοίγει το αρχείο.} other {Το {name} άλλαξε εκτός {agent}, οπότε η καταγραφή διακόπτεται εδώ. Ανοίγει το αρχείο.}}"
 
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} check status"
@@ -3771,7 +3771,7 @@ msgstr "Άγκιστρα {plugin}"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "{plugin} isn’t installed from a catalog this {agent} can read."
-msgstr "Το {plugin} δεν έχει εγκατασταθεί από κατάλογο που μπορεί να διαβάσει αυτό το {agent}."
+msgstr "{agentNameType, select, common {Το {plugin} δεν έχει εγκατασταθεί από κατάλογο που μπορεί να διαβάσει αυτός ο πράκτορας.} other {Το {plugin} δεν έχει εγκατασταθεί από κατάλογο που μπορεί να διαβάσει αυτό το {agent}.}}"
 
 #: src/components/clio/agent-package-items.ts
 msgid "{plugin} MCP servers"
@@ -3824,7 +3824,7 @@ msgstr "{problems, plural, one {# πρόβλημα προς διόρθωση} ot
 
 #: src/hooks/use-system-version-status.ts
 msgid "{product} and {agent} are up to date"
-msgstr "Το {product} και το {agent} είναι ενημερωμένα"
+msgstr "{agentNameType, select, common {Το {product} και ο πράκτορας είναι ενημερωμένα} other {Το {product} και το {agent} είναι ενημερωμένα}}"
 
 #: src/tauri/managed-backend.ts
 msgid "{product} did not respond to the local service request. Retry local startup or reopen the app."
@@ -5074,7 +5074,7 @@ msgstr "<0>Αποτέλεσμα:</0> {0}"
 
 #: src/components/clio/attention-center.tsx
 msgid "<0>Get notified</0> when {agentName} needs you"
-msgstr "<0>Λάβετε ειδοποίηση</0> όταν ο {agentName} σας χρειάζεται"
+msgstr "{agentNameType, select, common {<0>Λάβετε ειδοποίηση</0> όταν ο πράκτορας σας χρειάζεται} other {<0>Λάβετε ειδοποίηση</0> όταν ο {agentName} σας χρειάζεται}}"
 
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -5219,11 +5219,11 @@ msgstr "Ένα .zip που αποθηκεύτηκε με την Εξαγωγή. 
 
 #: src/lib/search-source-text.ts
 msgid "A {agent} search service your site runs (search.service.url)."
-msgstr "Μια υπηρεσία αναζήτησης {agent} που εκτελεί ο οργανισμός σας (search.service.url)."
+msgstr "{agentNameType, select, common {Μια υπηρεσία αναζήτησης του πράκτορα που εκτελεί ο οργανισμός σας (search.service.url).} other {Μια υπηρεσία αναζήτησης {agent} που εκτελεί ο οργανισμός σας (search.service.url).}}"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "A {agent}-looking process (pid {pid}) is on the port but isn't answering."
-msgstr "Μια διεργασία που μοιάζει με {agent} (pid {pid}) χρησιμοποιεί τη θύρα αλλά δεν αποκρίνεται."
+msgstr "{agentNameType, select, common {Μια διεργασία που μοιάζει με πράκτορα (pid {pid}) χρησιμοποιεί τη θύρα αλλά δεν αποκρίνεται.} other {Μια διεργασία που μοιάζει με {agent} (pid {pid}) χρησιμοποιεί τη θύρα αλλά δεν αποκρίνεται.}}"
 
 #: src/components/clio/variant-try-steps.tsx
 msgid "A {type} step part this version cannot display."
@@ -5288,7 +5288,7 @@ msgstr "Μια διακλάδωση του {step}"
 
 #: src/lib/search-source-text.ts
 msgid "A free key ($1 a day budget); {agent} can request one with your email."
-msgstr "Ένα δωρεάν κλειδί (προϋπολογισμός 1 $ την ημέρα)· το {agent} μπορεί να το ζητήσει με το email σας."
+msgstr "{agentNameType, select, common {Ένα δωρεάν κλειδί (προϋπολογισμός 1 $ την ημέρα)· ο πράκτορας μπορεί να το ζητήσει με το email σας.} other {Ένα δωρεάν κλειδί (προϋπολογισμός 1 $ την ημέρα)· το {agent} μπορεί να το ζητήσει με το email σας.}}"
 
 #: src/lib/model-capability-tags.ts
 msgid "A general model: it can hold a conversation."
@@ -5324,7 +5324,7 @@ msgstr "Ένα δομικό στοιχείο διάταξης ή ελέγχου 
 
 #: src/components/clio/source-detail-access.tsx
 msgid "A link reads the originals when {agent} needs them. A download saves a copy in this workspace."
-msgstr "Ένας σύνδεσμος διαβάζει τα πρωτότυπα όταν τα χρειάζεται ο {agent}. Μια λήψη αποθηκεύει ένα αντίγραφο σε αυτόν τον χώρο εργασίας."
+msgstr "{agentNameType, select, common {Ένας σύνδεσμος διαβάζει τα πρωτότυπα όταν τα χρειάζεται ο πράκτορας. Μια λήψη αποθηκεύει ένα αντίγραφο σε αυτόν τον χώρο εργασίας.} other {Ένας σύνδεσμος διαβάζει τα πρωτότυπα όταν τα χρειάζεται ο {agent}. Μια λήψη αποθηκεύει ένα αντίγραφο σε αυτόν τον χώρο εργασίας.}}"
 
 #: src/lib/model-capability-tags.ts
 msgid "a live check"
@@ -5412,7 +5412,7 @@ msgstr "Ένα ιδιωτικό όριο και λίστες επιτρεπόμ�
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "A profile in the AWS configuration of the computer {agent} runs on."
-msgstr "Ένα προφίλ στη διαμόρφωση AWS του υπολογιστή όπου εκτελείται ο {agent}."
+msgstr "{agentNameType, select, common {Ένα προφίλ στη διαμόρφωση AWS του υπολογιστή όπου εκτελείται ο πράκτορας.} other {Ένα προφίλ στη διαμόρφωση AWS του υπολογιστή όπου εκτελείται ο {agent}.}}"
 
 #: src/widget-preview-app.tsx
 msgid "A question becomes an explorable answer"
@@ -5863,7 +5863,7 @@ msgstr "Λογαριασμός (σε όλους τους χώρους εργασ
 
 #: src/components/clio/settings-usage.tsx
 msgid "Account limits and usage recorded by {agent}."
-msgstr "Όρια λογαριασμού και χρήση που κατέγραψε ο {agent}."
+msgstr "{agentNameType, select, common {Όρια λογαριασμού και χρήση που κατέγραψε ο πράκτορας.} other {Όρια λογαριασμού και χρήση που κατέγραψε ο {agent}.}}"
 
 #: src/components/clio/fleet-usage.tsx
 #: src/lib/fleet-usage.ts
@@ -7005,7 +7005,7 @@ msgstr "Όλες τις νέες και ενημερωμένες αναμνήσ�
 
 #: src/lib/health-messages.ts
 msgid "All of {agent}'s background processes belong to this {agent}."
-msgstr "Όλες οι διεργασίες παρασκηνίου του {agent} ανήκουν σε αυτό το {agent}."
+msgstr "{agentNameType, select, common {Όλες οι διεργασίες παρασκηνίου του πράκτορα ανήκουν σε αυτόν τον πράκτορα.} other {Όλες οι διεργασίες παρασκηνίου του {agent} ανήκουν σε αυτό το {agent}.}}"
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
@@ -7130,7 +7130,7 @@ msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτόν τ�
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr "Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε τον πράκτορα.} other {Επιτρέψτε τους χώρους ονομάτων χρηστών χωρίς προνόμια σε αυτόν τον υπολογιστή (εκτελέστε {command}) και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -7327,7 +7327,7 @@ msgstr "Ένα συνημμένο δεν έχει Markdown"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "An empty knowledge vault managed by {agent}"
-msgstr "Ένα κενό θησαυροφυλάκιο γνώσης που διαχειρίζεται ο {agent}"
+msgstr "{agentNameType, select, common {Ένα κενό θησαυροφυλάκιο γνώσης που διαχειρίζεται ο πράκτορας} other {Ένα κενό θησαυροφυλάκιο γνώσης που διαχειρίζεται ο {agent}}}"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "An existing repository, ideally private. Its other files are left as they are."
@@ -7377,7 +7377,7 @@ msgstr "Ανακοινώθηκε στον πράκτορα"
 
 #: src/lib/health-messages.ts
 msgid "Another {agent} is using your conversation data."
-msgstr "Ένα άλλο {agent} χρησιμοποιεί τα δεδομένα των συνομιλιών σας."
+msgstr "{agentNameType, select, common {Ένας άλλος πράκτορας χρησιμοποιεί τα δεδομένα των συνομιλιών σας.} other {Ένα άλλο {agent} χρησιμοποιεί τα δεδομένα των συνομιλιών σας.}}"
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Another assistant"
@@ -7493,11 +7493,11 @@ msgstr "Απαντήστε όταν είστε έτοιμοι"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer when ready. {agent} can continue working and will receive your answer automatically."
-msgstr "Απαντήστε όταν είστε έτοιμοι. Ο {agent} μπορεί να συνεχίσει να εργάζεται και θα λάβει αυτόματα την απάντησή σας."
+msgstr "{agentNameType, select, common {Απαντήστε όταν είστε έτοιμοι. Ο πράκτορας μπορεί να συνεχίσει να εργάζεται και θα λάβει αυτόματα την απάντησή σας.} other {Απαντήστε όταν είστε έτοιμοι. Ο {agent} μπορεί να συνεχίσει να εργάζεται και θα λάβει αυτόματα την απάντησή σας.}}"
 
 #: src/components/clio/agent-question-dialog.tsx
 msgid "Answer when ready. {agent} can continue working; your answer enters the message queue."
-msgstr "Απαντήστε όταν είστε έτοιμοι. Ο {agent} μπορεί να συνεχίσει να εργάζεται· η απάντησή σας μπαίνει στην ουρά μηνυμάτων."
+msgstr "{agentNameType, select, common {Απαντήστε όταν είστε έτοιμοι. Ο πράκτορας μπορεί να συνεχίσει να εργάζεται· η απάντησή σας μπαίνει στην ουρά μηνυμάτων.} other {Απαντήστε όταν είστε έτοιμοι. Ο {agent} μπορεί να συνεχίσει να εργάζεται· η απάντησή σας μπαίνει στην ουρά μηνυμάτων.}}"
 
 #: src/components/clio/run-record.tsx
 msgid "Answer: {answer}"
@@ -8021,11 +8021,11 @@ msgstr "Ερώτηση"
 
 #: src/components/clio/command-menu.tsx
 msgid "Ask {agent}"
-msgstr "Ερώτηση στον {agent}"
+msgstr "{agentNameType, select, common {Ερώτηση στον πράκτορα} other {Ερώτηση στον {agent}}}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Ask {agent} Search"
-msgstr "Ερώτηση στην Αναζήτηση {agent}"
+msgstr "{agentNameType, select, common {Ερώτηση στην Αναζήτηση του πράκτορα} other {Ερώτηση στην Αναζήτηση {agent}}}"
 
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
@@ -8474,7 +8474,7 @@ msgstr "Έλεγχος ταυτότητας: {0}"
 
 #: src/lib/plugin-review.ts
 msgid "Authored by {agent}"
-msgstr "Δημιουργήθηκε από {agent}"
+msgstr "{agentNameType, select, common {Δημιουργήθηκε από τον πράκτορα} other {Δημιουργήθηκε από {agent}}}"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Authorization code or redirect URL"
@@ -9301,7 +9301,7 @@ msgstr "Μεταγλώττιση"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
-msgstr "Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον {agent} ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο {agent} μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών."
+msgstr "{agentNameType, select, common {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον πράκτορα ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο πράκτορας μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.} other {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον {agent} ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο {agent} μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.}}"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
@@ -9370,7 +9370,7 @@ msgstr "Ενσωματωμένο"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
-msgstr "Ενσωματωμένες εγγραφές του {agent}"
+msgstr "{agentNameType, select, common {Ενσωματωμένες εγγραφές του πράκτορα} other {Ενσωματωμένες εγγραφές του {agent}}}"
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
@@ -9550,12 +9550,12 @@ msgstr "Δεν είναι δυνατή η σύνδεση"
 #: src/components/clio/workspace-route-surfaces.tsx
 #: src/routes/settings-window.tsx
 msgid "Can't reach {agent}"
-msgstr "Δεν είναι δυνατή η σύνδεση με το {agent}"
+msgstr "{agentNameType, select, common {Δεν είναι δυνατή η σύνδεση με τον πράκτορα} other {Δεν είναι δυνατή η σύνδεση με το {agent}}}"
 
 #: src/components/clio/connection-announcer.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Can't reach {agent}, retrying"
-msgstr "Δεν είναι δυνατή η επικοινωνία με {agent}, νέα προσπάθεια"
+msgstr "{agentNameType, select, common {Δεν είναι δυνατή η επικοινωνία με τον πράκτορα, νέα προσπάθεια} other {Δεν είναι δυνατή η επικοινωνία με {agent}, νέα προσπάθεια}}"
 
 #: src/routes/infrastructure-page.tsx
 msgid "Can't reach {name}"
@@ -9563,15 +9563,15 @@ msgstr "Δεν είναι δυνατή η πρόσβαση στο {name}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}"
-msgstr "Δεν υπάρχει σύνδεση με {agent}"
+msgstr "{agentNameType, select, common {Δεν υπάρχει σύνδεση με τον πράκτορα} other {Δεν υπάρχει σύνδεση με {agent}}}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "Can't reach the {agent}, retrying"
-msgstr "Δεν υπάρχει σύνδεση με {agent}· νέα προσπάθεια"
+msgstr "{agentNameType, select, common {Δεν υπάρχει σύνδεση με τον πράκτορα· νέα προσπάθεια} other {Δεν υπάρχει σύνδεση με {agent}· νέα προσπάθεια}}"
 
 #: src/routes/connection-page.tsx
 msgid "Can't sign in to the running {agent}"
-msgstr "Δεν είναι δυνατή η σύνδεση στον {agent} που εκτελείται"
+msgstr "{agentNameType, select, common {Δεν είναι δυνατή η σύνδεση στον πράκτορα που εκτελείται} other {Δεν είναι δυνατή η σύνδεση στον {agent} που εκτελείται}}"
 
 #: src/hooks/use-connection-availability.ts
 msgid "Can't start"
@@ -10318,7 +10318,7 @@ msgstr "Έλεγχος κατάστασης εργασίας"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Check that {agent} is running, then retry."
-msgstr "Βεβαιωθείτε ότι το {agent} εκτελείται και δοκιμάστε ξανά."
+msgstr "{agentNameType, select, common {Βεβαιωθείτε ότι ο πράκτορας εκτελείται και δοκιμάστε ξανά.} other {Βεβαιωθείτε ότι το {agent} εκτελείται και δοκιμάστε ξανά.}}"
 
 #: src/lib/health-messages.ts
 msgid "Check that {provider} is running correctly, then try again."
@@ -10330,7 +10330,7 @@ msgstr "Βεβαιωθείτε ότι εκτελείται και δοκιμάσ
 
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
-msgstr "Ελέγξτε ότι ο δίσκος με τη μνήμη του {agent} έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση."
+msgstr "{agentNameType, select, common {Ελέγξτε ότι ο δίσκος με τη μνήμη του πράκτορα έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση.} other {Ελέγξτε ότι ο δίσκος με τη μνήμη του {agent} έχει ελεύθερο χώρο. Αυτό διορθώνεται μετά την επόμενη επιτυχή αποθήκευση.}}"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -10400,7 +10400,7 @@ msgstr "Έλεγχος"
 
 #: src/components/clio/infrastructure-agent-hosts.tsx
 msgid "Checking {agent} components"
-msgstr "Έλεγχος στοιχείων του {agent}"
+msgstr "{agentNameType, select, common {Έλεγχος στοιχείων του πράκτορα} other {Έλεγχος στοιχείων του {agent}}}"
 
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
@@ -10433,7 +10433,7 @@ msgstr "Έλεγχος για νεότερη έκδοση."
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking for a running {agent}"
-msgstr "Έλεγχος για {agent} σε εκτέλεση"
+msgstr "{agentNameType, select, common {Έλεγχος για πράκτορα σε εκτέλεση} other {Έλεγχος για {agent} σε εκτέλεση}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "Checking for missed updates"
@@ -10478,11 +10478,11 @@ msgstr "Έλεγχος του Obsidian Sync…"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Checking saved {agent} installs"
-msgstr "Έλεγχος αποθηκευμένων εγκαταστάσεων {agent}"
+msgstr "{agentNameType, select, common {Έλεγχος αποθηκευμένων εγκαταστάσεων του πράκτορα} other {Έλεγχος αποθηκευμένων εγκαταστάσεων {agent}}}"
 
 #: src/components/clio/saved-hosts-check.tsx
 msgid "Checking saved {agent} installs {progress}"
-msgstr "Έλεγχος αποθηκευμένων εγκαταστάσεων {agent} {progress}"
+msgstr "{agentNameType, select, common {Έλεγχος αποθηκευμένων εγκαταστάσεων του πράκτορα {progress}} other {Έλεγχος αποθηκευμένων εγκαταστάσεων {agent} {progress}}}"
 
 #: src/components/clio/settings-operations.tsx
 msgid "Checking service health…"
@@ -10504,7 +10504,7 @@ msgstr "Έλεγχος της υπηρεσίας πράκτορα…"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Checking the connected {agent}…"
-msgstr "Έλεγχος του συνδεδεμένου {agent}…"
+msgstr "{agentNameType, select, common {Έλεγχος του συνδεδεμένου πράκτορα…} other {Έλεγχος του συνδεδεμένου {agent}…}}"
 
 #: src/components/clio/local-startup-steps.tsx
 msgid "Checking the local service"
@@ -10520,11 +10520,11 @@ msgstr "Έλεγχος της σύνδεσης MCP…"
 
 #: src/components/clio/managed-services.tsx
 msgid "Checking the operating system, Docker, local runtimes, acceleration, and existing {agent} services."
-msgstr "Έλεγχος του λειτουργικού συστήματος, του Docker, των τοπικών περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του {agent}."
+msgstr "{agentNameType, select, common {Έλεγχος του λειτουργικού συστήματος, του Docker, των τοπικών περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του πράκτορα.} other {Έλεγχος του λειτουργικού συστήματος, του Docker, των τοπικών περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του {agent}.}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Checking the SSH connection, operating system, Docker, runtimes, acceleration, and existing {agent} services."
-msgstr "Έλεγχος της σύνδεσης SSH, του λειτουργικού συστήματος, του Docker, των περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του {agent}."
+msgstr "{agentNameType, select, common {Έλεγχος της σύνδεσης SSH, του λειτουργικού συστήματος, του Docker, των περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του πράκτορα.} other {Έλεγχος της σύνδεσης SSH, του λειτουργικού συστήματος, του Docker, των περιβαλλόντων εκτέλεσης, της επιτάχυνσης και των υπαρχουσών υπηρεσιών του {agent}.}}"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Checking this connection…"
@@ -10655,7 +10655,7 @@ msgstr "Επιλογή {0}"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Choose {agent} Search model"
-msgstr "Επιλογή μοντέλου για την Αναζήτηση {agent}"
+msgstr "{agentNameType, select, common {Επιλογή μοντέλου για την Αναζήτηση του πράκτορα} other {Επιλογή μοντέλου για την Αναζήτηση {agent}}}"
 
 #: src/components/clio/date-time-field.tsx
 msgid "Choose {label}"
@@ -11015,11 +11015,11 @@ msgstr "Επιλογή προτεινόμενων πρόσθετων"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose the browser that shows the pages {agent} opens. It runs on the computer {agent} runs on."
-msgstr "Επιλέξτε το πρόγραμμα περιήγησης που εμφανίζει τις σελίδες που ανοίγει ο {agent}. Εκτελείται στον υπολογιστή όπου εκτελείται ο {agent}."
+msgstr "{agentNameType, select, common {Επιλέξτε το πρόγραμμα περιήγησης που εμφανίζει τις σελίδες που ανοίγει ο πράκτορας. Εκτελείται στον υπολογιστή όπου εκτελείται ο πράκτορας.} other {Επιλέξτε το πρόγραμμα περιήγησης που εμφανίζει τις σελίδες που ανοίγει ο {agent}. Εκτελείται στον υπολογιστή όπου εκτελείται ο {agent}.}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Choose the computer where {agent} should run."
-msgstr "Επιλέξτε τον υπολογιστή όπου θα εκτελείται το {agent}."
+msgstr "{agentNameType, select, common {Επιλέξτε τον υπολογιστή όπου θα εκτελείται ο πράκτορας.} other {Επιλέξτε τον υπολογιστή όπου θα εκτελείται το {agent}.}}"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Choose the conversation's model"
@@ -11071,7 +11071,7 @@ msgstr "Επιλογή ώρας"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Choose what {agent} remembers about you and how it learns."
-msgstr "Επιλέξτε τι θυμάται ο {agent} για εσάς και πώς μαθαίνει."
+msgstr "{agentNameType, select, common {Επιλέξτε τι θυμάται ο πράκτορας για εσάς και πώς μαθαίνει.} other {Επιλέξτε τι θυμάται ο {agent} για εσάς και πώς μαθαίνει.}}"
 
 #: src/components/clio/session-access.tsx
 msgid "Choose what this session’s agent can do in another conversation."
@@ -11083,11 +11083,11 @@ msgstr "Επιλέξτε πού μπορεί να εργαστεί ο πράκτ
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Choose where to run services. Your {agent} stays connected."
-msgstr "Επιλέξτε πού θα εκτελούνται οι υπηρεσίες. Ο {agent} σας παραμένει συνδεδεμένος."
+msgstr "{agentNameType, select, common {Επιλέξτε πού θα εκτελούνται οι υπηρεσίες. Ο πράκτορας σας παραμένει συνδεδεμένος.} other {Επιλέξτε πού θα εκτελούνται οι υπηρεσίες. Ο {agent} σας παραμένει συνδεδεμένος.}}"
 
 #: src/providers/connection-provider.tsx
 msgid "Choose whether to connect to the running {agent} or replace it."
-msgstr "Επιλέξτε αν θα συνδεθείτε στον {agent} που εκτελείται ή αν θα τον αντικαταστήσετε."
+msgstr "{agentNameType, select, common {Επιλέξτε αν θα συνδεθείτε στον πράκτορα που εκτελείται ή αν θα τον αντικαταστήσετε.} other {Επιλέξτε αν θα συνδεθείτε στον {agent} που εκτελείται ή αν θα τον αντικαταστήσετε.}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Choose which new and updated memories save automatically. Retirement needs review."
@@ -11304,7 +11304,7 @@ msgstr "Με κλικ ένα αρχείο ανοίγει απευθείας στ
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Client {version} is managed by {agent}."
-msgstr "Η διαχείριση του προγράμματος-πελάτη {version} γίνεται από τον {agent}."
+msgstr "{agentNameType, select, common {Η διαχείριση του προγράμματος-πελάτη {version} γίνεται από τον πράκτορα.} other {Η διαχείριση του προγράμματος-πελάτη {version} γίνεται από τον {agent}.}}"
 
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Client ID"
@@ -11398,7 +11398,7 @@ msgstr "Κλείσιμο {title}"
 
 #: src/lib/health-messages.ts
 msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
-msgstr "Κλείστε ό,τι χρησιμοποιεί το {old_path} ή το {new_path} και επανεκκινήστε το {agent} για να ολοκληρωθεί η μετακίνηση της αποθήκευσης μνήμης."
+msgstr "{agentNameType, select, common {Κλείστε ό,τι χρησιμοποιεί το {old_path} ή το {new_path} και επανεκκινήστε τον πράκτορα για να ολοκληρωθεί η μετακίνηση της αποθήκευσης μνήμης.} other {Κλείστε ό,τι χρησιμοποιεί το {old_path} ή το {new_path} και επανεκκινήστε το {agent} για να ολοκληρωθεί η μετακίνηση της αποθήκευσης μνήμης.}}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Close browser page"
@@ -12220,7 +12220,7 @@ msgstr "Επιβεβαίωση λειτουργίας"
 
 #: src/lib/application-destinations.ts
 msgid "Confirm that {agent} itself and the components it depends on are ready."
-msgstr "Επιβεβαιώστε ότι το ίδιο το {agent} και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα."
+msgstr "{agentNameType, select, common {Επιβεβαιώστε ότι ο ίδιος ο πράκτορας και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.} other {Επιβεβαιώστε ότι το ίδιο το {agent} και τα στοιχεία από τα οποία εξαρτάται είναι έτοιμα.}}"
 
 #: src/components/clio/ndp-device-auth.tsx
 msgid "Confirm this code on NDP:"
@@ -12272,7 +12272,7 @@ msgstr "Σύνδεση"
 
 #: src/components/clio/ndp-device-auth.tsx
 msgid "Connect {agent} using your existing NDP login. Reused across workspaces."
-msgstr "Συνδέστε τον {agent} με την υπάρχουσα σύνδεσή σας στο NDP. Επαναχρησιμοποιείται σε όλους τους χώρους εργασίας."
+msgstr "{agentNameType, select, common {Συνδέστε τον πράκτορα με την υπάρχουσα σύνδεσή σας στο NDP. Επαναχρησιμοποιείται σε όλους τους χώρους εργασίας.} other {Συνδέστε τον {agent} με την υπάρχουσα σύνδεσή σας στο NDP. Επαναχρησιμοποιείται σε όλους τους χώρους εργασίας.}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect {executionHostLabel} through Desktop to inspect and manage its services."
@@ -12306,7 +12306,7 @@ msgstr "Σύνδεση πηγής δεδομένων"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a folder already on the host running {agent}. Choose which folder the workspace can access."
-msgstr "Συνδέστε έναν φάκελο που υπάρχει ήδη στον κεντρικό υπολογιστή όπου εκτελείται ο {agent}. Επιλέξτε σε ποιον φάκελο μπορεί να έχει πρόσβαση ο χώρος εργασίας."
+msgstr "{agentNameType, select, common {Συνδέστε έναν φάκελο που υπάρχει ήδη στον κεντρικό υπολογιστή όπου εκτελείται ο πράκτορας. Επιλέξτε σε ποιον φάκελο μπορεί να έχει πρόσβαση ο χώρος εργασίας.} other {Συνδέστε έναν φάκελο που υπάρχει ήδη στον κεντρικό υπολογιστή όπου εκτελείται ο {agent}. Επιλέξτε σε ποιον φάκελο μπορεί να έχει πρόσβαση ο χώρος εργασίας.}}"
 
 #: src/components/clio/source-provider-info.tsx
 msgid "Connect a folder on an SSH host using SFTP. Choose a saved host or set up a new connection, then select its folder."
@@ -12433,11 +12433,11 @@ msgstr "Σύνδεση σε χώρο εργασίας…"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connect to the {agent} on this execution host to configure its local provenance settings."
-msgstr "Συνδεθείτε με τον {agent} σε αυτόν τον κεντρικό υπολογιστή εκτέλεσης για να διαμορφώσετε τις τοπικές ρυθμίσεις προέλευσης."
+msgstr "{agentNameType, select, common {Συνδεθείτε με τον πράκτορα σε αυτόν τον κεντρικό υπολογιστή εκτέλεσης για να διαμορφώσετε τις τοπικές ρυθμίσεις προέλευσης.} other {Συνδεθείτε με τον {agent} σε αυτόν τον κεντρικό υπολογιστή εκτέλεσης για να διαμορφώσετε τις τοπικές ρυθμίσεις προέλευσης.}}"
 
 #: src/lib/health-messages.ts
 msgid "Connect to the internet; {agent} downloads the search tool the next time it searches files. Or run {command}."
-msgstr "Συνδεθείτε στο διαδίκτυο· το {agent} κατεβάζει το εργαλείο αναζήτησης την επόμενη φορά που θα αναζητήσει αρχεία. Ή εκτελέστε {command}."
+msgstr "{agentNameType, select, common {Συνδεθείτε στο διαδίκτυο· ο πράκτορας κατεβάζει το εργαλείο αναζήτησης την επόμενη φορά που θα αναζητήσει αρχεία. Ή εκτελέστε {command}.} other {Συνδεθείτε στο διαδίκτυο· το {agent} κατεβάζει το εργαλείο αναζήτησης την επόμενη φορά που θα αναζητήσει αρχεία. Ή εκτελέστε {command}.}}"
 
 #: src/routes/connection-page.tsx
 msgid "Connect to the service first."
@@ -12492,7 +12492,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των συνδεδεμέ
 
 #: src/components/clio/connected-source-error.ts
 msgid "Connected data is not available on this {agent}."
-msgstr "Τα συνδεδεμένα δεδομένα δεν είναι διαθέσιμα σε αυτόν τον {agent}."
+msgstr "{agentNameType, select, common {Τα συνδεδεμένα δεδομένα δεν είναι διαθέσιμα σε αυτόν τον πράκτορα.} other {Τα συνδεδεμένα δεδομένα δεν είναι διαθέσιμα σε αυτόν τον {agent}.}}"
 
 #: src/components/clio/ndp-endpoint-panel.tsx
 msgid "Connected endpoint"
@@ -12520,11 +12520,11 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των συνδεδεμέ
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Connected to {agent}"
-msgstr "Συνδεδεμένο με {agent}"
+msgstr "{agentNameType, select, common {Συνδεδεμένο με τον πράκτορα} other {Συνδεδεμένο με {agent}}}"
 
 #: src/components/clio/connection-announcer.tsx
 msgid "Connected to {agent} again"
-msgstr "Συνδεθήκατε ξανά με {agent}"
+msgstr "{agentNameType, select, common {Συνδεθήκατε ξανά με τον πράκτορα} other {Συνδεθήκατε ξανά με {agent}}}"
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
@@ -12566,7 +12566,7 @@ msgstr "Σύνδεση του διακομιστή για αυτή τη συνο
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Connecting to {agent}"
-msgstr "Σύνδεση με {agent}"
+msgstr "{agentNameType, select, common {Σύνδεση με τον πράκτορα} other {Σύνδεση με {agent}}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Connecting to {host}"
@@ -12623,7 +12623,7 @@ msgstr "Η σύνδεση και οι διαδρομές ανήκουν στο {
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Connection and paths belong to the connected {agent}."
-msgstr "Η σύνδεση και οι διαδρομές ανήκουν στο συνδεδεμένο {agent}."
+msgstr "{agentNameType, select, common {Η σύνδεση και οι διαδρομές ανήκουν στον συνδεδεμένο πράκτορα.} other {Η σύνδεση και οι διαδρομές ανήκουν στο συνδεδεμένο {agent}.}}"
 
 #: src/lib/config-source-label.ts
 msgid "Connection check"
@@ -12643,7 +12643,7 @@ msgstr "Η σύνδεση απέτυχε"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Connection makes this service available to {agent}. Its runtime can be stopped separately."
-msgstr "Η σύνδεση καθιστά αυτή την υπηρεσία διαθέσιμη στον {agent}. Το περιβάλλον εκτέλεσής της μπορεί να διακοπεί ξεχωριστά."
+msgstr "{agentNameType, select, common {Η σύνδεση καθιστά αυτή την υπηρεσία διαθέσιμη στον πράκτορα. Το περιβάλλον εκτέλεσής της μπορεί να διακοπεί ξεχωριστά.} other {Η σύνδεση καθιστά αυτή την υπηρεσία διαθέσιμη στον {agent}. Το περιβάλλον εκτέλεσής της μπορεί να διακοπεί ξεχωριστά.}}"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Connection map"
@@ -12711,7 +12711,7 @@ msgstr "Οι συνδέσεις προσθέτουν έτοιμες ενσωμα
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Connectors and plugins add tools to a conversation. Just ask, and {agent} offers what fits, like this card, or browse Discover in Settings."
-msgstr "Οι σύνδεσμοι και τα πρόσθετα προσθέτουν εργαλεία σε μια συνομιλία. Απλώς ζητήστε το και ο {agent} προτείνει ό,τι ταιριάζει, όπως σε αυτή την κάρτα, ή εξερευνήστε την Ανακάλυψη στις Ρυθμίσεις."
+msgstr "{agentNameType, select, common {Οι σύνδεσμοι και τα πρόσθετα προσθέτουν εργαλεία σε μια συνομιλία. Απλώς ζητήστε το και ο πράκτορας προτείνει ό,τι ταιριάζει, όπως σε αυτή την κάρτα, ή εξερευνήστε την Ανακάλυψη στις Ρυθμίσεις.} other {Οι σύνδεσμοι και τα πρόσθετα προσθέτουν εργαλεία σε μια συνομιλία. Απλώς ζητήστε το και ο {agent} προτείνει ό,τι ταιριάζει, όπως σε αυτή την κάρτα, ή εξερευνήστε την Ανακάλυψη στις Ρυθμίσεις.}}"
 
 #: src/lib/plugin-presentation.ts
 msgid "Connectors changed"
@@ -12727,7 +12727,7 @@ msgstr "Σύνδεσμοι, πρόσθετα, αγορές και δεξιότη
 
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Connects from {hostLabel}. A selected key or password is sent privately to this {agent} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
-msgstr "Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον {agent} και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}."
+msgstr "{agentNameType, select, common {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον πράκτορα και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.} other {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον {agent} και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.}}"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -12821,7 +12821,7 @@ msgstr "Πλαίσιο από την προβολή ενός εργαλείου"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Context fullness at which {agent} prepares a summary. Session preferences take precedence."
-msgstr "Πληρότητα πλαισίου στην οποία το {agent} ετοιμάζει περίληψη. Οι προτιμήσεις της συνεδρίας έχουν προτεραιότητα."
+msgstr "{agentNameType, select, common {Πληρότητα πλαισίου στην οποία ο πράκτορας ετοιμάζει περίληψη. Οι προτιμήσεις της συνεδρίας έχουν προτεραιότητα.} other {Πληρότητα πλαισίου στην οποία το {agent} ετοιμάζει περίληψη. Οι προτιμήσεις της συνεδρίας έχουν προτεραιότητα.}}"
 
 #: src/components/clio/context-control.tsx
 msgid "Context length"
@@ -13491,7 +13491,7 @@ msgstr "Αντιγραφή αρχείου"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Copy files or a folder to {agent}'s computer."
-msgstr "Αντιγράψτε αρχεία ή έναν φάκελο στον υπολογιστή του {agent}."
+msgstr "{agentNameType, select, common {Αντιγράψτε αρχεία ή έναν φάκελο στον υπολογιστή του πράκτορα.} other {Αντιγράψτε αρχεία ή έναν φάκελο στον υπολογιστή του {agent}.}}"
 
 #: src/components/clio/workspace-actions-menu.tsx
 msgid "Copy folder path"
@@ -13987,7 +13987,7 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα ξανά: {displayName}
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Could not restart {agent}"
-msgstr "Δεν ήταν δυνατή η επανεκκίνηση του {agent}"
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η επανεκκίνηση του πράκτορα} other {Δεν ήταν δυνατή η επανεκκίνηση του {agent}}}"
 
 #. placeholder {0}: row.label
 #. placeholder {1}: error.message
@@ -14675,7 +14675,7 @@ msgstr "Μέγιστο με απόσβεση"
 
 #: src/lib/school/tutorials/basics.ts
 msgid "Decide what {agent} may do without asking you first. Ask first is the safest choice."
-msgstr "Αποφασίστε τι μπορεί να κάνει ο {agent} χωρίς να σας ρωτήσει πρώτα. Η επιλογή Ερώτηση πρώτα είναι η ασφαλέστερη."
+msgstr "{agentNameType, select, common {Αποφασίστε τι μπορεί να κάνει ο πράκτορας χωρίς να σας ρωτήσει πρώτα. Η επιλογή Ερώτηση πρώτα είναι η ασφαλέστερη.} other {Αποφασίστε τι μπορεί να κάνει ο {agent} χωρίς να σας ρωτήσει πρώτα. Η επιλογή Ερώτηση πρώτα είναι η ασφαλέστερη.}}"
 
 #: src/components/clio/attention-center.tsx
 msgid "Decide: {request}"
@@ -15107,7 +15107,7 @@ msgstr "Απόρριψη"
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
 msgid "Deploy {agent}"
-msgstr "Ανάπτυξη {agent}"
+msgstr "{agentNameType, select, common {Ανάπτυξη του πράκτορα} other {Ανάπτυξη {agent}}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploy and connect"
@@ -15710,7 +15710,7 @@ msgstr "Έγγραφα"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Does {agent} run there?"
-msgstr "Εκτελείται εκεί το {agent};"
+msgstr "{agentNameType, select, common {Εκτελείται εκεί ο πράκτορας;} other {Εκτελείται εκεί το {agent};}}"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Does the work, within the policy."
@@ -15938,7 +15938,7 @@ msgstr "Λήψη πηγής"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "Download the repository's files into a dedicated folder on this host. {agent} resolves an immutable revision, checks free space, and verifies the files. This does not load model code or start inference."
-msgstr "Λήψη των αρχείων του αποθετηρίου σε αποκλειστικό φάκελο σε αυτόν τον κεντρικό υπολογιστή. Ο {agent} επιλύει μια αμετάβλητη αναθεώρηση, ελέγχει τον ελεύθερο χώρο και επαληθεύει τα αρχεία. Αυτό δεν φορτώνει κώδικα του μοντέλου ούτε ξεκινά συμπερασμό."
+msgstr "{agentNameType, select, common {Λήψη των αρχείων του αποθετηρίου σε αποκλειστικό φάκελο σε αυτόν τον κεντρικό υπολογιστή. Ο πράκτορας επιλύει μια αμετάβλητη αναθεώρηση, ελέγχει τον ελεύθερο χώρο και επαληθεύει τα αρχεία. Αυτό δεν φορτώνει κώδικα του μοντέλου ούτε ξεκινά συμπερασμό.} other {Λήψη των αρχείων του αποθετηρίου σε αποκλειστικό φάκελο σε αυτόν τον κεντρικό υπολογιστή. Ο {agent} επιλύει μια αμετάβλητη αναθεώρηση, ελέγχει τον ελεύθερο χώρο και επαληθεύει τα αρχεία. Αυτό δεν φορτώνει κώδικα του μοντέλου ούτε ξεκινά συμπερασμό.}}"
 
 #: src/components/clio/model-acquisition.tsx
 msgid "Download to {hostLabel}"
@@ -15976,7 +15976,7 @@ msgstr "Ληφθέντα αρχεία"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Downloaded files are saved on {agent}'s computer. Upload copies files from your computer to this workspace. Changes to the originals are not copied automatically."
-msgstr "Τα αρχεία που λαμβάνονται αποθηκεύονται στον υπολογιστή του {agent}. Η μεταφόρτωση αντιγράφει αρχεία από τον υπολογιστή σας σε αυτόν τον χώρο εργασίας. Οι αλλαγές στα πρωτότυπα δεν αντιγράφονται αυτόματα."
+msgstr "{agentNameType, select, common {Τα αρχεία που λαμβάνονται αποθηκεύονται στον υπολογιστή του πράκτορα. Η μεταφόρτωση αντιγράφει αρχεία από τον υπολογιστή σας σε αυτόν τον χώρο εργασίας. Οι αλλαγές στα πρωτότυπα δεν αντιγράφονται αυτόματα.} other {Τα αρχεία που λαμβάνονται αποθηκεύονται στον υπολογιστή του {agent}. Η μεταφόρτωση αντιγράφει αρχεία από τον υπολογιστή σας σε αυτόν τον χώρο εργασίας. Οι αλλαγές στα πρωτότυπα δεν αντιγράφονται αυτόματα.}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Downloaded files are saved on this computer. Upload copies files from your computer to this workspace. Changes to the originals are not copied automatically."
@@ -16510,11 +16510,11 @@ msgstr "Οι επεξεργασίες απαιτούν έλεγχο"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits stay in {agent} until you publish them."
-msgstr "Οι επεξεργασίες παραμένουν στον {agent} μέχρι να τις δημοσιεύσετε."
+msgstr "{agentNameType, select, common {Οι επεξεργασίες παραμένουν στον πράκτορα μέχρι να τις δημοσιεύσετε.} other {Οι επεξεργασίες παραμένουν στον {agent} μέχρι να τις δημοσιεύσετε.}}"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits stay in {agent} until you publish them. Selected edits are published together in one commit."
-msgstr "Οι επεξεργασίες παραμένουν στον {agent} μέχρι να τις δημοσιεύσετε. Οι επιλεγμένες επεξεργασίες δημοσιεύονται μαζί σε ένα commit."
+msgstr "{agentNameType, select, common {Οι επεξεργασίες παραμένουν στον πράκτορα μέχρι να τις δημοσιεύσετε. Οι επιλεγμένες επεξεργασίες δημοσιεύονται μαζί σε ένα commit.} other {Οι επεξεργασίες παραμένουν στον {agent} μέχρι να τις δημοσιεύσετε. Οι επιλεγμένες επεξεργασίες δημοσιεύονται μαζί σε ένα commit.}}"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Edits to publish"
@@ -17366,11 +17366,11 @@ msgstr "Explore"
 
 #: src/widget-preview-app.tsx
 msgid "Explore {agent}"
-msgstr "Εξερεύνηση του {agent}"
+msgstr "{agentNameType, select, common {Εξερεύνηση του πράκτορα} other {Εξερεύνηση του {agent}}}"
 
 #: src/widget-preview-app.tsx
 msgid "Explore {agent}’s interactive components and connected views."
-msgstr "Εξερευνήστε τα διαδραστικά στοιχεία και τις συνδεδεμένες προβολές του {agent}."
+msgstr "{agentNameType, select, common {Εξερευνήστε τα διαδραστικά στοιχεία και τις συνδεδεμένες προβολές του πράκτορα.} other {Εξερευνήστε τα διαδραστικά στοιχεία και τις συνδεδεμένες προβολές του {agent}.}}"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Explore {id} files"
@@ -17819,7 +17819,7 @@ msgstr "Τα αρχεία προστίθενται σε αυτό το μήνυμ
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Files are saved on {agent}'s computer"
-msgstr "Τα αρχεία αποθηκεύονται στον υπολογιστή του {agent}"
+msgstr "{agentNameType, select, common {Τα αρχεία αποθηκεύονται στον υπολογιστή του πράκτορα} other {Τα αρχεία αποθηκεύονται στον υπολογιστή του {agent}}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Files are saved on this computer"
@@ -18127,11 +18127,11 @@ msgstr "Ολοκληρώστε τη σύνδεση στο παράθυρο το�
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Finish signing in with {provider}. {agent} will connect automatically when you return."
-msgstr "Ολοκληρώστε τη σύνδεση με {provider}. Το {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε."
+msgstr "{agentNameType, select, common {Ολοκληρώστε τη σύνδεση με {provider}. Ο πράκτορας θα συνδεθεί αυτόματα όταν επιστρέψετε.} other {Ολοκληρώστε τη σύνδεση με {provider}. Το {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε.}}"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Finish signing in with Google. {agent} will connect automatically when you return."
-msgstr "Ολοκληρώστε τη σύνδεση με το Google. Ο {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε."
+msgstr "{agentNameType, select, common {Ολοκληρώστε τη σύνδεση με το Google. Ο πράκτορας θα συνδεθεί αυτόματα όταν επιστρέψετε.} other {Ολοκληρώστε τη σύνδεση με το Google. Ο {agent} θα συνδεθεί αυτόματα όταν επιστρέψετε.}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Finish the connection route first"
@@ -18270,7 +18270,7 @@ msgstr "Χωράει: {free}."
 
 #: src/lib/health-messages.ts
 msgid "Fix or replace the file {path}, then restart {agent}."
-msgstr "Διορθώστε ή αντικαταστήστε το αρχείο {path} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Διορθώστε ή αντικαταστήστε το αρχείο {path} και επανεκκινήστε τον πράκτορα.} other {Διορθώστε ή αντικαταστήστε το αρχείο {path} και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
@@ -18728,11 +18728,11 @@ msgstr "Δωρεάν"
 
 #: src/lib/search-source-status.ts
 msgid "Free allowance used by {agent}: {used} of {limit} this hour"
-msgstr "Δωρεάν όριο που χρησιμοποίησε το {agent}: {used} από {limit} αυτή την ώρα"
+msgstr "{agentNameType, select, common {Δωρεάν όριο που χρησιμοποίησε ο πράκτορας: {used} από {limit} αυτή την ώρα} other {Δωρεάν όριο που χρησιμοποίησε το {agent}: {used} από {limit} αυτή την ώρα}}"
 
 #: src/lib/search-source-status.ts
 msgid "Free allowance used by {agent}: {used} of {limit} today"
-msgstr "Δωρεάν όριο που χρησιμοποίησε το {agent}: {used} από {limit} σήμερα"
+msgstr "{agentNameType, select, common {Δωρεάν όριο που χρησιμοποίησε ο πράκτορας: {used} από {limit} σήμερα} other {Δωρεάν όριο που χρησιμοποίησε το {agent}: {used} από {limit} σήμερα}}"
 
 #: src/components/clio/context-usage.tsx
 msgid "Free space"
@@ -18966,7 +18966,7 @@ msgstr "Πλήρες αντίγραφο"
 
 #: src/components/clio/host-folder.ts
 msgid "Full copy. {agent} works on its own copy, and your originals stay untouched."
-msgstr "Πλήρες αντίγραφο. Ο {agent} εργάζεται στο δικό του αντίγραφο και τα πρωτότυπά σας μένουν ανέγγιχτα."
+msgstr "{agentNameType, select, common {Πλήρες αντίγραφο. Ο πράκτορας εργάζεται στο δικό του αντίγραφο και τα πρωτότυπά σας μένουν ανέγγιχτα.} other {Πλήρες αντίγραφο. Ο {agent} εργάζεται στο δικό του αντίγραφο και τα πρωτότυπά σας μένουν ανέγγιχτα.}}"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -19066,7 +19066,7 @@ msgstr "Λήψη περιβάλλοντος εκτέλεσης"
 
 #: src/components/clio/attention-center.tsx
 msgid "Get notified when {agent} needs you"
-msgstr "Λάβετε ειδοποίηση όταν ο {agent} σας χρειάζεται"
+msgstr "{agentNameType, select, common {Λάβετε ειδοποίηση όταν ο πράκτορας σας χρειάζεται} other {Λάβετε ειδοποίηση όταν ο {agent} σας χρειάζεται}}"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Getting Office and the document tools ready…"
@@ -19135,7 +19135,7 @@ msgstr "Να δοθεί {asked} στο {name};"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Give the {agent} GitHub app access to the repository"
-msgstr "Δώστε στην εφαρμογή GitHub του {agent} πρόσβαση στο αποθετήριο"
+msgstr "{agentNameType, select, common {Δώστε στην εφαρμογή GitHub του πράκτορα πρόσβαση στο αποθετήριο} other {Δώστε στην εφαρμογή GitHub του {agent} πρόσβαση στο αποθετήριο}}"
 
 #: src/components/clio/deploy-name.ts
 msgid "Give this service a name."
@@ -19155,7 +19155,7 @@ msgstr "Καθολικό"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Global defaults for the connected {agent} service. Session and workspace overrides take precedence."
-msgstr "Καθολικές προεπιλογές για τη συνδεδεμένη υπηρεσία {agent}. Οι παρακάμψεις συνεδρίας και χώρου εργασίας έχουν προτεραιότητα."
+msgstr "{agentNameType, select, common {Καθολικές προεπιλογές για τη συνδεδεμένη υπηρεσία του πράκτορα. Οι παρακάμψεις συνεδρίας και χώρου εργασίας έχουν προτεραιότητα.} other {Καθολικές προεπιλογές για τη συνδεδεμένη υπηρεσία {agent}. Οι παρακάμψεις συνεδρίας και χώρου εργασίας έχουν προτεραιότητα.}}"
 
 #: src/components/clio/globus-receiving-storage.tsx
 msgid "Globus Connect Personal detected"
@@ -19808,7 +19808,7 @@ msgstr "ώρες"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
-msgstr "Πώς σας ειδοποιεί ο {agent} όταν μια συνομιλία χρειάζεται την έγκρισή σας ή μια απάντηση. Η ένδειξη προσοχής στην πλαϊνή μπάρα παραμένει ορατή ακόμα και με τον ήχο και τις ειδοποιήσεις απενεργοποιημένες."
+msgstr "{agentNameType, select, common {Πώς σας ειδοποιεί ο πράκτορας όταν μια συνομιλία χρειάζεται την έγκρισή σας ή μια απάντηση. Η ένδειξη προσοχής στην πλαϊνή μπάρα παραμένει ορατή ακόμα και με τον ήχο και τις ειδοποιήσεις απενεργοποιημένες.} other {Πώς σας ειδοποιεί ο {agent} όταν μια συνομιλία χρειάζεται την έγκρισή σας ή μια απάντηση. Η ένδειξη προσοχής στην πλαϊνή μπάρα παραμένει ορατή ακόμα και με τον ήχο και τις ειδοποιήσεις απενεργοποιημένες.}}"
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
@@ -20141,15 +20141,15 @@ msgstr "Εισαγωγή…"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {running} running"
-msgstr "Στην ουρά του {agent}: {running} σε εξέλιξη"
+msgstr "{agentNameType, select, common {Στην ουρά του πράκτορα: {running} σε εξέλιξη} other {Στην ουρά του {agent}: {running} σε εξέλιξη}}"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {running} running, {waiting} waiting"
-msgstr "Στην ουρά του {agent}: {running} σε εξέλιξη, {waiting} σε αναμονή"
+msgstr "{agentNameType, select, common {Στην ουρά του πράκτορα: {running} σε εξέλιξη, {waiting} σε αναμονή} other {Στην ουρά του {agent}: {running} σε εξέλιξη, {waiting} σε αναμονή}}"
 
 #: src/lib/search-source-status.ts
 msgid "In {agent}'s queue: {waiting} waiting"
-msgstr "Στην ουρά του {agent}: {waiting} σε αναμονή"
+msgstr "{agentNameType, select, common {Στην ουρά του πράκτορα: {waiting} σε αναμονή} other {Στην ουρά του {agent}: {waiting} σε αναμονή}}"
 
 #: src/components/clio/tool-operation.ts
 msgid "in {delay}"
@@ -20276,7 +20276,7 @@ msgstr "Επί τόπου"
 
 #: src/components/clio/host-folder.ts
 msgid "In place. {agent} works on your original folder, and its changes affect your files."
-msgstr "Επί τόπου. Ο {agent} εργάζεται στον αρχικό φάκελό σας και οι αλλαγές του επηρεάζουν τα αρχεία σας."
+msgstr "{agentNameType, select, common {Επί τόπου. Ο πράκτορας εργάζεται στον αρχικό φάκελό σας και οι αλλαγές του επηρεάζουν τα αρχεία σας.} other {Επί τόπου. Ο {agent} εργάζεται στον αρχικό φάκελό σας και οι αλλαγές του επηρεάζουν τα αρχεία σας.}}"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/infrastructure-activity.tsx
@@ -20397,7 +20397,7 @@ msgstr "Συμπεριλαμβανόμενα αρχεία"
 
 #: src/components/clio/catalog-tool-bundles.ts
 msgid "Included with {agent} and available in this {workspace}."
-msgstr "Περιλαμβάνεται με τον {agent} και είναι διαθέσιμο σε αυτόν τον {workspace}."
+msgstr "{agentNameType, select, common {Περιλαμβάνεται με τον πράκτορα και είναι διαθέσιμο σε αυτόν τον {workspace}.} other {Περιλαμβάνεται με τον {agent} και είναι διαθέσιμο σε αυτόν τον {workspace}.}}"
 
 #: src/components/clio/context-canvas-panel.tsx
 msgid "Included, {tokens}"
@@ -20787,15 +20787,15 @@ msgstr "Εγκατάσταση"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install {agent}"
-msgstr "Εγκατάσταση {agent}"
+msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτορα} other {Εγκατάσταση {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install {agent} {version}"
-msgstr "Εγκατάσταση {agent} {version}"
+msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτορα {version}} other {Εγκατάσταση {agent} {version}}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Install {agent} over SSH and connect through a private tunnel"
-msgstr "Εγκατάσταση του {agent} μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας"
+msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτορα μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας} other {Εγκατάσταση του {agent} μέσω SSH και σύνδεση μέσω ιδιωτικής σήραγγας}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -20808,7 +20808,7 @@ msgstr "Εγκαταστήστε το {program} και εκτελέστε μία
 
 #: src/lib/health-messages.ts
 msgid "Install {program} so {agent} can find it, then restart {agent}."
-msgstr "Εγκαταστήστε το {program} ώστε να το βρίσκει το {agent} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Εγκαταστήστε το {program} ώστε να το βρίσκει ο πράκτορας και επανεκκινήστε τον πράκτορα.} other {Εγκαταστήστε το {program} ώστε να το βρίσκει το {agent} και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -20844,11 +20844,11 @@ msgstr "Εγκαταστήστε την υποστήριξη Claude Code από 
 
 #: src/lib/health-messages.ts
 msgid "Install clio-kit by running {command}, then restart {agent}."
-msgstr "Εγκαταστήστε το clio-kit εκτελώντας {command} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Εγκαταστήστε το clio-kit εκτελώντας {command} και επανεκκινήστε τον πράκτορα.} other {Εγκαταστήστε το clio-kit εκτελώντας {command} και επανεκκινήστε το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Install Codex by running {command}, then restart {agent}."
-msgstr "Εγκαταστήστε το Codex εκτελώντας {command} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Εγκαταστήστε το Codex εκτελώντας {command} και επανεκκινήστε τον πράκτορα.} other {Εγκαταστήστε το Codex εκτελώντας {command} και επανεκκινήστε το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Install Codex support, then check the provider in Settings."
@@ -20952,11 +20952,11 @@ msgstr "Εγκατάσταση"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Installing {agent}"
-msgstr "Εγκατάσταση {agent}"
+msgstr "{agentNameType, select, common {Εγκατάσταση του πράκτορα} other {Εγκατάσταση {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
-msgstr "Η εγκατάσταση του {agent} απαιτεί πρόσβαση SSH"
+msgstr "{agentNameType, select, common {Η εγκατάσταση του πράκτορα απαιτεί πρόσβαση SSH} other {Η εγκατάσταση του {agent} απαιτεί πρόσβαση SSH}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing and connecting"
@@ -21496,7 +21496,7 @@ msgstr "Ο διακομιστής του δεν εκτελείται σε αυτ
 
 #: src/components/clio/resource-states.tsx
 msgid "Its size isn't verified, so it wasn't loaded. {ways} {agentName} can still read all of it."
-msgstr "Το μέγεθός του δεν έχει επαληθευτεί, οπότε δεν φορτώθηκε. {ways} Το {agentName} μπορεί ακόμη να το διαβάσει ολόκληρο."
+msgstr "{agentNameType, select, common {Το μέγεθός του δεν έχει επαληθευτεί, οπότε δεν φορτώθηκε. {ways} Ο πράκτορας μπορεί ακόμη να το διαβάσει ολόκληρο.} other {Το μέγεθός του δεν έχει επαληθευτεί, οπότε δεν φορτώθηκε. {ways} Το {agentName} μπορεί ακόμη να το διαβάσει ολόκληρο.}}"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Its source is not known"
@@ -21754,7 +21754,7 @@ msgstr "Διατηρεί την περιοχή της εικόνας και τη
 
 #: src/components/clio/source-s3-fields.tsx
 msgid "Kept by {agent} on the computer it runs on, for this source only; scripts and tools never see it."
-msgstr "Το φυλάσσει ο {agent} στον υπολογιστή όπου εκτελείται, μόνο για αυτή την πηγή· τα σενάρια και τα εργαλεία δεν το βλέπουν ποτέ."
+msgstr "{agentNameType, select, common {Το φυλάσσει ο πράκτορας στον υπολογιστή όπου εκτελείται, μόνο για αυτή την πηγή· τα σενάρια και τα εργαλεία δεν το βλέπουν ποτέ.} other {Το φυλάσσει ο {agent} στον υπολογιστή όπου εκτελείται, μόνο για αυτή την πηγή· τα σενάρια και τα εργαλεία δεν το βλέπουν ποτέ.}}"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Kept in"
@@ -23196,7 +23196,7 @@ msgstr "Τοπικός"
 
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
-msgstr "Ο τοπικός {agent} δεν μπόρεσε να ξεκινήσει"
+msgstr "{agentNameType, select, common {Ο τοπικός πράκτορας δεν μπόρεσε να ξεκινήσει} other {Ο τοπικός {agent} δεν μπόρεσε να ξεκινήσει}}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Local agent definition"
@@ -23225,11 +23225,11 @@ msgstr "Τοπικό αρχείο"
 
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
-msgstr "Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του {agent}. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας."
+msgstr "{agentNameType, select, common {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του πράκτορα. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας.} other {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του {agent}. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας.}}"
 
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection. Add SSH computers in the Desktop app."
-msgstr "Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του {agent}. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας. Προσθέστε υπολογιστές SSH στην εφαρμογή υπολογιστή."
+msgstr "{agentNameType, select, common {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του πράκτορα. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας. Προσθέστε υπολογιστές SSH στην εφαρμογή υπολογιστή.} other {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του {agent}. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας. Προσθέστε υπολογιστές SSH στην εφαρμογή υπολογιστή.}}"
 
 #: src/components/clio/private-local-details.tsx
 msgid "Local marketplace details"
@@ -23354,7 +23354,7 @@ msgstr "Προειδοποίηση παρόμοιας διεύθυνσης"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Looking for a local {agent} service"
-msgstr "Αναζήτηση τοπικής υπηρεσίας {agent}"
+msgstr "{agentNameType, select, common {Αναζήτηση τοπικής υπηρεσίας του πράκτορα} other {Αναζήτηση τοπικής υπηρεσίας {agent}}}"
 
 #: src/components/clio/session-work.tsx
 msgid "Loop"
@@ -23378,7 +23378,7 @@ msgstr "Βρόχοι"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Lost touch with {agent} while waiting: {lostReason}. Try again once it reconnects."
-msgstr "Χάθηκε η επαφή με τον {agent} κατά την αναμονή: {lostReason}. Δοκιμάστε ξανά μόλις επανασυνδεθεί."
+msgstr "{agentNameType, select, common {Χάθηκε η επαφή με τον πράκτορα κατά την αναμονή: {lostReason}. Δοκιμάστε ξανά μόλις επανασυνδεθεί.} other {Χάθηκε η επαφή με τον {agent} κατά την αναμονή: {lostReason}. Δοκιμάστε ξανά μόλις επανασυνδεθεί.}}"
 
 #: src/components/clio/message-reply-facts.tsx
 #: src/lib/reasoning-levels.ts
@@ -23515,7 +23515,7 @@ msgstr "Διαχειριστείτε την εξαγωγή συμπερασμά�
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
-msgstr "Διαχείριση υπηρεσιών στον συνδεδεμένο {agent} {agentLabel}"
+msgstr "{agentNameType, select, common {Διαχείριση υπηρεσιών στον συνδεδεμένο πράκτορα {agentLabel}} other {Διαχείριση υπηρεσιών στον συνδεδεμένο {agent} {agentLabel}}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/source-ssh-target.tsx
@@ -24010,7 +24010,7 @@ msgstr "Η μνήμη αποθηκεύεται σε άλλον φάκελο κα
 
 #: src/lib/health-messages.ts
 msgid "Memory is stored where {agent} expects it."
-msgstr "Η μνήμη αποθηκεύεται εκεί που την περιμένει το {agent}."
+msgstr "{agentNameType, select, common {Η μνήμη αποθηκεύεται εκεί που την περιμένει ο πράκτορας.} other {Η μνήμη αποθηκεύεται εκεί που την περιμένει το {agent}.}}"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
@@ -24094,7 +24094,7 @@ msgstr "Η αποθήκευση μνήμης χρησιμοποιεί πολλή
 
 #: src/lib/health-messages.ts
 msgid "Memory storage is writing too much to its log and may slow {agent} down."
-msgstr "Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει το {agent}."
+msgstr "{agentNameType, select, common {Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει τον πράκτορα.} other {Η αποθήκευση μνήμης γράφει υπερβολικά στο αρχείο καταγραφής της και μπορεί να επιβραδύνει το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
@@ -24114,7 +24114,7 @@ msgstr "Η αποθήκευση μνήμης μπορεί να χρησιμοπ�
 
 #: src/lib/health-messages.ts
 msgid "Memory storage moves to its new folder the next time {agent} starts."
-msgstr "Η αποθήκευση μνήμης μεταφέρεται στον νέο φάκελό της την επόμενη φορά που θα ξεκινήσει το {agent}."
+msgstr "{agentNameType, select, common {Η αποθήκευση μνήμης μεταφέρεται στον νέο φάκελό της την επόμενη φορά που θα ξεκινήσει ο πράκτορας.} other {Η αποθήκευση μνήμης μεταφέρεται στον νέο φάκελό της την επόμενη φορά που θα ξεκινήσει το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage still points at its old folder."
@@ -24122,7 +24122,7 @@ msgstr "Η αποθήκευση μνήμης δείχνει ακόμη στον 
 
 #: src/lib/health-messages.ts
 msgid "Memory storage uses this {agent}'s settings."
-msgstr "Η αποθήκευση μνήμης χρησιμοποιεί τις ρυθμίσεις αυτού του {agent}."
+msgstr "{agentNameType, select, common {Η αποθήκευση μνήμης χρησιμοποιεί τις ρυθμίσεις αυτού του πράκτορα.} other {Η αποθήκευση μνήμης χρησιμοποιεί τις ρυθμίσεις αυτού του {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage was restarted and is working."
@@ -24138,7 +24138,7 @@ msgstr "Το ευρετήριο της αποθήκευσης μνήμης έχ�
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's index is very large and may slow {agent} down."
-msgstr "Το ευρετήριο της αποθήκευσης μνήμης είναι πολύ μεγάλο και μπορεί να επιβραδύνει το {agent}."
+msgstr "{agentNameType, select, common {Το ευρετήριο της αποθήκευσης μνήμης είναι πολύ μεγάλο και μπορεί να επιβραδύνει τον πράκτορα.} other {Το ευρετήριο της αποθήκευσης μνήμης είναι πολύ μεγάλο και μπορεί να επιβραδύνει το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's log is back to normal."
@@ -24431,7 +24431,7 @@ msgstr "Κάρτα μοντέλου"
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Model catalog refreshed. Client updated; restart {agent} to use it."
-msgstr "Ο κατάλογος μοντέλων ανανεώθηκε. Ο πελάτης ενημερώθηκε· επανεκκινήστε το {agent} για να τον χρησιμοποιήσετε."
+msgstr "{agentNameType, select, common {Ο κατάλογος μοντέλων ανανεώθηκε. Ο πελάτης ενημερώθηκε· επανεκκινήστε τον πράκτορα για να τον χρησιμοποιήσετε.} other {Ο κατάλογος μοντέλων ανανεώθηκε. Ο πελάτης ενημερώθηκε· επανεκκινήστε το {agent} για να τον χρησιμοποιήσετε.}}"
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "Model catalog refreshed. No compatible client update is available yet; wait for an official {company} client release."
@@ -24439,11 +24439,11 @@ msgstr "Ο κατάλογος μοντέλων ανανεώθηκε. Δεν υπ
 
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on {mcpComputerLabel} uses."
-msgstr "Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο {agent} στο {mcpComputerLabel}."
+msgstr "{agentNameType, select, common {Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο πράκτορας στο {mcpComputerLabel}.} other {Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο {agent} στο {mcpComputerLabel}.}}"
 
 #: src/components/clio/managed-services.tsx
 msgid "Model Context Protocol services the {agent} on this computer uses."
-msgstr "Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο {agent} σε αυτόν τον υπολογιστή."
+msgstr "{agentNameType, select, common {Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο πράκτορας σε αυτόν τον υπολογιστή.} other {Υπηρεσίες Model Context Protocol που χρησιμοποιεί ο {agent} σε αυτόν τον υπολογιστή.}}"
 
 #: src/components/clio/composer-behavior-controls.tsx
 #: src/lib/reasoning-levels.ts
@@ -25018,7 +25018,7 @@ msgstr "Χρειάζεται {size}· διαθέσιμα μόνο {free}."
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Needs a {agent} this app manages"
-msgstr "Απαιτεί {agent} που διαχειρίζεται αυτή η εφαρμογή"
+msgstr "{agentNameType, select, common {Απαιτεί πράκτορα που διαχειρίζεται αυτή η εφαρμογή} other {Απαιτεί {agent} που διαχειρίζεται αυτή η εφαρμογή}}"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Needs a connection"
@@ -25524,7 +25524,7 @@ msgstr "Δεν υπάρχουν πρόσθετοι φάκελοι. Οι εντο
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "No agent is running on {destination}. Choose \"Install {agent}\" to install one there."
-msgstr "Δεν εκτελείται πράκτορας στο {destination}. Επιλέξτε «Εγκατάσταση {agent}» για να εγκαταστήσετε έναν εκεί."
+msgstr "{agentNameType, select, common {Δεν εκτελείται πράκτορας στο {destination}. Επιλέξτε «Εγκατάσταση του πράκτορα» για να εγκαταστήσετε έναν εκεί.} other {Δεν εκτελείται πράκτορας στο {destination}. Επιλέξτε «Εγκατάσταση {agent}» για να εγκαταστήσετε έναν εκεί.}}"
 
 #: src/components/clio/settings-agents.tsx
 msgid "No agents are installed."
@@ -26905,7 +26905,7 @@ msgstr "Δεν είναι διαθέσιμο εδώ."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "Not available here. {agent} runs on another computer, so it can't open a folder on yours. Use a full copy."
-msgstr "Δεν είναι διαθέσιμο εδώ. Ο {agent} εκτελείται σε άλλον υπολογιστή, οπότε δεν μπορεί να ανοίξει φάκελο στον δικό σας. Χρησιμοποιήστε πλήρες αντίγραφο."
+msgstr "{agentNameType, select, common {Δεν είναι διαθέσιμο εδώ. Ο πράκτορας εκτελείται σε άλλον υπολογιστή, οπότε δεν μπορεί να ανοίξει φάκελο στον δικό σας. Χρησιμοποιήστε πλήρες αντίγραφο.} other {Δεν είναι διαθέσιμο εδώ. Ο {agent} εκτελείται σε άλλον υπολογιστή, οπότε δεν μπορεί να ανοίξει φάκελο στον δικό σας. Χρησιμοποιήστε πλήρες αντίγραφο.}}"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Not available on this agent"
@@ -26970,7 +26970,7 @@ msgstr "Δεν συνδέθηκε"
 
 #: src/components/clio/managed-service-inventory-row.tsx
 msgid "Not connected to {agent}"
-msgstr "Δεν είναι συνδεδεμένο με {agent}"
+msgstr "{agentNameType, select, common {Δεν υπάρχει σύνδεση με τον πράκτορα} other {Δεν είναι συνδεδεμένο με {agent}}}"
 
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/settings-tools-options.ts
@@ -27050,7 +27050,7 @@ msgstr "Δεν έχει φορτωθεί ακόμη: ο διακομιστής �
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "not made in {agent}"
-msgstr "δεν δημιουργήθηκε στο {agent}"
+msgstr "{agentNameType, select, common {δεν δημιουργήθηκε στον πράκτορα} other {δεν δημιουργήθηκε στο {agent}}}"
 
 #: src/components/clio/context-composition-model.ts
 msgid "Not measured yet"
@@ -27062,7 +27062,7 @@ msgstr "Δεν χρειάζεται: συνδέθηκε απευθείας"
 
 #: src/components/clio/deploy-progress-model.ts
 msgid "Not needed: the {agent} already running there was reused"
-msgstr "Δεν χρειάζεται: επαναχρησιμοποιήθηκε το {agent} που ήδη εκτελούνταν εκεί"
+msgstr "{agentNameType, select, common {Δεν χρειάζεται: επαναχρησιμοποιήθηκε ο πράκτορας που ήδη εκτελούνταν εκεί} other {Δεν χρειάζεται: επαναχρησιμοποιήθηκε το {agent} που ήδη εκτελούνταν εκεί}}"
 
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/attention-center.tsx
@@ -27406,7 +27406,7 @@ msgstr "Τίποτα δεν μετακινείται ή αντιγράφεται
 
 #: src/lib/health-messages.ts
 msgid "Nothing is needed to keep working. To use this {agent}'s settings, quit every {agent} on this computer, then start this one first."
-msgstr "Δεν χρειάζεται τίποτα για να συνεχίσετε. Για να χρησιμοποιηθούν οι ρυθμίσεις αυτού του {agent}, κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε πρώτα αυτό."
+msgstr "{agentNameType, select, common {Δεν χρειάζεται τίποτα για να συνεχίσετε. Για να χρησιμοποιηθούν οι ρυθμίσεις αυτού του πράκτορα, κλείστε κάθε πράκτορα σε αυτόν τον υπολογιστή και ξεκινήστε πρώτα αυτόν.} other {Δεν χρειάζεται τίποτα για να συνεχίσετε. Για να χρησιμοποιηθούν οι ρυθμίσεις αυτού του {agent}, κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε πρώτα αυτό.}}"
 
 #: src/components/clio/rail-runs.tsx
 msgid "Nothing is running"
@@ -27682,7 +27682,7 @@ msgstr "Ανενεργή"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Off: {agent} protects it with a key it makes and sends for you."
-msgstr "Ανενεργό: ο {agent} την προστατεύει με ένα κλειδί που δημιουργεί και στέλνει για εσάς."
+msgstr "{agentNameType, select, common {Ανενεργό: ο πράκτορας την προστατεύει με ένα κλειδί που δημιουργεί και στέλνει για εσάς.} other {Ανενεργό: ο {agent} την προστατεύει με ένα κλειδί που δημιουργεί και στέλνει για εσάς.}}"
 
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-report-problem.tsx
@@ -28367,7 +28367,7 @@ msgstr "Άνοιγμα Συμπερασμού"
 
 #: src/lib/health-messages.ts
 msgid "Open Infrastructure > {agent} hosts > Protected execution and select Set up protected execution, or run {command}."
-msgstr "Ανοίξτε Υποδομή > Κεντρικοί υπολογιστές {agent} > Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης ή εκτελέστε {command}."
+msgstr "{agentNameType, select, common {Ανοίξτε Υποδομή > Κεντρικοί υπολογιστές του πράκτορα > Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης ή εκτελέστε {command}.} other {Ανοίξτε Υποδομή > Κεντρικοί υπολογιστές {agent} > Προστατευμένη εκτέλεση και επιλέξτε Ρύθμιση προστατευμένης εκτέλεσης ή εκτελέστε {command}.}}"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
@@ -28569,7 +28569,7 @@ msgstr "Άνοιγμα διαλόγου ανάπτυξης"
 
 #: src/lib/health-messages.ts
 msgid "Open the document again and select Retry. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό."
+msgstr "{agentNameType, select, common {Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε τον πράκτορα. Οι άλλες λειτουργίες του πράκτορα συνεχίζουν να λειτουργούν χωρίς αυτό.} other {Ανοίξτε ξανά το έγγραφο και επιλέξτε Επανάληψη. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό.}}"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -29165,7 +29165,7 @@ msgstr "Οι έξοδοι δεν είναι διαθέσιμες"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
-msgstr "εκτός {agent}"
+msgstr "{agentNameType, select, common {εκτός του πράκτορα} other {εκτός {agent}}}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -29253,7 +29253,7 @@ msgstr "Οι σελίδες που ανοίγετε εσείς ή ο πράκτ�
 
 #: src/components/clio/search-source-row.tsx
 msgid "Paid plan: {agent} sets no free allowance and runs more requests at once"
-msgstr "Πληρωμένο πρόγραμμα: το {agent} δεν ορίζει δωρεάν όριο και εκτελεί περισσότερα αιτήματα ταυτόχρονα"
+msgstr "{agentNameType, select, common {Πληρωμένο πρόγραμμα: ο πράκτορας δεν ορίζει δωρεάν όριο και εκτελεί περισσότερα αιτήματα ταυτόχρονα} other {Πληρωμένο πρόγραμμα: το {agent} δεν ορίζει δωρεάν όριο και εκτελεί περισσότερα αιτήματα ταυτόχρονα}}"
 
 #: src/components/clio/document-view-controls.tsx
 #: src/components/clio/latex-frame-controls.tsx
@@ -30078,7 +30078,7 @@ msgstr "Λίστα προσθέτων"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Plugin marketplaces in the Agent Plugins or Claude Code format are both supported. {agent} fetches the source; you trust it in the next step."
-msgstr "Υποστηρίζονται αγορές προσθέτων σε μορφή Agent Plugins ή Claude Code. Το {agent} ανακτά την πηγή· την εμπιστεύεστε στο επόμενο βήμα."
+msgstr "{agentNameType, select, common {Υποστηρίζονται αγορές προσθέτων σε μορφή Agent Plugins ή Claude Code. Ο πράκτορας ανακτά την πηγή· την εμπιστεύεστε στο επόμενο βήμα.} other {Υποστηρίζονται αγορές προσθέτων σε μορφή Agent Plugins ή Claude Code. Το {agent} ανακτά την πηγή· την εμπιστεύεστε στο επόμενο βήμα.}}"
 
 #: src/components/clio/school/stages/relay-stage.tsx
 msgid "Plugin pages"
@@ -30197,7 +30197,7 @@ msgstr "Στιγμιότυπο PNG"
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Point {agent} at a remote MCP endpoint to bring its tools into your workspace."
-msgstr "Συνδέστε το {agent} σε ένα απομακρυσμένο τελικό σημείο MCP για να φέρετε τα εργαλεία του στον χώρο εργασίας σας."
+msgstr "{agentNameType, select, common {Συνδέστε τον πράκτορα σε ένα απομακρυσμένο τελικό σημείο MCP για να φέρετε τα εργαλεία του στον χώρο εργασίας σας.} other {Συνδέστε το {agent} σε ένα απομακρυσμένο τελικό σημείο MCP για να φέρετε τα εργαλεία του στον χώρο εργασίας σας.}}"
 
 #: src/widget-gallery-demos.ts
 msgid "Point to a message in the rail to see its title and context, then open it."
@@ -30308,7 +30308,7 @@ msgstr "Προετοιμασία (εκκίνηση)"
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Preparing {agent} for first use"
-msgstr "Προετοιμασία του {agent} για πρώτη χρήση"
+msgstr "{agentNameType, select, common {Προετοιμασία του πράκτορα για πρώτη χρήση} other {Προετοιμασία του {agent} για πρώτη χρήση}}"
 
 #: src/components/clio/session-export-download.ts
 msgid "Preparing {format} export for {title}…"
@@ -30430,7 +30430,7 @@ msgstr "Πατήστε Συνέχεια στην προτροπή κωδικού
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Press Deploy {agent} to open the deployment dialog."
-msgstr "Πατήστε Ανάπτυξη {agent} για να ανοίξετε το παράθυρο ανάπτυξης."
+msgstr "{agentNameType, select, common {Πατήστε Ανάπτυξη του πράκτορα για να ανοίξετε το παράθυρο ανάπτυξης.} other {Πατήστε Ανάπτυξη {agent} για να ανοίξετε το παράθυρο ανάπτυξης.}}"
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Press Deploy and connect to start the scripted deployment."
@@ -30540,7 +30540,7 @@ msgstr "Η προεπισκόπηση παραλείφθηκε επειδή αυ
 
 #: src/components/clio/resource-states.tsx
 msgid "Previews stop at {limit} to keep the panel quick. {ways} {agentName} can still read all of it."
-msgstr "Οι προεπισκοπήσεις σταματούν στα {limit} για να παραμένει γρήγορος ο πίνακας. {ways} Το {agentName} μπορεί ακόμη να το διαβάσει ολόκληρο."
+msgstr "{agentNameType, select, common {Οι προεπισκοπήσεις σταματούν στα {limit} για να παραμένει γρήγορος ο πίνακας. {ways} Ο πράκτορας μπορεί ακόμη να το διαβάσει ολόκληρο.} other {Οι προεπισκοπήσεις σταματούν στα {limit} για να παραμένει γρήγορος ο πίνακας. {ways} Το {agentName} μπορεί ακόμη να το διαβάσει ολόκληρο.}}"
 
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -30960,7 +30960,7 @@ msgstr "Η προστατευμένη εκτέλεση είναι απενεργ
 
 #: src/lib/health-messages.ts
 msgid "Protected execution is off. Agent tools and the commands they run are not confined by an OS sandbox, so they can change any file your user account can. {agent} still checks file-tool paths and records writes outside your workspace, but it does not prevent them."
-msgstr "Η προστατευμένη εκτέλεση είναι απενεργοποιημένη. Τα εργαλεία του πράκτορα και οι εντολές που εκτελούν δεν περιορίζονται από απομονωμένο περιβάλλον του λειτουργικού συστήματος, οπότε μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας. Το {agent} εξακολουθεί να ελέγχει τις διαδρομές των εργαλείων αρχείων και καταγράφει τις εγγραφές εκτός του χώρου εργασίας σας, αλλά δεν τις αποτρέπει."
+msgstr "{agentNameType, select, common {Η προστατευμένη εκτέλεση είναι απενεργοποιημένη. Τα εργαλεία του πράκτορα και οι εντολές που εκτελούν δεν περιορίζονται από απομονωμένο περιβάλλον του λειτουργικού συστήματος, οπότε μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας. Ο πράκτορας εξακολουθεί να ελέγχει τις διαδρομές των εργαλείων αρχείων και καταγράφει τις εγγραφές εκτός του χώρου εργασίας σας, αλλά δεν τις αποτρέπει.} other {Η προστατευμένη εκτέλεση είναι απενεργοποιημένη. Τα εργαλεία του πράκτορα και οι εντολές που εκτελούν δεν περιορίζονται από απομονωμένο περιβάλλον του λειτουργικού συστήματος, οπότε μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας. Το {agent} εξακολουθεί να ελέγχει τις διαδρομές των εργαλείων αρχείων και καταγράφει τις εγγραφές εκτός του χώρου εργασίας σας, αλλά δεν τις αποτρέπει.}}"
 
 #: src/components/clio/sandbox-setup-notification.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -30977,7 +30977,7 @@ msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης
 
 #: src/lib/health-messages.ts
 msgid "Protected execution was just set up, but tool servers started before that are still unconfined and can change any file your user account can until {agent} restarts."
-msgstr "Η προστατευμένη εκτέλεση μόλις ρυθμίστηκε, αλλά οι διακομιστές εργαλείων που ξεκίνησαν πριν από αυτό δεν περιορίζονται ακόμη και μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας μέχρι να γίνει επανεκκίνηση του {agent}."
+msgstr "{agentNameType, select, common {Η προστατευμένη εκτέλεση μόλις ρυθμίστηκε, αλλά οι διακομιστές εργαλείων που ξεκίνησαν πριν από αυτό δεν περιορίζονται ακόμη και μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας μέχρι να γίνει επανεκκίνηση του πράκτορα.} other {Η προστατευμένη εκτέλεση μόλις ρυθμίστηκε, αλλά οι διακομιστές εργαλείων που ξεκίνησαν πριν από αυτό δεν περιορίζονται ακόμη και μπορούν να αλλάξουν οποιοδήποτε αρχείο μπορεί να αλλάξει ο λογαριασμός χρήστη σας μέχρι να γίνει επανεκκίνηση του {agent}.}}"
 
 #: src/lib/health-integration-title.ts
 msgid "Protected SSH"
@@ -31014,7 +31014,7 @@ msgstr "Η προέλευση επαληθεύτηκε"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Provide its query API URL and a Flowcept settings file already on this {agent} host. The file contains its Redis/Mongo connection settings. The external collector remains the sole persistence owner; this client does not start another collector."
-msgstr "Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή {agent}. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη."
+msgstr "{agentNameType, select, common {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή του πράκτορα. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.} other {Δώστε το URL του API ερωτημάτων και ένα αρχείο ρυθμίσεων Flowcept που υπάρχει ήδη σε αυτόν τον κεντρικό υπολογιστή {agent}. Το αρχείο περιέχει τις ρυθμίσεις σύνδεσης Redis/Mongo. Ο εξωτερικός συλλέκτης παραμένει ο μόνος υπεύθυνος για τη διατήρηση δεδομένων· αυτός ο πελάτης δεν εκκινεί άλλον συλλέκτη.}}"
 
 #: src/components/clio/provider-model-refresh.ts
 msgid "provider"
@@ -31386,7 +31386,7 @@ msgstr "Θέτει μια εκτέλεση σε αναμονή ενώ η προ�
 
 #: src/lib/health-messages.ts
 msgid "Quit {agent} normally rather than ending it by force, so its background processes stop with it."
-msgstr "Κλείστε το {agent} κανονικά αντί να το τερματίσετε με τη βία, ώστε να σταματούν μαζί του και οι διεργασίες παρασκηνίου."
+msgstr "{agentNameType, select, common {Κλείστε τον πράκτορα κανονικά αντί να τον τερματίσετε με τη βία, ώστε να σταματούν μαζί του και οι διεργασίες παρασκηνίου.} other {Κλείστε το {agent} κανονικά αντί να το τερματίσετε με τη βία, ώστε να σταματούν μαζί του και οι διεργασίες παρασκηνίου.}}"
 
 #: src/tauri/native-copy.ts
 msgid "Quit {name}"
@@ -31402,7 +31402,7 @@ msgstr "Έξοδος από το {product};"
 
 #: src/lib/health-messages.ts
 msgid "Quit every {agent} on this computer, then start {agent} again."
-msgstr "Κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε ξανά το {agent}."
+msgstr "{agentNameType, select, common {Κλείστε κάθε πράκτορα σε αυτόν τον υπολογιστή και ξεκινήστε ξανά τον πράκτορα.} other {Κλείστε κάθε {agent} σε αυτόν τον υπολογιστή και ξεκινήστε ξανά το {agent}.}}"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -31434,7 +31434,7 @@ msgstr "Εκτελέστηκε από"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Ran by {agent}. Opens in Activity."
-msgstr "Εκτελέστηκε από {agent}. Ανοίγει στη Δραστηριότητα."
+msgstr "{agentNameType, select, common {Εκτελέστηκε από τον πράκτορα. Ανοίγει στη Δραστηριότητα.} other {Εκτελέστηκε από {agent}. Ανοίγει στη Δραστηριότητα.}}"
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "ran commands"
@@ -32214,7 +32214,7 @@ msgstr "Η επανασύνδεση απέτυχε"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Reconnect to the running {agent} ({version})"
-msgstr "Επανασύνδεση στο {agent} σε εκτέλεση ({version})"
+msgstr "{agentNameType, select, common {Επανασύνδεση στον πράκτορα σε εκτέλεση ({version})} other {Επανασύνδεση στο {agent} σε εκτέλεση ({version})}}"
 
 #: src/components/clio/use-extension-library-actions.ts
 msgid "Reconnected {name}"
@@ -32268,7 +32268,7 @@ msgstr "Καταγεγραμμένη ενέργεια"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Recorded by {agent}"
-msgstr "Καταγράφηκε από τον {agent}"
+msgstr "{agentNameType, select, common {Καταγράφηκε από τον πράκτορα} other {Καταγράφηκε από τον {agent}}}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Recorded content is available in the information panel."
@@ -32571,15 +32571,15 @@ msgstr "Επανεγκατάσταση"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} to restore support for {format} files."
-msgstr "Εγκαταστήστε ξανά το {agent} για να επανέλθει η υποστήριξη αρχείων {format}."
+msgstr "{agentNameType, select, common {Εγκαταστήστε ξανά τον πράκτορα για να επανέλθει η υποστήριξη αρχείων {format}.} other {Εγκαταστήστε ξανά το {agent} για να επανέλθει η υποστήριξη αρχείων {format}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
-msgstr "Εγκαταστήστε ξανά το {agent} με το πρόγραμμα εγκατάστασης και επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης."
+msgstr "{agentNameType, select, common {Εγκαταστήστε ξανά τον πράκτορα με το πρόγραμμα εγκατάστασης και επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης.} other {Εγκαταστήστε ξανά το {agent} με το πρόγραμμα εγκατάστασης και επιλέξτε ξανά Ρύθμιση προστατευμένης εκτέλεσης.}}"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent}."
-msgstr "Εγκαταστήστε ξανά το {agent}."
+msgstr "{agentNameType, select, common {Εγκαταστήστε ξανά τον πράκτορα.} other {Εγκαταστήστε ξανά το {agent}.}}"
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
@@ -33146,7 +33146,7 @@ msgstr "Αφαίρεση πηγής"
 
 #: src/lib/health-messages.ts
 msgid "Remove the {setting} setting, then restart {agent}."
-msgstr "Αφαιρέστε τη ρύθμιση {setting} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Αφαιρέστε τη ρύθμιση {setting} και επανεκκινήστε τον πράκτορα.} other {Αφαιρέστε τη ρύθμιση {setting} και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the copy and its local edits? Originals are kept."
@@ -33508,7 +33508,7 @@ msgstr "Αναφορά"
 
 #: src/lib/health-messages.ts
 msgid "Report this with the technical details. {agent} keeps working meanwhile."
-msgstr "Αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Στο μεταξύ το {agent} συνεχίζει να λειτουργεί."
+msgstr "{agentNameType, select, common {Αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Στο μεταξύ ο πράκτορας συνεχίζει να λειτουργεί.} other {Αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Στο μεταξύ το {agent} συνεχίζει να λειτουργεί.}}"
 
 #: src/lib/model-options.ts
 msgid "Reported but not verified"
@@ -33930,35 +33930,35 @@ msgstr "Επανεκκίνηση"
 #: src/components/clio/provider-component-status.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart {agent}"
-msgstr "Επανεκκίνηση {agent}"
+msgstr "{agentNameType, select, common {Επανεκκίνηση του πράκτορα} other {Επανεκκίνηση {agent}}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart {agent} to activate protected execution for background tool processes already running."
-msgstr "Επανεκκινήστε τον {agent} για να ενεργοποιήσετε την προστατευμένη εκτέλεση για τις διεργασίες εργαλείων παρασκηνίου που ήδη εκτελούνται."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα για να ενεργοποιήσετε την προστατευμένη εκτέλεση για τις διεργασίες εργαλείων παρασκηνίου που ήδη εκτελούνται.} other {Επανεκκινήστε τον {agent} για να ενεργοποιήσετε την προστατευμένη εκτέλεση για τις διεργασίες εργαλείων παρασκηνίου που ήδη εκτελούνται.}}"
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Restart {agent} to finish"
-msgstr "Επανεκκινήστε το {agent} για ολοκλήρωση"
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα για ολοκλήρωση} other {Επανεκκινήστε το {agent} για ολοκλήρωση}}"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
-msgstr "Επανεκκινήστε το {agent} για να επιχειρηθεί ξανά η εγκατάσταση των προεπιλεγμένων πρακτόρων του."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα για να επιχειρηθεί ξανά η εγκατάσταση των προεπιλεγμένων πρακτόρων του.} other {Επανεκκινήστε το {agent} για να επιχειρηθεί ξανά η εγκατάσταση των προεπιλεγμένων πρακτόρων του.}}"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to turn on operating-system protection."
-msgstr "Επανεκκινήστε το {agent} για να ενεργοποιηθεί η προστασία του λειτουργικού συστήματος."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα για να ενεργοποιηθεί η προστασία του λειτουργικού συστήματος.} other {Επανεκκινήστε το {agent} για να ενεργοποιηθεί η προστασία του λειτουργικού συστήματος.}}"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}, or run {command}."
-msgstr "Επανεκκινήστε το {agent} ή εκτελέστε {command}."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα ή εκτελέστε {command}.} other {Επανεκκινήστε το {agent} ή εκτελέστε {command}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}."
-msgstr "Επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα.} other {Επανεκκινήστε το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}. If this keeps happening, report it with the technical details."
-msgstr "Επανεκκινήστε το {agent}. Αν συνεχίσει να συμβαίνει, αναφέρετέ το με τις τεχνικές λεπτομέρειες."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τον πράκτορα. Αν συνεχίσει να συμβαίνει, αναφέρετέ το με τις τεχνικές λεπτομέρειες.} other {Επανεκκινήστε το {agent}. Αν συνεχίσει να συμβαίνει, αναφέρετέ το με τις τεχνικές λεπτομέρειες.}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -33995,15 +33995,15 @@ msgstr "Επανεκκίνηση υποπράκτορα"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service for this change to take effect."
-msgstr "Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ισχύσει η αλλαγή."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τη συνδεδεμένη υπηρεσία του πράκτορα για να ισχύσει η αλλαγή.} other {Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ισχύσει η αλλαγή.}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service to update existing model clients."
-msgstr "Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ενημερωθούν οι υπάρχοντες πελάτες μοντέλων."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τη συνδεδεμένη υπηρεσία του πράκτορα για να ενημερωθούν οι υπάρχοντες πελάτες μοντέλων.} other {Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ενημερωθούν οι υπάρχοντες πελάτες μοντέλων.}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Restart the connected {agent} service to update existing tool clients."
-msgstr "Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ενημερωθούν οι υπάρχοντες πελάτες εργαλείων."
+msgstr "{agentNameType, select, common {Επανεκκινήστε τη συνδεδεμένη υπηρεσία του πράκτορα για να ενημερωθούν οι υπάρχοντες πελάτες εργαλείων.} other {Επανεκκινήστε τη συνδεδεμένη υπηρεσία {agent} για να ενημερωθούν οι υπάρχοντες πελάτες εργαλείων.}}"
 
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Restart the shell"
@@ -34380,7 +34380,7 @@ msgstr "Νέα προσπάθεια…"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Return to {agent}"
-msgstr "Επιστροφή στον {agent}"
+msgstr "{agentNameType, select, common {Επιστροφή στον πράκτορα} other {Επιστροφή στον {agent}}}"
 
 #: src/components/clio/child-session-footer.tsx
 msgid "Return to {parentTitle}"
@@ -34408,7 +34408,7 @@ msgstr "Επιστροφή στη γονική συνομιλία {title}"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Return to the {agent} window where you started signing in. You can paste this page’s address into its sign-in form."
-msgstr "Επιστρέψτε στο παράθυρο του {agent} όπου ξεκινήσατε τη σύνδεση. Μπορείτε να επικολλήσετε τη διεύθυνση αυτής της σελίδας στη φόρμα σύνδεσής του."
+msgstr "{agentNameType, select, common {Επιστρέψτε στο παράθυρο του πράκτορα όπου ξεκινήσατε τη σύνδεση. Μπορείτε να επικολλήσετε τη διεύθυνση αυτής της σελίδας στη φόρμα σύνδεσής του.} other {Επιστρέψτε στο παράθυρο του {agent} όπου ξεκινήσατε τη σύνδεση. Μπορείτε να επικολλήσετε τη διεύθυνση αυτής της σελίδας στη φόρμα σύνδεσής του.}}"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Return URL after authorization"
@@ -34710,11 +34710,11 @@ msgstr "Εκτέλεση"
 
 #: src/lib/health-messages.ts
 msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
-msgstr "Εκτελέστε το {agent} ως κανονικός χρήστης, όχι ως root, σε σύστημα που επιτρέπει χώρους ονομάτων χρηστών."
+msgstr "{agentNameType, select, common {Εκτελέστε τον πράκτορα ως κανονικός χρήστης, όχι ως root, σε σύστημα που επιτρέπει χώρους ονομάτων χρηστών.} other {Εκτελέστε το {agent} ως κανονικός χρήστης, όχι ως root, σε σύστημα που επιτρέπει χώρους ονομάτων χρηστών.}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Run {agent} on this computer or install it on a computer reached with SSH."
-msgstr "Εκτελέστε το {agent} σε αυτόν τον υπολογιστή ή εγκαταστήστε το σε υπολογιστή προσβάσιμο μέσω SSH."
+msgstr "{agentNameType, select, common {Εκτελέστε τον πράκτορα σε αυτόν τον υπολογιστή ή εγκαταστήστε τον σε υπολογιστή προσβάσιμο μέσω SSH.} other {Εκτελέστε το {agent} σε αυτόν τον υπολογιστή ή εγκαταστήστε το σε υπολογιστή προσβάσιμο μέσω SSH.}}"
 
 #: src/components/clio/observability-dock.tsx
 msgid "Run {id}"
@@ -34948,7 +34948,7 @@ msgstr "Εργασίες σε εξέλιξη"
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Running means the service is responding. Connect makes it available to {agent}; stopping the service does not remove its configuration."
-msgstr "«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον {agent}· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της."
+msgstr "{agentNameType, select, common {«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον πράκτορα· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της.} other {«Σε εκτέλεση» σημαίνει ότι η υπηρεσία αποκρίνεται. Η σύνδεση την καθιστά διαθέσιμη στον {agent}· η διακοπή της υπηρεσίας δεν αφαιρεί τη διαμόρφωσή της.}}"
 
 #: src/routes/activity-page.tsx
 msgid "Running now"
@@ -35607,7 +35607,7 @@ msgstr "Αποθηκεύτηκε. Αυτή τη λίστα τη χρησιμοπ
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Saved. Restart the connected {agent} to apply this choice."
-msgstr "Αποθηκεύτηκε. Επανεκκινήστε το συνδεδεμένο {agent} για να εφαρμοστεί αυτή η επιλογή."
+msgstr "{agentNameType, select, common {Αποθηκεύτηκε. Επανεκκινήστε τον συνδεδεμένο πράκτορα για να εφαρμοστεί αυτή η επιλογή.} other {Αποθηκεύτηκε. Επανεκκινήστε το συνδεδεμένο {agent} για να εφαρμοστεί αυτή η επιλογή.}}"
 
 #: src/components/clio/connector-need-rows.tsx
 msgid "Saved. Type a new one to replace it"
@@ -35898,7 +35898,7 @@ msgstr "Αναζήτηση {0}"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search {agent}"
-msgstr "Αναζήτηση σε {agent}"
+msgstr "{agentNameType, select, common {Αναζήτηση στον πράκτορα} other {Αναζήτηση σε {agent}}}"
 
 #: src/components/clio/a2ui-choice-picker.tsx
 msgid "Search {label}"
@@ -36229,7 +36229,7 @@ msgstr "Αναζήτηση στον ιστό"
 
 #: src/components/clio/search-assistant.tsx
 msgid "Search with {agent}"
-msgstr "Αναζήτηση με {agent}"
+msgstr "{agentNameType, select, common {Αναζήτηση με τον πράκτορα} other {Αναζήτηση με {agent}}}"
 
 #: src/components/clio/model-picker-no-match.tsx
 msgid "Search without {filter}"
@@ -36577,7 +36577,7 @@ msgstr "Επιλέξτε Απομακρυσμένος υπολογιστής."
 
 #: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό."
+msgstr "{agentNameType, select, common {Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε τον πράκτορα. Οι άλλες λειτουργίες του πράκτορα συνεχίζουν να λειτουργούν χωρίς αυτό.} other {Επιλέξτε Επανάληψη για να δοκιμάσετε ξανά. Αν συνεχίσει να αποτυγχάνει, επανεκκινήστε το {agent}. Οι άλλες λειτουργίες του {agent} συνεχίζουν να λειτουργούν χωρίς αυτό.}}"
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -36873,7 +36873,7 @@ msgstr "Στάλθηκε μήνυμα σε πράκτορα"
 
 #: src/components/clio/managed-service-target.tsx
 msgid "Sent only to this OpenSSH process; {agent} never saves it."
-msgstr "Αποστέλλεται μόνο σε αυτή τη διεργασία OpenSSH· ο {agent} δεν τον αποθηκεύει ποτέ."
+msgstr "{agentNameType, select, common {Αποστέλλεται μόνο σε αυτή τη διεργασία OpenSSH· ο πράκτορας δεν τον αποθηκεύει ποτέ.} other {Αποστέλλεται μόνο σε αυτή τη διεργασία OpenSSH· ο {agent} δεν τον αποθηκεύει ποτέ.}}"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Sent to the agent"
@@ -37018,7 +37018,7 @@ msgstr "Η υπηρεσία δεν είναι διαθέσιμη"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Service URL from this {agent}"
-msgstr "URL υπηρεσίας από αυτό το {agent}"
+msgstr "{agentNameType, select, common {URL υπηρεσίας από αυτόν τον πράκτορα} other {URL υπηρεσίας από αυτό το {agent}}}"
 
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/ndp-endpoint-data.ts
@@ -37156,7 +37156,7 @@ msgstr "Οι συνεδρίες και τα εργαλεία εκτελούντ�
 
 #: src/lib/health-messages.ts
 msgid "Set a memory limit with the {setting} setting (for example 2GB), then restart {agent}."
-msgstr "Ορίστε όριο μνήμης με τη ρύθμιση {setting} (για παράδειγμα 2GB) και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Ορίστε όριο μνήμης με τη ρύθμιση {setting} (για παράδειγμα 2GB) και επανεκκινήστε τον πράκτορα.} other {Ορίστε όριο μνήμης με τη ρύθμιση {setting} (για παράδειγμα 2GB) και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -37184,7 +37184,7 @@ msgstr "Ορίζεται από τον πάροχο αυτού του μοντέ
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Set child-agent limits without restarting {agent}. Each agent can also have a smaller parallel-batch limit in Agents."
-msgstr "Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του {agent}. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες."
+msgstr "{agentNameType, select, common {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του πράκτορα. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.} other {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του {agent}. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.}}"
 
 #: src/components/clio/managed-service-inventory.tsx
 #: src/routes/infrastructure-sandbox-row.tsx
@@ -37235,7 +37235,7 @@ msgstr "Ρύθμιση περιβάλλοντος εκτέλεσης"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Set up, restart {agent} to activate"
-msgstr "Ρυθμίστηκε· επανεκκινήστε το {agent} για ενεργοποίηση"
+msgstr "{agentNameType, select, common {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα για ενεργοποίηση} other {Ρυθμίστηκε· επανεκκινήστε το {agent} για ενεργοποίηση}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setting up"
@@ -37343,7 +37343,7 @@ msgstr "Διαμόρφωση"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup continues if you leave this page. {agent} will notify you when it finishes."
-msgstr "Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο {agent} θα σας ειδοποιήσει όταν ολοκληρωθεί."
+msgstr "{agentNameType, select, common {Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο πράκτορας θα σας ειδοποιήσει όταν ολοκληρωθεί.} other {Η ρύθμιση συνεχίζεται αν φύγετε από αυτήν τη σελίδα. Ο {agent} θα σας ειδοποιήσει όταν ολοκληρωθεί.}}"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup finished. Inspect the current status below."
@@ -37351,7 +37351,7 @@ msgstr "Η ρύθμιση ολοκληρώθηκε. Ελέγξτε την τρέ
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setup finished. Restart {agent} to protect tool processes that were already running."
-msgstr "Η ρύθμιση ολοκληρώθηκε. Επανεκκινήστε τον {agent} για να προστατέψετε τις διεργασίες εργαλείων που ήδη εκτελούνταν."
+msgstr "{agentNameType, select, common {Η ρύθμιση ολοκληρώθηκε. Επανεκκινήστε τον πράκτορα για να προστατέψετε τις διεργασίες εργαλείων που ήδη εκτελούνταν.} other {Η ρύθμιση ολοκληρώθηκε. Επανεκκινήστε τον {agent} για να προστατέψετε τις διεργασίες εργαλείων που ήδη εκτελούνταν.}}"
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "Setup needed"
@@ -37404,7 +37404,7 @@ msgstr "Κοινόχρηστη κρυφή μνήμη"
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Shared cache, managed outside {agent}"
-msgstr "Κοινόχρηστη κρυφή μνήμη, με διαχείριση εκτός {agent}"
+msgstr "{agentNameType, select, common {Κοινόχρηστη κρυφή μνήμη, με διαχείριση εκτός του πράκτορα} other {Κοινόχρηστη κρυφή μνήμη, με διαχείριση εκτός {agent}}}"
 
 #: src/components/clio/agent-packages.tsx
 msgid "Shared packages"
@@ -37449,7 +37449,7 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Shipped with {agent}"
-msgstr "Παρέχεται με το {agent}"
+msgstr "{agentNameType, select, common {Παρέχεται με τον πράκτορα} other {Παρέχεται με το {agent}}}"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
@@ -38042,7 +38042,7 @@ msgstr "Συνδεθείτε ξανά"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Sign in and let {agent} manage a synced copy"
-msgstr "Συνδεθείτε και αφήστε τον {agent} να διαχειρίζεται ένα συγχρονισμένο αντίγραφο"
+msgstr "{agentNameType, select, common {Συνδεθείτε και αφήστε τον πράκτορα να διαχειρίζεται ένα συγχρονισμένο αντίγραφο} other {Συνδεθείτε και αφήστε τον {agent} να διαχειρίζεται ένα συγχρονισμένο αντίγραφο}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Sign in for private data"
@@ -38105,7 +38105,7 @@ msgstr "Σύνδεση στην πηγή δεδομένων"
 
 #: src/lib/health-messages.ts
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
-msgstr "Συνδεθείτε στο GitHub από το {agent} και ελέγξτε το GitHub Copilot στα Μοντέλα."
+msgstr "{agentNameType, select, common {Συνδεθείτε στο GitHub από τον πράκτορα και ελέγξτε το GitHub Copilot στα Μοντέλα.} other {Συνδεθείτε στο GitHub από το {agent} και ελέγξτε το GitHub Copilot στα Μοντέλα.}}"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
@@ -38218,7 +38218,7 @@ msgstr "Η σύνδεση απέτυχε."
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign-in for this provider is unavailable on this {agent}."
-msgstr "Η σύνδεση για αυτόν τον πάροχο δεν είναι διαθέσιμη σε αυτόν τον {agent}."
+msgstr "{agentNameType, select, common {Η σύνδεση για αυτόν τον πάροχο δεν είναι διαθέσιμη σε αυτόν τον πράκτορα.} other {Η σύνδεση για αυτόν τον πάροχο δεν είναι διαθέσιμη σε αυτόν τον {agent}.}}"
 
 #: src/lib/a2ui/server-surface.ts
 msgid "Sign-in is not available here."
@@ -38242,7 +38242,7 @@ msgstr "Απαιτείται σύνδεση"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Sign-in runs privately in your browser, outside the agent conversation. The agent receives only status and the data references you approve. Paths belong to the connected {agent}."
-msgstr "Η σύνδεση γίνεται ιδιωτικά στο πρόγραμμα περιήγησής σας, εκτός της συνομιλίας με τον πράκτορα. Ο πράκτορας λαμβάνει μόνο την κατάσταση και τις αναφορές δεδομένων που εγκρίνετε. Οι διαδρομές ανήκουν στον συνδεδεμένο {agent}."
+msgstr "{agentNameType, select, common {Η σύνδεση γίνεται ιδιωτικά στο πρόγραμμα περιήγησής σας, εκτός της συνομιλίας με τον πράκτορα. Ο πράκτορας λαμβάνει μόνο την κατάσταση και τις αναφορές δεδομένων που εγκρίνετε. Οι διαδρομές ανήκουν στον συνδεδεμένο πράκτορα.} other {Η σύνδεση γίνεται ιδιωτικά στο πρόγραμμα περιήγησής σας, εκτός της συνομιλίας με τον πράκτορα. Ο πράκτορας λαμβάνει μόνο την κατάσταση και τις αναφορές δεδομένων που εγκρίνετε. Οι διαδρομές ανήκουν στον συνδεδεμένο {agent}.}}"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Sign-in stays private. The agent receives status and approved source references."
@@ -38483,11 +38483,11 @@ msgstr "Ορισμένες διεργασίες του πράκτορα εκτε
 
 #: src/lib/health-messages.ts
 msgid "Some background processes are no longer attached to {agent}."
-msgstr "Ορισμένες διεργασίες παρασκηνίου δεν συνδέονται πλέον με το {agent}."
+msgstr "{agentNameType, select, common {Ορισμένες διεργασίες παρασκηνίου δεν συνδέονται πλέον με τον πράκτορα.} other {Ορισμένες διεργασίες παρασκηνίου δεν συνδέονται πλέον με το {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Some background processes may keep running after {agent} stops."
-msgstr "Ορισμένες διεργασίες παρασκηνίου μπορεί να συνεχίσουν να εκτελούνται αφού σταματήσει το {agent}."
+msgstr "{agentNameType, select, common {Ορισμένες διεργασίες παρασκηνίου μπορεί να συνεχίσουν να εκτελούνται αφού σταματήσει ο πράκτορας.} other {Ορισμένες διεργασίες παρασκηνίου μπορεί να συνεχίσουν να εκτελούνται αφού σταματήσει το {agent}.}}"
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls need attention"
@@ -38873,7 +38873,7 @@ msgstr "Οι διαδρομές SSH αποθηκεύονται μόνο στην
 
 #: src/components/clio/connected-ssh-host-picker.tsx
 msgid "SSH starts on the connected {agent}. Add hops to reach the computer hosting the API."
-msgstr "Το SSH ξεκινά από τον συνδεδεμένο {agent}. Προσθέστε ενδιάμεσα άλματα για να φτάσετε στον υπολογιστή που φιλοξενεί το API."
+msgstr "{agentNameType, select, common {Το SSH ξεκινά από τον συνδεδεμένο πράκτορα. Προσθέστε ενδιάμεσα άλματα για να φτάσετε στον υπολογιστή που φιλοξενεί το API.} other {Το SSH ξεκινά από τον συνδεδεμένο {agent}. Προσθέστε ενδιάμεσα άλματα για να φτάσετε στον υπολογιστή που φιλοξενεί το API.}}"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "SSH: {words}"
@@ -38944,7 +38944,7 @@ msgstr "Εκκίνηση"
 
 #: src/lib/health-messages.ts
 msgid "Start {agent}."
-msgstr "Ξεκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Ξεκινήστε τον πράκτορα.} other {Ξεκινήστε το {agent}.}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -39114,7 +39114,7 @@ msgstr "Έναρξη"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
-msgstr "Εκκίνηση {agent}…"
+msgstr "{agentNameType, select, common {Εκκίνηση του πράκτορα…} other {Εκκίνηση {agent}…}}"
 
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Starting agent"
@@ -39138,7 +39138,7 @@ msgstr "Εκκίνηση του διακομιστή του."
 
 #: src/components/clio/desktop-boot.tsx
 msgid "Starting local {agent}"
-msgstr "Εκκίνηση τοπικού {agent}"
+msgstr "{agentNameType, select, common {Εκκίνηση τοπικού πράκτορα} other {Εκκίνηση τοπικού {agent}}}"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -39429,7 +39429,7 @@ msgstr "Αναμονή ακόμη για απάντηση από {label}."
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Still waiting. This is taking longer than expected. Check {agent} directly, or try again."
-msgstr "Ακόμη σε αναμονή. Αυτό διαρκεί περισσότερο από το αναμενόμενο. Ελέγξτε απευθείας τον {agent} ή δοκιμάστε ξανά."
+msgstr "{agentNameType, select, common {Ακόμη σε αναμονή. Αυτό διαρκεί περισσότερο από το αναμενόμενο. Ελέγξτε απευθείας τον πράκτορα ή δοκιμάστε ξανά.} other {Ακόμη σε αναμονή. Αυτό διαρκεί περισσότερο από το αναμενόμενο. Ελέγξτε απευθείας τον {agent} ή δοκιμάστε ξανά.}}"
 
 #: src/components/clio/flow-step-details.tsx
 msgid "Still working."
@@ -39462,11 +39462,11 @@ msgstr "Διακοπή"
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent} and report this with the technical details. Don't delete {agent}'s stored memory."
-msgstr "Σταματήστε το {agent} και αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Μη διαγράψετε την αποθηκευμένη μνήμη του {agent}."
+msgstr "{agentNameType, select, common {Σταματήστε τον πράκτορα και αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Μη διαγράψετε την αποθηκευμένη μνήμη του πράκτορα.} other {Σταματήστε το {agent} και αναφέρετε το πρόβλημα με τις τεχνικές λεπτομέρειες. Μη διαγράψετε την αποθηκευμένη μνήμη του {agent}.}}"
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent}, run {command}, then start {agent} again."
-msgstr "Σταματήστε το {agent}, εκτελέστε {command} και ξεκινήστε ξανά το {agent}."
+msgstr "{agentNameType, select, common {Σταματήστε τον πράκτορα, εκτελέστε {command} και ξεκινήστε ξανά τον πράκτορα.} other {Σταματήστε το {agent}, εκτελέστε {command} και ξεκινήστε ξανά το {agent}.}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -40113,7 +40113,7 @@ msgstr "Επιστρέψτε στα Εγκατεστημένα ανά πάσα �
 
 #: src/components/clio/school/stages/deploy-stage.tsx
 msgid "Switch between this computer and remote hosts running {agent}."
-msgstr "Εναλλαγή μεταξύ αυτού του υπολογιστή και απομακρυσμένων υπολογιστών που εκτελούν {agent}."
+msgstr "{agentNameType, select, common {Εναλλαγή μεταξύ αυτού του υπολογιστή και απομακρυσμένων υπολογιστών που εκτελούν τον πράκτορα.} other {Εναλλαγή μεταξύ αυτού του υπολογιστή και απομακρυσμένων υπολογιστών που εκτελούν {agent}.}}"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
@@ -40229,7 +40229,7 @@ msgstr "Συγχρονισμός από το Obsidian"
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "Sync is optional. {agent} installs and manages the official client on this service. An <0>Obsidian Sync subscription</0> is required to use account sync."
-msgstr "Το Sync είναι προαιρετικό. Ο {agent} εγκαθιστά και διαχειρίζεται το επίσημο πρόγραμμα-πελάτη σε αυτήν την υπηρεσία. Για τον συγχρονισμό λογαριασμού απαιτείται <0>συνδρομή Obsidian Sync</0>."
+msgstr "{agentNameType, select, common {Το Sync είναι προαιρετικό. Ο πράκτορας εγκαθιστά και διαχειρίζεται το επίσημο πρόγραμμα-πελάτη σε αυτήν την υπηρεσία. Για τον συγχρονισμό λογαριασμού απαιτείται <0>συνδρομή Obsidian Sync</0>.} other {Το Sync είναι προαιρετικό. Ο {agent} εγκαθιστά και διαχειρίζεται το επίσημο πρόγραμμα-πελάτη σε αυτήν την υπηρεσία. Για τον συγχρονισμό λογαριασμού απαιτείται <0>συνδρομή Obsidian Sync</0>.}}"
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "Sync running"
@@ -40623,27 +40623,27 @@ msgstr "Αυτή η προβολή δεν είναι μία από τις προ
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} answered with an error. Retry in a moment."
-msgstr "Το {agent} απάντησε με σφάλμα. Δοκιμάστε ξανά σε λίγο."
+msgstr "{agentNameType, select, common {Ο πράκτορας απάντησε με σφάλμα. Δοκιμάστε ξανά σε λίγο.} other {Το {agent} απάντησε με σφάλμα. Δοκιμάστε ξανά σε λίγο.}}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} can't be reached."
-msgstr "Δεν υπάρχει σύνδεση με {agent}."
+msgstr "{agentNameType, select, common {Δεν υπάρχει σύνδεση με τον πράκτορα.} other {Δεν υπάρχει σύνδεση με {agent}.}}"
 
 #: src/components/clio/runs-load-state.tsx
 msgid "The {agent} hasn't answered yet."
-msgstr "Δεν έχει απαντήσει ακόμη: {agent}."
+msgstr "{agentNameType, select, common {Ο πράκτορας δεν έχει απαντήσει ακόμη.} other {Δεν έχει απαντήσει ακόμη: {agent}.}}"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "The {agent} service bundled with this app"
-msgstr "Η υπηρεσία {agent} που συνοδεύει αυτή την εφαρμογή"
+msgstr "{agentNameType, select, common {Η υπηρεσία του πράκτορα που συνοδεύει αυτή την εφαρμογή} other {Η υπηρεσία {agent} που συνοδεύει αυτή την εφαρμογή}}"
 
 #: src/tauri/managed-backend.ts
 msgid "The {agent} service could not be installed: {tail}"
-msgstr "Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας {agent}: {tail}"
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας του πράκτορα: {tail}} other {Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας {agent}: {tail}}}"
 
 #: src/tauri/managed-backend.ts
 msgid "The {agent} service could not be installed."
-msgstr "Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας {agent}."
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας του πράκτορα.} other {Δεν ήταν δυνατή η εγκατάσταση της υπηρεσίας {agent}.}}"
 
 #: src/components/clio/flow-name.tsx
 msgid "The {id} flow"
@@ -41041,7 +41041,7 @@ msgstr "Η σελίδα Υπολογιστών δεν είναι διαθέσι�
 #: src/components/clio/sftp-source-login.tsx
 #: src/components/clio/source-ssh-target.tsx
 msgid "the connected {agent}"
-msgstr "ο συνδεδεμένος {agent}"
+msgstr "{agentNameType, select, common {ο συνδεδεμένος πράκτορας} other {ο συνδεδεμένος {agent}}}"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "the connected agent"
@@ -41399,7 +41399,7 @@ msgstr "Το όνομα του φακέλου ή του θησαυροφυλακ
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
-msgstr "το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του {agent}"
+msgstr "{agentNameType, select, common {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του πράκτορα} other {το API του GitHub που χρησιμοποιούν το gh και η αποθήκευση του {agent}}}"
 
 #: src/components/clio/mesh-viewport-formats.ts
 msgid "The GLB file has no valid glTF header."
@@ -41495,7 +41495,7 @@ msgstr "Το γλωσσικό μοντέλο είναι έτοιμο."
 
 #: src/lib/health-messages.ts
 msgid "The language model is set up; {agent} checks it when a conversation starts."
-msgstr "Το γλωσσικό μοντέλο έχει ρυθμιστεί· το {agent} το ελέγχει όταν ξεκινά μια συνομιλία."
+msgstr "{agentNameType, select, common {Το γλωσσικό μοντέλο έχει ρυθμιστεί· ο πράκτορας το ελέγχει όταν ξεκινά μια συνομιλία.} other {Το γλωσσικό μοντέλο έχει ρυθμιστεί· το {agent} το ελέγχει όταν ξεκινά μια συνομιλία.}}"
 
 #: src/lib/health-messages.ts
 msgid "The language model isn't fully working, so conversations may fail."
@@ -41567,7 +41567,7 @@ msgstr "Η ζωντανή προβολή ανοίγει μόνο σε συνομ
 
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
-msgstr "Η τοπική υπηρεσία {agent} δεν ανέφερε την έκδοση που εκτελεί."
+msgstr "{agentNameType, select, common {Η τοπική υπηρεσία του πράκτορα δεν ανέφερε την έκδοση που εκτελεί.} other {Η τοπική υπηρεσία {agent} δεν ανέφερε την έκδοση που εκτελεί.}}"
 
 #: src/tauri/desktop-updater.ts
 msgid "The local installation needs repair"
@@ -41596,19 +41596,19 @@ msgstr "Το αρχείο καταγραφής είναι κενό."
 
 #: src/tauri/managed-backend.ts
 msgid "The managed {agent} service could not start."
-msgstr "Η διαχειριζόμενη υπηρεσία {agent} δεν μπόρεσε να ξεκινήσει."
+msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν μπόρεσε να ξεκινήσει.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν μπόρεσε να ξεκινήσει.}}"
 
 #: src/tauri/managed-backend.ts
 msgid "The managed {agent} service did not become ready in time."
-msgstr "Η διαχειριζόμενη υπηρεσία {agent} δεν έγινε έτοιμη εγκαίρως."
+msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν έγινε έτοιμη εγκαίρως.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν έγινε έτοιμη εγκαίρως.}}"
 
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is not running on {host}."
-msgstr "Η διαχειριζόμενη υπηρεσία {agent} δεν εκτελείται στο {host}."
+msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν εκτελείται στο {host}.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν εκτελείται στο {host}.}}"
 
 #: src/providers/connection-provider.tsx
 msgid "The managed {agent} service is unavailable."
-msgstr "Η διαχειριζόμενη υπηρεσία {agent} δεν είναι διαθέσιμη."
+msgstr "{agentNameType, select, common {Η διαχειριζόμενη υπηρεσία του πράκτορα δεν είναι διαθέσιμη.} other {Η διαχειριζόμενη υπηρεσία {agent} δεν είναι διαθέσιμη.}}"
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The map and the table share one selection."
@@ -41830,7 +41830,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ελέγχου τ�
 
 #: src/lib/school/tutorials/basics.ts
 msgid "The points you selected go with your next message, so {agent} works with exactly those."
-msgstr "Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο {agent} εργάζεται ακριβώς με αυτά."
+msgstr "{agentNameType, select, common {Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο πράκτορας εργάζεται ακριβώς με αυτά.} other {Τα σημεία που επιλέξατε συνοδεύουν το επόμενο μήνυμά σας, οπότε ο {agent} εργάζεται ακριβώς με αυτά.}}"
 
 #: src/components/clio/document-workspace.tsx
 msgid "The preview opens by itself when it is ready."
@@ -42214,7 +42214,7 @@ msgstr "Η υπηρεσία προσθέτει ένα σημείο ελέγχο�
 
 #: src/lib/service-version-error.ts
 msgid "The service at this address is not a {agent} this app can open."
-msgstr "Η υπηρεσία σε αυτήν τη διεύθυνση δεν είναι {agent} που μπορεί να ανοίξει αυτή η εφαρμογή."
+msgstr "{agentNameType, select, common {Η υπηρεσία σε αυτήν τη διεύθυνση δεν είναι πράκτορας που μπορεί να ανοίξει αυτή η εφαρμογή.} other {Η υπηρεσία σε αυτήν τη διεύθυνση δεν είναι {agent} που μπορεί να ανοίξει αυτή η εφαρμογή.}}"
 
 #: src/components/clio/composer-failure.ts
 msgid "The service can't be reached."
@@ -42513,7 +42513,7 @@ msgstr "ο κεντρικός υπολογιστής SSH"
 
 #: src/gallery-skill-dialog.tsx
 msgid "The standard agent's composed prompt, the {agent} presentation skill, and component catalogs."
-msgstr "Η σύνθετη προτροπή του τυπικού πράκτορα, η δεξιότητα παρουσίασης του {agent} και οι κατάλογοι στοιχείων."
+msgstr "{agentNameType, select, common {Η σύνθετη προτροπή του τυπικού πράκτορα, η δεξιότητα παρουσίασης του πράκτορα και οι κατάλογοι στοιχείων.} other {Η σύνθετη προτροπή του τυπικού πράκτορα, η δεξιότητα παρουσίασης του {agent} και οι κατάλογοι στοιχείων.}}"
 
 #: src/components/clio/settings-session-defaults.tsx
 msgid "The starting thinking depth for new sessions. You can change it again from the composer."
@@ -42563,7 +42563,7 @@ msgstr "Η σύνοψη αντικατέστησε όλα τα παλαιότε�
 
 #: src/components/clio/obsidian-account-settings.tsx
 msgid "The Sync client is not installed in {agent} yet."
-msgstr "Το πρόγραμμα-πελάτης Sync δεν έχει εγκατασταθεί ακόμη στον {agent}."
+msgstr "{agentNameType, select, common {Το πρόγραμμα-πελάτης Sync δεν έχει εγκατασταθεί ακόμη στον πράκτορα.} other {Το πρόγραμμα-πελάτης Sync δεν έχει εγκατασταθεί ακόμη στον {agent}.}}"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The synthesis"
@@ -42655,7 +42655,7 @@ msgstr "Η υπηρεσία ενημερώσεων δεν απάντησε."
 
 #: src/tauri/clio-update-verification.ts
 msgid "The update target was not retained. Check {agent} versions before retrying."
-msgstr "Η έκδοση-στόχος της ενημέρωσης δεν διατηρήθηκε. Ελέγξτε τις εκδόσεις της υπηρεσίας {agent} πριν δοκιμάσετε ξανά."
+msgstr "{agentNameType, select, common {Η έκδοση-στόχος της ενημέρωσης δεν διατηρήθηκε. Ελέγξτε τις εκδόσεις της υπηρεσίας του πράκτορα πριν δοκιμάσετε ξανά.} other {Η έκδοση-στόχος της ενημέρωσης δεν διατηρήθηκε. Ελέγξτε τις εκδόσεις της υπηρεσίας {agent} πριν δοκιμάσετε ξανά.}}"
 
 #: src/components/clio/version-check-issue.ts
 msgid "The update was rejected: its signature did not match."
@@ -42663,7 +42663,7 @@ msgstr "Η ενημέρωση απορρίφθηκε: η υπογραφή της
 
 #: src/tauri/clio-update-verification.ts
 msgid "The updated local {agent} service is not ready."
-msgstr "Η ενημερωμένη τοπική υπηρεσία {agent} δεν είναι έτοιμη."
+msgstr "{agentNameType, select, common {Η ενημερωμένη τοπική υπηρεσία του πράκτορα δεν είναι έτοιμη.} other {Η ενημερωμένη τοπική υπηρεσία {agent} δεν είναι έτοιμη.}}"
 
 #: src/tauri/clio-update-verification.ts
 msgid "The updated local service could not start: {detail}"
@@ -42832,7 +42832,7 @@ msgstr "Δεν υπάρχουν ακόμη σημειώσεις. Προσθέσ�
 
 #: src/components/clio/knowledge-source-view.tsx
 msgid "There are no notes yet. Ask {agent} to create notes in this vault, or add Markdown files to the folder and choose Refresh."
-msgstr "Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον {agent} να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση."
+msgstr "{agentNameType, select, common {Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον πράκτορα να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση.} other {Δεν υπάρχουν ακόμη σημειώσεις. Ζητήστε από τον {agent} να δημιουργήσει σημειώσεις σε αυτό το θησαυροφυλάκιο ή προσθέστε αρχεία Markdown στον φάκελο και επιλέξτε Ανανέωση.}}"
 
 #: src/lib/health-messages.ts
 msgid "There is no protection to check because it isn't set up."
@@ -42916,47 +42916,47 @@ msgstr "Αυτή η επιφάνεια {a2ui} απορρίφθηκε: απευθ
 
 #: src/components/clio/provenance-connections.tsx
 msgid "this {agent}"
-msgstr "αυτό το {agent}"
+msgstr "{agentNameType, select, common {αυτόν τον πράκτορα} other {αυτό το {agent}}}"
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} and this app are different releases. Update both to the same release."
-msgstr "Αυτός ο {agent} και αυτή η εφαρμογή είναι διαφορετικές εκδόσεις. Ενημερώστε και τα δύο στην ίδια έκδοση."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας και αυτή η εφαρμογή είναι διαφορετικές εκδόσεις. Ενημερώστε και τα δύο στην ίδια έκδοση.} other {Αυτός ο {agent} και αυτή η εφαρμογή είναι διαφορετικές εκδόσεις. Ενημερώστε και τα δύο στην ίδια έκδοση.}}"
 
 #: src/lib/health-messages.ts
 msgid "This {agent} can't read your conversation data."
-msgstr "Αυτό το {agent} δεν μπορεί να διαβάσει τα δεδομένα των συνομιλιών σας."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας δεν μπορεί να διαβάσει τα δεδομένα των συνομιλιών σας.} other {Αυτό το {agent} δεν μπορεί να διαβάσει τα δεδομένα των συνομιλιών σας.}}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; its deployment and data stay under the service owner's control. Verification writes a small provenance record and reads it back. Attention readiness needs a separate instrumented inference check."
-msgstr "Αυτό το {agent} συνδέεται στην υπηρεσία· η ανάπτυξη και τα δεδομένα της παραμένουν υπό τον έλεγχο του κατόχου της υπηρεσίας. Η επαλήθευση γράφει μια μικρή εγγραφή προέλευσης και τη διαβάζει ξανά. Η ετοιμότητα προσοχής απαιτεί ξεχωριστό έλεγχο συμπερασμού με ενσωματωμένη καταγραφή."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας συνδέεται στην υπηρεσία· η ανάπτυξη και τα δεδομένα της παραμένουν υπό τον έλεγχο του κατόχου της υπηρεσίας. Η επαλήθευση γράφει μια μικρή εγγραφή προέλευσης και τη διαβάζει ξανά. Η ετοιμότητα προσοχής απαιτεί ξεχωριστό έλεγχο συμπερασμού με ενσωματωμένη καταγραφή.} other {Αυτό το {agent} συνδέεται στην υπηρεσία· η ανάπτυξη και τα δεδομένα της παραμένουν υπό τον έλεγχο του κατόχου της υπηρεσίας. Η επαλήθευση γράφει μια μικρή εγγραφή προέλευσης και τη διαβάζει ξανά. Η ετοιμότητα προσοχής απαιτεί ξεχωριστό έλεγχο συμπερασμού με ενσωματωμένη καταγραφή.}}"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; the owner keeps its deployment and data."
-msgstr "Αυτό το {agent} συνδέεται στην υπηρεσία· ο κάτοχος διατηρεί την ανάπτυξη και τα δεδομένα της."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας συνδέεται στην υπηρεσία· ο κάτοχος διατηρεί την ανάπτυξη και τα δεδομένα της.} other {Αυτό το {agent} συνδέεται στην υπηρεσία· ο κάτοχος διατηρεί την ανάπτυξη και τα δεδομένα της.}}"
 
 #: src/components/clio/connected-source-error.ts
 msgid "This {agent} did not allow access to connected data."
-msgstr "Αυτός ο {agent} δεν επέτρεψε την πρόσβαση στα συνδεδεμένα δεδομένα."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας δεν επέτρεψε την πρόσβαση στα συνδεδεμένα δεδομένα.} other {Αυτός ο {agent} δεν επέτρεψε την πρόσβαση στα συνδεδεμένα δεδομένα.}}"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
-msgstr "Αυτό το {agent} δεν αναφέρει τις προτροπές των υποπρακτόρων."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας δεν αναφέρει τις προτροπές των υποπρακτόρων.} other {Αυτό το {agent} δεν αναφέρει τις προτροπές των υποπρακτόρων.}}"
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} is newer than this app. Update this app to open it."
-msgstr "Αυτός ο {agent} είναι νεότερος από αυτήν την εφαρμογή. Ενημερώστε την εφαρμογή για να τον ανοίξετε."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας είναι νεότερος από αυτήν την εφαρμογή. Ενημερώστε την εφαρμογή για να τον ανοίξετε.} other {Αυτός ο {agent} είναι νεότερος από αυτήν την εφαρμογή. Ενημερώστε την εφαρμογή για να τον ανοίξετε.}}"
 
 #: src/lib/service-version-error.ts
 msgid "This {agent} is older than this app. Update {agent} to open it here."
-msgstr "Αυτός ο {agent} είναι παλαιότερος από αυτήν την εφαρμογή. Ενημερώστε τον {agent} για να τον ανοίξετε εδώ."
+msgstr "{agentNameType, select, common {Αυτός ο πράκτορας είναι παλαιότερος από αυτήν την εφαρμογή. Ενημερώστε τον πράκτορα για να τον ανοίξετε εδώ.} other {Αυτός ο {agent} είναι παλαιότερος από αυτήν την εφαρμογή. Ενημερώστε τον {agent} για να τον ανοίξετε εδώ.}}"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "This {agent} version doesn't offer a separate fast model, so these calls use the default model."
-msgstr "Αυτή η έκδοση του {agent} δεν προσφέρει ξεχωριστό γρήγορο μοντέλο, οπότε αυτές οι κλήσεις χρησιμοποιούν το προεπιλεγμένο μοντέλο."
+msgstr "{agentNameType, select, common {Αυτή η έκδοση του πράκτορα δεν προσφέρει ξεχωριστό γρήγορο μοντέλο, οπότε αυτές οι κλήσεις χρησιμοποιούν το προεπιλεγμένο μοντέλο.} other {Αυτή η έκδοση του {agent} δεν προσφέρει ξεχωριστό γρήγορο μοντέλο, οπότε αυτές οι κλήσεις χρησιμοποιούν το προεπιλεγμένο μοντέλο.}}"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "This {agent} version has no fast model"
-msgstr "Αυτή η έκδοση του {agent} δεν έχει γρήγορο μοντέλο"
+msgstr "{agentNameType, select, common {Αυτή η έκδοση του πράκτορα δεν έχει γρήγορο μοντέλο} other {Αυτή η έκδοση του {agent} δεν έχει γρήγορο μοντέλο}}"
 
 #: src/components/clio/viewer-file-gate.tsx
 msgid "This {noun} lost its graphics context; the browser keeps only a few open at once."
@@ -43366,7 +43366,7 @@ msgstr "Δεν ήταν δυνατή η σχεδίαση του διαγράμμ
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "This folder is available to {agent} on {hostLabel}. Add it to your message so the agent knows which files to use."
-msgstr "Αυτός ο φάκελος είναι διαθέσιμος στον {agent} ({hostLabel}). Προσθέστε τον στο μήνυμά σας ώστε ο πράκτορας να γνωρίζει ποια αρχεία να χρησιμοποιήσει."
+msgstr "{agentNameType, select, common {Αυτός ο φάκελος είναι διαθέσιμος στον πράκτορα ({hostLabel}). Προσθέστε τον στο μήνυμά σας ώστε ο πράκτορας να γνωρίζει ποια αρχεία να χρησιμοποιήσει.} other {Αυτός ο φάκελος είναι διαθέσιμος στον {agent} ({hostLabel}). Προσθέστε τον στο μήνυμά σας ώστε ο πράκτορας να γνωρίζει ποια αρχεία να χρησιμοποιήσει.}}"
 
 #: src/components/clio/host-folder-view.tsx
 msgid "This folder is empty."
@@ -43731,7 +43731,7 @@ msgstr "Οι προτροπές αυτής της υπηρεσίας είναι 
 
 #: src/components/clio/infrastructure-tools.tsx
 msgid "This session has not recorded an effective {agent} toolset yet."
-msgstr "Αυτή η συνεδρία δεν έχει καταγράψει ακόμη ενεργό σύνολο εργαλείων του {agent}."
+msgstr "{agentNameType, select, common {Αυτή η συνεδρία δεν έχει καταγράψει ακόμη ενεργό σύνολο εργαλείων του πράκτορα.} other {Αυτή η συνεδρία δεν έχει καταγράψει ακόμη ενεργό σύνολο εργαλείων του {agent}.}}"
 
 #: src/components/clio/science-log-tab.tsx
 msgid "This session is not part of a study"
@@ -43739,7 +43739,7 @@ msgstr "Αυτή η συνεδρία δεν ανήκει σε μελέτη"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "This setup belongs to a different {agent}. Reconnect to the original host."
-msgstr "Αυτή η ρύθμιση ανήκει σε διαφορετικό {agent}. Επανασυνδεθείτε στον αρχικό κεντρικό υπολογιστή."
+msgstr "{agentNameType, select, common {Αυτή η ρύθμιση ανήκει σε διαφορετικό πράκτορα. Επανασυνδεθείτε στον αρχικό κεντρικό υπολογιστή.} other {Αυτή η ρύθμιση ανήκει σε διαφορετικό {agent}. Επανασυνδεθείτε στον αρχικό κεντρικό υπολογιστή.}}"
 
 #: src/components/clio/connector-setup-response.tsx
 msgid "This setup request can’t be read by this version."
@@ -43747,15 +43747,15 @@ msgstr "Αυτή η έκδοση δεν μπορεί να διαβάσει το 
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "This sign-in action could not be checked against the connected {agent}."
-msgstr "Δεν ήταν δυνατός ο έλεγχος αυτής της ενέργειας σύνδεσης με τον συνδεδεμένο {agent}."
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατός ο έλεγχος αυτής της ενέργειας σύνδεσης με τον συνδεδεμένο πράκτορα.} other {Δεν ήταν δυνατός ο έλεγχος αυτής της ενέργειας σύνδεσης με τον συνδεδεμένο {agent}.}}"
 
 #: src/components/clio/settings-data-sources.tsx
 msgid "This signs you out across all workspaces on this {agent}."
-msgstr "Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτό το {agent}."
+msgstr "{agentNameType, select, common {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον πράκτορα.} other {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτό το {agent}.}}"
 
 #: src/components/clio/connected-account-actions.tsx
 msgid "This signs you out across all workspaces on this {agent}. Downloaded files stay available. Linked folders will need you to sign in again."
-msgstr "Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον {agent}. Τα αρχεία που έχουν ληφθεί παραμένουν διαθέσιμα. Οι συνδεδεμένοι φάκελοι θα χρειαστούν νέα σύνδεση."
+msgstr "{agentNameType, select, common {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον πράκτορα. Τα αρχεία που έχουν ληφθεί παραμένουν διαθέσιμα. Οι συνδεδεμένοι φάκελοι θα χρειαστούν νέα σύνδεση.} other {Αυτό σας αποσυνδέει από όλους τους χώρους εργασίας σε αυτόν τον {agent}. Τα αρχεία που έχουν ληφθεί παραμένουν διαθέσιμα. Οι συνδεδεμένοι φάκελοι θα χρειαστούν νέα σύνδεση.}}"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This skill has no SKILL.md."
@@ -43869,7 +43869,7 @@ msgstr "Αυτή η προβολή δεν είναι συνδεδεμένη με
 
 #: src/widget-gallery-demos.ts
 msgid "This view needs a registered artifact in a connected {agent} workspace."
-msgstr "Αυτή η προβολή χρειάζεται ένα καταχωρισμένο τεχνούργημα σε συνδεδεμένο χώρο εργασίας του {agent}."
+msgstr "{agentNameType, select, common {Αυτή η προβολή χρειάζεται ένα καταχωρισμένο τεχνούργημα σε συνδεδεμένο χώρο εργασίας του πράκτορα.} other {Αυτή η προβολή χρειάζεται ένα καταχωρισμένο τεχνούργημα σε συνδεδεμένο χώρο εργασίας του {agent}.}}"
 
 #: src/lib/a2ui/server-surface.ts
 msgid "This view no longer belongs to {server}, so the action was not sent."
@@ -44764,11 +44764,11 @@ msgstr "Γύρος {turnNumber}"
 
 #: src/components/clio/settings-usage.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking."
-msgstr "Ενεργοποιήστε έναν λογαριασμό για να επιτρέψετε στον {agent} να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά."
+msgstr "{agentNameType, select, common {Ενεργοποιήστε έναν λογαριασμό για να επιτρέψετε στον πράκτορα να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά.} other {Ενεργοποιήστε έναν λογαριασμό για να επιτρέψετε στον {agent} να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά.}}"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Turn an account on to let {agent} run delegated work on it without asking. An account that is off is asked about once per conversation."
-msgstr "Ενεργοποιήστε έναν λογαριασμό ώστε ο {agent} να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά. Για έναν απενεργοποιημένο λογαριασμό γίνεται ερώτηση μία φορά ανά συνομιλία."
+msgstr "{agentNameType, select, common {Ενεργοποιήστε έναν λογαριασμό ώστε ο πράκτορας να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά. Για έναν απενεργοποιημένο λογαριασμό γίνεται ερώτηση μία φορά ανά συνομιλία.} other {Ενεργοποιήστε έναν λογαριασμό ώστε ο {agent} να εκτελεί ανατεθειμένη εργασία σε αυτόν χωρίς να ρωτά. Για έναν απενεργοποιημένο λογαριασμό γίνεται ερώτηση μία φορά ανά συνομιλία.}}"
 
 #: src/components/clio/work-record-controls.tsx
 msgid "Turn limit"
@@ -44780,7 +44780,7 @@ msgstr "Απενεργοποίηση"
 
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
-msgstr "Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε το {agent}."
+msgstr "{agentNameType, select, common {Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε τον πράκτορα.} other {Ενεργοποιήστε ξανά την προστασία με τη ρύθμιση {setting} και επανεκκινήστε το {agent}.}}"
 
 #: src/components/clio/attention-center.tsx
 msgid "Turn them on in Settings › Notifications at any time."
@@ -45438,7 +45438,7 @@ msgstr "Ενημέρωση"
 #: src/components/clio/settings-app-updates.tsx
 #: src/tauri/desktop-updater.ts
 msgid "Update {agent}"
-msgstr "Ενημέρωση {agent}"
+msgstr "{agentNameType, select, common {Ενημέρωση του πράκτορα} other {Ενημέρωση {agent}}}"
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Update {label}"
@@ -45518,7 +45518,7 @@ msgstr "Ενημέρωση διασύνδεσης"
 
 #: src/components/clio/source-review-panel.tsx
 msgid "Update only the files you select. {agent} checks for changes to the originals first. If an update fails, some files may already have been saved."
-msgstr "Ενημερώστε μόνο τα αρχεία που επιλέγετε. Ο {agent} ελέγχει πρώτα για αλλαγές στα πρωτότυπα. Αν μια ενημέρωση αποτύχει, ορισμένα αρχεία μπορεί να έχουν ήδη αποθηκευτεί."
+msgstr "{agentNameType, select, common {Ενημερώστε μόνο τα αρχεία που επιλέγετε. Ο πράκτορας ελέγχει πρώτα για αλλαγές στα πρωτότυπα. Αν μια ενημέρωση αποτύχει, ορισμένα αρχεία μπορεί να έχουν ήδη αποθηκευτεί.} other {Ενημερώστε μόνο τα αρχεία που επιλέγετε. Ο {agent} ελέγχει πρώτα για αλλαγές στα πρωτότυπα. Αν μια ενημέρωση αποτύχει, ορισμένα αρχεία μπορεί να έχουν ήδη αποθηκευτεί.}}"
 
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/source-access.ts
@@ -45880,7 +45880,7 @@ msgstr "Χρησιμοποιήστε μια εστιασμένη στήλη αν
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on {agent}'s computer"
-msgstr "Χρήση φακέλου στον υπολογιστή του {agent}"
+msgstr "{agentNameType, select, common {Χρήση φακέλου στον υπολογιστή του πράκτορα} other {Χρήση φακέλου στον υπολογιστή του {agent}}}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Use a folder on this computer"
@@ -45946,7 +45946,7 @@ msgstr "Χρησιμοποιήστε γράμματα ή αριθμούς."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Use local {agent}"
-msgstr "Χρήση τοπικού {agent}"
+msgstr "{agentNameType, select, common {Χρήση τοπικού πράκτορα} other {Χρήση τοπικού {agent}}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Use memory"
@@ -47159,7 +47159,7 @@ msgstr "Αυτό που καλέσατε δεν έχει δική του σελ�
 
 #: src/components/clio/settings-profile.tsx
 msgid "What you work on and how. Kept on this computer; not sent to {agent} yet."
-msgstr "Σε τι εργάζεστε και πώς. Διατηρείται σε αυτόν τον υπολογιστή· δεν αποστέλλεται ακόμη στον {agent}."
+msgstr "{agentNameType, select, common {Σε τι εργάζεστε και πώς. Διατηρείται σε αυτόν τον υπολογιστή· δεν αποστέλλεται ακόμη στον πράκτορα.} other {Σε τι εργάζεστε και πώς. Διατηρείται σε αυτόν τον υπολογιστή· δεν αποστέλλεται ακόμη στον {agent}.}}"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "What's new"
@@ -47199,7 +47199,7 @@ msgstr "Πότε χρησιμοποιείται"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Where {agent}'s models come from: model servers you run, and cloud or subscription accounts."
-msgstr "Από πού προέρχονται τα μοντέλα του {agent}: διακομιστές μοντέλων που εκτελείτε και λογαριασμοί cloud ή συνδρομής."
+msgstr "{agentNameType, select, common {Από πού προέρχονται τα μοντέλα του πράκτορα: διακομιστές μοντέλων που εκτελείτε και λογαριασμοί cloud ή συνδρομής.} other {Από πού προέρχονται τα μοντέλα του {agent}: διακομιστές μοντέλων που εκτελείτε και λογαριασμοί cloud ή συνδρομής.}}"
 
 #: src/components/clio/settings-notifications.tsx
 msgid "Where a finished or stopped run tells you. Desktop alert also shows a system notice while the app is in the background."
@@ -47215,7 +47215,7 @@ msgstr "πού προτάθηκε"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
-msgstr "Πού συνδέεται αυτή η εφαρμογή με το {agent}. Επανασυνδέεται στην τελευταία διεύθυνση όταν ανοίγει."
+msgstr "{agentNameType, select, common {Πού συνδέεται αυτή η εφαρμογή με τον πράκτορα. Επανασυνδέεται στην τελευταία διεύθυνση όταν ανοίγει.} other {Πού συνδέεται αυτή η εφαρμογή με το {agent}. Επανασυνδέεται στην τελευταία διεύθυνση όταν ανοίγει.}}"
 
 #: src/components/clio/managed-service-host-selector.tsx
 msgid "Where this tab's services and models run."
@@ -47248,7 +47248,7 @@ msgstr "Ποιος"
 
 #: src/components/clio/settings-profile.tsx
 msgid "Who you are, for {agent}. Saved only on this computer."
-msgstr "Ποιος είστε, για τον {agent}. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή."
+msgstr "{agentNameType, select, common {Ποιος είστε, για τον πράκτορα. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.} other {Ποιος είστε, για τον {agent}. Αποθηκεύεται μόνο σε αυτόν τον υπολογιστή.}}"
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -47505,7 +47505,7 @@ msgstr "Λειτουργεί σε αυτή την οθόνη"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Works only through {agent}'s agents: it does not open files, use the network or run commands itself."
-msgstr "Λειτουργεί μόνο μέσω των πρακτόρων του {agent}: δεν ανοίγει αρχεία, δεν χρησιμοποιεί το δίκτυο και δεν εκτελεί εντολές από μόνο του."
+msgstr "{agentNameType, select, common {Λειτουργεί μόνο μέσω των πρακτόρων του πράκτορα: δεν ανοίγει αρχεία, δεν χρησιμοποιεί το δίκτυο και δεν εκτελεί εντολές από μόνο του.} other {Λειτουργεί μόνο μέσω των πρακτόρων του {agent}: δεν ανοίγει αρχεία, δεν χρησιμοποιεί το δίκτυο και δεν εκτελεί εντολές από μόνο του.}}"
 
 #: src/components/clio/command-menu-result-groups.tsx
 #: src/components/clio/connection-empty-service.tsx
@@ -47745,11 +47745,11 @@ msgstr "Γράφτηκε"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}"
-msgstr "Γράφτηκε από τον {agent}"
+msgstr "{agentNameType, select, common {Γράφτηκε από τον πράκτορα} other {Γράφτηκε από τον {agent}}}"
 
 #: src/components/clio/plugin-review-dialog.tsx
 msgid "Written by {agent}, version {version}"
-msgstr "Γράφτηκε από τον {agent}, έκδοση {version}"
+msgstr "{agentNameType, select, common {Γράφτηκε από τον πράκτορα, έκδοση {version}} other {Γράφτηκε από τον {agent}, έκδοση {version}}}"
 
 #: src/components/clio/session-evidence-projection.ts
 msgid "Written by {owner}"
@@ -47896,7 +47896,7 @@ msgstr "Μπορείτε να ξεκινήσετε τον ενσωματωμέν
 
 #: src/components/clio/resource-states.tsx
 msgid "You can still @ it, comment on it, copy it, or open it in another app. {agentName} reads it with its own tools."
-msgstr "Μπορείτε ακόμη να το αναφέρετε με @, να το σχολιάσετε, να το αντιγράψετε ή να το ανοίξετε σε άλλη εφαρμογή. Το {agentName} το διαβάζει με τα δικά του εργαλεία."
+msgstr "{agentNameType, select, common {Μπορείτε ακόμη να το αναφέρετε με @, να το σχολιάσετε, να το αντιγράψετε ή να το ανοίξετε σε άλλη εφαρμογή. Ο πράκτορας το διαβάζει με τα δικά του εργαλεία.} other {Μπορείτε ακόμη να το αναφέρετε με @, να το σχολιάσετε, να το αντιγράψετε ή να το ανοίξετε σε άλλη εφαρμογή. Το {agentName} το διαβάζει με τα δικά του εργαλεία.}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
@@ -48029,7 +48029,7 @@ msgstr "Τα δεδομένα των συνομιλιών σας μπορούν 
 
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Your conversation with {agent} appears here."
-msgstr "Η συνομιλία σας με τον {agent} εμφανίζεται εδώ."
+msgstr "{agentNameType, select, common {Η συνομιλία σας με τον πράκτορα εμφανίζεται εδώ.} other {Η συνομιλία σας με τον {agent} εμφανίζεται εδώ.}}"
 
 #: src/lib/health-messages.ts
 msgid "Your data couldn't be upgraded."
@@ -48041,7 +48041,7 @@ msgstr "Τα δεδομένα σας είναι ενημερωμένα."
 
 #: src/lib/health-messages.ts
 msgid "Your data was upgraded when {agent} started, because installation skipped it."
-msgstr "Τα δεδομένα σας αναβαθμίστηκαν όταν ξεκίνησε το {agent}, επειδή η εγκατάσταση το παρέλειψε."
+msgstr "{agentNameType, select, common {Τα δεδομένα σας αναβαθμίστηκαν όταν ξεκίνησε ο πράκτορας, επειδή η εγκατάσταση το παρέλειψε.} other {Τα δεδομένα σας αναβαθμίστηκαν όταν ξεκίνησε το {agent}, επειδή η εγκατάσταση το παρέλειψε.}}"
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"
@@ -48125,11 +48125,11 @@ msgstr "Η ρύθμισή σας"
 
 #: src/components/clio/connected-source-auth.tsx
 msgid "Your sign-in is saved on this {agent} and can be used in any of your workspaces. Your password and sign-in codes are never added to a conversation."
-msgstr "Η σύνδεσή σας αποθηκεύεται σε αυτόν τον {agent} και μπορεί να χρησιμοποιηθεί σε οποιονδήποτε από τους χώρους εργασίας σας. Ο κωδικός πρόσβασης και οι κωδικοί σύνδεσης δεν προστίθενται ποτέ σε συνομιλία."
+msgstr "{agentNameType, select, common {Η σύνδεσή σας αποθηκεύεται σε αυτόν τον πράκτορα και μπορεί να χρησιμοποιηθεί σε οποιονδήποτε από τους χώρους εργασίας σας. Ο κωδικός πρόσβασης και οι κωδικοί σύνδεσης δεν προστίθενται ποτέ σε συνομιλία.} other {Η σύνδεσή σας αποθηκεύεται σε αυτόν τον {agent} και μπορεί να χρησιμοποιηθεί σε οποιονδήποτε από τους χώρους εργασίας σας. Ο κωδικός πρόσβασης και οι κωδικοί σύνδεσης δεν προστίθενται ποτέ σε συνομιλία.}}"
 
 #: src/routes/mcp-oauth-return.tsx
 msgid "Your sign-in return was sent to the window that opened it. {agent} will check the connection there."
-msgstr "Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο {agent} θα ελέγξει τη σύνδεση εκεί."
+msgstr "{agentNameType, select, common {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο πράκτορας θα ελέγξει τη σύνδεση εκεί.} other {Η επιστροφή της σύνδεσής σας στάλθηκε στο παράθυρο που την άνοιξε. Ο {agent} θα ελέγξει τη σύνδεση εκεί.}}"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Your site's search service, always tried first"
