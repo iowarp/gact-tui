@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { useReducedMotionConfig } from 'motion/react';
 import { toast } from 'sonner';
 import { useOverlayContainer } from '@/components/ui/overlay-container';
+import { isAppModalOpen, useAppModalOpen } from '@/components/ui/modal-focus';
 import { findTourAnchor } from '@/lib/school/anchors';
 import type { Placement, Tutorial, TutorialStatus } from '@/lib/school/types';
 import { SchoolOverlay } from './school-overlay';
@@ -141,6 +142,7 @@ export function SchoolSession({
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (isAppModalOpen()) return;
       if (openStageLayerElements(stageRef.current).length > 0) return;
       event.preventDefault();
       event.stopPropagation();
@@ -158,6 +160,7 @@ export function SchoolSession({
     const onFocusIn = (event: FocusEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
+      if (isAppModalOpen()) return;
       if (target.closest(PORTAL_SELECTOR)) return;
       const containers = allowedFocusContainers();
       if (containers.some((container) => container.contains(target))) return;
@@ -166,6 +169,7 @@ export function SchoolSession({
     };
     const onTab = (event: KeyboardEvent) => {
       if (event.key !== 'Tab' || event.defaultPrevented) return;
+      if (isAppModalOpen()) return;
       const containers = allowedFocusContainers();
       const tabbable = collectTabbable(containers);
       if (!tabbable.length) return;
@@ -407,8 +411,17 @@ export function SchoolSession({
   }, [done, next, reduceMotion, step.waitFor, step.stay]);
 
   const Stage = tutorial.stage;
+  // An app dialog (Quit, a shortcut's dialog) owns the screen: the whole tutorial
+  // drops just under the modal layer (50), so its dim covers the card, and
+  // takes no input until the dialog closes.
+  const underModal = useAppModalOpen();
   const content = (
-    <>
+    <div
+      className={underModal ? 'relative z-[49]' : 'contents'}
+      data-school-session=""
+      data-school-under-modal={underModal ? '' : undefined}
+      inert={underModal}
+    >
       {inStage && Stage ? (
         <Stage
           onEvent={onStageEvent}
@@ -435,7 +448,7 @@ export function SchoolSession({
         stageRef={stageRef}
         step={step}
       />
-    </>
+    </div>
   );
   return overlay ? createPortal(content, overlay) : content;
 }

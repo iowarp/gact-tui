@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 
 const MODAL =
   '[data-slot="dialog-content"], [data-slot="alert-dialog-content"], [data-slot="sheet-content"]';
@@ -36,11 +37,12 @@ export function wrapOptionTabInModals(target: Window = window): () => void {
   return () => target.removeEventListener('keydown', onKeyDown);
 }
 
-const openModals = new Set<HTMLElement>();
+/** Open dialogs and sheets; the value says whether a CLIO School practice stage owns it. */
+const openModals = new Map<HTMLElement, boolean>();
 const modalListeners = new Set<() => void>();
 
-function setModalOpen(node: HTMLElement, open: boolean) {
-  if (open) openModals.add(node);
+function setModalOpen(node: HTMLElement, open: boolean, practice = false) {
+  if (open) openModals.set(node, practice);
   else openModals.delete(node);
   modalListeners.forEach((listener) => listener());
 }
@@ -48,7 +50,7 @@ function setModalOpen(node: HTMLElement, open: boolean) {
 /** Whether an open dialog, sheet or menu sits above this element. */
 export function isBehindModal(element: Element | null): boolean {
   if (!element) return false;
-  for (const modal of openModals) if (!modal.contains(element)) return true;
+  for (const modal of openModals.keys()) if (!modal.contains(element)) return true;
   const menu = document.querySelector('[role="menu"][data-state="open"]');
   return Boolean(menu && !menu.contains(element));
 }
@@ -57,6 +59,19 @@ export function isBehindModal(element: Element | null): boolean {
 export function subscribeToModals(listener: () => void): () => void {
   modalListeners.add(listener);
   return () => modalListeners.delete(listener);
+}
+
+/**
+ * Whether an app dialog or sheet is open, as opposed to one inside a CLIO
+ * School practice stage. A tutorial yields the screen to it.
+ */
+export function isAppModalOpen(): boolean {
+  for (const practice of openModals.values()) if (!practice) return true;
+  return false;
+}
+
+export function useAppModalOpen(): boolean {
+  return React.useSyncExternalStore(subscribeToModals, isAppModalOpen, () => false);
 }
 
 let lastBlurred: HTMLElement | null = null;
@@ -118,6 +133,7 @@ export function useModalFocusReturn<T extends HTMLElement>({
   ref?: React.Ref<T>;
   onCloseAutoFocus?: (event: Event) => void;
 }) {
+  const inPractice = usePracticeLayer();
   const opener = React.useRef<HTMLElement | null>(null);
   const attached = React.useRef<{ node: T; cleanup?: () => void } | null>(null);
   return {
@@ -158,9 +174,9 @@ export function useModalFocusReturn<T extends HTMLElement>({
         if (typeof ref === 'function') cleanup = ref(node) ?? undefined;
         else if (ref) ref.current = node;
         attached.current = { node, cleanup };
-        setModalOpen(node, true);
+        setModalOpen(node, true, inPractice);
       },
-      [ref],
+      [ref, inPractice],
     ),
     onCloseAutoFocus: React.useCallback(
       (event: Event) => {
