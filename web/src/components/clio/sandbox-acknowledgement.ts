@@ -12,8 +12,9 @@ const SANDBOX_REASON_LABELS: Record<string, string> = {
   sandbox_fence_pending_restart: t`Set up, restart ${agent} to activate`,
 };
 
-export function sandboxReasonLabel(reason: string): string {
-  return SANDBOX_REASON_LABELS[reason] ?? humanizeProtocolValue(reason);
+/** The client's own wording for a reason; other reasons read through the row's keyed summary. */
+export function sandboxReasonLabel(reason: string | null | undefined): string | undefined {
+  return reason ? SANDBOX_REASON_LABELS[reason] : undefined;
 }
 
 /** What `/v1/system/sandbox` (or the `/v1/health` `sandbox` row) says about the fence. */
@@ -59,7 +60,10 @@ export function sandboxVerdict(
   return {
     key: [row.reason, row.mechanism, row.warning, row.next_action].join('\u0000'),
     warning: row.warning,
-    reason: row.reason ? sandboxReasonLabel(row.reason) : healthSummary(row),
+    reason:
+      sandboxReasonLabel(row.reason) ||
+      healthSummary(row) ||
+      (row.reason ? humanizeProtocolValue(row.reason) : undefined),
     nextAction: healthNextAction(row),
   };
 }

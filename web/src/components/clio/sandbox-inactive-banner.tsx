@@ -15,7 +15,12 @@ import { ph, t } from '@lingui/core/macro';
 
 const { agent } = vocab;
 
-const sentence = (text: string) => text.trim().replace(/[.\s]+$/u, '');
+/** Translated reasons and steps keep their own closing punctuation; bare labels gain a stop. */
+const sentence = (text: string) => {
+  const trimmed = text.trim();
+  return /[.!?。！？]$/u.test(trimmed) ? trimmed : `${trimmed}.`;
+};
+const FULL_WIDTH_STOP = /[。！？]$/u;
 
 /**
  * Every start that leaves the OS write fence off asks the person to
@@ -78,8 +83,12 @@ export function SandboxInactiveStrip({
     verdict.reason ? sentence(verdict.reason) : undefined,
     verdict.nextAction ? t`Next step: ${ph({ step: sentence(verdict.nextAction) })}` : undefined,
   ]
-    .filter(Boolean)
-    .join('. ');
+    .filter((part): part is string => Boolean(part))
+    .reduce(
+      (text, part) =>
+        text === '' ? part : `${text}${FULL_WIDTH_STOP.test(text) ? '' : ' '}${part}`,
+      '',
+    );
   return (
     <NoticeStrip
       actions={
@@ -92,7 +101,7 @@ export function SandboxInactiveStrip({
           </Button>
         </>
       }
-      detail={detail ? `${detail}.` : undefined}
+      detail={detail || undefined}
       icon={ShieldAlertIcon}
       label={t`Protected execution is off`}
       slot="sandbox-inactive-banner"

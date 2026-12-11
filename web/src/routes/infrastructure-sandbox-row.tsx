@@ -175,7 +175,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   };
 
   const status = integrationStatus(row?.status ?? integration.status);
-  const reasonLabel = row?.reason ? sandboxReasonLabel(row.reason) : undefined;
+  const reasonLabel = sandboxReasonLabel(row?.reason);
   const pendingRestart = row?.reason === 'sandbox_fence_pending_restart';
   const summary = pendingRestart
     ? t`Setup finished. Restart ${agent} to protect tool processes that were already running.`
@@ -188,6 +188,9 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   const nextAction = row ? healthNextAction(row) : healthNextAction(integration);
 
   const working = setup.isPending || polling;
+  // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
+  const description =
+    status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary);
   const setupOffered = (status !== 'healthy' || working) && !setupUnsupported;
   const rowStatus: InfraStatus = working
     ? { tone: 'running', label: t`Setting up` }
@@ -242,14 +245,13 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   return (
     <InfraRow
       className="cursor-pointer"
-      description={
-        // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
-        status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary)
-      }
+      description={description}
       details={
         expanded ? (
           <>
-            <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
+            {summary && summary !== description ? (
+              <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
+            ) : null}
             {nextAction ? (
               <p className="text-meta whitespace-normal text-muted-foreground">{nextAction}</p>
             ) : null}

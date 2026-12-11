@@ -1414,7 +1414,7 @@ msgstr "{agent}はSSH接続を関連付ける前に閉じました（コード{c
 
 #: src/lib/health-messages.ts
 msgid "{agent} confirms the language model sign-in when a conversation starts."
-msgstr "{agent} は会話の開始時に言語モデルのサインインを確認します。"
+msgstr "{agent}は会話の開始時に言語モデルのサインインを確認します。"
 
 #: src/components/clio/update-restart-overlay.tsx
 msgid "{agent} could not be reached after the update."
@@ -1426,15 +1426,15 @@ msgstr "{agent}に接続できませんでした。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
-msgstr "{agent} はサービスを確認できませんでした。"
+msgstr "{agent}はサービスを確認できませんでした。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't confirm the language model sign-in."
-msgstr "{agent} は言語モデルのサインインを確認できませんでした。"
+msgstr "{agent}は言語モデルのサインインを確認できませんでした。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
-msgstr "{agent} はメモリーのストレージに接続できませんでした。会話は引き続き使えますが、メモリーは限られます。"
+msgstr "{agent}はメモリーのストレージに接続できませんでした。会話は引き続き使えますが、メモリーは限られます。"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1466,7 +1466,7 @@ msgstr "{agent}のインストールは完了しましたが、インストー�
 
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
-msgstr "{agent} はサービスを確認しました。"
+msgstr "{agent}はサービスを確認しました。"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "{agent} has no record of what made this file."
@@ -1494,19 +1494,19 @@ msgstr "{agent}はすでに{url}で実行中ですが、このアプリからサ
 
 #: src/lib/health-messages.ts
 msgid "{agent} is connected to memory storage."
-msgstr "{agent} はメモリーのストレージに接続しています。"
+msgstr "{agent}はメモリーのストレージに接続しています。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
-msgstr "{agent} はまだバックグラウンドプロセスを確認しています。"
+msgstr "{agent}はまだバックグラウンドプロセスを確認しています。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its services."
-msgstr "{agent} はまだサービスを確認しています。"
+msgstr "{agent}はまだサービスを確認しています。"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
-msgstr "{agent} はまだ言語モデルを確認しています。"
+msgstr "{agent}はまだ言語モデルを確認しています。"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1518,7 +1518,7 @@ msgstr "{agent}は最新です"
 
 #: src/lib/health-messages.ts
 msgid "{agent} is watching its connection to memory storage."
-msgstr "{agent} はメモリーのストレージへの接続を監視しています。"
+msgstr "{agent}はメモリーのストレージへの接続を監視しています。"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "{agent} keeps a dedicated copy on {hostLabel}. Direction is separate from editing."
@@ -1531,7 +1531,7 @@ msgstr "{agent}（ローカル）"
 
 #: src/lib/health-messages.ts
 msgid "{agent} lost its connection to memory storage."
-msgstr "{agent} はメモリーのストレージとの接続を失いました。"
+msgstr "{agent}はメモリーのストレージとの接続を失いました。"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} makes its own copy to work on. Your originals stay untouched. Copying a large folder takes time and needs as much free disk space as the folder."
@@ -1647,15 +1647,15 @@ msgstr "{agent}：保存済みファイル"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes are running normally."
-msgstr "{agent} のバックグラウンドプロセスは正常に動作しています。"
+msgstr "{agent}のバックグラウンドプロセスは正常に動作しています。"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes need attention."
-msgstr "{agent} のバックグラウンドプロセスに対応が必要です。"
+msgstr "{agent}のバックグラウンドプロセスに対応が必要です。"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s background processes stop when {agent} stops."
-msgstr "{agent} のバックグラウンドプロセスは {agent} の停止とともに停止します。"
+msgstr "{agent}のバックグラウンドプロセスは{agent}の停止とともに停止します。"
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
@@ -1664,11 +1664,11 @@ msgstr "{agent}のコンピューター"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents are installed."
-msgstr "{agent} の既定のエージェントはインストール済みです。"
+msgstr "{agent}の既定のエージェントはインストール済みです。"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s default agents aren't installed."
-msgstr "{agent} の既定のエージェントはインストールされていません。"
+msgstr "{agent}の既定のエージェントはインストールされていません。"
 
 #: src/lib/model-capability-tags.ts
 msgid "{agent}'s model database"
@@ -1680,15 +1680,15 @@ msgstr "{agent}のモデルノート"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service can't be reached."
-msgstr "{agent} のサービスに接続できません。"
+msgstr "{agent}のサービスに接続できません。"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service is running."
-msgstr "{agent} のサービスは動作しています。"
+msgstr "{agent}のサービスは動作しています。"
 
 #: src/lib/health-messages.ts
 msgid "{agent}'s service isn't fully working."
-msgstr "{agent} のサービスは完全には動作していません。"
+msgstr "{agent}のサービスは完全には動作していません。"
 
 #: src/components/clio/artifact-lineage-view.tsx
 msgid "{agentName} records where a file came from when a tool writes or reads it. Nothing in this conversation has yet."
@@ -6989,7 +6989,7 @@ msgstr "新規および更新されたすべてのメモリー"
 
 #: src/lib/health-messages.ts
 msgid "All of {agent}'s background processes belong to this {agent}."
-msgstr "{agent} のバックグラウンドプロセスはすべてこの {agent} に属しています。"
+msgstr "{agent}のバックグラウンドプロセスはすべてこの{agent}に属しています。"
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "All organizations"
@@ -7114,7 +7114,7 @@ msgstr "ブラウザーの設定で、このサイトの通知を許可してく
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
-msgstr "このコンピューターで非特権ユーザー名前空間を許可し（{command} を実行）、{agent} を再起動してください。"
+msgstr "このコンピューターで非特権ユーザー名前空間を許可し（{command} を実行）、{agent}を再起動してください。"
 
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
@@ -7361,7 +7361,7 @@ msgstr "エージェントに通知済み"
 
 #: src/lib/health-messages.ts
 msgid "Another {agent} is using your conversation data."
-msgstr "別の {agent} が会話データを使用しています。"
+msgstr "別の{agent}が会話データを使用しています。"
 
 #: src/components/clio/memory-import-dialog.tsx
 msgid "Another assistant"
@@ -10314,7 +10314,7 @@ msgstr "実行中かどうか確認してから、再試行してください。
 
 #: src/lib/health-messages.ts
 msgid "Check that the disk holding {agent}'s memory has free space. This clears after the next successful save."
-msgstr "{agent} のメモリーを保存しているディスクに空き容量があるか確認してください。次回の保存が成功すると解消されます。"
+msgstr "{agent}のメモリーを保存しているディスクに空き容量があるか確認してください。次回の保存が成功すると解消されます。"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Check the command, arguments, or URL in Edit."
@@ -11382,7 +11382,7 @@ msgstr "{title} を閉じる"
 
 #: src/lib/health-messages.ts
 msgid "Close anything using {old_path} or {new_path}, then restart {agent} to finish moving memory storage."
-msgstr "{old_path} または {new_path} を使用しているものを閉じてから {agent} を再起動し、メモリーのストレージの移動を完了してください。"
+msgstr "{old_path} または {new_path} を使用しているものを閉じてから{agent}を再起動し、メモリーのストレージの移動を完了してください。"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Close browser page"
@@ -12421,7 +12421,7 @@ msgstr "この実行ホストの{agent}に接続して、ローカルの来歴�
 
 #: src/lib/health-messages.ts
 msgid "Connect to the internet; {agent} downloads the search tool the next time it searches files. Or run {command}."
-msgstr "インターネットに接続してください。{agent} は次回ファイルを検索するときに検索ツールをダウンロードします。または {command} を実行してください。"
+msgstr "インターネットに接続してください。{agent}は次回ファイルを検索するときに検索ツールをダウンロードします。または {command} を実行してください。"
 
 #: src/routes/connection-page.tsx
 msgid "Connect to the service first."
@@ -18254,7 +18254,7 @@ msgstr "収まります: {free}。"
 
 #: src/lib/health-messages.ts
 msgid "Fix or replace the file {path}, then restart {agent}."
-msgstr "ファイル {path} を修正または置き換えてから、{agent} を再起動してください。"
+msgstr "ファイル {path} を修正または置き換えてから、{agent}を再起動してください。"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Fix the validation errors before saving."
@@ -20788,7 +20788,7 @@ msgstr "{program} をインストールし、このコンピューターで {com
 
 #: src/lib/health-messages.ts
 msgid "Install {program} so {agent} can find it, then restart {agent}."
-msgstr "{agent} が見つけられるように {program} をインストールしてから、{agent} を再起動してください。"
+msgstr "{agent}が見つけられるように {program} をインストールしてから、{agent}を再起動してください。"
 
 #: src/components/clio/plugin-marketplace-dialog.tsx
 msgid "Install a marketplace"
@@ -20824,11 +20824,11 @@ msgstr "モデルから Claude Code のサポートをインストールし、�
 
 #: src/lib/health-messages.ts
 msgid "Install clio-kit by running {command}, then restart {agent}."
-msgstr "{command} を実行して clio-kit をインストールしてから、{agent} を再起動してください。"
+msgstr "{command} を実行して clio-kit をインストールしてから、{agent}を再起動してください。"
 
 #: src/lib/health-messages.ts
 msgid "Install Codex by running {command}, then restart {agent}."
-msgstr "{command} を実行して Codex をインストールしてから、{agent} を再起動してください。"
+msgstr "{command} を実行して Codex をインストールしてから、{agent}を再起動してください。"
 
 #: src/lib/health-messages.ts
 msgid "Install Codex support, then check the provider in Settings."
@@ -23990,7 +23990,7 @@ msgstr "メモリーは別のフォルダーに保存され、そこで使用さ
 
 #: src/lib/health-messages.ts
 msgid "Memory is stored where {agent} expects it."
-msgstr "メモリーは {agent} が想定する場所に保存されています。"
+msgstr "メモリーは{agent}が想定する場所に保存されています。"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory metadata log"
@@ -24074,7 +24074,7 @@ msgstr "メモリーのストレージがこのコンピューターのメモリ
 
 #: src/lib/health-messages.ts
 msgid "Memory storage is writing too much to its log and may slow {agent} down."
-msgstr "メモリーのストレージがログに書き込みすぎており、{agent} が遅くなる可能性があります。"
+msgstr "メモリーのストレージがログに書き込みすぎており、{agent}が遅くなる可能性があります。"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage isn't fully working. Conversations still work, with limited memory."
@@ -24094,7 +24094,7 @@ msgstr "メモリーのストレージが想定以上にこのコンピュータ
 
 #: src/lib/health-messages.ts
 msgid "Memory storage moves to its new folder the next time {agent} starts."
-msgstr "メモリーのストレージは、次回 {agent} の起動時に新しいフォルダーへ移動します。"
+msgstr "メモリーのストレージは、次回{agent}の起動時に新しいフォルダーへ移動します。"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage still points at its old folder."
@@ -24102,7 +24102,7 @@ msgstr "メモリーのストレージはまだ以前のフォルダーを指し
 
 #: src/lib/health-messages.ts
 msgid "Memory storage uses this {agent}'s settings."
-msgstr "メモリーのストレージはこの {agent} の設定を使用しています。"
+msgstr "メモリーのストレージはこの{agent}の設定を使用しています。"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage was restarted and is working."
@@ -24118,7 +24118,7 @@ msgstr "メモリーのストレージのインデックスは通常のサイズ
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's index is very large and may slow {agent} down."
-msgstr "メモリーのストレージのインデックスが非常に大きく、{agent} が遅くなる可能性があります。"
+msgstr "メモリーのストレージのインデックスが非常に大きく、{agent}が遅くなる可能性があります。"
 
 #: src/lib/health-messages.ts
 msgid "Memory storage's log is back to normal."
@@ -27386,7 +27386,7 @@ msgstr "何も移動またはコピーされません"
 
 #: src/lib/health-messages.ts
 msgid "Nothing is needed to keep working. To use this {agent}'s settings, quit every {agent} on this computer, then start this one first."
-msgstr "作業を続けるために必要な操作はありません。この {agent} の設定を使うには、このコンピューター上のすべての {agent} を終了し、この {agent} を最初に起動してください。"
+msgstr "作業を続けるために必要な操作はありません。この{agent}の設定を使うには、このコンピューター上のすべての{agent}を終了し、この{agent}を最初に起動してください。"
 
 #: src/components/clio/rail-runs.tsx
 msgid "Nothing is running"
@@ -28347,7 +28347,7 @@ msgstr "推論を開く"
 
 #: src/lib/health-messages.ts
 msgid "Open Infrastructure > {agent} hosts > Protected execution and select Set up protected execution, or run {command}."
-msgstr "インフラストラクチャ > {agent}のホスト > 保護された実行 を開き、「保護された実行をセットアップ」を選択するか、{command} を実行してください。"
+msgstr "インフラストラクチャ >{agent}のホスト > 保護された実行 を開き、「保護された実行をセットアップ」を選択するか、{command} を実行してください。"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Open interactive surface full screen"
@@ -28549,7 +28549,7 @@ msgstr "デプロイダイアログを開く"
 
 #: src/lib/health-messages.ts
 msgid "Open the document again and select Retry. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "ドキュメントをもう一度開き、「再試行」を選択してください。失敗が続く場合は {agent} を再起動してください。{agent} の他の機能はこれがなくても使えます。"
+msgstr "ドキュメントをもう一度開き、「再試行」を選択してください。失敗が続く場合は{agent}を再起動してください。{agent}の他の機能はこれがなくても使えます。"
 
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Open the file"
@@ -31353,7 +31353,7 @@ msgstr "前回の実行中は次の実行を待機させます"
 
 #: src/lib/health-messages.ts
 msgid "Quit {agent} normally rather than ending it by force, so its background processes stop with it."
-msgstr "{agent} を強制終了せず通常どおり終了して、バックグラウンドプロセスも一緒に停止するようにしてください。"
+msgstr "{agent}を強制終了せず通常どおり終了して、バックグラウンドプロセスも一緒に停止するようにしてください。"
 
 #: src/tauri/native-copy.ts
 msgid "Quit {name}"
@@ -31369,7 +31369,7 @@ msgstr "{product}を終了しますか？"
 
 #: src/lib/health-messages.ts
 msgid "Quit every {agent} on this computer, then start {agent} again."
-msgstr "このコンピューター上のすべての {agent} を終了してから、{agent} をもう一度起動してください。"
+msgstr "このコンピューター上のすべての{agent}を終了してから、{agent}をもう一度起動してください。"
 
 #: src/components/clio/cad-measure-tool.tsx
 msgid "Radius"
@@ -32538,15 +32538,15 @@ msgstr "再インストール"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} to restore support for {format} files."
-msgstr "{agent} を再インストールして {format} ファイルのサポートを復元してください。"
+msgstr "{agent}を再インストールして {format} ファイルのサポートを復元してください。"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
-msgstr "インストーラーで {agent} を再インストールしてから、もう一度「保護された実行をセットアップ」を選択してください。"
+msgstr "インストーラーで{agent}を再インストールしてから、もう一度「保護された実行をセットアップ」を選択してください。"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent}."
-msgstr "{agent} を再インストールしてください。"
+msgstr "{agent}を再インストールしてください。"
 
 #: src/components/clio/service-management-confirm-dialog.tsx
 msgid "Reinstall {label} from scratch?"
@@ -32562,7 +32562,7 @@ msgstr "{label}を再インストールしますか？"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {product}."
-msgstr "{product} を再インストールしてください。"
+msgstr "{product}を再インストールしてください。"
 
 #: src/components/clio/managed-services.tsx
 msgid "Reinstall completed. View logs for the server output."
@@ -33113,7 +33113,7 @@ msgstr "ソースを削除"
 
 #: src/lib/health-messages.ts
 msgid "Remove the {setting} setting, then restart {agent}."
-msgstr "設定 {setting} を削除してから、{agent} を再起動してください。"
+msgstr "設定 {setting} を削除してから、{agent}を再起動してください。"
 
 #: src/components/clio/connected-source-detail.tsx
 msgid "Remove the copy and its local edits? Originals are kept."
@@ -33475,7 +33475,7 @@ msgstr "報告"
 
 #: src/lib/health-messages.ts
 msgid "Report this with the technical details. {agent} keeps working meanwhile."
-msgstr "技術的な詳細を添えて報告してください。その間も {agent} は動作し続けます。"
+msgstr "技術的な詳細を添えて報告してください。その間も{agent}は動作し続けます。"
 
 #: src/lib/model-options.ts
 msgid "Reported but not verified"
@@ -33909,23 +33909,23 @@ msgstr "完了するには{agent}を再起動"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
-msgstr "{agent} を再起動して、既定のエージェントのインストールを再試行してください。"
+msgstr "{agent}を再起動して、既定のエージェントのインストールを再試行してください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to turn on operating-system protection."
-msgstr "{agent} を再起動して OS の保護をオンにしてください。"
+msgstr "{agent}を再起動して OS の保護をオンにしてください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}, or run {command}."
-msgstr "{agent} を再起動するか、{command} を実行してください。"
+msgstr "{agent}を再起動するか、{command} を実行してください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}."
-msgstr "{agent} を再起動してください。"
+msgstr "{agent}を再起動してください。"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent}. If this keeps happening, report it with the technical details."
-msgstr "{agent} を再起動してください。繰り返し発生する場合は、技術的な詳細を添えて報告してください。"
+msgstr "{agent}を再起動してください。繰り返し発生する場合は、技術的な詳細を添えて報告してください。"
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "Restart {label}"
@@ -34677,7 +34677,7 @@ msgstr "実行"
 
 #: src/lib/health-messages.ts
 msgid "Run {agent} as a normal user, not as root, on a system that allows user namespaces."
-msgstr "ユーザー名前空間を許可するシステム上で、root ではなく通常のユーザーとして {agent} を実行してください。"
+msgstr "ユーザー名前空間を許可するシステム上で、root ではなく通常のユーザーとして{agent}を実行してください。"
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Run {agent} on this computer or install it on a computer reached with SSH."
@@ -36544,7 +36544,7 @@ msgstr "リモートホストを選びます。"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
-msgstr "「再試行」を選択してもう一度お試しください。失敗が続く場合は {agent} を再起動してください。{agent} の他の機能はこれがなくても使えます。"
+msgstr "「再試行」を選択してもう一度お試しください。失敗が続く場合は{agent}を再起動してください。{agent}の他の機能はこれがなくても使えます。"
 
 #: src/widget-gallery-demos.ts
 msgid "Select Sources in the Settings sidebar to see available cloud storage providers."
@@ -37123,7 +37123,7 @@ msgstr "セッションとツールはここで実行されます。"
 
 #: src/lib/health-messages.ts
 msgid "Set a memory limit with the {setting} setting (for example 2GB), then restart {agent}."
-msgstr "設定 {setting} でメモリーの上限（例: 2GB）を設定してから、{agent} を再起動してください。"
+msgstr "設定 {setting} でメモリーの上限（例: 2GB）を設定してから、{agent}を再起動してください。"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Set as default"
@@ -38072,7 +38072,7 @@ msgstr "データソースにサインイン"
 
 #: src/lib/health-messages.ts
 msgid "Sign in to GitHub in {agent}, then check GitHub Copilot in Models."
-msgstr "{agent} で GitHub にサインインしてから、モデルで GitHub Copilot を確認してください。"
+msgstr "{agent}で GitHub にサインインしてから、モデルで GitHub Copilot を確認してください。"
 
 #: src/components/clio/marketplace-github-publish.tsx
 msgid "Sign in to GitHub to publish your plugins and agents to a repository with one click."
@@ -38450,11 +38450,11 @@ msgstr "一部のエージェントプロセスが設定された保護なしで
 
 #: src/lib/health-messages.ts
 msgid "Some background processes are no longer attached to {agent}."
-msgstr "一部のバックグラウンドプロセスが {agent} から切り離されています。"
+msgstr "一部のバックグラウンドプロセスが{agent}から切り離されています。"
 
 #: src/lib/health-messages.ts
 msgid "Some background processes may keep running after {agent} stops."
-msgstr "一部のバックグラウンドプロセスが {agent} の停止後も動作し続ける可能性があります。"
+msgstr "一部のバックグラウンドプロセスが{agent}の停止後も動作し続ける可能性があります。"
 
 #: src/components/clio/conversation-activity-lane.tsx
 msgid "Some calls need attention"
@@ -38911,7 +38911,7 @@ msgstr "開始"
 
 #: src/lib/health-messages.ts
 msgid "Start {agent}."
-msgstr "{agent} を起動してください。"
+msgstr "{agent}を起動してください。"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -39429,11 +39429,11 @@ msgstr "停止"
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent} and report this with the technical details. Don't delete {agent}'s stored memory."
-msgstr "{agent} を停止し、技術的な詳細を添えて報告してください。{agent} の保存されたメモリーは削除しないでください。"
+msgstr "{agent}を停止し、技術的な詳細を添えて報告してください。{agent}の保存されたメモリーは削除しないでください。"
 
 #: src/lib/health-messages.ts
 msgid "Stop {agent}, run {command}, then start {agent} again."
-msgstr "{agent} を停止し、{command} を実行してから、{agent} をもう一度起動してください。"
+msgstr "{agent}を停止し、{command} を実行してから、{agent}をもう一度起動してください。"
 
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/managed-service-inventory-row.tsx
@@ -41462,7 +41462,7 @@ msgstr "言語モデルの準備ができています。"
 
 #: src/lib/health-messages.ts
 msgid "The language model is set up; {agent} checks it when a conversation starts."
-msgstr "言語モデルはセットアップ済みです。{agent} は会話の開始時に確認します。"
+msgstr "言語モデルはセットアップ済みです。{agent}は会話の開始時に確認します。"
 
 #: src/lib/health-messages.ts
 msgid "The language model isn't fully working, so conversations may fail."
@@ -42887,7 +42887,7 @@ msgstr "この{agent}とこのアプリはリリースが異なります。両�
 
 #: src/lib/health-messages.ts
 msgid "This {agent} can't read your conversation data."
-msgstr "この {agent} は会話データを読み取れません。"
+msgstr "この{agent}は会話データを読み取れません。"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "This {agent} connects to the service; its deployment and data stay under the service owner's control. Verification writes a small provenance record and reads it back. Attention readiness needs a separate instrumented inference check."
@@ -44743,7 +44743,7 @@ msgstr "オフにする"
 
 #: src/lib/health-messages.ts
 msgid "Turn protection back on with the {setting} setting, then restart {agent}."
-msgstr "設定 {setting} で保護をオンに戻してから、{agent} を再起動してください。"
+msgstr "設定 {setting} で保護をオンに戻してから、{agent}を再起動してください。"
 
 #: src/components/clio/attention-center.tsx
 msgid "Turn them on in Settings › Notifications at any time."
@@ -48004,7 +48004,7 @@ msgstr "データは最新です。"
 
 #: src/lib/health-messages.ts
 msgid "Your data was upgraded when {agent} started, because installation skipped it."
-msgstr "インストール時に実行されなかったため、{agent} の起動時にデータがアップグレードされました。"
+msgstr "インストール時に実行されなかったため、{agent}の起動時にデータがアップグレードされました。"
 
 #: src/components/clio/plan-decision-dock.tsx
 msgid "Your decision"
