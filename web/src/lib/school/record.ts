@@ -188,5 +188,8 @@ export function isTriggerDue(
   requires?: 'desktop',
 ): boolean {
   if (requires === 'desktop' && !desktopAvailable) return false;
+  // Skipping the basics tour declines the guided introduction as a whole, so
+  // the feature walkthroughs never offer themselves afterwards.
+  if (id !== 'basics' && record.tutorials.basics?.status === 'dismissed') return false;
   return record.autoStart && !record.tutorials[id];
 }

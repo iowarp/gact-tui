@@ -16,8 +16,7 @@
 ; (NSIS_HOOK_PREINSTALL). Measure again when the runtime grows.
 !define CLIO_PREPARED_INSTALL_KB 4543149
 
-Var ClioRemoveUserDataCheckbox
-Var ClioRemoveUserData
+Var ClioProvidersChooseHint
 
 Var ClioWebSearchCheckbox
 Var ClioLlamaCppCheckbox
@@ -93,11 +92,59 @@ Var ClioInstalledAt
   !verbose push
   !verbose ${MUI_VERBOSE}
   !insertmacro MUI_PAGE_INIT
+  !ifndef MUI_PAGE_CUSTOMFUNCTION_SHOW
+    !define MUI_PAGE_CUSTOMFUNCTION_SHOW ClioWelcomeShow
+  !endif
   !insertmacro MUI_PAGEDECLARATION_WELCOME
   !verbose pop
+  Function ClioWelcomeShow
+    !insertmacro CLIO_FULL_WINDOW_FOOTER $mui.WelcomePage $mui.WelcomePage.Image $mui.WelcomePage.Image.Bitmap
+  FunctionEnd
   Page custom ClioInfrastructurePage ClioInfrastructurePageLeave
   Page custom ClioProvidersPage ClioProvidersPageLeave
   !insertmacro CLIO_STOP_MANAGED_RUNTIME_FUNCTION
+!macroend
+
+!macroundef MUI_PAGE_FINISH
+!macro MUI_PAGE_FINISH
+  !verbose push
+  !verbose ${MUI_VERBOSE}
+  !insertmacro MUI_PAGE_INIT
+  !ifndef MUI_PAGE_CUSTOMFUNCTION_SHOW
+    !define MUI_PAGE_CUSTOMFUNCTION_SHOW ClioFinishShow
+  !endif
+  !insertmacro MUI_PAGEDECLARATION_FINISH
+  !verbose pop
+  Function ClioFinishShow
+    !insertmacro CLIO_FULL_WINDOW_FOOTER $mui.FinishPage $mui.FinishPage.Image $mui.FinishPage.Image.Bitmap
+  FunctionEnd
+!macroend
+
+; Welcome and Finish are MUI2 "full window" pages: they reach down over the
+; strip where every other page shows the product's name on its bottom line, so
+; MUI2 hides that line for them. End them just above the strip, refit the side
+; image to the new height, and show the same footer as the other pages.
+!macro CLIO_FULL_WINDOW_FOOTER _PAGE _IMAGE _BITMAP
+  System::Call '*(i 0, i 0, i 0, i 0) p .r8'
+  System::Call 'user32::GetWindowRect(p $mui.Branding.Background, p r8)'
+  System::Call '*$8(i, i .r6)'
+  System::Call 'user32::GetWindowRect(p ${_PAGE}, p r8)'
+  System::Call '*$8(i .r2, i .r3, i .r4)'
+  System::Call 'user32::GetWindowRect(p ${_IMAGE}, p r8)'
+  System::Call '*$8(i .r0, i, i .r1)'
+  System::Free $8
+  IntOp $4 $4 - $2
+  IntOp $6 $6 - $3
+  IntOp $1 $1 - $0
+  ; SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE
+  System::Call 'user32::SetWindowPos(p ${_PAGE}, p 0, i 0, i 0, i r4, i r6, i 0x16)'
+  System::Call 'user32::SetWindowPos(p ${_IMAGE}, p 0, i 0, i 0, i r1, i r6, i 0x16)'
+  ${NSD_FreeImage} ${_BITMAP}
+  ${NSD_SetStretchedImage} ${_IMAGE} "$PLUGINSDIR\modern-wizard.bmp" ${_BITMAP}
+  ShowWindow $mui.Branding.Background ${SW_NORMAL}
+  ShowWindow $mui.Branding.Text ${SW_NORMAL}
+  ShowWindow $mui.Line.Standard ${SW_NORMAL}
+  ShowWindow $mui.Line.FullWindow ${SW_HIDE}
 !macroend
 
 ; The text along the bottom edge of every page. Tauri fills it from
@@ -251,45 +298,11 @@ Function ClioProvidersPageOnBack
   !insertmacro CLIO_REMEMBER_ALL_PROVIDERS
 FunctionEnd
 
-; Next is enabled only while at least one provider is checked. Called when
-; the page is built (so a Back-and-return with earlier choices re-enables it)
-; and after every provider checkbox click.
-!macro CLIO_COUNT_PROVIDER_IF_CHECKED _CHECKBOX
-  ${NSD_GetState} ${_CHECKBOX} $R1
-  ${If} $R1 == ${BST_CHECKED}
-    StrCpy $R0 1
-  ${EndIf}
-!macroend
-
-Function ClioProvidersSyncNext
-  StrCpy $R0 0
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderCodexCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderClaudeCodeCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderOpenAICheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderAnthropicCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderGeminiCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderVertexCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderLMStudioCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderOllamaCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderLlamaCppCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderVllmCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderArgonneSophiaCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderArgonneMetisCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderArgonneMinervaCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderArgonneTaraCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderAzureOpenAICheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderBedrockCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderNvidiaNimCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderOpenRouterCheckbox
-  !insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED $ClioProviderAmscMagCheckbox
-  GetDlgItem $R1 $HWNDPARENT 1
-  EnableWindow $R1 $R0
-FunctionEnd
-
-; nsDialogs OnClick callback: pops the clicked control, then re-syncs Next.
+; nsDialogs OnClick callback: pops the clicked control. Any change of choice
+; clears the "Choose at least one provider" message until Next is tried again.
 Function ClioProvidersOnToggle
   Pop $R0
-  Call ClioProvidersSyncNext
+  ShowWindow $ClioProvidersChooseHint ${SW_HIDE}
 FunctionEnd
 
 Function ClioProvidersPage
@@ -339,8 +352,9 @@ Function ClioProvidersPage
   ; Windows' default DPI. Providers are individual choices: selecting an API
   ; provider never silently exposes its separate subscription/CLI product.
   ; Nothing is pre-checked: the owner wants installs to stop and make the
-  ; user actively choose at least one provider, so Next stays disabled until
-  ; one is checked (ClioProvidersSyncNext). Each checkbox restores whatever the user chose the last
+  ; user actively choose at least one provider. Next stays enabled; with
+  ; nothing checked it shows "Choose at least one provider" beside the list
+  ; and keeps the page (ClioProvidersPageLeave). Each checkbox restores whatever the user chose the last
   ; time this page was shown, via ClioProviderXChecked. Recommended providers
   ; get a "Recommended / Why?" row directly under their checkbox.
   ${NSD_CreateLabel} 0 0 31% 12u "Subscription"
@@ -466,9 +480,12 @@ Function ClioProvidersPage
   StrCpy $R1 1
   Call ClioFitToText
 
-  ; Next starts disabled and turns on once a provider is checked; restored
-  ; choices (Back, then Next again) enable it straight away.
-  Call ClioProvidersSyncNext
+  ; Shown by ClioProvidersPageLeave when Next is clicked with nothing checked.
+  ${NSD_CreateLabel} 68% 114u 32% 20u "Choose at least one provider."
+  Pop $ClioProvidersChooseHint
+  SendMessage $ClioProvidersChooseHint ${WM_SETFONT} $ClioProvidersHeadingFont 0
+  SetCtlColors $ClioProvidersChooseHint C42B1C transparent
+  ShowWindow $ClioProvidersChooseHint ${SW_HIDE}
 
   nsDialogs::Show
 
@@ -513,39 +530,50 @@ Function ClioProvidersPageLeave
   !insertmacro CLIO_APPEND_PROVIDER "amsc_mag" $ClioProviderAmscMagCheckbox
   !insertmacro CLIO_REMEMBER_ALL_PROVIDERS
 
-  ; Next stays disabled until a provider is checked (ClioProvidersSyncNext),
-  ; so an empty selection never reaches this point from the page. This guard
-  ; only asserts that invariant: it refuses to leave with nothing chosen.
+  ; With nothing chosen, say so beside the list and stay on the page.
   ${If} $ClioProviderIds == ""
+    ShowWindow $ClioProvidersChooseHint ${SW_SHOW}
     Abort
   ${EndIf}
 FunctionEnd
 
-; Keep user-owned sessions and settings by default, but make a genuinely clean
-; uninstall an explicit, visible choice.  This page is part of the uninstaller
-; (not the upgrade path), so reinstalling a patch never silently erases state.
-UninstPage custom un.ClioRemoveUserDataPage un.ClioRemoveUserDataPageLeave
-
-Function un.ClioRemoveUserDataPage
-  !insertmacro MUI_HEADER_TEXT "Remove $(^Name)" "Choose what to keep on this computer."
-  nsDialogs::Create 1018
-  Pop $0
-  ${If} $0 == error
-    Abort
-  ${EndIf}
-
-  ${NSD_CreateLabel} 0 0 100% 24u "CLIO can keep your settings, sessions, and local workspace data for a future reinstall."
-  Pop $1
-  ${NSD_CreateCheckbox} 0 34u 100% 16u "Also remove CLIO settings, sessions, and local data"
-  Pop $ClioRemoveUserDataCheckbox
-  ${NSD_Uncheck} $ClioRemoveUserDataCheckbox
-
-  nsDialogs::Show
-FunctionEnd
-
-Function un.ClioRemoveUserDataPageLeave
-  ${NSD_GetState} $ClioRemoveUserDataCheckbox $ClioRemoveUserData
-FunctionEnd
+; One data choice on uninstall: Tauri's own confirm-page checkbox, which also
+; clears its registry keys and app-data folders, worded to say what it deletes
+; and explained beneath. Unchecked (the default) keeps settings and
+; conversations for a later reinstall; an update never deletes them. The
+; template defines un.ConfirmShow (which creates the checkbox) as this page's
+; show function right before it inserts MUI_UNPAGE_CONFIRM; this wraps it.
+!macroundef MUI_UNPAGE_CONFIRM
+!macro MUI_UNPAGE_CONFIRM
+  !verbose push
+  !verbose ${MUI_VERBOSE}
+  !insertmacro MUI_UNPAGE_INIT
+  !ifndef MUI_PAGE_CUSTOMFUNCTION_SHOW
+    !error "Tauri's uninstall confirm page no longer adds its app-data checkbox; review un.ClioConfirmShow"
+  !endif
+  !define CLIO_TAURI_CONFIRM_SHOW "${MUI_PAGE_CUSTOMFUNCTION_SHOW}"
+  !undef MUI_PAGE_CUSTOMFUNCTION_SHOW
+  !define MUI_PAGE_CUSTOMFUNCTION_SHOW un.ClioConfirmShow
+  !insertmacro MUI_PAGEDECLARATION_CONFIRM
+  !verbose pop
+  Function un.ClioConfirmShow
+    Call ${CLIO_TAURI_CONFIRM_SHOW}
+    SendMessage $DeleteAppDataCheckbox ${WM_SETTEXT} 0 "STR:Also delete my settings and conversations"
+    FindWindow $1 "#32770" "" $HWNDPARENT
+    System::Call "user32::GetDpiForWindow(p r1) i .r2"
+    System::Call '*(i 0, i 0, i 0, i 0) p .r8'
+    System::Call 'user32::GetClientRect(p r1, p r8)'
+    System::Call '*$8(i, i, i .r6)'
+    System::Free $8
+    IntOp $5 128 * $2
+    IntOp $5 $5 / 96
+    IntOp $7 90 * $2
+    IntOp $7 $7 / 96
+    System::Call 'user32::CreateWindowEx(i 0, w "STATIC", w "The CLIO program and its runtime are always removed.$\r$\n$\r$\nLeave the box unchecked to keep your settings and conversations (in $INSTDIR\data) for a later reinstall. Folders you opened as workspaces from elsewhere are never touched.", i 0x50000000, i 0, i r5, i r6, i r7, p r1, i 0, i 0, i 0) p .r3'
+    SendMessage $HWNDPARENT ${WM_GETFONT} 0 0 $4
+    SendMessage $3 ${WM_SETFONT} $4 1
+  FunctionEnd
+!macroend
 
 ; Report the stop helper's typed outcome. $0 is nsExec's status ("timeout",
 ; "error", or the exit code) and $1 its output, whose last line is the
@@ -823,7 +851,8 @@ FunctionEnd
   ; Keep this as a final idempotent sweep in case Windows released a loaded
   ; runtime file only after the generated uninstall section ran.
   !insertmacro CLIO_REMOVE_MANAGED_STORAGE
-  ${If} $ClioRemoveUserData == ${BST_CHECKED}
+  ${If} $DeleteAppDataCheckboxState = 1
+  ${AndIf} $UpdateMode <> 1
     RMDir /r "$INSTDIR\data"
     RMDir /r "$LOCALAPPDATA\${BUNDLEID}"
     RMDir /r "$APPDATA\${BUNDLEID}"
