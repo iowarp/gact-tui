@@ -1,4 +1,4 @@
-import type { MemoryCreationRun } from '@clio/core/v3';
+import type { MemoryCreationRun, MemoryStageUsage } from '@clio/core/v3';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MessageSquareIcon, UploadIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -129,6 +129,54 @@ function tokenCount(count: number | null | undefined, missing: string): string {
   return count === null || count === undefined ? missing : formatNumber(count);
 }
 
+function formatCostAmount(amount: number): string {
+  return `$${amount.toFixed(4)}`;
+}
+
+function formatRunCost(
+  costKnown: boolean,
+  costUsd: number | null,
+  estimatedCostUsd: number | null | undefined,
+): string {
+  if (costKnown && costUsd !== null) return formatCostAmount(costUsd);
+  if (estimatedCostUsd !== null && estimatedCostUsd !== undefined) {
+    return t`~${ph({ amount: formatCostAmount(estimatedCostUsd) })} (estimated)`;
+  }
+  return t`Cost unavailable`;
+}
+
+function compactRunCost(run: MemoryCreationRun): string | undefined {
+  if (run.origin === 'manual') return undefined;
+  if (run.usage.cost_known && run.usage.cost_usd !== null) {
+    return formatCostAmount(run.usage.cost_usd);
+  }
+  if (run.estimated_cost_usd !== null && run.estimated_cost_usd !== undefined) {
+    return `~${formatCostAmount(run.estimated_cost_usd)}`;
+  }
+  return undefined;
+}
+
+function stageUsageText(stage: MemoryStageUsage): string {
+  const hasTokens = stage.input_tokens !== null || stage.output_tokens !== null;
+  if (
+    hasTokens &&
+    (stage.input_tokens ?? 0) === 0 &&
+    (stage.output_tokens ?? 0) === 0 &&
+    (stage.cost_usd ?? stage.estimated_cost_usd ?? 0) === 0
+  ) {
+    return t`No model call`;
+  }
+  const unknownInput = t`Unknown`;
+  const unknownOutput = t({ message: 'unknown', context: 'token count' });
+  const tokens = hasTokens
+    ? t`${ph({ input: tokenCount(stage.input_tokens, unknownInput) })} in, ${ph({ output: tokenCount(stage.output_tokens, unknownOutput) })} out`
+    : t`Tokens unavailable`;
+  const cost = formatRunCost(stage.cost_known, stage.cost_usd, stage.estimated_cost_usd);
+  return stage.cost_known || stage.estimated_cost_usd != null
+    ? t`${ph({ tokens })} (${ph({ cost })})`
+    : tokens;
+}
+
 function runDetails(run: MemoryCreationRun): KeyValueItem[] {
   const unknownInput = t`Unknown`;
   const unknownOutput = t({ message: 'unknown', context: 'token count' });
@@ -144,12 +192,15 @@ function runDetails(run: MemoryCreationRun): KeyValueItem[] {
     },
     {
       label: t`Total cost`,
-      value:
-        run.usage.cost_known && run.usage.cost_usd !== null
-          ? `$${run.usage.cost_usd.toFixed(4)}`
-          : t`Cost unavailable`,
+      value: formatRunCost(run.usage.cost_known, run.usage.cost_usd, run.estimated_cost_usd),
     },
   ];
+  if (run.stage_usage) {
+    items.push(
+      { label: t`Extraction usage`, value: stageUsageText(run.stage_usage.extract) },
+      { label: t`Curator usage`, value: stageUsageText(run.stage_usage.curator) },
+    );
+  }
   if (run.extract) {
     const excluded = Object.values(run.extract.dropped).reduce((sum, n) => sum + n, 0);
     const kept = run.extract.kept;
@@ -211,6 +262,7 @@ function Run({
   const failed = ['failed', 'error', 'missing'].includes(run.state);
   const state = run.reason === 'no_candidates' ? 'no_candidates' : run.state;
   const Icon = manual ? EditIcon : imported ? UploadIcon : MessageSquareIcon;
+  const cost = compactRunCost(run);
   const link = 'text-primary underline-offset-4 hover:underline';
   return (
     <div>
@@ -219,6 +271,7 @@ function Run({
         meta={
           <span className="flex min-w-0 gap-3">
             <span className="min-w-0 truncate">{summary}</span>
+            {cost ? <span className="shrink-0 font-mono tabular-nums">{cost}</span> : null}
             <time className="shrink-0" dateTime={run.started_at}>
               {memoryTime(run.started_at)}
             </time>

@@ -307,6 +307,11 @@ msgstr ""
 msgid "{0, plural, one {# connected} other {# connected}}"
 msgstr ""
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# Core memory exceeded the Core budget and appears as a one-line summary in the Index.} other {# Core memories exceeded the Core budget and appear as one-line summaries in the Index.}}"
+msgstr ""
+
 #. placeholder {0}: datasets.length
 #. placeholder {0}: total !== undefined && total > catalog.datasets.length && !searching ? total : catalog.datasets.length
 #. placeholder {0}: visibleDatasets.length
@@ -474,6 +479,12 @@ msgstr ""
 msgid "{0, plural, one {# matching line} other {# matching lines}}"
 msgstr ""
 
+#. placeholder {0}: budget.core_count
+#. placeholder {0}: budget.index_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# memory} other {# memories}}"
+msgstr ""
+
 #. placeholder {0}: selectedNodes.length
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
@@ -522,6 +533,11 @@ msgstr ""
 msgid "{0, plural, one {# more} other {# more}}"
 msgstr ""
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# moved to Index} other {# moved to Index}}"
+msgstr ""
+
 #. placeholder {0}: graph.data.total
 #: src/components/clio/knowledge-source-view.tsx
 msgid "{0, plural, one {# note} other {# notes}}"
@@ -537,6 +553,16 @@ msgstr ""
 #. placeholder {0}: visibleDatasets.length
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
+msgstr ""
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# older memory is past the Index budget and remains reachable with memory_search or memory_read.} other {# older memories are past the Index budget and remain reachable with memory_search or memory_read.}}"
+msgstr ""
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# omitted} other {# omitted}}"
 msgstr ""
 
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
@@ -2812,6 +2838,7 @@ msgstr ""
 msgid "{inbox} waiting"
 msgstr ""
 
+#: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{input} in, {output} out"
 msgstr ""
@@ -4848,6 +4875,10 @@ msgstr ""
 msgid "{token} (replaces {replaced})"
 msgstr ""
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{tokens} ({cost})"
+msgstr ""
+
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
@@ -5029,6 +5060,10 @@ msgstr ""
 
 #: src/components/clio/transcript-activity-summary.ts
 msgid "{updates, plural, one {received # update} other {received # updates}}"
+msgstr ""
+
+#: src/components/clio/memory-documents.tsx
+msgid "{used} / {max} tokens"
 msgstr ""
 
 #: src/lib/compute-job-helpers.ts
@@ -5313,6 +5348,14 @@ msgstr ""
 
 #: src/components/clio/connection-attempt.tsx
 msgid "<0>Waiting for the service to start</0><1>. It opens by itself once it answers.</1>"
+msgstr ""
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "~{amount} (estimated)"
+msgstr ""
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "~{count} tokens"
 msgstr ""
 
 #: src/components/clio/install-expectation-model.ts
@@ -5857,6 +5900,10 @@ msgstr ""
 
 #: src/components/clio/monitoring-image-storage.tsx
 msgid "About container image storage"
+msgstr ""
+
+#: src/components/clio/memory-documents.tsx
+msgid "About Core and Index token budgets"
 msgstr ""
 
 #: src/components/clio/ndp-source-picker.tsx
@@ -6787,6 +6834,10 @@ msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
 msgid "Adds it to this conversation only"
+msgstr ""
+
+#: src/components/clio/memory-documents.tsx
+msgid "Adjust budgets"
 msgstr ""
 
 #: src/components/clio/comments/comment-editor.tsx
@@ -7900,6 +7951,10 @@ msgid "Applies immediately to inference admission. Active model calls finish; wa
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies on the next background pass."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies on the next background scheduler pass."
 msgstr ""
 
@@ -7917,6 +7972,10 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Applies to forks made from now on."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations."
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -9623,6 +9682,10 @@ msgstr ""
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Built-in Core"
 msgstr ""
 
 #: src/lib/config-source-label.ts
@@ -11360,7 +11423,7 @@ msgid "Choose whether to connect to the running {agent} or replace it."
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
-msgid "Choose which new and updated memories save automatically. Retirement needs review."
+msgid "Choose which new and updated memories save automatically. Retirement and uncertain changes need review."
 msgstr ""
 
 #: src/components/clio/settings-fleet.tsx
@@ -11405,6 +11468,10 @@ msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Cited facts (uncertain changes wait for review)"
 msgstr ""
 
 #: src/components/clio/science-log-panel.tsx
@@ -13985,6 +14052,19 @@ msgstr ""
 msgid "Copying…"
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Core"
+msgstr ""
+
+#: src/components/clio/memory-documents.tsx
+msgid "Core ({docs}, {used} of {max} tokens): full facts loaded into every conversation prompt."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Core memory token budget"
+msgstr ""
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
 msgstr ""
@@ -14861,6 +14941,10 @@ msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Curator model"
+msgstr ""
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Curator usage"
 msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
@@ -17963,7 +18047,12 @@ msgid "Extracting tables and structured text from PDF documents will stop workin
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
+#: src/components/clio/settings-schema-copy.ts
 msgid "Extraction model"
+msgstr ""
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Extraction usage"
 msgstr ""
 
 #: src/components/clio/cad-measure-state.ts
@@ -20771,6 +20860,10 @@ msgstr ""
 msgid "In force: the engine’s own default"
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "In Index"
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "in pack {because}"
 msgstr ""
@@ -20923,6 +21016,15 @@ msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Independent conversation with shared files"
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Index"
+msgstr ""
+
+#: src/components/clio/memory-documents.tsx
+msgid "Index ({docs}, {used} of {max} tokens): one-line summaries expanded on demand with memory_read."
 msgstr ""
 
 #: src/components/clio/runs-explorer.tsx
@@ -22912,6 +23014,10 @@ msgstr ""
 msgid "List workspace resources"
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Listed as a one-line summary in the Index. The agent reads its full facts on demand with memory_read. Pin it to keep its full facts in Core."
+msgstr ""
+
 #: src/components/clio/mcp-app-host-hooks.ts
 msgid "Listed in Artifacts"
 msgstr ""
@@ -24388,6 +24494,14 @@ msgid "Maximum token"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens for the newest-first one-line Index of other memories in the prompt. Older memories beyond this budget stay reachable through memory_search and memory_read."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens of always-loaded Core memories (profile, preferences, and pinned documents) placed in every conversation prompt. Overflow moves to the top of the Index."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Maximum wait between pieces of a streamed response."
 msgstr ""
 
@@ -24652,6 +24766,10 @@ msgstr ""
 
 #: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten: {title}"
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Memory index token budget"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -25549,6 +25667,10 @@ msgstr ""
 
 #: src/components/clio/session-move-menu.tsx
 msgid "Moved to {label}"
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Moved to Index: {title}"
 msgstr ""
 
 #: src/components/clio/send-script-to-background.tsx
@@ -26899,6 +27021,10 @@ msgstr ""
 #: src/components/clio/run-record.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "No messages yet"
+msgstr ""
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "No model call"
 msgstr ""
 
 #: src/components/clio/settings-models.tsx
@@ -28593,6 +28719,10 @@ msgstr ""
 msgid "Ollama (this computer)"
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Omitted"
+msgstr ""
+
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "On"
@@ -29771,6 +29901,10 @@ msgid "Optional"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Optional shared AWS profile name."
 msgstr ""
 
@@ -30311,6 +30445,10 @@ msgstr ""
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
+msgstr ""
+
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr ""
@@ -30705,6 +30843,11 @@ msgstr ""
 msgid "Pin as a canvas tab"
 msgstr ""
 
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Pin to Core"
+msgstr ""
+
 #: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to left"
 msgstr ""
@@ -30729,6 +30872,22 @@ msgstr ""
 
 #: src/components/clio/session-evidence-projection.ts
 msgid "Pinned to context"
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but both Core and Index token budgets are full. The agent can still find and read it with memory_search or memory_read."
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but the Core token budget is full. Its one-line summary is in the Index so the agent can still read its full facts on demand."
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core: {title}"
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core. Its full facts are loaded into every conversation prompt."
 msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
@@ -31633,6 +31792,18 @@ msgstr ""
 msgid "Profile and preferences are always kept. Other retirement proposals need review."
 msgstr ""
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but both Core and Index token budgets are full. The agent can still find and read this memory with memory_search or memory_read."
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but the Core token budget is full so this memory is currently listed as a one-line summary in the Index. The agent can still read its full facts on demand."
+msgstr ""
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories. Their full facts are loaded into every conversation prompt."
+msgstr ""
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Profile name"
 msgstr ""
@@ -31743,6 +31914,10 @@ msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Prompt parts ({length})"
+msgstr ""
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Prompt placement"
 msgstr ""
 
 #: src/components/clio/settings-prompt-editor.tsx
@@ -45528,6 +45703,10 @@ msgstr ""
 msgid "Tokens"
 msgstr ""
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Tokens unavailable"
+msgstr ""
+
 #: src/components/ai-elements/prompt-input.tsx
 msgid "Too many files. Some were not added."
 msgstr ""
@@ -46682,6 +46861,11 @@ msgstr ""
 
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Unpin {title}"
+msgstr ""
+
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Unpin from Core"
 msgstr ""
 
 #: src/components/clio/model-picker-filter-ranges.ts
@@ -48720,6 +48904,10 @@ msgstr ""
 msgid "Why"
 msgstr ""
 
+#: src/components/clio/memory-documents.tsx
+msgid "Why {title} is in {placement}"
+msgstr ""
+
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Why Add is unavailable"
 msgstr ""
@@ -48743,6 +48931,10 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
+msgstr ""
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Why this memory is in {placement}"
 msgstr ""
 
 #: src/components/clio/primitives/state-view.tsx
