@@ -29,6 +29,7 @@ import { UpdateRestartOverlay } from '@/components/clio/update-restart-overlay';
 import { UpdateRestartRecovery } from '@/components/clio/update-restart-recovery';
 import { returnRouteFromState } from '@/lib/workspace-route-memory';
 import { isSettingsRoute, settingsBackgroundRoute } from '@/lib/settings-window-route';
+import { MemoryEventNotification } from '@/components/clio/memory-event-notification';
 import { SandboxSetupNotification } from '@/components/clio/sandbox-setup-notification';
 import { DefaultAgentsBanner } from '@/components/clio/default-agents-banner';
 import { SandboxInactiveBanner } from '@/components/clio/sandbox-inactive-banner';
@@ -224,6 +225,7 @@ export default function App() {
     <SchoolProvider>
       <BackgroundUpdateChecks enabled={desktopHost && credentialsReady} />
       <ProviderCatalogWarmup />
+      <MemoryEventNotification />
       <SandboxSetupNotification />
       <UpdateRestartRecovery />
       <div className="flex h-full min-h-0 flex-col">

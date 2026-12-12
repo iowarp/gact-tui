@@ -1,6 +1,13 @@
 import { brand } from '@brand';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckIcon, ChevronRightIcon, CopyIcon, SearchIcon } from 'lucide-react';
+import {
+  CheckIcon,
+  ChevronRightIcon,
+  CopyIcon,
+  LaptopIcon,
+  SearchIcon,
+  ServerIcon,
+} from 'lucide-react';
 import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import {
   useCallback,
@@ -31,7 +38,7 @@ import { MenuKeyHints } from '../primitives/menu-key-hints';
 import { MachineAddComputeView, MachineComputeSection } from './machine-compute';
 import { MachineConnectView } from './machine-connect-view';
 import { machineIdentity } from './machine-identity';
-import { MachineStatusWord, MachineTile } from './machine-status';
+import { MachineStatusWord } from './machine-status';
 import {
   MachineFact,
   MachineMenuRow,
@@ -98,7 +105,7 @@ export function MachinesPopover({
       <PopoverContent
         align={align}
         aria-label={t`Machines`}
-        className="max-h-(--radix-popover-content-available-height) w-[384px] max-w-[calc(100vw-16px)] gap-0 overflow-hidden p-0"
+        className="max-h-(--radix-popover-content-available-height) w-[340px] max-w-[calc(100vw-16px)] gap-0 overflow-hidden p-0"
         collisionPadding={8}
         data-slot="machines-popover"
         onCloseAutoFocus={onCloseAutoFocus}
@@ -241,6 +248,8 @@ function matches(machine: MachineEntry, query: string): boolean {
   return [where, agent, address].some((text) => text.toLocaleLowerCase().includes(needle));
 }
 
+const SEARCH_THRESHOLD = 4;
+
 function MachineList({
   machines,
   onConnect,
@@ -257,13 +266,14 @@ function MachineList({
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
+  const showSearch = machines.length >= SEARCH_THRESHOLD;
   const shown = useMemo(
-    () => machines.filter((machine) => matches(machine, query)),
-    [machines, query],
+    () => (showSearch ? machines.filter((machine) => matches(machine, query)) : machines),
+    [machines, query, showSearch],
   );
   const index = Math.min(active, Math.max(shown.length - 1, 0));
   const activeMachine = shown[index];
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+  const handleNavigationKey = (event: KeyboardEvent<HTMLElement>, allowRightArrow: boolean) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
       if (!shown.length) return;
@@ -272,11 +282,7 @@ function MachineList({
     } else if (event.key === 'Enter' && activeMachine) {
       event.preventDefault();
       onSwitch(activeMachine);
-    } else if (
-      event.key === 'ArrowRight' &&
-      activeMachine &&
-      event.currentTarget.selectionStart === event.currentTarget.value.length
-    ) {
+    } else if (event.key === 'ArrowRight' && activeMachine && allowRightArrow) {
       event.preventDefault();
       onDetails(activeMachine.identity.endpoint);
     } else if (event.key === 'Escape' && query) {
@@ -285,53 +291,53 @@ function MachineList({
       setQuery('');
     }
   };
-  const onlyLocal = machines.length === 1 && machines[0]!.identity.local;
   return (
     <>
-      <div className="flex flex-col gap-2 border-b border-border p-2">
-        <Button
-          className="h-8 w-full justify-center gap-1.5"
-          data-slot="connect-machine"
-          onClick={onConnect}
-          type="button"
-        >
-          <AddIcon aria-hidden="true" />
-          {t`Connect a machine`}
-        </Button>
-        <div className="relative">
-          <SearchIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
-          />
-          <Input
-            aria-activedescendant={activeMachine ? `${listId}-${index}` : undefined}
-            aria-controls={listId}
-            aria-label={t`Search machines`}
-            autoFocus
-            className="h-8 pr-12 pl-8 text-menu"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setActive(0);
-            }}
-            onKeyDown={onKeyDown}
-            placeholder={t`Search machines`}
-            role="combobox"
-            aria-expanded="true"
-            value={query}
-          />
-          <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-border px-1 text-[0.65625rem] leading-4 text-muted-foreground">
-            {/* i18n-ignore: a key name, the same in every language */}
-            Esc
-          </kbd>
+      {showSearch ? (
+        <div className="border-b border-border p-1.5">
+          <div className="relative">
+            <SearchIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              aria-activedescendant={activeMachine ? `${listId}-${index}` : undefined}
+              aria-controls={listId}
+              aria-expanded="true"
+              aria-label={t`Search machines`}
+              autoFocus
+              className="h-8 pr-11 pl-8 text-menu"
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setActive(0);
+              }}
+              onKeyDown={(event) =>
+                handleNavigationKey(
+                  event,
+                  event.currentTarget.selectionStart === event.currentTarget.value.length,
+                )
+              }
+              placeholder={t`Search machines`}
+              role="combobox"
+              value={query}
+            />
+            <kbd className="pointer-events-none absolute top-1/2 right-2 -translate-y-1/2 rounded-[4px] border border-border px-1 text-[0.65625rem] leading-4 text-muted-foreground">
+              {/* i18n-ignore: a key name, the same in every language */}
+              Esc
+            </kbd>
+          </div>
         </div>
-      </div>
-      <div className={cn(MACHINE_VIEW_BODY, 'max-h-[min(380px,calc(100dvh-220px))] py-1')}>
+      ) : null}
+      <div className={cn(MACHINE_VIEW_BODY, 'max-h-[min(360px,calc(100dvh-220px))] py-1')}>
         <MachineSectionLabel>{t`Your machines`}</MachineSectionLabel>
         <div
+          aria-activedescendant={!showSearch && activeMachine ? `${listId}-${index}` : undefined}
           aria-label={t`Your machines`}
-          className="flex flex-col px-1.5"
+          className="flex flex-col gap-px px-1.5 outline-none"
           id={listId}
+          onKeyDown={!showSearch ? (event) => handleNavigationKey(event, true) : undefined}
           role="listbox"
+          tabIndex={showSearch ? undefined : 0}
         >
           {shown.map((machine, position) => (
             <MachineRow
@@ -345,14 +351,17 @@ function MachineList({
             />
           ))}
           {!shown.length ? (
-            <p className="px-2.5 py-3 text-menu text-muted-foreground">{t`No machine matches`}</p>
+            <p className="px-2 py-2.5 text-menu text-muted-foreground">{t`No machine matches`}</p>
           ) : null}
         </div>
-        {onlyLocal && !query ? (
-          <p className="px-3 pt-1 pb-2 text-caption text-pretty text-muted-foreground">
-            {t`Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here.`}
-          </p>
-        ) : null}
+      </div>
+      <div className="border-t border-border p-1.5">
+        <MachineMenuRow
+          dataSlot="connect-machine"
+          icon={<AddIcon aria-hidden="true" />}
+          label={t`Connect a machine`}
+          onSelect={onConnect}
+        />
       </div>
       <MachineListFooter onReport={onReport} />
       <MenuKeyHints
@@ -383,13 +392,21 @@ function MachineRow({
   onDetails: () => void;
   onHover: () => void;
 }) {
-  const { where, agent } = machine.identity;
+  const { where, agent, address, local } = machine.identity;
+  const KindIcon = local ? LaptopIcon : ServerIcon;
+  const showAgent = Boolean(
+    agent && agent.trim().toLocaleLowerCase() !== where.trim().toLocaleLowerCase(),
+  );
+  const rowTooltip =
+    !local && address && address !== where
+      ? t`${where} (${address}), agent ${agent}`
+      : t`${where}, agent ${agent}`;
   return (
     <div
       aria-current={machine.current ? 'true' : undefined}
       aria-selected={active}
       className={cn(
-        'group/machine flex h-12 min-w-0 cursor-pointer items-center gap-2.5 rounded-md pr-1 pl-2.5',
+        'group/machine flex h-8 min-w-0 cursor-pointer items-center gap-2 rounded-md pr-1 pl-2 transition-colors hover:bg-hover',
         active && 'bg-hover',
       )}
       data-machine={machine.identity.endpoint}
@@ -398,23 +415,34 @@ function MachineRow({
       onMouseMove={onHover}
       role="option"
     >
-      <MachineTile machine={machine.identity} />
-      <span className="flex min-w-0 flex-1 flex-col" data-truncation-scope="">
-        <span className="truncate text-menu font-medium text-foreground">{where}</span>
-        <span className="truncate text-caption text-muted-foreground">
-          {/^agent(\b|$)/iu.test(agent.trim()) ? agent : t`Agent ${ph({ agent })}`}
+      <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      <NamedTooltip label={rowTooltip} side="top">
+        <span className="flex h-[1lh] min-w-0 flex-1 flex-wrap content-start items-baseline gap-x-1.5 overflow-hidden text-menu">
+          <span
+            className={cn(
+              'min-w-0 shrink truncate text-foreground',
+              machine.current && 'font-medium',
+            )}
+          >
+            {where}
+          </span>
+          {showAgent ? (
+            <span className="shrink-0 whitespace-nowrap text-caption text-muted-foreground">
+              {agent}
+            </span>
+          ) : null}
         </span>
-      </span>
+      </NamedTooltip>
       <MachineStatusWord status={machine.rowStatus} />
-      <span className="grid size-4 shrink-0 place-items-center">
-        {machine.current ? (
-          <CheckIcon aria-label={t`Current machine`} className="size-4 text-foreground" />
-        ) : null}
-      </span>
       <NamedTooltip label={t`Details`} side="right">
         <button
           aria-label={t`Details for ${ph({ where })}`}
-          className="grid size-7 shrink-0 place-items-center rounded-[6px] text-muted-foreground outline-none hover:bg-background/60 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50"
+          className={cn(
+            'grid size-6 shrink-0 cursor-pointer place-items-center rounded-[5px] text-muted-foreground outline-none transition-opacity hover:bg-background/60 hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring/50',
+            active
+              ? 'opacity-100'
+              : 'opacity-0 group-hover/machine:opacity-100 group-focus-within/machine:opacity-100',
+          )}
           data-slot="machine-details-button"
           onClick={(event) => {
             event.stopPropagation();
@@ -423,7 +451,7 @@ function MachineRow({
           tabIndex={-1}
           type="button"
         >
-          <ChevronRightIcon aria-hidden="true" className="size-4" />
+          <ChevronRightIcon aria-hidden="true" className="size-3.5" />
         </button>
       </NamedTooltip>
     </div>
@@ -462,13 +490,12 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
   const canUpdate = (versions.state === 'available' || canRepair) && versions.desktopShell;
   return (
     <div
-      className="flex min-h-11 shrink-0 items-center gap-2 border-t border-border px-3 py-1.5"
+      className="flex min-h-10 shrink-0 items-center gap-2 border-t border-border px-3 py-2"
       data-slot="machines-footer"
     >
       <span
         className={cn(
-          // The version state is the point of this line, so it wraps in full rather than cutting the state off.
-          'min-w-0 flex-1 text-caption break-words text-muted-foreground',
+          'min-w-0 flex-1 text-caption leading-snug text-pretty text-muted-foreground',
           (versions.state === 'available' || versions.state === 'mismatch') && 'text-warning',
         )}
         data-slot="machines-version"
@@ -478,7 +505,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
       </span>
       {canUpdate ? (
         <Button
-          className="h-7 px-2 text-caption"
+          className="h-7 shrink-0 px-2 text-caption"
           disabled={versions.updating}
           onClick={versions.updateAll}
           size="sm"
@@ -489,7 +516,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
         </Button>
       ) : null}
       <Button
-        className="h-7 px-2 text-caption"
+        className="h-7 shrink-0 px-2 text-caption"
         onClick={onReport}
         size="sm"
         type="button"

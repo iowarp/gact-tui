@@ -1209,6 +1209,11 @@ msgstr "Το {0} είναι πλέον ο προεπιλεγμένος πράκ�
 msgid "{0} more: {1}"
 msgstr "{0} ακόμη: {1}"
 
+#. placeholder {0}: formatBytes(omittedBytes)
+#: src/components/clio/job-card.tsx
+msgid "{0} omitted"
+msgstr "{0} παραλείπονται"
+
 #. placeholder {0}: job.results.length
 #: src/components/clio/compute-job-components.tsx
 msgid "{0} results"
@@ -4388,6 +4393,11 @@ msgstr "Εμφανίζονται {shown} από {total} μοντέλα"
 msgid "{shown} of {total} shown to the model"
 msgstr "{shown} από {total} εμφανίστηκαν στο μοντέλο"
 
+#. placeholder {0}: String(job.job_id)
+#: src/components/clio/job-card.tsx
+msgid "{site}, job {0}"
+msgstr "{site}, εργασία {0}"
+
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
 msgstr "{size} ρυθμισμένα"
@@ -5120,6 +5130,14 @@ msgstr "{waiting} σας περιμένουν"
 #: src/components/clio/provider-model-refresh.ts
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where} ({address}), agent {agent}"
+msgstr "{where} ({address}), πράκτορας {agent}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where}, agent {agent}"
+msgstr "{where}, πράκτορας {agent}"
 
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
@@ -6861,10 +6879,6 @@ msgstr "πράκτορας"
 #: src/routes/runs-rows.ts
 msgid "Agent"
 msgstr "Πράκτορας"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Πράκτορας {agent}"
 
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
@@ -9019,10 +9033,6 @@ msgstr "Κατάσταση backend"
 msgid "Backend task"
 msgstr "Εργασία backend"
 
-#: src/components/clio/memory-create.tsx
-msgid "Background creation"
-msgstr "Δημιουργία στο παρασκήνιο"
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Background memory"
 msgstr "Μνήμη παρασκηνίου"
@@ -9274,6 +9284,11 @@ msgstr "Μπλε"
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Body for {draft} draft"
 msgstr "Κείμενο για το πρόχειρο {draft}"
+
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Bound job ended"
+msgstr "Η συνδεδεμένη εργασία έληξε"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
@@ -11858,6 +11873,7 @@ msgid "Collapse {label}"
 msgstr "Σύμπτυξη {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Collapse {name}"
 msgstr "Σύμπτυξη: {name}"
 
@@ -12351,6 +12367,18 @@ msgstr "Υπολογιστές"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "Υπολογιστές"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "ρολόι του κόμβου υπολογισμού"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "ρολόι κόμβου υπολογισμού στο {host}"
+
+#: src/components/clio/compute-page-view.tsx
+msgid "compute sites"
+msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -14454,9 +14482,31 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα της σελίδας �
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
 msgstr "Δεν ήταν δυνατή η πρόσβαση στο {providerLabel} ή η επιβεβαίωση της σύνδεσής σας."
 
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
 msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον πάροχο ή η επιβεβαίωση της σύνδεσής σας."
+
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
+msgstr ""
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -14556,6 +14606,10 @@ msgstr "Καλύπτεται από την έγκριση του σεναρίο�
 msgid "Covered by the script's approval"
 msgstr "Καλύπτεται από την έγκριση του script"
 
+#: src/components/clio/settings-memory.tsx
+msgid "Create"
+msgstr "Δημιουργία"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Create {workspace}"
 msgstr "Δημιουργία {workspace}"
@@ -14601,7 +14655,6 @@ msgstr "Δημιουργία συνόλου δεδομένων"
 msgid "Create GitHub repository"
 msgstr "Δημιουργία αποθετηρίου GitHub"
 
-#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr "Δημιουργία αναμνήσεων"
@@ -14786,10 +14839,6 @@ msgstr "Τρέχων"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Τρέχουσα"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Τρέχον μηχάνημα"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -15185,6 +15234,7 @@ msgctxt "tool outcome"
 msgid "degraded"
 msgstr "υποβαθμισμένο"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Degraded"
 msgstr "Υποβαθμισμένη"
@@ -16937,6 +16987,7 @@ msgid "Embeddings"
 msgstr "Ενσωματώσεις"
 
 #: src/components/clio/composed-prompt-view.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/tool-operation.ts
 msgid "Empty"
 msgstr "Κενό"
@@ -17014,6 +17065,7 @@ msgid "End time"
 msgstr "Ώρα λήξης"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
 msgstr "Ολοκληρώθηκε"
@@ -17657,6 +17709,7 @@ msgid "Expand {label}"
 msgstr "Ανάπτυξη {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Expand {name}"
 msgstr "Ανάπτυξη: {name}"
 
@@ -18004,6 +18057,10 @@ msgstr "Απέτυχε, {observed}"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Failed: {error}"
 msgstr "Απέτυχε: {error}"
+
+#: src/components/clio/job-card.tsx
+msgid "Failing"
+msgstr "Αποτυγχάνει"
 
 #: src/lib/health-messages.ts
 msgid "Fast file search is available."
@@ -19809,6 +19866,10 @@ msgstr "Τα αρχεία HDF5 δεν μπορούν να διαβαστούν."
 msgid "HDF5 viewer: {path}"
 msgstr "Προβολή HDF5: {path}"
 
+#: src/components/clio/job-card.tsx
+msgid "Head"
+msgstr "Αρχή"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Header {number} name"
 msgstr "Όνομα κεφαλίδας {number}"
@@ -19821,6 +19882,7 @@ msgstr "Τιμή κεφαλίδας {number}"
 msgid "Header values are saved privately on the agent host and hidden after saving."
 msgstr "Οι τιμές των κεφαλίδων αποθηκεύονται ιδιωτικά στον κεντρικό υπολογιστή του πράκτορα και αποκρύπτονται μετά την αποθήκευση."
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-usage.tsx
@@ -19848,6 +19910,7 @@ msgstr "Οι λεπτομέρειες κατάστασης δεν είναι δ�
 msgid "Health: {status}"
 msgstr "Υγεία: {status}"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Healthy"
 msgstr "Υγιής"
@@ -22050,6 +22113,14 @@ msgstr "Εργασία"
 msgid "Job on {site}"
 msgstr "Εργασία στο {site}"
 
+#: src/components/clio/job-card.tsx
+msgid "Job output"
+msgstr "Έξοδος εργασίας"
+
+#: src/components/clio/job-card.tsx
+msgid "Job output on {site}"
+msgstr "Έξοδος εργασίας στο {site}"
+
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
@@ -22425,6 +22496,10 @@ msgstr "Η τελευταία ανάγνωση απέτυχε ({readFailure}). �
 #: src/components/clio/settings-schedule-time.ts
 msgid "Last run failed"
 msgstr "Η τελευταία εκτέλεση απέτυχε"
+
+#: src/components/clio/job-card.tsx
+msgid "Last seen"
+msgstr "Τελευταία εμφάνιση"
 
 #: src/components/clio/workspace-navigation.tsx
 msgid "Last seen when it was connected"
@@ -22833,10 +22908,6 @@ msgstr "ζωντανά"
 msgid "Live"
 msgstr "Ζωντανά"
 
-#: src/components/clio/compute-page-view.tsx
-msgid "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
-msgstr "Ο ζωντανός έλεγχος συστάδας δεν μπόρεσε να επικοινωνήσει με όλες τις τοποθεσίες: {liveError}. Εμφανίζονται οι καταγεγραμμένες εργασίες."
-
 #: src/components/clio/operation-progress.tsx
 msgid "Live log"
 msgstr "Ζωντανό αρχείο καταγραφής"
@@ -23244,6 +23315,7 @@ msgstr "Φόρτωση επεκτάσεων…"
 msgid "Loading file"
 msgstr "Φόρτωση αρχείου"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/private-local-details.tsx
 msgid "Loading file viewer…"
 msgstr "Φόρτωση προβολής αρχείων…"
@@ -23278,6 +23350,10 @@ msgstr "Φόρτωση φακέλου"
 #: src/components/clio/settings-folders.tsx
 msgid "Loading folders…"
 msgstr "Φόρτωση φακέλων…"
+
+#: src/components/clio/job-card.tsx
+msgid "Loading full output file…"
+msgstr "Φόρτωση πλήρους αρχείου εξόδου…"
 
 #: src/gallery-skill-dialog.tsx
 msgid "Loading guide…"
@@ -24485,6 +24561,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των μνημών."
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
@@ -24500,6 +24577,14 @@ msgstr "Μνήμη και ιστορικό"
 #: src/lib/application-destinations.ts
 msgid "Memory and instructions"
 msgstr "Μνήμη και οδηγίες"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created"
+msgstr "Δημιουργήθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created: {title}"
+msgstr "Δημιουργήθηκε μνήμη: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Memory creation"
@@ -24531,8 +24616,13 @@ msgid "Memory facts"
 msgstr "Γεγονότα μνήμης"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten"
 msgstr "Η μνήμη ξεχάστηκε"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory forgotten: {title}"
+msgstr "Ξεχάστηκε μνήμη: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -24555,9 +24645,25 @@ msgstr "{agentNameType, select, common {Η μνήμη αποθηκεύεται �
 msgid "Memory metadata log"
 msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμης"
 
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review"
+msgstr "Μνήμη έτοιμη για έλεγχο"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review: {title}"
+msgstr "Μνήμη έτοιμη για έλεγχο: {title}"
+
 #: src/lib/health-integration-title.ts
 msgid "Memory recovery"
 msgstr "Ανάκτηση μνήμης"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined"
+msgstr "Βελτιώθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined: {title}"
+msgstr "Βελτιώθηκε μνήμη: {title}"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory saving"
@@ -24694,6 +24800,14 @@ msgstr "Θέση χώρου αποθήκευσης μνήμης"
 #: src/lib/config-source-label.ts
 msgid "Memory store upgrades"
 msgstr "Αναβαθμίσεις χώρου αποθήκευσης μνήμης"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated"
+msgstr "Ενημερώθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated: {title}"
+msgstr "Ενημερώθηκε μνήμη: {title}"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -24858,6 +24972,10 @@ msgstr "Μετρήσεις"
 #: src/components/clio/settings-folders-model.ts
 msgid "Microscope"
 msgstr "Μικροσκόπιο"
+
+#: src/components/clio/job-card.tsx
+msgid "Middle of file omitted"
+msgstr "Το μεσαίο τμήμα του αρχείου παραλείπεται"
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "milliseconds"
@@ -27558,6 +27676,10 @@ msgstr "δεν έχει ελεγχθεί ακόμη"
 msgid "Not checked yet"
 msgstr "Δεν έχει ελεγχθεί ακόμη"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Not checked: site unreachable"
+msgstr ""
+
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
 msgstr "Δεν έχει διαμορφωθεί"
@@ -28601,10 +28723,6 @@ msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξ
 msgid "Only this computer so far"
 msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν. Συνδέστε κόμβο σύνδεσης συστοιχίας, διακομιστή εργαστηρίου ή VM στο cloud και κάντε εναλλαγή εδώ."
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Μόνο αυτός ο φάκελος είναι διαθέσιμος στα εργαλεία γνώσης. Οι υπάρχουσες σημειώσεις και ρυθμίσεις παραμένουν ανέπαφες."
@@ -28955,6 +29073,10 @@ msgstr "Άνοιγμα πλήρους προβολής πλαισίου"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open full conversation in a separate tab"
 msgstr "Άνοιγμα πλήρους συνομιλίας σε ξεχωριστή καρτέλα"
+
+#: src/components/clio/job-card.tsx
+msgid "Open full file"
+msgstr "Άνοιγμα πλήρους αρχείου"
 
 #: src/components/clio/mcp-server-output.tsx
 msgid "Open full log"
@@ -35203,6 +35325,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -35448,6 +35571,7 @@ msgstr "αναιρέθηκε, {lines}, {removed} αφαιρέθηκαν"
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -36575,8 +36699,8 @@ msgid "Saved MCP connections"
 msgstr "Αποθηκευμένες συνδέσεις MCP"
 
 #: src/components/clio/settings-memory.tsx
-msgid "Saved memories are kept. Turn memory on under Create memories."
-msgstr "Οι αποθηκευμένες αναμνήσεις διατηρούνται. Ενεργοποιήστε τη μνήμη στη Δημιουργία αναμνήσεων."
+msgid "Saved memories are kept. Turn memory on under Settings."
+msgstr "Οι αποθηκευμένες μνήμες διατηρούνται. Ενεργοποιήστε τη μνήμη στις Ρυθμίσεις."
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Saved model servers could not load"
@@ -36742,6 +36866,10 @@ msgstr "Εργασία χρονοπρογραμματιστή"
 #: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr "Χρονοπρογραμματιστής: {0}"
+
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "ρολόι του χρονοδρομητή"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -38339,6 +38467,7 @@ msgstr "Ορισμός…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
@@ -39379,6 +39508,10 @@ msgstr "Σύνδεση…"
 msgid "Signing out…"
 msgstr "Αποσύνδεση…"
 
+#: src/components/clio/job-card.tsx
+msgid "Since"
+msgstr "Από"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -40163,6 +40296,7 @@ msgstr "ξεκίνησε"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -41400,6 +41534,10 @@ msgstr "Ετικέτα"
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Οι ετικέτες και τα commit καθηλώνουν μια έκδοση. Επιλέξτε κλάδο για να δημοσιεύσετε αλλαγές."
 
+#: src/components/clio/job-card.tsx
+msgid "Tail"
+msgstr "Τέλος"
+
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "Θέλετε μια σύντομη πρακτική ξενάγηση;"
@@ -42508,6 +42646,14 @@ msgstr "Το όνομα του φακέλου"
 #: src/components/clio/obsidian-source-form.tsx
 msgid "The folder or vault name"
 msgstr "Το όνομα του φακέλου ή του θησαυροφυλακίου"
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση του πλήρους αρχείου εξόδου."
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του πλήρους αρχείου εξόδου."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
@@ -44353,6 +44499,10 @@ msgstr "Αυτός ο υπολογιστής"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "ρολόι αυτού του υπολογιστή"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
@@ -46509,6 +46659,10 @@ msgstr "Μη αποθηκευμένες αλλαγές"
 msgid "Unsaved local copy"
 msgstr "Μη αποθηκευμένο τοπικό αντίγραφο"
 
+#: src/components/clio/job-card.tsx
+msgid "Unseen"
+msgstr "Μη εμφανές"
+
 #: src/components/clio/settings-models-rows.tsx
 msgid "Unset uses the fast model of the account the conversation runs on, such as Haiku for Claude."
 msgstr "Χωρίς ρύθμιση χρησιμοποιείται το γρήγορο μοντέλο του λογαριασμού στον οποίο εκτελείται η συνομιλία, όπως το Haiku για το Claude."
@@ -47652,6 +47806,7 @@ msgid "Video unavailable"
 msgstr "Το βίντεο δεν είναι διαθέσιμο"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx

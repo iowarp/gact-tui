@@ -14,6 +14,7 @@ export const GACT_V3_EVENT_TYPES = [
   'compaction.failed',
   'compaction.started',
   'infrastructure.dependency.changed',
+  'memory.changed',
   'message.block.completed',
   'message.block.delta',
   'message.block.upserted',

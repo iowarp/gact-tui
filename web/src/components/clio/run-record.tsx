@@ -18,7 +18,7 @@ import { Button } from '@/components/ui/button';
 import { AGENT_PROSE_CLASS } from '@/components/clio/agent-prose';
 import { answerText } from '@/components/clio/flow-run-edits';
 import { GroundedMessageResponse } from '@/components/clio/grounded-message-response';
-import { JobCard } from '@/components/clio/job-card';
+import { ClockedTime, JobCard } from '@/components/clio/job-card';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { permissionTitle } from '@/components/clio/permission-operation-labels';
 import { isQuestionWaitTool } from '@/components/clio/question-tool-presentation';
@@ -630,10 +630,14 @@ function when(iso: string | undefined): string | undefined {
 function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const { allowed, blocked } = useRunInteractions(row, live);
   const took = useRunDuration(row, live);
+  const job = row.task ? jobFromTask(row.task) : null;
   const ranOn = row.source === 'flow' ? row.placement : row.host;
   // The agent's own backend ("clio") is not a place; Workspace already says where.
   const place = ranOn && ranOn !== 'clio' ? ranOn : row.source === 'flow' ? '' : undefined;
   const tool = row.task?.tool ? toolOperationLabel(row.task.tool) : '';
+  const startedIso = job?.started_at ?? row.createdAt;
+  const endedIso = job?.ended_at ?? row.terminalAt;
+  const boundEndedIso = job?.bound_ended_at ?? undefined;
   const facts: KeyValueItem[] = [
     {
       label: t`Kind`,
@@ -650,10 +654,38 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
     ...(row.workspaceId && row.workspaceId !== DEFAULT_WORKSPACE_ID
       ? [{ label: t`Workspace`, value: row.workspaceLabel }]
       : []),
-    ...(when(row.createdAt) ? [{ label: t`Started`, value: when(row.createdAt)! }] : []),
-    ...(when(row.terminalAt)
-      ? [{ label: t`Ended`, value: when(row.terminalAt)! }]
+    ...(when(startedIso)
+      ? [
+          {
+            label: t`Started`,
+            value: job?.clocks?.started_at ? (
+              <ClockedTime clock={job.clocks.started_at} iso={startedIso!} />
+            ) : (
+              when(startedIso)!
+            ),
+          },
+        ]
+      : []),
+    ...(when(endedIso)
+      ? [
+          {
+            label: t`Ended`,
+            value: job?.clocks?.ended_at ? (
+              <ClockedTime clock={job.clocks.ended_at} iso={endedIso!} />
+            ) : (
+              when(endedIso)!
+            ),
+          },
+        ]
       : [{ label: t`Updated`, value: when(row.updatedAt) ?? t`Time unavailable` }]),
+    ...(when(boundEndedIso)
+      ? [
+          {
+            label: t`Bound job ended`,
+            value: <ClockedTime clock={job?.clocks?.bound_ended_at} iso={boundEndedIso!} />,
+          },
+        ]
+      : []),
     ...(took ? [{ label: t`Took`, value: took }] : []),
     // A tool without a declared name stays under Technical details.
     ...(tool && tool !== row.task?.tool ? [{ label: t`Tool`, value: tool }] : []),
@@ -714,7 +746,7 @@ export function RunRecord({ row }: { row: RunRow }) {
     <div className="grid min-w-0 gap-5" data-slot="run-record">
       {job ? (
         <RunSection title={t`Job`}>
-          <JobCard job={job} />
+          <JobCard job={job} title={row.label} />
         </RunSection>
       ) : null}
       {delegated && child ? null : <RunLog live={live} row={row} />}

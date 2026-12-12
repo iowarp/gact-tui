@@ -92,13 +92,26 @@ pub(crate) enum PackageLaunch {
     CheckingAlongside,
 }
 
-/// Verify Windows protection first, then prepare document packages alongside the agent.
-/// An older runtime without a separate fence command retains the full blocking check.
+/// On an unchanged warm launch (matching launch stamp), return immediately so the
+/// agent starts without spawning blocking pre-boot Python checks; the post-start
+/// background check re-verifies packages and protection and forgets the stamp on
+/// failure. On first launch or after an install/runtime change, verify Windows
+/// protection first, then prepare document packages alongside the agent.
 pub(crate) fn prepare_packages(
     runtime: &Path,
     workspace: &Path,
     user: &Path,
 ) -> Result<PackageLaunch, String> {
+    let reason = match package_stamp::launch_check(runtime, workspace, user) {
+        LaunchCheck::Unchanged => {
+            boot_log_line(
+                "Managed packages and protected execution unchanged since their last check \
+                 (reason=launch_stamp_unchanged); verifying in the background after the agent starts",
+            );
+            return Ok(PackageLaunch::CheckAfterStart);
+        }
+        LaunchCheck::Required(reason) => reason,
+    };
     #[cfg(windows)]
     {
         let mut help = install_command(runtime, workspace, user)?;
@@ -114,26 +127,15 @@ pub(crate) fn prepare_packages(
             return Ok(PackageLaunch::Checked);
         }
     }
-    match package_stamp::launch_check(runtime, workspace, user) {
-        LaunchCheck::Unchanged => {
-            boot_log_line(
-                "Managed packages unchanged since their last check (reason=launch_stamp_unchanged); \
-                 checking them again after the agent starts",
-            );
-            Ok(PackageLaunch::CheckAfterStart)
-        }
-        LaunchCheck::Required(reason) => {
-            boot_log_line(&format!(
-                "Checking managed packages alongside the agent reason={reason}"
-            ));
-            check_packages_in_background(
-                runtime.to_path_buf(),
-                workspace.to_path_buf(),
-                user.to_path_buf(),
-            );
-            Ok(PackageLaunch::CheckingAlongside)
-        }
-    }
+    boot_log_line(&format!(
+        "Checking managed packages alongside the agent reason={reason}"
+    ));
+    check_packages_in_background(
+        runtime.to_path_buf(),
+        workspace.to_path_buf(),
+        user.to_path_buf(),
+    );
+    Ok(PackageLaunch::CheckingAlongside)
 }
 
 /// A failed or unsupported fence is never replaced with an optimistic ready state.
