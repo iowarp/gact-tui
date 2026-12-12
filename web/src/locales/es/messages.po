@@ -28349,8 +28349,12 @@ msgid "Nothing connected yet."
 msgstr "Todavía no hay nada conectado."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "Nothing drawn"
-msgstr "Nada dibujado"
+msgid "Nothing drawn yet."
+msgstr "Todavía no se ha dibujado nada."
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "Nothing drawn yet. You can keep waiting or reload the view."
+msgstr "Todavía no se ha dibujado nada. Puedes seguir esperando o recargar la vista."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -44328,14 +44332,6 @@ msgstr "La vista no está en pantalla. Muéstrela para que el agente pueda verla
 #: src/components/clio/mcp-app-surface.tsx
 msgid "The view is still loading."
 msgstr "La vista aún se está cargando."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing."
-msgstr "La vista se cargó pero no ha dibujado nada."
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing. It may need more room: reload it, or open it in a wider panel."
-msgstr "La vista se cargó pero no ha dibujado nada. Puede que necesite más espacio: vuelve a cargarla o ábrela en un panel más ancho."
 
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "The view reported a {key} that a shared selection cannot hold."

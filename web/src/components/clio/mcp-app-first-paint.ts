@@ -4,28 +4,44 @@ import type { TakeSnapshot } from './mcp-app-look';
 /**
  * Whether a view that finished `ui/initialize` has drawn anything (FP-D9).
  *
- * A view can initialize and still show nothing (a viewer that needs more width than the
- * frame gives it draws an empty page). "Ready" would then be untrue, so after the view
+ * A view can initialize before its first frame lands (a local or remote renderer starting
+ * up, a large dataset, a slow link). "Ready" would then be untrue, so after the view
  * initializes the host looks at it with the same snapshot `look_at_view` uses, at a small
- * size, a few times while it settles. The probes stop at the first answer that shows
- * something, or that cannot be read; they never close, expire or reload the view
- * (rule 6). A frame that resizes, or a view that reports a new state, is looked at again.
+ * size, while it settles. The probes stop at the first answer that shows something, or
+ * that cannot be read; they never close, expire or reload the view (rule 6).
  *
- * A view rendered remotely (ParaView on a cluster) can take 8–21 s for its first frame, so
- * a blank look stays `pending` until the last probe: only a view still blank then is
- * `blank`.
+ * For a view that reports no state of its own, the host never declares a final failure on
+ * a fixed clock: after the initial probes it reports `waiting` (still in progress) and
+ * keeps checking with backoff. A frame that resizes, or a view that reports a new state,
+ * is looked at again sooner.
  */
-export type PaintVerdict = 'pending' | 'drawn' | 'blank' | 'unknown';
+export type PaintVerdict = 'pending' | 'waiting' | 'drawn' | 'unknown';
+
+/** What one snapshot look says about the view's paint. */
+export type SnapshotPaintVerdict = 'drawn' | 'blank' | 'unknown';
 
 /**
- * When the host looks, in milliseconds after `initialized`: soon for a local view, then
- * every 3 s for a remote one, so a view that draws late reads Ready within about 3 s. A
- * view still blank at the last look has drawn nothing.
+ * What a view itself reports about its drawing state in `ui/update-model-context`.
+ * When present, the host believes the view and never overrides it with a pixel probe.
+ */
+export type ReportedPaint =
+  | { state: 'drawing'; detail: string }
+  | { state: 'drawn' }
+  | { state: 'stopped'; detail: string };
+
+/**
+ * When the host looks first, in milliseconds after `initialized`: soon for a local view,
+ * then at growing intervals while a slower first frame settles. After the last offset the
+ * host keeps checking with exponential backoff rather than giving up.
  */
 export const FIRST_PAINT_PROBES_MS = [
-  800, 2500, 6000, 10_000, 13_000, 16_000, 19_000, 22_000, 25_000, 28_000, 30_000,
+  800, 2500, 6000, 10_000, 15_000, 20_000, 30_000,
 ] as const;
-/** How long after a resize a view the host saw blank is looked at again. */
+/** Initial backoff interval after `FIRST_PAINT_PROBES_MS` when the view is still blank. */
+export const FIRST_PAINT_BACKOFF_INITIAL_MS = 5_000;
+/** Maximum backoff interval between ongoing first-paint checks. */
+export const FIRST_PAINT_BACKOFF_MAX_MS = 30_000;
+/** How long after a resize or state report a view is looked at again. */
 export const RESIZE_RECHECK_MS = 800;
 
 /** Gaps that mean something is drawn that the host cannot read. */
@@ -50,7 +66,7 @@ const CHROME_SHARE = 0.03;
 export function paintVerdict(
   snapshot: McpAppSnapshot,
   coverage?: number,
-): Exclude<PaintVerdict, 'pending'> {
+): SnapshotPaintVerdict {
   if ('error' in snapshot) {
     // No size on screen draws nothing; any other refusal cannot tell.
     return snapshot.error.reason === 'view_not_laid_out' ? 'blank' : 'unknown';
@@ -99,29 +115,35 @@ export async function pictureCoverage(image: string): Promise<number | undefined
 }
 
 /**
- * What a view says it shows nothing for, from the context it reported to the model: a
- * view whose `structuredContent` carries `drawn: false` (its picture has not arrived, its
- * service stopped) has drawn nothing whatever a look at its page finds, its toolbar and
- * its own notice included. The words are the view's own text for the model; any later
- * report without `drawn: false` withdraws it. Null when the view claims nothing.
+ * Whether the view says its service stopped or disconnected, from the context it reported
+ * to the model: a `structuredContent.stopped` that is true or non-empty text, or
+ * `structuredContent.link_state === 'stopped'`. Such a view may still show its last
+ * picture (`drawn: true`), so the header must not read Ready over it. Returns the view's
+ * own words (its `stopped` text, else its text for the model, else ''), or null when it
+ * claims nothing; any later report without `stopped` withdraws it.
  */
-export function reportedUndrawn(context: Record<string, unknown>): string | null {
+export function reportedStopped(context: Record<string, unknown>): string | null {
   const structured = structuredOf(context);
-  if (structured?.drawn !== false) return null;
-  return contextText(context);
+  const stopped = structured?.stopped;
+  if (typeof stopped === 'string' && stopped.trim()) return stopped.trim();
+  if (stopped === true || structured?.link_state === 'stopped') return contextText(context);
+  return null;
 }
 
 /**
- * Whether the view says its service stopped or disconnected, from the same report: a
- * `structuredContent.stopped` that is true or non-empty text. Such a view may still
- * show its last picture (`drawn: true`), so the header must not read Ready over it.
- * Returns the view's own words (its `stopped` text, else its text for the model, else
- * ''), or null when it claims nothing; any later report without `stopped` withdraws it.
+ * What a view itself says about its drawing state, from `ui/update-model-context`.
+ * A view that reports its own state is believed: the host's pixel probe never overrides
+ * it. Terminal `stopped` outranks `drawn` (a stopped view may still show its last frame).
+ * `drawn: false` without `stopped` means the view is still working (Drawing) with its own
+ * words as detail; `drawn: true` without `stopped` means Ready. Returns null when the
+ * view makes no claim, so the host falls back to its own look.
  */
-export function reportedStopped(context: Record<string, unknown>): string | null {
-  const stopped = structuredOf(context)?.stopped;
-  if (typeof stopped === 'string' && stopped.trim()) return stopped.trim();
-  if (stopped === true) return contextText(context);
+export function reportedPaint(context: Record<string, unknown>): ReportedPaint | null {
+  const stopped = reportedStopped(context);
+  if (stopped !== null) return { state: 'stopped', detail: stopped };
+  const structured = structuredOf(context);
+  if (structured?.drawn === false) return { state: 'drawing', detail: contextText(context) };
+  if (structured?.drawn === true) return { state: 'drawn' };
   return null;
 }
 
@@ -147,8 +169,10 @@ function contextText(context: Record<string, unknown>): string {
 
 /**
  * Watch one mounted view's first paint; returns `recheck` (on resize or a new state) and
- * `stop`. A recheck inside the probe window looks sooner but keeps the window, so a view
- * that reports state before its first frame is not called blank early.
+ * `stop`. A recheck inside the initial probe window looks sooner without shortening it.
+ * Once the initial window passes with nothing drawn, emits `waiting` (still in progress)
+ * and keeps checking with exponential backoff until the view draws, becomes unreadable,
+ * or stops.
  */
 export function watchFirstPaint(
   take: TakeSnapshot,
@@ -159,19 +183,21 @@ export function watchFirstPaint(
   let settled = false;
   let looking = false;
   let again = false;
+  let waitingEmitted = false;
+  let backoffMs = FIRST_PAINT_BACKOFF_INITIAL_MS;
   let timer: ReturnType<typeof setTimeout> | undefined;
-  const at = (offset: number) => {
+  const scheduleIn = (delayMs: number) => {
     if (timer !== undefined) clearTimeout(timer);
-    timer = setTimeout(() => void look(), Math.max(0, offset - (Date.now() - started)));
+    timer = setTimeout(() => void look(), Math.max(0, delayMs));
   };
-  const nextProbe = () => {
+  const nextInitialProbe = () => {
     const elapsed = Date.now() - started;
     return FIRST_PAINT_PROBES_MS.find((offset) => offset > elapsed);
   };
   const look = async () => {
     timer = undefined;
     looking = true;
-    let verdict: Exclude<PaintVerdict, 'pending'>;
+    let verdict: SnapshotPaintVerdict;
     try {
       const snapshot = await take({ scale: 0.25, maxSide: 256 });
       const coverage = 'image' in snapshot ? await pictureCoverage(snapshot.image) : undefined;
@@ -186,31 +212,40 @@ export function watchFirstPaint(
       onVerdict(verdict);
       return;
     }
-    const elapsed = Date.now() - started;
     if (again) {
       again = false;
-      at(elapsed + RESIZE_RECHECK_MS);
+      scheduleIn(RESIZE_RECHECK_MS);
       return;
     }
-    const next = nextProbe();
-    if (next === undefined) {
-      onVerdict('blank');
+    const next = nextInitialProbe();
+    if (next !== undefined) {
+      scheduleIn(next - (Date.now() - started));
       return;
     }
-    at(next);
+    if (!waitingEmitted) {
+      waitingEmitted = true;
+      onVerdict('waiting');
+    }
+    const delay = backoffMs;
+    backoffMs = Math.min(backoffMs * 2, FIRST_PAINT_BACKOFF_MAX_MS);
+    scheduleIn(delay);
   };
   onVerdict('pending');
-  at(FIRST_PAINT_PROBES_MS[0]);
+  scheduleIn(FIRST_PAINT_PROBES_MS[0]);
   return {
     recheck: () => {
       if (stopped || settled) return;
+      backoffMs = FIRST_PAINT_BACKOFF_INITIAL_MS;
       if (looking) {
         again = true;
         return;
       }
-      const soon = Date.now() - started + RESIZE_RECHECK_MS;
-      const next = nextProbe();
-      at(next === undefined ? soon : Math.min(soon, next));
+      const next = nextInitialProbe();
+      const delay =
+        next === undefined
+          ? RESIZE_RECHECK_MS
+          : Math.min(RESIZE_RECHECK_MS, Math.max(0, next - (Date.now() - started)));
+      scheduleIn(delay);
     },
     stop: () => {
       stopped = true;

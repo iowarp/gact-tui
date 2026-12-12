@@ -28349,8 +28349,12 @@ msgid "Nothing connected yet."
 msgstr "まだ何も接続されていません。"
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "Nothing drawn"
-msgstr "何も描画されていません"
+msgid "Nothing drawn yet."
+msgstr "まだ何も描画されていません。"
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "Nothing drawn yet. You can keep waiting or reload the view."
+msgstr "まだ何も描画されていません。そのまま待つか、ビューを再読み込みできます。"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/workbench-activity-list.tsx
@@ -44328,14 +44332,6 @@ msgstr "ビューが画面に表示されていません。エージェントが
 #: src/components/clio/mcp-app-surface.tsx
 msgid "The view is still loading."
 msgstr "ビューはまだ読み込み中です。"
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing."
-msgstr "ビューは読み込まれましたが、何も描画されていません。"
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing. It may need more room: reload it, or open it in a wider panel."
-msgstr "ビューは読み込まれましたが、何も描画されていません。もっと広い領域が必要かもしれません。再読み込みするか、より広いパネルで開いてください。"
 
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "The view reported a {key} that a shared selection cannot hold."
