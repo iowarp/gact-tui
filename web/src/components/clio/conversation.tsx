@@ -335,6 +335,7 @@ function ConversationBody({
     // update instead of trying to flush another render inside that commit.
     useFlushSync: false,
     estimateSize: () => ESTIMATED_ROW_PX,
+    getItemKey: useCallback((index: number) => messages[index]?.id ?? index, [messages]),
     paddingStart: TRANSCRIPT_TOP_INSET_PX,
     getScrollElement: () => scrollRef.current,
     overscan: 7,
@@ -442,6 +443,7 @@ function ConversationBody({
   const conversationViewportWidth = useTranscriptWidth({
     virtualized,
     scrollRef,
+    messagesContainerRef,
     pinnedToBottomRef: followingRef,
     readingAnchorRef,
     scrollIntentVersionRef,
