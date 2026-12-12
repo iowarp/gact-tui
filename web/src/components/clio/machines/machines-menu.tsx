@@ -391,11 +391,9 @@ function MachineRow({
 }) {
   const { where, agent, address, local } = machine.identity;
   const KindIcon = local ? LaptopIcon : ServerIcon;
-  const distinctAgent = Boolean(
+  const showAgent = Boolean(
     agent && agent.trim().toLocaleLowerCase() !== where.trim().toLocaleLowerCase(),
   );
-  // Drop the inline secondary label when it would squeeze the machine name into a stub.
-  const showInlineAgent = distinctAgent && where.length + agent.length <= 22;
   const rowTooltip =
     !local && address && address !== where
       ? t`${where} (${address}), agent ${agent}`
@@ -416,17 +414,21 @@ function MachineRow({
     >
       <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <NamedTooltip label={rowTooltip} side="top">
-        <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+        <span className="flex min-w-0 flex-1 items-baseline">
           <span
             className={cn(
-              'truncate text-menu text-foreground',
+              'min-w-0 shrink truncate text-menu text-foreground',
               machine.current && 'font-medium',
             )}
           >
             {where}
           </span>
-          {showInlineAgent ? (
-            <span className="shrink-0 text-caption text-muted-foreground">{agent}</span>
+          {showAgent ? (
+            <span className="@container/agent min-w-0 flex-1 basis-0 shrink-[999] overflow-hidden">
+              <span className="hidden truncate pl-1.5 text-caption text-muted-foreground @[2rem]/agent:block">
+                {agent}
+              </span>
+            </span>
           ) : null}
         </span>
       </NamedTooltip>
