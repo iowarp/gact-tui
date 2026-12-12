@@ -389,9 +389,17 @@ function MachineRow({
   onDetails: () => void;
   onHover: () => void;
 }) {
-  const { where, agent, local } = machine.identity;
+  const { where, agent, address, local } = machine.identity;
   const KindIcon = local ? LaptopIcon : ServerIcon;
-  const showAgent = Boolean(agent && agent.trim().toLocaleLowerCase() !== where.trim().toLocaleLowerCase());
+  const distinctAgent = Boolean(
+    agent && agent.trim().toLocaleLowerCase() !== where.trim().toLocaleLowerCase(),
+  );
+  // Drop the inline secondary label when it would squeeze the machine name into a stub.
+  const showInlineAgent = distinctAgent && where.length + agent.length <= 22;
+  const rowTooltip =
+    !local && address && address !== where
+      ? t`${where} (${address}), agent ${agent}`
+      : t`${where}, agent ${agent}`;
   return (
     <div
       aria-current={machine.current ? 'true' : undefined}
@@ -407,19 +415,21 @@ function MachineRow({
       role="option"
     >
       <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-      <span className="flex min-w-0 flex-1 items-baseline gap-1.5" data-truncation-scope="">
-        <span
-          className={cn(
-            'truncate text-menu text-foreground',
-            machine.current && 'font-medium',
-          )}
-        >
-          {where}
+      <NamedTooltip label={rowTooltip} side="top">
+        <span className="flex min-w-0 flex-1 items-baseline gap-1.5">
+          <span
+            className={cn(
+              'truncate text-menu text-foreground',
+              machine.current && 'font-medium',
+            )}
+          >
+            {where}
+          </span>
+          {showInlineAgent ? (
+            <span className="shrink-0 text-caption text-muted-foreground">{agent}</span>
+          ) : null}
         </span>
-        {showAgent ? (
-          <span className="max-w-[38%] shrink truncate text-caption text-muted-foreground">{agent}</span>
-        ) : null}
-      </span>
+      </NamedTooltip>
       <MachineStatusWord status={machine.rowStatus} />
       <NamedTooltip label={t`Details`} side="right">
         <button
@@ -470,12 +480,12 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
   const canUpdate = versions.state === 'available' && versions.desktopShell;
   return (
     <div
-      className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3"
+      className="flex min-h-10 shrink-0 items-center gap-2 border-t border-border px-3 py-2"
       data-slot="machines-footer"
     >
       <span
         className={cn(
-          'min-w-0 flex-1 truncate text-caption text-muted-foreground',
+          'min-w-0 flex-1 text-caption leading-snug text-pretty text-muted-foreground',
           versions.state === 'available' && 'text-warning',
         )}
         data-slot="machines-version"
@@ -484,7 +494,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
       </span>
       {canUpdate ? (
         <Button
-          className="h-7 px-2 text-caption"
+          className="h-7 shrink-0 px-2 text-caption"
           disabled={versions.updating}
           onClick={versions.updateAll}
           size="sm"
@@ -495,7 +505,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
         </Button>
       ) : null}
       <Button
-        className="h-7 px-2 text-caption"
+        className="h-7 shrink-0 px-2 text-caption"
         onClick={onReport}
         size="sm"
         type="button"
