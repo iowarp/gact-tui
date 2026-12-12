@@ -6,7 +6,11 @@ import { currentTurnAssistantMessages } from '@/lib/current-turn-messages';
 import { formatDuration } from '@/lib/format';
 import type { TurnPreparationProps } from './turn-preparation';
 import { ActivityRow } from './activity-row';
-import { infrastructurePreparationLabel } from './infrastructure-preparation-label';
+import {
+  hasActiveBlockingDependency,
+  hasActiveToolWaitDependency,
+  infrastructurePreparationLabel,
+} from './infrastructure-preparation-label';
 import { StatusIndicator } from './primitives/status-indicator';
 import { t } from '@lingui/core/macro';
 
@@ -59,8 +63,9 @@ export function ClioTurnWaitFeedback({
       return false;
     }),
   );
-  if (hasVisibleWork) return null;
-  if (dependencies.some((item) => ['running', 'retrying'].includes(item.state)))
+  const toolWaitingOnDependency = hasActiveToolWaitDependency(dependencies);
+  if (!toolWaitingOnDependency && hasVisibleWork) return null;
+  if (toolWaitingOnDependency || hasActiveBlockingDependency(dependencies))
     return (
       <div role="status" data-slot="turn-response-wait">
         <ActivityRow

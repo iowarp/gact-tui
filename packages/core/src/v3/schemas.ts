@@ -855,6 +855,7 @@ export const infrastructureDependencySchema = z.object({
   reason: z.string().optional(),
   retry_in_ms: z.number().int().nonnegative().optional(),
   tool_count: z.number().int().nonnegative().optional(),
+  background: z.boolean().optional(),
 });
 
 export const scopeSchema = z.object({

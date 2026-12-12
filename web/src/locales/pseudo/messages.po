@@ -3580,6 +3580,14 @@ msgstr ""
 msgid "{name} could not display this workspace"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "{name} couldn’t start"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "{name} couldn’t start in the background. Retry to prepare it again."
+msgstr ""
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} delete retained data"
 msgstr ""
@@ -13017,6 +13025,7 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
@@ -13024,6 +13033,14 @@ msgstr ""
 #: src/lib/infrastructure-service-labels.ts
 #: src/routes/connection-page.tsx
 msgid "Connecting"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Connecting {name}"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Connecting {name} in the background. Its tools will be ready when it finishes."
 msgstr ""
 
 #: src/components/clio/subagent-card.tsx
@@ -14730,6 +14747,10 @@ msgstr ""
 msgid "Couldn't remove {where}"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Couldn’t retry server"
+msgstr ""
+
 #: src/components/clio/attention-center.tsx
 msgid "Couldn't retry the run"
 msgstr ""
@@ -14746,6 +14767,7 @@ msgstr ""
 msgid "Couldn’t sign out. Try again."
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -21713,6 +21735,7 @@ msgstr ""
 msgid "Installed shows what is on now. Discover lists everything your marketplaces offer, turned on or not."
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21726,6 +21749,14 @@ msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Installing {name}"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Installing {name} in the background. Its tools will be ready when it finishes."
 msgstr ""
 
 #: src/lib/infrastructure-operation-text.ts
@@ -23331,6 +23362,7 @@ msgstr ""
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/attention-mode-banner.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -23346,6 +23378,7 @@ msgid "Loading {heading} mesh"
 msgstr ""
 
 #: src/App.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
@@ -31560,6 +31593,14 @@ msgstr ""
 msgid "Preparing {format} export for {title}…"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Preparing {name} again"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Preparing {name} in the background. Its tools will be ready when it finishes."
+msgstr ""
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Preparing {path}"
 msgstr ""
@@ -35708,6 +35749,7 @@ msgstr ""
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -35832,6 +35874,10 @@ msgstr ""
 msgid "Retry now"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retry preparing {name}"
+msgstr ""
+
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
@@ -35853,6 +35899,7 @@ msgstr ""
 msgid "Retry upload for {name}"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/settings-connection.tsx
@@ -35860,10 +35907,19 @@ msgstr ""
 msgid "Retrying"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retrying {name}"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retrying {name} in the background. Its tools will be ready when it finishes."
+msgstr ""
+
 #: src/components/clio/message-row-actions.tsx
 msgid "Retrying response"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
@@ -40750,6 +40806,7 @@ msgstr ""
 msgid "started while you decided"
 msgstr ""
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/resource-availability.ts
@@ -40766,6 +40823,14 @@ msgstr ""
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Starting {name}"
+msgstr ""
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Starting {name} in the background. Its tools will be ready when it finishes."
 msgstr ""
 
 #: src/components/clio/infrastructure-preparation-label.ts
