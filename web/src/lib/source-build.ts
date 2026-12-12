@@ -39,7 +39,7 @@ export function sourceBuildOf(versions: CapabilityVersions | undefined): SourceB
  */
 export function sourceBuildLabel(build: SourceBuild, comparison?: BranchComparison): string {
   const short = build.short;
-  const base = build.branch ?? SOURCE_INTEGRATION_BRANCH;
+  const base = comparison?.base ?? build.branch ?? SOURCE_INTEGRATION_BRANCH;
   switch (comparison?.status) {
     case 'identical':
       return t`${ph({ branch: base })} at ${ph({ short })}, latest on ${ph({ branch: base })}`;

@@ -76,6 +76,8 @@ function repositoryApi(releaseUrl: string): string {
 
 /** Where a commit stands against a branch on GitHub, in the compare API's own terms. */
 export interface BranchComparison {
+  /** The branch the commit was compared with. */
+  base: string;
   status: 'identical' | 'behind' | 'ahead' | 'diverged';
   ahead: number;
   behind: number;
@@ -95,7 +97,7 @@ export async function compareWithBranch(
   const limitedUntil = rateLimitedUntil(api);
   if (limitedUntil !== undefined) throw new ReleaseFeedRateLimited(limitedUntil);
   const response = await fetch(
-    `${api}/compare/${encodeURIComponent(branch)}...${encodeURIComponent(commit)}`,
+    `${api}/compare/${branch.split('/').map(encodeURIComponent).join('/')}...${encodeURIComponent(commit)}`,
     { headers: { Accept: 'application/vnd.github+json' }, signal },
   );
   if (response.status === 404) return null;
@@ -108,6 +110,7 @@ export async function compareWithBranch(
   if (status !== 'identical' && status !== 'behind' && status !== 'ahead' && status !== 'diverged')
     throw new Error('Branch comparison returned an invalid response.');
   return {
+    base: branch,
     status,
     ahead: typeof value.ahead_by === 'number' ? value.ahead_by : 0,
     behind: typeof value.behind_by === 'number' ? value.behind_by : 0,

@@ -102,12 +102,25 @@ export function useSystemVersionStatus() {
   });
   const runtimeStarting = desktopShell && capabilities.data === null;
   const sourceBuild = sourceBuildOf(capabilities.data?.versions);
-  const sourceBase = sourceBuild?.branch ?? SOURCE_INTEGRATION_BRANCH;
   const sourceComparison = useQuery({
     enabled: Boolean(sourceBuild && brand.agentReleaseUrl),
-    queryKey: queryKeys.key('source-build-comparison', sourceBase, sourceBuild?.commit),
-    queryFn: ({ signal }) =>
-      compareWithBranch(brand.agentReleaseUrl!, sourceBase, sourceBuild!.commit, signal),
+    queryKey: queryKeys.key('source-build-comparison', sourceBuild?.branch, sourceBuild?.commit),
+    // A local branch GitHub has never seen is measured against the integration branch.
+    queryFn: async ({ signal }) =>
+      (sourceBuild!.branch
+        ? await compareWithBranch(
+            brand.agentReleaseUrl!,
+            sourceBuild!.branch,
+            sourceBuild!.commit,
+            signal,
+          )
+        : null) ??
+      compareWithBranch(
+        brand.agentReleaseUrl!,
+        SOURCE_INTEGRATION_BRANCH,
+        sourceBuild!.commit,
+        signal,
+      ),
     staleTime: SOURCE_COMPARISON_STALE_MS,
     retry: false,
   });
@@ -248,6 +261,7 @@ export function useSystemVersionStatus() {
     await Promise.allSettled([
       ...(desktopShell ? [checkForDesktopUpdate()] : []),
       capabilities.refetch(),
+      ...(sourceBuild ? [sourceComparison.refetch()] : []),
       ...(!desktopShell ? [latestClioRelease.refetch()] : []),
     ]);
   };

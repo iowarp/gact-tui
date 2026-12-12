@@ -229,7 +229,7 @@ export function WebUpdateCheckRow({
 }) {
   const update = useUpdateStatus(runtimeVersion);
   // A source checkout is described by its commit; the release feed cannot judge it.
-  const { sourceLabel } = useSystemVersionStatus();
+  const { recheck, sourceLabel } = useSystemVersionStatus();
   const kind: UpdateKind = sourceLabel
     ? 'source'
     : update?.state === 'available'
@@ -262,7 +262,13 @@ export function WebUpdateCheckRow({
         />
       </span>
       {versions ? (
-        <span className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums">
+        <span
+          className={
+            kind === 'source'
+              ? 'min-w-0 truncate text-xs text-foreground'
+              : 'min-w-0 truncate font-mono text-xs font-semibold tabular-nums'
+          }
+        >
           {versions}
         </span>
       ) : null}
@@ -272,6 +278,7 @@ export function WebUpdateCheckRow({
         label={t`Check for updates`}
         onRefresh={() => {
           update?.check();
+          if (kind === 'source') void recheck();
           onChecked?.();
         }}
         refreshing={kind === 'checking'}
