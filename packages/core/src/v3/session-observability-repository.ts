@@ -7,8 +7,10 @@ import { variantRunsFromRecords, type VariantRuns } from './variant-reducer.js';
 import { variantRunListSchema } from './variant-schemas.js';
 import { cursorPageMetadataSchema } from './repository-decoders.js';
 import {
+  conditionalRequest,
   cursorPageQuery,
   readCursorPages,
+  type ConditionalReadResult,
   type CursorPage,
   type CursorPageOptions,
 } from './transport.js';
@@ -278,7 +280,42 @@ export class SessionObservabilityRepository extends ExecutionProvenanceRepositor
       cursor: value.cursor,
       total: value.total,
       revision: value.revision,
+      ...(value.latest_updated_at !== undefined
+        ? { latest_updated_at: value.latest_updated_at }
+        : {}),
     };
+  }
+
+  public async asyncProcessesPageConditional(
+    sessionId: string,
+    options: CursorPageOptions & { includeDescendants?: boolean; ifNoneMatch?: string } = {},
+    signal?: AbortSignal,
+  ): Promise<ConditionalReadResult<CursorPage<AsyncProcess>>> {
+    const query = cursorPageQuery(options);
+    query.set('include_descendants', String(options.includeDescendants ?? true));
+    return await conditionalRequest(
+      this.transport,
+      {
+        method: 'GET',
+        path: `/v1/sessions/${encodeURIComponent(sessionId)}/async-processes${query.size ? `?${query}` : ''}`,
+        decode: (input) => {
+          const value = cursorPageMetadataSchema
+            .extend({ processes: z.array(asyncProcessSchema).default([]) })
+            .parse(input);
+          return {
+            items: value.processes as AsyncProcess[],
+            cursor: value.cursor,
+            total: value.total,
+            revision: value.revision,
+            ...(value.latest_updated_at !== undefined
+              ? { latest_updated_at: value.latest_updated_at }
+              : {}),
+          };
+        },
+        signal,
+      },
+      options.ifNoneMatch,
+    );
   }
 
   /** Explicit full child-history read; live views use the common task page instead. */

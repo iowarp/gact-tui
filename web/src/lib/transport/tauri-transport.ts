@@ -143,8 +143,12 @@ export class TauriClioTransport implements ClioTransport {
         retryAfterMs(headerValue(response.headers, 'Retry-After'), error.retryAfterS),
       );
     }
+    request.onResponse?.({
+      status: response.status,
+      etag: headerValue(response.headers, 'ETag'),
+    });
     const value =
-      response.status === 204 || response.body === ''
+      response.status === 204 || response.status === 304 || response.body === ''
         ? undefined
         : request.responseType === 'bytes'
           ? decodeResponseBytes(response)

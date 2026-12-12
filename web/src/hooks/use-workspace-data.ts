@@ -1,6 +1,7 @@
 import { useSessionCacheRetention } from './use-session-cache-retention';
 import { useSessionResourceLoading } from './use-session-resource-loading';
 import { loadSessionResource } from '@/lib/session-resource-loading';
+import { readConditionalInteractions } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -277,10 +278,13 @@ export function useWorkspaceData({
     workspaceId,
   });
   useVariantRunHydration({ enabled: Boolean(surrounding.enabled), sessionId });
+  const queryClient = useQueryClient();
+  const attendedInteractionsKey = queryKeys.pendingInteractions(settings.endpoint, attendedSessionId);
   const normalizedInteractions = useQuery({
-    queryKey: queryKeys.pendingInteractions(settings.endpoint, attendedSessionId),
+    queryKey: attendedInteractionsKey,
+    notifyOnChangeProps: ['data', 'error', 'isPlaceholderData'],
     queryFn: ({ signal }) =>
-      repository.pendingInteractionProjection(attendedSessionId, true, signal),
+      readConditionalInteractions(repository, queryClient, attendedInteractionsKey, attendedSessionId, signal),
     enabled:
       Boolean(attendedSessionId) && allSessions.data !== undefined && supportsUnifiedInteractions,
     placeholderData: (previous) => previous,
@@ -303,16 +307,17 @@ export function useWorkspaceData({
     ].slice(0, PENDING_INTERACTIONS_FANOUT_CAP);
   }, [attendedSessionId, hierarchySessions, supportsUnifiedInteractions]);
   const attentionInteractionQueries = useQueries({
-    queries: attentionRootSessionIds.map((rootSessionId) => ({
-      queryKey: queryKeys.pendingInteractions(settings.endpoint, rootSessionId),
-      queryFn: ({ signal }) => repository.pendingInteractionProjection(rootSessionId, true, signal),
-      staleTime: PENDING_INTERACTIONS_FANOUT_STALE_TIME_MS,
-      // Another conversation's requests: the open session's stream never changes them.
-      meta: OUTSIDE_LIVE_STREAM,
-      // No open conversation streams events that would refresh these; the
-      // waiting-sessions list below re-reads them when it changes.
-      refetchInterval: sessionId ? undefined : PENDING_INTERACTIONS_FANOUT_POLL_MS,
-    })),
+    queries: attentionRootSessionIds.map((rootSessionId) => {
+      const rootKey = queryKeys.pendingInteractions(settings.endpoint, rootSessionId);
+      return {
+        queryKey: rootKey,
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          readConditionalInteractions(repository, queryClient, rootKey, rootSessionId, signal),
+        staleTime: PENDING_INTERACTIONS_FANOUT_STALE_TIME_MS,
+        meta: OUTSIDE_LIVE_STREAM,
+        refetchInterval: sessionId ? undefined : PENDING_INTERACTIONS_FANOUT_POLL_MS,
+      };
+    }),
     combine: (results) => ({
       error: results.find((query) => query.error)?.error,
       interactions: results.flatMap((query) => query.data?.interactions ?? []),
@@ -320,7 +325,6 @@ export function useWorkspaceData({
   });
   // A session that starts or stops waiting, or a waiting one that moves on, changes
   // this list: re-read the other roots' requests then, instead of on a fast timer.
-  const queryClient = useQueryClient();
   const waitingSignature = useMemo(
     () =>
       (waitingSessions.data ?? [])

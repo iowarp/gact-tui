@@ -125,12 +125,15 @@ export interface ExecutionProvenanceResult {
   spans: ExecutionProvenanceSpan[];
   nodes: ExecutionProvenanceNode[];
   edges: ExecutionProvenanceEdge[];
+  cursor?: string | null;
+  delta?: boolean;
 }
 
 export interface ExecutionProvenanceOptions {
   provider?: string;
   includeChildren?: boolean;
   limit?: number;
+  cursor?: string;
 }
 
 export type ExecutionProvenanceDegradation = Degradation & {

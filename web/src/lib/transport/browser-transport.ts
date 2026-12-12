@@ -106,8 +106,12 @@ export class BrowserClioTransport implements ClioTransport {
         retryAfterMs(response.headers.get('Retry-After'), error.retryAfterS),
       );
     }
+    request.onResponse?.({
+      status: response.status,
+      etag: response.headers.get('ETag') ?? undefined,
+    });
     const value =
-      response.status === 204
+      response.status === 204 || response.status === 304
         ? undefined
         : request.responseType === 'text'
           ? await response.text()
