@@ -32,7 +32,7 @@ use windows_sys::Win32::{
         },
         Threading::{
             GetExitCodeProcess, GetProcessTimes, OpenProcess, TerminateProcess,
-            PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
+            WaitForSingleObject, PROCESS_QUERY_LIMITED_INFORMATION, PROCESS_TERMINATE,
         },
     },
 };
@@ -42,10 +42,18 @@ use crate::supervisor_types::BackendHandle;
 
 /// Grace period between SIGTERM (or graceful kill on Windows) and SIGKILL.
 const SHUTDOWN_GRACE: Duration = Duration::from_secs(3);
-/// A graceful GACT shutdown drains current work and emits progress through its
-/// normal logs. Only a server that stops making progress for this whole window
-/// reaches the process-tree fallback.
-const GRACEFUL_SHUTDOWN_STALL: Duration = Duration::from_secs(30);
+/// A graceful GACT shutdown normally unwinds in <1 s. Cap the wait tightly so
+/// Desktop quit stops the whole process tree promptly and an immediate
+/// reinstall/update never finds files locked for 30-60+ s.
+const GRACEFUL_SHUTDOWN_STALL: Duration = Duration::from_secs(3);
+/// Once the launcher itself has exited on Windows, allow at most this long for
+/// straggler descendants to finish exiting before force-reaping them.
+#[cfg(windows)]
+const POST_LAUNCHER_STRAGGLER_GRACE: Duration = Duration::from_millis(300);
+/// Per-handle wait after `TerminateProcess` so Windows releases every file lock
+/// before quit returns.
+#[cfg(windows)]
+const TERMINATE_HANDLE_WAIT_MS: u32 = 2_000;
 /// How long the Unix path polls for the process GROUP to empty out after
 /// SIGTERM before escalating to SIGKILL. Longer than `SHUTDOWN_GRACE` (which
 /// only waits for the launcher itself) because a worker trapping SIGTERM to
@@ -285,6 +293,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
 
     if graceful_requested {
         let deadline = Instant::now() + GRACEFUL_SHUTDOWN_STALL;
+        #[cfg(windows)]
+        let mut launcher_exited_at: Option<Instant> = None;
         loop {
             let launcher_exited = matches!(child.try_wait(), Ok(Some(_)));
             if launcher_exited {
@@ -299,6 +309,10 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                         launcher_created_at.unwrap_or(0),
                     ) {
                         return;
+                    }
+                    let first_seen = *launcher_exited_at.get_or_insert_with(Instant::now);
+                    if first_seen.elapsed() >= POST_LAUNCHER_STRAGGLER_GRACE {
+                        break;
                     }
                 }
                 // R2: the old code returned here without ever signaling the
@@ -383,7 +397,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 let live_pinned: Vec<PinnedProcess> = windows_owned_tree(
                     child.id(),
                     created_at,
-                    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+                    PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE,
                 );
                 let live_candidates: Vec<KillCandidate> = live_pinned
                     .iter()
@@ -415,6 +429,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
         // so this can be wrong). It only reduces, never eliminates,
         // transient "parent already gone" noise; every target is killed
         // regardless of order, so correctness never depends on it.
+        let mut terminated_handles: Vec<HANDLE> = Vec::new();
         for pid in targets.into_iter().rev() {
             // Terminate through the ALREADY-HELD handle — either the one
             // pinned at the top of this function or the one opened for the
@@ -429,11 +444,28 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             match handle {
                 Some(h) => unsafe {
                     TerminateProcess(h, 1);
+                    terminated_handles.push(h);
                 },
                 None => windows_terminate(pid),
             }
         }
         let _ = child.kill();
+        // Wait for every terminated descendant handle so Windows actually
+        // finishes tearing down the processes and releases all file locks in
+        // the install/runtime directory before quit returns.
+        let wait_deadline = Instant::now() + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
+        for h in terminated_handles {
+            let remaining_ms = wait_deadline
+                .saturating_duration_since(Instant::now())
+                .as_millis()
+                .min(u128::from(TERMINATE_HANDLE_WAIT_MS)) as u32;
+            if remaining_ms == 0 {
+                break;
+            }
+            unsafe {
+                WaitForSingleObject(h, remaining_ms);
+            }
+        }
         // `pinned` and `live_pinned`'s handles close here as they drop at
         // end of scope.
     }
