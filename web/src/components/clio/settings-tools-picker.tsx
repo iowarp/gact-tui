@@ -2,6 +2,7 @@ import { ChevronRightIcon, SearchIcon } from 'lucide-react';
 import {
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ComponentType,
@@ -10,7 +11,6 @@ import {
 } from 'react';
 import {
   Command,
-  CommandEmpty,
   CommandGroup,
   CommandInput,
   CommandItem,
@@ -63,6 +63,38 @@ export interface PickerOption<Value extends string> {
   description: string;
   icon: Icon;
   isDefault?: boolean;
+}
+
+/** Label match priority: exact > prefix > substring > none. */
+function labelMatchRank(label: string, needle: string): number {
+  const lower = label.toLocaleLowerCase();
+  if (lower === needle) return 3;
+  if (lower.startsWith(needle)) return 2;
+  if (lower.includes(needle)) return 1;
+  return 0;
+}
+
+function filterOptions<Value extends string>(
+  options: readonly PickerOption<Value>[],
+  query: string,
+): PickerOption<Value>[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) return [...options];
+  const labelMatches = options
+    .map((option, index) => ({ option, index, rank: labelMatchRank(option.label, needle) }))
+    .filter((entry) => entry.rank > 0)
+    .sort((a, b) => b.rank - a.rank || a.index - b.index)
+    .map((entry) => entry.option);
+  if (labelMatches.length > 0) return labelMatches;
+  return options.filter((option) => option.description.toLocaleLowerCase().includes(needle));
+}
+
+function PickerEmpty() {
+  return (
+    <div className="py-6 text-center text-sm text-muted-foreground" role="status">
+      {t`No choice matches.`}
+    </div>
+  );
 }
 
 /**
@@ -148,10 +180,23 @@ export function ChoicePicker<Value extends string>({
   iconClassName?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
   const current = options.find((option) => option.value === selected);
+  const visible = useMemo(() => filterOptions(options, query), [options, query]);
+  const [active, setActive] = useState(current?.label ?? '');
   const content = useListOpensWhole(open);
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) setQuery('');
+    else setActive(current?.label ?? visible[0]?.label ?? '');
+  };
+  const handleQueryChange = (next: string) => {
+    setQuery(next);
+    const nextVisible = filterOptions(options, next);
+    setActive(next.trim() ? (nextVisible[0]?.label ?? '') : (current?.label ?? ''));
+  };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <SettingsSelectField
           aria-label={name}
@@ -187,15 +232,26 @@ export function ChoicePicker<Value extends string>({
         />
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[19.5rem] gap-0 overflow-hidden p-0" ref={content}>
-        <Command className="rounded-none! p-0" defaultValue={current?.label} loop>
-          <CommandInput aria-label={search} placeholder={search} />
+        <Command
+          className="rounded-none! p-0"
+          loop
+          onValueChange={setActive}
+          shouldFilter={false}
+          value={active}
+        >
+          <CommandInput
+            aria-label={search}
+            onValueChange={handleQueryChange}
+            placeholder={search}
+            value={query}
+          />
           <CommandList className="max-h-96 p-1">
-            <CommandEmpty>{t`No choice matches.`}</CommandEmpty>
-            {options.map((option) => (
+            {visible.length === 0 ? <PickerEmpty /> : null}
+            {visible.map((option) => (
               <OptionItem
                 key={option.value}
                 onSelect={() => {
-                  setOpen(false);
+                  handleOpenChange(false);
                   if (option.value !== selected) onChoose(option.value);
                 }}
                 option={option}
@@ -226,7 +282,6 @@ function OptionItem<Value extends string>({
     <CommandItem
       className="min-h-11 items-start py-1.5"
       data-checked={selected}
-      keywords={[option.label, option.description]}
       onSelect={onSelect}
       value={value}
     >
@@ -259,6 +314,86 @@ export interface PickerAction {
   disabled?: boolean;
 }
 
+type SummarySection =
+  | { kind: 'group'; group: PickerGroup; options: PickerOption<string>[]; rank: number; order: number }
+  | { kind: 'actions'; actions: PickerAction[]; rank: number; order: number };
+
+function filterSummarySections(
+  groups: readonly PickerGroup[],
+  actions: readonly PickerAction[],
+  query: string,
+): SummarySection[] {
+  const needle = query.trim().toLocaleLowerCase();
+  if (!needle) {
+    const out: SummarySection[] = groups.map((group, order) => ({
+      kind: 'group',
+      group,
+      options: [...group.options],
+      rank: 0,
+      order,
+    }));
+    if (actions.length) {
+      out.push({ kind: 'actions', actions: [...actions], rank: 0, order: groups.length });
+    }
+    return out;
+  }
+
+  const labelSections: SummarySection[] = [];
+  groups.forEach((group, order) => {
+    const matched = group.options
+      .map((option, index) => ({ option, index, rank: labelMatchRank(option.label, needle) }))
+      .filter((entry) => entry.rank > 0)
+      .sort((a, b) => b.rank - a.rank || a.index - b.index);
+    if (matched.length > 0) {
+      labelSections.push({
+        kind: 'group',
+        group,
+        options: matched.map((entry) => entry.option),
+        rank: matched[0].rank,
+        order,
+      });
+    }
+  });
+  const matchedActions = actions
+    .map((action, index) => ({ action, index, rank: labelMatchRank(action.label, needle) }))
+    .filter((entry) => entry.rank > 0)
+    .sort((a, b) => b.rank - a.rank || a.index - b.index);
+  if (matchedActions.length > 0) {
+    labelSections.push({
+      kind: 'actions',
+      actions: matchedActions.map((entry) => entry.action),
+      rank: matchedActions[0].rank,
+      order: groups.length,
+    });
+  }
+  if (labelSections.length > 0) {
+    return labelSections.sort((a, b) => b.rank - a.rank || a.order - b.order);
+  }
+
+  // Fall back to option descriptions only when no label matches.
+  const descSections: SummarySection[] = [];
+  groups.forEach((group, order) => {
+    const matched = group.options.filter((option) =>
+      option.description.toLocaleLowerCase().includes(needle),
+    );
+    if (matched.length > 0) {
+      descSections.push({ kind: 'group', group, options: matched, rank: 0, order });
+    }
+  });
+  return descSections;
+}
+
+function firstSummaryValue(sections: readonly SummarySection[]): string {
+  const first = sections[0];
+  if (!first) return '';
+  if (first.kind === 'group') {
+    const option = first.options[0];
+    return option ? `${first.group.heading}: ${option.label}` : '';
+  }
+  const enabled = first.actions.find((action) => !action.disabled);
+  return enabled?.label ?? '';
+}
+
 /**
  * A narrow table's summary row: its › opens one picker with every choice the
  * row's columns hold, grouped, plus the row's own actions. The button
@@ -284,9 +419,28 @@ export function SummaryPicker({
   className?: string;
 }) {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const sections = useMemo(
+    () => filterSummarySections(groups, actions, query),
+    [groups, actions, query],
+  );
+  const [active, setActive] = useState('');
   const content = useListOpensWhole(open);
+  const handleOpenChange = (next: boolean) => {
+    setOpen(next);
+    if (!next) {
+      setQuery('');
+      setActive('');
+    } else {
+      setActive(firstSummaryValue(filterSummarySections(groups, actions, '')));
+    }
+  };
+  const handleQueryChange = (next: string) => {
+    setQuery(next);
+    setActive(firstSummaryValue(filterSummarySections(groups, actions, next)));
+  };
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <button
           aria-label={name}
@@ -307,45 +461,57 @@ export function SummaryPicker({
             {detail}
           </div>
         ) : null}
-        <Command className="rounded-none! p-0" loop>
-          <CommandInput aria-label={search} placeholder={search} />
+        <Command
+          className="rounded-none! p-0"
+          loop
+          onValueChange={setActive}
+          shouldFilter={false}
+          value={active}
+        >
+          <CommandInput
+            aria-label={search}
+            onValueChange={handleQueryChange}
+            placeholder={search}
+            value={query}
+          />
           <CommandList className="max-h-80 p-1">
-            <CommandEmpty>{t`No choice matches.`}</CommandEmpty>
-            {groups.map((group) => (
-              <CommandGroup heading={group.heading} key={group.heading}>
-                {group.options.map((option) => (
-                  <OptionItem
-                    key={option.value}
-                    onSelect={() => {
-                      setOpen(false);
-                      if (option.value !== group.selected) group.onChoose(option.value);
-                    }}
-                    option={option}
-                    selected={option.value === group.selected}
-                    value={`${group.heading}: ${option.label}`}
-                  />
-                ))}
-              </CommandGroup>
-            ))}
-            {actions.length ? (
-              <CommandGroup heading={t`More`}>
-                {actions.map((action) => (
-                  <CommandItem
-                    disabled={action.disabled}
-                    key={action.label}
-                    onSelect={() => {
-                      setOpen(false);
-                      action.onSelect();
-                    }}
-                    value={action.label}
-                  >
-                    <span className="truncate">
-                      {action.label}
-                    </span>
-                  </CommandItem>
-                ))}
-              </CommandGroup>
-            ) : null}
+            {sections.length === 0 ? <PickerEmpty /> : null}
+            {sections.map((section) =>
+              section.kind === 'group' ? (
+                <CommandGroup heading={section.group.heading} key={section.group.heading}>
+                  {section.options.map((option) => (
+                    <OptionItem
+                      key={option.value}
+                      onSelect={() => {
+                        handleOpenChange(false);
+                        if (option.value !== section.group.selected) {
+                          section.group.onChoose(option.value);
+                        }
+                      }}
+                      option={option}
+                      selected={option.value === section.group.selected}
+                      value={`${section.group.heading}: ${option.label}`}
+                    />
+                  ))}
+                </CommandGroup>
+              ) : (
+                <CommandGroup heading={t`More`} key="__more__">
+                  {section.actions.map((action) => (
+                    <CommandItem
+                      disabled={action.disabled}
+                      key={action.label}
+                      onSelect={() => {
+                        handleOpenChange(false);
+                        action.onSelect();
+                      }}
+                      value={action.label}
+                    >
+                      <span className="truncate">{action.label}</span>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              ),
+            )}
           </CommandList>
           <MenuKeyHints hints={MENU_HINTS} />
         </Command>
