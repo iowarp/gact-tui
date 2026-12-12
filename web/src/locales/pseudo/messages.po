@@ -28332,7 +28332,11 @@ msgid "Nothing connected yet."
 msgstr ""
 
 #: src/components/clio/mcp-app-frame-menu.tsx
-msgid "Nothing drawn"
+msgid "Nothing drawn yet."
+msgstr ""
+
+#: src/components/clio/mcp-app-frame-menu.tsx
+msgid "Nothing drawn yet. You can keep waiting or reload the view."
 msgstr ""
 
 #: src/components/clio/activity-timeline-list.tsx
@@ -44309,14 +44313,6 @@ msgstr ""
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "The view is still loading."
-msgstr ""
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing."
-msgstr ""
-
-#: src/components/clio/mcp-app-frame-menu.tsx
-msgid "The view loaded but has drawn nothing. It may need more room: reload it, or open it in a wider panel."
 msgstr ""
 
 #: src/components/clio/a2ui-mcp-app.tsx

@@ -6,7 +6,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import type { PaintVerdict } from './mcp-app-first-paint';
+import type { PaintVerdict, ReportedPaint } from './mcp-app-first-paint';
 import type { McpAppLinkStatus } from './mcp-app-link';
 import { MenuRow } from './primitives/menu-row';
 import { ClioStatus } from './status';
@@ -70,61 +70,53 @@ export function McpAppLinkBadge({ status }: { status: Exclude<McpAppLinkStatus, 
 }
 
 /**
- * The header's state, in words: loading, stopped, drawing, ready, or nothing drawn. A
- * view that says its service stopped (`stopped`) or that it shows nothing (`undrawn`),
- * in its own words, reads Stopped or Nothing drawn, so the header and the view's notice
- * tell one story. Stopped outranks a kept last picture.
+ * The header's state, in words: loading, stopped, drawing, or ready. A view that reports
+ * its own state (`reported`) is believed and never overridden by the host's pixel probe:
+ * `stopped` reads Stopped, `drawing` reads Drawing with the view's own words as detail,
+ * and `drawn` reads Ready. For a view that reports nothing, the header stays Drawing
+ * while the host keeps checking and becomes Ready once something is drawn.
  */
 export function McpAppPaintStatus({
   ready,
   paint,
-  undrawn = null,
-  stopped = null,
+  reported = null,
 }: {
   ready: boolean;
   paint: PaintVerdict;
-  undrawn?: string | null;
-  stopped?: string | null;
+  reported?: ReportedPaint | null;
 }) {
   if (!ready) return <ClioStatus label={t`Loading`} value="running" />;
-  if (stopped !== null)
-    return (
-      <ClioStatus
-        detail={stopped || t`The view's service stopped. What it shows no longer changes.`}
-        label={t`Stopped`}
-        value="degraded"
-      />
-    );
-  if (undrawn !== null)
-    return (
-      <ClioStatus
-        detail={undrawn || t`The view loaded but has drawn nothing.`}
-        label={t`Nothing drawn`}
-        value="degraded"
-      />
-    );
+  if (reported) {
+    if (reported.state === 'stopped')
+      return (
+        <ClioStatus
+          detail={reported.detail || t`The view's service stopped. What it shows no longer changes.`}
+          label={t`Stopped`}
+          value="degraded"
+        />
+      );
+    if (reported.state === 'drawing')
+      return (
+        <ClioStatus detail={reported.detail || undefined} label={t`Drawing`} value="running" />
+      );
+    return <ClioStatus label={t`Ready`} value="succeeded" />;
+  }
   if (paint === 'pending') return <ClioStatus label={t`Drawing`} value="running" />;
-  if (paint === 'blank')
-    return (
-      <ClioStatus
-        detail={t`The view loaded but has drawn nothing.`}
-        label={t`Nothing drawn`}
-        value="degraded"
-      />
-    );
+  if (paint === 'waiting')
+    return <ClioStatus detail={t`Nothing drawn yet.`} label={t`Drawing`} value="running" />;
   return <ClioStatus label={t`Ready`} value="succeeded" />;
 }
 
-/** Over a view that loaded but drew nothing: say so, and offer the reload. */
+/** Over a view that reports no state and has not drawn yet: state what is observed and offer reload as an option. */
 export function McpAppBlankNotice({ onReload }: { onReload: () => void }) {
   return (
     <div
       className="relative z-10 flex flex-wrap items-center gap-2 border-b bg-background px-3 py-2 text-xs text-muted-foreground"
-      data-mcp-app-blank
+      data-mcp-app-waiting
       role="status"
     >
       <span className="min-w-0 flex-1">
-        {t`The view loaded but has drawn nothing. It may need more room: reload it, or open it in a wider panel.`}
+        {t`Nothing drawn yet. You can keep waiting or reload the view.`}
       </span>
       <Button onClick={onReload} size="sm" type="button" variant="outline">
         <RefreshIcon aria-hidden="true" />
