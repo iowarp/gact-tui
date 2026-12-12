@@ -462,12 +462,13 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
   const canUpdate = (versions.state === 'available' || canRepair) && versions.desktopShell;
   return (
     <div
-      className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3"
+      className="flex min-h-11 shrink-0 items-center gap-2 border-t border-border px-3 py-1.5"
       data-slot="machines-footer"
     >
       <span
         className={cn(
-          'min-w-0 flex-1 truncate text-caption text-muted-foreground',
+          // The version state is the point of this line, so it wraps in full rather than cutting the state off.
+          'min-w-0 flex-1 text-caption break-words text-muted-foreground',
           (versions.state === 'available' || versions.state === 'mismatch') && 'text-warning',
         )}
         data-slot="machines-version"
