@@ -38,8 +38,9 @@ const TOAST_CLASSES = {
   // the spec), so the icon sits on the title's first line however many follow.
   icon: 'relative mt-[4.5px] flex size-[15px] shrink-0 items-center justify-center self-start text-primary',
   content: 'flex min-w-0 flex-1 flex-col gap-0.5 py-[3px]',
-  title: 'line-clamp-2 leading-4.5 text-foreground',
-  description: 'line-clamp-2 text-label leading-4 !text-muted-foreground',
+  title: 'leading-4.5 text-foreground whitespace-normal [overflow-wrap:anywhere]',
+  description:
+    'text-label leading-4 !text-muted-foreground whitespace-normal [overflow-wrap:anywhere]',
   actionButton:
     'inline-flex h-[26px] shrink-0 items-center rounded-[7px] border border-border px-2 font-medium text-menu leading-none whitespace-nowrap text-foreground/85 outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring',
   cancelButton:
@@ -52,7 +53,6 @@ const TOAST_CLASSES = {
   loading: '[&_[data-icon]]:text-muted-foreground',
 } satisfies NonNullable<ToasterProps['toastOptions']>['classNames'];
 
-// A clamped title or description reads whole through the app-wide truncation hint.
 const Toaster = ({
   composerClearance = false,
   toastOptions,

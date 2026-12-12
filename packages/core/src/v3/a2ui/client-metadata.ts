@@ -47,8 +47,12 @@ export function buildA2uiClientDataModel(
 }
 
 export type A2uiClientMetadataProvider = (sessionId: string) => A2uiClientMetadataSnapshot;
+export type A2uiClientMetadataResolver = (
+  sessionId: string,
+) => Promise<A2uiClientMetadataSnapshot>;
 
 let provider: A2uiClientMetadataProvider | undefined;
+let resolver: A2uiClientMetadataResolver | undefined;
 
 /**
  * Registers the (one) function the repository layer calls to source the
@@ -58,6 +62,15 @@ let provider: A2uiClientMetadataProvider | undefined;
  */
 export function setA2uiClientMetadataProvider(next: A2uiClientMetadataProvider | undefined): void {
   provider = next;
+}
+
+/**
+ * Registers an async fallback resolver used when a message is submitted before
+ * the session's live catalog-registry queries have settled (or before a
+ * session's route has mounted `useA2uiSessionRegistry`).
+ */
+export function setA2uiClientMetadataResolver(next: A2uiClientMetadataResolver | undefined): void {
+  resolver = next;
 }
 
 /** The current snapshot for a session, or `{}` when nothing has registered yet. */
@@ -90,7 +103,34 @@ export function mergeA2uiClientMetadata(
     additions.a2uiClientDataModel = snapshot.a2uiClientDataModel;
   }
   if (Object.keys(additions).length === 0) return base;
-  return { ...additions, ...(base ?? {}) };
+  return { ...additions, ...base };
+}
+
+/**
+ * Async counterpart to `mergeA2uiClientMetadata`: when neither the caller nor
+ * the synchronous session-registry provider has resolved
+ * `a2uiClientCapabilities` yet, awaits the registered async resolver so the
+ * first turn in any web session advertises capabilities before reaching the
+ * agent.
+ */
+export async function resolveA2uiClientMetadata(
+  sessionId: string,
+  base: Record<string, unknown> | undefined,
+  options: MergeA2uiClientMetadataOptions = {},
+): Promise<Record<string, unknown> | undefined> {
+  const merged = mergeA2uiClientMetadata(sessionId, base, options);
+  if (merged && 'a2uiClientCapabilities' in merged) return merged;
+  if (!resolver) return merged;
+  const resolved = await resolver(sessionId);
+  const additions: Record<string, unknown> = {};
+  if (resolved.a2uiClientCapabilities) {
+    additions.a2uiClientCapabilities = resolved.a2uiClientCapabilities;
+  }
+  if (options.includeDataModel && resolved.a2uiClientDataModel) {
+    additions.a2uiClientDataModel = resolved.a2uiClientDataModel;
+  }
+  if (Object.keys(additions).length === 0) return merged;
+  return { ...additions, ...merged };
 }
 
 /** URL schemes the renderer allows for a resolved (post-binding) A2UI URL value. */

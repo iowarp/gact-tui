@@ -57,6 +57,7 @@ export function NDPSourcePicker(props: {
       >
         <SegmentedControl
           label={t`NDP view`}
+          wrap
           className="self-start"
           value={view}
           onValueChange={(next) => {
