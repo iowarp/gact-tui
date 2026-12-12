@@ -74,20 +74,20 @@ function DocumentRow({
         </>
       }
       actionsWidth={122}
+      floatActions
       icon={createElement(memoryCategoryIcon(document.category))}
       meta={factCountLabel(liveFactCount(document))}
       selected={selected}
-      status={
+      slot={
         <span className="inline-flex min-w-0 items-center justify-end gap-1">
           <Tag tone={placement.tone} width="auto">
             {placement.badge}
           </Tag>
-          <InfoTip label={t`Why ${ph({ title })} is in ${ph({ placement: placement.badge })}`}>
+          <InfoTip label={t`Placement for ${ph({ title })}: ${ph({ placement: placement.badge })}`}>
             {placement.reason}
           </InfoTip>
         </span>
       }
-      statusWidth={136}
       title={
         <ItemRowTrigger aria-current={selected || undefined} onClick={onOpen}>
           {title}
