@@ -92,7 +92,7 @@ export function InfraRowMenu({
             size="sm"
           />
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60">
+        <DropdownMenuContent align="end" className="min-w-60">
           {folded
             ? actions.map((action) =>
                 action.to ? (

@@ -222,7 +222,8 @@ export function useProviderActions({ presetId, apiBase, preset }: ProviderAction
    * load its models, so the panel never falls back to Log in.
    */
   const signInComplete = async () => {
-    const name = preset?.label ?? t`the provider`;
+    // A name, never a phrase: translations put their own noun before it.
+    const name = preset?.label ?? presetId;
     clearActiveDeviceSignIn(authFlow?.device?.user_code);
     setAuthFlow(undefined);
     setAuthPaste('');
