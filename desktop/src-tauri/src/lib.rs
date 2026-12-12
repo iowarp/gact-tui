@@ -317,25 +317,9 @@ pub fn run() {
             notifications::install(app.handle());
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
-            let windows =
-                downloads::create_configured_windows(app, &startup_windows, |config, builder| {
-                    if config.label == startup_window::STARTUP_WINDOW {
-                        startup_window::prepare(builder, &version)
-                    } else {
-                        builder
-                            .initialization_script(startup_window::desktop_marker_script(&version))
-                    }
-                })?;
-            for window in windows {
-                if window.label() == startup_window::STARTUP_WINDOW {
-                    startup_window::reveal_after_fallback(window);
-                }
-            }
-            // Resolve + remember the persisted boot-log path FIRST so the
-            // supervisor's worker threads (spawn + install/repair streamers)
-            // can append to it and the "Open logs" command can reveal it
-            // after a failure. Best-effort: a failure here leaves logging a
-            // no-op but never blocks boot.
+            // Resolve + remember the persisted boot-log path and start the backend
+            // supervisor BEFORE creating the WebView2 window so sidecar/Python boot
+            // overlaps with WebView2 initialization instead of waiting ~2 s behind it.
             let _ = supervisor_boot_log::init_boot_log(app.handle());
 
             let app_data = app
@@ -396,6 +380,21 @@ pub fn run() {
                     }
                 } else {
                     sup.start_attach_only();
+                }
+            }
+
+            let windows =
+                downloads::create_configured_windows(app, &startup_windows, |config, builder| {
+                    if config.label == startup_window::STARTUP_WINDOW {
+                        startup_window::prepare(builder, &version)
+                    } else {
+                        builder
+                            .initialization_script(startup_window::desktop_marker_script(&version))
+                    }
+                })?;
+            for window in windows {
+                if window.label() == startup_window::STARTUP_WINDOW {
+                    startup_window::reveal_after_fallback(window);
                 }
             }
 
