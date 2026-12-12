@@ -61,6 +61,16 @@ export const ACTIVE_TRANSCRIPT_POLL_MS = 5_000;
 export const TRANSCRIPT_PAGE_SIZE = 40;
 
 /**
+ * Maximum transcript pages held in memory for one conversation at a time.
+ * Farther pages are evicted from the live store and refetched on scroll-back,
+ * keeping JS heap flat across 1×, 10×, and 72-hour sessions.
+ */
+export const TRANSCRIPT_WINDOW_MAX_PAGES = 4;
+
+/** Maximum messages retained in the active transcript window. */
+export const MAX_TRANSCRIPT_WINDOW_MESSAGES = TRANSCRIPT_PAGE_SIZE * TRANSCRIPT_WINDOW_MAX_PAGES;
+
+/**
  * Refetch cadence for the sessions waiting on a person (the attention badges of
  * conversations that are not open). The live stream and every pending-interaction
  * event refresh it sooner. Unit: milliseconds.

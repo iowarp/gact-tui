@@ -23255,6 +23255,10 @@ msgstr "Load more tasks"
 msgid "Load more work"
 msgstr "Load more work"
 
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Load newer messages"
+msgstr "Load newer messages"
+
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
@@ -23714,6 +23718,10 @@ msgstr "Loading more conversations…"
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading more..."
 msgstr "Loading more..."
+
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Loading newer messages…"
+msgstr "Loading newer messages…"
 
 #: src/components/clio/model-picker-anchors.tsx
 msgid "Loading organization choices…"
@@ -26307,6 +26315,10 @@ msgstr "New Workspace…"
 #: src/components/clio/session-work.tsx
 msgid "Newer"
 msgstr "Newer"
+
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Newer messages didn’t load"
+msgstr "Newer messages didn’t load"
 
 #: src/components/clio/stream-artifact-view.tsx
 msgid "Newest entry"

@@ -11,6 +11,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ConversationEmptyState } from '@/components/ai-elements/conversation';
 import {
   EarlierMessagesRow,
+  LaterMessagesRow,
   TranscriptLoadError,
   TranscriptLoading,
   TRANSCRIPT_CONTROL_LANE_PX,
@@ -162,6 +163,7 @@ function ConversationBody({
   error,
   onReload,
   earlier,
+  later,
   bottomInset = 0,
   compactions,
   preparation,
@@ -409,6 +411,13 @@ function ConversationBody({
     // Reaching the top of a paged transcript reads its next older page.
     if (earlier?.hasEarlier && !earlier.loading && element.scrollTop < EARLIER_LOAD_THRESHOLD_PX)
       earlier.load();
+    // Reaching the bottom of a scrolled-back window refetches the next newer evicted page.
+    if (
+      later?.hasLater &&
+      !later.loading &&
+      element.scrollHeight - element.scrollTop - element.clientHeight < EARLIER_LOAD_THRESHOLD_PX
+    )
+      later.load();
     if (followingRef.current) {
       readingAnchorRef.current = null;
       setActiveMessageIndex(messages.length - 1);
@@ -421,7 +430,7 @@ function ConversationBody({
     // Layout scrolls after expanding a disclosure must retain its exact row.
     // New wheel/key/pointer navigation clears the anchor before this handler.
     if (!readingAnchorRef.current?.disclosure) captureReadingAnchor();
-  }, [messages.length, virtualizer, captureReadingAnchor, onAutoscroll, followingRef, earlier]);
+  }, [messages.length, virtualizer, captureReadingAnchor, onAutoscroll, followingRef, earlier, later]);
 
   const jumpToMessage = useCallback(
     (index: number) => {
@@ -519,10 +528,18 @@ function ConversationBody({
     scrollRef,
     captureReadingAnchor,
   });
+  const effectiveJumpVisible = jumpVisible || Boolean(later?.hasLater);
+  const handleJumpToLatest = useCallback(() => {
+    if (later?.hasLater) {
+      void later.jumpToLatest().then(() => autoscroll.engage());
+      return;
+    }
+    autoscroll.engage();
+  }, [autoscroll, later]);
   // A dialog that stepped aside for a page waits in the lane, clear of the
   // composer, whatever the conversation shows (a surface alone included).
   const returnTo = useDialogReturnHost();
-  const laneShown = (messages.length > 0 && jumpVisible) || returnTo !== undefined;
+  const laneShown = (messages.length > 0 && effectiveJumpVisible) || returnTo !== undefined;
 
   // An empty list is only "no messages" once the transcript actually arrived.
   // A load error outranks everything, including a running turn's preparation.
@@ -732,6 +749,12 @@ function ConversationBody({
                 );
               })}
             </div>
+            {later && (later.hasLater || later.loading || later.error) ? (
+              <LaterMessagesRow
+                className={conversationWidth === 'wide' ? 'max-w-6xl' : 'max-w-4xl'}
+                later={later}
+              />
+            ) : null}
           </>
         )}
         {detachedSurfaces.length > 0 || surfaceRefusals.length > 0 ? (
@@ -790,7 +813,7 @@ function ConversationBody({
           <TranscriptControls
             catchUp={catchUpSyncing}
             loading={loading}
-            onJump={messages.length > 0 && jumpVisible ? autoscroll.engage : undefined}
+            onJump={messages.length > 0 && effectiveJumpVisible ? handleJumpToLatest : undefined}
             queryKey={loadingQueryKey}
             returnTo={returnTo}
           />

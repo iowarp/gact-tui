@@ -473,6 +473,9 @@ export function useWorkspaceData({
   }, [settings.endpoint, waitingSessions.data, waitingSessions.isPlaceholderData]);
   useEffect(() => {
     if (!transcript.data) return;
+    // While the reader has scrolled far back into history (newer pages evicted),
+    // a background tail refetch must not clobber their reading window.
+    if (sessionId && useLiveStore.getState().detachedTranscriptSessions[sessionId]) return;
     mergeSnapshots({
       messages: recordById(transcript.data.messages),
       tools: recordById(transcript.data.tools),
@@ -480,7 +483,7 @@ export function useWorkspaceData({
       subagents: recordById(transcript.data.subagents),
       surfaces: recordById(transcript.data.surfaces),
     });
-  }, [mergeSnapshots, transcript.data]);
+  }, [mergeSnapshots, sessionId, transcript.data]);
   useEffect(() => {
     if (transcript.data && !transcript.isPlaceholderData) {
       writeReloadTranscript(settings.endpoint, sessionId, transcript.data);
