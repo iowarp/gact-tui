@@ -3583,6 +3583,14 @@ msgstr "{name}を{dest}に移動できませんでした：{error}\n"
 msgid "{name} could not display this workspace"
 msgstr "{name}はこのワークスペースを表示できませんでした"
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "{name} couldn’t start"
+msgstr "{name} を起動できませんでした"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "{name} couldn’t start in the background. Retry to prepare it again."
+msgstr "{name} をバックグラウンドで起動できませんでした。再試行して再度準備してください。"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} delete retained data"
 msgstr "{name}の保持データを削除"
@@ -13025,6 +13033,7 @@ msgctxt "transcript connection state"
 msgid "connecting"
 msgstr "接続中"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-identity.ts
 #: src/components/clio/managed-service-host-selector.tsx
@@ -13033,6 +13042,14 @@ msgstr "接続中"
 #: src/routes/connection-page.tsx
 msgid "Connecting"
 msgstr "接続中"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Connecting {name}"
+msgstr "{name} に接続中"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Connecting {name} in the background. Its tools will be ready when it finishes."
+msgstr "{name} にバックグラウンドで接続しています。完了するとツールが利用可能になります。"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Connecting child agent"
@@ -14738,6 +14755,10 @@ msgstr "{agent} が使える計算資源を読み込めませんでした"
 msgid "Couldn't remove {where}"
 msgstr "{where} を削除できませんでした"
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Couldn’t retry server"
+msgstr "サーバーを再試行できませんでした"
+
 #: src/components/clio/attention-center.tsx
 msgid "Couldn't retry the run"
 msgstr "実行を再試行できませんでした"
@@ -14754,6 +14775,7 @@ msgstr "既定のエージェントを設定できませんでした。"
 msgid "Couldn’t sign out. Try again."
 msgstr "サインアウトできませんでした。もう一度試してください。"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -21730,6 +21752,7 @@ msgstr "インストール済みのプラグイン"
 msgid "Installed shows what is on now. Discover lists everything your marketplaces offer, turned on or not."
 msgstr "「インストール済み」には現在オンのものが表示されます。「見つける」には、オンかどうかにかかわらず、マーケットプレイスが提供するものがすべて表示されます。"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/provider-action-flows.ts
 #: src/components/clio/runtime-package-labels.tsx
 #: src/components/clio/update-restart-overlay.tsx
@@ -21744,6 +21767,14 @@ msgstr "{agent}をインストール中"
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Installing {agent} needs SSH access"
 msgstr "{agent} のインストールには SSH アクセスが必要です"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Installing {name}"
+msgstr "{name} をインストール中"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Installing {name} in the background. Its tools will be ready when it finishes."
+msgstr "{name} をバックグラウンドでインストールしています。完了するとツールが利用可能になります。"
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Installing {target}"
@@ -23348,6 +23379,7 @@ msgstr "読み込まれたウィジェットカタログ"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/attention-mode-banner.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-overview.tsx
@@ -23363,6 +23395,7 @@ msgid "Loading {heading} mesh"
 msgstr "{heading}のメッシュを読み込み中"
 
 #: src/App.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/document-pdf-viewer.tsx
 #: src/components/clio/file-text-view.tsx
 #: src/components/clio/hdf5-viewer-frame.tsx
@@ -31577,6 +31610,14 @@ msgstr "{agent}の初回使用を準備中"
 msgid "Preparing {format} export for {title}…"
 msgstr "{title}の{format}エクスポートを準備中…"
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Preparing {name} again"
+msgstr "{name} を再度準備しています"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Preparing {name} in the background. Its tools will be ready when it finishes."
+msgstr "{name} をバックグラウンドで準備しています。完了するとツールが利用可能になります。"
+
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Preparing {path}"
 msgstr "{path}を準備中"
@@ -35725,6 +35766,7 @@ msgstr "検索取得"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
@@ -35849,6 +35891,10 @@ msgstr "評価の読み込みを再試行"
 msgid "Retry now"
 msgstr "今すぐ再試行"
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retry preparing {name}"
+msgstr "{name} の準備を再試行"
+
 #: src/components/clio/document-workspace.tsx
 #: src/components/clio/workspace-office-preview.tsx
 msgid "Retry preview"
@@ -35870,6 +35916,7 @@ msgstr "{filename}のアップロードを再試行"
 msgid "Retry upload for {name}"
 msgstr "{name}のアップロードを再試行"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/settings-connection.tsx
@@ -35877,10 +35924,19 @@ msgstr "{name}のアップロードを再試行"
 msgid "Retrying"
 msgstr "再試行中"
 
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retrying {name}"
+msgstr "{name} を再試行中"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Retrying {name} in the background. Its tools will be ready when it finishes."
+msgstr "{name} をバックグラウンドで再試行しています。完了するとツールが利用可能になります。"
+
 #: src/components/clio/message-row-actions.tsx
 msgid "Retrying response"
 msgstr "応答を再試行中"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/default-agents-banner.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
 msgid "Retrying…"
@@ -40768,6 +40824,7 @@ msgstr "ご依頼どおりワークフロー{target}を開始しました"
 msgid "started while you decided"
 msgstr "承認を待つ間に開始"
 
+#: src/components/clio/background-mcp-status.tsx
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/resource-availability.ts
@@ -40785,6 +40842,14 @@ msgstr "{agent}を起動しています"
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "{agent}を起動中…"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Starting {name}"
+msgstr "{name} を起動中"
+
+#: src/components/clio/background-mcp-status.tsx
+msgid "Starting {name} in the background. Its tools will be ready when it finishes."
+msgstr "{name} をバックグラウンドで起動しています。完了するとツールが利用可能になります。"
 
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Starting agent"

@@ -30,6 +30,7 @@ import {
   unreadableReply,
 } from './composer-failure';
 import { ComposerStoreRefusal } from './composer-store-refusal';
+import { BackgroundMcpStatus } from './background-mcp-status';
 import { ClioComposerAttachments, type ResourceUploadFailure } from './composer-attachments';
 import { ClioComposerQueue } from './composer-queue';
 import { ComposerRunAnnouncer } from './composer-run-announcer';
@@ -477,6 +478,7 @@ export function ClioComposer({
           savedDrafts={savedDrafts}
         />
       ) : null}
+      {sessionId ? <BackgroundMcpStatus sessionId={sessionId} /> : null}
       <PromptInput
         data-evidence-composer
         data-slot="clio-composer"
