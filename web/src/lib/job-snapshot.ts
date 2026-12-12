@@ -240,7 +240,9 @@ function record(value: unknown): Record<string, unknown> | null {
 }
 
 export function readJob(value: unknown): JobSnapshot | null {
-  const parsed = jobSnapshotSchema.safeParse(value);
+  const obj = record(value);
+  if (!obj || typeof obj.phase !== 'string') return null;
+  const parsed = jobSnapshotSchema.safeParse(obj);
   return parsed.success ? parsed.data : null;
 }
 
@@ -308,10 +310,15 @@ function standInState(job: JobSnapshot): Partial<JobComponent> {
   }
 }
 
+const EMPTY_TOOL_JOBS: JobSnapshot[] = [];
+const toolOutputJobsCache = new WeakMap<object, JobSnapshot[]>();
+
 /** Jobs a tool result carries: `structuredContent.job` or `structuredContent.jobs[]`. */
 export function jobsFromToolOutput(output: unknown): JobSnapshot[] {
   const root = record(output);
-  if (!root) return [];
+  if (!root) return EMPTY_TOOL_JOBS;
+  const cached = toolOutputJobsCache.get(root);
+  if (cached) return cached;
   const content = record(root.structuredContent) ?? record(root.structured_content) ?? root;
   const jobs: JobSnapshot[] = [];
   const single = readJob(content.job);
@@ -324,7 +331,9 @@ export function jobsFromToolOutput(output: unknown): JobSnapshot[] {
   }
   const meta = jobFromMeta(content._meta) ?? jobFromMeta(root._meta);
   if (meta) jobs.push(meta);
-  return jobs;
+  const result = jobs.length ? jobs : EMPTY_TOOL_JOBS;
+  toolOutputJobsCache.set(root, result);
+  return result;
 }
 
 /**

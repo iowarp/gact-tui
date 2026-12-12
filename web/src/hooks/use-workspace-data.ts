@@ -200,13 +200,12 @@ export function useWorkspaceData({
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],
-    // A provider can finish without emitting visible stream chunks. Keep the
-    // active transcript current even if the SSE completion frame is missed.
+    // Poll the active transcript only when SSE is unhealthy; while connected,
+    // live events and turn-end reconciliation keep it current without looping.
     refetchInterval: () => {
+      if (streamHealthy) return false;
       const current = sessions.data?.find((item) => item.id === sessionId);
-      return current && isSessionActive(current.state)
-        ? livePollInterval(ACTIVE_TRANSCRIPT_POLL_MS, streamHealthy)
-        : false;
+      return current && isSessionActive(current.state) ? ACTIVE_TRANSCRIPT_POLL_MS : false;
     },
   });
   const surrounding = useSessionResourceLoading(
