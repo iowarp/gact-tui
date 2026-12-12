@@ -9010,10 +9010,6 @@ msgstr "Κατάσταση backend"
 msgid "Backend task"
 msgstr "Εργασία backend"
 
-#: src/components/clio/memory-create.tsx
-msgid "Background creation"
-msgstr "Δημιουργία στο παρασκήνιο"
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Background memory"
 msgstr "Μνήμη παρασκηνίου"
@@ -14583,6 +14579,10 @@ msgstr "Καλύπτεται από την έγκριση του σεναρίο�
 msgid "Covered by the script's approval"
 msgstr "Καλύπτεται από την έγκριση του script"
 
+#: src/components/clio/settings-memory.tsx
+msgid "Create"
+msgstr "Δημιουργία"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Create {workspace}"
 msgstr "Δημιουργία {workspace}"
@@ -14628,7 +14628,6 @@ msgstr "Δημιουργία συνόλου δεδομένων"
 msgid "Create GitHub repository"
 msgstr "Δημιουργία αποθετηρίου GitHub"
 
-#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr "Δημιουργία αναμνήσεων"
@@ -24531,6 +24530,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των μνημών."
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
@@ -24546,6 +24546,14 @@ msgstr "Μνήμη και ιστορικό"
 #: src/lib/application-destinations.ts
 msgid "Memory and instructions"
 msgstr "Μνήμη και οδηγίες"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created"
+msgstr "Δημιουργήθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created: {title}"
+msgstr "Δημιουργήθηκε μνήμη: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Memory creation"
@@ -24577,8 +24585,13 @@ msgid "Memory facts"
 msgstr "Γεγονότα μνήμης"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten"
 msgstr "Η μνήμη ξεχάστηκε"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory forgotten: {title}"
+msgstr "Ξεχάστηκε μνήμη: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -24601,9 +24614,25 @@ msgstr "{agentNameType, select, common {Η μνήμη αποθηκεύεται �
 msgid "Memory metadata log"
 msgstr "Αρχείο καταγραφής μεταδεδομένων μνήμης"
 
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review"
+msgstr "Μνήμη έτοιμη για έλεγχο"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review: {title}"
+msgstr "Μνήμη έτοιμη για έλεγχο: {title}"
+
 #: src/lib/health-integration-title.ts
 msgid "Memory recovery"
 msgstr "Ανάκτηση μνήμης"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined"
+msgstr "Βελτιώθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined: {title}"
+msgstr "Βελτιώθηκε μνήμη: {title}"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory saving"
@@ -24740,6 +24769,14 @@ msgstr "Θέση χώρου αποθήκευσης μνήμης"
 #: src/lib/config-source-label.ts
 msgid "Memory store upgrades"
 msgstr "Αναβαθμίσεις χώρου αποθήκευσης μνήμης"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated"
+msgstr "Ενημερώθηκε μνήμη"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated: {title}"
+msgstr "Ενημερώθηκε μνήμη: {title}"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -35508,6 +35545,7 @@ msgstr "αναιρέθηκε, {lines}, {removed} αφαιρέθηκαν"
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -36619,8 +36657,8 @@ msgid "Saved MCP connections"
 msgstr "Αποθηκευμένες συνδέσεις MCP"
 
 #: src/components/clio/settings-memory.tsx
-msgid "Saved memories are kept. Turn memory on under Create memories."
-msgstr "Οι αποθηκευμένες αναμνήσεις διατηρούνται. Ενεργοποιήστε τη μνήμη στη Δημιουργία αναμνήσεων."
+msgid "Saved memories are kept. Turn memory on under Settings."
+msgstr "Οι αποθηκευμένες μνήμες διατηρούνται. Ενεργοποιήστε τη μνήμη στις Ρυθμίσεις."
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Saved model servers could not load"
@@ -38387,6 +38425,7 @@ msgstr "Ορισμός…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
@@ -47694,6 +47733,7 @@ msgid "Video unavailable"
 msgstr "Το βίντεο δεν είναι διαθέσιμο"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx

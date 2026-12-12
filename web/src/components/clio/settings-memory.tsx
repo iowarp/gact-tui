@@ -35,12 +35,14 @@ import { ListDetailLayout } from './primitives/detail-pane';
 import { IconButton } from './primitives/icon-button';
 import { SegmentedControl } from './primitives/segmented-control';
 import { StatusIndicator } from './primitives/status-indicator';
+import { SettingsIcon } from '@/lib/icon-vocabulary';
 import { rowArrowKeyDown } from '@/lib/row-arrow-keys';
+import { RuntimeSettingsPanel } from './settings-runtime';
 import { SettingsRow } from './settings-row';
 import { SettingsSectionHeading } from './settings-section-heading';
 import { ph, t } from '@lingui/core/macro';
 
-const TABS = ['memories', 'review', 'create', 'log'] as const;
+const TABS = ['settings', 'memories', 'review', 'create', 'log'] as const;
 type Tab = (typeof TABS)[number];
 
 const IMPORT_SHORTCUT = 'memory-import';
@@ -119,30 +121,35 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
   const [importing, setImporting] = useState(false);
   const [paneTab, setPaneTab] = useState<MemoryPaneTab>('facts');
   const [deleting, setDeleting] = useState<MemoryDocument>();
-  const requested = params.get('view') ?? 'memories';
-  const tab: Tab = (TABS as readonly string[]).includes(requested)
-    ? (requested as Tab)
-    : 'memories';
+  const opened = params.get('doc') ?? '';
+  const explicitView = params.get('view');
+  const tab: Tab =
+    explicitView && (TABS as readonly string[]).includes(explicitView)
+      ? (explicitView as Tab)
+      : opened
+        ? 'memories'
+        : 'settings';
   const setTab = useCallback(
     (value: Tab) =>
       setParams((current) => {
         const next = new URLSearchParams(current);
-        if (value === 'memories') next.delete('view');
+        if (value === 'settings' && !current.get('doc')) next.delete('view');
         else next.set('view', value);
         return next;
       }),
     [setParams],
   );
-  const opened = params.get('doc') ?? '';
   const open = (name: string, view?: Tab, pane: MemoryPaneTab = 'facts') => {
     setPaneTab(pane);
     setParams((current) => {
       const next = new URLSearchParams(current);
+      const wasImplicitMemories = !current.get('view') && Boolean(current.get('doc'));
       if (name) next.set('doc', name);
       else next.delete('doc');
       next.delete('fact');
-      if (view === 'memories') next.delete('view');
+      if (view === 'settings' && !name) next.delete('view');
       else if (view) next.set('view', view);
+      else if (!name && wasImplicitMemories) next.set('view', 'memories');
       return next;
     });
   };
@@ -210,6 +217,11 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
     candidates[0];
   const inbox = summary.data?.inbox ?? 0;
   const viewOptions = (folded: boolean) => [
+    {
+      value: 'settings' as const,
+      label: t`Settings`,
+      icon: folded ? <SettingsIcon /> : undefined,
+    },
     { value: 'memories' as const, label: t`Memories`, icon: folded ? <BrainIcon /> : undefined },
     {
       value: 'review' as const,
@@ -227,12 +239,33 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
     },
     {
       value: 'create' as const,
-      label: t`Create memories`,
+      label: t`Create`,
       icon: folded ? <SparklesIcon /> : undefined,
     },
     { value: 'log' as const, label: t`Creation log`, icon: folded ? <HistoryIcon /> : undefined },
   ];
   const body = {
+    settings: (
+      <RuntimeSettingsPanel
+        description=""
+        headingLevel={2}
+        insertBefore={
+          accountTarget || workspaces.isPending
+            ? {
+                group: 'Memory',
+                content: (
+                  <AccountMemoryRow
+                    workspaceId={accountTarget?.id}
+                    workspaceName={accountTarget?.name ?? openWorkspace.label}
+                  />
+                ),
+              }
+            : undefined
+        }
+        only="Memory"
+        title={t`Memory`}
+      />
+    ),
     memories: (
       <MemoryDocuments
         documents={documents.data}
@@ -340,17 +373,8 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
         <div className="flex min-w-0 items-center gap-2 py-2 text-menu text-muted-foreground">
           <StatusIndicator label={t`Memory is off`} tone="stopped" />
           <span className="min-w-0 truncate">
-            {t`Saved memories are kept. Turn memory on under Create memories.`}
+            {t`Saved memories are kept. Turn memory on under Settings.`}
           </span>
-        </div>
-      ) : null}
-      {tab === 'memories' && (accountTarget || workspaces.isPending) ? (
-        // The list's width, so the switch row lines up with the memory rows.
-        <div className="@container min-w-0">
-          <AccountMemoryRow
-            workspaceId={accountTarget?.id}
-            workspaceName={accountTarget?.name ?? openWorkspace.label}
-          />
         </div>
       ) : null}
       <ListDetailLayout

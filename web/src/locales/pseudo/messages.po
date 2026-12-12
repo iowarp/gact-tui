@@ -9002,10 +9002,6 @@ msgstr ""
 msgid "Backend task"
 msgstr ""
 
-#: src/components/clio/memory-create.tsx
-msgid "Background creation"
-msgstr ""
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Background memory"
 msgstr ""
@@ -14575,6 +14571,10 @@ msgstr ""
 msgid "Covered by the script's approval"
 msgstr ""
 
+#: src/components/clio/settings-memory.tsx
+msgid "Create"
+msgstr ""
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Create {workspace}"
 msgstr ""
@@ -14620,7 +14620,6 @@ msgstr ""
 msgid "Create GitHub repository"
 msgstr ""
 
-#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr ""
@@ -24514,6 +24513,7 @@ msgstr ""
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
@@ -24528,6 +24528,14 @@ msgstr ""
 #: src/components/clio/settings-memory.tsx
 #: src/lib/application-destinations.ts
 msgid "Memory and instructions"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created: {title}"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -24560,7 +24568,12 @@ msgid "Memory facts"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory forgotten: {title}"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -24584,8 +24597,24 @@ msgstr ""
 msgid "Memory metadata log"
 msgstr ""
 
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review: {title}"
+msgstr ""
+
 #: src/lib/health-integration-title.ts
 msgid "Memory recovery"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined: {title}"
 msgstr ""
 
 #: src/lib/health-integration-title.ts
@@ -24722,6 +24751,14 @@ msgstr ""
 
 #: src/lib/config-source-label.ts
 msgid "Memory store upgrades"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated"
+msgstr ""
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated: {title}"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
@@ -35491,6 +35528,7 @@ msgstr ""
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -36602,7 +36640,7 @@ msgid "Saved MCP connections"
 msgstr ""
 
 #: src/components/clio/settings-memory.tsx
-msgid "Saved memories are kept. Turn memory on under Create memories."
+msgid "Saved memories are kept. Turn memory on under Settings."
 msgstr ""
 
 #: src/components/clio/infrastructure-overview.tsx
@@ -38370,6 +38408,7 @@ msgstr ""
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
@@ -47676,6 +47715,7 @@ msgid "Video unavailable"
 msgstr ""
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
