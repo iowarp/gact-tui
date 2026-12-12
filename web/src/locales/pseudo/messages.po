@@ -6848,10 +6848,6 @@ msgstr ""
 msgid "Agent"
 msgstr ""
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr ""
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr ""
@@ -12341,6 +12337,14 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr ""
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
 msgstr ""
@@ -14804,10 +14808,6 @@ msgstr ""
 #: src/components/clio/global-search-results.tsx
 msgctxt "interface language"
 msgid "Current"
-msgstr ""
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
 msgstr ""
 
 #: src/components/clio/observability-evidence-sources.ts
@@ -28639,10 +28639,6 @@ msgstr ""
 msgid "Only this computer so far"
 msgstr ""
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr ""
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr ""
@@ -36770,6 +36766,10 @@ msgstr ""
 msgid "Scheduler: {0}"
 msgstr ""
 
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr ""
+
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-presentation.tsx
@@ -44388,6 +44388,10 @@ msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
+msgstr ""
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
 msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx

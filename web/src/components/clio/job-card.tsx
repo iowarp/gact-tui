@@ -573,6 +573,22 @@ function timeFact(job: JobSnapshot, now: number): string | null {
   return limit ? t`${elapsed} of ${limit}` : elapsed;
 }
 
+function clockLabel(clock?: JobClock | null): string | undefined {
+  if (!clock) return undefined;
+  switch (clock.clock) {
+    case 'here':
+      return t`this computer's clock`;
+    case 'scheduler':
+      return t`scheduler's clock`;
+    case 'compute_node': {
+      const host = clock.host?.trim();
+      return host ? t`compute node's clock on ${host}` : t`compute node's clock`;
+    }
+    default:
+      return clock.label?.trim() || undefined;
+  }
+}
+
 /** A timestamp paired with the clock it was read from, so times from different clocks are never compared bare. */
 export function ClockedTime({
   iso,
@@ -585,7 +601,7 @@ export function ClockedTime({
 }) {
   if (Number.isNaN(Date.parse(iso))) return null;
   const formatted = formatDateTime(iso);
-  const label = clock?.label?.trim();
+  const label = clockLabel(clock);
   return (
     <span
       className={cn('inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5', className)}
@@ -1017,28 +1033,6 @@ function JobAdvisories({ advisories }: { advisories: JobAdvisory[] }) {
   );
 }
 
-/**
- * Relay's end sentence appends a path clause ("The application's own output is
- * shown with this job, the start and end of each stream; the whole files are ...")
- * for agents reading the text. When the card renders `end.output` blocks right
- * below, strip that path clause so paths stay one click away in the blocks.
- */
-function endSentenceForCard(
-  sentence: string | null | undefined,
-  output: Record<string, JobEndOutputStream> | null | undefined,
-): string | undefined {
-  const trimmed = sentence?.trim();
-  if (!trimmed) return undefined;
-  if (!output || !Object.keys(output).length) return trimmed;
-  const cleaned = trimmed
-    .replace(
-      /\s*The application's own output is shown with this job,\s*the start and end of each stream;\s*the whole files are\s+.+?\.(?=\s+JARVIS's record of it:|\s*$)/u,
-      '',
-    )
-    .trim();
-  return cleaned || undefined;
-}
-
 export interface JobCardProps {
   job: JobSnapshot;
   /** Job or package title from the owning tool row or run record; command stays on the node. */
@@ -1090,8 +1084,7 @@ export function JobCard({
     job.phase === 'ended' &&
     (job.outcome === 'failed' || job.outcome === 'timed_out' || job.end?.how === 'failed');
   const endOutput = isFailedRun ? job.end?.output : null;
-  const endSentence =
-    job.phase === 'ended' ? endSentenceForCard(job.end?.sentence, endOutput) : undefined;
+  const endSentence = job.phase === 'ended' ? job.end?.sentence?.trim() || undefined : undefined;
   return (
     <section
       aria-label={site ? t`Job on ${site}` : t`Job`}

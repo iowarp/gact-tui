@@ -6856,10 +6856,6 @@ msgstr "エージェント"
 msgid "Agent"
 msgstr "エージェント"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "エージェント {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "エージェント{name}"
@@ -12349,6 +12345,14 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "計算資源"
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "計算ノードの時計"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "{host} の計算ノードの時計"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
 msgstr ""
@@ -14813,10 +14817,6 @@ msgstr "現在"
 msgctxt "interface language"
 msgid "Current"
 msgstr "現在"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "現在のマシン"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -28656,10 +28656,6 @@ msgstr "SKILL.mdの冒頭のみを表示しています。残りはファイル�
 msgid "Only this computer so far"
 msgstr "今のところこのコンピューターのみ"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "今のところこのコンピューターのみです。クラスターのログインノード、研究室のサーバー、クラウド VM を接続し、ここで切り替えられます。"
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "ナレッジツールが利用できるのはこのフォルダーのみです。既存のノートと設定はそのまま保持されます。"
@@ -36787,6 +36783,10 @@ msgstr "スケジューラージョブ"
 msgid "Scheduler: {0}"
 msgstr "スケジューラー: {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "スケジューラの時計"
+
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-presentation.tsx
@@ -44407,6 +44407,10 @@ msgstr "このコンピューター"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "このコンピューターは削除できません"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "このコンピューターの時計"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
