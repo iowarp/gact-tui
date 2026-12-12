@@ -23256,6 +23256,10 @@ msgstr "Φόρτωση περισσότερων εργασιών"
 msgid "Load more work"
 msgstr "Φόρτωση περισσότερης εργασίας"
 
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Load newer messages"
+msgstr "Φόρτωση νεότερων μηνυμάτων"
+
 #: src/components/clio/skill-tool-presentation.ts
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
@@ -23715,6 +23719,10 @@ msgstr "Φόρτωση περισσότερων συνομιλιών…"
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Loading more..."
 msgstr "Φόρτωση περισσότερων..."
+
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Loading newer messages…"
+msgstr "Φόρτωση νεότερων μηνυμάτων…"
 
 #: src/components/clio/model-picker-anchors.tsx
 msgid "Loading organization choices…"
@@ -26308,6 +26316,10 @@ msgstr "Νέος χώρος εργασίας…"
 #: src/components/clio/session-work.tsx
 msgid "Newer"
 msgstr "Νεότερα"
+
+#: src/components/clio/transcript-inline-states.tsx
+msgid "Newer messages didn’t load"
+msgstr "Τα νεότερα μηνύματα δεν φορτώθηκαν"
 
 #: src/components/clio/stream-artifact-view.tsx
 msgid "Newest entry"

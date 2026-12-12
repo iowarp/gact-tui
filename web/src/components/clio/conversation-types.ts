@@ -36,6 +36,15 @@ export interface EarlierMessagesControl {
   load: () => void;
 }
 
+/** Newer evicted pages of a windowed transcript, refetched on scroll-down or jump to latest. */
+export interface LaterMessagesControl {
+  hasLater: boolean;
+  loading: boolean;
+  error?: string;
+  load: () => void;
+  jumpToLatest: () => Promise<void>;
+}
+
 export interface ClioConversationProps {
   messages: readonly DomainMessage[];
   loading?: boolean;
@@ -57,6 +66,8 @@ export interface ClioConversationProps {
   onReload?: () => void;
   /** Present when the transcript is paged and older messages can be read. */
   earlier?: EarlierMessagesControl;
+  /** Present when newer pages were evicted and can be refetched on scroll-down. */
+  later?: LaterMessagesControl;
   /**
    * The workspace this transcript is rendering, so a presentation block that
    * does not carry its own `workspace_id` (or a caller composing a message

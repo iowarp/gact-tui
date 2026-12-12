@@ -5,7 +5,7 @@ import { useLiveStore } from '@/store/live-store';
 import { useTaskCancellation } from '@/hooks/use-task-cancellation';
 import { useSubagentControl } from '@/hooks/use-subagent-control';
 import { useMessageMarks } from '@/hooks/use-message-marks';
-import { useEarlierMessages } from '@/hooks/use-earlier-messages';
+import { useTranscriptWindow } from '@/hooks/use-earlier-messages';
 import { useShallowStableRecord } from '@/hooks/use-shallow-stable-record';
 import { conversationForkOrigin } from './conversation-fork-origin';
 import { ClioConversation, type ClioConversationProps } from './conversation';
@@ -190,7 +190,12 @@ export function WorkspaceLiveConversation({
       [subagentEntities, subagentList],
     ),
   );
-  const earlier = useEarlierMessages(sessionId, hasEarlierMessages, messages[0]?.id);
+  const { earlier, later } = useTranscriptWindow(
+    sessionId,
+    hasEarlierMessages,
+    messages[0]?.id,
+    messages.length,
+  );
   const { pendingMessageIds: listedPending, cancellablePendingMessageIds: listedCancellable } =
     props;
   const running = sessionState === 'running';
@@ -213,6 +218,7 @@ export function WorkspaceLiveConversation({
       {...messageMarks}
       sessionId={sessionId}
       earlier={earlier}
+      later={later}
       forkOrigin={forkOrigin}
       messages={messages}
       pendingMessageIds={pendingMessageIds}

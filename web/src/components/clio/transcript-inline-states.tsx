@@ -3,7 +3,7 @@ import { memo, type PointerEvent, useCallback, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
-import type { EarlierMessagesControl } from './conversation-types';
+import type { EarlierMessagesControl, LaterMessagesControl } from './conversation-types';
 import { DialogReturnChip } from './dialog-return-chip';
 import { IconButton } from './primitives/icon-button';
 import { StateView } from './primitives/state-view';
@@ -45,6 +45,47 @@ export const EarlierMessagesRow = memo(function EarlierMessagesRow({
         >
           <ArrowUpIcon aria-hidden="true" className="size-3.5" />
           {t`Load earlier messages`}
+        </Button>
+      )}
+    </div>
+  );
+});
+
+/**
+ * One quiet 28px line below the newest loaded message when newer pages were
+ * evicted from the sliding window: reloads on scroll-down or click.
+ */
+export const LaterMessagesRow = memo(function LaterMessagesRow({
+  later,
+  className,
+}: {
+  later: LaterMessagesControl;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn('mx-auto w-full px-(--conversation-gutter) pb-2', className)}
+      data-slot="later-messages"
+    >
+      {later.loading ? (
+        <StateView kind="loading" size="row" title={t`Loading newer messages…`} />
+      ) : later.error ? (
+        <StateView
+          action={{ label: t`Retry`, onClick: later.load }}
+          className="w-fit max-w-full"
+          kind="error"
+          size="row"
+          title={t`Newer messages didn’t load`}
+        />
+      ) : (
+        <Button
+          className="h-7 gap-2 px-1.5 text-menu font-normal text-muted-foreground hover:bg-hover hover:text-foreground"
+          onClick={later.load}
+          type="button"
+          variant="ghost"
+        >
+          <ArrowDownIcon aria-hidden="true" className="size-3.5" />
+          {t`Load newer messages`}
         </Button>
       )}
     </div>

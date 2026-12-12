@@ -1,6 +1,11 @@
-import { useCallback, useMemo, useState } from 'react';
+import type { Message } from '@clio/core/v3';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { recordById } from '@/lib/entities';
-import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
+import {
+  MAX_TRANSCRIPT_WINDOW_MESSAGES,
+  TRANSCRIPT_PAGE_SIZE,
+  TRANSCRIPT_WINDOW_MAX_PAGES,
+} from '@/lib/runtime-limits';
 import { useLiveStore } from '@/store/live-store';
 import { useRepository } from './use-repository';
 
@@ -12,49 +17,151 @@ export interface EarlierMessages {
   load: () => void;
 }
 
-interface LoadState {
+/** What the conversation view needs to reload newer evicted pages on scroll-down. */
+export interface LaterMessages {
+  hasLater: boolean;
+  loading: boolean;
+  error?: string;
+  load: () => void;
+  jumpToLatest: () => Promise<void>;
+}
+
+interface LoadedPage {
+  /** `before` cursor that fetches this page (`undefined` = live tail). */
+  before?: string;
+  /** Message IDs owned by this page (oldest first). */
+  messageIds: string[];
+}
+
+interface EvictedNewerPage {
+  /** `before` cursor to refetch this page (`undefined` = live tail). */
+  before?: string;
+}
+
+interface WindowState {
   sessionId: string;
   /** The oldest message id when the conversation's start was reached. */
   startId?: string;
-  loading: boolean;
-  error?: string;
+  /** Set true once an older page was evicted from the top (so earlier messages exist even if firstPageHasMore was false). */
+  evictedOlder: boolean;
+  loadingOlder: boolean;
+  errorOlder?: string;
+  /** Ordered list of loaded pages (oldest first, newest last). Empty until first page shift. */
+  loadedPages: LoadedPage[];
+  /** Stack of evicted newer pages (top = immediately newer than the current window). */
+  evictedNewer: EvictedNewerPage[];
+  loadingNewer: boolean;
+  errorNewer?: string;
+}
+
+function emptyWindowState(sessionId: string): WindowState {
+  return {
+    sessionId,
+    evictedOlder: false,
+    loadingOlder: false,
+    loadedPages: [],
+    evictedNewer: [],
+    loadingNewer: false,
+  };
+}
+
+function sortedSessionMessages(sessionId: string): Message[] {
+  const all = useLiveStore.getState().entities.messages;
+  return Object.values(all)
+    .filter((message): message is Message => message.session_id === sessionId)
+    .sort((left, right) => left.created_at.localeCompare(right.created_at));
+}
+
+function collectKeepIds(pages: readonly LoadedPage[]): Set<string> {
+  const ids = new Set<string>();
+  for (const page of pages) {
+    for (const id of page.messageIds) ids.add(id);
+  }
+  return ids;
 }
 
 /**
- * Loads the messages before the oldest one on screen, a page at a time.
+ * Maintains a bounded sliding window of transcript pages in the live store.
  *
- * Opening a conversation reads only its newest page; each older page is added to
- * the live store, where the conversation already reads its messages, without
- * dropping the newer messages already held. The cursor is
- * the oldest message held, so a reconcile that drops older pages resumes from what
- * is left rather than from a stale position.
+ * Opening a conversation reads only its newest page. Scrolling up fetches older
+ * pages and evicts the farthest newer pages once the window exceeds
+ * `TRANSCRIPT_WINDOW_MAX_PAGES` (4 pages, or `MAX_TRANSCRIPT_WINDOW_MESSAGES`),
+ * freeing their messages and unreferenced tool/task/subagent/surface records.
+ * Because `clio-agent` bounds each page by both count and character budget,
+ * bounding by page count also evicts single-message multi-megabyte turns after
+ * 4 pages of scroll. Scrolling back down (or jumping to latest) refetches
+ * evicted newer pages using their saved `before` cursors and evicts far older
+ * pages in turn, keeping memory flat across 1×, 10×, and 72-hour sessions.
  */
-export function useEarlierMessages(
+export function useTranscriptWindow(
   sessionId: string | undefined,
   firstPageHasMore: boolean,
   oldestMessageId: string | undefined,
-): EarlierMessages {
+  loadedMessageCount: number,
+): { earlier: EarlierMessages; later: LaterMessages } {
   const repository = useRepository();
   const addSnapshots = useLiveStore((state) => state.addSnapshots);
-  const [raw, setState] = useState<LoadState>({ sessionId: sessionId ?? '', loading: false });
-  const state = useMemo<LoadState>(
-    () => (raw.sessionId === sessionId ? raw : { sessionId: sessionId ?? '', loading: false }),
+  const pruneSessionTranscript = useLiveStore((state) => state.pruneSessionTranscript);
+  const setTranscriptWindowDetached = useLiveStore((state) => state.setTranscriptWindowDetached);
+  const [raw, setState] = useState<WindowState>(() => emptyWindowState(sessionId ?? ''));
+  const state = useMemo<WindowState>(
+    () => (raw.sessionId === (sessionId ?? '') ? raw : emptyWindowState(sessionId ?? '')),
     [raw, sessionId],
   );
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  const hasLater = Boolean(sessionId) && state.evictedNewer.length > 0;
   const hasEarlier =
     Boolean(sessionId) &&
-    firstPageHasMore &&
+    (firstPageHasMore || state.evictedOlder) &&
     oldestMessageId !== undefined &&
     state.startId !== oldestMessageId;
-  const { loading } = state;
-  const load = useCallback(() => {
-    if (!sessionId || !oldestMessageId || !hasEarlier || loading) return;
-    setState({ ...state, sessionId, loading: true, error: undefined });
+
+  // Keep the store's detached flag aligned with whether newer pages are evicted.
+  useEffect(() => {
+    if (!sessionId) return;
+    setTranscriptWindowDetached(sessionId, hasLater);
+    return () => setTranscriptWindowDetached(sessionId, false);
+  }, [hasLater, sessionId, setTranscriptWindowDetached]);
+
+  // Bound live-tail growth during long 72-hour streaming runs while sitting at the bottom.
+  useEffect(() => {
+    if (!sessionId || hasLater) return;
+    if (loadedMessageCount <= MAX_TRANSCRIPT_WINDOW_MESSAGES + TRANSCRIPT_PAGE_SIZE) return;
+    const sorted = sortedSessionMessages(sessionId);
+    if (sorted.length <= MAX_TRANSCRIPT_WINDOW_MESSAGES) return;
+    const keep = sorted.slice(-MAX_TRANSCRIPT_WINDOW_MESSAGES);
+    pruneSessionTranscript(sessionId, new Set(keep.map((message) => message.id)));
+    queueMicrotask(() => {
+      setState((current) =>
+        current.sessionId === sessionId
+          ? { ...current, evictedOlder: true, startId: undefined, loadedPages: [] }
+          : current,
+      );
+    });
+  }, [hasLater, loadedMessageCount, pruneSessionTranscript, sessionId]);
+
+  const loadEarlier = useCallback(() => {
+    const current = stateRef.current;
+    if (!sessionId || !oldestMessageId || !hasEarlier || current.loadingOlder || current.loadingNewer)
+      return;
+    // Snapshot the initial tail page if this is the first scroll-up from the tail.
+    const basePages: LoadedPage[] =
+      current.loadedPages.length > 0
+        ? current.loadedPages
+        : [{ before: undefined, messageIds: sortedSessionMessages(sessionId).map((m) => m.id) }];
+
+    setState((prev) =>
+      prev.sessionId === sessionId
+        ? { ...prev, loadingOlder: true, errorOlder: undefined }
+        : { ...emptyWindowState(sessionId), loadingOlder: true },
+    );
     repository
       .transcript(sessionId, undefined, { limit: TRANSCRIPT_PAGE_SIZE, before: oldestMessageId })
       .then((page) => {
-        // A page that adds nothing (every message already held) cannot move the
-        // cursor: stop here instead of requesting the same page again.
         const held = useLiveStore.getState().entities.messages;
         const adds = page.messages.some((message) => !(message.id in held));
         addSnapshots({
@@ -64,24 +171,191 @@ export function useEarlierMessages(
           subagents: recordById(page.subagents),
           surfaces: recordById(page.surfaces),
         });
-        setState({
-          sessionId,
-          loading: false,
-          startId: !page.next_cursor
-            ? (page.messages[0]?.id ?? oldestMessageId)
-            : adds
-              ? undefined
-              : oldestMessageId,
+
+        const newPage: LoadedPage = {
+          before: oldestMessageId,
+          messageIds: page.messages.map((message) => message.id),
+        };
+        const nextPages = [newPage, ...basePages];
+        const newlyEvicted: EvictedNewerPage[] = [];
+        while (nextPages.length > TRANSCRIPT_WINDOW_MAX_PAGES) {
+          const evicted = nextPages.pop();
+          if (evicted) newlyEvicted.push({ before: evicted.before });
+        }
+        if (newlyEvicted.length > 0) {
+          setTranscriptWindowDetached(sessionId, true);
+          pruneSessionTranscript(sessionId, collectKeepIds(nextPages));
+        }
+
+        setState((prev) => {
+          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          return {
+            ...base,
+            loadingOlder: false,
+            errorOlder: undefined,
+            loadedPages: nextPages,
+            evictedNewer:
+              newlyEvicted.length > 0
+                ? [...base.evictedNewer, ...newlyEvicted]
+                : base.evictedNewer,
+            startId: !page.next_cursor
+              ? (page.messages[0]?.id ?? oldestMessageId)
+              : adds
+                ? undefined
+                : oldestMessageId,
+          };
         });
       })
       .catch((error: unknown) => {
-        setState({
-          ...state,
-          sessionId,
-          loading: false,
-          error: error instanceof Error ? error.message : String(error),
+        setState((prev) => {
+          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          return {
+            ...base,
+            loadingOlder: false,
+            errorOlder: error instanceof Error ? error.message : String(error),
+          };
         });
       });
-  }, [addSnapshots, hasEarlier, loading, oldestMessageId, repository, sessionId, state]);
-  return { hasEarlier, loading, error: state.error, load };
+  }, [
+    addSnapshots,
+    hasEarlier,
+    oldestMessageId,
+    pruneSessionTranscript,
+    repository,
+    sessionId,
+    setTranscriptWindowDetached,
+  ]);
+
+  const loadLater = useCallback(() => {
+    const current = stateRef.current;
+    if (!sessionId || current.evictedNewer.length === 0 || current.loadingNewer || current.loadingOlder)
+      return;
+    const target = current.evictedNewer[current.evictedNewer.length - 1];
+    if (!target) return;
+    setState((prev) =>
+      prev.sessionId === sessionId
+        ? { ...prev, loadingNewer: true, errorNewer: undefined }
+        : { ...emptyWindowState(sessionId), loadingNewer: true },
+    );
+    repository
+      .transcript(
+        sessionId,
+        undefined,
+        target.before
+          ? { limit: TRANSCRIPT_PAGE_SIZE, before: target.before }
+          : { limit: TRANSCRIPT_PAGE_SIZE },
+      )
+      .then((page) => {
+        addSnapshots({
+          messages: recordById(page.messages),
+          tools: recordById(page.tools),
+          tasks: recordById(page.tasks),
+          subagents: recordById(page.subagents),
+          surfaces: recordById(page.surfaces),
+        });
+
+        const basePages = stateRef.current.loadedPages;
+        const newPage: LoadedPage = {
+          before: target.before,
+          messageIds: page.messages.map((message) => message.id),
+        };
+        const nextPages = [...basePages, newPage];
+        let evictedAnyOlder = false;
+        while (nextPages.length > TRANSCRIPT_WINDOW_MAX_PAGES) {
+          nextPages.shift();
+          evictedAnyOlder = true;
+        }
+        if (evictedAnyOlder) {
+          pruneSessionTranscript(sessionId, collectKeepIds(nextPages));
+        }
+        const remainingEvicted = stateRef.current.evictedNewer.slice(0, -1);
+        if (remainingEvicted.length === 0) setTranscriptWindowDetached(sessionId, false);
+
+        setState((prev) => {
+          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          return {
+            ...base,
+            loadingNewer: false,
+            errorNewer: undefined,
+            loadedPages: nextPages,
+            evictedNewer: base.evictedNewer.slice(0, -1),
+            evictedOlder: base.evictedOlder || evictedAnyOlder,
+            startId: evictedAnyOlder ? undefined : base.startId,
+          };
+        });
+      })
+      .catch((error: unknown) => {
+        setState((prev) => {
+          const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+          return {
+            ...base,
+            loadingNewer: false,
+            errorNewer: error instanceof Error ? error.message : String(error),
+          };
+        });
+      });
+  }, [addSnapshots, pruneSessionTranscript, repository, sessionId, setTranscriptWindowDetached]);
+
+  const jumpToLatest = useCallback(async () => {
+    if (!sessionId) return;
+    setState((prev) =>
+      prev.sessionId === sessionId
+        ? { ...prev, loadingNewer: true, errorNewer: undefined }
+        : { ...emptyWindowState(sessionId), loadingNewer: true },
+    );
+    try {
+      const page = await repository.transcript(sessionId, undefined, {
+        limit: TRANSCRIPT_PAGE_SIZE,
+      });
+      const tailIds = page.messages.map((message) => message.id);
+      addSnapshots({
+        messages: recordById(page.messages),
+        tools: recordById(page.tools),
+        tasks: recordById(page.tasks),
+        subagents: recordById(page.subagents),
+        surfaces: recordById(page.surfaces),
+      });
+      pruneSessionTranscript(sessionId, new Set(tailIds));
+      setTranscriptWindowDetached(sessionId, false);
+      setState({
+        ...emptyWindowState(sessionId),
+        loadedPages: [{ before: undefined, messageIds: tailIds }],
+        evictedOlder: Boolean(page.next_cursor),
+      });
+    } catch (error: unknown) {
+      setState((prev) => {
+        const base = prev.sessionId === sessionId ? prev : emptyWindowState(sessionId);
+        return {
+          ...base,
+          loadingNewer: false,
+          errorNewer: error instanceof Error ? error.message : String(error),
+        };
+      });
+    }
+  }, [addSnapshots, pruneSessionTranscript, repository, sessionId, setTranscriptWindowDetached]);
+
+  const earlier = useMemo<EarlierMessages>(
+    () => ({ hasEarlier, loading: state.loadingOlder, error: state.errorOlder, load: loadEarlier }),
+    [hasEarlier, loadEarlier, state.errorOlder, state.loadingOlder],
+  );
+  const later = useMemo<LaterMessages>(
+    () => ({
+      hasLater,
+      loading: state.loadingNewer,
+      error: state.errorNewer,
+      load: loadLater,
+      jumpToLatest,
+    }),
+    [hasLater, jumpToLatest, loadLater, state.errorNewer, state.loadingNewer],
+  );
+  return { earlier, later };
+}
+
+/** Backwards-compatible wrapper returning only the earlier-messages control. */
+export function useEarlierMessages(
+  sessionId: string | undefined,
+  firstPageHasMore: boolean,
+  oldestMessageId: string | undefined,
+): EarlierMessages {
+  return useTranscriptWindow(sessionId, firstPageHasMore, oldestMessageId, 0).earlier;
 }
