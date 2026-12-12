@@ -5090,12 +5090,12 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{variable} κατά μήκος {km} km ως προς {vertical}, {stations} σταθμοί"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title} wants approval} question {{title} asked a question} value {{title} needs a value} form {{title} shows a form} request {{title} sent a request} command {{title} wants to run a command} other {{title} needs you}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
 msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{title}: έκανε μια ερώτηση} value {{title}: χρειάζεται μια τιμή} form {{title}: εμφανίζει μια φόρμα} request {{title}: έστειλε ένα αίτημα} command {{title}: θέλει να εκτελέσει μια εντολή} other {{title}: σας χρειάζεται}}"
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
-msgstr "{verb, select, finished {Το {title} ολοκληρώθηκε} stopped {Το {title} σταμάτησε} needsRecovery {Το {title} χρειάζεται ανάκτηση} paused {Το {title} τέθηκε σε παύση} other {Το {title} σταμάτησε}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgstr "{verb, select, finished {{title}: ολοκληρώθηκε} stopped {{title}: σταμάτησε} needsRecovery {{title}: χρειάζεται ανάκτηση} paused {{title}: σε παύση} other {{title}: σταμάτησε}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, {source}"

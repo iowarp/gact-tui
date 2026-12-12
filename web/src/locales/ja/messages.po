@@ -5090,12 +5090,12 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{km} km にわたる {vertical} に対する {variable}、観測点 {stations} 点"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title} wants approval} question {{title} asked a question} value {{title} needs a value} form {{title} shows a form} request {{title} sent a request} command {{title} wants to run a command} other {{title} needs you}}"
-msgstr "{verb, select, approval {{title}が承認を求めています} question {{title}が質問しました} value {{title}が値を必要としています} form {{title}がフォームを表示しています} request {{title}がリクエストを送信しました} command {{title}がコマンドの実行を求めています} other {{title}が対応を求めています}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
+msgstr "{verb, select, approval {{title}：承認を求めています} question {{title}：質問しました} value {{title}：値を必要としています} form {{title}：フォームを表示しています} request {{title}：リクエストを送信しました} command {{title}：コマンドの実行を求めています} other {{title}：対応を求めています}}"
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
-msgstr "{verb, select, finished {{title}が終了しました} stopped {{title}が停止しました} needsRecovery {{title}は復旧が必要です} paused {{title}は一時停止中です} other {{title}が停止しました}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgstr "{verb, select, finished {{title}：終了しました} stopped {{title}：停止しました} needsRecovery {{title}：復旧が必要です} paused {{title}：一時停止中です} other {{title}：停止しました}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, {source}"
@@ -19456,7 +19456,7 @@ msgstr "ログ全体（上には先頭と末尾を表示）"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Full log:"
-msgstr ""
+msgstr "完全なログ:"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -26682,7 +26682,7 @@ msgstr "「{query}」に言及しているフラグメントはありません�
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "no frames yet"
-msgstr ""
+msgstr "まだフレームがありません"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -35996,11 +35996,11 @@ msgstr "実行を利用できません"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Run view"
-msgstr ""
+msgstr "実行ビュー"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Run view could not open"
-msgstr ""
+msgstr "実行ビューを開けませんでした"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
@@ -38170,7 +38170,7 @@ msgstr "サーバーのパラメーター"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Server stderr"
-msgstr ""
+msgstr "サーバーのエラー出力 (stderr)"
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -48201,11 +48201,11 @@ msgstr "下書きを待機中"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Waiting for the first frame from {output}. The view will open once data is written."
-msgstr ""
+msgstr "{output} からの最初のフレームを待っています。データが書き込まれるとビューが開きます。"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Waiting for the first frame. The view will open once data is written."
-msgstr ""
+msgstr "最初のフレームを待っています。データが書き込まれるとビューが開きます。"
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."

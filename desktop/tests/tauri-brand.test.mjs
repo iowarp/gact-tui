@@ -54,6 +54,40 @@ test('Windows runtime pack stores its zstd pack uncompressed and preserves brand
   assert.deepEqual(merged.bundle.resources, ['gact-runtime.pack.json']);
 });
 
+test('a branding overlay names its installer art and icons beside itself, not in src-tauri', () => {
+  const tmpRoot = mkdtempSync(resolve(tmpdir(), 'gact-tui-brand-art-'));
+  try {
+    const profileDir = resolve(tmpRoot, 'branding', 'acme');
+    mkdirSync(resolve(profileDir, 'installer'), { recursive: true });
+    mkdirSync(resolve(profileDir, 'icons'), { recursive: true });
+    writeFileSync(resolve(profileDir, 'installer', 'header.bmp'), '');
+    writeFileSync(resolve(profileDir, 'icons', 'icon.ico'), '');
+    const overlayPath = resolve(profileDir, 'tauri.acme.conf.json');
+    writeFileSync(
+      overlayPath,
+      JSON.stringify({
+        bundle: {
+          icon: ['icons/icon.ico', 'icons/missing.png'],
+          windows: { nsis: { headerImage: 'installer/header.bmp', installerHooks: 'hooks.nsh' } },
+        },
+      }),
+    );
+
+    const merged = mergeOverlayPaths([overlayPath]);
+    assert.deepEqual(merged.bundle.icon, [
+      resolve(profileDir, 'icons', 'icon.ico'),
+      'icons/missing.png',
+    ]);
+    assert.equal(
+      merged.bundle.windows.nsis.headerImage,
+      resolve(profileDir, 'installer', 'header.bmp'),
+    );
+    assert.equal(merged.bundle.windows.nsis.installerHooks, 'hooks.nsh');
+  } finally {
+    rmSync(tmpRoot, { recursive: true, force: true });
+  }
+});
+
 test('an explicit config resolves a temporary branding root, independent of any local override', () => {
   const tmpRoot = mkdtempSync(resolve(tmpdir(), 'gact-tui-brand-'));
   try {

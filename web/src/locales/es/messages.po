@@ -5090,12 +5090,12 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{variable} a lo largo de {km} km frente a {vertical}, {stations} estaciones"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title} wants approval} question {{title} asked a question} value {{title} needs a value} form {{title} shows a form} request {{title} sent a request} command {{title} wants to run a command} other {{title} needs you}}"
-msgstr "{verb, select, approval {{title} solicita aprobación} question {{title} hizo una pregunta} value {{title} necesita un valor} form {{title} muestra un formulario} request {{title} envió una solicitud} command {{title} quiere ejecutar un comando} other {{title} te necesita}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
+msgstr "{verb, select, approval {{title}: solicita aprobación} question {{title}: hizo una pregunta} value {{title}: necesita un valor} form {{title}: muestra un formulario} request {{title}: envió una solicitud} command {{title}: quiere ejecutar un comando} other {{title}: te necesita}}"
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
-msgstr "{verb, select, finished {{title} terminó} stopped {{title} se detuvo} needsRecovery {{title} necesita recuperación} paused {{title} está en pausa} other {{title} se detuvo}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgstr "{verb, select, finished {{title}: terminó} stopped {{title}: se detuvo} needsRecovery {{title}: necesita recuperación} paused {{title}: en pausa} other {{title}: se detuvo}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, {source}"
@@ -19456,7 +19456,7 @@ msgstr "Registro completo (arriba, su inicio y su final)"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Full log:"
-msgstr ""
+msgstr "Registro completo:"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -26682,7 +26682,7 @@ msgstr "Ningún fragmento menciona “{query}”."
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "no frames yet"
-msgstr ""
+msgstr "aún no hay fotogramas"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -35996,11 +35996,11 @@ msgstr "Ejecución no disponible"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Run view"
-msgstr ""
+msgstr "Vista de la ejecución"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Run view could not open"
-msgstr ""
+msgstr "No se pudo abrir la vista de la ejecución"
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
@@ -38170,7 +38170,7 @@ msgstr "Parámetros del servidor"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Server stderr"
-msgstr ""
+msgstr "Errores del servidor (stderr)"
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -48201,11 +48201,11 @@ msgstr "Esperando los borradores"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Waiting for the first frame from {output}. The view will open once data is written."
-msgstr ""
+msgstr "Esperando el primer fotograma de {output}. La vista se abrirá cuando se escriban datos."
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Waiting for the first frame. The view will open once data is written."
-msgstr ""
+msgstr "Esperando el primer fotograma. La vista se abrirá cuando se escriban datos."
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."
