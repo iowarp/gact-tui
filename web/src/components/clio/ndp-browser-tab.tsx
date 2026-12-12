@@ -4,7 +4,6 @@ import type { NDPDataset, NDPEndpointConnection } from '@clio/core/v3';
 import {
   ActivityIcon,
   AtSignIcon,
-  ChevronDownIcon,
   DatabaseIcon,
   GlobeIcon,
   PlayIcon,
@@ -14,6 +13,13 @@ import {
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useRepository } from '@/hooks/use-repository';
 import { useComposerReferenceAvailable } from '@/lib/composer-reference-requests';
 import { connectionScope } from '@/lib/connection-scope';
@@ -379,23 +385,27 @@ export function NdpBrowserTab({ workspaceId, label }: { workspaceId: string; lab
             value={catalog.query}
           />
         </div>
-        <span className="relative max-w-full min-w-[9.5rem] basis-[30%]">
-          <select
+        <Select
+          onValueChange={(value) => catalog.setOnlyGroups(value === 'groups')}
+          value={catalog.onlyGroups ? 'groups' : 'all'}
+        >
+          <SelectTrigger
             aria-label={t`Catalog access filter`}
-            className={cn(sourceInputClass, 'w-full appearance-none border bg-background pr-8')}
-            onChange={(event) => catalog.setOnlyGroups(event.target.value === 'groups')}
-            value={catalog.onlyGroups ? 'groups' : 'all'}
+            className={cn(
+              sourceInputClass,
+              'max-w-full min-w-[9.5rem] basis-[30%] border bg-background',
+            )}
+            size="sm"
           >
-            <option value="all">{t`All catalog data`}</option>
-            <option disabled={!signedIn} value="groups">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" position="popper">
+            <SelectItem value="all">{t`All catalog data`}</SelectItem>
+            <SelectItem disabled={!signedIn} value="groups">
               {t`Only my groups`}
-            </option>
-          </select>
-          <ChevronDownIcon
-            aria-hidden="true"
-            className="pointer-events-none absolute top-1/2 right-2.5 size-3.5 -translate-y-1/2 opacity-60"
-          />
-        </span>
+            </SelectItem>
+          </SelectContent>
+        </Select>
         <NDPOrganizationFilter
           account={catalog.account}
           cacheEnabled={catalog.cacheEnabled}

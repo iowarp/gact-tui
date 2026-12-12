@@ -9,6 +9,7 @@ import {
   CircleIcon,
   LayoutTemplateIcon,
   MessageCircleQuestionIcon,
+  PlugIcon,
   ShieldQuestionIcon,
   TextCursorInputIcon,
   TriangleAlertIcon,
@@ -41,6 +42,7 @@ import { attentionUpdate } from './version-check-issue';
 import { IconButton } from './primitives/icon-button';
 import { ListRow } from './primitives/list-row';
 import { permissionCommand, permissionTitle } from './permission-operation-labels';
+import { plainQuestionText } from './question-card-model';
 import { ClioRelativeTime } from './relative-time';
 import { plural, select, t, ph } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
@@ -85,8 +87,10 @@ function suggestedFrom(sessionIds: readonly string[], sessions: readonly Session
 type AttentionVerb =
   | 'approval'
   | 'question'
+  | 'plan'
   | 'value'
   | 'form'
+  | 'setup'
   | 'request'
   | 'command'
   | 'needsYou';
@@ -100,8 +104,10 @@ function attentionSentence(verb: AttentionVerb, title: string): string {
   return select(verb, {
     approval: `${title}: wants approval`,
     question: `${title}: asked a question`,
+    plan: `${title}: wants plan review`,
     value: `${title}: needs a value`,
     form: `${title}: shows a form`,
+    setup: `${title}: needs a connection`,
     request: `${title}: sent a request`,
     command: `${title}: wants to run a command`,
     other: `${title}: needs you`,
@@ -145,6 +151,7 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
   const questions = attention.questionIds.length;
   const taskInputs = attention.mcpTaskInputIds.length;
   const surfaces = attention.a2uiIds.length;
+  const setups = attention.connectorSetupIds?.length ?? 0;
   const unknown = attention.unknownIds.length;
   const a2ui = PROTOCOL.a2ui;
   add(approvals, plural(approvals, { one: '# approval', other: '# approvals' }), {
@@ -167,6 +174,11 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
     verb: 'form',
     action: t`Open`,
   });
+  add(setups, plural(setups, { one: '# connection', other: '# connections' }), {
+    icon: PlugIcon,
+    verb: 'setup',
+    action: t`Open`,
+  });
   add(
     unknown,
     plural(unknown, { one: '# unrecognized request', other: '# unrecognized requests' }),
@@ -182,12 +194,27 @@ function attentionSummary(attention: SessionAttention): { words: string; kind: A
   };
 }
 
-const REQUEST_KINDS: Readonly<Record<string, AttentionKind>> = {
-  permission: { icon: ShieldQuestionIcon, verb: 'approval', action: t`Open` },
-  question: { icon: MessageCircleQuestionIcon, verb: 'question', action: t`Answer` },
-  mcp_task_input: { icon: TextCursorInputIcon, verb: 'value', action: t`Open` },
-  a2ui: { icon: LayoutTemplateIcon, verb: 'form', action: t`Open` },
-};
+function requestKindFor(kind: string): AttentionKind | undefined {
+  if (kind === 'permission') return { icon: ShieldQuestionIcon, verb: 'approval', action: t`Open` };
+  if (kind === 'question') return { icon: MessageCircleQuestionIcon, verb: 'question', action: t`Answer` };
+  if (kind === 'mcp_task_input') return { icon: TextCursorInputIcon, verb: 'value', action: t`Open` };
+  if (kind === 'a2ui') return { icon: LayoutTemplateIcon, verb: 'form', action: t`Open` };
+  if (kind === 'connector_setup') return { icon: PlugIcon, verb: 'setup', action: t`Open` };
+  return undefined;
+}
+
+/**
+ * Default English type labels the server attaches to interaction titles when a
+ * ask has no specific subject. The row's localized sentence already names the
+ * ask kind, so showing these raw labels would duplicate it in English.
+ */
+const GENERIC_ASK_TITLES =
+  /^(?:question(?:\s+from\s+agent)?|permission\s+required|interactive\s+surface|review\s+(?:the\s+|execution\s+)?plan|connector\s+setup)$/iu;
+
+function nonGenericText(value: string | undefined): string {
+  const trimmed = value?.trim() ?? '';
+  return trimmed && !GENERIC_ASK_TITLES.test(trimmed) ? trimmed : '';
+}
 
 interface NeedRow {
   key: string;
@@ -204,7 +231,10 @@ interface NeedRow {
 /** One row for one pending request: its own verb, what it asks, and its action. */
 function requestRow(session: Session, request: PendingInteraction): NeedRow {
   const row = { key: request.id, session, timestamp: request.created_at };
-  const kind = REQUEST_KINDS[request.kind];
+  // A question-backed ask is never a permission, even if an upstream payload carries permission fields.
+  const effectiveKind =
+    request.kind === 'permission' && request.payload?.question_id ? 'question' : request.kind;
+  const kind = requestKindFor(effectiveKind);
   if (!kind) {
     const detail = t`This version can't show it.`;
     return {
@@ -214,7 +244,7 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
       detailText: detail,
     };
   }
-  if (request.kind === 'permission') {
+  if (effectiveKind === 'permission') {
     const actions = request.actions ?? [];
     const permission = actions.includes('allow') && actions.includes('deny') ? request : undefined;
     const { command, computer } = permissionCommand(request);
@@ -234,10 +264,36 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
         permission,
       };
     }
-    const detail = permissionTitle(request) || request.prompt || '';
+    const detail = nonGenericText(permissionTitle(request)) || plainQuestionText(request.prompt || '');
     return { ...row, kind, detail, detailText: detail, permission };
   }
-  const detail = request.prompt || request.title;
+  if (effectiveKind === 'question') {
+    const isPlanExit =
+      request.source.tool_name === 'plan_exit' || Boolean(request.payload?.plan_exit);
+    if (isPlanExit) {
+      const detail =
+        plainQuestionText(request.payload?.plan_exit?.summary || request.prompt || '') ||
+        nonGenericText(request.title);
+      return {
+        ...row,
+        kind: { icon: MessageCircleQuestionIcon, verb: 'plan', action: t`Review` },
+        detail,
+        detailText: detail,
+      };
+    }
+    if (request.payload?.mode === 'form') {
+      const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
+      return {
+        ...row,
+        kind: { icon: LayoutTemplateIcon, verb: 'form', action: t`Answer` },
+        detail,
+        detailText: detail,
+      };
+    }
+    const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
+    return { ...row, kind, detail, detailText: detail };
+  }
+  const detail = plainQuestionText(request.prompt || '') || nonGenericText(request.title);
   return { ...row, kind, detail, detailText: detail };
 }
 
@@ -255,6 +311,7 @@ function needRows(session: Session, attention: SessionAttention): NeedRow[] {
     questionIds: rest(attention.questionIds),
     mcpTaskInputIds: rest(attention.mcpTaskInputIds),
     a2uiIds: rest(attention.a2uiIds),
+    connectorSetupIds: rest(attention.connectorSetupIds ?? []),
     unknownIds: rest(attention.unknownIds),
   };
   const rows = requests.map((request) => requestRow(session, request));
@@ -543,16 +600,20 @@ export function ClioAttentionCenter({
                     {(expanded) => (
                       <>
                         <Link
-                          aria-label={`${attentionSentence(row.kind.verb, session.title)}, ${row.detailText}`}
+                          aria-label={
+                            row.detailText
+                              ? `${attentionSentence(row.kind.verb, session.title)}, ${row.detailText}`
+                              : attentionSentence(row.kind.verb, session.title)
+                          }
                           className="block outline-none"
                           onClick={() => setOpen(false)}
                           to={to}
                         >
                           <ListRow
-                            description={row.detail}
+                            description={row.detail || undefined}
                             hoverText={{
                               title: attentionSentence(row.kind.verb, session.title),
-                              description: row.detailText,
+                              ...(row.detailText ? { description: row.detailText } : {}),
                             }}
                             icon={<KindIcon aria-hidden="true" className="text-warning" />}
                             meta={

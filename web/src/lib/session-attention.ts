@@ -9,6 +9,7 @@ export interface SessionAttention {
   questionIds: readonly string[];
   mcpTaskInputIds: readonly string[];
   a2uiIds: readonly string[];
+  connectorSetupIds?: readonly string[];
   /**
    * Requests of a kind this build has no surface for. They still block the
    * session, so they are counted — but counting them as questions told the
@@ -28,6 +29,7 @@ interface MutableSessionAttention {
   questionIds: Set<string>;
   mcpTaskInputIds: Set<string>;
   a2uiIds: Set<string>;
+  connectorSetupIds: Set<string>;
   unknownIds: Set<string>;
   requests: PendingInteraction[];
 }
@@ -48,6 +50,7 @@ export function buildSessionAttentionMap(
       questionIds: new Set(),
       mcpTaskInputIds: new Set(),
       a2uiIds: new Set(),
+      connectorSetupIds: new Set(),
       unknownIds: new Set(),
       requests: [],
     };
@@ -77,6 +80,7 @@ export function buildSessionAttentionMap(
       value.questionIds.size +
         value.mcpTaskInputIds.size +
         value.a2uiIds.size +
+        value.connectorSetupIds.size +
         value.unknownIds.size,
     ]),
   );
@@ -97,6 +101,7 @@ export function buildSessionAttentionMap(
       const questionIds = [...value.questionIds];
       const mcpTaskInputIds = [...value.mcpTaskInputIds];
       const a2uiIds = [...value.a2uiIds];
+      const connectorSetupIds = [...value.connectorSetupIds];
       const unknownIds = [...value.unknownIds];
       return [
         sessionId,
@@ -106,6 +111,7 @@ export function buildSessionAttentionMap(
           questionIds,
           mcpTaskInputIds,
           a2uiIds,
+          connectorSetupIds,
           unknownIds,
           requests: [...value.requests].sort((a, b) => a.created_at.localeCompare(b.created_at)),
           total:
@@ -113,6 +119,7 @@ export function buildSessionAttentionMap(
             questionIds.length +
             mcpTaskInputIds.length +
             a2uiIds.length +
+            connectorSetupIds.length +
             unknownIds.length,
         },
       ];
@@ -135,6 +142,9 @@ export function sessionAttentionLabel(attention: SessionAttention): string {
     countLabel(attention.a2uiIds.length, (n) =>
       plural(n, { one: `# ${protocol} surface`, other: `# ${protocol} surfaces` }),
     ),
+    countLabel(attention.connectorSetupIds?.length ?? 0, (n) =>
+      plural(n, { one: '# connection', other: '# connections' }),
+    ),
     countLabel(attention.unknownIds.length, (n) =>
       plural(n, { one: '# unrecognized request', other: '# unrecognized requests' }),
     ),
@@ -149,6 +159,7 @@ export function sessionAttentionIds(attention: SessionAttention): readonly strin
     ...attention.questionIds,
     ...attention.mcpTaskInputIds,
     ...attention.a2uiIds,
+    ...(attention.connectorSetupIds ?? []),
     ...attention.unknownIds,
   ];
 }
@@ -160,6 +171,7 @@ function interactionIdsForKind(
   if (kind === 'permission') return attention.permissionIds;
   if (kind === 'mcp_task_input') return attention.mcpTaskInputIds;
   if (kind === 'a2ui') return attention.a2uiIds;
+  if (kind === 'connector_setup') return attention.connectorSetupIds;
   if (kind === 'question') return attention.questionIds;
   return attention.unknownIds;
 }

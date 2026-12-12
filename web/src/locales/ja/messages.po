@@ -3437,6 +3437,10 @@ msgstr "{n, plural, other {エージェント#個}}"
 msgid "{n, plural, one {# command} other {# commands}}"
 msgstr "{n, plural, one {#個のコマンド} other {#個のコマンド}}"
 
+#: src/lib/session-attention.ts
+msgid "{n, plural, one {# connection} other {# connections}}"
+msgstr "{n, plural, one {#件の接続} other {#件の接続}}"
+
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# flow} other {# flows}}"
@@ -4426,6 +4430,10 @@ msgstr "{serviceLabel}のGPU"
 msgid "{serviceLabel} parameters in force"
 msgstr "{serviceLabel}の有効なパラメーター"
 
+#: src/components/clio/attention-center.tsx
+msgid "{setups, plural, one {# connection} other {# connections}}"
+msgstr "{setups, plural, one {#件の接続} other {#件の接続}}"
+
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "このツール呼び出しに帰属するアテンション{share}"
@@ -5153,8 +5161,8 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{km} km にわたる {vertical} に対する {variable}、観測点 {stations} 点"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
-msgstr "{verb, select, approval {{title}：承認を求めています} question {{title}：質問しました} value {{title}：値を必要としています} form {{title}：フォームを表示しています} request {{title}：リクエストを送信しました} command {{title}：コマンドの実行を求めています} other {{title}：対応を求めています}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} plan {{title}: wants plan review} value {{title}: needs a value} form {{title}: shows a form} setup {{title}: needs a connection} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
+msgstr "{verb, select, approval {{title}：承認を求めています} question {{title}：質問しました} plan {{title}：計画の確認を求めています} value {{title}：値を必要としています} form {{title}：フォームを表示しています} setup {{title}：接続を必要としています} request {{title}：リクエストを送信しました} command {{title}：コマンドの実行を求めています} other {{title}：対応を求めています}}"
 
 #: src/components/clio/attention-away.ts
 msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"

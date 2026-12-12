@@ -8,6 +8,13 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from './primitives/segmented-control';
 import { cn } from '@/lib/utils';
@@ -235,20 +242,27 @@ function NDPCatalogPicker({
             setShowSelected(false);
           }}
         />
-        <select
-          aria-label={t`Catalog access filter`}
-          className={cn(sourceInputClass, 'w-auto max-w-full border bg-background')}
+        <Select
           value={catalog.onlyGroups ? 'groups' : 'all'}
-          onChange={(event) => {
-            catalog.setOnlyGroups(event.target.value === 'groups');
+          onValueChange={(value) => {
+            catalog.setOnlyGroups(value === 'groups');
             setShowSelected(false);
           }}
         >
-          <option value="all">{t`All catalog data`}</option>
-          <option value="groups" disabled={!signedIn}>
-            {t`Only my groups`}
-          </option>
-        </select>
+          <SelectTrigger
+            aria-label={t`Catalog access filter`}
+            className={cn(sourceInputClass, 'w-auto max-w-full border bg-background')}
+            size="sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" position="popper">
+            <SelectItem value="all">{t`All catalog data`}</SelectItem>
+            <SelectItem value="groups" disabled={!signedIn}>
+              {t`Only my groups`}
+            </SelectItem>
+          </SelectContent>
+        </Select>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <span role="status" aria-live="polite">
             {catalog.searching && !catalog.data
