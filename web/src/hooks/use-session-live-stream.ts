@@ -248,11 +248,14 @@ export function useSessionLiveStream({
             reconcileBeforeConnect = false;
           }
           const cursor = latestCursor(useLiveStore.getState().entities.cursor, resumeCursor);
+          const connectedAt = Date.now();
+          let streamLive = false;
           for await (const frame of repository.stream(
             { connection_id: 'active', workspace_id: workspaceId, session_id: sessionId },
             cursor,
             controller.signal,
           )) {
+            if (frame.eventName === 'stream.live') streamLive = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
             isOffline = false;
@@ -264,7 +267,7 @@ export function useSessionLiveStream({
             batcher.push(frame);
             science.push(frame);
             liveSources.push(frame);
-            dispatchSessionUiFrames(frame, sessionId);
+            dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt });
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
             if (frame.eventName === 'stream.gap') {
               rereadPluginTabs(sessionId);

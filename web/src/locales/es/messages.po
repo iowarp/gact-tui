@@ -9014,10 +9014,6 @@ msgstr "Estado del backend"
 msgid "Backend task"
 msgstr "Tarea del backend"
 
-#: src/components/clio/memory-create.tsx
-msgid "Background creation"
-msgstr "Creación en segundo plano"
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Background memory"
 msgstr "Memoria en segundo plano"
@@ -14595,6 +14591,10 @@ msgstr "Cubierto por la aprobación de su script"
 msgid "Covered by the script's approval"
 msgstr "Cubierto por la aprobación del script"
 
+#: src/components/clio/settings-memory.tsx
+msgid "Create"
+msgstr "Crear"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Create {workspace}"
 msgstr "Crear {workspace}"
@@ -14640,7 +14640,6 @@ msgstr "Crear conjunto de datos"
 msgid "Create GitHub repository"
 msgstr "Crear repositorio de GitHub"
 
-#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr "Crear recuerdos"
@@ -24539,6 +24538,7 @@ msgstr "No se pudieron cargar las memorias."
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
@@ -24554,6 +24554,14 @@ msgstr "Memoria e historial"
 #: src/lib/application-destinations.ts
 msgid "Memory and instructions"
 msgstr "Memoria e instrucciones"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created"
+msgstr "Memoria creada"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created: {title}"
+msgstr "Memoria creada: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Memory creation"
@@ -24585,8 +24593,13 @@ msgid "Memory facts"
 msgstr "Datos de la memoria"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten"
 msgstr "Memoria olvidada"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory forgotten: {title}"
+msgstr "Memoria olvidada: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -24609,9 +24622,25 @@ msgstr "La memoria se guarda donde {agentNameType, select, common {el agente} ot
 msgid "Memory metadata log"
 msgstr "Registro de metadatos de memoria"
 
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review"
+msgstr "Memoria lista para revisar"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review: {title}"
+msgstr "Memoria lista para revisar: {title}"
+
 #: src/lib/health-integration-title.ts
 msgid "Memory recovery"
 msgstr "Recuperación de la memoria"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined"
+msgstr "Memoria refinada"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined: {title}"
+msgstr "Memoria refinada: {title}"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory saving"
@@ -24748,6 +24777,14 @@ msgstr "Ubicación del almacén de memoria"
 #: src/lib/config-source-label.ts
 msgid "Memory store upgrades"
 msgstr "Actualizaciones del almacén de memoria"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated"
+msgstr "Memoria actualizada"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated: {title}"
+msgstr "Memoria actualizada: {title}"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -35512,6 +35549,7 @@ msgstr "revertido, {lines}, {removed} eliminadas"
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -36623,8 +36661,8 @@ msgid "Saved MCP connections"
 msgstr "Conexiones MCP guardadas"
 
 #: src/components/clio/settings-memory.tsx
-msgid "Saved memories are kept. Turn memory on under Create memories."
-msgstr "Los recuerdos guardados se conservan. Activa la memoria en Crear recuerdos."
+msgid "Saved memories are kept. Turn memory on under Settings."
+msgstr "Las memorias guardadas se conservan. Activa la memoria en Ajustes."
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Saved model servers could not load"
@@ -38395,6 +38433,7 @@ msgstr "Guardando…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
@@ -47706,6 +47745,7 @@ msgid "Video unavailable"
 msgstr "Vídeo no disponible"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx

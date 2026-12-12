@@ -9014,10 +9014,6 @@ msgstr "バックエンドの状態"
 msgid "Backend task"
 msgstr "バックエンドのタスク"
 
-#: src/components/clio/memory-create.tsx
-msgid "Background creation"
-msgstr "バックグラウンド作成"
-
 #: src/components/clio/memory-creation-log.tsx
 msgid "Background memory"
 msgstr "バックグラウンドメモリー"
@@ -14595,6 +14591,10 @@ msgstr "スクリプトの承認の対象"
 msgid "Covered by the script's approval"
 msgstr "スクリプトの承認に含まれる"
 
+#: src/components/clio/settings-memory.tsx
+msgid "Create"
+msgstr "作成"
+
 #: src/components/clio/resource-dialogs.tsx
 msgid "Create {workspace}"
 msgstr "{workspace}を作成"
@@ -14640,7 +14640,6 @@ msgstr "データセットを作成"
 msgid "Create GitHub repository"
 msgstr "GitHubリポジトリを作成"
 
-#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 msgid "Create memories"
 msgstr "メモリーを作成"
@@ -24539,6 +24538,7 @@ msgstr "メモリーを読み込めませんでした。"
 #: src/components/clio/markdown-content-link.tsx
 #: src/components/clio/memory-document-dialog.tsx
 #: src/components/clio/settings-connection-runtime.ts
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-schema-copy.ts
 #: src/components/clio/tool-result-resource-memory.tsx
 #: src/lib/tool-domain-labels.ts
@@ -24554,6 +24554,14 @@ msgstr "メモリーと履歴"
 #: src/lib/application-destinations.ts
 msgid "Memory and instructions"
 msgstr "メモリーと指示"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created"
+msgstr "メモリを作成しました"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory created: {title}"
+msgstr "メモリを作成しました: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Memory creation"
@@ -24585,8 +24593,13 @@ msgid "Memory facts"
 msgstr "メモリーの事実"
 
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten"
 msgstr "メモリーを忘れました"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory forgotten: {title}"
+msgstr "メモリを忘れました: {title}"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -24609,9 +24622,25 @@ msgstr "メモリーは{agent}が想定する場所に保存されています�
 msgid "Memory metadata log"
 msgstr "メモリーメタデータログ"
 
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review"
+msgstr "レビュー待ちのメモリ"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory ready for review: {title}"
+msgstr "レビュー待ちのメモリ: {title}"
+
 #: src/lib/health-integration-title.ts
 msgid "Memory recovery"
 msgstr "メモリーの復元"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined"
+msgstr "メモリを洗練しました"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory refined: {title}"
+msgstr "メモリを洗練しました: {title}"
 
 #: src/lib/health-integration-title.ts
 msgid "Memory saving"
@@ -24748,6 +24777,14 @@ msgstr "メモリーストアの場所"
 #: src/lib/config-source-label.ts
 msgid "Memory store upgrades"
 msgstr "メモリーストアの更新"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated"
+msgstr "メモリを更新しました"
+
+#: src/components/clio/memory-event-notification.tsx
+msgid "Memory updated: {title}"
+msgstr "メモリを更新しました: {title}"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Memory view"
@@ -35512,6 +35549,7 @@ msgstr "元に戻しました、{lines}、{removed}行削除"
 
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/run-tab.tsx
@@ -36623,8 +36661,8 @@ msgid "Saved MCP connections"
 msgstr "保存済みのMCP接続"
 
 #: src/components/clio/settings-memory.tsx
-msgid "Saved memories are kept. Turn memory on under Create memories."
-msgstr "保存されたメモリーは保持されます。「メモリーを作成」でメモリーをオンにしてください。"
+msgid "Saved memories are kept. Turn memory on under Settings."
+msgstr "保存済みのメモリは保持されます。設定でメモリを有効にしてください。"
 
 #: src/components/clio/infrastructure-overview.tsx
 msgid "Saved model servers could not load"
@@ -38395,6 +38433,7 @@ msgstr "設定中…"
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/navigation-footer.tsx
+#: src/components/clio/settings-memory.tsx
 #: src/components/clio/settings-navigation.tsx
 #: src/components/clio/settings-tool-detail.tsx
 #: src/lib/command-menu-scopes.ts
@@ -47706,6 +47745,7 @@ msgid "Video unavailable"
 msgstr "動画を利用できません"
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/memory-event-notification.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/workbench-list-column.tsx
