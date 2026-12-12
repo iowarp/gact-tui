@@ -9,6 +9,14 @@ export function isComputeJobActive(job: ComputeJob): boolean {
   return ACTIVE_STATES.has(job.state);
 }
 
+/**
+ * Jobs whose state is unknown (e.g. site unreachable during the live check)
+ * must not be grouped under finished/failed jobs or shown with a stop mark.
+ */
+export function isComputeJobUnchecked(job: ComputeJob): boolean {
+  return job.state === 'unknown';
+}
+
 export function computeJobRunState(state: string): RunRow['state'] {
   switch (state) {
     case 'queued':

@@ -1,4 +1,4 @@
-import type { ComputeJob, ComputeSiteSummary, PluginPage } from '@clio/core/v3';
+import type { ComputeJob, ComputeSiteError, ComputeSiteSummary, PluginPage } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -15,7 +15,7 @@ import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
-import { isComputeJobActive } from '@/lib/compute-job-helpers';
+import { isComputeJobActive, isComputeJobUnchecked } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -130,7 +130,14 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   }, [liveJobsQuery.data?.jobs, recordedJobsQuery.data?.jobs]);
 
   const activeJobs = useMemo(() => jobs.filter(isComputeJobActive), [jobs]);
-  const recentJobs = useMemo(() => jobs.filter((job) => !isComputeJobActive(job)), [jobs]);
+  const uncheckedJobs = useMemo(
+    () => jobs.filter((job) => !isComputeJobActive(job) && isComputeJobUnchecked(job)),
+    [jobs],
+  );
+  const recentJobs = useMemo(
+    () => jobs.filter((job) => !isComputeJobActive(job) && !isComputeJobUnchecked(job)),
+    [jobs],
+  );
 
   const selectedJob = useMemo(
     () => (selectedJobId ? jobs.find((job) => job.operation_id === selectedJobId) ?? null : null),
@@ -157,6 +164,48 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
   const liveStreaming = liveJobsQuery.isFetching;
   const liveError = liveJobsQuery.data?.live_error ?? null;
+  const siteErrors: ComputeSiteError[] = liveJobsQuery.data?.site_errors ?? [];
+
+  const unreachableBanner = useMemo(() => {
+    const resolveSiteName = (siteId: string, siteLabel?: string): string => {
+      const needle = siteId.trim().toLowerCase();
+      if (needle) {
+        const match = sites.find((entry) => entry.id.toLowerCase() === needle);
+        if (match?.name) return match.name;
+      }
+      if (siteLabel && siteLabel.trim()) return siteLabel.trim();
+      return siteId.trim();
+    };
+
+    const validErrors = siteErrors.filter((entry) => entry.error.trim().length > 0);
+    if (validErrors.length === 1) {
+      const only = validErrors[0]!;
+      const siteName = resolveSiteName(only.site_id, only.site_label);
+      if (siteName) {
+        return t`Couldn't reach ${siteName} just now: ${only.error}. Showing what was last recorded.`;
+      }
+      return t`Couldn't reach this site just now: ${only.error}. Showing what was last recorded.`;
+    }
+    if (validErrors.length > 1) {
+      const names = validErrors
+        .map((entry) => resolveSiteName(entry.site_id, entry.site_label))
+        .filter(Boolean);
+      const details = validErrors
+        .map((entry) => {
+          const name = resolveSiteName(entry.site_id, entry.site_label);
+          return name ? `${name}: ${entry.error}` : entry.error;
+        })
+        .join('; ');
+      const target = names.length > 0 ? names.join(', ') : t`compute sites`;
+      return t`Couldn't reach ${target} just now: ${details}. Showing what was last recorded.`;
+    }
+    if (!liveError) return null;
+    if (selectedSite !== 'all') {
+      const siteName = resolveSiteName(selectedSite);
+      return t`Couldn't reach ${siteName} just now: ${liveError}. Showing what was last recorded.`;
+    }
+    return t`Couldn't reach compute sites just now: ${liveError}. Showing what was last recorded.`;
+  }, [liveError, selectedSite, siteErrors, sites]);
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
@@ -264,25 +313,55 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                 </div>
               ) : null}
 
-              {liveError ? (
+              {unreachableBanner ? (
                 <div className="rounded-md border border-border bg-muted/40 px-3.5 py-2.5 text-caption text-muted-foreground">
-                  {t`Live cluster check could not reach all sites: ${liveError}. Showing recorded jobs.`}
+                  {unreachableBanner}
                 </div>
               ) : null}
 
-              <section aria-label={t`Running jobs`} className="flex flex-col gap-2">
-                <h2 className="font-heading text-h3 font-semibold text-foreground">
-                  {t`Running and queued jobs`}
-                </h2>
-                {activeJobs.length === 0 ? (
-                  <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
-                    {sites.length === 0
-                      ? t`No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler.`
-                      : t`No jobs are running or queued right now.`}
+              {activeJobs.length > 0 || uncheckedJobs.length === 0 ? (
+                <section aria-label={t`Running jobs`} className="flex flex-col gap-2">
+                  <h2 className="font-heading text-h3 font-semibold text-foreground">
+                    {t`Running and queued jobs`}
+                  </h2>
+                  {activeJobs.length === 0 ? (
+                    <div className="rounded-md border border-dashed px-4 py-6 text-center text-ui text-muted-foreground">
+                      {sites.length === 0
+                        ? t`No compute sites connected yet. Open the Sites tab to connect a cluster or local scheduler.`
+                        : t`No jobs are running or queued right now.`}
+                    </div>
+                  ) : (
+                    <div className="flex flex-col gap-1">
+                      {activeJobs.map((job) => (
+                        <ComputeJobRow
+                          job={job}
+                          key={job.operation_id}
+                          onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
+                          selected={selectedJobId === job.operation_id}
+                          showConversation
+                          showSite={selectedSite === 'all'}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </section>
+              ) : null}
+
+              {uncheckedJobs.length > 0 ? (
+                <section
+                  aria-label={t`Not checked: site unreachable`}
+                  className="flex flex-col gap-2"
+                >
+                  <div className="flex items-center gap-2 px-1 py-1">
+                    <h2 className="font-heading text-h3 font-semibold text-foreground">
+                      {t`Not checked: site unreachable`}
+                    </h2>
+                    <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
+                      {uncheckedJobs.length}
+                    </span>
                   </div>
-                ) : (
                   <div className="flex flex-col gap-1">
-                    {activeJobs.map((job) => (
+                    {uncheckedJobs.map((job) => (
                       <ComputeJobRow
                         job={job}
                         key={job.operation_id}
@@ -293,8 +372,8 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                       />
                     ))}
                   </div>
-                )}
-              </section>
+                </section>
+              ) : null}
 
               {recentJobs.length > 0 ? (
                 <section aria-label={t`Recent jobs`} className="flex flex-col gap-2">
