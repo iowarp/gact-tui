@@ -1827,6 +1827,10 @@ msgstr "{brand} ({count})"
 msgid "{brandName} School"
 msgstr "{brandName} School"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent}%"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} output"
@@ -28467,6 +28471,15 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Offer"
 
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Offer a tutorial on first visit"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
@@ -29670,10 +29683,6 @@ msgstr "Opening, converting, and resizing images in Python will stop working."
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "opens a menu"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -40278,11 +40287,6 @@ msgstr "Start the Docker service, then check again."
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
 msgstr "Start time"
-
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Start tutorials automatically on first visit"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"

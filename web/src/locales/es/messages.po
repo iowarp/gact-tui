@@ -1828,6 +1828,10 @@ msgstr "{brand} ({count})"
 msgid "{brandName} School"
 msgstr "Escuela de {brandName}"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent} %"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} de salida"
@@ -12378,7 +12382,7 @@ msgstr "reloj del nodo de cómputo en {host}"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "sitios de cómputo"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -14485,19 +14489,19 @@ msgstr "No se pudo conectar con {providerLabel} ni confirmar tu inicio de sesió
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "No se pudo conectar con {siteName} ahora mismo: {0}. Se muestra lo último registrado."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "No se pudo conectar con {siteName} ahora mismo: {liveError}. Se muestra lo último registrado."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "No se pudo conectar con {target} ahora mismo: {details}. Se muestra lo último registrado."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "No se pudo conectar con los sitios de cómputo ahora mismo: {liveError}. Se muestra lo último registrado."
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14506,7 +14510,7 @@ msgstr "No se pudo conectar con este proveedor ni confirmar tu inicio de sesión
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "No se pudo conectar con este sitio ahora mismo: {0}. Se muestra lo último registrado."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -27678,7 +27682,7 @@ msgstr "Aún no comprobado"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "No comprobado: sitio inaccesible"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28467,6 +28471,15 @@ msgstr "Oferta"
 msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Ofrecer"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Ofrecer un tutorial en la primera visita"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Ofrece un breve recorrido la primera vez que visitas una sección. Siempre puedes iniciar o repetir cualquier tutorial abajo."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
@@ -29671,10 +29684,6 @@ msgstr "Abrir, convertir y cambiar el tamaño de imágenes en Python dejará de 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "abre un menú"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Abre un breve recorrido la primera vez que visitas una sección. Siempre puedes iniciar o repetir cualquier tutorial abajo."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -40279,11 +40288,6 @@ msgstr "Inicia el servicio de Docker y vuelve a comprobarlo."
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
 msgstr "Hora de inicio"
-
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Iniciar tutoriales automáticamente en la primera visita"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"

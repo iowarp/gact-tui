@@ -1828,6 +1828,10 @@ msgstr "{brand}（{count}）"
 msgid "{brandName} School"
 msgstr "{brandName}スクール"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}、{percent}%"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "出力{bytesText}"
@@ -12378,7 +12382,7 @@ msgstr "{host} の計算ノードの時計"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "計算サイト"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -14485,19 +14489,19 @@ msgstr "{providerLabel}に接続できないか、サインインを確認でき
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "{siteName}に接続できませんでした: {0}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "{siteName}に接続できませんでした: {liveError}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "{target}に接続できませんでした: {details}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "計算サイトに接続できませんでした: {liveError}。最後に記録された内容を表示しています。"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14506,7 +14510,7 @@ msgstr "このプロバイダーに接続できないか、サインインを確
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "このサイトに接続できませんでした: {0}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -27678,7 +27682,7 @@ msgstr "未確認"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "未確認: サイトに接続できません"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28467,6 +28471,15 @@ msgstr "提供"
 msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "提案"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "初回訪問時にチュートリアルを提案"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "初めて開く画面で短いガイドを提案します。下のリストからいつでも開始・再実行できます。"
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
@@ -29671,10 +29684,6 @@ msgstr "Python での画像を開く、変換する、サイズを変更する�
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "メニューを開きます"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "初めて開く画面で短いガイドを表示します。下のリストからいつでも開始・再実行できます。"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -40279,11 +40288,6 @@ msgstr "Dockerサービスを開始してから、もう一度確認してくだ
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
 msgstr "開始時刻"
-
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "初回訪問時にチュートリアルを自動開始"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"

@@ -1828,6 +1828,10 @@ msgstr "{brand} ({count})"
 msgid "{brandName} School"
 msgstr "Σχολή {brandName}"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent}%"
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr "{bytesText} εξόδου"
@@ -12378,7 +12382,7 @@ msgstr "ρολόι κόμβου υπολογισμού στο {host}"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "υπολογιστικούς ιστότοπους"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -14485,19 +14489,19 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση στο {providerLabel} 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε {target} μόλις τώρα: {details}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στους υπολογιστικούς ιστότοπους μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14506,7 +14510,7 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον ιστότοπο μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -27678,7 +27682,7 @@ msgstr "Δεν έχει ελεγχθεί ακόμη"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "Δεν ελέγχθηκε: ο ιστότοπος δεν είναι προσβάσιμος"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28467,6 +28471,15 @@ msgstr "Προσφορά"
 msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Πρόταση"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Πρόταση οδηγού στην πρώτη επίσκεψη"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Προτείνει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
@@ -29671,10 +29684,6 @@ msgstr "Το άνοιγμα, η μετατροπή και η αλλαγή μεγ
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "ανοίγει μενού"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Ανοίγει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -40279,11 +40288,6 @@ msgstr "Εκκινήστε την υπηρεσία Docker και ελέγξτε 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
 msgstr "Ώρα έναρξης"
-
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Αυτόματη έναρξη οδηγών στην πρώτη επίσκεψη"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"

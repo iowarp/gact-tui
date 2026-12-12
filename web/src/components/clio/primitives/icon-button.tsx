@@ -20,6 +20,8 @@ interface NamedTooltipProps {
   label: string;
   /** Optional secondary line (for example a workspace's full path). */
   detail?: string;
+  /** `path` (default) sets the detail in mono, breaking anywhere; `text` reads as a sentence. */
+  detailTone?: 'path' | 'text';
   /** Catalog id of the key that does the same thing. */
   shortcut?: string;
   /** One key of a range shortcut (`strip-position` at 3). */
@@ -42,6 +44,7 @@ interface NamedTooltipProps {
 export function NamedTooltip({
   label,
   detail,
+  detailTone = 'path',
   shortcut,
   shortcutPosition,
   keys,
@@ -78,16 +81,18 @@ export function NamedTooltip({
         {children}
       </TooltipTrigger>
       {/* A name is never interactive, so it must not block a click on what it covers. */}
-      <TooltipContent
-        side={side}
-        align={align}
-        sideOffset={4}
-        data-name-tooltip=""
-      >
+      <TooltipContent side={side} align={align} sideOffset={4} data-name-tooltip="">
         <span className={detail ? 'flex flex-col gap-0.5' : undefined}>
           <span>{label}</span>
           {detail ? (
-            <span className="max-w-72 break-all font-mono text-[11px] opacity-80">{detail}</span>
+            <span
+              className={cn(
+                'max-w-72 text-[11px] opacity-80',
+                detailTone === 'path' ? 'break-all font-mono' : 'break-words',
+              )}
+            >
+              {detail}
+            </span>
           ) : null}
         </span>
         {alternatives.length > 0 ? (
@@ -164,7 +169,8 @@ export const IconButton = memo(function IconButton({
 }: IconButtonProps) {
   const presentation = useShortcutPresentation(shortcut, shortcutPosition);
   const extraPresentation = useKeysPresentation(extraKeys);
-  const ariaKeyShortcuts = [presentation?.aria, extraPresentation?.aria].filter(Boolean).join(' ') || undefined;
+  const ariaKeyShortcuts =
+    [presentation?.aria, extraPresentation?.aria].filter(Boolean).join(' ') || undefined;
   const button = (
     <Button
       aria-label={label}

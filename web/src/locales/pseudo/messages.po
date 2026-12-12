@@ -1827,6 +1827,10 @@ msgstr ""
 msgid "{brandName} School"
 msgstr ""
 
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr ""
+
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
 msgstr ""
@@ -28451,6 +28455,15 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr ""
 
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr ""
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr ""
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr ""
@@ -29653,10 +29666,6 @@ msgstr ""
 
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
-msgstr ""
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
@@ -40260,11 +40269,6 @@ msgstr ""
 
 #: src/components/clio/ndp-station-filters.tsx
 msgid "Start time"
-msgstr ""
-
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
