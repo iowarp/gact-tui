@@ -746,7 +746,7 @@ export function RunRecord({ row }: { row: RunRow }) {
     <div className="grid min-w-0 gap-5" data-slot="run-record">
       {job ? (
         <RunSection title={t`Job`}>
-          <JobCard job={job} />
+          <JobCard job={job} title={row.label} />
         </RunSection>
       ) : null}
       {delegated && child ? null : <RunLog live={live} row={row} />}
