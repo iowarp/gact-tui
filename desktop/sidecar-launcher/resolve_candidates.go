@@ -1,7 +1,6 @@
 package main
 
 import (
-	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -34,9 +33,12 @@ const serveVerb = "serve"
 
 // backendCandidate is one executable the launcher may spawn plus the
 // arguments that select the GACT server before the bind arguments.
+// checkStale defers the PATH version probe until resolution actually reaches
+// this candidate so higher-priority overrides never pay a Python cold start.
 type backendCandidate struct {
-	path string
-	args []string
+	path       string
+	args       []string
+	checkStale bool
 }
 
 // serveCleanupArgv maps a `clio-agent serve` runtime to its crash-cleanup
@@ -121,13 +123,10 @@ func backendCandidates() []backendCandidate {
 	// desktop. An old `uv tool`/pip install left on PATH would otherwise
 	// answer /v1/capabilities, pass readiness and serve a UI it cannot
 	// support, and on a fresh lite install it would stop the managed install
-	// from ever running.
+	// from ever running. The version probe runs lazily in resolveCandidate
+	// so Priority 1/2 matches never spawn an extra Python process.
 	if p, err := exec.LookPath("clio-agent-gact"); err == nil {
-		if reason := stalePathAgent(p); reason == "" {
-			gact(p)
-		} else {
-			fmt.Fprintf(os.Stderr, "sidecar-launcher: skipping clio-agent-gact on PATH (%s): %s\n", p, reason)
-		}
+		candidates = append(candidates, backendCandidate{path: p, checkStale: true})
 	}
 
 	// Priority 4: opt-in dev-repo checkout.

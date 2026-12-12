@@ -7,6 +7,9 @@ use crate::supervisor_types::{BackendHandle, BackendStatus};
 
 /// Fast probe used during the attach-first check.
 const ATTACH_PROBE_TIMEOUT: Duration = Duration::from_millis(500);
+/// Bounded TCP connect timeout so an unused Windows loopback port fails in
+/// ~200 ms instead of waiting 2.0 s for Windows's default TCP SYN retry.
+const ATTACH_CONNECT_TIMEOUT: Duration = Duration::from_millis(200);
 
 /// One-shot probe of the brand's conventional attach port. When an answer
 /// comes back with a contract_version, returns a handle for it: `Ready` with
@@ -22,10 +25,11 @@ const ATTACH_PROBE_TIMEOUT: Duration = Duration::from_millis(500);
 pub fn try_attach_existing() -> Option<BackendHandle> {
     let url = crate::agent_port::agent_endpoint();
     let endpoint = format!("{url}/v1/capabilities");
-    let resp = ureq::get(&endpoint)
+    let agent = ureq::AgentBuilder::new()
+        .timeout_connect(ATTACH_CONNECT_TIMEOUT)
         .timeout(ATTACH_PROBE_TIMEOUT)
-        .call()
-        .ok()?;
+        .build();
+    let resp = agent.get(&endpoint).call().ok()?;
     if resp.status() != 200 {
         return None;
     }
