@@ -43452,7 +43452,6 @@ msgstr "提案された値がMCPサーバーから提供されたスキーマを
 msgid "The provenance provider catalog is unavailable."
 msgstr "来歴プロバイダーのカタログは利用できません。"
 
-#: src/components/clio/provider-actions.ts
 #: src/lib/model-capability-tags.ts
 msgid "the provider"
 msgstr "プロバイダー"

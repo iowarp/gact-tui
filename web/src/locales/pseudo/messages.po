@@ -43434,7 +43434,6 @@ msgstr ""
 msgid "The provenance provider catalog is unavailable."
 msgstr ""
 
-#: src/components/clio/provider-actions.ts
 #: src/lib/model-capability-tags.ts
 msgid "the provider"
 msgstr ""

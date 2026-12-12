@@ -59,6 +59,12 @@ export function interfaceLanguage(locale: string): InterfaceLanguage {
   return INTERFACE_LANGUAGES.find((language) => language.locale === locale)!;
 }
 
+/** Put the language and its direction on <html> for screen readers, fonts and layout. */
+export function applyDocumentLocale(root: HTMLElement, locale: string): void {
+  root.lang = locale === PSEUDO_LOCALE ? 'en-XA' : locale;
+  root.dir = interfaceLanguage(locale).direction;
+}
+
 /**
  * The supported locale for a BCP 47 tag: an exact match, else the same base
  * language (`es-MX` → `es`). Undefined when the build has no such language.
