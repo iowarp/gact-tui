@@ -125,6 +125,8 @@ export interface IconButtonProps
   /** `warning` is the bell's Needs-you badge (spec `.nfbell b`): a 15px warning pill. */
   countTone?: 'muted' | 'warning';
   tooltipSide?: NamedTooltipProps['side'];
+  /** Held closed, as while a menu opened by this button is open. */
+  tooltipQuiet?: boolean;
   /** Skip the tooltip when the name is already visible next to the icon. */
   tooltip?: boolean;
   /**
@@ -151,6 +153,7 @@ export const IconButton = memo(function IconButton({
   count,
   countTone = 'muted',
   tooltipSide,
+  tooltipQuiet,
   tooltip = true,
   hoverLabel,
   disabledReason,
@@ -213,8 +216,32 @@ export const IconButton = memo(function IconButton({
       shortcutPosition={shortcutPosition}
       extraKeys={extraKeys}
       side={tooltipSide}
+      quiet={tooltipQuiet}
     >
       {button}
     </NamedTooltip>
+  );
+});
+
+export type HeaderIconButtonProps = Omit<IconButtonProps, 'size' | 'variant'>;
+
+/**
+ * Shared icon button for the top bar's icon rows (downloads, workbench toggle,
+ * conversation/draft menus, refresh, navigation): 28px square, 17px icon,
+ * muted resting tone with hover/pressed/expanded highlight and bottom tooltip.
+ */
+export const HeaderIconButton = memo(function HeaderIconButton({
+  className,
+  tooltipSide = 'bottom',
+  ...props
+}: HeaderIconButtonProps) {
+  return (
+    <IconButton
+      size="default"
+      variant="ghost"
+      tooltipSide={tooltipSide}
+      className={cn('shrink-0 aria-expanded:bg-hover aria-expanded:text-foreground', className)}
+      {...props}
+    />
   );
 });
