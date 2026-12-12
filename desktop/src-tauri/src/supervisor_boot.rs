@@ -14,7 +14,7 @@ use crate::clio_core_daemon::{self, DaemonOutcome};
 use crate::clio_core_registry;
 use crate::execution_install::PackageLaunch;
 use crate::first_launch_setup::{self, SetupChoices};
-use crate::runtime_pack::{has_bundled_runtime, prepare_bundled_runtime};
+use crate::runtime_pack::{has_bundled_runtime, prepare_bundled_runtime, runtime_pack_provenance};
 use crate::supervisor_attach::try_attach_existing;
 use crate::supervisor_boot_log::{boot_log_line, reset_boot_log};
 use crate::supervisor_spawn::{spawn_and_probe, SpawnError};
@@ -75,7 +75,14 @@ pub(crate) fn boot_sidecar(
             state.set_status(BackendStatus::Starting(
                 BackendStartupStage::InstallingRuntime,
             ));
-            match prepare_bundled_runtime(resource_dir, app_data_dir) {
+            if let Some(line) = runtime_pack_provenance(resource_dir) {
+                boot_log_line(&line);
+            }
+            let report = |line: &str| {
+                boot_log_line(line);
+                state.set_progress(line);
+            };
+            match prepare_bundled_runtime(resource_dir, app_data_dir, &report) {
                 Ok(runtime) => runtime,
                 Err(error) => {
                     let message = format!("prepare bundled runtime: {error}");
@@ -117,6 +124,7 @@ pub(crate) fn boot_sidecar(
             boot_log_line(&format!(
                 "Preparing the runtime for this setup reason={reason}"
             ));
+            state.set_progress("Preparing the managed packages for this setup...");
             if let Err(error) = crate::execution_install::prepare_packages_after_setup(
                 runtime,
                 workspace,

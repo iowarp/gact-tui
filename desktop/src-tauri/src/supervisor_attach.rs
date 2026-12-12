@@ -89,6 +89,7 @@ pub(crate) fn attached_handle(
         url,
         bearer_token,
         status,
+        progress: None,
     }
 }
 
