@@ -70,6 +70,85 @@ export function formatChartTooltip(value: unknown): string {
 }
 
 const COMPOSITION_KEYS = ['facet', 'repeat', 'concat', 'hconcat', 'vconcat'];
+const SPEC_ARRAY_KEYS = ['layer', 'concat', 'hconcat', 'vconcat'] as const;
+
+/**
+ * Default discrete (`nominal` / `ordinal`) encoding channels without an
+ * explicit `sort` to `sort: null` so Vega-Lite preserves the category order
+ * supplied in the data instead of sorting alphabetically.
+ */
+function preserveDiscreteChannelOrder(channel: unknown): unknown {
+  if (!isJsonObject(channel)) return channel;
+  if (
+    (channel.type === 'nominal' || channel.type === 'ordinal') &&
+    'field' in channel &&
+    !('sort' in channel)
+  ) {
+    return { ...channel, sort: null };
+  }
+  return channel;
+}
+
+function preserveCategoryOrder(spec: Record<string, unknown>): Record<string, unknown> {
+  let next: Record<string, unknown> | undefined;
+  const assign = (key: string, value: unknown) => {
+    if (!next) next = { ...spec };
+    next[key] = value;
+  };
+
+  if (isJsonObject(spec.encoding)) {
+    let updatedEncoding: Record<string, unknown> | undefined;
+    for (const [channelName, channel] of Object.entries(spec.encoding)) {
+      const preserved = preserveDiscreteChannelOrder(channel);
+      if (preserved !== channel) {
+        if (!updatedEncoding) updatedEncoding = { ...spec.encoding };
+        updatedEncoding[channelName] = preserved;
+      }
+    }
+    if (updatedEncoding) assign('encoding', updatedEncoding);
+  }
+
+  if (isJsonObject(spec.facet)) {
+    const direct = preserveDiscreteChannelOrder(spec.facet);
+    if (direct !== spec.facet) {
+      assign('facet', direct);
+    } else {
+      let updatedFacet: Record<string, unknown> | undefined;
+      for (const axis of ['row', 'column'] as const) {
+        const channel = spec.facet[axis];
+        const preserved = preserveDiscreteChannelOrder(channel);
+        if (preserved !== channel) {
+          if (!updatedFacet) updatedFacet = { ...spec.facet };
+          updatedFacet[axis] = preserved;
+        }
+      }
+      if (updatedFacet) assign('facet', updatedFacet);
+    }
+  }
+
+  if (isJsonObject(spec.spec)) {
+    const preserved = preserveCategoryOrder(spec.spec);
+    if (preserved !== spec.spec) assign('spec', preserved);
+  }
+
+  for (const key of SPEC_ARRAY_KEYS) {
+    const items = spec[key];
+    if (!Array.isArray(items)) continue;
+    let updatedItems: unknown[] | undefined;
+    for (let i = 0; i < items.length; i += 1) {
+      const item = items[i];
+      if (!isJsonObject(item)) continue;
+      const preserved = preserveCategoryOrder(item);
+      if (preserved !== item) {
+        if (!updatedItems) updatedItems = [...items];
+        updatedItems[i] = preserved;
+      }
+    }
+    if (updatedItems) assign(key, updatedItems);
+  }
+
+  return next ?? spec;
+}
 
 /** Whether the spec draws one plot (a unit or a layer) that can take the container's width. */
 export function isSingleViewSpec(spec: Record<string, unknown>): boolean {
@@ -97,7 +176,8 @@ export function prepareChartSpec(
 ): Record<string, unknown> {
   // Presets declare the v5 schema URL; v6 compiles them unchanged, and the
   // mode is set explicitly, so the URL would only raise a version warning.
-  const { $schema: _schema, ...prepared } = spec;
+  const { $schema: _schema, ...rest } = spec;
+  const prepared = { ...preserveCategoryOrder(rest) };
   if (!('data' in prepared)) prepared.data = { name: DATA_SOURCE_NAME };
   prepared.datasets = { [DATA_SOURCE_NAME]: rows };
   if (isSingleViewSpec(spec)) {

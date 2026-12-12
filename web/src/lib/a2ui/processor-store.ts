@@ -188,6 +188,14 @@ export function useA2uiSessionRegistry(
       const rowsQuery = rowsQueries[index];
       const capsQuery = capsQueries[index];
       const routeUnavailable = Boolean(rowsQuery?.isError || capsQuery?.isError);
+      const dataModelSurfaces = collectA2uiClientDataModelSurfaces(requestedSessionId);
+      const a2uiClientDataModel = buildA2uiClientDataModel(dataModelSurfaces);
+      // While the initial catalog or capability reads are still in flight,
+      // omit `a2uiClientCapabilities` so `resolveA2uiClientMetadata` awaits
+      // negotiation instead of sending an empty premature list.
+      if (!routeUnavailable && (rowsQuery?.isPending || capsQuery?.isPending)) {
+        return a2uiClientDataModel ? { a2uiClientDataModel } : {};
+      }
       const preferenceOrder = capsQuery?.data?.agent['v0.9'].supportedCatalogIds ?? [];
       // A plain callback invoked outside React (not a hook), so it reads the
       // shared store through its non-hook accessor.
@@ -205,10 +213,9 @@ export function useA2uiSessionRegistry(
       const orderedIds = routeUnavailable
         ? []
         : orderSupportedCatalogIds(resolvedIds, preferenceOrder);
-      const dataModelSurfaces = collectA2uiClientDataModelSurfaces(requestedSessionId);
       return {
         a2uiClientCapabilities: buildA2uiClientCapabilities(orderedIds),
-        a2uiClientDataModel: buildA2uiClientDataModel(dataModelSurfaces),
+        a2uiClientDataModel,
       };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps

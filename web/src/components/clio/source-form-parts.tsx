@@ -315,10 +315,11 @@ export function ProviderSwitch({
 }) {
   return (
     <SourceField label={t`Source`} aside={aside}>
-      <div className="flex min-w-0 items-center gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1.5">
         <SegmentedControl
           label={t`Source`}
           iconOnly
+          wrap
           value={value}
           onValueChange={onChange}
           options={options.map((option) => ({
@@ -327,7 +328,7 @@ export function ProviderSwitch({
             icon: <SourceProviderGlyph provider={option.id} />,
           }))}
         />
-        <span className="ml-1.5 line-clamp-2 min-w-0 text-menu leading-[1.3] text-foreground">
+        <span className="line-clamp-2 min-w-0 text-menu leading-[1.3] text-foreground">
           {options.find((option) => option.id === value)?.name}
         </span>
       </div>

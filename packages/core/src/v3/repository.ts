@@ -65,7 +65,7 @@ import {
   type CursorPage,
   type CursorPageOptions,
 } from './transport.js';
-import { mergeA2uiClientMetadata } from './a2ui/index.js';
+import { resolveA2uiClientMetadata } from './a2ui/index.js';
 import { RuntimePackagesRepository } from './runtime-packages-repository.js';
 import { decodeCapabilities } from './capability-negotiation.js';
 import { decodeTranscript } from './transcript-decoder.js';
@@ -670,7 +670,7 @@ export class ClioRepository extends RuntimePackagesRepository {
     return decodeTranscript(value, signal);
   }
 
-  public retryTurn(
+  public async retryTurn(
     sessionId: string,
     messageId: string,
     input: {
@@ -681,7 +681,7 @@ export class ClioRepository extends RuntimePackagesRepository {
     } = {},
     signal?: AbortSignal,
   ): Promise<TurnAttempt> {
-    const metadata = mergeA2uiClientMetadata(sessionId, undefined);
+    const metadata = await resolveA2uiClientMetadata(sessionId, undefined);
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages/${encodeURIComponent(messageId)}/retry`,
