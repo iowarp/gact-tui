@@ -40064,6 +40064,10 @@ msgstr ""
 msgid "Some updates may be missing"
 msgstr ""
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Something went wrong"
+msgstr ""
+
 #: src/lib/friendly-error.ts
 msgid "Something went wrong while contacting the service."
 msgstr ""

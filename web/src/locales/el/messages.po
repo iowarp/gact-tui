@@ -40081,6 +40081,10 @@ msgstr "Ορισμένα εργαλεία διαφέρουν από την πρ�
 msgid "Some updates may be missing"
 msgstr "Ενδέχεται να λείπουν ορισμένες ενημερώσεις"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Something went wrong"
+msgstr "Κάτι πήγε στραβά"
+
 #: src/lib/friendly-error.ts
 msgid "Something went wrong while contacting the service."
 msgstr "Κάτι πήγε στραβά κατά την επικοινωνία με την υπηρεσία."

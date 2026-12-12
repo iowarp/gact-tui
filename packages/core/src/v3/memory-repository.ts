@@ -210,6 +210,7 @@ export const memoryCreationRunSchema = z.object({
   handle: z.string(),
   state: z.string(),
   reason: z.string(),
+  detail: z.string().nullish(),
   started_at: z.string(),
   completed_at: z.string(),
   models: z.object({

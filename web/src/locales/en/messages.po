@@ -40080,6 +40080,10 @@ msgstr "Some tools differ from their default. Choose a value to set them all."
 msgid "Some updates may be missing"
 msgstr "Some updates may be missing"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Something went wrong"
+msgstr "Something went wrong"
+
 #: src/lib/friendly-error.ts
 msgid "Something went wrong while contacting the service."
 msgstr "Something went wrong while contacting the service."
