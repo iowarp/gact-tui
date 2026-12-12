@@ -5119,6 +5119,14 @@ msgstr "{waiting}件があなたを待っています"
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where} ({address}), agent {agent}"
+msgstr "{where} ({address})、エージェント {agent}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where}, agent {agent}"
+msgstr "{where}、エージェント {agent}"
+
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
 msgstr "{where}、エージェント {agent}: {statusLine}"
