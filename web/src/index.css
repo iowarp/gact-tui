@@ -951,6 +951,40 @@ html[data-clio-motion='reduced'] .clio-search-arrival {
   box-shadow: inset 2px 0 var(--primary);
 }
 
+/* A transcript row landed on by a `#message-…` jump: shows the arrival ring
+   and fades it away cleanly instead of leaving a permanent focus outline. */
+@keyframes transcript-jump-arrival {
+  0%,
+  65% {
+    background-color: var(--hover);
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px transparent;
+  }
+}
+
+[data-jump-target] {
+  outline: none !important;
+  animation: transcript-jump-arrival 2.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-jump-target] {
+    animation: none !important;
+    background-color: var(--hover);
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+}
+
+html[data-clio-motion='reduced'] [data-jump-target] {
+  animation: none !important;
+  background-color: var(--hover);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
+}
+
 /* The filtered Settings window renders each matching section whole and shows only
    its matching rows, plus the save bar and the loading line. The ancestor is a
    class so the style engine's ancestor filter rejects every element outside the

@@ -64,9 +64,20 @@ function SessionDisclosures({ children, sessionId }: TranscriptDisclosuresProps)
       return { ...prev, seq, activityReveal: { ...reveal, seq } };
     });
   }, []);
+  const clearActivityReveal = useCallback(() => {
+    setState((prev) => (prev.activityReveal === null ? prev : { ...prev, activityReveal: null }));
+  }, []);
   const value = useMemo(
-    () => ({ sessionId, choices, choiceSeqs, activityReveal, setOpen, revealActivity }),
-    [sessionId, choices, choiceSeqs, activityReveal, setOpen, revealActivity],
+    () => ({
+      sessionId,
+      choices,
+      choiceSeqs,
+      activityReveal,
+      setOpen,
+      revealActivity,
+      clearActivityReveal,
+    }),
+    [sessionId, choices, choiceSeqs, activityReveal, setOpen, revealActivity, clearActivityReveal],
   );
   return (
     <TranscriptDisclosureContext.Provider value={value}>
