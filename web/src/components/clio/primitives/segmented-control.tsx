@@ -76,8 +76,8 @@ function SegmentedControlImpl<Value extends string>({
       data-slot="segmented-control"
       className={cn(
         'h-7 shrink-0 gap-px rounded-[7px] bg-muted p-[2px]',
-        // Folded: the current name wraps rather than pushing past a narrow row.
-        (iconOnly === 'others' || wrap) && 'h-auto min-h-7 max-w-full shrink',
+        // Folded or wrapped: options wrap cleanly rather than pushing past a narrow row.
+        (iconOnly === 'others' || wrap) && 'h-auto min-h-7 max-w-full shrink flex-wrap',
         fill && 'flex h-8 w-full',
         mode && 'h-5 gap-0 rounded-[8px] p-0',
         className,
