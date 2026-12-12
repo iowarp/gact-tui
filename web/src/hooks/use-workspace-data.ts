@@ -372,15 +372,17 @@ export function useWorkspaceData({
     reloadInteractions,
     supportsUnifiedInteractions,
   ]);
+  // Every other root's requests count whether or not a conversation is open: with
+  // none open there is no attended read, and gating these on it dropped a pending
+  // question whose session stayed idle until that session was opened.
   const attentionInteractions = useMemo(
     () =>
-      hasNormalizedInteractions
+      supportsUnifiedInteractions
         ? [...interactions, ...attentionInteractionQueries.interactions]
-        : legacyInteractions.length > 0 || (!supportsUnifiedInteractions && legacyReady)
+        : legacyInteractions.length > 0 || legacyReady
           ? legacyInteractions
           : (reloadInteractions ?? legacyInteractions),
     [
-      hasNormalizedInteractions,
       interactions,
       attentionInteractionQueries.interactions,
       legacyInteractions,

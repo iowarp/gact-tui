@@ -91,16 +91,20 @@ type AttentionVerb =
   | 'command'
   | 'needsYou';
 
-/** The conversation's name with what it waits on: "Survey wants approval". */
+/**
+ * The conversation's name set apart from what it waits on: "Survey: wants approval".
+ * The name is never the sentence's subject, so no locale has to agree an article,
+ * gender or case with a title it cannot know.
+ */
 function attentionSentence(verb: AttentionVerb, title: string): string {
   return select(verb, {
-    approval: `${title} wants approval`,
-    question: `${title} asked a question`,
-    value: `${title} needs a value`,
-    form: `${title} shows a form`,
-    request: `${title} sent a request`,
-    command: `${title} wants to run a command`,
-    other: `${title} needs you`,
+    approval: `${title}: wants approval`,
+    question: `${title}: asked a question`,
+    value: `${title}: needs a value`,
+    form: `${title}: shows a form`,
+    request: `${title}: sent a request`,
+    command: `${title}: wants to run a command`,
+    other: `${title}: needs you`,
   });
 }
 
@@ -539,7 +543,7 @@ export function ClioAttentionCenter({
                     {(expanded) => (
                       <>
                         <Link
-                          aria-label={`${attentionSentence(row.kind.verb, session.title)}: ${row.detailText}`}
+                          aria-label={`${attentionSentence(row.kind.verb, session.title)}, ${row.detailText}`}
                           className="block outline-none"
                           onClick={() => setOpen(false)}
                           to={to}
@@ -614,7 +618,7 @@ export function ClioAttentionCenter({
                   {(expanded) => (
                     <>
                       <Link
-                        aria-label={`${awaySentence(row.verb, row.session.title)}: ${row.detail}`}
+                        aria-label={`${awaySentence(row.verb, row.session.title)}, ${row.detail}`}
                         className="block outline-none"
                         onClick={() => setOpen(false)}
                         to={sessionPath(row.session)}
