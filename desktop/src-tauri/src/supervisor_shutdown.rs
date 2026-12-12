@@ -450,9 +450,12 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
             }
         }
         let _ = child.kill();
-        // Wait for every terminated descendant handle so Windows actually
-        // finishes tearing down the processes and releases all file locks in
-        // the install/runtime directory before quit returns.
+        // Wait for every terminated descendant handle AND the launcher/server
+        // `child` itself so Windows actually finishes tearing down every
+        // process (including the GACT server registered in
+        // `clio-runtime.clients`) and releases all file locks before quit
+        // proceeds to `release_idle_clio_core_daemon`.
+        terminated_handles.push(child.as_raw_handle() as HANDLE);
         let wait_deadline = Instant::now() + Duration::from_millis(u64::from(TERMINATE_HANDLE_WAIT_MS));
         for h in terminated_handles {
             let remaining_ms = wait_deadline
@@ -466,6 +469,7 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
                 WaitForSingleObject(h, remaining_ms);
             }
         }
+        let _ = child.try_wait();
         // `pinned` and `live_pinned`'s handles close here as they drop at
         // end of scope.
     }

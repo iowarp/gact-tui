@@ -31,6 +31,9 @@ use std::path::{Path, PathBuf};
 pub(crate) const DAEMON_PIDFILE_NAME: &str = "clio-runtime.pid";
 /// Directory name holding one file per registered client PID.
 pub(crate) const CLIENT_REGISTRY_DIR_NAME: &str = "clio-runtime.clients";
+/// Filename of the JSON daemon-version record written beside the pidfile by
+/// `clio_agent.arc.clio_core_daemon_version`.
+pub(crate) const DAEMON_VERSION_NAME: &str = "clio-runtime.version";
 
 /// The shared daemon's recorded PID + (optional) creation time, as read from
 /// the pidfile — liveness is NOT judged here, see [`pid_is_alive`].
@@ -52,6 +55,54 @@ pub(crate) struct DaemonPid {
 /// there is nothing to prune in a directory that doesn't exist yet.
 pub(crate) fn runtime_state_dir() -> Option<PathBuf> {
     runtime_state_dir_for_user(None)
+}
+
+/// Resolve this home's own clio-core daemon bookkeeping directory:
+/// `<user_dir>/data/core-runtime/<host>`. Mirrors
+/// `clio_agent.arc.home_runtime.home_runtime_dir` so Desktop's quit-time
+/// release finds per-home daemons that moved off the shared `core-hosts` dir.
+pub(crate) fn home_runtime_state_dir(user_dir: &Path) -> PathBuf {
+    user_dir
+        .join("data")
+        .join("core-runtime")
+        .join(host_key(&system_hostname()))
+}
+
+/// All candidate clio-core bookkeeping directories this Desktop instance's
+/// managed backend could have registered its daemon in: this home's own
+/// `data/core-runtime/<host>` first, then the host `core-hosts/<host>` dir.
+/// Deduplicated so each directory is checked at most once.
+pub(crate) fn daemon_state_dirs_for_user(user_dir: Option<&Path>) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    let mut push_unique = |candidate: PathBuf| {
+        if !dirs.iter().any(|existing| existing == &candidate) {
+            dirs.push(candidate);
+        }
+    };
+    if let Some(dir) = user_dir {
+        push_unique(home_runtime_state_dir(dir));
+    }
+    if let Some(env_home) = std::env::var_os("CLIO_AGENT_HOME").filter(|v| !v.is_empty()) {
+        push_unique(home_runtime_state_dir(Path::new(&env_home)));
+    }
+    if let Some(host_dir) = runtime_state_dir_for_user(user_dir) {
+        push_unique(host_dir);
+    }
+    dirs
+}
+
+/// Read the recorded `config_path` from `<state_dir>/clio-runtime.version`,
+/// if present and valid JSON. Passing this as `CLIO_SERVER_CONF` ensures a
+/// clean `clio_run stop` targets ONLY this state directory's daemon port and
+/// never touches an unrelated home's daemon on default port 9413.
+pub(crate) fn read_daemon_config_path(state_dir: &Path) -> Option<PathBuf> {
+    let raw = fs::read_to_string(state_dir.join(DAEMON_VERSION_NAME)).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let config = value.get("config_path")?.as_str()?.trim();
+    if config.is_empty() {
+        return None;
+    }
+    Some(PathBuf::from(config))
 }
 
 /// Resolve the clio-core host state directory, accounting for a managed
@@ -376,9 +427,9 @@ enum WindowsCreationTime {
 /// process — `ERROR_ACCESS_DENIED`).
 #[cfg(windows)]
 fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
-    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME};
+    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, STILL_ACTIVE};
     use windows_sys::Win32::System::Threading::{
-        GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        GetExitCodeProcess, GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
     };
 
     // ERROR_ACCESS_DENIED: the process exists but this caller cannot query
@@ -396,6 +447,14 @@ fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
             None
         };
     }
+    let mut exit_code: u32 = 0;
+    let got_exit = unsafe { GetExitCodeProcess(handle, &mut exit_code) };
+    if got_exit != 0 && exit_code != STILL_ACTIVE as u32 {
+        unsafe {
+            CloseHandle(handle);
+        }
+        return None;
+    }
     let mut creation = FILETIME {
         dwLowDateTime: 0,
         dwHighDateTime: 0,
@@ -409,6 +468,9 @@ fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
     }
     if ok == 0 {
         return Some(WindowsCreationTime::Unknown);
+    }
+    if exit.dwLowDateTime != 0 || exit.dwHighDateTime != 0 {
+        return None;
     }
     let ticks = ((creation.dwHighDateTime as u64) << 32) | creation.dwLowDateTime as u64;
     Some(WindowsCreationTime::At(filetime_ticks_to_unix_seconds(

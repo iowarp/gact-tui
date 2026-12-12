@@ -877,25 +877,29 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     if let Some(terminals) = app.try_state::<terminal_pty::TerminalRegistry>() {
         terminals.shutdown_all();
     }
-    // Runs AFTER the supervisor shutdown above, so the server process (and
-    // whichever exit path it took — a graceful atexit release, or the forced
-    // TerminateProcess fallthrough that skips it) is already gone. The shared
+    // Bundled Windows installs can also leave detached or re-parented children
+    // running from `<install>/gact-runtime` or `<data>/bundled-runtime` (e.g.
+    // background package prep or MCP servers whose intermediate launcher
+    // exited). Sweep that runtime root (excluding clio-core daemons, which
+    // `release_idle_clio_core_daemon` owns per home) BEFORE releasing the
+    // daemon so no detached client from this install can keep our daemon alive
+    // or leave locked files behind for an immediate update or uninstall.
+    #[cfg(windows)]
+    if let Some(runtime_dir) = managed_runtime_dir.as_deref() {
+        let sweep_root = runtime_dir.parent().unwrap_or(runtime_dir);
+        installer_runtime_stop::stop_and_log_excluding_daemons(
+            sweep_root,
+            "desktop-quit",
+            !close_relays,
+        );
+    }
+    // Runs AFTER the supervisor shutdown and runtime-root sweep above, so every
+    // server/client process from this desktop is already gone. The shared
     // clio-core daemon deliberately survives that process-tree reap
     // (`supervisor_shutdown::owned_descendants_by_age` spares the clio-core daemon for
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
     release_idle_clio_core_daemon(managed_user_dir.as_deref());
-    // Bundled Windows installs can also leave detached or re-parented children
-    // running from `<install>/bundled-runtime` (e.g. background package prep,
-    // MCP servers whose intermediate launcher exited, or a daemon missed by the
-    // tree walk). Sweep that exact runtime root deterministically and wait on
-    // every handle so quit never leaves locked files behind for an immediate
-    // update or uninstall.
-    #[cfg(windows)]
-    if let Some(runtime_dir) = managed_runtime_dir.as_deref() {
-        let sweep_root = runtime_dir.parent().unwrap_or(runtime_dir);
-        installer_runtime_stop::stop_and_log(sweep_root, "desktop-quit", !close_relays);
-    }
     let _ = package_installs.join();
 }
 
@@ -904,30 +908,36 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
 /// client (a CLI, a dev server). Best-effort and logged either way — see
 /// `clio_core_daemon::release_idle_daemon_on_quit`.
 fn release_idle_clio_core_daemon(user_dir: Option<&std::path::Path>) {
-    let Some(state_dir) = clio_core_registry::runtime_state_dir_for_user(user_dir) else {
+    let state_dirs = clio_core_registry::daemon_state_dirs_for_user(user_dir);
+    if state_dirs.is_empty() {
         supervisor_boot_log::boot_log_line(
-            "clio-core daemon release skipped: could not resolve the host state directory \
-             (no CLIO_RUNTIME_STATE_DIR and no home directory)",
+            "clio-core daemon release skipped: could not resolve any daemon state directory \
+             (no CLIO_RUNTIME_STATE_DIR, no user_dir, and no home directory)",
         );
         return;
-    };
-    match clio_core_daemon::release_idle_daemon_on_quit(&state_dir) {
-        clio_core_daemon::DaemonOutcome::AlreadyGone => {}
-        clio_core_daemon::DaemonOutcome::LiveClientsPresent(pids) => {
-            supervisor_boot_log::boot_log_line(&format!(
-                "clio-core daemon left running: kept alive by other client pid(s) {pids:?}"
-            ));
-        }
-        clio_core_daemon::DaemonOutcome::StoppedCleanly(pid) => {
-            supervisor_boot_log::boot_log_line(&format!(
-                "clio-core daemon (pid {pid}) stopped cleanly on quit — this was the last client"
-            ));
-        }
-        clio_core_daemon::DaemonOutcome::StoppedByForce(pid) => {
-            supervisor_boot_log::boot_log_line(&format!(
-                "clio-core daemon (pid {pid}) required a hard kill on quit \
-                 (clean stop did not confirm in time) — this was the last client"
-            ));
+    }
+    for state_dir in state_dirs {
+        match clio_core_daemon::release_idle_daemon_on_quit(&state_dir) {
+            clio_core_daemon::DaemonOutcome::AlreadyGone => {}
+            clio_core_daemon::DaemonOutcome::LiveClientsPresent(pids) => {
+                supervisor_boot_log::boot_log_line(&format!(
+                    "clio-core daemon ({}) left running: kept alive by other client pid(s) {pids:?}",
+                    state_dir.display()
+                ));
+            }
+            clio_core_daemon::DaemonOutcome::StoppedCleanly(pid) => {
+                supervisor_boot_log::boot_log_line(&format!(
+                    "clio-core daemon (pid {pid}, {}) stopped cleanly on quit — this was the last client",
+                    state_dir.display()
+                ));
+            }
+            clio_core_daemon::DaemonOutcome::StoppedByForce(pid) => {
+                supervisor_boot_log::boot_log_line(&format!(
+                    "clio-core daemon (pid {pid}, {}) required a hard kill on quit \
+                     (clean stop did not confirm in time) — this was the last client",
+                    state_dir.display()
+                ));
+            }
         }
     }
 }

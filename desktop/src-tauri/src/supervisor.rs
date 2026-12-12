@@ -84,9 +84,17 @@ impl Supervisor {
 
     /// Writable runtime selected for this installed desktop, when one exists.
     pub fn managed_runtime_dir(&self) -> Option<PathBuf> {
-        self.app_local_data_dir
+        let local_bundled = self
+            .app_local_data_dir
             .as_ref()
             .map(|root| root.join("bundled-runtime/gact-runtime"))
+            .filter(|runtime| runtime.join("runtime.json").is_file());
+        if local_bundled.is_some() {
+            return local_bundled;
+        }
+        std::env::current_exe()
+            .ok()
+            .and_then(|exe| exe.parent().map(|dir| dir.join("gact-runtime")))
             .filter(|runtime| runtime.join("runtime.json").is_file())
     }
 

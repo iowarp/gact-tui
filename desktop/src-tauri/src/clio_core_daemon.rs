@@ -154,23 +154,24 @@ fn decide_and_act(state_dir: &Path) -> DaemonOutcome {
         clio_core_registry::remove_daemon_pidfile(state_dir);
         return DaemonOutcome::AlreadyGone;
     }
-    let outcome = stop_daemon(&daemon);
+    let outcome = stop_daemon(state_dir, &daemon);
     clio_core_registry::remove_daemon_pidfile(state_dir);
     outcome
 }
 
-fn stop_daemon(daemon: &DaemonPid) -> DaemonOutcome {
+fn stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     #[cfg(windows)]
     {
-        windows_stop_daemon(daemon)
+        windows_stop_daemon(state_dir, daemon)
     }
     #[cfg(unix)]
     {
+        let _ = state_dir;
         unix_stop_daemon(daemon)
     }
     #[cfg(not(any(windows, unix)))]
     {
-        let _ = daemon;
+        let _ = (state_dir, daemon);
         DaemonOutcome::AlreadyGone
     }
 }
@@ -194,24 +195,36 @@ fn stop_daemon(daemon: &DaemonPid) -> DaemonOutcome {
 /// creation time) is the one case this can't defend — the same accepted gap
 /// the Python writer itself has when `psutil` cannot capture a creation time.
 #[cfg(windows)]
-fn windows_stop_daemon(daemon: &DaemonPid) -> DaemonOutcome {
+fn windows_stop_daemon(state_dir: &Path, daemon: &DaemonPid) -> DaemonOutcome {
     use crate::installer_runtime_stop::{
-        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop,
+        windows_full_image_path, windows_terminate_and_wait, windows_try_clean_stop_with_config,
     };
 
     let pid = daemon.pid;
-    if let Some(exe_path) = windows_full_image_path(pid) {
-        windows_try_clean_stop(Path::new(&exe_path));
-        // The clean-stop helper already waited out its own timeout; a short
-        // extra grace covers the same non-atomicity `arc/runtime_stop.py`
-        // documents between "the helper exited" and "the port is free".
-        let deadline = std::time::Instant::now() + WINDOWS_CLEAN_STOP_CONFIRM_TIMEOUT;
-        while std::time::Instant::now() < deadline {
-            if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {
-                return DaemonOutcome::StoppedCleanly(pid);
+    let config_path = clio_core_registry::read_daemon_config_path(state_dir);
+    let is_per_home_dir = state_dir
+        .parent()
+        .and_then(|parent| parent.file_name())
+        .and_then(|name| name.to_str())
+        .is_some_and(|name| name.eq_ignore_ascii_case("core-runtime"));
+    // Never run bare `<clio_run> stop` without CLIO_SERVER_CONF for a per-home
+    // daemon: bare `stop` targets default port 9413, which may belong to an
+    // unrelated home. When we have the daemon's recorded config_path (or this
+    // is the shared host daemon), ask that exact daemon to stop cleanly first.
+    if config_path.is_some() || !is_per_home_dir {
+        if let Some(exe_path) = windows_full_image_path(pid) {
+            windows_try_clean_stop_with_config(Path::new(&exe_path), config_path.as_deref());
+            let deadline = std::time::Instant::now() + WINDOWS_CLEAN_STOP_CONFIRM_TIMEOUT;
+            while std::time::Instant::now() < deadline {
+                if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {
+                    return DaemonOutcome::StoppedCleanly(pid);
+                }
+                std::thread::sleep(Duration::from_millis(50));
             }
-            std::thread::sleep(Duration::from_millis(50));
         }
+    }
+    if !clio_core_registry::pid_is_alive(pid, daemon.created_at) {
+        return DaemonOutcome::StoppedCleanly(pid);
     }
     windows_terminate_and_wait(pid, WINDOWS_TERMINATE_WAIT_TIMEOUT);
     DaemonOutcome::StoppedByForce(pid)
