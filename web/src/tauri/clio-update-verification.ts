@@ -1,3 +1,4 @@
+import type { CapabilityNegotiation } from '@clio/core/v3';
 import { compareReleaseVersions, displayReleaseVersion } from '@/lib/release-version';
 import { t, ph } from '@lingui/core/macro';
 import { vocab } from '@/lib/brand-vocabulary';
@@ -36,20 +37,32 @@ async function waitForUpdatedRuntime(signal?: AbortSignal): Promise<void> {
   }
 }
 
-/** Read the Desktop-owned service, never whichever remote connection is selected. */
-export async function managedClioVersion(signal?: AbortSignal): Promise<string> {
+/**
+ * The Desktop-owned service's capabilities, never whichever remote connection
+ * is selected; `undefined` while it is still starting, so a caller can say so
+ * instead of reporting a failed check.
+ */
+export async function managedClioCapabilities(
+  signal?: AbortSignal,
+): Promise<CapabilityNegotiation | undefined> {
   signal?.throwIfAborted();
   const handle = await getManagedBackend();
+  if (handle.status.kind === 'starting') return undefined;
   if (handle.status.kind !== 'ready')
     throw new Error(t`The updated local ${agent} service is not ready.`);
   const { createRepository } = await import('@/lib/connection');
-  const capabilities = await createRepository({
+  return createRepository({
     endpoint: handle.url,
     token: handle.bearer_token,
   }).capabilities(signal);
+}
+
+/** Read the Desktop-owned service, never whichever remote connection is selected. */
+export async function managedClioVersion(signal?: AbortSignal): Promise<string> {
+  const capabilities = await managedClioCapabilities(signal);
+  if (!capabilities) throw new Error(t`The updated local ${agent} service is not ready.`);
   const version = displayReleaseVersion(capabilities.service?.version);
-  if (!version)
-    throw new Error(t`The local ${agent} service did not report its running version.`);
+  if (!version) throw new Error(t`The local ${agent} service did not report its running version.`);
   return version;
 }
 

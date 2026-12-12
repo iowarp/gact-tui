@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { brand } from '@brand';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { CapabilityNegotiation } from '@clio/core/v3';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
+import { compareWithBranch } from '@/lib/github-releases';
 import { queryKeys } from '@/lib/query-keys';
+import { RUNTIME_START_POLL_MS, SOURCE_COMPARISON_STALE_MS } from '@/lib/runtime-limits';
+import { SOURCE_INTEGRATION_BRANCH, sourceBuildLabel, sourceBuildOf } from '@/lib/source-build';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { compareReleaseVersions, displayReleaseVersion, releaseTag } from '@/lib/release-version';
 import { initializeUpdateChannel, useUpdateChannel } from '@/lib/update-channel';
@@ -16,7 +20,7 @@ import {
 import { latestClioReleaseQuery, runDesktopUpdate } from '@/hooks/use-update-status';
 import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store';
 import { agentCheckIssue, desktopCheckIssue } from '@/components/clio/version-check-issue';
-import { managedClioVersion } from '@/tauri/clio-update-verification';
+import { managedClioCapabilities } from '@/tauri/clio-update-verification';
 import { ph, t } from '@lingui/core/macro';
 
 // 'unknown' is a REAL state -- no check has run, or the one that ran had
@@ -28,10 +32,16 @@ import { ph, t } from '@lingui/core/macro';
 // 'mismatch' is a check that DID finish: the runtime is older than this app
 // and no newer release exists. It is stated as that difference, with the
 // repair when one is published -- never as "couldn't check".
+// 'starting' is the desktop's own runtime still starting: nothing failed, and
+// its version is compared once it answers.
+// 'source' is a runtime built from a commit, not a release: the release feed
+// cannot say whether it is current, so it is described by its branch and commit.
 export type VersionState =
   | 'unknown'
   | 'checking'
+  | 'starting'
   | 'current'
+  | 'source'
   | 'available'
   | 'mismatch'
   | 'unavailable'
@@ -82,11 +92,41 @@ export function useSystemVersionStatus() {
     queryKey: desktopShell
       ? ['owned-runtime-version']
       : queryKeys.key('capabilities', settings.endpoint),
-    queryFn: async ({ signal }) =>
+    // In the desktop, null is the owned runtime still starting.
+    queryFn: async ({ signal }): Promise<CapabilityNegotiation | null> =>
       desktopShell
-        ? { service: { version: await managedClioVersion(signal) } }
+        ? ((await managedClioCapabilities(signal)) ?? null)
         : repository.capabilities(signal),
+    refetchInterval: (query) =>
+      desktopShell && query.state.data === null ? RUNTIME_START_POLL_MS : false,
   });
+  const runtimeStarting = desktopShell && capabilities.data === null;
+  const sourceBuild = sourceBuildOf(capabilities.data?.versions);
+  const sourceComparison = useQuery({
+    enabled: Boolean(sourceBuild && brand.agentReleaseUrl),
+    queryKey: queryKeys.key('source-build-comparison', sourceBuild?.branch, sourceBuild?.commit),
+    // A local branch GitHub has never seen is measured against the integration branch.
+    queryFn: async ({ signal }) =>
+      (sourceBuild!.branch
+        ? await compareWithBranch(
+            brand.agentReleaseUrl!,
+            sourceBuild!.branch,
+            sourceBuild!.commit,
+            signal,
+          )
+        : null) ??
+      compareWithBranch(
+        brand.agentReleaseUrl!,
+        SOURCE_INTEGRATION_BRANCH,
+        sourceBuild!.commit,
+        signal,
+      ),
+    staleTime: SOURCE_COMPARISON_STALE_MS,
+    retry: false,
+  });
+  const sourceLabel = sourceBuild
+    ? sourceBuildLabel(sourceBuild, sourceComparison.data ?? undefined)
+    : undefined;
   // Stable checks use the server's manifest route. Beta metadata comes from
   // GitHub's CORS-enabled API, so an older connected agent needs no upgrade
   // before the UI can discover its next beta.
@@ -149,8 +189,9 @@ export function useSystemVersionStatus() {
       compareReleaseVersions(agentVersion, agentTargetVersion) < 0,
   );
   // Browsers can compare connected versions; installation belongs to the desktop app.
+  // A source build is not measured against releases, so it never waits on that feed.
   const latestClioReleaseChecking =
-    !desktopShell && credentialsReady && latestClioRelease.isPending;
+    !desktopShell && credentialsReady && !sourceBuild && latestClioRelease.isPending;
   const agentIssue = agentCheckIssue(
     latestClioRelease.data,
     latestClioRelease.isError,
@@ -187,18 +228,30 @@ export function useSystemVersionStatus() {
     ) {
       return 'checking';
     }
+    // A browser cannot update a source checkout; releases say nothing about it.
+    if (!desktopShell && sourceBuild) return 'source';
     // A repair of the runtime alone is not a newer release: it is the
     // mismatch, with its fix offered.
     if (repairAvailable || desktopRowState === 'mismatch') return 'mismatch';
     if (desktopShell ? desktopUpdateAvailable : agentBehindLatest) return 'available';
+    if (runtimeStarting) return 'starting';
     if (desktopRowState === 'unavailable' || agentRowState === 'unavailable') return 'unavailable';
     if (desktopRowState === 'unknown' || !agentVersionKnown) return 'unknown';
     // In the desktop the runtime's "target" is this app's own version, not a
     // release: a runtime behind it with nothing the check could install is a
     // difference to report, never "update ready".
     if (agentBehindLatest || runtimeBehindApp) return 'mismatch';
-    return 'current';
+    return sourceBuild ? 'source' : 'current';
   })();
+  // A check made while the owned runtime was starting could not compare it.
+  // Once it answers behind this app, check again so a published repair is offered.
+  const recheckedRuntime = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!desktopShell || !runtimeBehindApp || snapshot.status !== 'current') return;
+    if (recheckedRuntime.current === agentVersion) return;
+    recheckedRuntime.current = agentVersion;
+    void checkForDesktopUpdate().catch(() => undefined);
+  }, [agentVersion, desktopShell, runtimeBehindApp, snapshot.status]);
   const mismatch =
     state === 'mismatch'
       ? { runtime: agentVersion, app: displayedDesktopVersion, repairAvailable }
@@ -208,6 +261,7 @@ export function useSystemVersionStatus() {
     await Promise.allSettled([
       ...(desktopShell ? [checkForDesktopUpdate()] : []),
       capabilities.refetch(),
+      ...(sourceBuild ? [sourceComparison.refetch()] : []),
       ...(!desktopShell ? [latestClioRelease.refetch()] : []),
     ]);
   };
@@ -225,9 +279,11 @@ export function useSystemVersionStatus() {
   const statusLabel = {
     unknown: t`Version status not yet checked`,
     checking: t`Checking versions`,
+    starting: t`The local ${agent} is starting`,
     // A browser never checked the web build itself, so only the agent is
     // claimed current there.
     current: desktopShell ? t`${product} and ${agent} are up to date` : t`${agent} is up to date`,
+    source: t`Built from source: ${ph({ source: sourceLabel ?? '' })}`,
     available: t`Software update available`,
     mismatch: mismatchLabel,
     unavailable: t`Could not check for updates`,
@@ -279,6 +335,7 @@ export function useSystemVersionStatus() {
     mismatch,
     recheck,
     settings,
+    sourceLabel,
     state,
     statusLabel,
     updateAll,

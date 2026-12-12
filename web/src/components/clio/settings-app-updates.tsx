@@ -40,6 +40,7 @@ type UpdateKind =
   | 'unknown'
   | 'checking'
   | 'current'
+  | 'source'
   | 'available'
   | 'mismatch'
   | 'unavailable'
@@ -49,6 +50,7 @@ const STATUS: Record<UpdateKind, { label: string; tone: StatusTone }> = {
   unknown: { label: t`Not checked`, tone: 'idle' },
   checking: { label: t`Checking`, tone: 'running' },
   current: { label: t`Up to date`, tone: 'success' },
+  source: { label: t`Built from source`, tone: 'info' },
   available: { label: t`Update available`, tone: 'info' },
   mismatch: { label: t`Version mismatch`, tone: 'warning' },
   unavailable: { label: t`Could not check`, tone: 'warning' },
@@ -226,8 +228,11 @@ export function WebUpdateCheckRow({
   onChecked?: () => void;
 }) {
   const update = useUpdateStatus(runtimeVersion);
-  const kind: UpdateKind =
-    update?.state === 'available'
+  // A source checkout is described by its commit; the release feed cannot judge it.
+  const { recheck, sourceLabel } = useSystemVersionStatus();
+  const kind: UpdateKind = sourceLabel
+    ? 'source'
+    : update?.state === 'available'
       ? 'available'
       : update?.state === 'checking'
         ? 'checking'
@@ -238,15 +243,15 @@ export function WebUpdateCheckRow({
             : 'unknown';
   const status = STATUS[kind];
   const versions =
-    update?.state === 'available' && runtimeVersion && update.targetVersion
-      ? `v${displayReleaseVersion(runtimeVersion)} → v${displayReleaseVersion(update.targetVersion)}`
-      : undefined;
+    kind === 'source'
+      ? sourceLabel
+      : update?.state === 'available' && runtimeVersion && update.targetVersion
+        ? `v${displayReleaseVersion(runtimeVersion)} → v${displayReleaseVersion(update.targetVersion)}`
+        : undefined;
 
   return (
     <SettingsRow
-      error={
-        update?.state === 'error' && update.message ? <span>{update.message}</span> : undefined
-      }
+      error={kind === 'error' && update?.message ? <span>{update.message}</span> : undefined}
       title={t`${agent} updates`}
     >
       <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
@@ -257,7 +262,13 @@ export function WebUpdateCheckRow({
         />
       </span>
       {versions ? (
-        <span className="min-w-0 truncate font-mono text-xs font-semibold tabular-nums">
+        <span
+          className={
+            kind === 'source'
+              ? 'min-w-0 truncate text-xs text-foreground'
+              : 'min-w-0 truncate font-mono text-xs font-semibold tabular-nums'
+          }
+        >
           {versions}
         </span>
       ) : null}
@@ -267,6 +278,7 @@ export function WebUpdateCheckRow({
         label={t`Check for updates`}
         onRefresh={() => {
           update?.check();
+          if (kind === 'source') void recheck();
           onChecked?.();
         }}
         refreshing={kind === 'checking'}

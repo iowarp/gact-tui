@@ -11,6 +11,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Progress } from '@/components/ui/progress';
+import { useSidebar } from '@/components/ui/sidebar';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { STARTUP_STEP_OF, type DesktopBootStage } from '@/lib/desktop-boot-stage';
@@ -26,7 +27,7 @@ import { LocalStartupSteps } from './local-startup-steps';
 import { useStepClock } from './use-step-clock';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { NamedTooltip } from './primitives/icon-button';
-import { RingSpinner } from './primitives/ring-spinner';
+import { ProgressRing, RingSpinner } from './primitives/ring-spinner';
 import { useStartupLog } from './use-startup-log';
 import { t, ph } from '@lingui/core/macro';
 
@@ -59,12 +60,14 @@ function StartupItem({ startup }: { startup: LocalStartup }) {
   const installing = !failure && stage === 'installing_runtime' && install !== undefined;
   const progress = installing ? describeInstallProgress(install, timing.now) : undefined;
   const detail = startup.detail ?? STAGE_DETAIL[stage];
+  const line = failure ? failure.message : (progress?.line ?? detail);
   return (
     <SetupItem
+      brief={line}
       busy={!failure}
       failed={Boolean(failure)}
       fraction={progress?.fraction}
-      line={failure ? failure.message : (progress?.line ?? detail)}
+      line={line}
       onOpenChange={setOpen}
       open={open}
       title={
@@ -128,8 +131,14 @@ function BackgroundSetupItem() {
   const setup = backgroundSetup(credentialsReady ? health.data : undefined);
   if (!setup) return null;
   const { starting, preparing, marketplace } = setup;
+  const brief = preparing
+    ? (preparationFromHealth(preparing)?.step ?? t`Setting up tools`)
+    : starting
+      ? t`Finishing startup`
+      : t`Installing the default agents`;
   return (
     <SetupItem
+      brief={brief}
       busy
       line={
         preparing ? (
@@ -184,6 +193,7 @@ function SetupItem({
   failed = false,
   title,
   line,
+  brief,
   fraction,
   open,
   onOpenChange,
@@ -193,26 +203,47 @@ function SetupItem({
   failed?: boolean;
   title: string;
   line: ReactNode;
+  /** `line` as plain words, for the collapsed rail's hover name. */
+  brief: string;
   /** 0 to 1, while a download or unpack counts. */
   fraction?: number;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   children: ReactNode;
 }) {
+  const { state: sidebarState, isMobile } = useSidebar();
+  const collapsed = sidebarState === 'collapsed' && !isMobile;
   const icon = failed ? (
     <TriangleAlertIcon aria-hidden="true" className="size-3.5 shrink-0 text-destructive" />
+  ) : busy && collapsed && fraction !== undefined ? (
+    <ProgressRing fraction={fraction} />
   ) : busy ? (
     <RingSpinner />
   ) : null;
+  const percent =
+    fraction === undefined ? undefined : Math.round(Math.max(0, Math.min(1, fraction)) * 100);
   return (
     <div
       data-slot="local-setup-status"
       className="shrink-0 border-t border-sidebar-border px-2 pt-2 group-data-[collapsible=icon]:px-1"
     >
       <Popover open={open} onOpenChange={onOpenChange}>
-        <NamedTooltip label={t`Show setup details`} side="right">
+        {/* The rail shows only the icon, so its hover name carries the state the row would. */}
+        <NamedTooltip
+          detail={
+            collapsed
+              ? percent === undefined
+                ? brief
+                : t`${ph({ brief })}, ${ph({ percent })}%`
+              : undefined
+          }
+          detailTone="text"
+          label={collapsed ? title : t`Show setup details`}
+          side="right"
+        >
           <PopoverTrigger asChild>
             <button
+              aria-label={collapsed ? title : undefined}
               type="button"
               className="flex w-full min-w-0 items-start gap-[9px] rounded-[8px] px-1.5 py-1.5 text-left outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring group-data-[collapsible=icon]:justify-center"
             >
