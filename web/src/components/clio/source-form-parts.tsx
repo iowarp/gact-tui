@@ -286,7 +286,7 @@ export function SourceStatusLine({
         </span>
       ) : null}
       <span
-        className="line-clamp-2 min-w-0 flex-1 leading-[1.35] [overflow-wrap:anywhere]"
+        className="min-w-0 flex-1 leading-[1.35] [overflow-wrap:anywhere]"
         data-hint={typeof children === 'string' ? children : undefined}
       >
         {children}

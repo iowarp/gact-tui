@@ -13062,6 +13062,10 @@ msgstr "Conectando..."
 msgid "Connecting…"
 msgstr "Conectando…"
 
+#: src/components/clio/attention-center.tsx
+msgid "connection"
+msgstr "conexión"
+
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -19289,6 +19293,10 @@ msgstr "Bifurcando en una nueva conversación"
 msgid "Forks per task"
 msgstr "Bifurcaciones por tarea"
 
+#: src/components/clio/attention-center.tsx
+msgid "form"
+msgstr "formulario"
+
 #: src/components/clio/agent-answer-domain.ts
 msgid "Form request"
 msgstr "Solicitud de formulario"
@@ -21237,6 +21245,10 @@ msgstr "Heredar"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Valor predeterminado heredado del espacio de trabajo"
+
+#: src/components/clio/attention-center.tsx
+msgid "input"
+msgstr "entrada"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -30748,6 +30760,10 @@ msgstr "Personas"
 msgid "Per tool"
 msgstr "Por herramienta"
 
+#: src/components/clio/attention-center.tsx
+msgid "permission"
+msgstr "permiso"
+
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32407,6 +32423,7 @@ msgstr "Consultar {name}"
 msgid "Query service"
 msgstr "Consultar servicio"
 
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr "pregunta"
@@ -37409,6 +37426,7 @@ msgid "Search catalog"
 msgstr "Buscar en el catálogo"
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Search catalog…"
 msgstr "Buscar en el catálogo…"
 
@@ -37497,10 +37515,6 @@ msgstr "Buscar memorias"
 #: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "Buscar en la memoria"
-
-#: src/components/clio/ndp-source-picker.tsx
-msgid "Search names, descriptions or files…"
-msgstr "Buscar nombres, descripciones o archivos…"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -45455,8 +45469,12 @@ msgid "This version can’t read the connector’s state"
 msgstr "Esta versión no puede leer el estado del conector"
 
 #: src/components/clio/attention-center.tsx
-msgid "This version can't show it."
-msgstr "Esta versión no puede mostrarlo."
+msgid "This version can't show this {kind} request."
+msgstr "Esta versión no puede mostrar esta solicitud ({kind})."
+
+#: src/components/clio/attention-center.tsx
+msgid "This version can't show this request."
+msgstr "Esta versión no puede mostrar esta solicitud."
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "This version of the app has no surface for this request. Update to respond to it."

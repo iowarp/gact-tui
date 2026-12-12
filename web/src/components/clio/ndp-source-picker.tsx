@@ -197,7 +197,7 @@ function NDPCatalogPicker({
           <Input
             ref={searchInput}
             aria-label={t`Search NDP datasets`}
-            placeholder={t`Search names, descriptions or files…`}
+            placeholder={t`Search catalog…`}
             className={cn(sourceInputClass, 'pl-9 pr-9')}
             value={catalog.query}
             onChange={(event) => {
@@ -251,7 +251,7 @@ function NDPCatalogPicker({
         >
           <SelectTrigger
             aria-label={t`Catalog access filter`}
-            className={cn(sourceInputClass, 'w-auto max-w-full border bg-background')}
+            className={cn(sourceInputClass, 'w-auto max-w-full data-[size=sm]:h-[30px]')}
             size="sm"
           >
             <SelectValue />
