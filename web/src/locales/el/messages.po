@@ -7068,6 +7068,10 @@ msgid "Agent details"
 msgstr "Λεπτομέρειες πράκτορα"
 
 #: src/components/clio/agent-composition-view.tsx
+msgid "Agent for"
+msgstr "Πράκτορας για"
+
+#: src/components/clio/agent-composition-view.tsx
 msgid "Agent for {conversationTitle}"
 msgstr "Πράκτορας για {conversationTitle}"
 
@@ -13719,6 +13723,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση των συνομιλιώ
 msgid "Conversations could not be searched"
 msgstr "Δεν ήταν δυνατή η αναζήτηση στις συνομιλίες"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Conversations in this workspace"
+msgstr "Συνομιλίες σε αυτόν τον χώρο εργασίας"
+
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations not listed"
 msgstr "Οι συνομιλίες δεν παρατέθηκαν"
@@ -19124,6 +19132,11 @@ msgstr "Παρακολουθήστε αναπτύξεις, λήψεις και �
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow system"
 msgstr "Όπως το σύστημα"
+
+#: src/components/clio/agent-composition-view.tsx
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Follow the open conversation"
+msgstr "Παρακολούθηση της ανοιχτής συνομιλίας"
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow this device's preference or reduce interface animation."
@@ -27078,6 +27091,10 @@ msgstr "Καμία δυνατότητα δεν ταιριάζει."
 msgid "No matching conversations"
 msgstr "Δεν υπάρχουν συνομιλίες που να ταιριάζουν"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "No matching conversations."
+msgstr "Δεν υπάρχουν αντίστοιχες συνομιλίες."
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "No matching datasets. Try another name or file format."
 msgstr "Κανένα σύνολο δεδομένων δεν ταιριάζει. Δοκιμάστε άλλο όνομα ή μορφή αρχείου."
@@ -28299,6 +28316,10 @@ msgstr "Δεν έχει ξεκινήσει ακόμη."
 msgid "Not text"
 msgstr "Δεν είναι κείμενο"
 
+#: src/components/clio/agent-composition-view.tsx
+msgid "Not the open conversation"
+msgstr "Δεν είναι η ανοιχτή συνομιλία"
+
 #: src/components/clio/resource-availability.ts
 msgid "Not tracked"
 msgstr "Δεν παρακολουθείται"
@@ -29064,6 +29085,7 @@ msgstr "ανοιχτή"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
@@ -29117,6 +29139,7 @@ msgid "Open {kind} {label}"
 msgstr "Άνοιγμα {kind} {label}"
 
 #: src/components/clio/artifact-image-preview.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/presentation-link.tsx
 #: src/components/clio/session-summary-row.tsx
 #: src/components/clio/subagent-card.tsx
@@ -29337,6 +29360,10 @@ msgstr "Άνοιγμα Υπολογιστών"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "Άνοιγμα συνομιλίας"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Open conversation {label}"
+msgstr "Άνοιγμα συνομιλίας {label}"
 
 #: src/components/clio/resource-viewers.tsx
 msgid "Open current workspace file"
@@ -37522,6 +37549,7 @@ msgstr "Αναζήτηση στον κατάλογο…"
 msgid "Search categories…"
 msgstr "Αναζήτηση κατηγοριών…"
 
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search conversations"
 msgstr "Αναζήτηση συνομιλιών"
@@ -37529,6 +37557,10 @@ msgstr "Αναζήτηση συνομιλιών"
 #: src/components/clio/command-menu.tsx
 msgid "Search conversations, matching passages, files, settings, or ask the search assistant."
 msgstr "Αναζητήστε συνομιλίες, αντίστοιχα αποσπάσματα, αρχεία, ρυθμίσεις ή ρωτήστε τον βοηθό αναζήτησης."
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Search conversations…"
+msgstr "Αναζήτηση συνομιλιών…"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search datasets"
@@ -39152,6 +39184,10 @@ msgstr "Εμφάνιση όλων των σημειώσεων"
 #: src/components/clio/attention-notice-frame.tsx
 msgid "Show all of {subject}"
 msgstr "Εμφάνιση όλου: {subject}"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Show another conversation’s agent"
+msgstr "Εμφάνιση του πράκτορα άλλης συνομιλίας"
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Show as"
@@ -41755,6 +41791,10 @@ msgstr "Επιστρέψτε όποτε θέλετε στα Εγκατεστημ
 msgid "Switch between this computer and remote hosts running {agent}."
 msgstr "{agentNameType, select, common {Εναλλαγή μεταξύ αυτού του υπολογιστή και απομακρυσμένων υπολογιστών που εκτελούν τον πράκτορα.} other {Εναλλαγή μεταξύ αυτού του υπολογιστή και απομακρυσμένων υπολογιστών που εκτελούν {agent}.}}"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Switch conversation shown in Agent tab"
+msgstr "Εναλλαγή της συνομιλίας στην καρτέλα Πράκτορας"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
 msgstr "Αλλαγή μηχανήματος"
@@ -41770,6 +41810,10 @@ msgstr "Αλλαγή μηχανήματος…"
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "Αυτόματη αλλαγή πηγής"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Switch this tab back to the conversation open in the transcript"
+msgstr "Επιστροφή αυτής της καρτέλας στην ανοιχτή συνομιλία"
 
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -47100,6 +47144,7 @@ msgid "Untitled"
 msgstr "Χωρίς τίτλο"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -49386,6 +49431,10 @@ msgstr "Διαμόρφωση χώρου εργασίας"
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
 msgstr "Δεν ήταν δυνατή η αναζήτηση στο πλαίσιο του χώρου εργασίας."
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Workspace conversations"
+msgstr "Συνομιλίες χώρου εργασίας"
 
 #: src/components/clio/resource-pipeline-status.tsx
 msgid "Workspace copy"

@@ -146,7 +146,7 @@ export function WorkspaceWorkbench({
             changeId,
           })
         }
-        key={endpoint}
+        key={`${endpoint}:${workspaceId}`}
         requests={navigation.requests}
         sessionId={sessionId}
         sessionView={

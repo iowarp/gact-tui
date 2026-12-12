@@ -21,6 +21,7 @@ const USE_ORDER: readonly AgentUseKind[] = ['tools', 'subagents', 'skills', 'ins
  */
 export function AgentTabHeader({
   title,
+  titleContent,
   reset,
   actions,
   className,
@@ -28,6 +29,8 @@ export function AgentTabHeader({
   legend = true,
 }: {
   title: string;
+  /** Rich title content (for example a linked session chip) replacing the plain heading text. */
+  titleContent?: ReactNode;
   /** Off when the host (a detail pane) already names the agent. */
   titleShown?: boolean;
   /**
@@ -44,38 +47,47 @@ export function AgentTabHeader({
   return (
     <header
       className={cn(
-        'flex min-h-9 min-w-0 items-center gap-2 px-3.5 pt-2.5 pb-2 text-meta whitespace-nowrap text-muted-foreground',
+        'flex min-h-9 min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 px-3.5 pt-2.5 pb-2 text-meta text-muted-foreground',
         className,
       )}
     >
       {titleShown ? (
-        <>
-          <BotIcon aria-hidden="true" className="size-3.5 shrink-0" />
-          <h2 className="min-w-0 truncate font-medium text-foreground">
-            {title}
-          </h2>
-        </>
-      ) : null}
-      {/* Notes fold first: in a narrow tab the title and actions keep the line. */}
-      {legend ? (
-        <span className="ml-auto min-w-0 truncate text-caption text-faint @max-[24rem]/agent-tab:hidden">
-          {t`Changed settings are teal`}
-        </span>
-      ) : null}
-      {reset ? (
-        <Button
-          aria-description={reset.description}
-          className="-my-1 shrink-0"
-          disabled={reset.disabled}
-          onClick={reset.onReset}
-          size="xs"
-          data-hint={reset.description}
-          variant="ghost"
+        <div
+          className={cn(
+            'flex min-w-0 flex-1 items-center gap-2',
+            titleContent && 'min-w-[14rem]',
+          )}
         >
-          <RetryIcon aria-hidden="true" /> {reset.label}
-        </Button>
+          <BotIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          {titleContent ?? (
+            <h2 className="min-w-0 truncate font-medium text-foreground">{title}</h2>
+          )}
+        </div>
       ) : null}
-      {actions}
+      {legend || reset || actions ? (
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-2 gap-y-1">
+          {/* Notes fold first: in a narrow tab the title and actions keep the line. */}
+          {legend ? (
+            <span className="min-w-0 truncate text-caption text-faint @max-[24rem]/agent-tab:hidden">
+              {t`Changed settings are teal`}
+            </span>
+          ) : null}
+          {reset ? (
+            <Button
+              aria-description={reset.description}
+              className="-my-1 shrink-0 cursor-pointer"
+              disabled={reset.disabled}
+              onClick={reset.onReset}
+              size="xs"
+              data-hint={reset.description}
+              variant="ghost"
+            >
+              <RetryIcon aria-hidden="true" /> {reset.label}
+            </Button>
+          ) : null}
+          {actions}
+        </div>
+      ) : null}
     </header>
   );
 }

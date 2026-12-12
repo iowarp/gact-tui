@@ -7060,6 +7060,10 @@ msgid "Agent details"
 msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
+msgid "Agent for"
+msgstr ""
+
+#: src/components/clio/agent-composition-view.tsx
 msgid "Agent for {conversationTitle}"
 msgstr ""
 
@@ -13711,6 +13715,10 @@ msgstr ""
 msgid "Conversations could not be searched"
 msgstr ""
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Conversations in this workspace"
+msgstr ""
+
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations not listed"
 msgstr ""
@@ -19115,6 +19123,11 @@ msgstr ""
 #: src/components/clio/global-search-results.tsx
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow system"
+msgstr ""
+
+#: src/components/clio/agent-composition-view.tsx
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Follow the open conversation"
 msgstr ""
 
 #: src/components/clio/settings-appearance.tsx
@@ -27061,6 +27074,10 @@ msgstr ""
 msgid "No matching conversations"
 msgstr ""
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "No matching conversations."
+msgstr ""
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "No matching datasets. Try another name or file format."
 msgstr ""
@@ -28282,6 +28299,10 @@ msgstr ""
 msgid "Not text"
 msgstr ""
 
+#: src/components/clio/agent-composition-view.tsx
+msgid "Not the open conversation"
+msgstr ""
+
 #: src/components/clio/resource-availability.ts
 msgid "Not tracked"
 msgstr ""
@@ -29047,6 +29068,7 @@ msgstr ""
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
@@ -29100,6 +29122,7 @@ msgid "Open {kind} {label}"
 msgstr ""
 
 #: src/components/clio/artifact-image-preview.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/presentation-link.tsx
 #: src/components/clio/session-summary-row.tsx
 #: src/components/clio/subagent-card.tsx
@@ -29319,6 +29342,10 @@ msgstr ""
 #: src/components/clio/subagent-ask-signpost.tsx
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
+msgstr ""
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Open conversation {label}"
 msgstr ""
 
 #: src/components/clio/resource-viewers.tsx
@@ -37505,12 +37532,17 @@ msgstr ""
 msgid "Search categories…"
 msgstr ""
 
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search conversations"
 msgstr ""
 
 #: src/components/clio/command-menu.tsx
 msgid "Search conversations, matching passages, files, settings, or ask the search assistant."
+msgstr ""
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Search conversations…"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -39134,6 +39166,10 @@ msgstr ""
 
 #: src/components/clio/attention-notice-frame.tsx
 msgid "Show all of {subject}"
+msgstr ""
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Show another conversation’s agent"
 msgstr ""
 
 #: src/components/clio/hdf5-viewer-frame.tsx
@@ -41737,6 +41773,10 @@ msgstr ""
 msgid "Switch between this computer and remote hosts running {agent}."
 msgstr ""
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Switch conversation shown in Agent tab"
+msgstr ""
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
 msgstr ""
@@ -41751,6 +41791,10 @@ msgstr ""
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
+msgstr ""
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Switch this tab back to the conversation open in the transcript"
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx
@@ -47082,6 +47126,7 @@ msgid "Untitled"
 msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -49367,6 +49412,10 @@ msgstr ""
 
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
+msgstr ""
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Workspace conversations"
 msgstr ""
 
 #: src/components/clio/resource-pipeline-status.tsx
