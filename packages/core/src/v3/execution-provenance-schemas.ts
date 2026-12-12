@@ -110,4 +110,6 @@ export const executionProvenanceSchema = z.object({
   spans: z.array(executionSpanSchema),
   nodes: z.array(executionNodeSchema),
   edges: z.array(executionEdgeSchema),
+  cursor: z.string().nullable().optional(),
+  delta: z.boolean().optional(),
 });
