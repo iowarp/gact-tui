@@ -256,6 +256,12 @@ function runDetails(run: MemoryCreationRun): KeyValueItem[] {
   return items;
 }
 
+function memoryHref(target?: string): string {
+  return target
+    ? `/settings/memory?${new URLSearchParams({ view: 'memories', doc: target })}`
+    : '/settings/memory?view=memories';
+}
+
 function Run({
   run,
   expanded,
@@ -295,32 +301,57 @@ function Run({
     .join(', ');
   const failed = ['failed', 'error', 'missing'].includes(run.state);
   const reasonText = run.reason ? (REASONS[run.reason] ?? run.reason) : '';
+  const subject = manual ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') : undefined;
+  const failureText = reasonText || t`No failure reason recorded`;
   const summary = failed
-    ? reasonText || t`No failure reason recorded`
+    ? subject
+      ? t`${ph({ subject })}: ${ph({ reason: failureText })}`
+      : failureText
     : manual
-      ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') || t`Saved without a model call`
+      ? subject || t`Saved without a model call`
       : result ||
         (run.extract
           ? plural(run.extract.kept, { one: '# candidate fact', other: '# candidate facts' })
           : t`View run details`);
+  const isConflict = failed && run.reason === 'memory_conflict';
+  const conflictTarget = isConflict ? run.targets[0] : undefined;
+  const expandedTargets =
+    isConflict && run.targets.length === 1 ? [] : run.targets;
+  const showExpandedReason = Boolean(reasonText && !failed);
+  const hasExpandedLinks = Boolean(
+    source || curator || expandedTargets.length || counts.pending,
+  );
+  const hasExpandedContent =
+    !manual ||
+    showExpandedReason ||
+    hasExpandedLinks ||
+    Boolean(run.source_session && !source);
   const state = run.reason === 'no_candidates' ? 'no_candidates' : run.state;
   const Icon = manual ? EditIcon : imported ? UploadIcon : MessageSquareIcon;
   const cost = compactRunCost(run);
-  const link = 'text-primary underline-offset-4 hover:underline';
   return (
     <div>
       <ItemRow
         icon={<Icon />}
         meta={
-          <span className="flex min-w-0 gap-3">
-            <span className="min-w-0 truncate">{summary}</span>
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className={failed ? 'min-w-0' : 'min-w-0 truncate'}>{summary}</span>
             {cost ? <span className="shrink-0 font-mono tabular-nums">{cost}</span> : null}
             <time className="shrink-0" dateTime={run.started_at}>
               {memoryTime(run.started_at)}
             </time>
           </span>
         }
-        selected={expanded}
+        selected={hasExpandedContent && expanded}
+        slot={
+          isConflict ? (
+            <Button asChild size="xs" variant="outline">
+              <Link to={memoryHref(conflictTarget)}>
+                {conflictTarget ? t`Open memory` : t`Open Memories`}
+              </Link>
+            </Button>
+          ) : undefined
+        }
         status={
           <StatusIndicator
             label={STATES[state] ?? state.replaceAll('_', ' ')}
@@ -328,45 +359,44 @@ function Run({
           />
         }
         title={
-          <ItemRowTrigger aria-expanded={expanded} onClick={onToggle}>
-            {title}
-          </ItemRowTrigger>
+          hasExpandedContent ? (
+            <ItemRowTrigger aria-expanded={expanded} onClick={onToggle}>
+              {title}
+            </ItemRowTrigger>
+          ) : (
+            title
+          )
         }
+        wrapMeta={failed}
       />
-      {expanded ? (
+      {hasExpandedContent && expanded ? (
         <div className="grid min-w-0 gap-3 border-b border-border/70 py-3 pr-2 pl-10 text-menu">
-          {reasonText || failed ? (
-            <p className={failed ? 'text-destructive' : 'text-muted-foreground'}>
-              {reasonText || t`No failure reason was recorded by the agent.`}
-            </p>
-          ) : null}
+          {showExpandedReason ? <p className="text-muted-foreground">{reasonText}</p> : null}
           {!manual ? <KeyValueGrid className="max-w-md" items={runDetails(run)} /> : null}
-          <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
-            {source ? (
-              <Link className={link} to={source}>
-                {t`Source conversation`}
-              </Link>
-            ) : null}
-            {curator ? (
-              <Link className={link} to={curator}>
-                {t`Curator conversation`}
-              </Link>
-            ) : null}
-            {run.targets.map((target) => (
-              <Link
-                className={link}
-                key={target}
-                to={`/settings/memory?${new URLSearchParams({ view: 'log', doc: target })}`}
-              >
-                {targetLabel(target)}
-              </Link>
-            ))}
-            {counts.pending ? (
-              <Link className={link} to="/settings/memory?view=review">
-                {t`Review proposed changes`}
-              </Link>
-            ) : null}
-          </div>
+          {hasExpandedLinks ? (
+            <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+              {source ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to={source}>{t`Source conversation`}</Link>
+                </Button>
+              ) : null}
+              {curator ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to={curator}>{t`Curator conversation`}</Link>
+                </Button>
+              ) : null}
+              {expandedTargets.map((target) => (
+                <Button asChild className="h-auto p-0 text-menu" key={target} variant="link">
+                  <Link to={memoryHref(target)}>{targetLabel(target)}</Link>
+                </Button>
+              ))}
+              {counts.pending ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to="/settings/memory?view=review">{t`Review proposed changes`}</Link>
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           {run.source_session && !source ? (
             <p className="min-w-0 truncate text-muted-foreground">
               <Trans>
