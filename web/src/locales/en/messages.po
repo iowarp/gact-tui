@@ -6855,10 +6855,6 @@ msgstr "agent"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Agent {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "Agent {name}"
@@ -12348,6 +12344,14 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Compute"
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "compute node's clock"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "compute node's clock on {host}"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
 msgstr "compute sites"
@@ -14812,10 +14816,6 @@ msgstr "Current"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Current"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Current machine"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -28655,10 +28655,6 @@ msgstr "Only the start of SKILL.md is shown; open its files for the rest."
 msgid "Only this computer so far"
 msgstr "Only this computer so far"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
@@ -36786,6 +36782,10 @@ msgstr "Scheduler job"
 msgid "Scheduler: {0}"
 msgstr "Scheduler: {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "scheduler's clock"
+
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-presentation.tsx
@@ -44406,6 +44406,10 @@ msgstr "This computer"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "This computer can't be removed"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "this computer's clock"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"

@@ -6856,10 +6856,6 @@ msgstr "πράκτορας"
 msgid "Agent"
 msgstr "Πράκτορας"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Πράκτορας {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "Πράκτορας {name}"
@@ -12349,6 +12345,14 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Υπολογιστές"
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "ρολόι του κόμβου υπολογισμού"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "ρολόι κόμβου υπολογισμού στο {host}"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
 msgstr ""
@@ -14813,10 +14817,6 @@ msgstr "Τρέχων"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Τρέχουσα"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Τρέχον μηχάνημα"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -28656,10 +28656,6 @@ msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξ
 msgid "Only this computer so far"
 msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν. Συνδέστε κόμβο σύνδεσης συστοιχίας, διακομιστή εργαστηρίου ή VM στο cloud και κάντε εναλλαγή εδώ."
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Μόνο αυτός ο φάκελος είναι διαθέσιμος στα εργαλεία γνώσης. Οι υπάρχουσες σημειώσεις και ρυθμίσεις παραμένουν ανέπαφες."
@@ -36787,6 +36783,10 @@ msgstr "Εργασία χρονοπρογραμματιστή"
 msgid "Scheduler: {0}"
 msgstr "Χρονοπρογραμματιστής: {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "ρολόι του χρονοδρομητή"
+
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-presentation.tsx
@@ -44407,6 +44407,10 @@ msgstr "Αυτός ο υπολογιστής"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "ρολόι αυτού του υπολογιστή"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
