@@ -7068,6 +7068,10 @@ msgid "Agent details"
 msgstr "エージェントの詳細"
 
 #: src/components/clio/agent-composition-view.tsx
+msgid "Agent for"
+msgstr "エージェント:"
+
+#: src/components/clio/agent-composition-view.tsx
 msgid "Agent for {conversationTitle}"
 msgstr "{conversationTitle}のエージェント"
 
@@ -13719,6 +13723,10 @@ msgstr "会話を読み込めませんでした"
 msgid "Conversations could not be searched"
 msgstr "会話を検索できませんでした"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Conversations in this workspace"
+msgstr "このワークスペースの会話"
+
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Conversations not listed"
 msgstr "会話が一覧にありません"
@@ -19124,6 +19132,11 @@ msgstr "デプロイ、ダウンロード、ライフサイクル操作を追跡
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow system"
 msgstr "システムに合わせる"
+
+#: src/components/clio/agent-composition-view.tsx
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Follow the open conversation"
+msgstr "開いている会話に追従"
 
 #: src/components/clio/settings-appearance.tsx
 msgid "Follow this device's preference or reduce interface animation."
@@ -27078,6 +27091,10 @@ msgstr "一致する機能はありません。"
 msgid "No matching conversations"
 msgstr "一致する会話はありません"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "No matching conversations."
+msgstr "一致する会話がありません。"
+
 #: src/components/clio/ndp-source-picker.tsx
 msgid "No matching datasets. Try another name or file format."
 msgstr "一致するデータセットがありません。別の名前やファイル形式を試してください。"
@@ -28299,6 +28316,10 @@ msgstr "まだ開始されていません。"
 msgid "Not text"
 msgstr "テキストではありません"
 
+#: src/components/clio/agent-composition-view.tsx
+msgid "Not the open conversation"
+msgstr "開いている会話ではありません"
+
 #: src/components/clio/resource-availability.ts
 msgid "Not tracked"
 msgstr "追跡なし"
@@ -29064,6 +29085,7 @@ msgstr "未解決"
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
@@ -29117,6 +29139,7 @@ msgid "Open {kind} {label}"
 msgstr "{kind} {label}を開く"
 
 #: src/components/clio/artifact-image-preview.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/presentation-link.tsx
 #: src/components/clio/session-summary-row.tsx
 #: src/components/clio/subagent-card.tsx
@@ -29337,6 +29360,10 @@ msgstr "計算資源を開く"
 #: src/components/clio/task-activity-row.tsx
 msgid "Open conversation"
 msgstr "会話を開く"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Open conversation {label}"
+msgstr "会話「{label}」を開く"
 
 #: src/components/clio/resource-viewers.tsx
 msgid "Open current workspace file"
@@ -37522,6 +37549,7 @@ msgstr "カタログを検索…"
 msgid "Search categories…"
 msgstr "カテゴリを検索…"
 
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search conversations"
 msgstr "会話を検索"
@@ -37529,6 +37557,10 @@ msgstr "会話を検索"
 #: src/components/clio/command-menu.tsx
 msgid "Search conversations, matching passages, files, settings, or ask the search assistant."
 msgstr "会話、一致する箇所、ファイル、設定を検索するか、検索アシスタントに質問します。"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Search conversations…"
+msgstr "会話を検索…"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Search datasets"
@@ -39152,6 +39184,10 @@ msgstr "すべてのノートを表示"
 #: src/components/clio/attention-notice-frame.tsx
 msgid "Show all of {subject}"
 msgstr "{subject}をすべて表示"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Show another conversation’s agent"
+msgstr "別の会話のエージェントを表示"
 
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Show as"
@@ -41755,6 +41791,10 @@ msgstr "追加したものの確認、更新、オフは、いつでも「イン
 msgid "Switch between this computer and remote hosts running {agent}."
 msgstr "このコンピューターと{agent}が動くリモートホストを切り替えます。"
 
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Switch conversation shown in Agent tab"
+msgstr "エージェントタブに表示する会話を切り替え"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Switch machine"
 msgstr "マシンを切り替え"
@@ -41770,6 +41810,10 @@ msgstr "マシンを切り替え…"
 #: src/components/clio/settings-web-search.tsx
 msgid "Switch sources automatically"
 msgstr "ソースを自動で切り替える"
+
+#: src/components/clio/agent-composition-view.tsx
+msgid "Switch this tab back to the conversation open in the transcript"
+msgstr "このタブを開いている会話に戻す"
 
 #: src/components/clio/settings-connection.tsx
 #: src/routes/connection-page.tsx
@@ -47100,6 +47144,7 @@ msgid "Untitled"
 msgstr "無題"
 
 #: src/components/clio/automations-explorer.tsx
+#: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -49386,6 +49431,10 @@ msgstr "ワークスペースの構成"
 #: src/components/clio/composer-references.tsx
 msgid "Workspace context could not be searched."
 msgstr "ワークスペースのコンテキストを検索できませんでした。"
+
+#: src/components/clio/conversation-session-chip.tsx
+msgid "Workspace conversations"
+msgstr "ワークスペースの会話"
 
 #: src/components/clio/resource-pipeline-status.tsx
 msgid "Workspace copy"

@@ -246,6 +246,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
     const [runsSelected, setRunsSelected] = useState<RunsSelection>();
     const [automationSelectedId, setAutomationSelectedId] = useState<string>();
+    const [runsSessionId, setRunsSessionId] = useState(sessionId);
+    if (runsSessionId !== sessionId) {
+      setRunsSessionId(sessionId);
+      setRunsSelected(undefined);
+    }
 
     // A shown canvas never has an empty pane: with nothing open it shows Files.
     const canvasEmpty = orderedTabs.length === 0;
@@ -575,26 +580,31 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       workspaceId,
     };
     // A list in a tab marks the tab it was reached from, the one a row last opened.
-    const renderList = (view: WorkbenchTabListView, newPage?: boolean) => (
-      // Shift on the pick (click, Enter or Space) opens the item in a tab of its own.
-      <div
-        className="contents"
-        onClickCapture={(event) => {
-          pickShiftRef.current = event.shiftKey;
-        }}
-        onKeyDownCapture={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') pickShiftRef.current = event.shiftKey;
-        }}
-        role="presentation"
-      >
-        <WorkbenchListColumn
-          {...listProps}
-          activeTabId={previousTab?.id ?? ''}
-          newPage={newPage}
-          view={view}
-        />
-      </div>
-    );
+    const renderList = (view: WorkbenchTabListView, newPage?: boolean) => {
+      const sessionScopedList =
+        view === 'artifacts' || view === 'activity' || view === 'runs' || view === 'browser';
+      return (
+        // Shift on the pick (click, Enter or Space) opens the item in a tab of its own.
+        <div
+          className="contents"
+          onClickCapture={(event) => {
+            pickShiftRef.current = event.shiftKey;
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') pickShiftRef.current = event.shiftKey;
+          }}
+          role="presentation"
+        >
+          <WorkbenchListColumn
+            {...listProps}
+            activeTabId={previousTab?.id ?? ''}
+            key={sessionScopedList ? `${view}:${sessionId}` : view}
+            newPage={newPage}
+            view={view}
+          />
+        </div>
+      );
+    };
 
     const canvas = (
       <aside

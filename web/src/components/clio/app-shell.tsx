@@ -585,7 +585,9 @@ export function ClioAppShell({
               if (
                 appDock ||
                 originalEvent === workbenchKeeperPressRef.current ||
-                (target instanceof Node && workbenchKeeperRef.current?.contains(target))
+                (target instanceof Node && workbenchKeeperRef.current?.contains(target)) ||
+                (target instanceof Element &&
+                  Boolean(target.closest('[data-radix-popper-content-wrapper]')))
               )
                 event.preventDefault();
             }}

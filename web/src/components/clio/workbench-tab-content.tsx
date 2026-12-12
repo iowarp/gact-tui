@@ -245,7 +245,7 @@ export function WorkbenchTabContent({
       );
     case 'agent':
       return sessionId ? (
-        <AgentCompositionView key={sessionId} sessionId={sessionId} />
+        <AgentCompositionView key={sessionId} sessionId={sessionId} workspaceId={workspaceId} />
       ) : agentView ? (
         agentView
       ) : (
