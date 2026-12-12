@@ -11854,6 +11854,7 @@ msgid "Collapse {label}"
 msgstr "Σύμπτυξη {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Collapse {name}"
 msgstr "Σύμπτυξη: {name}"
 
@@ -17689,6 +17690,7 @@ msgid "Expand {label}"
 msgstr "Ανάπτυξη {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Expand {name}"
 msgstr "Ανάπτυξη: {name}"
 

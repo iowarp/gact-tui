@@ -11853,6 +11853,7 @@ msgid "Collapse {label}"
 msgstr "Collapse {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Collapse {name}"
 msgstr "Collapse {name}"
 
@@ -17688,6 +17689,7 @@ msgid "Expand {label}"
 msgstr "Expand {label}"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Expand {name}"
 msgstr "Expand {name}"
 

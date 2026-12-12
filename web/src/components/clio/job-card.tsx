@@ -25,6 +25,7 @@ import {
 import { formatDateTime, formatList } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@/components/ui/button';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import {
   Dialog,
   DialogContent,
@@ -37,6 +38,7 @@ import { useRepository } from '@/hooks/use-repository';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import type { RunRow } from '@/routes/runs-rows';
+import { ActivityDisclosure } from './activity-row';
 import { FileViewerShell } from './file-viewer-shell';
 import { RunProgressBar, RunStateWord, RunStatusMark } from './run-list-row';
 import { runStateLabel } from './run-presentation';
@@ -161,11 +163,11 @@ function jobTitle(job: JobSnapshot, title?: string): string {
   const preferred = title?.trim();
   const declared = job.label?.trim();
   const only = job.components.length === 1 ? job.components[0] : undefined;
-  const onlyName = only ? componentName(only) : undefined;
-  if (declared && (!preferred || declared !== onlyName)) return declared;
+  const name = only ? componentName(only) : undefined;
+  if (declared && (!preferred || declared !== name)) return declared;
   if (preferred) return preferred;
-  if (only && onlyName) {
-    return componentShape(only) === 'install' ? t`${onlyName} install` : onlyName;
+  if (only && name) {
+    return componentShape(only) === 'install' ? t`${name} install` : name;
   }
   if (job.components.length) return formatList(job.components.map(componentName));
   if (job.kind === 'install') return t`Software install`;
@@ -808,6 +810,126 @@ function JobOutputFileDialog({
   );
 }
 
+/** One collapsible stdout/stderr stream block, collapsed by default. */
+function JobOutputStreamBlock({
+  job,
+  name,
+  stream,
+  onOpenFull,
+}: {
+  job: JobSnapshot;
+  name: string;
+  stream: JobEndOutputStream;
+  onOpenFull: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const hasHead = stream.head != null;
+  const hasTail = stream.text != null;
+  const omittedBytes =
+    hasHead && stream.from != null && stream.head_to != null && stream.from > stream.head_to
+      ? stream.from - stream.head_to
+      : null;
+  const canOpen = streamIsWhole(stream) || Boolean(job.operation_id);
+
+  return (
+    <Collapsible
+      className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/25"
+      data-output-stream={name}
+      data-slot="job-output-stream"
+      onOpenChange={setOpen}
+      open={open}
+    >
+      <div
+        className={cn(
+          'flex min-w-0 cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 bg-muted/40 px-2.5 py-1 text-meta transition-colors hover:bg-muted/65',
+          'has-[[data-slot=activity-disclosure]:focus-visible]:bg-hover has-[[data-slot=activity-disclosure]:focus-visible]:ring-[1.5px] has-[[data-slot=activity-disclosure]:focus-visible]:ring-ring has-[[data-slot=activity-disclosure]:focus-visible]:ring-inset',
+          open && 'border-b border-border/60',
+        )}
+        data-slot="job-output-header"
+        onClick={(event) => {
+          if ((event.target as HTMLElement).closest('button, a')) return;
+          setOpen((was) => !was);
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight' && !open) {
+            event.preventDefault();
+            setOpen(true);
+          } else if (event.key === 'ArrowLeft' && open) {
+            event.preventDefault();
+            setOpen(false);
+          }
+        }}
+      >
+        <ActivityDisclosure
+          asChildTrigger={(button) => <CollapsibleTrigger asChild>{button}</CollapsibleTrigger>}
+          label={open ? t`Collapse ${name}` : t`Expand ${name}`}
+          open={open}
+        />
+        <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        <span className="font-mono font-medium text-foreground">{name}</span>
+        {stream.size != null ? (
+          <span className="text-muted-foreground tabular-nums">{formatBytes(stream.size)}</span>
+        ) : null}
+        {canOpen ? (
+          <Button
+            className="ml-auto h-auto p-0 text-meta font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
+            data-slot="job-output-open"
+            onClick={onOpenFull}
+            variant="link"
+          >
+            {t`Open full file`}
+          </Button>
+        ) : null}
+      </div>
+      <CollapsibleContent>
+        {hasHead ? (
+          <div className="flex min-w-0 flex-col">
+            <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
+              {t`Head`}
+            </div>
+            <pre
+              className="clio-scrollbar max-h-36 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+              data-slot="job-output-head"
+            >
+              {stream.head}
+            </pre>
+            <div
+              className="border-y border-dashed border-border/70 bg-muted/35 px-2.5 py-1 text-center text-caption text-muted-foreground tabular-nums"
+              data-slot="job-output-omitted"
+            >
+              {omittedBytes != null
+                ? t`${formatBytes(omittedBytes)} omitted`
+                : t`Middle of file omitted`}
+            </div>
+            {hasTail ? (
+              <>
+                <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
+                  {t`Tail`}
+                </div>
+                <pre
+                  className="clio-scrollbar max-h-44 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+                  data-slot="job-output-tail"
+                >
+                  {stream.text}
+                </pre>
+              </>
+            ) : null}
+          </div>
+        ) : hasTail && stream.text ? (
+          <pre
+            className="clio-scrollbar max-h-56 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+            data-slot="job-output-tail"
+          >
+            {stream.text}
+          </pre>
+        ) : (
+          <p className="px-2.5 py-2 text-meta text-muted-foreground">{t`Empty`}</p>
+        )}
+      </CollapsibleContent>
+    </Collapsible>
+  );
+}
+
 /** Failed run stdout and stderr head/tail preview with one-click full-file open. */
 function JobEndOutput({
   job,
@@ -821,86 +943,15 @@ function JobEndOutput({
   if (!streams.length) return null;
   return (
     <div className="flex min-w-0 flex-col gap-2" data-slot="job-end-output">
-      {streams.map(([streamName, stream]) => {
-        const hasHead = stream.head != null;
-        const hasTail = stream.text != null;
-        const omittedBytes =
-          hasHead && stream.from != null && stream.head_to != null && stream.from > stream.head_to
-            ? stream.from - stream.head_to
-            : null;
-        const canOpen = streamIsWhole(stream) || Boolean(job.operation_id);
-        return (
-          <div
-            className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/25"
-            data-output-stream={streamName}
-            data-slot="job-output-stream"
-            key={streamName}
-          >
-            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/60 bg-muted/40 px-2.5 py-1.5 text-meta">
-              <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
-              <span className="font-mono font-medium text-foreground">{streamName}</span>
-              {stream.size != null ? (
-                <span className="text-muted-foreground tabular-nums">
-                  {formatBytes(stream.size)}
-                </span>
-              ) : null}
-              {canOpen ? (
-                <Button
-                  className="ml-auto h-auto p-0 text-meta font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
-                  data-slot="job-output-open"
-                  onClick={() => setOpened({ name: streamName, stream })}
-                  variant="link"
-                >
-                  {t`Open full file`}
-                </Button>
-              ) : null}
-            </div>
-            {hasHead ? (
-              <div className="flex min-w-0 flex-col">
-                <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
-                  {t`Head`}
-                </div>
-                <pre
-                  className="clio-scrollbar max-h-36 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
-                  data-slot="job-output-head"
-                >
-                  {stream.head}
-                </pre>
-                <div
-                  className="border-y border-dashed border-border/70 bg-muted/35 px-2.5 py-1 text-center text-caption text-muted-foreground tabular-nums"
-                  data-slot="job-output-omitted"
-                >
-                  {omittedBytes != null
-                    ? t`${formatBytes(omittedBytes)} omitted`
-                    : t`Middle of file omitted`}
-                </div>
-                {hasTail ? (
-                  <>
-                    <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
-                      {t`Tail`}
-                    </div>
-                    <pre
-                      className="clio-scrollbar max-h-44 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
-                      data-slot="job-output-tail"
-                    >
-                      {stream.text}
-                    </pre>
-                  </>
-                ) : null}
-              </div>
-            ) : hasTail && stream.text ? (
-              <pre
-                className="clio-scrollbar max-h-56 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
-                data-slot="job-output-tail"
-              >
-                {stream.text}
-              </pre>
-            ) : (
-              <p className="px-2.5 py-2 text-meta text-muted-foreground">{t`Empty`}</p>
-            )}
-          </div>
-        );
-      })}
+      {streams.map(([streamName, stream]) => (
+        <JobOutputStreamBlock
+          job={job}
+          key={streamName}
+          name={streamName}
+          onOpenFull={() => setOpened({ name: streamName, stream })}
+          stream={stream}
+        />
+      ))}
       {opened ? (
         <JobOutputFileDialog
           job={job}
