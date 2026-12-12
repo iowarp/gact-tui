@@ -1,7 +1,7 @@
 import { ArrowLeftIcon, ArrowRightIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
 import { t } from '@lingui/core/macro';
 
 const FURTHEST_KEY = 'clio.history-furthest.v1';
@@ -45,14 +45,14 @@ export function HistoryButtons() {
   const { canGoBack, canGoForward } = useHistoryReach();
   return (
     <span className="flex shrink-0 items-center gap-0.5" data-slot="history-buttons">
-      <IconButton
+      <HeaderIconButton
         disabledReason={canGoBack ? undefined : t`Nothing to go back to`}
         icon={<ArrowLeftIcon />}
         label={t`Back`}
         onClick={() => window.history.back()}
         shortcut="go-back"
       />
-      <IconButton
+      <HeaderIconButton
         disabledReason={canGoForward ? undefined : t`Nothing to go forward to`}
         icon={<ArrowRightIcon />}
         label={t`Forward`}
