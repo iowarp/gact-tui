@@ -22,6 +22,7 @@ const MESSAGES: Record<string, string> = {
   path_outside_workspace: t`The connected service refused access to this file.`,
   integrity_violation: t`The saved file no longer matches its recorded contents.`,
   resource_not_ready: t`This file is still uploading or being processed.`,
+  timeout: t`Loading this file timed out.`,
   unreachable: t`The connected service could not be reached to load this file.`,
   undisplayable: t`The file was retrieved but could not be displayed here.`,
 };

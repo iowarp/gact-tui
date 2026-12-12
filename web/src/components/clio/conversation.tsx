@@ -107,10 +107,10 @@ export function ClioConversation(props: ClioConversationProps) {
   );
 }
 
-/** A history refresh that has run for a second; shorter syncs show nothing. */
-function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
-  const fetching = useQueryFetching(queryKey);
-  return useHeldFlag(Boolean(loading || fetching), TRANSCRIPT_SYNC_REVEAL_MS);
+/** A real history catch-up that has run for a second; routine polls stay silent. */
+function useTranscriptSyncing(loading?: boolean, catchUp?: boolean, queryKey?: QueryKey) {
+  const fetching = useQueryFetching(queryKey, Boolean(catchUp));
+  return useHeldFlag(Boolean(loading || (catchUp && fetching)), TRANSCRIPT_SYNC_REVEAL_MS);
 }
 
 /**
@@ -119,23 +119,33 @@ function useTranscriptSyncing(loading?: boolean, queryKey?: QueryKey) {
  * shows in the lane only when the lane is already there.
  */
 function TranscriptControls({
+  catchUp,
   loading,
   onJump,
   queryKey,
   returnTo,
 }: {
+  catchUp?: boolean;
   loading?: boolean;
   onJump?: () => void;
   queryKey?: QueryKey;
   returnTo?: string;
 }) {
-  const syncing = useTranscriptSyncing(loading, queryKey);
+  const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
   return <TranscriptControlLane onJump={onJump} returnTo={returnTo} syncing={syncing} />;
 }
 
-/** Without the lane, a long refresh floats at the top of the view and takes no space. */
-function TranscriptSyncStatus({ loading, queryKey }: { loading?: boolean; queryKey?: QueryKey }) {
-  const syncing = useTranscriptSyncing(loading, queryKey);
+/** Without the lane, a long catch-up floats quietly on the side and takes no space. */
+function TranscriptSyncStatus({
+  catchUp,
+  loading,
+  queryKey,
+}: {
+  catchUp?: boolean;
+  loading?: boolean;
+  queryKey?: QueryKey;
+}) {
+  const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
   return syncing ? <TranscriptSyncOverlay /> : null;
 }
 function RoutedConversationBody(props: ClioConversationProps) {
@@ -147,6 +157,7 @@ function ConversationBody({
   messages: sourceMessages,
   loading,
   loadingQueryKey,
+  catchUpSyncing,
   awaitingFirstPage,
   error,
   onReload,
@@ -620,7 +631,11 @@ function ConversationBody({
         tabIndex={0}
       >
         {messages.length > 0 && !laneShown ? (
-          <TranscriptSyncStatus loading={loading} queryKey={loadingQueryKey} />
+          <TranscriptSyncStatus
+            catchUp={catchUpSyncing}
+            loading={loading}
+            queryKey={loadingQueryKey}
+          />
         ) : null}
         {emptyTranscript === 'error' && error ? (
           <TranscriptLoadError error={error} onRetry={onReload} />
@@ -773,6 +788,7 @@ function ConversationBody({
         ) : null}
         {laneShown ? (
           <TranscriptControls
+            catchUp={catchUpSyncing}
             loading={loading}
             onJump={messages.length > 0 && jumpVisible ? autoscroll.engage : undefined}
             queryKey={loadingQueryKey}

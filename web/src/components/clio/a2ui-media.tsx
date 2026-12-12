@@ -1,11 +1,18 @@
 import { isClioReference } from '@clio/core/v3';
 import { ExternalLinkIcon, ImageOffIcon } from 'lucide-react';
-import { useMemo, useState, type CSSProperties } from 'react';
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type RefObject,
+  type SyntheticEvent,
+} from 'react';
 import { useObjectUrl } from '@/hooks/use-object-url';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ExternalLink } from '@/components/ui/external-link';
-import { Skeleton } from '@/components/ui/skeleton';
-import { LoadingFeedback } from './loading-feedback';
+import { StateView } from './primitives/state-view';
 import { referenceFailure, type A2uiReferenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference, type A2uiReferenceState } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';
@@ -17,6 +24,78 @@ import { themedSvgBytes, useHtmlPreviewTheme } from './html-preview-theme';
 import { t } from '@lingui/core/macro';
 
 export type A2uiMediaKind = 'image' | 'video' | 'audio' | 'file';
+
+/** Remember observed natural image dimensions so remounts reserve exact space without jumping. */
+const MAX_DIMENSION_CACHE = 256;
+const imageDimensionsCache = new Map<string, { width: number; height: number }>();
+
+function rememberImageDimensions(url: string, width: number, height: number) {
+  if (width <= 0 || height <= 0) return;
+  imageDimensionsCache.delete(url);
+  imageDimensionsCache.set(url, { width, height });
+  while (imageDimensionsCache.size > MAX_DIMENSION_CACHE) {
+    const oldest = imageDimensionsCache.keys().next().value;
+    if (oldest === undefined) break;
+    imageDimensionsCache.delete(oldest);
+  }
+}
+
+/** Latches true once the element comes within 400px of the viewport (or immediately when IO is unavailable). */
+function useNearViewport(ref: RefObject<HTMLDivElement | null>): boolean {
+  const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
+
+  useEffect(() => {
+    if (near) return;
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      // oxlint-disable-next-line react/set-state-in-effect -- fallback when IO is absent
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          setNear(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '400px 0px' },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [near, ref]);
+
+  return near;
+}
+
+/** Reserved box style when the image's dimensions are known (variant or prior load), else undefined. */
+function knownMediaPlaceholderStyle(
+  kind: Exclude<A2uiMediaKind, 'file'>,
+  variant: A2uiMediaProps['variant'],
+  url: string,
+): CSSProperties | undefined {
+  if (kind !== 'image') return undefined;
+  switch (variant) {
+    case 'icon':
+      return { width: 24, height: 24 };
+    case 'avatar':
+      return { width: 40, height: 40, borderRadius: '50%' };
+    case 'smallFeature':
+      return { width: 100, height: 100 };
+    case 'header':
+      return { width: '100%', height: 200 };
+    default: {
+      const dims = imageDimensionsCache.get(url);
+      if (!dims) return undefined;
+      return {
+        width: '100%',
+        maxWidth: dims.width,
+        maxHeight: 'min(400px, 45vh)',
+        aspectRatio: `${dims.width} / ${dims.height}`,
+      };
+    }
+  }
+}
 
 const KIND_UNAVAILABLE: Record<A2uiMediaKind, string> = {
   image: t`Image unavailable`,
@@ -200,15 +279,23 @@ function ReferenceImage({
     fullScreen: { isOpen: fullscreen, onToggle: () => setFullscreen(!fullscreen) },
   };
 
+  const onLoad = (event: SyntheticEvent<HTMLImageElement>) => {
+    const target = event.currentTarget;
+    rememberImageDimensions(sourceRef, target.naturalWidth, target.naturalHeight);
+  };
+
   const image = (
     <img
       alt={label ?? ''}
       className={
         fullscreen ? 'block h-full min-h-0 w-full min-w-0 object-contain' : 'max-w-full rounded-md'
       }
+      decoding="async"
       draggable={false}
+      loading="lazy"
       onDragStart={(event) => event.preventDefault()}
       onError={onError}
+      onLoad={onLoad}
       src={svgUrl ?? state.objectUrl}
       style={fullscreen ? { objectFit: 'contain' } : { ...imageVariantStyle(variant), objectFit }}
     />
@@ -241,7 +328,9 @@ function ReferenceImage({
 }
 
 function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A2uiMediaProps) {
-  const state = useA2uiReference(url);
+  const placeholderRef = useRef<HTMLDivElement>(null);
+  const nearViewport = useNearViewport(placeholderRef);
+  const state = useA2uiReference(url, { enabled: nearViewport });
   const [undisplayable, setUndisplayable] = useState<string>();
   const failure =
     state.failure ??
@@ -249,15 +338,35 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
       ? referenceFailure('undisplayable')
       : undefined);
   if (failure) return <A2uiMediaNotice failure={failure} kind={kind} />;
-  if (state.pending || !state.objectUrl) {
-    return (
-      <div className="rounded-md border bg-muted/20 p-3" data-slot="a2ui-media-loading">
-        <LoadingFeedback
-          label={KIND_LOADING[kind]}
-          variant={kind === 'audio' ? 'inline' : 'skeleton'}
+  if (!nearViewport || state.pending || !state.objectUrl) {
+    const reservedStyle = knownMediaPlaceholderStyle(kind, variant, url);
+    if (reservedStyle) {
+      return (
+        <div
+          ref={placeholderRef}
+          className="flex items-center justify-center rounded-md border border-border/60 bg-muted/25 px-3 py-2"
+          data-slot="a2ui-media-loading"
+          style={reservedStyle}
         >
-          {kind !== 'audio' ? <Skeleton className="aspect-video w-full" /> : null}
-        </LoadingFeedback>
+          {nearViewport ? (
+            <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
+          ) : (
+            <span className="sr-only">{KIND_LOADING[kind]}</span>
+          )}
+        </div>
+      );
+    }
+    return (
+      <div
+        ref={placeholderRef}
+        className="w-fit max-w-full rounded-md border border-border/60 bg-muted/20 px-3 py-1.5"
+        data-slot="a2ui-media-loading"
+      >
+        {nearViewport ? (
+          <StateView kind="loading" size="row" title={KIND_LOADING[kind]} />
+        ) : (
+          <span className="text-xs text-muted-foreground">{KIND_LOADING[kind]}</span>
+        )}
       </div>
     );
   }

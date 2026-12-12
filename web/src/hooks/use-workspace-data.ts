@@ -201,6 +201,7 @@ export function useWorkspaceData({
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],
+    refetchOnWindowFocus: () => !streamHealthy,
     // Poll the active transcript only when SSE is unhealthy; while connected,
     // live events and turn-end reconciliation keep it current without looping.
     refetchInterval: () => {

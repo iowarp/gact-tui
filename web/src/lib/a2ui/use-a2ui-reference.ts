@@ -32,9 +32,50 @@ export interface UseA2uiReferenceOptions {
   enabled?: boolean;
 }
 
-/** Retries only a transient network failure once; a typed service answer is final. */
+/** Finite upper bound so a stalled reference read fails cleanly instead of spinning forever. */
+const A2UI_REFERENCE_TIMEOUT_MS = 20_000;
+
+/** Runs `run` with an abort signal that trips on either caller abort or `timeoutMs`. */
+async function withReferenceTimeout<T>(
+  outerSignal: AbortSignal | undefined,
+  run: (signal: AbortSignal) => Promise<T>,
+  timeoutMs = A2UI_REFERENCE_TIMEOUT_MS,
+): Promise<T> {
+  const controller = new AbortController();
+  let timedOut = false;
+  const onOuterAbort = () => controller.abort(outerSignal?.reason);
+  if (outerSignal) {
+    if (outerSignal.aborted) {
+      controller.abort(outerSignal.reason);
+    } else {
+      outerSignal.addEventListener('abort', onOuterAbort, { once: true });
+    }
+  }
+  const timer = setTimeout(() => {
+    timedOut = true;
+    controller.abort();
+  }, timeoutMs);
+  try {
+    return await run(controller.signal);
+  } catch (error) {
+    if (timedOut) {
+      throw new TransportError('Loading this file timed out.', undefined, 'timeout');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+    outerSignal?.removeEventListener('abort', onOuterAbort);
+  }
+}
+
+/** Retries only a transient network failure once; a typed service answer or timeout is final. */
 function retryTransient(failureCount: number, error: unknown): boolean {
-  return error instanceof TransportError && error.status === undefined && failureCount < 1;
+  return (
+    error instanceof TransportError &&
+    error.status === undefined &&
+    error.code !== 'timeout' &&
+    failureCount < 1
+  );
 }
 
 /**
@@ -54,9 +95,13 @@ export function useA2uiReference(
   const sessionId = useA2uiReferenceSession();
   const resolution = useQuery({
     queryKey: queryKeys.key('a2ui-reference', settings.endpoint, sessionId, uri),
-    queryFn: ({ signal }) => repository.resolveA2uiReference(sessionId!, uri, signal),
+    queryFn: ({ signal }) =>
+      withReferenceTimeout(signal, (boundedSignal) =>
+        repository.resolveA2uiReference(sessionId!, uri, boundedSignal),
+      ),
     enabled: enabled && Boolean(sessionId),
     retry: retryTransient,
+    ...IMMUTABLE_QUERY,
   });
   const resolved = resolution.data;
   const bytes = useQuery({
@@ -66,18 +111,28 @@ export function useA2uiReference(
       resolved?.kind,
       resolved?.fetch_path,
     ),
-    queryFn: ({ signal }) => repository.readA2uiReferenceBytes(resolved!, signal),
+    queryFn: ({ signal }) =>
+      withReferenceTimeout(signal, (boundedSignal) =>
+        repository.readA2uiReferenceBytes(resolved!, boundedSignal),
+      ),
     enabled: enabled && readBytes && Boolean(resolved),
     retry: retryTransient,
     ...IMMUTABLE_QUERY,
   });
-  const objectUrl = useObjectUrl(bytes.data, resolved?.media_type || 'application/octet-stream');
+  const hasBytes = Boolean(bytes.data && bytes.data.byteLength > 0);
+  const objectUrl = useObjectUrl(
+    hasBytes ? bytes.data : undefined,
+    resolved?.media_type || 'application/octet-stream',
+  );
 
   if (!enabled) return { pending: false };
   if (!sessionId) return { pending: false, failure: referenceFailure('session_unavailable') };
   const error = resolution.error ?? bytes.error;
   if (error)
     return { resolution: resolved, pending: false, failure: describeReferenceError(error) };
+  if (readBytes && bytes.isSuccess && !hasBytes) {
+    return { resolution: resolved, pending: false, failure: referenceFailure('undisplayable') };
+  }
   const pending = resolution.isPending || (readBytes && (bytes.isPending || !objectUrl));
   return { resolution: resolved, objectUrl, bytes: bytes.data, pending };
 }

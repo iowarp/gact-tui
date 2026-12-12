@@ -12065,7 +12065,7 @@ msgstr "Σύμπτυξη απορριφθείσας ενέργειας {action}"
 msgid "Collapse folder {name}"
 msgstr "Σύμπτυξη φακέλου {name}"
 
-#: src/components/clio/study-graph.tsx
+#: src/components/clio/science-log-tab.tsx
 msgid "Collapse observations"
 msgstr "Σύμπτυξη παρατηρήσεων"
 
@@ -23980,6 +23980,10 @@ msgstr "Φόρτωση της μελέτης"
 #: src/components/clio/composer-command-menu.tsx
 msgid "Loading this agent’s commands…"
 msgstr "Φόρτωση των εντολών αυτού του πράκτορα…"
+
+#: src/lib/a2ui/reference-failure.ts
+msgid "Loading this file timed out."
+msgstr "Έληξε το χρονικό όριο φόρτωσης αυτού του αρχείου."
 
 #: src/hooks/use-settings-workspace-name.ts
 msgid "Loading this workspace…"
