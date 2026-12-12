@@ -18019,6 +18019,7 @@ msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -19443,6 +19444,10 @@ msgstr ""
 
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
 msgstr ""
 
 #: src/components/clio/plugin-check-report.tsx
@@ -26656,6 +26661,10 @@ msgstr ""
 
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
 msgstr ""
 
 #: src/components/clio/managed-service-target-utils.ts
@@ -35968,6 +35977,14 @@ msgstr ""
 msgid "Run unavailable"
 msgstr ""
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr ""
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr ""
@@ -38132,6 +38149,10 @@ msgstr ""
 
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
 msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
@@ -48158,6 +48179,14 @@ msgstr ""
 
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
 msgstr ""
 
 #: src/components/clio/subagent-card.tsx

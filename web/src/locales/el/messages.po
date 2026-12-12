@@ -18027,6 +18027,7 @@ msgstr "απέτυχε"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -19452,6 +19453,10 @@ msgstr "Πλήρες αρχείο καταγραφής"
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
 msgstr "Πλήρες αρχείο καταγραφής (παραπάνω η αρχή και το τέλος του)"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
+msgstr "Πλήρες αρχείο καταγραφής:"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -26674,6 +26679,10 @@ msgstr "Δεν επιλέχθηκε φάκελος"
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
 msgstr "Κανένα απόσπασμα δεν αναφέρει «{query}»."
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
+msgstr "δεν υπάρχουν καρέ ακόμα"
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -35985,6 +35994,14 @@ msgstr "Χρόνος εκτέλεσης"
 msgid "Run unavailable"
 msgstr "Η εκτέλεση δεν είναι διαθέσιμη"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr "Προβολή εκτέλεσης"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr "Η προβολή εκτέλεσης δεν άνοιξε"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Εκτέλεση χωρίς ερώτηση."
@@ -38150,6 +38167,10 @@ msgstr "Έξοδος διακομιστή"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
 msgstr "Παράμετροι διακομιστή"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
+msgstr "Σφάλματα διακομιστή (stderr)"
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -48177,6 +48198,14 @@ msgstr "Αναμονή για το προεπιλεγμένο backend…"
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
 msgstr "Αναμονή για τα πρόχειρα"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr "Αναμονή για το πρώτο καρέ από το {output}. Η προβολή θα ανοίξει μόλις γραφτούν δεδομένα."
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
+msgstr "Αναμονή για το πρώτο καρέ. Η προβολή θα ανοίξει μόλις γραφτούν δεδομένα."
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."

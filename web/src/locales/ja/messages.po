@@ -18027,6 +18027,7 @@ msgstr "失敗"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -19452,6 +19453,10 @@ msgstr "ログ全体"
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
 msgstr "ログ全体（上には先頭と末尾を表示）"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
+msgstr ""
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -26674,6 +26679,10 @@ msgstr "フォルダー未選択"
 #: src/components/clio/composed-prompt-view.tsx
 msgid "No fragment mentions “{query}”."
 msgstr "「{query}」に言及しているフラグメントはありません。"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
+msgstr ""
 
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
@@ -35985,6 +35994,14 @@ msgstr "実行時間"
 msgid "Run unavailable"
 msgstr "実行を利用できません"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr ""
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "確認せずに実行します。"
@@ -38150,6 +38167,10 @@ msgstr "サーバーの出力"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
 msgstr "サーバーのパラメーター"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
+msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -48177,6 +48198,14 @@ msgstr "既定のバックエンドを待っています…"
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
 msgstr "下書きを待機中"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
+msgstr ""
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."
