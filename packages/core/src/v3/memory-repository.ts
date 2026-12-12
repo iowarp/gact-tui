@@ -28,6 +28,18 @@ export const memoryUsageSchema = z.object({
   last_read: z.string(),
 });
 
+export const memoryTierSchema = z.enum(['core', 'index']);
+export type MemoryTier = z.infer<typeof memoryTierSchema>;
+
+export const memoryPromptStateSchema = z.enum([
+  'core',
+  'core_overflow',
+  'indexed',
+  'omitted',
+  'empty',
+]);
+export type MemoryPromptState = z.infer<typeof memoryPromptStateSchema>;
+
 export const memoryDocumentSchema = z.object({
   name: z.string(),
   scope: z.string(),
@@ -35,6 +47,12 @@ export const memoryDocumentSchema = z.object({
   slug: z.string(),
   description: z.string(),
   aliases: z.array(z.string()),
+  pinned: z.boolean().nullable().optional(),
+  tier: memoryTierSchema.optional(),
+  default_tier: memoryTierSchema.optional(),
+  live_fact_count: z.number().int().optional(),
+  tokens_estimated: z.number().int().optional(),
+  prompt_state: memoryPromptStateSchema.optional(),
   updated: z.string(),
   sha: z.string(),
   text: z.string(),
@@ -42,6 +60,56 @@ export const memoryDocumentSchema = z.object({
   facts: z.array(memoryFactSchema),
   usage: memoryUsageSchema.optional(),
 });
+
+const rawPromptBudgetSchema = z.object({
+  placement: z.string().optional(),
+  core_max_tokens: z.number().int().nonnegative(),
+  core_tokens_used: z.number().int().nonnegative().optional(),
+  core_used_tokens: z.number().int().nonnegative().optional(),
+  core_count: z.number().int().nonnegative().optional(),
+  core_documents: z.number().int().nonnegative().optional(),
+  core_overflow_count: z.number().int().nonnegative().optional(),
+  core_trimmed_to_index: z.number().int().nonnegative().optional(),
+  index_max_tokens: z.number().int().nonnegative(),
+  index_tokens_used: z.number().int().nonnegative().optional(),
+  index_used_tokens: z.number().int().nonnegative().optional(),
+  index_count: z.number().int().nonnegative().optional(),
+  indexed_documents: z.number().int().nonnegative().optional(),
+  index_omitted_count: z.number().int().nonnegative().optional(),
+  omitted_documents: z.number().int().nonnegative().optional(),
+});
+
+export interface MemoryPromptBudget {
+  core_max_tokens: number;
+  core_tokens_used: number;
+  core_count: number;
+  core_overflow_count: number;
+  index_max_tokens: number;
+  index_tokens_used: number;
+  index_count: number;
+  index_omitted_count: number;
+}
+
+const normalizePromptBudget = (
+  raw: z.infer<typeof rawPromptBudgetSchema> | null | undefined,
+): MemoryPromptBudget | null => {
+  if (!raw) return null;
+  return {
+    core_max_tokens: raw.core_max_tokens,
+    core_tokens_used: raw.core_tokens_used ?? raw.core_used_tokens ?? 0,
+    core_count: raw.core_count ?? raw.core_documents ?? 0,
+    core_overflow_count: raw.core_overflow_count ?? raw.core_trimmed_to_index ?? 0,
+    index_max_tokens: raw.index_max_tokens,
+    index_tokens_used: raw.index_tokens_used ?? raw.index_used_tokens ?? 0,
+    index_count: raw.index_count ?? raw.indexed_documents ?? 0,
+    index_omitted_count: raw.index_omitted_count ?? raw.omitted_documents ?? 0,
+  };
+};
+
+export interface MemoryDocumentsOverview {
+  documents: MemoryDocument[];
+  prompt_budget: MemoryPromptBudget | null;
+}
 
 export const memoryVersionSchema = z.object({
   n: z.number().int(),
@@ -119,6 +187,15 @@ export type MemoryVersion = z.infer<typeof memoryVersionSchema>;
 export type MemoryProposal = z.infer<typeof memoryProposalSchema>;
 export type MemorySummary = z.infer<typeof memorySummarySchema>;
 
+const memoryStageUsageSchema = z.object({
+  input_tokens: z.number().nullable(),
+  output_tokens: z.number().nullable(),
+  cost_usd: z.number().nullable(),
+  cost_known: z.boolean(),
+  estimated_cost_usd: z.number().nullable().optional(),
+});
+export type MemoryStageUsage = z.infer<typeof memoryStageUsageSchema>;
+
 const memoryRunModelSchema = z.object({
   provider_id: z.string(),
   model_id: z.string(),
@@ -145,6 +222,13 @@ export const memoryCreationRunSchema = z.object({
     cost_usd: z.number().nullable(),
     cost_known: z.boolean(),
   }),
+  estimated_cost_usd: z.number().nullable().optional(),
+  stage_usage: z
+    .object({
+      extract: memoryStageUsageSchema,
+      curator: memoryStageUsageSchema,
+    })
+    .nullish(),
   extract: z
     .object({
       returned: z.number().int(),
@@ -225,12 +309,30 @@ export class MemoryRepository extends ResponseFeedbackRepository {
   }
 
   public memoryDocuments(scope = 'all', signal?: AbortSignal): Promise<MemoryDocument[]> {
+    return this.memoryDocumentsOverview(scope, signal).then((result) => result.documents);
+  }
+
+  public memoryDocumentsOverview(
+    scope = 'all',
+    signal?: AbortSignal,
+  ): Promise<MemoryDocumentsOverview> {
     return this.transport.request({
       method: 'GET',
       path: `/v1/memory/documents?${new URLSearchParams({ scope })}`,
       signal,
-      decode: (value) =>
-        z.object({ documents: z.array(memoryDocumentSchema) }).parse(value).documents,
+      decode: (value) => {
+        const parsed = z
+          .object({
+            documents: z.array(memoryDocumentSchema),
+            prompt_budget: rawPromptBudgetSchema.nullish(),
+            budget: rawPromptBudgetSchema.nullish(),
+          })
+          .parse(value);
+        return {
+          documents: parsed.documents,
+          prompt_budget: normalizePromptBudget(parsed.prompt_budget ?? parsed.budget),
+        };
+      },
     });
   }
 
@@ -238,6 +340,20 @@ export class MemoryRepository extends ResponseFeedbackRepository {
     return this.transport.request({
       method: 'GET',
       path: documentPath(name),
+      signal,
+      decode: (value) => memoryDocumentSchema.parse(value),
+    });
+  }
+
+  public setMemoryDocumentPinned(
+    name: string,
+    input: { pinned: boolean | null; expected_sha: string },
+    signal?: AbortSignal,
+  ): Promise<MemoryDocument> {
+    return this.transport.request({
+      method: 'PATCH',
+      path: documentPath(name),
+      body: input,
       signal,
       decode: (value) => memoryDocumentSchema.parse(value),
     });
