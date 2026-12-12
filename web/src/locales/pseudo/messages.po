@@ -2276,6 +2276,10 @@ msgstr ""
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr ""
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "{count, plural, one {Attach # dataset} other {Attach # datasets}}"
+msgstr ""
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr ""
@@ -8596,6 +8600,10 @@ msgstr ""
 msgid "Attach an existing vault or folder"
 msgstr ""
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "Attach datasets"
+msgstr ""
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "Attach files"
 msgstr ""
@@ -8653,6 +8661,7 @@ msgid "Attached: the agent's version, health checks and recent log, with passwor
 msgstr ""
 
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Attaching…"
 msgstr ""
 
@@ -12683,7 +12692,6 @@ msgstr ""
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -13044,7 +13052,6 @@ msgstr ""
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/sftp-source-login.tsx

@@ -2277,6 +2277,10 @@ msgstr "{count, plural, one {# 件待機中} other {# 件待機中}}"
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {#件のマークをメッセージに追加} other {#件のマークをメッセージに追加}}"
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "{count, plural, one {Attach # dataset} other {Attach # datasets}}"
+msgstr "{count, plural, other {#件のデータセットを添付}}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {#回の実行が完了、最終{last}} other {#回の実行が完了、最終{last}}}"
@@ -8604,6 +8608,10 @@ msgstr "{agentLabel}にサービスを接続します。デプロイは引き続
 msgid "Attach an existing vault or folder"
 msgstr "既存の保管庫またはフォルダーを添付"
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "Attach datasets"
+msgstr "データセットを添付"
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "Attach files"
 msgstr "ファイルを添付"
@@ -8661,6 +8669,7 @@ msgid "Attached: the agent's version, health checks and recent log, with passwor
 msgstr "添付: エージェントのバージョン、ヘルスチェック、最近のログ（パスワード、鍵、トークンは除去済み）。"
 
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Attaching…"
 msgstr "添付中…"
 
@@ -12691,7 +12700,6 @@ msgstr "矛盾"
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -13052,7 +13060,6 @@ msgstr "接続中..."
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/sftp-source-login.tsx

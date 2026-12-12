@@ -2277,6 +2277,10 @@ msgstr "{count, plural, one {# σε αναμονή} other {# σε αναμονή
 msgid "{count, plural, one {Add # mark to message} other {Add # marks to message}}"
 msgstr "{count, plural, one {Προσθήκη # επισήμανσης στο μήνυμα} other {Προσθήκη # επισημάνσεων στο μήνυμα}}"
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "{count, plural, one {Attach # dataset} other {Attach # datasets}}"
+msgstr "{count, plural, one {Επισύναψη # συνόλου δεδομένων} other {Επισύναψη # συνόλων δεδομένων}}"
+
 #: src/components/clio/settings-schedule-row.tsx
 msgid "{count, plural, one {Completed # run, last {last}} other {Completed # runs, last {last}}}"
 msgstr "{count, plural, one {Ολοκληρώθηκε # εκτέλεση, τελευταία {last}} other {Ολοκληρώθηκαν # εκτελέσεις, τελευταία {last}}}"
@@ -8604,6 +8608,10 @@ msgstr "{agentLabel}: συνδέστε μια υπηρεσία. Η ανάπτυ�
 msgid "Attach an existing vault or folder"
 msgstr "Επισύναψη υπάρχοντος θησαυροφυλακίου ή φακέλου"
 
+#: src/components/clio/ndp-source-picker.tsx
+msgid "Attach datasets"
+msgstr "Επισύναψη συνόλων δεδομένων"
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "Attach files"
 msgstr "Επισύναψη αρχείων"
@@ -8661,6 +8669,7 @@ msgid "Attached: the agent's version, health checks and recent log, with passwor
 msgstr "Επισυνάπτονται: η έκδοση του πράκτορα, οι έλεγχοι υγείας και το πρόσφατο αρχείο καταγραφής, χωρίς κωδικούς, κλειδιά και διακριτικά."
 
 #: src/components/clio/folder-attach-form.tsx
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Attaching…"
 msgstr "Επισύναψη…"
 
@@ -12691,7 +12700,6 @@ msgstr "Σύγκρουση"
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/mcp-sign-in.tsx
 #: src/components/clio/ndp-endpoint-editor.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/provider-setup-action.tsx
 #: src/components/clio/settings-tool-permissions.tsx
@@ -13052,7 +13060,6 @@ msgstr "Σύνδεση..."
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/managed-services.tsx
-#: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/sftp-source-login.tsx
@@ -39546,7 +39553,7 @@ msgstr "Πλευρική στήλη"
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
-msgstr "Σύνδεση"
+msgstr "Είσοδος"
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx

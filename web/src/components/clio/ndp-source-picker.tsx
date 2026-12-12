@@ -398,7 +398,14 @@ function CatalogFooter({
   onBack?: () => void;
 }) {
   return useSourceFrameFooter({
-    confirm: { label: pending ? t`Connecting…` : t`Connect`, disabled: !count || pending },
+    confirm: {
+      label: pending
+        ? t`Attaching…`
+        : count
+          ? plural(count, { one: 'Attach # dataset', other: 'Attach # datasets' })
+          : t`Attach datasets`,
+      disabled: !count || pending,
+    },
     onConfirm: onConnect,
     start: onBack ? { label: t`Back`, back: true, onClick: onBack, disabled: pending } : undefined,
   });
