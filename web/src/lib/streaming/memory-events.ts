@@ -36,7 +36,11 @@ const MEMORY_ACTIONS = new Set<MemoryChangeAction>([
 ]);
 
 const SILENT_ORIGINS = new Set(['user_edit', 'restore', 'import']);
-const MEMORY_WRITE_TOOLS = new Set(['create_memory', 'update_memory', 'forget_memory']);
+
+/** True for user-driven mutations that already show their own confirmation toast. */
+export function isSilentMemoryOrigin(origin: string | undefined): boolean {
+  return Boolean(origin && SILENT_ORIGINS.has(origin));
+}
 
 function asRecord(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value)
@@ -44,27 +48,8 @@ function asRecord(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
-function parseRecord(value: unknown): Record<string, unknown> | undefined {
-  const direct = asRecord(value);
-  if (direct) return direct;
-  if (typeof value !== 'string') return undefined;
-  const trimmed = value.trim();
-  if (!trimmed.startsWith('{')) return undefined;
-  try {
-    return asRecord(JSON.parse(trimmed));
-  } catch {
-    return undefined;
-  }
-}
-
 function optionalString(value: unknown): string | undefined {
   return typeof value === 'string' && value.trim() ? value.trim() : undefined;
-}
-
-function baseToolName(name: string | undefined): string {
-  if (!name) return '';
-  const tail = name.split(/::|\./u).at(-1) ?? name;
-  return tail.trim();
 }
 
 function unwrapFrame(frame: TransportFrame): { payload: unknown; occurredAt?: string } {
@@ -90,7 +75,6 @@ function parseMemoryChangedEvent(
   const data = asRecord(rawPayload);
   if (!data) return undefined;
   const origin = optionalString(data.origin);
-  if (origin && SILENT_ORIGINS.has(origin)) return undefined;
   const rawAction = optionalString(data.action) as MemoryChangeAction | undefined;
   if (!rawAction || !MEMORY_ACTIONS.has(rawAction)) return undefined;
   const name = optionalString(data.name) ?? optionalString(data.target) ?? '';
@@ -114,82 +98,14 @@ function parseMemoryChangedEvent(
   };
 }
 
-function parseMemoryToolResult(
-  toolName: string,
-  toolId: string,
-  rawOutput: unknown,
-): MemoryChangeEvent | undefined {
-  if (!MEMORY_WRITE_TOOLS.has(toolName)) return undefined;
-  const output = parseRecord(rawOutput);
-  if (!output) return undefined;
-  const notice = asRecord(output.memory);
-  const rawAction = optionalString(notice?.action);
-  if (rawAction === 'already_remembered') return undefined;
-  const action: MemoryChangeAction | undefined =
-    rawAction === 'created' || rawAction === 'updated' || rawAction === 'forgotten'
-      ? rawAction
-      : toolName === 'create_memory'
-        ? 'created'
-        : toolName === 'update_memory'
-          ? 'updated'
-          : toolName === 'forget_memory'
-            ? 'forgotten'
-            : undefined;
-  if (!action) return undefined;
-  const name = optionalString(notice?.name);
-  if (!name) return undefined;
-  const factRecord = asRecord(output.fact);
-  const firstForgotten = Array.isArray(output.forgotten_facts)
-    ? asRecord(output.forgotten_facts[0])
-    : undefined;
-  const factId = optionalString(notice?.fact_id) ?? optionalString(factRecord?.id);
-  const factText = optionalString(factRecord?.text) ?? optionalString(firstForgotten?.text);
-  return {
-    id: `tool:${toolId}:${action}:${name}:${factId ?? ''}`,
-    action,
-    name,
-    description: optionalString(notice?.description),
-    factId,
-    factText,
-    documentRemoved: output.document_removed === true,
-    origin: 'tool_call',
-  };
-}
-
-function parseMemoryToolCompletedEvent(
-  frame: TransportFrame,
-  rawPayload: unknown,
-): MemoryChangeEvent | undefined {
-  const payload = asRecord(rawPayload);
-  if (!payload || payload.ok === false) return undefined;
-  const toolName = baseToolName(optionalString(payload.tool) ?? optionalString(payload.name));
-  const toolId = optionalString(payload.call_id) ?? optionalString(payload.id) ?? frame.cursor ?? '';
-  return parseMemoryToolResult(toolName, toolId, payload.result ?? payload.output);
-}
-
-function parseMemoryToolUpsertedEvent(
-  frame: TransportFrame,
-  rawPayload: unknown,
-): MemoryChangeEvent | undefined {
-  const payload = asRecord(rawPayload);
-  if (!payload || (payload.state !== 'succeeded' && payload.state !== 'completed')) return undefined;
-  const toolName = baseToolName(optionalString(payload.name) ?? optionalString(payload.tool));
-  const toolId = optionalString(payload.id) ?? optionalString(payload.call_id) ?? frame.cursor ?? '';
-  return parseMemoryToolResult(toolName, toolId, payload.output ?? payload.result);
-}
-
-/** Parse a `memory.changed` or completed memory-write tool frame. */
+/** Parse a `memory.changed` SSE frame. */
 export function parseMemoryChangeFrame(frame: TransportFrame): MemoryChangeEvent | undefined {
+  if (frame.eventName !== 'memory.changed') return undefined;
   const { payload } = unwrapFrame(frame);
-  if (frame.eventName === 'memory.changed') return parseMemoryChangedEvent(frame, payload);
-  if (frame.eventName === 'tool.call.completed') {
-    return parseMemoryToolCompletedEvent(frame, payload);
-  }
-  if (frame.eventName === 'tool.upserted') return parseMemoryToolUpsertedEvent(frame, payload);
-  return undefined;
+  return parseMemoryChangedEvent(frame, payload);
 }
 
-const REPLAY_CLOCK_SKEW_MS = 15_000;
+const REPLAY_CLOCK_SKEW_MS = 2_000;
 
 function isFrameLive(
   frame: TransportFrame,

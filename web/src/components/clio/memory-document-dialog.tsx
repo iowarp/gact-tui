@@ -22,6 +22,7 @@ import {
 import { MemoryFactChanges } from './memory-fact-changes';
 import { MemorySourceIcon } from './memory-source';
 import { MEMORY_CATEGORY_LABELS } from './memory-presentation';
+import { ClioRelativeTime } from './relative-time';
 import { DetailPane } from './primitives/detail-pane';
 import { DialogFrame } from './primitives/dialog-frame';
 import { MemoryErrorLine } from './memory-error-line';
@@ -236,7 +237,19 @@ function DocumentFacts({
           { label: t`Kept in`, value: scopeLabel },
           { label: t`Category`, value: category },
           { label: t`Used`, value: usageLabel(document) },
-          { label: t`Updated`, value: document.updated || t`Not recorded` },
+          {
+            label: t`Updated`,
+            value: document.updated ? (
+              <ClioRelativeTime
+                className="text-meta text-inherit"
+                compact
+                label={t`Updated`}
+                timestamp={document.updated}
+              />
+            ) : (
+              t`Not recorded`
+            ),
+          },
         ]}
       />
       {document.aliases.length ? (
