@@ -145,6 +145,11 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμο. Να ετοιμαστεί;} other {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμα. Να ετοιμαστούν;}}"
 
+#. placeholder {0}: comparison.behind
+#: src/lib/source-build.ts
+msgid "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+msgstr "{0, plural, one {{branch} στο {short}, # commit πίσω} other {{branch} στο {short}, # commit πίσω}}"
+
 #. placeholder {0}: operationalPlugins.length
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
@@ -957,6 +962,11 @@ msgstr "{0, plural, one {Κλήθηκε # φορά} other {Κλήθηκε # φο
 #: src/components/clio/cad-measure-tool.tsx
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 msgstr "{0, plural, one {Διαγραφή της μέτρησης} other {Διαγραφή και των # μετρήσεων}}"
+
+#. placeholder {0}: comparison.ahead
+#: src/lib/source-build.ts
+msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
+msgstr "{0, plural, one {commit {short}, # commit μπροστά από το {branch}} other {commit {short}, # commit μπροστά από το {branch}}}"
 
 #. placeholder {0}: compacted.length
 #: src/components/clio/conversation-summarization.tsx
@@ -1819,6 +1829,14 @@ msgstr "{bounds}."
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}. Τα βήματα που προστίθενται χρειάζονται την έγκρισή σας."
 
+#: src/lib/source-build.ts
+msgid "{branch} at {short}"
+msgstr "{branch} στο {short}"
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}, latest on {branch}"
+msgstr "{branch} στο {short}, το πιο πρόσφατο στο {branch}"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
 msgstr "{brand} ({count})"
@@ -1827,6 +1845,10 @@ msgstr "{brand} ({count})"
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "Σχολή {brandName}"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent}%"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
@@ -5074,6 +5096,10 @@ msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{ti
 #: src/components/clio/attention-away.ts
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {Το {title} ολοκληρώθηκε} stopped {Το {title} σταμάτησε} needsRecovery {Το {title} χρειάζεται ανάκτηση} paused {Το {title} τέθηκε σε παύση} other {Το {title} σταμάτησε}}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, {source}"
+msgstr "{version}, {source}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
@@ -9579,6 +9605,14 @@ msgstr "μεταγλωττίστηκε πριν από {minutes} λεπ."
 msgid "Built for {value}."
 msgstr "Σχεδιασμένο για {value}."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Built from source"
+msgstr "Δημιουργήθηκε από τον πηγαίο κώδικα"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Built from source: {source}"
+msgstr "Δημιουργήθηκε από τον πηγαίο κώδικα: {source}"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/mcp-service-presentation.ts
@@ -12109,6 +12143,14 @@ msgstr "Τα σχόλια, το ιστορικό αναθεωρήσεων και
 msgid "Commit"
 msgstr "Commit"
 
+#: src/lib/source-build.ts
+msgid "commit {short}"
+msgstr "commit {short}"
+
+#: src/lib/source-build.ts
+msgid "commit {short}, not on {branch}"
+msgstr "commit {short}, δεν βρίσκεται στο {branch}"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "Καταχώριση αλλαγών"
@@ -12378,7 +12420,7 @@ msgstr "ρολόι κόμβου υπολογισμού στο {host}"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "υπολογιστικούς ιστότοπους"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -14485,19 +14527,19 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση στο {providerLabel} 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε {target} μόλις τώρα: {details}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση στους υπολογιστικούς ιστότοπους μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14506,7 +14548,7 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον ιστότοπο μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -27687,7 +27729,7 @@ msgstr "Δεν έχει ελεγχθεί ακόμη"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "Δεν ελέγχθηκε: ο ιστότοπος δεν είναι προσβάσιμος"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28476,6 +28518,15 @@ msgstr "Προσφορά"
 msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Πρόταση"
+
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Πρόταση οδηγού στην πρώτη επίσκεψη"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Προτείνει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
@@ -29680,10 +29731,6 @@ msgstr "Το άνοιγμα, η μετατροπή και η αλλαγή μεγ
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "ανοίγει μενού"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Ανοίγει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -40301,11 +40348,6 @@ msgstr "Εκκινήστε την υπηρεσία Docker και ελέγξτε 
 msgid "Start time"
 msgstr "Ώρα έναρξης"
 
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Αυτόματη έναρξη οδηγών στην πρώτη επίσκεψη"
-
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"
 msgstr "Έναρξη ροής εργασιών"
@@ -42856,6 +42898,10 @@ msgstr "Η ζωντανή προβολή τελείωσε."
 msgid "The live view opens only in a conversation; this is its recording."
 msgstr "Η ζωντανή προβολή ανοίγει μόνο σε συνομιλία· αυτή είναι η καταγραφή της."
 
+#: src/hooks/use-system-version-status.ts
+msgid "The local {agent} is starting"
+msgstr "Το τοπικό {agent} ξεκινά"
+
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
 msgstr "{agentNameType, select, common {Η τοπική υπηρεσία του πράκτορα δεν ανέφερε την έκδοση που εκτελεί.} other {Η τοπική υπηρεσία {agent} δεν ανέφερε την έκδοση που εκτελεί.}}"
@@ -43397,6 +43443,10 @@ msgstr "το περιβάλλον εκτέλεσης είναι παλαιότε
 #: src/hooks/use-system-version-status.ts
 msgid "The runtime is older than this app"
 msgstr "Το περιβάλλον εκτέλεσης είναι παλαιότερο από την εφαρμογή"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is starting"
+msgstr "το περιβάλλον εκτέλεσης ξεκινά"
 
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."

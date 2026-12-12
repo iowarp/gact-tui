@@ -53,7 +53,7 @@ export function AttentionUpdateRows({ versions }: { versions: SystemVersionStatu
               description={versions.message}
               expanded={expanded}
               hoverText={{ description: versions.message }}
-              icon={<ProductUpdateIcon state={versions.state} />}
+              icon={<ProductUpdateIcon state="available" />}
               primaryAction={
                 versions.desktopShell ? (
                   <button

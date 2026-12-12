@@ -476,6 +476,8 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
   const mismatchRuntime = versions.mismatch?.runtime;
   const state = {
     current: t`up to date`,
+    source: versions.sourceLabel ?? '',
+    starting: t`the runtime is starting`,
     available: t`update ready`,
     mismatch: mismatchRuntime
       ? t`runtime ${ph({ runtime: mismatchRuntime })} is older than this app`
@@ -581,11 +583,13 @@ function MachineDetails({
   const versionText = runtimeVersion
     ? machine.current && versions.state === 'current'
       ? t`${ph({ version: runtimeVersion })}, up to date`
-      : machine.current && versions.state === 'available'
-        ? t`${ph({ version: runtimeVersion })}, update ready`
-        : machine.current && versions.state === 'mismatch' && versions.mismatch?.app
-          ? t`${ph({ version: runtimeVersion })}, older than this app ${ph({ app: versions.mismatch.app })}`
-          : runtimeVersion
+      : machine.current && versions.state === 'source' && versions.sourceLabel
+        ? t`${ph({ version: runtimeVersion })}, ${ph({ source: versions.sourceLabel })}`
+        : machine.current && versions.state === 'available'
+          ? t`${ph({ version: runtimeVersion })}, update ready`
+          : machine.current && versions.state === 'mismatch' && versions.mismatch?.app
+            ? t`${ph({ version: runtimeVersion })}, older than this app ${ph({ app: versions.mismatch.app })}`
+            : runtimeVersion
     : machine.status.tone === 'success'
       ? t`Reading…`
       : t`Unknown while not connected`;

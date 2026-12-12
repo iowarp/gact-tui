@@ -288,6 +288,19 @@ export const MANAGED_BACKEND_PREPARE_TIMEOUT_MS = 15 * 60_000;
 export const UPDATE_CHECK_TIMEOUT_MS = 15_000;
 
 /**
+ * How often the version status asks whether the desktop's own runtime has
+ * finished starting. Unit: milliseconds. One local command per tick.
+ */
+export const RUNTIME_START_POLL_MS = 1_000;
+
+/**
+ * How long a source build's comparison with its branch on GitHub is reused.
+ * Unit: milliseconds. GitHub allows 60 anonymous requests an hour, shared
+ * with the release feed; a branch moves rarely within this window.
+ */
+export const SOURCE_COMPARISON_STALE_MS = 10 * 60 * 1_000;
+
+/**
  * Cadence of the automatic background update check. Unit: milliseconds.
  * A signed release is not expected more than a few times a week, so this
  * only needs to notice one within a working day; every check also costs the

@@ -181,11 +181,22 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const decided = useCallback(() => setDeciding(false), []);
+  // The person's first job is to chat, so a fresh install offers the basics
+  // like every other walkthrough instead of covering the first screen.
+  // The offer waits for `decided`, which settles right after this is marked.
+  const basicsDue = useRef(false);
   useFirstRunStart(
-    useCallback(() => start('basics'), [start]),
+    useCallback(() => {
+      basicsDue.current = true;
+    }, []),
     decided,
     active || Boolean(pending),
   );
+  useEffect(() => {
+    if (!basicsDue.current || deciding) return;
+    basicsDue.current = false;
+    offer('basics');
+  }, [deciding, offer]);
 
   const onWorkspace = location.pathname.startsWith('/workspaces/');
   const { endpoint } = useConnectionSettings().settings;
@@ -327,11 +338,11 @@ export function SchoolProvider({ children }: { children: ReactNode }) {
 }
 
 /**
- * Starts `basics` once on a fresh install: no prior app data on this device
+ * Offers `basics` once on a fresh install: no prior app data on this device
  * (`install === 'new'`) and zero conversations on the connected service,
  * independent of the `autoStart` switch.
  */
-function useFirstRunStart(startBasics: () => void, decided: () => void, busy: boolean) {
+function useFirstRunStart(offerBasics: () => void, decided: () => void, busy: boolean) {
   const { credentialsReady } = useConnectionSettings();
   const repository = useRepository();
   const location = useLocation();
@@ -349,9 +360,9 @@ function useFirstRunStart(startBasics: () => void, decided: () => void, busy: bo
       .sessionPage({ kinds: PRIMARY_SESSION_KINDS, limit: 1 })
       .then((page) => {
         if (page.sessions.length > 0) markExistingInstall();
-        else if (firstRunStep(readSchoolRecord()) === 'check-service') startBasics();
+        else if (firstRunStep(readSchoolRecord()) === 'check-service') offerBasics();
       })
       .catch(() => undefined)
       .finally(decided);
-  }, [busy, credentialsReady, decided, onWorkspace, repository, startBasics]);
+  }, [busy, credentialsReady, decided, offerBasics, onWorkspace, repository]);
 }

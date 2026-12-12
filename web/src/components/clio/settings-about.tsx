@@ -129,7 +129,9 @@ export function AboutSettings() {
 const VERSION_TONE: Record<VersionState, StatusTone> = {
   unknown: 'idle',
   checking: 'running',
+  starting: 'running',
   current: 'success',
+  source: 'info',
   available: 'info',
   mismatch: 'warning',
   unavailable: 'warning',
