@@ -2030,9 +2030,33 @@ msgstr "{count, plural, one {#個のコマンド} other {#個のコマンド}}"
 msgid "{count, plural, one {# comment} other {# comments}}"
 msgstr "{count, plural, one {#件のコメント} other {#件のコメント}}"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation already running memory creation} other {# conversations already running memory creation}}"
+msgstr "{count, plural, other {# 件の会話でメモリ作成が実行中}}"
+
 #: src/components/clio/machines/use-machines.ts
 msgid "{count, plural, one {# conversation on another machine needs you} other {# conversations on other machines need you}}"
 msgstr "{count, plural, other {ほかのマシンの # 件の会話が対応を待っています}}"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation still running} other {# conversations still running}}"
+msgstr "{count, plural, other {# 件の会話が実行中}}"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation waiting for new messages after a failed attempt} other {# conversations waiting for new messages after a failed attempt}}"
+msgstr "{count, plural, other {# 件の会話が失敗後の新しいメッセージを待機中}}"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation waiting for new messages} other {# conversations waiting for new messages}}"
+msgstr "{count, plural, other {# 件の会話が新しいメッセージを待機中}}"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation waiting for the configured delay} other {# conversations waiting for the configured delay}}"
+msgstr "{count, plural, other {# 件の会話が設定された待機時間を待機中}}"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "{count, plural, one {# conversation with memory off} other {# conversations with memory off}}"
+msgstr "{count, plural, other {# 件の会話でメモリがオフ}}"
 
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "{count, plural, one {# dataset} other {# datasets}}"
@@ -9695,6 +9719,14 @@ msgstr "{agent}の組み込みレコード"
 #: src/components/clio/memory-document-helpers.ts
 msgid "Built-in Core"
 msgstr "組み込みコア"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Built-in Core memory, but both Core and Index token budgets are full. The agent can still find and read it with memory_search or memory_read."
+msgstr "組み込みのCoreメモリですが、Coreとインデックスのトークン上限がどちらも満杯です。エージェントは memory_search や memory_read で引き続き検索・参照できます。"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Built-in Core memory, but the Core token budget is full so it is listed as a one-line summary in the Index this turn. The agent can still read its full facts on demand."
+msgstr "組み込みのCoreメモリですが、Coreのトークン上限が満杯のため、このターンではインデックスに1行の要約として掲載されます。エージェントは必要に応じて全文を参照できます。"
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
@@ -26742,6 +26774,14 @@ msgstr "事実はまだありません。"
 msgid "No failure diagnostic was recorded."
 msgstr "失敗の診断情報は記録されていません。"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "No failure reason recorded"
+msgstr "失敗の理由が記録されていません"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "No failure reason was recorded by the agent."
+msgstr "エージェントによって失敗の理由が記録されませんでした。"
+
 #: src/components/clio/memory-import-dialog.tsx
 msgid "No file"
 msgstr "ファイルなし"
@@ -30931,6 +30971,10 @@ msgstr "ベースプレートを配置"
 msgid "Placement"
 msgstr "配置"
 
+#: src/components/clio/memory-documents.tsx
+msgid "Placement for {title}: {placement}"
+msgstr "{title} の配置: {placement}"
+
 #: src/components/clio/workbench-activity-model.ts
 #: src/lib/composer-reference-domain.ts
 msgid "plan"
@@ -31808,14 +31852,6 @@ msgstr "プロフィール"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Profile and preferences are always kept. Other retirement proposals need review."
 msgstr "プロフィールと好みは常に保持されます。その他の廃止の提案には確認が必要です。"
-
-#: src/components/clio/memory-document-helpers.ts
-msgid "Profile and preferences are built-in Core memories, but both Core and Index token budgets are full. The agent can still find and read this memory with memory_search or memory_read."
-msgstr "プロフィールと設定は組み込みのコアメモリですが、コアとインデックスのトークン予算が両方とも上限に達しています。エージェントは memory_search や memory_read で引き続き参照できます。"
-
-#: src/components/clio/memory-document-helpers.ts
-msgid "Profile and preferences are built-in Core memories, but the Core token budget is full so this memory is currently listed as a one-line summary in the Index. The agent can still read its full facts on demand."
-msgstr "プロフィールと設定は組み込みのコアメモリですが、コアのトークン予算が上限に達しているため、現在はインデックスに1行の要約として掲載されています。エージェントは必要に応じて全事実を読み込めます。"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "Profile and preferences are built-in Core memories. Their full facts are loaded into every conversation prompt."
@@ -48921,10 +48957,6 @@ msgstr "{agent}向けのあなたの情報です。このコンピューター�
 #: src/components/clio/permission-operation-details.tsx
 msgid "Why"
 msgstr "理由"
-
-#: src/components/clio/memory-documents.tsx
-msgid "Why {title} is in {placement}"
-msgstr "{title} が「{placement}」にある理由"
 
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Why Add is unavailable"

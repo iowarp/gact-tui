@@ -163,9 +163,9 @@ export function memoryPlacementSummary(document: MemoryDocument): MemoryPlacemen
   if (builtInCore) {
     if (promptState === 'core_overflow') {
       return {
-        badge: t`Built-in Core`,
+        badge: t`In Index`,
         tone: 'caution',
-        reason: t`Profile and preferences are built-in Core memories, but the Core token budget is full so this memory is currently listed as a one-line summary in the Index. The agent can still read its full facts on demand.`,
+        reason: t`Built-in Core memory, but the Core token budget is full so it is listed as a one-line summary in the Index this turn. The agent can still read its full facts on demand.`,
         builtInCore,
         pinnedCore,
         tier,
@@ -174,9 +174,9 @@ export function memoryPlacementSummary(document: MemoryDocument): MemoryPlacemen
     }
     if (promptState === 'omitted') {
       return {
-        badge: t`Built-in Core`,
+        badge: t`Omitted`,
         tone: 'warning',
-        reason: t`Profile and preferences are built-in Core memories, but both Core and Index token budgets are full. The agent can still find and read this memory with memory_search or memory_read.`,
+        reason: t`Built-in Core memory, but both Core and Index token budgets are full. The agent can still find and read it with memory_search or memory_read.`,
         builtInCore,
         pinnedCore,
         tier,
