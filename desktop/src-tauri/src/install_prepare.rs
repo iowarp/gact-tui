@@ -41,7 +41,7 @@ fn prepare() -> Result<(), String> {
     let app_data = data_local_dir()?.join(&context.config().identifier);
     let managed_storage = sidecar_setup::prepare_managed_storage_root(&resource_dir, &app_data)
         .map_err(|error| format!("prepare managed storage: {error}"))?;
-    let runtime = runtime_pack::prepare_bundled_runtime(&resource_dir, &managed_storage)?
+    let runtime = runtime_pack::prepare_bundled_runtime(&resource_dir, &managed_storage, &|_| {})?
         .ok_or("this desktop package does not carry its agent runtime")?;
     install_log::line(&format!(
         "Installer checkpoint: bundled runtime ready {:.3}s",

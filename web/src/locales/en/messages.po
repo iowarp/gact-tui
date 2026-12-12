@@ -1447,10 +1447,6 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be
 msgid "{agent} could not be reached."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be reached."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} could not start on this computer. Your message is kept."
-msgstr "{agent} could not start on this computer. Your message is kept."
-
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't check its services."
@@ -1462,6 +1458,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't con
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't connect to memory storage. Conversations still work, with limited memory."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{agent} couldn't start"
+msgstr "{agentNameType, select, common {The agent couldn't start} other {{agent} couldn't start}}"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1539,10 +1539,6 @@ msgstr "{agent} is running on Microsoft Store Python ({path}), which Windows pro
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} is starting on this computer. You can type now."
-msgstr "{agent} is starting on this computer. You can type now."
-
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still checking its background processes."
@@ -1554,6 +1550,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still che
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still checking the language model."
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "{agent} is still starting."
+msgstr "{agentNameType, select, common {The agent is still starting.} other {{agent} is still starting.}}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -5233,6 +5233,10 @@ msgstr "<0>Effect:</0> {0}"
 msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "<0>Get notified</0> when {agentNameType, select, common {the agent} other {{agentName}}} needs you"
 
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "<0>In</0> <1/>"
+msgstr "<0>In</0> <1/>"
+
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
 msgstr "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -8219,7 +8223,6 @@ msgid "Ask {agent} Search"
 msgstr "Ask {agentNameType, select, common {Agent} other {{agent}}} Search"
 
 #: src/components/clio/composer.tsx
-#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "Ask {name}"
 
@@ -12626,7 +12629,7 @@ msgstr "Connect an NDP endpoint with streaming first"
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Connect by address"
@@ -15095,6 +15098,7 @@ msgstr "Default {value}"
 msgid "Default agent"
 msgstr "Default agent"
 
+#: src/components/clio/local-setup-status.tsx
 #: src/lib/health-integration-title.ts
 msgid "Default agents"
 msgstr "Default agents"
@@ -16070,10 +16074,6 @@ msgstr "Domain or pattern, like *.earthscope.org or github.com:22"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Domain rules apply per {workspace}."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Don't send"
-msgstr "Don't send"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -18539,6 +18539,10 @@ msgstr "Finished."
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "Finishing"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Finishing startup"
+msgstr "Finishing startup"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
@@ -21414,6 +21418,10 @@ msgstr "Installing and connecting"
 msgid "Installing client…"
 msgstr "Installing client…"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing in the background. Conversations start with the built-in agent until then."
+msgstr "Installing in the background. Conversations start with the built-in agent until then."
+
 #: src/components/clio/extension-library.tsx
 msgid "Installing needs a newer agent service"
 msgstr "Installing needs a newer agent service"
@@ -21421,6 +21429,10 @@ msgstr "Installing needs a newer agent service"
 #: src/components/clio/service-management-facts.tsx
 msgid "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
 msgstr "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing the default agents"
+msgstr "Installing the default agents"
 
 #: src/lib/mcp-preparation.ts
 msgid "Installing the server for this conversation; its tools join when it is ready."
@@ -23564,7 +23576,7 @@ msgstr "Loading task choices…"
 msgid "Loading the answer…"
 msgstr "Loading the answer…"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Loading the bundled scientific workspace"
 msgstr "Loading the bundled scientific workspace"
 
@@ -23700,7 +23712,6 @@ msgstr "Loads on first use"
 msgid "Local"
 msgstr "Local"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "Local {agentNameType, select, common {agent} other {{agent}}} could not start"
@@ -23860,7 +23871,7 @@ msgstr "Look up a paper"
 msgid "Look-alike address warning"
 msgstr "Look-alike address warning"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Looking for a local {agent} service"
 msgstr "Looking for a local {agentNameType, select, common {agent} other {{agent}}} service"
 
@@ -27822,7 +27833,6 @@ msgstr "Not signed in"
 msgid "Not signed in."
 msgstr "Not signed in."
 
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -31031,7 +31041,7 @@ msgstr "Preparing (installing)"
 msgid "Preparing (starting)"
 msgstr "Preparing (starting)"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Preparing {agent} for first use"
 msgstr "Preparing {agentNameType, select, common {the agent} other {{agent}}} for first use"
 
@@ -35019,7 +35029,7 @@ msgstr "Restoring"
 msgid "Restoring {target}"
 msgstr "Restoring {target}"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Restoring your local workspace"
 
@@ -37773,10 +37783,6 @@ msgstr "Send to agent"
 msgid "Send to background"
 msgstr "Send to background"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Send when ready"
-msgstr "Send when ready"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
@@ -37806,10 +37812,6 @@ msgstr "Sending…"
 msgid "Sends each request to a model chosen for it."
 msgstr "Sends each request to a model chosen for it."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends once {agent} starts"
-msgstr "Sends once {agent} starts"
-
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends once you choose a model"
 msgstr "Sends once you choose a model"
@@ -37817,10 +37819,6 @@ msgstr "Sends once you choose a model"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends when {agent} is ready"
-msgstr "Sends when {agent} is ready"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -38261,6 +38259,10 @@ msgstr "Set up, restart {agentNameType, select, common {the agent} other {{agent
 msgid "Setting up"
 msgstr "Setting up"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up {agent}"
+msgstr "{agentNameType, select, common {Setting up the agent} other {Setting up {agent}}}"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Setting up {part}…"
 msgstr "Setting up {part}…"
@@ -38296,6 +38298,10 @@ msgstr "Setting up protected execution…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "Setting up session"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up tools"
+msgstr "Setting up tools"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -38839,6 +38845,10 @@ msgstr "Show result for denied {action}"
 #: src/components/clio/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "Show selected ({count})"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Show setup details"
+msgstr "Show setup details"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Show source"
@@ -40171,6 +40181,10 @@ msgstr "started while you decided"
 msgid "Starting"
 msgstr "Starting"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Starting {agent}"
+msgstr "{agentNameType, select, common {Starting the agent} other {Starting {agent}}}"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "Starting {agentNameType, select, common {the agent} other {{agent}}}…"
@@ -40194,10 +40208,6 @@ msgstr "Starting it keeps its version and data."
 #: src/lib/connector-presentation.ts
 msgid "Starting its server."
 msgstr "Starting its server."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Starting local {agent}"
-msgstr "Starting local {agentNameType, select, common {agent} other {{agent}}}"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -40245,7 +40255,6 @@ msgstr "Starting, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -45549,6 +45558,10 @@ msgstr "tools read anywhere on this computer"
 msgid "Tools that leave"
 msgstr "Tools that leave"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Tools: Python, Node.js, the browser and Office"
+msgstr "Tools: Python, Node.js, the browser and Office"
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
 msgstr "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
@@ -45826,8 +45839,8 @@ msgstr "Try {number} selected"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -46412,6 +46425,10 @@ msgstr "Unnamed task"
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
 msgstr "Unpacking the runtime"
+
+#: src/lib/runtime-install-progress.ts
+msgid "Unpacking the runtime: {done} of {total} MB"
+msgstr "Unpacking the runtime: {done} of {total} MB"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -48722,6 +48739,7 @@ msgid "Workspace actions for {labelText}"
 msgstr "Workspace actions for {labelText}"
 
 #: src/components/clio/app-shell.tsx
+#: src/components/clio/desktop-starting-shell.tsx
 #: src/components/clio/workbench.tsx
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -49105,6 +49123,10 @@ msgstr "You can still @ it, comment on it, copy it, or open it in another app. {
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
 msgstr "You can still @, comment on, copy or open it."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "You can work while this finishes. Conversations that need these tools wait for them."
+msgstr "You can work while this finishes. Conversations that need these tools wait for them."
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "You cancelled the request"

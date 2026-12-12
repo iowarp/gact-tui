@@ -21,6 +21,7 @@ import type { ListState } from '@/lib/list-state';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { ClioArchivedSessionsDialog } from './archived-sessions-dialog';
 import { ClioAttentionCenter, ClioAttentionNotifier } from './attention-center';
+import { LocalSetupStatus } from './local-setup-status';
 import { NavigationFooter } from './navigation-footer';
 import { NavigationHeader } from './navigation-header';
 import { StableInput } from './primitives/stable-input';
@@ -273,6 +274,7 @@ const ClioNavigationView = memo(function ClioNavigationView({
                 workspacesState={workspacesState}
               />
             </SidebarContent>
+            <LocalSetupStatus />
             <NavigationFooter
               availability={connectionAvailabilities[endpoint]}
               endpoint={endpoint}

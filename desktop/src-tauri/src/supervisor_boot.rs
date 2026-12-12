@@ -75,7 +75,11 @@ pub(crate) fn boot_sidecar(
             state.set_status(BackendStatus::Starting(
                 BackendStartupStage::InstallingRuntime,
             ));
-            match prepare_bundled_runtime(resource_dir, app_data_dir) {
+            let report = |line: &str| {
+                boot_log_line(line);
+                state.set_progress(line);
+            };
+            match prepare_bundled_runtime(resource_dir, app_data_dir, &report) {
                 Ok(runtime) => runtime,
                 Err(error) => {
                     let message = format!("prepare bundled runtime: {error}");
@@ -117,6 +121,7 @@ pub(crate) fn boot_sidecar(
             boot_log_line(&format!(
                 "Preparing the runtime for this setup reason={reason}"
             ));
+            state.set_progress("Preparing the managed packages for this setup...");
             if let Err(error) = crate::execution_install::prepare_packages_after_setup(
                 runtime,
                 workspace,

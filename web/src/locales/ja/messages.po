@@ -1448,10 +1448,6 @@ msgstr "アップデート後に{agent}に接続できませんでした。"
 msgid "{agent} could not be reached."
 msgstr "{agent}に接続できませんでした。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} could not start on this computer. Your message is kept."
-msgstr "{agent} をこのコンピューターで起動できませんでした。メッセージは保持されています。"
-
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agent}はサービスを確認できませんでした。"
@@ -1463,6 +1459,10 @@ msgstr "{agent}は言語モデルのサインインを確認できませんで�
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
 msgstr "{agent}はメモリーのストレージに接続できませんでした。会話は引き続き使えますが、メモリーは限られます。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{agent} couldn't start"
+msgstr "{agent}を開始できませんでした"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1540,10 +1540,6 @@ msgstr "{agent} は Microsoft Store 版 Python ({path}) 上で動作している
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} は Microsoft Store 版 Python 上で動作しているため、Windows の保護実行では起動できません。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} is starting on this computer. You can type now."
-msgstr "このコンピューターで{agent}を起動しています。今すぐ入力できます。"
-
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agent}はまだバックグラウンドプロセスを確認しています。"
@@ -1555,6 +1551,10 @@ msgstr "{agent}はまだサービスを確認しています。"
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
 msgstr "{agent}はまだ言語モデルを確認しています。"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "{agent} is still starting."
+msgstr "{agent}はまだ起動中です。"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -5234,6 +5234,10 @@ msgstr "<0>効果：</0>{0}"
 msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "{agentName}があなたを必要としたときに<0>通知を受け取る</0>"
 
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "<0>In</0> <1/>"
+msgstr "<0>ワークスペース</0> <1/>"
+
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
 msgstr "<0>ワークスペース</0> <1/> <2>エージェント</2> <3/> <4>マシン</4> <5/>"
@@ -8220,7 +8224,6 @@ msgid "Ask {agent} Search"
 msgstr "{agent}検索に質問"
 
 #: src/components/clio/composer.tsx
-#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "{name}に質問"
 
@@ -12627,7 +12630,7 @@ msgstr "先にストリーミング対応のNDPアドレスを接続してくだ
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "研究室のマシンやクラスターノードで動くvLLMやllama.cppなどのOpenAI互換サーバーを接続します。"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "アドレスで接続"
@@ -15096,6 +15099,7 @@ msgstr "既定値：{value}"
 msgid "Default agent"
 msgstr "デフォルトのエージェント"
 
+#: src/components/clio/local-setup-status.tsx
 #: src/lib/health-integration-title.ts
 msgid "Default agents"
 msgstr "既定のエージェント"
@@ -16071,10 +16075,6 @@ msgstr "ドメインまたはパターン(例: *.earthscope.org、github.com:22)
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "ドメインルールは{workspace}ごとに適用されます。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Don't send"
-msgstr "送信しない"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -18540,6 +18540,10 @@ msgstr "完了しました。"
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "終了処理中"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Finishing startup"
+msgstr "起動を完了しています"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
@@ -21415,6 +21419,10 @@ msgstr "インストールして接続中"
 msgid "Installing client…"
 msgstr "クライアントをインストール中…"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing in the background. Conversations start with the built-in agent until then."
+msgstr "バックグラウンドでインストールしています。完了までは組み込みのエージェントで会話を始めます。"
+
 #: src/components/clio/extension-library.tsx
 msgid "Installing needs a newer agent service"
 msgstr "インストールには新しいエージェントサービスが必要です"
@@ -21422,6 +21430,10 @@ msgstr "インストールには新しいエージェントサービスが必要
 #: src/components/clio/service-management-facts.tsx
 msgid "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
 msgstr "コネクターをインストールしたりモデルを提供したりしても、アテンションは検証されません。新たな推論で、検証済みのキャプチャとトークンの対応付けを生成する必要があります。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing the default agents"
+msgstr "既定のエージェントをインストールしています"
 
 #: src/lib/mcp-preparation.ts
 msgid "Installing the server for this conversation; its tools join when it is ready."
@@ -23565,7 +23577,7 @@ msgstr "タスクの選択肢を読み込み中…"
 msgid "Loading the answer…"
 msgstr "回答を読み込み中…"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Loading the bundled scientific workspace"
 msgstr "同梱の科学ワークスペースを読み込み中"
 
@@ -23701,7 +23713,6 @@ msgstr "初回使用時に読み込み"
 msgid "Local"
 msgstr "ローカル"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "ローカルの{agent}を開始できませんでした"
@@ -23861,7 +23872,7 @@ msgstr "論文を調べる"
 msgid "Look-alike address warning"
 msgstr "類似アドレスの警告"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Looking for a local {agent} service"
 msgstr "ローカルの{agent}サービスを探しています"
 
@@ -27823,7 +27834,6 @@ msgstr "未サインイン"
 msgid "Not signed in."
 msgstr "サインインしていません。"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -31032,7 +31042,7 @@ msgstr "準備中（インストール中）"
 msgid "Preparing (starting)"
 msgstr "準備中（起動中）"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Preparing {agent} for first use"
 msgstr "{agent}の初回使用を準備中"
 
@@ -35020,7 +35030,7 @@ msgstr "復元中"
 msgid "Restoring {target}"
 msgstr "{target} を復元中"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "ローカルワークスペースを復元中"
 
@@ -37774,10 +37784,6 @@ msgstr "エージェントに送信"
 msgid "Send to background"
 msgstr "バックグラウンドへ送る"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Send when ready"
-msgstr "準備ができたら送信"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "保存済みのNDPアカウントトークンをこのAPIに送信します。アドレス側があなたのアカウントを受け入れ、アクセスを許可する必要があります。"
@@ -37807,10 +37813,6 @@ msgstr "送信中…"
 msgid "Sends each request to a model chosen for it."
 msgstr "各リクエストを、そのために選ばれたモデルに送信します。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends once {agent} starts"
-msgstr "{agent} が起動したら送信します"
-
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends once you choose a model"
 msgstr "モデルを選ぶと送信します"
@@ -37818,10 +37820,6 @@ msgstr "モデルを選ぶと送信します"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "設定済みのモデルと権限を使って、この既存のエージェントに送信します。実行中のエージェントは、次に対応可能な区切りでフォローアップを受け取ります。パネルを閉じても下書きは保持されます。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends when {agent} is ready"
-msgstr "{agent}の準備ができたら送信します"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -38262,6 +38260,10 @@ msgstr "設定済み。有効にするには{agent}を再起動"
 msgid "Setting up"
 msgstr "セットアップ中"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up {agent}"
+msgstr "{agent}を準備しています"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Setting up {part}…"
 msgstr "{part} を準備しています…"
@@ -38297,6 +38299,10 @@ msgstr "保護された実行をセットアップ中…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "セッションをセットアップ中"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up tools"
+msgstr "ツールを準備しています"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -38840,6 +38846,10 @@ msgstr "拒否された{action}の結果を表示"
 #: src/components/clio/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "選択項目を表示（{count}）"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Show setup details"
+msgstr "セットアップの詳細を表示"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Show source"
@@ -40172,6 +40182,10 @@ msgstr "承認を待つ間に開始"
 msgid "Starting"
 msgstr "開始中"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Starting {agent}"
+msgstr "{agent}を起動しています"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "{agent}を起動中…"
@@ -40195,10 +40209,6 @@ msgstr "起動してもバージョンとデータは維持されます。"
 #: src/lib/connector-presentation.ts
 msgid "Starting its server."
 msgstr "サーバーを起動しています。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Starting local {agent}"
-msgstr "ローカルの{agent}を起動中"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -40246,7 +40256,6 @@ msgstr "起動中、{elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -45550,6 +45559,10 @@ msgstr "ツールはこのコンピューター上の任意の場所を読み取
 msgid "Tools that leave"
 msgstr "削除されるツール"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Tools: Python, Node.js, the browser and Office"
+msgstr "ツール: Python、Node.js、ブラウザー、Office"
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
 msgstr "ツール：各プラグインツールを実行するか、事前に確認するか、ブロックするか、またエージェントが直接呼び出すか、スクリプトから呼び出すか、その両方かを設定します。MCPサーバーはエージェントにツール、データ、再利用可能なプロンプトを提供します。リモートツールはURLで接続するMCPサーバーから提供され、そのマシン上で実行されます。"
@@ -45827,8 +45840,8 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -46413,6 +46426,10 @@ msgstr "名前のないタスク"
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
 msgstr "ランタイムを展開中"
+
+#: src/lib/runtime-install-progress.ts
+msgid "Unpacking the runtime: {done} of {total} MB"
+msgstr "ランタイムを展開中：{done} / {total} MB"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -48723,6 +48740,7 @@ msgid "Workspace actions for {labelText}"
 msgstr "{labelText}のワークスペース操作"
 
 #: src/components/clio/app-shell.tsx
+#: src/components/clio/desktop-starting-shell.tsx
 #: src/components/clio/workbench.tsx
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -49106,6 +49124,10 @@ msgstr "引き続き @ で参照したり、コメントしたり、コピーし
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
 msgstr "引き続き @ で参照、コメント、コピー、または開くことができます。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "You can work while this finishes. Conversations that need these tools wait for them."
+msgstr "完了するまで作業を続けられます。これらのツールが必要な会話は準備ができるまで待機します。"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "You cancelled the request"

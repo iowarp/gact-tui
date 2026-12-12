@@ -211,18 +211,21 @@ fn open_pack(origin: &PackOrigin) -> Result<crate::runtime_unpack::PackSource, S
 /// Resolve the runtime used by a managed backend, installing a compressed
 /// Windows pack when this bundle carries one. Non-Windows bundles retain the
 /// existing exploded-resource layout.
+/// `progress` receives the same plain lines the installer log gets: the source
+/// being read, then the files and megabytes read every few seconds.
 pub(crate) fn prepare_bundled_runtime(
     resource_dir: &Path,
     app_local_data_dir: &Path,
+    progress: &dyn Fn(&str),
 ) -> Result<Option<PathBuf>, String> {
     #[cfg(windows)]
     {
-        return prepare_windows_runtime(resource_dir, app_local_data_dir, &|_| {});
+        return prepare_windows_runtime(resource_dir, app_local_data_dir, progress);
     }
 
     #[cfg(not(windows))]
     {
-        let _ = app_local_data_dir;
+        let _ = (app_local_data_dir, progress);
         Ok(bundled_runtime_dir(resource_dir))
     }
 }
@@ -886,7 +889,7 @@ mod tests {
         let app_data = root.join("data");
         write_test_pack(&resources);
 
-        let runtime = prepare_bundled_runtime(&resources, &app_data)
+        let runtime = prepare_bundled_runtime(&resources, &app_data, &|_| {})
             .expect("first install")
             .expect("packed runtime");
 
@@ -910,7 +913,7 @@ mod tests {
         });
 
         let started = std::time::Instant::now();
-        let reinstalled = prepare_bundled_runtime(&resources, &app_data)
+        let reinstalled = prepare_bundled_runtime(&resources, &app_data, &|_| {})
             .expect("reinstall must survive the transient lock and eventually succeed")
             .expect("packed runtime");
         let elapsed = started.elapsed();
@@ -940,7 +943,7 @@ mod tests {
         fs::write(runtime.join("runtime.json"), b"{}\n").expect("runtime manifest");
 
         assert_eq!(
-            prepare_bundled_runtime(&resources, &app_data).expect("reuse installed runtime"),
+            prepare_bundled_runtime(&resources, &app_data, &|_| {}).expect("reuse installed runtime"),
             Some(runtime)
         );
         fs::remove_dir_all(root).expect("cleanup");

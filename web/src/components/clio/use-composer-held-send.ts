@@ -12,8 +12,11 @@ export function useComposerHeldSend(
   connecting: boolean,
   rootRef: RefObject<HTMLDivElement | null>,
   nextDeliveryRef: RefObject<HeldDelivery | undefined>,
+  initiallyHeld = false,
 ) {
-  const [heldSend, setHeldSend] = useState<{ delivery: HeldDelivery }>();
+  const [heldSend, setHeldSend] = useState<{ delivery?: HeldDelivery } | undefined>(() =>
+    initiallyHeld ? {} : undefined,
+  );
   useEffect(() => {
     if (connecting || !heldSend) return;
     const frame = window.requestAnimationFrame(() => {
