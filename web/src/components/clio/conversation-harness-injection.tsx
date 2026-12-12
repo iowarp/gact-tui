@@ -1,5 +1,5 @@
 import { PLUGIN_CHANGE_INJECTION_SOURCE, type MessageBlock } from '@clio/core/v3';
-import { MessageSquareIcon, SyringeIcon, TerminalIcon } from 'lucide-react';
+import { AlertCircleIcon, EyeIcon, MessageSquareIcon, SyringeIcon, TerminalIcon } from 'lucide-react';
 import { useContext, useMemo, useState } from 'react';
 import { Dialog } from '@/components/ui/dialog';
 import { ActivityBody, ActivityDisclosure, ActivityInfoButton, ActivityRow } from './activity-row';
@@ -61,6 +61,7 @@ const INJECTION_LABELS: Record<string, string> = {
   plan_person_edit: t`Plan edited by you`,
   explore_nudge: t`Explore suggestion`,
   view_nudge: t`Visual view suggestion`,
+  relay_run_view: t`Run view`,
   session_facts: t`Facts about this conversation`,
   child_report: t`Report instructions`,
   compaction_failed: t`Compaction failed`,
@@ -132,6 +133,80 @@ function controlNotice(text: string): {
   return { label, argument: assignment?.split('\n')[0], note, assignment };
 }
 
+type RunViewNotice = {
+  state: 'waiting_for_frame' | 'failed';
+  label: string;
+  argument?: string;
+  note?: string;
+  path?: string;
+  appError?: string;
+  stderr?: string;
+  logPath?: string;
+};
+
+/**
+ * A run-view notice: either waiting for a declared output's first frame, or an
+ * open failure with the app's own error text first, then bounded stderr and log path.
+ */
+function runViewNotice(text: string): RunViewNotice {
+  const body = text.replace(/^(?:\[clio:[^\]\n]*\]\s*)+/iu, '').trim();
+  try {
+    const parsed: unknown = body.startsWith('{') ? JSON.parse(body) : undefined;
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+      const fields = parsed as Record<string, unknown>;
+      const output = typeof fields.output === 'string' ? fields.output.trim() : '';
+      const path = typeof fields.path === 'string' ? fields.path.trim() : undefined;
+      if (fields.state === 'waiting_for_frame') {
+        const waitingStatus = t`no frames yet`;
+        return {
+          state: 'waiting_for_frame',
+          label: t`Run view`,
+          argument: output ? `${output} · ${waitingStatus}` : waitingStatus,
+          note: output
+            ? t`Waiting for the first frame from ${ph({ output })}. The view will open once data is written.`
+            : t`Waiting for the first frame. The view will open once data is written.`,
+          path,
+        };
+      }
+      const appError =
+        typeof fields.app_error === 'string' && fields.app_error.trim()
+          ? fields.app_error.trim()
+          : undefined;
+      const stderr =
+        typeof fields.stderr === 'string' && fields.stderr.trim()
+          ? fields.stderr.trim()
+          : undefined;
+      const logPath =
+        typeof fields.log_path === 'string' && fields.log_path.trim()
+          ? fields.log_path.trim()
+          : undefined;
+      const preview = appError?.split('\n')[0];
+      return {
+        state: 'failed',
+        label: t`Run view could not open`,
+        argument: output && preview ? `${output} · ${preview}` : output || preview,
+        appError,
+        stderr,
+        logPath,
+      };
+    }
+  } catch {
+    // Legacy plain-text notice recorded before structured payloads.
+  }
+  const stderrMatch = /\n?Server stderr \(([^)]+)\):\n/u.exec(body);
+  const appError = stderrMatch ? body.slice(0, stderrMatch.index).trim() : body;
+  const logPath = stderrMatch?.[1]?.trim();
+  const stderr = stderrMatch ? body.slice(stderrMatch.index + stderrMatch[0].length).trim() : undefined;
+  return {
+    state: 'failed',
+    label: t`Run view could not open`,
+    argument: appError.split('\n')[0],
+    appError,
+    stderr: stderr || undefined,
+    logPath,
+  };
+}
+
 /**
  * Show a recorded harness addition, retaining the exact text the agent
  * received. Every source reads as one quiet line, so `compact` (Activity)
@@ -181,9 +256,11 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
       ? [...block.text.matchAll(/The person has the (.+?) view open \(opened by (.+?)\)/gu)]
       : [];
   const control = block.source === 'control' ? controlNotice(block.text) : undefined;
+  const runView = block.source === 'relay_run_view' ? runViewNotice(block.text) : undefined;
   const label =
     (views.length ? t`View context` : undefined) ??
     control?.label ??
+    runView?.label ??
     (notice && startedBy
       ? taskNoticeLabel(notice.kind, notice.status, callerName(startedBy))
       : undefined) ??
@@ -195,11 +272,13 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
       : (presentation?.label ??
         INJECTION_LABELS[block.source] ??
         humanizeProtocolValue(block.source)));
-  const Icon = presentation
-    ? presentation.terminal
-      ? TerminalIcon
-      : MessageSquareIcon
-    : SyringeIcon;
+  const Icon = runView
+    ? EyeIcon
+    : presentation
+      ? presentation.terminal
+        ? TerminalIcon
+        : MessageSquareIcon
+      : SyringeIcon;
 
   // The same row as a tool call or a thought: chevron, icon, name, then the fixed
   // right columns. An update has no duration or outcome; those columns stay empty.
@@ -222,7 +301,11 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
           }
           icon={<Icon aria-hidden="true" />}
           name={<span className="block truncate">{label}</span>}
-          argument={views.length ? formatList(views.map((view) => view[1]!)) : control?.argument}
+          argument={
+            views.length
+              ? formatList(views.map((view) => view[1]!))
+              : (control?.argument ?? runView?.argument)
+          }
           argumentTitle={
             views.length
               ? formatList(
@@ -231,20 +314,33 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
                       t`${ph({ server: view[1]! })} view, opened by ${ph({ tool: view[2]! })}`,
                   ),
                 )
-              : undefined
+              : runView?.argument
           }
           actions={
             <CopyAction
               value={
                 control
                   ? [control.note, control.assignment].filter(Boolean).join('\n\n') || block.text
-                  : (presentation?.text ?? block.text)
+                  : runView
+                    ? [
+                        runView.note,
+                        runView.appError,
+                        runView.stderr ? `Server stderr:\n${runView.stderr}` : undefined,
+                        runView.logPath ? `Full log: ${runView.logPath}` : undefined,
+                      ]
+                        .filter(Boolean)
+                        .join('\n\n') || block.text
+                    : (presentation?.text ?? block.text)
               }
               label={t`Copy ${label}`}
             />
           }
           elapsed={null}
-          status={null}
+          status={
+            runView?.state === 'failed' ? (
+              <AlertCircleIcon className="size-3.5 text-destructive" aria-label={t`Failed`} />
+            ) : null
+          }
           info={
             <ActivityInfoButton
               label={t`Technical details for ${label}`}
@@ -279,6 +375,30 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
                         <p className="text-meta text-muted-foreground">{t`Assignment`}</p>
                         <p className="whitespace-pre-wrap">{control.assignment}</p>
                       </div>
+                    ) : null}
+                  </div>
+                ) : runView ? (
+                  <div className="space-y-2 text-ui leading-[1.55] [overflow-wrap:anywhere]">
+                    {runView.note ? <p>{runView.note}</p> : null}
+                    {runView.path ? (
+                      <p className="font-mono text-meta text-muted-foreground">{runView.path}</p>
+                    ) : null}
+                    {runView.appError ? (
+                      <p className="whitespace-pre-wrap">{runView.appError}</p>
+                    ) : null}
+                    {runView.stderr ? (
+                      <div>
+                        <p className="text-meta text-muted-foreground">{t`Server stderr`}</p>
+                        <pre className="min-w-0 max-w-full whitespace-pre-wrap font-mono !text-label !leading-[1.55] [overflow-wrap:anywhere]">
+                          {runView.stderr}
+                        </pre>
+                      </div>
+                    ) : null}
+                    {runView.logPath ? (
+                      <p className="text-meta text-muted-foreground">
+                        {t`Full log:`}{' '}
+                        <span className="font-mono">{runView.logPath}</span>
+                      </p>
                     ) : null}
                   </div>
                 ) : presentation?.format === 'markdown' ? (
