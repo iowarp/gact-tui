@@ -260,17 +260,27 @@ export function CadModelView({ mesh, name, format }: { mesh: ParsedFeaMesh; name
     if (!scene || !drawn) return;
     if (view === 'iso') return scene.frameIsometric(drawn, up);
     const frame = standardViewFrame(view, up);
-    scene.frameFrom(drawn, new THREE.Vector3(...frame.direction), new THREE.Vector3(...frame.up));
+    scene.frameFrom(
+      drawn,
+      new THREE.Vector3(...frame.direction),
+      new THREE.Vector3(...UP_VECTORS[up]),
+      new THREE.Vector3(...frame.up),
+    );
   };
   const lookAlong = (axis: number, sign: 1 | -1) => {
     if (!scene || !drawn) return;
     // Clicking the side already in view looks from the opposite side, as a view cube does.
-    const already = scene.viewDirection().getComponent(axis) * sign > 0.999;
+    const already = scene.viewDirection().getComponent(axis) * sign > 0.99;
     const direction = new THREE.Vector3().setComponent(axis, already ? -sign : sign);
     const upIndex = axisIndex(up);
     const screenUp =
       axis === upIndex ? standardViewFrame('top', up).up : (UP_VECTORS[up] as Vec3);
-    scene.frameFrom(drawn, direction, new THREE.Vector3(...screenUp));
+    scene.frameFrom(
+      drawn,
+      direction,
+      new THREE.Vector3(...UP_VECTORS[up]),
+      new THREE.Vector3(...screenUp),
+    );
   };
 
   useCanvasPointer(canvasRef, {
