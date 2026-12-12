@@ -8,7 +8,6 @@ import { useRepository } from '@/hooks/use-repository';
 import { memoryCategoryIcon, memoryErrorText } from './memory-document-helpers';
 import { MEMORY_CATEGORY_LABELS } from './memory-presentation';
 import { MemoryPicker, MemoryScopePicker } from './memory-scope-picker';
-import { RuntimeSettingsPanel } from './settings-runtime';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { t } from '@lingui/core/macro';
 
@@ -141,10 +140,7 @@ function MemoryWrite({
   );
 }
 
-/**
- * Create memories: write one directly, and choose how the background pass
- * creates and reviews them.
- */
+/** Write a memory directly without invoking a background model call. */
 export function MemoryCreate(props: {
   workspaces: Workspace[];
   onCreated: (name: string) => void;
@@ -152,15 +148,5 @@ export function MemoryCreate(props: {
   workspacesError?: string;
   onRetryWorkspaces?: () => void;
 }) {
-  return (
-    <div className="grid gap-8">
-      <MemoryWrite {...props} />
-      <RuntimeSettingsPanel
-        description=""
-        headingLevel={2}
-        only="Memory"
-        title={t`Background creation`}
-      />
-    </div>
-  );
+  return <MemoryWrite {...props} />;
 }
