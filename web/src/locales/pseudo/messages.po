@@ -144,6 +144,11 @@ msgstr ""
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr ""
 
+#. placeholder {0}: comparison.behind
+#: src/lib/source-build.ts
+msgid "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+msgstr ""
+
 #. placeholder {0}: operationalPlugins.length
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
@@ -955,6 +960,11 @@ msgstr ""
 #. placeholder {0}: items.length
 #: src/components/clio/cad-measure-tool.tsx
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
+msgstr ""
+
+#. placeholder {0}: comparison.ahead
+#: src/lib/source-build.ts
+msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
 msgstr ""
 
 #. placeholder {0}: compacted.length
@@ -1816,6 +1826,14 @@ msgstr ""
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "{bounds}. Added steps need your approval."
+msgstr ""
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}"
+msgstr ""
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}, latest on {branch}"
 msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
@@ -5069,6 +5087,10 @@ msgstr ""
 
 #: src/components/clio/attention-away.ts
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
+msgstr ""
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, {source}"
 msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
@@ -9575,6 +9597,14 @@ msgstr ""
 msgid "Built for {value}."
 msgstr ""
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Built from source"
+msgstr ""
+
+#: src/hooks/use-system-version-status.ts
+msgid "Built from source: {source}"
+msgstr ""
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
 #: src/lib/mcp-service-presentation.ts
@@ -12103,6 +12133,14 @@ msgstr ""
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/tool-operation-contract.ts
 msgid "Commit"
+msgstr ""
+
+#: src/lib/source-build.ts
+msgid "commit {short}"
+msgstr ""
+
+#: src/lib/source-build.ts
+msgid "commit {short}, not on {branch}"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
@@ -42821,6 +42859,10 @@ msgstr ""
 msgid "The live view opens only in a conversation; this is its recording."
 msgstr ""
 
+#: src/hooks/use-system-version-status.ts
+msgid "The local {agent} is starting"
+msgstr ""
+
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
 msgstr ""
@@ -43361,6 +43403,10 @@ msgstr ""
 
 #: src/hooks/use-system-version-status.ts
 msgid "The runtime is older than this app"
+msgstr ""
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is starting"
 msgstr ""
 
 #: src/components/clio/settings-models-form.ts
