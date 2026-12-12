@@ -111,13 +111,29 @@ export const RUNTIME_SETTING_COPY: Readonly<Record<string, SettingCopy>> = {
   },
   'memory.auto_accept': {
     title: t`Apply background changes without review`,
-    description: t`Choose which new and updated memories save automatically. Retirement needs review.`,
+    description: t`Choose which new and updated memories save automatically. Retirement and uncertain changes need review.`,
     effect: t`Applies to proposals made after the change.`,
     choices: {
+      cited: t`Cited facts (uncertain changes wait for review)`,
       user_stated: t`Facts I state directly`,
       all: t`All new and updated memories`,
       none: t`Review every change`,
     },
+  },
+  'memory.extract_model': {
+    title: t`Extraction model`,
+    description: t`Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model.`,
+    effect: t`Applies on the next background pass.`,
+  },
+  'memory.core_max_tokens': {
+    title: t`Core memory token budget`,
+    description: t`Maximum tokens of always-loaded Core memories (profile, preferences, and pinned documents) placed in every conversation prompt. Overflow moves to the top of the Index.`,
+    effect: t`Applies to new conversations.`,
+  },
+  'memory.index_max_tokens': {
+    title: t`Memory index token budget`,
+    description: t`Maximum tokens for the newest-first one-line Index of other memories in the prompt. Older memories beyond this budget stay reachable through memory_search and memory_read.`,
+    effect: t`Applies to new conversations.`,
   },
   'memory.idle_minutes': {
     title: t`Create memories`,

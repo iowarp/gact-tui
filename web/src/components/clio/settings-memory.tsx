@@ -159,9 +159,11 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
     refetchInterval: 15_000,
   });
   const documents = useQuery({
-    queryKey: ['memory', 'documents', 'all'],
-    queryFn: ({ signal }) => repository.memoryDocuments('all', signal),
+    queryKey: ['memory', 'documents-overview', 'all'],
+    queryFn: ({ signal }) => repository.memoryDocumentsOverview('all', signal),
   });
+  const documentList = documents.data?.documents;
+  const promptBudget = documents.data?.prompt_budget ?? null;
   const workspaces = useQuery({
     queryKey: queryKeys.key('workspaces', settings.endpoint),
     queryFn: ({ signal }) => repository.workspaces(signal),
@@ -212,7 +214,7 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
       ? { id: workspaceId, name: openWorkspace.label }
       : undefined) ??
     candidates.find((workspace) =>
-      documents.data?.some((document) => document.scope === `project/${workspace.id}`),
+      documentList?.some((document) => document.scope === `project/${workspace.id}`),
     ) ??
     candidates[0];
   const inbox = summary.data?.inbox ?? 0;
@@ -268,11 +270,13 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
     ),
     memories: (
       <MemoryDocuments
-        documents={documents.data}
+        budget={promptBudget}
+        documents={documentList}
         error={documents.error}
         onCreate={() => setTab('create')}
         onDelete={setDeleting}
         onOpen={(name, pane) => open(name, undefined, pane)}
+        onOpenSettings={() => setTab('settings')}
         onRetry={() => void documents.refetch()}
         opened={opened}
         pending={documents.isPending}
@@ -362,7 +366,7 @@ export function MemorySettings({ workspaceId }: { workspaceId?: string } = {}) {
             />
           ) : null}
           <IconButton
-            disabled={exportAll.isPending || !documents.data?.length}
+            disabled={exportAll.isPending || !documentList?.length}
             icon={<DownloadIcon />}
             label={t`Export all memory`}
             onClick={() => exportAll.mutate()}

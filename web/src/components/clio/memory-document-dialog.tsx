@@ -2,7 +2,7 @@ import { refreshAfterMemoryRemoval } from '@/lib/memory-cache';
 import { memoryChanges } from '@/lib/memory-changes';
 import type { MemoryDocument, MemoryFact, MemoryVersion } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckIcon, DownloadIcon, HistoryIcon } from 'lucide-react';
+import { CheckIcon, DownloadIcon, HistoryIcon, PinIcon, PinOffIcon } from 'lucide-react';
 import { CloseIcon, DeleteIcon, EditIcon } from '@/lib/icon-vocabulary';
 import { createElement, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
@@ -10,14 +10,18 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useRepository } from '@/hooks/use-repository';
+import { formatNumber } from '@/lib/locale-format';
 import { cn } from '@/lib/utils';
+import { InfoTip } from './info-tip';
 import {
   liveFactCount,
   memoryCategoryIcon,
   memoryDocumentTitle,
   memoryErrorText,
+  memoryPlacementSummary,
   memoryTime,
   useMemoryDocumentExport,
+  useMemoryDocumentPin,
 } from './memory-document-helpers';
 import { MemoryFactChanges } from './memory-fact-changes';
 import { MemorySourceIcon } from './memory-source';
@@ -230,12 +234,31 @@ function DocumentFacts({
   const live = document.facts.filter((fact) => fact.live);
   const superseded = document.facts.filter((fact) => !fact.live);
   const category = MEMORY_CATEGORY_LABELS[document.category] ?? document.category;
+  const placement = memoryPlacementSummary(document);
   return (
     <div className="grid gap-3">
       <KeyValueGrid
         items={[
           { label: t`Kept in`, value: scopeLabel },
           { label: t`Category`, value: category },
+          {
+            label: t`Prompt placement`,
+            value: (
+              <span className="inline-flex flex-wrap items-center gap-1.5">
+                <Tag tone={placement.tone} width="auto">
+                  {placement.badge}
+                </Tag>
+                {document.tokens_estimated !== undefined ? (
+                  <span className="font-mono text-caption text-muted-foreground tabular-nums">
+                    {t`~${ph({ count: formatNumber(document.tokens_estimated) })} tokens`}
+                  </span>
+                ) : null}
+                <InfoTip label={t`Why this memory is in ${ph({ placement: placement.badge })}`}>
+                  {placement.reason}
+                </InfoTip>
+              </span>
+            ),
+          },
           { label: t`Used`, value: usageLabel(document) },
           {
             label: t`Updated`,
@@ -427,15 +450,25 @@ export function MemoryDocumentPane({
     retry: false,
   });
   const exportOne = useMemoryDocumentExport();
+  const pinOne = useMemoryDocumentPin();
   useEffect(() => {
     if (document.data) onSessionIds?.(document.data.facts.map((fact) => fact.session));
   }, [document.data, onSessionIds]);
   const loaded = document.data;
+  const placement = loaded ? memoryPlacementSummary(loaded) : undefined;
   return (
     <DetailPane
       actions={
-        loaded ? (
+        loaded && placement ? (
           <>
+            {!placement.builtInCore ? (
+              <IconButton
+                disabled={pinOne.isPending}
+                icon={placement.pinnedCore ? <PinOffIcon /> : <PinIcon />}
+                label={placement.pinnedCore ? t`Unpin from Core` : t`Pin to Core`}
+                onClick={() => pinOne.mutate({ document: loaded, pinned: !placement.pinnedCore })}
+              />
+            ) : null}
             <IconButton
               disabled={exportOne.isPending}
               icon={<DownloadIcon />}

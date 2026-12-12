@@ -303,6 +303,11 @@ msgstr "{0, plural, one {# σχόλιο στάλθηκε στον πράκτορ
 msgid "{0, plural, one {# connected} other {# connected}}"
 msgstr "{0, plural, one {# συνδεδεμένο} other {# συνδεδεμένα}}"
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# Core memory exceeded the Core budget and appears as a one-line summary in the Index.} other {# Core memories exceeded the Core budget and appear as one-line summaries in the Index.}}"
+msgstr "{0, plural, one {# βασική μνήμη ξεπέρασε το όριο Core και εμφανίζεται ως σύνοψη μίας γραμμής στο Ευρετήριο.} other {# βασικές μνήμες ξεπέρασαν το όριο Core και εμφανίζονται ως συνόψεις μίας γραμμής στο Ευρετήριο.}}"
+
 #. placeholder {0}: datasets.length
 #. placeholder {0}: total !== undefined && total > catalog.datasets.length && !searching ? total : catalog.datasets.length
 #. placeholder {0}: visibleDatasets.length
@@ -470,6 +475,12 @@ msgstr "{0, plural, one {# αντιστοιχία} other {# αντιστοιχί
 msgid "{0, plural, one {# matching line} other {# matching lines}}"
 msgstr "{0, plural, one {# γραμμή που ταιριάζει} other {# γραμμές που ταιριάζουν}}"
 
+#. placeholder {0}: budget.core_count
+#. placeholder {0}: budget.index_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# memory} other {# memories}}"
+msgstr "{0, plural, one {# μνήμη} other {# μνήμες}}"
+
 #. placeholder {0}: selectedNodes.length
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
@@ -518,6 +529,11 @@ msgstr "{0, plural, one {# ακόμη καρτέλα} other {# ακόμη καρ
 msgid "{0, plural, one {# more} other {# more}}"
 msgstr "{0, plural, one {# ακόμη} other {# ακόμη}}"
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# moved to Index} other {# moved to Index}}"
+msgstr "{0, plural, one {# μεταφέρθηκε στο Ευρετήριο} other {# μεταφέρθηκαν στο Ευρετήριο}}"
+
 #. placeholder {0}: graph.data.total
 #: src/components/clio/knowledge-source-view.tsx
 msgid "{0, plural, one {# note} other {# notes}}"
@@ -534,6 +550,16 @@ msgstr "{0, plural, one {# παρατήρηση} other {# παρατηρήσει
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 msgstr "{0, plural, one {# από {catalogTotal} σύνολα δεδομένων} other {# από {catalogTotal} σύνολα δεδομένων}}"
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# older memory is past the Index budget and remains reachable with memory_search or memory_read.} other {# older memories are past the Index budget and remain reachable with memory_search or memory_read.}}"
+msgstr "{0, plural, one {# παλαιότερη μνήμη ξεπερνά το όριο του Ευρετηρίου και παραμένει προσβάσιμη μέσω memory_search ή memory_read.} other {# παλαιότερες μνήμες ξεπερνούν το όριο του Ευρετηρίου και παραμένουν προσβάσιμες μέσω memory_search ή memory_read.}}"
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# omitted} other {# omitted}}"
+msgstr "{0, plural, one {# παραλείφθηκε} other {# παραλείφθηκαν}}"
 
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
 #: src/components/clio/tool-operation.ts
@@ -2791,6 +2817,7 @@ msgstr "{inbox, plural, one {# αλλαγή μνήμης σε αναμονή γ�
 msgid "{inbox} waiting"
 msgstr "{inbox} σε αναμονή"
 
+#: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{input} in, {output} out"
 msgstr "{input} εισόδου, {output} εξόδου"
@@ -4826,6 +4853,10 @@ msgstr "{token} (περιορίστε πρώτα το εύρος)"
 msgid "{token} (replaces {replaced})"
 msgstr "{token} (αντικαθιστά το {replaced})"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{tokens} ({cost})"
+msgstr "{tokens} ({cost})"
+
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
@@ -5008,6 +5039,10 @@ msgstr "{unsupported, plural, one {# αναφορά χρειάζεται νεό�
 #: src/components/clio/transcript-activity-summary.ts
 msgid "{updates, plural, one {received # update} other {received # updates}}"
 msgstr "{updates, plural, one {έλαβε # ενημέρωση} other {έλαβε # ενημερώσεις}}"
+
+#: src/components/clio/memory-documents.tsx
+msgid "{used} / {max} tokens"
+msgstr "{used} / {max} tokens"
 
 #: src/lib/compute-job-helpers.ts
 msgid "{used} of {limit}"
@@ -5272,6 +5307,14 @@ msgstr "<0>Γαλαζοπράσινο</0>: άλλαξε σε αυτήν τη σ�
 #: src/components/clio/connection-attempt.tsx
 msgid "<0>Waiting for the service to start</0><1>. It opens by itself once it answers.</1>"
 msgstr "<0>Αναμονή για την εκκίνηση της υπηρεσίας</0><1>. Θα ανοίξει αυτόματα μόλις αποκριθεί.</1>"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "~{amount} (estimated)"
+msgstr "~{amount} (εκτίμηση)"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "~{count} tokens"
+msgstr "~{count} tokens"
 
 #: src/components/clio/install-expectation-model.ts
 msgid "~{minutes} min"
@@ -5816,6 +5859,10 @@ msgstr "Σχετικά με τη σύνδεση του {label}"
 #: src/components/clio/monitoring-image-storage.tsx
 msgid "About container image storage"
 msgstr "Σχετικά με την αποθήκευση εικόνων κοντέινερ"
+
+#: src/components/clio/memory-documents.tsx
+msgid "About Core and Index token budgets"
+msgstr "Σχετικά με τα όρια tokens Core και Ευρετηρίου"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About datasets"
@@ -6746,6 +6793,10 @@ msgstr "Προσθέτει στη συνομιλία: {name}."
 #: src/lib/plugin-offer-contents.ts
 msgid "Adds it to this conversation only"
 msgstr "Προστίθεται μόνο σε αυτή τη συνομιλία"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Adjust budgets"
+msgstr "Προσαρμογή ορίων"
 
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Adjust region"
@@ -7858,6 +7909,10 @@ msgid "Applies immediately to inference admission. Active model calls finish; wa
 msgstr "Ισχύει αμέσως για την αποδοχή κλήσεων συμπερασμού. Οι ενεργές κλήσεις μοντέλου ολοκληρώνονται· όσες περιμένουν χρησιμοποιούν το νέο όριο."
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies on the next background pass."
+msgstr "Εφαρμόζεται στο επόμενο πέρασμα παρασκηνίου."
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies on the next background scheduler pass."
 msgstr "Ισχύει στην επόμενη εκτέλεση του χρονοπρογραμματιστή παρασκηνίου."
 
@@ -7876,6 +7931,10 @@ msgstr "Ισχύει για τις αλλαγές που προτείνοντα�
 #: src/components/clio/settings-schema-copy.ts
 msgid "Applies to forks made from now on."
 msgstr "Ισχύει για τις διακλαδώσεις που γίνονται από εδώ και πέρα."
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations."
+msgstr "Εφαρμόζεται σε νέες συνομιλίες."
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Applies to new subagents immediately. Existing descendants remain visible."
@@ -9575,6 +9634,10 @@ msgstr "Ενσωματωμένο"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agentNameType, select, common {Ενσωματωμένες εγγραφές του πράκτορα} other {Ενσωματωμένες εγγραφές του {agent}}}"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Built-in Core"
+msgstr "Ενσωματωμένη Core"
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
@@ -11311,8 +11374,8 @@ msgid "Choose whether to connect to the running {agent} or replace it."
 msgstr "{agentNameType, select, common {Επιλέξτε αν θα συνδεθείτε στον πράκτορα που εκτελείται ή αν θα τον αντικαταστήσετε.} other {Επιλέξτε αν θα συνδεθείτε στον {agent} που εκτελείται ή αν θα τον αντικαταστήσετε.}}"
 
 #: src/components/clio/settings-schema-copy.ts
-msgid "Choose which new and updated memories save automatically. Retirement needs review."
-msgstr "Επιλέξτε ποιες νέες και ενημερωμένες αναμνήσεις αποθηκεύονται αυτόματα. Η απόσυρση χρειάζεται έλεγχο."
+msgid "Choose which new and updated memories save automatically. Retirement and uncertain changes need review."
+msgstr "Επιλέξτε ποιες νέες και ενημερωμένες μνήμες αποθηκεύονται αυτόματα. Οι αποσύρσεις και οι αβέβαιες αλλαγές απαιτούν έλεγχο."
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Choose workspace search model"
@@ -11357,6 +11420,10 @@ msgstr "Chromium για τα εργαλεία περιηγητή"
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
 msgstr "Αναφέρεται από"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Cited facts (uncertain changes wait for review)"
+msgstr "Τεκμηριωμένα γεγονότα (οι αβέβαιες αλλαγές περιμένουν έλεγχο)"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
@@ -12347,7 +12414,7 @@ msgstr "Υπολογιστές"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "υπολογιστικοί κόμβοι"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -13920,6 +13987,19 @@ msgstr "Αντιγραφή του φακέλου. Οι μεγάλοι φάκελ
 msgid "Copying…"
 msgstr "Αντιγραφή…"
 
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Core"
+msgstr "Core"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Core ({docs}, {used} of {max} tokens): full facts loaded into every conversation prompt."
+msgstr "Core ({docs}, {used} από {max} tokens): πλήρη γεγονότα που φορτώνονται στην προτροπή κάθε συνομιλίας."
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Core memory token budget"
+msgstr "Όριο tokens βασικής μνήμης (Core)"
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
 msgstr "Λαβή αλλαγής μεγέθους γωνίας"
@@ -14458,19 +14538,19 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση στο {providerLabel} 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση με το {siteName} αυτή τη στιγμή: {0}. Εμφανίζεται η τελευταία καταγραφή."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση με το {siteName} αυτή τη στιγμή: {liveError}. Εμφανίζεται η τελευταία καταγραφή."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση με το {target} αυτή τη στιγμή: {details}. Εμφανίζεται η τελευταία καταγραφή."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση με τους υπολογιστικούς κόμβους αυτή τη στιγμή: {liveError}. Εμφανίζεται η τελευταία καταγραφή."
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14479,7 +14559,7 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "Δεν ήταν δυνατή η σύνδεση με αυτόν τον κόμβο αυτή τη στιγμή: {0}. Εμφανίζεται η τελευταία καταγραφή."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -14801,6 +14881,10 @@ msgstr "Συνομιλία επιμελητή"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Curator model"
 msgstr "Μοντέλο επιμελητή"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Curator usage"
+msgstr "Χρήση επιμελητή"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
@@ -17909,8 +17993,13 @@ msgid "Extracting tables and structured text from PDF documents will stop workin
 msgstr "Η εξαγωγή πινάκων και δομημένου κειμένου από έγγραφα PDF θα σταματήσει να λειτουργεί."
 
 #: src/components/clio/memory-creation-log.tsx
+#: src/components/clio/settings-schema-copy.ts
 msgid "Extraction model"
 msgstr "Μοντέλο εξαγωγής"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Extraction usage"
+msgstr "Χρήση εξαγωγής"
 
 #: src/components/clio/cad-measure-state.ts
 msgid "Face"
@@ -20717,6 +20806,10 @@ msgstr "Σε ισχύ: {tokens} tokens"
 msgid "In force: the engine’s own default"
 msgstr "Σε ισχύ: η προεπιλογή της μηχανής"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "In Index"
+msgstr "Στο Ευρετήριο"
+
 #: src/lib/plugin-presentation.ts
 msgid "in pack {because}"
 msgstr "στο πακέτο {because}"
@@ -20870,6 +20963,15 @@ msgstr "Μη συμβατό"
 #: src/components/clio/conversation-inspector.tsx
 msgid "Independent conversation with shared files"
 msgstr "Ανεξάρτητη συνομιλία με κοινόχρηστα αρχεία"
+
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Index"
+msgstr "Ευρετήριο"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Index ({docs}, {used} of {max} tokens): one-line summaries expanded on demand with memory_read."
+msgstr "Ευρετήριο ({docs}, {used} από {max} tokens): συνόψεις μίας γραμμής που ανοίγουν κατ' απαίτηση με memory_read."
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Index more sessions"
@@ -22850,6 +22952,10 @@ msgstr "Λίστα μεταφορτώσεων"
 msgid "List workspace resources"
 msgstr "Λίστα πόρων χώρου εργασίας"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Listed as a one-line summary in the Index. The agent reads its full facts on demand with memory_read. Pin it to keep its full facts in Core."
+msgstr "Εμφανίζεται ως σύνοψη μίας γραμμής στο Ευρετήριο. Ο πράκτορας διαβάζει τα πλήρη γεγονότα κατ' απαίτηση με memory_read. Καρφιτσώστε τη για να κρατά τα πλήρη γεγονότα στο Core."
+
 #: src/components/clio/mcp-app-host-hooks.ts
 msgid "Listed in Artifacts"
 msgstr "Εμφανίζεται στα Τεχνουργήματα"
@@ -24327,6 +24433,14 @@ msgid "Maximum token"
 msgstr "Μέγιστο token"
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens for the newest-first one-line Index of other memories in the prompt. Older memories beyond this budget stay reachable through memory_search and memory_read."
+msgstr "Μέγιστα tokens για το Ευρετήριο μίας γραμμής (από τις νεότερες στις παλαιότερες) των υπόλοιπων μνημών στην προτροπή. Οι παλαιότερες μνήμες πέρα από αυτό το όριο παραμένουν προσβάσιμες μέσω memory_search και memory_read."
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens of always-loaded Core memories (profile, preferences, and pinned documents) placed in every conversation prompt. Overflow moves to the top of the Index."
+msgstr "Μέγιστα tokens των βασικών μνημών Core που φορτώνονται πάντα (προφίλ, προτιμήσεις και καρφιτσωμένα έγγραφα) στην προτροπή κάθε συνομιλίας. Η υπερχείλιση μεταφέρεται στην κορυφή του Ευρετηρίου."
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Maximum wait between pieces of a streamed response."
 msgstr "Μέγιστη αναμονή ανάμεσα στα τμήματα μιας ροής απάντησης."
 
@@ -24592,6 +24706,10 @@ msgstr "Η μνήμη ξεχάστηκε"
 #: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten: {title}"
 msgstr "Ξεχάστηκε μνήμη: {title}"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Memory index token budget"
+msgstr "Όριο tokens ευρετηρίου μνήμης"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -25489,6 +25607,10 @@ msgstr "Μετακίνηση δεξιά"
 #: src/components/clio/session-move-menu.tsx
 msgid "Moved to {label}"
 msgstr "Μετακινήθηκε σε {label}"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Moved to Index: {title}"
+msgstr "Μεταφέρθηκε στο Ευρετήριο: {title}"
 
 #: src/components/clio/send-script-to-background.tsx
 msgid "Moved to the background"
@@ -26836,6 +26958,10 @@ msgstr "Δεν καταγράφηκε μήνυμα."
 msgid "No messages yet"
 msgstr "Δεν υπάρχουν μηνύματα ακόμη"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "No model call"
+msgstr "Χωρίς κλήση μοντέλου"
+
 #: src/components/clio/settings-models.tsx
 msgid "No model chosen yet"
 msgstr "Δεν έχει επιλεγεί ακόμη μοντέλο"
@@ -27647,7 +27773,7 @@ msgstr "Δεν έχει ελεγχθεί ακόμη"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "Δεν ελέγχθηκε: μη προσβάσιμος κόμβος"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28519,6 +28645,10 @@ msgstr "Παλαιότερα"
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama (αυτός ο υπολογιστής)"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Omitted"
+msgstr "Παραλείφθηκε"
 
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
@@ -29706,6 +29836,10 @@ msgid "Optional"
 msgstr "Προαιρετικό"
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
+msgstr "Προαιρετικό γρήγορο μοντέλο για εντοπισμό υποψήφιων γεγονότων πριν την επιμέλεια. Αφήστε το κενό για χρήση του μοντέλου στόλου ή του προεπιλεγμένου."
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Optional shared AWS profile name."
 msgstr "Προαιρετικό όνομα κοινόχρηστου προφίλ AWS."
 
@@ -30246,6 +30380,10 @@ msgstr "Κωδικός πρόσβασης"
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr "Οι κωδικοί πρόσβασης, το Duo, τα κλειδιά ασφαλείας και το Kerberos ζητούνται από το OpenSSH κατά τη σύνδεση και δεν αποθηκεύονται ποτέ. Το κλειδί είναι προαιρετικό."
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
+msgstr "Πέρα από το όριο tokens του Ευρετηρίου. Ο πράκτορας μπορεί ακόμα να βρει και να διαβάσει αυτή τη μνήμη με memory_search ή memory_read."
+
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr "Τελευταία εβδομάδα"
@@ -30640,6 +30778,11 @@ msgstr "Καρφίτσωμα {title}"
 msgid "Pin as a canvas tab"
 msgstr "Καρφίτσωμα ως καρτέλα καμβά"
 
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Pin to Core"
+msgstr "Καρφίτσωμα στο Core"
+
 #: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to left"
 msgstr "Καρφίτσωμα αριστερά"
@@ -30665,6 +30808,22 @@ msgstr "Καρφιτσωμένη πηγή"
 #: src/components/clio/session-evidence-projection.ts
 msgid "Pinned to context"
 msgstr "Καρφιτσωμένο στο πλαίσιο"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but both Core and Index token budgets are full. The agent can still find and read it with memory_search or memory_read."
+msgstr "Καρφιτσωμένη στο Core, αλλά τόσο το όριο Core όσο και του Ευρετηρίου είναι πλήρη. Ο πράκτορας μπορεί ακόμα να τη βρει και να τη διαβάσει με memory_search ή memory_read."
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but the Core token budget is full. Its one-line summary is in the Index so the agent can still read its full facts on demand."
+msgstr "Καρφιτσωμένη στο Core, αλλά το όριο tokens του Core είναι πλήρες. Η σύνοψη μίας γραμμής βρίσκεται στο Ευρετήριο ώστε ο πράκτορας να μπορεί να διαβάσει τα πλήρη γεγονότα κατ' απαίτηση."
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core: {title}"
+msgstr "Καρφιτσώθηκε στο Core: {title}"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core. Its full facts are loaded into every conversation prompt."
+msgstr "Καρφιτσωμένη στο Core. Τα πλήρη γεγονότα της φορτώνονται στην προτροπή κάθε συνομιλίας."
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Pinned to current commit."
@@ -31568,6 +31727,18 @@ msgstr "Προφίλ"
 msgid "Profile and preferences are always kept. Other retirement proposals need review."
 msgstr "Το προφίλ και οι προτιμήσεις διατηρούνται πάντα. Οι άλλες προτάσεις απόσυρσης χρειάζονται έλεγχο."
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but both Core and Index token budgets are full. The agent can still find and read this memory with memory_search or memory_read."
+msgstr "Το προφίλ και οι προτιμήσεις είναι ενσωματωμένες μνήμες Core, αλλά τόσο το όριο Core όσο και του Ευρετηρίου είναι πλήρη. Ο πράκτορας μπορεί ακόμα να βρει και να διαβάσει αυτή τη μνήμη με memory_search ή memory_read."
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but the Core token budget is full so this memory is currently listed as a one-line summary in the Index. The agent can still read its full facts on demand."
+msgstr "Το προφίλ και οι προτιμήσεις είναι ενσωματωμένες μνήμες Core, αλλά το όριο tokens του Core είναι πλήρες, οπότε αυτή η μνήμη εμφανίζεται προς το παρόν ως σύνοψη μίας γραμμής στο Ευρετήριο. Ο πράκτορας μπορεί ακόμα να διαβάσει τα πλήρη γεγονότα κατ' απαίτηση."
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories. Their full facts are loaded into every conversation prompt."
+msgstr "Το προφίλ και οι προτιμήσεις είναι ενσωματωμένες μνήμες Core. Τα πλήρη γεγονότα τους φορτώνονται στην προτροπή κάθε συνομιλίας."
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Profile name"
 msgstr "Όνομα προφίλ"
@@ -31679,6 +31850,10 @@ msgstr "Τμήμα προτροπής"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Prompt parts ({length})"
 msgstr "Τμήματα προτροπής ({length})"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Prompt placement"
+msgstr "Θέση στην προτροπή"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Prompt profile"
@@ -45418,6 +45593,10 @@ msgstr "Η χρήση token δεν είναι διαθέσιμη"
 msgid "Tokens"
 msgstr "Tokens"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Tokens unavailable"
+msgstr "Μη διαθέσιμα tokens"
+
 #: src/components/ai-elements/prompt-input.tsx
 msgid "Too many files. Some were not added."
 msgstr "Πάρα πολλά αρχεία. Ορισμένα δεν προστέθηκαν."
@@ -46565,6 +46744,11 @@ msgstr "Ξεκαρφίτσωμα στήλης {resolvedTitle}"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Unpin {title}"
 msgstr "Ξεκαρφίτσωμα {title}"
+
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Unpin from Core"
+msgstr "Ξεκαρφίτσωμα από το Core"
 
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "Unpriced (no price stated)"
@@ -48586,6 +48770,10 @@ msgstr "{agentNameType, select, common {Ποιος είστε, για τον π�
 msgid "Why"
 msgstr "Αιτία"
 
+#: src/components/clio/memory-documents.tsx
+msgid "Why {title} is in {placement}"
+msgstr "Γιατί το «{title}» βρίσκεται στο {placement}"
+
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Why Add is unavailable"
 msgstr "Γιατί η Προσθήκη δεν είναι διαθέσιμη"
@@ -48610,6 +48798,10 @@ msgstr "Γιατί διατηρείται η τοποθεσία της πηγή�
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
 msgstr "Γιατί απέτυχε η ενημέρωση"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Why this memory is in {placement}"
+msgstr "Γιατί αυτή η μνήμη βρίσκεται στο {placement}"
 
 #: src/components/clio/primitives/state-view.tsx
 msgid "Why?"

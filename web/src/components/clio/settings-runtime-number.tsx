@@ -59,9 +59,10 @@ export function SettingsNumberInput({
   inputRef?: Ref<HTMLInputElement>;
   onChange: (value: string) => void;
 }) {
+  const shortUnit = unit ? (SHORT_UNITS[unit] ?? unit) : undefined;
   return (
     <InputGroup
-      className={cn(FIELD, 'w-24 shrink-0', className)}
+      className={cn(FIELD, shortUnit && shortUnit.length > 3 ? 'w-36' : 'w-24', 'shrink-0', className)}
       data-disabled={disabled || undefined}
     >
       <InputGroupInput
@@ -78,9 +79,9 @@ export function SettingsNumberInput({
         type="number"
         value={value}
       />
-      {unit ? (
-        <InputGroupText className={UNIT} data-hint={UNIT_NAMES[unit] ?? unit}>
-          {SHORT_UNITS[unit] ?? unit}
+      {shortUnit ? (
+        <InputGroupText className={UNIT} data-hint={UNIT_NAMES[unit!] ?? unit}>
+          {shortUnit}
         </InputGroupText>
       ) : null}
     </InputGroup>

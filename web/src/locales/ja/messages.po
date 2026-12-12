@@ -303,6 +303,11 @@ msgstr "{0, plural, one {#件のコメントをエージェントに送信しま
 msgid "{0, plural, one {# connected} other {# connected}}"
 msgstr "{0, plural, one {#件接続済み} other {#件接続済み}}"
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# Core memory exceeded the Core budget and appears as a one-line summary in the Index.} other {# Core memories exceeded the Core budget and appear as one-line summaries in the Index.}}"
+msgstr "{0, plural, one {# 件のコアメモリがコア予算を超えたため、インデックスに1行の要約として表示されています。} other {# 件のコアメモリがコア予算を超えたため、インデックスに1行の要約として表示されています。}}"
+
 #. placeholder {0}: datasets.length
 #. placeholder {0}: total !== undefined && total > catalog.datasets.length && !searching ? total : catalog.datasets.length
 #. placeholder {0}: visibleDatasets.length
@@ -470,6 +475,12 @@ msgstr "{0, plural, one {#件一致} other {#件一致}}"
 msgid "{0, plural, one {# matching line} other {# matching lines}}"
 msgstr "{0, plural, other {#行が一致}}"
 
+#. placeholder {0}: budget.core_count
+#. placeholder {0}: budget.index_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# memory} other {# memories}}"
+msgstr "{0, plural, one {# 件のメモリ} other {# 件のメモリ}}"
+
 #. placeholder {0}: selectedNodes.length
 #: src/components/clio/a2ui-mesh-viewport.tsx
 msgid "{0, plural, one {# mesh node selected} other {# mesh nodes selected}}"
@@ -518,6 +529,11 @@ msgstr "{0, plural, one {ほか#個のタブ} other {ほか#個のタブ}}"
 msgid "{0, plural, one {# more} other {# more}}"
 msgstr "{0, plural, one {他#件} other {他#件}}"
 
+#. placeholder {0}: budget.core_overflow_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# moved to Index} other {# moved to Index}}"
+msgstr "{0, plural, one {# 件をインデックスへ移動} other {# 件をインデックスへ移動}}"
+
 #. placeholder {0}: graph.data.total
 #: src/components/clio/knowledge-source-view.tsx
 msgid "{0, plural, one {# note} other {# notes}}"
@@ -534,6 +550,16 @@ msgstr "{0, plural, one {#件の観察} other {#件の観察}}"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "{0, plural, one {# of {catalogTotal} dataset} other {# of {catalogTotal} datasets}}"
 msgstr "{0, plural, one {{catalogTotal}件中#件のデータセット} other {{catalogTotal}件中#件のデータセット}}"
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# older memory is past the Index budget and remains reachable with memory_search or memory_read.} other {# older memories are past the Index budget and remain reachable with memory_search or memory_read.}}"
+msgstr "{0, plural, one {# 件の古いメモリがインデックス予算を超えていますが、memory_search や memory_read から引き続き参照できます。} other {# 件の古いメモリがインデックス予算を超えていますが、memory_search や memory_read から引き続き参照できます。}}"
+
+#. placeholder {0}: budget.index_omitted_count
+#: src/components/clio/memory-documents.tsx
+msgid "{0, plural, one {# omitted} other {# omitted}}"
+msgstr "{0, plural, one {# 件省略} other {# 件省略}}"
 
 #. placeholder {0}: parseIntCount(otherVersions[1]!)
 #: src/components/clio/tool-operation.ts
@@ -2791,6 +2817,7 @@ msgstr "{inbox, plural, one {確認待ちのメモリー変更#件} other {確�
 msgid "{inbox} waiting"
 msgstr "{inbox}件待機中"
 
+#: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/message-reply-facts.tsx
 msgid "{input} in, {output} out"
 msgstr "入力{input}、出力{output}"
@@ -4826,6 +4853,10 @@ msgstr "{token} (先に範囲を絞り込んでください)"
 msgid "{token} (replaces {replaced})"
 msgstr "{token} ({replaced}を置き換え)"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{tokens} ({cost})"
+msgstr "{tokens}（{cost}）"
+
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-member-transcript.tsx
@@ -5008,6 +5039,10 @@ msgstr "{unsupported, plural, one {#件の参照には、このアプリの新�
 #: src/components/clio/transcript-activity-summary.ts
 msgid "{updates, plural, one {received # update} other {received # updates}}"
 msgstr "{updates, plural, one {#件の更新を受信} other {#件の更新を受信}}"
+
+#: src/components/clio/memory-documents.tsx
+msgid "{used} / {max} tokens"
+msgstr "{used} / {max} トークン"
 
 #: src/lib/compute-job-helpers.ts
 msgid "{used} of {limit}"
@@ -5272,6 +5307,14 @@ msgstr "<0>ティール</0>：この会話で変更"
 #: src/components/clio/connection-attempt.tsx
 msgid "<0>Waiting for the service to start</0><1>. It opens by itself once it answers.</1>"
 msgstr "<0>サービスの起動を待っています</0><1>。応答があると自動的に開きます。</1>"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "~{amount} (estimated)"
+msgstr "約 {amount}（推定）"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "~{count} tokens"
+msgstr "約 {count} トークン"
 
 #: src/components/clio/install-expectation-model.ts
 msgid "~{minutes} min"
@@ -5816,6 +5859,10 @@ msgstr "{label}の接続について"
 #: src/components/clio/monitoring-image-storage.tsx
 msgid "About container image storage"
 msgstr "コンテナーイメージのストレージについて"
+
+#: src/components/clio/memory-documents.tsx
+msgid "About Core and Index token budgets"
+msgstr "コアとインデックスのトークン予算について"
 
 #: src/components/clio/ndp-source-picker.tsx
 msgid "About datasets"
@@ -6746,6 +6793,10 @@ msgstr "{name}をこの会話に追加します。"
 #: src/lib/plugin-offer-contents.ts
 msgid "Adds it to this conversation only"
 msgstr "この会話にのみ追加します"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Adjust budgets"
+msgstr "予算を調整"
 
 #: src/components/clio/comments/comment-editor.tsx
 msgid "Adjust region"
@@ -7858,6 +7909,10 @@ msgid "Applies immediately to inference admission. Active model calls finish; wa
 msgstr "推論の受け付けにすぐ適用されます。実行中のモデル呼び出しはそのまま完了し、待機中の呼び出しには新しい上限が使われます。"
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies on the next background pass."
+msgstr "次回のバックグラウンド処理から適用されます。"
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies on the next background scheduler pass."
 msgstr "次回のバックグラウンドスケジューラーの実行時に適用されます。"
 
@@ -7876,6 +7931,10 @@ msgstr "今後提案される編集に適用されます。"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Applies to forks made from now on."
 msgstr "今後作成されるフォークに適用されます。"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations."
+msgstr "新しい会話から適用されます。"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Applies to new subagents immediately. Existing descendants remain visible."
@@ -9575,6 +9634,10 @@ msgstr "組み込み"
 #: src/components/clio/observability-provenance.tsx
 msgid "Built-in {agent} records"
 msgstr "{agent}の組み込みレコード"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Built-in Core"
+msgstr "組み込みコア"
 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
@@ -11311,8 +11374,8 @@ msgid "Choose whether to connect to the running {agent} or replace it."
 msgstr "実行中の{agent}に接続するか、置き換えるかを選んでください。"
 
 #: src/components/clio/settings-schema-copy.ts
-msgid "Choose which new and updated memories save automatically. Retirement needs review."
-msgstr "自動で保存する新規・更新メモリーを選びます。廃止には確認が必要です。"
+msgid "Choose which new and updated memories save automatically. Retirement and uncertain changes need review."
+msgstr "新規および更新されたメモリのうち自動保存する対象を選びます。削除と不確かな変更は確認が必要です。"
 
 #: src/components/clio/settings-fleet.tsx
 msgid "Choose workspace search model"
@@ -11357,6 +11420,10 @@ msgstr "ブラウザーツール用の Chromium"
 #: src/components/clio/science-log-panel.tsx
 msgid "Cited by"
 msgstr "被引用"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Cited facts (uncertain changes wait for review)"
+msgstr "引用された事実（不確かな変更は確認待ち）"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
@@ -12347,7 +12414,7 @@ msgstr "計算資源"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr ""
+msgstr "計算サイト"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -13920,6 +13987,19 @@ msgstr "フォルダーをコピー中です。大きなフォルダーには時
 msgid "Copying…"
 msgstr "コピー中…"
 
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Core"
+msgstr "コア"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Core ({docs}, {used} of {max} tokens): full facts loaded into every conversation prompt."
+msgstr "コア（{docs}、{used} / {max} トークン）：すべての会話のプロンプトに全事実を読み込みます。"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Core memory token budget"
+msgstr "コアメモリのトークン予算"
+
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
 msgstr "角のサイズ変更ハンドル"
@@ -14458,19 +14538,19 @@ msgstr "{providerLabel}に接続できないか、サインインを確認でき
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "現在 {siteName} に接続できませんでした：{0}。最後に記録された状態を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "現在 {siteName} に接続できませんでした：{liveError}。最後に記録された状態を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr ""
+msgstr "現在 {target} に接続できませんでした：{details}。最後に記録された状態を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr ""
+msgstr "現在計算サイトに接続できませんでした：{liveError}。最後に記録された状態を表示しています。"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14479,7 +14559,7 @@ msgstr "このプロバイダーに接続できないか、サインインを確
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr ""
+msgstr "現在このサイトに接続できませんでした：{0}。最後に記録された状態を表示しています。"
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -14801,6 +14881,10 @@ msgstr "キュレーターの会話"
 #: src/components/clio/memory-creation-log.tsx
 msgid "Curator model"
 msgstr "キュレーターモデル"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Curator usage"
+msgstr "キュレーター使用量"
 
 #: src/components/clio/a2ui-steps.tsx
 #: src/components/clio/agent-switch-menu.tsx
@@ -17909,8 +17993,13 @@ msgid "Extracting tables and structured text from PDF documents will stop workin
 msgstr "PDF 文書から表や構造化テキストを抽出できなくなります。"
 
 #: src/components/clio/memory-creation-log.tsx
+#: src/components/clio/settings-schema-copy.ts
 msgid "Extraction model"
 msgstr "抽出モデル"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Extraction usage"
+msgstr "抽出使用量"
 
 #: src/components/clio/cad-measure-state.ts
 msgid "Face"
@@ -20717,6 +20806,10 @@ msgstr "適用中: {tokens}トークン"
 msgid "In force: the engine’s own default"
 msgstr "適用中: エンジンのデフォルト"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "In Index"
+msgstr "インデックス内"
+
 #: src/lib/plugin-presentation.ts
 msgid "in pack {because}"
 msgstr "パック{because}に含まれる"
@@ -20870,6 +20963,15 @@ msgstr "互換性がありません"
 #: src/components/clio/conversation-inspector.tsx
 msgid "Independent conversation with shared files"
 msgstr "ファイルを共有する独立した会話"
+
+#: src/components/clio/memory-document-helpers.ts
+#: src/components/clio/memory-documents.tsx
+msgid "Index"
+msgstr "インデックス"
+
+#: src/components/clio/memory-documents.tsx
+msgid "Index ({docs}, {used} of {max} tokens): one-line summaries expanded on demand with memory_read."
+msgstr "インデックス（{docs}、{used} / {max} トークン）：必要に応じて memory_read で展開される1行要約です。"
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Index more sessions"
@@ -22850,6 +22952,10 @@ msgstr "アップロードを一覧表示"
 msgid "List workspace resources"
 msgstr "ワークスペースのリソースを一覧表示"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Listed as a one-line summary in the Index. The agent reads its full facts on demand with memory_read. Pin it to keep its full facts in Core."
+msgstr "インデックスに1行の要約として掲載されています。エージェントは必要に応じて memory_read で全事実を読み込みます。コアに全事実を常駐させるにはピン留めしてください。"
+
 #: src/components/clio/mcp-app-host-hooks.ts
 msgid "Listed in Artifacts"
 msgstr "アーティファクトに表示されます"
@@ -24327,6 +24433,14 @@ msgid "Maximum token"
 msgstr "最大トークン"
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens for the newest-first one-line Index of other memories in the prompt. Older memories beyond this budget stay reachable through memory_search and memory_read."
+msgstr "プロンプトに含める新しい順の1行インデックスの最大トークン数です。この予算を超える古いメモリも memory_search や memory_read で参照できます。"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Maximum tokens of always-loaded Core memories (profile, preferences, and pinned documents) placed in every conversation prompt. Overflow moves to the top of the Index."
+msgstr "すべての会話プロンプトに常時読み込むコアメモリ（プロフィール、設定、ピン留め済みドキュメント）の最大トークン数です。超過分はインデックスの先頭に移動します。"
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Maximum wait between pieces of a streamed response."
 msgstr "ストリーミング応答の断片間の最大待ち時間です。"
 
@@ -24592,6 +24706,10 @@ msgstr "メモリーを忘れました"
 #: src/components/clio/memory-event-notification.tsx
 msgid "Memory forgotten: {title}"
 msgstr "メモリを忘れました: {title}"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Memory index token budget"
+msgstr "メモリインデックスのトークン予算"
 
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/settings-memory.tsx
@@ -25489,6 +25607,10 @@ msgstr "右へ移動"
 #: src/components/clio/session-move-menu.tsx
 msgid "Moved to {label}"
 msgstr "{label}に移動しました"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Moved to Index: {title}"
+msgstr "インデックスに移動しました：{title}"
 
 #: src/components/clio/send-script-to-background.tsx
 msgid "Moved to the background"
@@ -26836,6 +26958,10 @@ msgstr "メッセージは記録されていません。"
 msgid "No messages yet"
 msgstr "メッセージはまだありません"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "No model call"
+msgstr "モデル呼び出しなし"
+
 #: src/components/clio/settings-models.tsx
 msgid "No model chosen yet"
 msgstr "まだモデルが選択されていません"
@@ -27647,7 +27773,7 @@ msgstr "未確認"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr ""
+msgstr "未確認：サイトに到達できません"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28519,6 +28645,10 @@ msgstr "それ以前"
 #: src/components/clio/school/stages/conversation-stage.tsx
 msgid "Ollama (this computer)"
 msgstr "Ollama（このコンピューター）"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Omitted"
+msgstr "省略"
 
 #: src/components/clio/settings-reminders.tsx
 #: src/components/clio/settings-schema-copy.ts
@@ -29706,6 +29836,10 @@ msgid "Optional"
 msgstr "任意"
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Optional fast model for noticing candidate facts before curation. Leave blank to use the fleet or default model."
+msgstr "キュレーション前に事実候補を抽出するための任意の高速モデルです。空欄の場合はフリートまたは既定のモデルを使用します。"
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Optional shared AWS profile name."
 msgstr "共有AWSプロファイル名(省略可)。"
 
@@ -30246,6 +30380,10 @@ msgstr "パスワード"
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr "パスワード、Duo、セキュリティキー、Kerberosは接続時にOpenSSHが要求し、保存されることはありません。キーは任意です。"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
+msgstr "インデックスのトークン予算を超えています。エージェントは引き続き memory_search や memory_read で検索・閲覧できます。"
+
 #: src/components/clio/conversation-day-groups.ts
 msgid "Past week"
 msgstr "過去1週間"
@@ -30640,6 +30778,11 @@ msgstr "{title}をピン留め"
 msgid "Pin as a canvas tab"
 msgstr "キャンバスタブとしてピン留め"
 
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Pin to Core"
+msgstr "コアにピン留め"
+
 #: src/components/reui/data-grid/data-grid-column-header.tsx
 msgid "Pin to left"
 msgstr "左に固定"
@@ -30665,6 +30808,22 @@ msgstr "固定されたソース"
 #: src/components/clio/session-evidence-projection.ts
 msgid "Pinned to context"
 msgstr "コンテキストに固定"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but both Core and Index token budgets are full. The agent can still find and read it with memory_search or memory_read."
+msgstr "コアにピン留めされていますが、コアとインデックスのトークン予算が両方とも上限に達しています。エージェントは memory_search や memory_read で引き続き参照できます。"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core, but the Core token budget is full. Its one-line summary is in the Index so the agent can still read its full facts on demand."
+msgstr "コアにピン留めされていますが、コアのトークン予算が上限に達しています。1行の要約がインデックスに入っているため、エージェントは必要に応じて全事実を読み込めます。"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core: {title}"
+msgstr "コアにピン留めしました：{title}"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Pinned to Core. Its full facts are loaded into every conversation prompt."
+msgstr "コアにピン留めされています。すべての会話プロンプトに全事実が読み込まれます。"
 
 #: src/components/clio/marketplace-manager.tsx
 msgid "Pinned to current commit."
@@ -31568,6 +31727,18 @@ msgstr "プロフィール"
 msgid "Profile and preferences are always kept. Other retirement proposals need review."
 msgstr "プロフィールと好みは常に保持されます。その他の廃止の提案には確認が必要です。"
 
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but both Core and Index token budgets are full. The agent can still find and read this memory with memory_search or memory_read."
+msgstr "プロフィールと設定は組み込みのコアメモリですが、コアとインデックスのトークン予算が両方とも上限に達しています。エージェントは memory_search や memory_read で引き続き参照できます。"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories, but the Core token budget is full so this memory is currently listed as a one-line summary in the Index. The agent can still read its full facts on demand."
+msgstr "プロフィールと設定は組み込みのコアメモリですが、コアのトークン予算が上限に達しているため、現在はインデックスに1行の要約として掲載されています。エージェントは必要に応じて全事実を読み込めます。"
+
+#: src/components/clio/memory-document-helpers.ts
+msgid "Profile and preferences are built-in Core memories. Their full facts are loaded into every conversation prompt."
+msgstr "プロフィールと設定は組み込みのコアメモリです。すべての会話プロンプトに全事実が読み込まれます。"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Profile name"
 msgstr "プロファイル名"
@@ -31679,6 +31850,10 @@ msgstr "プロンプトパーツ"
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Prompt parts ({length})"
 msgstr "プロンプトパーツ（{length}）"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Prompt placement"
+msgstr "プロンプトでの配置"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Prompt profile"
@@ -45418,6 +45593,10 @@ msgstr "トークン使用量を利用できません"
 msgid "Tokens"
 msgstr "トークン"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Tokens unavailable"
+msgstr "トークン数不明"
+
 #: src/components/ai-elements/prompt-input.tsx
 msgid "Too many files. Some were not added."
 msgstr "ファイルが多すぎます。一部は追加されませんでした。"
@@ -46565,6 +46744,11 @@ msgstr "{resolvedTitle}列の固定を解除"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Unpin {title}"
 msgstr "{title}のピン留めを解除"
+
+#: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/memory-documents.tsx
+msgid "Unpin from Core"
+msgstr "コアのピン留めを解除"
 
 #: src/components/clio/model-picker-filter-ranges.ts
 msgid "Unpriced (no price stated)"
@@ -48586,6 +48770,10 @@ msgstr "{agent}向けのあなたの情報です。このコンピューター�
 msgid "Why"
 msgstr "理由"
 
+#: src/components/clio/memory-documents.tsx
+msgid "Why {title} is in {placement}"
+msgstr "{title} が「{placement}」にある理由"
+
 #: src/components/clio/extension-library-toolbar.tsx
 msgid "Why Add is unavailable"
 msgstr "追加を利用できない理由"
@@ -48610,6 +48798,10 @@ msgstr "ソースの場所が保持される理由"
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
 msgstr "アップデートが失敗した理由"
+
+#: src/components/clio/memory-document-dialog.tsx
+msgid "Why this memory is in {placement}"
+msgstr "このメモリが「{placement}」にある理由"
 
 #: src/components/clio/primitives/state-view.tsx
 msgid "Why?"
