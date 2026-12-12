@@ -54,6 +54,67 @@ export function jobFromResource(value: { contents: Array<{ text?: string }> }): 
 const optionalText = z.string().nullish().catch(null);
 const optionalCount = z.number().int().nonnegative().nullish().catch(null);
 
+/** Which clock a timestamp was read from (`scheduler`, `compute_node`, or `here`). */
+const jobClockSchema = z.object({
+  clock: z.string(),
+  label: z.string(),
+  host: optionalText,
+});
+
+/** One captured output stream on an ended job: head and tail windows, plus its full remote path. */
+const jobEndOutputStreamSchema = z.object({
+  path: z.string(),
+  size: optionalCount,
+  head: optionalText,
+  head_to: optionalCount,
+  from: optionalCount,
+  text: optionalText,
+});
+
+const jobEndOutputSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((record) => {
+    if (!record) return null;
+    const out: Record<string, z.infer<typeof jobEndOutputStreamSchema>> = {};
+    for (const [key, value] of Object.entries(record)) {
+      const parsed = jobEndOutputStreamSchema.safeParse(value);
+      if (parsed.success) out[key] = parsed.data;
+    }
+    return Object.keys(out).length ? out : null;
+  });
+
+const jobEndSchema = z.object({
+  how: optionalText,
+  headline: optionalText,
+  sentence: optionalText,
+  output: jobEndOutputSchema,
+});
+
+const jobHealthSchema = z.object({
+  state: optionalText,
+  reason: optionalText,
+  message: optionalText,
+  since: optionalText,
+  seen_at: optionalText,
+  clock: jobClockSchema.nullish().catch(null),
+});
+
+const jobClocksSchema = z
+  .record(z.string(), z.unknown())
+  .nullish()
+  .catch(null)
+  .transform((record) => {
+    if (!record) return null;
+    const out: Record<string, z.infer<typeof jobClockSchema>> = {};
+    for (const [key, value] of Object.entries(record)) {
+      const parsed = jobClockSchema.safeParse(value);
+      if (parsed.success) out[key] = parsed.data;
+    }
+    return Object.keys(out).length ? out : null;
+  });
+
 const componentSchema = z.object({
   id: z.string(),
   label: z.string().nullish().catch(null),
@@ -124,6 +185,13 @@ export const jobSnapshotSchema = z.object({
   time_limit_s: z.number().nonnegative().nullish().catch(null),
   started_at: optionalText,
   ended_at: optionalText,
+  bound_ended_at: optionalText,
+  /** Clock provenance for `started_at`, `ended_at`, and `bound_ended_at`. */
+  clocks: jobClocksSchema,
+  /** How the job ended, including captured stdout/stderr head and tail windows on failed runs. */
+  end: jobEndSchema.nullish().catch(null),
+  /** Service/job health state, message, timestamps, and the clock they were read from. */
+  health: jobHealthSchema.nullish().catch(null),
   queue: z
     .object({
       reason: optionalText,
@@ -158,8 +226,12 @@ export const jobSnapshotSchema = z.object({
 
 export type JobSnapshot = z.infer<typeof jobSnapshotSchema>;
 export type JobAdvisory = JobSnapshot['advisories'][number];
+export type JobClock = z.infer<typeof jobClockSchema>;
 export type JobComponent = JobSnapshot['components'][number];
 export type JobCoupling = JobSnapshot['couplings'][number];
+export type JobEnd = z.infer<typeof jobEndSchema>;
+export type JobEndOutputStream = z.infer<typeof jobEndOutputStreamSchema>;
+export type JobHealth = z.infer<typeof jobHealthSchema>;
 
 function record(value: unknown): Record<string, unknown> | null {
   return value && typeof value === 'object' && !Array.isArray(value)

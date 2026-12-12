@@ -1,24 +1,48 @@
 import { plural, t } from '@lingui/core/macro';
-import { MonitorIcon, PackageIcon, ServerIcon } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import {
+  CircleAlertIcon,
+  FileIcon,
+  FileTextIcon,
+  MonitorIcon,
+  PackageIcon,
+  ServerIcon,
+} from 'lucide-react';
 import { InfoIcon } from '@/lib/icon-vocabulary';
-import { Fragment, type ReactNode } from 'react';
-import { formatDuration } from '@/lib/format';
+import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
+import { formatBytes, formatDuration } from '@/lib/format';
 import {
   componentShape,
   type JobAdvisory,
+  type JobClock,
   type JobComponent,
   type JobCoupling,
+  type JobEndOutputStream,
+  type JobHealth,
   type JobSnapshot,
   withPlannedNode,
 } from '@/lib/job-snapshot';
-import { formatList } from '@/lib/locale-format';
+import { formatDateTime, formatList } from '@/lib/locale-format';
+import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useNow } from '@/hooks/use-now';
+import { useRepository } from '@/hooks/use-repository';
 import { cn } from '@/lib/utils';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import type { RunRow } from '@/routes/runs-rows';
+import { FileViewerShell } from './file-viewer-shell';
 import { RunProgressBar, RunStateWord, RunStatusMark } from './run-list-row';
 import { runStateLabel } from './run-presentation';
 import { TechnicalDetails } from './technical-details';
+
+const FileReader = lazy(async () => ({ default: (await import('./file-text-view')).FileTextView }));
 
 /** Nodes a stack draws one by one; a larger component draws three, a gap and its front node. */
 const DRAWN_NODES = 3;
@@ -45,24 +69,35 @@ function jobRunState(job: JobSnapshot): { state: RunState; detail?: string } | n
       return { state: 'running' };
     case 'ending':
       return { state: 'running', detail: t`Finishing` };
-    case 'ended':
+    case 'ended': {
+      const headline = job.end?.headline?.trim();
       switch (job.outcome) {
         case 'succeeded':
-          return { state: 'completed' };
+          return {
+            state: 'completed',
+            detail: headline && headline.toLowerCase() !== 'succeeded' ? headline : undefined,
+          };
         case 'failed':
-          return { state: 'failed' };
+          return {
+            state: 'failed',
+            detail: headline && headline.toLowerCase() !== 'failed' ? headline : undefined,
+          };
         case 'cancelled':
-          return { state: 'cancelled' };
+          return {
+            state: 'cancelled',
+            detail: headline && headline.toLowerCase() !== 'cancelled' ? headline : undefined,
+          };
         // The person said no to the job's ask, so nothing was submitted.
         case 'declined':
-          return { state: 'cancelled', detail: t`You declined` };
+          return { state: 'cancelled', detail: headline || t`You declined` };
         case 'timed_out':
-          return { state: 'failed', detail: t`Ran out of time` };
+          return { state: 'failed', detail: headline || t`Ran out of time` };
         case PAST_LIMIT:
           return { state: 'failed', detail: t`Time limit passed` };
         default:
-          return { state: 'stopped' };
+          return { state: 'stopped', detail: headline || undefined };
       }
+    }
     default:
       return null;
   }
@@ -519,12 +554,358 @@ function timeFact(job: JobSnapshot, now: number): string | null {
   const ran = job.phase === 'running' || job.phase === 'ending' || job.phase === 'ended';
   const started = ran && job.started_at ? Date.parse(job.started_at) : Number.NaN;
   if (Number.isNaN(started)) return limit;
+  // Never subtract timestamps that came from different clocks (e.g. scheduler vs here).
+  const startClock = job.clocks?.started_at?.clock;
+  const endClock = job.ended_at ? job.clocks?.ended_at?.clock : 'here';
+  if (startClock && endClock && startClock !== endClock) return limit;
   const end = job.ended_at ? Date.parse(job.ended_at) : now;
   let spent = Math.max(0, end - started);
   // The scheduler stops a job at its limit; a late or early stamp must not count past it.
   if (job.time_limit_s != null) spent = Math.min(spent, job.time_limit_s * 1000);
   const elapsed = wallTime(spent);
   return limit ? t`${elapsed} of ${limit}` : elapsed;
+}
+
+/** A timestamp paired with the clock it was read from, so times from different clocks are never compared bare. */
+export function ClockedTime({
+  iso,
+  clock,
+  className,
+}: {
+  iso: string;
+  clock?: JobClock | null;
+  className?: string;
+}) {
+  if (Number.isNaN(Date.parse(iso))) return null;
+  const formatted = formatDateTime(iso);
+  const label = clock?.label?.trim();
+  return (
+    <span
+      className={cn('inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5', className)}
+      data-clock={clock?.clock ?? undefined}
+      data-slot="job-clocked-time"
+    >
+      <span className="font-mono text-foreground tabular-nums">{formatted}</span>
+      {label ? <span className="font-sans text-meta text-muted-foreground">({label})</span> : null}
+    </span>
+  );
+}
+
+function validIso(iso: string | null | undefined): iso is string {
+  return Boolean(iso && !Number.isNaN(Date.parse(iso)));
+}
+
+function healthStateLabel(state: string | null | undefined): string {
+  switch (state) {
+    case 'failing':
+      return t`Failing`;
+    case 'unseen':
+      return t`Unseen`;
+    case 'ok':
+      return t`Healthy`;
+    default:
+      return state?.trim() || t`Degraded`;
+  }
+}
+
+/** Service or job health notice with its state, message, and clock-labelled timestamps. */
+function JobHealthNotice({ health }: { health: JobHealth }) {
+  const failing = health.state === 'failing';
+  const showSince = validIso(health.since);
+  const showSeenAt = validIso(health.seen_at);
+  return (
+    <div
+      className={cn(
+        'flex min-w-0 items-start gap-2 rounded-md border px-2.5 py-2 text-meta',
+        failing
+          ? 'border-destructive/40 bg-destructive/5 text-destructive-text'
+          : 'border-border/70 bg-muted/40 text-foreground',
+      )}
+      data-health-state={health.state ?? undefined}
+      data-slot="job-health"
+    >
+      {failing ? (
+        <CircleAlertIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0" />
+      ) : (
+        <InfoIcon aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground" />
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
+          <span className="font-medium">
+            {t`Health`}: {healthStateLabel(health.state)}
+          </span>
+          {health.message?.trim() ? (
+            <span className="min-w-0 wrap-anywhere text-foreground/90">
+              {health.message.trim()}
+            </span>
+          ) : null}
+        </div>
+        {showSince || showSeenAt ? (
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-muted-foreground">
+            {showSince ? (
+              <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                <span>{t`Since`}</span>
+                <ClockedTime clock={health.clock} iso={health.since!} />
+              </span>
+            ) : null}
+            {showSeenAt ? (
+              <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+                <span>{t`Last seen`}</span>
+                <ClockedTime clock={health.clock} iso={health.seen_at!} />
+              </span>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+const STREAM_ORDER = ['stdout', 'stderr'];
+
+function orderedOutputStreams(
+  output: Record<string, JobEndOutputStream>,
+): Array<[string, JobEndOutputStream]> {
+  return Object.entries(output).sort(([a], [b]) => {
+    const ai = STREAM_ORDER.indexOf(a);
+    const bi = STREAM_ORDER.indexOf(b);
+    if (ai !== -1 || bi !== -1) {
+      if (ai === -1) return 1;
+      if (bi === -1) return -1;
+      return ai - bi;
+    }
+    return a.localeCompare(b);
+  });
+}
+
+function streamIsWhole(stream: JobEndOutputStream): boolean {
+  return stream.head == null && (stream.from == null || stream.from === 0) && stream.text != null;
+}
+
+function streamFileName(streamName: string, streamPath: string): string {
+  return streamPath.split(/[\\/]+/).at(-1) || `${streamName}.log`;
+}
+
+/** One-click full-file viewer for a failed job's stdout/stderr stream, using the shared FileViewerShell. */
+function JobOutputFileDialog({
+  job,
+  streamName,
+  stream,
+  onClose,
+}: {
+  job: JobSnapshot;
+  streamName: string;
+  stream: JobEndOutputStream;
+  onClose: () => void;
+}) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  const whole = streamIsWhole(stream);
+  const name = streamFileName(streamName, stream.path);
+  const site = job.site?.label || job.site?.id;
+
+  const pullQuery = useQuery({
+    enabled: !whole && Boolean(job.operation_id),
+    queryKey: queryKeys.key(
+      'compute-jobs',
+      settings.endpoint,
+      'output',
+      job.operation_id ?? '',
+      stream.path,
+    ),
+    queryFn: async ({ signal }) => {
+      const response = await repository.pullComputeJobResults(
+        job.operation_id!,
+        {
+          site: job.site?.id ?? null,
+          path: stream.path,
+          job_id: job.job_id != null ? String(job.job_id) : null,
+        },
+        signal,
+      );
+      if (typeof response.content === 'string') return response.content;
+      const structured = response.structured;
+      if (structured && typeof structured.text === 'string') return structured.text;
+      throw new Error(t`The full output file could not be read.`);
+    },
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const text = whole ? (stream.text ?? '') : pullQuery.data;
+  const pending = !whole && pullQuery.isPending;
+  const error = !whole && pullQuery.isError ? pullQuery.error : null;
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DialogContent className="flex h-[min(42rem,calc(100dvh-2rem))] min-w-0 flex-col overflow-clip sm:max-w-3xl">
+        <DialogHeader className="shrink-0">
+          <DialogTitle>{streamName}</DialogTitle>
+          <DialogDescription>
+            {site
+              ? job.job_id != null
+                ? t`${site}, job ${String(job.job_id)}`
+                : site
+              : t`Job output`}
+          </DialogDescription>
+        </DialogHeader>
+        <p className="shrink-0 break-all font-mono text-xs text-muted-foreground">{stream.path}</p>
+        {pending ? (
+          <p className="text-meta text-muted-foreground" role="status">
+            {t`Loading full output file…`}
+          </p>
+        ) : error || text === undefined ? (
+          <div className="grid justify-items-start gap-2">
+            <p className="text-meta text-destructive-text" role="alert">
+              {error instanceof Error && error.message
+                ? error.message
+                : t`The full output file could not be loaded.`}
+            </p>
+            {!whole && job.operation_id ? (
+              <Button onClick={() => void pullQuery.refetch()} size="sm" variant="outline">
+                {t`Retry`}
+              </Button>
+            ) : null}
+          </div>
+        ) : (
+          <div className="min-h-0 flex-1 overflow-hidden rounded-md border">
+            <FileViewerShell
+              source={{
+                kind: 'provided',
+                name,
+                mediaType: 'text/plain',
+                size: stream.size ?? undefined,
+                origin: site ? t`Job output on ${site}` : t`Job output`,
+                readBytes: async () => new TextEncoder().encode(text),
+              }}
+              tabs={[
+                {
+                  value: 'source',
+                  label: name,
+                  icon: FileIcon,
+                  content: (
+                    <Suspense fallback={<p role="status">{t`Loading file viewer…`}</p>}>
+                      <FileReader content={text} name={name} view="source" />
+                    </Suspense>
+                  ),
+                },
+              ]}
+            />
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Failed run stdout and stderr head/tail preview with one-click full-file open. */
+function JobEndOutput({
+  job,
+  output,
+}: {
+  job: JobSnapshot;
+  output: Record<string, JobEndOutputStream>;
+}) {
+  const [opened, setOpened] = useState<{ name: string; stream: JobEndOutputStream } | null>(null);
+  const streams = orderedOutputStreams(output);
+  if (!streams.length) return null;
+  return (
+    <div className="flex min-w-0 flex-col gap-2" data-slot="job-end-output">
+      {streams.map(([streamName, stream]) => {
+        const hasHead = stream.head != null;
+        const hasTail = stream.text != null;
+        const omittedBytes =
+          hasHead && stream.from != null && stream.head_to != null && stream.from > stream.head_to
+            ? stream.from - stream.head_to
+            : null;
+        const canOpen = streamIsWhole(stream) || Boolean(job.operation_id);
+        return (
+          <div
+            className="flex min-w-0 flex-col overflow-hidden rounded-md border border-border/70 bg-muted/25"
+            data-output-stream={streamName}
+            data-slot="job-output-stream"
+            key={streamName}
+          >
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 border-b border-border/60 bg-muted/40 px-2.5 py-1.5 text-meta">
+              <FileTextIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+              <span className="font-mono font-medium text-foreground">{streamName}</span>
+              {stream.size != null ? (
+                <span className="text-muted-foreground tabular-nums">
+                  {formatBytes(stream.size)}
+                </span>
+              ) : null}
+              {canOpen ? (
+                <Button
+                  className="ml-auto h-auto p-0 text-meta font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
+                  data-slot="job-output-open"
+                  onClick={() => setOpened({ name: streamName, stream })}
+                  variant="link"
+                >
+                  {t`Open full file`}
+                </Button>
+              ) : null}
+            </div>
+            {hasHead ? (
+              <div className="flex min-w-0 flex-col">
+                <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
+                  {t`Head`}
+                </div>
+                <pre
+                  className="clio-scrollbar max-h-36 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+                  data-slot="job-output-head"
+                >
+                  {stream.head}
+                </pre>
+                <div
+                  className="border-y border-dashed border-border/70 bg-muted/35 px-2.5 py-1 text-center text-caption text-muted-foreground tabular-nums"
+                  data-slot="job-output-omitted"
+                >
+                  {omittedBytes != null
+                    ? t`${formatBytes(omittedBytes)} omitted`
+                    : t`Middle of file omitted`}
+                </div>
+                {hasTail ? (
+                  <>
+                    <div className="px-2.5 pt-1.5 text-caption font-medium text-muted-foreground">
+                      {t`Tail`}
+                    </div>
+                    <pre
+                      className="clio-scrollbar max-h-44 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+                      data-slot="job-output-tail"
+                    >
+                      {stream.text}
+                    </pre>
+                  </>
+                ) : null}
+              </div>
+            ) : hasTail && stream.text ? (
+              <pre
+                className="clio-scrollbar max-h-56 overflow-auto px-2.5 py-1.5 font-mono text-caption leading-relaxed whitespace-pre-wrap wrap-anywhere text-foreground"
+                data-slot="job-output-tail"
+              >
+                {stream.text}
+              </pre>
+            ) : (
+              <p className="px-2.5 py-2 text-meta text-muted-foreground">{t`Empty`}</p>
+            )}
+          </div>
+        );
+      })}
+      {opened ? (
+        <JobOutputFileDialog
+          job={job}
+          onClose={() => setOpened(null)}
+          stream={opened.stream}
+          streamName={opened.name}
+        />
+      ) : null}
+    </div>
+  );
 }
 
 /**
@@ -608,6 +989,21 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
   const name = jobTitle(job);
   const standIn = job.components.length ? undefined : withPlannedNode(job, name).components[0];
   const progress = stepPercent(job);
+  const showStarted = validIso(job.started_at);
+  const showEnded = validIso(job.ended_at);
+  const showBoundEnded = validIso(job.bound_ended_at);
+  const showHealth = Boolean(
+    job.health &&
+      ((job.health.state && job.health.state !== 'ok') ||
+        job.health.message?.trim() ||
+        validIso(job.health.since) ||
+        validIso(job.health.seen_at)),
+  );
+  const isFailedRun =
+    job.phase === 'ended' &&
+    (job.outcome === 'failed' || job.outcome === 'timed_out' || job.end?.how === 'failed');
+  const endOutput = isFailedRun ? job.end?.output : null;
+  const endSentence = job.phase === 'ended' ? job.end?.sentence?.trim() : undefined;
   return (
     <section
       aria-label={site ? t`Job on ${site}` : t`Job`}
@@ -747,6 +1143,44 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
           ) : null}
         </div>
       ) : null}
+      {showStarted || showEnded || showBoundEnded ? (
+        <div
+          className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-meta"
+          data-slot="job-clocks"
+        >
+          {showStarted ? (
+            <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+              <span className="text-muted-foreground">{t`Started`}</span>
+              <ClockedTime clock={job.clocks?.started_at} iso={job.started_at!} />
+            </span>
+          ) : null}
+          {showEnded ? (
+            <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+              <span className="text-muted-foreground">{t`Ended`}</span>
+              <ClockedTime clock={job.clocks?.ended_at} iso={job.ended_at!} />
+            </span>
+          ) : null}
+          {showBoundEnded ? (
+            <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+              <span className="text-muted-foreground">{t`Bound job ended`}</span>
+              <ClockedTime clock={job.clocks?.bound_ended_at} iso={job.bound_ended_at!} />
+            </span>
+          ) : null}
+        </div>
+      ) : null}
+      {showHealth && job.health ? <JobHealthNotice health={job.health} /> : null}
+      {endSentence ? (
+        <p
+          className={cn(
+            'min-w-0 text-meta leading-relaxed wrap-anywhere',
+            isFailedRun ? 'text-destructive-text' : 'text-muted-foreground',
+          )}
+          data-slot="job-end-summary"
+        >
+          {endSentence}
+        </p>
+      ) : null}
+      {endOutput ? <JobEndOutput job={job} output={endOutput} /> : null}
       {job.advisories.length ? <JobAdvisories advisories={job.advisories} /> : null}
       {job.script?.text || fallback ? (
         <TechnicalDetails
