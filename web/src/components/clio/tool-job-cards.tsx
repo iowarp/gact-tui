@@ -11,7 +11,38 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { JobCard } from './job-card';
 import { PresentationNavigation } from './presentation-navigation';
 import { RunRetry } from './run-retry';
-import { getToolActionLabel } from './tool-presentation';
+import { getToolActionLabel, getToolSubject } from './tool-presentation';
+
+const JOB_TITLE_INPUT_KEYS = [
+  'job_name',
+  'package',
+  'package_name',
+  'pkg_type',
+  'pipeline',
+  'service',
+  'name',
+] as const;
+
+/** The job or package name the owning tool row already shows, used as the card title. */
+function toolJobTitle(tool: ToolInvocation | undefined): string | undefined {
+  if (!tool) return undefined;
+  const subject = getToolSubject(tool);
+  const subjectText = (subject?.label || subject?.text)?.trim();
+  if (subjectText) return subjectText;
+  const raw =
+    tool.input !== null && typeof tool.input === 'object' && !Array.isArray(tool.input)
+      ? (tool.input as Record<string, unknown>)
+      : undefined;
+  const kwargs =
+    raw?.kwargs !== null && typeof raw?.kwargs === 'object' && !Array.isArray(raw?.kwargs)
+      ? (raw.kwargs as Record<string, unknown>)
+      : raw;
+  for (const key of JOB_TITLE_INPUT_KEYS) {
+    const value = kwargs?.[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return undefined;
+}
 
 /**
  * Jobs drawn open in the conversation: a job is the work the person is waiting
@@ -30,6 +61,7 @@ export function JobCards({
   const tool = useToolCall(toolId);
   const open = useOpenToolRun(tool);
   const task = useToolTask(tool, jobs.length > 0);
+  const title = toolJobTitle(tool);
   if (!jobs.length) return null;
   return (
     <div className={cn('grid min-w-0 gap-2', className)} data-slot="tool-job-cards">
@@ -56,6 +88,7 @@ export function JobCards({
             }
             job={job}
             onOpen={open}
+            title={title}
           />
         </div>
       ))}

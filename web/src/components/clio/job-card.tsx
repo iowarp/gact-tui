@@ -152,15 +152,20 @@ function ComponentState({ component, phase }: { component: JobComponent; phase: 
 }
 
 /**
- * What the card is called: the job's own name, else what its components are
- * (an install names its package), else what kind of job it is, else where it runs.
+ * What the card is called: the job's own name (when distinct from a bare command),
+ * else the action/job/package title passed from the tool row or run record, else
+ * what its components are (an install names its package), else what kind of job
+ * it is, else where it runs.
  */
-function jobTitle(job: JobSnapshot): string {
-  if (job.label?.trim()) return job.label.trim();
+function jobTitle(job: JobSnapshot, title?: string): string {
+  const preferred = title?.trim();
+  const declared = job.label?.trim();
   const only = job.components.length === 1 ? job.components[0] : undefined;
-  if (only) {
-    const name = componentName(only);
-    return componentShape(only) === 'install' ? t`${name} install` : name;
+  const onlyName = only ? componentName(only) : undefined;
+  if (declared && (!preferred || declared !== onlyName)) return declared;
+  if (preferred) return preferred;
+  if (only && onlyName) {
+    return componentShape(only) === 'install' ? t`${onlyName} install` : onlyName;
   }
   if (job.components.length) return formatList(job.components.map(componentName));
   if (job.kind === 'install') return t`Software install`;
@@ -961,8 +966,32 @@ function JobAdvisories({ advisories }: { advisories: JobAdvisory[] }) {
   );
 }
 
+/**
+ * Relay's end sentence appends a path clause ("The application's own output is
+ * shown with this job, the start and end of each stream; the whole files are ...")
+ * for agents reading the text. When the card renders `end.output` blocks right
+ * below, strip that path clause so paths stay one click away in the blocks.
+ */
+function endSentenceForCard(
+  sentence: string | null | undefined,
+  output: Record<string, JobEndOutputStream> | null | undefined,
+): string | undefined {
+  const trimmed = sentence?.trim();
+  if (!trimmed) return undefined;
+  if (!output || !Object.keys(output).length) return trimmed;
+  const cleaned = trimmed
+    .replace(
+      /\s*The application's own output is shown with this job,\s*the start and end of each stream;\s*the whole files are\s+.+?\.(?=\s+JARVIS's record of it:|\s*$)/u,
+      '',
+    )
+    .trim();
+  return cleaned || undefined;
+}
+
 export interface JobCardProps {
   job: JobSnapshot;
+  /** Job or package title from the owning tool row or run record; command stays on the node. */
+  title?: string;
   /** What "Show details" opens when the snapshot has no script (the ask's own text). */
   fallback?: ReactNode;
   className?: string;
@@ -978,7 +1007,14 @@ export interface JobCardProps {
  * the batch script one disclosure away. The same card is the planned job in an
  * ask, the running job in a transcript and a row in a job list.
  */
-export function JobCard({ job: reported, fallback, className, onOpen, actions }: JobCardProps) {
+export function JobCard({
+  job: reported,
+  title,
+  fallback,
+  className,
+  onOpen,
+  actions,
+}: JobCardProps) {
   const live = reported.phase === 'running' || reported.phase === 'ending';
   const limitEnd = live ? limitEndsAt(reported) : null;
   const now = useNow(live && Boolean(reported.started_at));
@@ -986,7 +1022,7 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
   const time = timeFact(job, now);
   const site = job.site?.label || job.site?.id;
   const run = jobRunState(job);
-  const name = jobTitle(job);
+  const name = jobTitle(job, title);
   const standIn = job.components.length ? undefined : withPlannedNode(job, name).components[0];
   const progress = stepPercent(job);
   const showStarted = validIso(job.started_at);
@@ -1003,7 +1039,8 @@ export function JobCard({ job: reported, fallback, className, onOpen, actions }:
     job.phase === 'ended' &&
     (job.outcome === 'failed' || job.outcome === 'timed_out' || job.end?.how === 'failed');
   const endOutput = isFailedRun ? job.end?.output : null;
-  const endSentence = job.phase === 'ended' ? job.end?.sentence?.trim() : undefined;
+  const endSentence =
+    job.phase === 'ended' ? endSentenceForCard(job.end?.sentence, endOutput) : undefined;
   return (
     <section
       aria-label={site ? t`Job on ${site}` : t`Job`}
