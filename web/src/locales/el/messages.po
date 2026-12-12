@@ -4376,7 +4376,7 @@ msgstr "Διακομιστής {server}, από το {plugin}"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{server} server, from {title}"
-msgstr "Διακομιστής {server}, από το {title}"
+msgstr "Διακομιστής {server}, μέσω {title}"
 
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "{server} view, opened by {tool}"
@@ -4814,7 +4814,7 @@ msgstr "Επαναφέρθηκε: {title}"
 
 #: src/components/clio/observability-activity.tsx
 msgid "{title} returned"
-msgstr "Το {title} επέστρεψε"
+msgstr "{title}: επέστρεψε"
 
 #: src/components/clio/primitives/dialog-frame.tsx
 msgid "{title} scopes"
@@ -20427,7 +20427,7 @@ msgstr "{agentNameType, select, common {Πώς σας ειδοποιεί ο πρ
 
 #: src/lib/session-export/archive-orchestration.tsx
 msgid "How {title} was started"
-msgstr "Πώς ξεκίνησε το {title}"
+msgstr "{title}: πώς ξεκίνησε"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "How do you reach it?"
@@ -28353,7 +28353,7 @@ msgstr "Δεν εκτελείται τίποτα αυτή τη στιγμή στ
 
 #: src/components/clio/settings-schedules.tsx
 msgid "Nothing is scheduled in {title}"
-msgstr "Δεν υπάρχει τίποτα προγραμματισμένο στο {title}"
+msgstr "Δεν υπάρχει τίποτα προγραμματισμένο στη συνομιλία «{title}»"
 
 #: src/components/clio/bound-data-query.tsx
 msgid "Nothing is selected for “{column}” yet."
@@ -29063,11 +29063,11 @@ msgstr "Άνοιγμα του {title} στο κέντρο"
 
 #: src/components/clio/attention-center.tsx
 msgid "Open {title} to answer it there."
-msgstr "Ανοίξτε το {title} για να απαντήσετε εκεί."
+msgstr "Ανοίξτε τη συνομιλία «{title}» για να απαντήσετε εκεί."
 
 #: src/components/clio/attention-center.tsx
 msgid "Open {title} to retry it there."
-msgstr "Ανοίξτε το {title} για να το επαναλάβετε εκεί."
+msgstr "Ανοίξτε τη συνομιλία «{title}» για να επαναλάβετε την εκτέλεση εκεί."
 
 #: src/components/clio/session-context-bar.tsx
 msgid "Open {workspaceLabel}"
@@ -35142,7 +35142,7 @@ msgstr "Οι πόροι εμφανίζονται όταν συνδεθεί μι�
 
 #: src/components/clio/ndp-dataset-row.tsx
 msgid "Resources in {title}"
-msgstr "Πόροι στο {title}"
+msgstr "Πόροι στο σύνολο δεδομένων «{title}»"
 
 #: src/components/clio/settings-tools.tsx
 msgid "Resources of {title}"
@@ -37967,7 +37967,7 @@ msgstr "Επιλέξτε μία για να ανοίξει σε καρτέλα �
 
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Select regions on {title}"
-msgstr "Επιλογή περιοχών στο {title}"
+msgstr "Επιλογή περιοχών: {title}"
 
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Select Remote host."
