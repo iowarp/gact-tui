@@ -130,7 +130,8 @@ it('shows managed startup instead of asking desktop users for a connection addre
     </QueryClientProvider>,
   );
 
-  expect(screen.getByRole('heading', { name: `Starting local ${brand.agentName}` })).toBeVisible();
+  expect(screen.getByText(`Starting ${vocab.agent}`)).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: new RegExp(`^Starting ${vocab.agent}`) }));
   expect(screen.getByRole('listitem', { current: 'step' })).toHaveTextContent(
     'Starting the local service',
   );
@@ -217,7 +218,7 @@ it('identifies a failed local startup without claiming the saved token was lost 
       </MemoryRouter>
     </QueryClientProvider>,
   );
-  expect(screen.getByText(`Local ${vocab.agent} could not start`)).toBeVisible();
+  expect(screen.getByText(`${vocab.agent} couldn't start`)).toBeVisible();
   expect(screen.getByText(detail)).toBeVisible();
   expect(screen.queryByText('Saved access token unavailable')).not.toBeInTheDocument();
 });
@@ -411,9 +412,7 @@ it('shows the manual form -- never a reconnect screen -- after "Add an agent…"
   // run and would never fire again.
   expect(screen.getByLabelText('Service name')).toBeVisible();
   expect(screen.getByLabelText('Connection address')).toBeVisible();
-  expect(
-    screen.queryByRole('heading', { name: `Starting local ${brand.agentName}` }),
-  ).not.toBeInTheDocument();
+  expect(screen.queryByText(`Starting ${vocab.agent}`)).not.toBeInTheDocument();
   expect(mocks.connect).not.toHaveBeenCalled();
 });
 

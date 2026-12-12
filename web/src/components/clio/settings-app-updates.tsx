@@ -30,18 +30,27 @@ import { StatusIndicator, type StatusTone } from './primitives/status-indicator'
 import { RefreshButton } from './refresh-button';
 import { SettingsGroupLabel, SettingsRow } from './settings-row';
 import { desktopCheckIssue, versionCheckIssueDetail } from './version-check-issue';
+import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { t, ph } from '@lingui/core/macro';
 import { formatLocale } from '@/lib/locale-format';
 
 const { agent } = vocab;
 
-type UpdateKind = 'unknown' | 'checking' | 'current' | 'available' | 'unavailable' | 'error';
+type UpdateKind =
+  | 'unknown'
+  | 'checking'
+  | 'current'
+  | 'available'
+  | 'mismatch'
+  | 'unavailable'
+  | 'error';
 
 const STATUS: Record<UpdateKind, { label: string; tone: StatusTone }> = {
   unknown: { label: t`Not checked`, tone: 'idle' },
   checking: { label: t`Checking`, tone: 'running' },
   current: { label: t`Up to date`, tone: 'success' },
   available: { label: t`Update available`, tone: 'info' },
+  mismatch: { label: t`Version mismatch`, tone: 'warning' },
   unavailable: { label: t`Could not check`, tone: 'warning' },
   error: { label: t`Needs attention`, tone: 'error' },
 };
@@ -88,8 +97,11 @@ export function AppUpdateSettings() {
   };
 
   const available = snapshot.status === 'available' ? snapshot.update : undefined;
-  const kind: UpdateKind =
-    snapshot.status === 'error'
+  const versionStatus = useSystemVersionStatus();
+  const mismatch = versionStatus.state === 'mismatch' ? versionStatus.mismatch : undefined;
+  const kind: UpdateKind = mismatch
+    ? 'mismatch'
+    : snapshot.status === 'error'
       ? (desktopCheckIssue(snapshot)?.state ?? 'error')
       : snapshot.status === 'available'
         ? 'available'
@@ -98,11 +110,15 @@ export function AppUpdateSettings() {
           : 'unknown';
   const updating = desktopInstalling || updateInFlight;
   const status = updating ? { label: t`Updating`, tone: 'running' as const } : STATUS[kind];
-  const issueText = desktopCheckIssue(snapshot)?.text;
+  const issueText = mismatch ? undefined : desktopCheckIssue(snapshot)?.text;
   const detail = issueText !== undefined ? versionCheckIssueDetail(issueText) : undefined;
-  const versions = available
-    ? `v${displayReleaseVersion(available.currentVersion)} → v${displayReleaseVersion(available.version)}`
-    : undefined;
+  const versions =
+    mismatch?.runtime && mismatch.app
+      ? t`runtime v${ph({ runtime: mismatch.runtime })}, app v${ph({ app: mismatch.app })}`
+      : available
+        ? `v${displayReleaseVersion(available.currentVersion)} → v${displayReleaseVersion(available.version)}`
+        : undefined;
+  const canInstall = kind === 'available' || Boolean(mismatch?.repairAvailable);
   const currentProgress = available && desktopInstalling ? progress : undefined;
   const percent = currentProgress?.totalBytes
     ? Math.min(
@@ -116,7 +132,7 @@ export function AppUpdateSettings() {
       <SettingsGroupLabel>{t`Updates`}</SettingsGroupLabel>
       <SettingsRow
         error={detail ? <span>{detail}</span> : undefined}
-        note={available?.repair ? t`Restore the runtime to match the installed app.` : undefined}
+        note={mismatch ? versionStatus.message : undefined}
         title={t`${agent} app`}
       >
         <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
@@ -131,7 +147,7 @@ export function AppUpdateSettings() {
             {versions}
           </span>
         ) : null}
-        {kind === 'available' || updating ? (
+        {canInstall || updating ? (
           <Button
             className="shrink-0"
             disabled={updating}
@@ -143,7 +159,7 @@ export function AppUpdateSettings() {
             ) : (
               <DownloadIcon aria-hidden="true" />
             )}
-            {updating ? t`Updating` : t`Update ${agent}`}
+            {updating ? t`Updating` : mismatch ? t`Repair` : t`Update ${agent}`}
           </Button>
         ) : (
           <RefreshButton
@@ -228,7 +244,9 @@ export function WebUpdateCheckRow({
 
   return (
     <SettingsRow
-      error={update?.state === 'error' && update.message ? <span>{update.message}</span> : undefined}
+      error={
+        update?.state === 'error' && update.message ? <span>{update.message}</span> : undefined
+      }
       title={t`${agent} updates`}
     >
       <span aria-label={t`Update status`} className="inline-flex min-w-0" role="status">
@@ -274,10 +292,7 @@ export function WebUpdateSettings() {
     <>
       <SettingsGroupLabel>{t`Updates`}</SettingsGroupLabel>
       <WebUpdateCheckRow runtimeVersion={runtimeVersion} />
-      <BetaUpdatesRow
-        disabled={update?.state === 'checking'}
-        onChange={() => update?.check()}
-      />
+      <BetaUpdatesRow disabled={update?.state === 'checking'} onChange={() => update?.check()} />
     </>
   );
 }

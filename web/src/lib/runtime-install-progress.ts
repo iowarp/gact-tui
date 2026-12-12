@@ -13,9 +13,9 @@ export type RuntimeInstallPhase =
 
 export interface RuntimeInstallProgress {
   phase: RuntimeInstallPhase;
-  /** Megabytes downloaded so far, while downloading. */
+  /** Megabytes downloaded (or, unpacking a local archive, read) so far. */
   downloadedMb?: number;
-  /** Megabytes the whole download takes, once the installer has said. */
+  /** Megabytes the whole archive takes, once the installer has said. */
   totalMb?: number;
   /** When the installer last reported (ms since the epoch). */
   at: number;
@@ -23,8 +23,12 @@ export interface RuntimeInstallProgress {
 
 const PHASES: readonly { phase: RuntimeInstallPhase; pattern: RegExp }[] = [
   { phase: 'resolving', pattern: /^Resolving /i },
-  { phase: 'unpacking', pattern: /^(Unpacking|Finishing unpacking)\b/i },
-  { phase: 'packages', pattern: /^(Installing managed |Finishing the managed packages)/i },
+  { phase: 'unpacking', pattern: /^(Unpacking|Finishing unpacking|Checking and activating)\b/i },
+  {
+    phase: 'packages',
+    pattern:
+      /^(Installing managed |Finishing the managed packages|Preparing the managed packages)/i,
+  },
   {
     phase: 'store',
     pattern: /^(Checking which .* version wrote your data|Migrating the .* store)/i,
@@ -37,6 +41,10 @@ const PHASES: readonly { phase: RuntimeInstallPhase; pattern: RegExp }[] = [
 
 const DOWNLOADING = /^Downloading and unpacking the .* runtime \(.*?, (\d+) MB\)/i;
 const DOWNLOADED = /^Downloaded (\d+)(?: of (\d+))? MB/i;
+/** The desktop's own runtime preparation: the pack is unpacked as it downloads. */
+const STREAMING =
+  /^(Downloading and unpacking the .* runtime\.\.\.|Unpacking the .* runtime while it downloads)/i;
+const READ = /^Unpacking and checking .*runtime: .*?(\d+) of (\d+) MB read/i;
 const PHASE_ORDER: readonly RuntimeInstallPhase[] = [
   'resolving',
   'downloading',
@@ -53,6 +61,14 @@ export function readInstallLine(
   now: number = Date.now(),
 ): RuntimeInstallProgress | undefined {
   const line = rawLine.replace(/^\s*==>\s*/, '').trim();
+  // Each source the desktop tries starts the download afresh.
+  if (STREAMING.test(line)) return { phase: 'downloading', downloadedMb: 0, at: now };
+  const read = READ.exec(line);
+  if (read) {
+    const totalMb = Number(read[2]) || undefined;
+    const phase = previous?.phase === 'downloading' ? 'downloading' : 'unpacking';
+    return { phase, downloadedMb: Number(read[1]), totalMb, at: now };
+  }
   const started = DOWNLOADING.exec(line);
   if (started)
     return { phase: 'downloading', downloadedMb: 0, totalMb: Number(started[1]), at: now };
@@ -96,8 +112,12 @@ export function describeInstallProgress(
       if (!total) return { line: t`Downloading the runtime: ${done} MB` };
       return { line: t`Downloading the runtime: ${done} of ${total} MB`, fraction: done / total };
     }
-    case 'unpacking':
-      return { line: t`Unpacking the runtime` };
+    case 'unpacking': {
+      const total = progress.totalMb;
+      if (progress.downloadedMb === undefined || !total) return { line: t`Unpacking the runtime` };
+      const done = Math.min(progress.downloadedMb, total);
+      return { line: t`Unpacking the runtime: ${done} of ${total} MB`, fraction: done / total };
+    }
     case 'packages':
       return { line: t`Preparing the managed packages and Office` };
     case 'store':

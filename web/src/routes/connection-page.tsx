@@ -12,7 +12,8 @@ import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
-import { DesktopBoot } from '@/components/clio/desktop-boot';
+import { DesktopStartingShell } from '@/components/clio/desktop-starting-shell';
+import { restartLocalService } from '@/lib/local-startup-context';
 import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
 import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
@@ -303,15 +304,15 @@ export function ConnectionPage() {
 
   if (waitingForManagedService) {
     return (
-      <DesktopBoot
-        install={managedInstallProgress}
-        stage={managedBootStage(managedBackendStatus)}
+      <DesktopStartingShell
+        startup={{ install: managedInstallProgress, stage: managedBootStage(managedBackendStatus) }}
       />
     );
   }
 
   // A message typed while the local service started stays in its composer when the
-  // service fails: the failure and its retry show beside it, not the address form.
+  // service fails: the failure and its retry show in the left bar's setup item, not
+  // the address form.
   if (
     inTauri() &&
     connectionIntent !== 'connect' &&
@@ -320,19 +321,15 @@ export function ConnectionPage() {
     startupMessage.text.trim().length > 0
   ) {
     return (
-      <DesktopBoot
-        failure={{
-          message: credentialError,
-          onConnectElsewhere: () => void navigate('/?intent=connect'),
-          onRetry: retryManagedService
-            ? () => {
-                void retryManagedService().catch((error: unknown) => {
-                  console.error('Could not restart the local service', error);
-                });
-              }
-            : undefined,
+      <DesktopStartingShell
+        startup={{
+          stage: lastBootStage,
+          failure: {
+            message: credentialError,
+            onConnectElsewhere: () => void navigate('/?intent=connect'),
+            onRetry: restartLocalService(retryManagedService),
+          },
         }}
-        stage={lastBootStage}
       />
     );
   }
@@ -364,9 +361,11 @@ export function ConnectionPage() {
     (managedConnection !== undefined && sameEndpoint(attemptEndpoint, managedConnection.endpoint));
   if (bootHold && attemptIsLocal) {
     return (
-      <DesktopBoot
-        detail={waiting.availability?.starting ? waiting.availability.detail : undefined}
-        stage="opening_workspace"
+      <DesktopStartingShell
+        startup={{
+          detail: waiting.availability?.starting ? waiting.availability.detail : undefined,
+          stage: 'opening_workspace',
+        }}
       />
     );
   }
@@ -383,13 +382,15 @@ export function ConnectionPage() {
     startupMessage.text.trim().length > 0
   ) {
     return (
-      <DesktopBoot
-        failure={{
-          message: mutation.error.message,
-          onConnectElsewhere: () => void navigate('/?intent=connect'),
-          onRetry: failedAttempt ? () => mutation.mutate(failedAttempt) : undefined,
+      <DesktopStartingShell
+        startup={{
+          stage: 'opening_workspace',
+          failure: {
+            message: mutation.error.message,
+            onConnectElsewhere: () => void navigate('/?intent=connect'),
+            onRetry: failedAttempt ? () => mutation.mutate(failedAttempt) : undefined,
+          },
         }}
-        stage="opening_workspace"
       />
     );
   }

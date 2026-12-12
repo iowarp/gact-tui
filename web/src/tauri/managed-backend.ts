@@ -30,6 +30,8 @@ export interface ManagedBackendHandle {
   url: string;
   bearer_token: string;
   status: ManagedBackendStatus;
+  /** The bundled runtime preparation's latest progress line, while it runs. */
+  progress?: string;
 }
 
 interface ManagedBackendOptions {
@@ -192,6 +194,8 @@ export async function waitForManagedBackend(
   let installStarted = false;
   let stage: string | undefined;
   let reported: string | undefined;
+  let runtimeProgress: RuntimeInstallProgress | undefined;
+  let runtimeLine: string | undefined;
 
   for (;;) {
     const handle = await getManagedBackend();
@@ -201,6 +205,16 @@ export async function waitForManagedBackend(
     if (statusKey !== reported) {
       reported = statusKey;
       options.onStatus?.(handle.status);
+    }
+    // A bundled runtime is prepared in place rather than by an installer, and reports
+    // its download and unpack through the handle instead of install events.
+    if (handle.progress && handle.progress !== runtimeLine) {
+      runtimeLine = handle.progress;
+      const next = readInstallLine(runtimeProgress, handle.progress);
+      if (next && next !== runtimeProgress) {
+        runtimeProgress = next;
+        options.onInstallProgress?.(next);
+      }
     }
     if (handle.status.kind === 'starting' && handle.status.detail !== stage) {
       stage = handle.status.detail;

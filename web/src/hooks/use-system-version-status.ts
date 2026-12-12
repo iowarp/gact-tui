@@ -17,7 +17,7 @@ import { latestClioReleaseQuery, runDesktopUpdate } from '@/hooks/use-update-sta
 import { isUpdateInFlight, useUpdateFlowStore } from '@/store/update-flow-store';
 import { agentCheckIssue, desktopCheckIssue } from '@/components/clio/version-check-issue';
 import { managedClioVersion } from '@/tauri/clio-update-verification';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 
 // 'unknown' is a REAL state -- no check has run, or the one that ran had
 // nothing to compare against (no release feed, a failed fetch). It must
@@ -25,11 +25,15 @@ import { t } from '@lingui/core/macro';
 // is up to date when nobody actually looked.
 // 'unavailable' is a check that ran and could not finish (a release still
 // being published, an unreachable feed): said in words, never a red alarm.
+// 'mismatch' is a check that DID finish: the runtime is older than this app
+// and no newer release exists. It is stated as that difference, with the
+// repair when one is published -- never as "couldn't check".
 export type VersionState =
   | 'unknown'
   | 'checking'
   | 'current'
   | 'available'
+  | 'mismatch'
   | 'unavailable'
   | 'error';
 // A per-product row can also be 'browser': this page is the web build served
@@ -128,6 +132,13 @@ export function useSystemVersionStatus() {
     snapshot.status === 'available' ? snapshot.update.version : undefined,
   );
   const desktopUpdateAvailable = desktopShell && snapshot.status === 'available';
+  const repairAvailable = desktopUpdateAvailable && Boolean(snapshot.update.repair);
+  const runtimeBehindApp = Boolean(
+    desktopShell &&
+      agentVersion &&
+      displayedDesktopVersion &&
+      compareReleaseVersions(agentVersion, displayedDesktopVersion) < 0,
+  );
   const agentTargetVersion = desktopShell
     ? (desktopTargetVersion ?? displayedDesktopVersion)
     : latestClioVersion;
@@ -176,15 +187,22 @@ export function useSystemVersionStatus() {
     ) {
       return 'checking';
     }
+    // A repair of the runtime alone is not a newer release: it is the
+    // mismatch, with its fix offered.
+    if (repairAvailable || desktopRowState === 'mismatch') return 'mismatch';
     if (desktopShell ? desktopUpdateAvailable : agentBehindLatest) return 'available';
     if (desktopRowState === 'unavailable' || agentRowState === 'unavailable') return 'unavailable';
     if (desktopRowState === 'unknown' || !agentVersionKnown) return 'unknown';
     // In the desktop the runtime's "target" is this app's own version, not a
     // release: a runtime behind it with nothing the check could install is a
     // difference to report, never "update ready".
-    if (agentBehindLatest) return 'unavailable';
+    if (agentBehindLatest || runtimeBehindApp) return 'mismatch';
     return 'current';
   })();
+  const mismatch =
+    state === 'mismatch'
+      ? { runtime: agentVersion, app: displayedDesktopVersion, repairAvailable }
+      : undefined;
 
   const recheck = async (): Promise<void> => {
     await Promise.allSettled([
@@ -200,6 +218,10 @@ export function useSystemVersionStatus() {
   };
 
   const { agent, product } = vocab;
+  const mismatchLabel =
+    mismatch?.runtime && mismatch.app
+      ? t`Runtime ${ph({ runtime: mismatch.runtime })} is older than this app ${ph({ app: mismatch.app })}`
+      : t`The runtime is older than this app`;
   const statusLabel = {
     unknown: t`Version status not yet checked`,
     checking: t`Checking versions`,
@@ -207,17 +229,21 @@ export function useSystemVersionStatus() {
     // claimed current there.
     current: desktopShell ? t`${product} and ${agent} are up to date` : t`${agent} is up to date`,
     available: t`Software update available`,
+    mismatch: mismatchLabel,
     unavailable: t`Could not check for updates`,
     error: t`Version status needs attention`,
   }[state];
 
+  const mismatchMessage = mismatch
+    ? mismatch.repairAvailable
+      ? t`${mismatchLabel}. Repair restores the runtime to match this app.`
+      : t`${mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install.`
+    : undefined;
   const message: string | undefined =
+    mismatchMessage ??
     (desktopShell ? desktopIssue?.text : undefined) ??
     (agentRowState === 'unavailable' ? agentIssue?.text : undefined) ??
-    (capabilities.isError ? t`The connected runtime could not be reached.` : undefined) ??
-    (state === 'unavailable' && agentBehindLatest && agentVersion && agentTargetVersion
-      ? t`Could not check for updates: the runtime (${agentVersion}) is older than this app (${agentTargetVersion}) and no update for it was found.`
-      : undefined);
+    (capabilities.isError ? t`The connected runtime could not be reached.` : undefined);
   const versions = [
     {
       label: t`Interface version`,
@@ -250,6 +276,7 @@ export function useSystemVersionStatus() {
     displayedDesktopVersion,
     latestClioVersion,
     message,
+    mismatch,
     recheck,
     settings,
     state,
