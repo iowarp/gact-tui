@@ -64,6 +64,46 @@ const REASONS: Record<string, string> = {
   curator_tool_errors_no_proposals: t`The curator finished, but its memory tools failed and no changes were saved or proposed.`,
   curator_task_unavailable: t`The recorded curator task cannot be loaded. Its outcome is unknown.`,
 };
+/** Format a server `background.skipped` count so the number clearly refers to conversations. */
+function backgroundSkippedText(reason: string, count: number): string | undefined {
+  switch (reason) {
+    case 'too_few_new_messages':
+      return plural(count, {
+        one: '# conversation waiting for new messages',
+        other: '# conversations waiting for new messages',
+      });
+    case 'not_idle_yet':
+      return plural(count, {
+        one: '# conversation waiting for the configured delay',
+        other: '# conversations waiting for the configured delay',
+      });
+    case 'session_busy':
+      return plural(count, {
+        one: '# conversation still running',
+        other: '# conversations still running',
+      });
+    case 'pass_in_flight':
+      return plural(count, {
+        one: '# conversation already running memory creation',
+        other: '# conversations already running memory creation',
+      });
+    case 'last_pass_failed':
+      return plural(count, {
+        one: '# conversation waiting for new messages after a failed attempt',
+        other: '# conversations waiting for new messages after a failed attempt',
+      });
+    case 'session_memory_off':
+      return plural(count, {
+        one: '# conversation with memory off',
+        other: '# conversations with memory off',
+      });
+    case 'memory_disabled':
+      return t`Memory is off`;
+    default:
+      return REASONS[reason] ? `${REASONS[reason]} (${count})` : undefined;
+  }
+}
+
 /** The background-pass roles, as Settings > Fleet names what they do. */
 const ROLE_WORK: Record<string, string> = {
   memory_extract: t`noticing facts`,
@@ -253,13 +293,16 @@ function Run({
   ]
     .filter(Boolean)
     .join(', ');
-  const summary = manual
-    ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') || t`Saved without a model call`
-    : result ||
-      (run.extract
-        ? plural(run.extract.kept, { one: '# candidate fact', other: '# candidate facts' })
-        : t`View run details`);
   const failed = ['failed', 'error', 'missing'].includes(run.state);
+  const reasonText = run.reason ? (REASONS[run.reason] ?? run.reason) : '';
+  const summary = failed
+    ? reasonText || t`No failure reason recorded`
+    : manual
+      ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') || t`Saved without a model call`
+      : result ||
+        (run.extract
+          ? plural(run.extract.kept, { one: '# candidate fact', other: '# candidate facts' })
+          : t`View run details`);
   const state = run.reason === 'no_candidates' ? 'no_candidates' : run.state;
   const Icon = manual ? EditIcon : imported ? UploadIcon : MessageSquareIcon;
   const cost = compactRunCost(run);
@@ -292,9 +335,9 @@ function Run({
       />
       {expanded ? (
         <div className="grid min-w-0 gap-3 border-b border-border/70 py-3 pr-2 pl-10 text-menu">
-          {run.reason ? (
+          {reasonText || failed ? (
             <p className={failed ? 'text-destructive' : 'text-muted-foreground'}>
-              {REASONS[run.reason] ?? run.reason}
+              {reasonText || t`No failure reason was recorded by the agent.`}
             </p>
           ) : null}
           {!manual ? <KeyValueGrid className="max-w-md" items={runDetails(run)} /> : null}
@@ -366,7 +409,9 @@ export function MemoryCreationLog({
     onSessionIds?.(runs.flatMap((run) => [run.source_session, run.curator_session]));
   }, [onSessionIds, runs]);
   const background = log.data?.pages[0]?.background;
-  const waiting = Object.entries(background?.skipped ?? {}).filter(([reason]) => REASONS[reason]);
+  const waiting = Object.entries(background?.skipped ?? {})
+    .map(([reason, n]) => backgroundSkippedText(reason, n))
+    .filter((entry): entry is string => Boolean(entry));
   return (
     <div className="grid min-w-0">
       <SettingsGroupLabel
@@ -392,9 +437,7 @@ export function MemoryCreationLog({
                 : t`No background check recorded yet.`}
           </p>
           <BackgroundBlocked reason={background.skipped_reason} roles={background.roles} />
-          {waiting.length ? (
-            <p>{waiting.map(([reason, n]) => `${REASONS[reason]} (${n})`).join(', ')}</p>
-          ) : null}
+          {waiting.length ? <p>{waiting.join(', ')}</p> : null}
         </div>
       ) : null}
       <SettingsGroupLabel>{t`Runs`}</SettingsGroupLabel>
