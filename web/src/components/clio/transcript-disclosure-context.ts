@@ -18,6 +18,7 @@ export const TranscriptDisclosureContext = createContext<{
   activityReveal?: TranscriptActivityReveal | null;
   setOpen: (id: string, open: boolean) => void;
   revealActivity?: (reveal: Omit<TranscriptActivityReveal, 'seq'>) => void;
+  clearActivityReveal?: () => void;
 } | null>(null);
 
 /**

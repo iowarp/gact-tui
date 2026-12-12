@@ -66,6 +66,8 @@ const VIRTUALIZATION_THRESHOLD = 80;
 const ESTIMATED_ROW_PX = 180;
 /** The spec's `.tr` top padding: the first message never sits against the top bar. */
 const TRANSCRIPT_TOP_INSET_PX = 28;
+/** The spec's `.tr` bottom padding: the last row never sits flush against the composer. */
+const TRANSCRIPT_BOTTOM_INSET_PX = 18;
 export type { ClioConversationProps, ConversationMessageRowProps } from './conversation-types';
 
 import { ConversationMessageRow } from './conversation-message-row';
@@ -477,10 +479,13 @@ function ConversationBody({
     messages,
     virtualizer,
     scrollRef,
+    engaged: autoscroll.engaged,
+    followingRef,
     markUserScrollIntent,
     disengage,
     revealDisclosure,
     revealActivity: disclosure?.revealActivity,
+    clearActivityReveal: disclosure?.clearActivityReveal,
     tools: entities.tools,
     subagents: entities.subagents,
     activityPlacement,
@@ -606,8 +611,11 @@ function ConversationBody({
         ref={scrollRef}
         role="log"
         style={{
-          paddingBottom: bottomInset,
-          scrollPaddingBottom: bottomInset + (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
+          paddingBottom: bottomInset + TRANSCRIPT_BOTTOM_INSET_PX,
+          scrollPaddingBottom:
+            bottomInset +
+            TRANSCRIPT_BOTTOM_INSET_PX +
+            (laneShown ? TRANSCRIPT_CONTROL_LANE_PX : 0),
         }}
         tabIndex={0}
       >
