@@ -3437,6 +3437,10 @@ msgstr "{n, plural, one {# agente} other {# agentes}}"
 msgid "{n, plural, one {# command} other {# commands}}"
 msgstr "{n, plural, one {# comando} other {# comandos}}"
 
+#: src/lib/session-attention.ts
+msgid "{n, plural, one {# connection} other {# connections}}"
+msgstr "{n, plural, one {# conexión} other {# conexiones}}"
+
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# flow} other {# flows}}"
@@ -4426,6 +4430,10 @@ msgstr "GPU de {serviceLabel}"
 msgid "{serviceLabel} parameters in force"
 msgstr "Parámetros vigentes de {serviceLabel}"
 
+#: src/components/clio/attention-center.tsx
+msgid "{setups, plural, one {# connection} other {# connections}}"
+msgstr "{setups, plural, one {# conexión} other {# conexiones}}"
+
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} de la atención atribuida a esta llamada a herramienta"
@@ -5153,8 +5161,8 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{variable} a lo largo de {km} km frente a {vertical}, {stations} estaciones"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
-msgstr "{verb, select, approval {{title}: solicita aprobación} question {{title}: hizo una pregunta} value {{title}: necesita un valor} form {{title}: muestra un formulario} request {{title}: envió una solicitud} command {{title}: quiere ejecutar un comando} other {{title}: te necesita}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} plan {{title}: wants plan review} value {{title}: needs a value} form {{title}: shows a form} setup {{title}: needs a connection} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
+msgstr "{verb, select, approval {{title}: solicita aprobación} question {{title}: hizo una pregunta} plan {{title}: solicita revisión del plan} value {{title}: necesita un valor} form {{title}: muestra un formulario} setup {{title}: necesita una conexión} request {{title}: envió una solicitud} command {{title}: quiere ejecutar un comando} other {{title}: te necesita}}"
 
 #: src/components/clio/attention-away.ts
 msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"

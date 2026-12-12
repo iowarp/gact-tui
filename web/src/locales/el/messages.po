@@ -3437,6 +3437,10 @@ msgstr "{n, plural, one {# πράκτορας} other {# πράκτορες}}"
 msgid "{n, plural, one {# command} other {# commands}}"
 msgstr "{n, plural, one {# εντολή} other {# εντολές}}"
 
+#: src/lib/session-attention.ts
+msgid "{n, plural, one {# connection} other {# connections}}"
+msgstr "{n, plural, one {# σύνδεση} other {# συνδέσεις}}"
+
 #: src/lib/extension-library-entries.ts
 #: src/lib/plugin-offer-contents.ts
 msgid "{n, plural, one {# flow} other {# flows}}"
@@ -4426,6 +4430,10 @@ msgstr "GPU της υπηρεσίας {serviceLabel}"
 msgid "{serviceLabel} parameters in force"
 msgstr "Ισχύουσες παράμετροι της υπηρεσίας {serviceLabel}"
 
+#: src/components/clio/attention-center.tsx
+msgid "{setups, plural, one {# connection} other {# connections}}"
+msgstr "{setups, plural, one {# σύνδεση} other {# συνδέσεις}}"
+
 #: src/components/clio/attention-tool-badge.tsx
 msgid "{share} of attention traced to this tool call"
 msgstr "{share} της προσοχής αποδίδεται σε αυτή την κλήση εργαλείου"
@@ -5153,8 +5161,8 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr "{variable} κατά μήκος {km} km ως προς {vertical}, {stations} σταθμοί"
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
-msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{title}: έκανε μια ερώτηση} value {{title}: χρειάζεται μια τιμή} form {{title}: εμφανίζει μια φόρμα} request {{title}: έστειλε ένα αίτημα} command {{title}: θέλει να εκτελέσει μια εντολή} other {{title}: σας χρειάζεται}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} plan {{title}: wants plan review} value {{title}: needs a value} form {{title}: shows a form} setup {{title}: needs a connection} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
+msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{title}: έκανε μια ερώτηση} plan {{title}: ζητά έλεγχο σχεδίου} value {{title}: χρειάζεται μια τιμή} form {{title}: εμφανίζει μια φόρμα} setup {{title}: χρειάζεται σύνδεση} request {{title}: έστειλε ένα αίτημα} command {{title}: θέλει να εκτελέσει μια εντολή} other {{title}: σας χρειάζεται}}"
 
 #: src/components/clio/attention-away.ts
 msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
