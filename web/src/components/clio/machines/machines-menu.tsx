@@ -414,20 +414,18 @@ function MachineRow({
     >
       <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       <NamedTooltip label={rowTooltip} side="top">
-        <span className="flex min-w-0 flex-1 items-baseline">
+        <span className="flex h-[1lh] min-w-0 flex-1 flex-wrap content-start items-baseline gap-x-1.5 overflow-hidden text-menu">
           <span
             className={cn(
-              'min-w-0 shrink truncate text-menu text-foreground',
+              'min-w-0 shrink truncate text-foreground',
               machine.current && 'font-medium',
             )}
           >
             {where}
           </span>
           {showAgent ? (
-            <span className="@container/agent min-w-0 flex-1 basis-0 shrink-[999] overflow-hidden">
-              <span className="hidden truncate pl-1.5 text-caption text-muted-foreground @[2rem]/agent:block">
-                {agent}
-              </span>
+            <span className="shrink-0 whitespace-nowrap text-caption text-muted-foreground">
+              {agent}
             </span>
           ) : null}
         </span>
