@@ -43455,7 +43455,6 @@ msgstr "The proposed values did not satisfy the schema supplied by the MCP serve
 msgid "The provenance provider catalog is unavailable."
 msgstr "The provenance provider catalog is unavailable."
 
-#: src/components/clio/provider-actions.ts
 #: src/lib/model-capability-tags.ts
 msgid "the provider"
 msgstr "the provider"

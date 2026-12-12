@@ -2,7 +2,7 @@ import { agentNameTypeIn } from '@brand';
 import type { Messages } from '@lingui/core';
 import { i18n } from './instance';
 import {
-  interfaceLanguage,
+  applyDocumentLocale,
   LOCALE_QUERY_PARAMETER,
   readLocalePreference,
   resolveLocale,
@@ -20,12 +20,6 @@ const catalogs = import.meta.glob<CatalogModule>('../locales/*/messages.po');
 
 function catalogLoader(locale: string): (() => Promise<CatalogModule>) | undefined {
   return catalogs[`../locales/${locale}/messages.po`];
-}
-
-/** Put the language and its direction on <html> for screen readers, fonts and layout. */
-export function applyDocumentLocale(root: HTMLElement, locale: string): void {
-  root.lang = locale === 'pseudo' ? 'en-XA' : locale;
-  root.dir = interfaceLanguage(locale).direction;
 }
 
 /** Load a language's catalog and make it the active one. */
