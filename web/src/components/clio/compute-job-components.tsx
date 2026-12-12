@@ -32,7 +32,9 @@ import {
   formatChargedUnits,
   formatJobTimeUsage,
   isComputeJobActive,
+  isComputeJobUnchecked,
 } from '@/lib/compute-job-helpers';
+import { HelpIcon } from '@/lib/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
 import { cn } from '@/lib/utils';
 
@@ -135,6 +137,7 @@ export function ComputeJobRow({
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
   const active = isComputeJobActive(job);
+  const unchecked = isComputeJobUnchecked(job);
 
   return (
     <div
@@ -153,7 +156,11 @@ export function ComputeJobRow({
       tabIndex={0}
     >
       <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
-        <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
+        {unchecked ? (
+          <HelpIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        ) : (
+          <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
+        )}
         <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">
           {job.label}
         </span>
@@ -261,11 +268,15 @@ export function ComputeJobDetail({
       <div className="flex items-start justify-between gap-2 pb-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <RunStatusMark
-              cancelRequested={false}
-              className="size-4 shrink-0"
-              row={{ state: computeJobRunState(job.state) }}
-            />
+            {isComputeJobUnchecked(job) ? (
+              <HelpIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            ) : (
+              <RunStatusMark
+                cancelRequested={false}
+                className="size-4 shrink-0"
+                row={{ state: computeJobRunState(job.state) }}
+              />
+            )}
             <h2 className="truncate font-heading text-h2 font-semibold text-foreground">
               {job.label}
             </h2>
