@@ -1,5 +1,6 @@
 import { ExternalLinkIcon, FolderIcon, PaperclipIcon } from 'lucide-react';
-import { Button } from '@/components/ui/button';
+import { useState } from 'react';
+import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,17 +21,16 @@ export function ClioDraftActions({
   onOpen: (section: 'files' | 'resources') => void;
   onOpenSystemTerminal?: () => Promise<void>;
 }) {
+  const [open, setOpen] = useState(false);
   return (
-    <DropdownMenu>
+    <DropdownMenu onOpenChange={setOpen} open={open}>
       <DropdownMenuTrigger asChild>
-        <Button
-          aria-label={t`New conversation actions`}
+        <HeaderIconButton
           disabled={disabled}
-          size="icon-xs"
-          variant="ghost"
-        >
-          <MoreIcon aria-hidden="true" />
-        </Button>
+          icon={<MoreIcon aria-hidden="true" />}
+          label={t`New conversation actions`}
+          tooltipQuiet={open}
+        />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-64">
         <DropdownMenuItem onSelect={() => onOpen('files')}>

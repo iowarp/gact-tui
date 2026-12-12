@@ -6,7 +6,7 @@ import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputePageView } from '@/components/clio/compute-page-view';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { useRepository } from '@/hooks/use-repository';
@@ -23,13 +23,11 @@ function ReloadPage({ pageId, label }: { pageId: string; label: string }) {
   const state = usePluginPageState(pageId);
   const stillWaiting = state?.status === 'loading' && state.stillWaiting;
   return (
-    <IconButton
+    <HeaderIconButton
       disabled={state?.status === 'loading' && !stillWaiting}
       icon={<RefreshIcon />}
       label={t`Reload ${ph({ label })}`}
       onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting })}
-      size="sm"
-      tooltipSide="bottom"
     />
   );
 }
