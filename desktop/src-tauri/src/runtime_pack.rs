@@ -59,6 +59,13 @@ struct RuntimePackManifest {
     /// Where to fetch that asset when no installer download supplies it.
     #[serde(default)]
     url: Option<String>,
+    /// clio-agent version and commit the archive was built from. Written by
+    /// `desktop/scripts/pair-dev-runtime.ps1` for development setups, whose
+    /// app has no release tag tying it to a runtime.
+    #[serde(default)]
+    version: Option<String>,
+    #[serde(default)]
+    source_commit: Option<String>,
 }
 
 /// Where the pack's bytes come from, in the order they are tried.
@@ -208,6 +215,24 @@ fn open_pack(origin: &PackOrigin) -> Result<crate::runtime_unpack::PackSource, S
     }
 }
 
+/// The log line naming the clio-agent commit a development setup's runtime
+/// pack was built from, when its manifest records one.
+#[cfg(windows)]
+pub(crate) fn runtime_pack_provenance(resource_dir: &Path) -> Option<String> {
+    let bytes = fs::read(resource_dir.join(PACK_MANIFEST_NAME)).ok()?;
+    let manifest: RuntimePackManifest = serde_json::from_slice(&bytes).ok()?;
+    let commit = manifest.source_commit?;
+    Some(format!(
+        "Runtime pack: clio-agent {} at {commit}",
+        manifest.version.as_deref().unwrap_or("(unversioned)")
+    ))
+}
+
+#[cfg(not(windows))]
+pub(crate) fn runtime_pack_provenance(_resource_dir: &Path) -> Option<String> {
+    None
+}
+
 /// Resolve the runtime used by a managed backend, installing a compressed
 /// Windows pack when this bundle carries one. Non-Windows bundles retain the
 /// existing exploded-resource layout.
@@ -266,7 +291,6 @@ fn prepare_windows_runtime(
     if expected_hash.len() != 64 || !expected_hash.chars().all(|ch| ch.is_ascii_hexdigit()) {
         return Err("runtime pack manifest contains an invalid SHA-256".into());
     }
-
     let install_root = app_local_data_dir.join("bundled-runtime");
     let runtime_dir = install_root.join("gact-runtime");
     let receipt_path = install_root.join("pack.sha256");
