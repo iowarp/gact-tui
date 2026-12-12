@@ -129,6 +129,8 @@ export function ClioComposer({
   focusRequestKey,
   autoFocus = false,
   sendOnArrival = false,
+  onHeldChange,
+  initiallyHeld = false,
   variant = 'docked',
   placeholder = variant === 'welcome'
     ? welcomePlaceholder()
@@ -219,7 +221,14 @@ export function ClioComposer({
   const offline = stream === 'offline' || stream === 'reconnecting' || stream === 'gapped';
   const streamOpening = stream === 'connecting';
   const awaitingService = connecting || offline || streamOpening;
-  const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef);
+  const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef, initiallyHeld);
+  const onHeldChangeRef = useRef(onHeldChange);
+  useEffect(() => {
+    onHeldChangeRef.current = onHeldChange;
+  }, [onHeldChange]);
+  useEffect(() => {
+    onHeldChangeRef.current?.(heldSend.held);
+  }, [heldSend.held]);
   // A first message sent while the local service was starting goes out once, as soon
   // as the composer can send it.
   // It is checked after every render until the send square is enabled, because
@@ -245,7 +254,7 @@ export function ClioComposer({
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (!form || !submit) return;
-    if (submit.disabled) {
+    if (submit.disabled || awaitingService) {
       if (awaitingService) heldSend.hold(delivery ?? composerDelivery(state, false));
       return;
     }
@@ -651,7 +660,7 @@ export function ClioComposer({
             const form = event.currentTarget.closest('form');
             const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
             // No submit square (Stop shows while work runs with nothing typed): nothing to send.
-            if (!submit || submit.disabled) {
+            if (!submit || submit.disabled || awaitingService) {
               const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
               if (submit && awaitingService && !draftEmpty) heldSend.hold(delivery);
               return;
@@ -717,14 +726,20 @@ export function ClioComposer({
               referenced={selectedReferences.length > 0 || annotations.length > 0}
               disabled={
                 controlsDisabled ||
-                offline ||
-                streamOpening ||
                 (catalogPreparing && state !== 'running') ||
                 connectedSources.pending ||
                 removingAttachment
               }
               onSubmit={(event) => {
-                nextDeliveryRef.current = composerDelivery(state, event.ctrlKey || event.metaKey);
+                const delivery = composerDelivery(state, event.ctrlKey || event.metaKey);
+                // Send while the service is starting or reconnecting keeps the message
+                // and sends it once the service can take it, as Enter does.
+                if (awaitingService) {
+                  event.preventDefault();
+                  heldSend.hold(delivery);
+                  return;
+                }
+                nextDeliveryRef.current = delivery;
               }}
               onStop={onStop}
             />

@@ -137,6 +137,7 @@ pub(crate) fn release_idle_daemon_on_quit(state_dir: &Path) -> DaemonOutcome {
 /// [`release_idle_daemon_on_quit`] (an orphan is, by definition, a daemon
 /// nothing is attached to — the same state a normal quit leaves behind), kept
 /// as a separate entry point only so each call site logs its own framing.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn stop_orphaned_daemon_before_boot(state_dir: &Path) -> DaemonOutcome {
     decide_and_act(state_dir)
 }

@@ -145,6 +145,11 @@ msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που �
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμο. Να ετοιμαστεί;} other {Το {agent} χρησιμοποιεί {names}, που δεν είναι ακόμη έτοιμα. Να ετοιμαστούν;}}"
 
+#. placeholder {0}: comparison.behind
+#: src/lib/source-build.ts
+msgid "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+msgstr "{0, plural, one {{branch} στο {short}, # commit πίσω} other {{branch} στο {short}, # commit πίσω}}"
+
 #. placeholder {0}: operationalPlugins.length
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
@@ -984,6 +989,11 @@ msgstr "{0, plural, one {Κλήθηκε # φορά} other {Κλήθηκε # φο
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 msgstr "{0, plural, one {Διαγραφή της μέτρησης} other {Διαγραφή και των # μετρήσεων}}"
 
+#. placeholder {0}: comparison.ahead
+#: src/lib/source-build.ts
+msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
+msgstr "{0, plural, one {commit {short}, # commit μπροστά από το {branch}} other {commit {short}, # commit μπροστά από το {branch}}}"
+
 #. placeholder {0}: compacted.length
 #: src/components/clio/conversation-summarization.tsx
 msgid "{0, plural, one {Compacted here, # message summarized} other {Compacted here, # messages summarized}}"
@@ -1479,10 +1489,6 @@ msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η επικ
 msgid "{agent} could not be reached."
 msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η σύνδεση με τον πράκτορα.} other {Δεν ήταν δυνατή η σύνδεση με: {agent}.}}"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} could not start on this computer. Your message is kept."
-msgstr "Το {agent} δεν μπόρεσε να ξεκινήσει σε αυτόν τον υπολογιστή. Το μήνυμά σας διατηρείται."
-
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να ελέγξει τις υπηρεσίες του.} other {Το {agent} δεν μπόρεσε να ελέγξει τις υπηρεσίες του.}}"
@@ -1494,6 +1500,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρε�
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
 msgstr "{agentNameType, select, common {Ο πράκτορας δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.} other {Το {agent} δεν μπόρεσε να συνδεθεί στην αποθήκευση μνήμης. Οι συνομιλίες λειτουργούν ακόμη, με περιορισμένη μνήμη.}}"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{agent} couldn't start"
+msgstr "{agentNameType, select, common {Δεν ήταν δυνατή η εκκίνηση του πράκτορα} other {Δεν ήταν δυνατή η εκκίνηση του {agent}}}"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1571,10 +1581,6 @@ msgstr "Το {agent} εκτελείται με Python από το Microsoft Stor
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "Το {agent} εκτελείται με Python από το Microsoft Store, την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} is starting on this computer. You can type now."
-msgstr "{agentNameType, select, common {Ο πράκτορας ξεκινά σε αυτόν τον υπολογιστή. Μπορείτε να πληκτρολογήσετε ήδη.} other {Ο {agent} ξεκινά σε αυτόν τον υπολογιστή. Μπορείτε να πληκτρολογήσετε ήδη.}}"
-
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη τις διεργασίες παρασκηνίου του.} other {Το {agent} ελέγχει ακόμη τις διεργασίες παρασκηνίου του.}}"
@@ -1586,6 +1592,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει α�
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
 msgstr "{agentNameType, select, common {Ο πράκτορας ελέγχει ακόμη το γλωσσικό μοντέλο.} other {Το {agent} ελέγχει ακόμη το γλωσσικό μοντέλο.}}"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "{agent} is still starting."
+msgstr "{agentNameType, select, common {Ο πράκτορας ξεκινά ακόμη.} other {Η εκκίνηση του {agent} συνεχίζεται ακόμη.}}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1845,6 +1855,14 @@ msgstr "{bounds}."
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}. Τα βήματα που προστίθενται χρειάζονται την έγκρισή σας."
 
+#: src/lib/source-build.ts
+msgid "{branch} at {short}"
+msgstr "{branch} στο {short}"
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}, latest on {branch}"
+msgstr "{branch} στο {short}, το πιο πρόσφατο στο {branch}"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
 msgstr "{brand} ({count})"
@@ -1853,6 +1871,10 @@ msgstr "{brand} ({count})"
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "Σχολή {brandName}"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent}%"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
@@ -3325,6 +3347,14 @@ msgstr "{minutes} λ. {seconds} δ."
 #: src/components/clio/run-presentation.ts
 msgid "{minutes}m ago"
 msgstr "πριν {minutes} λ"
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr "{mismatchLabel}. Δεν έχει δημοσιευτεί έκδοση αυτής της εφαρμογής από την οποία να αποκατασταθεί, οπότε δεν υπάρχει τίποτα για εγκατάσταση."
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr "{mismatchLabel}. Η επιδιόρθωση επαναφέρει το περιβάλλον εκτέλεσης ώστε να ταιριάζει με αυτή την εφαρμογή."
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -5102,6 +5132,10 @@ msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{ti
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {Το {title} ολοκληρώθηκε} stopped {Το {title} σταμάτησε} needsRecovery {Το {title} χρειάζεται ανάκτηση} paused {Το {title} τέθηκε σε παύση} other {Το {title} σταμάτησε}}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, {source}"
+msgstr "{version}, {source}"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
 msgstr "{version}, το ζήτησε επίσης ο {agent}"
@@ -5125,6 +5159,10 @@ msgstr "{version}, από τον {agent} στη συνομιλία {conversation
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
 msgstr "{version}, από εσάς"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
+msgstr "{version}, παλαιότερο από αυτή την εφαρμογή {app}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
@@ -5153,6 +5191,14 @@ msgstr "{waiting} σας περιμένουν"
 #: src/components/clio/provider-model-refresh.ts
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where} ({address}), agent {agent}"
+msgstr "{where} ({address}), πράκτορας {agent}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where}, agent {agent}"
+msgstr "{where}, πράκτορας {agent}"
 
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
@@ -5278,6 +5324,10 @@ msgstr "<0>Αποτέλεσμα:</0> {0}"
 #: src/components/clio/attention-center.tsx
 msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "{agentNameType, select, common {<0>Λάβετε ειδοποίηση</0> όταν ο πράκτορας σας χρειάζεται} other {<0>Λάβετε ειδοποίηση</0> όταν ο {agentName} σας χρειάζεται}}"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "<0>In</0> <1/>"
+msgstr "<0>Σε</0> <1/>"
 
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -6907,10 +6957,6 @@ msgstr "πράκτορας"
 msgid "Agent"
 msgstr "Πράκτορας"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Πράκτορας {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "Πράκτορας {name}"
@@ -7875,6 +7921,10 @@ msgstr "Προτιμήσεις εφαρμογής για αυτή τη συσκ�
 msgid "App updates are available only in the installed desktop app."
 msgstr "Οι ενημερώσεις της εφαρμογής είναι διαθέσιμες μόνο στην εγκατεστημένη εφαρμογή υπολογιστή."
 
+#: src/components/clio/settings-about.tsx
+msgid "App version"
+msgstr "Έκδοση εφαρμογής"
+
 #: src/routes/settings-window.tsx
 msgid "App, applies to this computer"
 msgstr "Εφαρμογή, ισχύει για αυτόν τον υπολογιστή"
@@ -8289,7 +8339,6 @@ msgid "Ask {agent} Search"
 msgstr "{agentNameType, select, common {Ερώτηση στην Αναζήτηση του πράκτορα} other {Ερώτηση στην Αναζήτηση {agent}}}"
 
 #: src/components/clio/composer.tsx
-#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "Ερώτηση στον {name}"
 
@@ -9614,6 +9663,14 @@ msgstr "μεταγλωττίστηκε πριν από {minutes} λεπ."
 #: src/lib/model-capability-tags.ts
 msgid "Built for {value}."
 msgstr "Σχεδιασμένο για {value}."
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Built from source"
+msgstr "Δημιουργήθηκε από τον πηγαίο κώδικα"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Built from source: {source}"
+msgstr "Δημιουργήθηκε από τον πηγαίο κώδικα: {source}"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
@@ -12153,6 +12210,14 @@ msgstr "Τα σχόλια, το ιστορικό αναθεωρήσεων και
 msgid "Commit"
 msgstr "Commit"
 
+#: src/lib/source-build.ts
+msgid "commit {short}"
+msgstr "commit {short}"
+
+#: src/lib/source-build.ts
+msgid "commit {short}, not on {branch}"
+msgstr "commit {short}, δεν βρίσκεται στο {branch}"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "Καταχώριση αλλαγών"
@@ -12412,9 +12477,17 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Υπολογιστές"
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "ρολόι του κόμβου υπολογισμού"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "ρολόι κόμβου υπολογισμού στο {host}"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
-msgstr "υπολογιστικοί κόμβοι"
+msgstr "υπολογιστικούς ιστότοπους"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
@@ -12710,7 +12783,7 @@ msgstr "Συνδέστε πρώτα μια διεύθυνση NDP με ροή δ
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "Συνδέστε έναν διακομιστή συμβατό με OpenAI όπως vLLM ή llama.cpp σε υπολογιστή εργαστηρίου ή κόμβο συστάδας."
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Σύνδεση μέσω διεύθυνσης"
@@ -14093,10 +14166,6 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσ
 msgid "Could not check for updates: the release server could not be reached."
 msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις: δεν ήταν δυνατή η επικοινωνία με τον διακομιστή εκδόσεων."
 
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις: το περιβάλλον εκτέλεσης ({agentVersion}) είναι παλαιότερο από αυτή την εφαρμογή ({agentTargetVersion}) και δεν βρέθηκε ενημέρωση για αυτό."
-
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
 msgstr "Δεν ήταν δυνατός ο έλεγχος για ενημερώσεις: δεν ήταν δυνατή η επικοινωνία με τον διακομιστή ενημερώσεων."
@@ -14538,19 +14607,19 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση στο {providerLabel} 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr "Δεν ήταν δυνατή η σύνδεση με το {siteName} αυτή τη στιγμή: {0}. Εμφανίζεται η τελευταία καταγραφή."
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr "Δεν ήταν δυνατή η σύνδεση με το {siteName} αυτή τη στιγμή: {liveError}. Εμφανίζεται η τελευταία καταγραφή."
+msgstr "Δεν ήταν δυνατή η πρόσβαση στο {siteName} μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr "Δεν ήταν δυνατή η σύνδεση με το {target} αυτή τη στιγμή: {details}. Εμφανίζεται η τελευταία καταγραφή."
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε {target} μόλις τώρα: {details}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr "Δεν ήταν δυνατή η σύνδεση με τους υπολογιστικούς κόμβους αυτή τη στιγμή: {liveError}. Εμφανίζεται η τελευταία καταγραφή."
+msgstr "Δεν ήταν δυνατή η πρόσβαση στους υπολογιστικούς ιστότοπους μόλις τώρα: {liveError}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14559,7 +14628,7 @@ msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον 
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr "Δεν ήταν δυνατή η σύνδεση με αυτόν τον κόμβο αυτή τη στιγμή: {0}. Εμφανίζεται η τελευταία καταγραφή."
+msgstr "Δεν ήταν δυνατή η πρόσβαση σε αυτόν τον ιστότοπο μόλις τώρα: {0}. Εμφανίζονται τα τελευταία καταγεγραμμένα."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -14897,10 +14966,6 @@ msgctxt "interface language"
 msgid "Current"
 msgstr "Τρέχουσα"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Τρέχον μηχάνημα"
-
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
 msgstr "Τρέχουσα αναθεώρηση {revision}"
@@ -15221,6 +15286,7 @@ msgstr "Προεπιλογή: {value}"
 msgid "Default agent"
 msgstr "Προεπιλεγμένος πράκτορας"
 
+#: src/components/clio/local-setup-status.tsx
 #: src/lib/health-integration-title.ts
 msgid "Default agents"
 msgstr "Προεπιλεγμένοι πράκτορες"
@@ -16197,10 +16263,6 @@ msgstr "Τομέας ή μοτίβο, όπως *.earthscope.org ή github.com:22
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Οι κανόνες τομέα ισχύουν ανά {workspace}."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Don't send"
-msgstr "Να μη σταλεί"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -18054,6 +18116,7 @@ msgstr "απέτυχε"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -18678,6 +18741,10 @@ msgstr "Ολοκληρώθηκε."
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "Ολοκληρώνεται"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Finishing startup"
+msgstr "Ολοκλήρωση εκκίνησης"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
@@ -19475,6 +19542,10 @@ msgstr "Πλήρες αρχείο καταγραφής"
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
 msgstr "Πλήρες αρχείο καταγραφής (παραπάνω η αρχή και το τέλος του)"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
+msgstr "Πλήρες αρχείο καταγραφής:"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -21572,6 +21643,10 @@ msgstr "Εγκατάσταση και σύνδεση"
 msgid "Installing client…"
 msgstr "Εγκατάσταση προγράμματος-πελάτη…"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing in the background. Conversations start with the built-in agent until then."
+msgstr "Εγκαθίστανται στο παρασκήνιο. Μέχρι τότε, οι συζητήσεις ξεκινούν με τον ενσωματωμένο πράκτορα."
+
 #: src/components/clio/extension-library.tsx
 msgid "Installing needs a newer agent service"
 msgstr "Η εγκατάσταση απαιτεί νεότερη υπηρεσία πράκτορα"
@@ -21579,6 +21654,10 @@ msgstr "Η εγκατάσταση απαιτεί νεότερη υπηρεσία
 #: src/components/clio/service-management-facts.tsx
 msgid "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
 msgstr "Η εγκατάσταση του συνδέσμου ή η εξυπηρέτηση ενός μοντέλου δεν επαληθεύει την προσοχή. Ένας νέος συμπερασμός πρέπει να παραγάγει επικυρωμένη καταγραφή και αντιστοίχιση token."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing the default agents"
+msgstr "Εγκατάσταση των προεπιλεγμένων πρακτόρων"
 
 #: src/lib/mcp-preparation.ts
 msgid "Installing the server for this conversation; its tools join when it is ready."
@@ -23739,7 +23818,7 @@ msgstr "Φόρτωση επιλογών εργασιών…"
 msgid "Loading the answer…"
 msgstr "Φόρτωση της απάντησης…"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Loading the bundled scientific workspace"
 msgstr "Φόρτωση του ενσωματωμένου επιστημονικού χώρου εργασίας"
 
@@ -23875,7 +23954,6 @@ msgstr "Φορτώνει στην πρώτη χρήση"
 msgid "Local"
 msgstr "Τοπικός"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "{agentNameType, select, common {Ο τοπικός πράκτορας δεν μπόρεσε να ξεκινήσει} other {Ο τοπικός {agent} δεν μπόρεσε να ξεκινήσει}}"
@@ -24035,7 +24113,7 @@ msgstr "Αναζήτηση άρθρου"
 msgid "Look-alike address warning"
 msgstr "Προειδοποίηση παρόμοιας διεύθυνσης"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Looking for a local {agent} service"
 msgstr "{agentNameType, select, common {Αναζήτηση τοπικής υπηρεσίας του πράκτορα} other {Αναζήτηση τοπικής υπηρεσίας {agent}}}"
 
@@ -26724,6 +26802,10 @@ msgstr "Δεν επιλέχθηκε φάκελος"
 msgid "No fragment mentions “{query}”."
 msgstr "Κανένα απόσπασμα δεν αναφέρει «{query}»."
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
+msgstr "δεν υπάρχουν καρέ ακόμα"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
 msgstr "Δεν εντοπίστηκε GPU."
@@ -27773,7 +27855,7 @@ msgstr "Δεν έχει ελεγχθεί ακόμη"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr "Δεν ελέγχθηκε: μη προσβάσιμος κόμβος"
+msgstr "Δεν ελέγχθηκε: ο ιστότοπος δεν είναι προσβάσιμος"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28063,7 +28145,6 @@ msgstr "Χωρίς σύνδεση"
 msgid "Not signed in."
 msgstr "Δεν έχετε συνδεθεί."
 
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -28564,6 +28645,15 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Πρόταση"
 
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Πρόταση οδηγού στην πρώτη επίσκεψη"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Προτείνει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
@@ -28822,10 +28912,6 @@ msgstr "Εμφανίζεται μόνο η αρχή του SKILL.md· ανοίξ
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
 msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Μόνο αυτός ο υπολογιστής προς το παρόν. Συνδέστε κόμβο σύνδεσης συστοιχίας, διακομιστή εργαστηρίου ή VM στο cloud και κάντε εναλλαγή εδώ."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
@@ -29775,10 +29861,6 @@ msgstr "Το άνοιγμα, η μετατροπή και η αλλαγή μεγ
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "ανοίγει μενού"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Ανοίγει έναν σύντομο οδηγό την πρώτη φορά που επισκέπτεστε μια ενότητα. Μπορείτε πάντα να ξεκινήσετε ή να επαναλάβετε οποιονδήποτε οδηγό παρακάτω."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -31309,7 +31391,7 @@ msgstr "Προετοιμασία (εγκατάσταση)"
 msgid "Preparing (starting)"
 msgstr "Προετοιμασία (εκκίνηση)"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Preparing {agent} for first use"
 msgstr "{agentNameType, select, common {Προετοιμασία του πράκτορα για πρώτη χρήση} other {Προετοιμασία του {agent} για πρώτη χρήση}}"
 
@@ -34537,7 +34619,11 @@ msgstr "Αναδιάταξη ενδιάμεσου κεντρικού υπολο�
 msgid "Reorder queued message"
 msgstr "Αναδιάταξη μηνύματος σε αναμονή"
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr "Επισκευή"
 
@@ -35280,10 +35366,6 @@ msgstr "Επαναφέρετε μία στην πλαϊνή γραμμή ή δι
 msgid "Restore size"
 msgstr "Επαναφορά μεγέθους"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
-msgstr "Επαναφορά του περιβάλλοντος εκτέλεσης ώστε να αντιστοιχεί στην εγκατεστημένη εφαρμογή."
-
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Επαναφορά αυτής της έκδοσης"
@@ -35313,7 +35395,7 @@ msgstr "Επαναφορά"
 msgid "Restoring {target}"
 msgstr "Επαναφέρεται το {target}"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Επαναφορά του τοπικού χώρου εργασίας σας"
 
@@ -36087,6 +36169,14 @@ msgstr "Χρόνος εκτέλεσης"
 msgid "Run unavailable"
 msgstr "Η εκτέλεση δεν είναι διαθέσιμη"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr "Προβολή εκτέλεσης"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr "Η προβολή εκτέλεσης δεν άνοιξε"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Εκτέλεση χωρίς ερώτηση."
@@ -36386,6 +36476,14 @@ msgstr "Εκτελείται χωρίς ερώτηση"
 msgid "Runtime"
 msgstr "Περιβάλλον εκτέλεσης"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr "το περιβάλλον εκτέλεσης {runtime} είναι παλαιότερο από την εφαρμογή"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr "Το περιβάλλον εκτέλεσης {runtime} είναι παλαιότερο από αυτή την εφαρμογή {app}"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr "Λεπτομέρειες περιβάλλοντος εκτέλεσης"
@@ -36393,6 +36491,10 @@ msgstr "Λεπτομέρειες περιβάλλοντος εκτέλεσης"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "Το περιβάλλον εκτέλεσης εγκαταστάθηκε. Επιλέξτε ένα μοντέλο για εξυπηρέτηση."
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
+msgstr "Το περιβάλλον εκτέλεσης είναι παλαιότερο από την εφαρμογή"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
@@ -36409,6 +36511,10 @@ msgstr "Η αφαίρεση του περιβάλλοντος εκτέλεσης
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
 msgstr "Το περιβάλλον εκτέλεσης δεν είναι διαθέσιμο"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
+msgstr "περιβάλλον v{runtime}, εφαρμογή v{app}"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
@@ -36999,6 +37105,10 @@ msgstr "Εργασία χρονοπρογραμματιστή"
 #: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr "Χρονοπρογραμματιστής: {0}"
+
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "ρολόι του χρονοδρομητή"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -38069,10 +38179,6 @@ msgstr "Αποστολή στον πράκτορα"
 msgid "Send to background"
 msgstr "Αποστολή στο παρασκήνιο"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Send when ready"
-msgstr "Αποστολή μόλις είναι έτοιμο"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Αποστολή του αποθηκευμένου token λογαριασμού NDP σε αυτό το API. Η διεύθυνση πρέπει να αποδέχεται τον λογαριασμό σας και να παραχωρεί πρόσβαση."
@@ -38102,10 +38208,6 @@ msgstr "Αποστολή…"
 msgid "Sends each request to a model chosen for it."
 msgstr "Στέλνει κάθε αίτημα σε μοντέλο που επιλέγεται για αυτό."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends once {agent} starts"
-msgstr "Θα σταλεί μόλις ξεκινήσει το {agent}"
-
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends once you choose a model"
 msgstr "Θα σταλεί μόλις επιλέξετε μοντέλο"
@@ -38113,10 +38215,6 @@ msgstr "Θα σταλεί μόλις επιλέξετε μοντέλο"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Αποστέλλεται σε αυτόν τον υπάρχοντα πράκτορα με το διαμορφωμένο μοντέλο και τα δικαιώματά του. Ένας πράκτορας σε εκτέλεση λαμβάνει τη συμπληρωματική οδηγία στο επόμενο υποστηριζόμενο σημείο. Το κλείσιμο του πλαισίου διατηρεί το πρόχειρο."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends when {agent} is ready"
-msgstr "{agentNameType, select, common {Θα σταλεί μόλις ο πράκτορας είναι έτοιμος} other {Θα σταλεί μόλις ο {agent} είναι έτοιμος}}"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -38244,6 +38342,10 @@ msgstr "Έξοδος διακομιστή"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
 msgstr "Παράμετροι διακομιστή"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
+msgstr "Σφάλματα διακομιστή (stderr)"
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -38557,6 +38659,10 @@ msgstr "{agentNameType, select, common {Ρυθμίστηκε· επανεκκι�
 msgid "Setting up"
 msgstr "Ρύθμιση σε εξέλιξη"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up {agent}"
+msgstr "{agentNameType, select, common {Προετοιμασία του πράκτορα} other {Προετοιμασία του {agent}}}"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Setting up {part}…"
 msgstr "Προετοιμασία: {part}…"
@@ -38592,6 +38698,10 @@ msgstr "Ρύθμιση προστατευμένης εκτέλεσης…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "Ρύθμιση συνεδρίας"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up tools"
+msgstr "Προετοιμασία εργαλείων"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -39136,6 +39246,10 @@ msgstr "Εμφάνιση αποτελέσματος για απορριφθέν 
 #: src/components/clio/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "Εμφάνιση επιλεγμένων ({count})"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Show setup details"
+msgstr "Λεπτομέρειες προετοιμασίας"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Show source"
@@ -40409,11 +40523,6 @@ msgstr "Εκκινήστε την υπηρεσία Docker και ελέγξτε 
 msgid "Start time"
 msgstr "Ώρα έναρξης"
 
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Αυτόματη έναρξη οδηγών στην πρώτη επίσκεψη"
-
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"
 msgstr "Έναρξη ροής εργασιών"
@@ -40473,6 +40582,10 @@ msgstr "ξεκίνησε ενώ αποφασίζατε"
 msgid "Starting"
 msgstr "Έναρξη"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Starting {agent}"
+msgstr "{agentNameType, select, common {Εκκίνηση του πράκτορα} other {Εκκίνηση του {agent}}}"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "{agentNameType, select, common {Εκκίνηση του πράκτορα…} other {Εκκίνηση {agent}…}}"
@@ -40496,10 +40609,6 @@ msgstr "Η εκκίνηση διατηρεί την έκδοση και τα δ�
 #: src/lib/connector-presentation.ts
 msgid "Starting its server."
 msgstr "Εκκίνηση του διακομιστή του."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Starting local {agent}"
-msgstr "{agentNameType, select, common {Εκκίνηση τοπικού πράκτορα} other {Εκκίνηση τοπικού {agent}}}"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -40547,7 +40656,6 @@ msgstr "Εκκίνηση, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -42965,6 +43073,10 @@ msgstr "Η ζωντανή προβολή τελείωσε."
 msgid "The live view opens only in a conversation; this is its recording."
 msgstr "Η ζωντανή προβολή ανοίγει μόνο σε συνομιλία· αυτή είναι η καταγραφή της."
 
+#: src/hooks/use-system-version-status.ts
+msgid "The local {agent} is starting"
+msgstr "Το τοπικό {agent} ξεκινά"
+
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
 msgstr "{agentNameType, select, common {Η τοπική υπηρεσία του πράκτορα δεν ανέφερε την έκδοση που εκτελεί.} other {Η τοπική υπηρεσία {agent} δεν ανέφερε την έκδοση που εκτελεί.}}"
@@ -43498,6 +43610,18 @@ msgstr "Η εκτέλεση διακόπηκε"
 #: src/tauri/desktop-updater.ts
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr "Το περιβάλλον εκτέλεσης είναι {runtime}. Επαναφέρετε την εφαρμογή και το περιβάλλον εκτέλεσης στην ίδια έκδοση."
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr "το περιβάλλον εκτέλεσης είναι παλαιότερο από την εφαρμογή"
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr "Το περιβάλλον εκτέλεσης είναι παλαιότερο από την εφαρμογή"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is starting"
+msgstr "το περιβάλλον εκτέλεσης ξεκινά"
 
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
@@ -44621,6 +44745,10 @@ msgstr "Αυτός ο υπολογιστής"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "Αυτός ο υπολογιστής δεν μπορεί να αφαιρεθεί"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "ρολόι αυτού του υπολογιστή"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
@@ -45867,6 +45995,10 @@ msgstr "τα εργαλεία διαβάζουν οπουδήποτε σε αυ�
 msgid "Tools that leave"
 msgstr "Εργαλεία που φεύγουν"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Tools: Python, Node.js, the browser and Office"
+msgstr "Εργαλεία: Python, Node.js, πρόγραμμα περιήγησης και Office"
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
 msgstr "Εργαλεία: αν κάθε εργαλείο πρόσθετου εκτελείται, ζητά πρώτα επιβεβαίωση ή αποκλείεται, και αν ο πράκτορας το καλεί απευθείας, από σενάριο ή και με τους δύο τρόπους. Οι διακομιστές MCP δίνουν στους πράκτορες εργαλεία, δεδομένα και επαναχρησιμοποιήσιμες προτροπές. Τα απομακρυσμένα εργαλεία προέρχονται από διακομιστές MCP στους οποίους η πρόσβαση γίνεται μέσω URL και εκτελούνται σε εκείνο το μηχάνημα."
@@ -46144,8 +46276,8 @@ msgstr "Επιλέχθηκε η προσπάθεια {number}"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -46730,6 +46862,10 @@ msgstr "Εργασία χωρίς όνομα"
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
 msgstr "Αποσυμπίεση του περιβάλλοντος εκτέλεσης"
+
+#: src/lib/runtime-install-progress.ts
+msgid "Unpacking the runtime: {done} of {total} MB"
+msgstr "Αποσυμπίεση του περιβάλλοντος εκτέλεσης: {done} από {total} MB"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -47842,6 +47978,10 @@ msgstr "Έκδοση {version}, {sha256}"
 msgid "Version and links."
 msgstr "Έκδοση και σύνδεσμοι."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr "Αναντιστοιχία εκδόσεων"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr "Η έκδοση δεν αναφέρθηκε"
@@ -47849,6 +47989,10 @@ msgstr "Η έκδοση δεν αναφέρθηκε"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
 msgstr "Η έκδοση επαναφέρθηκε"
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
+msgstr "Κατάσταση έκδοσης"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Version status needs attention"
@@ -48238,6 +48382,14 @@ msgstr "Αναμονή για το προεπιλεγμένο backend…"
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
 msgstr "Αναμονή για τα πρόχειρα"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr "Αναμονή για το πρώτο καρέ από το {output}. Η προβολή θα ανοίξει μόλις γραφτούν δεδομένα."
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
+msgstr "Αναμονή για το πρώτο καρέ. Η προβολή θα ανοίξει μόλις γραφτούν δεδομένα."
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."
@@ -49058,6 +49210,7 @@ msgid "Workspace actions for {labelText}"
 msgstr "Ενέργειες χώρου εργασίας για {labelText}"
 
 #: src/components/clio/app-shell.tsx
+#: src/components/clio/desktop-starting-shell.tsx
 #: src/components/clio/workbench.tsx
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -49441,6 +49594,10 @@ msgstr "{agentNameType, select, common {Μπορείτε ακόμη να το α
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
 msgstr "Μπορείτε ακόμη να το αναφέρετε με @, να το σχολιάσετε, να το αντιγράψετε ή να το ανοίξετε."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "You can work while this finishes. Conversations that need these tools wait for them."
+msgstr "Μπορείτε να εργάζεστε όσο ολοκληρώνεται. Οι συζητήσεις που χρειάζονται αυτά τα εργαλεία θα τα περιμένουν."
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "You cancelled the request"

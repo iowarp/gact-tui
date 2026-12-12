@@ -37,6 +37,7 @@ import { ConnectionAnnouncer } from '@/components/clio/connection-announcer';
 import { McpOAuthReturn } from '@/routes/mcp-oauth-return';
 import { reportProblemRoute, useReportProblemRequests } from '@/hooks/use-open-report-problem';
 import { SchoolProvider } from '@/components/clio/school/school-provider';
+import { LOCAL_SERVICE_SNAPSHOT, useFollowLaunchSnapshot } from '@/lib/launch-snapshot';
 import { useSchool } from '@/lib/school/context';
 import {
   installRoutePrefetch,
@@ -155,7 +156,7 @@ export default function App() {
   const navigate = useNavigate();
   const location = useLiveLocation();
   const desktopHost = inTauri();
-  const { credentialsReady, settings } = useConnectionSettings();
+  const { credentialsReady, isManagedConnection, settings } = useConnectionSettings();
   const settingsReturnState = {
     endpoint: settings.endpoint,
     from: location.pathname.startsWith('/workspaces/')
@@ -184,6 +185,12 @@ export default function App() {
       : location;
   if (routesLocation !== behindSettings) setBehindSettings(routesLocation);
   useNativeMenuBridge();
+  // The desktop opens its next launch from what the left bar lists now.
+  useFollowLaunchSnapshot(
+    settings.endpoint,
+    desktopHost && credentialsReady,
+    isManagedConnection ? LOCAL_SERVICE_SNAPSHOT : undefined,
+  );
   // Secondary routes load on idle or link hover, not on their first visit.
   useEffect(() => installRoutePrefetch(), []);
   const openSettings = () =>

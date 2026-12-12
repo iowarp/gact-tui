@@ -18,6 +18,7 @@ import { formatBytes } from '@/lib/format';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { compareReleaseVersions, displayReleaseVersion, releaseTag } from '@/lib/release-version';
 import {
+  getManagedBackend,
   hasManagedRuntime,
   managedRuntimeUpdateMode,
   restartClio,
@@ -266,7 +267,9 @@ export async function checkForDesktopUpdate(): Promise<DesktopUpdateInfo | null>
       return null;
     }
     let repair: DesktopUpdateInfo | null = null;
-    if (await hasManagedRuntime()) {
+    // A runtime still starting is not a broken one: comparing it would offer
+    // a repair. Its version is compared once it answers.
+    if ((await hasManagedRuntime()) && (await getManagedBackend()).status.kind !== 'starting') {
       let runtime: string | undefined;
       try {
         runtime = await managedClioVersion();

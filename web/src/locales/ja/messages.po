@@ -145,6 +145,11 @@ msgstr "{0, plural, other {{agent} は {names} を使いますが、有効にな
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, other {{agent} は {names} を使いますが、まだ準備ができていません。準備しますか?}}"
 
+#. placeholder {0}: comparison.behind
+#: src/lib/source-build.ts
+msgid "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+msgstr "{0, plural, other {{branch} の {short}、# コミット遅れ}}"
+
 #. placeholder {0}: operationalPlugins.length
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
@@ -984,6 +989,11 @@ msgstr "{0, plural, one {#回呼び出し} other {#回呼び出し}}"
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 msgstr "{0, plural, other {# 件の測定をすべて消去}}"
 
+#. placeholder {0}: comparison.ahead
+#: src/lib/source-build.ts
+msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
+msgstr "{0, plural, other {コミット {short}、{branch} より # コミット先行}}"
+
 #. placeholder {0}: compacted.length
 #: src/components/clio/conversation-summarization.tsx
 msgid "{0, plural, one {Compacted here, # message summarized} other {Compacted here, # messages summarized}}"
@@ -1479,10 +1489,6 @@ msgstr "アップデート後に{agent}に接続できませんでした。"
 msgid "{agent} could not be reached."
 msgstr "{agent}に接続できませんでした。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} could not start on this computer. Your message is kept."
-msgstr "{agent} をこのコンピューターで起動できませんでした。メッセージは保持されています。"
-
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agent}はサービスを確認できませんでした。"
@@ -1494,6 +1500,10 @@ msgstr "{agent}は言語モデルのサインインを確認できませんで�
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
 msgstr "{agent}はメモリーのストレージに接続できませんでした。会話は引き続き使えますが、メモリーは限られます。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{agent} couldn't start"
+msgstr "{agent}を開始できませんでした"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1571,10 +1581,6 @@ msgstr "{agent} は Microsoft Store 版 Python ({path}) 上で動作している
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} は Microsoft Store 版 Python 上で動作しているため、Windows の保護実行では起動できません。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} is starting on this computer. You can type now."
-msgstr "このコンピューターで{agent}を起動しています。今すぐ入力できます。"
-
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agent}はまだバックグラウンドプロセスを確認しています。"
@@ -1586,6 +1592,10 @@ msgstr "{agent}はまだサービスを確認しています。"
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
 msgstr "{agent}はまだ言語モデルを確認しています。"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "{agent} is still starting."
+msgstr "{agent}はまだ起動中です。"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1845,6 +1855,14 @@ msgstr "{bounds}。"
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}。追加されたステップには承認が必要です。"
 
+#: src/lib/source-build.ts
+msgid "{branch} at {short}"
+msgstr "{branch} の {short}"
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}, latest on {branch}"
+msgstr "{branch} の {short}、{branch} の最新"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
 msgstr "{brand}（{count}）"
@@ -1853,6 +1871,10 @@ msgstr "{brand}（{count}）"
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "{brandName}スクール"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}、{percent}%"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
@@ -3325,6 +3347,14 @@ msgstr "{minutes}分{seconds}秒"
 #: src/components/clio/run-presentation.ts
 msgid "{minutes}m ago"
 msgstr "{minutes}分前"
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr "{mismatchLabel}。復元元となるこのアプリのリリースが公開されていないため、インストールするものはありません。"
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr "{mismatchLabel}。修復すると、ランタイムがこのアプリに合わせて復元されます。"
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -5102,6 +5132,10 @@ msgstr "{verb, select, approval {{title}が承認を求めています} question
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title}が終了しました} stopped {{title}が停止しました} needsRecovery {{title}は復旧が必要です} paused {{title}は一時停止中です} other {{title}が停止しました}}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, {source}"
+msgstr "{version}、{source}"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
 msgstr "{version}、{agent} もリクエスト"
@@ -5125,6 +5159,10 @@ msgstr "{version}、{conversation} で {agent} が追加"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
 msgstr "{version}、あなたが追加"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
+msgstr "{version}、このアプリ {app} より古い"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
@@ -5153,6 +5191,14 @@ msgstr "{waiting}件があなたを待っています"
 #: src/components/clio/provider-model-refresh.ts
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where} ({address}), agent {agent}"
+msgstr "{where} ({address})、エージェント {agent}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where}, agent {agent}"
+msgstr "{where}、エージェント {agent}"
 
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
@@ -5278,6 +5324,10 @@ msgstr "<0>効果：</0>{0}"
 #: src/components/clio/attention-center.tsx
 msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "{agentName}があなたを必要としたときに<0>通知を受け取る</0>"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "<0>In</0> <1/>"
+msgstr "<0>ワークスペース</0> <1/>"
 
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -6907,10 +6957,6 @@ msgstr "エージェント"
 msgid "Agent"
 msgstr "エージェント"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "エージェント {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "エージェント{name}"
@@ -7875,6 +7921,10 @@ msgstr "このデバイスのアプリ設定。"
 msgid "App updates are available only in the installed desktop app."
 msgstr "アプリのアップデートは、インストール済みのデスクトップアプリでのみ利用できます。"
 
+#: src/components/clio/settings-about.tsx
+msgid "App version"
+msgstr "アプリのバージョン"
+
 #: src/routes/settings-window.tsx
 msgid "App, applies to this computer"
 msgstr "アプリ（このコンピューターに適用）"
@@ -8289,7 +8339,6 @@ msgid "Ask {agent} Search"
 msgstr "{agent}検索に質問"
 
 #: src/components/clio/composer.tsx
-#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "{name}に質問"
 
@@ -9614,6 +9663,14 @@ msgstr "{minutes}分前にビルド"
 #: src/lib/model-capability-tags.ts
 msgid "Built for {value}."
 msgstr "{value}向けに構築。"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Built from source"
+msgstr "ソースからビルド"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Built from source: {source}"
+msgstr "ソースからビルド: {source}"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
@@ -12153,6 +12210,14 @@ msgstr "コメント、リビジョン履歴、編集は利用できません: �
 msgid "Commit"
 msgstr "コミット"
 
+#: src/lib/source-build.ts
+msgid "commit {short}"
+msgstr "コミット {short}"
+
+#: src/lib/source-build.ts
+msgid "commit {short}, not on {branch}"
+msgstr "コミット {short}、{branch} にはありません"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "変更をコミット"
@@ -12411,6 +12476,14 @@ msgstr "計算資源"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "計算資源"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "計算ノードの時計"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "{host} の計算ノードの時計"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
@@ -12710,7 +12783,7 @@ msgstr "先にストリーミング対応のNDPアドレスを接続してくだ
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "研究室のマシンやクラスターノードで動くvLLMやllama.cppなどのOpenAI互換サーバーを接続します。"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "アドレスで接続"
@@ -14093,10 +14166,6 @@ msgstr "アップデートを確認できませんでした：最新リリース
 msgid "Could not check for updates: the release server could not be reached."
 msgstr "アップデートを確認できませんでした：リリースサーバーに接続できませんでした。"
 
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-msgstr "アップデートを確認できませんでした: ランタイム（{agentVersion}）がこのアプリ（{agentTargetVersion}）より古く、ランタイムのアップデートが見つかりませんでした。"
-
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
 msgstr "アップデートを確認できませんでした：アップデートサーバーに接続できませんでした。"
@@ -14538,19 +14607,19 @@ msgstr "{providerLabel}に接続できないか、サインインを確認でき
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
-msgstr "現在 {siteName} に接続できませんでした：{0}。最後に記録された状態を表示しています。"
+msgstr "{siteName}に接続できませんでした: {0}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
-msgstr "現在 {siteName} に接続できませんでした：{liveError}。最後に記録された状態を表示しています。"
+msgstr "{siteName}に接続できませんでした: {liveError}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
-msgstr "現在 {target} に接続できませんでした：{details}。最後に記録された状態を表示しています。"
+msgstr "{target}に接続できませんでした: {details}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
-msgstr "現在計算サイトに接続できませんでした：{liveError}。最後に記録された状態を表示しています。"
+msgstr "計算サイトに接続できませんでした: {liveError}。最後に記録された内容を表示しています。"
 
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
@@ -14559,7 +14628,7 @@ msgstr "このプロバイダーに接続できないか、サインインを確
 #. placeholder {0}: only.error
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
-msgstr "現在このサイトに接続できませんでした：{0}。最後に記録された状態を表示しています。"
+msgstr "このサイトに接続できませんでした: {0}。最後に記録された内容を表示しています。"
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -14897,10 +14966,6 @@ msgctxt "interface language"
 msgid "Current"
 msgstr "現在"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "現在のマシン"
-
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
 msgstr "現在のリビジョン{revision}"
@@ -15221,6 +15286,7 @@ msgstr "既定値：{value}"
 msgid "Default agent"
 msgstr "デフォルトのエージェント"
 
+#: src/components/clio/local-setup-status.tsx
 #: src/lib/health-integration-title.ts
 msgid "Default agents"
 msgstr "既定のエージェント"
@@ -16197,10 +16263,6 @@ msgstr "ドメインまたはパターン(例: *.earthscope.org、github.com:22)
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "ドメインルールは{workspace}ごとに適用されます。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Don't send"
-msgstr "送信しない"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -18054,6 +18116,7 @@ msgstr "失敗"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -18678,6 +18741,10 @@ msgstr "完了しました。"
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "終了処理中"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Finishing startup"
+msgstr "起動を完了しています"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
@@ -19475,6 +19542,10 @@ msgstr "ログ全体"
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
 msgstr "ログ全体（上には先頭と末尾を表示）"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
+msgstr ""
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -21572,6 +21643,10 @@ msgstr "インストールして接続中"
 msgid "Installing client…"
 msgstr "クライアントをインストール中…"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing in the background. Conversations start with the built-in agent until then."
+msgstr "バックグラウンドでインストールしています。完了までは組み込みのエージェントで会話を始めます。"
+
 #: src/components/clio/extension-library.tsx
 msgid "Installing needs a newer agent service"
 msgstr "インストールには新しいエージェントサービスが必要です"
@@ -21579,6 +21654,10 @@ msgstr "インストールには新しいエージェントサービスが必要
 #: src/components/clio/service-management-facts.tsx
 msgid "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
 msgstr "コネクターをインストールしたりモデルを提供したりしても、アテンションは検証されません。新たな推論で、検証済みのキャプチャとトークンの対応付けを生成する必要があります。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing the default agents"
+msgstr "既定のエージェントをインストールしています"
 
 #: src/lib/mcp-preparation.ts
 msgid "Installing the server for this conversation; its tools join when it is ready."
@@ -23739,7 +23818,7 @@ msgstr "タスクの選択肢を読み込み中…"
 msgid "Loading the answer…"
 msgstr "回答を読み込み中…"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Loading the bundled scientific workspace"
 msgstr "同梱の科学ワークスペースを読み込み中"
 
@@ -23875,7 +23954,6 @@ msgstr "初回使用時に読み込み"
 msgid "Local"
 msgstr "ローカル"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "ローカルの{agent}を開始できませんでした"
@@ -24035,7 +24113,7 @@ msgstr "論文を調べる"
 msgid "Look-alike address warning"
 msgstr "類似アドレスの警告"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Looking for a local {agent} service"
 msgstr "ローカルの{agent}サービスを探しています"
 
@@ -26724,6 +26802,10 @@ msgstr "フォルダー未選択"
 msgid "No fragment mentions “{query}”."
 msgstr "「{query}」に言及しているフラグメントはありません。"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
+msgstr ""
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
 msgstr "GPUが検出されません。"
@@ -27773,7 +27855,7 @@ msgstr "未確認"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Not checked: site unreachable"
-msgstr "未確認：サイトに到達できません"
+msgstr "未確認: サイトに接続できません"
 
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
@@ -28063,7 +28145,6 @@ msgstr "未サインイン"
 msgid "Not signed in."
 msgstr "サインインしていません。"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -28564,6 +28645,15 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "提案"
 
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "初回訪問時にチュートリアルを提案"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "初めて開く画面で短いガイドを提案します。下のリストからいつでも開始・再実行できます。"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
@@ -28822,10 +28912,6 @@ msgstr "SKILL.mdの冒頭のみを表示しています。残りはファイル�
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
 msgstr "今のところこのコンピューターのみ"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "今のところこのコンピューターのみです。クラスターのログインノード、研究室のサーバー、クラウド VM を接続し、ここで切り替えられます。"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
@@ -29775,10 +29861,6 @@ msgstr "Python での画像を開く、変換する、サイズを変更する�
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "メニューを開きます"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "初めて開く画面で短いガイドを表示します。下のリストからいつでも開始・再実行できます。"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -31309,7 +31391,7 @@ msgstr "準備中（インストール中）"
 msgid "Preparing (starting)"
 msgstr "準備中（起動中）"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Preparing {agent} for first use"
 msgstr "{agent}の初回使用を準備中"
 
@@ -34537,7 +34619,11 @@ msgstr "ジャンプホスト{number}を並べ替え"
 msgid "Reorder queued message"
 msgstr "待機中のメッセージを並べ替え"
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr "修復"
 
@@ -35280,10 +35366,6 @@ msgstr "サイドバーに復元するか、完全に削除してください。
 msgid "Restore size"
 msgstr "サイズを元に戻す"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
-msgstr "インストールされたアプリに合わせてランタイムを復元します。"
-
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "このバージョンを復元"
@@ -35313,7 +35395,7 @@ msgstr "復元中"
 msgid "Restoring {target}"
 msgstr "{target} を復元中"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "ローカルワークスペースを復元中"
 
@@ -36087,6 +36169,14 @@ msgstr "実行時間"
 msgid "Run unavailable"
 msgstr "実行を利用できません"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr ""
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "確認せずに実行します。"
@@ -36386,6 +36476,14 @@ msgstr "確認なしで実行"
 msgid "Runtime"
 msgstr "ランタイム"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr "ランタイム {runtime} はこのアプリより古い"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr "ランタイム {runtime} はこのアプリ {app} より古いバージョンです"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr "ランタイムの詳細"
@@ -36393,6 +36491,10 @@ msgstr "ランタイムの詳細"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "ランタイムをインストールしました。提供するモデルを選択してください。"
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
+msgstr "ランタイムがこのアプリより古い"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
@@ -36409,6 +36511,10 @@ msgstr "ランタイムの削除が完了しました。保持されたデータ
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
 msgstr "ランタイムを利用できません"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
+msgstr "ランタイム v{runtime}、アプリ v{app}"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
@@ -36999,6 +37105,10 @@ msgstr "スケジューラージョブ"
 #: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr "スケジューラー: {0}"
+
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "スケジューラの時計"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -38069,10 +38179,6 @@ msgstr "エージェントに送信"
 msgid "Send to background"
 msgstr "バックグラウンドへ送る"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Send when ready"
-msgstr "準備ができたら送信"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "保存済みのNDPアカウントトークンをこのAPIに送信します。アドレス側があなたのアカウントを受け入れ、アクセスを許可する必要があります。"
@@ -38102,10 +38208,6 @@ msgstr "送信中…"
 msgid "Sends each request to a model chosen for it."
 msgstr "各リクエストを、そのために選ばれたモデルに送信します。"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends once {agent} starts"
-msgstr "{agent} が起動したら送信します"
-
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends once you choose a model"
 msgstr "モデルを選ぶと送信します"
@@ -38113,10 +38215,6 @@ msgstr "モデルを選ぶと送信します"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "設定済みのモデルと権限を使って、この既存のエージェントに送信します。実行中のエージェントは、次に対応可能な区切りでフォローアップを受け取ります。パネルを閉じても下書きは保持されます。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends when {agent} is ready"
-msgstr "{agent}の準備ができたら送信します"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -38244,6 +38342,10 @@ msgstr "サーバーの出力"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
 msgstr "サーバーのパラメーター"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
+msgstr ""
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -38557,6 +38659,10 @@ msgstr "設定済み。有効にするには{agent}を再起動"
 msgid "Setting up"
 msgstr "セットアップ中"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up {agent}"
+msgstr "{agent}を準備しています"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Setting up {part}…"
 msgstr "{part} を準備しています…"
@@ -38592,6 +38698,10 @@ msgstr "保護された実行をセットアップ中…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "セッションをセットアップ中"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up tools"
+msgstr "ツールを準備しています"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -39136,6 +39246,10 @@ msgstr "拒否された{action}の結果を表示"
 #: src/components/clio/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "選択項目を表示（{count}）"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Show setup details"
+msgstr "セットアップの詳細を表示"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Show source"
@@ -40409,11 +40523,6 @@ msgstr "Dockerサービスを開始してから、もう一度確認してくだ
 msgid "Start time"
 msgstr "開始時刻"
 
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "初回訪問時にチュートリアルを自動開始"
-
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"
 msgstr "ワークフローを開始"
@@ -40473,6 +40582,10 @@ msgstr "承認を待つ間に開始"
 msgid "Starting"
 msgstr "開始中"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Starting {agent}"
+msgstr "{agent}を起動しています"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "{agent}を起動中…"
@@ -40496,10 +40609,6 @@ msgstr "起動してもバージョンとデータは維持されます。"
 #: src/lib/connector-presentation.ts
 msgid "Starting its server."
 msgstr "サーバーを起動しています。"
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Starting local {agent}"
-msgstr "ローカルの{agent}を起動中"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -40547,7 +40656,6 @@ msgstr "起動中、{elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -42965,6 +43073,10 @@ msgstr "ライブビューが終了しました。"
 msgid "The live view opens only in a conversation; this is its recording."
 msgstr "ライブビューは会話内でのみ開きます。これはその記録です。"
 
+#: src/hooks/use-system-version-status.ts
+msgid "The local {agent} is starting"
+msgstr "ローカルの {agent} を起動しています"
+
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
 msgstr "ローカルの{agent}サービスが実行中のバージョンを報告しませんでした。"
@@ -43498,6 +43610,18 @@ msgstr "実行は停止されました"
 #: src/tauri/desktop-updater.ts
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr "ランタイムは{runtime}です。アプリとランタイムを同じリリースに復元してください。"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr "ランタイムがこのアプリより古い"
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr "ランタイムがこのアプリより古いバージョンです"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is starting"
+msgstr "ランタイムを起動しています"
 
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
@@ -44621,6 +44745,10 @@ msgstr "このコンピューター"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "このコンピューターは削除できません"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "このコンピューターの時計"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
@@ -45867,6 +45995,10 @@ msgstr "ツールはこのコンピューター上の任意の場所を読み取
 msgid "Tools that leave"
 msgstr "削除されるツール"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Tools: Python, Node.js, the browser and Office"
+msgstr "ツール: Python、Node.js、ブラウザー、Office"
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
 msgstr "ツール：各プラグインツールを実行するか、事前に確認するか、ブロックするか、またエージェントが直接呼び出すか、スクリプトから呼び出すか、その両方かを設定します。MCPサーバーはエージェントにツール、データ、再利用可能なプロンプトを提供します。リモートツールはURLで接続するMCPサーバーから提供され、そのマシン上で実行されます。"
@@ -46144,8 +46276,8 @@ msgstr "試行{number}を選択済み"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -46730,6 +46862,10 @@ msgstr "名前のないタスク"
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
 msgstr "ランタイムを展開中"
+
+#: src/lib/runtime-install-progress.ts
+msgid "Unpacking the runtime: {done} of {total} MB"
+msgstr "ランタイムを展開中：{done} / {total} MB"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -47842,6 +47978,10 @@ msgstr "バージョン{version}、{sha256}"
 msgid "Version and links."
 msgstr "バージョンとリンク。"
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr "バージョンの不一致"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr "バージョン不明"
@@ -47849,6 +47989,10 @@ msgstr "バージョン不明"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
 msgstr "バージョンを復元しました"
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
+msgstr "バージョンの状態"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Version status needs attention"
@@ -48238,6 +48382,14 @@ msgstr "既定のバックエンドを待っています…"
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
 msgstr "下書きを待機中"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr ""
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
+msgstr ""
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."
@@ -49058,6 +49210,7 @@ msgid "Workspace actions for {labelText}"
 msgstr "{labelText}のワークスペース操作"
 
 #: src/components/clio/app-shell.tsx
+#: src/components/clio/desktop-starting-shell.tsx
 #: src/components/clio/workbench.tsx
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -49441,6 +49594,10 @@ msgstr "引き続き @ で参照したり、コメントしたり、コピーし
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
 msgstr "引き続き @ で参照、コメント、コピー、または開くことができます。"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "You can work while this finishes. Conversations that need these tools wait for them."
+msgstr "完了するまで作業を続けられます。これらのツールが必要な会話は準備ができるまで待機します。"
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "You cancelled the request"

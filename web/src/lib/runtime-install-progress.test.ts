@@ -53,6 +53,36 @@ it('follows an install from download to the finishing steps, never backwards', (
   );
 });
 
+it('reads the desktop runtime preparation as a download, or an unpack of a local archive', () => {
+  const downloaded = fold([
+    'Preparing the runtime installation directory...',
+    'Unpacking and checking the bundled CLIO runtime...',
+    'Downloading and unpacking the CLIO runtime...',
+    'Unpacking and checking CLIO runtime: 2210 of 41000 files, 96 of 702 MB read...',
+    'Checking and activating the unpacked CLIO runtime...',
+    'Preparing the managed packages for this setup...',
+  ]);
+  expect(downloaded.map((progress) => progress?.phase)).toEqual([
+    undefined,
+    'unpacking',
+    'downloading',
+    'downloading',
+    'unpacking',
+    'packages',
+  ]);
+  expect(describeInstallProgress(downloaded[3]!, 1000)).toEqual({
+    line: 'Downloading the runtime: 96 of 702 MB',
+    fraction: 96 / 702,
+  });
+
+  const [, , local] = fold([
+    'Unpacking and checking the bundled CLIO runtime...',
+    'Reading the bundled CLIO runtime...',
+    'Unpacking and checking CLIO runtime: 2210 of 41000 files, 96 of 702 MB read...',
+  ]);
+  expect(describeInstallProgress(local!, 1000).line).toBe('Unpacking the runtime: 96 of 702 MB');
+});
+
 it('ignores lines that say nothing about progress', () => {
   expect(readInstallLine(undefined, 'some tool output')).toBeUndefined();
 });

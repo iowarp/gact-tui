@@ -23,6 +23,7 @@ export type ClioQueryNamespace =
   | 'artifact-text'
   | 'artifact-text-probe'
   | 'capabilities'
+  | 'source-build-comparison'
   | 'commands'
   | 'connectors'
   | 'connector-logo'

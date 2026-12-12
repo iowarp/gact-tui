@@ -11,7 +11,7 @@ import {
   ServerIcon,
   SlidersHorizontalIcon,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
@@ -84,7 +84,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
 
-  // The Overview opens a site or the Sites tab directly: /compute?tab=sites&site=ares.
+  // The Overview and Machines menu open the Sites tab or site setup directly: /compute?tab=sites&manage=1.
   const [params] = useSearchParams();
   const [tab, setTab] = useState<ComputeTab>(() =>
     params.get('tab') === 'sites' ? 'sites' : 'jobs',
@@ -92,7 +92,14 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const [selectedSite, setSelectedSite] = useState<string>(() => params.get('site') ?? 'all');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(true);
-  const [manageOpen, setManageOpen] = useState(false);
+  const [manageOpen, setManageOpen] = useState(() => params.get('manage') === '1');
+
+  useEffect(() => {
+    if (params.get('tab') === 'sites') setTab('sites');
+    const siteParam = params.get('site');
+    if (siteParam) setSelectedSite(siteParam);
+    if (params.get('manage') === '1') setManageOpen(true);
+  }, [params]);
 
   const sitesQuery = useQuery({
     queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),

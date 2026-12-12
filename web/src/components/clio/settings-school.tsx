@@ -43,9 +43,9 @@ export function SchoolSettings() {
       />
       <SettingsRow
         htmlFor="school-auto-start"
-        info={t`Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below.`}
+        info={t`Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below.`}
         inlineControl
-        title={t`Start tutorials automatically on first visit`}
+        title={t`Offer a tutorial on first visit`}
       >
         <Switch
           checked={school.record.autoStart}

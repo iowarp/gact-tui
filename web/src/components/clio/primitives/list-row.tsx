@@ -69,8 +69,8 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
    * drops its hover actions and an empty badge, and below 360px its elapsed, so
    * the text keeps room.
    *
-   * `notice` is a notification (the bell, spec `.nf`): a 14px icon, the title (one
-   * line, cut with … per `.d-nm`) and a faint 11px `meta` age in a 52px column
+   * `notice` is a notification (the bell, spec `.nf`): a 14px icon, the title (wraps to a
+   * second line rather than cut a translated heading; cut with … after that) and a faint 11px `meta` age in a 52px column
    * on the first line; the faint 11.5px `description` under the title
    * runs to the row's right edge, or stops before a `primaryAction` word pinned to
    * the bottom right. It carries no padding or fill; its container owns both,
@@ -177,8 +177,8 @@ export const ListRow = memo(
           </span>
           <span
             className={cn(
-              'min-w-0 leading-4.5 text-muted-foreground',
-              expanded ? 'break-words whitespace-normal' : 'truncate',
+              'min-w-0 leading-4.5 break-words whitespace-normal text-muted-foreground',
+              !expanded && 'line-clamp-2',
             )}
             data-full-text={hoverText?.title}
           >

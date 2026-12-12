@@ -144,6 +144,11 @@ msgstr "{0, plural, one {{agent} uses {names}, which is not enabled. Enable it?}
 msgid "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 msgstr "{0, plural, one {{agent} uses {names}, which is not ready yet. Get it ready?} other {{agent} uses {names}, which are not ready yet. Get them ready?}}"
 
+#. placeholder {0}: comparison.behind
+#: src/lib/source-build.ts
+msgid "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+msgstr "{0, plural, one {{branch} at {short}, # commit behind} other {{branch} at {short}, # commits behind}}"
+
 #. placeholder {0}: operationalPlugins.length
 #: src/components/clio/extension-library-list.tsx
 msgid "{0, plural, one {{brandName} (# plugin)} other {{brandName} (# plugins)}}"
@@ -983,6 +988,11 @@ msgstr "{0, plural, one {Called # time} other {Called # times}}"
 msgid "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 msgstr "{0, plural, one {Clear the measurement} other {Clear all # measurements}}"
 
+#. placeholder {0}: comparison.ahead
+#: src/lib/source-build.ts
+msgid "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
+msgstr "{0, plural, one {commit {short}, # commit ahead of {branch}} other {commit {short}, # commits ahead of {branch}}}"
+
 #. placeholder {0}: compacted.length
 #: src/components/clio/conversation-summarization.tsx
 msgid "{0, plural, one {Compacted here, # message summarized} other {Compacted here, # messages summarized}}"
@@ -1478,10 +1488,6 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be
 msgid "{agent} could not be reached."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} could not be reached."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} could not start on this computer. Your message is kept."
-msgstr "{agent} could not start on this computer. Your message is kept."
-
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't check its services."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't check its services."
@@ -1493,6 +1499,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't con
 #: src/lib/health-messages.ts
 msgid "{agent} couldn't connect to memory storage. Conversations still work, with limited memory."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} couldn't connect to memory storage. Conversations still work, with limited memory."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{agent} couldn't start"
+msgstr "{agentNameType, select, common {The agent couldn't start} other {{agent} couldn't start}}"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "{agent} default"
@@ -1570,10 +1580,6 @@ msgstr "{agent} is running on Microsoft Store Python ({path}), which Windows pro
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "{agent} is starting on this computer. You can type now."
-msgstr "{agent} is starting on this computer. You can type now."
-
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still checking its background processes."
@@ -1585,6 +1591,10 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still che
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking the language model."
 msgstr "{agentNameType, select, common {The agent} other {{agent}}} is still checking the language model."
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "{agent} is still starting."
+msgstr "{agentNameType, select, common {The agent is still starting.} other {{agent} is still starting.}}"
 
 #: src/components/clio/offer-list-dialog.tsx
 msgid "{agent} is told about the ticked plugins and connectors a conversation does not have, so it can offer one when a request needs it. Changes apply from its next turn."
@@ -1844,6 +1854,14 @@ msgstr "{bounds}."
 msgid "{bounds}. Added steps need your approval."
 msgstr "{bounds}. Added steps need your approval."
 
+#: src/lib/source-build.ts
+msgid "{branch} at {short}"
+msgstr "{branch} at {short}"
+
+#: src/lib/source-build.ts
+msgid "{branch} at {short}, latest on {branch}"
+msgstr "{branch} at {short}, latest on {branch}"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "{brand} ({count})"
 msgstr "{brand} ({count})"
@@ -1852,6 +1870,10 @@ msgstr "{brand} ({count})"
 #: src/lib/application-destinations.ts
 msgid "{brandName} School"
 msgstr "{brandName} School"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "{brief}, {percent}%"
+msgstr "{brief}, {percent}%"
 
 #: src/components/clio/task-progress-label.ts
 msgid "{bytesText} output"
@@ -3324,6 +3346,14 @@ msgstr "{minutes}m {seconds}s"
 #: src/components/clio/run-presentation.ts
 msgid "{minutes}m ago"
 msgstr "{minutes}m ago"
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr "{mismatchLabel}. Repair restores the runtime to match this app."
 
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -5101,6 +5131,10 @@ msgstr "{verb, select, approval {{title} wants approval} question {{title} asked
 msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 msgstr "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, {source}"
+msgstr "{version}, {source}"
+
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
 msgstr "{version}, also requested by {agent}"
@@ -5124,6 +5158,10 @@ msgstr "{version}, by {agent} in {conversation}"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
 msgstr "{version}, by you"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
+msgstr "{version}, older than this app {app}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
@@ -5152,6 +5190,14 @@ msgstr "{waiting} waiting for you"
 #: src/components/clio/provider-model-refresh.ts
 msgid "{waitingSummary} {waiting}"
 msgstr "{waitingSummary} {waiting}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where} ({address}), agent {agent}"
+msgstr "{where} ({address}), agent {agent}"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{where}, agent {agent}"
+msgstr "{where}, agent {agent}"
 
 #: src/components/clio/machines/machine-picker.tsx
 msgid "{where}, agent {agent}: {statusLine}"
@@ -5277,6 +5323,10 @@ msgstr "<0>Effect:</0> {0}"
 #: src/components/clio/attention-center.tsx
 msgid "<0>Get notified</0> when {agentName} needs you"
 msgstr "<0>Get notified</0> when {agentNameType, select, common {the agent} other {{agentName}}} needs you"
+
+#: src/components/clio/desktop-starting-shell.tsx
+msgid "<0>In</0> <1/>"
+msgstr "<0>In</0> <1/>"
 
 #: src/routes/new-conversation-page.tsx
 msgid "<0>In</0> <1/> <2>with</2> <3/> <4>on</4> <5/>"
@@ -6906,10 +6956,6 @@ msgstr "agent"
 msgid "Agent"
 msgstr "Agent"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Agent {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "Agent {name}"
@@ -7874,6 +7920,10 @@ msgstr "App preferences for this device."
 msgid "App updates are available only in the installed desktop app."
 msgstr "App updates are available only in the installed desktop app."
 
+#: src/components/clio/settings-about.tsx
+msgid "App version"
+msgstr "App version"
+
 #: src/routes/settings-window.tsx
 msgid "App, applies to this computer"
 msgstr "App, applies to this computer"
@@ -8288,7 +8338,6 @@ msgid "Ask {agent} Search"
 msgstr "Ask {agentNameType, select, common {Agent} other {{agent}}} Search"
 
 #: src/components/clio/composer.tsx
-#: src/components/clio/desktop-boot.tsx
 msgid "Ask {name}"
 msgstr "Ask {name}"
 
@@ -9613,6 +9662,14 @@ msgstr "built {minutes}m ago"
 #: src/lib/model-capability-tags.ts
 msgid "Built for {value}."
 msgstr "Built for {value}."
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "Built from source"
+msgstr "Built from source"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Built from source: {source}"
+msgstr "Built from source: {source}"
 
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/infrastructure-tools.tsx
@@ -12152,6 +12209,14 @@ msgstr "Comments, revision history and editing are unavailable: its registered r
 msgid "Commit"
 msgstr "Commit"
 
+#: src/lib/source-build.ts
+msgid "commit {short}"
+msgstr "commit {short}"
+
+#: src/lib/source-build.ts
+msgid "commit {short}, not on {branch}"
+msgstr "commit {short}, not on {branch}"
+
 #: src/components/clio/tool-presentation.ts
 msgid "Commit changes"
 msgstr "Commit changes"
@@ -12410,6 +12475,14 @@ msgstr "Compute"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "Compute"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "compute node's clock"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "compute node's clock on {host}"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
@@ -12709,7 +12782,7 @@ msgstr "Connect an NDP endpoint with streaming first"
 msgid "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 msgstr "Connect an OpenAI-compatible server such as vLLM or llama.cpp running on a lab machine or cluster node."
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/routes/connection-page.tsx
 msgid "Connect by address"
 msgstr "Connect by address"
@@ -14092,10 +14165,6 @@ msgstr "Could not check for updates: the latest release is still being published
 msgid "Could not check for updates: the release server could not be reached."
 msgstr "Could not check for updates: the release server could not be reached."
 
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-msgstr "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
 msgstr "Could not check for updates: the update server could not be reached."
@@ -14896,10 +14965,6 @@ msgctxt "interface language"
 msgid "Current"
 msgstr "Current"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Current machine"
-
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
 msgstr "Current revision {revision}"
@@ -15220,6 +15285,7 @@ msgstr "Default {value}"
 msgid "Default agent"
 msgstr "Default agent"
 
+#: src/components/clio/local-setup-status.tsx
 #: src/lib/health-integration-title.ts
 msgid "Default agents"
 msgstr "Default agents"
@@ -16196,10 +16262,6 @@ msgstr "Domain or pattern, like *.earthscope.org or github.com:22"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Domain rules apply per {workspace}."
 msgstr "Domain rules apply per {workspace}."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Don't send"
-msgstr "Don't send"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "done"
@@ -18053,6 +18115,7 @@ msgstr "failed"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/composer-attachments.tsx
+#: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
 #: src/components/clio/flow-member-transcript.tsx
@@ -18677,6 +18740,10 @@ msgstr "Finished."
 #: src/lib/compute-job-helpers.ts
 msgid "Finishing"
 msgstr "Finishing"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Finishing startup"
+msgstr "Finishing startup"
 
 #: src/lib/runtime-install-progress.ts
 msgid "Finishing the installation"
@@ -19474,6 +19541,10 @@ msgstr "Full log"
 #: src/components/clio/mcp-server-output.tsx
 msgid "Full log, shown above as its start and end"
 msgstr "Full log, shown above as its start and end"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Full log:"
+msgstr "Full log:"
 
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
@@ -21571,6 +21642,10 @@ msgstr "Installing and connecting"
 msgid "Installing client…"
 msgstr "Installing client…"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing in the background. Conversations start with the built-in agent until then."
+msgstr "Installing in the background. Conversations start with the built-in agent until then."
+
 #: src/components/clio/extension-library.tsx
 msgid "Installing needs a newer agent service"
 msgstr "Installing needs a newer agent service"
@@ -21578,6 +21653,10 @@ msgstr "Installing needs a newer agent service"
 #: src/components/clio/service-management-facts.tsx
 msgid "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
 msgstr "Installing the connector or serving a model does not verify attention. A fresh inference must produce a validated capture and token mapping."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Installing the default agents"
+msgstr "Installing the default agents"
 
 #: src/lib/mcp-preparation.ts
 msgid "Installing the server for this conversation; its tools join when it is ready."
@@ -23738,7 +23817,7 @@ msgstr "Loading task choices…"
 msgid "Loading the answer…"
 msgstr "Loading the answer…"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Loading the bundled scientific workspace"
 msgstr "Loading the bundled scientific workspace"
 
@@ -23874,7 +23953,6 @@ msgstr "Loads on first use"
 msgid "Local"
 msgstr "Local"
 
-#: src/components/clio/desktop-boot.tsx
 #: src/routes/connection-page.tsx
 msgid "Local {agent} could not start"
 msgstr "Local {agentNameType, select, common {agent} other {{agent}}} could not start"
@@ -24034,7 +24112,7 @@ msgstr "Look up a paper"
 msgid "Look-alike address warning"
 msgstr "Look-alike address warning"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Looking for a local {agent} service"
 msgstr "Looking for a local {agentNameType, select, common {agent} other {{agent}}} service"
 
@@ -26723,6 +26801,10 @@ msgstr "No folder chosen"
 msgid "No fragment mentions “{query}”."
 msgstr "No fragment mentions “{query}”."
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "no frames yet"
+msgstr "no frames yet"
+
 #: src/components/clio/managed-service-target-utils.ts
 msgid "No GPU detected."
 msgstr "No GPU detected."
@@ -28062,7 +28144,6 @@ msgstr "Not signed in"
 msgid "Not signed in."
 msgstr "Not signed in."
 
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/settings-school.tsx
@@ -28563,6 +28644,15 @@ msgctxt "verb: tool action"
 msgid "Offer"
 msgstr "Offer"
 
+#: src/components/clio/settings-school.tsx
+#: src/lib/settings-search-rows.ts
+msgid "Offer a tutorial on first visit"
+msgstr "Offer a tutorial on first visit"
+
+#: src/components/clio/settings-school.tsx
+msgid "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+msgstr "Offers a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Office"
 msgstr "Office"
@@ -28821,10 +28911,6 @@ msgstr "Only the start of SKILL.md is shown; open its files for the rest."
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Only this computer so far"
 msgstr "Only this computer so far"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
@@ -29774,10 +29860,6 @@ msgstr "Opening, converting, and resizing images in Python will stop working."
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "opens a menu"
 msgstr "opens a menu"
-
-#: src/components/clio/settings-school.tsx
-msgid "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
-msgstr "Opens a short walkthrough the first time you visit a section. You can always start or replay any tutorial below."
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Opens in a tab."
@@ -31308,7 +31390,7 @@ msgstr "Preparing (installing)"
 msgid "Preparing (starting)"
 msgstr "Preparing (starting)"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Preparing {agent} for first use"
 msgstr "Preparing {agentNameType, select, common {the agent} other {{agent}}} for first use"
 
@@ -34536,7 +34618,11 @@ msgstr "Reorder jump host {number}"
 msgid "Reorder queued message"
 msgstr "Reorder queued message"
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr "Repair"
 
@@ -35279,10 +35365,6 @@ msgstr "Restore one to the sidebar, or delete it for good."
 msgid "Restore size"
 msgstr "Restore size"
 
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
-msgstr "Restore the runtime to match the installed app."
-
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
 msgstr "Restore this version"
@@ -35312,7 +35394,7 @@ msgstr "Restoring"
 msgid "Restoring {target}"
 msgstr "Restoring {target}"
 
-#: src/components/clio/desktop-boot.tsx
+#: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Restoring your local workspace"
 
@@ -36086,6 +36168,14 @@ msgstr "Run time"
 msgid "Run unavailable"
 msgstr "Run unavailable"
 
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view"
+msgstr "Run view"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Run view could not open"
+msgstr "Run view could not open"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Run without asking."
@@ -36385,6 +36475,14 @@ msgstr "Runs without asking"
 msgid "Runtime"
 msgstr "Runtime"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr "runtime {runtime} is older than this app"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr "Runtime {runtime} is older than this app {app}"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr "Runtime details"
@@ -36392,6 +36490,10 @@ msgstr "Runtime details"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "Runtime installed. Choose a model to serve."
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
+msgstr "Runtime is older than this app"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
@@ -36408,6 +36510,10 @@ msgstr "Runtime removal completed. Inspect storage for retained data."
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
 msgstr "Runtime unavailable"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
+msgstr "runtime v{runtime}, app v{app}"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
@@ -36998,6 +37104,10 @@ msgstr "Scheduler job"
 #: src/components/clio/infrastructure-overview-data.ts
 msgid "Scheduler: {0}"
 msgstr "Scheduler: {0}"
+
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "scheduler's clock"
 
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
@@ -38068,10 +38178,6 @@ msgstr "Send to agent"
 msgid "Send to background"
 msgstr "Send to background"
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Send when ready"
-msgstr "Send when ready"
-
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
 msgstr "Send your saved NDP account token to this API. The Endpoint must accept your account and grant access."
@@ -38101,10 +38207,6 @@ msgstr "Sending…"
 msgid "Sends each request to a model chosen for it."
 msgstr "Sends each request to a model chosen for it."
 
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends once {agent} starts"
-msgstr "Sends once {agent} starts"
-
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends once you choose a model"
 msgstr "Sends once you choose a model"
@@ -38112,10 +38214,6 @@ msgstr "Sends once you choose a model"
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
 msgstr "Sends to this existing agent using its configured model and permissions. A running agent receives the follow-up at its next supported boundary. Closing the panel keeps the draft."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Sends when {agent} is ready"
-msgstr "Sends when {agent} is ready"
 
 #: src/components/clio/composer-toolbar-status.tsx
 msgid "Sends when connected"
@@ -38243,6 +38341,10 @@ msgstr "Server output"
 #: src/components/clio/managed-service-parameters.tsx
 msgid "Server parameters"
 msgstr "Server parameters"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Server stderr"
+msgstr "Server stderr"
 
 #: src/components/clio/ndp-workflow-form.tsx
 #: src/lib/ndp-resource.ts
@@ -38556,6 +38658,10 @@ msgstr "Set up, restart {agentNameType, select, common {the agent} other {{agent
 msgid "Setting up"
 msgstr "Setting up"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up {agent}"
+msgstr "{agentNameType, select, common {Setting up the agent} other {Setting up {agent}}}"
+
 #: src/lib/managed-packages-preparation.ts
 msgid "Setting up {part}…"
 msgstr "Setting up {part}…"
@@ -38591,6 +38697,10 @@ msgstr "Setting up protected execution…"
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Setting up session"
 msgstr "Setting up session"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Setting up tools"
+msgstr "Setting up tools"
 
 #: src/components/clio/agent-library-row.tsx
 msgid "Setting…"
@@ -39135,6 +39245,10 @@ msgstr "Show result for denied {action}"
 #: src/components/clio/data-table.tsx
 msgid "Show selected ({count})"
 msgstr "Show selected ({count})"
+
+#: src/components/clio/local-setup-status.tsx
+msgid "Show setup details"
+msgstr "Show setup details"
 
 #: src/components/clio/notebook-view.tsx
 msgid "Show source"
@@ -40408,11 +40522,6 @@ msgstr "Start the Docker service, then check again."
 msgid "Start time"
 msgstr "Start time"
 
-#: src/components/clio/settings-school.tsx
-#: src/lib/settings-search-rows.ts
-msgid "Start tutorials automatically on first visit"
-msgstr "Start tutorials automatically on first visit"
-
 #: src/components/clio/tool-presentation.ts
 msgid "Start workflow"
 msgstr "Start workflow"
@@ -40472,6 +40581,10 @@ msgstr "started while you decided"
 msgid "Starting"
 msgstr "Starting"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Starting {agent}"
+msgstr "{agentNameType, select, common {Starting the agent} other {Starting {agent}}}"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Starting {agent}…"
 msgstr "Starting {agentNameType, select, common {the agent} other {{agent}}}…"
@@ -40495,10 +40608,6 @@ msgstr "Starting it keeps its version and data."
 #: src/lib/connector-presentation.ts
 msgid "Starting its server."
 msgstr "Starting its server."
-
-#: src/components/clio/desktop-boot.tsx
-msgid "Starting local {agent}"
-msgstr "Starting local {agentNameType, select, common {agent} other {{agent}}}"
 
 #: src/components/clio/ssh-route-marker.tsx
 msgid "Starting point"
@@ -40546,7 +40655,6 @@ msgstr "Starting, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
@@ -42964,6 +43072,10 @@ msgstr "The live view ended."
 msgid "The live view opens only in a conversation; this is its recording."
 msgstr "The live view opens only in a conversation; this is its recording."
 
+#: src/hooks/use-system-version-status.ts
+msgid "The local {agent} is starting"
+msgstr "The local {agent} is starting"
+
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
 msgstr "The local {agentNameType, select, common {agent} other {{agent}}} service did not report its running version."
@@ -43497,6 +43609,18 @@ msgstr "The run was stopped"
 #: src/tauri/desktop-updater.ts
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr "The runtime is {runtime}. Restore the app and runtime to the same release."
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr "the runtime is older than this app"
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr "The runtime is older than this app"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is starting"
+msgstr "the runtime is starting"
 
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
@@ -44620,6 +44744,10 @@ msgstr "This computer"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "This computer can't be removed"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "this computer's clock"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
@@ -45866,6 +45994,10 @@ msgstr "tools read anywhere on this computer"
 msgid "Tools that leave"
 msgstr "Tools that leave"
 
+#: src/components/clio/local-setup-status.tsx
+msgid "Tools: Python, Node.js, the browser and Office"
+msgstr "Tools: Python, Node.js, the browser and Office"
+
 #: src/components/clio/settings-tools-tabs.tsx
 msgid "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
 msgstr "Tools: whether each plugin tool runs, asks first, or is blocked, and whether the agent calls it directly, from a script, or both. MCP servers give agents tools, data, and reusable prompts. Remote tools come from MCP servers reached by URL and run on that machine."
@@ -46143,8 +46275,8 @@ msgstr "Try {number} selected"
 #: src/components/clio/agent-needs-response.tsx
 #: src/components/clio/browser-opening-state.tsx
 #: src/components/clio/browser-surface.tsx
-#: src/components/clio/desktop-boot.tsx
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/local-setup-status.tsx
 #: src/components/clio/managed-services.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/plugin-review-dialog.tsx
@@ -46729,6 +46861,10 @@ msgstr "Unnamed task"
 #: src/lib/runtime-install-progress.ts
 msgid "Unpacking the runtime"
 msgstr "Unpacking the runtime"
+
+#: src/lib/runtime-install-progress.ts
+msgid "Unpacking the runtime: {done} of {total} MB"
+msgstr "Unpacking the runtime: {done} of {total} MB"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -47841,6 +47977,10 @@ msgstr "Version {version}, {sha256}"
 msgid "Version and links."
 msgstr "Version and links."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr "Version mismatch"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr "Version not reported"
@@ -47848,6 +47988,10 @@ msgstr "Version not reported"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
 msgstr "Version restored"
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
+msgstr "Version status"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Version status needs attention"
@@ -48237,6 +48381,14 @@ msgstr "Waiting for the default backend…"
 #: src/lib/variant-runs.ts
 msgid "Waiting for the drafts"
 msgstr "Waiting for the drafts"
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame from {output}. The view will open once data is written."
+msgstr "Waiting for the first frame from {output}. The view will open once data is written."
+
+#: src/components/clio/conversation-harness-injection.tsx
+msgid "Waiting for the first frame. The view will open once data is written."
+msgstr "Waiting for the first frame. The view will open once data is written."
 
 #: src/components/clio/subagent-card.tsx
 msgid "Waiting for the live child record."
@@ -49057,6 +49209,7 @@ msgid "Workspace actions for {labelText}"
 msgstr "Workspace actions for {labelText}"
 
 #: src/components/clio/app-shell.tsx
+#: src/components/clio/desktop-starting-shell.tsx
 #: src/components/clio/workbench.tsx
 #: src/routes/new-conversation-page.tsx
 #: src/routes/workspace-page.tsx
@@ -49440,6 +49593,10 @@ msgstr "You can still @ it, comment on it, copy it, or open it in another app. {
 #: src/components/clio/resource-states.tsx
 msgid "You can still @, comment on, copy or open it."
 msgstr "You can still @, comment on, copy or open it."
+
+#: src/components/clio/local-setup-status.tsx
+msgid "You can work while this finishes. Conversations that need these tools wait for them."
+msgstr "You can work while this finishes. Conversations that need these tools wait for them."
 
 #: src/components/clio/agent-answer-activity.tsx
 msgid "You cancelled the request"

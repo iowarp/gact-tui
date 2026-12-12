@@ -6,9 +6,42 @@ import { attentionUpdate } from './version-check-issue';
 import { t } from '@lingui/core/macro';
 
 export function AttentionUpdateRows({ versions }: { versions: SystemVersionStatus }) {
-  const { updateReady, checkIssue } = attentionUpdate(versions);
+  const { mismatch, checkIssue } = attentionUpdate(versions);
+  const updateReady = versions.state === 'available';
   return (
     <>
+      {mismatch ? (
+        <NoticeFrame
+          className="min-h-[46px] rounded-[6px] px-2 py-1.5"
+          data-slot="attention-update-mismatch"
+          subject="the version mismatch notice"
+        >
+          {(expanded) => (
+            <ListRow
+              description={mismatch}
+              expanded={expanded}
+              hoverText={{ description: mismatch }}
+              icon={<ProductUpdateIcon state="mismatch" />}
+              primaryAction={
+                versions.desktopShell && versions.mismatch?.repairAvailable ? (
+                  <button
+                    className="hover:underline disabled:opacity-50"
+                    disabled={versions.updating}
+                    onClick={() => versions.updateAll()}
+                    type="button"
+                  >
+                    {t`Repair`}
+                  </button>
+                ) : undefined
+              }
+              title={
+                <span className="font-semibold text-foreground">{t`Runtime is older than this app`}</span>
+              }
+              variant="notice"
+            />
+          )}
+        </NoticeFrame>
+      ) : null}
       {updateReady ? (
         <NoticeFrame
           className="min-h-[46px] rounded-[6px] px-2 py-1.5"
@@ -20,7 +53,7 @@ export function AttentionUpdateRows({ versions }: { versions: SystemVersionStatu
               description={versions.message}
               expanded={expanded}
               hoverText={{ description: versions.message }}
-              icon={<ProductUpdateIcon state={versions.state} />}
+              icon={<ProductUpdateIcon state="available" />}
               primaryAction={
                 versions.desktopShell ? (
                   <button

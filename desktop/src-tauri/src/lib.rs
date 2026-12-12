@@ -317,6 +317,11 @@ pub fn run() {
             notifications::install(app.handle());
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
+            // Resolve + remember the persisted boot-log path before anything
+            // writes to it, then create the WebView2 window FIRST so the full
+            // UI paints at ~1.9 s without main-thread contention.
+            let _ = supervisor_boot_log::init_boot_log(app.handle());
+
             let windows =
                 downloads::create_configured_windows(app, &startup_windows, |config, builder| {
                     if config.label == startup_window::STARTUP_WINDOW {
@@ -331,73 +336,118 @@ pub fn run() {
                     startup_window::reveal_after_fallback(window);
                 }
             }
-            // Resolve + remember the persisted boot-log path FIRST so the
-            // supervisor's worker threads (spawn + install/repair streamers)
-            // can append to it and the "Open logs" command can reveal it
-            // after a failure. Best-effort: a failure here leaves logging a
-            // no-op but never blocks boot.
-            let _ = supervisor_boot_log::init_boot_log(app.handle());
 
-            let app_data = app
-                .path()
-                .app_local_data_dir()
-                .map_err(|error| format!("resolve desktop app-data directory: {error}"))?;
-            let resource_dir = app
-                .path()
-                .resource_dir()
-                .map(sidecar_setup::plain_path)
-                .map_err(|error| format!("resolve desktop resource directory: {error}"))?;
-            let managed_storage = if brand_backend::is_managed_install() {
-                sidecar_setup::prepare_managed_storage_root(&resource_dir, &app_data)
-                    .map_err(|error| format!("prepare managed storage root: {error}"))?
-            } else {
-                app_data.clone()
-            };
+            // Defer managed storage prep + backend supervisor start until the
+            // startup window commits its first frame (`after_reveal`, bounded by
+            // `REVEAL_FALLBACK = 2.5s`) so WebView2 has uncontested CPU, disk,
+            // and `Mutex<Supervisor>` for first paint (<2 s warm and clean).
+            let boot_handle = app.handle().clone();
+            startup_window::after_reveal(move || {
+                std::thread::spawn(move || {
+                    let app_data = match boot_handle.path().app_local_data_dir() {
+                        Ok(dir) => dir,
+                        Err(error) => {
+                            let msg = format!("resolve desktop app-data directory: {error}");
+                            supervisor_boot_log::boot_log_line(&msg);
+                            let sup = boot_handle.state::<Mutex<Supervisor>>();
+                            supervisor_state::lock_recover(&sup).set_error(msg);
+                            return;
+                        }
+                    };
+                    let resource_dir = match boot_handle
+                        .path()
+                        .resource_dir()
+                        .map(sidecar_setup::plain_path)
+                    {
+                        Ok(dir) => dir,
+                        Err(error) => {
+                            let msg = format!("resolve desktop resource directory: {error}");
+                            supervisor_boot_log::boot_log_line(&msg);
+                            let sup = boot_handle.state::<Mutex<Supervisor>>();
+                            supervisor_state::lock_recover(&sup).set_error(msg);
+                            return;
+                        }
+                    };
+                    let managed_storage = if brand_backend::is_managed_install() {
+                        match sidecar_setup::prepare_managed_storage_root(&resource_dir, &app_data)
+                        {
+                            Ok(dir) => dir,
+                            Err(error) => {
+                                let msg = format!("prepare managed storage root: {error}");
+                                supervisor_boot_log::boot_log_line(&msg);
+                                let sup = boot_handle.state::<Mutex<Supervisor>>();
+                                supervisor_state::lock_recover(&sup).set_error(msg);
+                                return;
+                            }
+                        }
+                    } else {
+                        app_data.clone()
+                    };
 
-            // Model runtimes are large. On Windows this root follows the
-            // install directory the user selected; elsewhere it remains in
-            // the platform app-data directory.
-            if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
-                supervisor_boot_log::boot_log_line(&format!(
-                    "warning: could not prepare shared model cache: {error}"
-                ));
-            }
-
-            let desktop_workspace = sidecar_setup::prepare_desktop_workspace(&managed_storage)
-                .map_err(|error| format!("prepare desktop workspace: {error}"))?;
-            let desktop_user_dir = sidecar_setup::prepare_desktop_user_dir(&managed_storage)
-                .map_err(|error| format!("prepare desktop user state: {error}"))?;
-
-            // Kick off the backend boot. Managed brands prepare the bundled
-            // runtime on the worker and pass its path directly to the launcher.
-            // They then locate + spawn the bundled
-            // launcher (a missing one is an Error card); connect-mode brands
-            // (the neutral default) never own a launcher and attach-only to a
-            // user-run backend, surfacing a friendly "start your backend"
-            // message instead of treating the absent launcher as a failure.
-            {
-                let sup = app.state::<Mutex<Supervisor>>();
-                let mut sup = supervisor_state::lock_recover(&sup);
-                sup.set_working_dir(desktop_workspace);
-                sup.set_user_dir(desktop_user_dir);
-                sup.set_bundled_runtime(resource_dir, managed_storage);
-                match installer_options::read_options(&app_data) {
-                    Ok(options) => sup.set_setup_choices(
-                        first_launch_setup::SetupChoices::from_options(&options),
-                    ),
-                    Err(error) => supervisor_boot_log::boot_log_line(&format!(
-                        "setup choices unavailable: {error}"
-                    )),
-                }
-                if brand_backend::is_managed_install() {
-                    match supervisor::locate_launcher() {
-                        Ok(launcher) => sup.start(launcher),
-                        Err(e) => sup.set_error(sidecar_setup::launcher_missing_message(&e)),
+                    if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
+                        supervisor_boot_log::boot_log_line(&format!(
+                            "warning: could not prepare shared model cache: {error}"
+                        ));
                     }
-                } else {
-                    sup.start_attach_only();
-                }
-            }
+
+                    let desktop_workspace =
+                        match sidecar_setup::prepare_desktop_workspace(&managed_storage) {
+                            Ok(dir) => dir,
+                            Err(error) => {
+                                let msg = format!("prepare desktop workspace: {error}");
+                                supervisor_boot_log::boot_log_line(&msg);
+                                let sup = boot_handle.state::<Mutex<Supervisor>>();
+                                supervisor_state::lock_recover(&sup).set_error(msg);
+                                return;
+                            }
+                        };
+                    let desktop_user_dir =
+                        match sidecar_setup::prepare_desktop_user_dir(&managed_storage) {
+                            Ok(dir) => dir,
+                            Err(error) => {
+                                let msg = format!("prepare desktop user state: {error}");
+                                supervisor_boot_log::boot_log_line(&msg);
+                                let sup = boot_handle.state::<Mutex<Supervisor>>();
+                                supervisor_state::lock_recover(&sup).set_error(msg);
+                                return;
+                            }
+                        };
+
+                    let setup_choices = match installer_options::read_options(&app_data) {
+                        Ok(options) => {
+                            Some(first_launch_setup::SetupChoices::from_options(&options))
+                        }
+                        Err(error) => {
+                            supervisor_boot_log::boot_log_line(&format!(
+                                "setup choices unavailable: {error}"
+                            ));
+                            None
+                        }
+                    };
+                    let managed_launcher = if brand_backend::is_managed_install() {
+                        Some(supervisor::locate_launcher())
+                    } else {
+                        None
+                    };
+
+                    let sup = boot_handle.state::<Mutex<Supervisor>>();
+                    let mut sup = supervisor_state::lock_recover(&sup);
+                    sup.set_working_dir(desktop_workspace);
+                    sup.set_user_dir(desktop_user_dir);
+                    sup.set_bundled_runtime(resource_dir, managed_storage);
+                    if let Some(choices) = setup_choices {
+                        sup.set_setup_choices(choices);
+                    }
+                    if let Some(launcher_result) = managed_launcher {
+                        match launcher_result {
+                            Ok(launcher) => sup.start(launcher),
+                            Err(e) => sup.set_error(sidecar_setup::launcher_missing_message(&e)),
+                        }
+                    } else {
+                        sup.start_attach_only();
+                    }
+                });
+            });
 
             // The tray and menu bar open in the language the interface last reported.
             native_copy::load_saved(app.handle());
@@ -809,6 +859,13 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     if let Some(sse) = app.try_state::<sse_registry::SseRegistry>() {
         sse.stop_all();
     }
+    let (managed_user_dir, managed_runtime_dir) = app
+        .try_state::<Mutex<Supervisor>>()
+        .map(|state| {
+            let sup = supervisor_state::lock_recover(&state);
+            (sup.user_dir(), sup.managed_runtime_dir())
+        })
+        .unwrap_or((None, None));
     if let Some(state) = app.try_state::<Mutex<Supervisor>>() {
         // lock_recover, not plain lock(): a poisoned mutex here would silently
         // skip child reaping and leak the sidecar process tree on exit.
@@ -827,7 +884,18 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
     // (`supervisor_shutdown::owned_descendants_by_age` spares the clio-core daemon for
     // independent CLIO clients); this is the second line of defense that
     // stops it when THIS desktop's own client was the last one attached.
-    release_idle_clio_core_daemon();
+    release_idle_clio_core_daemon(managed_user_dir.as_deref());
+    // Bundled Windows installs can also leave detached or re-parented children
+    // running from `<install>/bundled-runtime` (e.g. background package prep,
+    // MCP servers whose intermediate launcher exited, or a daemon missed by the
+    // tree walk). Sweep that exact runtime root deterministically and wait on
+    // every handle so quit never leaves locked files behind for an immediate
+    // update or uninstall.
+    #[cfg(windows)]
+    if let Some(runtime_dir) = managed_runtime_dir.as_deref() {
+        let sweep_root = runtime_dir.parent().unwrap_or(runtime_dir);
+        installer_runtime_stop::stop_and_log(sweep_root, "desktop-quit", !close_relays);
+    }
     let _ = package_installs.join();
 }
 
@@ -835,8 +903,8 @@ pub(crate) fn shutdown_owned_services<R: tauri::Runtime>(
 /// leaves no live client registered; leave it running for any other attached
 /// client (a CLI, a dev server). Best-effort and logged either way — see
 /// `clio_core_daemon::release_idle_daemon_on_quit`.
-fn release_idle_clio_core_daemon() {
-    let Some(state_dir) = clio_core_registry::runtime_state_dir() else {
+fn release_idle_clio_core_daemon(user_dir: Option<&std::path::Path>) {
+    let Some(state_dir) = clio_core_registry::runtime_state_dir_for_user(user_dir) else {
         supervisor_boot_log::boot_log_line(
             "clio-core daemon release skipped: could not resolve the host state directory \
              (no CLIO_RUNTIME_STATE_DIR and no home directory)",
