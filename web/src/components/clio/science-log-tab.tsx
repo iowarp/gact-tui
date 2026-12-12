@@ -1,5 +1,5 @@
 import type { ScienceEntry, ScienceStudy, ScienceView, SubagentRun } from '@clio/core/v3';
-import { FocusIcon, GitBranchIcon, ListIcon } from 'lucide-react';
+import { ChevronsDownUpIcon, FocusIcon, GitBranchIcon, ListIcon } from 'lucide-react';
 import {
   useCallback,
   useContext,
@@ -37,8 +37,8 @@ import {
   studyViewDomId,
   type StudyTopic,
 } from './science-log-model';
-import { ScienceLogList } from './science-log-panel';
-import type { ScienceFileReference } from './science-log-sources';
+import { ScienceEntryDetailPanel, ScienceLogList } from './science-log-panel';
+import type { ScienceCallLinks, ScienceFileReference } from './science-log-sources';
 import { scienceLogTake } from './science-log-take';
 import { StudyGraph } from './study-graph';
 import { useStudyGraphLayout, type StudyGraphScope } from './study-graph-layout';
@@ -177,6 +177,34 @@ export function ScienceLogView({
   );
   const cited = useMemo(() => backlinks(study.entries), [study]);
   const groups = useMemo(() => observationGroups(study), [study]);
+  const groupOfEntry = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const [groupId, ids] of groups) for (const id of ids) map.set(id, groupId);
+    return map;
+  }, [groups]);
+  const [expandedGroups, setExpandedGroups] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleGroup = useCallback((groupId: string) => {
+    setExpandedGroups((current) => {
+      const next = new Set(current);
+      if (next.has(groupId)) next.delete(groupId);
+      else next.add(groupId);
+      return next;
+    });
+  }, []);
+  const collapseAllGroups = useCallback(() => setExpandedGroups(new Set()), []);
+  const ensureGroupExpanded = useCallback(
+    (entryId: string) => {
+      const groupId = groupOfEntry.get(entryId);
+      if (!groupId) return;
+      setExpandedGroups((current) => {
+        if (current.has(groupId)) return current;
+        const next = new Set(current);
+        next.add(groupId);
+        return next;
+      });
+    },
+    [groupOfEntry],
+  );
   const [filter, setFilter] = useState<LogFilter>(() =>
     sessionId !== tree.branch && topics.some((topic) => topic.node.key === `branch:${sessionId}`)
       ? { kind: 'topic', key: `branch:${sessionId}` }
@@ -216,15 +244,16 @@ export function ScienceLogView({
   );
   const entry = selected ? byId.get(selected) : undefined;
 
-  /** Follow a citation or a graph node to its entry in the log, widening the log when it is outside. */
+  /** Follow a citation or a graph node to its entry, widening the log or expanding its group. */
   const revealEntry = useCallback(
     (id: string) => {
       if (!byId.has(id)) return;
+      ensureGroupExpanded(id);
       if (!shownIds.includes(id)) setFilter({ kind: 'all' });
       setSelected(id);
       setRevealed({ id, at: Date.now() });
     },
-    [byId, shownIds],
+    [byId, ensureGroupExpanded, shownIds],
   );
   useEffect(() => {
     if (!revealed || mode !== 'log') return;
@@ -238,8 +267,25 @@ export function ScienceLogView({
   }, [revealed, mode]);
 
   const pickTopic = (row: StudyTopic) => {
-    setFilter(row.depth === 0 ? { kind: 'all' } : { kind: 'topic', key: row.node.key });
-    if (selected && !row.entries.includes(selected)) setSelected(undefined);
+    const { node } = row;
+    if (node.kind === 'observation-group' && node.groupId) {
+      toggleGroup(node.groupId);
+      if (mode === 'log') setFilter({ kind: 'group', id: node.groupId });
+      return;
+    }
+    if (node.kind === 'entry' && node.entry) {
+      revealEntry(node.entry);
+      picked();
+      return;
+    }
+    setFilter(row.depth === 0 ? { kind: 'all' } : { kind: 'topic', key: node.key });
+    if (node.entry) {
+      ensureGroupExpanded(node.entry);
+      setSelected(node.entry);
+      setRevealed({ id: node.entry, at: Date.now() });
+    } else if (selected && !row.entries.includes(selected)) {
+      setSelected(undefined);
+    }
     picked();
   };
   const openView = (view: ScienceView) => {
@@ -279,7 +325,11 @@ export function ScienceLogView({
       document.getElementById(studyViewDomId(filter.entry))?.scrollIntoView?.({ block: 'start' });
   }, [filter, mode]);
 
-  const graph = useStudyGraphLayout(study, selected, scope, mode === 'graph');
+  const graph = useStudyGraphLayout(study, selected, scope, mode === 'graph', expandedGroups);
+  const callLinks: ScienceCallLinks = useMemo(
+    () => ({ onViewCall, fileHref, titles }),
+    [onViewCall, fileHref, titles],
+  );
   const openedView =
     filter.kind === 'view' ? study.views.find((view) => view.entry === filter.entry) : undefined;
   const crumbs: FrameCrumb[] =
@@ -318,15 +368,20 @@ export function ScienceLogView({
     folderAvailable,
   });
   const selectedKey =
-    filter.kind === 'all'
-      ? tree.key
-      : filter.kind === 'topic'
-        ? filter.key
-        : filter.kind === 'view'
-          ? `view:${filter.entry}`
-          : undefined;
+    filter.kind === 'view'
+      ? `view:${filter.entry}`
+      : selected && topics.some((row) => row.node.key === `entry:${selected}`)
+        ? `entry:${selected}`
+        : filter.kind === 'all'
+          ? tree.key
+          : filter.kind === 'topic'
+            ? filter.key
+            : filter.kind === 'group'
+              ? filter.id
+              : undefined;
   const studyRows = (
     <StudyTree
+      expandedGroups={expandedGroups}
       name={name}
       onOpenView={views || study.views.some((view) => view.artifact_id) ? openView : undefined}
       onSelectTopic={pickTopic}
@@ -363,14 +418,24 @@ export function ScienceLogView({
               value={mode}
             />
             {mode === 'graph' ? (
-              <IconButton
-                aria-pressed={scope === 'linked'}
-                className="[&_svg]:size-3.5"
-                disabledReason={selected ? undefined : t`Select an entry first`}
-                icon={<FocusIcon aria-hidden="true" />}
-                label={t`Only the selected entry and its links`}
-                onClick={() => setScope(scope === 'linked' ? 'all' : 'linked')}
-              />
+              <>
+                <IconButton
+                  aria-pressed={scope === 'linked'}
+                  className="[&_svg]:size-3.5"
+                  disabledReason={selected ? undefined : t`Select an entry first`}
+                  icon={<FocusIcon aria-hidden="true" />}
+                  label={t`Only the selected entry and its links`}
+                  onClick={() => setScope(scope === 'linked' ? 'all' : 'linked')}
+                />
+                {expandedGroups.size > 0 ? (
+                  <IconButton
+                    className="[&_svg]:size-3.5"
+                    icon={<ChevronsDownUpIcon aria-hidden="true" />}
+                    label={t`Collapse observations`}
+                    onClick={collapseAllGroups}
+                  />
+                ) : null}
+              </>
             ) : null}
             <WorkbenchTabListToggle />
           </>
@@ -424,9 +489,34 @@ export function ScienceLogView({
             />
           )}
         </TabsContent>
-        <TabsContent className="min-h-0 min-w-0 flex-1" value="graph">
+        <TabsContent className="flex min-h-0 min-w-0 flex-1 flex-col" value="graph">
           {graph && !graph.empty ? (
-            <StudyGraph graph={graph} onSelectEntry={setSelected} selectedEntry={selected} />
+            <>
+              <div className="min-h-0 flex-1">
+                <StudyGraph
+                  graph={graph}
+                  onSelectEntry={(id) => setSelected((current) => (current === id ? undefined : id))}
+                  onToggleGroup={toggleGroup}
+                  selectedEntry={selected}
+                />
+              </div>
+              {entry ? (
+                <ScienceEntryDetailPanel
+                  backlinks={cited.get(entry.id) ?? []}
+                  byId={byId}
+                  entry={entry}
+                  links={callLinks}
+                  onClose={() => setSelected(undefined)}
+                  onSelectEntry={revealEntry}
+                  onShowInLog={() => {
+                    setMode('log');
+                    revealEntry(entry.id);
+                  }}
+                  onViewInTranscript={onViewInTranscript}
+                  titles={titles}
+                />
+              ) : null}
+            </>
           ) : (
             <StateView kind="empty" title={t`No entries to graph yet`} />
           )}
@@ -453,8 +543,9 @@ function useTranscriptJump(sessionId: string, workspaceId: string) {
   return useCallback(
     async (session: string, callId: string) => {
       if (!session || !callId) return;
-      const loaded = Object.values(useLiveStore.getState().entities.messages);
-      let messageId = messageForCall(loaded, session, callId);
+      const { messages: loadedMessages, tools: loadedTools } = useLiveStore.getState().entities;
+      const loaded = Object.values(loadedMessages);
+      let messageId = messageForCall(loaded, session, callId, loadedTools);
       if (!messageId) {
         try {
           // Page back from the newest messages until the call is found; only one
@@ -465,7 +556,13 @@ function useTranscriptJump(sessionId: string, workspaceId: string) {
               limit: TRANSCRIPT_PAGE_SIZE,
               before,
             });
-            messageId = messageForCall(page.messages, session, callId);
+            const pageTools = page.tools.length
+              ? {
+                  ...loadedTools,
+                  ...Object.fromEntries(page.tools.map((tool) => [tool.id, tool])),
+                }
+              : loadedTools;
+            messageId = messageForCall(page.messages, session, callId, pageTools);
             if (messageId || !page.next_cursor || page.next_cursor === before) break;
             before = page.next_cursor;
           }

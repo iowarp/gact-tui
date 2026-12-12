@@ -48,11 +48,12 @@ export function useStudyGraphLayout(
   selectedEntry: string | undefined,
   scope: StudyGraphScope,
   enabled = true,
+  expandedGroups?: ReadonlySet<string>,
 ): StudyGraphLayout | undefined {
   const model = useMemo(() => (enabled ? studyGraph(study) : undefined), [study, enabled]);
   const overview = useMemo(
-    () => (model ? studyGraphOverview(study, model) : undefined),
-    [study, model],
+    () => (model ? studyGraphOverview(study, model, expandedGroups) : undefined),
+    [study, model, expandedGroups],
   );
   const focused = scope === 'linked' && selectedEntry ? selectedEntry : undefined;
   return useMemo(() => {

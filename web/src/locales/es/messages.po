@@ -544,8 +544,10 @@ msgstr "{0, plural, one {# movida al Índice} other {# movidas al Índice}}"
 msgid "{0, plural, one {# note} other {# notes}}"
 msgstr "{0, plural, one {# nota} other {# notas}}"
 
+#. placeholder {0}: childNodes.length
 #. placeholder {0}: ids.length
-#. placeholder {0}: shown.length
+#. placeholder {0}: members.length
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# observation} other {# observations}}"
@@ -2916,6 +2918,10 @@ msgstr "{kind}: {state}"
 msgid "{kind}: {state} — {progress}"
 msgstr "{kind}: {state} — {progress}"
 
+#: src/components/clio/science-log-model.ts
+msgid "{kind}: {summary}"
+msgstr "{kind}: {summary}"
+
 #: src/components/clio/study-tree.tsx
 msgid "{kind}: {title}"
 msgstr "{kind}: {title}"
@@ -4212,6 +4218,10 @@ msgstr "{responseCount, plural, one {{sessionCount} sesiones necesitan tu respue
 #: src/components/clio/attention-center.tsx
 msgid "{responseCount, plural, one {Notifications, # need you} other {Notifications, # need you}}"
 msgstr "{responseCount, plural, one {Notificaciones, # te necesita} other {Notificaciones, # te necesitan}}"
+
+#: src/components/clio/science-log-model.ts
+msgid "{rest, plural, one {+# more observation} other {+# more observations}}"
+msgstr "{rest, plural, one {+# observación más} other {+# observaciones más}}"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "{retained} of {budget} tokens"
@@ -7235,6 +7245,7 @@ msgstr "Alinea la pared vertical de 40 mm al ras del borde trasero de la placa b
 msgid "All"
 msgstr "Todo"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "all {state}"
 msgstr "todos {state}"
@@ -7277,10 +7288,6 @@ msgstr "Todos los agentes"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "All catalog data"
 msgstr "Todos los datos del catálogo"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "All cites"
-msgstr "Todas las citas"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-list-groups.tsx
@@ -11694,6 +11701,14 @@ msgstr "Haz clic en la segunda cara. Esc cancela."
 msgid "Click to add points, then Finish path."
 msgstr "Haga clic para añadir puntos y luego en Terminar trayecto."
 
+#: src/components/clio/science-log-model.ts
+msgid "Click to collapse"
+msgstr "Haz clic para contraer"
+
+#: src/components/clio/science-log-model.ts
+msgid "Click to expand"
+msgstr "Haz clic para expandir"
+
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr "Haga clic para colocar el punto."
@@ -11826,6 +11841,7 @@ msgstr "Cerrar los resultados de la comprobación"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/primitives/detail-pane.tsx
+#: src/components/clio/science-log-panel.tsx
 msgid "Close details"
 msgstr "Cerrar detalles"
 
@@ -12048,6 +12064,10 @@ msgstr "Contraer {action} denegada"
 #: src/components/clio/workbench-file-tree.tsx
 msgid "Collapse folder {name}"
 msgstr "Contraer carpeta {name}"
+
+#: src/components/clio/study-graph.tsx
+msgid "Collapse observations"
+msgstr "Contraer observaciones"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Collapse question {number}"
@@ -15748,6 +15768,10 @@ msgstr "Derivados"
 msgid "Derivatives unavailable"
 msgstr "Derivados no disponibles"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Derived from"
+msgstr "Derivado de"
+
 #: src/components/clio/study-tree.tsx
 msgid "Derived from {sources}"
 msgstr "Derivado de {sources}"
@@ -15760,6 +15784,7 @@ msgstr "Desc"
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Description"
 msgstr "Descripción"
@@ -19317,6 +19342,10 @@ msgstr "Formato"
 msgid "Formula"
 msgstr "Fórmula"
 
+#: src/components/clio/science-log-model.ts
+msgid "Formula: {formula}"
+msgstr "Fórmula: {formula}"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/history-buttons.tsx
@@ -19480,6 +19509,15 @@ msgstr "De un resultado de herramienta"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "De una fuente desconocida"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "From calls"
+msgstr "Desde llamadas"
+
+#. placeholder {0}: calls.map((c) => c.callId).join(', ')
+#: src/components/clio/science-log-model.ts
+msgid "From calls: {0}"
+msgstr "Desde llamadas: {0}"
 
 #: src/lib/discover-card.ts
 msgid "From clio-kit"
@@ -21891,6 +21929,10 @@ msgstr "Evidencia interna"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Internet domain"
 msgstr "Dominio de Internet"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Interpretation"
+msgstr "Interpretación"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "interrupted"
@@ -25188,6 +25230,10 @@ msgid "Metadata-only derivative"
 msgstr "Derivado solo de metadatos"
 
 #: src/components/clio/science-log-panel.tsx
+msgid "Method"
+msgstr "Método"
+
+#: src/components/clio/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Metric"
 msgstr "Métrica"
@@ -25261,6 +25307,7 @@ msgstr "Falta un archivo"
 msgid "Missing package"
 msgstr "Falta un paquete"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr "mixto"
@@ -28634,6 +28681,7 @@ msgid "Observation cutoff"
 msgstr "Límite de observación"
 
 #: src/components/clio/study-graph.tsx
+#: src/components/clio/study-tree.tsx
 #: src/widget-gallery-demos.ts
 msgid "Observations"
 msgstr "Observaciones"
@@ -32360,6 +32408,10 @@ msgstr "Publicando…"
 msgid "Pull"
 msgstr "Descargar"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Purpose"
+msgstr "Propósito"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
 msgstr "Volver a montar las piezas"
@@ -32716,6 +32768,10 @@ msgstr "Valorada como buena respuesta"
 #: src/components/clio/response-rating.tsx
 msgid "Rating removed"
 msgstr "Valoración eliminada"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Rationale"
+msgstr "Justificación"
 
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
@@ -33787,6 +33843,10 @@ msgstr "refutada"
 #: src/components/clio/science-log-panel.tsx
 msgid "Refuted if"
 msgstr "Refutada si"
+
+#: src/components/clio/science-log-model.ts
+msgid "Refuted if: {refuting}"
+msgstr "Refutada si: {refuting}"
 
 #: src/components/clio/comments/comment-model.ts
 #: src/components/clio/source-s3-fields.tsx
@@ -35486,6 +35546,7 @@ msgstr "Se basa en un resultado de herramienta: revísalo antes de que se apliqu
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -39175,6 +39236,7 @@ msgstr "Mostrar direcciones ocultas ({count})"
 msgid "Show in Files"
 msgstr "Mostrar en Archivos"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Mostrar en el registro"
@@ -40155,6 +40217,7 @@ msgstr "fuente"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -40828,6 +40891,10 @@ msgstr "Estado desconocido"
 #: src/components/clio/study-tree.tsx
 msgid "State: {state}"
 msgstr "Estado: {state}"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Statement"
+msgstr "Enunciado"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Static HTML document"
@@ -41590,6 +41657,7 @@ msgstr "Resumiendo mensajes anteriores…"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
 msgid "Summary"
@@ -45672,6 +45740,7 @@ msgid "Timing not recorded"
 msgstr "Tiempo no registrado"
 
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
 msgstr "Título"
@@ -48209,6 +48278,7 @@ msgstr "Ver imagen"
 msgid "View image fullscreen"
 msgstr "Ver la imagen a pantalla completa"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"

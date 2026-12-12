@@ -544,8 +544,10 @@ msgstr "{0, plural, one {# 件をインデックスへ移動} other {# 件をイ
 msgid "{0, plural, one {# note} other {# notes}}"
 msgstr "{0, plural, one {#件のノート} other {#件のノート}}"
 
+#. placeholder {0}: childNodes.length
 #. placeholder {0}: ids.length
-#. placeholder {0}: shown.length
+#. placeholder {0}: members.length
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# observation} other {# observations}}"
@@ -2916,6 +2918,10 @@ msgstr "{kind}：{state}"
 msgid "{kind}: {state} — {progress}"
 msgstr "{kind}：{state} — {progress}"
 
+#: src/components/clio/science-log-model.ts
+msgid "{kind}: {summary}"
+msgstr "{kind}: {summary}"
+
 #: src/components/clio/study-tree.tsx
 msgid "{kind}: {title}"
 msgstr "{kind}：{title}"
@@ -4212,6 +4218,10 @@ msgstr "{responseCount, plural, one {{sessionCount}件のセッションが応�
 #: src/components/clio/attention-center.tsx
 msgid "{responseCount, plural, one {Notifications, # need you} other {Notifications, # need you}}"
 msgstr "{responseCount, plural, one {通知、対応が必要なもの#件} other {通知、対応が必要なもの#件}}"
+
+#: src/components/clio/science-log-model.ts
+msgid "{rest, plural, one {+# more observation} other {+# more observations}}"
+msgstr "{rest, plural, one {他 +# 件の観察} other {他 +# 件の観察}}"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "{retained} of {budget} tokens"
@@ -7235,6 +7245,7 @@ msgstr "40 mm の垂直壁をベースプレートの後端にぴったり合わ
 msgid "All"
 msgstr "すべて"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "all {state}"
 msgstr "すべて{state}"
@@ -7277,10 +7288,6 @@ msgstr "すべてのエージェント"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "All catalog data"
 msgstr "すべてのカタログデータ"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "All cites"
-msgstr "すべての引用"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-list-groups.tsx
@@ -11694,6 +11701,14 @@ msgstr "2 つ目の面をクリックしてください。Esc で取り消しま
 msgid "Click to add points, then Finish path."
 msgstr "クリックして点を追加し、「経路を完了」を押します。"
 
+#: src/components/clio/science-log-model.ts
+msgid "Click to collapse"
+msgstr "クリックして折りたたむ"
+
+#: src/components/clio/science-log-model.ts
+msgid "Click to expand"
+msgstr "クリックして展開"
+
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr "クリックして点を置きます。"
@@ -11826,6 +11841,7 @@ msgstr "チェック結果を閉じる"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/primitives/detail-pane.tsx
+#: src/components/clio/science-log-panel.tsx
 msgid "Close details"
 msgstr "詳細を閉じる"
 
@@ -12048,6 +12064,10 @@ msgstr "拒否された{action}を折りたたむ"
 #: src/components/clio/workbench-file-tree.tsx
 msgid "Collapse folder {name}"
 msgstr "フォルダー{name}を折りたたむ"
+
+#: src/components/clio/study-graph.tsx
+msgid "Collapse observations"
+msgstr "観察を折りたたむ"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Collapse question {number}"
@@ -15748,6 +15768,10 @@ msgstr "派生物"
 msgid "Derivatives unavailable"
 msgstr "派生物は利用できません"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Derived from"
+msgstr "由来"
+
 #: src/components/clio/study-tree.tsx
 msgid "Derived from {sources}"
 msgstr "{sources}から派生"
@@ -15760,6 +15784,7 @@ msgstr "降順"
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Description"
 msgstr "説明"
@@ -19317,6 +19342,10 @@ msgstr "形式"
 msgid "Formula"
 msgstr "数式"
 
+#: src/components/clio/science-log-model.ts
+msgid "Formula: {formula}"
+msgstr "数式: {formula}"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/history-buttons.tsx
@@ -19480,6 +19509,15 @@ msgstr "ツールの結果から"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "不明なソースから"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "From calls"
+msgstr "呼び出し元"
+
+#. placeholder {0}: calls.map((c) => c.callId).join(', ')
+#: src/components/clio/science-log-model.ts
+msgid "From calls: {0}"
+msgstr "呼び出し元: {0}"
 
 #: src/lib/discover-card.ts
 msgid "From clio-kit"
@@ -21891,6 +21929,10 @@ msgstr "内部エビデンス"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Internet domain"
 msgstr "インターネットドメイン"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Interpretation"
+msgstr "解釈"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "interrupted"
@@ -25188,6 +25230,10 @@ msgid "Metadata-only derivative"
 msgstr "メタデータのみの派生物"
 
 #: src/components/clio/science-log-panel.tsx
+msgid "Method"
+msgstr "手法"
+
+#: src/components/clio/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Metric"
 msgstr "指標"
@@ -25261,6 +25307,7 @@ msgstr "ファイルがありません"
 msgid "Missing package"
 msgstr "パッケージがありません"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr "混在"
@@ -28634,6 +28681,7 @@ msgid "Observation cutoff"
 msgstr "観測の締め切り"
 
 #: src/components/clio/study-graph.tsx
+#: src/components/clio/study-tree.tsx
 #: src/widget-gallery-demos.ts
 msgid "Observations"
 msgstr "観察"
@@ -32360,6 +32408,10 @@ msgstr "公開しています…"
 msgid "Pull"
 msgstr "取得"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Purpose"
+msgstr "目的"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
 msgstr "部品を元の位置に戻す"
@@ -32716,6 +32768,10 @@ msgstr "良い応答として評価済み"
 #: src/components/clio/response-rating.tsx
 msgid "Rating removed"
 msgstr "評価を削除しました"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Rationale"
+msgstr "根拠"
 
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
@@ -33787,6 +33843,10 @@ msgstr "反証済み"
 #: src/components/clio/science-log-panel.tsx
 msgid "Refuted if"
 msgstr "反証条件"
+
+#: src/components/clio/science-log-model.ts
+msgid "Refuted if: {refuting}"
+msgstr "反証条件: {refuting}"
 
 #: src/components/clio/comments/comment-model.ts
 #: src/components/clio/source-s3-fields.tsx
@@ -35486,6 +35546,7 @@ msgstr "ツールの結果に基づいています: 適用前にレビューし�
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -39175,6 +39236,7 @@ msgstr "非表示のアドレスを表示 ({count})"
 msgid "Show in Files"
 msgstr "ファイルで表示"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "ログで表示"
@@ -40155,6 +40217,7 @@ msgstr "ソース"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -40828,6 +40891,10 @@ msgstr "状態不明"
 #: src/components/clio/study-tree.tsx
 msgid "State: {state}"
 msgstr "状態：{state}"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Statement"
+msgstr "命題"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Static HTML document"
@@ -41590,6 +41657,7 @@ msgstr "以前のメッセージを要約中…"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
 msgid "Summary"
@@ -45672,6 +45740,7 @@ msgid "Timing not recorded"
 msgstr "時刻未記録"
 
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
 msgstr "タイトル"
@@ -48209,6 +48278,7 @@ msgstr "画像を表示"
 msgid "View image fullscreen"
 msgstr "画像を全画面で表示"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"

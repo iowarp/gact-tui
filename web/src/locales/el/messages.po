@@ -544,8 +544,10 @@ msgstr "{0, plural, one {# μεταφέρθηκε στο Ευρετήριο} oth
 msgid "{0, plural, one {# note} other {# notes}}"
 msgstr "{0, plural, one {# σημείωση} other {# σημειώσεις}}"
 
+#. placeholder {0}: childNodes.length
 #. placeholder {0}: ids.length
-#. placeholder {0}: shown.length
+#. placeholder {0}: members.length
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-tab.tsx
 #: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# observation} other {# observations}}"
@@ -2916,6 +2918,10 @@ msgstr "{kind}: {state}"
 msgid "{kind}: {state} — {progress}"
 msgstr "{kind}: {state} — {progress}"
 
+#: src/components/clio/science-log-model.ts
+msgid "{kind}: {summary}"
+msgstr "{kind}: {summary}"
+
 #: src/components/clio/study-tree.tsx
 msgid "{kind}: {title}"
 msgstr "{kind}: {title}"
@@ -4212,6 +4218,10 @@ msgstr "{responseCount, plural, one {{sessionCount} συνεδρίες χρει�
 #: src/components/clio/attention-center.tsx
 msgid "{responseCount, plural, one {Notifications, # need you} other {Notifications, # need you}}"
 msgstr "{responseCount, plural, one {Ειδοποιήσεις, # σας χρειάζεται} other {Ειδοποιήσεις, # σας χρειάζονται}}"
+
+#: src/components/clio/science-log-model.ts
+msgid "{rest, plural, one {+# more observation} other {+# more observations}}"
+msgstr "{rest, plural, one {+# ακόμη παρατήρηση} other {+# ακόμη παρατηρήσεις}}"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "{retained} of {budget} tokens"
@@ -7235,6 +7245,7 @@ msgstr "Ευθυγραμμίστε το κάθετο τοίχωμα 40 mm στο
 msgid "All"
 msgstr "Όλα"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "all {state}"
 msgstr "όλα {state}"
@@ -7277,10 +7288,6 @@ msgstr "Όλοι οι πράκτορες"
 #: src/components/clio/ndp-source-picker.tsx
 msgid "All catalog data"
 msgstr "Όλα τα δεδομένα του καταλόγου"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "All cites"
-msgstr "Όλες οι παραπομπές"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/conversation-list-groups.tsx
@@ -11694,6 +11701,14 @@ msgstr "Κάντε κλικ στη δεύτερη έδρα. Το Esc ακυρώ�
 msgid "Click to add points, then Finish path."
 msgstr "Κάντε κλικ για να προσθέσετε σημεία και μετά Ολοκλήρωση διαδρομής."
 
+#: src/components/clio/science-log-model.ts
+msgid "Click to collapse"
+msgstr "Κλικ για σύμπτυξη"
+
+#: src/components/clio/science-log-model.ts
+msgid "Click to expand"
+msgstr "Κλικ για ανάπτυξη"
+
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Click to place the point."
 msgstr "Κάντε κλικ για να τοποθετήσετε το σημείο."
@@ -11826,6 +11841,7 @@ msgstr "Κλείσιμο αποτελεσμάτων ελέγχου"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/primitives/detail-pane.tsx
+#: src/components/clio/science-log-panel.tsx
 msgid "Close details"
 msgstr "Κλείσιμο λεπτομερειών"
 
@@ -12048,6 +12064,10 @@ msgstr "Σύμπτυξη απορριφθείσας ενέργειας {action}"
 #: src/components/clio/workbench-file-tree.tsx
 msgid "Collapse folder {name}"
 msgstr "Σύμπτυξη φακέλου {name}"
+
+#: src/components/clio/study-graph.tsx
+msgid "Collapse observations"
+msgstr "Σύμπτυξη παρατηρήσεων"
 
 #: src/components/clio/open-question-list.tsx
 msgid "Collapse question {number}"
@@ -15748,6 +15768,10 @@ msgstr "Παράγωγα"
 msgid "Derivatives unavailable"
 msgstr "Τα παράγωγα δεν είναι διαθέσιμα"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Derived from"
+msgstr "Προέρχεται από"
+
 #: src/components/clio/study-tree.tsx
 msgid "Derived from {sources}"
 msgstr "Προέρχεται από {sources}"
@@ -15760,6 +15784,7 @@ msgstr "Φθίν."
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Description"
 msgstr "Περιγραφή"
@@ -19317,6 +19342,10 @@ msgstr "Μορφή"
 msgid "Formula"
 msgstr "Τύπος"
 
+#: src/components/clio/science-log-model.ts
+msgid "Formula: {formula}"
+msgstr "Τύπος: {formula}"
+
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/browser-frame.tsx
 #: src/components/clio/history-buttons.tsx
@@ -19480,6 +19509,15 @@ msgstr "Από αποτέλεσμα εργαλείου"
 #: src/lib/plugin-review.ts
 msgid "From an unknown source"
 msgstr "Από άγνωστη πηγή"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "From calls"
+msgstr "Από κλήσεις"
+
+#. placeholder {0}: calls.map((c) => c.callId).join(', ')
+#: src/components/clio/science-log-model.ts
+msgid "From calls: {0}"
+msgstr "Από κλήσεις: {0}"
 
 #: src/lib/discover-card.ts
 msgid "From clio-kit"
@@ -21891,6 +21929,10 @@ msgstr "Εσωτερικά τεκμήρια"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Internet domain"
 msgstr "Τομέας διαδικτύου"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Interpretation"
+msgstr "Ερμηνεία"
 
 #: src/components/clio/workbench-activity-model.ts
 msgid "interrupted"
@@ -25188,6 +25230,10 @@ msgid "Metadata-only derivative"
 msgstr "Παράγωγο μόνο μεταδεδομένων"
 
 #: src/components/clio/science-log-panel.tsx
+msgid "Method"
+msgstr "Μέθοδος"
+
+#: src/components/clio/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Metric"
 msgstr "Μετρική"
@@ -25261,6 +25307,7 @@ msgstr "Λείπει αρχείο"
 msgid "Missing package"
 msgstr "Λείπει πακέτο"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr "μικτό"
@@ -28634,6 +28681,7 @@ msgid "Observation cutoff"
 msgstr "Όριο παρατήρησης"
 
 #: src/components/clio/study-graph.tsx
+#: src/components/clio/study-tree.tsx
 #: src/widget-gallery-demos.ts
 msgid "Observations"
 msgstr "Παρατηρήσεις"
@@ -32360,6 +32408,10 @@ msgstr "Δημοσίευση…"
 msgid "Pull"
 msgstr "Λήψη"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Purpose"
+msgstr "Σκοπός"
+
 #: src/components/clio/cad-tool-panels.tsx
 msgid "Put the parts back together"
 msgstr "Επανασυναρμολόγηση εξαρτημάτων"
@@ -32716,6 +32768,10 @@ msgstr "Αξιολογήθηκε ως καλή απόκριση"
 #: src/components/clio/response-rating.tsx
 msgid "Rating removed"
 msgstr "Η αξιολόγηση αφαιρέθηκε"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Rationale"
+msgstr "Αιτιολόγηση"
 
 #: src/components/clio/environment-table.tsx
 msgid "Raw input"
@@ -33787,6 +33843,10 @@ msgstr "διαψεύστηκε"
 #: src/components/clio/science-log-panel.tsx
 msgid "Refuted if"
 msgstr "Διαψεύδεται αν"
+
+#: src/components/clio/science-log-model.ts
+msgid "Refuted if: {refuting}"
+msgstr "Διαψεύδεται αν: {refuting}"
 
 #: src/components/clio/comments/comment-model.ts
 #: src/components/clio/source-s3-fields.tsx
@@ -35486,6 +35546,7 @@ msgstr "Βασίζεται σε αποτέλεσμα εργαλείου: ελέ�
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/run-tab.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-technical-details.tsx
@@ -39175,6 +39236,7 @@ msgstr "Εμφάνιση κρυφών διευθύνσεων ({count})"
 msgid "Show in Files"
 msgstr "Εμφάνιση στα Αρχεία"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Εμφάνιση στο ημερολόγιο"
@@ -40155,6 +40217,7 @@ msgstr "πηγή"
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -40828,6 +40891,10 @@ msgstr "Άγνωστη κατάσταση"
 #: src/components/clio/study-tree.tsx
 msgid "State: {state}"
 msgstr "Κατάσταση: {state}"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Statement"
+msgstr "Δήλωση"
 
 #: src/components/clio/document-workspace.tsx
 msgid "Static HTML document"
@@ -41590,6 +41657,7 @@ msgstr "Σύνοψη παλαιότερων μηνυμάτων…"
 #: src/components/clio/conversation-summarization.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/widget-gallery-demos.ts
 msgid "Summary"
@@ -45672,6 +45740,7 @@ msgid "Timing not recorded"
 msgstr "Δεν καταγράφηκε χρόνος"
 
 #: src/components/clio/machines/machine-report-view.tsx
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Title"
 msgstr "Τίτλος"
@@ -48209,6 +48278,7 @@ msgstr "Προβολή εικόνας"
 msgid "View image fullscreen"
 msgstr "Προβολή εικόνας σε πλήρη οθόνη"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"

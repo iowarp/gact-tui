@@ -10,6 +10,7 @@ import { GroundedMessageResponse } from './grounded-message-response';
 import { PresentationNavigation } from './presentation-navigation';
 import { StateView } from './primitives/state-view';
 import { ClioToolInvocation } from './tool-invocation';
+import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { t, ph } from '@lingui/core/macro';
 
 /** How many of a delegate's calls show before "Show all". */
@@ -99,7 +100,15 @@ export function DelegateCalls({
   const running = subagent ? delegateTone(subagent.state) === 'running' : false;
   const fetched = useChildCalls(offline.length ? undefined : childId, running);
   const calls = offline.length ? offline : fetched.calls;
-  const [all, setAll] = useState(false);
+  const activityReveal = useActivityReveal();
+  const containsReveal = Boolean(
+    activityReveal && calls.some((tool) => activityReveal.ids.has(tool.id)),
+  );
+  const [all, setAll] = useTranscriptDisclosure(
+    childId ? `delegate-calls:${childId}` : undefined,
+    false,
+    containsReveal,
+  );
   const lines = useTranscriptPreviewLines();
   const shown = all ? calls : calls.slice(0, SHOWN);
   return (

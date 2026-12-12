@@ -41,6 +41,7 @@ import { useWaitingViewLook } from './mcp-app-look-waiting';
 import { ViewLookWaiting } from './mcp-app-look-waiting-notice';
 import { withPermissionDecision } from './agent-answer-domain';
 import { ActivityInfoButton } from './activity-row';
+import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { TechnicalDetailsLink, ToolTechnicalDetailsDialog } from './tool-technical-details';
 import { useToolTiming } from './use-tool-duration';
 import { sandboxBoundary } from './sandbox-boundary';
@@ -123,11 +124,21 @@ export function ClioToolInvocation({
   }, [open]);
   // A script's call starts closed wherever it first paints: it may mount as a lone row
   // before its script's row claims it, and must not flash its result open on the way.
-  const [resultOpen, setResultOpen] = useState(
+  const activityReveal = useActivityReveal();
+  const isRevealAncestor = Boolean(
+    surface !== 'evidence' &&
+      tool &&
+      activityReveal &&
+      activityReveal.ids.has(tool.id) &&
+      activityReveal.targetId !== tool.id,
+  );
+  const [resultOpen, setResultOpen] = useTranscriptDisclosure(
+    surface !== 'evidence' && tool ? `tool-result:${tool.id}` : undefined,
     defaultOpen ??
       (!compact &&
         !tool?.parent_call_id &&
         !['cancelled', 'interrupted'].includes(tool?.state ?? '')),
+    isRevealAncestor,
   );
   const timing = useToolTiming(tool);
   const duration = timing.runMs;

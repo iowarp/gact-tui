@@ -16,7 +16,11 @@ import { WaitingForYou } from './agent-answer-activity';
 import { transcriptRunSummary } from './transcript-activity-summary';
 import { ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';
-import { ActivityRunsFold, useTranscriptDisclosure } from './transcript-disclosure-context';
+import {
+  ActivityRunsFold,
+  useActivityReveal,
+  useTranscriptDisclosure,
+} from './transcript-disclosure-context';
 import { aggregateToolTiming, formatToolElapsed } from './use-tool-duration';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList, listSeparator } from '@/lib/locale-format';
@@ -152,8 +156,36 @@ function ActivityLaneView({
   interactions,
   children,
 }: ActivityLaneProps) {
-  const [all, setAll] = useTranscriptDisclosure(`activity:${id}`, false);
-  const [runOpen, setRunOpen] = useTranscriptDisclosure(`run:${id}`, false);
+  const activityReveal = useActivityReveal();
+  const containsReveal = Boolean(
+    activityReveal &&
+      group.some(
+        (item) =>
+          item.tools.some(
+            (tool) =>
+              activityReveal.ids.has(tool.id) ||
+              subagentsForTool(tool, subagents).some(
+                (sub) =>
+                  activityReveal.ids.has(sub.id) ||
+                  Boolean(sub.child_session_id && activityReveal.sessionIds.has(sub.child_session_id)),
+              ),
+          ) ||
+          item.activity.some(
+            (entry) =>
+              activityReveal.ids.has(entry.id) ||
+              (entry.kind === 'subagent' &&
+                (activityReveal.ids.has(entry.block.subagent_id) ||
+                  Boolean(
+                    subagents[entry.block.subagent_id]?.child_session_id &&
+                      activityReveal.sessionIds.has(
+                        subagents[entry.block.subagent_id]!.child_session_id!,
+                      ),
+                  ))),
+          ),
+      ),
+  );
+  const [all, setAll] = useTranscriptDisclosure(`activity:${id}`, false, containsReveal);
+  const [runOpen, setRunOpen] = useTranscriptDisclosure(`run:${id}`, false, containsReveal);
   const runsFold = useContext(ActivityRunsFold);
   const total = group.reduce((sum, item) => sum + laneRows(item), 0);
   // While the turn works, every step stays its own row as it happens; the run folds
