@@ -40081,6 +40081,10 @@ msgstr "Algunas herramientas difieren de su valor predeterminado. Elige un valor
 msgid "Some updates may be missing"
 msgstr "Puede que falten algunas actualizaciones"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Something went wrong"
+msgstr "Algo salió mal"
+
 #: src/lib/friendly-error.ts
 msgid "Something went wrong while contacting the service."
 msgstr "Algo salió mal al contactar con el servicio."
