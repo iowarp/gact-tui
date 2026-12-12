@@ -13062,6 +13062,10 @@ msgstr "接続中..."
 msgid "Connecting…"
 msgstr "接続中…"
 
+#: src/components/clio/attention-center.tsx
+msgid "connection"
+msgstr "接続"
+
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -19289,6 +19293,10 @@ msgstr "新しい会話にフォーク中"
 msgid "Forks per task"
 msgstr "タスクあたりのフォーク数"
 
+#: src/components/clio/attention-center.tsx
+msgid "form"
+msgstr "フォーム"
+
 #: src/components/clio/agent-answer-domain.ts
 msgid "Form request"
 msgstr "フォームのリクエスト"
@@ -21237,6 +21245,10 @@ msgstr "継承"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "ワークスペースの既定値を継承"
+
+#: src/components/clio/attention-center.tsx
+msgid "input"
+msgstr "入力"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -30748,6 +30760,10 @@ msgstr "人物"
 msgid "Per tool"
 msgstr "ツールごと"
 
+#: src/components/clio/attention-center.tsx
+msgid "permission"
+msgstr "許可"
+
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32407,6 +32423,7 @@ msgstr "{name}をクエリ"
 msgid "Query service"
 msgstr "サービスをクエリ"
 
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr "質問"
@@ -37409,6 +37426,7 @@ msgid "Search catalog"
 msgstr "カタログを検索"
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Search catalog…"
 msgstr "カタログを検索…"
 
@@ -37497,10 +37515,6 @@ msgstr "メモリーを検索"
 #: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "メモリーを検索"
-
-#: src/components/clio/ndp-source-picker.tsx
-msgid "Search names, descriptions or files…"
-msgstr "名前、説明、ファイルを検索…"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -45455,8 +45469,12 @@ msgid "This version can’t read the connector’s state"
 msgstr "このバージョンではコネクターの状態を読み取れません"
 
 #: src/components/clio/attention-center.tsx
-msgid "This version can't show it."
-msgstr "このバージョンでは表示できません。"
+msgid "This version can't show this {kind} request."
+msgstr "このバージョンではこの{kind}リクエストを表示できません。"
+
+#: src/components/clio/attention-center.tsx
+msgid "This version can't show this request."
+msgstr "このバージョンではこのリクエストを表示できません。"
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "This version of the app has no surface for this request. Update to respond to it."

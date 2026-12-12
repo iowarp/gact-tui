@@ -393,7 +393,7 @@ export function NdpBrowserTab({ workspaceId, label }: { workspaceId: string; lab
             aria-label={t`Catalog access filter`}
             className={cn(
               sourceInputClass,
-              'max-w-full min-w-[9.5rem] basis-[30%] border bg-background',
+              'max-w-full min-w-[9.5rem] basis-[30%] data-[size=sm]:h-[30px]',
             )}
             size="sm"
           >

@@ -228,6 +228,17 @@ interface NeedRow {
   permission?: PendingInteraction;
 }
 
+function plainUnknownKind(rawKind: string | undefined): string {
+  const normalized = rawKind?.trim().toLowerCase() ?? '';
+  if (!normalized || normalized === 'unknown') return '';
+  if (normalized === 'question') return t`question`;
+  if (normalized === 'permission') return t`permission`;
+  if (normalized === 'a2ui') return t`form`;
+  if (normalized === 'mcp_task_input') return t`input`;
+  if (normalized === 'connector_setup') return t`connection`;
+  return normalized.replace(/[_-]+/g, ' ');
+}
+
 /** One row for one pending request: its own verb, what it asks, and its action. */
 function requestRow(session: Session, request: PendingInteraction): NeedRow {
   const row = { key: request.id, session, timestamp: request.created_at };
@@ -236,7 +247,16 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
     request.kind === 'permission' && request.payload?.question_id ? 'question' : request.kind;
   const kind = requestKindFor(effectiveKind);
   if (!kind) {
-    const detail = t`This version can't show it.`;
+    const rawKind =
+      request.kind === 'unknown'
+        ? 'raw_kind' in request && typeof request.raw_kind === 'string'
+          ? request.raw_kind
+          : undefined
+        : request.kind;
+    const kindLabel = plainUnknownKind(rawKind);
+    const detail = kindLabel
+      ? t`This version can't show this ${ph({ kind: kindLabel })} request.`
+      : t`This version can't show this request.`;
     return {
       ...row,
       kind: { icon: InfoIcon, verb: 'request', action: t`Open` },
@@ -298,6 +318,35 @@ function requestRow(session: Session, request: PendingInteraction): NeedRow {
 }
 
 /**
+ * Collapse re-asks of the same question or form within one conversation,
+ * keeping the newest pending ask so the inbox does not repeat it.
+ */
+function collapseRepeatedAsks(rows: NeedRow[]): NeedRow[] {
+  const bySignature = new Map<string, NeedRow>();
+  const ordered: NeedRow[] = [];
+  for (const row of rows) {
+    const normalized = row.detailText.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (row.permission || !normalized) {
+      ordered.push(row);
+      continue;
+    }
+    const signature = `${row.kind.verb}:${normalized}`;
+    const existing = bySignature.get(signature);
+    if (!existing) {
+      bySignature.set(signature, row);
+      ordered.push(row);
+      continue;
+    }
+    if (row.timestamp >= existing.timestamp) {
+      bySignature.set(signature, row);
+      const index = ordered.indexOf(existing);
+      if (index !== -1) ordered[index] = row;
+    }
+  }
+  return ordered;
+}
+
+/**
  * Every pending request of a conversation as its own row. A conversation that
  * only reports a waiting state (no request record yet) keeps one summary row.
  */
@@ -314,7 +363,7 @@ function needRows(session: Session, attention: SessionAttention): NeedRow[] {
     connectorSetupIds: rest(attention.connectorSetupIds ?? []),
     unknownIds: rest(attention.unknownIds),
   };
-  const rows = requests.map((request) => requestRow(session, request));
+  const rows = collapseRepeatedAsks(requests.map((request) => requestRow(session, request)));
   if (attention.total > requests.length) {
     const summary = attentionSummary(remainder);
     rows.push({
@@ -366,11 +415,11 @@ export function ClioAttentionCenter({
         .map((session) => ({ session, attention: attentions[session.id]! })),
     [attentions, sessions],
   );
-  const responseCount = entries.reduce((total, entry) => total + entry.attention.total, 0);
   const rows = useMemo(
     () => entries.flatMap(({ session, attention }) => needRows(session, attention)),
     [entries],
   );
+  const responseCount = rows.length;
   // The page's sessions are the open conversation's family and those waiting on a
   // person; runs that ended elsewhere come from one bounded newest-first page,
   // read while the bell is open. The page's own copies are fresher, so they win.

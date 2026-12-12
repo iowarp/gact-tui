@@ -13054,6 +13054,10 @@ msgstr ""
 msgid "Connecting…"
 msgstr ""
 
+#: src/components/clio/attention-center.tsx
+msgid "connection"
+msgstr ""
+
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -19281,6 +19285,10 @@ msgstr ""
 msgid "Forks per task"
 msgstr ""
 
+#: src/components/clio/attention-center.tsx
+msgid "form"
+msgstr ""
+
 #: src/components/clio/agent-answer-domain.ts
 msgid "Form request"
 msgstr ""
@@ -21219,6 +21227,10 @@ msgstr ""
 
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
+msgstr ""
+
+#: src/components/clio/attention-center.tsx
+msgid "input"
 msgstr ""
 
 #: src/components/clio/artifact-card.tsx
@@ -30731,6 +30743,10 @@ msgstr ""
 msgid "Per tool"
 msgstr ""
 
+#: src/components/clio/attention-center.tsx
+msgid "permission"
+msgstr ""
+
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32390,6 +32406,7 @@ msgstr ""
 msgid "Query service"
 msgstr ""
 
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr ""
@@ -37392,6 +37409,7 @@ msgid "Search catalog"
 msgstr ""
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Search catalog…"
 msgstr ""
 
@@ -37479,10 +37497,6 @@ msgstr ""
 #: src/components/clio/tool-invocation.tsx
 #: src/components/clio/tool-presentation.ts
 msgid "Search memory"
-msgstr ""
-
-#: src/components/clio/ndp-source-picker.tsx
-msgid "Search names, descriptions or files…"
 msgstr ""
 
 #: src/components/clio/ndp-browser-tab.tsx
@@ -45437,7 +45451,11 @@ msgid "This version can’t read the connector’s state"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
-msgid "This version can't show it."
+msgid "This version can't show this {kind} request."
+msgstr ""
+
+#: src/components/clio/attention-center.tsx
+msgid "This version can't show this request."
 msgstr ""
 
 #: src/components/clio/session-attention-indicators.tsx

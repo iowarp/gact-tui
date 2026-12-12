@@ -13062,6 +13062,10 @@ msgstr "Σύνδεση..."
 msgid "Connecting…"
 msgstr "Σύνδεση…"
 
+#: src/components/clio/attention-center.tsx
+msgid "connection"
+msgstr "σύνδεση"
+
 #: src/components/clio/extension-library-panes.tsx
 #: src/components/clio/settings-connection.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -19289,6 +19293,10 @@ msgstr "Διακλάδωση σε νέα συνομιλία"
 msgid "Forks per task"
 msgstr "Διακλαδώσεις ανά εργασία"
 
+#: src/components/clio/attention-center.tsx
+msgid "form"
+msgstr "φόρμα"
+
 #: src/components/clio/agent-answer-domain.ts
 msgid "Form request"
 msgstr "Αίτημα φόρμας"
@@ -21237,6 +21245,10 @@ msgstr "Κληρονόμηση"
 #: src/components/clio/workspace-navigation-session-row.tsx
 msgid "Inherited workspace default"
 msgstr "Κληρονομημένη προεπιλογή χώρου εργασίας"
+
+#: src/components/clio/attention-center.tsx
+msgid "input"
+msgstr "εισαγωγή"
 
 #: src/components/clio/artifact-card.tsx
 #: src/components/clio/pending-interactions.tsx
@@ -30748,6 +30760,10 @@ msgstr "Άτομα"
 msgid "Per tool"
 msgstr "Ανά εργαλείο"
 
+#: src/components/clio/attention-center.tsx
+msgid "permission"
+msgstr "έγκριση"
+
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/pending-interactions.tsx
 #: src/components/clio/settings-tool-detail.tsx
@@ -32407,6 +32423,7 @@ msgstr "Ερώτημα στον πόρο «{name}»"
 msgid "Query service"
 msgstr "Ερώτημα στην υπηρεσία"
 
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr "ερώτηση"
@@ -37409,6 +37426,7 @@ msgid "Search catalog"
 msgstr "Αναζήτηση στον κατάλογο"
 
 #: src/components/clio/ndp-endpoint-data.ts
+#: src/components/clio/ndp-source-picker.tsx
 msgid "Search catalog…"
 msgstr "Αναζήτηση στον κατάλογο…"
 
@@ -37497,10 +37515,6 @@ msgstr "Αναζήτηση μνημών"
 #: src/components/clio/tool-presentation.ts
 msgid "Search memory"
 msgstr "Αναζήτηση στη μνήμη"
-
-#: src/components/clio/ndp-source-picker.tsx
-msgid "Search names, descriptions or files…"
-msgstr "Αναζήτηση ονομάτων, περιγραφών ή αρχείων…"
 
 #: src/components/clio/ndp-browser-tab.tsx
 #: src/components/clio/ndp-source-picker.tsx
@@ -45455,8 +45469,12 @@ msgid "This version can’t read the connector’s state"
 msgstr "Αυτή η έκδοση δεν μπορεί να διαβάσει την κατάσταση του συνδέσμου"
 
 #: src/components/clio/attention-center.tsx
-msgid "This version can't show it."
-msgstr "Αυτή η έκδοση δεν μπορεί να το εμφανίσει."
+msgid "This version can't show this {kind} request."
+msgstr "Αυτή η έκδοση δεν μπορεί να εμφανίσει αυτό το αίτημα ({kind})."
+
+#: src/components/clio/attention-center.tsx
+msgid "This version can't show this request."
+msgstr "Αυτή η έκδοση δεν μπορεί να εμφανίσει αυτό το αίτημα."
 
 #: src/components/clio/session-attention-indicators.tsx
 msgid "This version of the app has no surface for this request. Update to respond to it."
