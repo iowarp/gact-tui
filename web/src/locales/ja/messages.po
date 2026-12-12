@@ -3294,6 +3294,14 @@ msgstr "{minutes}分{seconds}秒"
 msgid "{minutes}m ago"
 msgstr "{minutes}分前"
 
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr "{mismatchLabel}。復元元となるこのアプリのリリースが公開されていないため、インストールするものはありません。"
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr "{mismatchLabel}。修復すると、ランタイムがこのアプリに合わせて復元されます。"
+
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
 msgstr "{mode}、{messageCount}、{toolCount}、{skillCount}"
@@ -5080,6 +5088,10 @@ msgstr "{version}、{conversation} で {agent} が追加"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
 msgstr "{version}、あなたが追加"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
+msgstr "{version}、このアプリ {app} より古い"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
@@ -7817,6 +7829,10 @@ msgstr "このデバイスのアプリ設定。"
 #: src/tauri/desktop-updater.ts
 msgid "App updates are available only in the installed desktop app."
 msgstr "アプリのアップデートは、インストール済みのデスクトップアプリでのみ利用できます。"
+
+#: src/components/clio/settings-about.tsx
+msgid "App version"
+msgstr "アプリのバージョン"
 
 #: src/routes/settings-window.tsx
 msgid "App, applies to this computer"
@@ -13999,10 +14015,6 @@ msgstr "アップデートを確認できませんでした：最新リリース
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the release server could not be reached."
 msgstr "アップデートを確認できませんでした：リリースサーバーに接続できませんでした。"
-
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-msgstr "アップデートを確認できませんでした: ランタイム（{agentVersion}）がこのアプリ（{agentTargetVersion}）より古く、ランタイムのアップデートが見つかりませんでした。"
 
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
@@ -34254,7 +34266,11 @@ msgstr "ジャンプホスト{number}を並べ替え"
 msgid "Reorder queued message"
 msgstr "待機中のメッセージを並べ替え"
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr "修復"
 
@@ -34996,10 +35012,6 @@ msgstr "サイドバーに復元するか、完全に削除してください。
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Restore size"
 msgstr "サイズを元に戻す"
-
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
-msgstr "インストールされたアプリに合わせてランタイムを復元します。"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
@@ -36101,6 +36113,14 @@ msgstr "確認なしで実行"
 msgid "Runtime"
 msgstr "ランタイム"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr "ランタイム {runtime} はこのアプリより古い"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr "ランタイム {runtime} はこのアプリ {app} より古いバージョンです"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr "ランタイムの詳細"
@@ -36108,6 +36128,10 @@ msgstr "ランタイムの詳細"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "ランタイムをインストールしました。提供するモデルを選択してください。"
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
+msgstr "ランタイムがこのアプリより古い"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
@@ -36124,6 +36148,10 @@ msgstr "ランタイムの削除が完了しました。保持されたデータ
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
 msgstr "ランタイムを利用できません"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
+msgstr "ランタイム v{runtime}、アプリ v{app}"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
@@ -43195,6 +43223,14 @@ msgstr "実行は停止されました"
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr "ランタイムは{runtime}です。アプリとランタイムを同じリリースに復元してください。"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr "ランタイムがこのアプリより古い"
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr "ランタイムがこのアプリより古いバージョンです"
+
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr "サーバーが対応していれば、同じシードと設定で同じ応答が再現されます。"
@@ -47533,6 +47569,10 @@ msgstr "バージョン{version}、{sha256}"
 msgid "Version and links."
 msgstr "バージョンとリンク。"
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr "バージョンの不一致"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr "バージョン不明"
@@ -47540,6 +47580,10 @@ msgstr "バージョン不明"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
 msgstr "バージョンを復元しました"
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
+msgstr "バージョンの状態"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Version status needs attention"

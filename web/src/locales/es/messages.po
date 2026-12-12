@@ -3294,6 +3294,14 @@ msgstr "{minutes} min {seconds} s"
 msgid "{minutes}m ago"
 msgstr "hace {minutes} m"
 
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr "{mismatchLabel}. No hay ninguna versión publicada de esta aplicación desde la que restaurarlo, así que no hay nada que instalar."
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr "{mismatchLabel}. Reparar restaura el entorno de ejecución para que coincida con esta aplicación."
+
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
 msgstr "{mode}, {messageCount}, {toolCount}, {skillCount}"
@@ -5080,6 +5088,10 @@ msgstr "{version}, por {agent} en {conversation}"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
 msgstr "{version}, por ti"
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
+msgstr "{version}, anterior a esta aplicación {app}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
@@ -7817,6 +7829,10 @@ msgstr "Preferencias de la aplicación para este dispositivo."
 #: src/tauri/desktop-updater.ts
 msgid "App updates are available only in the installed desktop app."
 msgstr "Las actualizaciones de la aplicación solo están disponibles en la aplicación de escritorio instalada."
+
+#: src/components/clio/settings-about.tsx
+msgid "App version"
+msgstr "Versión de la aplicación"
 
 #: src/routes/settings-window.tsx
 msgid "App, applies to this computer"
@@ -13999,10 +14015,6 @@ msgstr "No se pudieron buscar actualizaciones: la última versión aún se está
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the release server could not be reached."
 msgstr "No se pudieron buscar actualizaciones: no se pudo contactar con el servidor de versiones."
-
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
-msgstr "No se pudo buscar actualizaciones: el entorno de ejecución ({agentVersion}) es más antiguo que esta aplicación ({agentTargetVersion}) y no se encontró ninguna actualización para él."
 
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the update server could not be reached."
@@ -34254,7 +34266,11 @@ msgstr "Reordenar host de salto {number}"
 msgid "Reorder queued message"
 msgstr "Reordenar el mensaje en cola"
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr "Reparar"
 
@@ -34996,10 +35012,6 @@ msgstr "Restaura una en la barra lateral o elimínala definitivamente."
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Restore size"
 msgstr "Restaurar tamaño"
-
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
-msgstr "Restaura el entorno de ejecución para que coincida con la aplicación instalada."
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Restore this version"
@@ -36101,6 +36113,14 @@ msgstr "Se ejecuta sin preguntar"
 msgid "Runtime"
 msgstr "Entorno de ejecución"
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr "el entorno de ejecución {runtime} es anterior a esta aplicación"
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr "El entorno de ejecución {runtime} es anterior a esta aplicación {app}"
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr "Detalles del entorno de ejecución"
@@ -36108,6 +36128,10 @@ msgstr "Detalles del entorno de ejecución"
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
 msgstr "Entorno de ejecución instalado. Elige un modelo para servir."
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
+msgstr "El entorno de ejecución es anterior a esta aplicación"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Runtime packages"
@@ -36124,6 +36148,10 @@ msgstr "Eliminación del entorno de ejecución completada. Inspecciona el almace
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
 msgstr "Entorno de ejecución no disponible"
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
+msgstr "entorno v{runtime}, aplicación v{app}"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Runtime version"
@@ -43195,6 +43223,14 @@ msgstr "La ejecución se detuvo"
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr "El entorno de ejecución es {runtime}. Restaura la aplicación y el entorno de ejecución a la misma versión."
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr "el entorno de ejecución es anterior a esta aplicación"
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr "El entorno de ejecución es anterior a esta aplicación"
+
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr "La misma semilla y los mismos ajustes repiten la misma respuesta si el servidor lo admite."
@@ -47533,6 +47569,10 @@ msgstr "Versión {version}, {sha256}"
 msgid "Version and links."
 msgstr "Versión y enlaces."
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr "Versiones distintas"
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr "Versión no indicada"
@@ -47540,6 +47580,10 @@ msgstr "Versión no indicada"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
 msgstr "Versión restaurada"
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
+msgstr "Estado de la versión"
 
 #: src/hooks/use-system-version-status.ts
 msgid "Version status needs attention"

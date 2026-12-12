@@ -1,11 +1,6 @@
 import { brand } from '@brand';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  CheckIcon,
-  ChevronRightIcon,
-  CopyIcon,
-  SearchIcon,
-} from 'lucide-react';
+import { CheckIcon, ChevronRightIcon, CopyIcon, SearchIcon } from 'lucide-react';
 import { AddIcon, DeleteIcon, EditIcon, HelpIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import {
   useCallback,
@@ -147,14 +142,17 @@ function MachinesViews({
   );
   const { machines, current } = useMachines();
   const switchToMachine = useSwitchToMachine();
-  const find = (endpoint: string) => machines.find((machine) => machine.identity.endpoint === endpoint);
+  const find = (endpoint: string) =>
+    machines.find((machine) => machine.identity.endpoint === endpoint);
   const back = useCallback((): boolean => {
     let handled = false;
     setView((now) => {
       if (now.kind === 'list') return now;
       handled = true;
-      if (now.kind === 'report' && now.from === 'details') return { kind: 'details', endpoint: now.endpoint };
-      if (now.kind === 'compute' || now.kind === 'rename') return { kind: 'details', endpoint: now.endpoint };
+      if (now.kind === 'report' && now.from === 'details')
+        return { kind: 'details', endpoint: now.endpoint };
+      if (now.kind === 'compute' || now.kind === 'rename')
+        return { kind: 'details', endpoint: now.endpoint };
       return { kind: 'list' };
     });
     return handled;
@@ -179,7 +177,9 @@ function MachinesViews({
       machines={machines}
       onConnect={() => setView({ kind: 'connect' })}
       onDetails={(endpoint) => setView({ kind: 'details', endpoint })}
-      onReport={() => setView({ kind: 'report', endpoint: current.identity.endpoint, from: 'list' })}
+      onReport={() =>
+        setView({ kind: 'report', endpoint: current.identity.endpoint, from: 'list' })
+      }
       onSwitch={switchTo}
     />
   );
@@ -226,9 +226,7 @@ function MachinesViews({
         />
       );
     case 'compute':
-      return (
-        <MachineAddComputeView machine={selected!} onBack={back} onClose={onClose} />
-      );
+      return <MachineAddComputeView machine={selected!} onBack={back} onClose={onClose} />;
     case 'rename':
       return <MachineRename machine={selected!} onBack={back} />;
     default:
@@ -259,7 +257,10 @@ function MachineList({
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
   const listId = useId();
-  const shown = useMemo(() => machines.filter((machine) => matches(machine, query)), [machines, query]);
+  const shown = useMemo(
+    () => machines.filter((machine) => matches(machine, query)),
+    [machines, query],
+  );
   const index = Math.min(active, Math.max(shown.length - 1, 0));
   const activeMachine = shown[index];
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -326,7 +327,12 @@ function MachineList({
       </div>
       <div className={cn(MACHINE_VIEW_BODY, 'max-h-[min(380px,calc(100dvh-220px))] py-1')}>
         <MachineSectionLabel>{t`Your machines`}</MachineSectionLabel>
-        <div aria-label={t`Your machines`} className="flex flex-col px-1.5" id={listId} role="listbox">
+        <div
+          aria-label={t`Your machines`}
+          className="flex flex-col px-1.5"
+          id={listId}
+          role="listbox"
+        >
           {shown.map((machine, position) => (
             <MachineRow
               active={position === index}
@@ -439,16 +445,21 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
     ? (app?.version ?? runtime?.version)
     : (runtime?.version ?? app?.version);
   const wordmark = brand.wordmark;
+  const mismatchRuntime = versions.mismatch?.runtime;
   const state = {
     current: t`up to date`,
     available: t`update ready`,
+    mismatch: mismatchRuntime
+      ? t`runtime ${ph({ runtime: mismatchRuntime })} is older than this app`
+      : t`the runtime is older than this app`,
     checking: t`checking for updates`,
     unknown: t`not checked yet`,
     unavailable: t`couldn't check for updates`,
     error: t`couldn't check for updates`,
   }[versions.state];
   const text = version ? t`${ph({ wordmark })} ${ph({ version })}, ${ph({ state })}` : wordmark;
-  const canUpdate = versions.state === 'available' && versions.desktopShell;
+  const canRepair = versions.state === 'mismatch' && Boolean(versions.mismatch?.repairAvailable);
+  const canUpdate = (versions.state === 'available' || canRepair) && versions.desktopShell;
   return (
     <div
       className="flex h-11 shrink-0 items-center gap-2 border-t border-border px-3"
@@ -457,9 +468,10 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
       <span
         className={cn(
           'min-w-0 flex-1 truncate text-caption text-muted-foreground',
-          versions.state === 'available' && 'text-warning',
+          (versions.state === 'available' || versions.state === 'mismatch') && 'text-warning',
         )}
         data-slot="machines-version"
+        title={versions.state === 'mismatch' ? versions.message : undefined}
       >
         {text}
       </span>
@@ -472,7 +484,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
           type="button"
           variant="outline"
         >
-          {t`Update`}
+          {canRepair ? t`Repair` : t`Update`}
         </Button>
       ) : null}
       <Button
@@ -543,7 +555,9 @@ function MachineDetails({
       ? t`${ph({ version: runtimeVersion })}, up to date`
       : machine.current && versions.state === 'available'
         ? t`${ph({ version: runtimeVersion })}, update ready`
-        : runtimeVersion
+        : machine.current && versions.state === 'mismatch' && versions.mismatch?.app
+          ? t`${ph({ version: runtimeVersion })}, older than this app ${ph({ app: versions.mismatch.app })}`
+          : runtimeVersion
     : machine.status.tone === 'success'
       ? t`Reading…`
       : t`Unknown while not connected`;
@@ -649,11 +663,7 @@ function MachineDetails({
         <div className="flex flex-col px-1.5">
           <MachineMenuRow icon={<RefreshIcon />} label={t`Reconnect`} onSelect={reconnect} />
           <MachineMenuRow icon={<HelpIcon />} label={t`Report a problem`} onSelect={onReport} />
-          <MachineMenuRow
-            icon={<EditIcon />}
-            label={t`Rename agent`}
-            onSelect={onRename}
-          />
+          <MachineMenuRow icon={<EditIcon />} label={t`Rename agent`} onSelect={onRename} />
           <MachineMenuRow
             destructive
             icon={<DeleteIcon />}

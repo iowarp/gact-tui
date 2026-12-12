@@ -3293,6 +3293,14 @@ msgstr ""
 msgid "{minutes}m ago"
 msgstr ""
 
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
+msgstr ""
+
+#: src/hooks/use-system-version-status.ts
+msgid "{mismatchLabel}. Repair restores the runtime to match this app."
+msgstr ""
+
 #: src/offline-review.tsx
 msgid "{mode}, {messageCount}, {toolCount}, {skillCount}"
 msgstr ""
@@ -5071,6 +5079,10 @@ msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
+msgstr ""
+
+#: src/components/clio/machines/machines-menu.tsx
+msgid "{version}, older than this app {app}"
 msgstr ""
 
 #: src/components/clio/runtime-package-labels.tsx
@@ -7808,6 +7820,10 @@ msgstr ""
 
 #: src/tauri/desktop-updater.ts
 msgid "App updates are available only in the installed desktop app."
+msgstr ""
+
+#: src/components/clio/settings-about.tsx
+msgid "App version"
 msgstr ""
 
 #: src/routes/settings-window.tsx
@@ -13990,10 +14006,6 @@ msgstr ""
 
 #: src/components/clio/version-check-issue.ts
 msgid "Could not check for updates: the release server could not be reached."
-msgstr ""
-
-#: src/hooks/use-system-version-status.ts
-msgid "Could not check for updates: the runtime ({agentVersion}) is older than this app ({agentTargetVersion}) and no update for it was found."
 msgstr ""
 
 #: src/components/clio/version-check-issue.ts
@@ -34237,7 +34249,11 @@ msgstr ""
 msgid "Reorder queued message"
 msgstr ""
 
+#: src/components/clio/attention-update-rows.tsx
+#: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/managed-packages-repair.tsx
+#: src/components/clio/settings-about.tsx
+#: src/components/clio/settings-app-updates.tsx
 msgid "Repair"
 msgstr ""
 
@@ -34978,10 +34994,6 @@ msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Restore size"
-msgstr ""
-
-#: src/components/clio/settings-app-updates.tsx
-msgid "Restore the runtime to match the installed app."
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
@@ -36084,12 +36096,24 @@ msgstr ""
 msgid "Runtime"
 msgstr ""
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "runtime {runtime} is older than this app"
+msgstr ""
+
+#: src/hooks/use-system-version-status.ts
+msgid "Runtime {runtime} is older than this app {app}"
+msgstr ""
+
 #: src/components/clio/infrastructure-host-inspection.tsx
 msgid "Runtime details"
 msgstr ""
 
 #: src/components/clio/service-management-panel.tsx
 msgid "Runtime installed. Choose a model to serve."
+msgstr ""
+
+#: src/components/clio/attention-update-rows.tsx
+msgid "Runtime is older than this app"
 msgstr ""
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
@@ -36106,6 +36130,10 @@ msgstr ""
 
 #: src/components/clio/model-inventory-row.tsx
 msgid "Runtime unavailable"
+msgstr ""
+
+#: src/components/clio/settings-app-updates.tsx
+msgid "runtime v{runtime}, app v{app}"
 msgstr ""
 
 #: src/hooks/use-system-version-status.ts
@@ -43177,6 +43205,14 @@ msgstr ""
 msgid "The runtime is {runtime}. Restore the app and runtime to the same release."
 msgstr ""
 
+#: src/components/clio/machines/machines-menu.tsx
+msgid "the runtime is older than this app"
+msgstr ""
+
+#: src/hooks/use-system-version-status.ts
+msgid "The runtime is older than this app"
+msgstr ""
+
 #: src/components/clio/settings-models-form.ts
 msgid "The same seed and settings repeat the same reply where the server supports it."
 msgstr ""
@@ -47515,12 +47551,20 @@ msgstr ""
 msgid "Version and links."
 msgstr ""
 
+#: src/components/clio/settings-app-updates.tsx
+msgid "Version mismatch"
+msgstr ""
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Version not reported"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Version restored"
+msgstr ""
+
+#: src/components/clio/settings-about.tsx
+msgid "Version status"
 msgstr ""
 
 #: src/hooks/use-system-version-status.ts
