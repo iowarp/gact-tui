@@ -10,7 +10,6 @@
 use std::path::PathBuf;
 
 use crate::brand_backend::connect_mode_error;
-use crate::clio_core_daemon::{self, DaemonOutcome};
 use crate::clio_core_registry;
 use crate::execution_install::PackageLaunch;
 use crate::first_launch_setup::{self, SetupChoices};
@@ -207,27 +206,35 @@ pub(crate) fn boot_sidecar(
 
 /// Best-effort startup orphan cleanup (issue #D1): if the machine's shared
 /// clio-core daemon is running with ZERO live clients — a crash left it
-/// behind — stop it before this call site's caller spawns a fresh managed
-/// backend, so that backend's own connect-or-spawn creates a new daemon
-/// against the CURRENT config rather than attaching to a stale orphan. A
-/// daemon with live clients (another CLI, a dev server) is left alone and
-/// this desktop's fresh backend attaches to it normally, same as always.
+/// Check the shared `clio-core` daemon registry before spawning our own managed
+/// backend without blocking launch on a ~7 s clean-stop + kill handshake.
+///
+/// Dead client entries and dead daemon pidfiles are pruned immediately (<1 ms).
+/// If a live daemon is already running for this home — even with zero live
+/// clients after a crash or hard kill — leave it running so the backend's
+/// `connect_or_spawn` adopts it directly (and replaces it only if unhealthy or
+/// config-mismatched).
 fn stop_orphaned_daemon_before_own_boot() {
     let Some(state_dir) = clio_core_registry::runtime_state_dir() else {
         return;
     };
-    match clio_core_daemon::stop_orphaned_daemon_before_boot(&state_dir) {
-        DaemonOutcome::AlreadyGone => {}
-        DaemonOutcome::LiveClientsPresent(pids) => {
-            boot_log_line(&format!(
-                "clio-core daemon already running with live client pid(s) {pids:?}; attaching normally"
-            ));
-        }
-        DaemonOutcome::StoppedCleanly(pid) | DaemonOutcome::StoppedByForce(pid) => {
-            boot_log_line(&format!(
-                "stopped an orphaned clio-core daemon (pid {pid}, zero live clients) before boot"
-            ));
-        }
+    let live = clio_core_registry::prune_and_list_live_clients(&state_dir);
+    let Some(daemon) = clio_core_registry::read_daemon_pidfile(&state_dir) else {
+        return;
+    };
+    if !clio_core_registry::pid_is_alive(daemon.pid, daemon.created_at) {
+        clio_core_registry::remove_daemon_pidfile(&state_dir);
+        return;
+    }
+    if !live.is_empty() {
+        boot_log_line(&format!(
+            "clio-core daemon already running with live client pid(s) {live:?}; attaching normally"
+        ));
+    } else {
+        boot_log_line(&format!(
+            "clio-core daemon (pid {}, zero live clients) already running; adopting on boot",
+            daemon.pid
+        ));
     }
 }
 

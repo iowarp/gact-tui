@@ -52,14 +52,25 @@ use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRO
 /// list the deleted PowerShell one-liner matched on — see
 /// `installer-hooks.nsh`'s (now-removed) `CLIO_STOP_MANAGED_RUNTIME` encoded
 /// command for the prior art.
-const MANAGED_PROCESS_NAMES: &[&str] = &["clio-desktop.exe", "clio-agent.exe", "python.exe"];
+const MANAGED_PROCESS_NAMES: &[&str] = &[
+    "clio-desktop.exe",
+    "clio-agent.exe",
+    "gact-launcher.exe",
+    "python.exe",
+    "pythonw.exe",
+    "uv.exe",
+    "copilot-runtime.exe",
+    "node.exe",
+    "soffice.bin",
+    "soffice.exe",
+];
 
 /// How long a managed daemon gets to answer `stop` cleanly before this
 /// sweep gives up and falls through to `TerminateProcess`. The daemon's own
 /// clean-stop handshake (`clio_agent.arc.runtime_stop`) normally releases its
-/// port within a few hundred ms; this is generous headroom, not a guess about
-/// how long it "should" take — the actual wait below is event-driven.
-const CLEAN_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+/// port within a few hundred ms; 1.5 s gives clean stop plenty of room without
+/// stalling quit or reinstall for 5+ s when a daemon is wedged.
+const CLEAN_STOP_TIMEOUT: Duration = Duration::from_millis(1_500);
 /// Per-process cap on waiting for a terminated process to actually exit.
 const TERMINATE_WAIT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Overall last-resort cap across every matched process, so one wedged

@@ -317,50 +317,100 @@ pub fn run() {
             notifications::install(app.handle());
             let version = app.package_info().version.to_string();
             package_version::remember_app_version(&version);
-            // Resolve + remember the persisted boot-log path and start the backend
-            // supervisor BEFORE creating the WebView2 window so sidecar/Python boot
-            // overlaps with WebView2 initialization instead of waiting ~2 s behind it.
+            // Resolve + remember the persisted boot-log path before anything
+            // writes to it, then create the WebView2 window FIRST so the full
+            // UI paints at ~1.9 s without main-thread contention.
             let _ = supervisor_boot_log::init_boot_log(app.handle());
 
-            let app_data = app
-                .path()
-                .app_local_data_dir()
-                .map_err(|error| format!("resolve desktop app-data directory: {error}"))?;
-            let resource_dir = app
-                .path()
-                .resource_dir()
-                .map(sidecar_setup::plain_path)
-                .map_err(|error| format!("resolve desktop resource directory: {error}"))?;
-            let managed_storage = if brand_backend::is_managed_install() {
-                sidecar_setup::prepare_managed_storage_root(&resource_dir, &app_data)
-                    .map_err(|error| format!("prepare managed storage root: {error}"))?
-            } else {
-                app_data.clone()
-            };
-
-            // Model runtimes are large. On Windows this root follows the
-            // install directory the user selected; elsewhere it remains in
-            // the platform app-data directory.
-            if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
-                supervisor_boot_log::boot_log_line(&format!(
-                    "warning: could not prepare shared model cache: {error}"
-                ));
+            let windows =
+                downloads::create_configured_windows(app, &startup_windows, |config, builder| {
+                    if config.label == startup_window::STARTUP_WINDOW {
+                        startup_window::prepare(builder, &version)
+                    } else {
+                        builder
+                            .initialization_script(startup_window::desktop_marker_script(&version))
+                    }
+                })?;
+            for window in windows {
+                if window.label() == startup_window::STARTUP_WINDOW {
+                    startup_window::reveal_after_fallback(window);
+                }
             }
 
-            let desktop_workspace = sidecar_setup::prepare_desktop_workspace(&managed_storage)
-                .map_err(|error| format!("prepare desktop workspace: {error}"))?;
-            let desktop_user_dir = sidecar_setup::prepare_desktop_user_dir(&managed_storage)
-                .map_err(|error| format!("prepare desktop user state: {error}"))?;
+            // Kick off managed storage prep + backend supervisor on a background
+            // thread immediately after window creation so WebView2 gets the main
+            // thread right away while sidecar/Python boot overlaps in parallel.
+            let boot_handle = app.handle().clone();
+            std::thread::spawn(move || {
+                let app_data = match boot_handle.path().app_local_data_dir() {
+                    Ok(dir) => dir,
+                    Err(error) => {
+                        let msg = format!("resolve desktop app-data directory: {error}");
+                        supervisor_boot_log::boot_log_line(&msg);
+                        let sup = boot_handle.state::<Mutex<Supervisor>>();
+                        supervisor_state::lock_recover(&sup).set_error(msg);
+                        return;
+                    }
+                };
+                let resource_dir = match boot_handle
+                    .path()
+                    .resource_dir()
+                    .map(sidecar_setup::plain_path)
+                {
+                    Ok(dir) => dir,
+                    Err(error) => {
+                        let msg = format!("resolve desktop resource directory: {error}");
+                        supervisor_boot_log::boot_log_line(&msg);
+                        let sup = boot_handle.state::<Mutex<Supervisor>>();
+                        supervisor_state::lock_recover(&sup).set_error(msg);
+                        return;
+                    }
+                };
+                let managed_storage = if brand_backend::is_managed_install() {
+                    match sidecar_setup::prepare_managed_storage_root(&resource_dir, &app_data) {
+                        Ok(dir) => dir,
+                        Err(error) => {
+                            let msg = format!("prepare managed storage root: {error}");
+                            supervisor_boot_log::boot_log_line(&msg);
+                            let sup = boot_handle.state::<Mutex<Supervisor>>();
+                            supervisor_state::lock_recover(&sup).set_error(msg);
+                            return;
+                        }
+                    }
+                } else {
+                    app_data.clone()
+                };
 
-            // Kick off the backend boot. Managed brands prepare the bundled
-            // runtime on the worker and pass its path directly to the launcher.
-            // They then locate + spawn the bundled
-            // launcher (a missing one is an Error card); connect-mode brands
-            // (the neutral default) never own a launcher and attach-only to a
-            // user-run backend, surfacing a friendly "start your backend"
-            // message instead of treating the absent launcher as a failure.
-            {
-                let sup = app.state::<Mutex<Supervisor>>();
+                if let Err(error) = sidecar_setup::install_model_cache_env(&managed_storage) {
+                    supervisor_boot_log::boot_log_line(&format!(
+                        "warning: could not prepare shared model cache: {error}"
+                    ));
+                }
+
+                let desktop_workspace =
+                    match sidecar_setup::prepare_desktop_workspace(&managed_storage) {
+                        Ok(dir) => dir,
+                        Err(error) => {
+                            let msg = format!("prepare desktop workspace: {error}");
+                            supervisor_boot_log::boot_log_line(&msg);
+                            let sup = boot_handle.state::<Mutex<Supervisor>>();
+                            supervisor_state::lock_recover(&sup).set_error(msg);
+                            return;
+                        }
+                    };
+                let desktop_user_dir =
+                    match sidecar_setup::prepare_desktop_user_dir(&managed_storage) {
+                        Ok(dir) => dir,
+                        Err(error) => {
+                            let msg = format!("prepare desktop user state: {error}");
+                            supervisor_boot_log::boot_log_line(&msg);
+                            let sup = boot_handle.state::<Mutex<Supervisor>>();
+                            supervisor_state::lock_recover(&sup).set_error(msg);
+                            return;
+                        }
+                    };
+
+                let sup = boot_handle.state::<Mutex<Supervisor>>();
                 let mut sup = supervisor_state::lock_recover(&sup);
                 sup.set_working_dir(desktop_workspace);
                 sup.set_user_dir(desktop_user_dir);
@@ -381,22 +431,7 @@ pub fn run() {
                 } else {
                     sup.start_attach_only();
                 }
-            }
-
-            let windows =
-                downloads::create_configured_windows(app, &startup_windows, |config, builder| {
-                    if config.label == startup_window::STARTUP_WINDOW {
-                        startup_window::prepare(builder, &version)
-                    } else {
-                        builder
-                            .initialization_script(startup_window::desktop_marker_script(&version))
-                    }
-                })?;
-            for window in windows {
-                if window.label() == startup_window::STARTUP_WINDOW {
-                    startup_window::reveal_after_fallback(window);
-                }
-            }
+            });
 
             // The tray and menu bar open in the language the interface last reported.
             native_copy::load_saved(app.handle());
