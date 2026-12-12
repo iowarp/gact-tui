@@ -1209,6 +1209,11 @@ msgstr "{0} を既定のエージェントに設定しました。"
 msgid "{0} more: {1}"
 msgstr "ほか{0}件: {1}"
 
+#. placeholder {0}: formatBytes(omittedBytes)
+#: src/components/clio/job-card.tsx
+msgid "{0} omitted"
+msgstr "{0} 省略"
+
 #. placeholder {0}: job.results.length
 #: src/components/clio/compute-job-components.tsx
 msgid "{0} results"
@@ -4379,6 +4384,11 @@ msgstr "{total}個中{shown}個のモデルを表示"
 #: src/components/clio/image-reach.ts
 msgid "{shown} of {total} shown to the model"
 msgstr "{total}件中{shown}件をモデルに表示"
+
+#. placeholder {0}: String(job.job_id)
+#: src/components/clio/job-card.tsx
+msgid "{site}, job {0}"
+msgstr "{site}、ジョブ {0}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
@@ -9256,6 +9266,11 @@ msgstr "青"
 msgid "Body for {draft} draft"
 msgstr "{draft}の下書きの本文"
 
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Bound job ended"
+msgstr "関連ジョブ終了"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
 msgstr "上限で"
@@ -12333,6 +12348,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "計算資源"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "compute sites"
+msgstr ""
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
 msgstr "追加した計算資源サイト"
@@ -14439,9 +14458,31 @@ msgstr "ブラウザーの新しいタブでページを開けませんでした
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
 msgstr "{providerLabel}に接続できないか、サインインを確認できませんでした。"
 
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
+msgstr ""
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
+msgstr ""
+
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
 msgstr "このプロバイダーに接続できないか、サインインを確認できませんでした。"
+
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
+msgstr ""
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -15169,6 +15210,7 @@ msgctxt "tool outcome"
 msgid "degraded"
 msgstr "機能低下"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Degraded"
 msgstr "低下"
@@ -16925,6 +16967,7 @@ msgid "Embeddings"
 msgstr "埋め込み"
 
 #: src/components/clio/composed-prompt-view.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/tool-operation.ts
 msgid "Empty"
 msgstr "空"
@@ -17002,6 +17045,7 @@ msgid "End time"
 msgstr "終了時刻"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
 msgstr "終了"
@@ -17992,6 +18036,10 @@ msgstr "失敗、{observed}"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Failed: {error}"
 msgstr "失敗：{error}"
+
+#: src/components/clio/job-card.tsx
+msgid "Failing"
+msgstr "障害発生中"
 
 #: src/lib/health-messages.ts
 msgid "Fast file search is available."
@@ -19793,6 +19841,10 @@ msgstr "HDF5 ファイルを読み取れません。"
 msgid "HDF5 viewer: {path}"
 msgstr "HDF5ビューアー：{path}"
 
+#: src/components/clio/job-card.tsx
+msgid "Head"
+msgstr "先頭"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Header {number} name"
 msgstr "ヘッダー{number}の名前"
@@ -19805,6 +19857,7 @@ msgstr "ヘッダー{number}の値"
 msgid "Header values are saved privately on the agent host and hidden after saving."
 msgstr "ヘッダーの値はエージェントホストに非公開で保存され、保存後は非表示になります。"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-usage.tsx
@@ -19832,6 +19885,7 @@ msgstr "状態の詳細を利用できません。"
 msgid "Health: {status}"
 msgstr "ヘルス：{status}"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Healthy"
 msgstr "正常"
@@ -22026,6 +22080,14 @@ msgstr "ジョブ"
 msgid "Job on {site}"
 msgstr "{site} のジョブ"
 
+#: src/components/clio/job-card.tsx
+msgid "Job output"
+msgstr "ジョブ出力"
+
+#: src/components/clio/job-card.tsx
+msgid "Job output on {site}"
+msgstr "{site} のジョブ出力"
+
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
@@ -22401,6 +22463,10 @@ msgstr "前回の読み取りに失敗しました（{readFailure}）。以前�
 #: src/components/clio/settings-schedule-time.ts
 msgid "Last run failed"
 msgstr "前回の実行は失敗しました"
+
+#: src/components/clio/job-card.tsx
+msgid "Last seen"
+msgstr "最終確認"
 
 #: src/components/clio/workspace-navigation.tsx
 msgid "Last seen when it was connected"
@@ -22809,10 +22875,6 @@ msgstr "ライブ"
 msgid "Live"
 msgstr "ライブ"
 
-#: src/components/clio/compute-page-view.tsx
-msgid "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
-msgstr "ライブクラスター確認ですべてのサイトに接続できませんでした: {liveError}。記録済みのジョブを表示しています。"
-
 #: src/components/clio/operation-progress.tsx
 msgid "Live log"
 msgstr "ライブログ"
@@ -23220,6 +23282,7 @@ msgstr "拡張機能を読み込み中…"
 msgid "Loading file"
 msgstr "ファイルを読み込み中"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/private-local-details.tsx
 msgid "Loading file viewer…"
 msgstr "ファイルビューアーを読み込み中…"
@@ -23254,6 +23317,10 @@ msgstr "フォルダーを読み込み中"
 #: src/components/clio/settings-folders.tsx
 msgid "Loading folders…"
 msgstr "フォルダーを読み込み中…"
+
+#: src/components/clio/job-card.tsx
+msgid "Loading full output file…"
+msgstr "出力ファイル全体を読み込み中…"
 
 #: src/gallery-skill-dialog.tsx
 msgid "Loading guide…"
@@ -24835,6 +24902,10 @@ msgstr "メトリクス"
 #: src/components/clio/settings-folders-model.ts
 msgid "Microscope"
 msgstr "顕微鏡"
+
+#: src/components/clio/job-card.tsx
+msgid "Middle of file omitted"
+msgstr "ファイルの中間部分を省略"
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "milliseconds"
@@ -27535,6 +27606,10 @@ msgstr "未確認"
 msgid "Not checked yet"
 msgstr "未確認"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Not checked: site unreachable"
+msgstr ""
+
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
 msgstr "未設定"
@@ -28933,6 +29008,10 @@ msgstr "コンテキストの全体ビューを開く"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open full conversation in a separate tab"
 msgstr "会話全体を別タブで開く"
+
+#: src/components/clio/job-card.tsx
+msgid "Open full file"
+msgstr "ファイル全体を開く"
 
 #: src/components/clio/mcp-server-output.tsx
 msgid "Open full log"
@@ -35181,6 +35260,7 @@ msgstr "検索取得"
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -39341,6 +39421,10 @@ msgstr "サインイン中…"
 msgid "Signing out…"
 msgstr "サインアウト中…"
 
+#: src/components/clio/job-card.tsx
+msgid "Since"
+msgstr "開始時刻"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -40125,6 +40209,7 @@ msgstr "開始済み"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -41363,6 +41448,10 @@ msgstr "タグ"
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "タグとコミットはバージョンを固定します。変更を公開するにはブランチを選択してください。"
 
+#: src/components/clio/job-card.tsx
+msgid "Tail"
+msgstr "末尾"
+
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "短い練習ガイドを試しますか？"
@@ -42471,6 +42560,14 @@ msgstr "フォルダー名"
 #: src/components/clio/obsidian-source-form.tsx
 msgid "The folder or vault name"
 msgstr "フォルダーまたは保管庫の名前"
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be loaded."
+msgstr "出力ファイル全体を読み込めませんでした。"
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be read."
+msgstr "出力ファイル全体を読み取れませんでした。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
@@ -46455,6 +46552,10 @@ msgstr "未保存の変更"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Unsaved local copy"
 msgstr "未保存のローカルコピー"
+
+#: src/components/clio/job-card.tsx
+msgid "Unseen"
+msgstr "未確認"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Unset uses the fast model of the account the conversation runs on, such as Haiku for Claude."

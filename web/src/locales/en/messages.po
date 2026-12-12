@@ -1208,6 +1208,11 @@ msgstr "{0} is now the default agent."
 msgid "{0} more: {1}"
 msgstr "{0} more: {1}"
 
+#. placeholder {0}: formatBytes(omittedBytes)
+#: src/components/clio/job-card.tsx
+msgid "{0} omitted"
+msgstr "{0} omitted"
+
 #. placeholder {0}: job.results.length
 #: src/components/clio/compute-job-components.tsx
 msgid "{0} results"
@@ -4378,6 +4383,11 @@ msgstr "{shown} of {total} models shown"
 #: src/components/clio/image-reach.ts
 msgid "{shown} of {total} shown to the model"
 msgstr "{shown} of {total} shown to the model"
+
+#. placeholder {0}: String(job.job_id)
+#: src/components/clio/job-card.tsx
+msgid "{site}, job {0}"
+msgstr "{site}, job {0}"
 
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
@@ -9255,6 +9265,11 @@ msgstr "Blue"
 msgid "Body for {draft} draft"
 msgstr "Body for {draft} draft"
 
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Bound job ended"
+msgstr "Bound job ended"
+
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "bounded"
 msgstr "bounded"
@@ -12332,6 +12347,10 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Compute"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "compute sites"
+msgstr "compute sites"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Compute sites you added"
 msgstr "Compute sites you added"
@@ -14438,9 +14457,31 @@ msgstr "Couldn't open the page in a new Browser tab"
 msgid "Couldn't reach {providerLabel} or confirm your sign-in."
 msgstr "Couldn't reach {providerLabel} or confirm your sign-in."
 
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
+msgstr "Couldn't reach {siteName} just now: {0}. Showing what was last recorded."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
+msgstr "Couldn't reach {siteName} just now: {liveError}. Showing what was last recorded."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach {target} just now: {details}. Showing what was last recorded."
+msgstr "Couldn't reach {target} just now: {details}. Showing what was last recorded."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
+msgstr "Couldn't reach compute sites just now: {liveError}. Showing what was last recorded."
+
 #: src/lib/provider-availability.ts
 msgid "Couldn't reach this provider or confirm your sign-in."
 msgstr "Couldn't reach this provider or confirm your sign-in."
+
+#. placeholder {0}: only.error
+#: src/components/clio/compute-page-view.tsx
+msgid "Couldn't reach this site just now: {0}. Showing what was last recorded."
+msgstr "Couldn't reach this site just now: {0}. Showing what was last recorded."
 
 #: src/components/clio/document-pdf-viewer.tsx
 msgid "Couldn't read {name}"
@@ -15168,6 +15209,7 @@ msgctxt "tool outcome"
 msgid "degraded"
 msgstr "degraded"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Degraded"
 msgstr "Degraded"
@@ -16924,6 +16966,7 @@ msgid "Embeddings"
 msgstr "Embeddings"
 
 #: src/components/clio/composed-prompt-view.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/tool-operation.ts
 msgid "Empty"
 msgstr "Empty"
@@ -17001,6 +17044,7 @@ msgid "End time"
 msgstr "End time"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
 msgstr "Ended"
@@ -17991,6 +18035,10 @@ msgstr "Failed, {observed}"
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Failed: {error}"
 msgstr "Failed: {error}"
+
+#: src/components/clio/job-card.tsx
+msgid "Failing"
+msgstr "Failing"
 
 #: src/lib/health-messages.ts
 msgid "Fast file search is available."
@@ -19792,6 +19840,10 @@ msgstr "HDF5 files can't be read."
 msgid "HDF5 viewer: {path}"
 msgstr "HDF5 viewer: {path}"
 
+#: src/components/clio/job-card.tsx
+msgid "Head"
+msgstr "Head"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Header {number} name"
 msgstr "Header {number} name"
@@ -19804,6 +19856,7 @@ msgstr "Header {number} value"
 msgid "Header values are saved privately on the agent host and hidden after saving."
 msgstr "Header values are saved privately on the agent host and hidden after saving."
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/settings-operations.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-usage.tsx
@@ -19831,6 +19884,7 @@ msgstr "Health details unavailable."
 msgid "Health: {status}"
 msgstr "Health: {status}"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/status.tsx
 msgid "Healthy"
 msgstr "Healthy"
@@ -22025,6 +22079,14 @@ msgstr "Job"
 msgid "Job on {site}"
 msgstr "Job on {site}"
 
+#: src/components/clio/job-card.tsx
+msgid "Job output"
+msgstr "Job output"
+
+#: src/components/clio/job-card.tsx
+msgid "Job output on {site}"
+msgstr "Job output on {site}"
+
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/infrastructure-jobs.tsx
 msgid "Jobs"
@@ -22400,6 +22462,10 @@ msgstr "Last read failed ({readFailure}); showing values from an earlier read."
 #: src/components/clio/settings-schedule-time.ts
 msgid "Last run failed"
 msgstr "Last run failed"
+
+#: src/components/clio/job-card.tsx
+msgid "Last seen"
+msgstr "Last seen"
 
 #: src/components/clio/workspace-navigation.tsx
 msgid "Last seen when it was connected"
@@ -22808,10 +22874,6 @@ msgstr "live"
 msgid "Live"
 msgstr "Live"
 
-#: src/components/clio/compute-page-view.tsx
-msgid "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
-msgstr "Live cluster check could not reach all sites: {liveError}. Showing recorded jobs."
-
 #: src/components/clio/operation-progress.tsx
 msgid "Live log"
 msgstr "Live log"
@@ -23219,6 +23281,7 @@ msgstr "Loading extensions…"
 msgid "Loading file"
 msgstr "Loading file"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/private-local-details.tsx
 msgid "Loading file viewer…"
 msgstr "Loading file viewer…"
@@ -23253,6 +23316,10 @@ msgstr "Loading folder"
 #: src/components/clio/settings-folders.tsx
 msgid "Loading folders…"
 msgstr "Loading folders…"
+
+#: src/components/clio/job-card.tsx
+msgid "Loading full output file…"
+msgstr "Loading full output file…"
 
 #: src/gallery-skill-dialog.tsx
 msgid "Loading guide…"
@@ -24834,6 +24901,10 @@ msgstr "Metrics"
 #: src/components/clio/settings-folders-model.ts
 msgid "Microscope"
 msgstr "Microscope"
+
+#: src/components/clio/job-card.tsx
+msgid "Middle of file omitted"
+msgstr "Middle of file omitted"
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "milliseconds"
@@ -27534,6 +27605,10 @@ msgstr "not checked yet"
 msgid "Not checked yet"
 msgstr "Not checked yet"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Not checked: site unreachable"
+msgstr "Not checked: site unreachable"
+
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
 msgstr "Not configured"
@@ -28932,6 +29007,10 @@ msgstr "Open full context view"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Open full conversation in a separate tab"
 msgstr "Open full conversation in a separate tab"
+
+#: src/components/clio/job-card.tsx
+msgid "Open full file"
+msgstr "Open full file"
 
 #: src/components/clio/mcp-server-output.tsx
 msgid "Open full log"
@@ -35180,6 +35259,7 @@ msgstr "Retrieval"
 #: src/components/clio/infrastructure-inventory.tsx
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
+#: src/components/clio/job-card.tsx
 #: src/components/clio/knowledge-source-view.tsx
 #: src/components/clio/knowledge-vault-files.tsx
 #: src/components/clio/latex-workspace.tsx
@@ -39340,6 +39420,10 @@ msgstr "Signing in…"
 msgid "Signing out…"
 msgstr "Signing out…"
 
+#: src/components/clio/job-card.tsx
+msgid "Since"
+msgstr "Since"
+
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -40124,6 +40208,7 @@ msgstr "started"
 
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runtime-package-row.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
@@ -41362,6 +41447,10 @@ msgstr "Tag"
 msgid "Tags and commits pin a version. Choose a branch to publish edits."
 msgstr "Tags and commits pin a version. Choose a branch to publish edits."
 
+#: src/components/clio/job-card.tsx
+msgid "Tail"
+msgstr "Tail"
+
 #: src/components/clio/school/school-provider.tsx
 msgid "Take a quick practice walkthrough?"
 msgstr "Take a quick practice walkthrough?"
@@ -42470,6 +42559,14 @@ msgstr "The folder name"
 #: src/components/clio/obsidian-source-form.tsx
 msgid "The folder or vault name"
 msgstr "The folder or vault name"
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be loaded."
+msgstr "The full output file could not be loaded."
+
+#: src/components/clio/job-card.tsx
+msgid "The full output file could not be read."
+msgstr "The full output file could not be read."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the GitHub API used by gh and {agent} storage"
@@ -46454,6 +46551,10 @@ msgstr "Unsaved changes"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Unsaved local copy"
 msgstr "Unsaved local copy"
+
+#: src/components/clio/job-card.tsx
+msgid "Unseen"
+msgstr "Unseen"
 
 #: src/components/clio/settings-models-rows.tsx
 msgid "Unset uses the fast model of the account the conversation runs on, such as Haiku for Claude."
