@@ -26,6 +26,7 @@ export function MachinePicker() {
   const { where, agent, local } = current.identity;
   const KindIcon = local ? LaptopIcon : ServerIcon;
   const statusLine = streamError ? t`${current.status.word}: ${streamError}` : current.status.word;
+  const tooltipLabel = t`${where}, agent ${agent}: ${statusLine}`;
   return (
     <MachinesPopover
       align="start"
@@ -36,7 +37,7 @@ export function MachinePicker() {
       side={collapsed ? 'right' : 'bottom'}
     >
       <NamedTooltip
-        label={collapsed ? t`${where}, agent ${agent}: ${statusLine}` : statusLine}
+        label={tooltipLabel}
         quiet={menu.open || badgeHovered}
         shortcut="app-menu"
         side={collapsed ? 'right' : 'bottom'}
@@ -45,12 +46,12 @@ export function MachinePicker() {
           <button
             aria-label={pickerName(current)}
             className={cn(
-              'group/picker relative flex min-w-0 items-center gap-2 rounded-md border border-input bg-input/30 px-2.5 text-left text-ui outline-none transition-[border-color,box-shadow] hover:border-muted-foreground focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
-              collapsed ? 'mx-auto size-8 justify-center gap-0 px-0' : 'mx-2 mt-2.5 mb-0.5 py-1.5',
+              'group/picker relative flex min-w-0 cursor-pointer items-center gap-2 rounded-md border border-input bg-input/30 text-left text-ui outline-none transition-[background-color,border-color,box-shadow] hover:border-muted-foreground/60 hover:bg-hover focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 data-[state=open]:border-ring data-[state=open]:bg-hover data-[state=open]:ring-[3px] data-[state=open]:ring-ring/50',
+              collapsed ? 'mx-auto size-8 justify-center gap-0 px-0' : 'mx-2 mt-2 mb-0.5 h-[30px] px-2',
             )}
             data-connection-state={stream}
             data-slot="machine-picker"
-            data-hint={collapsed ? t`${where}, agent ${agent}: ${statusLine}` : undefined}
+            data-hint={tooltipLabel}
             type="button"
           >
             <KindIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -61,15 +62,10 @@ export function MachinePicker() {
               />
             ) : (
               <>
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate leading-tight font-medium text-foreground">
-                    {where}
-                  </span>
-                  <span className="flex min-w-0 items-center justify-between gap-2 text-caption leading-tight text-muted-foreground">
-                    <span className="min-w-0 truncate">{agent}</span>
-                    <MachineStatusWord status={current.status} />
-                  </span>
+                <span className="min-w-0 flex-1 truncate font-medium text-foreground">
+                  {where}
                 </span>
+                <MachineStatusWord status={current.status} />
                 {attentionTotal ? (
                   <NamedTooltip label={attentionSentence(attentionTotal)}>
                     <span
@@ -84,7 +80,7 @@ export function MachinePicker() {
                 ) : null}
                 <ChevronDownIcon
                   aria-hidden="true"
-                  className="size-4 shrink-0 text-muted-foreground"
+                  className="size-3.5 shrink-0 text-muted-foreground"
                 />
               </>
             )}

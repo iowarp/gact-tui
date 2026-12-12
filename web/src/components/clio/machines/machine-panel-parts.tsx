@@ -68,24 +68,26 @@ export function MachineMenuRow({
   onSelect,
   destructive,
   unavailable,
+  dataSlot = 'machine-menu-row',
 }: {
   icon: ReactNode;
   label: string;
   onSelect: () => void;
   destructive?: boolean;
   unavailable?: string;
+  dataSlot?: string;
 }) {
   const row = (
     <button
       aria-disabled={unavailable ? true : undefined}
       aria-description={unavailable}
       className={cn(
-        'flex h-8 w-full min-w-0 items-center gap-2.5 rounded-md px-2.5 text-left text-menu outline-none',
+        'flex h-8 w-full min-w-0 cursor-pointer items-center gap-2 rounded-md px-2 text-left text-menu outline-none transition-colors',
         'hover:bg-hover focus-visible:bg-hover focus-visible:ring-2 focus-visible:ring-ring/50 [&_svg]:size-4 [&_svg]:shrink-0',
         destructive ? 'text-destructive-text' : 'text-foreground [&_svg]:text-muted-foreground',
         unavailable && 'cursor-not-allowed hover:bg-transparent [&>*]:opacity-50',
       )}
-      data-slot="machine-menu-row"
+      data-slot={dataSlot}
       onClick={unavailable ? undefined : onSelect}
       type="button"
     >

@@ -6856,10 +6856,6 @@ msgstr "agente"
 msgid "Agent"
 msgstr "Agente"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Agent {agent}"
-msgstr "Agente {agent}"
-
 #: src/lib/plugin-presentation.ts
 msgid "Agent {name}"
 msgstr "Agente {name}"
@@ -12349,6 +12345,14 @@ msgctxt "menu bar"
 msgid "Compute"
 msgstr "Cómputo"
 
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock"
+msgstr "reloj del nodo de cómputo"
+
+#: src/components/clio/job-card.tsx
+msgid "compute node's clock on {host}"
+msgstr "reloj del nodo de cómputo en {host}"
+
 #: src/components/clio/compute-page-view.tsx
 msgid "compute sites"
 msgstr ""
@@ -14813,10 +14817,6 @@ msgstr "Actual"
 msgctxt "interface language"
 msgid "Current"
 msgstr "Actual"
-
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Current machine"
-msgstr "Máquina actual"
 
 #: src/components/clio/observability-evidence-sources.ts
 msgid "Current revision {revision}"
@@ -28656,10 +28656,6 @@ msgstr "Solo se muestra el inicio de SKILL.md; abre sus archivos para ver el res
 msgid "Only this computer so far"
 msgstr "Por ahora, solo este equipo"
 
-#: src/components/clio/machines/machines-menu.tsx
-msgid "Only this computer so far. Connect a cluster login node, a lab server or a cloud VM, then switch between them here."
-msgstr "Por ahora solo este equipo. Conecta un nodo de acceso de un clúster, un servidor del laboratorio o una VM en la nube, y cambia entre ellos aquí."
-
 #: src/components/clio/obsidian-source-form.tsx
 msgid "Only this folder is available to knowledge tools. Existing notes and settings stay intact."
 msgstr "Solo esta carpeta está disponible para las herramientas de conocimiento. Las notas y los ajustes existentes se mantienen intactos."
@@ -36787,6 +36783,10 @@ msgstr "Trabajo del planificador"
 msgid "Scheduler: {0}"
 msgstr "Planificador: {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "scheduler's clock"
+msgstr "reloj del planificador"
+
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/session-work.tsx
 #: src/components/clio/tool-result-presentation.tsx
@@ -44407,6 +44407,10 @@ msgstr "Este equipo"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer can't be removed"
 msgstr "Este equipo no se puede quitar"
+
+#: src/components/clio/job-card.tsx
+msgid "this computer's clock"
+msgstr "reloj de este equipo"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "This computer's own agent can't be removed"
