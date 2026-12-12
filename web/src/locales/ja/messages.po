@@ -4668,6 +4668,10 @@ msgstr "{subject}、{agent}、{model}"
 msgid "{subject}, {model}"
 msgstr "{subject}、{model}"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{subject}: {reason}"
+msgstr "{subject}: {reason}"
+
 #: src/hooks/use-plugin-change.ts
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
 msgstr "{success}。ただし、会話は圧縮されませんでした（{failure}）。変更は代わりにインジェクションとして送信され、次回の圧縮時にシステムプロンプトに組み込まれます。"
@@ -26778,10 +26782,6 @@ msgstr "失敗の診断情報は記録されていません。"
 msgid "No failure reason recorded"
 msgstr "失敗の理由が記録されていません"
 
-#: src/components/clio/memory-creation-log.tsx
-msgid "No failure reason was recorded by the agent."
-msgstr "エージェントによって失敗の理由が記録されませんでした。"
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "No file"
 msgstr "ファイルなし"
@@ -29442,6 +29442,14 @@ msgstr "リンクを開く"
 #: src/components/clio/transcript-outline.tsx
 msgid "Open marked messages ({count})"
 msgstr "マーク済みメッセージを開く ({count})"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Open Memories"
+msgstr "メモリ一覧を開く"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Open memory"
+msgstr "メモリを開く"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Open model picker"

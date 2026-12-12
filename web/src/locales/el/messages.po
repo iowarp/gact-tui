@@ -4668,6 +4668,10 @@ msgstr "{subject}, {agent}, {model}"
 msgid "{subject}, {model}"
 msgstr "{subject}, {model}"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "{subject}: {reason}"
+msgstr "{subject}: {reason}"
+
 #: src/hooks/use-plugin-change.ts
 msgid "{success}, but the conversation was not compacted ({failure}). The change was sent as an injection instead and joins the system prompt at the next compaction."
 msgstr "{success}, αλλά η συνομιλία δεν συμπτύχθηκε ({failure}). Η αλλαγή στάλθηκε αντ' αυτού ως έγχυση και ενσωματώνεται στην προτροπή συστήματος στην επόμενη σύμπτυξη."
@@ -26778,10 +26782,6 @@ msgstr "Δεν καταγράφηκε διαγνωστικό αποτυχίας.
 msgid "No failure reason recorded"
 msgstr "Δεν καταγράφηκε αιτία αποτυχίας"
 
-#: src/components/clio/memory-creation-log.tsx
-msgid "No failure reason was recorded by the agent."
-msgstr "Δεν καταγράφηκε αιτία αποτυχίας από τον πράκτορα."
-
 #: src/components/clio/memory-import-dialog.tsx
 msgid "No file"
 msgstr "Κανένα αρχείο"
@@ -29442,6 +29442,14 @@ msgstr "Άνοιγμα συνδέσμου"
 #: src/components/clio/transcript-outline.tsx
 msgid "Open marked messages ({count})"
 msgstr "Άνοιγμα σημειωμένων μηνυμάτων ({count})"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Open Memories"
+msgstr "Άνοιγμα Αναμνήσεων"
+
+#: src/components/clio/memory-creation-log.tsx
+msgid "Open memory"
+msgstr "Άνοιγμα μνήμης"
 
 #: src/components/clio/settings-providers.tsx
 msgid "Open model picker"
