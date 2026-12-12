@@ -40081,6 +40081,10 @@ msgstr "一部のツールが既定値と異なります。値を選択すると
 msgid "Some updates may be missing"
 msgstr "一部の更新が欠けている可能性があります"
 
+#: src/components/clio/memory-creation-log.tsx
+msgid "Something went wrong"
+msgstr "問題が発生しました"
+
 #: src/lib/friendly-error.ts
 msgid "Something went wrong while contacting the service."
 msgstr "サービスへの接続中に問題が発生しました。"

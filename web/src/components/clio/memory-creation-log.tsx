@@ -300,9 +300,16 @@ function Run({
     .filter(Boolean)
     .join(', ');
   const failed = ['failed', 'error', 'missing'].includes(run.state);
-  const reasonText = run.reason ? (REASONS[run.reason] ?? run.reason) : '';
+  const knownReason = run.reason ? REASONS[run.reason] : undefined;
+  const unknownReason = Boolean(failed && run.reason && !knownReason);
+  const detail = run.detail?.trim() || '';
+  const reasonText = knownReason ?? run.reason;
   const subject = manual ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') : undefined;
-  const failureText = reasonText || t`No failure reason recorded`;
+  const failureText = knownReason
+    ? knownReason
+    : unknownReason
+      ? t`Something went wrong`
+      : t`No failure reason recorded`;
   const summary = failed
     ? subject
       ? t`${ph({ subject })}: ${ph({ reason: failureText })}`
@@ -316,14 +323,16 @@ function Run({
   const isConflict = failed && run.reason === 'memory_conflict';
   const conflictTarget = isConflict ? run.targets[0] : undefined;
   const expandedTargets =
-    isConflict && run.targets.length === 1 ? [] : run.targets;
+    isConflict && run.targets.length === 1 ? [] : manual && failed ? [] : run.targets;
   const showExpandedReason = Boolean(reasonText && !failed);
+  const showExpandedFailure = Boolean(failed && !knownReason && (detail || unknownReason));
   const hasExpandedLinks = Boolean(
     source || curator || expandedTargets.length || counts.pending,
   );
   const hasExpandedContent =
     !manual ||
     showExpandedReason ||
+    showExpandedFailure ||
     hasExpandedLinks ||
     Boolean(run.source_session && !source);
   const state = run.reason === 'no_candidates' ? 'no_candidates' : run.state;
@@ -371,6 +380,14 @@ function Run({
       />
       {hasExpandedContent && expanded ? (
         <div className="grid min-w-0 gap-3 border-b border-border/70 py-3 pr-2 pl-10 text-menu">
+          {showExpandedFailure ? (
+            <div className="grid min-w-0 gap-1">
+              {detail ? <p className="break-words text-destructive">{detail}</p> : null}
+              {unknownReason ? (
+                <p className="font-mono text-xs text-muted-foreground">{run.reason}</p>
+              ) : null}
+            </div>
+          ) : null}
           {showExpandedReason ? <p className="text-muted-foreground">{reasonText}</p> : null}
           {!manual ? <KeyValueGrid className="max-w-md" items={runDetails(run)} /> : null}
           {hasExpandedLinks ? (
