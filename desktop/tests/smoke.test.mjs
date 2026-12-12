@@ -286,16 +286,16 @@ test('bundled installer stops only its managed process tree before replacement o
   assert.match(hooks, /NSIS_HOOK_PREINSTALL/);
   assert.match(hooks, /NSIS_HOOK_PREUNINSTALL/);
   assert.match(hooks, /NSIS_HOOK_POSTUNINSTALL/);
-  assert.match(hooks, /NSIS_HOOK_POSTINSTALL[\s\S]*clio-desktop\.exe" --prepare-runtime/);
+  // Shell first: the setup never waits on the runtime; the app prepares it behind
+  // its window at first launch.
+  const postinstall = hooks.match(/!macro NSIS_HOOK_POSTINSTALL([\s\S]*?)!macroend/)?.[1] ?? '';
+  assert.doesNotMatch(postinstall, /^\s*[^;\s].*--prepare-runtime/m);
+  assert.doesNotMatch(postinstall, /^\s*nsExec::/m);
   assert.match(
     hooks,
     /CLIO_REMOVE_MANAGED_STORAGE[\s\S]*clio-desktop\.exe" --remove-managed-storage\$ClioRemoveFlags/,
   );
   assert.match(hooks, /StrCpy \$ClioRemoveFlags " --include-user-data"/);
-  assert.match(
-    hooks,
-    /The installation will stop so the application is not left partially configured/,
-  );
   // One uninstall data choice: Tauri's confirm-page checkbox, reworded and
   // explained; our hook removes the install-folder data only when it is checked.
   assert.doesNotMatch(hooks, /UninstPage custom/);
@@ -385,19 +385,6 @@ test('installer hooks resolve the app-data folder from the bundle identifier mac
     /\$LOCALAPPDATA\\\$\{BUNDLEID\}"/,
     'PREINSTALL must create the ${BUNDLEID} folder',
   );
-});
-
-test('a failed runtime install shows the real error and offers the issue page', () => {
-  const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
-  const block = hooks.match(/--prepare-runtime[\s\S]*?CLIO runtime installed\./)?.[0] ?? '';
-  assert.ok(block, 'the runtime install step must exist');
-  // $1 is the helper's captured stderr: the real error and the log path.
-  assert.match(block, /MessageBox MB_ICONSTOP\|MB_OK "[^"]*\$1/);
-  assert.match(block, /MessageBox MB_ICONSTOP\|MB_YESNO "[^"]*\$1/);
-  assert.match(block, /runtime-install-issue-url\.txt/);
-  assert.match(block, /ExecShell "open" "\$2"/);
-  assert.match(block, /ExecShell "open" "\$INSTDIR\\data"/);
-  assert.match(block, /Abort/);
 });
 
 test('the providers page remembers choices across re-shows and disables Next until one is chosen', () => {

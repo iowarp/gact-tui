@@ -13,7 +13,8 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
 import { DesktopBoot } from '@/components/clio/desktop-boot';
-import { managedBootStage } from '@/lib/desktop-boot-stage';
+import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
+import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -114,6 +115,7 @@ export function ConnectionPage() {
     managedBackendStatus,
     managedInstallProgress,
     credentialError,
+    retryManagedService,
     resolveConnection,
     connect,
     forget,
@@ -170,6 +172,14 @@ export function ConnectionPage() {
     (recents.length > 0 || managedConnectionReady || servedProbe.pending || servedProbe.answered) &&
     connectionIntent !== 'connect';
   const waitingForManagedService = inTauri() && !credentialsReady && connectionIntent !== 'connect';
+  // The step the local service last reached, to mark where it stopped if it fails.
+  const liveBootStage =
+    managedBackendStatus?.kind === 'starting' || managedBackendStatus?.kind === 'needs_install'
+      ? managedBootStage(managedBackendStatus)
+      : undefined;
+  const [lastBootStage, setLastBootStage] = useState<DesktopBootStage>('checking_existing');
+  if (liveBootStage && liveBootStage !== lastBootStage) setLastBootStage(liveBootStage);
+  const startupMessage = useStartupMessage();
   const autoConnectTarget = useMemo<ConnectionSettings>(
     () =>
       recents.length === 0 && !managedConnectionReady && servedAgent
@@ -206,11 +216,13 @@ export function ConnectionPage() {
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
       // Opening a service must never persist an unused conversation. Defer the
       // route transition while search is open, including an in-flight startup.
-      const route = target
-        ? connectionSessionRoute(target)
-        : workspace
-          ? newConversationRoute(workspace.id)
-          : undefined;
+      // A message typed while the local service started opens a new conversation.
+      const route =
+        target && !hasStartupMessage()
+          ? connectionSessionRoute(target)
+          : workspace
+            ? newConversationRoute(workspace.id)
+            : undefined;
       return { next, capabilities, sessions, target: target ?? workspace, workspaces, route };
     },
   });
@@ -298,6 +310,33 @@ export function ConnectionPage() {
     );
   }
 
+  // A message typed while the local service started stays in its composer when the
+  // service fails: the failure and its retry show beside it, not the address form.
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    credentialError &&
+    !managedConnectionReady &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopBoot
+        failure={{
+          message: credentialError,
+          onConnectElsewhere: () => void navigate('/?intent=connect'),
+          onRetry: retryManagedService
+            ? () => {
+                void retryManagedService().catch((error: unknown) => {
+                  console.error('Could not restart the local service', error);
+                });
+              }
+            : undefined,
+        }}
+        stage={lastBootStage}
+      />
+    );
+  }
+
   const bootHold =
     shouldConnectAutomatically &&
     // `mutation.status === 'idle'` alone used to gate this, to cover the one
@@ -327,6 +366,29 @@ export function ConnectionPage() {
     return (
       <DesktopBoot
         detail={waiting.availability?.starting ? waiting.availability.detail : undefined}
+        stage="opening_workspace"
+      />
+    );
+  }
+
+  // The local service started but could not open its workspace: the typed message
+  // stays in view with the reason and a retry, as when the service could not start.
+  const failedAttempt = mutation.variables;
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    attemptIsLocal &&
+    mutation.error &&
+    !waiting.waiting &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopBoot
+        failure={{
+          message: mutation.error.message,
+          onConnectElsewhere: () => void navigate('/?intent=connect'),
+          onRetry: failedAttempt ? () => mutation.mutate(failedAttempt) : undefined,
+        }}
         stage="opening_workspace"
       />
     );
@@ -697,6 +759,15 @@ export function ConnectionPage() {
           {!mutation.error && credentialError ? (
             <ConnectErrorLine
               error={new Error(credentialError)}
+              onRetry={
+                retryManagedService
+                  ? () => {
+                      void retryManagedService().catch((error: unknown) => {
+                        console.error('Could not restart the local service', error);
+                      });
+                    }
+                  : undefined
+              }
               title={
                 managedBackendStatus?.kind === 'auth_unavailable'
                   ? t`Can't sign in to the running ${agent}`

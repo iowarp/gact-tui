@@ -128,6 +128,7 @@ export function ClioComposer({
   onAnnotationsChange,
   focusRequestKey,
   autoFocus = false,
+  sendOnArrival = false,
   variant = 'docked',
   placeholder = variant === 'welcome'
     ? welcomePlaceholder()
@@ -219,6 +220,27 @@ export function ClioComposer({
   const streamOpening = stream === 'connecting';
   const awaitingService = connecting || offline || streamOpening;
   const heldSend = useComposerHeldSend(awaitingService, rootRef, nextDeliveryRef);
+  // A first message sent while the local service was starting goes out once, as soon
+  // as the composer can send it.
+  // It is checked after every render until the send square is enabled, because
+  // the model catalog and the session defaults can finish after the service is ready.
+  const arrivalSendRef = useRef(sendOnArrival);
+  const [arrivalPending, setArrivalPending] = useState(sendOnArrival);
+  // Sent without a model, the service refuses it: the message waits for the pick instead.
+  const arrivalNeedsModel = !selectedOption;
+  useEffect(() => {
+    if (!arrivalSendRef.current || awaitingService || arrivalNeedsModel) return;
+    const frame = window.requestAnimationFrame(() => {
+      const form = rootRef.current?.querySelector('form');
+      const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
+      if (!arrivalSendRef.current || !form || !submit || submit.disabled) return;
+      arrivalSendRef.current = false;
+      setArrivalPending(false);
+      nextDeliveryRef.current = composerDelivery(state, false);
+      form.requestSubmit();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  });
   const retrySend = (delivery: MessageDelivery | 'queued' | undefined) => {
     const form = rootRef.current?.querySelector('form');
     const submit = form?.querySelector<HTMLButtonElement>('button[type="submit"]');
@@ -685,6 +707,9 @@ export function ClioComposer({
               offline={offline}
               sending={sendingSlow && !uploadProgress}
               preparing={catalogPreparing && state !== 'running'}
+              waitingForModel={
+                arrivalPending && arrivalNeedsModel && modelCatalogStatus !== 'loading'
+              }
             />
             <ComposerSubmitControls
               state={state}

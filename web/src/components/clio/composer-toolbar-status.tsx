@@ -8,6 +8,7 @@ export function ComposerToolbarStatus({
   offline = false,
   preparing,
   sending = false,
+  waitingForModel = false,
 }: {
   connecting: boolean;
   held: boolean;
@@ -15,6 +16,8 @@ export function ComposerToolbarStatus({
   preparing: boolean;
   /** The service hasn't yet taken a send that went out. */
   sending?: boolean;
+  /** A first message typed while the service started waits for a model pick. */
+  waitingForModel?: boolean;
 }) {
   if (offline) {
     // The sidebar line already says the service can't be reached; the toolbar
@@ -46,11 +49,21 @@ export function ComposerToolbarStatus({
       ? t`Sending…`
       : preparing
         ? t`Preparing views…`
-        : undefined;
+        : waitingForModel
+          ? t`Sends once you choose a model`
+          : undefined;
   if (!text) return null;
   // A narrow composer keeps room for the model chip: the longer waits read shorter
   // there, with the full wording in the title and for screen readers.
-  const short = held && connecting ? t`Connecting…` : preparingViews ? t`Preparing…` : undefined;
+  const waitingModelView = !connecting && !sending && !preparing && waitingForModel;
+  const short =
+    held && connecting
+      ? t`Connecting…`
+      : preparingViews
+        ? t`Preparing…`
+        : waitingModelView
+          ? t`Waiting`
+          : undefined;
   return (
     <span
       className="shrink-0 px-1 text-meta whitespace-nowrap text-muted-foreground"
