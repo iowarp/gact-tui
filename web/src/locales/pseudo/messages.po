@@ -5117,11 +5117,11 @@ msgid "{variable} along {km} km against {vertical}, {stations} stations"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
-msgid "{verb, select, approval {{title} wants approval} question {{title} asked a question} value {{title} needs a value} form {{title} shows a form} request {{title} sent a request} command {{title} wants to run a command} other {{title} needs you}}"
+msgid "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} value {{title}: needs a value} form {{title}: shows a form} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
 msgstr ""
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title} finished} stopped {{title} stopped} needsRecovery {{title} needs recovery} paused {{title} paused} other {{title} stopped}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
 msgstr ""
 
 #: src/components/clio/machines/machines-menu.tsx
