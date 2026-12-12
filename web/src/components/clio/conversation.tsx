@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
 import type { QueryKey } from '@tanstack/react-query';
+import { SessionJobRowsProvider } from '@/hooks/use-job-snapshots';
 import { useQueryFetching } from '@/lib/query-notify';
 import { useContext } from 'react';
 import { useInRouterContext, useLocation } from 'react-router-dom';
@@ -90,13 +91,16 @@ const EARLIER_LOAD_THRESHOLD_PX = 600;
 export function ClioConversation(props: ClioConversationProps) {
   const inRouter = useInRouterContext();
   const navigation = usePresentationNavigation(props);
+  const effectiveSessionId = props.sessionId ?? props.messages[0]?.session_id;
   return (
     <PresentationNavigation.Provider value={navigation}>
-      <TranscriptDisclosures sessionId={props.sessionId ?? props.messages[0]?.session_id}>
-        <TranscriptMessagesContext.Provider value={props.messages}>
-          {inRouter ? <RoutedConversationBody {...props} /> : <ConversationBody {...props} />}
-        </TranscriptMessagesContext.Provider>
-      </TranscriptDisclosures>
+      <SessionJobRowsProvider sessionId={effectiveSessionId}>
+        <TranscriptDisclosures sessionId={effectiveSessionId}>
+          <TranscriptMessagesContext.Provider value={props.messages}>
+            {inRouter ? <RoutedConversationBody {...props} /> : <ConversationBody {...props} />}
+          </TranscriptMessagesContext.Provider>
+        </TranscriptDisclosures>
+      </SessionJobRowsProvider>
     </PresentationNavigation.Provider>
   );
 }

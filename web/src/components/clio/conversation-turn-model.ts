@@ -537,12 +537,31 @@ function scriptStandIn(
   };
 }
 
+const laneKeysCache = new WeakMap<
+  ConversationIteration,
+  { syncedLength: number; keys: Set<string> }
+>();
+
 function alreadyInLane(
   iteration: ConversationIteration,
   kind: ConversationActivity['kind'],
   id: string,
 ): boolean {
-  return iteration.activity.some((entry) => entry.kind === kind && entry.id === id);
+  let entry = laneKeysCache.get(iteration);
+  if (!entry) {
+    entry = { syncedLength: 0, keys: new Set<string>() };
+    laneKeysCache.set(iteration, entry);
+  }
+  const activity = iteration.activity;
+  if (entry.syncedLength > activity.length) {
+    entry.keys.clear();
+    entry.syncedLength = 0;
+  }
+  while (entry.syncedLength < activity.length) {
+    const item = activity[entry.syncedLength++];
+    entry.keys.add(`${item.kind}\u0000${item.id}`);
+  }
+  return entry.keys.has(`${kind}\u0000${id}`);
 }
 
 function emptyIteration(message: Message, index: number): ConversationIteration {

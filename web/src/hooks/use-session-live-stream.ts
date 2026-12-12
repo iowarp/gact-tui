@@ -661,6 +661,7 @@ const THROTTLED_INVALIDATION_MS: Readonly<Record<string, number>> = {
   'execution-provenance': LIVE_PROVENANCE_REFRESH_MS,
   sessions: LIVE_SESSION_LIST_REFRESH_MS,
   'session-work': LIVE_SESSION_LIST_REFRESH_MS,
+  transcript: LIVE_PROVENANCE_REFRESH_MS,
 };
 
 /**
