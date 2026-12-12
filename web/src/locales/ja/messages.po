@@ -11854,6 +11854,7 @@ msgid "Collapse {label}"
 msgstr "{label}を折りたたむ"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Collapse {name}"
 msgstr "{name} を折りたたむ"
 
@@ -17689,6 +17690,7 @@ msgid "Expand {label}"
 msgstr "{label}を展開"
 
 #: src/components/clio/conversation-summarization.tsx
+#: src/components/clio/job-card.tsx
 msgid "Expand {name}"
 msgstr "{name} を展開"
 
