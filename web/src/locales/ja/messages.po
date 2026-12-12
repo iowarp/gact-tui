@@ -12065,7 +12065,7 @@ msgstr "拒否された{action}を折りたたむ"
 msgid "Collapse folder {name}"
 msgstr "フォルダー{name}を折りたたむ"
 
-#: src/components/clio/study-graph.tsx
+#: src/components/clio/science-log-tab.tsx
 msgid "Collapse observations"
 msgstr "観察を折りたたむ"
 
@@ -23980,6 +23980,10 @@ msgstr "研究を読み込み中"
 #: src/components/clio/composer-command-menu.tsx
 msgid "Loading this agent’s commands…"
 msgstr "このエージェントのコマンドを読み込み中…"
+
+#: src/lib/a2ui/reference-failure.ts
+msgid "Loading this file timed out."
+msgstr "このファイルの読み込みがタイムア̊6トしました。"
 
 #: src/hooks/use-settings-workspace-name.ts
 msgid "Loading this workspace…"

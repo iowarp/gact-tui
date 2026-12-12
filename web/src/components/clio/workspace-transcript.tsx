@@ -1,8 +1,9 @@
 import type { RunState, Session, ToolInvocation, WorkspaceReference } from '@clio/core/v3';
 import { AnimatePresence, LayoutGroup, useResetProjection } from 'motion/react';
-import { useCallback, useLayoutEffect } from 'react';
+import { useCallback, useLayoutEffect, useState } from 'react';
 import type { ReactNode, RefObject } from 'react';
 import type { useAttentionMode } from '@/hooks/use-attention-mode';
+import { useLiveStreamHealthy } from '@/hooks/use-live-poll-interval';
 import type { useRepository } from '@/hooks/use-repository';
 import type { useSessionHistoryActions } from '@/hooks/use-session-history-actions';
 import type { useSessionMutations } from '@/hooks/use-session-mutations';
@@ -95,6 +96,13 @@ export function WorkspaceTranscript({
   onInteractionResponse: ReturnType<typeof useWorkspaceQuestions>['handleInteractionResponse'];
 }) {
   const { transcript, transcriptError } = data;
+  const streamHealthy = useLiveStreamHealthy();
+  const [manualReloading, setManualReloading] = useState(false);
+  const reloadTranscript = useCallback(() => {
+    setManualReloading(true);
+    void transcript.refetch().finally(() => setManualReloading(false));
+  }, [transcript]);
+  const catchUpSyncing = transcript.isPlaceholderData || !streamHealthy || manualReloading;
 
   const { actionCard, cancelPendingSteer, retry } = mutations;
   const { pendingMessageIds, cancellablePendingMessageIds } =
@@ -125,7 +133,7 @@ export function WorkspaceTranscript({
         }
         streamError={data.streamError}
         transcriptError={messageCount > 0 || damaged ? transcriptError : undefined}
-        onRetry={() => void transcript.refetch()}
+        onRetry={reloadTranscript}
         removal={damaged ? { actions: navigationActions, session } : undefined}
       />
       <SessionAttentionTools attention={attention} sessionId={sessionId} />
@@ -153,9 +161,10 @@ export function WorkspaceTranscript({
                 attentionView={attention.view}
                 bottomInset={dockedComposerHeight}
                 error={transcriptError}
-                onReload={() => void transcript.refetch()}
+                onReload={reloadTranscript}
                 hasEarlierMessages={Boolean(transcript.data?.next_cursor)}
                 awaitingFirstPage={transcript.isPending}
+                catchUpSyncing={catchUpSyncing}
                 loadingQueryKey={data.transcriptKey}
                 onActionCardAction={actionCard.mutateAsync}
                 {...navigation.conversationNavigation}

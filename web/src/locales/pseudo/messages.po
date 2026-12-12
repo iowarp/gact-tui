@@ -12057,7 +12057,7 @@ msgstr ""
 msgid "Collapse folder {name}"
 msgstr ""
 
-#: src/components/clio/study-graph.tsx
+#: src/components/clio/science-log-tab.tsx
 msgid "Collapse observations"
 msgstr ""
 
@@ -23962,6 +23962,10 @@ msgstr ""
 
 #: src/components/clio/composer-command-menu.tsx
 msgid "Loading this agent’s commands…"
+msgstr ""
+
+#: src/lib/a2ui/reference-failure.ts
+msgid "Loading this file timed out."
 msgstr ""
 
 #: src/hooks/use-settings-workspace-name.ts

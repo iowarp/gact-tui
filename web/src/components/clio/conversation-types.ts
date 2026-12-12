@@ -44,6 +44,12 @@ export interface ClioConversationProps {
    * indicators that show it subscribe, so a background refetch leaves the turns alone.
    */
   loadingQueryKey?: QueryKey;
+  /**
+   * True only during a real catch-up the reader is waiting on (first load with
+   * placeholder data, reconnect reconciliation, or manual reload). Routine
+   * background polls leave this false so "Syncing history…" stays silent.
+   */
+  catchUpSyncing?: boolean;
   /** No transcript page has arrived yet, so an empty list is not yet a fact. */
   awaitingFirstPage?: boolean;
   error?: string;
