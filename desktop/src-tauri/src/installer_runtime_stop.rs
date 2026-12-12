@@ -60,6 +60,7 @@ const MANAGED_PROCESS_NAMES: &[&str] = &[
     "pythonw.exe",
     "uv.exe",
     "copilot-runtime.exe",
+    "codex.exe",
     "node.exe",
     "soffice.bin",
     "soffice.exe",

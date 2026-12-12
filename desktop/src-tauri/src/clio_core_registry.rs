@@ -51,21 +51,47 @@ pub(crate) struct DaemonPid {
 /// Read-only: unlike the Python writer, this never creates the directory —
 /// there is nothing to prune in a directory that doesn't exist yet.
 pub(crate) fn runtime_state_dir() -> Option<PathBuf> {
+    runtime_state_dir_for_user(None)
+}
+
+/// Resolve the clio-core host state directory, accounting for a managed
+/// desktop's `user_dir` (`CLIO_AGENT_HOME`) when it lives on another drive.
+/// Mirrors `clio_agent.paths.host_state_dir` on Windows so a `D:` install
+/// reads `<user_dir>\state\core-hosts\<host>` instead of `%LOCALAPPDATA%`.
+pub(crate) fn runtime_state_dir_for_user(user_dir: Option<&Path>) -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("CLIO_RUNTIME_STATE_DIR") {
         if !dir.is_empty() {
             return Some(PathBuf::from(dir));
         }
     }
+    if let Some(dir) = std::env::var_os("CLIO_HOST_STATE_DIR") {
+        if !dir.is_empty() {
+            return Some(
+                PathBuf::from(dir)
+                    .join("core-hosts")
+                    .join(host_key(&system_hostname())),
+            );
+        }
+    }
     std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
-        .map(|home| machine_state_dir(Path::new(&home)))
+        .map(|home| machine_state_dir_for_user(Path::new(&home), user_dir))
 }
 
 /// `<home>/.clio/hosts/<this machine's host key>`.
+#[allow(dead_code)]
 fn machine_state_dir(home: &Path) -> PathBuf {
-    let current = agent_state_root(home, |name| std::env::var_os(name).map(PathBuf::from))
-        .join("core-hosts")
-        .join(host_key(&system_hostname()));
+    machine_state_dir_for_user(home, None)
+}
+
+fn machine_state_dir_for_user(home: &Path, user_dir: Option<&Path>) -> PathBuf {
+    let current = agent_state_root_for_user(
+        home,
+        |name| std::env::var_os(name).map(PathBuf::from),
+        user_dir,
+    )
+    .join("core-hosts")
+    .join(host_key(&system_hostname()));
     let legacy = home.join(".clio/hosts").join(host_key(&system_hostname()));
     if legacy.exists() && !current.exists() {
         legacy
@@ -74,28 +100,69 @@ fn machine_state_dir(home: &Path) -> PathBuf {
     }
 }
 
-/// Mirrors Python paths.resolve_root(state), including legacy CLIO_USER_DIR.
+/// Mirrors Python paths.host_state_dir, keeping cross-drive Windows homes self-contained.
+#[allow(dead_code)]
 fn agent_state_root(home: &Path, env: impl Fn(&str) -> Option<PathBuf>) -> PathBuf {
+    agent_state_root_for_user(home, env, None)
+}
+
+fn agent_state_root_for_user(
+    home: &Path,
+    env: impl Fn(&str) -> Option<PathBuf>,
+    user_dir: Option<&Path>,
+) -> PathBuf {
     let nonempty = |name| env(name).filter(|p| !p.as_os_str().is_empty() && p.is_absolute());
+    if let Some(root) = nonempty("CLIO_HOST_STATE_DIR") {
+        return root;
+    }
     if let Some(root) = nonempty("CLIO_AGENT_STATE_DIR") {
         return root;
     }
-    // Agent HOME isolates content; the fixed-port Core daemon remains host-wide.
     #[cfg(windows)]
     {
-        nonempty("LOCALAPPDATA")
+        let default = nonempty("LOCALAPPDATA")
             .unwrap_or_else(|| home.join("AppData/Local"))
-            .join("clio-agent/state")
+            .join("clio-agent/state");
+        let home_override = user_dir
+            .filter(|p| !p.as_os_str().is_empty() && p.is_absolute())
+            .map(Path::to_path_buf)
+            .or_else(|| nonempty("CLIO_AGENT_HOME"))
+            .or_else(|| nonempty("CLIO_USER_DIR"))
+            .or_else(|| nonempty("CLIO_AGENT_DATA_DIR"));
+        if let Some(home_path) = home_override {
+            let home_drive = windows_drive_prefix(&home_path);
+            let default_drive = windows_drive_prefix(&default);
+            if let (Some(hd), Some(dd)) = (home_drive, default_drive) {
+                if !hd.eq_ignore_ascii_case(&dd) {
+                    return home_path.join("state");
+                }
+            }
+        }
+        default
     }
     #[cfg(target_os = "macos")]
     {
+        let _ = user_dir;
         home.join("Library/Application Support/clio-agent/state")
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
+        let _ = user_dir;
         nonempty("XDG_STATE_HOME")
             .unwrap_or_else(|| home.join(".local/state"))
             .join("clio-agent")
+    }
+}
+
+#[cfg(windows)]
+fn windows_drive_prefix(path: &Path) -> Option<String> {
+    let raw = path.to_string_lossy();
+    let trimmed = raw.strip_prefix(r"\\?\").unwrap_or(&raw);
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        Some(trimmed[..2].to_ascii_lowercase())
+    } else {
+        None
     }
 }
 
