@@ -11,6 +11,7 @@ import {
 import { InfoIcon } from '@/lib/icon-vocabulary';
 import { Fragment, lazy, Suspense, useState, type ReactNode } from 'react';
 import { formatBytes, formatDuration } from '@/lib/format';
+import { formatJobChargeCost, jobCoresFact, jobNodesFact } from '@/lib/job-charge';
 import {
   componentShape,
   type JobAdvisory,
@@ -1153,6 +1154,16 @@ export function JobCard({
   const now = useNow(live && Boolean(reported.started_at));
   const job = limitEnd !== null && now >= limitEnd ? pastLimit(reported, limitEnd) : reported;
   const time = timeFact(job, now);
+  const nodesFact = jobNodesFact(job);
+  const coresFact = jobCoresFact(job);
+  const chargeFact =
+    job.phase !== 'planned' && job.charge
+      ? formatJobChargeCost(
+          job.charge,
+          job.charge.exclusive ?? job.exclusive ?? false,
+          job.charge.cores_claimed ?? job.cores ?? null,
+        )
+      : undefined;
   const site = job.site?.label || job.site?.id;
   const run = jobRunState(job);
   const name = jobTitle(job, title);
@@ -1249,9 +1260,12 @@ export function JobCard({
         {job.account || job.scheduler ? (
           <Fact label={t`Account`} value={job.account || <SiteDefault />} />
         ) : null}
+        {nodesFact ? <Fact label={t`Nodes`} value={nodesFact} /> : null}
+        {coresFact ? <Fact label={t`Cores`} value={coresFact} /> : null}
         {time ? (
           <Fact label={t({ message: 'Time', context: 'job wall time' })} value={time} />
         ) : null}
+        {chargeFact ? <Fact label={t`Charge`} value={chargeFact} /> : null}
         {job.job_id != null ? <Fact label={t`Job`} value={String(job.job_id)} /> : null}
         {job.phase === 'queued' && job.queue?.starts_in_s != null ? (
           <Fact label={t`Starts in`} value={wallTime(job.queue.starts_in_s * 1000)} />

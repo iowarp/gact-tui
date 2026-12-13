@@ -53,6 +53,22 @@ export function jobFromResource(value: { contents: Array<{ text?: string }> }): 
 
 const optionalText = z.string().nullish().catch(null);
 const optionalCount = z.number().int().nonnegative().nullish().catch(null);
+const optionalPositiveInt = z.number().int().positive().nullish().catch(null);
+const optionalNonNegativeNumber = z.number().nonnegative().nullish().catch(null);
+
+const jobChargeSchema = z.object({
+  nodes: optionalCount,
+  exclusive: z.boolean().nullish().catch(null),
+  cores_claimed: optionalPositiveInt,
+  cores_per_node: optionalPositiveInt,
+  walltime_s: optionalNonNegativeNumber,
+  amount: optionalNonNegativeNumber,
+  unit: optionalText,
+  node_hours: optionalNonNegativeNumber,
+  billing: optionalText,
+  billing_source: optionalText,
+  summary: optionalText,
+});
 
 /** Which clock a timestamp was read from (`scheduler`, `compute_node`, or `here`). */
 const jobClockSchema = z.object({
@@ -183,6 +199,10 @@ export const jobSnapshotSchema = z.object({
   account: optionalText,
   qos: optionalText,
   time_limit_s: z.number().nonnegative().nullish().catch(null),
+  nodes: optionalPositiveInt,
+  cores: optionalPositiveInt,
+  exclusive: z.boolean().nullish().catch(null),
+  charge: jobChargeSchema.nullish().catch(null),
   started_at: optionalText,
   ended_at: optionalText,
   bound_ended_at: optionalText,
@@ -224,6 +244,7 @@ export const jobSnapshotSchema = z.object({
     .catch(null),
 });
 
+export type JobCharge = z.infer<typeof jobChargeSchema>;
 export type JobSnapshot = z.infer<typeof jobSnapshotSchema>;
 export type JobAdvisory = JobSnapshot['advisories'][number];
 export type JobClock = z.infer<typeof jobClockSchema>;
@@ -285,7 +306,7 @@ export function withPlannedNode(job: JobSnapshot, label: string): JobSnapshot {
   const node: JobComponent = {
     id: job.operation_id || 'job',
     label,
-    nodes: 1,
+    nodes: job.nodes ?? job.charge?.nodes ?? 1,
     role: job.kind === 'install' ? 'install' : null,
     ...standInState(job),
   };

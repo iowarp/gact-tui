@@ -2,8 +2,8 @@ import type { PendingInteraction, PendingInteractionField } from '@clio/core/v3'
 import { answerWord, binaryPair, type BinaryOption, type BinaryPair } from '@/lib/binary-answers';
 import { withDeclaredChoices } from '@/lib/declared-choices';
 import { formatDuration } from '@/lib/format';
+import { formatJobCharge } from '@/lib/job-charge';
 import type { JobSnapshot } from '@/lib/job-snapshot';
-import { formatLocale } from '@/lib/locale-format';
 import type { QuestionChoice } from './question-choice-card';
 import { ph, plural, t } from '@lingui/core/macro';
 
@@ -11,47 +11,36 @@ import { ph, plural, t } from '@lingui/core/macro';
 
 const APPROVES = /^(approve[ds]?|allow(ed)?)\b/iu;
 
-function formatNodeHours(hours: number): string {
-  return new Intl.NumberFormat(formatLocale(), {
-    minimumFractionDigits: hours < 1 ? 2 : 0,
-    maximumFractionDigits: 2,
-  }).format(hours);
-}
-
 /**
  * Build a localized spend summary for a planned relay job from its structured fields
- * (queue/partition, time limit, node count, and estimated node-hours). Falls back to
- * undefined when the interaction carries no structured job fields.
+ * (queue/partition, time limit, and relay's structured `charge`). Never invents node-hours
+ * client-side when `charge` is absent.
  */
 export function jobApprovalCost(job?: JobSnapshot | null): string | undefined {
   if (!job) return undefined;
   const queue = job.partition?.trim();
-  const limitSeconds = job.time_limit_s != null && job.time_limit_s > 0 ? job.time_limit_s : null;
+  const rawLimit = job.charge?.walltime_s ?? job.time_limit_s;
+  const limitSeconds = rawLimit != null && rawLimit > 0 ? rawLimit : null;
   const limit = limitSeconds != null ? formatDuration(limitSeconds * 1000) : undefined;
-  const nodes = job.components.reduce((sum, component) => sum + (component.nodes ?? 0), 0);
-  const nodesLabel =
-    nodes > 0
-      ? plural(nodes, {
-          one: '# node',
-          other: '# nodes',
-        })
-      : undefined;
-  const nodeHours =
-    limitSeconds != null && nodes > 0
-      ? formatNodeHours((nodes * limitSeconds) / 3600)
-      : undefined;
+  const allocation = formatJobCharge(job);
 
-  if (queue && limit && nodesLabel && nodeHours) {
-    return t`Submits to the ${ph({ queue })} queue; may use up to ${ph({ limit })} on ${ph({ nodes: nodesLabel })} (about ${ph({ nodeHours })} node-hours).`;
+  if (queue && limit && allocation) {
+    return t`Submits to the ${ph({ queue })} queue; may use up to ${ph({ limit })} on ${ph({ allocation })}.`;
   }
-  if (!queue && limit && nodesLabel && nodeHours) {
-    return t`Submits to the compute queue; may use up to ${ph({ limit })} on ${ph({ nodes: nodesLabel })} (about ${ph({ nodeHours })} node-hours).`;
+  if (!queue && limit && allocation) {
+    return t`Submits to the compute queue; may use up to ${ph({ limit })} on ${ph({ allocation })}.`;
   }
   if (queue && limit) {
     return t`Submits to the ${ph({ queue })} queue; may use up to ${ph({ limit })}.`;
   }
-  if (queue && nodesLabel) {
-    return t`Submits to the ${ph({ queue })} queue on ${ph({ nodes: nodesLabel })}.`;
+  if (!queue && limit) {
+    return t`Submits to the compute queue; may use up to ${ph({ limit })}.`;
+  }
+  if (queue && allocation) {
+    return t`Submits to the ${ph({ queue })} queue on ${ph({ allocation })}.`;
+  }
+  if (!queue && allocation) {
+    return t`Submits to the compute queue on ${ph({ allocation })}.`;
   }
   if (queue) {
     return t`Submits to the ${ph({ queue })} queue.`;
