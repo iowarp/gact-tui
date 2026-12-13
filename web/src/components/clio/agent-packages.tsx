@@ -99,6 +99,7 @@ export function AgentPackages({
       if (
         source === 'user' ||
         source === 'connector' ||
+        source === 'mode' ||
         (source === 'agent' && via === agentId)
       ) {
         ids.add(plugin.id);

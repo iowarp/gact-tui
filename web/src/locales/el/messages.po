@@ -45217,13 +45217,13 @@ msgstr "Μόνο αυτή η συνομιλία. Προεπιλογή: καμί�
 msgid "This conversation runs a defined subagent. Its plugins follow the conversation that started it."
 msgstr "Αυτή η συνομιλία εκτελεί έναν καθορισμένο υποπράκτορα. Τα πρόσθετά του ακολουθούν τη συνομιλία που τον ξεκίνησε."
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "This conversation runs a fixed helper agent whose mode cannot change."
+msgstr "Αυτή η συνομιλία εκτελεί έναν σταθερό βοηθητικό πράκτορα του οποίου η λειτουργία δεν μπορεί να αλλάξει."
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
 msgstr "Λογαριασμός αυτής της συνομιλίας"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "This conversation’s agent cannot change modes."
-msgstr "Ο πράκτορας αυτής της συνομιλίας δεν μπορεί να αλλάξει λειτουργία."
 
 #: src/components/clio/composer-failure.ts
 msgid "This conversation’s agent isn’t installed."

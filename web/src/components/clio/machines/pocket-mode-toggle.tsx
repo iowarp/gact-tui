@@ -73,9 +73,7 @@ export function PocketModeToggle({
     },
     onError: (error) => {
       if (error instanceof TransportError && error.code === 'agent_unavailable') {
-        toast.error(t`This conversation’s agent cannot change modes.`, {
-          description: error.message || undefined,
-        });
+        toast.error(t`This conversation runs a fixed helper agent whose mode cannot change.`);
         return;
       }
       toast.error(t`Could not change the conversation mode.`, {

@@ -45216,13 +45216,13 @@ msgstr "This conversation only. Default: none"
 msgid "This conversation runs a defined subagent. Its plugins follow the conversation that started it."
 msgstr "This conversation runs a defined subagent. Its plugins follow the conversation that started it."
 
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "This conversation runs a fixed helper agent whose mode cannot change."
+msgstr "This conversation runs a fixed helper agent whose mode cannot change."
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
 msgstr "This conversation’s account"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "This conversation’s agent cannot change modes."
-msgstr "This conversation’s agent cannot change modes."
 
 #: src/components/clio/composer-failure.ts
 msgid "This conversation’s agent isn’t installed."
