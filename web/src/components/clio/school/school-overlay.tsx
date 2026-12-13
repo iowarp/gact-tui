@@ -394,7 +394,9 @@ function useAnchorMeasurement(
               composer.top - targetShown.top,
             )
           : targetShown;
-      const lane = targetScroller?.querySelector('[data-slot="transcript-control-lane"]');
+      const lane =
+        targetScroller?.parentElement?.querySelector('[data-slot="transcript-control-lane"]') ??
+        targetScroller?.querySelector('[data-slot="transcript-control-lane"]');
       const laneTop = lane?.getBoundingClientRect().top;
       const focusBounds =
         targetBounds &&

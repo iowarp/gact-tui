@@ -131,7 +131,7 @@ export function TranscriptSyncing({ className }: { className?: string }) {
   return (
     <StateView
       className={cn(
-        'pointer-events-auto w-fit rounded-full border border-border/80 bg-surface/95 px-2.5 py-0.5 text-muted-foreground shadow-sm backdrop-blur-xs motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150',
+        'pointer-events-auto w-fit rounded-full border border-border bg-popover px-2.5 py-0.5 text-popover-foreground shadow-sm motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150',
         className,
       )}
       kind="loading"
@@ -160,18 +160,21 @@ export const TranscriptSyncOverlay = memo(function TranscriptSyncOverlay() {
 });
 
 /** Height of the lane above the composer that holds the transcript's floating controls. */
-export const TRANSCRIPT_CONTROL_LANE_PX = 40;
+export const TRANSCRIPT_CONTROL_LANE_PX = 56;
 
 /**
- * The lane above the composer for "Jump to latest" and the way back to a
- * dialog waiting aside. Any history catch-up status sits quietly on the
- * leading side so it never crowds the centred scroll-to-latest control.
+ * The floating overlay anchored flush above the composer for "Jump to latest"
+ * and the way back to a dialog waiting aside. A short bottom fade dissolves
+ * scrolled-up content softly into the composer instead of hard-clipping it.
  */
 export const TranscriptControlLane = memo(function TranscriptControlLane({
+  bottomInset = 0,
   onJump,
   syncing,
   returnTo,
 }: {
+  /** Height of the docked composer below this lane so the fade sits flush on its top edge. */
+  bottomInset?: number;
   /** Present while the reader is away from the latest message. */
   onJump?: () => void;
   /** A real history catch-up (first load, reconnect, or jump) is in flight. */
@@ -181,9 +184,9 @@ export const TranscriptControlLane = memo(function TranscriptControlLane({
 }) {
   return (
     <div
-      className="pointer-events-none sticky bottom-0 z-20 mt-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-gradient-to-t from-background/65 via-background/15 to-transparent px-3 py-1"
+      className="pointer-events-none absolute inset-x-0 z-20 grid grid-cols-[1fr_auto_1fr] items-end gap-2 bg-gradient-to-t from-background from-20% via-background/85 via-55% to-transparent px-3 pt-4 pb-2.5"
       data-slot="transcript-control-lane"
-      style={{ minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
+      style={{ bottom: bottomInset, minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
     >
       <div className="min-w-0 justify-self-start">
         {syncing ? <TranscriptSyncing /> : null}
@@ -244,7 +247,7 @@ function JumpToLatestButton({ onJump }: { onJump: () => void }) {
   return (
     <TooltipProvider>
       <IconButton
-        className="pointer-events-auto rounded-full border border-border/80 bg-surface/95 shadow-md backdrop-blur-xs hover:bg-hover"
+        className="pointer-events-auto rounded-full shadow-md"
         icon={<ArrowDownIcon aria-hidden="true" />}
         label={t`Jump to latest`}
         onClick={onClick}
@@ -253,6 +256,7 @@ function JumpToLatestButton({ onJump }: { onJump: () => void }) {
         onPointerUp={onPointerUp}
         tooltipSide="top"
         type="button"
+        variant="raised"
       />
     </TooltipProvider>
   );
