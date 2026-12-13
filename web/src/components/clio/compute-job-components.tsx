@@ -2,6 +2,7 @@ import type { ComputeJob, ComputeJobResultItem } from '@clio/core/v3';
 import { plural, t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
+  CircleDashedIcon,
   DownloadIcon,
   ExternalLinkIcon,
   FolderOpenIcon,
@@ -165,6 +166,8 @@ export function ComputeJobRow({
       <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
         {unchecked ? (
           <HelpIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
+        ) : effectiveState === 'not_submitted' ? (
+          <CircleDashedIcon aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
         ) : (
           <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
         )}
@@ -187,7 +190,7 @@ export function ComputeJobRow({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
-        {!job.job_id ? <span>{t`Not submitted`}</span> : null}
+        {!job.job_id && effectiveState !== 'not_submitted' ? <span>{t`Not submitted`}</span> : null}
         {showSite && job.site_label ? (
           <span className="truncate">{job.site_label}</span>
         ) : null}

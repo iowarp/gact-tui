@@ -77,6 +77,9 @@ function dependencyLabel(dependency: InfrastructureDependency): {
  */
 export function BackgroundMcpStatus({ sessionId }: { sessionId: string }) {
   const infrastructure = useLiveStore((state) => state.entities.infrastructure);
+  const sessionState = useLiveStore((state) => state.entities.sessions[sessionId]?.state);
+  const hasActiveTurn = useLiveStore((state) => Boolean(state.entities.active_turns[sessionId]));
+  const sessionRunning = sessionState === 'running' || sessionState === 'queued' || hasActiveTurn;
   const repository = useRepository();
 
   const items = useMemo(() => {
@@ -84,7 +87,10 @@ export function BackgroundMcpStatus({ sessionId }: { sessionId: string }) {
       (item) =>
         item.session_id === sessionId &&
         isBackgroundDependency(item) &&
-        item.state !== 'ready',
+        item.state !== 'ready' &&
+        // Speculative background warmups on an idle/finished conversation stay quiet;
+        // surface active spinners only while the conversation is running, and keep failures retryable.
+        (sessionRunning || item.state === 'failed'),
     );
     list.sort((left, right) => {
       const leftFailed = left.state === 'failed' ? 0 : 1;
@@ -93,7 +99,7 @@ export function BackgroundMcpStatus({ sessionId }: { sessionId: string }) {
       return left.title.localeCompare(right.title);
     });
     return list;
-  }, [infrastructure, sessionId]);
+  }, [infrastructure, sessionId, sessionRunning]);
 
   const retry = useMutation({
     mutationFn: (dependency: InfrastructureDependency) =>

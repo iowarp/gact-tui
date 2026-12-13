@@ -10965,6 +10965,10 @@ msgstr "Έλεγχος"
 msgid "Checking {agent} components"
 msgstr "{agentNameType, select, common {Έλεγχος στοιχείων του πράκτορα} other {Έλεγχος στοιχείων του πράκτορα {agent}}}"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking {name}…"
+msgstr "Έλεγχος {name}…"
+
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
 msgstr "Έλεγχος δραστηριότητας"
@@ -11018,6 +11022,10 @@ msgstr "Έλεγχος για ενημερώσεις…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Έλεγχος ολοκλήρωσης στόχου"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking interactive view…"
+msgstr "Έλεγχος διαδραστικής προβολής…"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Checking its server in the background…"
@@ -24050,10 +24058,6 @@ msgstr "Φόρτωση υποδομής…"
 msgid "Loading inputs…"
 msgstr "Φόρτωση εισόδων…"
 
-#: src/components/clio/mcp-app-reopen.tsx
-msgid "Loading interactive view"
-msgstr "Φόρτωση διαδραστικής προβολής"
-
 #: src/components/clio/delegate-calls.tsx
 msgid "Loading its calls…"
 msgstr "Φόρτωση των κλήσεών του…"
@@ -36839,9 +36843,12 @@ msgid "Run failed"
 msgstr "Η εκτέλεση απέτυχε"
 
 #: src/components/clio/closed-view-card.tsx
-#: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "Η εκτέλεση ολοκληρώθηκε"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished; this view is no longer active"
+msgstr "Η εκτέλεση ολοκληρώθηκε· αυτή η προβολή δεν είναι πλέον ενεργή"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
@@ -45858,6 +45865,10 @@ msgstr "Η εγκατάσταση γίνεται ξανά χωρίς επανα�
 #: src/components/clio/mcp-app-bridge.ts
 msgid "This interactive tool uses an unsupported protocol version."
 msgstr "Αυτό το διαδραστικό εργαλείο χρησιμοποιεί μη υποστηριζόμενη έκδοση πρωτοκόλλου."
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "This interactive view is no longer running"
+msgstr "Αυτή η διαδραστική προβολή δεν εκτελείται πλέον"
 
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."

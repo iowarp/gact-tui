@@ -662,7 +662,25 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
     case 'session.status_changed': {
       const sessionId = envelope.scope.session_id;
       const payload = envelope.payload as { status?: unknown; prev_status?: unknown };
-      if (!sessionId || !(payload.status === 'running' && payload.prev_status === 'idle')) {
+      if (!sessionId) return base;
+      if (payload.status === 'idle') {
+        return {
+          ...base,
+          active_turns: Object.fromEntries(
+            Object.entries(base.active_turns).filter(([id]) => id !== sessionId),
+          ),
+          responded_turns: Object.fromEntries(
+            Object.entries(base.responded_turns).filter(([id]) => id !== sessionId),
+          ),
+          infrastructure: Object.fromEntries(
+            Object.entries(base.infrastructure).filter(
+              ([, dependency]) =>
+                dependency.session_id !== sessionId || dependency.state === 'failed',
+            ),
+          ),
+        };
+      }
+      if (!(payload.status === 'running' && payload.prev_status === 'idle')) {
         return base;
       }
       return {

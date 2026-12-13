@@ -281,20 +281,18 @@ export const ListRow = memo(
                 className={cn(
                   'min-w-0 truncate text-foreground',
                   // The name is the row's lead: never quieter than the argument beside it.
-                  // Keep its natural width while space permits; flex-1 on description lets
-                  // the argument yield first and min-w-min protects the outcome.
+                  // Keep its natural width (capped at 55% so key args always remain visible)
+                  // so narrow widths truncate the arguments rather than dropping the tool name.
                   variant === 'activity' && 'font-medium',
-                  description === undefined ? 'flex-1' : 'shrink',
+                  description === undefined ? 'flex-1' : 'max-w-[55%] shrink-0',
                   titleCollapses && '@max-[280px]/activity:sr-only',
                 )}
               >
                 {title}
               </span>
-              {/* At least as wide as its outcome: an argument or recap (no intrinsic width)
-                  gives up its room first. Then a holding name keeps its width; any other
-                  name gives way, so the outcome stays whole. */}
+              {/* Arguments and recaps yield room before the tool name on narrow widths. */}
               {description !== undefined ? (
-                <span className="mr-1 flex min-w-min flex-1 items-center gap-2 overflow-hidden">
+                <span className="mr-1 flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
                   {description}
                 </span>
               ) : null}

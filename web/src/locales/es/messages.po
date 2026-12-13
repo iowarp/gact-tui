@@ -10965,6 +10965,10 @@ msgstr "Comprobando"
 msgid "Checking {agent} components"
 msgstr "Comprobando los componentes {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking {name}…"
+msgstr "Comprobando {name}…"
+
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
 msgstr "Comprobando actividad"
@@ -11018,6 +11022,10 @@ msgstr "Buscando actualizaciones…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Comprobando si se cumplió el objetivo"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking interactive view…"
+msgstr "Comprobando vista interactiva…"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Checking its server in the background…"
@@ -24050,10 +24058,6 @@ msgstr "Cargando infraestructura…"
 msgid "Loading inputs…"
 msgstr "Cargando entradas…"
 
-#: src/components/clio/mcp-app-reopen.tsx
-msgid "Loading interactive view"
-msgstr "Cargando la vista interactiva"
-
 #: src/components/clio/delegate-calls.tsx
 msgid "Loading its calls…"
 msgstr "Cargando sus llamadas…"
@@ -36839,9 +36843,12 @@ msgid "Run failed"
 msgstr "La ejecución falló"
 
 #: src/components/clio/closed-view-card.tsx
-#: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "Ejecución finalizada"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished; this view is no longer active"
+msgstr "La ejecución terminó; esta vista ya no está activa"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
@@ -45858,6 +45865,10 @@ msgstr "Vuelve a instalar sin reutilizar nada de lo que ya hay en el host: se de
 #: src/components/clio/mcp-app-bridge.ts
 msgid "This interactive tool uses an unsupported protocol version."
 msgstr "Esta herramienta interactiva usa una versión de protocolo no compatible."
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "This interactive view is no longer running"
+msgstr "Esta vista interactiva ya no está en ejecución"
 
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."

@@ -85,9 +85,12 @@ export function useReopenedMcpApp(
   return useSyncExternalStore(subscribe, snapshot, snapshot);
 }
 
+const HELD_CHECK_TIMEOUT_MS = 8_000;
+
 /**
  * Whether CLIO still holds a card's own view. Asked before mounting so that a
  * closed view reads as closed rather than as a failed descriptor request.
+ * Bounded by a timeout so a finished transcript never stays on a loading stub.
  */
 export function useMcpAppHeld(
   repository: Pick<ClioRepository, 'mcpAppLive'> | undefined,
@@ -101,14 +104,29 @@ export function useMcpAppHeld(
   useEffect(() => {
     if (!wanted || !repository) return;
     const controller = new AbortController();
+    let settled = false;
+    const timeout = window.setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      controller.abort();
+      setHeld({ key, value: false });
+    }, HELD_CHECK_TIMEOUT_MS);
     void repository
       .mcpAppLive({ sessionId, appInstanceId, dataRef }, controller.signal)
       // An unreachable CLIO lets the surface mount and report its own error.
-      .catch(() => true)
+      .catch(() => (settled ? false : true))
       .then((value) => {
-        if (!controller.signal.aborted) setHeld({ key, value });
+        window.clearTimeout(timeout);
+        if (!settled && !controller.signal.aborted) {
+          settled = true;
+          setHeld({ key, value });
+        }
       });
-    return () => controller.abort();
+    return () => {
+      settled = true;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [appInstanceId, dataRef, key, repository, sessionId, wanted]);
   return held?.key === key ? held.value : undefined;
 }
