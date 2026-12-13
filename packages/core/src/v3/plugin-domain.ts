@@ -327,7 +327,7 @@ export type LocalPublishResult = z.infer<typeof localPublishResultSchema>;
  * pack named by `via`), `required` (a hard requirement of `via`) or `user`.
  */
 export const pluginProvenanceSchema = z.object({
-  source: forwardCompatibleEnum(['core', 'agent', 'pack', 'required', 'user', 'connector']),
+  source: forwardCompatibleEnum(['core', 'agent', 'mode', 'pack', 'required', 'user', 'connector']),
   via: z.string().default(''),
   label: z.string().default(''),
 });

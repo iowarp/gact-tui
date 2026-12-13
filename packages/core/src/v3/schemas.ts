@@ -193,6 +193,10 @@ export const operationalRunSchema = z.object({
   }),
 });
 
+export const conversationModeSchema = forwardCompatibleEnum(['science', 'coding']);
+
+export type ConversationMode = z.infer<typeof conversationModeSchema>;
+
 export const sessionSchema = z.object({
   id: z.string(),
   workspace_id: z.string(),
@@ -223,6 +227,7 @@ export const sessionSchema = z.object({
   agent_id: z.string().optional(),
   metadata: z.record(z.string(), z.unknown()).optional(),
   mode: forwardCompatibleEnum(['plan', 'edit', 'architect']).default('edit'),
+  conversation_mode: conversationModeSchema.default('science'),
   edit_mode: forwardCompatibleEnum(['diff', 'whole', 'patch']).default('diff'),
   routing_mode: forwardCompatibleEnum(['auto', 'chat', 'experts', 'reasoning_only']).default(
     'auto',
@@ -254,6 +259,7 @@ export const sessionDefaultsSchema = z.object({
     .nullish()
     .transform((value) => value ?? undefined),
   mode: forwardCompatibleEnum(['plan', 'edit', 'architect']).default('edit'),
+  conversation_mode: conversationModeSchema.default('science'),
   edit_mode: forwardCompatibleEnum(['diff', 'whole', 'patch']).default('diff'),
   routing_mode: forwardCompatibleEnum(['auto', 'chat', 'experts', 'reasoning_only']).default(
     'auto',

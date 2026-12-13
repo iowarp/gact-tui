@@ -5235,6 +5235,10 @@ msgid "{version}, update ready"
 msgstr "{version}, actualización lista"
 
 #: src/lib/plugin-presentation.ts
+msgid "{via} mode adds this plugin to the conversation."
+msgstr "El modo {via} añade este complemento a la conversación."
+
+#: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via} necesita este complemento. Quitarlo también quita lo que lo necesita."
 
@@ -12039,6 +12043,10 @@ msgstr "Código no disponible"
 msgid "Coding mode"
 msgstr "Modo programación"
 
+#: src/lib/plugin-presentation.ts
+msgid "Coding mode adds this plugin to the conversation."
+msgstr "El modo programación añade este complemento a la conversación."
+
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode, work in progress"
 msgstr "Modo programación, en desarrollo"
@@ -14245,6 +14253,14 @@ msgstr "No se pudo volver a permitir {name}"
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "Could not change {key}: {message}"
 msgstr "No se pudo cambiar {key}: {message}"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the conversation mode."
+msgstr "No se pudo cambiar el modo de conversación."
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the default conversation mode."
+msgstr "No se pudo cambiar el modo de conversación predeterminado."
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
@@ -19525,6 +19541,10 @@ msgstr "De {sources}"
 msgid "From {via}"
 msgstr "De {via}"
 
+#: src/lib/plugin-presentation.ts
+msgid "From {via} mode"
+msgstr "Del modo {via}"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "From a connected source"
 msgstr "Desde una fuente conectada"
@@ -19562,6 +19582,10 @@ msgstr "Desde llamadas: {0}"
 msgid "From clio-kit"
 msgstr "De clio-kit"
 
+#: src/lib/plugin-presentation.ts
+msgid "From Coding mode"
+msgstr "Del modo programación"
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "From connected data…"
 msgstr "Desde datos conectados…"
@@ -19569,6 +19593,10 @@ msgstr "Desde datos conectados…"
 #: src/lib/plugin-presentation.ts
 msgid "From connector {via}"
 msgstr "Del conector {via}"
+
+#: src/lib/plugin-presentation.ts
+msgid "From conversation mode"
+msgstr "Del modo de conversación"
 
 #: src/components/clio/data-filter-popover.tsx
 msgid "From date for {label}"
@@ -19589,6 +19617,10 @@ msgstr "De la observación al informe"
 #: src/lib/mcp-service-presentation.ts
 msgid "From plugin {plugin}"
 msgstr "Del complemento {plugin}"
+
+#: src/lib/plugin-presentation.ts
+msgid "From Science mode"
+msgstr "Del modo ciencia"
 
 #: src/components/clio/operation-progress.tsx
 msgid "From scratch"
@@ -37400,6 +37432,10 @@ msgstr "Vistas del registro científico"
 msgid "Science mode"
 msgstr "Modo ciencia"
 
+#: src/lib/plugin-presentation.ts
+msgid "Science mode adds this plugin to the conversation."
+msgstr "El modo ciencia añade este complemento a la conversación."
+
 #: src/lib/model-facets.ts
 msgid "Scientific"
 msgstr "Científico"
@@ -42886,6 +42922,10 @@ msgstr "No se pudo leer la conversación: {0}"
 msgid "The conversation did not establish a confident answer."
 msgstr "La conversación no permitió establecer una respuesta fiable."
 
+#: src/lib/plugin-presentation.ts
+msgid "The conversation mode adds this plugin."
+msgstr "El modo de conversación añade este complemento."
+
 #: src/components/clio/run-record.tsx
 msgid "The conversation starts when the run does."
 msgstr "La conversación empieza cuando empiece la ejecución."
@@ -45103,6 +45143,10 @@ msgstr "Esta conversación ejecuta un subagente definido. Sus complementos sigue
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
 msgstr "Cuenta de esta conversación"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "This conversation’s agent cannot change modes."
+msgstr "El agente de esta conversación no puede cambiar de modo."
 
 #: src/components/clio/composer-failure.ts
 msgid "This conversation’s agent isn’t installed."

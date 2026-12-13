@@ -6,6 +6,7 @@ export interface SessionUpdateInput {
   message_marks?: Record<string, boolean>;
   archived?: boolean;
   mode?: Session['mode'];
+  conversation_mode?: Session['conversation_mode'];
   edit_mode?: Session['edit_mode'];
   routing_mode?: Session['routing_mode'];
   approval_mode?: Session['approval_mode'];

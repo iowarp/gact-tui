@@ -635,6 +635,10 @@ export function queryInvalidationKeysForEvent({
     eventName === 'session.updated'
   ) {
     keys.push(queryKeys.allSessionReads(endpoint));
+    if (eventName === 'session.updated' && sessionId) {
+      keys.push(queryKeys.key('session', endpoint, sessionId));
+      keys.push(queryKeys.key('session-agent', endpoint, sessionId));
+    }
   }
   // Execution provenance is a durable projection over the semantic ledger,
   // child lifecycle and artifact custody records. Refresh its provider-keyed
