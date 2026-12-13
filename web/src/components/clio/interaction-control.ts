@@ -1,3 +1,13 @@
+import { connectorSetupPayload, isAgentNeeds, type PendingInteraction } from '@clio/core/v3';
+
+/** Informational agent-needs status cards ("enabled", progress) never outrank blocking asks. */
+export function isInformationalInteraction(interaction: PendingInteraction): boolean {
+  if (interaction.kind !== 'connector_setup') return false;
+  if (!isAgentNeeds(interaction.payload)) return false;
+  const payload = connectorSetupPayload(interaction.payload);
+  return (payload?.phase ?? 'ask') !== 'ask';
+}
+
 /** Observe a card response whose error is already retained on that card. */
 export function respondFromControl(response: Promise<void>): void {
   void response.catch(() => {
