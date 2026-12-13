@@ -153,6 +153,7 @@ export function AgentPluginTree({
       activeMembers={plugin.members.filter((member) => byId.has(member)).length}
       announced={announced.has(plugin.id)}
       contributions={pluginContributions(resolution, plugin.id)}
+      nameOf={nameOf}
       onOpenChange={(open) => toggle(plugin.id, open)}
       onInspect={() => setInspecting(`${plugin.marketplace}/${plugin.id}`)}
       onRemove={readOnly ? undefined : onRemove}
@@ -304,6 +305,7 @@ function PluginNode({
   contributions,
   activeMembers,
   announced,
+  nameOf,
   open,
   pending,
   onOpenChange,
@@ -317,6 +319,7 @@ function PluginNode({
   activeMembers: number;
   /** Added as an injection: the agent was told, its prompt does not list it yet. */
   announced: boolean;
+  nameOf: (id: string) => string;
   open: boolean;
   pending: boolean;
   onOpenChange: (open: boolean) => void;
@@ -351,10 +354,10 @@ function PluginNode({
           <Tooltip>
             <TooltipTrigger asChild>
               <Badge className="relative z-10" tabIndex={0} variant="outline">
-                {resolvedPluginOrigin(plugin)}
+                {resolvedPluginOrigin(plugin, undefined, nameOf)}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>{provenanceDetail(plugin.provenance)}</TooltipContent>
+            <TooltipContent>{provenanceDetail(plugin.provenance, nameOf)}</TooltipContent>
           </Tooltip>
           {announced ? (
             <Badge className="relative z-10 font-normal" variant="secondary">
