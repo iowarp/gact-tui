@@ -352,8 +352,6 @@ function NodeStack({
   // Depth slots from the front: the front node, then a plain gap when there is one.
   const slots = looks.map((_, index) => (gap && index > 0 ? index + GAP_SLOTS : index));
   const depth = slots[slots.length - 1] ?? 0;
-  const width = geometry.width + depth * geometry.stepX;
-  const height = geometry.height + depth * geometry.stepY;
   const face = shape === 'nodes' ? nodeFace(component) : null;
   // A compute node always says something: its ranks or count, else the server it is.
   const Icon =
@@ -364,45 +362,70 @@ function NodeStack({
         : face
           ? null
           : ServerIcon;
+  const backNodes = looks
+    .map((look, index) => ({ look, index, slot: slots[index] ?? index }))
+    .slice(1)
+    .reverse();
+  const frontLook = looks[0];
   return (
     <span
-      className={cn('relative inline-block shrink-0', shape === 'service' && '[perspective:240px]')}
+      className={cn(
+        'relative inline-flex max-w-full shrink-0',
+        shape === 'service' && '[perspective:240px]',
+      )}
       data-drawn-nodes={looks.length}
-      style={{ width, height }}
+      style={{
+        paddingTop: depth * geometry.stepY,
+        paddingRight: depth * geometry.stepX,
+      }}
     >
-      {looks
-        .map((look, index) => ({ look, index, slot: slots[index] ?? index }))
-        .reverse()
-        .map(({ look, index, slot }) => (
-          <span
-            aria-hidden={index === 0 && face ? undefined : true}
-            className={cn(
-              'absolute flex items-center justify-center overflow-hidden border bg-background',
-              geometry.box,
-              NODE_LOOK[look],
-            )}
-            data-node={look}
-            key={index}
-            style={{
-              left: slot * geometry.stepX,
-              top: (depth - slot) * geometry.stepY,
-              width: geometry.width,
-              height: geometry.height,
-            }}
-          >
-            <span className={cn('absolute inset-0', NODE_TINT[look])} />
-            {index === 0 && face ? (
-              <span
-                className="relative px-1 text-center text-meta leading-tight text-foreground tabular-nums"
-                data-slot="job-node-face"
-              >
-                {face}
-              </span>
-            ) : index === 0 && Icon ? (
-              <Icon aria-hidden="true" className="relative size-4 text-muted-foreground" />
-            ) : null}
-          </span>
-        ))}
+      {backNodes.map(({ look, index, slot }) => (
+        <span
+          aria-hidden={true}
+          className={cn(
+            'absolute flex items-center justify-center overflow-hidden border bg-background',
+            geometry.box,
+            NODE_LOOK[look],
+          )}
+          data-node={look}
+          key={index}
+          style={{
+            left: slot * geometry.stepX,
+            right: (depth - slot) * geometry.stepX,
+            top: (depth - slot) * geometry.stepY,
+            bottom: slot * geometry.stepY,
+          }}
+        >
+          <span className={cn('absolute inset-0', NODE_TINT[look])} />
+        </span>
+      ))}
+      {frontLook ? (
+        <span
+          aria-hidden={face ? undefined : true}
+          className={cn(
+            'relative flex items-center justify-center overflow-hidden border bg-background',
+            geometry.box,
+            NODE_LOOK[frontLook],
+          )}
+          data-node={frontLook}
+          style={{
+            minWidth: geometry.width,
+            height: geometry.height,
+          }}
+        >
+          <span className={cn('absolute inset-0', NODE_TINT[frontLook])} />
+          {face ? (
+            <span
+              className="relative whitespace-nowrap px-3 text-center text-meta leading-tight text-foreground tabular-nums"
+              data-slot="job-node-face"
+            >
+              {face}
+            </span>
+          ) : Icon ? (
+            <Icon aria-hidden="true" className="relative size-4 text-muted-foreground" />
+          ) : null}
+        </span>
+      ) : null}
     </span>
   );
 }

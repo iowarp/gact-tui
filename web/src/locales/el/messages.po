@@ -3930,6 +3930,7 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {# ένθετη κλήση απέτυχε} other {# ένθετες κλήσεις απέτυχαν}}"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# κόμβος} other {# κόμβοι}}"
 
@@ -10236,6 +10237,10 @@ msgstr "Ακύρωση ευρετηρίασης της πηγής «{label}»; �
 msgid "Cancel indexing?"
 msgstr "Ακύρωση ευρετηρίασης;"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Cancel job"
+msgstr "Ακύρωση εργασίας"
+
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Cancel operation"
@@ -10838,6 +10843,10 @@ msgstr "Έλεγχος στόχου"
 #: src/hooks/use-connectors.ts
 msgid "Check its settings in its details."
 msgstr "Ελέγξτε τις ρυθμίσεις του στις λεπτομέρειές του."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Check job"
+msgstr "Έλεγχος εργασίας"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check passed, by {hook}"
@@ -21790,6 +21799,10 @@ msgid "Inspect recipient"
 msgstr "Επιθεώρηση παραλήπτη"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Inspect remote"
+msgstr "Έλεγχος απομακρυσμένου"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Inspect rendered widget"
 msgstr "Εξέταση αποδοσμένου γραφικού στοιχείου"
 
@@ -21804,6 +21817,10 @@ msgstr "Επιθεώρηση εκτέλεσης"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Inspect sender"
 msgstr "Επιθεώρηση αποστολέα"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Inspect site"
+msgstr "Έλεγχος ιστότοπου"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect sources"
@@ -23489,12 +23506,17 @@ msgid "List heading and closing line"
 msgstr "Επικεφαλίδα και τελευταία γραμμή της λίστας"
 
 #: src/components/clio/permission-operation-labels.ts
+#: src/components/clio/tool-operation-contract.ts
 msgid "List packages"
 msgstr "Λίστα πακέτων"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "List schedules"
 msgstr "Λίστα χρονοπρογραμματισμών"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "List sites"
+msgstr "Λίστα ιστότοπων"
 
 #: src/components/clio/tool-presentation.ts
 msgid "List tasks"
@@ -24783,6 +24805,14 @@ msgstr "Διαχειριστείτε την εξαγωγή συμπερασμά�
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Manage models"
 msgstr "Διαχείριση μοντέλων"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage packages"
+msgstr "Διαχείριση πακέτων"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage remote files"
+msgstr "Διαχείριση απομακρυσμένων αρχείων"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
@@ -33475,6 +33505,10 @@ msgstr "Μόνο για ανάγνωση, στο τελευταίο αίτημα
 msgid "Read or cite the Markdown the agent keeps."
 msgstr "Διαβάστε ή παραθέστε το Markdown που τηρεί ο πράκτορας."
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Read remote files"
+msgstr "Ανάγνωση απομακρυσμένων αρχείων"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Read resource"
 msgstr "Ανάγνωση πόρου"
@@ -36825,6 +36859,7 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού
 msgid "Run in background"
 msgstr "Εκτέλεση στο παρασκήνιο"
 
+#: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
 msgstr "Εκτέλεση εργασίας"
@@ -36850,6 +36885,10 @@ msgstr "Εκτέλεση PowerShell"
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Εκτέλεση Python"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run remote command"
+msgstr "Εκτέλεση απομακρυσμένης εντολής"
 
 #: src/components/clio/permission-response.tsx
 #: src/lib/school/tutorials/data/basics-data.ts
@@ -41277,6 +41316,10 @@ msgstr "Εκκινήστε το Podman και ελέγξτε ξανά."
 msgid "Start reading"
 msgstr "Έναρξη ανάγνωσης"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Start service"
+msgstr "Εκκίνηση υπηρεσίας"
+
 #: src/components/clio/provider-actions.ts
 msgid "Start sign-in first."
 msgstr "Ξεκινήστε πρώτα τη σύνδεση."
@@ -42238,6 +42281,26 @@ msgstr "Υποβολή"
 #: src/components/clio/question-bundle-response.tsx
 msgid "Submit all answers"
 msgstr "Υποβολή όλων των απαντήσεων"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue on {nodes}."
+msgstr "Υποβάλλεται στην ουρά {queue} σε {nodes}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "Υποβάλλεται στην ουρά {queue}· μπορεί να χρησιμοποιήσει έως {limit} σε {nodes} (περίπου {nodeHours} ώρες κόμβου)."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit}."
+msgstr "Υποβάλλεται στην ουρά {queue}· μπορεί να χρησιμοποιήσει έως {limit}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue."
+msgstr "Υποβάλλεται στην ουρά {queue}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "Υποβάλλεται στην ουρά υπολογισμού· μπορεί να χρησιμοποιήσει έως {limit} σε {nodes} (περίπου {nodeHours} ώρες κόμβου)."
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"

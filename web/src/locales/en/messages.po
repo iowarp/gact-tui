@@ -3929,6 +3929,7 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# node} other {# nodes}}"
 
@@ -10235,6 +10236,10 @@ msgstr "Cancel indexing “{label}”? Cleanup must finish before this task sett
 msgid "Cancel indexing?"
 msgstr "Cancel indexing?"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Cancel job"
+msgstr "Cancel job"
+
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Cancel operation"
@@ -10837,6 +10842,10 @@ msgstr "Check goal"
 #: src/hooks/use-connectors.ts
 msgid "Check its settings in its details."
 msgstr "Check its settings in its details."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Check job"
+msgstr "Check job"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check passed, by {hook}"
@@ -21789,6 +21798,10 @@ msgid "Inspect recipient"
 msgstr "Inspect recipient"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Inspect remote"
+msgstr "Inspect remote"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Inspect rendered widget"
 msgstr "Inspect rendered widget"
 
@@ -21803,6 +21816,10 @@ msgstr "Inspect run"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Inspect sender"
 msgstr "Inspect sender"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Inspect site"
+msgstr "Inspect site"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect sources"
@@ -23488,12 +23505,17 @@ msgid "List heading and closing line"
 msgstr "List heading and closing line"
 
 #: src/components/clio/permission-operation-labels.ts
+#: src/components/clio/tool-operation-contract.ts
 msgid "List packages"
 msgstr "List packages"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "List schedules"
 msgstr "List schedules"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "List sites"
+msgstr "List sites"
 
 #: src/components/clio/tool-presentation.ts
 msgid "List tasks"
@@ -24782,6 +24804,14 @@ msgstr "Manage inference, web research, and remote execution on the host you cho
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Manage models"
 msgstr "Manage models"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage packages"
+msgstr "Manage packages"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage remote files"
+msgstr "Manage remote files"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
@@ -33474,6 +33504,10 @@ msgstr "Read only, in last request"
 msgid "Read or cite the Markdown the agent keeps."
 msgstr "Read or cite the Markdown the agent keeps."
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Read remote files"
+msgstr "Read remote files"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Read resource"
 msgstr "Read resource"
@@ -36824,6 +36858,7 @@ msgstr "Run history could not be loaded"
 msgid "Run in background"
 msgstr "Run in background"
 
+#: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
 msgstr "Run job"
@@ -36849,6 +36884,10 @@ msgstr "Run PowerShell"
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Run Python"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run remote command"
+msgstr "Run remote command"
 
 #: src/components/clio/permission-response.tsx
 #: src/lib/school/tutorials/data/basics-data.ts
@@ -41276,6 +41315,10 @@ msgstr "Start Podman, then check again."
 msgid "Start reading"
 msgstr "Start reading"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Start service"
+msgstr "Start service"
+
 #: src/components/clio/provider-actions.ts
 msgid "Start sign-in first."
 msgstr "Start sign-in first."
@@ -42237,6 +42280,26 @@ msgstr "Submit"
 #: src/components/clio/question-bundle-response.tsx
 msgid "Submit all answers"
 msgstr "Submit all answers"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue on {nodes}."
+msgstr "Submits to the {queue} queue on {nodes}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit}."
+msgstr "Submits to the {queue} queue; may use up to {limit}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue."
+msgstr "Submits to the {queue} queue."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"

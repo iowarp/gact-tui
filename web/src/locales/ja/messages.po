@@ -3930,6 +3930,7 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {ネストされた呼び出し # 件が失敗} other {ネストされた呼び出し # 件が失敗}}"
 
 #: src/components/clio/job-card.tsx
+#: src/components/clio/question-form-shapes.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {#ノード} other {#ノード}}"
 
@@ -10236,6 +10237,10 @@ msgstr "「{label}」のインデックス作成をキャンセルしますか�
 msgid "Cancel indexing?"
 msgstr "インデックス作成をキャンセルしますか？"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Cancel job"
+msgstr "ジョブをキャンセル"
+
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/service-management-panel.tsx
 msgid "Cancel operation"
@@ -10838,6 +10843,10 @@ msgstr "目標を確認"
 #: src/hooks/use-connectors.ts
 msgid "Check its settings in its details."
 msgstr "詳細で設定を確認してください。"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Check job"
+msgstr "ジョブを確認"
 
 #: src/components/clio/answer-hook-notice.tsx
 msgid "Check passed, by {hook}"
@@ -21790,6 +21799,10 @@ msgid "Inspect recipient"
 msgstr "受信先を確認"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Inspect remote"
+msgstr "リモートを確認"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Inspect rendered widget"
 msgstr "レンダリングされたウィジェットを調査"
 
@@ -21804,6 +21817,10 @@ msgstr "実行を確認"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Inspect sender"
 msgstr "送信元を確認"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Inspect site"
+msgstr "サイトを確認"
 
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Inspect sources"
@@ -23489,12 +23506,17 @@ msgid "List heading and closing line"
 msgstr "リストの見出しと末尾の行"
 
 #: src/components/clio/permission-operation-labels.ts
+#: src/components/clio/tool-operation-contract.ts
 msgid "List packages"
 msgstr "パッケージを一覧表示"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "List schedules"
 msgstr "スケジュールを一覧表示"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "List sites"
+msgstr "サイト一覧"
 
 #: src/components/clio/tool-presentation.ts
 msgid "List tasks"
@@ -24783,6 +24805,14 @@ msgstr "選択したホストで、推論、Webリサーチ、リモート実行
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Manage models"
 msgstr "モデルを管理"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage packages"
+msgstr "パッケージを管理"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Manage remote files"
+msgstr "リモートファイルを管理"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Manage services on connected {agent} {agentLabel}"
@@ -33475,6 +33505,10 @@ msgstr "読み取り専用、前回のリクエストに含む"
 msgid "Read or cite the Markdown the agent keeps."
 msgstr "エージェントが管理する Markdown を読む、または引用します。"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Read remote files"
+msgstr "リモートファイルを読む"
+
 #: src/components/clio/tool-invocation.tsx
 msgid "Read resource"
 msgstr "リソースを読み取り"
@@ -36825,6 +36859,7 @@ msgstr "実行履歴を読み込めませんでした"
 msgid "Run in background"
 msgstr "バックグラウンドで実行"
 
+#: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgid "Run job"
 msgstr "ジョブを実行"
@@ -36850,6 +36885,10 @@ msgstr "PowerShell を実行"
 #: src/components/clio/tool-presentation.ts
 msgid "Run Python"
 msgstr "Python を実行"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Run remote command"
+msgstr "リモートコマンドを実行"
 
 #: src/components/clio/permission-response.tsx
 #: src/lib/school/tutorials/data/basics-data.ts
@@ -41277,6 +41316,10 @@ msgstr "Podmanを起動してから、もう一度確認してください。"
 msgid "Start reading"
 msgstr "読み取りを開始"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Start service"
+msgstr "サービスを開始"
+
 #: src/components/clio/provider-actions.ts
 msgid "Start sign-in first."
 msgstr "先にサインインを開始してください。"
@@ -42238,6 +42281,26 @@ msgstr "送信"
 #: src/components/clio/question-bundle-response.tsx
 msgid "Submit all answers"
 msgstr "すべての回答を送信"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue on {nodes}."
+msgstr "{nodes}上の{queue}キューに投入します。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "{queue}キューに投入します。{nodes}で最大{limit}（約{nodeHours}ノード時間）使用する可能性があります。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue; may use up to {limit}."
+msgstr "{queue}キューに投入します。最大{limit}使用する可能性があります。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the {queue} queue."
+msgstr "{queue}キューに投入します。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgstr "計算キューに投入します。{nodes}で最大{limit}（約{nodeHours}ノード時間）使用する可能性があります。"
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"

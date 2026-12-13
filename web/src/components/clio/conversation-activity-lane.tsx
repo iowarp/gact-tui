@@ -303,6 +303,7 @@ function ActivityLaneView({
           outcome={<WaitingForYou />}
           outcomeTitle={t`waiting for you`}
           outcomeTone="muted"
+          wrapName
           status={
             <StatusIndicator
               display="column"
@@ -331,6 +332,7 @@ function ActivityLaneView({
           name={run.label}
           onOpenChange={setRunOpen}
           open={runOpen}
+          wrapName
           outcome={
             // A failed call the agent recovered from is marked on its own row, not here.
             deniedText || stoppedText ? (

@@ -23,6 +23,7 @@ import {
   declaredChoiceContext,
   withDeclaredChoices,
 } from '@/lib/declared-choices';
+import { jobFromInteraction } from '@/lib/job-snapshot';
 import { QuestionChoiceRows } from './question-choice-card';
 import { ChoiceEvidence, ChoiceNote } from './question-choice-context';
 import {
@@ -69,9 +70,10 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
   const [sending, setSending] = useState(false);
   const serverErrors = fieldErrorsFromMessage(props.responseError?.message, fields);
   const errors = { ...serverErrors, ...fieldErrors };
+  const job = jobFromInteraction(interaction.payload);
   const loneBoolean = loneBooleanField(fields);
   const answerChoice = loneBoolean ? undefined : answerChoiceField(fields);
-  const answerApproval = answerChoice ? approvalPair(answerChoice) : undefined;
+  const answerApproval = answerChoice ? approvalPair(answerChoice, job) : undefined;
   const answerPair = answerChoice && !answerApproval ? fieldPair(answerChoice) : undefined;
   const askContext = declaredAskContext(interaction);
   // After a failed Send the first field to fix takes focus and comes into view, even when the
@@ -172,7 +174,7 @@ export function StructuredQuestionResponse(props: QuestionSurfaceProps) {
         setSending(false);
       }
     };
-    const approval = approvalPair(choice);
+    const approval = approvalPair(choice, job);
     const pair = approval ? undefined : fieldPair(choice);
     const choiceContext = declaredChoiceContext(interaction, choice.name);
     // Relay's note is also the field's description: it is said once, beside the answers.

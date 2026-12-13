@@ -62,6 +62,8 @@ export interface ActivityRowProps extends Omit<HTMLAttributes<HTMLDivElement>, '
   status?: ReactNode;
   /** Fixed 26px ⓘ; rows without one (thinking) keep the space. */
   info?: ReactNode;
+  /** Allow the row's name and trailing outcome to wrap at narrow widths (run summaries). */
+  wrapName?: boolean;
   /** Opening or closing from the row (click on empty space, → and ←). */
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
@@ -106,6 +108,7 @@ export const ActivityRow = memo(
       elapsed,
       status,
       info,
+      wrapName = false,
       onOpenChange,
       open,
       className,
@@ -218,6 +221,7 @@ export const ActivityRow = memo(
           title={name}
           titleCollapses={false}
           titleHolds={hasTarget}
+          wrapTitle={wrapName}
           description={
             hasTarget || hasRecap || hasOutcome ? (
               <>
