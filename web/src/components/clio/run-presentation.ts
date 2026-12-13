@@ -39,6 +39,8 @@ export function runKindName(kind: string, row?: Pick<RunRow, 'task'>): string {
       return t`Download`;
     case 'Indexing':
       return t`Indexing`;
+    case 'ComputeSignIn':
+      return t`Compute`;
     default:
       return kind;
   }
@@ -110,14 +112,23 @@ export function runCancelPending(row: Pick<RunRow, 'state'>, cancelRequested: bo
   return cancelRequested && !SETTLED.includes(row.state);
 }
 
-export function runStateLabel(row: Pick<RunRow, 'state'>, cancelRequested: boolean): string {
+export function runStateLabel(
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId'>,
+  cancelRequested: boolean,
+): string {
+  if (row.computeSignInSiteId) return t`Sign-in needed`;
   return runCancelPending(row, cancelRequested)
     ? t`Cancellation requested`
     : clioStatusLabel(row.state);
 }
 
 /** The mark tone and the one word a run's state column shows, resolved in the active locale. */
-export function runLook(row: Pick<RunRow, 'state'>): { tone: StatusTone; word: string } {
+export function runLook(
+  row: Pick<RunRow, 'state' | 'computeSignInSiteId'>,
+): { tone: StatusTone; word: string } {
+  if (row.computeSignInSiteId) {
+    return { tone: 'waiting', word: t({ message: 'Sign in', context: 'run state' }) };
+  }
   switch (row.state) {
     case 'running':
       return { tone: 'running', word: t({ message: 'Running', context: 'run state' }) };

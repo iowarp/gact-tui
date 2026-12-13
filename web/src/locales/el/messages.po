@@ -12780,10 +12780,12 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "Οι συμπιεσμένοι πίνακες VTP δεν υποστηρίζονται· εξαγάγετε ασυμπίεστο ASCII PolyData."
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
 #: src/lib/global-search-commands.ts
 #: src/routes/plugin-page.tsx
+#: src/routes/runs-rows.ts
 msgid "Compute"
 msgstr "Υπολογιστές"
 
@@ -40379,6 +40381,7 @@ msgid "Sidebar"
 msgstr "Πλευρική στήλη"
 
 #: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -40387,6 +40390,11 @@ msgstr "Πλευρική στήλη"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Sign in"
 msgstr "Είσοδος"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Sign in"
+msgstr "Σύνδεση"
 
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/model-picker-provider-panel.tsx
@@ -40441,6 +40449,11 @@ msgstr "Συνδεθείτε στον πάροχο {provider} ή προσθέσ�
 #: src/lib/provider-availability.ts
 msgid "Sign in to {providerLabel} to use its models."
 msgstr "Συνδεθείτε στον πάροχο {providerLabel} για να χρησιμοποιήσετε τα μοντέλα του."
+
+#: src/components/clio/attention-center.tsx
+#: src/routes/runs-rows.ts
+msgid "Sign in to {site}"
+msgstr "Σύνδεση στο {site}"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Sign in to a model provider or add a model server so {agent} can answer."
@@ -40595,10 +40608,16 @@ msgstr "Η σύνδεση δεν είναι διαθέσιμη."
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/run-presentation.ts
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Sign-in needed"
 msgstr "Απαιτείται σύνδεση"
+
+#: src/components/clio/attention-center.tsx
+#: src/routes/runs-rows.ts
+msgid "Sign-in needed to use this compute site"
+msgstr "Απαιτείται σύνδεση για να χρησιμοποιήσετε αυτήν την υπολογιστική τοποθεσία"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Sign-in runs privately in your browser, outside the agent conversation. The agent receives only status and the data references you approve. Paths belong to the connected {agent}."

@@ -1,6 +1,7 @@
 /** Run rows for the Runs page: tasks and flow runs, built from snapshots (pure). */
 import type { RunState, Session, TaskSnapshot, TranscriptSnapshot, Workspace } from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
+import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
@@ -46,8 +47,32 @@ export interface RunRow {
   elapsedMs?: number;
   /** The task handle of a flow run, opened in its conversation with `?flow=`. */
   flowHandle?: string;
+  /** Compute site ID when this row represents a site needing sign-in. */
+  computeSignInSiteId?: string;
   /** The task snapshot the row was built from, for its job, backend and call facts. */
   task?: TaskSnapshot;
+}
+
+/** Build Needs-you rows for Compute sites that currently require the person's sign-in. */
+export function buildSiteSignInRows(endpoints: readonly ComputeEndpoint[]): RunRow[] {
+  const computeLabel = t`Compute`;
+  return endpoints.map((endpoint) => ({
+    handleId: `compute-sign-in:${endpoint.id}`,
+    taskId: endpoint.id,
+    taskKind: 'ComputeSignIn',
+    label: t`Sign in to ${ph({ site: endpoint.title })}`,
+    state: 'waiting_user',
+    reportedStatus: 'needs_sign_in',
+    statusReason: endpoint.caption || t`Sign-in needed to use this compute site`,
+    source: 'mcp_task',
+    host: endpoint.title,
+    placement: 'remote',
+    workspaceLabel: computeLabel,
+    workspaceLabelFields: { name: computeLabel, qualifiers: [] },
+    updatedAt: '',
+    cancellable: false,
+    computeSignInSiteId: endpoint.id,
+  }));
 }
 
 export function runSourceLabel(source: RunSource): string {
