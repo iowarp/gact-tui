@@ -1,8 +1,8 @@
 // macOS Developer ID signing and notarization contract (#739 A1-A6).
 //
 // codesign and notarytool only exist on macOS runners, so these checks pin the
-// configuration and workflow wiring that every platform can read. The scripts
-// themselves are exercised by the `tauri bundle · macos-latest` job.
+// configuration every platform can read. The scripts themselves run in the
+// signed Desktop builds of clio-agent's release.
 import assert from 'node:assert/strict';
 import { accessSync, constants, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
@@ -83,36 +83,6 @@ test('signing setup keeps notarization variables away from Tauri unless complete
   assert.match(setup, /export_env APPLE_SIGNING_IDENTITY -\n/);
   assert.match(setup, /export_env APPLE_API_KEY_PATH "\$key_path"/);
   assert.match(setup, /output notarize false/);
-});
-
-test('stub-runtime installers never create updater artifacts', () => {
-  assert.deepEqual(readJson('desktop/src-tauri/tauri.no-updater.conf.json').bundle, {
-    createUpdaterArtifacts: false,
-  });
-  const apps = read('.github/workflows/apps.yml');
-  assert.match(
-    apps,
-    /- name: Build installer\n\s+run: .*--config src-tauri\/tauri\.no-updater\.conf\.json/,
-  );
-  assert.doesNotMatch(apps, /os: macos-13/, 'macos-13 runners are retired');
-});
-
-test('desktop release builds macOS per architecture and gates signing on secrets', () => {
-  const release = read('.github/workflows/desktop-release.yml');
-  assert.doesNotMatch(release, /universal-apple-darwin/);
-  assert.match(release, /target: aarch64-apple-darwin, args: '--target aarch64-apple-darwin'/);
-  assert.match(release, /fetch-sidecar \$\{\{ matrix\.target \}\}/);
-  assert.match(release, /run: bash desktop\/scripts\/macos-signing-setup\.sh setup/);
-  assert.match(release, /steps\.apple\.outputs\.notarize == 'true'/);
-  assert.match(release, /macos-notarize\.sh "\$dmg"/);
-  assert.match(release, /macos-verify-app\.sh \$mode/);
-  assert.match(
-    release,
-    /if: always\(\) && runner\.os == 'macOS'\n\s+run: bash desktop\/scripts\/macos-signing-setup\.sh cleanup/,
-  );
-  // Certificate secrets only reach the setup step; Tauri would otherwise
-  // create a second keychain, and empty notarization variables count as set.
-  assert.equal(release.match(/secrets\.APPLE_CERTIFICATE \}\}/g)?.length, 1);
 });
 
 test('bundlesGactRuntime detects the exploded runtime only', () => {

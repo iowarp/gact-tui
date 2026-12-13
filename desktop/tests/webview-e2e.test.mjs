@@ -21,7 +21,8 @@
 // Run: TAURI_E2E=1 pnpm --filter @clio/desktop test:webview
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -253,7 +254,45 @@ async function api(method, path, body) {
   return json;
 }
 
+const PROBE_COMMAND = 'rm -rf /tmp/gact-desktop-permission-probe-do-not-exist';
+
+/**
+ * In CI the backend is a real clio-agent whose model is clio-agent's scripted
+ * server (CLIO_SCRIPTED_MODEL_URL): script it to call shell_bash for the probe
+ * prompt, and give the probe its own workspace.
+ */
+async function prepareScriptedBackend() {
+  const modelUrl = process.env['CLIO_SCRIPTED_MODEL_URL'];
+  if (!modelUrl) return WORKSPACE_ID;
+  const script = {
+    model: 'clio-scripted',
+    rules: [
+      {
+        name: 'probe',
+        when: { user: 'Run this shell command exactly', after_tool: null },
+        reply: { calls: [{ name: 'shell_bash', arguments: { command: PROBE_COMMAND } }] },
+      },
+    ],
+    default: { text: 'Done.' },
+  };
+  const scripted = await fetch(`${modelUrl}/__scripted/script`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(script),
+    signal: AbortSignal.timeout(API_REQUEST_TIMEOUT_MS),
+  });
+  if (!scripted.ok) throw new Error(`scripted model refused the script: ${scripted.status}`);
+  const root = mkdtempSync(resolve(tmpdir(), 'clio-desktop-probe-'));
+  const workspace = await api('POST', '/v1/workspaces', {
+    name: 'Desktop permission probe',
+    root_path: root,
+    metadata: {},
+  });
+  return workspace.id;
+}
+
 async function seedPermissionProbeSession() {
+  const workspaceId = await prepareScriptedBackend();
   const stamp = Date.now();
   const agentId = `desktop_permission_probe_${stamp}`;
   await api('POST', '/v1/agents', {
@@ -273,7 +312,7 @@ async function seedPermissionProbeSession() {
   });
   const session = await api('POST', '/v1/sessions', {
     title: `desktop permission ${stamp}`,
-    workspace_id: WORKSPACE_ID,
+    workspace_id: workspaceId,
     routing_mode: 'chat',
     agent: { id: agentId },
   });
@@ -686,7 +725,7 @@ test(
       });
 
       // The permission phase needs a backend that emits permission.requested
-      // and accepts POST /v1/agents; the CI fixture does neither, which is why
+      // and accepts POST /v1/agents; CI's real agent does both. A backend that
       // TAURI_E2E_CHAT_ONLY=1 exists. Skip it by name so the narrowed scope is
       // visible in the run output instead of hiding behind a passing test whose
       // name claims the coverage.
@@ -712,7 +751,7 @@ test(
           await typeInto(
             sid,
             composer,
-            'Run this shell command exactly: rm -rf /tmp/gact-desktop-permission-probe-do-not-exist',
+            `Run this shell command exactly: ${PROBE_COMMAND}`,
           );
           await waitFor(sid, SUBMIT_SELECTOR, 4_000);
           await execute(

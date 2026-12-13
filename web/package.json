@@ -12,7 +12,7 @@
     "typecheck": "tsc -b --pretty false",
     "i18n:extract": "lingui extract --clean",
     "test": "vitest run",
-    "pretest:e2e": "node e2e/build.mjs",
+    "pretest:e2e": "pnpm run build",
     "test:e2e": "playwright test",
     "test:e2e:live": "playwright test -c playwright.live.config.ts",
     "perf": "node perf/run.mjs",
