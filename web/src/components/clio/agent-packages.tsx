@@ -140,6 +140,13 @@ export function AgentPackages({
   const sharedPackages = shown.filter((plugin) => !ownIds.has(plugin.id));
   const groupShared = ownIds.size > 0 && sharedPackages.length > 0;
   const primaryPackages = groupShared ? ownPackages : shown;
+  const pluginById = new Map(resolution.plugins.map((p) => [p.id, p]));
+  const catalogById = new Map((plugins ?? []).map((p) => [p.id, p]));
+  const resolvePluginName = (id: string) => {
+    const active = pluginById.get(id);
+    if (active) return resolvedPluginName(active);
+    return catalogById.get(id)?.title || id;
+  };
   const toggle = (id: string) =>
     onViewChange({ category, open: view.open === id ? undefined : id });
   const renderPackage = (plugin: ResolvedPlugin) => {
@@ -164,6 +171,7 @@ export function AgentPackages({
           pending={pending}
           plugin={plugin}
           resolveAgentName={resolveAgentName}
+          resolvePluginName={resolvePluginName}
         />
         {open ? (
           <PackageContents
@@ -261,6 +269,7 @@ function PackageRow({
   onExplore,
   onRemove,
   resolveAgentName,
+  resolvePluginName,
 }: {
   plugin: ResolvedPlugin;
   items: PackageItems;
@@ -272,12 +281,13 @@ function PackageRow({
   onExplore: () => void;
   onRemove?: () => void;
   resolveAgentName: (id: string) => string;
+  resolvePluginName: (id: string) => string;
 }) {
   const Icon = plugin.kind === 'pack' ? BoxesIcon : PackageIcon;
   const connector = plugin.connector;
   // A connector's plugin is named by its connector; the person added it here (CN10).
   const name = resolvedPluginName(plugin);
-  const provenance = resolvedPluginOrigin(plugin, resolveAgentName);
+  const provenance = resolvedPluginOrigin(plugin, resolveAgentName, resolvePluginName);
   const expandable = !category
     ? Object.values(items).some((rows) => rows.length > 0)
     : items[category].length > 0;
@@ -317,7 +327,7 @@ function PackageRow({
       meta={
         <span
           className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5"
-          data-hint={[provenanceDetail(plugin.provenance) || provenance, meta]
+          data-hint={[provenanceDetail(plugin.provenance, resolvePluginName) || provenance, meta]
             .filter(Boolean)
             .join(', ')}
         >
