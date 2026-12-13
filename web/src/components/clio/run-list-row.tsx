@@ -96,15 +96,21 @@ export function RunStatusMark({
   cancelRequested: boolean;
   className?: string;
 }) {
+  const isTerminal =
+    row.state === 'completed' ||
+    row.state === 'failed' ||
+    row.state === 'cancelled' ||
+    row.state === 'stopped';
+  const cancelPending = cancelRequested && !isTerminal;
   const look = runLook(row);
-  const label = runStateLabel(row, cancelRequested);
+  const label = runStateLabel(row, cancelPending);
   return (
     <StatusIndicator
       className={cn('size-3.5', className)}
       display="column"
-      icon={cancelRequested ? undefined : runStatusGlyph(row.state)}
+      icon={cancelPending ? undefined : runStatusGlyph(row.state)}
       label={label}
-      tone={cancelRequested ? 'running' : look.tone}
+      tone={cancelPending ? 'running' : look.tone}
     />
   );
 }

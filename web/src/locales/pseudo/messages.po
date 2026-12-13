@@ -620,6 +620,11 @@ msgstr ""
 msgid "{0, plural, one {# other version} other {# other versions}}"
 msgstr ""
 
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0, plural, one {# output file} other {# output files}}"
+msgstr ""
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -1302,11 +1307,6 @@ msgstr ""
 #. placeholder {0}: formatBytes(omittedBytes)
 #: src/components/clio/job-card.tsx
 msgid "{0} omitted"
-msgstr ""
-
-#. placeholder {0}: job.results.length
-#: src/components/clio/compute-job-components.tsx
-msgid "{0} results"
 msgstr ""
 
 #. placeholder {0}: item.name
@@ -4662,14 +4662,6 @@ msgstr ""
 msgid "{stage} status: {status}"
 msgstr ""
 
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting {target}"
-msgstr ""
-
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting up"
-msgstr ""
-
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr ""
@@ -5539,10 +5531,6 @@ msgstr ""
 
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
-msgstr ""
-
-#: src/components/clio/compute-job-components.tsx
-msgid "1 result"
 msgstr ""
 
 #: src/lib/model-range-scales.ts
@@ -19088,10 +19076,6 @@ msgstr ""
 msgid "Finished"
 msgstr ""
 
-#: src/components/clio/compute-page-view.tsx
-msgid "Finished and failed jobs"
-msgstr ""
-
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
 msgstr ""
@@ -28705,6 +28689,11 @@ msgstr ""
 msgid "Not started yet."
 msgstr ""
 
+#: src/components/clio/compute-job-components.tsx
+#: src/lib/compute-job-helpers.ts
+msgid "Not submitted"
+msgstr ""
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not text"
 msgstr ""
@@ -31035,6 +31024,10 @@ msgstr ""
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr ""
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Past jobs"
+msgstr ""
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
 msgstr ""
@@ -33153,14 +33146,6 @@ msgstr ""
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
-msgstr ""
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup})"
-msgstr ""
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup}), waited {wait} for you"
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts
@@ -36949,14 +36934,6 @@ msgstr ""
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
 msgid "Running"
-msgstr ""
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup})"
-msgstr ""
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup}), waited {wait} for you"
 msgstr ""
 
 #: src/components/clio/use-tool-duration.ts

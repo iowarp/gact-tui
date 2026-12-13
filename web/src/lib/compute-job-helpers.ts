@@ -165,11 +165,12 @@ export function disambiguateComputeJobLabels(
       labels.set(job.operation_id, job.label);
       continue;
     }
+    const stamp = job.started_at || job.updated_at;
     const suffix = job.job_id
       ? `#${job.job_id}`
-      : job.started_at
-        ? formatClockTime(job.started_at)
-        : job.operation_id.slice(-6);
+      : stamp
+        ? formatClockTime(stamp)
+        : t`Not submitted`;
     labels.set(job.operation_id, `${job.label} (${suffix})`);
   }
   return labels;

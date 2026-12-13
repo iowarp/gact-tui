@@ -403,7 +403,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                       <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                     )}
                     <span className="font-heading text-h3 font-semibold text-foreground">
-                      {t`Finished and failed jobs`}
+                      {t`Past jobs`}
                     </span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
                       {recentJobs.length}

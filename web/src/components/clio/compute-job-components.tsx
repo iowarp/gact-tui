@@ -1,5 +1,5 @@
 import type { ComputeJob, ComputeJobResultItem } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   DownloadIcon,
@@ -187,6 +187,7 @@ export function ComputeJobRow({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
+        {!job.job_id ? <span>{t`Not submitted`}</span> : null}
         {showSite && job.site_label ? (
           <span className="truncate">{job.site_label}</span>
         ) : null}
@@ -197,9 +198,10 @@ export function ComputeJobRow({
         {units ? <span className="tabular-nums">{units}</span> : null}
         {job.results.length > 0 ? (
           <span>
-            {job.results.length === 1
-              ? t`1 result`
-              : t`${job.results.length} results`}
+            {plural(job.results.length, {
+              one: '# output file',
+              other: '# output files',
+            })}
           </span>
         ) : null}
       </div>

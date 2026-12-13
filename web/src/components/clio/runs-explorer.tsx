@@ -595,6 +595,7 @@ export function RunsExplorer({
             none="all"
             onValueChange={setSourceFilter}
             options={runSourceChips()}
+            showLabels
             value={sourceFilter}
           />
         </>

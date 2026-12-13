@@ -6,14 +6,15 @@ export function isDashboardArtifact(artifact: Artifact): boolean {
   return artifact.producer?.['designation'] === 'dashboard-report';
 }
 
-function humanPlanArtifactName(artifact: Artifact): string | null {
-  const path = `${artifact.uri ?? ''} ${artifact.name}`;
+/** Humanize a slugged plan markdown filename (e.g. `let-s-design-a-wing-...-81c86c926f4d.md`). */
+export function humanizePlanFilename(name: string, pathHint?: string): string | null {
+  const basename = name.split(/[\\/]+/u).at(-1) ?? name;
+  const fullPath = `${pathHint ?? ''} ${name}`;
   const isPlanFile =
-    /(?:^|[\\/])plans[\\/]/iu.test(path) ||
-    artifact.producer?.['designation'] === 'plan' ||
-    /-[0-9a-f]{10,16}\.md$/iu.test(artifact.name);
+    /(?:^|[\\/])plans[\\/]/iu.test(fullPath) ||
+    /-[0-9a-f]{10,16}\.md$/iu.test(basename);
   if (!isPlanFile) return null;
-  const base = artifact.name.replace(/\.md$/iu, '').replace(/-[0-9a-f]{8,16}$/iu, '');
+  const base = basename.replace(/\.md$/iu, '').replace(/-[0-9a-f]{8,16}$/iu, '');
   if (!base || !base.includes('-')) return null;
   const words = base
     .replace(/-/gu, ' ')
@@ -27,6 +28,13 @@ function humanPlanArtifactName(artifact: Artifact): string | null {
     .trim();
   if (!words) return null;
   return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+function humanPlanArtifactName(artifact: Artifact): string | null {
+  return humanizePlanFilename(
+    artifact.name,
+    artifact.producer?.['designation'] === 'plan' ? `plans/${artifact.uri ?? ''}` : artifact.uri,
+  );
 }
 
 /**

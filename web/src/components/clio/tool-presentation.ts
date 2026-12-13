@@ -2,6 +2,7 @@ import { flowToolDescriptor } from './flow-tool-presentation';
 import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
+import { humanizePlanFilename } from '@/lib/dashboard-presentation';
 import { formatDuration, stripInlineMarkdown } from '@/lib/format';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
@@ -199,17 +200,22 @@ export function getToolSubject(tool: ToolInvocation): ToolPresentationBlock | un
   }
   if (!isA2uiCatalogLookup(tool)) {
     if (!subject) return undefined;
+    const cleanSubjectLabel = (raw: string | undefined): string | undefined => {
+      if (!raw) return raw;
+      const stripped = stripInlineMarkdown(raw);
+      return humanizePlanFilename(stripped, tool.name.includes('plan') ? 'plans/' : undefined) ?? stripped;
+    };
     if (subject.type === 'text') {
       return {
         ...subject,
-        text: subject.text ? stripInlineMarkdown(subject.text) : subject.text,
-        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+        text: subject.text ? cleanSubjectLabel(subject.text) : subject.text,
+        label: cleanSubjectLabel(subject.label),
       };
     }
     if (subject.type === 'link') {
       return {
         ...subject,
-        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+        label: cleanSubjectLabel(subject.label),
       };
     }
     return subject;

@@ -621,6 +621,11 @@ msgstr "{0, plural, one {# 件省略} other {# 件省略}}"
 msgid "{0, plural, one {# other version} other {# other versions}}"
 msgstr "{0, plural, other {他のバージョン # 件}}"
 
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0, plural, one {# output file} other {# output files}}"
+msgstr "{0, plural, one {# 個の出力ファイル} other {# 個の出力ファイル}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -1304,11 +1309,6 @@ msgstr "ほか{0}件: {1}"
 #: src/components/clio/job-card.tsx
 msgid "{0} omitted"
 msgstr "{0} 省略"
-
-#. placeholder {0}: job.results.length
-#: src/components/clio/compute-job-components.tsx
-msgid "{0} results"
-msgstr "{0} 件の結果"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -4670,14 +4670,6 @@ msgstr "{spelled}ファイル"
 msgid "{stage} status: {status}"
 msgstr "{stage}の状態：{status}"
 
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting {target}"
-msgstr "{target}の起動に{startup}"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting up"
-msgstr "起動に{startup}"
-
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {{recipient}にメッセージを送信しました} sending {{recipient}にメッセージを送信中} other {{recipient}にメッセージを送信}}"
@@ -5548,10 +5540,6 @@ msgstr "バックグラウンドタスク 1 件を実行中"
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
 msgstr "MCPサーバー1個"
-
-#: src/components/clio/compute-job-components.tsx
-msgid "1 result"
-msgstr "1 件の結果"
 
 #: src/lib/model-range-scales.ts
 msgid "1 year"
@@ -19096,10 +19084,6 @@ msgstr "戻り先URLで完了"
 msgid "Finished"
 msgstr "完了"
 
-#: src/components/clio/compute-page-view.tsx
-msgid "Finished and failed jobs"
-msgstr "完了および失敗したジョブ"
-
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
 msgstr "終了した子エージェントは読み込まれていません"
@@ -28722,6 +28706,11 @@ msgstr "まだ起動していません: {servers}。"
 msgid "Not started yet."
 msgstr "まだ開始されていません。"
 
+#: src/components/clio/compute-job-components.tsx
+#: src/lib/compute-job-helpers.ts
+msgid "Not submitted"
+msgstr "未送信"
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not text"
 msgstr "テキストではありません"
@@ -31052,6 +31041,10 @@ msgstr "パスワード"
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr "パスワード、Duo、セキュリティキー、Kerberosは接続時にOpenSSHが要求し、保存されることはありません。キーは任意です。"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Past jobs"
+msgstr "過去のジョブ"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
 msgstr "インデックスのトークン予算を超えています。エージェントは引き続き memory_search や memory_read で検索・閲覧できます。"
@@ -33171,14 +33164,6 @@ msgstr "実行"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "実行内容"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup})"
-msgstr "実行 {run}（{startup}）"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup}), waited {wait} for you"
-msgstr "実行 {run}（{startup}）、承認待ち {wait}"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -36967,14 +36952,6 @@ msgstr "実行中"
 msgctxt "run state"
 msgid "Running"
 msgstr "実行中"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup})"
-msgstr "実行中 {run}（{startup}）"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup}), waited {wait} for you"
-msgstr "実行中 {run}（{startup}）、承認待ち {wait}"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
