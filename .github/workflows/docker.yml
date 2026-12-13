@@ -3,11 +3,8 @@ name: docker
 # Builds the supported CLIO container images (clio-api, clio-web).
 # The retained legacy TUI Dockerfile is frozen and unsupported, and is not published.
 #
-#  - On PRs that touch docker/** (or this workflow): build both to verify
-#    the Dockerfiles, but do NOT push.
-#  - On clio-desktop-v* tags: build AND push to ghcr.io/iowarp/clio-{api,web}.
-#
-# This is separate from apps.yml (desktop/web installers) and ci.yml (Go).
+# Every run builds both images to verify the Dockerfiles and pushes nothing.
+# CLIO Desktop and its updater ship from clio-agent's release.
 
 on:
   push:
@@ -24,8 +21,6 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - '.github/workflows/docker.yml'
-    tags:
-      - 'clio-desktop-v*'
   pull_request:
     paths:
       - 'docker/**'
@@ -40,8 +35,6 @@ concurrency:
 
 env:
   REGISTRY: ghcr.io
-  # Image namespace. Repo lives under iowarp/ on GitHub; images publish to
-  # ghcr.io/iowarp/clio-{api,web} on release tags.
   IMAGE_NAMESPACE: iowarp
   CLIO_REF: develop
 
@@ -52,7 +45,6 @@ jobs:
     timeout-minutes: 45
     permissions:
       contents: read
-      packages: write   # needed to push to GHCR on tags
 
     strategy:
       fail-fast: false
@@ -69,14 +61,6 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      # Only log in / push when building a release tag.
-      - name: Log in to GHCR
-        if: startsWith(github.ref, 'refs/tags/clio-desktop-v')
-        uses: docker/login-action@v3
-        with:
-          registry: ${{ env.REGISTRY }}
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Derive image metadata (tags + labels)
         id: meta
@@ -84,21 +68,17 @@ jobs:
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAMESPACE }}/${{ matrix.image }}
           tags: |
-            # On a clio-desktop-v<semver> tag, publish the version + latest.
-            type=match,pattern=clio-desktop-v(.*),group=1,enable=${{ startsWith(github.ref, 'refs/tags/clio-desktop-v') }}
-            type=raw,value=latest,enable=${{ startsWith(github.ref, 'refs/tags/clio-desktop-v') }}
-            # On branch pushes, tag with the branch name (not pushed on PRs).
+            # Local tags only: the images are built, never pushed.
             type=ref,event=branch
             type=sha,format=short
 
-      - name: Build (and push on tags)
+      - name: Build
         uses: docker/build-push-action@v6
         with:
           # Build context is the REPO ROOT: Web needs the root pnpm workspace.
           context: .
           file: ${{ matrix.dockerfile }}
-          # Push only for release tags; PRs and branch pushes build-only.
-          push: ${{ startsWith(github.ref, 'refs/tags/clio-desktop-v') }}
+          push: false
           build-args: |
             CLIO_REF=${{ env.CLIO_REF }}
           tags: ${{ steps.meta.outputs.tags }}

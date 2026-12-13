@@ -70,10 +70,14 @@ cargo install tauri-driver
 TAURI_E2E=1 pnpm test:webview
 ```
 
+CI's `native · ubuntu-22.04` job runs the full test against a real clio-agent
+whose model is clio-agent's scripted server (`web/e2e/real-stack.mjs`). With
+`CLIO_SCRIPTED_MODEL_URL` set, the test scripts that model to call `shell_bash`
+and creates its own workspace.
+
 Chat-only mode narrows the run to the subtests that do not need a
 permission-emitting backend — useful when another real CLIO is already bound to
-`:17800`, and what the PR `native WebView proof` job uses against the
-`web/e2e/fixture-server.mjs` fixture:
+`:17800`:
 
 ```sh
 TAURI_E2E=1 TAURI_E2E_CHAT_ONLY=1 pnpm test:webview

@@ -6,9 +6,8 @@ future upgrade, but new releases publish only Web and API images. For current
 CLIO installation, start at **[clio.iowarp.ai](https://clio.iowarp.ai/)**.
 
 Container images for the CLIO stack. This is an **addition** to the existing
-install-script / desktop-installer distribution (the `clio-desktop-v*` release
-installers built by `.github/workflows/apps.yml`; see `desktop/README.md`), not
-a replacement — use whichever fits your environment.
+install-script / desktop-installer distribution (CLIO Desktop ships from
+clio-agent's release; see `desktop/README.md`), not a replacement — use whichever fits your environment.
 
 Two supported images, built from this repo:
 
@@ -215,6 +214,5 @@ and desktop surfaces show).
 
 ### CI
 
-`.github/workflows/docker.yml` builds all three images on PRs that touch
-`docker/**`, and on `clio-desktop-v*` tags it builds and pushes to
-`ghcr.io/iowarp/clio-{api,web,tui}`.
+`.github/workflows/docker.yml` builds the Web and API images to verify the
+Dockerfiles and pushes nothing.
