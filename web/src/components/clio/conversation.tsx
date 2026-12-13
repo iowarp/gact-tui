@@ -67,8 +67,8 @@ const VIRTUALIZATION_THRESHOLD = 80;
 const ESTIMATED_ROW_PX = 180;
 /** The spec's `.tr` top padding: the first message never sits against the top bar. */
 const TRANSCRIPT_TOP_INSET_PX = 28;
-/** The spec's `.tr` bottom padding: the last row never sits flush against the composer. */
-const TRANSCRIPT_BOTTOM_INSET_PX = 18;
+/** The spec's `.tr` bottom padding: the last row ends with a clear gap above the composer. */
+const TRANSCRIPT_BOTTOM_INSET_PX = 32;
 export type { ClioConversationProps, ConversationMessageRowProps } from './conversation-types';
 
 import { ConversationMessageRow } from './conversation-message-row';
@@ -120,12 +120,14 @@ function useTranscriptSyncing(loading?: boolean, catchUp?: boolean, queryKey?: Q
  * shows in the lane only when the lane is already there.
  */
 function TranscriptControls({
+  bottomInset,
   catchUp,
   loading,
   onJump,
   queryKey,
   returnTo,
 }: {
+  bottomInset?: number;
   catchUp?: boolean;
   loading?: boolean;
   onJump?: () => void;
@@ -133,7 +135,14 @@ function TranscriptControls({
   returnTo?: string;
 }) {
   const syncing = useTranscriptSyncing(loading, catchUp, queryKey);
-  return <TranscriptControlLane onJump={onJump} returnTo={returnTo} syncing={syncing} />;
+  return (
+    <TranscriptControlLane
+      bottomInset={bottomInset}
+      onJump={onJump}
+      returnTo={returnTo}
+      syncing={syncing}
+    />
+  );
 }
 
 /** Without the lane, a long catch-up floats quietly on the side and takes no space. */
@@ -809,16 +818,17 @@ function ConversationBody({
             ))}
           </div>
         ) : null}
-        {laneShown ? (
-          <TranscriptControls
-            catchUp={catchUpSyncing}
-            loading={loading}
-            onJump={messages.length > 0 && effectiveJumpVisible ? handleJumpToLatest : undefined}
-            queryKey={loadingQueryKey}
-            returnTo={returnTo}
-          />
-        ) : null}
       </div>
+      {laneShown ? (
+        <TranscriptControls
+          bottomInset={bottomInset}
+          catchUp={catchUpSyncing}
+          loading={loading}
+          onJump={messages.length > 0 && effectiveJumpVisible ? handleJumpToLatest : undefined}
+          queryKey={loadingQueryKey}
+          returnTo={returnTo}
+        />
+      ) : null}
     </div>
   );
 }
