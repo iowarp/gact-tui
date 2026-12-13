@@ -49,6 +49,7 @@ import { useQueryFetching } from '@/lib/query-notify';
 import { useComposerDraft } from '@/hooks/use-composer-draft';
 import { useAddToChatSelectionAction } from '@/hooks/use-add-to-chat-selection-action';
 import { useReferenceThisSelectionAction } from '@/hooks/use-reference-this-selection-action';
+import { useComposerDraftInsertion } from '@/lib/composer-draft-actions';
 import { useWorkbenchNavigation } from '@/hooks/use-workbench-navigation';
 import { useKnowledgeAttachment } from '@/hooks/use-knowledge-attachment';
 import { useWorkspaceResourceMap } from '@/hooks/use-workspace-resource-map';
@@ -88,6 +89,7 @@ export function WorkspacePage() {
   const focusComposerForAnswer = useCallback(() => setComposerFocusKey((key) => key + 1), []);
   useAddToChatSelectionAction(composerDraft, focusComposerForAnswer);
   useReferenceThisSelectionAction(composerDraft, focusComposerForAnswer);
+  useComposerDraftInsertion(composerDraft, focusComposerForAnswer);
   const [dockedComposerHeight, setDockedComposerHeight] = useState(0);
   const [startedSessionId, setStartedSessionId] = useState<string | undefined>(undefined);
   // Whether the Files tab is mounted: gates workspaceFiles' poll (use-workspace-data.ts)

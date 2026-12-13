@@ -734,6 +734,11 @@ msgstr ""
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr ""
 
+#. placeholder {0}: unavailable.length
+#: src/components/clio/referenced-artifact.tsx
+msgid "{0, plural, one {# saved file unavailable} other {# saved files unavailable}}"
+msgstr ""
+
 #. placeholder {0}: source.answered_today
 #: src/lib/search-source-status.ts
 msgid "{0, plural, one {# search} other {# searches}}"
@@ -5673,6 +5678,10 @@ msgstr ""
 msgid "A new subagent"
 msgstr ""
 
+#: src/components/clio/closed-view-card.tsx
+msgid "A newer live view replaced this one."
+msgstr ""
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr ""
@@ -6154,6 +6163,10 @@ msgstr ""
 
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
+msgstr ""
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "Access to this saved file was refused."
 msgstr ""
 
 #: src/components/clio/connect-address.tsx
@@ -8333,10 +8346,6 @@ msgstr ""
 msgid "Artifact relationships"
 msgstr ""
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "Artifact unavailable"
-msgstr ""
-
 #: src/components/clio/resource-viewers.tsx
 msgid "Artifact views"
 msgstr ""
@@ -10302,6 +10311,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Capture unavailable: {error}"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Captured {time}"
 msgstr ""
 
 #: src/components/clio/table-query-rows.ts
@@ -12556,6 +12569,14 @@ msgstr ""
 #: src/tauri/native-copy.ts
 msgctxt "menu bar"
 msgid "Compute"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
 msgstr ""
 
 #: src/components/clio/job-card.tsx
@@ -19394,6 +19415,12 @@ msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr ""
 
+#. placeholder {0}: safeIndex + 1
+#. placeholder {1}: frames.length
+#: src/components/clio/closed-view-card.tsx
+msgid "Frame {0} of {1}"
+msgstr ""
+
 #: src/components/clio/a2ui-mesh-view-state.ts
 msgid "Frame {frame}"
 msgstr ""
@@ -23886,6 +23913,14 @@ msgstr ""
 msgid "Loading saved file…"
 msgstr ""
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Loading saved files…"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Loading saved view…"
+msgstr ""
+
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
 msgstr ""
@@ -26394,6 +26429,10 @@ msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Next filter group"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Next frame"
 msgstr ""
 
 #: src/components/clio/model-picker-facet-panel.tsx
@@ -31853,6 +31892,10 @@ msgstr ""
 msgid "Previous draft"
 msgstr ""
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Previous frame"
+msgstr ""
+
 #: src/components/clio/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr ""
@@ -35492,6 +35535,10 @@ msgstr ""
 msgid "Restart flow"
 msgstr ""
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Restart live view"
+msgstr ""
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart needed"
 msgstr ""
@@ -35800,6 +35847,7 @@ msgstr ""
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
+#: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
@@ -37136,12 +37184,20 @@ msgstr ""
 msgid "Saved facts and preferences the agent can use in later conversations."
 msgstr ""
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Saved file unavailable"
+msgstr ""
+
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Saved for later, not sent"
 msgstr ""
 
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved frame could not be loaded."
 msgstr ""
 
 #: src/components/clio/extension-library.tsx
@@ -37211,6 +37267,14 @@ msgstr ""
 #: src/components/clio/extension-add-dialog.tsx
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view of {service}"
 msgstr ""
 
 #: src/components/clio/memory-creation-log.tsx
@@ -38621,6 +38685,10 @@ msgstr ""
 
 #: src/components/clio/settings-about.tsx
 msgid "Service details could not be loaded."
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Service disconnected"
 msgstr ""
 
 #: src/hooks/use-connection-availability.ts
@@ -43910,10 +43978,6 @@ msgstr ""
 msgid "The saved dashboard definition is invalid."
 msgstr ""
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "The saved file has no readable version."
-msgstr ""
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr ""
@@ -45239,6 +45303,18 @@ msgstr ""
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr ""
 
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed after its session lease expired."
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed when its connected service stopped."
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view was closed and is no longer connected."
+msgstr ""
+
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr ""
@@ -45446,6 +45522,14 @@ msgstr ""
 
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
+msgstr ""
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file could not be loaded right now."
+msgstr ""
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file is no longer in this workspace’s store."
 msgstr ""
 
 #: src/offline-review.tsx
@@ -49211,6 +49295,10 @@ msgstr ""
 
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
+msgstr ""
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Why this live view closed"
 msgstr ""
 
 #: src/components/clio/memory-document-dialog.tsx

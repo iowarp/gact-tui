@@ -266,7 +266,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     // exactly "a file tree is mounted" -- the signal use-workspace-data.ts
     // gates its poll on (refetchInterval).
     const filesViewActive =
-      activeTab?.kind === 'files' || (activeTab?.kind === 'list' && activeTab.view === 'files');
+      canvasVisible &&
+      (activeTab?.kind === 'files' || (activeTab?.kind === 'list' && activeTab.view === 'files'));
     useEffect(() => {
       // The owner re-renders the page (and its transcript) on this change; a
       // pick that replaces the Files tab must not pay for that in the click.

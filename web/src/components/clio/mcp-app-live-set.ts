@@ -1,6 +1,8 @@
 import {
   decodeEventEnvelope,
+  extractClosedViewRecord,
   type ClioRepository,
+  type ClosedViewRecord,
   type McpAppIdentity,
   type Message,
 } from '@clio/core/v3';
@@ -32,6 +34,8 @@ export interface McpAppLiveEntry extends McpAppTabTarget {
    * for its card: when that card is the conversation's latest, so is the view.
    */
   card?: string;
+  /** Typed closed-view record (service, site, data paths, reason, kept frames) if ended. */
+  closedView?: ClosedViewRecord;
 }
 
 interface McpAppLiveSetState {
@@ -220,11 +224,27 @@ function framedAppId(frame: { data: unknown }): string | undefined {
   return typeof id === 'string' ? id : undefined;
 }
 
-/** A streamed `mcp_app_closed`: the App ended on the server; its card offers Reopen. */
+/** Read the typed closed-view record recorded for an ended App, if any. */
+export function useMcpAppClosedView(appInstanceId: string): ClosedViewRecord | undefined {
+  return useMcpAppLiveSetStore((state) => state.apps[appInstanceId]?.closedView);
+}
+
+/** A streamed `mcp_app_closed`: the App ended on the server; its card shows saved view or disconnect. */
 export function dispatchMcpAppClosedFrame(frame: { eventName?: string; data: unknown }): void {
   if (frame.eventName !== MCP_APP_CLOSED_EVENT) return;
-  const id = framedAppId(frame);
-  if (id && useMcpAppLiveSetStore.getState().apps[id]) markMcpAppEnded(id);
+  let payload: unknown;
+  try {
+    payload = decodeEventEnvelope(frame.data).payload;
+  } catch {
+    return;
+  }
+  const id = (payload as { app_instance_id?: unknown } | null)?.app_instance_id;
+  if (typeof id !== 'string') return;
+  const closedView = extractClosedViewRecord(payload);
+  if (useMcpAppLiveSetStore.getState().apps[id]) {
+    if (closedView) update(id, { closedView });
+    markMcpAppEnded(id);
+  }
 }
 
 /** A streamed `mcp_app_shown`: focus the App's tab, the one frame of that view. */

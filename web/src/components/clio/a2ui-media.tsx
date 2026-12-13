@@ -13,6 +13,7 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { ExternalLink } from '@/components/ui/external-link';
 import { StateView } from './primitives/state-view';
+import { ClosedViewCard } from './closed-view-card';
 import { referenceFailure, type A2uiReferenceFailure } from '@/lib/a2ui/reference-failure';
 import { useA2uiReference, type A2uiReferenceState } from '@/lib/a2ui/use-a2ui-reference';
 import { useA2uiUrlGuard } from '@/lib/a2ui/url-guard';
@@ -337,6 +338,9 @@ function ReferenceMedia({ componentId, kind, label, objectFit, url, variant }: A
     (undisplayable && undisplayable === state.objectUrl
       ? referenceFailure('undisplayable')
       : undefined);
+  if (failure?.closedView) {
+    return <ClosedViewCard fallbackName={label} record={failure.closedView} />;
+  }
   if (failure) return <A2uiMediaNotice failure={failure} kind={kind} />;
   if (!nearViewport || state.pending || !state.objectUrl) {
     const reservedStyle = knownMediaPlaceholderStyle(kind, variant, url);
