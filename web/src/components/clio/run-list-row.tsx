@@ -355,7 +355,17 @@ export const RunListRow = memo(function RunListRow({
         </button>
       }
       description={
-        reason ? <span className="text-label text-destructive">{reason}</span> : undefined
+        reason ? (
+          <span
+            className={
+              row.computeSignInSiteId
+                ? 'text-label text-muted-foreground'
+                : 'text-label text-destructive'
+            }
+          >
+            {reason}
+          </span>
+        ) : undefined
       }
       columns={
         <>

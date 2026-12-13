@@ -12779,10 +12779,12 @@ msgid "Compressed VTP arrays are not supported; export uncompressed ASCII PolyDa
 msgstr "Compressed VTP arrays are not supported; export uncompressed ASCII PolyData."
 
 #: src/components/clio/app-menu.tsx
+#: src/components/clio/run-presentation.ts
 #: src/components/clio/school/stages/relay-stage.tsx
 #: src/lib/a2ui/plugin-pages.ts
 #: src/lib/global-search-commands.ts
 #: src/routes/plugin-page.tsx
+#: src/routes/runs-rows.ts
 msgid "Compute"
 msgstr "Compute"
 
@@ -40382,12 +40384,18 @@ msgid "Sidebar"
 msgstr "Sidebar"
 
 #: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/attention-center.tsx
 #: src/components/clio/composer-model-control.tsx
 #: src/components/clio/composer-model-label.tsx
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connector-need-rows.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/settings-data-sources.tsx
+msgid "Sign in"
+msgstr "Sign in"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
 msgid "Sign in"
 msgstr "Sign in"
 
@@ -40444,6 +40452,11 @@ msgstr "Sign in to {provider}, or add its API key."
 #: src/lib/provider-availability.ts
 msgid "Sign in to {providerLabel} to use its models."
 msgstr "Sign in to {providerLabel} to use its models."
+
+#: src/components/clio/attention-center.tsx
+#: src/routes/runs-rows.ts
+msgid "Sign in to {site}"
+msgstr "Sign in to {site}"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Sign in to a model provider or add a model server so {agent} can answer."
@@ -40598,10 +40611,16 @@ msgstr "Sign-in is unavailable."
 #: src/components/clio/connected-source-labels.ts
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-host-selector.tsx
+#: src/components/clio/run-presentation.ts
 #: src/lib/infrastructure-service-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Sign-in needed"
 msgstr "Sign-in needed"
+
+#: src/components/clio/attention-center.tsx
+#: src/routes/runs-rows.ts
+msgid "Sign-in needed to use this compute site"
+msgstr "Sign-in needed to use this compute site"
 
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "Sign-in runs privately in your browser, outside the agent conversation. The agent receives only status and the data references you approve. Paths belong to the connected {agent}."

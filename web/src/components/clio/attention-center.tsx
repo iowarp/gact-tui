@@ -10,6 +10,7 @@ import {
   LayoutTemplateIcon,
   MessageCircleQuestionIcon,
   PlugIcon,
+  ServerIcon,
   ShieldQuestionIcon,
   TextCursorInputIcon,
   TriangleAlertIcon,
@@ -21,6 +22,10 @@ import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from '@/components/ui/popover';
 import { useAttentionResponse } from '@/hooks/use-attention-response';
+import {
+  computeSignInPath,
+  useComputeSitesNeedingSignIn,
+} from '@/hooks/use-compute-sites-needing-sign-in';
 import { useRepository } from '@/hooks/use-repository';
 import { useSystemVersionStatus } from '@/hooks/use-system-version-status';
 import { PROTOCOL, vocab } from '@/lib/brand-vocabulary';
@@ -420,7 +425,8 @@ export function ClioAttentionCenter({
     () => entries.flatMap(({ session, attention }) => needRows(session, attention)),
     [entries],
   );
-  const responseCount = rows.length;
+  const sitesNeedingSignIn = useComputeSitesNeedingSignIn();
+  const responseCount = rows.length + sitesNeedingSignIn.length;
   // The page's sessions are the open conversation's family and those waiting on a
   // person; runs that ended elsewhere come from one bounded newest-first page,
   // read while the bell is open. The page's own copies are fresher, so they win.
@@ -500,9 +506,14 @@ export function ClioAttentionCenter({
   const earlier = away.length - shownAway.length;
   const unread = away.some((row) => !row.read);
   const empty =
-    rows.length === 0 && away.length === 0 && !updateShown && memoryCount === 0 && !askPending;
-  const firstTitle = entries[0]?.session.title ?? '';
-  const sessionCount = entries.length;
+    rows.length === 0 &&
+    sitesNeedingSignIn.length === 0 &&
+    away.length === 0 &&
+    !updateShown &&
+    memoryCount === 0 &&
+    !askPending;
+  const firstTitle = entries[0]?.session.title ?? sitesNeedingSignIn[0]?.title ?? '';
+  const sessionCount = entries.length + sitesNeedingSignIn.length;
   const agentName = vocab.agent;
   const memoryTitle = plural(memoryCount, {
     one: '# memory to review',
@@ -610,12 +621,41 @@ export function ClioAttentionCenter({
           onKeyDown={moveFocus}
           ref={listRef}
         >
-          {rows.length > 0 ? (
+          {rows.length > 0 || sitesNeedingSignIn.length > 0 ? (
             <section aria-labelledby="attention-needs-you">
               <h3 className={cn('flex items-center gap-1.5', groupLabel)} id="attention-needs-you">
                 <span>{t`Needs you`}</span>
                 <span className="text-faint tabular-nums">{responseCount}</span>
               </h3>
+              {sitesNeedingSignIn.map((site) => {
+                const title = t`Sign in to ${ph({ site: site.title })}`;
+                const detail = site.caption || t`Sign-in needed to use this compute site`;
+                return (
+                  <div
+                    className={rowFrame}
+                    data-slot="attention-compute-sign-in"
+                    key={`compute-sign-in:${site.id}`}
+                  >
+                    <Link
+                      aria-label={`${title}, ${detail}`}
+                      className="block outline-none"
+                      onClick={() => setOpen(false)}
+                      to={computeSignInPath(site.id)}
+                    >
+                      <ListRow
+                        description={detail}
+                        hoverText={{ title, description: detail }}
+                        icon={<ServerIcon aria-hidden="true" className="text-warning" />}
+                        layout="stacked"
+                        meta={
+                          <span className="text-label font-semibold text-warning">{t`Sign in`}</span>
+                        }
+                        title={title}
+                      />
+                    </Link>
+                  </div>
+                );
+              })}
               {rows.map((row) => {
                 const KindIcon = row.kind.icon;
                 const { session } = row;

@@ -10,7 +10,7 @@ import {
   ServerIcon,
 } from 'lucide-react';
 import { ManageIcon, RefreshIcon } from '@/lib/icon-vocabulary';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -29,11 +29,7 @@ import {
 } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
-import {
-  openPluginPage,
-  releasePluginPage,
-  usePluginPageState,
-} from '@/lib/a2ui/plugin-tab-store';
+import { openPluginPage, usePluginPageState } from '@/lib/a2ui/plugin-tab-store';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
@@ -190,16 +186,17 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const { settings } = useConnectionSettings();
   const scope = connectionScope(settings);
 
-  // The Overview and Machines menu open the Sites tab or site setup directly: /compute?tab=sites&manage=1.
-  const [params] = useSearchParams();
+  // The Overview, Runs, Bell and Machines menu open Sites or sign-in directly: /compute?tab=sites&connect=<id>.
+  const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<ComputeTab>(() =>
-    params.get('tab') === 'sites' ? 'sites' : 'jobs',
+    params.get('tab') === 'sites' || Boolean(params.get('connect')) ? 'sites' : 'jobs',
   );
   const [selectedSite, setSelectedSite] = useState<string>(() => params.get('site') ?? 'all');
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(true);
   const [manageOpen, setManageOpen] = useState(() => params.get('manage') === '1');
   const [connectingSites, setConnectingSites] = useState<ReadonlySet<string>>(new Set());
+  const handledConnectRef = useRef<string | null>(null);
 
   const pageId = page?.id ?? '';
   const pageState = usePluginPageState(pageId);
@@ -211,12 +208,6 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     if (!needsPageRead || !page) return;
     void openPluginPage(repository, page.id);
   }, [needsPageRead, page, repository]);
-
-  // Release the shared plugin page when leaving Compute.
-  useEffect(() => {
-    if (!pageId) return;
-    return () => releasePluginPage(pageId);
-  }, [pageId]);
 
   const pageSurfaces = pageState?.surfaces;
   const computeSurface = useMemo(() => {
@@ -238,7 +229,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const siteSetupVisible = manageOpen || Boolean(computeSurface?.signInDialogOpen);
 
   const connectSite = useCallback(
-    async (site: ComputeSiteSummary, endpoint: ComputeEndpoint) => {
+    async (site: Pick<ComputeSiteSummary, 'id' | 'name'>, endpoint: ComputeEndpoint) => {
       if (!page || !computeSurface || !endpoint.connect) return;
       setConnectingSites((current) => new Set(current).add(site.id));
       try {
@@ -263,11 +254,31 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const [appliedParams, setAppliedParams] = useState(params);
   if (appliedParams !== params) {
     setAppliedParams(params);
-    if (params.get('tab') === 'sites') setTab('sites');
+    if (params.get('tab') === 'sites' || params.get('connect')) setTab('sites');
     const siteParam = params.get('site');
     if (siteParam) setSelectedSite(siteParam);
     if (params.get('manage') === '1') setManageOpen(true);
   }
+
+  const connectParam = params.get('connect')?.trim() ?? '';
+  useEffect(() => {
+    if (!connectParam) {
+      handledConnectRef.current = null;
+      return;
+    }
+    if (!computeSurface) return;
+    const key = connectParam.toLowerCase();
+    if (handledConnectRef.current === key) return;
+    const endpoint = endpointsById.get(key);
+    if (!endpoint) return;
+    handledConnectRef.current = key;
+    const next = new URLSearchParams(params);
+    next.delete('connect');
+    setParams(next, { replace: true });
+    if (endpoint.status === 'needs_sign_in' && endpoint.connect) {
+      void connectSite({ id: endpoint.id, name: endpoint.title }, endpoint);
+    }
+  }, [computeSurface, connectParam, connectSite, endpointsById, params, setParams]);
 
   const sitesQuery = useQuery({
     queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),

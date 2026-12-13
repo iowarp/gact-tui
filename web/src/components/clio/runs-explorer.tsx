@@ -12,7 +12,7 @@ import {
 } from '@tanstack/react-query';
 import { ActivityIcon, ExternalLinkIcon, SearchIcon, WorkflowIcon } from 'lucide-react';
 import { memo, useCallback, useMemo, useRef, useState, type RefObject } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { FilterChips } from '@/components/clio/primitives/filter-chips';
 import { FrameDivider } from '@/components/clio/primitives/frame-bar';
@@ -48,11 +48,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import {
+  computeSignInPath,
+  useComputeSitesNeedingSignIn,
+} from '@/hooks/use-compute-sites-needing-sign-in';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionIndicatorState } from '@/hooks/use-connection-indicator-state';
 import { useStalled } from '@/hooks/use-stalled';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { buildFlowRows, buildRows, retainFlowTools, type RunRow } from '@/routes/runs-rows';
+import {
+  buildFlowRows,
+  buildRows,
+  buildSiteSignInRows,
+  retainFlowTools,
+  type RunRow,
+} from '@/routes/runs-rows';
 import { matchesRunState } from '@/lib/session-agent-tasks';
 import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
@@ -110,11 +120,13 @@ const RunsPageRow = memo(function RunsPageRow({
   return (
     <RunListRow
       actions={
-        <RunActions
-          onCancel={() => onCancel(row)}
-          pending={pending}
-          row={{ ...row, cancelRequested }}
-        />
+        row.computeSignInSiteId ? undefined : (
+          <RunActions
+            onCancel={() => onCancel(row)}
+            pending={pending}
+            row={{ ...row, cancelRequested }}
+          />
+        )
       }
       cancelRequested={cancelRequested}
       onSelect={onSelect}
@@ -299,9 +311,14 @@ export function RunsExplorer({
       toast.error(error.message);
     },
   });
+  const navigate = useNavigate();
+  const sitesNeedingSignIn = useComputeSitesNeedingSignIn();
   const executionRows = useMemo(
-    () => buildRows(tasks, sessions.data ?? [], workspaces.data ?? []),
-    [tasks, sessions.data, workspaces.data],
+    () => [
+      ...buildSiteSignInRows(sitesNeedingSignIn),
+      ...buildRows(tasks, sessions.data ?? [], workspaces.data ?? []),
+    ],
+    [sitesNeedingSignIn, tasks, sessions.data, workspaces.data],
   );
   const flowRows = useMemo(
     () =>
@@ -405,6 +422,8 @@ export function RunsExplorer({
       const groupRows = byGroup.get(group);
       if (!groupRows) return [];
       const sorted = [...groupRows].sort((a, b) => {
+        const signInOrder = Number(Boolean(b.computeSignInSiteId)) - Number(Boolean(a.computeSignInSiteId));
+        if (signInOrder !== 0) return signInOrder;
         const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
         const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
         return bt - at;
@@ -444,8 +463,14 @@ export function RunsExplorer({
     if (selected && !selected.sessionId) setStateFilter('all');
   }
   const selectRun = useCallback(
-    (row: RunRow) => onSelectedChange({ handle: row.handleId, sessionId: row.ownerSessionId }),
-    [onSelectedChange],
+    (row: RunRow) => {
+      if (row.computeSignInSiteId) {
+        navigate(computeSignInPath(row.computeSignInSiteId));
+        return;
+      }
+      onSelectedChange({ handle: row.handleId, sessionId: row.ownerSessionId });
+    },
+    [navigate, onSelectedChange],
   );
   const closeRun = useCallback(() => onSelectedChange(undefined), [onSelectedChange]);
   const canStopRow = (row: RunRow) =>
