@@ -1,4 +1,4 @@
-import type { EntityState, Message, MessageBlock, TransportGap } from './domain.js';
+import type { EntityState, Message, MessageBlock, Session, TransportGap } from './domain.js';
 import type { UsageSnapshot } from './usage-domain.js';
 import type { EventEnvelope } from './schemas.js';
 import { mergeToolInvocation, taskUpdateSchema } from './tool-execution.js';
@@ -73,6 +73,30 @@ export function createEntityState(): EntityState {
     processed_cursors: [],
     gaps: [],
   };
+}
+
+function upsertSessionSnapshot(
+  base: EntityState,
+  revisions: EntityState['revisions'],
+  session: Session,
+): EntityState {
+  // The session snapshot carries the server's own cumulative rollup --
+  // absent entirely until the session has exchanged a message, matching
+  // this reducer's other "not populated yet" fields. Sync it in as the
+  // authoritative baseline; message.completed then keeps it live.
+  const usage: Record<string, UsageSnapshot> =
+    session.tokens_input === undefined && session.tokens_output === undefined
+      ? base.usage
+      : {
+          ...base.usage,
+          [session.id]: {
+            session_id: session.id,
+            input_tokens: session.tokens_input ?? 0,
+            output_tokens: session.tokens_output ?? 0,
+            cost_usd: session.cost_usd ?? undefined,
+          },
+        };
+  return { ...base, revisions, sessions: { ...base.sessions, [session.id]: session }, usage };
 }
 
 /**
@@ -257,24 +281,14 @@ export function reduceTransportFrame(state: EntityState, frame: TransportFrame):
       };
     }
     case 'session.upserted': {
-      const session = sessionSchema.parse(envelope.payload);
-      // The session snapshot carries the server's own cumulative rollup --
-      // absent entirely until the session has exchanged a message, matching
-      // this reducer's other "not populated yet" fields. Sync it in as the
-      // authoritative baseline; message.completed then keeps it live.
-      const usage: Record<string, UsageSnapshot> =
-        session.tokens_input === undefined && session.tokens_output === undefined
-          ? base.usage
-          : {
-              ...base.usage,
-              [session.id]: {
-                session_id: session.id,
-                input_tokens: session.tokens_input ?? 0,
-                output_tokens: session.tokens_output ?? 0,
-                cost_usd: session.cost_usd ?? undefined,
-              },
-            };
-      return { ...base, revisions, sessions: { ...base.sessions, [session.id]: session }, usage };
+      return upsertSessionSnapshot(base, revisions, sessionSchema.parse(envelope.payload));
+    }
+    case 'session.updated': {
+      // `session.updated` carries either a full Session snapshot (e.g. fast
+      // auto-title updates) or a lightweight metadata notice (e.g. plugin_updated).
+      const parsed = sessionSchema.safeParse(envelope.payload);
+      if (!parsed.success) return { ...base, revisions };
+      return upsertSessionSnapshot(base, revisions, parsed.data);
     }
     case 'message.block.upserted': {
       const payload = envelope.payload as {

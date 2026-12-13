@@ -89,6 +89,11 @@ export const RUNTIME_SETTING_COPY: Readonly<Record<string, SettingCopy>> = {
     description: t`Keep a separate transcript file alongside conversation storage. Existing files are retained.`,
     effect: t`Restart the connected ${agent} service for this change to take effect.`,
   },
+  'sessions.fast_auto_title': {
+    title: t`Generate conversation titles`,
+    description: t`Run a fast model in parallel to name new conversations from long first messages.`,
+    effect: t`Applies to new conversations started after the change.`,
+  },
   'memory.enabled': {
     title: t`Use memory`,
     description: t`Use saved facts and preferences in later conversations. Turning this off keeps existing memories.`,

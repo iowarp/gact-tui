@@ -8034,6 +8034,10 @@ msgid "Applies to forks made from now on."
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations started after the change."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies to new conversations."
 msgstr ""
 
@@ -19720,6 +19724,10 @@ msgstr ""
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Generate conversation titles"
 msgstr ""
 
 #: src/components/clio/tool-presentation.ts
@@ -36270,6 +36278,10 @@ msgstr ""
 
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Run {method} {path} on {name}? This can change remote state."
+msgstr ""
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Run a fast model in parallel to name new conversations from long first messages."
 msgstr ""
 
 #: src/lib/school/tutorials/relay.ts

@@ -8042,6 +8042,10 @@ msgid "Applies to forks made from now on."
 msgstr "Ισχύει για τις διακλαδώσεις που γίνονται από εδώ και πέρα."
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations started after the change."
+msgstr "Ισχύει για νέες συνομιλίες που ξεκινούν μετά την αλλαγή."
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies to new conversations."
 msgstr "Εφαρμόζεται σε νέες συνομιλίες."
 
@@ -19729,6 +19733,10 @@ msgstr "gateway ή alice@gateway.example.edu:2222"
 #: src/lib/application-destinations.ts
 msgid "General"
 msgstr "Γενικά"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Generate conversation titles"
+msgstr "Δημιουργία τίτλων συνομιλίας"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Generate widget"
@@ -36288,6 +36296,10 @@ msgstr "Εκτέλεση {id}"
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Run {method} {path} on {name}? This can change remote state."
 msgstr "Εκτέλεση {method} {path} στην υπηρεσία {name}; Αυτό μπορεί να αλλάξει την απομακρυσμένη κατάσταση."
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Run a fast model in parallel to name new conversations from long first messages."
+msgstr "Εκτελεί παράλληλα ένα γρήγορο μοντέλο για να ονομάζει νέες συνομιλίες από εκτενή πρώτα μηνύματα."
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Run a live page action"
