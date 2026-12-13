@@ -9,7 +9,8 @@
 //   - a native WebDriver matching the platform WebView
 //     ($TAURI_NATIVE_DRIVER or desktop/msedgedriver.exe on Windows)
 //   - tauri-driver on PATH (cargo install tauri-driver)
-//   - a live GACT-compatible backend on :17800 (the app attaches first)
+//   - a live GACT-compatible backend at CLIO_DESKTOP_BACKEND_URL (default
+//     :17800; the app attaches first)
 //
 // Optional overrides:
 //   CLIO_DESKTOP_APP=/path/to/clio-desktop{.exe}
@@ -21,7 +22,7 @@
 // Run: TAURI_E2E=1 pnpm --filter @clio/desktop test:webview
 
 import { spawn } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -102,16 +103,20 @@ const COMPOSER_SELECTOR =
 // The editor mirrors its plain-text value into a hidden input so form
 // submission and any `.value` read have one authoritative source.
 const COMPOSER_VALUE_SELECTOR = 'input[name="message"]';
-const SUBMIT_SELECTOR = 'button[aria-label="Submit"]';
-const RESPONSE_SELECTOR = 'section[aria-label="Agent needs your response"]';
+const SUBMIT_SELECTOR = 'button[aria-label="Send"]';
+const RESPONSE_SELECTOR = '[data-interaction-kind="permission"]';
 const DRIVER_START_ATTEMPTS = 2;
 const DRIVER_READY_TIMEOUT_MS = 10_000;
 
-// The native app's supervisor attaches through CLIO_GACT_URL / CLIO_PORT.
-// Keep the WebView test's backend fixture URL and the launched app's attach
-// target in lockstep so the test never seeds one backend and inspects another.
-if (!MANAGED_MODE && !process.env['CLIO_GACT_URL']) {
-  process.env['CLIO_GACT_URL'] = BACKEND_URL;
+// The native app's supervisor attaches through the brand's attach URL env var
+// (gen/brand-backend.json). Keep the WebView test's backend URL and the
+// launched app's attach target in lockstep so the test never seeds one
+// backend and inspects another.
+const ATTACH_URL_ENV = JSON.parse(
+  readFileSync(resolve(root, 'src-tauri', 'gen', 'brand-backend.json'), 'utf8'),
+).attachUrlEnv;
+if (!MANAGED_MODE && !process.env[ATTACH_URL_ENV]) {
+  process.env[ATTACH_URL_ENV] = BACKEND_URL;
 }
 if (!MANAGED_MODE && !process.env['CLIO_PORT']) {
   try {
@@ -653,7 +658,7 @@ async function waitForVisiblePermissionCard(sid, timeoutMs) {
         '};',
     );
     const state = j.value ?? {};
-    if (state.visible && /permission/i.test(state.text ?? '')) return state;
+    if (state.visible && (state.text ?? '').includes(PROBE_COMMAND)) return state;
     if (Date.now() > deadline) {
       throw new Error(`permission card present but not visibly rendered: ${JSON.stringify(state)}`);
     }
@@ -757,10 +762,10 @@ test(
           // A decision must clear it.
           await execute(
             sid,
-            `const section = document.querySelector('${RESPONSE_SELECTOR}');` +
-              "const deny = Array.from(section?.querySelectorAll('button') || []).find((button) => button.textContent?.trim() === 'Deny');" +
-              "if (!deny) throw new Error('missing Deny action');" +
-              'deny.click();' +
+            `const card = document.querySelector('${RESPONSE_SELECTOR}');` +
+              "const decline = Array.from(card?.querySelectorAll('button') || []).find((button) => (button.getAttribute('aria-label') || button.textContent || '').trim() === 'Decline');" +
+              "if (!decline) throw new Error('missing Decline action');" +
+              'decline.click();' +
               'return true;',
           );
           const deadline = Date.now() + 15_000;
