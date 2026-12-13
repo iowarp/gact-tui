@@ -36,9 +36,13 @@ export interface McpAppLiveEntry extends McpAppTabTarget {
   card?: string;
   /** Typed closed-view record (service, site, data paths, reason, kept frames) if ended. */
   closedView?: ClosedViewRecord;
+  /** Server close reason from `mcp_app_closed` (e.g. `replaced`, `run_ended`). */
+  closeReason?: string;
+  /** Optional explicit replacement app instance id when closed with `reason: "replaced"`. */
+  replacedBy?: string;
 }
 
-interface McpAppLiveSetState {
+export interface McpAppLiveSetState {
   apps: Record<string, McpAppLiveEntry>;
   /** Per session, the latest App in the transcript: the only live inline App. */
   latest: Record<string, string>;
@@ -74,9 +78,15 @@ function update(id: string, patch: Partial<McpAppLiveEntry>): void {
   });
 }
 
-/** The order in which this page first learned of each App: a later App is a newer one. */
+/** Lifecycle order of each App on this page (opened or updated): higher is newer. */
 const notedOrder = new Map<string, number>();
 let notedCount = 0;
+
+function bumpLifecycleOrder(appInstanceId: string): number {
+  const next = ++notedCount;
+  notedOrder.set(appInstanceId, next);
+  return next;
+}
 
 /** Add an App the page knows about; an existing entry keeps its placement. */
 export function noteMcpApp(
@@ -86,11 +96,17 @@ export function noteMcpApp(
 ): McpAppLiveEntry {
   const existing = useMcpAppLiveSetStore.getState().apps[target.appInstanceId];
   if (existing) {
-    if (repository && !existing.repository) update(target.appInstanceId, { repository });
+    const patch: Partial<McpAppLiveEntry> = {};
+    if (repository && !existing.repository) patch.repository = repository;
+    if (target.dataRef && target.dataRef !== existing.dataRef) {
+      patch.dataRef = target.dataRef;
+      bumpLifecycleOrder(target.appInstanceId);
+    }
+    if (Object.keys(patch).length > 0) update(target.appInstanceId, patch);
     return existing;
   }
   const entry: McpAppLiveEntry = { ...target, placement, repository };
-  notedOrder.set(target.appInstanceId, ++notedCount);
+  bumpLifecycleOrder(target.appInstanceId);
   useMcpAppLiveSetStore.setState((state) => ({
     apps: { ...state.apps, [target.appInstanceId]: entry },
   }));
@@ -229,6 +245,47 @@ export function useMcpAppClosedView(appInstanceId: string): ClosedViewRecord | u
   return useMcpAppLiveSetStore((state) => state.apps[appInstanceId]?.closedView);
 }
 
+/** Read the server close reason recorded for an ended App, if any. */
+export function useMcpAppCloseReason(appInstanceId: string): string | undefined {
+  return useMcpAppLiveSetStore(
+    (state) => state.apps[appInstanceId]?.closedView?.reason ?? state.apps[appInstanceId]?.closeReason,
+  );
+}
+
+/** Find the live replacement view for an App closed with `reason: "replaced"`. */
+export function findReplacementMcpApp(
+  state: McpAppLiveSetState,
+  sessionId: string,
+  replacedAppId: string,
+  sourceServer?: string,
+): McpAppLiveEntry | undefined {
+  const replaced = state.apps[replacedAppId];
+  if (replaced?.replacedBy) {
+    const explicit = state.apps[replaced.replacedBy];
+    if (explicit && explicit.placement !== 'ended' && !explicit.gone) return explicit;
+  }
+  const candidates = Object.values(state.apps).filter(
+    (entry) =>
+      entry.sessionId === sessionId &&
+      entry.appInstanceId !== replacedAppId &&
+      entry.placement !== 'ended' &&
+      !entry.gone,
+  );
+  if (!candidates.length) return undefined;
+  const sameServer = sourceServer
+    ? candidates.filter((entry) => entry.sourceServer === sourceServer)
+    : [];
+  const pool = sameServer.length ? sameServer : candidates;
+  const latestId = state.latest[sessionId];
+  const latestMatch = latestId ? pool.find((entry) => entry.appInstanceId === latestId) : undefined;
+  if (latestMatch) return latestMatch;
+  return pool.reduce((best, item) =>
+    (notedOrder.get(item.appInstanceId) ?? 0) > (notedOrder.get(best.appInstanceId) ?? 0)
+      ? item
+      : best,
+  );
+}
+
 /** A streamed `mcp_app_closed`: the App ended on the server; its card shows saved view or disconnect. */
 export function dispatchMcpAppClosedFrame(frame: { eventName?: string; data: unknown }): void {
   if (frame.eventName !== MCP_APP_CLOSED_EVENT) return;
@@ -238,11 +295,29 @@ export function dispatchMcpAppClosedFrame(frame: { eventName?: string; data: unk
   } catch {
     return;
   }
-  const id = (payload as { app_instance_id?: unknown } | null)?.app_instance_id;
+  const record = payload as {
+    app_instance_id?: unknown;
+    reason?: unknown;
+    replaced_by?: unknown;
+    replacement_app_instance_id?: unknown;
+  } | null;
+  const id = record?.app_instance_id;
   if (typeof id !== 'string') return;
   const closedView = extractClosedViewRecord(payload);
+  const closeReason =
+    closedView?.reason ?? (typeof record?.reason === 'string' ? record.reason : undefined);
+  const replacedBy =
+    typeof record?.replaced_by === 'string'
+      ? record.replaced_by
+      : typeof record?.replacement_app_instance_id === 'string'
+        ? record.replacement_app_instance_id
+        : undefined;
   if (useMcpAppLiveSetStore.getState().apps[id]) {
-    if (closedView) update(id, { closedView });
+    const patch: Partial<McpAppLiveEntry> = {};
+    if (closedView) patch.closedView = closedView;
+    if (closeReason) patch.closeReason = closeReason;
+    if (replacedBy) patch.replacedBy = replacedBy;
+    if (Object.keys(patch).length > 0) update(id, patch);
     markMcpAppEnded(id);
   }
 }
@@ -252,7 +327,9 @@ export function dispatchMcpAppShownFrame(frame: { eventName?: string; data: unkn
   if (frame.eventName !== MCP_APP_SHOWN_EVENT) return;
   const id = framedAppId(frame);
   const entry = id ? useMcpAppLiveSetStore.getState().apps[id] : undefined;
-  if (entry?.placement === 'tab') focusMcpAppTab(entry);
+  if (!entry || !id) return;
+  bumpLifecycleOrder(id);
+  if (entry.placement === 'tab') focusMcpAppTab(entry);
 }
 
 /** A frame found the record gone (404): the App ended on the server. */
@@ -289,32 +366,54 @@ export function releaseMcpAppSurface(appInstanceId: string): void {
 
 interface TranscriptApp extends McpAppTabTarget {
   messageIndex: number;
+  blockIndex: number;
+  lifecycleTime: number;
 }
 
-/**
- * Whether the transcript's last App is newer than the conversation's live one. A
- * transcript that no longer lists the live App is a stale or partial copy (a
- * conversation reloading after its cache was dropped, a page loaded above), so
- * only an App learned after the live one replaces it there.
- */
-function supersedes(
-  apps: readonly TranscriptApp[],
-  latestKey: string,
-  previousId: string | undefined,
-): boolean {
-  if (!previousId) return true;
-  const previousIndex = apps.findIndex((app) => app.appInstanceId === previousId);
-  if (previousIndex >= 0) return previousIndex < apps.length - 1;
-  return (notedOrder.get(latestKey) ?? 0) > (notedOrder.get(previousId) ?? 0);
+function parseTimestamp(value: unknown): number {
+  if (typeof value !== 'string' || !value) return 0;
+  const ms = Date.parse(value);
+  return Number.isNaN(ms) ? 0 : ms;
+}
+
+function blockLifecycleTime(block: Record<string, unknown>, message: Message): number {
+  return (
+    parseTimestamp(block.updated_at) ||
+    parseTimestamp(block.opened_at) ||
+    parseTimestamp(block.created_at) ||
+    parseTimestamp(message.completed_at) ||
+    parseTimestamp(message.created_at)
+  );
+}
+
+function compareUnnotedApps(a: TranscriptApp, b: TranscriptApp): number {
+  if (a.lifecycleTime !== b.lifecycleTime) return a.lifecycleTime - b.lifecycleTime;
+  if (a.messageIndex !== b.messageIndex) return a.messageIndex - b.messageIndex;
+  return a.blockIndex - b.blockIndex;
+}
+
+function latestByLifecycle(apps: readonly TranscriptApp[]): TranscriptApp | undefined {
+  let latest: TranscriptApp | undefined;
+  let bestOrder = -1;
+  for (const app of apps) {
+    const order = notedOrder.get(app.appInstanceId) ?? 0;
+    if (!latest || order > bestOrder) {
+      latest = app;
+      bestOrder = order;
+    }
+  }
+  return latest;
 }
 
 function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
   const apps: TranscriptApp[] = [];
   messages.forEach((message, messageIndex) => {
-    for (const block of message.blocks) {
-      if (block.type !== 'mcp_app') continue;
+    message.blocks.forEach((block, blockIndex) => {
+      if (block.type !== 'mcp_app') return;
       apps.push({
         messageIndex,
+        blockIndex,
+        lifecycleTime: blockLifecycleTime(block as unknown as Record<string, unknown>, message),
         label: mcpAppLabel(block.tool_name, block.source_server, block.title),
         appInstanceId: block.app_instance_id,
         dataRef: block.data_ref,
@@ -323,21 +422,23 @@ function transcriptApps(messages: readonly Message[]): TranscriptApp[] {
         sourceServer: block.source_server,
         toolName: block.tool_name,
       });
-    }
+    });
   });
   return apps;
 }
 
 /**
  * Keep a conversation's part of the live set: every App in the transcript is
- * known, the latest is the live inline App, and when a newer App takes that
- * place the previous one is closed unless it is in a tab or a surface.
+ * known, the latest by its own lifecycle (when each was opened or updated, not
+ * message array position) is the live inline App, and when a newer App takes
+ * that place the previous one is closed unless it is in a tab or a surface.
  *
- * Only a loaded transcript whose last App is newer moves the latest. A
- * conversation coming back after its cache was dropped renders first with no
- * messages and then with its stored copy; read as "the latest is gone", that
- * closed the live App while its frame was still starting, so the view lost both
- * its card and the tab it would have asked for.
+ * Only a loaded transcript whose newest App by lifecycle is newer than the
+ * current live one moves the latest. A conversation coming back after its cache
+ * was dropped renders first with no messages and then with its stored copy;
+ * read as "the latest is gone", that closed the live App while its frame was
+ * still starting, so the view lost both its card and the tab it would have
+ * asked for.
  */
 export function useMcpAppLiveSet(
   sessionId: string | undefined,
@@ -346,16 +447,28 @@ export function useMcpAppLiveSet(
   loaded = true,
 ): void {
   const apps = useMemo(() => transcriptApps(messages), [messages]);
-  const latestKey = apps.at(-1)?.appInstanceId;
   const session = sessionId ?? apps.at(-1)?.sessionId;
   useEffect(() => {
     if (!session) return;
     const sessionId = session;
-    for (const app of apps) noteMcpApp(app, repository);
-    if (!loaded || !latestKey) return;
+    const known: TranscriptApp[] = [];
+    const fresh: TranscriptApp[] = [];
+    for (const app of apps) {
+      if (notedOrder.has(app.appInstanceId)) known.push(app);
+      else fresh.push(app);
+    }
+    fresh.sort(compareUnnotedApps);
+    for (const app of known) noteMcpApp(app, repository);
+    for (const app of fresh) noteMcpApp(app, repository);
+    if (!loaded || apps.length === 0) return;
+    const latestKey = latestByLifecycle(apps)?.appInstanceId;
+    if (!latestKey) return;
     const state = useMcpAppLiveSetStore.getState();
     const previousId = state.latest[sessionId];
-    if (previousId === latestKey || !supersedes(apps, latestKey, previousId)) return;
+    if (previousId === latestKey) return;
+    if (previousId && (notedOrder.get(latestKey) ?? 0) <= (notedOrder.get(previousId) ?? 0)) {
+      return;
+    }
     useMcpAppLiveSetStore.setState((current) => ({
       latest: { ...current.latest, [sessionId]: latestKey },
     }));
@@ -367,7 +480,7 @@ export function useMcpAppLiveSet(
         if (entry.card === previousId && entry.placement === 'inline') closeOnServer(entry);
       }
     }
-  }, [apps, latestKey, loaded, repository, session]);
+  }, [apps, loaded, repository, session]);
 }
 
 /** What a card shows: the App's placement and whether it is its conversation's latest. */
@@ -397,5 +510,7 @@ export function useShownMcpAppIds(): ReadonlySet<string> {
 
 /** Test seam: forget every App. */
 export function resetMcpAppLiveSet(): void {
+  notedOrder.clear();
+  notedCount = 0;
   useMcpAppLiveSetStore.setState({ apps: {}, latest: {} });
 }

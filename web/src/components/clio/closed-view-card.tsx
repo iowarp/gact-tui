@@ -185,7 +185,8 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
 
   const serviceName =
     record.service_name.trim() || record.label.trim() || fallbackName?.trim() || '';
-  const reasonLine = closedViewReasonLine(record.reason, record.site || undefined);
+  const serverMessage = record.reason === 'run_ended' ? record.message.trim() : '';
+  const reasonLine = serverMessage || closedViewReasonLine(record.reason, record.site || undefined);
   const relaunchDraft = useMemo(() => buildRelaunchDraft(record), [record]);
   const handleRestart = () => requestComposerDraft(relaunchDraft);
 
@@ -206,29 +207,36 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
       >
         <SavedFrameImage alt={frameAlt} frame={activeFrame} />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className="font-medium text-foreground">{savedTitle}</span>
-            {capturedLabel ? (
-              <span className="text-xs text-muted-foreground">
-                {t`Captured ${ph({ time: capturedLabel })}`}
-              </span>
+          <div className="grid min-w-0 gap-0.5">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="font-medium text-foreground">{savedTitle}</span>
+              {capturedLabel ? (
+                <span className="text-xs text-muted-foreground">
+                  {t`Captured ${ph({ time: capturedLabel })}`}
+                </span>
+              ) : null}
+              {!serverMessage ? (
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      aria-label={t`Why this live view closed`}
+                      className="size-6 text-muted-foreground"
+                      size="icon"
+                      type="button"
+                      variant="ghost"
+                    >
+                      <InfoIcon aria-hidden="true" className="size-3.5" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent align="start" className="max-w-xs text-xs leading-relaxed">
+                    <p>{reasonLine}</p>
+                  </PopoverContent>
+                </Popover>
+              ) : null}
+            </div>
+            {serverMessage ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">{serverMessage}</p>
             ) : null}
-            <Popover>
-              <PopoverTrigger asChild>
-                <Button
-                  aria-label={t`Why this live view closed`}
-                  className="size-6 text-muted-foreground"
-                  size="icon"
-                  type="button"
-                  variant="ghost"
-                >
-                  <InfoIcon aria-hidden="true" className="size-3.5" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent align="start" className="max-w-xs text-xs leading-relaxed">
-                <p>{reasonLine}</p>
-              </PopoverContent>
-            </Popover>
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
             {frames.length > 1 ? (

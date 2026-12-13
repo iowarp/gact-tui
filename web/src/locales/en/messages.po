@@ -36399,6 +36399,10 @@ msgstr "Run Command Prompt"
 msgid "Run failed"
 msgstr "Run failed"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished"
+msgstr "Run finished"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
 msgstr "Run flow"

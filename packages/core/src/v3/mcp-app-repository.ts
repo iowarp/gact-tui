@@ -94,12 +94,19 @@ export const closedViewRecordSchema = z.object({
   service_name: z.string().default(''),
   tool_name: z.string().default(''),
   label: z.string().default(''),
-  site: z.string().default(''),
+  site: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
   data_paths: z.array(z.string()).default([]),
-  run_id: z.string().default(''),
+  run_id: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
   reason: closedViewReasonSchema,
   reason_code: z.string().default('mcp_app_closed'),
   message: z.string().default(''),
+  can_reopen: z.boolean().optional(),
   closed_at: z.string().default(''),
   frames: z.array(closedViewFrameSchema).default([]),
   last_frame: closedViewFrameSchema.nullable().default(null),
