@@ -4910,6 +4910,10 @@ msgstr "{thoughts, plural, =1 {1回思考} other {#回思考}}"
 msgid "{time} left"
 msgstr "残り{time}"
 
+#: src/components/clio/study-graph-model.ts
+msgid "{title} ({branch})"
+msgstr "{title} ({branch})"
+
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title}(利用不可)"
@@ -11683,6 +11687,10 @@ msgstr "ブラウザーツール用の Chromium"
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr "引用された事実（不確かな変更は確認待ち）"
 
+#: src/components/clio/study-graph-model.ts
+msgid "Cited from {branch}"
+msgstr "{branch}から引用"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
 msgstr "引用"
@@ -18229,7 +18237,6 @@ msgid "Exploded view"
 msgstr "分解図"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/settings-fleet.tsx
 msgid "Explore"
 msgstr "探索"
@@ -19014,7 +19021,6 @@ msgid "Finding the release to install"
 msgstr "インストールするリリースを検索中"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Findings"
 msgstr "知見"
 
@@ -23332,7 +23338,6 @@ msgstr "行数上限"
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Lineage"
 msgstr "系譜"
@@ -28471,6 +28476,10 @@ msgstr "未インストール"
 msgid "Not linked"
 msgstr "未リンク"
 
+#: src/components/clio/study-graph-model.ts
+msgid "not loaded"
+msgstr "未読み込み"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Not loaded yet"
 msgstr "未読み込み"
@@ -30758,6 +30767,10 @@ msgstr "出力を利用できません"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "{agent}の外部"
+
+#: src/components/clio/study-graph-model.ts
+msgid "Outside loaded branches"
+msgstr "読み込み済みブランチの外"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -34204,9 +34217,17 @@ msgstr "これを参照"
 msgid "Reference this data in your message"
 msgstr "このデータをメッセージで参照"
 
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced {role} not loaded"
+msgstr "参照された{role}が読み込まれていません"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
 msgstr "参照された会話メッセージ"
+
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced entry not loaded"
+msgstr "参照された項目が読み込まれていません"
 
 #: src/components/clio/context-sources.tsx
 msgid "Referenced in last request"
@@ -37836,7 +37857,6 @@ msgid "Science log entries cannot be added to a message yet"
 msgstr "サイエンスログのエントリーはまだメッセージに追加できません"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Science log views"
 msgstr "サイエンスログのビュー"
 
@@ -47385,10 +47405,6 @@ msgstr "未適用の変更"
 msgid "Unattributed prompt"
 msgstr "出所不明のプロンプト"
 
-#: src/components/clio/study-graph-model.ts
-msgid "unavailable"
-msgstr "利用不可"
-
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -47410,10 +47426,6 @@ msgstr "利用不可"
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
 msgstr "利用できません"
-
-#: src/components/clio/study-graph-model.ts
-msgid "Unavailable entry {id}"
-msgstr "利用できないエントリー{id}"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Unavailable features"

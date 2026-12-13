@@ -4902,6 +4902,10 @@ msgstr ""
 msgid "{time} left"
 msgstr ""
 
+#: src/components/clio/study-graph-model.ts
+msgid "{title} ({branch})"
+msgstr ""
+
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr ""
@@ -11675,6 +11679,10 @@ msgstr ""
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr ""
 
+#: src/components/clio/study-graph-model.ts
+msgid "Cited from {branch}"
+msgstr ""
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
 msgstr ""
@@ -18221,7 +18229,6 @@ msgid "Exploded view"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/settings-fleet.tsx
 msgid "Explore"
 msgstr ""
@@ -19006,7 +19013,6 @@ msgid "Finding the release to install"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Findings"
 msgstr ""
 
@@ -23315,7 +23321,6 @@ msgstr ""
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Lineage"
 msgstr ""
@@ -28454,6 +28459,10 @@ msgstr ""
 msgid "Not linked"
 msgstr ""
 
+#: src/components/clio/study-graph-model.ts
+msgid "not loaded"
+msgstr ""
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Not loaded yet"
 msgstr ""
@@ -30740,6 +30749,10 @@ msgstr ""
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
+msgstr ""
+
+#: src/components/clio/study-graph-model.ts
+msgid "Outside loaded branches"
 msgstr ""
 
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -34187,8 +34200,16 @@ msgstr ""
 msgid "Reference this data in your message"
 msgstr ""
 
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced {role} not loaded"
+msgstr ""
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
+msgstr ""
+
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced entry not loaded"
 msgstr ""
 
 #: src/components/clio/context-sources.tsx
@@ -37819,7 +37840,6 @@ msgid "Science log entries cannot be added to a message yet"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Science log views"
 msgstr ""
 
@@ -47367,10 +47387,6 @@ msgstr ""
 msgid "Unattributed prompt"
 msgstr ""
 
-#: src/components/clio/study-graph-model.ts
-msgid "unavailable"
-msgstr ""
-
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -47391,10 +47407,6 @@ msgstr ""
 #: src/lib/model-options.ts
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
-msgstr ""
-
-#: src/components/clio/study-graph-model.ts
-msgid "Unavailable entry {id}"
 msgstr ""
 
 #: src/components/clio/settings-connection.tsx

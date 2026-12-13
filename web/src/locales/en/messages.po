@@ -4909,6 +4909,10 @@ msgstr "{thoughts, plural, =1 {thought once} other {thought # times}}"
 msgid "{time} left"
 msgstr "{time} left"
 
+#: src/components/clio/study-graph-model.ts
+msgid "{title} ({branch})"
+msgstr "{title} ({branch})"
+
 #: src/components/clio/use-workbench-strip.tsx
 msgid "{title} (unavailable)"
 msgstr "{title} (unavailable)"
@@ -11682,6 +11686,10 @@ msgstr "Chromium for the browser tools"
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr "Cited facts (uncertain changes wait for review)"
 
+#: src/components/clio/study-graph-model.ts
+msgid "Cited from {branch}"
+msgstr "Cited from {branch}"
+
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
 msgstr "Cites"
@@ -18228,7 +18236,6 @@ msgid "Exploded view"
 msgstr "Exploded view"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/settings-fleet.tsx
 msgid "Explore"
 msgstr "Explore"
@@ -19013,7 +19020,6 @@ msgid "Finding the release to install"
 msgstr "Finding the release to install"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Findings"
 msgstr "Findings"
 
@@ -23331,7 +23337,6 @@ msgstr "Line limit"
 #: src/components/clio/file-viewer-shell.tsx
 #: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Lineage"
 msgstr "Lineage"
@@ -28470,6 +28475,10 @@ msgstr "Not installed"
 msgid "Not linked"
 msgstr "Not linked"
 
+#: src/components/clio/study-graph-model.ts
+msgid "not loaded"
+msgstr "not loaded"
+
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Not loaded yet"
 msgstr "Not loaded yet"
@@ -30757,6 +30766,10 @@ msgstr "Outputs unavailable"
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "outside {agent}"
 msgstr "outside {agentNameType, select, common {the agent} other {{agent}}}"
+
+#: src/components/clio/study-graph-model.ts
+msgid "Outside loaded branches"
+msgstr "Outside loaded branches"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Over SSH"
@@ -34203,9 +34216,17 @@ msgstr "Reference this"
 msgid "Reference this data in your message"
 msgstr "Reference this data in your message"
 
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced {role} not loaded"
+msgstr "Referenced {role} not loaded"
+
 #: src/components/clio/markdown-content-link.tsx
 msgid "Referenced conversation message"
 msgstr "Referenced conversation message"
+
+#: src/components/clio/study-graph-model.ts
+msgid "Referenced entry not loaded"
+msgstr "Referenced entry not loaded"
 
 #: src/components/clio/context-sources.tsx
 msgid "Referenced in last request"
@@ -37835,7 +37856,6 @@ msgid "Science log entries cannot be added to a message yet"
 msgstr "Science log entries cannot be added to a message yet"
 
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-tab.tsx
 msgid "Science log views"
 msgstr "Science log views"
 
@@ -47384,10 +47404,6 @@ msgstr "Unapplied changes"
 msgid "Unattributed prompt"
 msgstr "Unattributed prompt"
 
-#: src/components/clio/study-graph-model.ts
-msgid "unavailable"
-msgstr "unavailable"
-
 #: src/components/clio/composer-command-menu.tsx
 #: src/components/clio/machines/machine-compute.tsx
 #: src/components/clio/managed-service-inventory.tsx
@@ -47409,10 +47425,6 @@ msgstr "unavailable"
 #: src/routes/infrastructure-foundation.ts
 msgid "Unavailable"
 msgstr "Unavailable"
-
-#: src/components/clio/study-graph-model.ts
-msgid "Unavailable entry {id}"
-msgstr "Unavailable entry {id}"
 
 #: src/components/clio/settings-connection.tsx
 msgid "Unavailable features"

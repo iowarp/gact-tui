@@ -5,9 +5,6 @@ import {
   ChevronsDownUpIcon,
   CompassIcon,
   FocusIcon,
-  GitBranchIcon,
-  LayersIcon,
-  SparklesIcon,
   XIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -22,7 +19,6 @@ import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useLiveStore } from '@/store/live-store';
 import { FrameCommentsUnavailable } from './comments/frame-comments';
-import { FileModeControls } from './file-mode-controls';
 import { keepFocusInFrame, useFrameKeyRegion } from './file-viewer-modes';
 import { FrameTalkTake } from './file-viewer-take';
 import { FrameBar, FrameCrumbs, type FrameCrumb } from './primitives/frame-bar';
@@ -128,12 +124,6 @@ export interface ScienceLogViewProps {
 }
 
 type LogMode = 'findings' | 'explore' | 'graph';
-
-const MODES = [
-  { value: 'findings', label: t`Findings`, icon: SparklesIcon },
-  { value: 'explore', label: t`Explore`, icon: LayersIcon },
-  { value: 'graph', label: t`Lineage`, icon: GitBranchIcon, shortcut: 'lineage' },
-] as const;
 
 const LARGE_STUDY_GRAPH_THRESHOLD = 35;
 
@@ -452,58 +442,47 @@ export function ScienceLogView({
           />
         }
         format={
-          <>
-            <FileModeControls
-              label={t`Science log views`}
-              modes={MODES}
-              onChange={(value) => {
-                setActiveViewEntry(undefined);
-                if (value === 'findings' || value === 'explore' || value === 'graph') setMode(value);
-              }}
-              value={mode}
-            />
-            {mode === 'graph' ? (
-              <>
+          mode === 'graph' ? (
+            <>
+              <IconButton
+                aria-pressed={effectiveDirection === 'vertical'}
+                className="[&_svg]:size-3.5"
+                icon={
+                  effectiveDirection === 'vertical' ? (
+                    <ArrowLeftRightIcon aria-hidden="true" />
+                  ) : (
+                    <ArrowDownUpIcon aria-hidden="true" />
+                  )
+                }
+                label={
+                  effectiveDirection === 'vertical'
+                    ? t`Switch to left-to-right layout`
+                    : t`Switch to top-to-bottom layout`
+                }
+                onClick={() =>
+                  setDirectionOverride(
+                    effectiveDirection === 'vertical' ? 'horizontal' : 'vertical',
+                  )
+                }
+              />
+              <IconButton
+                aria-pressed={scope === 'linked'}
+                className="[&_svg]:size-3.5"
+                disabledReason={selected ? undefined : t`Select an entry first`}
+                icon={<FocusIcon aria-hidden="true" />}
+                label={t`Only the selected entry and its links`}
+                onClick={() => setScope(scope === 'linked' ? 'all' : 'linked')}
+              />
+              {expandedGroups.size > 0 ? (
                 <IconButton
-                  aria-pressed={effectiveDirection === 'vertical'}
                   className="[&_svg]:size-3.5"
-                  icon={
-                    effectiveDirection === 'vertical' ? (
-                      <ArrowLeftRightIcon aria-hidden="true" />
-                    ) : (
-                      <ArrowDownUpIcon aria-hidden="true" />
-                    )
-                  }
-                  label={
-                    effectiveDirection === 'vertical'
-                      ? t`Switch to left-to-right layout`
-                      : t`Switch to top-to-bottom layout`
-                  }
-                  onClick={() =>
-                    setDirectionOverride(
-                      effectiveDirection === 'vertical' ? 'horizontal' : 'vertical',
-                    )
-                  }
+                  icon={<ChevronsDownUpIcon aria-hidden="true" />}
+                  label={t`Collapse observations`}
+                  onClick={collapseAllGroups}
                 />
-                <IconButton
-                  aria-pressed={scope === 'linked'}
-                  className="[&_svg]:size-3.5"
-                  disabledReason={selected ? undefined : t`Select an entry first`}
-                  icon={<FocusIcon aria-hidden="true" />}
-                  label={t`Only the selected entry and its links`}
-                  onClick={() => setScope(scope === 'linked' ? 'all' : 'linked')}
-                />
-                {expandedGroups.size > 0 ? (
-                  <IconButton
-                    className="[&_svg]:size-3.5"
-                    icon={<ChevronsDownUpIcon aria-hidden="true" />}
-                    label={t`Collapse observations`}
-                    onClick={collapseAllGroups}
-                  />
-                ) : null}
-              </>
-            ) : null}
-          </>
+              ) : null}
+            </>
+          ) : undefined
         }
         label={t`Science log`}
         what={
