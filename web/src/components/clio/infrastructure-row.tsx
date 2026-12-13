@@ -211,6 +211,7 @@ export const INFRA_WRAPPED_TEXT =
  */
 const NARROW_ROOM =
   '@max-[300px]/infra:gap-1.5 @max-[300px]/infra:[&>[data-slot=list-row-icon]]:hidden @max-[300px]/infra:[&>[data-slot=infra-status]]:sr-only!';
+const NARROW_ONLY_SUBLINE = 'hidden @max-[480px]/infra:block';
 
 /** Shift+F10 (or the menu key) anywhere in a row opens its ⋯, as the keyboard opens a menu. */
 function openInfraRowMenu(event: KeyboardEvent<HTMLDivElement>) {
@@ -248,6 +249,7 @@ export const InfraRow = memo(
     const columns = useContext(InfraColumnsContext);
     const metaTitle = typeof meta === 'string' ? meta : undefined;
     const text = typeof description === 'string' ? withAddressBreaks(description) : description;
+    const hasText = text !== undefined && text !== null && text !== false && text !== '';
     // The word is read once, from the status column. A narrow row shows it again here as
     // generated content, so it is neither announced nor found twice.
     const subLine = status ? (
@@ -259,9 +261,11 @@ export const InfraRow = memo(
             'mr-2 hidden before:content-[attr(data-label)] @max-[480px]/infra:inline',
             statusWordClass(status.tone),
           )}
-        />
-        {/* A line may break after the status word, not inside the next one. */}
-        <wbr />
+        >
+          {/* A narrow line may break after the status word, not inside the next one.
+              Inside the hidden word, a wide truncated line has no break to take. */}
+          <wbr />
+        </span>
         {text}
       </>
     ) : (
@@ -275,6 +279,9 @@ export const InfraRow = memo(
           icon={icon}
           title={typeof title === 'string' ? withAddressBreaks(title) : title}
           description={subLine}
+          // A row with no words of its own has a sub-line only when narrow, for its status
+          // word; wider, its name stays centred on its icon and status.
+          descriptionClassName={status && !hasText ? NARROW_ONLY_SUBLINE : undefined}
           columns={
             <>
               <span
@@ -317,7 +324,10 @@ export const InfraRow = memo(
   }),
 );
 
-/** Facts under an expanded row, indented to the name and ruled on the left. */
+/**
+ * Facts under an expanded row, ruled under the icon's centre and starting where the
+ * name starts (8px row padding, a 16px icon and a 10px gap: 34px).
+ */
 export function InfraRowDetails({
   children,
   className,
@@ -328,7 +338,7 @@ export function InfraRowDetails({
   return (
     <div
       className={cn(
-        'mb-1.5 ml-[18px] flex min-w-0 flex-col gap-1.5 border-l border-border py-1 pr-2 pl-[22px]',
+        'mb-1.5 ml-4 flex min-w-0 flex-col gap-1.5 border-l border-border py-1 pr-2 pl-[17px]',
         className,
       )}
     >

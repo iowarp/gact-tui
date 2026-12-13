@@ -228,4 +228,28 @@ export class RuntimePackagesRepository extends SearchSettingsRepository {
       signal,
     });
   }
+
+  /**
+   * Start Office and the document tools' preparation again after it failed or stopped.
+   * Health names this route as the managed_packages endpoint; progress then shows on
+   * that row while it prepares.
+   */
+  public prepareManagedPackages(signal?: AbortSignal): Promise<ManagedPackagesPrepare> {
+    return this.transport.request({
+      method: 'POST',
+      path: MANAGED_PACKAGES_PREPARE_PATH,
+      decode: (value) => managedPackagesPrepareSchema.parse(value),
+      signal,
+    });
+  }
 }
+
+export const MANAGED_PACKAGES_PREPARE_PATH = '/v1/runtime/managed-packages/prepare';
+
+export const managedPackagesPrepareSchema = z.object({
+  status: z.string().default('preparing'),
+  reason: optionalString,
+  already_running: z.boolean().default(false),
+});
+
+export type ManagedPackagesPrepare = z.infer<typeof managedPackagesPrepareSchema>;

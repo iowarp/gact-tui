@@ -282,7 +282,7 @@ function ArtifactCardContent({
             <ArtifactTitle className="truncate text-foreground">{displayName}</ArtifactTitle>
           )}
           <ArtifactDescription
-            className="flex gap-2 truncate text-xs"
+            className="block truncate text-xs [&>*+*]:ml-2"
             data-hint={artifact.media_type || t`Media type unavailable`}
           >
             {paper ? (

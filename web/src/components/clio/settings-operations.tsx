@@ -24,9 +24,12 @@ import { integrationTitle, statusOf, statusValue } from './settings-health-label
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import {
   preparationNotStartedCopy,
+  preparationRetryable,
   preparationStalled,
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
+import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t, ph } from '@lingui/core/macro';
 
@@ -56,7 +59,12 @@ function IntegrationDetail({
   const copy = integrationCopy(integration);
   const status = preparationStatus(integration) ?? statusOf(integration.status);
   const preparing = status.tone === 'running';
-  const hasTechnicalDetails = Boolean(integration.detail || integration.endpoint);
+  const retry = preparationRetryable(integration);
+  useHealthWhilePreparing(preparing);
+  // A failed preparation reads its plain sentence; the service's own report (its cause and
+  // the command behind Retry) stays technical.
+  const report = preparationStalled(integration) ? integration.summary : undefined;
+  const hasTechnicalDetails = Boolean(report || integration.detail || integration.endpoint);
   const next = copy.nextAction;
   return (
     <DetailPane
@@ -77,6 +85,7 @@ function IntegrationDetail({
             <p>{next}</p>
           </div>
         ) : null}
+        {retry ? <ManagedPackagesRetry /> : null}
         {hasTechnicalDetails ? (
           <Collapsible>
             <CollapsibleTrigger asChild>
@@ -89,6 +98,9 @@ function IntegrationDetail({
               </Button>
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-1 grid gap-1.5 border-l border-border pl-3 text-xs text-muted-foreground">
+              {report && report !== integration.detail ? (
+                <p className="whitespace-pre-wrap break-words">{report}</p>
+              ) : null}
               {integration.detail ? (
                 <p className="whitespace-pre-wrap break-words">{integration.detail}</p>
               ) : null}

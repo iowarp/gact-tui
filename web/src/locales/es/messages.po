@@ -35876,6 +35876,7 @@ msgstr "Recuperación"
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/loading-feedback.tsx
 #: src/components/clio/managed-packages-progress.tsx
+#: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/marketplace-github-publish.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -41039,6 +41040,7 @@ msgstr "Iniciando, {elapsed}"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/connector-pane.tsx
+#: src/components/clio/managed-packages-repair.tsx
 #: src/components/clio/run-tab.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/lib/connector-presentation.ts
