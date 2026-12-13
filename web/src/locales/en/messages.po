@@ -1577,15 +1577,11 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} is connected
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python"
-msgstr "{agent} is running on Microsoft Store Python"
-
-#: src/components/clio/sandbox-acknowledgement.ts
-msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
-msgstr "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is running on Microsoft Store Python"
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
-msgstr "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 
 #: src/lib/health-messages.ts
 msgid "{agent} is still checking its background processes."
@@ -32363,6 +32359,10 @@ msgstr "Protected execution is ready"
 msgid "Protected execution needs attention"
 msgstr "Protected execution needs attention"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup did not finish."
+msgstr "Protected execution setup did not finish."
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Protected execution setup finished"
@@ -34071,7 +34071,7 @@ msgstr "Reinstall {agentNameType, select, common {the agent} other {{agent}}} to
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
-msgstr "Reinstall {agent} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
+msgstr "Reinstall {agentNameType, select, common {the agent} other {{agent}}} with the installer, or rebuild a source checkout with uv-managed Python, then select Set up protected execution again"
 
 #: src/lib/health-messages.ts
 msgid "Reinstall {agent} with the installer, then select Set up protected execution again."
@@ -35545,7 +35545,7 @@ msgstr "Restart {agentNameType, select, common {the agent} other {{agent}}} to f
 
 #: src/components/clio/sandbox-acknowledgement.ts
 msgid "Restart {agent} to protect already-running tool servers"
-msgstr "Restart {agent} to protect already-running tool servers"
+msgstr "Restart {agentNameType, select, common {the agent} other {{agent}}} to protect already-running tool servers"
 
 #: src/lib/health-messages.ts
 msgid "Restart {agent} to try installing its default agents again."
@@ -38965,7 +38965,6 @@ msgid "Set child-agent limits without restarting {agent}. Each agent can also ha
 msgstr "Set child-agent limits without restarting {agentNameType, select, common {the agent} other {{agent}}}. Each agent can also have a smaller parallel-batch limit in Agents."
 
 #: src/components/clio/managed-service-inventory.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
 msgstr "Set up"
 

@@ -8,6 +8,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
+import { ToastDetailsDescription } from '@/components/ui/sonner';
 import { sandboxSetupAttentionDescription } from './sandbox-acknowledgement';
 import { t, ph } from '@lingui/core/macro';
 
@@ -54,13 +55,21 @@ export function SandboxSetupNotification() {
         progress.status !== 'failed' &&
         progress.status !== 'setup_required' &&
         (row.status === 'ready' || row.status === 'healthy');
+      const attention = ready ? undefined : sandboxSetupAttentionDescription(row);
       (ready ? toast.success : toast.message)(
         ready ? t`Protected execution is ready` : t`Protected execution needs attention`,
         {
           id,
-          description: ready
-            ? t`Finished in ${ph({ elapsed: formatDuration(progress.elapsed_seconds * 1000) })}.`
-            : sandboxSetupAttentionDescription(row),
+          description: ready ? (
+            t`Finished in ${ph({ elapsed: formatDuration(progress.elapsed_seconds * 1000) })}.`
+          ) : attention?.description && attention.detail ? (
+            <ToastDetailsDescription
+              description={attention.description}
+              detail={attention.detail}
+            />
+          ) : (
+            (attention?.description ?? attention?.detail)
+          ),
           action: { label: t`View status`, onClick: () => navigate('/infrastructure/agent') },
           duration: 10000,
         },
