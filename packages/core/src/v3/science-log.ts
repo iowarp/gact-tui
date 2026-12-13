@@ -50,6 +50,8 @@ export const scienceEntrySchema = z
     links: z.array(scienceLinkSchema).catch([]).default([]),
     status: text,
     status_reason: z.string().nullish(),
+    status_stale: z.boolean().optional(),
+    status_stale_reason: z.string().nullish(),
     created_at: text,
     invocation: text,
   })

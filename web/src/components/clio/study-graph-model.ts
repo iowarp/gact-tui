@@ -48,7 +48,7 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
     title: entrySummary(entry) || entry.id,
     hint: entryHoverHint(entry),
     branch: titles.get(entry.branch) || entry.branch,
-    state: entryState(entry),
+    state: entryState(entry, study.branches),
     missing: false,
   }));
   const missing = new Set<string>();

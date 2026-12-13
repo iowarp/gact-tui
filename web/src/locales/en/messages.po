@@ -89,6 +89,14 @@ msgstr "(Hidden)"
 msgid "(no comment)"
 msgstr "(no comment)"
 
+#: src/components/clio/science-log-views.tsx
+msgid "(no job active)"
+msgstr "(no job active)"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "(no job currently active)"
+msgstr "(no job currently active)"
+
 #: src/components/clio/machines/machine-connect-view.tsx
 #: src/components/clio/machines/machine-report-view.tsx
 msgid "(optional)"
@@ -229,8 +237,12 @@ msgstr "{0, plural, one {# added} other {# added}}"
 msgid "{0, plural, one {# agent strand} other {# agent strands}}"
 msgstr "{0, plural, one {# agent strand} other {# agent strands}}"
 
+#. placeholder {0}: group.agentCount
+#. placeholder {0}: stats.agents
 #. placeholder {0}: summary.agents.length
 #: src/components/clio/marketplace-manager.tsx
+#: src/components/clio/science-log-explore.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 msgid "{0, plural, one {# agent} other {# agents}}"
 msgstr "{0, plural, one {# agent} other {# agents}}"
 
@@ -302,6 +314,11 @@ msgstr "{0, plural, one {# cited by} other {# cited by}}"
 msgid "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
 msgstr "{0, plural, one {# comment sent to the agent.} other {# comments sent to the agent.}}"
 
+#. placeholder {0}: stats.conclusions
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{0, plural, one {# conclusion} other {# conclusions}}"
+msgstr "{0, plural, one {# conclusion} other {# conclusions}}"
+
 #. placeholder {0}: accounts.length
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "{0, plural, one {# connected} other {# connected}}"
@@ -340,6 +357,14 @@ msgstr "{0, plural, one {# edit} other {# edits}}"
 msgid "{0, plural, one {# element} other {# elements}}"
 msgstr "{0, plural, one {# element} other {# elements}}"
 
+#. placeholder {0}: activeThreadIds.size
+#. placeholder {0}: filteredEntries.length
+#. placeholder {0}: group.entries.length
+#: src/components/clio/science-log-explore.tsx
+#: src/components/clio/science-log-tab.tsx
+msgid "{0, plural, one {# entry} other {# entries}}"
+msgstr "{0, plural, one {# entry} other {# entries}}"
+
 #. placeholder {0}: filteredRows.length
 #: src/components/clio/observability-activity.tsx
 msgid "{0, plural, one {# event} other {# events}}"
@@ -351,6 +376,13 @@ msgstr "{0, plural, one {# event} other {# events}}"
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "{0, plural, one {# exchange} other {# exchanges}}"
 msgstr "{0, plural, one {# exchange} other {# exchanges}}"
+
+#. placeholder {0}: experiments.length
+#. placeholder {0}: stats.experiments
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-views.tsx
+msgid "{0, plural, one {# experiment} other {# experiments}}"
+msgstr "{0, plural, one {# experiment} other {# experiments}}"
 
 #. placeholder {0}: metrics.failedToolCount
 #: src/components/clio/flow-member-transcript.tsx
@@ -412,6 +444,11 @@ msgstr "{0, plural, one {# fragment in {1, plural, one {# section} other {# sect
 msgid "{0, plural, one {# fragment} other {# fragments}}"
 msgstr "{0, plural, one {# fragment} other {# fragments}}"
 
+#. placeholder {0}: groups.length
+#: src/components/clio/science-log-explore.tsx
+msgid "{0, plural, one {# group} other {# groups}}"
+msgstr "{0, plural, one {# group} other {# groups}}"
+
 #. placeholder {0}: session.child_count
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "{0, plural, one {# helper working} other {# helpers working}}"
@@ -421,6 +458,11 @@ msgstr "{0, plural, one {# helper working} other {# helpers working}}"
 #: src/components/clio/settings-schema-copy.ts
 msgid "{0, plural, one {# hour} other {# hours}}"
 msgstr "{0, plural, one {# hour} other {# hours}}"
+
+#. placeholder {0}: stats.hypotheses
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{0, plural, one {# hypothesis} other {# hypotheses}}"
+msgstr "{0, plural, one {# hypothesis} other {# hypotheses}}"
 
 #. placeholder {0}: images.length
 #. placeholder {0}: reading.images.length
@@ -544,10 +586,11 @@ msgid "{0, plural, one {# note} other {# notes}}"
 msgstr "{0, plural, one {# note} other {# notes}}"
 
 #. placeholder {0}: childNodes.length
+#. placeholder {0}: expObs.length
 #. placeholder {0}: ids.length
-#. placeholder {0}: members.length
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-tab.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# observation} other {# observations}}"
 msgstr "{0, plural, one {# observation} other {# observations}}"
@@ -1811,6 +1854,10 @@ msgstr "{agentName} system prompt"
 msgid "{agentName}, applies to every conversation on this agent"
 msgstr "{agentName}, applies to every conversation on this agent"
 
+#: src/components/clio/science-log-views.tsx
+msgid "{agents, plural, one {# agent} other {# agents}}"
+msgstr "{agents, plural, one {# agent} other {# agents}}"
+
 #: src/components/clio/fleet-usage.tsx
 #: src/lib/fleet-usage.ts
 msgid "{amount} left"
@@ -2394,6 +2441,10 @@ msgstr "{count} more: {tags}"
 msgid "{count} of {total} brought in"
 msgstr "{count} of {total} brought in"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{count} open"
+msgstr "{count} open"
+
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{count} profiles of {variable} against {vertical}, {excluded} excluded"
 msgstr "{count} profiles of {variable} against {vertical}, {excluded} excluded"
@@ -2401,6 +2452,10 @@ msgstr "{count} profiles of {variable} against {vertical}, {excluded} excluded"
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{count} profiles, {excluded} excluded"
 msgstr "{count} profiles, {excluded} excluded"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{count} refuted"
+msgstr "{count} refuted"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "{count} rejected"
@@ -2411,9 +2466,17 @@ msgstr "{count} rejected"
 msgid "{count} selected"
 msgstr "{count} selected"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{count} supported"
+msgstr "{count} supported"
+
 #: src/components/clio/marketplace-manager.tsx
 msgid "{count} waiting for trust"
 msgstr "{count} waiting for trust"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{count} with no active run"
+msgstr "{count} with no active run"
 
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{count}, {detail}"
@@ -2577,6 +2640,10 @@ msgstr "{entries, plural, one {Indexing folder… # entry} other {Indexing folde
 #: src/lib/extension-library-entries.ts
 msgid "{errors, plural, one {# problem} other {# problems}}"
 msgstr "{errors, plural, one {# problem} other {# problems}}"
+
+#: src/components/clio/science-log-views.tsx
+msgid "{expCount, plural, one {# experiment} other {# experiments}}"
+msgstr "{expCount, plural, one {# experiment} other {# experiments}}"
 
 #: src/lib/agent-needs.ts
 msgid "{failed, plural, one {# could not be enabled} other {# could not be enabled}}"
@@ -2835,6 +2902,10 @@ msgstr "{hours}h {remMinutes}m"
 #: src/components/clio/run-presentation.ts
 msgid "{hours}h ago"
 msgstr "{hours}h ago"
+
+#: src/components/clio/science-log-views.tsx
+msgid "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
+msgstr "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
 
 #: src/components/clio/agent-package-item-detail.tsx
 #: src/components/clio/agent-plugin-tree.tsx
@@ -3848,6 +3919,10 @@ msgstr "{names}. Values are hidden."
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# node} other {# nodes}}"
 
+#: src/components/clio/science-log-views.tsx
+msgid "{obsCount, plural, one {# observation} other {# observations}}"
+msgstr "{obsCount, plural, one {# observation} other {# observations}}"
+
 #: src/components/clio/tool-call-details.tsx
 #: src/components/clio/tool-operation-value.tsx
 msgid "{omitted, plural, one {# more line} other {# more lines}}"
@@ -4480,6 +4555,10 @@ msgstr "{shown} models"
 msgid "{shown} models match"
 msgstr "{shown} models match"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{shown} of {total}"
+msgstr "{shown} of {total}"
+
 #: src/components/clio/model-picker-search.tsx
 msgid "{shown} of {total} loaded results match"
 msgstr "{shown} of {total} loaded results match"
@@ -4681,10 +4760,6 @@ msgstr "{subject, select, library {This local variation changes {parentName}: re
 #: src/components/clio/agent-composition-view.tsx
 msgid "{subject, select, library {This local variation changes {parentName}.} draft {This new conversation will change {parentName}.} other {This conversation changes {parentName}.}}"
 msgstr "{subject, select, library {This local variation changes {parentName}.} draft {This new conversation will change {parentName}.} other {This conversation changes {parentName}.}}"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "{subject} run"
-msgstr "{subject} run"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "{subject}, {agent}"
@@ -5079,6 +5154,10 @@ msgstr "{total} in total. Search covers loaded runs."
 #: src/components/clio/flow-member-transcript.tsx
 msgid "{total}, {failed}"
 msgstr "{total}, {failed}"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "{totalCount, plural, one {# entry} other {# entries}}"
+msgstr "{totalCount, plural, one {# entry} other {# entries}}"
 
 #: src/components/clio/chart-zone-description.ts
 msgid "{totalRows, plural, one {the filtered current view (# row)} other {the filtered current view (# rows)}}"
@@ -7010,6 +7089,7 @@ msgstr "agent"
 #: src/components/clio/message-reply-facts.tsx
 #: src/components/clio/private-local-library.tsx
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-explore.tsx
 #: src/components/clio/settings-session-defaults.tsx
 #: src/components/clio/stop-children-dialog.tsx
 #: src/components/clio/subagent-card.tsx
@@ -7264,6 +7344,7 @@ msgstr "Align the 40 mm upright wall flush with the rear edge of the base plate.
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/infrastructure-runtime-packages.tsx
 #: src/components/clio/infrastructure-tools.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/lib/command-menu-scopes.ts
 #: src/lib/model-range-scales.ts
 msgid "All"
@@ -7305,6 +7386,7 @@ msgstr "All agent tools"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/observability-activity.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 msgid "All agents"
 msgstr "All agents"
 
@@ -7322,6 +7404,10 @@ msgstr "All conversations"
 #: src/components/clio/automations-explorer.tsx
 msgid "All conversations could not be loaded"
 msgstr "All conversations could not be loaded"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All experiments"
+msgstr "All experiments"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "All fields"
@@ -7344,6 +7430,10 @@ msgstr "All folders"
 msgid "All GPUs"
 msgstr "All GPUs"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All hypotheses"
+msgstr "All hypotheses"
+
 #: src/components/clio/command-menu.tsx
 msgid "All in Settings"
 msgstr "All in Settings"
@@ -7352,6 +7442,10 @@ msgstr "All in Settings"
 #: src/components/clio/infrastructure-activity.tsx
 msgid "All live activity"
 msgstr "All live activity"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "All matching entries (newest first)"
+msgstr "All matching entries (newest first)"
 
 #: src/components/clio/settings-usage.tsx
 msgid "All models"
@@ -7406,6 +7500,10 @@ msgstr "All sites"
 msgid "All states"
 msgstr "All states"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "All statuses"
+msgstr "All statuses"
+
 #: src/components/clio/a2ui-steps.tsx
 msgid "All steps"
 msgstr "All steps"
@@ -7416,6 +7514,7 @@ msgid "All tools"
 msgstr "All tools"
 
 #: src/components/clio/command-menu.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/search-results-tab.tsx
 msgid "All types"
 msgstr "All types"
@@ -7723,6 +7822,10 @@ msgstr "An update on the field data"
 #: src/components/clio/settings-folders-model.ts
 msgid "Analysis"
 msgstr "Analysis"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Analysis step"
+msgstr "Analysis step"
 
 #. placeholder {0}: call.callId
 #: src/components/clio/science-log-sources.tsx
@@ -9256,6 +9359,14 @@ msgstr "Bad response"
 msgid "Balance"
 msgstr "Balance"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Based on"
+msgstr "Based on"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Based on {hypotheses}, {experiments}, {observations}"
+msgstr "Based on {hypotheses}, {experiments}, {observations}"
+
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/agent-library-row.tsx
 msgid "Based on {parent}"
@@ -9492,6 +9603,7 @@ msgid "Box selection is unavailable for this chart."
 msgstr "Box selection is unavailable for this chart."
 
 #: src/components/clio/github-revision-picker.tsx
+#: src/components/clio/science-log-sources.tsx
 #: src/components/clio/settings-plugins.tsx
 #: src/components/clio/study-tree.tsx
 msgid "Branch"
@@ -9861,6 +9973,10 @@ msgstr "Call {number}"
 msgid "Call arguments"
 msgstr "Call arguments"
 
+#: src/components/clio/science-log-sources.tsx
+msgid "Call ID"
+msgstr "Call ID"
+
 #: src/components/clio/settings-tool-detail.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/components/clio/settings-tools-header.tsx
@@ -9889,10 +10005,6 @@ msgstr "Called by: {group}"
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Called by: {name}"
 msgstr "Called by: {name}"
-
-#: src/components/clio/science-log-sources.tsx
-msgid "Called in"
-msgstr "Called in"
 
 #: src/components/clio/tool-call-details.tsx
 msgid "Called with"
@@ -10430,6 +10542,10 @@ msgstr "Causal graph zoom"
 #: src/components/clio/science-log-panel.tsx
 msgid "Caveats"
 msgstr "Caveats"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Caveats:"
+msgstr "Caveats:"
 
 #: src/components/clio/a2ui-message-draft.tsx
 msgid "Cc"
@@ -11562,10 +11678,6 @@ msgstr "Chromium {version}"
 msgid "Chromium for the browser tools"
 msgstr "Chromium for the browser tools"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Cited by"
-msgstr "Cited by"
-
 #: src/components/clio/settings-schema-copy.ts
 msgid "Cited facts (uncertain changes wait for review)"
 msgstr "Cited facts (uncertain changes wait for review)"
@@ -11573,6 +11685,10 @@ msgstr "Cited facts (uncertain changes wait for review)"
 #: src/components/clio/science-log-panel.tsx
 msgid "Cites"
 msgstr "Cites"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Claim"
+msgstr "Claim"
 
 #: src/components/clio/science-log-panel.tsx
 msgid "Claims"
@@ -11606,6 +11722,8 @@ msgstr "Clay"
 msgid "Cleaning up"
 msgstr "Cleaning up"
 
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-tab.tsx
 #: src/components/reui/date-selector.tsx
 #: src/components/reui/time-picker.tsx
 msgid "Clear"
@@ -12059,6 +12177,10 @@ msgstr "Coding mode adds this plugin to the conversation."
 msgid "Coding mode, work in progress"
 msgstr "Coding mode, work in progress"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Collapse"
+msgstr "Collapse"
+
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/tool-compact-row.tsx
 msgid "Collapse {action}"
@@ -12195,6 +12317,10 @@ msgstr "Command file"
 #: src/components/clio/tool-terminal-result.tsx
 msgid "Command output"
 msgstr "Command output"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Command run"
+msgstr "Command run"
 
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/permission-operation-details.tsx
@@ -12502,6 +12628,7 @@ msgstr "completed"
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
 #: src/components/clio/memory-creation-log.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-content.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-context-history.tsx
@@ -12635,8 +12762,22 @@ msgid "Computers"
 msgstr "Computers"
 
 #: src/components/clio/science-log-model.ts
+#: src/components/clio/science-log-views.tsx
 msgid "Conclusion"
 msgstr "Conclusion"
+
+#: src/components/clio/science-log-explorer.ts
+#: src/components/clio/science-log-views.tsx
+msgid "Conclusions & final results"
+msgstr "Conclusions & final results"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Conclusions & final results ({count})"
+msgstr "Conclusions & final results ({count})"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Conclusions and final results"
+msgstr "Conclusions and final results"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Concurrent subagents"
@@ -12649,6 +12790,10 @@ msgstr "Conditions"
 #: src/components/clio/science-log-panel.tsx
 msgid "Confidence"
 msgstr "Confidence"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Confidence: {confidence}"
+msgstr "Confidence: {confidence}"
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
@@ -12748,6 +12893,14 @@ msgstr "Confirmations updated"
 #: src/components/clio/science-log-model.ts
 msgid "Conflict"
 msgstr "Conflict"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Conflicts & reframes ({count})"
+msgstr "Conflicts & reframes ({count})"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Conflicts and reframes"
+msgstr "Conflicts and reframes"
 
 #: src/components/clio/connect-card.tsx
 #: src/components/clio/connected-source-form.tsx
@@ -13511,6 +13664,7 @@ msgstr "conversation"
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -15936,6 +16090,7 @@ msgstr "Detail"
 #: src/components/clio/mcp-server-preparation.tsx
 #: src/components/clio/run-record.tsx
 #: src/components/clio/sandbox-inactive-banner.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/components/clio/session-work.tsx
 #: src/components/clio/settings-mcp-services.tsx
 #: src/components/clio/settings-model-server-row.tsx
@@ -16899,6 +17054,10 @@ msgstr "Drop them anywhere in this window, or choose files from your device."
 msgid "Drop tokens less likely than this fraction of the most likely one."
 msgstr "Drop tokens less likely than this fraction of the most likely one."
 
+#: src/components/clio/science-log-views.tsx
+msgid "Dropped"
+msgstr "Dropped"
+
 #: src/components/clio/settings-access-rule-row.tsx
 msgid "Duplicate rule"
 msgstr "Duplicate rule"
@@ -17776,6 +17935,10 @@ msgstr "Evidence"
 msgid "Evidence ({0})"
 msgstr "Evidence ({0})"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Evidence ({count})"
+msgstr "Evidence ({count})"
+
 #: src/lib/session-export/archive-evidence.tsx
 #: src/offline-review.tsx
 msgid "Evidence & skills"
@@ -17958,6 +18121,7 @@ msgstr "Exited with code {code}: {detail}"
 msgid "Exited with status {code}"
 msgstr "Exited with status {code}"
 
+#: src/components/clio/science-log-views.tsx
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Expand"
 msgstr "Expand"
@@ -18000,6 +18164,10 @@ msgstr "Expand denied {action}"
 msgid "Expand folder {name}"
 msgstr "Expand folder {name}"
 
+#: src/components/clio/study-graph.tsx
+msgid "Expand observations"
+msgstr "Expand observations"
+
 #: src/components/clio/open-question-list.tsx
 msgid "Expand question {number}"
 msgstr "Expand question {number}"
@@ -18021,6 +18189,7 @@ msgstr "Expand workspace {labelText}"
 msgid "Expanded"
 msgstr "Expanded"
 
+#: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-model.ts
 msgid "Experiment"
 msgstr "Experiment"
@@ -18058,6 +18227,8 @@ msgstr "Explode distance"
 msgid "Exploded view"
 msgstr "Exploded view"
 
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/settings-fleet.tsx
 msgid "Explore"
 msgstr "Explore"
@@ -18276,6 +18447,7 @@ msgstr "failed"
 #: src/components/clio/resource-processing-presentation.ts
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/runtime-package-labels.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/settings-context-history.tsx
 #: src/components/clio/settings-health-views.tsx
 #: src/components/clio/settings-report-problem-preview.tsx
@@ -18458,6 +18630,7 @@ msgstr "File inventory and checksums"
 msgid "File location"
 msgstr "File location"
 
+#: src/components/clio/science-log-explorer.ts
 #: src/components/clio/skill-tool-presentation.ts
 msgid "File read"
 msgstr "File read"
@@ -18480,6 +18653,10 @@ msgstr "File search"
 #: src/components/clio/a2ui-media.tsx
 msgid "File unavailable"
 msgstr "File unavailable"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "File update"
+msgstr "File update"
 
 #: src/components/clio/file-viewer-shell.tsx
 msgid "File views"
@@ -18641,9 +18818,25 @@ msgstr "Filter activity, {hidden} hidden"
 msgid "Filter artifacts"
 msgstr "Filter artifacts"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Filter by agent"
+msgstr "Filter by agent"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Filter by entry type"
+msgstr "Filter by entry type"
+
 #: src/components/clio/runs-explorer.tsx
 msgid "Filter by execution type"
 msgstr "Filter by execution type"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Filter by experiment"
+msgstr "Filter by experiment"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Filter by hypothesis"
+msgstr "Filter by hypothesis"
 
 #: src/components/clio/runs-explorer.tsx
 msgid "Filter by state"
@@ -18657,6 +18850,10 @@ msgstr "Filter by state: {stateLabel}"
 msgid "Filter by state: {stateLabel}, {stateCountShown}"
 msgstr "Filter by state: {stateLabel}, {stateCountShown}"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Filter by status"
+msgstr "Filter by status"
+
 #: src/components/clio/conversation-list-groups.tsx
 msgid "Filter conversations"
 msgstr "Filter conversations"
@@ -18668,6 +18865,10 @@ msgstr "Filter conversations, {label}"
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Filter files"
 msgstr "Filter files"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Filter hypotheses by status"
+msgstr "Filter hypotheses by status"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Filter loaded files"
@@ -18704,6 +18905,7 @@ msgstr "filtered rows {startText}–{endText} of {totalText}{sortSuffix}"
 #: src/components/clio/data-filter-popover.tsx
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/model-picker-search.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 msgid "Filters"
 msgstr "Filters"
 
@@ -18789,6 +18991,10 @@ msgstr "Find stations"
 msgid "Find tasks"
 msgstr "Find tasks"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Finding"
+msgstr "Finding"
+
 #: src/components/clio/associated-application-items.tsx
 msgid "Finding apps…"
 msgstr "Finding apps…"
@@ -18805,6 +19011,11 @@ msgstr "Finding models…"
 #: src/lib/runtime-install-progress.ts
 msgid "Finding the release to install"
 msgstr "Finding the release to install"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-tab.tsx
+msgid "Findings"
+msgstr "Findings"
 
 #: src/components/clio/a2ui-source-sign-in.tsx
 #: src/components/clio/provider-auth-panel.tsx
@@ -19197,6 +19408,10 @@ msgstr "Follow the open conversation"
 msgid "Follow this device's preference or reduce interface animation."
 msgstr "Follow this device's preference or reduce interface animation."
 
+#: src/components/clio/science-log-views.tsx
+msgid "Follow thread"
+msgstr "Follow thread"
+
 #: src/components/clio/child-conversation-followup.tsx
 msgid "Follow-up queued"
 msgstr "Follow-up queued"
@@ -19588,10 +19803,6 @@ msgstr "From a tool result"
 msgid "From an unknown source"
 msgstr "From an unknown source"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "From calls"
-msgstr "From calls"
-
 #. placeholder {0}: calls.map((c) => c.callId).join(', ')
 #: src/components/clio/science-log-model.ts
 msgid "From calls: {0}"
@@ -19784,6 +19995,10 @@ msgstr "gateway or alice@gateway.example.edu:2222"
 #: src/lib/application-destinations.ts
 msgid "General"
 msgstr "General"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "General study entries"
+msgstr "General study entries"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Generate conversation titles"
@@ -20142,6 +20357,10 @@ msgstr "Green"
 msgid "Grey: no value"
 msgstr "Grey: no value"
 
+#: src/components/clio/science-log-explore.tsx
+msgid "Group by:"
+msgstr "Group by:"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Guide"
 msgstr "Guide"
@@ -20363,6 +20582,7 @@ msgstr "Hide completed {count}"
 #: src/components/clio/managed-service-host-facts.tsx
 #: src/components/clio/model-inventory-row.tsx
 #: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/widget-gallery.tsx
 msgid "Hide details"
 msgstr "Hide details"
@@ -20632,6 +20852,10 @@ msgstr "How hard the model thinks before it answers. Default is the model's own 
 msgid "How it joins this turn"
 msgstr "How it joins this turn"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "How it was run"
+msgstr "How it was run"
+
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "How long"
 msgstr "How long"
@@ -20732,6 +20956,15 @@ msgstr "Human interaction"
 msgid "Hurricane tracks"
 msgstr "Hurricane tracks"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Hypotheses considered"
+msgstr "Hypotheses considered"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Hypotheses considered ({count})"
+msgstr "Hypotheses considered ({count})"
+
+#: src/components/clio/science-log-explore.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/study-tree.tsx
 msgid "Hypothesis"
@@ -21457,6 +21690,10 @@ msgstr "Inside {file} — {group}"
 msgid "Inside a file"
 msgstr "Inside a file"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Inspect"
+msgstr "Inspect"
+
 #: src/components/clio/run-presentation.ts
 msgctxt "run state"
 msgid "Inspect"
@@ -21536,6 +21773,10 @@ msgstr "Inspect rendered widget"
 #: src/components/clio/tool-invocation.tsx
 msgid "Inspect resource"
 msgstr "Inspect resource"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Inspect run"
+msgstr "Inspect run"
 
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Inspect sender"
@@ -22834,6 +23075,10 @@ msgstr "Last install took {duration}."
 msgid "Last interaction"
 msgstr "Last interaction"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Last marked running, but no job is currently active in this branch."
+msgstr "Last marked running, but no job is currently active in this branch."
+
 #: src/components/clio/session-usage-readout.tsx
 msgid "Last read"
 msgstr "Last read"
@@ -23084,6 +23329,8 @@ msgid "Line limit"
 msgstr "Line limit"
 
 #: src/components/clio/file-viewer-shell.tsx
+#: src/components/clio/science-log-explore.tsx
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-tab.tsx
 #: src/lib/shortcuts/catalog.ts
 msgid "Lineage"
@@ -23181,10 +23428,6 @@ msgstr "Linked from {name}, {selector}"
 msgid "Linked to {note}"
 msgstr "Linked to {note}"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Links"
-msgstr "Links"
-
 #: src/components/clio/knowledge-note-body.tsx
 msgid "Links {count}"
 msgstr "Links {count}"
@@ -23259,6 +23502,10 @@ msgstr "Literature"
 msgctxt "search settings tab"
 msgid "Literature"
 msgstr "Literature"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Literature check"
+msgstr "Literature check"
 
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "live"
@@ -24265,7 +24512,6 @@ msgstr "Locations saved for new deployments."
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/science-log-take.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Log"
@@ -24435,6 +24681,10 @@ msgstr "Main agent"
 #: src/components/clio/skill-tool-presentation.ts
 msgid "Main procedure"
 msgstr "Main procedure"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Main study"
+msgstr "Main study"
 
 #: src/components/clio/subagent-canvas-view.tsx
 msgid "Make central"
@@ -24890,6 +25140,10 @@ msgstr "Measure"
 #: src/components/clio/cad-model-view.tsx
 msgid "Measure (M)"
 msgstr "Measure (M)"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Measurement export"
+msgstr "Measurement export"
 
 #: src/components/clio/cad-measure-tool.tsx
 #: src/components/clio/science-log-panel.tsx
@@ -25355,10 +25609,6 @@ msgid "Metadata-only derivative"
 msgstr "Metadata-only derivative"
 
 #: src/components/clio/science-log-panel.tsx
-msgid "Method"
-msgstr "Method"
-
-#: src/components/clio/science-log-panel.tsx
 #: src/widget-gallery-demos.ts
 msgid "Metric"
 msgstr "Metric"
@@ -25683,7 +25933,6 @@ msgid "more"
 msgstr "more"
 
 #: src/components/clio/run-actions.tsx
-#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-tools-picker.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/lib/command-menu-scopes.ts
@@ -26611,6 +26860,14 @@ msgstr "No account providers are available on this service."
 msgid "No account-limit reading available"
 msgstr "No account-limit reading available"
 
+#: src/components/clio/science-log-model.ts
+msgid "no active run"
+msgstr "no active run"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "No active run"
+msgstr "No active run"
+
 #: src/components/clio/observability-dock-shell.tsx
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "No active work"
@@ -26830,6 +27087,10 @@ msgstr "No compute sites connected yet. Open the Sites tab to connect a cluster 
 msgid "No computer matches"
 msgstr "No computer matches"
 
+#: src/components/clio/science-log-views.tsx
+msgid "No conclusion recorded yet"
+msgstr "No conclusion recorded yet"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "No connected sources."
 msgstr "No connected sources."
@@ -26941,9 +27202,9 @@ msgstr "No earlier versions."
 msgid "No entries"
 msgstr "No entries"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "No entries here yet"
-msgstr "No entries here yet"
+#: src/components/clio/science-log-explore.tsx
+msgid "No entries match the current filters. Clear a filter or search term to see more of the study."
+msgstr "No entries match the current filters. Clear a filter or search term to see more of the study."
 
 #: src/components/clio/science-log-tab.tsx
 msgid "No entries to graph yet"
@@ -26952,6 +27213,10 @@ msgstr "No entries to graph yet"
 #: src/components/clio/stream-artifact-view.tsx
 msgid "No entries yet."
 msgstr "No entries yet."
+
+#: src/components/clio/science-log-views.tsx
+msgid "No experiments or observations linked to this hypothesis yet."
+msgstr "No experiments or observations linked to this hypothesis yet."
 
 #: src/components/clio/extension-library-list.tsx
 msgid "No extensions match “{term}”."
@@ -27068,6 +27333,10 @@ msgstr "No hits"
 #: src/components/clio/settings-health-views.tsx
 msgid "No hooks are loaded."
 msgstr "No hooks are loaded."
+
+#: src/components/clio/science-log-views.tsx
+msgid "No hypotheses match the current filter."
+msgstr "No hypotheses match the current filter."
 
 #: src/components/clio/infrastructure-activity.tsx
 msgid "No infrastructure operations yet."
@@ -28827,6 +29096,10 @@ msgstr "Observation cutoff"
 msgid "Observations"
 msgstr "Observations"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Observations from this run ({count})"
+msgstr "Observations from this run ({count})"
+
 #: src/components/clio/session-access.tsx
 msgctxt "permission"
 msgid "Observe"
@@ -29191,6 +29464,8 @@ msgstr "open"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-views.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
 msgid "Open"
@@ -32079,6 +32354,19 @@ msgstr "produced"
 msgid "Produced artifact"
 msgstr "Produced artifact"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Produced by"
+msgstr "Produced by"
+
+#: src/components/clio/science-log-explore.tsx
+#: src/components/clio/science-log-views.tsx
+msgid "Produced by: {actions}"
+msgstr "Produced by: {actions}"
+
+#: src/components/clio/science-log-sources.tsx
+msgid "Produced by: {actions} ({count})"
+msgstr "Produced by: {actions} ({count})"
+
 #: src/lib/model-capability-tags.ts
 msgid "Produces {modality}."
 msgstr "Produces {modality}."
@@ -32397,6 +32685,10 @@ msgstr "Protection has not been verified on this computer. Complete setup before
 msgid "Provenance"
 msgstr "Provenance"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Provenance & connections"
+msgstr "Provenance & connections"
+
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance connections"
 msgstr "Provenance connections"
@@ -32582,6 +32874,10 @@ msgstr "Put the parts back together"
 #: src/components/clio/settings-about.tsx
 msgid "Python"
 msgstr "Python"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Python analysis"
+msgstr "Python analysis"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Python kernel"
@@ -33786,6 +34082,10 @@ msgstr "Recorded result is incomplete."
 msgid "Recorded status: {arc_status}"
 msgstr "Recorded status: {arc_status}"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Recorded step"
+msgstr "Recorded step"
+
 #: src/lib/session-export/archive-evidence.tsx
 msgid "Recording coverage"
 msgstr "Recording coverage"
@@ -34003,9 +34303,10 @@ msgstr "Refreshing…"
 msgid "refuted"
 msgstr "refuted"
 
-#: src/components/clio/science-log-panel.tsx
-msgid "Refuted if"
-msgstr "Refuted if"
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-views.tsx
+msgid "Refuted"
+msgstr "Refuted"
 
 #: src/components/clio/science-log-model.ts
 msgid "Refuted if: {refuting}"
@@ -34332,6 +34633,10 @@ msgstr "Remote agent port"
 msgid "Remote API URL"
 msgstr "Remote API URL"
 
+#: src/components/clio/science-log-explorer.ts
+msgid "Remote command"
+msgstr "Remote command"
+
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Remote computers"
 msgstr "Remote computers"
@@ -34345,9 +34650,17 @@ msgstr "Remote connection"
 msgid "Remote execution"
 msgstr "Remote execution"
 
+#: src/components/clio/science-log-explorer.ts
+msgid "Remote file check"
+msgstr "Remote file check"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Remote host"
 msgstr "Remote host"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Remote job run"
+msgstr "Remote job run"
 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Remote MCP"
@@ -35306,6 +35619,14 @@ msgstr "Reranker"
 msgid "Rerankers can't hold a conversation."
 msgstr "Rerankers can't hold a conversation."
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Research question"
+msgstr "Research question"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Research question & framing"
+msgstr "Research question & framing"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "Research was blocked"
 msgstr "Research was blocked"
@@ -35382,6 +35703,10 @@ msgstr "Resize {title} list"
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Resize artifact list"
 msgstr "Resize artifact list"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Resize detail drawer"
+msgstr "Resize detail drawer"
 
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Resize file tree"
@@ -35717,8 +36042,6 @@ msgstr "Rests on a tool result: review before it applies"
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-view.tsx
 #: src/components/clio/run-tab.tsx
-#: src/components/clio/science-log-panel.tsx
-#: src/components/clio/science-log-sources.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-technical-details.tsx
 #: src/components/clio/workbench-activity-detail.tsx
@@ -35734,6 +36057,10 @@ msgstr "Result"
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Result details"
 msgstr "Result details"
+
+#: src/components/clio/science-log-sources.tsx
+msgid "Result digest"
+msgstr "Result digest"
 
 #: src/components/clio/science-log-sources.tsx
 msgid "Result digest (SHA-256)"
@@ -36212,6 +36539,10 @@ msgstr "Review the available activity with that limitation in mind. Technical de
 msgid "Review the data"
 msgstr "Review the data"
 
+#: src/components/clio/science-log-views.tsx
+msgid "Review the hypotheses and experiments below to see what has been tested so far, or switch to Lineage to inspect how entries connect."
+msgstr "Review the hypotheses and experiments below to see what has been tested so far, or switch to Lineage to inspect how entries connect."
+
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Review the relay"
 msgstr "Review the relay"
@@ -36494,6 +36825,10 @@ msgstr "Run shell"
 msgid "Run Shell"
 msgstr "Run Shell"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Run status"
+msgstr "Run status"
+
 #: src/components/clio/new-conversation-chips.tsx
 msgid "Run this conversation on"
 msgstr "Run this conversation on"
@@ -36555,6 +36890,7 @@ msgstr "running"
 #: src/components/clio/job-card.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -37418,6 +37754,10 @@ msgstr "Saving your key…"
 msgid "Saving…"
 msgstr "Saving…"
 
+#: src/components/clio/science-log-explorer.ts
+msgid "Scene state check"
+msgstr "Scene state check"
+
 #: src/components/clio/tool-operation-contract.ts
 msgctxt "verb: tool action"
 msgid "Schedule"
@@ -37494,6 +37834,7 @@ msgstr "Science log entries"
 msgid "Science log entries cannot be added to a message yet"
 msgstr "Science log entries cannot be added to a message yet"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-tab.tsx
 msgid "Science log views"
 msgstr "Science log views"
@@ -37744,6 +38085,10 @@ msgstr "Search datasets"
 msgid "Search endpoint actions"
 msgstr "Search endpoint actions"
 
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Search entries"
+msgstr "Search entries"
+
 #: src/components/clio/model-picker-no-match.tsx
 msgid "Search every model type"
 msgstr "Search every model type"
@@ -37782,6 +38127,10 @@ msgstr "Search flow, workspace, or state"
 #: src/components/clio/runs-explorer.tsx
 msgid "Search flows"
 msgstr "Search flows"
+
+#: src/components/clio/science-log-filter-bar.tsx
+msgid "Search hypotheses, observations, agents…"
+msgstr "Search hypotheses, observations, agents…"
 
 #: src/lib/session-export/archive-file-list.tsx
 msgid "Search included files"
@@ -37959,10 +38308,6 @@ msgstr "Search the outline"
 #: src/components/clio/composed-prompt-view.tsx
 msgid "Search the prompt"
 msgstr "Search the prompt"
-
-#: src/components/clio/science-log-tab.tsx
-msgid "Search the study"
-msgstr "Search the study"
 
 #: src/components/clio/permission-operation-labels.ts
 msgid "Search the web"
@@ -39305,6 +39650,10 @@ msgstr "Show {name}"
 msgid "Show {name} in this picker"
 msgstr "Show {name} in this picker"
 
+#: src/components/clio/science-log-explore.tsx
+msgid "Show {next} more of {total}"
+msgstr "Show {next} more of {total}"
+
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 #: src/components/clio/workspace-navigation-tree-item.tsx
 msgid "Show {remaining} more"
@@ -39353,6 +39702,10 @@ msgstr "Show all {sessionTotal}"
 #: src/components/clio/workspace-navigation-loose-conversations.tsx
 msgid "Show all {total}"
 msgstr "Show all {total}"
+
+#: src/components/clio/science-log-tab.tsx
+msgid "Show all entries"
+msgstr "Show all entries"
 
 #: src/components/clio/knowledge-vault-actions.tsx
 msgid "Show all notes"
@@ -39460,12 +39813,20 @@ msgstr "Show header {number} value"
 msgid "Show hidden endpoints ({count})"
 msgstr "Show hidden endpoints ({count})"
 
+#: src/components/clio/science-log-explore.tsx
+#: src/components/clio/science-log-panel.tsx
+msgid "Show in conversation"
+msgstr "Show in conversation"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Show in Explore"
+msgstr "Show in Explore"
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 #: src/components/clio/workbench-tab-row.tsx
 msgid "Show in Files"
 msgstr "Show in Files"
 
-#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "Show in log"
 msgstr "Show in log"
@@ -39627,6 +39988,10 @@ msgstr "Show source"
 msgid "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 msgstr "Show stations, regions, footprints and tracks from GeoJSON on an interactive 3D globe, make map images, and find places by name."
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Show study overview"
+msgstr "Show study overview"
+
 #: src/components/clio/mcp-app-card.tsx
 msgid "Show tab"
 msgstr "Show tab"
@@ -39757,6 +40122,10 @@ msgstr "Showing {shown} of {total} rows, downsampled ({method})."
 msgid "Showing {shown} of {total} rows."
 msgstr "Showing {shown} of {total} rows."
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Showing all {count} entries."
+msgstr "Showing all {count} entries."
+
 #: src/components/clio/workbench-resource-browser.tsx
 msgid "Showing part of this workspace; filter to find the rest."
 msgstr "Showing part of this workspace; filter to find the rest."
@@ -39764,6 +40133,10 @@ msgstr "Showing part of this workspace; filter to find the rest."
 #: src/components/clio/ndp-source-picker.tsx
 msgid "Showing saved results."
 msgstr "Showing saved results."
+
+#: src/components/clio/science-log-tab.tsx
+msgid "Showing study overview (questions, hypotheses, and conclusions) for clarity. Click any node to trace its full thread."
+msgstr "Showing study overview (questions, hypotheses, and conclusions) for clarity. Click any node to trace its full thread."
 
 #: src/components/clio/workspace-text-view.tsx
 msgid "Showing the first {loaded} of {total}."
@@ -40591,10 +40964,6 @@ msgstr "Source: {sourceNode}"
 msgid "Sources"
 msgstr "Sources"
 
-#: src/components/clio/science-log-sources.tsx
-msgid "Sources ({count})"
-msgstr "Sources ({count})"
-
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Sources couldn't be listed"
 msgstr "Sources couldn't be listed"
@@ -41169,16 +41538,13 @@ msgstr "Stations results"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/extension-library-panes.tsx
+#: src/components/clio/science-log-explore.tsx
 #: src/components/clio/service-management-panel.tsx
 #: src/components/clio/settings-model-server-details.tsx
 #: src/components/clio/settings-prompts.tsx
 #: src/widget-gallery-demos.ts
 msgid "Status"
 msgstr "Status"
-
-#: src/components/clio/science-log-panel.tsx
-msgid "Status reason"
-msgstr "Status reason"
 
 #: src/components/clio/science-log-model.ts
 msgid "Status reason: {reason}"
@@ -41724,7 +42090,6 @@ msgid "Structured processing"
 msgstr "Structured processing"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/science-log-tab.tsx
 #: src/components/clio/study-tree.tsx
 msgid "Study"
 msgstr "Study"
@@ -41732,6 +42097,10 @@ msgstr "Study"
 #: src/components/clio/study-graph.tsx
 msgid "Study graph controls"
 msgstr "Study graph controls"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Study log query"
+msgstr "Study log query"
 
 #: src/components/clio/science-log-model.ts
 msgid "Study question"
@@ -41745,9 +42114,14 @@ msgstr "Study relationship graph"
 msgid "Study tree"
 msgstr "Study tree"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/study-views.tsx
 msgid "Study view"
 msgstr "Study view"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Study-level entries (no experiment)"
+msgstr "Study-level entries (no experiment)"
 
 #: src/components/reui/date-selector.tsx
 msgctxt "Sunday, two letters"
@@ -41932,6 +42306,7 @@ msgctxt "goal or loop state"
 msgid "superseded"
 msgstr "superseded"
 
+#: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/session-work.tsx
 msgid "Superseded"
 msgstr "Superseded"
@@ -41947,6 +42322,11 @@ msgstr "Supervised review"
 #: src/components/clio/science-log-model.ts
 msgid "supported"
 msgstr "supported"
+
+#: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-views.tsx
+msgid "Supported"
+msgstr "Supported"
 
 #: src/widget-gallery-demos.ts
 msgid "Surface mesh sample"
@@ -42039,9 +42419,17 @@ msgstr "Switch to Command"
 msgid "Switch to dark mode"
 msgstr "Switch to dark mode"
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Switch to left-to-right layout"
+msgstr "Switch to left-to-right layout"
+
 #: src/lib/global-search-commands.ts
 msgid "Switch to light mode"
 msgstr "Switch to light mode"
+
+#: src/components/clio/science-log-tab.tsx
+msgid "Switch to top-to-bottom layout"
+msgstr "Switch to top-to-bottom layout"
 
 #: src/lib/school/tutorials/side-panel.ts
 msgid "Switch views from the strip"
@@ -42288,6 +42676,7 @@ msgstr "Tasks and processes"
 #: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/runtime-package-row.tsx
+#: src/components/clio/science-log-sources.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-about.tsx
 #: src/components/clio/settings-mcp-tool-settings.tsx
@@ -46010,6 +46399,7 @@ msgid "Timed out"
 msgstr "Timed out"
 
 #: src/components/clio/observability-dock.tsx
+#: src/components/clio/science-log-explore.tsx
 #: src/components/clio/workbench-list-column.tsx
 msgid "Timeline"
 msgstr "Timeline"
@@ -46168,6 +46558,7 @@ msgstr "Took"
 #: src/components/clio/plugin-review-dialog.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-sources.tsx
 #: src/components/clio/server-surface-refusal-row.tsx
 #: src/components/clio/settings-tools-header.tsx
 #: src/components/clio/task-activity-row.tsx
@@ -46452,10 +46843,6 @@ msgstr "Top P"
 msgid "Top to bottom"
 msgstr "Top to bottom"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Topic"
-msgstr "Topic"
-
 #: src/components/clio/memory-presentation.ts
 msgid "Topics"
 msgstr "Topics"
@@ -46493,13 +46880,33 @@ msgstr "Total usage"
 msgid "Totals since the agent started."
 msgstr "Totals since the agent started."
 
+#: src/components/clio/science-log-views.tsx
+msgid "Trace"
+msgstr "Trace"
+
+#: src/components/clio/science-log-explore.tsx
+msgid "Trace in Lineage"
+msgstr "Trace in Lineage"
+
 #: src/components/clio/attention-lookup-panel.tsx
 msgid "Trace later use"
 msgstr "Trace later use"
 
+#: src/components/clio/science-log-panel.tsx
+msgid "Trace thread"
+msgstr "Trace thread"
+
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Trace upload, processing, and model delivery"
 msgstr "Trace upload, processing, and model delivery"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Trace what produced this"
+msgstr "Trace what produced this"
+
+#: src/components/clio/science-log-tab.tsx
+msgid "Tracing thread:"
+msgstr "Tracing thread:"
 
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Track artifact lineage."
@@ -48116,6 +48523,7 @@ msgstr "Used"
 msgid "Used as"
 msgstr "Used as"
 
+#: src/components/clio/science-log-panel.tsx
 #: src/components/clio/workbench-activity-detail.tsx
 msgid "Used by"
 msgstr "Used by"
@@ -48514,6 +48922,10 @@ msgstr "View agent payload"
 msgid "View all"
 msgstr "View all"
 
+#: src/components/clio/science-log-views.tsx
+msgid "View all {count} observations in Explore"
+msgstr "View all {count} observations in Explore"
+
 #: src/components/clio/async-task-list.tsx
 msgid "View assignment"
 msgstr "View assignment"
@@ -48562,7 +48974,14 @@ msgstr "View image"
 msgid "View image fullscreen"
 msgstr "View image fullscreen"
 
-#: src/components/clio/science-log-panel.tsx
+#: src/components/clio/science-log-tab.tsx
+msgid "View in explore"
+msgstr "View in explore"
+
+#: src/components/clio/science-log-tab.tsx
+msgid "View in lineage"
+msgstr "View in lineage"
+
 #: src/components/clio/science-log-sources.tsx
 #: src/components/clio/science-log-take.tsx
 msgid "View in transcript"
@@ -48663,6 +49082,10 @@ msgstr "Visible to"
 msgid "Vision"
 msgstr "Vision"
 
+#: src/components/clio/science-log-explorer.ts
+msgid "Visual inspection"
+msgstr "Visual inspection"
+
 #: src/lib/transcript-message-preview.ts
 msgid "Visual result"
 msgstr "Visual result"
@@ -48674,6 +49097,10 @@ msgstr "Visual selection"
 #: src/components/clio/conversation-harness-injection.tsx
 msgid "Visual view suggestion"
 msgstr "Visual view suggestion"
+
+#: src/components/clio/science-log-explorer.ts
+msgid "Visualization check"
+msgstr "Visualization check"
 
 #: src/components/clio/settings-connection-runtime.ts
 msgid "Voice input"
@@ -49349,6 +49776,7 @@ msgstr "Who you are, for {agentNameType, select, common {the agent} other {{agen
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/permission-operation-details.tsx
+#: src/components/clio/science-log-panel.tsx
 msgid "Why"
 msgstr "Why"
 
@@ -49384,6 +49812,10 @@ msgstr "Why this live view closed"
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Why this memory is in {placement}"
 msgstr "Why this memory is in {placement}"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Why:"
+msgstr "Why:"
 
 #: src/components/clio/primitives/state-view.tsx
 msgid "Why?"
@@ -49817,6 +50249,14 @@ msgstr "Workspaces not listed"
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "Workspaces not listed. Retry"
 msgstr "Workspaces not listed. Retry"
+
+#: src/components/clio/science-log-panel.tsx
+msgid "Would be disproved if"
+msgstr "Would be disproved if"
+
+#: src/components/clio/science-log-views.tsx
+msgid "Would be disproved if:"
+msgstr "Would be disproved if:"
 
 #: src/components/clio/ask-code.tsx
 #: src/components/clio/file-source-view.tsx
