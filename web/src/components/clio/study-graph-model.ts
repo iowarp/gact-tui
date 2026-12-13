@@ -48,10 +48,10 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
     title: entrySummary(entry) || entry.id,
     hint: entryHoverHint(entry),
     branch: titles.get(entry.branch) || entry.branch,
-    state: entryState(entry),
+    state: entryState(entry, study.branches),
     missing: false,
   }));
-  const missing = new Set<string>();
+  const missingMeta = new Map<string, { relation: string; fromBranch: string }>();
   const edges: StudyGraphEdge[] = [];
   for (const entry of entries.values()) {
     for (const link of outgoing(entry)) {
@@ -62,18 +62,28 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
         target: link.to,
         relation: link.relation.replaceAll('_', ' '),
       });
-      if (!entries.has(link.to)) missing.add(link.to);
+      if (!entries.has(link.to) && !missingMeta.has(link.to)) {
+        missingMeta.set(link.to, {
+          relation: link.relation.replaceAll('_', ' '),
+          fromBranch: titles.get(entry.branch) || entry.branch,
+        });
+      }
     }
   }
-  for (const id of missing) {
-    const title = t`Unavailable entry ${id}`;
+  for (const [id, meta] of missingMeta) {
+    const title = meta.relation
+      ? t`Referenced ${ph({ role: meta.relation })} not loaded`
+      : t`Referenced entry not loaded`;
+    const branch = meta.fromBranch
+      ? t`Cited from ${ph({ branch: meta.fromBranch })}`
+      : t`Outside loaded branches`;
     nodes.push({
       id,
       kind: 'unknown',
       title,
-      hint: title,
-      branch: '',
-      state: { label: t`unavailable`, tone: 'neutral' },
+      hint: t`${ph({ title })} (${ph({ branch })})`,
+      branch,
+      state: { label: t`not loaded`, tone: 'neutral' },
       missing: true,
     });
   }

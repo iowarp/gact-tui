@@ -55,8 +55,29 @@ export interface StudyNode {
 
 const RUNNING = new Set(['running', 'queued', 'accepted', 'dispatching', 'pending', 'started']);
 
+/** Whether an experiment is marked running while its branch has no active run. */
+export function isStaleRunningExperiment(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): boolean {
+  if (entry.type !== 'experiment' || !RUNNING.has(entry.status.trim())) return false;
+  if (entry.status_stale) return true;
+  if (!branches?.length) return false;
+  const branch = branches.find((b) => b.session_id === entry.branch);
+  if (!branch) return false;
+  const task = branch.task_status.trim().toLowerCase();
+  if (!task) return false;
+  return !RUNNING.has(task) && task !== 'working' && task !== 'active';
+}
+
 /** An entry's status as text; hypotheses use the log's own vocabulary. */
-export function entryState(entry: Pick<ScienceEntry, 'status' | 'type'>): ScienceState {
+export function entryState(
+  entry: Pick<ScienceEntry, 'status' | 'type' | 'status_stale' | 'branch'>,
+  branches?: readonly ScienceBranch[],
+): ScienceState {
+  if (isStaleRunningExperiment(entry, branches)) {
+    return { label: t`no active run`, tone: 'superseded' };
+  }
   const status = entry.status.trim();
   if (status === 'supported') return { label: t`supported`, tone: 'supported' };
   if (status === 'refuted') return { label: t`refuted`, tone: 'refuted' };
@@ -114,22 +135,26 @@ function text(value: unknown): string {
 /** The text an entry is about: its statement, claim, method, interpretation, or first text field. */
 export function entrySummary(entry: ScienceEntry): string {
   const fields = entry.fields;
-  const key: Record<string, string> = {
-    question: 'statement',
-    hypothesis: 'claim',
-    experiment: 'method',
-    observation: 'result',
-    evidence: 'interpretation',
-    reframe: 'rationale',
-    conflict: 'description',
-    view: 'title',
+  const preferredKeys: Record<string, readonly string[]> = {
+    question: ['statement', 'question', 'ask', 'claim', 'summary', 'title'],
+    hypothesis: ['claim', 'summary', 'title'],
+    experiment: ['title', 'method', 'summary'],
+    observation: ['result', 'summary', 'finding', 'claim'],
+    evidence: ['interpretation', 'summary', 'result'],
+    reframe: ['rationale', 'summary', 'reason'],
+    conflict: ['description', 'summary', 'details'],
+    view: ['title', 'purpose'],
   };
-  const preferred = text(fields[key[entry.type] ?? '']);
-  if (preferred) return preferred;
+  for (const fieldKey of preferredKeys[entry.type] ?? []) {
+    const val = text(fields[fieldKey]);
+    if (val) return val;
+  }
   if (entry.type === 'conclusion') {
     const claims = Array.isArray(fields['claims']) ? fields['claims'] : [];
     const first = claims.map((claim) => text((claim as Record<string, unknown>)?.['text']))[0];
     if (first) return first;
+    const fallback = text(fields['claim']) || text(fields['summary']) || text(fields['result']);
+    if (fallback) return fallback;
   }
   if (entry.type === 'observation') {
     const count = measurements(entry).length;
@@ -556,10 +581,14 @@ export function studyTree(study: ScienceStudy): StudyNode {
 
 /** The study's name: the root branch's title, else its question. */
 export function studyName(study: ScienceStudy): string {
+  const question =
+    study.entries.find((entry) => entry.id === study.study) ??
+    study.entries.find((entry) => entry.type === 'question');
+  const questionText = question ? entrySummary(question).trim() : '';
+  if (questionText) return questionText;
   const root = study.root_session_id || study.branches[0]?.session_id || study.session_id;
   const branch = study.branches.find((candidate) => candidate.session_id === root);
-  const question = study.entries.find((entry) => entry.id === study.study);
-  return (branch?.title ?? '').trim() || (question && entrySummary(question)) || t`Study`;
+  return (branch?.title ?? '').trim() || t`Study`;
 }
 
 /** One row of the study list: a tree node flattened with its depth and the entries it narrows the log to. */
