@@ -1064,16 +1064,6 @@ msgstr "{0, plural, one {Connected · # tool available} other {Connected · # to
 msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 msgstr "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 
-#. placeholder {0}: field.min_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-
-#. placeholder {0}: field.max_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
@@ -1950,6 +1940,18 @@ msgstr "{changes, plural, one {# change} other {# changes}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total}"
+msgstr "{claimed} of {total}"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores"
+msgstr "{claimed} of {total} cores"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores across {nodes}"
+msgstr "{claimed} of {total} cores across {nodes}"
+
 #: src/components/clio/attention-center.tsx
 msgid "{code} on {computer}"
 msgstr "{code} on {computer}"
@@ -1994,6 +1996,14 @@ msgstr "{completed} of {total} ready, {elapsed} so far"
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied} Files remain shared."
+
+#: src/lib/job-charge.ts
+msgid "{cores} on {nodes}"
+msgstr "{cores} on {nodes}"
+
+#: src/lib/job-charge.ts
+msgid "{coresClaimed, plural, one {# core} other {# cores}}"
+msgstr "{coresClaimed, plural, one {# core} other {# cores}}"
 
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
@@ -2394,6 +2404,10 @@ msgstr "{count, plural, one {Version {version}, # comment} other {Version {versi
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{count} ({detail})"
 msgstr "{count} ({detail})"
+
+#: src/lib/job-charge.ts
+msgid "{count} (exclusive)"
+msgstr "{count} (exclusive)"
 
 #. A count of steps and their state, e.g. "3 skipped"
 #. placeholder {0}: state.word
@@ -2887,6 +2901,10 @@ msgstr "{hours} h"
 #: src/lib/format.ts
 msgid "{hours} h {minutes} min"
 msgstr "{hours} h {minutes} min"
+
+#: src/lib/job-charge.ts
+msgid "{hours}; site bills per node"
+msgstr "{hours}; site bills per node"
 
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
@@ -3929,9 +3947,13 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
 
 #: src/components/clio/job-card.tsx
-#: src/components/clio/question-form-shapes.ts
+#: src/lib/job-charge.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# node} other {# nodes}}"
+
+#: src/lib/job-charge.ts
+msgid "{nodes, plural, one {# whole node} other {# whole nodes}}"
+msgstr "{nodes, plural, one {# whole node} other {# whole nodes}}"
 
 #: src/components/clio/science-log-views.tsx
 msgid "{obsCount, plural, one {# observation} other {# observations}}"
@@ -5247,6 +5269,14 @@ msgstr "{usedText} of {limitText}"
 msgid "{usedText} used"
 msgstr "{usedText} used"
 
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} core-hour} other {{amount} core-hours}}"
+msgstr "{value, plural, one {{amount} core-hour} other {{amount} core-hours}}"
+
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
+msgstr "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
+
 #: src/components/clio/cad-units.ts
 msgid "{value} in"
 msgstr "{value} in"
@@ -5350,6 +5380,10 @@ msgstr "{waitingSummary} {waiting}"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address}), agent {agent}"
+
+#: src/lib/job-charge.ts
+msgid "{where} ({cost})"
+msgstr "{where} ({cost})"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where}, agent {agent}"
@@ -10732,6 +10766,10 @@ msgstr "Changing…"
 msgid "Channel"
 msgstr "Channel"
 
+#: src/components/clio/job-card.tsx
+msgid "Charge"
+msgstr "Charge"
+
 #: src/components/clio/compute-job-components.tsx
 msgid "Charged units"
 msgstr "Charged units"
@@ -14389,6 +14427,10 @@ msgstr "Core ({docs}, {used} of {max} tokens): full facts loaded into every conv
 #: src/components/clio/settings-schema-copy.ts
 msgid "Core memory token budget"
 msgstr "Core memory token budget"
+
+#: src/components/clio/job-card.tsx
+msgid "Cores"
+msgstr "Cores"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
@@ -28276,6 +28318,10 @@ msgstr "Node {first}"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Node.js and npm are missing. Repair puts them back."
 msgstr "Node.js and npm are missing. Repair puts them back."
+
+#: src/components/clio/job-card.tsx
+msgid "Nodes"
+msgstr "Nodes"
 
 #: src/components/clio/job-card.tsx
 msgid "Nodes {first} to {last}"
@@ -42310,12 +42356,12 @@ msgid "Submit all answers"
 msgstr "Submit all answers"
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue on {nodes}."
-msgstr "Submits to the {queue} queue on {nodes}."
+msgid "Submits to the {queue} queue on {allocation}."
+msgstr "Submits to the {queue} queue on {allocation}."
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgid "Submits to the {queue} queue; may use up to {limit} on {allocation}."
+msgstr "Submits to the {queue} queue; may use up to {limit} on {allocation}."
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue; may use up to {limit}."
@@ -42326,8 +42372,16 @@ msgid "Submits to the {queue} queue."
 msgstr "Submits to the {queue} queue."
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
+msgid "Submits to the compute queue on {allocation}."
+msgstr "Submits to the compute queue on {allocation}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {allocation}."
+msgstr "Submits to the compute queue; may use up to {limit} on {allocation}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit}."
+msgstr "Submits to the compute queue; may use up to {limit}."
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"

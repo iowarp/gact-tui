@@ -1065,16 +1065,6 @@ msgstr "{0, plural, one {Συνδεδεμένο · # διαθέσιμο εργα
 msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 msgstr "{0, plural, one {Περιγραφή # εικόνας: {files}} other {Περιγραφές # εικόνων: {files}}}"
 
-#. placeholder {0}: field.min_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr "{0, plural, one {Εισαγάγετε τουλάχιστον # χαρακτήρα.} other {Εισαγάγετε τουλάχιστον # χαρακτήρες.}}"
-
-#. placeholder {0}: field.max_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr "{0, plural, one {Εισαγάγετε έως # χαρακτήρα.} other {Εισαγάγετε έως # χαρακτήρες.}}"
-
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
@@ -1951,6 +1941,18 @@ msgstr "{changes, plural, one {# αλλαγή} other {# αλλαγές}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, one {Δημοσιεύτηκε # αλλαγή στο αποθετήριο {repository}.} other {Δημοσιεύτηκαν # αλλαγές στο αποθετήριο {repository}.}}"
 
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total}"
+msgstr "{claimed} από {total}"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores"
+msgstr "{claimed} από {total} πυρήνες"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores across {nodes}"
+msgstr "{claimed} από {total} πυρήνες σε {nodes}"
+
 #: src/components/clio/attention-center.tsx
 msgid "{code} on {computer}"
 msgstr "{code} στον υπολογιστή {computer}"
@@ -1995,6 +1997,14 @@ msgstr "{completed} από {total} έτοιμα, {elapsed} μέχρι τώρα"
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied} Τα αρχεία παραμένουν κοινόχρηστα."
+
+#: src/lib/job-charge.ts
+msgid "{cores} on {nodes}"
+msgstr "{cores} σε {nodes}"
+
+#: src/lib/job-charge.ts
+msgid "{coresClaimed, plural, one {# core} other {# cores}}"
+msgstr "{coresClaimed, plural, one {# πυρήνας} other {# πυρήνες}}"
 
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
@@ -2395,6 +2405,10 @@ msgstr "{count, plural, one {Έκδοση {version}, # σχόλιο} other {Έκ
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{count} ({detail})"
 msgstr "{count} ({detail})"
+
+#: src/lib/job-charge.ts
+msgid "{count} (exclusive)"
+msgstr "{count} (αποκλειστικά)"
 
 #. A count of steps and their state, e.g. "3 skipped"
 #. placeholder {0}: state.word
@@ -2888,6 +2902,10 @@ msgstr "{hours} ώρ."
 #: src/lib/format.ts
 msgid "{hours} h {minutes} min"
 msgstr "{hours} ώρ. {minutes} λεπ."
+
+#: src/lib/job-charge.ts
+msgid "{hours}; site bills per node"
+msgstr "{hours}· η τοποθεσία χρεώνει ανά κόμβο"
 
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
@@ -3930,9 +3948,13 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {# ένθετη κλήση απέτυχε} other {# ένθετες κλήσεις απέτυχαν}}"
 
 #: src/components/clio/job-card.tsx
-#: src/components/clio/question-form-shapes.ts
+#: src/lib/job-charge.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# κόμβος} other {# κόμβοι}}"
+
+#: src/lib/job-charge.ts
+msgid "{nodes, plural, one {# whole node} other {# whole nodes}}"
+msgstr "{nodes, plural, one {# ολόκληρος κόμβος} other {# ολόκληροι κόμβοι}}"
 
 #: src/components/clio/science-log-views.tsx
 msgid "{obsCount, plural, one {# observation} other {# observations}}"
@@ -5248,6 +5270,14 @@ msgstr "{usedText} από {limitText}"
 msgid "{usedText} used"
 msgstr "{usedText} σε χρήση"
 
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} core-hour} other {{amount} core-hours}}"
+msgstr "{value, plural, one {{amount} ώρα πυρήνα} other {{amount} ώρες πυρήνων}}"
+
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
+msgstr "{value, plural, one {{amount} ώρα κόμβου} other {{amount} ώρες κόμβων}}"
+
 #: src/components/clio/cad-units.ts
 msgid "{value} in"
 msgstr "{value} in"
@@ -5351,6 +5381,10 @@ msgstr "{waitingSummary} {waiting}"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address}), πράκτορας {agent}"
+
+#: src/lib/job-charge.ts
+msgid "{where} ({cost})"
+msgstr "{where} ({cost})"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where}, agent {agent}"
@@ -10733,6 +10767,10 @@ msgstr "Αλλαγή…"
 msgid "Channel"
 msgstr "Κανάλι"
 
+#: src/components/clio/job-card.tsx
+msgid "Charge"
+msgstr "Χρέωση"
+
 #: src/components/clio/compute-job-components.tsx
 msgid "Charged units"
 msgstr "Χρεωμένες μονάδες"
@@ -14390,6 +14428,10 @@ msgstr "Core ({docs}, {used} από {max} tokens): πλήρη γεγονότα �
 #: src/components/clio/settings-schema-copy.ts
 msgid "Core memory token budget"
 msgstr "Όριο tokens βασικής μνήμης (Core)"
+
+#: src/components/clio/job-card.tsx
+msgid "Cores"
+msgstr "Πυρήνες"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
@@ -28277,6 +28319,10 @@ msgstr "Κόμβος {first}"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Node.js and npm are missing. Repair puts them back."
 msgstr "Λείπουν το Node.js και το npm. Η Επισκευή τα επαναφέρει."
+
+#: src/components/clio/job-card.tsx
+msgid "Nodes"
+msgstr "Κόμβοι"
 
 #: src/components/clio/job-card.tsx
 msgid "Nodes {first} to {last}"
@@ -42311,12 +42357,12 @@ msgid "Submit all answers"
 msgstr "Υποβολή όλων των απαντήσεων"
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue on {nodes}."
-msgstr "Υποβάλλεται στην ουρά {queue} σε {nodes}."
+msgid "Submits to the {queue} queue on {allocation}."
+msgstr "Υποβάλλεται στην ουρά {queue} σε {allocation}."
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "Υποβάλλεται στην ουρά {queue}· μπορεί να χρησιμοποιήσει έως {limit} σε {nodes} (περίπου {nodeHours} ώρες κόμβου)."
+msgid "Submits to the {queue} queue; may use up to {limit} on {allocation}."
+msgstr "Υποβάλλεται στην ουρά {queue}· μπορεί να χρησιμοποιήσει έως {limit} σε {allocation}."
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue; may use up to {limit}."
@@ -42327,8 +42373,16 @@ msgid "Submits to the {queue} queue."
 msgstr "Υποβάλλεται στην ουρά {queue}."
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "Υποβάλλεται στην ουρά υπολογισμού· μπορεί να χρησιμοποιήσει έως {limit} σε {nodes} (περίπου {nodeHours} ώρες κόμβου)."
+msgid "Submits to the compute queue on {allocation}."
+msgstr "Υποβάλλεται στην υπολογιστική ουρά σε {allocation}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {allocation}."
+msgstr "Υποβάλλεται στην υπολογιστική ουρά· μπορεί να χρησιμοποιήσει έως {limit} σε {allocation}."
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit}."
+msgstr "Υποβάλλεται στην υπολογιστική ουρά· μπορεί να χρησιμοποιήσει έως {limit}."
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"

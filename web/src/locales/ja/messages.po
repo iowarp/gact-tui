@@ -1065,16 +1065,6 @@ msgstr "{0, plural, other {接続済み · # 個のツールが利用可能}}"
 msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 msgstr "{0, plural, one {#枚の画像の説明: {files}} other {#枚の画像の説明: {files}}}"
 
-#. placeholder {0}: field.min_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr "{0, plural, one {#文字以上入力してください。} other {#文字以上入力してください。}}"
-
-#. placeholder {0}: field.max_length
-#: src/components/clio/question-form-shapes.ts
-msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr "{0, plural, one {#文字以内で入力してください。} other {#文字以内で入力してください。}}"
-
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
@@ -1951,6 +1941,18 @@ msgstr "{changes, plural, one {#件の変更} other {#件の変更}}"
 msgid "{changes, plural, one {Published # change to {repository}.} other {Published # changes to {repository}.}}"
 msgstr "{changes, plural, other {{repository} に # 件の変更を公開しました。}}"
 
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total}"
+msgstr "{claimed}/{total}"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores"
+msgstr "{total}コア中{claimed}コア"
+
+#: src/lib/job-charge.ts
+msgid "{claimed} of {total} cores across {nodes}"
+msgstr "{nodes}にわたる{total}コア中{claimed}コア"
+
 #: src/components/clio/attention-center.tsx
 msgid "{code} on {computer}"
 msgstr "{computer}上の{code}"
@@ -1995,6 +1997,14 @@ msgstr "{total} 件中 {completed} 件準備完了、経過 {elapsed}"
 #: src/components/clio/conversation-fork-checkpoint.tsx
 msgid "{copied} Files remain shared."
 msgstr "{copied}ファイルは引き続き共有されます。"
+
+#: src/lib/job-charge.ts
+msgid "{cores} on {nodes}"
+msgstr "{nodes}上の{cores}"
+
+#: src/lib/job-charge.ts
+msgid "{coresClaimed, plural, one {# core} other {# cores}}"
+msgstr "{coresClaimed, plural, one {#コア} other {#コア}}"
 
 #: src/components/clio/settings-general.tsx
 msgid "{count, plural, =1 {Change saved} other {# changes saved}}"
@@ -2395,6 +2405,10 @@ msgstr "{count, plural, one {バージョン{version}、#件のコメント} oth
 #: src/components/clio/nested-tool-calls.tsx
 msgid "{count} ({detail})"
 msgstr "{count} ({detail})"
+
+#: src/lib/job-charge.ts
+msgid "{count} (exclusive)"
+msgstr "{count}（専有）"
 
 #. A count of steps and their state, e.g. "3 skipped"
 #. placeholder {0}: state.word
@@ -2888,6 +2902,10 @@ msgstr "{hours} 時間"
 #: src/lib/format.ts
 msgid "{hours} h {minutes} min"
 msgstr "{hours} 時間 {minutes} 分"
+
+#: src/lib/job-charge.ts
+msgid "{hours}; site bills per node"
+msgstr "{hours}（サイトはノード単位で課金）"
 
 #. Hours in a narrow column, like "10h"
 #: src/components/clio/automations-explorer.tsx
@@ -3930,9 +3948,13 @@ msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested ca
 msgstr "{nestedFailedCount, plural, one {ネストされた呼び出し # 件が失敗} other {ネストされた呼び出し # 件が失敗}}"
 
 #: src/components/clio/job-card.tsx
-#: src/components/clio/question-form-shapes.ts
+#: src/lib/job-charge.ts
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {#ノード} other {#ノード}}"
+
+#: src/lib/job-charge.ts
+msgid "{nodes, plural, one {# whole node} other {# whole nodes}}"
+msgstr "{nodes, plural, one {#専有ノード} other {#専有ノード}}"
 
 #: src/components/clio/science-log-views.tsx
 msgid "{obsCount, plural, one {# observation} other {# observations}}"
@@ -5248,6 +5270,14 @@ msgstr "{usedText} / {limitText}"
 msgid "{usedText} used"
 msgstr "{usedText}使用"
 
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} core-hour} other {{amount} core-hours}}"
+msgstr "{value, plural, one {{amount}コア時間} other {{amount}コア時間}}"
+
+#: src/lib/job-charge.ts
+msgid "{value, plural, one {{amount} node-hour} other {{amount} node-hours}}"
+msgstr "{value, plural, one {{amount}ノード時間} other {{amount}ノード時間}}"
+
 #: src/components/clio/cad-units.ts
 msgid "{value} in"
 msgstr "{value} in"
@@ -5351,6 +5381,10 @@ msgstr "{waitingSummary} {waiting}"
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where} ({address}), agent {agent}"
 msgstr "{where} ({address})、エージェント {agent}"
+
+#: src/lib/job-charge.ts
+msgid "{where} ({cost})"
+msgstr "{where}（{cost}）"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{where}, agent {agent}"
@@ -10733,6 +10767,10 @@ msgstr "変更中…"
 msgid "Channel"
 msgstr "チャンネル"
 
+#: src/components/clio/job-card.tsx
+msgid "Charge"
+msgstr "課金"
+
 #: src/components/clio/compute-job-components.tsx
 msgid "Charged units"
 msgstr "課金ユニット"
@@ -14390,6 +14428,10 @@ msgstr "コア（{docs}、{used} / {max} トークン）：すべての会話の
 #: src/components/clio/settings-schema-copy.ts
 msgid "Core memory token budget"
 msgstr "コアメモリのトークン予算"
+
+#: src/components/clio/job-card.tsx
+msgid "Cores"
+msgstr "コア"
 
 #: src/components/clio/pending-a2ui-response.tsx
 msgid "Corner resize handle"
@@ -28277,6 +28319,10 @@ msgstr "ノード {first}"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Node.js and npm are missing. Repair puts them back."
 msgstr "Node.js と npm が見つかりません。「修復」で元に戻します。"
+
+#: src/components/clio/job-card.tsx
+msgid "Nodes"
+msgstr "ノード"
 
 #: src/components/clio/job-card.tsx
 msgid "Nodes {first} to {last}"
@@ -42311,12 +42357,12 @@ msgid "Submit all answers"
 msgstr "すべての回答を送信"
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue on {nodes}."
-msgstr "{nodes}上の{queue}キューに投入します。"
+msgid "Submits to the {queue} queue on {allocation}."
+msgstr "{queue}キューに投入します（{allocation}）。"
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the {queue} queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "{queue}キューに投入します。{nodes}で最大{limit}（約{nodeHours}ノード時間）使用する可能性があります。"
+msgid "Submits to the {queue} queue; may use up to {limit} on {allocation}."
+msgstr "{queue}キューに投入します。{allocation}で最大{limit}使用する場合があります。"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue; may use up to {limit}."
@@ -42327,8 +42373,16 @@ msgid "Submits to the {queue} queue."
 msgstr "{queue}キューに投入します。"
 
 #: src/components/clio/question-form-shapes.ts
-msgid "Submits to the compute queue; may use up to {limit} on {nodes} (about {nodeHours} node-hours)."
-msgstr "計算キューに投入します。{nodes}で最大{limit}（約{nodeHours}ノード時間）使用する可能性があります。"
+msgid "Submits to the compute queue on {allocation}."
+msgstr "計算キューに投入します（{allocation}）。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit} on {allocation}."
+msgstr "計算キューに投入します。{allocation}で最大{limit}使用する場合があります。"
+
+#: src/components/clio/question-form-shapes.ts
+msgid "Submits to the compute queue; may use up to {limit}."
+msgstr "計算キューに投入します。最大{limit}使用する場合があります。"
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"
