@@ -761,7 +761,8 @@ test(
 
           // A decision must clear it. Decline is found and clicked through
           // WebDriver, as a person would press it.
-          const declineXPath = `//*[@data-interaction-kind="permission"]//button[normalize-space(.)="Decline"]`;
+          // The ask button carries its key number ("1") before its word.
+          const declineXPath = `//*[@data-interaction-kind="permission"]//button[@data-slot="ask-button"][contains(normalize-space(.), "Decline")]`;
           const decline = await wd('POST', `/session/${sid}/element`, {
             using: 'xpath',
             value: declineXPath,
