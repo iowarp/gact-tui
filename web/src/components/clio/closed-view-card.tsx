@@ -15,13 +15,32 @@ import { InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { ph, t } from '@lingui/core/macro';
 
 /**
- * Plain-language reason why a live view disconnected, chosen from the typed
- * closed reason rather than raw server wording.
+ * Plain-language reason why a live view closed, chosen from the typed
+ * closed reason and whether frames were kept rather than raw server wording.
+ * Falls back to the server message only when the reason is unknown.
  */
-function closedViewReasonLine(reason: ClosedViewReason, site?: string): string {
+function closedViewReasonLine(
+  reason: ClosedViewReason,
+  {
+    hasFrames,
+    viewName,
+    site,
+    fallbackMessage,
+  }: {
+    hasFrames: boolean;
+    viewName?: string;
+    site?: string;
+    fallbackMessage?: string;
+  },
+): string {
   switch (reason) {
     case 'run_ended':
-      return t`Compute is allocated only for a set time, so this live view closed when its resources were released.`;
+      if (hasFrames) {
+        return t`The run finished; this is its last frame.`;
+      }
+      return viewName
+        ? t`The run finished, so this ${ph({ service: viewName })} view has ended.`
+        : t`The run finished, so this view has ended.`;
     case 'server_stopped':
       return site
         ? t`Compute is allocated only for a set time, so this live view closed when its service stopped on ${site}.`
@@ -31,8 +50,12 @@ function closedViewReasonLine(reason: ClosedViewReason, site?: string): string {
     case 'expired':
       return t`This live view closed after its session lease expired.`;
     case 'closed':
-    default:
       return t`This live view was closed and is no longer connected.`;
+    default:
+      return (
+        fallbackMessage?.trim() ||
+        t`This live view was closed and is no longer connected.`
+      );
   }
 }
 
@@ -186,8 +209,13 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
 
   const viewName =
     record.label.trim() || fallbackName?.trim() || record.service_name.trim() || '';
-  const serverMessage = record.reason === 'run_ended' ? record.message.trim() : '';
-  const reasonLine = serverMessage || closedViewReasonLine(record.reason, record.site || undefined);
+  const isRunEnded = record.reason === 'run_ended';
+  const reasonLine = closedViewReasonLine(record.reason, {
+    hasFrames: Boolean(activeFrame),
+    viewName: viewName || undefined,
+    site: record.site || undefined,
+    fallbackMessage: record.message,
+  });
   const relaunchDraft = useMemo(() => buildRelaunchDraft(record), [record]);
   const handleRestart = () => requestComposerDraft(relaunchDraft);
 
@@ -216,7 +244,7 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
                   {t`Captured ${ph({ time: capturedLabel })}`}
                 </span>
               ) : null}
-              {!serverMessage ? (
+              {!isRunEnded ? (
                 <Popover>
                   <PopoverTrigger asChild>
                     <Button
@@ -235,8 +263,8 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
                 </Popover>
               ) : null}
             </div>
-            {serverMessage ? (
-              <p className="text-xs leading-relaxed text-muted-foreground">{serverMessage}</p>
+            {isRunEnded ? (
+              <p className="text-xs leading-relaxed text-muted-foreground">{reasonLine}</p>
             ) : null}
           </div>
           <div className="flex flex-wrap items-center gap-1.5">
@@ -279,7 +307,6 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
     );
   }
 
-  const isRunEnded = record.reason === 'run_ended';
   const emptyTitle = isRunEnded ? t`Run finished` : t`Service disconnected`;
   const EmptyIcon = isRunEnded ? PanelsTopLeftIcon : UnplugIcon;
 

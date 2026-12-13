@@ -12588,10 +12588,6 @@ msgid "Compute"
 msgstr "計算資源"
 
 #: src/components/clio/closed-view-card.tsx
-msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
-msgstr "計算リソースは一定時間のみ割り当てられるため、リソース解放時にこのライブビューは閉じられました。"
-
-#: src/components/clio/closed-view-card.tsx
 msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
 msgstr "計算リソースは一定時間のみ割り当てられるため、{site} でサービスが停止した際にこのライブビューは閉じられました。"
 
@@ -43984,6 +43980,18 @@ msgstr "実行はエラーで終了しました"
 #: src/lib/variant-runs.ts
 msgid "The run failed"
 msgstr "実行が失敗しました"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this {service} view has ended."
+msgstr "実行が完了したため、この {service} ビューは終了しました。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this view has ended."
+msgstr "実行が完了したため、このビューは終了しました。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished; this is its last frame."
+msgstr "実行が完了しました。これが最後のフレームです。"
 
 #: src/components/clio/attention-away.ts
 msgid "The run is waiting to continue"
