@@ -81,6 +81,8 @@ test('an A2UI action reaches the agent and a refused frame fails in place', asyn
 });
 
 test('an MCP App view closes and reopens through the agent', async ({ page, request }) => {
+  // Launches a real MCP server, runs a turn, then closes and reopens its view.
+  test.setTimeout(300_000);
   const configured = async () =>
     apiJson<{ status?: string }>(request, 'PUT', '/v1/mcp/configuration/timeline', {
       transport: 'stdio',
@@ -109,20 +111,27 @@ test('an MCP App view closes and reopens through the agent', async ({ page, requ
     approval_mode: 'bypass',
   });
   // A new session prepares the person's servers in the background; a turn sent first
-  // is offered no timeline tools. Wait for the session's own server to be ready.
+  // is offered no timeline tools. Wait until the session knows the server's tools. When
+  // the agent retires a plain server's proxied connection (seen on the Linux runner),
+  // its row stays `available` once prepared, so `ready` alone is not the signal.
   await expect
     .poll(
       async () => {
-        const { servers } = await apiJson<{ servers: { id: string; status?: string }[] }>(
+        const { servers } = await apiJson<{
+          servers: { id: string; status?: string; tools_count?: number }[];
+        }>(
           request,
           'GET',
           `/v1/mcp/servers?workspace_id=${conversation.workspaceId}&session_id=${conversation.sessionId}`,
         );
-        return servers.find((server) => server.id.endsWith('_timeline'))?.status;
+        const row = servers.find((server) => server.id.endsWith('_timeline'));
+        if (!row) return 'missing';
+        if (row.status === 'ready') return 'usable';
+        return row.status === 'available' && (row.tools_count ?? 0) > 0 ? 'usable' : row.status;
       },
       { timeout: 120_000, intervals: [1_000] },
     )
-    .toBe('ready');
+    .toBe('usable');
   await page.goto(conversation.url);
   const log = conversationLog(page);
 
