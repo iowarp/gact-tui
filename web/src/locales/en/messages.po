@@ -1557,7 +1557,7 @@ msgstr "{agentNameType, select, common {Agent} other {{agent}}} hosts"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{agent} in {conversation}"
-msgstr "{agent} in {conversation}"
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} in {conversation}"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
@@ -1618,7 +1618,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} keeps a dedi
 #: src/components/clio/connection-names.ts
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
-msgstr "{agent} local"
+msgstr "{agentNameType, select, common {Local agent} other {{agent} local}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} lost its connection to memory storage."
@@ -1674,7 +1674,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}} on {label} i
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
-msgstr "{agent} prepares its runtime on first use. Packages appear here once it has."
+msgstr "{agentNameType, select, common {The agent} other {{agent}}} prepares its runtime on first use. Packages appear here once it has."
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -1754,7 +1754,7 @@ msgstr "{agentNameType, select, common {The agent} other {{agent}}}'s background
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{agent}'s built-in Node.js runtime and npm package manager will stop working."
-msgstr "{agent}'s built-in Node.js runtime and npm package manager will stop working."
+msgstr "{agentNameType, select, common {The agent's} other {{agent}'s}} built-in Node.js runtime and npm package manager will stop working."
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
@@ -5196,7 +5196,7 @@ msgstr "{version}, {source}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
-msgstr "{version}, also requested by {agent}"
+msgstr "{version}, also requested by {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by you"
@@ -5204,15 +5204,15 @@ msgstr "{version}, also requested by you"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by you and {agent}"
-msgstr "{version}, also requested by you and {agent}"
+msgstr "{version}, also requested by you and {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by {agent} during a conversation"
-msgstr "{version}, by {agent} during a conversation"
+msgstr "{version}, by {agentNameType, select, common {the agent} other {{agent}}} during a conversation"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by {agent} in {conversation}"
-msgstr "{version}, by {agent} in {conversation}"
+msgstr "{version}, by {agentNameType, select, common {the agent} other {{agent}}} in {conversation}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
@@ -5224,7 +5224,7 @@ msgstr "{version}, older than this app {app}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
-msgstr "{version}, shipped with {agent}"
+msgstr "{version}, shipped with {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
@@ -6827,7 +6827,7 @@ msgstr "added by {addedBy}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Added by {agent}"
-msgstr "Added by {agent}"
+msgstr "Added by {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
@@ -9806,11 +9806,11 @@ msgstr "By"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} during a conversation"
-msgstr "By {agent} during a conversation"
+msgstr "By {agentNameType, select, common {the agent} other {{agent}}} during a conversation"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} in {conversation}"
-msgstr "By {agent} in {conversation}"
+msgstr "By {agentNameType, select, common {the agent} other {{agent}}} in {conversation}"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
@@ -12997,7 +12997,7 @@ msgstr "Connected · {account}"
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/ssh-host-picker.tsx
 msgid "Connected {agent}"
-msgstr "Connected {agent}"
+msgstr "Connected {agentNameType, select, common {agent} other {{agent}}}"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -17523,7 +17523,7 @@ msgstr "Enter to add one."
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to choose which {agent} it connects to."
-msgstr "Enter to choose which {agent} it connects to."
+msgstr "Enter to choose which {agentNameType, select, common {agent} other {{agent}}} it connects to."
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to connect one."
@@ -21893,7 +21893,7 @@ msgstr "Installing…"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Installs and removals by you or {agent} appear here, with who made them and when."
-msgstr "Installs and removals by you or {agent} appear here, with who made them and when."
+msgstr "Installs and removals by you or {agentNameType, select, common {the agent} other {{agent}}} appear here, with who made them and when."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Installs, starts and model downloads on any computer appear here."
@@ -22176,7 +22176,7 @@ msgstr "It finished in an earlier conversation load or was removed."
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
-msgstr "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
+msgstr "It goes into {agentNameType, select, common {the agent's} other {{agent}'s}} own runtime, where its tools can use it, and stays through updates. You can remove it here."
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
@@ -22289,7 +22289,7 @@ msgstr "It uses an A2UI version this workspace does not support."
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "It was shipped with {agent}. You can put it back later with Restore."
-msgstr "It was shipped with {agent}. You can put it back later with Restore."
+msgstr "It was shipped with {agentNameType, select, common {the agent} other {{agent}}}. You can put it back later with Restore."
 
 #: src/lib/notebook.ts
 msgid "It’s a version 3 notebook. Only version 4 notebooks are shown as cells."
@@ -30666,11 +30666,11 @@ msgstr "Part {number}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Part of {agent}'s default Node.js document stack; removing it may break document generation."
-msgstr "Part of {agent}'s default Node.js document stack; removing it may break document generation."
+msgstr "Part of {agentNameType, select, common {the agent's} other {{agent}'s}} default Node.js document stack; removing it may break document generation."
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Part of {agent}'s default Python runtime; removing it may break built-in document tools."
-msgstr "Part of {agent}'s default Python runtime; removing it may break built-in document tools."
+msgstr "Part of {agentNameType, select, common {the agent's} other {{agent}'s}} default Python runtime; removing it may break built-in document tools."
 
 #: src/lib/health-messages.ts
 msgid "Part of the stored memory was set aside because it couldn't be read."
@@ -36865,7 +36865,7 @@ msgstr "Sa"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Safe coordination of {agent}'s managed Python environment will stop working."
-msgstr "Safe coordination of {agent}'s managed Python environment will stop working."
+msgstr "Safe coordination of {agentNameType, select, common {the agent's} other {{agent}'s}} managed Python environment will stop working."
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Safely parsing XML inside Office documents will stop working."
@@ -38168,7 +38168,7 @@ msgstr "See server documentation"
 
 #: src/lib/application-destinations.ts
 msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
-msgstr "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
+msgstr "See, add and remove the Python, npm and browser packages {agentNameType, select, common {the agent’s} other {{agent}’s}} own tools use."
 
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-models-form.ts
@@ -38335,7 +38335,7 @@ msgstr "Select Remote host."
 
 #: src/lib/health-messages.ts
 msgid "Select Repair to rebuild the document tools. Other {agent} features keep working without them."
-msgstr "Select Repair to rebuild the document tools. Other {agent} features keep working without them."
+msgstr "Select Repair to rebuild the document tools. Other {agentNameType, select, common {agent} other {{agent}}} features keep working without them."
 
 #: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
@@ -39248,7 +39248,7 @@ msgstr "Shipped with {agentNameType, select, common {the agent} other {{agent}}}
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Shipped with {agent} and removed. Restore puts it back."
-msgstr "Shipped with {agent} and removed. Restore puts it back."
+msgstr "Shipped with {agentNameType, select, common {the agent} other {{agent}}} and removed. Restore puts it back."
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
@@ -39256,7 +39256,7 @@ msgstr "Shipped with the service"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Ships with {agent}. It is installed when this environment is first prepared."
-msgstr "Ships with {agent}. It is installed when this environment is first prepared."
+msgstr "Ships with {agentNameType, select, common {the agent} other {{agent}}}. It is installed when this environment is first prepared."
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -39906,7 +39906,7 @@ msgstr "Sign in to {providerLabel} to use its models."
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Sign in to a model provider or add a model server so {agent} can answer."
-msgstr "Sign in to a model provider or add a model server so {agent} can answer."
+msgstr "Sign in to a model provider or add a model server so {agentNameType, select, common {the agent} other {{agent}}} can answer."
 
 #: src/lib/health-messages.ts
 msgid "Sign in to ALCF once by running {command}."
@@ -43363,7 +43363,7 @@ msgstr "The interactive tool sandbox is not isolated from the workspace."
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The JavaScript packages {agent}'s document tools use."
-msgstr "The JavaScript packages {agent}'s document tools use."
+msgstr "The JavaScript packages {agentNameType, select, common {the agent's} other {{agent}'s}} document tools use."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
@@ -43475,7 +43475,7 @@ msgstr "The live view opens only in a conversation; this is its recording."
 
 #: src/hooks/use-system-version-status.ts
 msgid "The local {agent} is starting"
-msgstr "The local {agent} is starting"
+msgstr "The local {agentNameType, select, common {agent} other {{agent}}} is starting"
 
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
@@ -43826,7 +43826,7 @@ msgstr "the provider's model list"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The Python environment {agent}'s document and data tools run in."
-msgstr "The Python environment {agent}'s document and data tools run in."
+msgstr "The Python environment {agentNameType, select, common {the agent's} other {{agent}'s}} document and data tools run in."
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the Python package index used by uv and pip"
@@ -44887,7 +44887,7 @@ msgstr "This {agentNameType, select, common {agent} other {{agent}}} did not all
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "This {agent} does not list its runtime packages"
-msgstr "This {agent} does not list its runtime packages"
+msgstr "This {agentNameType, select, common {agent} other {{agent}}} does not list its runtime packages"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
@@ -45529,7 +45529,7 @@ msgstr "This reference names no workspace path."
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "This removes it from {agent}'s {place}. You can install it again."
-msgstr "This removes it from {agent}'s {place}. You can install it again."
+msgstr "This removes it from {agentNameType, select, common {the agent's} other {{agent}'s}} {place}. You can install it again."
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This removes the saved SSH profile and any pasted key used only by this profile. Existing deployments and remote files are kept."
@@ -47463,7 +47463,7 @@ msgstr "Update {agentNameType, select, common {the agent} other {{agent}}}"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
-msgstr "Update {agent} to see, add and remove the packages its tools use."
+msgstr "Update {agentNameType, select, common {the agent} other {{agent}}} to see, add and remove the packages its tools use."
 
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"

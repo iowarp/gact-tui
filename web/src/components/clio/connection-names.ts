@@ -37,6 +37,8 @@ export interface AgentIdentity {
   place: string;
   /** Which icon fits: this computer, a bare IP address, or a named host. */
   kind: 'local' | 'ip' | 'host';
+  /** The name is the default "CLIO local", not one the person or a place gave it. */
+  defaultLocalName: boolean;
 }
 
 /** The CLIO menu's two-line identity for an agent: its name and where it runs. */
@@ -58,6 +60,7 @@ export function agentIdentity(endpoint: string, label?: string, location?: strin
       ? trimmed
       : undefined;
   const place = cleanConnectionLocation(location);
+  const defaultLocalName = !named && !(place && place !== 'Local') && local;
   const name =
     named ??
     (place && place !== 'Local'
@@ -67,6 +70,7 @@ export function agentIdentity(endpoint: string, label?: string, location?: strin
         : hostname || address);
   return {
     name,
+    defaultLocalName,
     address,
     place: local ? t`this computer` : address,
     kind: local ? 'local' : /^[\d.]+$|:/u.test(hostname) ? 'ip' : 'host',
