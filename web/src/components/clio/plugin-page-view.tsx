@@ -148,7 +148,14 @@ function seedStoredCatalogs(queryClient: QueryClient, stored: StoredPluginPage):
  * server asks shown on the page. Any plugin can offer one; the content is the
  * plugin's. Actions go back to the server through the page.
  */
-export function PluginPageView({ page }: { page: PluginPage }) {
+export function PluginPageView({
+  page,
+  keepOpen = false,
+}: {
+  page: PluginPage;
+  /** When the parent owns the page's lifecycle (e.g. ComputePageView), don't release on unmount. */
+  keepOpen?: boolean;
+}) {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -199,8 +206,11 @@ export function PluginPageView({ page }: { page: PluginPage }) {
     }, STORE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [inPractice, state, scope, pageId, queryClient]);
-  // The page's surfaces and watch end when it leaves the screen.
-  useEffect(() => () => releasePluginPage(pageId), [pageId]);
+  // The page's surfaces and watch end when it leaves the screen, unless the parent keeps it open.
+  useEffect(() => {
+    if (keepOpen) return;
+    return () => releasePluginPage(pageId);
+  }, [keepOpen, pageId]);
   const contextSessionId = state?.contextSessionId ?? page.context_session_id ?? undefined;
   usePluginPageStream(contextSessionId);
   // Links open in the Browser sheet beside the page; it has no tabs for a new-tab click.

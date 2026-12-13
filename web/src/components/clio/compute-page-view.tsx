@@ -1,5 +1,5 @@
 import type { ComputeJob, ComputeSiteError, ComputeSiteSummary, PluginPage } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { ph, t } from '@lingui/core/macro';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   BriefcaseIcon,
@@ -11,10 +11,18 @@ import {
   ServerIcon,
   SlidersHorizontalIcon,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
+import {
+  COMPUTE_SURFACE,
+  readComputeSurface,
+  sendComputeAction,
+  type ComputeEndpoint,
+} from '@/components/clio/machines/machine-compute-surface';
+import { StatusIndicator, type StatusTone } from '@/components/clio/primitives/status-indicator';
 import {
   disambiguateComputeJobLabels,
   isComputeJobActive,
@@ -22,6 +30,11 @@ import {
 } from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
+import {
+  openPluginPage,
+  releasePluginPage,
+  usePluginPageState,
+} from '@/lib/a2ui/plugin-tab-store';
 import { connectionScope } from '@/lib/connection-scope';
 import { queryKeys } from '@/lib/query-keys';
 import { cn } from '@/lib/utils';
@@ -29,47 +42,137 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 
 type ComputeTab = 'jobs' | 'sites';
 
+function siteEndpointStatus(
+  endpoint: ComputeEndpoint | undefined,
+  connecting: boolean,
+): { label: string; tone: StatusTone } | undefined {
+  if (connecting) return { label: t`Connecting…`, tone: 'running' };
+  if (!endpoint) return undefined;
+  switch (endpoint.status) {
+    case 'ready':
+      return { label: t`Ready`, tone: 'success' };
+    case 'needs_sign_in':
+      return { label: t`Sign-in needed`, tone: 'warning' };
+    case 'unavailable':
+      return { label: t`Unavailable`, tone: 'error' };
+    case 'checking':
+      return { label: t`Checking`, tone: 'running' };
+    default: {
+      if (!endpoint.statusLabel) return undefined;
+      const tone: StatusTone =
+        endpoint.statusTone === 'positive'
+          ? 'success'
+          : endpoint.statusTone === 'warning'
+            ? 'warning'
+            : endpoint.statusTone === 'negative'
+              ? 'error'
+              : 'idle';
+      return { label: endpoint.statusLabel, tone };
+    }
+  }
+}
+
+function siteNeedsAttention(endpoint: ComputeEndpoint | undefined): boolean {
+  if (!endpoint) return false;
+  return (
+    endpoint.status === 'needs_sign_in' ||
+    endpoint.statusTone === 'warning' ||
+    endpoint.statusTone === 'negative'
+  );
+}
+
 function SiteCard({
   site,
+  endpoint,
+  connecting,
   jobCount,
   activeJobCount,
+  onConnect,
   onViewJobs,
 }: {
   site: ComputeSiteSummary;
+  endpoint?: ComputeEndpoint;
+  connecting: boolean;
   jobCount: number;
   activeJobCount: number;
+  onConnect?: () => void;
   onViewJobs: () => void;
 }) {
+  const status = siteEndpointStatus(endpoint, connecting);
+  const needsAttention = siteNeedsAttention(endpoint);
+  const showConnect = Boolean(needsAttention && endpoint?.connect && onConnect);
+  const connectLabel =
+    !endpoint?.connectLabel || endpoint.connectLabel === 'Connect'
+      ? t`Connect`
+      : endpoint.connectLabel;
+
   return (
-    <div className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3.5 transition-colors hover:border-foreground/20">
+    <div
+      className={cn(
+        'flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3.5 transition-colors hover:border-foreground/20',
+        needsAttention && !connecting && 'border-warning/40',
+      )}
+      data-compute-site-card={site.id}
+    >
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <ServerIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-          <span className="truncate text-ui font-semibold text-foreground">{site.name}</span>
+        <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
+          <span className="flex min-w-0 items-center gap-2">
+            <ServerIcon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            <span className="truncate text-ui font-semibold text-foreground">{site.name}</span>
+          </span>
           {site.local ? (
             <span className="shrink-0 rounded bg-muted px-1.5 py-0.5 text-caption text-muted-foreground">
               {t`This computer`}
             </span>
           ) : null}
+          {status ? (
+            <StatusIndicator
+              className="shrink-0 text-caption"
+              display="visible"
+              label={status.label}
+              tone={status.tone}
+            />
+          ) : null}
         </div>
-        <Button
-          className="cursor-pointer gap-1"
-          onClick={onViewJobs}
-          size="xs"
-          type="button"
-          variant="outline"
-        >
-          <span>
-            {activeJobCount > 0
-              ? t`View jobs (${activeJobCount} active)`
-              : jobCount > 0
-                ? t`View jobs (${jobCount})`
-                : t`View jobs`}
-          </span>
-        </Button>
+        <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+          {showConnect ? (
+            <Button
+              className="cursor-pointer gap-1"
+              data-site-action="connect"
+              disabled={connecting}
+              onClick={onConnect}
+              size="xs"
+              type="button"
+              variant="default"
+            >
+              {connecting ? (
+                <Loader2Icon aria-hidden="true" className="size-3 animate-spin" />
+              ) : null}
+              <span>{connecting ? t`Connecting…` : connectLabel}</span>
+            </Button>
+          ) : null}
+          <Button
+            className="cursor-pointer gap-1"
+            onClick={onViewJobs}
+            size="xs"
+            type="button"
+            variant="outline"
+          >
+            <span>
+              {activeJobCount > 0
+                ? t`View jobs (${activeJobCount} active)`
+                : jobCount > 0
+                  ? t`View jobs (${jobCount})`
+                  : t`View jobs`}
+            </span>
+          </Button>
+        </div>
       </div>
       <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-1 text-caption text-muted-foreground">
         {site.address ? <span className="truncate">{site.address}</span> : null}
+        {needsAttention && endpoint?.caption ? (
+          <span className="break-words text-foreground/80">{endpoint.caption}</span>
+        ) : null}
         {site.scheduler ? <span>{t`Scheduler: ${site.scheduler}`}</span> : null}
         {site.queue ? <span>{t`Queue: ${site.queue}`}</span> : null}
         {site.account ? <span>{t`Account: ${site.account}`}</span> : null}
@@ -97,6 +200,66 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
   const [recentExpanded, setRecentExpanded] = useState(true);
   const [manageOpen, setManageOpen] = useState(() => params.get('manage') === '1');
+  const [connectingSites, setConnectingSites] = useState<ReadonlySet<string>>(new Set());
+
+  const pageId = page?.id ?? '';
+  const pageState = usePluginPageState(pageId);
+
+  // Read live site connection/sign-in status from Relay's Compute page when on the Sites tab.
+  const needsPageRead =
+    tab === 'sites' && Boolean(page?.available) && (!pageState || pageState.stale);
+  useEffect(() => {
+    if (!needsPageRead || !page) return;
+    void openPluginPage(repository, page.id);
+  }, [needsPageRead, page, repository]);
+
+  // Release the shared plugin page when leaving Compute.
+  useEffect(() => {
+    if (!pageId) return;
+    return () => releasePluginPage(pageId);
+  }, [pageId]);
+
+  const pageSurfaces = pageState?.surfaces;
+  const computeSurface = useMemo(() => {
+    if (!pageId || !pageSurfaces?.length) return undefined;
+    const surface =
+      pageSurfaces.find((entry) => entry.id === COMPUTE_SURFACE) ?? pageSurfaces[0];
+    return surface ? readComputeSurface(pageId, surface) : undefined;
+  }, [pageId, pageSurfaces]);
+
+  const endpointsById = useMemo(() => {
+    const map = new Map<string, ComputeEndpoint>();
+    for (const endpoint of computeSurface?.endpoints ?? []) {
+      map.set(endpoint.id.toLowerCase(), endpoint);
+    }
+    return map;
+  }, [computeSurface]);
+
+  // If Relay opened an interactive sign-in dialog on its surface, show site setup so the user sees it.
+  const siteSetupVisible = manageOpen || Boolean(computeSurface?.signInDialogOpen);
+
+  const connectSite = useCallback(
+    async (site: ComputeSiteSummary, endpoint: ComputeEndpoint) => {
+      if (!page || !computeSurface || !endpoint.connect) return;
+      setConnectingSites((current) => new Set(current).add(site.id));
+      try {
+        await sendComputeAction(repository, computeSurface, endpoint.connect, { row: endpoint.id });
+        await openPluginPage(repository, page.id);
+        void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
+      } catch (error) {
+        toast.error(t`Couldn't connect ${ph({ site: site.name })}`, {
+          description: error instanceof Error ? error.message : String(error),
+        });
+      } finally {
+        setConnectingSites((current) => {
+          const next = new Set(current);
+          next.delete(site.id);
+          return next;
+        });
+      }
+    },
+    [computeSurface, page, queryClient, repository],
+  );
 
   useEffect(() => {
     if (params.get('tab') === 'sites') setTab('sites');
@@ -172,6 +335,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const refresh = () => {
     void queryClient.invalidateQueries({ queryKey: ['compute-sites'] });
     void queryClient.invalidateQueries({ queryKey: ['compute-jobs'] });
+    if (page?.available && tab === 'sites') void openPluginPage(repository, page.id);
   };
 
   const liveStreaming = liveJobsQuery.isFetching;
@@ -473,11 +637,17 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
               <div className="grid gap-3">
                 {sites.map((site) => {
                   const counts = countsBySite.get(site.id.toLowerCase()) ?? { total: 0, active: 0 };
+                  const endpoint = endpointsById.get(site.id.toLowerCase());
                   return (
                     <SiteCard
                       activeJobCount={counts.active}
+                      connecting={connectingSites.has(site.id)}
+                      endpoint={endpoint}
                       jobCount={counts.total}
                       key={site.id}
+                      onConnect={
+                        endpoint?.connect ? () => void connectSite(site, endpoint) : undefined
+                      }
                       onViewJobs={() => {
                         setSelectedSite(site.id);
                         setTab('jobs');
@@ -489,9 +659,9 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
               </div>
             )}
 
-            {page && manageOpen ? (
+            {page && siteSetupVisible ? (
               <div className="min-h-[420px] overflow-hidden rounded-lg border">
-                <PluginPageView key={page.id} page={page} />
+                <PluginPageView keepOpen key={page.id} page={page} />
               </div>
             ) : null}
           </div>
