@@ -51,6 +51,10 @@ const specificName = (value?: string) =>
 /** Internal opaque handles that should never appear raw in user-facing copy (#70). */
 const RAW_HANDLE_ID = /^(task|op|run|job|flow|sess)_[a-z0-9_-]+$/iu;
 
+export function isRawHandleId(value: string): boolean {
+  return RAW_HANDLE_ID.test(value.trim());
+}
+
 /** Resolve only exact recorded task/session identities, never answer prose. */
 export function operationSubject(
   handle: string,

@@ -153,7 +153,7 @@ export const ListRow = memo(
       leading,
       titleCollapses = true,
       metaYields = false,
-      titleHolds = false,
+      titleHolds: _titleHolds = false,
       selected = false,
       selectedTone = 'highlight',
       className,
@@ -250,12 +250,10 @@ export const ListRow = memo(
             className={cn(
               'min-w-0 truncate text-foreground',
               // The name is the row's lead: never quieter than the argument beside it.
+              // Keep its natural width while space permits; flex-1 on description lets
+              // the argument yield first and min-w-min protects the outcome.
               variant === 'activity' && 'font-medium',
-              description === undefined
-                ? 'flex-1'
-                : titleHolds
-                  ? 'max-w-[50%] shrink-0'
-                  : 'max-w-[45%] shrink-0',
+              description === undefined ? 'flex-1' : 'shrink',
               titleCollapses && '@max-[280px]/activity:sr-only',
             )}
           >

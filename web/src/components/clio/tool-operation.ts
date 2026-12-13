@@ -5,6 +5,7 @@ import { getToolActionLabel } from './tool-presentation';
 import { TOOL_OPERATIONS, type OperationDefinition } from './tool-operation-contract';
 import {
   isGenericSubject,
+  isRawHandleId,
   operationAnswer,
   operationInput,
   operationOutput,
@@ -576,11 +577,46 @@ const IDENTIFYING_ARGUMENT_KEYS = [
  * An undeclared (MCP or plugin) call's target: prefers the single key argument that
  * identifies the call (description, path, url, query, meaningful code line, name, etc.)
  * without noisy `key=` prefixes; falls back to human values with full text on hover.
+ * Internal opaque handles (`op_...`, `job_...`, etc.) are resolved to a human name
+ * when possible and omitted otherwise so raw IDs never appear in row arguments.
  */
-export function argumentSubjects(input: Record<string, unknown>): ToolPresentationBlock[] {
+export function argumentSubjects(
+  input: Record<string, unknown>,
+  context: OperationContext = {},
+  output?: unknown,
+): ToolPresentationBlock[] {
+  const resolveRawHandle = (key: string, raw: string): ToolPresentationBlock | undefined => {
+    const resolved =
+      context.taskName?.(raw) ||
+      context.subagents?.[raw]?.title ||
+      Object.values(context.subagents ?? {}).find(
+        (row) => row.id === raw || row.child_session_id === raw,
+      )?.title;
+    if (resolved) {
+      return { id: `operation-${key}`, type: 'text' as const, text: resolved, label: resolved };
+    }
+    const out = asRecord(output);
+    const fromOutput =
+      text(out?.name) || text(out?.label) || text(out?.title) || text(out?.site);
+    if (fromOutput && !isRawHandleId(fromOutput)) {
+      return {
+        id: `operation-${key}`,
+        type: 'text' as const,
+        text: fromOutput,
+        label: formatSubjectValue(key, fromOutput),
+      };
+    }
+    return undefined;
+  };
   for (const key of IDENTIFYING_ARGUMENT_KEYS) {
     const raw = input[key];
     if (typeof raw === 'string' && raw.trim()) {
+      const trimmed = raw.trim();
+      if (isRawHandleId(trimmed)) {
+        const resolved = resolveRawHandle(key, trimmed);
+        if (resolved) return [resolved];
+        continue;
+      }
       return [
         {
           id: `operation-${key}`,
@@ -609,7 +645,12 @@ export function argumentSubjects(input: Record<string, unknown>): ToolPresentati
     .flatMap(([key, value]) => {
       if (typeof value === 'boolean') return [];
       const raw = typeof value === 'string' ? value.trim() : undefined;
+      if (raw && isRawHandleId(raw)) {
+        const resolved = resolveRawHandle(key, raw);
+        return resolved ? [resolved] : [];
+      }
       const shown = raw ? formatSubjectValue(key, raw) : argumentText(value);
+      if (shown && isRawHandleId(shown)) return [];
       return shown
         ? [{ id: `argument-${key}`, type: 'text' as const, text: raw ?? shown, label: shown }]
         : [];
@@ -663,7 +704,7 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   )
     operation.subjects = [{ id: 'result-path', type: 'text', label: String(result?.path) }];
   if (!definition) {
-    if (!operation.subjects.length) operation.subjects = argumentSubjects(input);
+    if (!operation.subjects.length) operation.subjects = argumentSubjects(input, context, output);
     const summary = tool.presentation?.summary?.trim();
     if (summary && /^(?:\d|No\b|Nothing\b|Lines?\b|Empty\b)/iu.test(summary))
       operation.metadata = countSummary(summary);

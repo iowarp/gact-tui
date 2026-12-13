@@ -44,7 +44,6 @@ import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { canGroupUserMessages, feedbackMessage } from './conversation-user-group';
 import { ParentDelegationMessage } from './parent-delegation-message';
 import { isParentDelegation } from './parent-delegation';
-import { compactionRecord } from './conversation-turn-model';
 import { ConversationSummonedWork } from './conversation-summoned-work';
 import { SessionOwnFlowRun } from './session-own-flow-run';
 import { DiffusionCanvas } from './diffusion-canvas';
@@ -534,16 +533,13 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                                   .some((later) => later.kind !== 'feedback')
                               }
                               turnRunning={
-                                // A compaction is a boundary: the calls before it are a
-                                // finished lane and fold, even while the turn works on.
+                                // Anything the agent did after these calls (media, ParaView,
+                                // text, compaction, or another block) closes the earlier lane
+                                // so it folds into its counted row while the turn works on.
                                 turnLive &&
-                                !segments.slice(segmentIndex + 1).some((later) =>
-                                  later.kind === 'block'
-                                    ? compactionRecord(later.block)
-                                    : later.kind === 'blocks'
-                                      ? later.blocks.some((block) => compactionRecord(block))
-                                      : false,
-                                )
+                                !segments
+                                  .slice(segmentIndex + 1)
+                                  .some((later) => later.kind !== 'feedback')
                               }
                               turnEnd={
                                 segmentIndex ===

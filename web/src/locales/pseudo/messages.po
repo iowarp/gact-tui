@@ -3838,6 +3838,14 @@ msgstr ""
 msgid "{names}. Values are hidden."
 msgstr ""
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# call failed} other {# calls failed}}"
+msgstr ""
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr ""
