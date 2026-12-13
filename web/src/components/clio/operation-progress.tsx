@@ -6,7 +6,7 @@ import {
   CircleIcon,
   HistoryIcon,
   MinusIcon,
-  XIcon,
+  CircleAlertIcon,
 } from 'lucide-react';
 import { Badge } from '@/components/reui/badge';
 import { Button } from '@/components/ui/button';
@@ -56,7 +56,7 @@ function StepIcon({ state }: { state: OperationStepState }) {
   if (state === 'running') return <Spinner aria-hidden="true" className="size-3" />;
   if (state === 'succeeded') return <CheckIcon aria-hidden="true" className="size-3" />;
   if (state === 'reused') return <HistoryIcon aria-hidden="true" className="size-3" />;
-  if (state === 'failed') return <XIcon aria-hidden="true" className="size-3" />;
+  if (state === 'failed') return <CircleAlertIcon aria-hidden="true" className="size-3" />;
   if (state === 'cancelled') return <BanIcon aria-hidden="true" className="size-3" />;
   if (state === 'skipped') return <MinusIcon aria-hidden="true" className="size-3" />;
   return <CircleIcon aria-hidden="true" className="size-2" />;

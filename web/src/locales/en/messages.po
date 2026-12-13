@@ -386,7 +386,7 @@ msgid "{0, plural, one {# experiment} other {# experiments}}"
 msgstr "{0, plural, one {# experiment} other {# experiments}}"
 
 #. placeholder {0}: metrics.failedToolCount
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 msgid "{0, plural, one {# failed} other {# failed}}"
 msgstr "{0, plural, one {# failed} other {# failed}}"
@@ -905,7 +905,7 @@ msgstr "{0, plural, one {# tool loaded} other {# tools loaded}}"
 #. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
 #. placeholder {0}: server.tools
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
@@ -5076,7 +5076,7 @@ msgstr "{tokens} ({cost})"
 
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
@@ -5209,7 +5209,7 @@ msgstr "{total, plural, one {the filtered current view (# row){sortSuffix}} othe
 msgid "{total} in total. Search covers loaded runs."
 msgstr "{total} in total. Search covers loaded runs."
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 msgid "{total}, {failed}"
 msgstr "{total}, {failed}"
 
@@ -9563,7 +9563,7 @@ msgctxt "flow step state"
 msgid "blocked"
 msgstr "blocked"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -10395,7 +10395,7 @@ msgstr "cancelled"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -10536,6 +10536,10 @@ msgstr "Card: {repository}, revision {revision}"
 #: src/components/clio/registry-model-card.tsx
 msgid "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
 msgstr "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
+
+#: src/components/ui/carousel.tsx
+msgid "carousel"
+msgstr "carousel"
 
 #: src/components/clio/a2ui-carousel.tsx
 msgid "Carousel"
@@ -12701,7 +12705,7 @@ msgstr "completed"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -18536,7 +18540,7 @@ msgstr "failed"
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -31090,7 +31094,7 @@ msgctxt "flow step state"
 msgid "partial"
 msgstr "partial"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr "Partial"
@@ -37051,7 +37055,7 @@ msgstr "running"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -39328,6 +39332,10 @@ msgstr "Services results"
 msgid "Services you can connect"
 msgstr "Services you can connect"
 
+#: src/components/clio/session-context-bar.tsx
+msgid "session"
+msgstr "session"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-context-history.tsx
 msgid "Session"
@@ -40792,6 +40800,10 @@ msgstr "Skipped"
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Skips a run while the last is still going"
 msgstr "Skips a run while the last is still going"
+
+#: src/components/ui/carousel.tsx
+msgid "slide"
+msgstr "slide"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Slide a filter"
@@ -47645,7 +47657,7 @@ msgstr "Undefined citation"
 msgid "Undefined reference"
 msgstr "Undefined reference"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr "under $0.01"
@@ -48840,6 +48852,10 @@ msgstr "Validation detail"
 msgid "Validation rules"
 msgstr "Validation rules"
 
+#: src/components/clio/environment-table.tsx
+msgid "value"
+msgstr "value"
+
 #: src/components/clio/a2ui-map.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
@@ -49369,7 +49385,7 @@ msgstr "waiting"
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts

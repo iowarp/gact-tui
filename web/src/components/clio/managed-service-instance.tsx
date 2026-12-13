@@ -48,6 +48,7 @@ export function AddInstanceForm({
           id={id}
           maxLength={32}
           onChange={(event) => setName(event.target.value)}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="spotter"
           value={name}
         />

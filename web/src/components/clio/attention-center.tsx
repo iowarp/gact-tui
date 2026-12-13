@@ -13,7 +13,7 @@ import {
   ShieldQuestionIcon,
   TextCursorInputIcon,
   TriangleAlertIcon,
-  XIcon,
+  CircleAlertIcon,
   type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
@@ -65,7 +65,7 @@ const AWAY_PAGE = 30;
 
 const AWAY_ICON: Record<AwayTone, ReactNode> = {
   success: <CheckIcon className="text-accent-foreground" />,
-  error: <XIcon className="text-destructive-text" />,
+  error: <CircleAlertIcon className="text-destructive-text" />,
   warning: <TriangleAlertIcon className="text-warning" />,
   stopped: <CircleIcon className="text-muted-foreground" />,
 };

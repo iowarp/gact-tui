@@ -112,6 +112,7 @@ export function NDPEndpointEditor({
           type="url"
           required
           value={choice.url}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder={transport === 'ssh' ? 'http://127.0.0.1:8002' : 'https://host/ep-api'}
           onChange={(event) => setChoice({ ...choice, url: event.target.value })}
         />

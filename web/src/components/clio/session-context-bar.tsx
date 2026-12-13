@@ -82,7 +82,7 @@ export function ClioSessionContextBar({
             onOpenSystemTerminal={onOpenSystemTerminal}
             onShare={onShare}
             onUndo={onUndo}
-            title={session?.title ?? 'session'}
+            title={session?.title ?? t`session`}
             triggerTooltip={
               session?.branch
                 ? t`Rename, pin, fork, archive. Branch ${ph({ branch: session.branch })}`

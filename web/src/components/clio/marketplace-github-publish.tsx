@@ -120,6 +120,7 @@ export function GitHubPublish({ hasLocalItems }: { hasLocalItems: boolean }) {
         <div className="flex gap-2">
           <Input
             id={inputId}
+            // i18n-ignore: an example value in the field's own syntax, not words
             placeholder="owner/plugins-backup"
             value={target}
             onChange={(event) => {

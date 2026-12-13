@@ -517,6 +517,7 @@ export function McpConnectionDialog({
                   setUrl(event.target.value);
                   setError('');
                 }}
+                // i18n-ignore: an example value in the field's own syntax, not words
                 placeholder="https://your-server.example/mcp"
                 spellCheck={false}
                 type="url"

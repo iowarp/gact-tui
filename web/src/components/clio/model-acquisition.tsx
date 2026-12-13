@@ -587,6 +587,7 @@ function ModelChooser({
                     required
                     className={cn(sourceInputClass, 'font-mono text-meta md:text-meta')}
                     value={draft.repository}
+                    // i18n-ignore: an example value in the field's own syntax, not words
                     placeholder="organization/model"
                     onChange={(event) => {
                       pickedFromList.current = false;

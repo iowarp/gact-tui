@@ -539,6 +539,7 @@ function InstallPackageDialog({
                   autoFocus
                   id="runtime-package-name"
                   onChange={(event) => setName(event.target.value)}
+                  // i18n-ignore: an example value in the field's own syntax, not words
                   placeholder={ecosystem === 'npm' ? 'is-number' : 'six'}
                   spellCheck={false}
                   value={name}

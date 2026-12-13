@@ -348,6 +348,7 @@ export function AccessRuleDialog({
               className={fieldClass}
               id="access-rule-events"
               onChange={(event) => set({ events: event.target.value })}
+              // i18n-ignore: an example value in the field's own syntax, not words
               placeholder="PreToolUse"
               value={draft.events}
             />

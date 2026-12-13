@@ -41,6 +41,7 @@ export function SourceS3Fields({
           className={sourceInputClass}
           value={configuration.s3_region ?? ''}
           disabled={disabled}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="us-west-2"
           onChange={(event) => set({ s3_region: event.target.value.trim() })}
         />
@@ -63,6 +64,7 @@ export function SourceS3Fields({
           className={sourceInputClass}
           value={configuration.s3_endpoint_url ?? ''}
           disabled={disabled}
+          // i18n-ignore: an example value in the field's own syntax, not words
           placeholder="https://s3.example.org"
           onChange={(event) => set({ s3_endpoint_url: event.target.value.trim() })}
         />
@@ -131,6 +133,7 @@ export function SourceS3Fields({
             className={sourceInputClass}
             value={configuration.s3_profile ?? ''}
             disabled={disabled}
+            // i18n-ignore: an example value in the field's own syntax, not words
             placeholder="default"
             onChange={(event) => set({ s3_profile: event.target.value.trim() })}
           />

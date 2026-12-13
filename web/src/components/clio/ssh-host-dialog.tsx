@@ -366,6 +366,7 @@ export function SshHostDialog({
                 autoComplete="username"
                 id="ssh-host-user"
                 onChange={(event) => setUser(event.target.value)}
+                // i18n-ignore: an example value in the field's own syntax, not words
                 placeholder="alice"
                 value={user}
               />
@@ -532,6 +533,7 @@ export function SshHostDialog({
                   autoComplete="off"
                   id="ssh-host-install-root"
                   onChange={(event) => setInstallRoot(event.target.value)}
+                  // i18n-ignore: an example value in the field's own syntax, not words
                   placeholder="$HOME/.local/share/clio"
                   value={installRoot}
                 />

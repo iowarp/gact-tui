@@ -8,9 +8,7 @@ import { t } from '@lingui/core/macro';
 /**
  * The session-context-bar terminal actions: the primary embedded-tab reveal
  * and the secondary "open in the OS's own terminal app" escape hatch. Both
- * are desktop (Tauri) only and need a known workspace path — extracted out
- * of `workspace-page.tsx` to keep that route under the frontend file-size
- * ratchet (`scripts/check_frontend_file_size.mjs`).
+ * are desktop (Tauri) only and need a known workspace path.
  */
 export function useWorkspaceTerminalActions(
   workspacePath: string | undefined,

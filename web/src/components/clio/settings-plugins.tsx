@@ -233,6 +233,7 @@ export function MarketplaceDetailPane({
               className="h-7 min-w-0 flex-1 rounded-md border border-border bg-background px-2 font-mono text-xs text-foreground focus-visible:ring-2 focus-visible:ring-ring/60 focus-visible:outline-none"
               id={`branch-${name}`}
               onChange={(event) => setBranchEdit(event.target.value)}
+              // i18n-ignore: an example value in the field's own syntax, not words
               placeholder="main"
               type="text"
               value={branchDraft}
