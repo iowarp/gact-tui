@@ -36415,6 +36415,7 @@ msgstr ""
 msgid "Run failed"
 msgstr ""
 
+#: src/components/clio/closed-view-card.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr ""

@@ -2,6 +2,7 @@ import type { ClosedViewFrame, ClosedViewReason, ClosedViewRecord } from '@clio/
 import {
   ChevronLeftIcon,
   ChevronRightIcon,
+  PanelsTopLeftIcon,
   UnplugIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -41,7 +42,7 @@ function closedViewReasonLine(reason: ClosedViewReason, site?: string): string {
  */
 function buildRelaunchDraft(record: ClosedViewRecord): string {
   const service =
-    record.service_name.trim() || record.label.trim() || record.tool_name.trim() || 'the service';
+    record.label.trim() || record.service_name.trim() || record.tool_name.trim() || 'the service';
   const site = record.site.trim();
   const paths = record.data_paths.map((item) => item.trim()).filter(Boolean);
   const pathText = paths.length > 0 ? paths.join(', ') : '';
@@ -183,8 +184,8 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
   const safeIndex = Math.min(Math.max(0, frameIndex), Math.max(0, frames.length - 1));
   const activeFrame = frames[safeIndex];
 
-  const serviceName =
-    record.service_name.trim() || record.label.trim() || fallbackName?.trim() || '';
+  const viewName =
+    record.label.trim() || fallbackName?.trim() || record.service_name.trim() || '';
   const serverMessage = record.reason === 'run_ended' ? record.message.trim() : '';
   const reasonLine = serverMessage || closedViewReasonLine(record.reason, record.site || undefined);
   const relaunchDraft = useMemo(() => buildRelaunchDraft(record), [record]);
@@ -192,11 +193,11 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
 
   if (activeFrame) {
     const capturedLabel = formatCaptureTime(activeFrame.captured_at || record.closed_at);
-    const savedTitle = serviceName
-      ? t`Saved view of ${ph({ service: serviceName })}`
+    const savedTitle = viewName
+      ? t`Saved view of ${ph({ service: viewName })}`
       : t`Saved view`;
-    const frameAlt = serviceName
-      ? t`Saved view of ${ph({ service: serviceName })}`
+    const frameAlt = viewName
+      ? t`Saved view of ${ph({ service: viewName })}`
       : t`Saved view`;
     return (
       <section
@@ -278,24 +279,28 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
     );
   }
 
+  const isRunEnded = record.reason === 'run_ended';
+  const emptyTitle = isRunEnded ? t`Run finished` : t`Service disconnected`;
+  const EmptyIcon = isRunEnded ? PanelsTopLeftIcon : UnplugIcon;
+
   return (
     <section
-      aria-label={t`Service disconnected`}
+      aria-label={emptyTitle}
       className="grid min-w-0 gap-2 rounded-lg border bg-muted/20 p-3 text-sm"
-      data-closed-view-state="disconnected"
+      data-closed-view-state={isRunEnded ? 'ended' : 'disconnected'}
       data-closed-view-reason={record.reason}
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
-          <UnplugIcon
+          <EmptyIcon
             aria-hidden="true"
             className="mt-0.5 size-4 shrink-0 text-muted-foreground"
           />
           <div className="grid min-w-0 gap-0.5">
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className="font-medium text-foreground">{t`Service disconnected`}</span>
-              {serviceName ? (
-                <span className="text-xs text-muted-foreground">{serviceName}</span>
+              <span className="font-medium text-foreground">{emptyTitle}</span>
+              {viewName ? (
+                <span className="text-xs text-muted-foreground">{viewName}</span>
               ) : null}
             </div>
             <p className="text-xs leading-relaxed text-muted-foreground">{reasonLine}</p>

@@ -36432,6 +36432,7 @@ msgstr "Ejecutar Símbolo del sistema"
 msgid "Run failed"
 msgstr "La ejecución falló"
 
+#: src/components/clio/closed-view-card.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "Ejecución finalizada"

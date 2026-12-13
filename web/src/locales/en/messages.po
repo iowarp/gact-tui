@@ -36431,6 +36431,7 @@ msgstr "Run Command Prompt"
 msgid "Run failed"
 msgstr "Run failed"
 
+#: src/components/clio/closed-view-card.tsx
 #: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "Run finished"
