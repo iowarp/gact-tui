@@ -89,6 +89,14 @@ export const closedViewFrameSchema = z.object({
   url: z.string(),
 });
 
+const closedViewSupportingFileSchema = z.object({
+  path: z.string(),
+  label: z
+    .string()
+    .nullish()
+    .transform((value) => value ?? ''),
+});
+
 export const closedViewRecordSchema = z.object({
   app_instance_id: z.string().default(''),
   service_name: z.string().default(''),
@@ -99,6 +107,8 @@ export const closedViewRecordSchema = z.object({
     .nullish()
     .transform((value) => value ?? ''),
   data_paths: z.array(z.string()).default([]),
+  supporting_files: z.array(closedViewSupportingFileSchema).default([]),
+  view_details: z.record(z.string(), z.string()).default({}),
   run_id: z
     .string()
     .nullish()
