@@ -1,4 +1,4 @@
-import type { RuntimeEcosystem, ServiceIntegrationHealth } from '@clio/core/v3';
+import type { RuntimeEcosystem, ServiceHealth, ServiceIntegrationHealth } from '@clio/core/v3';
 import { MANAGED_PACKAGES_PREPARE_PATH, TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
@@ -203,6 +203,38 @@ export function preparationRetryable(row: ServiceIntegrationHealth | undefined):
       !row.progress &&
       row.endpoint === MANAGED_PACKAGES_PREPARE_PATH,
   );
+}
+
+/**
+ * Health as it reads once the person selects Retry: the failed or stopped Office row
+ * reads preparing from that moment, until the service's own record replaces it. Health
+ * without such a row returns unchanged.
+ */
+export function healthWithPreparationStarting(
+  health: ServiceHealth,
+  startedAt: number,
+): ServiceHealth {
+  const index = health.integrations.findIndex((row) => preparationRetryable(row));
+  const row = health.integrations[index];
+  if (!row) return health;
+  const integrations = [...health.integrations];
+  integrations[index] = {
+    name: row.name,
+    required: row.required,
+    config_source: row.config_source,
+    status: 'degraded',
+    reason: REASON_PREPARING,
+    summary_key: 'health.managed_packages.managed_packages_preparing',
+    next_action_key: 'health.next.documents_wait',
+    progress: {
+      phase: null,
+      completed_count: null,
+      total_count: null,
+      components: null,
+      started_at: startedAt / 1000,
+    },
+  };
+  return { ...health, integrations };
 }
 
 /** The preparation, when this health row says it failed or stopped before finishing. */
