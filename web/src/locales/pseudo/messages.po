@@ -15110,6 +15110,10 @@ msgid "Create organization"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Create plan"
+msgstr ""
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Create plugin"
 msgstr ""
 
@@ -33493,6 +33497,10 @@ msgid "Read or cite the Markdown the agent keeps."
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Read plan"
+msgstr ""
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Read remote files"
 msgstr ""
 
@@ -34081,6 +34089,10 @@ msgstr ""
 
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Record execution provenance."
+msgstr ""
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Record note"
 msgstr ""
 
 #: src/lib/session-export/archive-evidence.tsx
@@ -48054,6 +48066,10 @@ msgstr ""
 msgid "Update originals on save"
 msgstr ""
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update plan"
+msgstr ""
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "update ready"
 msgstr ""
@@ -48076,6 +48092,10 @@ msgstr ""
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
+msgstr ""
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update setting"
 msgstr ""
 
 #: src/components/clio/settings-app-updates.tsx
