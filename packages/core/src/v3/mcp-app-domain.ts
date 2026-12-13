@@ -172,6 +172,11 @@ export interface ClosedViewFrame {
   url: string;
 }
 
+export interface ClosedViewSupportingFile {
+  path: string;
+  label?: string;
+}
+
 /**
  * Typed record of a closed MCP App view or disconnected service-backed file,
  * carrying its identity, site, data paths, closed reason, and any kept frames.
@@ -183,6 +188,8 @@ export interface ClosedViewRecord {
   label: string;
   site: string;
   data_paths: string[];
+  supporting_files?: ClosedViewSupportingFile[];
+  view_details?: Record<string, string>;
   run_id: string;
   reason: ClosedViewReason;
   reason_code: string;
