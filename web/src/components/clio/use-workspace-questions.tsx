@@ -14,7 +14,7 @@ import {
   type ClioPendingInteractionsProps,
 } from './pending-interactions';
 import { AgentQuestionDialog } from './agent-question-dialog';
-import { revealPendingInteraction } from './interaction-control';
+import { isInformationalInteraction, revealPendingInteraction } from './interaction-control';
 import { ComposerPlanDecision } from './plan-decision-dock';
 import { pendingPlanReview } from './plan-decision-view';
 import { useQuestionAnswering } from './use-question-answering';
@@ -123,6 +123,21 @@ export function useWorkspaceQuestions({
       workspaceRouteState.responseTrayInteractions(interactions, new Set(trayToolIds.split('\n'))),
     [interactions, trayToolIds],
   );
+  // The log answers a plan in its card; while that card's decision is out of view (a long reply
+  // follows it), the same decision waits over the composer.
+  const anchoredPlan = pendingPlanReview(interactions, sessionId);
+  const loggedPlan =
+    anchoredPlan && !trayInteractions.some((row) => row.id === anchoredPlan.id)
+      ? anchoredPlan
+      : undefined;
+  // Never dock an informational "enabled" card alongside a pending plan decision.
+  const visibleTrayInteractions = useMemo(
+    () =>
+      anchoredPlan
+        ? trayInteractions.filter((row) => !isInformationalInteraction(row))
+        : trayInteractions,
+    [anchoredPlan, trayInteractions],
+  );
   // The dock renders again when a card's data changes, not on every streamed token.
   const surfaces = useShallowStable(tray.surfaces);
   const ownerLabels = useShallowStable(tray.ownerLabels);
@@ -134,17 +149,10 @@ export function useWorkspaceQuestions({
     ownerLabels,
     artifacts,
     actionLifecycles,
-    interactions: trayInteractions,
+    interactions: visibleTrayInteractions,
     onResponse: handleInteractionResponse,
     onOpenSurfaceQuestion: openSurfaceQuestion,
   });
-  // The log answers a plan in its card; while that card's decision is out of view (a long reply
-  // follows it), the same decision waits over the composer.
-  const anchoredPlan = pendingPlanReview(interactions, sessionId);
-  const loggedPlan =
-    anchoredPlan && !trayInteractions.some((row) => row.id === anchoredPlan.id)
-      ? anchoredPlan
-      : undefined;
   const pendingInteractionsPanel = (
     <AttentionDraftContext.Provider value={drafts}>
       {questionAnswering.context.answeringId ? questionAnswering.notice : null}

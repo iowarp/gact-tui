@@ -20,6 +20,25 @@ interface EtagEntry {
 // query still has cached data (`hasPrevious === true`).
 const MAX_ETAG_ENTRIES = 256;
 const etagCache = new Map<string, EtagEntry>();
+// Query hashes marked for one unconditional read (no cursor, no If-None-Match)
+// after a stream reconnect or gap so resolved interactions can never hide behind
+// a stale conditional digest.
+const unconditionalOnce = new Set<string>();
+
+/** Clear cached ETags and force the next conditional interaction read to be unconditional. */
+export function resetConditionalInteractions(
+  queryClient: QueryClient,
+  endpoint: string,
+): void {
+  const queries = queryClient.getQueryCache?.().findAll({
+    queryKey: ['pending-interactions', endpoint],
+  });
+  if (!queries) return;
+  for (const query of queries) {
+    etagCache.delete(query.queryHash);
+    unconditionalOnce.add(query.queryHash);
+  }
+}
 
 /** Read the ETag associated with a cached React Query entry for the same request key. */
 export function etagFor(
@@ -222,10 +241,18 @@ export async function readConditionalInteractions(
   rootSessionId: string,
   signal?: AbortSignal,
 ): Promise<PendingInteractionProjection> {
+  const hash = hashKey(queryKey);
+  const bypassConditional = unconditionalOnce.delete(hash);
   const previous = queryClient.getQueryData<PendingInteractionProjection>(queryKey);
   const result = await repository.pendingInteractionProjectionConditional(
     rootSessionId,
-    { includeChildren: true, cursor: previous?.cursor, ifNoneMatch: etagFor(queryKey, Boolean(previous)) },
+    bypassConditional
+      ? { includeChildren: true }
+      : {
+          includeChildren: true,
+          cursor: previous?.cursor,
+          ifNoneMatch: etagFor(queryKey, Boolean(previous)),
+        },
     signal,
   );
   return resolveInteractionProjection(queryKey, previous, result);
