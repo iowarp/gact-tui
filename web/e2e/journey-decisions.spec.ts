@@ -20,10 +20,17 @@ import {
 registerRealStack();
 
 const rules: ScriptRule[] = [
+  // The tool call returns a receipt saying the question waits; the answer then
+  // reaches the agent later in the same turn.
   {
     name: 'ask-answered',
+    when: { user: 'ask', step: 2 },
+    reply: { text: 'Using the chosen dataset.' },
+  },
+  {
+    name: 'ask-receipt',
     when: { user: 'ask', after_tool: 'ask_user' },
-    reply: { text: 'You picked {{tool_result}}' },
+    reply: { text: 'I asked which dataset to use.' },
   },
   {
     name: 'ask',
@@ -50,12 +57,14 @@ const rules: ScriptRule[] = [
   {
     name: 'run',
     when: { user: 'run', step: 0 },
-    reply: { calls: [{ name: 'shell_bash', arguments: { command: 'echo journey-denied' } }] },
+    reply: { calls: [{ name: 'shell_bash', arguments: { command: 'mkdir journey-denied' } }] },
   },
   {
     name: 'plan-exit',
     when: { user: 'plan', after_tool: 'plan_update' },
-    reply: { calls: [{ name: 'plan_exit', arguments: { summary: 'Read the table, then plot it' } }] },
+    reply: {
+      calls: [{ name: 'plan_exit', arguments: { summary: 'Read the table, then plot it' } }],
+    },
   },
   {
     name: 'plan-update',
@@ -103,14 +112,15 @@ test('question, permission and plan cards stay separate decisions', async ({ pag
     .click();
   const sendAnswer = question.getByRole('button', { name: 'Send response', exact: true });
   if (await sendAnswer.isVisible()) await sendAnswer.click();
-  await expect(log.getByText(/You picked .*Stations/)).toBeVisible({ timeout: 60_000 });
+  await expect(log.getByText('Using the chosen dataset.')).toBeVisible({ timeout: 60_000 });
+  await expect(log.getByRole('group', { name: /Asked questions/ })).toContainText('Stations');
   await expect(question).toHaveCount(0);
 
   await send(page, 'run the check');
   const permission = decisionCard(page, 'permission');
   await expect(permission).toBeVisible({ timeout: 60_000 });
   await expect(decisionCard(page, 'question')).toHaveCount(0);
-  await expect(permission).toContainText('echo journey-denied');
+  await expect(permission).toContainText('mkdir journey-denied');
   await permission.getByRole('button', { name: 'Decline', exact: true }).click();
   await expect(log.getByText('The command did not run.')).toBeVisible({ timeout: 60_000 });
   await expect(permission).toHaveCount(0);

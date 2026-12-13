@@ -2,7 +2,13 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from '@playwright/test';
-import { conversationLog, newConversation, produceA2ui, registerRealStack } from './real-stack';
+import {
+  allowBasicCatalog,
+  conversationLog,
+  newConversation,
+  produceA2ui,
+  registerRealStack,
+} from './real-stack';
 
 /*
  * The bundle Desktop ships renders the whole official A2UI 0.9 example corpus that the
@@ -42,7 +48,9 @@ test('every official A2UI example renders', async ({ page, request }) => {
   expect(examples).toHaveLength(43);
   expect(examples.every((example) => example.surfaceId)).toBe(true);
   const conversation = await newConversation(request, 'A2UI corpus');
-  for (const example of examples) await produceA2ui(request, conversation.sessionId, example.messages);
+  await allowBasicCatalog(request, conversation.sessionId);
+  for (const example of examples)
+    await produceA2ui(request, conversation.sessionId, example.messages);
 
   await page.goto(conversation.url);
   const log = conversationLog(page);

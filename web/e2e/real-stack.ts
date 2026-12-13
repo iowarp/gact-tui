@@ -94,7 +94,12 @@ export async function newConversation(
     metadata: {},
   });
   const session = await newSession(request, workspace.id, title, options.approval_mode);
-  return { workspaceId: workspace.id, sessionId: session, root, url: sessionPath(workspace.id, session) };
+  return {
+    workspaceId: workspace.id,
+    sessionId: session,
+    root,
+    url: sessionPath(workspace.id, session),
+  };
 }
 
 export async function newSession(
@@ -128,6 +133,39 @@ export async function produceA2ui(
     { messages },
     { 'x-a2ui-version': '0.9.1' },
   );
+}
+
+const BASIC_CATALOG_PLUGIN = 'a2ui-basic';
+
+/**
+ * Make the official A2UI basic catalog producible in one session. The agent accepts a
+ * catalog only when a plugin of the session's agent declares it, and the bundled agents
+ * declare clio-workspace only, so the journey installs the plugin a person would: a
+ * private local one declaring `basic`, trusted, and added to this session.
+ */
+export async function allowBasicCatalog(
+  request: APIRequestContext,
+  sessionId: string,
+): Promise<void> {
+  const manifest = {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+    name: BASIC_CATALOG_PLUGIN,
+    version: '1.0.0',
+    description: 'Official A2UI basic catalog',
+    extensions: { 'ai.iowarp.clio': { title: 'A2UI basic', catalogs: ['basic'] } },
+  };
+  const created = await request.post(`${agentUrl}/v1/plugins/local`, {
+    data: { name: BASIC_CATALOG_PLUGIN, files: { 'plugin.json': JSON.stringify(manifest) } },
+  });
+  const text = await created.text();
+  expect(
+    created.ok() || /already exists/u.test(text),
+    `install ${BASIC_CATALOG_PLUGIN}: ${text}`,
+  ).toBe(true);
+  await apiJson(request, 'POST', '/v1/plugins/marketplaces/private-local/trust', {});
+  await apiJson(request, 'PATCH', `/v1/sessions/${encodeURIComponent(sessionId)}/agent`, {
+    add: [`private-local/${BASIC_CATALOG_PLUGIN}`],
+  });
 }
 
 /**

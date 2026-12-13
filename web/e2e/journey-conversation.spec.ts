@@ -29,15 +29,16 @@ const rules: ScriptRule[] = [
 /** A reply's own actions appear when a hover-capable pointer first rests on it. */
 async function replyAction(page: Page, replyText: string, action: string): Promise<void> {
   const log = conversationLog(page);
-  const row = log.locator('[data-message-id]').filter({ hasText: replyText }).last();
+  // Text blocks inside a row carry the message id too; the row is the outermost.
+  const row = log
+    .locator('[data-message-id]:not([data-message-id] [data-message-id])')
+    .filter({ hasText: replyText })
+    .last();
   await row.hover();
   await row.getByRole('button', { name: action, exact: true }).click();
 }
 
-test('stream, stop, rewind, branch, reload and switch conversations', async ({
-  page,
-  request,
-}) => {
+test('stream, stop, rewind, branch, reload and switch conversations', async ({ page, request }) => {
   await scriptModel(request, rules);
   const first = await newConversation(request, 'Journey conversation');
   await page.goto(first.url);
@@ -55,7 +56,7 @@ test('stream, stop, rewind, branch, reload and switch conversations', async ({
     .poll(async () => (await modelJournal(request)).some((entry) => entry.rule === 'slow'))
     .toBe(true);
   await stop.click();
-  await expect(log.getByText('Stopped', { exact: true }).first()).toBeVisible();
+  await expect(log.getByText('Reply cancelled', { exact: true })).toBeVisible();
   await page.waitForTimeout(10_000);
   await expect(log).not.toContainText(LATE);
 
@@ -79,6 +80,9 @@ test('stream, stop, rewind, branch, reload and switch conversations', async ({
   const branch = (await (await forked).json()) as { id: string };
   expect(branch.id).not.toBe(first.sessionId);
   await expect(page).toHaveURL(new RegExp(`/sessions/${branch.id}$`));
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Journey conversation (fork)' }),
+  ).toBeVisible();
   await expect(log.getByText('Reply to echo alpha.')).toBeVisible();
   await send(page, 'echo delta');
   await expect(log.getByText('Reply to echo delta.')).toBeVisible({ timeout: 60_000 });

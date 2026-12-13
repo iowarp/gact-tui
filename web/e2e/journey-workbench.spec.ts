@@ -69,9 +69,18 @@ test('review a change, download exact bytes, export and reopen offline HTML', as
   expect(readFileSync(notes, 'utf8')).toBe('alpha\ngamma\n');
   await closeNotifications(page);
 
-  // The change opens from the workbench's activity as a diff of the real edit.
+  // The change opens from the workbench's event list as a diff of the real edit.
   const activity = await showWorkbenchList(page, 'Activity');
-  await activity.getByRole('button', { name: /^Edited notes\.txt/u }).first().click();
+  await activity.getByRole('button', { name: 'Activity views', exact: true }).click();
+  await page
+    .getByRole('menuitemradio', { name: 'Events' })
+    .or(page.getByRole('menuitem', { name: 'Events' }))
+    .first()
+    .click();
+  await activity
+    .getByRole('button', { name: /Edited notes\.txt/u })
+    .first()
+    .click();
   const canvas = page.getByRole('complementary', { name: 'Workspace canvas' });
   const diff = canvas.locator('[data-slot="diff-view"]').first();
   await expect(diff).toBeVisible();
