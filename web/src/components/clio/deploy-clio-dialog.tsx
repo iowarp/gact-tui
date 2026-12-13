@@ -99,8 +99,12 @@ export function DeployClioDialog({
 
   // Reconcile practice dialog state when advancing via Next so each step's
   // target controls and progress stages exist even without prior clicks.
-  useEffect(() => {
-    if (!practiceStep) return;
+  const [reconciledPractice, setReconciledPractice] = useState<{
+    step?: string;
+    host?: SshHost;
+  }>({});
+  if (reconciledPractice.step !== practiceStep || reconciledPractice.host !== practiceHost) {
+    setReconciledPractice({ step: practiceStep, host: practiceHost });
     if (
       practiceStep === 'choose-host' ||
       practiceStep === 'review-options' ||
@@ -119,6 +123,8 @@ export function DeployClioDialog({
       setRoute({ emptyRows: [] });
       setRouteError(undefined);
     }
+  }
+  useEffect(() => {
     if (practiceStep === 'watch-progress' && practiceHost && remote.phase === 'idle') {
       const deployHost = host ?? practiceHost;
       void remote.deploy(deployHost, (customName ?? deployHost.label).trim(), {

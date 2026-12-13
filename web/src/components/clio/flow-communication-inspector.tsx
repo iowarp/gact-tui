@@ -18,15 +18,15 @@ import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ContentMarkdown } from './content-markdown';
 import type { FlowCommEdge, FlowCommNode } from './flow-communication-model';
+import { FlowMemberTranscript } from './flow-member-transcript';
 import {
-  FlowMemberTranscript,
   formatMemberTokensAndCost,
   formatToolCountSummary,
   resolveMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMemberTranscript,
   type MemberOutcome,
-} from './flow-member-transcript';
+} from './flow-member-transcript-model';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, plural, t } from '@lingui/core/macro';

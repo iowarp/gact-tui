@@ -120,6 +120,7 @@ export function ImageResourceView({
     viewport.height > 0 &&
     (image.width * scale + 32 > viewport.width + 1 ||
       image.height * scale + 32 > viewport.height + 1);
+  if (!canPan && dragging) setDragging(false);
   const dimensions = loaded ? `${image.width} × ${image.height}` : undefined;
   const percent = loaded ? `${Math.round(scale * 100)}%` : undefined;
   // The frame states the image's size (frame-bar 06) and two zoom icons; a zoom off
@@ -184,7 +185,6 @@ export function ImageResourceView({
     dragRef.current = null;
     pinchRef.current = null;
     activePointersRef.current.clear();
-    setDragging(false);
   }, [canPan]);
   const onPointerDown = useCallback(
     (event: ReactPointerEvent<HTMLDivElement>) => {

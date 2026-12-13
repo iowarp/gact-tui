@@ -65,6 +65,24 @@ import { ph, t } from '@lingui/core/macro';
 
 type Detail = ExtensionDetail;
 
+function requestedSelection(locationState: unknown): {
+  state?: Record<string, unknown>;
+  selectConnection: string;
+  selectPluginRef: string;
+} {
+  const state =
+    locationState && typeof locationState === 'object'
+      ? (locationState as Record<string, unknown>)
+      : undefined;
+  return {
+    state,
+    selectConnection:
+      typeof state?.selectConnection === 'string' ? state.selectConnection.trim() : '',
+    selectPluginRef:
+      typeof state?.selectPluginRef === 'string' ? state.selectPluginRef.trim() : '',
+  };
+}
+
 /** Connectors, plugins, marketplaces and skills: one list, one pane beside it. */
 export function ExtensionLibrary(props: {
   initialWorkspaceId?: string;
@@ -135,18 +153,15 @@ function ExtensionLibraryContents({
   // Open the requested plugin or connection when navigated here from a Tools "Connect" button.
   const catalogPlugins = catalog.data?.plugins;
   const connectorRows = connectorList.data;
-  useEffect(() => {
-    const state =
-      location.state && typeof location.state === 'object'
-        ? (location.state as Record<string, unknown>)
-        : undefined;
-    const selectConnection =
-      typeof state?.selectConnection === 'string' ? state.selectConnection.trim() : '';
-    const selectPluginRef =
-      typeof state?.selectPluginRef === 'string' ? state.selectPluginRef.trim() : '';
-    if (!selectConnection && !selectPluginRef) return;
-    if (catalog.isPending || connectorList.isPending) return;
-
+  const requested = requestedSelection(location.state);
+  const requestReady =
+    Boolean(requested.selectConnection || requested.selectPluginRef) &&
+    !catalog.isPending &&
+    !connectorList.isPending;
+  const [handledLocation, setHandledLocation] = useState<typeof location>();
+  if (requestReady && handledLocation !== location) {
+    setHandledLocation(location);
+    const { selectConnection, selectPluginRef } = requested;
     const matchedConnector = (connectorRows ?? []).find(
       (item) =>
         (selectConnection && item.id === selectConnection) ||
@@ -174,19 +189,16 @@ function ExtensionLibraryContents({
         setAdding({ kind: 'remote', title: selectConnection });
       }
     }
-    const { selectConnection: _c, selectPluginRef: _p, ...rest } = state ?? {};
+  }
+  useEffect(() => {
+    if (!requestReady) return;
+    const { selectConnection: _c, selectPluginRef: _p, ...rest } =
+      requestedSelection(location.state).state ?? {};
     void navigate(location, {
       replace: true,
       state: Object.keys(rest).length ? rest : null,
     });
-  }, [
-    catalog.isPending,
-    catalogPlugins,
-    connectorList.isPending,
-    connectorRows,
-    location,
-    navigate,
-  ]);
+  }, [location, navigate, requestReady]);
   const connectorChanges = useConnectorChanges();
   // Async background check whenever the Marketplaces tab is open; never blocks rendering.
   const marketplaceUpdatesQuery = usePluginMarketplaceUpdates(

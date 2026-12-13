@@ -83,7 +83,9 @@ export function DeployStage({ step, onEvent, stageRef }: StageProps) {
 
   // Reconcile dialog open state and connected remote agent row on step change
   // so Next-only walks show the real dialog, stages, and connected row.
-  useEffect(() => {
+  const [reconciledStepId, setReconciledStepId] = useState<string>();
+  if (reconciledStepId !== step.id) {
+    setReconciledStepId(step.id);
     if (DEPLOY_DIALOG_STEPS.has(step.id)) {
       setDeployOpen(true);
     } else if (step.id === 'connected') {
@@ -108,7 +110,7 @@ export function DeployStage({ step, onEvent, stageRef }: StageProps) {
     } else {
       setDeployOpen(false);
     }
-  }, [step.id]);
+  }
 
   const handleReady = async (settings: ConnectionSettings) => {
     const label =

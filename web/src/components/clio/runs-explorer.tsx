@@ -56,6 +56,7 @@ import { buildFlowRows, buildRows, retainFlowTools, type RunRow } from '@/routes
 import { matchesRunState } from '@/lib/session-agent-tasks';
 import { cn } from '@/lib/utils';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { useSharedNow } from '@/lib/shared-clock';
 import { ph, plural, t } from '@lingui/core/macro';
 import {
   cancelDescription,
@@ -391,9 +392,9 @@ export function RunsExplorer({
     onRetry: retryLoading,
     onStopWaiting: stopWaiting,
   });
+  const now = useSharedNow(true, { periodMs: 60_000 });
   const groups = useMemo(() => {
     const byGroup = new Map<RunGroup, RunRow[]>();
-    const now = Date.now();
     for (const row of shownRows) {
       const group = runGroup(row.state, row.updatedAt || row.terminalAt || row.createdAt, now);
       const list = byGroup.get(group);
@@ -410,7 +411,7 @@ export function RunsExplorer({
       });
       return [{ group, rows: sorted }];
     });
-  }, [shownRows]);
+  }, [now, shownRows]);
   const listedRow = selectedHandle
     ? (executionRows.find((row) => row.handleId === selectedHandle) ??
       flowRows.find((row) => row.handleId === selectedHandle))

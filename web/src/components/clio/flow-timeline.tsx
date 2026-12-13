@@ -9,7 +9,7 @@ import {
   resolveMemberOutcome,
   summarizeTranscriptMetrics,
   type MemberOutcome,
-} from './flow-member-transcript';
+} from './flow-member-transcript-model';
 import { ClioStatus } from './status';
 import { ph, plural, t } from '@lingui/core/macro';
 
