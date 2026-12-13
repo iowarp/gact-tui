@@ -3845,6 +3845,14 @@ msgstr "Ενεργό: {names}"
 msgid "{names}. Values are hidden."
 msgstr "{names}. Οι τιμές είναι κρυφές."
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# call failed} other {# calls failed}}"
+msgstr "{nestedFailedCount, plural, one {# κλήση απέτυχε} other {# κλήσεις απέτυχαν}}"
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
+msgstr "{nestedFailedCount, plural, one {# ένθετη κλήση απέτυχε} other {# ένθετες κλήσεις απέτυχαν}}"
+
 #: src/components/clio/job-card.tsx
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {# κόμβος} other {# κόμβοι}}"

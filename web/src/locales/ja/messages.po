@@ -3845,6 +3845,14 @@ msgstr "{names} を有効にしました"
 msgid "{names}. Values are hidden."
 msgstr "{names}。値は非表示です。"
 
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# call failed} other {# calls failed}}"
+msgstr "{nestedFailedCount, plural, one {呼び出し # 件が失敗} other {呼び出し # 件が失敗}}"
+
+#: src/components/clio/tool-compact-row.tsx
+msgid "{nestedFailedCount, plural, one {# nested call failed} other {# nested calls failed}}"
+msgstr "{nestedFailedCount, plural, one {ネストされた呼び出し # 件が失敗} other {ネストされた呼び出し # 件が失敗}}"
+
 #: src/components/clio/job-card.tsx
 msgid "{nodes, plural, one {# node} other {# nodes}}"
 msgstr "{nodes, plural, one {#ノード} other {#ノード}}"

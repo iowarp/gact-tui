@@ -341,7 +341,7 @@ export const ConversationTurn = memo(function ConversationTurn({
               iterations={section.iterations}
               followLiveActivity={followLiveActivity && index === sections.length - 1}
               turnLive={turnLive && index === sections.length - 1}
-              turnRunning={turnRunning}
+              turnRunning={turnRunning && index === sections.length - 1}
               turnEnd={index === lastActivity ? turnEnd : undefined}
               holdsWaitingCalls={false}
               mode={mode}
@@ -447,7 +447,7 @@ export const ConversationTurn = memo(function ConversationTurn({
                 group={group}
                 label={summary.label}
                 live={followLiveActivity && index === groups.length - 1}
-                turnLive={turnRunning || laneLive}
+                turnLive={(turnRunning && index === blocks.length - 1) || laneLive}
                 turnEnd={index === blocks.length - 1 ? turnEnd : undefined}
                 subagents={subagents}
                 interactions={interactions}

@@ -3,7 +3,7 @@ import { formatList } from '@/lib/locale-format';
 import { useContext } from 'react';
 import { useLiveStore } from '@/store/live-store';
 import { PresentationNavigation } from './presentation-navigation';
-import { getToolActionLabel } from './tool-presentation';
+import { getToolActionLabel, getToolStatus } from './tool-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { imageReach, reachSummary } from './image-reach';
 
@@ -28,37 +28,52 @@ export function repeatOf(
 export function scriptCallsRecap(
   tools: Readonly<Record<string, ToolInvocation>>,
   parentId: string,
-): { label: string; title: string } | undefined {
+): { label: string; title: string; failedCount: number } | undefined {
   const children = childToolInvocations(tools, parentId);
   if (!children.length) return undefined;
   const counts = new Map<string, number>();
+  let failedCount = 0;
   for (const tool of children) {
     // The contract's localized verb, as the call's own row says it, not the agent's English title.
     const definition = TOOL_OPERATIONS[tool.name];
     const name =
       definition && !definition.presentedAction ? definition.action : getToolActionLabel(tool);
-    counts.set(name, (counts.get(name) ?? 0) + (repeatOf(tool)?.count ?? 1));
+    const repeat = repeatOf(tool)?.count ?? 1;
+    counts.set(name, (counts.get(name) ?? 0) + repeat);
+    if (getToolStatus(tool) === 'failed') failedCount += repeat;
   }
   const names = [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name));
   const reaches = children.map(imageReach).filter((item) => item !== undefined);
   const reach = reachSummary(reaches);
   const label = formatList([...names, reach].filter((part): part is string => Boolean(part)));
   const details = [...new Set(reaches.map((item) => item.detail))];
-  return { label, title: details.length ? [label, ...details].join('\n') : label };
+  return {
+    label,
+    title: details.length ? [label, ...details].join('\n') : label,
+    failedCount,
+  };
 }
 
 /** A script row's recap from its calls, read without re-rendering for other tools' updates. */
 export function useScriptCallsRecap(parentId: string | undefined) {
   const provided = useContext(PresentationNavigation)?.tools;
-  const live = useLiveStore((state) =>
-    parentId && !provided ? scriptCallsRecap(state.entities.tools, parentId)?.title : undefined,
-  );
-  const title = parentId
+  const live = useLiveStore((state) => {
+    if (!parentId || provided) return undefined;
+    const recap = scriptCallsRecap(state.entities.tools, parentId);
+    return recap ? `${recap.failedCount}\0${recap.title}` : undefined;
+  });
+  const encoded = parentId
     ? provided
-      ? scriptCallsRecap(provided, parentId)?.title
+      ? (() => {
+          const recap = scriptCallsRecap(provided, parentId);
+          return recap ? `${recap.failedCount}\0${recap.title}` : undefined;
+        })()
       : live
     : undefined;
-  if (!title) return undefined;
+  if (!encoded) return undefined;
+  const sep = encoded.indexOf('\0');
+  const failedCount = Number.parseInt(encoded.slice(0, sep), 10) || 0;
+  const title = encoded.slice(sep + 1);
   const [label, ...rest] = title.split('\n');
-  return { label: label!, title: rest.length ? title : label! };
+  return { label: label!, title: rest.length ? title : label!, failedCount };
 }

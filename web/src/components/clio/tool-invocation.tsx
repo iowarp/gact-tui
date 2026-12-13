@@ -458,6 +458,7 @@ export function ClioToolInvocation({
           surface={surface}
           recapTitle={recapTitle}
           recapLeads={Boolean(scriptRecap || reach || isRunPythonTool(tool.name))}
+          nestedFailedCount={scriptRecap?.failedCount ?? 0}
           waiting={
             waitingFor || tool.state === 'pending' ? (
               <WaitingForYou interaction={waitingFor} />

@@ -267,11 +267,17 @@ function fallbackIterations(
       segments.push({ kind: 'block', block });
       continue;
     }
-    // Harness additions belong to the same activity lane as thinking and tools,
-    // including reminders and delivered results without an owning tool call.
+    // Scheduled-work prompts render their own card in the lane; all other harness
+    // injections (todo reminders, view nudges, assignment control, etc.) are internal
+    // harness notices, never rows inside the agent's own tool groups.
     if (block.type === 'injection') {
-      if (!alreadyInLane(current, 'injection', block.id)) {
-        current.activity.push({ kind: 'injection', id: block.id, block });
+      if (block.source === 'schedule' || block.source === 'scheduled_wake') {
+        if (!alreadyInLane(current, 'injection', block.id)) {
+          current.activity.push({ kind: 'injection', id: block.id, block });
+        }
+      } else {
+        joinText = followsText;
+        joinThought = followsThought;
       }
       consumed.add(block.id);
       continue;
@@ -349,6 +355,13 @@ function fallbackIterations(
         segments.push({ kind: 'block', block });
         continue;
       }
+      if (tool.name === 'search_tools') {
+        // Tool-catalog loading ("Load tools") is harness plumbing, not an agent tool row.
+        consumed.add(block.id);
+        joinText = followsText;
+        joinThought = followsThought;
+        continue;
+      }
       if (isNestedToolInvocation(tool, tools)) {
         // A run_code script's call shows under the script's row, not as its own.
         consumed.add(block.id);
@@ -409,10 +422,11 @@ function fallbackIterations(
       continue;
     }
     if (block.type === 'subagent' && block.stage) {
-      if (!alreadyInLane(current, 'subagent', block.id)) {
-        current.activity.push({ kind: 'subagent', id: block.id, block });
-      }
+      // Delegated-agent lifecycle notices ("Delegated agent: active", "cancelled")
+      // are harness status notices, not the agent's own tool calls.
       consumed.add(block.id);
+      joinText = followsText;
+      joinThought = followsThought;
       continue;
     }
     if (block.type === 'agent_message') {
