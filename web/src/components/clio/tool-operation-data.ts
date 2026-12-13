@@ -39,6 +39,26 @@ export function operationStrings(value: unknown): string[] {
       : [];
 }
 
+/**
+ * A run_python / run_code subject that only repeats a line of the script's own source
+ * (possibly cut with an ellipsis), rather than a name the call or its producer gave it.
+ */
+export function isRawCodeSubject(
+  name: string,
+  input: Record<string, unknown>,
+  subject: ToolPresentationBlock | undefined,
+): boolean {
+  if (name !== 'run_python' && name !== 'run_code') return false;
+  const shown = (subject?.label || subject?.text)
+    ?.trim()
+    .replace(/(?:…|\.\.\.)$/u, '')
+    .trimEnd();
+  if (!shown) return false;
+  return [input.code, input.script]
+    .flatMap((source) => (typeof source === 'string' ? source.split(/\r?\n/u) : []))
+    .some((line) => line.trim().startsWith(shown));
+}
+
 /** Words a producer uses for any task; they name nothing on their own ("Check run"). */
 const GENERIC_SUBJECT =
   /^(CLIO|Subagent|Session|Tasks?|Runs?|Jobs?|Flows?|Search|Query|Forecast)$/iu;

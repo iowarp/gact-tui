@@ -1,12 +1,16 @@
 name: workspace
 
+# Narrow and deep: exact static checks, contract tests at real boundaries, four
+# browser journeys through a real clio-agent, and the native compile on every OS
+# with one real WebView smoke. CLIO Desktop, its updater and the web zip ship
+# from clio-agent's release, not from here.
+
 on:
   push:
-    branches: [main, develop, 'codex/**']
-    tags: ['clio-desktop-v*']
+    branches: [main, develop, relay_ready]
     paths:
       - 'web/**'
-      - 'packages/core/**'
+      - 'packages/**'
       - 'desktop/**'
       - 'branding/**'
       - 'contract/**'
@@ -16,13 +20,12 @@ on:
       - 'pnpm-workspace.yaml'
       - 'scripts/**'
       - 'tsconfig.base.json'
+      - '.github/actions/**'
       - '.github/workflows/apps.yml'
   pull_request:
-    # `labeled` lets adding `full-ci` start the full tier without a push.
-    types: [opened, synchronize, reopened, labeled]
     paths:
       - 'web/**'
-      - 'packages/core/**'
+      - 'packages/**'
       - 'desktop/**'
       - 'branding/**'
       - 'contract/**'
@@ -30,24 +33,11 @@ on:
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
-      # `pnpm lint` runs the frontend ratchet scripts under scripts/, and
-      # packages/core extends tsconfig.base.json — an edit to either must run
-      # the job that enforces them.
       - 'scripts/**'
       - 'tsconfig.base.json'
+      - '.github/actions/**'
       - '.github/workflows/apps.yml'
   workflow_dispatch:
-    inputs:
-      clio_runtime_run:
-        description: >-
-          clio-agent Actions run ID whose macos-source-dmg artifact supplies the
-          macOS bundle's gact-runtime (empty: the reference release)
-        required: false
-        default: ''
-      clio_ref:
-        description: clio-agent ref for the CLIO brand (empty - the reference release)
-        required: false
-        default: ''
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -56,36 +46,14 @@ concurrency:
 env:
   NODE_VERSION: '22.x'
   PNPM_VERSION: '9.15.9'
+  # The clio-agent the journeys and the WebView smoke drive (develop, pinned).
+  CLIO_AGENT_REF: a7ebd4e9ff6a0b897f1a732a5a6d56d63b66377f
+  # The clio-schemas revision the committed TypeScript and Zod contracts come from.
+  CLIO_SCHEMAS_REF: 1ed14145e4f8afd07b9e751c43aa7175cd022106
 
 jobs:
-  # Two tiers keep scarce runners for runs that need them. Every pull request
-  # push runs the light tier (checks, unit, build). The full tier (browser e2e,
-  # the WebView proof and the 3-OS Tauri jobs) runs for pushes to
-  # develop or main, pull requests into them, tags, dispatches and pull
-  # requests labelled `full-ci`.
-  tier:
-    name: CI tier
-    runs-on: ubuntu-22.04
-    timeout-minutes: 2
-    outputs:
-      full: ${{ steps.tier.outputs.full }}
-    steps:
-      - id: tier
-        env:
-          FULL: >-
-            ${{ github.event_name == 'workflow_dispatch'
-            || startsWith(github.ref, 'refs/tags/')
-            || (github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main'))
-            || (github.event_name == 'pull_request' && (github.base_ref == 'develop' || github.base_ref == 'main'
-            || contains(github.event.pull_request.labels.*.name, 'full-ci'))) }}
-        run: |
-          echo "full=$FULL" >> "$GITHUB_OUTPUT"
-          echo "Full CI tier: $FULL"
-
-  # The web gate runs as parallel jobs; `ci` aggregates them so required checks
-  # and release `needs: ci` keep their name and meaning.
-  checks:
-    name: lint ? typecheck ? package tests
+  static:
+    name: format · lint · typecheck · generated contracts
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
@@ -99,72 +67,39 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      # The Tauri crate embeds gen/brand-backend.json via include_str! and the
-      # release pipelines build from the committed copy, so drift between the
-      # descriptor and brand.config.json ships silently. Regenerate and fail on
-      # any difference.
+      # The Tauri crate embeds gen/brand-backend.json via include_str!, so drift
+      # from brand.config.json would ship silently.
       - name: Brand backend descriptor matches brand.config.json
         run: |
           pnpm --filter @clio/desktop gen-brand-backend
           git diff --exit-code -- desktop/src-tauri/gen/brand-backend.json
-      - name: Lint and frontend ratchets
+      - name: Lint and written-spec checks
         run: pnpm lint
       - name: Typecheck
         run: pnpm typecheck
-      - name: Core, viewer and desktop script tests
-        run: pnpm -r --workspace-concurrency=1 --filter '!@clio/workspace' test
+      - name: Media policy (no tracked eval or run artifacts)
+        run: python3 scripts/check_media_policy.py
+      - name: Check out the pinned clio-schemas
+        uses: actions/checkout@v4
+        with:
+          repository: iowarp/clio-schemas
+          ref: ${{ env.CLIO_SCHEMAS_REF }}
+          path: .clio-schemas
+          persist-credentials: false
+      - name: Generated schema contracts match clio-schemas
+        run: |
+          npm ci --prefix .clio-schemas/tools/ts-gen
+          node .clio-schemas/tools/ts-gen/schemas-to-ts.mjs \
+            --in .clio-schemas/src/clio_schemas/schemas \
+            --out packages/core/src/generated/clio-schemas
+          pnpm schema:generate:zod \
+            --in .clio-schemas/src/clio_schemas/schemas \
+            --out packages/core/src/generated/clio-schemas
+          pnpm exec prettier --write "packages/core/src/generated/clio-schemas/*.ts"
+          git diff --exit-code -- packages/core/src/generated/clio-schemas
 
-  unit:
-    name: web unit tests ? ${{ matrix.shard }}/2
-    runs-on: ubuntu-22.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Web unit and integration tests
-        run: pnpm --dir web exec vitest run --shard=${{ matrix.shard }}/2
-
-  build:
-    name: production build ? packaged corpus
-    runs-on: ubuntu-22.04
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - name: Production build
-        run: pnpm build
-      - name: Install Playwright Chromium
-        run: pnpm --dir web exec playwright install --with-deps chromium
-      # S8 (gact-tui#409): the exact bundle desktop packages must render all
-      # 43 vendored A2UI examples. Needs the production web/dist and Chromium;
-      # it fails, never skips, when either is missing.
-      - name: Desktop packaged-bundle A2UI corpus smoke
-        run: pnpm --filter @clio/desktop test:corpus
-
-  e2e-bundle:
-    name: review-fixture bundle
-    needs: tier
-    if: needs.tier.outputs.full == 'true'
+  contracts:
+    name: boundary contracts
     runs-on: ubuntu-22.04
     timeout-minutes: 20
     steps:
@@ -178,28 +113,21 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - name: Build the review-fixture bundle once for every e2e shard
-        run: |
-          pnpm --filter @clio/core build
-          pnpm --dir web run pretest:e2e
-      - uses: actions/upload-artifact@v4
-        with:
-          name: e2e-review-bundle
-          path: web/dist/
-          if-no-files-found: error
-          retention-days: 3
+      # Wire schemas, persisted formats, credential storage, transports, the
+      # viewer origin bridge and the macOS signer.
+      - name: Contract tests
+        run: pnpm test
 
-  e2e:
-    name: browser e2e ? ${{ matrix.shard }}/4
-    needs: e2e-bundle
+  journeys:
+    name: browser journeys · real clio-agent
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2, 3, 4]
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+      - id: agent
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: ${{ env.CLIO_AGENT_REF }}
       - uses: pnpm/action-setup@v4
         with:
           version: ${{ env.PNPM_VERSION }}
@@ -209,57 +137,28 @@ jobs:
           cache: pnpm
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
-      - uses: actions/download-artifact@v4
-        with:
-          name: e2e-review-bundle
-          path: web/dist/
+      - name: Production web build
+        run: pnpm build
       - name: Install Playwright Chromium
         run: pnpm --dir web exec playwright install --with-deps chromium
-      # Each shard runner owns its fixture server, so files never share state.
-      - name: Browser e2e, accessibility, and visual baselines
-        run: pnpm --dir web exec playwright test --shard=${{ matrix.shard }}/4
-      - name: Upload browser evidence
+      - name: Journeys, CSP and the packaged A2UI corpus
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          REAL_STACK_DIR: ${{ runner.temp }}/real-stack
+        run: pnpm --dir web exec playwright test
+      - name: Upload journey evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: workspace-browser-evidence-${{ matrix.shard }}
+          name: journeys-evidence
           path: |
-            web/screenshots/
+            web/playwright-report/
             web/test-results/
+            ${{ runner.temp }}/real-stack/agent.log
           if-no-files-found: warn
 
-  ci:
-    name: lint ? typecheck ? test ? build ? visual
-    if: always()
-    needs: [tier, checks, unit, build, e2e-bundle, e2e]
-    runs-on: ubuntu-22.04
-    timeout-minutes: 5
-    steps:
-      # The light tier always gates; the full tier gates whenever it runs and
-      # may only be skipped on a light run.
-      - name: Every web gate passed
-        env:
-          FULL: ${{ needs.tier.outputs.full }}
-          LIGHT: ${{ needs.tier.result }} ${{ needs.checks.result }} ${{ needs.unit.result }} ${{ needs.build.result }}
-          HEAVY: ${{ needs.e2e-bundle.result }} ${{ needs.e2e.result }}
-        run: |
-          echo "full=$FULL light: $LIGHT heavy: $HEAVY"
-          for result in $LIGHT; do
-            [ "$result" = success ] || exit 1
-          done
-          for result in $HEAVY; do
-            [ "$result" = success ] && continue
-            [ "$FULL" != true ] && [ "$result" = skipped ] && continue
-            exit 1
-          done
-
-  tauri-debug:
-    name: tauri debug · ${{ matrix.os }}
-    # Native jobs build their own web bundle; start independent platform checks
-    # alongside web CI so a platform compile error is not delayed by that suite.
-    # Release jobs below still require both ci and tauri-debug to succeed.
-    needs: tier
-    if: needs.tier.outputs.full == 'true'
+  native:
+    name: native · ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     strategy:
@@ -289,233 +188,8 @@ jobs:
             ~/.cargo/git/
           key: ${{ matrix.os }}-cargo-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
           restore-keys: ${{ matrix.os }}-cargo-
-      - name: Linux desktop dependencies
-        if: matrix.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libsoup-3.0-dev \
-            librsvg2-dev \
-            libayatana-appindicator3-dev \
-            libdbus-1-dev \
-            dbus-x11 \
-            xvfb \
-            patchelf
-      - run: pnpm install --frozen-lockfile
-      # Tauri's beforeBuildCommand (build:bundle) builds the webview without
-      # repeating the type check, which the checks job runs and which needs a
-      # >2 GB heap that 7 GB macOS runners do not give Node by default.
-      - name: Build native debug application
-        run: pnpm --filter @clio/desktop tauri:build:debug
-      # Every library test, gated per platform by #[cfg]. Single-threaded because
-      # runtime install, keyring and environment tests share process state.
-      - name: Native library tests
-        working-directory: desktop/src-tauri
-        run: cargo test --locked --lib -- --test-threads=1
-      - name: NSIS tools for the installer bundle
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/tauri-nsis-tools
-      - name: Compile Windows installer provider and native-search hooks
-        if: runner.os == 'Windows'
-        working-directory: desktop
-        run: node scripts/run-tauri-branded.mjs build --debug --bundles nsis --merge-config tests/tauri.installer-compile.conf.json
-      - name: Real native downloads (Windows/macOS)
-        if: matrix.os != 'ubuntu-22.04'
-        run: cargo run --manifest-path desktop/src-tauri/Cargo.toml --locked --example downloads_acceptance
-      - name: Preserve Windows download acceptance for visible review
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: windows-downloads-acceptance
-          path: desktop/src-tauri/target/debug/examples/downloads_acceptance.exe
-          if-no-files-found: error
-          retention-days: 7
-      - name: Real native downloads (Linux WebKitGTK)
-        if: matrix.os == 'ubuntu-22.04'
-        env:
-          WEBKIT_DISABLE_COMPOSITING_MODE: '1'
-          LIBGL_ALWAYS_SOFTWARE: '1'
-          GDK_BACKEND: x11
-        run: xvfb-run -a dbus-run-session -- cargo run --manifest-path desktop/src-tauri/Cargo.toml --locked --example downloads_acceptance
-
-  # A downloadable, hardened-runtime CLIO Desktop DMG for every pull request,
-  # so macOS changes can be tested on a clean Mac without Xcode. It packages
-  # the reference CLIO release's bundled runtime (real Python, uv and native
-  # wheels) with this branch's shell, which exercises the same runtime
-  # pre-sign and verification that the release builds run. Without Apple
-  # secrets it is ad-hoc signed; Gatekeeper rejects it after a browser
-  # download until it is opened from System Settings > Privacy & Security.
-  macos-bundle:
-    name: tauri bundle · macos-latest · aarch64
-    needs: tier
-    if: >-
-      needs.tier.outputs.full == 'true'
-      && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
-    runs-on: macos-latest
-    timeout-minutes: 90
-    env:
-      CLIO_REFERENCE_RELEASE: v0.9.5.1
-      CLIO_RUNTIME_RUN: ${{ inputs.clio_runtime_run || '' }}
-      TARGET: aarch64-apple-darwin
-    steps:
-      - uses: actions/checkout@v4
-      # Font descriptions from `file` used to abort the Mach-O scan in a UTF-8
-      # locale. Detection now reads MIME types and header bytes.
-      - name: Mach-O scan in a UTF-8 locale
-        env:
-          LANG: en_US.UTF-8
-          LC_ALL: en_US.UTF-8
-        run: |
-          set -euo pipefail
-          . desktop/scripts/macos-macho-lib.sh
-          # Font descriptions quote name-table text (MacRoman), so the old
-          # scan's input is not valid UTF-8 here; prove that before scanning.
-          fonts=/System/Library/Fonts
-          find "$fonts" -type f -print0 | xargs -0 file -N -F $'\t' >"$RUNNER_TEMP/fonts-file.txt"
-          if iconv -f UTF-8 -t UTF-8 "$RUNNER_TEMP/fonts-file.txt" >/dev/null 2>&1; then
-            echo "::error::no font description outside UTF-8; the scan would prove nothing"
-            exit 1
-          fi
-          [ -z "$(macho_list "$fonts")" ] || { echo "::error::fonts reported as Mach-O"; exit 1; }
-          fixture="$RUNNER_TEMP/macho-scan"
-          mkdir -p "$fixture/bin" "$fixture/lib"
-          cp /bin/ls "$fixture/bin/"
-          dylib="$(find /opt/homebrew/Cellar -name '*.dylib' -type f -print -quit)"
-          [ -n "$dylib" ] || { echo "::error::no Homebrew dylib to scan"; exit 1; }
-          cp "$dylib" "$fixture/lib/"
-          scan="$(macho_list "$fixture")"
-          printf '%s\n' "$scan"
-          expected="$(printf 'exec\t%s/bin/ls\nlib\t%s/lib/%s' "$fixture" "$fixture" "${dylib##*/}")"
-          [ "$scan" = "$expected" ] || { echo "::error::unexpected Mach-O scan"; exit 1; }
-          macho_is_universal "$fixture/bin/ls"
-          if macho_is_universal "$fixture/lib/${dylib##*/}"; then echo "::error::thin dylib reported universal"; exit 1; fi
-      - name: Check out the CLIO brand
-        uses: actions/checkout@v4
-        with:
-          repository: iowarp/clio-agent
-          ref: ${{ inputs.clio_ref || env.CLIO_REFERENCE_RELEASE }}
-          path: .clio-agent
-          sparse-checkout: branding
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ env.TARGET }}
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.26.x'
-          cache-dependency-path: desktop/sidecar-launcher/go.sum
-      - uses: actions/cache@v4
-        with:
-          path: |
-            desktop/src-tauri/target/
-            ~/.cargo/registry/
-            ~/.cargo/git/
-          key: macos-bundle-cargo-${{ hashFiles('desktop/src-tauri/Cargo.toml', 'desktop/src-tauri/Cargo.lock') }}
-          restore-keys: macos-bundle-cargo-
-      - run: pnpm install --frozen-lockfile
-      - name: Select the CLIO brand
-        run: |
-          set -euo pipefail
-          printf '{ "profile": "clio", "brandingRoot": "%s" }\n' "$GITHUB_WORKSPACE/.clio-agent/branding" \
-            > brand.config.local.json
-      - name: Stage the reference CLIO runtime
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ -n "$CLIO_RUNTIME_RUN" ]; then
-            gh run download "$CLIO_RUNTIME_RUN" -R iowarp/clio-agent \
-              -n macos-source-dmg --dir "$RUNNER_TEMP/reference"
-          else
-            gh release download "$CLIO_REFERENCE_RELEASE" -R iowarp/clio-agent \
-              --pattern '*_aarch64-bundled.dmg' --dir "$RUNNER_TEMP/reference"
-          fi
-          [ "$(ls "$RUNNER_TEMP"/reference/*.dmg | wc -l)" -eq 1 ]
-          mount="$RUNNER_TEMP/reference-mount"
-          mkdir -p "$mount"
-          hdiutil attach -nobrowse -readonly -noautoopen -quiet -mountpoint "$mount" "$RUNNER_TEMP"/reference/*.dmg
-          app="$(ls -d "$mount"/*.app | head -n 1)"
-          ditto "$app/Contents/Resources/gact-runtime" desktop/src-tauri/gact-runtime
-          hdiutil detach -quiet "$mount"
-          test -f desktop/src-tauri/gact-runtime/runtime.json
-      # The web bundle is built by Tauri's beforeBuildCommand (build:bundle).
-      - name: Generate brand backend descriptor
-        run: pnpm --filter @clio/desktop gen-brand-backend
-      - name: Build sidecar launcher
-        run: bash desktop/scripts/fetch-sidecar.sh "$TARGET"
-      # Certificate only: pull-request bundles are signed with the Developer
-      # ID when it is available, but never submitted for notarization.
-      - name: Set up Apple signing
-        id: apple
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-        run: bash desktop/scripts/macos-signing-setup.sh setup
-      # The wrapper pre-signs gact-runtime (precompile, thin to arm64, hardened
-      # runtime with runtime.entitlements) before Tauri bundles and signs it.
-      - name: Build the signed DMG
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ''
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
-        run: >-
-          pnpm --filter @clio/desktop tauri build
-          --config src-tauri/tauri.bundled.conf.json
-          --config src-tauri/tauri.no-updater.conf.json
-          --bundles dmg --target "$TARGET"
-      - name: Verify signatures and the hardened runtime
-        run: |
-          set -euo pipefail
-          bundle="desktop/src-tauri/target/$TARGET/release/bundle"
-          bash desktop/scripts/macos-verify-app.sh "$bundle"/dmg/*.dmg \
-            | tee "$RUNNER_TEMP/macos-verify.txt"
-          mkdir -p "$RUNNER_TEMP/macos-artifact"
-          cp "$bundle"/dmg/*.dmg "$RUNNER_TEMP/macos-verify.txt" "$RUNNER_TEMP/macos-artifact/"
-          du -sh "$bundle"/dmg/*.dmg
-      - uses: actions/upload-artifact@v4
-        with:
-          name: clio-desktop-macos-aarch64-dmg
-          path: ${{ runner.temp }}/macos-artifact/
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
-      - name: Remove the signing keychain
-        if: always()
-        run: bash desktop/scripts/macos-signing-setup.sh cleanup
-
-  native-webview-proof:
-    name: native WebView proof · fixture-backed
-    if: >-
-      needs.tier.outputs.full == 'true'
-      && (github.event_name == 'pull_request' || github.event_name == 'workflow_dispatch')
-    needs: [tier, checks]
-    runs-on: ubuntu-22.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.26.x'
-          cache-dependency-path: desktop/sidecar-launcher/go.sum
-      - name: Install Linux desktop and WebDriver dependencies
+      - name: Linux desktop and WebDriver dependencies
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y \
@@ -527,309 +201,91 @@ jobs:
             patchelf \
             webkit2gtk-driver \
             xvfb
-      - name: Install tauri-driver
-        run: cargo install tauri-driver --locked
       - run: pnpm install --frozen-lockfile
-      - name: Start test-owned GACT fixture on the desktop attach port
-        run: |
-          CLIO_FIXTURE_PORT=17800 node web/e2e/fixture-server.mjs > /tmp/clio-fixture.log 2>&1 &
-          fixture_pid=$!
-          echo "$fixture_pid" > /tmp/clio-fixture.pid
-          # The desktop attaches only to a server that published its credential
-          # record (supervisor_attach_token.rs); the fixture enforces no token.
-          host_key="$(hostname | cut -d. -f1 | tr 'A-Z' 'a-z' | sed -E 's/[^a-z0-9_-]+/-/g; s/^-+//; s/-+$//')"
-          record_dir="${XDG_STATE_HOME:-$HOME/.local/state}/clio-agent/core-hosts/${host_key:-localhost}/gact-servers"
-          mkdir -p "$record_dir"
-          chmod 700 "$record_dir"
-          printf '{"schema":1,"port":17800,"pid":%s,"bearer_token":null}\n' "$fixture_pid" > "$record_dir/17800.json"
-          chmod 600 "$record_dir/17800.json"
-          for i in {1..60}; do
-            if curl -fsS http://127.0.0.1:17800/v1/capabilities >/dev/null; then
-              exit 0
-            fi
-            sleep 0.5
-          done
-          cat /tmp/clio-fixture.log
-          exit 1
-      - name: Build desktop debug app
+      # The launcher is its own module, outside the frozen TUI's go.work.
+      - name: Sidecar launcher tests
+        working-directory: desktop/sidecar-launcher
+        env:
+          GOWORK: 'off'
+        run: go test ./... -count=1
+      # Tauri's beforeBuildCommand (build:bundle) builds the webview bundle.
+      - name: Build the native debug application
         run: pnpm --filter @clio/desktop tauri:build:debug
-      - name: Exercise the real native WebView and Rust transport
+      # Boundary modules only: credentials, SSH transport, attach token, runtime
+      # install, downloads and updater verification. Single-threaded because they
+      # share process state.
+      - name: Rust boundary tests
+        working-directory: desktop/src-tauri
+        run: cargo test --locked --lib -- --test-threads=1
+      - name: Install tauri-driver
+        if: runner.os == 'Linux'
+        run: cargo install tauri-driver --locked
+      - id: agent
+        if: runner.os == 'Linux'
+        uses: ./.github/actions/clio-agent-stack
+        with:
+          ref: ${{ env.CLIO_AGENT_REF }}
+      - name: Start the real stack
+        if: runner.os == 'Linux'
+        env:
+          CLIO_AGENT_CHECKOUT: ${{ steps.agent.outputs.checkout }}
+          REAL_STACK_DIR: ${{ runner.temp }}/real-stack
+        run: |
+          node web/e2e/real-stack.mjs > "$RUNNER_TEMP/real-stack.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/real-stack.pid"
+          for _ in $(seq 1 420); do
+            if curl -fsS http://127.0.0.1:18871/ready >/dev/null 2>&1; then exit 0; fi
+            if ! kill -0 "$(cat "$RUNNER_TEMP/real-stack.pid")" 2>/dev/null; then break; fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/real-stack.log"
+          exit 1
+      # The packaged app attaches to the agent through its published credential
+      # record, renders the chat shell, and carries a real permission request
+      # and its denial over the Rust SSE bridge.
+      - name: Real WebView smoke
+        if: runner.os == 'Linux'
         run: |
           mkdir -p web/screenshots/native-webview
           xvfb-run -a env \
             TAURI_E2E=1 \
-            TAURI_E2E_CHAT_ONLY=1 \
             TAURI_DRIVER="$HOME/.cargo/bin/tauri-driver" \
             TAURI_NATIVE_DRIVER="$(which WebKitWebDriver)" \
-            CLIO_DESKTOP_BACKEND_URL=http://127.0.0.1:17800 \
+            CLIO_DESKTOP_BACKEND_URL=http://127.0.0.1:18870 \
+            CLIO_SCRIPTED_MODEL_URL=http://127.0.0.1:18872 \
+            CLIO_RUNTIME_STATE_DIR="$RUNNER_TEMP/real-stack/runtime" \
             CLIO_DESKTOP_SCREENSHOT_DIR="$PWD/web/screenshots/native-webview" \
             pnpm --filter @clio/desktop test:webview
-      - name: Upload native WebView evidence
-        if: always()
+      - name: Stop the real stack
+        if: always() && runner.os == 'Linux'
+        run: |
+          if [ -f "$RUNNER_TEMP/real-stack.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/real-stack.pid")" 2>/dev/null || true
+            sleep 5
+          fi
+      - name: Upload WebView evidence
+        if: always() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
-          name: workspace-native-webview-proof
-          path: web/screenshots/native-webview/
-          if-no-files-found: error
-      - name: Dump fixture log
-        if: always()
-        run: cat /tmp/clio-fixture.log || true
-      - name: Stop fixture
-        if: always()
-        run: |
-          if [ -f /tmp/clio-fixture.pid ]; then
-            kill "$(cat /tmp/clio-fixture.pid)" || true
-          fi
+          name: native-webview-evidence
+          path: |
+            web/screenshots/native-webview/
+            ${{ runner.temp }}/real-stack.log
+            ${{ runner.temp }}/real-stack/agent.log
+          if-no-files-found: warn
 
-  release-matrix-contract:
-    name: release matrix contract
+  ci:
+    name: workspace gate
+    if: always()
+    needs: [static, contracts, journeys, native]
     runs-on: ubuntu-22.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
-      - name: Prove both variants and all four targets remain declared
-        shell: bash
-        run: |
-          set -euo pipefail
-          workflow=.github/workflows/apps.yml
-          grep -F 'variant: [lite, bundled]' "$workflow"
-          grep -F 'x86_64-pc-windows-msvc' "$workflow"
-          grep -F 'aarch64-apple-darwin' "$workflow"
-          grep -F 'x86_64-apple-darwin' "$workflow"
-          grep -F 'x86_64-unknown-linux-gnu' "$workflow"
-          grep -F 'release-web:' "$workflow"
-
-  release:
-    name: release · ${{ matrix.variant }} · ${{ matrix.target }}
-    if: startsWith(github.ref, 'refs/tags/clio-desktop-v')
-    needs: [ci, tauri-debug, release-matrix-contract]
-    runs-on: ${{ matrix.os }}
-    timeout-minutes: 120
-    permissions:
-      contents: write
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: [lite, bundled]
-        target:
-          - x86_64-pc-windows-msvc
-          - aarch64-apple-darwin
-          - x86_64-apple-darwin
-          - x86_64-unknown-linux-gnu
-        include:
-          - target: x86_64-pc-windows-msvc
-            os: windows-latest
-            bundle-args: '--bundles msi,nsis'
-          - target: aarch64-apple-darwin
-            os: macos-15
-            bundle-args: '--bundles dmg --target aarch64-apple-darwin'
-          # macos-13 (the last Intel image) is retired; cross-compile on arm64.
-          - target: x86_64-apple-darwin
-            os: macos-15
-            bundle-args: '--bundles dmg --target x86_64-apple-darwin'
-          - target: x86_64-unknown-linux-gnu
-            os: ubuntu-22.04
-            bundle-args: '--bundles deb,appimage,rpm'
-          - target: x86_64-unknown-linux-gnu
-            variant: bundled
-            bundle-args: '--bundles deb,rpm'
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
-      - uses: actions/setup-go@v5
-        with:
-          go-version: '1.26.x'
-      - name: Linux desktop dependencies
-        if: matrix.os == 'ubuntu-22.04'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            libwebkit2gtk-4.1-dev \
-            libsoup-3.0-dev \
-            librsvg2-dev \
-            libayatana-appindicator3-dev \
-            libdbus-1-dev \
-            pkg-config \
-            patchelf \
-            rpm
-      - run: pnpm install --frozen-lockfile
-      - name: Build sidecar launcher for target triple
-        shell: bash
-        run: bash desktop/scripts/fetch-sidecar.sh ${{ matrix.target }}
-      - name: Stage self-describing stub runtime for bundled contract proof
-        if: matrix.variant == 'bundled'
-        shell: bash
-        run: |
-          set -euo pipefail
-          runtime=desktop/src-tauri/gact-runtime
-          mkdir -p "$runtime/bin"
-          printf '#!/bin/sh\nexit 0\n' > "$runtime/bin/backend-stub"
-          chmod +x "$runtime/bin/backend-stub"
-          printf '{"schema":1,"exec":["bin/backend-stub"]}\n' > "$runtime/runtime.json"
-      # `tauri build` (the bare script) does NOT run the generator, so without
-      # this the installer embeds whatever descriptor happens to be committed.
-      - name: Generate brand backend descriptor
-        run: pnpm --filter @clio/desktop gen-brand-backend
-      # The web bundle is built by Tauri's beforeBuildCommand (build:bundle).
-      - name: Set up Apple signing
-        id: apple
-        if: runner.os == 'macOS'
+      - name: Every gate passed
         env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
-          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
-          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
-          APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
-          APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-        run: bash desktop/scripts/macos-signing-setup.sh setup
-      - name: NSIS tools for the installer bundle
-        if: runner.os == 'Windows'
-        uses: ./.github/actions/tauri-nsis-tools
-      # These installers carry a stub runtime and no updater key, so they must
-      # not produce updater artifacts that a client could install over a real
-      # bundle; the signed CLIO feed is published by clio-agent (#739 A6).
-      - name: Build installer
-        run: pnpm --filter @clio/desktop tauri build ${{ matrix.variant == 'bundled' && '--config src-tauri/tauri.bundled.conf.json' || '' }} --config src-tauri/tauri.no-updater.conf.json ${{ matrix.bundle-args }}
-        env:
-          TAURI_SIGNING_PRIVATE_KEY: ''
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ''
-      - name: Notarize, staple and verify the macOS DMG
-        if: runner.os == 'macOS'
-        shell: bash
+          RESULTS: ${{ needs.static.result }} ${{ needs.contracts.result }} ${{ needs.journeys.result }} ${{ needs.native.result }}
         run: |
-          set -euo pipefail
-          bundle="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
-          mode=""
-          if [ "${{ steps.apple.outputs.notarize }}" = true ]; then
-            bash desktop/scripts/macos-notarize.sh "$bundle"/dmg/*.dmg
-            mode=--require-notarized
-          fi
-          bash desktop/scripts/macos-verify-app.sh $mode "$bundle"/dmg/*.dmg
-      - name: Stage installers
-        shell: bash
-        run: |
-          set -euo pipefail
-          stage="$RUNNER_TEMP/clio-stage"
-          mkdir -p "$stage"
-          bundle_root=desktop/src-tauri/target/release/bundle
-          if [ -d "desktop/src-tauri/target/${{ matrix.target }}/release/bundle" ]; then
-            bundle_root="desktop/src-tauri/target/${{ matrix.target }}/release/bundle"
-          fi
-          find "$bundle_root" -type f \( \
-              -iname '*.exe' -o -iname '*.msi' -o -iname '*.dmg' \
-              -o -iname '*.deb' -o -iname '*.AppImage' -o -iname '*.rpm' \
-              \) -print0 | while IFS= read -r -d '' file; do
-            base="$(basename "$file")"
-            if [ '${{ matrix.variant }}' = bundled ]; then
-              extension="${base##*.}"
-              stem="${base%.*}"
-              destination="$stage/${stem}-bundled.${extension}"
-            else
-              destination="$stage/$base"
-            fi
-            cp -v "$file" "$destination"
+          echo "results: $RESULTS"
+          for result in $RESULTS; do
+            [ "$result" = success ] || exit 1
           done
-          test -n "$(find "$stage" -type f -print -quit)"
-      - name: Generate SHA256 sums
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/clio-stage"
-          sums="SHA256SUMS.${{ matrix.target }}.${{ matrix.variant }}.txt"
-          if command -v sha256sum >/dev/null 2>&1; then
-            sha256sum * > "$sums"
-          else
-            shasum -a 256 * > "$sums"
-          fi
-      - uses: actions/upload-artifact@v4
-        with:
-          name: clio-desktop-${{ matrix.variant }}-${{ matrix.target }}
-          path: ${{ runner.temp }}/clio-stage/
-          if-no-files-found: error
-      - name: Attach installers to GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: ${{ runner.temp }}/clio-stage/*
-          generate_release_notes: false
-          append_body: false
-          prerelease: false
-          draft: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - name: Remove the signing keychain
-        if: always() && runner.os == 'macOS'
-        run: bash desktop/scripts/macos-signing-setup.sh cleanup
-
-  release-web:
-    name: release · pure-web zip
-    if: startsWith(github.ref, 'refs/tags/clio-desktop-v')
-    needs: ci
-    runs-on: ubuntu-22.04
-    timeout-minutes: 20
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-        with:
-          version: ${{ env.PNPM_VERSION }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm build
-      - name: Package pure-web zip
-        shell: bash
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF##*/}"
-          version="${tag#clio-desktop-v}"
-          stage="$RUNNER_TEMP/clio-web-stage"
-          mkdir -p "$stage/clio-web-$version"
-          cp -r web/dist/. "$stage/clio-web-$version/"
-          (cd "$stage" && zip -r "clio-web-$version.zip" "clio-web-$version")
-          sha256sum "$stage/clio-web-$version.zip" > "$stage/SHA256SUMS.web.txt"
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            ${{ runner.temp }}/clio-web-stage/clio-web-*.zip
-            ${{ runner.temp }}/clio-web-stage/SHA256SUMS.web.txt
-          generate_release_notes: false
-          append_body: false
-          prerelease: false
-          draft: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  finalize-notes:
-    name: finalize · release notes once
-    if: ${{ always() && startsWith(github.ref, 'refs/tags/clio-desktop-v') }}
-    needs: [release, release-web]
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: softprops/action-gh-release@v2
-        with:
-          generate_release_notes: true
-          append_body: false
-          prerelease: false
-          draft: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

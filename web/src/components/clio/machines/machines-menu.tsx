@@ -501,7 +501,7 @@ function MachineListFooter({ onReport }: { onReport: () => void }) {
           (versions.state === 'available' || versions.state === 'mismatch') && 'text-warning',
         )}
         data-slot="machines-version"
-        title={versions.state === 'mismatch' ? versions.message : undefined}
+        data-hint={versions.state === 'mismatch' ? versions.message : undefined}
       >
         {text}
       </span>

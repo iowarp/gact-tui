@@ -28,6 +28,11 @@ export interface FrameToolEntry {
   reason?: string;
   /** A toggle's state (`aria-pressed`), shown as the row's check. */
   checked?: boolean;
+  /**
+   * The fold that moves it into the … menu: `tools` for most icons, `zoom` for a
+   * primary one (a PDF's zoom) that stays in the bar until the narrowest folds.
+   */
+  fold?: 'tools' | 'zoom';
 }
 
 interface Holder<T> {
@@ -76,10 +81,10 @@ function useBarEntry<T>(
 function barEntries<T>(
   registry: Registry<T>,
   element: HTMLElement | null,
-  step: 'tools' | 'modes-menu',
+  step: (entry: T) => 'tools' | 'zoom' | 'modes-menu',
 ): { anchor: HTMLElement; entry: T }[] {
   const bar = element?.closest('[data-slot="frame-bar"]');
-  if (!bar?.hasAttribute(`data-fold-${step}`)) return [];
+  if (!bar) return [];
   return (
     [...(registry.get(bar) ?? [])]
       // A renderer kept mounted under another view (Lineage) hides its host; its tools don't apply.
@@ -91,7 +96,11 @@ function barEntries<T>(
       .sort(({ anchor: a }, { anchor: b }) =>
         a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
       )
-      .flatMap(({ anchor, entry }) => (entry.current ? [{ anchor, entry: entry.current }] : []))
+      .flatMap(({ anchor, entry }) =>
+        entry.current && bar.hasAttribute(`data-fold-${step(entry.current)}`)
+          ? [{ anchor, entry: entry.current }]
+          : [],
+      )
   );
 }
 
@@ -108,7 +117,7 @@ export function useFrameModes(
 
 /** The mode groups the … menu inside `element`'s bar should list, when the bar has folded them there. */
 export function foldedFrameModes(element: HTMLElement | null): FrameModesEntry[] {
-  return barEntries(frameModes, element, 'modes-menu').map(({ entry }) => entry);
+  return barEntries(frameModes, element, () => 'modes-menu').map(({ entry }) => entry);
 }
 
 /**
@@ -125,8 +134,10 @@ export function useFrameTool(
 
 /** The Format icons the … menu inside `element`'s bar should list, when the bar has folded them there. */
 export function foldedFrameTools(element: HTMLElement | null): FrameToolEntry[] {
-  return barEntries(frameTools, element, 'tools').map(({ anchor, entry }) => ({
-    ...entry,
-    button: anchor,
-  }));
+  return barEntries(frameTools, element, (entry) => entry.fold ?? 'tools').map(
+    ({ anchor, entry }) => ({
+      ...entry,
+      button: anchor,
+    }),
+  );
 }

@@ -7,7 +7,6 @@ import type {
 import {
   FolderIcon,
   GlobeIcon,
-  PencilIcon,
   ServerIcon,
   TerminalIcon,
   UnplugIcon,
@@ -21,7 +20,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DeleteIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
+import { DeleteIcon, EditIcon, InfoIcon, MoreIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import type { McpServiceEntry } from '@/lib/mcp-service-entries';
 import {
   serviceEntryTitle,
@@ -364,7 +363,7 @@ function McpServiceRow({
                 ) : null}
                 {onEdit ? (
                   <DropdownMenuItem onSelect={onEdit}>
-                    <MenuRow icon={<PencilIcon />} label={t`Edit`} />
+                    <MenuRow icon={<EditIcon />} label={t`Edit`} />
                   </DropdownMenuItem>
                 ) : null}
                 {askDisconnect ? (

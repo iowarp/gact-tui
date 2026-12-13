@@ -114,39 +114,3 @@ pub(crate) fn follow_interface_language(chosen: Option<&str>) {
 
 #[cfg(not(target_os = "macos"))]
 pub(crate) fn follow_interface_language(_chosen: Option<&str>) {}
-
-#[cfg(test)]
-mod tests {
-    use super::{decide, Change};
-
-    #[test]
-    fn a_chosen_language_is_written_once() {
-        assert_eq!(decide(Some("es"), None, false), Change::Set("es".into()));
-        assert_eq!(decide(Some("es"), Some("es"), true), Change::Keep);
-        assert_eq!(
-            decide(Some("ja"), Some("es"), true),
-            Change::Set("ja".into())
-        );
-    }
-
-    #[test]
-    fn a_chosen_language_replaces_a_system_settings_choice() {
-        assert_eq!(
-            decide(Some("es"), Some("es"), false),
-            Change::Set("es".into())
-        );
-    }
-
-    #[test]
-    fn following_the_system_removes_only_what_the_host_wrote() {
-        assert_eq!(decide(None, Some("es"), true), Change::Remove);
-        assert_eq!(decide(None, Some("es"), false), Change::Forget);
-        assert_eq!(decide(None, None, false), Change::Keep);
-    }
-
-    #[test]
-    fn an_undeclared_language_changes_nothing() {
-        assert_eq!(decide(Some("pseudo"), Some("es"), true), Change::Keep);
-        assert_eq!(decide(Some("fr"), None, false), Change::Keep);
-    }
-}

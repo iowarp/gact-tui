@@ -239,7 +239,3 @@ pub fn set_native_copy(
     })
     .map_err(|error| error.to_string())
 }
-
-#[cfg(test)]
-#[path = "native_copy_tests.rs"]
-mod tests;

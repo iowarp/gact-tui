@@ -42,15 +42,6 @@ const vocabularyGlyphs = [
 ];
 const forbidden = new Set(vocabularyGlyphs.flatMap((name) => [name, `${name}Icon`]));
 
-/** Glyphs used as a status mark rather than an action (path -> names). */
-const allowed = new Map([
-  [`web${sep}src${sep}components${sep}clio${sep}attention-center.tsx`, new Set(['XIcon'])],
-  [`web${sep}src${sep}components${sep}clio${sep}deploy-progress.tsx`, new Set(['XIcon'])],
-  [`web${sep}src${sep}components${sep}clio${sep}operation-progress.tsx`, new Set(['XIcon'])],
-  // Marks the answer the person wrote, not an edit action.
-  [`web${sep}src${sep}components${sep}clio${sep}question-answer-reader.tsx`, new Set(['PencilIcon'])],
-]);
-
 function filesUnder(directory) {
   return readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
     const path = resolve(directory, entry.name);
@@ -73,7 +64,7 @@ for (const path of filesUnder(sourceRoot)) {
         .replace(/^\s*type\s+/u, '')
         .split(/\s+as\s+/u)[0]
         .trim();
-      if (name && forbidden.has(name) && !allowed.get(rel)?.has(name)) {
+      if (name && forbidden.has(name)) {
         failures.push(
           `${rel.replaceAll('\\', '/')}: import ${name} from '@/lib/icon-vocabulary' by its action name`,
         );

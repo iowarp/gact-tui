@@ -5,7 +5,6 @@ import {
   ChevronsDownUpIcon,
   CompassIcon,
   FocusIcon,
-  XIcon,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -15,6 +14,7 @@ import { useOpenTaskHandle } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
 import { useScienceLog } from '@/hooks/use-science-log';
 import { activeA2uiOpenViewRuntime, useStudyViewFocus } from '@/lib/a2ui/open-view';
+import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { TRANSCRIPT_PAGE_SIZE } from '@/lib/runtime-limits';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useLiveStore } from '@/store/live-store';
@@ -548,7 +548,7 @@ export function ScienceLogView({
               onClick={() => setThreadRoot(undefined)}
               type="button"
             >
-              <XIcon aria-hidden="true" className="size-3" />
+              <RemoveIcon aria-hidden="true" className="size-3" />
               {t`Clear`}
             </button>
           </div>

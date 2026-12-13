@@ -91,24 +91,3 @@ pub async fn quit_preferences(app: AppHandle) -> QuitPrompt {
         relays,
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_new_install_closes_relays() {
-        let missing = std::env::temp_dir().join("clio-quit-preferences-missing.json");
-        let _ = std::fs::remove_file(&missing);
-        assert!(read_from(&missing).close_relays_on_quit);
-    }
-
-    #[test]
-    fn a_saved_choice_is_read_back() {
-        let preferences: QuitPreferences =
-            serde_json::from_str("{\"closeRelaysOnQuit\":false}").unwrap();
-        assert!(!preferences.close_relays_on_quit);
-        let unknown: QuitPreferences = serde_json::from_str("{}").unwrap();
-        assert!(unknown.close_relays_on_quit);
-    }
-}

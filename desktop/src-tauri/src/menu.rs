@@ -242,19 +242,3 @@ pub fn handle_menu_event<R: Runtime>(app: &AppHandle<R>, id: &str) {
         },
     );
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn native_brand_labels_derive_from_product_name() {
-        assert_eq!(about_label("CLIO Desktop"), "About CLIO Desktop");
-        assert_eq!(about_label("GACT Desktop"), "About GACT Desktop");
-        assert_eq!(quit_label("CLIO Desktop"), "Quit CLIO Desktop");
-        assert_eq!(quit_label("GACT Desktop"), "Quit GACT Desktop");
-        assert_eq!(short_app_name("CLIO Desktop"), "CLIO");
-        assert_eq!(short_app_name("GACT Desktop"), "GACT");
-        assert_eq!(short_app_name("Other Product"), "Other Product");
-    }
-}

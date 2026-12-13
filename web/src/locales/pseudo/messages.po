@@ -386,7 +386,7 @@ msgid "{0, plural, one {# experiment} other {# experiments}}"
 msgstr ""
 
 #. placeholder {0}: metrics.failedToolCount
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 msgid "{0, plural, one {# failed} other {# failed}}"
 msgstr ""
@@ -905,7 +905,7 @@ msgstr ""
 #. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
 #. placeholder {0}: server.tools
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
@@ -1056,7 +1056,7 @@ msgstr ""
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
+msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
 msgstr ""
 
 #. placeholder {0}: names.length
@@ -1583,6 +1583,10 @@ msgstr ""
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr ""
 
+#: src/widget-gallery-demos.ts
+msgid "{agent} generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr ""
+
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
 msgstr ""
@@ -1746,6 +1750,14 @@ msgstr ""
 
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
+msgstr ""
+
+#: src/lib/config-source-label.ts
+msgid "{agent} settings"
+msgstr ""
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "{agent} step"
 msgstr ""
 
 #: src/components/clio/workspace-route-surfaces.tsx
@@ -5057,7 +5069,7 @@ msgstr ""
 
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
@@ -5190,7 +5202,7 @@ msgstr ""
 msgid "{total} in total. Search covers loaded runs."
 msgstr ""
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 msgid "{total}, {failed}"
 msgstr ""
 
@@ -8560,6 +8572,10 @@ msgstr ""
 msgid "Ask {agent} Search"
 msgstr ""
 
+#: src/widget-gallery-demos.ts
+msgid "Ask {agent} to use the connected source"
+msgstr ""
+
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
 msgstr ""
@@ -8598,10 +8614,6 @@ msgstr ""
 
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
-msgstr ""
-
-#: src/widget-gallery-demos.ts
-msgid "Ask CLIO to use the connected source"
 msgstr ""
 
 #: src/components/clio/settings-access-rule-model.ts
@@ -9544,7 +9556,7 @@ msgctxt "flow step state"
 msgid "blocked"
 msgstr ""
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -10376,7 +10388,7 @@ msgstr ""
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -10516,6 +10528,10 @@ msgstr ""
 
 #: src/components/clio/registry-model-card.tsx
 msgid "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
+msgstr ""
+
+#: src/components/ui/carousel.tsx
+msgid "carousel"
 msgstr ""
 
 #: src/components/clio/a2ui-carousel.tsx
@@ -10984,7 +11000,7 @@ msgid "checked now"
 msgstr ""
 
 #: src/lib/config-source-label.ts
-msgid "Checked while CLIO runs"
+msgid "Checked while {agent} runs"
 msgstr ""
 
 #: src/components/clio/compute-page-view.tsx
@@ -11974,22 +11990,6 @@ msgstr ""
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr ""
 
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO"
-msgstr ""
-
-#: src/widget-gallery-demos.ts
-msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
-msgstr ""
-
-#: src/lib/config-source-label.ts
-msgid "CLIO settings"
-msgstr ""
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO step"
-msgstr ""
-
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
 msgstr ""
@@ -12698,7 +12698,7 @@ msgstr ""
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -13215,11 +13215,6 @@ msgstr ""
 msgid "Connected"
 msgstr ""
 
-#: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Connected · {account}"
-msgstr ""
-
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -13231,6 +13226,11 @@ msgstr ""
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
+msgstr ""
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected as {account}"
 msgstr ""
 
 #: src/components/clio/connected-source-picker.tsx
@@ -16692,7 +16692,7 @@ msgid "Done"
 msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
-msgid "Done by CLIO"
+msgid "Done by {agent}"
 msgstr ""
 
 #: src/components/clio/run-list-row.tsx
@@ -18533,7 +18533,7 @@ msgstr ""
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -25743,7 +25743,7 @@ msgid "Min"
 msgstr ""
 
 #: src/components/clio/settings-plugins.tsx
-msgid "Min CLIO"
+msgid "Min {agent}"
 msgstr ""
 
 #: src/components/clio/settings-models-form.ts
@@ -26555,7 +26555,7 @@ msgid "Needs install"
 msgstr ""
 
 #: src/lib/extension-library-entries.ts
-msgid "Needs newer CLIO"
+msgid "Needs newer {agent}"
 msgstr ""
 
 #: src/components/clio/resource-availability.ts
@@ -31078,7 +31078,7 @@ msgctxt "flow step state"
 msgid "partial"
 msgstr ""
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr ""
@@ -35725,6 +35725,10 @@ msgstr ""
 msgid "Requires"
 msgstr ""
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires {agent} {required} (installed: {current})."
+msgstr ""
+
 #: src/lib/plugin-presentation.ts
 msgid "requires {because}"
 msgstr ""
@@ -35734,15 +35738,11 @@ msgid "Requires {plugins}"
 msgstr ""
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "Requires a newer CLIO version."
+msgid "Requires a newer {agent} version."
 msgstr ""
 
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
-msgstr ""
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "Requires CLIO {required} (installed: {current})."
 msgstr ""
 
 #: src/lib/model-capability-tags.ts
@@ -37039,7 +37039,7 @@ msgstr ""
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -39316,6 +39316,10 @@ msgstr ""
 msgid "Services you can connect"
 msgstr ""
 
+#: src/components/clio/session-context-bar.tsx
+msgid "session"
+msgstr ""
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-context-history.tsx
 msgid "Session"
@@ -39433,7 +39437,7 @@ msgid "Set as default"
 msgstr ""
 
 #: src/lib/config-source-label.ts
-msgid "Set by CLIO"
+msgid "Set by {agent}"
 msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
@@ -39648,7 +39652,7 @@ msgid "Setup request disconnected"
 msgstr ""
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
+msgid "Setup was interrupted, for example when {agent} closed. Other work is unaffected."
 msgstr ""
 
 #: src/components/clio/agent-composition-view.tsx
@@ -40779,6 +40783,10 @@ msgstr ""
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/settings-schedule-row.tsx
 msgid "Skips a run while the last is still going"
+msgstr ""
+
+#: src/components/ui/carousel.tsx
+msgid "slide"
 msgstr ""
 
 #: src/lib/shortcuts/catalog.ts
@@ -43910,7 +43918,7 @@ msgid "The installed Codex version does not support Windows protected execution"
 msgstr ""
 
 #: src/components/clio/settings-plugins.tsx
-msgid "The installed version stays active until CLIO is updated."
+msgid "The installed version stays active until {agent} is updated."
 msgstr ""
 
 #: src/components/clio/mcp-app-bridge.ts
@@ -47632,7 +47640,7 @@ msgstr ""
 msgid "Undefined reference"
 msgstr ""
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr ""
@@ -48109,12 +48117,12 @@ msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires a newer CLIO version"
+msgid "Update held: requires {agent} {version}"
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires CLIO {version}"
+msgid "Update held: requires a newer {agent} version"
 msgstr ""
 
 #: src/components/clio/remote-agent-conflict.tsx
@@ -48159,11 +48167,11 @@ msgid "Update rejected: signature mismatch"
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires a newer CLIO version"
+msgid "Update requires {agent} {version}"
 msgstr ""
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires CLIO {version}"
+msgid "Update requires a newer {agent} version"
 msgstr ""
 
 #: src/components/clio/remote-agent-conflict.tsx
@@ -48827,6 +48835,10 @@ msgstr ""
 msgid "Validation rules"
 msgstr ""
 
+#: src/components/clio/environment-table.tsx
+msgid "value"
+msgstr ""
+
 #: src/components/clio/a2ui-map.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
@@ -49356,7 +49368,7 @@ msgstr ""
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts

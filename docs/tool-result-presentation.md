@@ -20,9 +20,10 @@ reader needs to know, then use the existing shared readers to show it.
 | Edit a file    | `Edit [agenda.md]` and status mark                                         | Truthful bounded diff, with access to the complete retained change.                |
 
 These are content examples, not six new component designs. Do not put every
-argument in a new Input box or repeat the row under an Output heading. A simple
-acknowledgement or wait with no returned content has no disclosure. Technical
-details remain independently reachable. In a mixed wait, only returned content
+argument in a new Input box or repeat the row under an Output heading. Every
+row expands; a simple acknowledgement or a wait with no returned content opens
+to its bounded call arguments and an empty state, never an invented result.
+Technical details remain independently reachable. In a mixed wait, only returned content
 or collection errors get tabs; do not explain again that pending tasks continue.
 
 ### Implementation path
@@ -87,8 +88,9 @@ Record that distinction in the change's validation evidence.
 Tools share one operation row in chat and Evidence. The row contains the action,
 named links, consequential query/filter context and useful counts. Status marks
 remain quiet; interruptions use an amber stop mark with the cause on hover.
-Ordinary acknowledgements have no disclosure. Exact arguments and raw results
-remain in the separate Technical details viewer.
+Every row expands to its bounded call arguments (Show more opens the rest) and
+its result or empty state. Exact arguments and raw results remain in the
+separate Technical details viewer.
 
 A row is the tool's name and its key arguments, never its description. A tool
 without a declaration or presenter action (an MCP tool such as relay's) reads by
@@ -123,7 +125,7 @@ memory list, rather than links to nonexistent documents.
 
 Delegation shows the named assignment, recorded profile/model when available and
 the assignment text. A wait names its selection and returned/running counts.
-It cannot expand until a result or collection error exists. Returned task tabs
+Before a result or collection error exists it opens to its call only. Returned task tabs
 mount only the selected answer; pending tasks have no empty result panel. Search
 titles carry the query and scope, while expansion contains named matches and
 excerpts. Structured-only and third-party output uses a bounded literal table or

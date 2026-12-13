@@ -1,12 +1,7 @@
 import type { ScienceBranch, ScienceEntry } from '@clio/core/v3';
-import {
-  ChevronRightIcon,
-  GitBranchIcon,
-  ListIcon,
-  MessageSquareTextIcon,
-  XIcon,
-} from 'lucide-react';
+import { ChevronRightIcon, GitBranchIcon, ListIcon, MessageSquareTextIcon } from 'lucide-react';
 import { Fragment, useRef, useState, type PointerEvent, type ReactNode } from 'react';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
 import {
@@ -361,7 +356,7 @@ export function ScienceEntryDetailPanel({
               onClick={onClose}
               type="button"
             >
-              <XIcon aria-hidden="true" className="size-3.5" />
+              <CloseIcon aria-hidden="true" className="size-3.5" />
             </button>
           </div>
         </div>

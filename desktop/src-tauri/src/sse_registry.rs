@@ -49,58 +49,10 @@ impl SseRegistry {
             }
         }
     }
-
-    #[cfg(test)]
-    fn len(&self) -> usize {
-        self.streams.lock().map(|g| g.len()).unwrap_or_default()
-    }
 }
 
 impl Default for SseRegistry {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::SseRegistry;
-    use std::sync::atomic::Ordering;
-
-    #[test]
-    fn stop_marks_and_removes_one_stream() {
-        let registry = SseRegistry::new();
-        let (first_id, first_stop) = registry.register();
-        let (_second_id, second_stop) = registry.register();
-
-        registry.stop(first_id);
-
-        assert!(first_stop.load(Ordering::Relaxed));
-        assert!(!second_stop.load(Ordering::Relaxed));
-        assert_eq!(registry.len(), 1);
-    }
-
-    #[test]
-    fn forget_removes_without_marking_stop() {
-        let registry = SseRegistry::new();
-        let (id, stop) = registry.register();
-
-        registry.forget(id);
-
-        assert!(!stop.load(Ordering::Relaxed));
-        assert_eq!(registry.len(), 0);
-    }
-
-    #[test]
-    fn stop_all_marks_and_drains_every_stream() {
-        let registry = SseRegistry::new();
-        let (_first_id, first_stop) = registry.register();
-        let (_second_id, second_stop) = registry.register();
-
-        registry.stop_all();
-
-        assert!(first_stop.load(Ordering::Relaxed));
-        assert!(second_stop.load(Ordering::Relaxed));
-        assert_eq!(registry.len(), 0);
     }
 }

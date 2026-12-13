@@ -38,7 +38,7 @@ import {
   summarizeTranscriptMetrics,
   useFlowMembersTranscripts,
   type MemberOutcome,
-} from './flow-member-transcript';
+} from './flow-member-transcript-model';
 import { FlowParallelTimeline } from './flow-timeline';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
@@ -392,13 +392,15 @@ export function FlowCommunicationView({
     return distinct.size === 1 ? [...distinct][0] : undefined;
   }, [model.nodes]);
 
-  const edgeLegend = useMemo(() => {
-    const kinds = new Set(model.edges.map((edge) => edge.kind));
-    if (kinds.has('delegation') && kinds.has('result')) return t`Delegates → Returns`;
-    if (kinds.has('delegation')) return t`Delegates`;
-    if (kinds.has('result')) return t`Returns`;
-    return undefined;
-  }, [model.edges]);
+  const edgeKinds = new Set(model.edges.map((edge) => edge.kind));
+  const edgeLegend =
+    edgeKinds.has('delegation') && edgeKinds.has('result')
+      ? t`Delegates → Returns`
+      : edgeKinds.has('delegation')
+        ? t`Delegates`
+        : edgeKinds.has('result')
+          ? t`Returns`
+          : undefined;
 
   const memberTranscriptRequests = useMemo(
     () =>

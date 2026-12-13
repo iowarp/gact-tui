@@ -69,8 +69,8 @@ import { ToolOperationResult } from './tool-operation-result';
 import {
   ToolCallArguments,
   ToolEmptyResult,
-  toolCallShowsCommand,
 } from './tool-call-details';
+import { toolCallShowsCommand } from './tool-call-details-model';
 import { operationInput, operationOutput } from './tool-operation-data';
 import { withOperationOutcome } from './tool-operation-outcome';
 import { ToolJobCards } from './tool-job-cards';

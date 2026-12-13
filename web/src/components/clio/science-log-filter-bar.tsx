@@ -6,9 +6,9 @@ import {
   LayoutDashboardIcon,
   SearchIcon,
   SparklesIcon,
-  XIcon,
 } from 'lucide-react';
 import { useMemo } from 'react';
+import { RemoveIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { ENTRY_TYPE_LABELS } from './science-log-model';
 import {
@@ -248,7 +248,7 @@ export function StudyFilterBar({
             onClick={onReset}
             type="button"
           >
-            <XIcon aria-hidden="true" className="size-3" />
+            <RemoveIcon aria-hidden="true" className="size-3" />
             {t`Clear`}
           </button>
         ) : null}

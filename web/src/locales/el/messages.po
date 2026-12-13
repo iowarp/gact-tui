@@ -387,7 +387,7 @@ msgid "{0, plural, one {# experiment} other {# experiments}}"
 msgstr "{0, plural, one {# πείραμα} other {# πειράματα}}"
 
 #. placeholder {0}: metrics.failedToolCount
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 msgid "{0, plural, one {# failed} other {# failed}}"
 msgstr "{0, plural, one {# απέτυχε} other {# απέτυχαν}}"
@@ -906,7 +906,7 @@ msgstr "{0, plural, one {Φορτώθηκε # εργαλείο} other {Φορτ�
 #. placeholder {0}: metrics.toolCount
 #. placeholder {0}: section.count
 #. placeholder {0}: server.tools
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/settings-tools-group-row.tsx
 #: src/lib/composer-reference-domain.ts
@@ -1057,8 +1057,8 @@ msgstr "{0, plural, one {Συμπυκνώθηκε εδώ, συνοψίστηκε
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
-msgstr "{0, plural, one {Συνδεδεμένο · # διαθέσιμο εργαλείο} other {Συνδεδεμένο · # διαθέσιμα εργαλεία}}"
+msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
+msgstr "{0, plural, one {Συνδεδεμένο, # διαθέσιμο εργαλείο} other {Συνδεδεμένο, # διαθέσιμα εργαλεία}}"
 
 #. placeholder {0}: names.length
 #: src/components/clio/script-run-body.tsx
@@ -1068,12 +1068,12 @@ msgstr "{0, plural, one {Περιγραφή # εικόνας: {files}} other {Π
 #. placeholder {0}: field.min_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr ""
+msgstr "{0, plural, one {Εισαγάγετε τουλάχιστον # χαρακτήρα.} other {Εισαγάγετε τουλάχιστον # χαρακτήρες.}}"
 
 #. placeholder {0}: field.max_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr ""
+msgstr "{0, plural, one {Εισαγάγετε έως # χαρακτήρα.} other {Εισαγάγετε έως # χαρακτήρες.}}"
 
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
@@ -1584,6 +1584,10 @@ msgstr "{agentNameType, select, common {Ο πράκτορας κατεβάζει
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agentNameType, select, common {Η εγκατάσταση του πράκτορα ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση.} other {Η εγκατάσταση του πράκτορα {agent} ολοκληρώθηκε, αλλά η εφαρμογή δεν βρήκε την εγκατεστημένη υπηρεσία για να την ξεκινήσει. Ανοίξτε ξανά την εφαρμογή για να επιδιορθώσετε την εγκατάσταση.}}"
 
+#: src/widget-gallery-demos.ts
+msgid "{agent} generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "{agentNameType, select, common {Ο πράκτορας δημιουργεί την πλάκα βάσης 60 × 40 × 6 mm ευθυγραμμισμένη στο επίπεδο XY.} other {Ο πράκτορας {agent} δημιουργεί την πλάκα βάσης 60 × 40 × 6 mm ευθυγραμμισμένη στο επίπεδο XY.}}"
+
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
 msgstr "{agentNameType, select, common {Ο πράκτορας έλεγξε τις υπηρεσίες του.} other {Ο πράκτορας {agent} έλεγξε τις υπηρεσίες του.}}"
@@ -1748,6 +1752,14 @@ msgstr "{agentNameType, select, common {Αναζήτηση του πράκτορ
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
 msgstr "{agentNameType, select, common {Δεν ήταν δυνατό το κλείσιμο της Αναζήτησης του πράκτορα} other {Δεν ήταν δυνατό το κλείσιμο της Αναζήτησης {agent}}}"
+
+#: src/lib/config-source-label.ts
+msgid "{agent} settings"
+msgstr "{agentNameType, select, common {Ρυθμίσεις πράκτορα} other {Ρυθμίσεις {agent}}}"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "{agent} step"
+msgstr "{agentNameType, select, common {Βήμα πράκτορα} other {Βήμα {agent}}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
@@ -3694,7 +3706,7 @@ msgstr "Αδυναμία εκκίνησης {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "{name} couldn’t start in the background. Retry to prepare it again."
-msgstr "Το {name} δεν ξεκίνησε στο παρασκήνιο. Δοκιμάστε ξανά για να προετοιμαστεί εκ νέου."
+msgstr "Η υπηρεσία {name} δεν ξεκίνησε στο παρασκήνιο. Δοκιμάστε ξανά για να προετοιμαστεί εκ νέου."
 
 #: src/components/clio/service-management-panel.tsx
 msgid "{name} delete retained data"
@@ -5065,7 +5077,7 @@ msgstr "{tokens} ({cost})"
 
 #: src/components/clio/context-usage.tsx
 #: src/components/clio/flow-communication-inspector.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-timeline.tsx
 #: src/components/clio/session-usage-readout.tsx
 #: src/lib/fleet-usage.ts
@@ -5198,7 +5210,7 @@ msgstr "{total, plural, one {η τρέχουσα φιλτραρισμένη πρ
 msgid "{total} in total. Search covers loaded runs."
 msgstr "{total} συνολικά. Η αναζήτηση καλύπτει τις φορτωμένες εκτελέσεις."
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 msgid "{total}, {failed}"
 msgstr "{total}, {failed}"
 
@@ -8568,6 +8580,10 @@ msgstr "{agentNameType, select, common {Ερώτηση στον πράκτορα
 msgid "Ask {agent} Search"
 msgstr "{agentNameType, select, common {Ερώτηση στην Αναζήτηση του πράκτορα} other {Ερώτηση στην Αναζήτηση {agent}}}"
 
+#: src/widget-gallery-demos.ts
+msgid "Ask {agent} to use the connected source"
+msgstr "{agentNameType, select, common {Ζητήστε από τον πράκτορα να χρησιμοποιήσει τη συνδεδεμένη πηγή} other {Ζητήστε από τον πράκτορα {agent} να χρησιμοποιήσει τη συνδεδεμένη πηγή}}"
+
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
 msgstr "Ερώτηση στον πράκτορα {name}"
@@ -8607,10 +8623,6 @@ msgstr "Ζητήστε από μια υπάρχουσα συνομιλία να 
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
 msgstr "Ερώτηση πριν από επεξεργασίες ή εντολές."
-
-#: src/widget-gallery-demos.ts
-msgid "Ask CLIO to use the connected source"
-msgstr "Ζητήστε από το CLIO να χρησιμοποιήσει τη συνδεδεμένη πηγή"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
@@ -9552,7 +9564,7 @@ msgctxt "flow step state"
 msgid "blocked"
 msgstr "αποκλεισμένο"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/plugin-tool-settings-text.ts
 #: src/components/clio/sandbox-boundary-notice.tsx
@@ -10384,7 +10396,7 @@ msgstr "ακυρώθηκε"
 #: src/components/clio/agent-answer-activity.tsx
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/deploy-progress.tsx
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -10525,6 +10537,10 @@ msgstr "Κάρτα: {repository}, αναθεώρηση {revision}"
 #: src/components/clio/registry-model-card.tsx
 msgid "Card: {repository}, revision {revision}. Capability metadata: {metadata}"
 msgstr "Κάρτα: {repository}, αναθεώρηση {revision}. Μεταδεδομένα δυνατοτήτων: {metadata}"
+
+#: src/components/ui/carousel.tsx
+msgid "carousel"
+msgstr "καρουσέλ"
 
 #: src/components/clio/a2ui-carousel.tsx
 msgid "Carousel"
@@ -10992,8 +11008,8 @@ msgid "checked now"
 msgstr "ελέγχθηκε τώρα"
 
 #: src/lib/config-source-label.ts
-msgid "Checked while CLIO runs"
-msgstr "Ελέγχεται ενώ εκτελείται το CLIO"
+msgid "Checked while {agent} runs"
+msgstr "{agentNameType, select, common {Ελέγχεται ενώ εκτελείται ο πράκτορας} other {Ελέγχεται ενώ εκτελείται ο πράκτορας {agent}}}"
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
@@ -11982,22 +11998,6 @@ msgstr "Ο πελάτης ενημερώθηκε και ο κατάλογος α
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Ο πελάτης ενημερώθηκε· δεν βρέθηκαν νέα μοντέλα. Τα νέα μοντέλα ίσως χρειάζονται επίσημη ενημέρωση του πελάτη {company}."
 
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO"
-msgstr "CLIO"
-
-#: src/widget-gallery-demos.ts
-msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
-msgstr "Το CLIO δημιουργεί την πλάκα βάσης 60 × 40 × 6 mm ευθυγραμμισμένη στο επίπεδο XY."
-
-#: src/lib/config-source-label.ts
-msgid "CLIO settings"
-msgstr "Ρυθμίσεις CLIO"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO step"
-msgstr "Βήμα CLIO"
-
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
 msgstr "Το clio-core δεν είναι εγκατεστημένο σε αυτόν τον διακομιστή, επομένως οι συνομιλίες διατηρούνται μόνο στη μνήμη και χάνονται κατά την επανεκκίνηση. Η επεξεργασία και η σύμπτυξη του πλαισίου είναι απενεργοποιημένες."
@@ -12706,7 +12706,7 @@ msgstr "ολοκληρώθηκε"
 
 #: src/components/clio/automations-explorer.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -13223,11 +13223,6 @@ msgstr "Συνδέστε τον λογαριασμό σας για πρόσβα�
 msgid "Connected"
 msgstr "Συνδεδεμένο"
 
-#: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Connected · {account}"
-msgstr "Συνδεδεμένο · {account}"
-
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -13240,6 +13235,11 @@ msgstr "{agentNameType, select, common {Συνδεδεμένος πράκτορ�
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
 msgstr "Συνδέθηκε: {name}"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected as {account}"
+msgstr "Συνδεδεμένο ως {account}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Connected data"
@@ -13310,7 +13310,7 @@ msgstr "Σύνδεση {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Connecting {name} in the background. Its tools will be ready when it finishes."
-msgstr "Σύνδεση του {name} στο παρασκήνιο. Τα εργαλεία του θα είναι έτοιμα όταν ολοκληρωθεί."
+msgstr "Σύνδεση της υπηρεσίας {name} στο παρασκήνιο. Τα εργαλεία της θα είναι έτοιμα όταν ολοκληρωθεί."
 
 #: src/components/clio/subagent-card.tsx
 msgid "Connecting child agent"
@@ -14918,7 +14918,7 @@ msgstr "Δεν ήταν δυνατή η σύνδεση"
 
 #: src/components/clio/compute-page-view.tsx
 msgid "Couldn't connect {site}"
-msgstr "Δεν ήταν δυνατή η σύνδεση με το {site}"
+msgstr "Δεν ήταν δυνατή η σύνδεση με την τοποθεσία {site}"
 
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/machines/use-machines.ts
@@ -16700,8 +16700,8 @@ msgid "Done"
 msgstr "Ολοκληρώθηκε"
 
 #: src/components/clio/a2ui-steps.tsx
-msgid "Done by CLIO"
-msgstr "Ολοκληρώθηκε από το CLIO"
+msgid "Done by {agent}"
+msgstr "{agentNameType, select, common {Ολοκληρώθηκε από τον πράκτορα} other {Ολοκληρώθηκε από τον πράκτορα {agent}}}"
 
 #: src/components/clio/run-list-row.tsx
 msgid "Done in {time}"
@@ -18541,7 +18541,7 @@ msgstr "απέτυχε"
 #: src/components/clio/conversation-harness-injection.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-communication-model.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/infrastructure-activity.tsx
@@ -22186,7 +22186,7 @@ msgstr "Εγκατάσταση {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Installing {name} in the background. Its tools will be ready when it finishes."
-msgstr "Εγκατάσταση του {name} στο παρασκήνιο. Τα εργαλεία του θα είναι έτοιμα όταν ολοκληρωθεί."
+msgstr "Εγκατάσταση της υπηρεσίας {name} στο παρασκήνιο. Τα εργαλεία της θα είναι έτοιμα όταν ολοκληρωθεί."
 
 #: src/lib/infrastructure-operation-text.ts
 msgid "Installing {target}"
@@ -25760,8 +25760,8 @@ msgid "Min"
 msgstr "Ελάχ."
 
 #: src/components/clio/settings-plugins.tsx
-msgid "Min CLIO"
-msgstr "Ελάχιστο CLIO"
+msgid "Min {agent}"
+msgstr "{agentNameType, select, common {Ελάχιστη έκδοση πράκτορα} other {Ελάχιστη έκδοση {agent}}}"
 
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
@@ -26572,8 +26572,8 @@ msgid "Needs install"
 msgstr "Χρειάζεται εγκατάσταση"
 
 #: src/lib/extension-library-entries.ts
-msgid "Needs newer CLIO"
-msgstr "Απαιτεί νεότερο CLIO"
+msgid "Needs newer {agent}"
+msgstr "{agentNameType, select, common {Απαιτεί νεότερη έκδοση του πράκτορα} other {Απαιτεί νεότερη έκδοση του πράκτορα {agent}}}"
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
@@ -31095,7 +31095,7 @@ msgctxt "flow step state"
 msgid "partial"
 msgstr "μερικό"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 msgid "Partial"
 msgstr "Μερικό"
@@ -32104,7 +32104,7 @@ msgstr "Εκ νέου προετοιμασία {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Preparing {name} in the background. Its tools will be ready when it finishes."
-msgstr "Προετοιμασία του {name} στο παρασκήνιο. Τα εργαλεία του θα είναι έτοιμα όταν ολοκληρωθεί."
+msgstr "Προετοιμασία της υπηρεσίας {name} στο παρασκήνιο. Τα εργαλεία της θα είναι έτοιμα όταν ολοκληρωθεί."
 
 #: src/components/clio/desktop-folder-upload.tsx
 msgid "Preparing {path}"
@@ -35742,6 +35742,10 @@ msgstr "Απαιτείται για αυτήν την υπηρεσία."
 msgid "Requires"
 msgstr "Απαιτεί"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires {agent} {required} (installed: {current})."
+msgstr "{agentNameType, select, common {Απαιτεί την έκδοση πράκτορα {required} (εγκατεστημένη: {current}).} other {Απαιτεί {agent} {required} (εγκατεστημένο: {current}).}}"
+
 #: src/lib/plugin-presentation.ts
 msgid "requires {because}"
 msgstr "απαιτεί {because}"
@@ -35751,16 +35755,12 @@ msgid "Requires {plugins}"
 msgstr "Απαιτεί {plugins}"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "Requires a newer CLIO version."
-msgstr "Απαιτεί νεότερη έκδοση του CLIO."
+msgid "Requires a newer {agent} version."
+msgstr "{agentNameType, select, common {Απαιτεί νεότερη έκδοση του πράκτορα.} other {Απαιτεί νεότερη έκδοση του πράκτορα {agent}.}}"
 
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
 msgstr "Απαιτεί πρόσβαση"
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "Requires CLIO {required} (installed: {current})."
-msgstr "Απαιτεί CLIO {required} (εγκατεστημένο: {current})."
 
 #: src/lib/model-capability-tags.ts
 msgid "Reranker"
@@ -36501,7 +36501,7 @@ msgstr "Επανάληψη {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Retrying {name} in the background. Its tools will be ready when it finishes."
-msgstr "Επανάληψη του {name} στο παρασκήνιο. Τα εργαλεία του θα είναι έτοιμα όταν ολοκληρωθεί."
+msgstr "Επανάληψη της υπηρεσίας {name} στο παρασκήνιο. Τα εργαλεία της θα είναι έτοιμα όταν ολοκληρωθεί."
 
 #: src/components/clio/message-row-actions.tsx
 msgid "Retrying response"
@@ -37056,7 +37056,7 @@ msgstr "σε εκτέλεση"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/infrastructure-activity-model.ts
 #: src/components/clio/job-card.tsx
@@ -39333,6 +39333,10 @@ msgstr "Αποτελέσματα υπηρεσιών"
 msgid "Services you can connect"
 msgstr "Υπηρεσίες που μπορείτε να συνδέσετε"
 
+#: src/components/clio/session-context-bar.tsx
+msgid "session"
+msgstr "συνεδρία"
+
 #: src/components/clio/catalog-toolset.tsx
 #: src/components/clio/settings-context-history.tsx
 msgid "Session"
@@ -39450,8 +39454,8 @@ msgid "Set as default"
 msgstr "Ορισμός ως προεπιλογή"
 
 #: src/lib/config-source-label.ts
-msgid "Set by CLIO"
-msgstr "Ορίστηκε από το CLIO"
+msgid "Set by {agent}"
+msgstr "{agentNameType, select, common {Ορίστηκε από τον πράκτορα} other {Ορίστηκε από τον πράκτορα {agent}}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
@@ -39665,8 +39669,8 @@ msgid "Setup request disconnected"
 msgstr "Το αίτημα ρύθμισης αποσυνδέθηκε"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
-msgstr "Η ρύθμιση διακόπηκε, για παράδειγμα όταν έκλεισε το CLIO. Η υπόλοιπη εργασία δεν επηρεάζεται."
+msgid "Setup was interrupted, for example when {agent} closed. Other work is unaffected."
+msgstr "{agentNameType, select, common {Η ρύθμιση διακόπηκε, για παράδειγμα όταν έκλεισε ο πράκτορας. Η υπόλοιπη εργασία δεν επηρεάζεται.} other {Η ρύθμιση διακόπηκε, για παράδειγμα όταν έκλεισε ο πράκτορας {agent}. Η υπόλοιπη εργασία δεν επηρεάζεται.}}"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -40798,6 +40802,10 @@ msgstr "Παραλείφθηκε"
 msgid "Skips a run while the last is still going"
 msgstr "Παραλείπει μια εκτέλεση ενώ η προηγούμενη συνεχίζεται"
 
+#: src/components/ui/carousel.tsx
+msgid "slide"
+msgstr "διαφάνεια"
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Slide a filter"
 msgstr "Ολίσθηση φίλτρου"
@@ -41509,7 +41517,7 @@ msgstr "Εκκίνηση {name}"
 
 #: src/components/clio/background-mcp-status.tsx
 msgid "Starting {name} in the background. Its tools will be ready when it finishes."
-msgstr "Εκκίνηση του {name} στο παρασκήνιο. Τα εργαλεία του θα είναι έτοιμα όταν ολοκληρωθεί."
+msgstr "Εκκίνηση της υπηρεσίας {name} στο παρασκήνιο. Τα εργαλεία της θα είναι έτοιμα όταν ολοκληρωθεί."
 
 #: src/components/clio/infrastructure-preparation-label.ts
 msgid "Starting agent"
@@ -43928,8 +43936,8 @@ msgid "The installed Codex version does not support Windows protected execution"
 msgstr "Η εγκατεστημένη έκδοση του Codex δεν υποστηρίζει προστατευμένη εκτέλεση στα Windows"
 
 #: src/components/clio/settings-plugins.tsx
-msgid "The installed version stays active until CLIO is updated."
-msgstr "Η εγκατεστημένη έκδοση παραμένει ενεργή μέχρι να ενημερωθεί το CLIO."
+msgid "The installed version stays active until {agent} is updated."
+msgstr "{agentNameType, select, common {Η εγκατεστημένη έκδοση παραμένει ενεργή μέχρι να ενημερωθεί ο πράκτορας.} other {Η εγκατεστημένη έκδοση παραμένει ενεργή μέχρι να ενημερωθεί ο πράκτορας {agent}.}}"
 
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool resource did not match its message."
@@ -47650,7 +47658,7 @@ msgstr "Μη ορισμένη παραπομπή βιβλιογραφίας"
 msgid "Undefined reference"
 msgstr "Μη ορισμένη αναφορά"
 
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/lib/fleet-usage.ts
 msgid "under $0.01"
 msgstr "κάτω από $0.01"
@@ -48127,13 +48135,13 @@ msgstr "Η ενημέρωση για την αγορά πρόσθετων {name}
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires a newer CLIO version"
-msgstr "Η ενημέρωση τέθηκε σε αναμονή: απαιτεί νεότερη έκδοση του CLIO"
+msgid "Update held: requires {agent} {version}"
+msgstr "{agentNameType, select, common {Η ενημέρωση τέθηκε σε αναμονή: απαιτεί την έκδοση πράκτορα {version}} other {Η ενημέρωση τέθηκε σε αναμονή: απαιτεί {agent} {version}}}"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires CLIO {version}"
-msgstr "Η ενημέρωση τέθηκε σε αναμονή: απαιτεί CLIO {version}"
+msgid "Update held: requires a newer {agent} version"
+msgstr "{agentNameType, select, common {Η ενημέρωση τέθηκε σε αναμονή: απαιτεί νεότερη έκδοση του πράκτορα} other {Η ενημέρωση τέθηκε σε αναμονή: απαιτεί νεότερη έκδοση του πράκτορα {agent}}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
@@ -48177,12 +48185,12 @@ msgid "Update rejected: signature mismatch"
 msgstr "Η ενημέρωση απορρίφθηκε: αναντιστοιχία υπογραφής"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires a newer CLIO version"
-msgstr "Η ενημέρωση απαιτεί νεότερη έκδοση του CLIO"
+msgid "Update requires {agent} {version}"
+msgstr "{agentNameType, select, common {Η ενημέρωση απαιτεί την έκδοση πράκτορα {version}} other {Η ενημέρωση απαιτεί {agent} {version}}}"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires CLIO {version}"
-msgstr "Η ενημέρωση απαιτεί CLIO {version}"
+msgid "Update requires a newer {agent} version"
+msgstr "{agentNameType, select, common {Η ενημέρωση απαιτεί νεότερη έκδοση του πράκτορα} other {Η ενημέρωση απαιτεί νεότερη έκδοση του πράκτορα {agent}}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
@@ -48845,6 +48853,10 @@ msgstr "Λεπτομέρεια επικύρωσης"
 msgid "Validation rules"
 msgstr "Κανόνες επικύρωσης"
 
+#: src/components/clio/environment-table.tsx
+msgid "value"
+msgstr "τιμή"
+
 #: src/components/clio/a2ui-map.tsx
 #: src/components/clio/attention-heat-view-controls.tsx
 #: src/components/clio/environment-table.tsx
@@ -49374,7 +49386,7 @@ msgstr "σε αναμονή"
 #: src/components/clio/composer-toolbar-status.tsx
 #: src/components/clio/deploy-progress.tsx
 #: src/components/clio/flow-diagram-source.ts
-#: src/components/clio/flow-member-transcript.tsx
+#: src/components/clio/flow-member-transcript-model.ts
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/resource-availability.ts

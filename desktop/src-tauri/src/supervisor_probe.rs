@@ -95,25 +95,3 @@ pub(crate) fn probe_capabilities(
         thread::sleep(POLL_INTERVAL);
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn advancing_boot_progress_has_no_total_deadline() {
-        let start = Instant::now();
-        let mut watch = StallWatch::new(start, Some(10));
-        let much_later = start + Duration::from_secs(120);
-        watch.observe(much_later, Some(11));
-        assert!(!watch.stalled(much_later));
-    }
-
-    #[test]
-    fn unchanged_boot_progress_stalls_after_thirty_seconds() {
-        let start = Instant::now();
-        let watch = StallWatch::new(start, Some(10));
-        assert!(!watch.stalled(start + Duration::from_secs(29)));
-        assert!(watch.stalled(start + STARTUP_STALL_TIMEOUT));
-    }
-}

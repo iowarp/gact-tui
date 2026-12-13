@@ -6,27 +6,27 @@ import {
   FileTextIcon,
   MessagesSquareIcon,
   WrenchIcon,
-  XIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import { formatTokens } from '@/lib/fleet-usage';
 import { formatDuration } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { ContentMarkdown } from './content-markdown';
 import type { FlowCommEdge, FlowCommNode } from './flow-communication-model';
+import { FlowMemberTranscript } from './flow-member-transcript';
 import {
-  FlowMemberTranscript,
   formatMemberTokensAndCost,
   formatToolCountSummary,
   resolveMemberOutcome,
   summarizeTranscriptMetrics,
   useFlowMemberTranscript,
   type MemberOutcome,
-} from './flow-member-transcript';
+} from './flow-member-transcript-model';
 import { ClioStatus } from './status';
 import type { SubagentOpenTarget } from './subagent-card';
 import { ph, plural, t } from '@lingui/core/macro';
@@ -222,7 +222,7 @@ export function FlowCommunicationInspector({
               size="icon-xs"
               variant="ghost"
             >
-              <XIcon aria-hidden="true" className="size-3.5" />
+              <CloseIcon aria-hidden="true" className="size-3.5" />
             </Button>
           </div>
         </div>
@@ -409,7 +409,7 @@ export function FlowCommunicationInspector({
             size="icon-xs"
             variant="ghost"
           >
-            <XIcon aria-hidden="true" className="size-3.5" />
+            <CloseIcon aria-hidden="true" className="size-3.5" />
           </Button>
         </div>
 

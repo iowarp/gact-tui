@@ -23,10 +23,25 @@ function record(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+/** Fixed wire prefix the agent writes on a schedule injection, whatever the UI brand. */
+const SCHEDULE_INJECTION_PREFIX = '[CLIO; schedule;';
+const SCHEDULE_NOTIFICATION_PREFIX = `${SCHEDULE_INJECTION_PREFIX} notification schedule:`;
+
+/** Whether recorded text is a schedule injection. */
+export function isScheduleInjectionText(text: string): boolean {
+  return text.startsWith(SCHEDULE_INJECTION_PREFIX);
+}
+
+/** The schedule id a recorded schedule notification names, if any. */
+export function scheduleIdFromInjectionText(text: string): string | undefined {
+  const start = text.indexOf(SCHEDULE_NOTIFICATION_PREFIX);
+  if (start < 0) return undefined;
+  return /^[^:\]]+/u.exec(text.slice(start + SCHEDULE_NOTIFICATION_PREFIX.length))?.[0];
+}
+
 /** Extract the human instruction from a recorded `[CLIO; schedule; ...]` injection. */
 export function scheduleInjectionInstruction(text: string): string | undefined {
-  const header = /^\[CLIO; schedule; /u.exec(text);
-  if (!header) return undefined;
+  if (!text.startsWith(`${SCHEDULE_INJECTION_PREFIX} `)) return undefined;
   const boundary = text.indexOf('\n');
   if (boundary < 0) return undefined;
   try {

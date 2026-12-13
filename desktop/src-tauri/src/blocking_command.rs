@@ -14,17 +14,3 @@ pub(crate) async fn off_main<T: Send + 'static>(
         .await
         .map_err(|error| format!("Desktop background task failed: {error}"))?
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_panicking_task_is_reported_not_propagated() {
-        let result: Result<(), String> =
-            tauri::async_runtime::block_on(off_main(|| panic!("boom")));
-        assert!(result
-            .unwrap_err()
-            .starts_with("Desktop background task failed"));
-    }
-}

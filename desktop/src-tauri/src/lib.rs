@@ -27,8 +27,6 @@ mod file_reveal;
 mod first_launch_setup;
 mod gact_http;
 mod gact_http_response;
-#[cfg(test)]
-mod gact_http_tests;
 mod host_env;
 mod install_log;
 #[cfg(not(windows))]
@@ -64,8 +62,6 @@ mod sse_message;
 mod sse_parse;
 mod sse_registry;
 mod sse_stream;
-#[cfg(test)]
-mod sse_stream_tests;
 mod ssh_profile_blocks;
 mod ssh_profile_resolve;
 mod ssh_profiles;
@@ -1028,61 +1024,4 @@ fn quit_prompt_shown(app: tauri::AppHandle, seq: u64, show_window: bool) {
     }
     #[cfg(not(target_os = "macos"))]
     let _ = (app, seq, show_window);
-}
-
-#[cfg(test)]
-mod quit_guard_tests {
-    use super::claim_quit;
-    use std::sync::atomic::{AtomicBool, Ordering};
-
-    /// A private, non-static reimplementation of the `QUIT_STARTED` guard so
-    /// the idempotency contract can be verified without racing the real
-    /// process-wide static across parallel `cargo test` threads.
-    fn claim_quit_on(guard: &AtomicBool) -> bool {
-        !guard.swap(true, Ordering::SeqCst)
-    }
-
-    #[test]
-    fn quit_guard_is_idempotent() {
-        let guard = AtomicBool::new(false);
-        assert!(
-            claim_quit_on(&guard),
-            "the first claim must win and be allowed to run teardown"
-        );
-        assert!(
-            !claim_quit_on(&guard),
-            "every later claim (ExitRequested/Exit/Destroyed after app.exit) must be refused"
-        );
-        assert!(!claim_quit_on(&guard), "repeated later claims stay refused");
-    }
-
-    /// `quit_clio` and `restart_clio` share this exact guard (both call the
-    /// bare `claim_quit()`), so whichever fires first must win the only
-    /// teardown run and the other must see itself refused — neither may ever
-    /// race the other into tearing down owned services twice or into an
-    /// `app.restart()` racing an `app.exit(0)`.
-    #[test]
-    fn quit_and_restart_share_one_guard() {
-        let guard = AtomicBool::new(false);
-        assert!(
-            claim_quit_on(&guard),
-            "whichever of quit_clio/restart_clio the reader triggers first must win the claim"
-        );
-        assert!(
-            !claim_quit_on(&guard),
-            "the other of quit_clio/restart_clio must see the claim already taken and no-op"
-        );
-    }
-
-    /// Smoke-test the real process-wide static once: it starts unclaimed in
-    /// a fresh process and flips permanently on first use. Other tests never
-    /// touch `QUIT_STARTED`, so this is not racy against them.
-    #[test]
-    fn real_quit_guard_claims_once() {
-        assert!(claim_quit(), "QUIT_STARTED must start false");
-        assert!(
-            !claim_quit(),
-            "QUIT_STARTED must latch true after the first claim"
-        );
-    }
 }

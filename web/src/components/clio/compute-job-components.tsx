@@ -8,7 +8,6 @@ import {
   FolderOpenIcon,
   Loader2Icon,
   SquareIcon,
-  XIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -37,7 +36,7 @@ import {
   isComputeJobActive,
   isComputeJobUnchecked,
 } from '@/lib/compute-job-helpers';
-import { HelpIcon } from '@/lib/icon-vocabulary';
+import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
 import { readJob } from '@/lib/job-snapshot';
 import { cn } from '@/lib/utils';
 
@@ -320,7 +319,7 @@ export function ComputeJobDetail({
               type="button"
               variant="ghost"
             >
-              <XIcon aria-hidden="true" className="size-4" />
+              <CloseIcon aria-hidden="true" className="size-4" />
             </Button>
           ) : null}
         </div>

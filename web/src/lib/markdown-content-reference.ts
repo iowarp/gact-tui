@@ -173,7 +173,7 @@ function isAllowedMarkdownLink(url: string): boolean {
  */
 export function remarkContentReferences() {
   return (tree: MarkdownNode) => {
-    const visit = (node: MarkdownNode) => {
+    const routeReference = (node: MarkdownNode) => {
       if (node.type === 'link' && node.url && isMarkdownContentReference(node.url)) {
         try {
           node.url = `${CONTENT_REFERENCE_PATH}${encodeURIComponent(node.url)}`;
@@ -182,6 +182,11 @@ export function remarkContentReferences() {
           node.url = CONTENT_REFERENCE_PATH;
         }
       }
+    };
+    const visit = (node: MarkdownNode) => {
+      routeReference(node);
+      // Route child references first, so a citation is not unwrapped as an unsupported link.
+      node.children?.forEach(routeReference);
       if (
         node.children?.some((child) => child.type === 'link' && !isAllowedMarkdownLink(child.url ?? ''))
       ) {

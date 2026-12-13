@@ -384,33 +384,3 @@ mod platform {
         false
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn notice(id: &str, path: &str) -> Notice {
-        Notice {
-            id: id.into(),
-            title: "t".into(),
-            body: None,
-            path: path.into(),
-            sound: false,
-        }
-    }
-
-    #[test]
-    fn a_request_identifier_carries_the_path_a_click_opens() {
-        let path = "/workspaces/ws_default/sessions/sess_1";
-        let identifier = request_identifier(&notice("clio-attention:sess_1", path));
-        assert_eq!(path_of(&identifier).as_deref(), Some(path));
-        assert_eq!(path_of("no-separator"), None);
-    }
-
-    #[test]
-    fn a_pending_click_is_taken_once() {
-        *PENDING_OPEN.lock().unwrap() = Some("/x".into());
-        assert_eq!(take_notification_open().as_deref(), Some("/x"));
-        assert_eq!(take_notification_open(), None);
-    }
-}

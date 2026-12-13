@@ -23,6 +23,7 @@ import { VariantRunsForMessage } from './variant-runs-for-message';
 import { subagentsForTool } from './subagent-tool-link';
 import type { ConversationMessageRowProps } from './conversation-types';
 import { specialMessageExecutionMode } from './conversation-message-projection';
+import { isScheduleInjectionText, scheduleIdFromInjectionText } from './injection-presentation';
 import { McpAppResponseMessageRow } from './conversation-message-projections';
 import { ClioCompactionProgress } from './conversation-summarization';
 import { useConversationTurn } from './use-conversation-turn';
@@ -92,8 +93,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
     const extractFromBlocks = (blocks: DomainMessage['blocks']) => {
       for (const block of blocks) {
         if (block.type === 'injection' || block.type === 'text') {
-          const match = /\[CLIO; schedule; notification schedule:([^:\]]+)/.exec(block.text);
-          if (match?.[1]) return match[1];
+          const scheduleId = scheduleIdFromInjectionText(block.text);
+          if (scheduleId) return scheduleId;
         }
       }
       return '';
@@ -122,7 +123,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
           entry.blocks.some(
             (b) =>
               (b.type === 'injection' && b.source === 'schedule') ||
-              (b.type === 'text' && b.text.startsWith('[CLIO; schedule;')),
+              (b.type === 'text' && isScheduleInjectionText(b.text)),
           ),
       ),
   );

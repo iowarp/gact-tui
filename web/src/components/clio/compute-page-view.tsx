@@ -7,10 +7,9 @@ import {
   ChevronRightIcon,
   ExternalLinkIcon,
   Loader2Icon,
-  RefreshCwIcon,
   ServerIcon,
-  SlidersHorizontalIcon,
 } from 'lucide-react';
+import { ManageIcon, RefreshIcon } from '@/lib/icon-vocabulary';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -261,12 +260,14 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     [computeSurface, page, queryClient, repository],
   );
 
-  useEffect(() => {
+  const [appliedParams, setAppliedParams] = useState(params);
+  if (appliedParams !== params) {
+    setAppliedParams(params);
     if (params.get('tab') === 'sites') setTab('sites');
     const siteParam = params.get('site');
     if (siteParam) setSelectedSite(siteParam);
     if (params.get('manage') === '1') setManageOpen(true);
-  }, [params]);
+  }
 
   const sitesQuery = useQuery({
     queryKey: queryKeys.key('compute-sites', settings.endpoint, scope),
@@ -342,7 +343,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   const liveError = liveJobsQuery.data?.live_error ?? null;
   const siteErrors: ComputeSiteError[] = liveJobsQuery.data?.site_errors ?? [];
 
-  const unreachableBanner = useMemo(() => {
+  const unreachableBanner = (() => {
     const resolveSiteName = (siteId: string, siteLabel?: string): string => {
       const needle = siteId.trim().toLowerCase();
       if (needle) {
@@ -381,7 +382,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
       return t`Couldn't reach ${siteName} just now: ${liveError}. Showing what was last recorded.`;
     }
     return t`Couldn't reach compute sites just now: ${liveError}. Showing what was last recorded.`;
-  }, [liveError, selectedSite, siteErrors, sites]);
+  })();
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col overflow-hidden">
@@ -437,7 +438,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
             type="button"
             variant="ghost"
           >
-            <RefreshCwIcon aria-hidden="true" className="size-3.5" />
+            <RefreshIcon aria-hidden="true" className="size-3.5" />
             <span>{t`Refresh`}</span>
           </Button>
           <Button asChild className="cursor-pointer gap-1" size="xs" variant="ghost">
@@ -623,7 +624,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                   type="button"
                   variant={manageOpen ? 'secondary' : 'outline'}
                 >
-                  <SlidersHorizontalIcon aria-hidden="true" className="size-3.5" />
+                  <ManageIcon aria-hidden="true" className="size-3.5" />
                   <span>{manageOpen ? t`Hide site setup` : t`Add or edit sites`}</span>
                 </Button>
               ) : null}

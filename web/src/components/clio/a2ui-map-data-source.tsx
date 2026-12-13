@@ -42,8 +42,7 @@ export interface ClioMapArtifactSourceProps extends MapFieldNames, MapCameraProp
 
 /**
  * Resolves `clio.map.v1`'s `dataUri` + `*Field` names to points, then renders
- * the map. Split out of `a2ui-map.tsx` (the file-size ratchet,
- * `check_frontend_file_size.mjs`) — this is the `dataUri` data-fetching/G0
+ * the map. This is the `dataUri` data-fetching/G0
  * export-and-filter wrapper around the pure renderer `ClioScientificMap`,
  * which stays in `a2ui-map.tsx` alongside the inline-`points` path and the
  * component schema.

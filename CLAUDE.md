@@ -75,5 +75,12 @@ pnpm test
 pnpm build
 ```
 
-The deprecated Go code has explicit `make test-go` and `make build-tui` targets.
-No normal target starts an emulator.
+`pnpm test` runs only contract tests at real boundaries. CI
+(`.github/workflows/apps.yml`) adds four browser journeys against a pinned real
+clio-agent driven by its scripted model server (`web/e2e/journey-*.spec.ts`),
+and native Tauri builds per OS. Do not add unit tests of rendered structure,
+copy or class names, or one regression test per fixed bug; prove UI changes
+with live visual QA.
+
+The deprecated Go code has explicit `make test-go` and `make build-tui` targets;
+CI no longer runs them. No normal target starts an emulator.

@@ -76,8 +76,8 @@ pub(crate) const SYNCHRONIZE: u32 = 0x0010_0000;
 /// parent/child linkage plus the executable name to walk descendants and
 /// spare the clio-core daemon.
 ///
-/// Platform-independent and pure so [`owned_descendants`] is testable with a
-/// synthetic snapshot on any target, without touching a real process tree.
+/// Platform-independent and pure, so [`owned_descendants_by_age`] walks a
+/// snapshot rather than the live process tree.
 /// Only the Windows kill path constructs these outside tests today — see
 /// `menu.rs` for the same `cfg_attr` idiom used for the same reason.
 #[cfg_attr(not(windows), allow(dead_code))]
@@ -86,49 +86,6 @@ pub(crate) struct ProcessEntry {
     pub name: String,
     pub parent_pid: u32,
     pub pid: u32,
-}
-
-/// Walk `snapshot` breadth-first from `roots`, collecting every reachable
-/// descendant PID except the clio-core daemon and anything beneath it.
-///
-/// The clio-core daemon ([`is_bundled_daemon_image`]) is host-global: it can appear
-/// beneath our launcher in the process tree even though independent CLIO
-/// clients also own it, so it (and its subtree) is always spared here —
-/// callers decide separately whether it should die via last-client release.
-///
-/// Pure: takes the snapshot as data rather than capturing it itself, so
-/// tests can feed a synthetic tree instead of a real one. A snapshot only
-/// reflects processes alive AT THE MOMENT IT WAS TAKEN — a descendant whose
-/// intermediate parent has since exited is unreachable from any LATER
-/// snapshot, however "descendant" is defined structurally here. Callers that
-/// need to survive a dying intermediate must walk a snapshot taken before it
-/// exited (see the pre-drain snapshot + pinning in
-/// `reap_child_tree_with_shutdown`).
-///
-/// Production walks use [`owned_descendants_by_age`]; this unchecked form
-/// remains for tests that tear down their own synthetic trees.
-#[cfg(test)]
-pub(crate) fn owned_descendants(snapshot: &[ProcessEntry], roots: &[u32]) -> Vec<u32> {
-    let mut by_parent: HashMap<u32, Vec<&ProcessEntry>> = HashMap::new();
-    for process in snapshot {
-        by_parent
-            .entry(process.parent_pid)
-            .or_default()
-            .push(process);
-    }
-    let mut queue: VecDeque<u32> = roots.iter().copied().collect();
-    let mut visited: HashSet<u32> = roots.iter().copied().collect();
-    let mut descendants = Vec::new();
-    while let Some(parent) = queue.pop_front() {
-        for process in by_parent.get(&parent).into_iter().flatten() {
-            if is_bundled_daemon_image(&process.name) || !visited.insert(process.pid) {
-                continue;
-            }
-            descendants.push(process.pid);
-            queue.push_back(process.pid);
-        }
-    }
-    descendants
 }
 
 /// Walk `snapshot` breadth-first from one running `root`, collecting every
@@ -363,8 +320,8 @@ fn reap_child_tree_with_shutdown(child: &mut Child, handle: Option<&BackendHandl
     // Windows: union the pinned pre-drain descendants (still alive, still
     // identity-verified by the held handle) with a fresh live re-walk (for
     // anything spawned since the pre-drain snapshot), then gate every kill
-    // on creation time — see `kill_candidates`. `owned_descendants` already
-    // spares the daemon's subtree, so this cannot corrupt independent
+    // on creation time — see `kill_candidates`. `owned_descendants_by_age`
+    // already spares the daemon's subtree, so this cannot corrupt independent
     // CLIO clients sharing that host-global daemon.
     #[cfg(windows)]
     {
@@ -731,224 +688,4 @@ pub(crate) fn unix_process_group_is_empty(pid: u32) -> bool {
     let pgid = pid as libc::pid_t;
     let result = unsafe { libc::kill(-pgid, 0) };
     result == -1 && std::io::Error::last_os_error().raw_os_error() == Some(libc::ESRCH)
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use std::io::{Read, Write};
-    use std::net::TcpListener;
-
-    fn entry(pid: u32, parent_pid: u32, name: &str) -> ProcessEntry {
-        ProcessEntry {
-            name: name.to_string(),
-            parent_pid,
-            pid,
-        }
-    }
-
-    fn candidate(pid: u32, created_at: u64) -> KillCandidate {
-        KillCandidate { pid, created_at }
-    }
-
-    #[test]
-    fn owned_descendants_skips_the_daemon_and_visits_grandchildren() {
-        let daemon = format!(
-            "{}.exe",
-            crate::clio_core_daemon::bundled_daemon_executable()
-        );
-        let snapshot = vec![
-            // The daemon hangs off the launcher (pid 100) — it and its own
-            // child must be spared entirely.
-            entry(200, 100, &daemon),
-            entry(300, 200, "daemon-child.exe"),
-            // An ordinary sidecar descendant, two levels deep, must be
-            // reached and included — proves the walk actually visits
-            // grandchildren rather than stopping at direct children.
-            entry(201, 100, "worker.exe"),
-            entry(301, 201, "worker-child.exe"),
-        ];
-
-        let mut descendants = owned_descendants(&snapshot, &[100]);
-        descendants.sort_unstable();
-
-        assert_eq!(
-            descendants,
-            vec![201, 301],
-            "the daemon and everything beneath it must be spared, the ordinary \
-             branch must be walked down to its grandchild"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_spares_the_daemon_when_it_is_a_grandchild() {
-        // The daemon is NOT a direct child of the launcher here — it hangs
-        // off an ordinary intermediate (worker.exe) two levels down. It and
-        // its own subtree must still be spared; the intermediate itself must
-        // still be included.
-        let daemon = format!(
-            "{}.exe",
-            crate::clio_core_daemon::bundled_daemon_executable()
-        );
-        let snapshot = vec![
-            entry(201, 100, "worker.exe"),
-            entry(400, 201, &daemon),
-            entry(401, 400, "daemon-child.exe"),
-        ];
-
-        let mut descendants = owned_descendants(&snapshot, &[100]);
-        descendants.sort_unstable();
-
-        assert_eq!(
-            descendants,
-            vec![201],
-            "the daemon and its subtree must be spared even several levels deep"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_ignores_pid_not_in_tree() {
-        let snapshot = vec![
-            entry(201, 100, "worker.exe"),
-            // Its parent_pid (555) is not among the roots and is never
-            // itself reached from them, so this must not appear as owned —
-            // guards against treating an unrelated process tree as ours.
-            entry(999, 555, "unrelated.exe"),
-        ];
-
-        let descendants = owned_descendants(&snapshot, &[100]);
-
-        assert_eq!(descendants, vec![201]);
-        assert!(
-            !descendants.contains(&999),
-            "a PID whose parent isn't reachable from our roots must not be treated as owned"
-        );
-    }
-
-    #[test]
-    fn owned_descendants_empty_snapshot_yields_no_descendants() {
-        assert!(owned_descendants(&[], &[100]).is_empty());
-    }
-
-    #[test]
-    fn owned_descendants_by_age_ignores_an_older_process_naming_a_reused_parent_pid() {
-        // The launcher (pid 100, created at 50) reused the PID of a process
-        // that died long ago. A git daemon created at 10 still names 100 as
-        // its parent, and a child it spawned at 60 passes a launcher-age-only
-        // check. Neither is ours; the real worker and its child are.
-        let snapshot = vec![
-            entry(201, 100, "worker.exe"),
-            entry(301, 201, "worker-child.exe"),
-            entry(63352, 100, "git.exe"),
-            entry(63400, 63352, "git.exe"),
-        ];
-        let created_at = HashMap::from([(201, 51), (301, 52), (63352, 10), (63400, 60)]);
-
-        let mut descendants = owned_descendants_by_age(&snapshot, 100, 50, |pid| {
-            created_at.get(&pid).map(|&created| (pid, created))
-        });
-        descendants.sort_unstable();
-
-        assert_eq!(descendants, vec![201, 301]);
-    }
-
-    #[test]
-    fn kill_candidates_includes_pinned_orphaned_grandchild() {
-        // 500 is what USED to be a direct child of the launcher (already
-        // exited by kill time — not represented here, since `pinned` only
-        // ever holds what the pre-drain walk found and we still hold a
-        // handle for); 600 is ITS child, discovered via that same pre-drain
-        // walk and still alive. A live-at-kill-time-only walk could never
-        // find 600 (500 is gone), but the pinned pre-drain set still has it.
-        let pinned = vec![candidate(500, 200), candidate(600, 210)];
-        let live_walk: Vec<KillCandidate> = vec![];
-
-        let mut targets = kill_candidates(&pinned, &live_walk, 100);
-        targets.sort_unstable();
-
-        assert_eq!(
-            targets,
-            vec![500, 600],
-            "a pinned orphaned grandchild must still be targeted even though its \
-             intermediate parent already exited"
-        );
-    }
-
-    #[test]
-    fn kill_candidates_excludes_a_stale_parent_pid_collision() {
-        let pinned: Vec<KillCandidate> = vec![];
-        let live_walk = vec![
-            // Created BEFORE the launcher (100): a pre-existing orphan whose
-            // stale parent_pid field happens to collide with the launcher's
-            // (possibly reused) PID. Not actually ours.
-            candidate(700, 50),
-            // Created after the launcher: a legitimate descendant.
-            candidate(701, 150),
-        ];
-
-        let targets = kill_candidates(&pinned, &live_walk, 100);
-
-        assert_eq!(
-            targets,
-            vec![701],
-            "a candidate created before the launcher must be spared — its parent_pid \
-             match is a stale-PID collision, not a real descendant"
-        );
-    }
-
-    #[test]
-    fn kill_candidates_dedups_a_pid_present_in_both_sets() {
-        let pinned = vec![candidate(500, 200)];
-        let live_walk = vec![candidate(500, 200)];
-
-        let targets = kill_candidates(&pinned, &live_walk, 100);
-
-        assert_eq!(targets, vec![500]);
-    }
-
-    /// Spawn a one-shot local HTTP stub that replies with `status_line` to
-    /// its single connection, and return the base URL to reach it at.
-    fn serve_once(status_line: &'static str) -> String {
-        let listener = TcpListener::bind("127.0.0.1:0").expect("bind local stub listener");
-        let addr = listener.local_addr().expect("local stub addr");
-        thread::spawn(move || {
-            if let Ok((mut stream, _)) = listener.accept() {
-                let mut buf = [0u8; 1024];
-                // Drain (some of) the request so the client's write doesn't
-                // block; we don't need to parse it for this stub.
-                let _ = stream.read(&mut buf);
-                let response =
-                    format!("{status_line}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
-                let _ = stream.write_all(response.as_bytes());
-                let _ = stream.flush();
-            }
-        });
-        format!("http://{addr}")
-    }
-
-    #[test]
-    fn graceful_shutdown_returns_true_on_202() {
-        let base_url = serve_once("HTTP/1.1 202 Accepted");
-        assert!(request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_returns_true_on_200() {
-        let base_url = serve_once("HTTP/1.1 200 OK");
-        assert!(request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_false_on_401() {
-        let base_url = serve_once("HTTP/1.1 401 Unauthorized");
-        assert!(!request_graceful_shutdown(&base_url, "test-token"));
-    }
-
-    #[test]
-    fn graceful_shutdown_false_without_credentials() {
-        // No network attempt at all when either piece is missing — this
-        // must not hang or panic trying to reach an empty URL.
-        assert!(!request_graceful_shutdown("", "test-token"));
-        assert!(!request_graceful_shutdown("http://127.0.0.1:1", ""));
-    }
 }

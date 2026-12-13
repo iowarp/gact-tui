@@ -2822,6 +2822,7 @@ compaction.completed implemented
 compaction.failed implemented
 compaction.started implemented
 infrastructure.dependency.changed implemented
+memory.changed implemented
 message.accepted implemented
 message.block.completed implemented
 message.block.delta implemented
@@ -2850,6 +2851,7 @@ resource.processing_failed implemented
 resource.processing_started implemented
 resource.ready implemented
 resource.upload_progress implemented
+session.updated implemented
 session.upserted implemented
 session.work.updated implemented
 stream.gap implemented
@@ -2873,6 +2875,13 @@ run.upserted spec-only
 task.upserted spec-only
 workspace.upserted spec-only
 ```
+
+`memory.changed` is published on `/v1/events` after a memory store or proposal mutation commits.
+Its payload is `{event_id, action, origin}` plus, when known, `session_id`, `name`,
+`description`, `fact_id`, `fact_text`, `proposal_id` and `document_removed`. `action` is
+`created`, `updated`, `refined`, `merged`, `forgotten` or `proposed`.
+
+`session.updated` carries the full Session object, as in §7.3a, on the 0.3 stream too.
 
 `session.work.updated` is a refresh hint for the session's working state on the Work rail: the
 agent wrote its plan or its todos. Its payload is `{part}`, `plan` or `todos`. It carries no

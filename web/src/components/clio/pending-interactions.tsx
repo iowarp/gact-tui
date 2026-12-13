@@ -170,11 +170,16 @@ export function ClioPendingInteractions({
   const firstBlockingIndex = pending.findIndex((row) => !isInformationalInteraction(row));
   const selectedIsInformational =
     foundIndex >= 0 && isInformationalInteraction(pending[foundIndex]!);
+  // An answered card leaves its place to the one after it; only an informational card there
+  // gives way to a blocking one.
+  const keptIndex = Math.min(selection.index, Math.max(0, pending.length - 1));
   const index =
     foundIndex < 0
-      ? firstBlockingIndex >= 0
+      ? pending[keptIndex] &&
+        isInformationalInteraction(pending[keptIndex]) &&
+        firstBlockingIndex >= 0
         ? firstBlockingIndex
-        : Math.min(selection.index, Math.max(0, pending.length - 1))
+        : keptIndex
       : selectedIsInformational && !selection.pinnedByUser && firstBlockingIndex >= 0
         ? firstBlockingIndex
         : foundIndex;

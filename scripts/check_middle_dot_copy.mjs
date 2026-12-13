@@ -1,31 +1,25 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
+import ts from 'typescript';
 
 // Product rule: the UI never shows a middle dot (U+00B7). Separate metadata with
 // commas, parentheses, a colon or layout gaps instead. Scans the shipped sources
-// of web/src and packages/core/src (tests and fixtures excluded) and lists every
-// file:line that writes the character. Comment lines may name it.
+// of web/src and packages/core/src (tests and fixtures excluded):
+//   - the character itself fails anywhere outside a comment;
+//   - an escape (\u00b7, &middot;, ...) fails in a string, template or JSX text,
+//     unless the literal is a pattern that reads incoming text: a regular
+//     expression, or the search argument of replace/split/includes/indexOf/
+//     startsWith/endsWith.
 
 const root = resolve(import.meta.dirname, '..');
 const roots = [resolve(root, 'web/src'), resolve(root, 'packages/core/src')];
 const SOURCE = /\.(?:[cm]?[jt]sx?|css|html)$/u;
+const SCRIPT = /\.[cm]?[jt]sx?$/u;
 const EXCLUDED = /(?:\.test\.|\.spec\.|[\\/]__tests__[\\/]|[\\/]src[\\/]test(?:-fixtures)?[\\/])/u;
 const MIDDLE_DOT = '\u00b7';
 const ESCAPED = /\\u00b7|\\u\{0*b7\}|\\xb7|&middot;|&#0*183;|&#x0*b7;/iu;
 const COMMENT = /^\s*(?:\/\/|\/\*|\*|\{\s*\/\*)/u;
-
-// Files that may spell the character as an escape because they read text
-// produced elsewhere and remove the dot before it is shown. Never add UI copy here.
-const PARSES_INCOMING_TEXT = {
-  'web/src/components/clio/composer-references.tsx':
-    'server reference details are joined with the dot; the UI rewrites the separator',
-  'web/src/components/clio/markdown-source-group.tsx':
-    'model-written markdown may separate source links with the dot; they are regrouped',
-  'web/src/components/clio/storage-tool-presentation.ts':
-    'agent tool summaries use the dot; the UI rewrites it to a comma',
-  'web/src/components/clio/workbench-tab-storage.ts':
-    'workbench tabs saved by older builds end in a dotted suffix that is stripped on load',
-};
+const SEARCH_CALLS = new Set(['replace', 'replaceAll', 'split', 'includes', 'indexOf', 'startsWith', 'endsWith']);
 
 function sources(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -35,37 +29,54 @@ function sources(dir) {
   });
 }
 
+function isSearchArgument(node) {
+  const call = node.parent;
+  return Boolean(
+    call &&
+      ts.isCallExpression(call) &&
+      call.arguments[0] === node &&
+      ts.isPropertyAccessExpression(call.expression) &&
+      SEARCH_CALLS.has(call.expression.name.text),
+  );
+}
+
+/** Lines where a script writes an escaped middle dot into text it shows. */
+function escapedInScript(source, fileName) {
+  const kind = /x$/u.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const sourceFile = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, kind);
+  const lines = [];
+  const visit = (node) => {
+    const text =
+      ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node) || ts.isTemplateExpression(node) || ts.isJsxText(node)
+        ? node.getText(sourceFile)
+        : undefined;
+    if (text !== undefined && ESCAPED.test(text) && !isSearchArgument(node)) {
+      lines.push(sourceFile.getLineAndCharacterOfPosition(node.getStart(sourceFile)).line + 1);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sourceFile);
+  return lines;
+}
+
 const files = roots.flatMap(sources);
 const failures = [];
-if (files.length <= 100)
-  failures.push(`Expected to scan over 100 source files, found ${files.length}.`);
+if (files.length <= 100) failures.push(`Expected to scan over 100 source files, found ${files.length}.`);
 
-const escapedFiles = new Set();
 for (const path of files) {
   const file = relative(root, path).split('\\').join('/');
-  readFileSync(path, 'utf8')
-    .split('\n')
-    .forEach((line, index) => {
-      if (COMMENT.test(line)) return;
-      const at = `${file}:${index + 1}: ${line.trim()}`;
-      if (line.includes(MIDDLE_DOT)) {
-        failures.push(
-          `${at}\n  Replace the middle dot with commas, parentheses, a colon or layout gaps.`,
-        );
-      }
-      if (ESCAPED.test(line)) {
-        escapedFiles.add(file);
-        if (!(file in PARSES_INCOMING_TEXT)) {
-          failures.push(`${at}\n  Escaped middle dot outside a file that parses incoming text.`);
-        }
-      }
-    });
-}
-for (const file of Object.keys(PARSES_INCOMING_TEXT)) {
-  if (!escapedFiles.has(file)) {
-    failures.push(
-      `${file}\n  No longer parses the middle dot; remove it from PARSES_INCOMING_TEXT.`,
-    );
+  const source = readFileSync(path, 'utf8');
+  const lines = source.split('\n');
+  lines.forEach((line, index) => {
+    if (!COMMENT.test(line) && line.includes(MIDDLE_DOT)) {
+      failures.push(`${file}:${index + 1}: ${line.trim()}\n  Replace the middle dot with commas, parentheses, a colon or layout gaps.`);
+    }
+  });
+  const escaped = SCRIPT.test(path)
+    ? escapedInScript(source, path)
+    : lines.flatMap((line, index) => (!COMMENT.test(line) && ESCAPED.test(line) ? [index + 1] : []));
+  for (const line of escaped) {
+    failures.push(`${file}:${line}: ${lines[line - 1].trim()}\n  Escaped middle dot in shown text.`);
   }
 }
 

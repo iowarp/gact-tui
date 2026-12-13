@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import type { PendingInteraction } from '@clio/core/v3';
-import { BotIcon, FileCode2Icon, InfoIcon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
+import { BotIcon, FileCode2Icon, ShieldQuestionIcon, UserRoundIcon } from 'lucide-react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { flowTrustRequest, type FlowTrustRequest } from '@/lib/plugin-review';
 import { answerWord } from '@/lib/binary-answers';
+import { InfoIcon } from '@/lib/icon-vocabulary';
 import { cn } from '@/lib/utils';
 import { AskBody, AskCard, AskError, AskSection, type AskFact } from './ask-card';
 import { askKeyAttributes } from './ask-card-keys';

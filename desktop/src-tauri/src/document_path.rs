@@ -32,32 +32,3 @@ pub(crate) fn is_document_working_copy_path(path: &Path) -> bool {
     suffix(&["artifacts", "document-working-copies"])
         || suffix(&[".clio", "agent", "documents", "working-copies"])
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn accepts_current_and_legacy_server_layouts() {
-        for path in [
-            "C:/workspace/artifacts/document-working-copies/docwc_abc/raccoon.html",
-            "C:/workspace/.clio/agent/documents/working-copies/docwc_abc/brief.docx",
-            "C:/workspace/ARTIFACTS/document-working-copies/docwc_abc/brief.docx",
-        ] {
-            assert!(is_document_working_copy_path(Path::new(path)), "{path}");
-        }
-    }
-
-    #[test]
-    fn rejects_regular_files_invalid_ids_and_nested_lookalikes() {
-        for path in [
-            "C:/workspace/raccoon.html",
-            "C:/workspace/artifacts/document-working-copies/untrusted/raccoon.html",
-            "C:/workspace/artifacts/document-working-copies/docwc_/raccoon.html",
-            "C:/workspace/artifacts/document-working-copies/docwc_abc/nested/raccoon.html",
-            "C:/workspace/.clio/agent/documents/working-copies/docwc_abc/nested/brief.docx",
-        ] {
-            assert!(!is_document_working_copy_path(Path::new(path)), "{path}");
-        }
-    }
-}

@@ -200,7 +200,7 @@ above while redesigning the surface; the change is not mechanical.
 - Use one component per concept. Before adding a component, check this page
   and `docs/design/frontend-component-reuse.md`.
 - Use theme tokens only. `scripts/check_theme_colors.mjs` rejects color literals
-  and palette classes outside `web/src/theme/`.
+  and palette classes in CSS, class strings and style values outside `web/src/theme/`.
 - Never show status with color alone. `StatusIndicator` pairs each state with
   a shape and a word, and `column` display keeps the word for assistive
   technology.

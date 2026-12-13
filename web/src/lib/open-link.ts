@@ -163,6 +163,11 @@ export interface OpenLinkOptions {
   external?: boolean;
   /** Reports a failed open outside CLIO; defaults to a toast. */
   onOpenError?: (error: unknown) => void;
+  /**
+   * Called once the link was handed off: at once for CLIO's Browser (that view shows any
+   * failure), after the person's browser accepted it otherwise. Never called with `onOpenError`.
+   */
+  onOpened?: () => void;
 }
 
 /** Plain-language hover hint for ordinary links (plain click = CLIO Browser, Shift-click = own browser). */
@@ -207,13 +212,18 @@ export function consumeShiftExternalLink(): boolean {
 export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestination {
   const host = activeLinkBrowserHost();
   const loopback = isA2uiLoopbackLink(url);
+  const openOutside = () =>
+    openExternalUrl(url).then(options.onOpened, (error: unknown) =>
+      reportOpenError(error, options.onOpenError),
+    );
   if (options.external && !loopback) {
-    openExternalUrl(url).catch((error: unknown) => reportOpenError(error, options.onOpenError));
+    void openOutside();
     return 'outside';
   }
   if (host && (loopback || isWebLink(url))) {
     if (options.newTab && host.tabs) {
       openBehind(host, url);
+      options.onOpened?.();
       return 'browser-tab';
     }
     if (!options.newTab || loopback) {
@@ -221,6 +231,7 @@ export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestin
       openUrlInSharedBrowser(host.repository, host.sessionId, url, { view: host.view }).catch(
         () => {},
       );
+      options.onOpened?.();
       return 'browser';
     }
   }
@@ -233,7 +244,7 @@ export function openLink(url: string, options: OpenLinkOptions = {}): LinkDestin
     );
     return 'unavailable';
   }
-  openExternalUrl(url).catch((error: unknown) => reportOpenError(error, options.onOpenError));
+  void openOutside();
   if (!host && !options.newTab && !options.external && isWebLink(url)) noteOpenedOutside();
   return 'outside';
 }
