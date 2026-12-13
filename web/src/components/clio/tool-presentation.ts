@@ -2,11 +2,14 @@ import { flowToolDescriptor } from './flow-tool-presentation';
 import { toolResultRecord } from './tool-result-shared';
 import { toolDecline } from './tool-declined';
 import type { ToolInvocation, ToolPresentationBlock } from '@clio/core/v3';
+import { humanizePlanFilename } from '@/lib/dashboard-presentation';
 import { formatDuration, stripInlineMarkdown } from '@/lib/format';
 import type { ClioStatusValue } from './status';
 import { questionToolSummary } from './question-tool-presentation';
 import { taskWaitInterruptionDetail } from './task-wait-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
+import { humanizeToolName } from '@/lib/tool-names';
+import { jobsFromToolOutput } from '@/lib/job-snapshot';
 import { t, ph } from '@lingui/core/macro';
 
 export interface ToolPresentation {
@@ -157,13 +160,20 @@ export function getToolActionLabel(tool: ToolInvocation): string {
     if (action === 'Load tool') return t`Load tool`;
     if (action === 'Load tools') return t`Load tools`;
   }
+  if (tool.name === 'relay_run' || tool.name.endsWith('__relay_run')) return t`Run job`;
+  if (action === tool.name && /[_-]/u.test(action)) return humanizeToolName(action);
   return action;
 }
 
 /** The call a nested call came from, by name: "Run script: Inspect cover". */
 export function callerName(parent: ToolInvocation): string {
+  const job = jobsFromToolOutput(parent.output)[0];
+  const jobLabel = job?.label?.trim();
   const subject = getToolSubject(parent);
-  const target = subject?.label || subject?.text;
+  const rawTarget = subject?.label || subject?.text;
+  const target =
+    jobLabel ||
+    (rawTarget && !/^open run$/iu.test(rawTarget.trim()) ? rawTarget : undefined);
   return target ? `${getToolActionLabel(parent)}: ${target}` : getToolActionLabel(parent);
 }
 
@@ -190,17 +200,22 @@ export function getToolSubject(tool: ToolInvocation): ToolPresentationBlock | un
   }
   if (!isA2uiCatalogLookup(tool)) {
     if (!subject) return undefined;
+    const cleanSubjectLabel = (raw: string | undefined): string | undefined => {
+      if (!raw) return raw;
+      const stripped = stripInlineMarkdown(raw);
+      return humanizePlanFilename(stripped, tool.name.includes('plan') ? 'plans/' : undefined) ?? stripped;
+    };
     if (subject.type === 'text') {
       return {
         ...subject,
-        text: subject.text ? stripInlineMarkdown(subject.text) : subject.text,
-        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+        text: subject.text ? cleanSubjectLabel(subject.text) : subject.text,
+        label: cleanSubjectLabel(subject.label),
       };
     }
     if (subject.type === 'link') {
       return {
         ...subject,
-        label: subject.label ? stripInlineMarkdown(subject.label) : subject.label,
+        label: cleanSubjectLabel(subject.label),
       };
     }
     return subject;

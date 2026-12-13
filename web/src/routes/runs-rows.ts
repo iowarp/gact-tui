@@ -5,6 +5,7 @@ import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
 import { TOOL_OPERATIONS } from '@/components/clio/tool-operation-contract';
 import { capitalize, vocab } from '@/lib/brand-vocabulary';
 import { stripInlineMarkdown, truncate } from '@/lib/format';
+import { jobFromTask } from '@/lib/job-snapshot';
 import { formatClockTime } from '@/lib/locale-format';
 import { RUN_REASON_TRUNCATE_CHARS } from '@/lib/runtime-limits';
 import {
@@ -92,23 +93,51 @@ export function conciseReason(reason: string | undefined): string | undefined {
   return truncate(reason, RUN_REASON_TRUNCATE_CHARS);
 }
 
+function isRemoteOrRelayJob(run: TaskSnapshot): boolean {
+  if (run.kind !== 'MCP') return false;
+  if (run.backend?.placement === 'remote') return true;
+  if (run.backend?.server === 'relay') return true;
+  if (run.tool === 'relay_run' || run.tool?.startsWith('relay_')) return true;
+  return Boolean(run.metadata && typeof run.metadata === 'object' && 'job' in run.metadata);
+}
+
 export function buildRows(
   runs: readonly TaskSnapshot[],
   sessions: readonly Session[],
   workspaces: readonly Workspace[],
+  options?: { includeChildTasks?: boolean },
 ): RunRow[] {
   const labels = workspaceLabels(workspaces);
   const sessionsById = new Map(sessions.map((session) => [session.id, session]));
-  const topLevelRuns = runs.filter(
-    (run) =>
-      !(
-        (run.kind === 'Code' ||
-          run.kind === 'Shell' ||
-          run.kind === 'Question' ||
-          run.kind === 'MCP') &&
-        run.owner.parent_handle
-      ),
-  );
+  const sessionsAwaitingAnswer = new Set<string>();
+  for (const run of runs) {
+    if (
+      run.kind === 'Question' &&
+      !run.terminal_at &&
+      run.owner.session_id &&
+      !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status)
+    ) {
+      sessionsAwaitingAnswer.add(run.owner.session_id);
+    }
+  }
+  const isActiveQuestion = (run: TaskSnapshot): boolean =>
+    run.kind === 'Question' &&
+    !run.terminal_at &&
+    !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status);
+  const topLevelRuns = options?.includeChildTasks
+    ? [...runs]
+    : runs.filter(
+        (run) =>
+          isRemoteOrRelayJob(run) ||
+          isActiveQuestion(run) ||
+          !(
+            (run.kind === 'Code' ||
+              run.kind === 'Shell' ||
+              run.kind === 'Question' ||
+              run.kind === 'MCP') &&
+            run.owner.parent_handle
+          ),
+      );
   const rows: RunRow[] = topLevelRuns.map((run) => {
     const targetSessionId = run.owner.session_id;
     const targetSession = targetSessionId ? sessionsById.get(targetSessionId) : undefined;
@@ -122,6 +151,17 @@ export function buildRows(
     const statusDetail = ['failed', 'task_state_uncertain'].includes(run.status)
       ? run.progress.message || undefined
       : undefined;
+    const baseState = taskState(run);
+    const state: RunState =
+      run.kind === 'Session' &&
+      !run.terminal_at &&
+      (baseState === 'yielded' || baseState === 'completed')
+        ? targetSession?.state === 'waiting_user' || targetSession?.state === 'waiting_permission'
+          ? targetSession.state
+          : targetSessionId && sessionsAwaitingAnswer.has(targetSessionId)
+            ? 'waiting_user'
+            : baseState
+        : baseState;
     return {
       handleId: run.handle,
       taskKind: run.kind,
@@ -134,7 +174,7 @@ export function buildRows(
       cancellable: run.supported_actions.includes('cancel'),
       taskId: run.handle,
       label: runName(run, targetSession),
-      state: taskState(run),
+      state,
       reportedStatus: run.raw_status || run.status,
       statusReason: conciseReason(statusDetail),
       statusDetail,
@@ -280,6 +320,18 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
     if (prompt && !isGenericOrRawSessionLabel(prompt)) {
       const firstLine = stripInlineMarkdown(prompt.split(/\r?\n/u)[0]?.trim() || prompt);
       return truncate(firstLine, 80);
+    }
+  }
+  const job = jobFromTask(run);
+  if (job) {
+    const jobLabel =
+      job.label?.trim() ||
+      job.components
+        .map((component) => component.label?.trim() || component.id?.trim())
+        .filter((name): name is string => Boolean(name))
+        .join(', ');
+    if (jobLabel) {
+      return job.job_id ? `${jobLabel} (#${job.job_id})` : jobLabel;
     }
   }
   return humanRunLabel(run.label, {

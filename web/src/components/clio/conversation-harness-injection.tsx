@@ -12,6 +12,7 @@ import {
   taskNoticeLabel,
 } from './injection-presentation';
 import { callerName } from './tool-presentation';
+import { jobsFromToolOutput } from '@/lib/job-snapshot';
 import { BoundedResult } from './bounded-result';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { ToolTerminalResult } from './tool-terminal-result';
@@ -242,7 +243,7 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
     navigation?.subagents,
     sessionTitle,
   );
-  // A result notice is named by the call that started its task: "relay_run: lammps finished".
+  // A result notice is named by the call that started its task: "Run job: wing-bp4 finished".
   const notice = presentation?.task;
   const startedBy =
     notice && navigation?.tools
@@ -250,6 +251,16 @@ function RecordedInjection({ block }: { block: InjectionBlock }) {
           (tool) => tool.execution_task?.handle === notice.handle,
         )
       : undefined;
+  // When the originating tool call already renders a JobCard in this conversation,
+  // repeating its terminal outcome as a separate "Run job failed/stopped" notice duplicates it.
+  if (
+    block.source === 'task_result' &&
+    notice &&
+    startedBy &&
+    jobsFromToolOutput(startedBy.output).length > 0
+  ) {
+    return null;
+  }
   // An open app's context names its server as the argument: "View context  paraview".
   const views =
     block.source === 'mcp_app_context'

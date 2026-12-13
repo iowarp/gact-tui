@@ -43,6 +43,7 @@ import type { ClioConversationProps } from './conversation-types';
 import {
   foldA2UIRevisionBlocks,
   conversationResponseContinuity,
+  isHarnessContinuationMessage,
   isProjectionOnlyA2UIMessage,
   isProjectedQuestionResumeEnvelope,
   mcpAppResponsesForMessages,
@@ -192,6 +193,7 @@ function ConversationBody({
             sourceMessages.filter(
               (message) =>
                 !isProjectionOnlyA2UIMessage(message) &&
+                !isHarnessContinuationMessage(message) &&
                 !isProjectedQuestionResumeEnvelope(message, entities.interactions),
             ),
           ),
@@ -417,8 +419,15 @@ function ConversationBody({
     const element = scrollRef.current;
     if (!element) return;
     onAutoscroll();
-    // Reaching the top of a paged transcript reads its next older page.
-    if (earlier?.hasEarlier && !earlier.loading && element.scrollTop < EARLIER_LOAD_THRESHOLD_PX)
+    // Reaching the top of a paged transcript reads its next older page, once
+    // the reader has disengaged from following the bottom (never on initial
+    // mount before scroll-to-bottom settles).
+    if (
+      !followingRef.current &&
+      earlier?.hasEarlier &&
+      !earlier.loading &&
+      element.scrollTop < EARLIER_LOAD_THRESHOLD_PX
+    )
       earlier.load();
     // Reaching the bottom of a scrolled-back window refetches the next newer evicted page.
     if (

@@ -707,7 +707,12 @@ export function useWorkspaceData({
     modelCatalogStatus,
     modelOptions,
     providerCatalog,
-  } = useActiveModelOptions({ capabilities, modelConfiguration, session });
+  } = useActiveModelOptions({
+    capabilities,
+    messages: transcript.data?.messages,
+    modelConfiguration,
+    session,
+  });
   const agentLabel = sessionAgentLabel(session, installedAgents.data);
   const contextTargetOptions = buildContextTargets(sessionId, agentLabel, subagents);
 

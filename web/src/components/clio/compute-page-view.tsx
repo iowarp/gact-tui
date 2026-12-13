@@ -15,7 +15,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
-import { isComputeJobActive, isComputeJobUnchecked } from '@/lib/compute-job-helpers';
+import {
+  disambiguateComputeJobLabels,
+  isComputeJobActive,
+  isComputeJobUnchecked,
+} from '@/lib/compute-job-helpers';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
 import { useRepository } from '@/hooks/use-repository';
 import { connectionScope } from '@/lib/connection-scope';
@@ -137,6 +141,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
   }, [liveJobsQuery.data?.jobs, recordedJobsQuery.data?.jobs]);
 
   const activeJobs = useMemo(() => jobs.filter(isComputeJobActive), [jobs]);
+  const jobLabels = useMemo(() => disambiguateComputeJobLabels(jobs), [jobs]);
   const uncheckedJobs = useMemo(
     () => jobs.filter((job) => !isComputeJobActive(job) && isComputeJobUnchecked(job)),
     [jobs],
@@ -341,6 +346,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                     <div className="flex flex-col gap-1">
                       {activeJobs.map((job) => (
                         <ComputeJobRow
+                          displayLabel={jobLabels.get(job.operation_id)}
                           job={job}
                           key={job.operation_id}
                           onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
@@ -370,6 +376,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                   <div className="flex flex-col gap-1">
                     {uncheckedJobs.map((job) => (
                       <ComputeJobRow
+                        displayLabel={jobLabels.get(job.operation_id)}
                         job={job}
                         key={job.operation_id}
                         onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
@@ -396,7 +403,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                       <ChevronRightIcon aria-hidden="true" className="size-4 text-muted-foreground" />
                     )}
                     <span className="font-heading text-h3 font-semibold text-foreground">
-                      {t`Finished and failed jobs`}
+                      {t`Past jobs`}
                     </span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-caption text-muted-foreground tabular-nums">
                       {recentJobs.length}
@@ -406,6 +413,7 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
                     <div className="flex flex-col gap-1">
                       {recentJobs.map((job) => (
                         <ComputeJobRow
+                          displayLabel={jobLabels.get(job.operation_id)}
                           job={job}
                           key={job.operation_id}
                           onSelect={(chosen) => setSelectedJobId(chosen.operation_id)}
@@ -423,7 +431,11 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
 
           {selectedJob ? (
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background">
-              <ComputeJobDetail job={selectedJob} onClose={() => setSelectedJobId(null)} />
+              <ComputeJobDetail
+                displayLabel={jobLabels.get(selectedJob.operation_id)}
+                job={selectedJob}
+                onClose={() => setSelectedJobId(null)}
+              />
             </div>
           ) : null}
         </div>

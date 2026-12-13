@@ -1,5 +1,5 @@
 import type { ComputeJob, ComputeJobResultItem } from '@clio/core/v3';
-import { t } from '@lingui/core/macro';
+import { plural, t } from '@lingui/core/macro';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   DownloadIcon,
@@ -29,7 +29,9 @@ import { useRepository } from '@/hooks/use-repository';
 import {
   computeJobRunState,
   computeJobStateLabel,
+  effectiveComputeJobState,
   formatChargedUnits,
+  formatComputeJobStep,
   formatJobTimeUsage,
   isComputeJobActive,
   isComputeJobUnchecked,
@@ -121,23 +123,28 @@ export function StopComputeJobButton({
 
 export function ComputeJobRow({
   job,
+  displayLabel,
   selected = false,
   showSite = true,
   showConversation = true,
   onSelect,
 }: {
   job: ComputeJob;
+  displayLabel?: string;
   selected?: boolean;
   showSite?: boolean;
   showConversation?: boolean;
   onSelect: (job: ComputeJob) => void;
 }) {
-  const runState = computeJobRunState(job.state);
-  const stateLabel = computeJobStateLabel(job.state);
+  const effectiveState = effectiveComputeJobState(job);
+  const runState = computeJobRunState(effectiveState);
+  const stateLabel = computeJobStateLabel(effectiveState);
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
   const active = isComputeJobActive(job);
   const unchecked = isComputeJobUnchecked(job);
+  const stepText = formatComputeJobStep(job.step, job);
+  const label = displayLabel ?? job.label;
 
   return (
     <div
@@ -162,14 +169,14 @@ export function ComputeJobRow({
           <RunStatusMark cancelRequested={false} className="size-3.5 shrink-0" row={{ state: runState }} />
         )}
         <span className="min-w-0 flex-1 truncate text-ui font-medium text-foreground">
-          {job.label}
+          {label}
         </span>
         <span
           className={cn(
             'shrink-0 text-meta font-medium',
             active
               ? 'text-accent-foreground'
-              : job.state === 'failed' || job.state === 'timed_out'
+              : effectiveState === 'failed' || effectiveState === 'timed_out'
                 ? 'text-destructive-text'
                 : 'text-muted-foreground',
           )}
@@ -180,6 +187,7 @@ export function ComputeJobRow({
       </div>
 
       <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 pl-6 text-caption text-muted-foreground">
+        {!job.job_id ? <span>{t`Not submitted`}</span> : null}
         {showSite && job.site_label ? (
           <span className="truncate">{job.site_label}</span>
         ) : null}
@@ -190,9 +198,10 @@ export function ComputeJobRow({
         {units ? <span className="tabular-nums">{units}</span> : null}
         {job.results.length > 0 ? (
           <span>
-            {job.results.length === 1
-              ? t`1 result`
-              : t`${job.results.length} results`}
+            {plural(job.results.length, {
+              one: '# output file',
+              other: '# output files',
+            })}
           </span>
         ) : null}
       </div>
@@ -203,12 +212,12 @@ export function ComputeJobRow({
           <span className="text-caption text-muted-foreground tabular-nums">
             {job.progress.percent}%
           </span>
-          {job.step ? (
-            <span className="min-w-0 truncate text-caption text-muted-foreground">{job.step}</span>
+          {stepText ? (
+            <span className="min-w-0 truncate text-caption text-muted-foreground">{stepText}</span>
           ) : null}
         </div>
-      ) : job.step ? (
-        <div className="truncate pl-6 text-caption text-muted-foreground">{job.step}</div>
+      ) : stepText ? (
+        <div className="truncate pl-6 text-caption text-muted-foreground">{stepText}</div>
       ) : null}
     </div>
   );
@@ -216,9 +225,11 @@ export function ComputeJobRow({
 
 export function ComputeJobDetail({
   job,
+  displayLabel,
   onClose,
 }: {
   job: ComputeJob;
+  displayLabel?: string;
   onClose?: () => void;
 }) {
   const repository = useRepository();
@@ -250,11 +261,13 @@ export function ComputeJobDetail({
 
   const snapshot = job.snapshot ? readJob(job.snapshot) : null;
   const href = conversationHref(job);
+  const effectiveState = effectiveComputeJobState(job);
   const timeUsage = formatJobTimeUsage(job.time_used_s, job.time_limit_s);
   const units = formatChargedUnits(job.charged_units, job.charged_unit_label);
+  const stepText = formatComputeJobStep(job.step, job);
 
   const facts: KeyValueItem[] = [
-    { label: t`State`, value: computeJobStateLabel(job.state) },
+    { label: t`State`, value: computeJobStateLabel(effectiveState) },
     ...(job.site_label ? [{ label: t`Site`, value: job.site_label }] : []),
     ...(job.scheduler ? [{ label: t`Scheduler`, value: job.scheduler }] : []),
     ...(job.partition ? [{ label: t`Queue`, value: job.partition }] : []),
@@ -274,15 +287,15 @@ export function ComputeJobDetail({
               <RunStatusMark
                 cancelRequested={false}
                 className="size-4 shrink-0"
-                row={{ state: computeJobRunState(job.state) }}
+                row={{ state: computeJobRunState(effectiveState) }}
               />
             )}
             <h2 className="truncate font-heading text-h2 font-semibold text-foreground">
-              {job.label}
+              {displayLabel ?? job.label}
             </h2>
           </div>
-          {job.step ? (
-            <p className="mt-1 text-caption text-muted-foreground">{job.step}</p>
+          {stepText ? (
+            <p className="mt-1 text-caption text-muted-foreground">{stepText}</p>
           ) : null}
         </div>
         <div className="flex shrink-0 items-center gap-1.5">

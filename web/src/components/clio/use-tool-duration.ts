@@ -123,53 +123,20 @@ export function startupOverlappedWait(
   });
 }
 
-function startupClause(timing: ToolTiming): string | undefined {
-  if (timing.startupMs <= 0) return undefined;
-  const startup = formatTimingSpan(timing.startupMs);
-  const labels = Array.from(
-    new Set(
-      timing.startups
-        .filter((entry) => entry.duration_ms > 0)
-        .map((entry) => formatStartupLabel(entry)),
-    ),
-  );
-  if (labels.length === 1) {
-    const target = labels[0]!;
-    return t`${ph({ startup })} starting ${ph({ target })}`;
-  }
-  if (labels.length > 1) {
-    const target = labels.join(', ');
-    return t`${ph({ startup })} starting ${ph({ target })}`;
-  }
-  return t`${ph({ startup })} starting up`;
-}
-
 /**
  * Plain-word timing for a tool row, row group, or Flow item.
- * Shows work time alone when there was no approval wait or cold start; shows
- * startup time inside the run time and both times without a middle dot when needed.
+ * Keeps the compact row scannable (duration only, plus user wait when present);
+ * cold-start breakdown stays in the expanded details.
  */
 export function formatToolElapsed(timing: ToolTiming, active: boolean): string | undefined {
-  const startup = startupClause(timing);
   if (timing.waitMs > 0) {
     const run = formatTimingSpan(timing.runMs ?? 0);
     const wait = formatTimingSpan(timing.waitMs);
-    if (startup) {
-      return active
-        ? t`Running ${ph({ run })} (${ph({ startup })}), waited ${ph({ wait })} for you`
-        : t`Ran ${ph({ run })} (${ph({ startup })}), waited ${ph({ wait })} for you`;
-    }
     return active
       ? t`Running ${ph({ run })}, waited ${ph({ wait })} for you`
       : t`Ran ${ph({ run })}, waited ${ph({ wait })} for you`;
   }
   if (timing.runMs === undefined) return undefined;
-  if (startup) {
-    const run = formatTimingSpan(timing.runMs);
-    return active
-      ? t`Running ${ph({ run })} (${ph({ startup })})`
-      : t`Ran ${ph({ run })} (${ph({ startup })})`;
-  }
   return formatDuration(timing.runMs, 'elapsed');
 }
 

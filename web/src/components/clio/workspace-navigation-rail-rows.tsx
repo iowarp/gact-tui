@@ -168,7 +168,8 @@ export function RailListState({ rail }: { rail: RailSessions }) {
         title={t`Conversations could not be listed`}
       />
     );
-  if (rail.loading) return <RailState kind="loading" title={t`Loading conversations…`} />;
+  if (rail.loading && rail.sessions.length === 0)
+    return <RailState kind="loading" title={t`Loading conversations…`} />;
   return null;
 }
 

@@ -620,6 +620,11 @@ msgstr "{0, plural, one {# omitted} other {# omitted}}"
 msgid "{0, plural, one {# other version} other {# other versions}}"
 msgstr "{0, plural, one {# other version} other {# other versions}}"
 
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0, plural, one {# output file} other {# output files}}"
+msgstr "{0, plural, one {# output file} other {# output files}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -1303,11 +1308,6 @@ msgstr "{0} more: {1}"
 #: src/components/clio/job-card.tsx
 msgid "{0} omitted"
 msgstr "{0} omitted"
-
-#. placeholder {0}: job.results.length
-#: src/components/clio/compute-job-components.tsx
-msgid "{0} results"
-msgstr "{0} results"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -2772,6 +2772,10 @@ msgstr "{from} - {to} of {recordCount}"
 #: src/components/clio/discover-catalog.tsx
 msgid "{group} ({count})"
 msgstr "{group} ({count})"
+
+#: src/components/clio/agent-tab-values.ts
+msgid "{head} and {rest} more"
+msgstr "{head} and {rest} more"
 
 #: src/lib/plugin-presentation.ts
 msgid "{heading} ({count})"
@@ -4665,14 +4669,6 @@ msgstr "{spelled} file"
 msgid "{stage} status: {status}"
 msgstr "{stage} status: {status}"
 
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting {target}"
-msgstr "{startup} starting {target}"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting up"
-msgstr "{startup} starting up"
-
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
@@ -5079,6 +5075,10 @@ msgstr "{toolCount, plural, one {# tool call, {failedToolCount} failed} other {#
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# tool call} other {# tool calls}}"
 
+#: src/components/clio/agent-tab-values.ts
+msgid "{toolCount, plural, one {# tool} other {# tools}}"
+msgstr "{toolCount, plural, one {# tool} other {# tools}}"
+
 #: src/components/clio/flow-communication-graph.tsx
 msgid "{toolCount, plural, one {# tool} other {# tools}}, {failedToolCount, plural, one {# failed} other {# failed}}"
 msgstr "{toolCount, plural, one {# tool} other {# tools}}, {failedToolCount, plural, one {# failed} other {# failed}}"
@@ -5283,8 +5283,8 @@ msgid "{verb, select, approval {{title}: wants approval} question {{title}: aske
 msgstr "{verb, select, approval {{title}: wants approval} question {{title}: asked a question} plan {{title}: wants plan review} value {{title}: needs a value} form {{title}: shows a form} setup {{title}: needs a connection} request {{title}: sent a request} command {{title}: wants to run a command} other {{title}: needs you}}"
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
-msgstr "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} cancelled {{title}: cancelled} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgstr "{verb, select, finished {{title}: finished} stopped {{title}: stopped} cancelled {{title}: cancelled} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, {source}"
@@ -5539,10 +5539,6 @@ msgstr "1 background task running"
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
 msgstr "1 MCP server"
-
-#: src/components/clio/compute-job-components.tsx
-msgid "1 result"
-msgstr "1 result"
 
 #: src/lib/model-range-scales.ts
 msgid "1 year"
@@ -7380,10 +7376,6 @@ msgstr "all {title} tools"
 msgid "All {title} tools"
 msgstr "All {title} tools"
 
-#: src/components/clio/agent-tab-values.ts
-msgid "All {toolCount}"
-msgstr "All {toolCount}"
-
 #: src/widget-gallery-scenarios.ts
 msgid "All 100 records checked"
 msgstr "All 100 records checked"
@@ -8999,6 +8991,10 @@ msgstr "Authorize collection"
 msgid "Auto-execute"
 msgstr "Auto-execute"
 
+#: src/components/clio/session-behavior-options.ts
+msgid "Automatic"
+msgstr "Automatic"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Automatic approvals"
 msgstr "Automatic approvals"
@@ -9953,13 +9949,6 @@ msgstr "By model"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By you"
 msgstr "By you"
-
-#: src/components/clio/agent-tab-run-settings.tsx
-#: src/components/clio/composer-behavior-controls.tsx
-#: src/components/clio/plan-decision-controls.tsx
-#: src/components/clio/session-behavior-options.ts
-msgid "Bypass checks"
-msgstr "Bypass checks"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
@@ -17528,6 +17517,10 @@ msgstr "Ended {status}. Opens in Activity."
 msgid "Ended before its run was recorded"
 msgstr "Ended before its run was recorded"
 
+#: src/lib/compute-job-helpers.ts
+msgid "Ended with error at"
+msgstr "Ended with error at"
+
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -17792,6 +17785,10 @@ msgstr "Error"
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "Error detail"
 msgstr "Error detail"
+
+#: src/components/clio/job-card.tsx
+msgid "Error details"
+msgstr "Error details"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "Error output"
@@ -19085,10 +19082,6 @@ msgstr "Finish with a return URL"
 #: src/lib/compute-job-helpers.ts
 msgid "Finished"
 msgstr "Finished"
-
-#: src/components/clio/compute-page-view.tsx
-msgid "Finished and failed jobs"
-msgstr "Finished and failed jobs"
 
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
@@ -23130,6 +23123,10 @@ msgstr "Last seen when it was connected"
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Last selected step"
 msgstr "Last selected step"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Last updated at"
+msgstr "Last updated at"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
@@ -28708,6 +28705,11 @@ msgstr "Not started yet: {servers}."
 msgid "Not started yet."
 msgstr "Not started yet."
 
+#: src/components/clio/compute-job-components.tsx
+#: src/lib/compute-job-helpers.ts
+msgid "Not submitted"
+msgstr "Not submitted"
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not text"
 msgstr "Not text"
@@ -31038,6 +31040,10 @@ msgstr "Password"
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Past jobs"
+msgstr "Past jobs"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
 msgstr "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
@@ -33157,14 +33163,6 @@ msgstr "ran"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "Ran"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup})"
-msgstr "Ran {run} ({startup})"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup}), waited {wait} for you"
-msgstr "Ran {run} ({startup}), waited {wait} for you"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -36820,6 +36818,10 @@ msgstr "Run history could not be loaded"
 msgid "Run in background"
 msgstr "Run in background"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run job"
+msgstr "Run job"
+
 #: src/components/clio/session-work.tsx
 msgid "Run limit: {max_fires}"
 msgstr "Run limit: {max_fires}"
@@ -36885,6 +36887,12 @@ msgstr "Run view"
 msgid "Run view could not open"
 msgstr "Run view could not open"
 
+#: src/components/clio/agent-tab-run-settings.tsx
+#: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/plan-decision-controls.tsx
+msgid "Run without asking"
+msgstr "Run without asking"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Run without asking."
@@ -36943,14 +36951,6 @@ msgstr "Running"
 msgctxt "run state"
 msgid "Running"
 msgstr "Running"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup})"
-msgstr "Running {run} ({startup})"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup}), waited {wait} for you"
-msgstr "Running {run} ({startup}), waited {wait} for you"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
@@ -41850,6 +41850,7 @@ msgstr "stopped"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/job-card.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/message-completion-footer.tsx
 #: src/components/clio/script-run-body.tsx
@@ -41892,6 +41893,10 @@ msgstr "Stopped waiting for {label}"
 #: src/components/clio/runs-load-state.tsx
 msgid "Stopped waiting for runs"
 msgstr "Stopped waiting for runs"
+
+#: src/components/clio/job-card.tsx
+msgid "Stopped with an error. Open technical details for the traceback."
+msgstr "Stopped with an error. Open technical details for the traceback."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Stopped with this conversation's Stop. A restart keeps the steps that finished."
@@ -46393,9 +46398,14 @@ msgstr "Time limit (seconds)"
 msgid "Time limit passed"
 msgstr "Time limit passed"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/session-work.tsx
 msgid "Time limit reached"
 msgstr "Time limit reached"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Time limit reached at"
+msgstr "Time limit reached at"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "Time not recorded"
@@ -46431,6 +46441,10 @@ msgstr "Time zone: {timezone}"
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Timed out"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Timed out at"
+msgstr "Timed out at"
 
 #: src/components/clio/observability-dock.tsx
 #: src/components/clio/science-log-explore.tsx
@@ -49893,10 +49907,6 @@ msgstr "Windows PowerShell"
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "WIP"
-msgstr "WIP"
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgctxt "saved call arguments"

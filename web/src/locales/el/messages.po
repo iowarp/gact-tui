@@ -621,6 +621,11 @@ msgstr "{0, plural, one {# παραλείφθηκε} other {# παραλείφθ
 msgid "{0, plural, one {# other version} other {# other versions}}"
 msgstr "{0, plural, one {# άλλη έκδοση} other {# άλλες εκδόσεις}}"
 
+#. placeholder {0}: job.results.length
+#: src/components/clio/compute-job-components.tsx
+msgid "{0, plural, one {# output file} other {# output files}}"
+msgstr "{0, plural, one {# αρχείο εξόδου} other {# αρχεία εξόδου}}"
+
 #. placeholder {0}: outputArtifacts.length
 #: src/components/clio/observability-dock-shell.tsx
 msgid "{0, plural, one {# output} other {# outputs}}"
@@ -1304,11 +1309,6 @@ msgstr "{0} ακόμη: {1}"
 #: src/components/clio/job-card.tsx
 msgid "{0} omitted"
 msgstr "{0} παραλείπονται"
-
-#. placeholder {0}: job.results.length
-#: src/components/clio/compute-job-components.tsx
-msgid "{0} results"
-msgstr "{0} αποτελέσματα"
 
 #. placeholder {0}: item.name
 #: src/components/clio/agent-needs-response.tsx
@@ -2773,6 +2773,10 @@ msgstr "{from} - {to} από {recordCount}"
 #: src/components/clio/discover-catalog.tsx
 msgid "{group} ({count})"
 msgstr "{group} ({count})"
+
+#: src/components/clio/agent-tab-values.ts
+msgid "{head} and {rest} more"
+msgstr "{head} και {rest} ακόμα"
 
 #: src/lib/plugin-presentation.ts
 msgid "{heading} ({count})"
@@ -4666,14 +4670,6 @@ msgstr "Αρχείο {spelled}"
 msgid "{stage} status: {status}"
 msgstr "Κατάσταση {stage}: {status}"
 
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting {target}"
-msgstr "{startup} εκκίνηση {target}"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "{startup} starting up"
-msgstr "{startup} εκκίνηση"
-
 #: src/components/clio/agent-message-presentation.ts
 msgid "{state, select, sent {Sent message to {recipient}} sending {Sending message to {recipient}} other {Send message to {recipient}}}"
 msgstr "{state, select, sent {Στάλθηκε μήνυμα σε {recipient}} sending {Αποστολή μηνύματος σε {recipient}} other {Αποστολή μηνύματος σε {recipient}}}"
@@ -5080,6 +5076,10 @@ msgstr "{toolCount, plural, one {# κλήση εργαλείου, {failedToolCou
 msgid "{toolCount, plural, one {# tool call} other {# tool calls}}"
 msgstr "{toolCount, plural, one {# κλήση εργαλείου} other {# κλήσεις εργαλείων}}"
 
+#: src/components/clio/agent-tab-values.ts
+msgid "{toolCount, plural, one {# tool} other {# tools}}"
+msgstr "{toolCount, plural, one {# εργαλείο} other {# εργαλεία}}"
+
 #: src/components/clio/flow-communication-graph.tsx
 msgid "{toolCount, plural, one {# tool} other {# tools}}, {failedToolCount, plural, one {# failed} other {# failed}}"
 msgstr "{toolCount, plural, one {# εργαλείο} other {# εργαλεία}}, {failedToolCount, plural, one {# απέτυχε} other {# απέτυχαν}}"
@@ -5284,8 +5284,8 @@ msgid "{verb, select, approval {{title}: wants approval} question {{title}: aske
 msgstr "{verb, select, approval {{title}: ζητά έγκριση} question {{title}: έκανε μια ερώτηση} plan {{title}: ζητά έλεγχο σχεδίου} value {{title}: χρειάζεται μια τιμή} form {{title}: εμφανίζει μια φόρμα} setup {{title}: χρειάζεται σύνδεση} request {{title}: έστειλε ένα αίτημα} command {{title}: θέλει να εκτελέσει μια εντολή} other {{title}: σας χρειάζεται}}"
 
 #: src/components/clio/attention-away.ts
-msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
-msgstr "{verb, select, finished {{title}: ολοκληρώθηκε} stopped {{title}: σταμάτησε} needsRecovery {{title}: χρειάζεται ανάκτηση} paused {{title}: σε παύση} other {{title}: σταμάτησε}}"
+msgid "{verb, select, finished {{title}: finished} stopped {{title}: stopped} cancelled {{title}: cancelled} needsRecovery {{title}: needs recovery} paused {{title}: paused} other {{title}: stopped}}"
+msgstr "{verb, select, finished {{title}: ολοκληρώθηκε} stopped {{title}: σταμάτησε} cancelled {{title}: ακυρώθηκε} needsRecovery {{title}: χρειάζεται ανάκτηση} paused {{title}: σε παύση} other {{title}: σταμάτησε}}"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, {source}"
@@ -5540,10 +5540,6 @@ msgstr "1 εργασία παρασκηνίου σε εξέλιξη"
 #: src/lib/plugin-offer-contents.ts
 msgid "1 MCP server"
 msgstr "1 διακομιστής MCP"
-
-#: src/components/clio/compute-job-components.tsx
-msgid "1 result"
-msgstr "1 αποτέλεσμα"
 
 #: src/lib/model-range-scales.ts
 msgid "1 year"
@@ -7381,10 +7377,6 @@ msgstr "όλα τα εργαλεία: {title}"
 msgid "All {title} tools"
 msgstr "Όλα τα εργαλεία: {title}"
 
-#: src/components/clio/agent-tab-values.ts
-msgid "All {toolCount}"
-msgstr "Όλα ({toolCount})"
-
 #: src/widget-gallery-scenarios.ts
 msgid "All 100 records checked"
 msgstr "Ελέγχθηκαν και οι 100 εγγραφές"
@@ -9000,6 +8992,10 @@ msgstr "Εξουσιοδότηση συλλογής"
 msgid "Auto-execute"
 msgstr "Αυτόματη εκτέλεση"
 
+#: src/components/clio/session-behavior-options.ts
+msgid "Automatic"
+msgstr "Αυτόματα"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Automatic approvals"
 msgstr "Αυτόματες εγκρίσεις"
@@ -9954,13 +9950,6 @@ msgstr "Ανά μοντέλο"
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By you"
 msgstr "Από εσάς"
-
-#: src/components/clio/agent-tab-run-settings.tsx
-#: src/components/clio/composer-behavior-controls.tsx
-#: src/components/clio/plan-decision-controls.tsx
-#: src/components/clio/session-behavior-options.ts
-msgid "Bypass checks"
-msgstr "Παράκαμψη ελέγχων"
 
 #: src/components/clio/agent-tab-run-settings.tsx
 #: src/components/clio/composer-behavior-controls.tsx
@@ -17529,6 +17518,10 @@ msgstr "Ολοκληρώθηκε: {status}. Ανοίγει στη Δραστηρ
 msgid "Ended before its run was recorded"
 msgstr "Τερματίστηκε πριν καταγραφεί η εκτέλεσή του"
 
+#: src/lib/compute-job-helpers.ts
+msgid "Ended with error at"
+msgstr "Τερματίστηκε με σφάλμα στις"
+
 #: src/components/clio/infrastructure-foundation-row.tsx
 #: src/components/clio/permission-operation-details.tsx
 #: src/components/clio/settings-model-server-details.tsx
@@ -17793,6 +17786,10 @@ msgstr "Σφάλμα"
 #: src/components/clio/workbench-tab-error-boundary.tsx
 msgid "Error detail"
 msgstr "Λεπτομέρεια σφάλματος"
+
+#: src/components/clio/job-card.tsx
+msgid "Error details"
+msgstr "Λεπτομέρειες σφάλματος"
 
 #: src/components/clio/tool-operation-value.tsx
 msgid "Error output"
@@ -19086,10 +19083,6 @@ msgstr "Ολοκλήρωση με URL επιστροφής"
 #: src/lib/compute-job-helpers.ts
 msgid "Finished"
 msgstr "Ολοκληρώθηκε"
-
-#: src/components/clio/compute-page-view.tsx
-msgid "Finished and failed jobs"
-msgstr "Ολοκληρωμένες και αποτυχημένες εργασίες"
 
 #: src/components/clio/workbench-activity-list.tsx
 msgid "Finished child agents are not loaded"
@@ -23131,6 +23124,10 @@ msgstr "Όπως φάνηκε τελευταία φορά που ήταν συν
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Last selected step"
 msgstr "Τελευταίο επιλεγμένο βήμα"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Last updated at"
+msgstr "Τελευταία ενημέρωση στις"
 
 #: src/components/clio/attention-lookup-results.tsx
 msgid "Later generation: {share} retained source mass"
@@ -28709,6 +28706,11 @@ msgstr "Δεν έχει ξεκινήσει ακόμα: {servers}."
 msgid "Not started yet."
 msgstr "Δεν έχει ξεκινήσει ακόμη."
 
+#: src/components/clio/compute-job-components.tsx
+#: src/lib/compute-job-helpers.ts
+msgid "Not submitted"
+msgstr "Δεν υποβλήθηκε"
+
 #: src/components/clio/file-viewer-take-hooks.tsx
 msgid "Not text"
 msgstr "Δεν είναι κείμενο"
@@ -31039,6 +31041,10 @@ msgstr "Κωδικός πρόσβασης"
 msgid "Passwords, Duo, security keys, and Kerberos are asked for by OpenSSH when you connect and never saved. A key is optional."
 msgstr "Οι κωδικοί πρόσβασης, το Duo, τα κλειδιά ασφαλείας και το Kerberos ζητούνται από το OpenSSH κατά τη σύνδεση και δεν αποθηκεύονται ποτέ. Το κλειδί είναι προαιρετικό."
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Past jobs"
+msgstr "Προηγούμενες εργασίες"
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Past the Index token budget. The agent can still find and read this memory with memory_search or memory_read."
 msgstr "Πέρα από το όριο tokens του Ευρετηρίου. Ο πράκτορας μπορεί ακόμα να βρει και να διαβάσει αυτή τη μνήμη με memory_search ή memory_read."
@@ -33158,14 +33164,6 @@ msgstr "εκτελέστηκε"
 #: src/components/clio/science-log-sources.tsx
 msgid "Ran"
 msgstr "Εκτέλεσε"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup})"
-msgstr "Εκτελέστηκε {run} ({startup})"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Ran {run} ({startup}), waited {wait} for you"
-msgstr "Εκτελέστηκε {run} ({startup}), περίμενε {wait} για εσάς"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Ran {run}, waited {wait} for you"
@@ -36821,6 +36819,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση του ιστορικού
 msgid "Run in background"
 msgstr "Εκτέλεση στο παρασκήνιο"
 
+#: src/components/clio/tool-presentation.ts
+msgid "Run job"
+msgstr "Εκτέλεση εργασίας"
+
 #: src/components/clio/session-work.tsx
 msgid "Run limit: {max_fires}"
 msgstr "Όριο εκτελέσεων: {max_fires}"
@@ -36886,6 +36888,12 @@ msgstr "Προβολή εκτέλεσης"
 msgid "Run view could not open"
 msgstr "Η προβολή εκτέλεσης δεν άνοιξε"
 
+#: src/components/clio/agent-tab-run-settings.tsx
+#: src/components/clio/composer-behavior-controls.tsx
+#: src/components/clio/plan-decision-controls.tsx
+msgid "Run without asking"
+msgstr "Εκτέλεση χωρίς ερώτηση"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "Run without asking."
 msgstr "Εκτέλεση χωρίς ερώτηση."
@@ -36944,14 +36952,6 @@ msgstr "Σε εκτέλεση"
 msgctxt "run state"
 msgid "Running"
 msgstr "Εκτελείται"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup})"
-msgstr "Εκτελείται {run} ({startup})"
-
-#: src/components/clio/use-tool-duration.ts
-msgid "Running {run} ({startup}), waited {wait} for you"
-msgstr "Εκτελείται {run} ({startup}), περίμενε {wait} για εσάς"
 
 #: src/components/clio/use-tool-duration.ts
 msgid "Running {run}, waited {wait} for you"
@@ -41851,6 +41851,7 @@ msgstr "σταματημένο"
 #: src/components/clio/composer-run-announcer.tsx
 #: src/components/clio/conversation-activity-lane.tsx
 #: src/components/clio/flow-run-presentation.ts
+#: src/components/clio/job-card.tsx
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/message-completion-footer.tsx
 #: src/components/clio/script-run-body.tsx
@@ -41893,6 +41894,10 @@ msgstr "Η αναμονή για {label} σταμάτησε"
 #: src/components/clio/runs-load-state.tsx
 msgid "Stopped waiting for runs"
 msgstr "Η αναμονή για τις εκτελέσεις διακόπηκε"
+
+#: src/components/clio/job-card.tsx
+msgid "Stopped with an error. Open technical details for the traceback."
+msgstr "Σταμάτησε με σφάλμα. Ανοίξτε τις τεχνικές λεπτομέρειες για το ίχνος."
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "Stopped with this conversation's Stop. A restart keeps the steps that finished."
@@ -46394,9 +46399,14 @@ msgstr "Χρονικό όριο (δευτερόλεπτα)"
 msgid "Time limit passed"
 msgstr "Το χρονικό όριο έληξε"
 
+#: src/components/clio/job-card.tsx
 #: src/components/clio/session-work.tsx
 msgid "Time limit reached"
 msgstr "Συμπληρώθηκε το χρονικό όριο"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Time limit reached at"
+msgstr "Το χρονικό όριο συμπληρώθηκε στις"
 
 #: src/components/clio/memory-document-helpers.ts
 msgid "Time not recorded"
@@ -46432,6 +46442,10 @@ msgstr "Ζώνη ώρας: {timezone}"
 #: src/lib/provider-availability.ts
 msgid "Timed out"
 msgstr "Λήξη χρονικού ορίου"
+
+#: src/lib/compute-job-helpers.ts
+msgid "Timed out at"
+msgstr "Έληξε το χρονικό όριο στις"
 
 #: src/components/clio/observability-dock.tsx
 #: src/components/clio/science-log-explore.tsx
@@ -49894,10 +49908,6 @@ msgstr "Windows PowerShell"
 #: src/components/clio/primitives/shortcut-sheet.tsx
 msgid "Windows, Linux"
 msgstr "Windows, Linux"
-
-#: src/components/clio/machines/pocket-mode-toggle.tsx
-msgid "WIP"
-msgstr "Σύντομα"
 
 #: src/components/clio/mcp-app-reopen.tsx
 msgctxt "saved call arguments"

@@ -1,6 +1,7 @@
 import type { ComputeJob } from '@clio/core/v3';
 import { t } from '@lingui/core/macro';
 import { formatDuration } from '@/lib/format';
+import { formatClockTime } from '@/lib/locale-format';
 import type { RunRow } from '@/routes/runs-rows';
 
 const ACTIVE_STATES = new Set(['running', 'queued', 'ending']);
@@ -15,6 +16,36 @@ export function isComputeJobActive(job: ComputeJob): boolean {
  */
 export function isComputeJobUnchecked(job: ComputeJob): boolean {
   return job.state === 'unknown';
+}
+
+/**
+ * Interactive viewer/serve jobs (such as ParaView) run until their wall-clock
+ * reservation ends. Reaching that time cap is an expected stop, not a failure.
+ */
+export function isTimeCappedServeJob(job: ComputeJob): boolean {
+  if (job.state !== 'failed' && job.state !== 'timed_out') return false;
+  const snap = job.snapshot as Record<string, unknown> | null | undefined;
+  const isServe =
+    snap?.['kind'] === 'serve' ||
+    /\bparaview\b|\bviewer\b|\bserver\b/iu.test(job.label);
+  if (!isServe) return false;
+  if (job.state === 'timed_out') return true;
+  if (job.step && /\btime\s*limit\b|\btimed?\s*out\b|\bwall\s*time\b/iu.test(job.step)) {
+    return true;
+  }
+  if (
+    job.time_limit_s != null &&
+    job.time_limit_s > 0 &&
+    job.time_used_s != null &&
+    job.time_used_s >= job.time_limit_s * 0.95
+  ) {
+    return true;
+  }
+  return false;
+}
+
+export function effectiveComputeJobState(job: ComputeJob): string {
+  return isTimeCappedServeJob(job) ? 'cancelled' : job.state;
 }
 
 export function computeJobRunState(state: string): RunRow['state'] {
@@ -61,13 +92,88 @@ export function formatJobTimeUsage(
   usedSeconds: number | null | undefined,
   limitSeconds: number | null | undefined,
 ): string | null {
-  const used = usedSeconds != null && usedSeconds >= 0 ? formatDuration(usedSeconds * 1000) : null;
+  const effectiveUsed =
+    usedSeconds != null &&
+    limitSeconds != null &&
+    limitSeconds > 0 &&
+    usedSeconds > limitSeconds
+      ? limitSeconds
+      : usedSeconds;
+  const used =
+    effectiveUsed != null && effectiveUsed >= 0 ? formatDuration(effectiveUsed * 1000) : null;
   const limit =
     limitSeconds != null && limitSeconds > 0 ? formatDuration(limitSeconds * 1000) : null;
   if (used && limit) return t`${used} of ${limit}`;
   if (used) return used;
   if (limit) return t`Limit ${limit}`;
   return null;
+}
+
+const RAW_UTC_STAMP = /\b(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::\d{2})?(?:\s*UTC|Z)\b/gu;
+
+function formatLocalStamp(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  try {
+    return new Intl.DateTimeFormat(undefined, {
+      month: 'short',
+      day: 'numeric',
+      hour: 'numeric',
+      minute: '2-digit',
+    }).format(date);
+  } catch {
+    return formatClockTime(iso);
+  }
+}
+
+/**
+ * Clean up raw backend status notes such as "Last seen failed at 2026-12-13 05:48 UTC"
+ * into localized, human-readable text.
+ */
+export function formatComputeJobStep(
+  step: string | null | undefined,
+  job?: ComputeJob,
+): string | null {
+  if (!step || !step.trim()) return null;
+  let text = step.trim();
+  if (job && isTimeCappedServeJob(job)) {
+    text = text.replace(/\bLast seen (?:failed|timed[_ ]out) at\b/iu, t`Time limit reached at`);
+  } else {
+    text = text.replace(/\bLast seen failed at\b/iu, t`Ended with error at`);
+    text = text.replace(/\bLast seen timed[_ ]out at\b/iu, t`Timed out at`);
+    text = text.replace(/\bLast seen (\w+) at\b/iu, t`Last updated at`);
+  }
+  return text.replace(RAW_UTC_STAMP, (_match, day: string, hm: string) =>
+    formatLocalStamp(`${day}T${hm}:00Z`),
+  );
+}
+
+/**
+ * Build display labels for compute jobs so jobs sharing the same name
+ * (e.g. repeated runs of `wing-bp4-readback-120`) remain distinguishable.
+ */
+export function disambiguateComputeJobLabels(
+  jobs: readonly ComputeJob[],
+): Map<string, string> {
+  const counts = new Map<string, number>();
+  for (const job of jobs) {
+    counts.set(job.label, (counts.get(job.label) ?? 0) + 1);
+  }
+  const labels = new Map<string, string>();
+  for (const job of jobs) {
+    if ((counts.get(job.label) ?? 0) <= 1) {
+      labels.set(job.operation_id, job.label);
+      continue;
+    }
+    const stamp = job.started_at || job.updated_at;
+    const suffix = job.job_id
+      ? `#${job.job_id}`
+      : stamp
+        ? formatClockTime(stamp)
+        : t`Not submitted`;
+    labels.set(job.operation_id, `${job.label} (${suffix})`);
+  }
+  return labels;
 }
 
 export function formatChargedUnits(

@@ -24,22 +24,31 @@ import { t, ph } from '@lingui/core/macro';
 
 const TITLE_LIMIT = 120;
 
-/** A short question is the title; a long one keeps a short title and reads in full below. */
+/** The question itself is always the title; trailing sentences or lines read in the body below. */
 function splitQuestion(text: string, fallback: string | undefined) {
   const trimmed = text.trim();
+  if (!trimmed) {
+    const label =
+      fallback && fallback.trim().toLowerCase() !== 'question' && !fallback.includes('\n')
+        ? plainQuestionText(fallback)
+        : t`${ph({ agent: vocab.agent })} asks`;
+    return { title: label, body: undefined };
+  }
   const [first = '', ...rest] = trimmed.split(/\r?\n/u);
-  if (first.trim().length <= TITLE_LIMIT)
-    return { title: plainQuestionText(first), body: rest.join('\n').trim() || undefined };
-  const label =
-    fallback &&
-    // The core's English "Question" only names the kind; the reader's language says who asks.
-    fallback.trim().toLowerCase() !== 'question' &&
-    fallback.trim() !== trimmed &&
-    fallback.length <= TITLE_LIMIT &&
-    !fallback.includes('\n')
-      ? plainQuestionText(fallback)
-      : t`${ph({ agent: vocab.agent })} asks`;
-  return { title: label, body: trimmed };
+  const firstLine = first.trim();
+  const trailingLines = rest.join('\n').trim();
+  if (firstLine.length <= TITLE_LIMIT)
+    return { title: plainQuestionText(firstLine), body: trailingLines || undefined };
+  // A long single paragraph splits at its first sentence boundary so the question itself
+  // stays the title (wrapping cleanly) and any follow-up explanation moves to the body.
+  const sentenceEnd = firstLine.search(/[?.\u061f\u3002](?:\s+|$)/u);
+  if (sentenceEnd >= 0) {
+    const lead = firstLine.slice(0, sentenceEnd + 1).trim();
+    const after = firstLine.slice(sentenceEnd + 1).trim();
+    const body = [after, trailingLines].filter(Boolean).join('\n\n') || undefined;
+    return { title: plainQuestionText(lead), body };
+  }
+  return { title: plainQuestionText(firstLine), body: trailingLines || undefined };
 }
 
 /** The program a command runs, as its node is named: `cmd.exe /c echo hi` reads cmd.exe. */
