@@ -90,10 +90,6 @@ msgstr "(Oculto)"
 msgid "(no comment)"
 msgstr "(sin comentario)"
 
-#: src/components/clio/science-log-views.tsx
-msgid "(no job active)"
-msgstr "(sin trabajo activo)"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "(no job currently active)"
 msgstr "(sin trabajo activo actualmente)"
@@ -257,7 +253,7 @@ msgstr "{0, plural, one {# asignación} other {# asignaciones}}"
 msgid "{0, plural, one {# attempt} other {# attempts}}"
 msgstr "{0, plural, one {# intento} other {# intentos}}"
 
-#. placeholder {0}: resolvedSubjects.length
+#. placeholder {0}: subjects.length
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# background task} other {# background tasks}}"
 msgstr "{0, plural, one {# tarea en segundo plano} other {# tareas en segundo plano}}"
@@ -5943,6 +5939,7 @@ msgstr "A2UI Basic"
 msgid "A2UI catalog skills"
 msgstr "Habilidades del catálogo A2UI"
 
+#: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
 msgstr "Abandonado"
@@ -7365,9 +7362,12 @@ msgid "All"
 msgstr "Todo"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "all {state}"
 msgstr "todos {state}"
+
+#: src/components/clio/study-graph-model.ts
+msgid "All {state}"
+msgstr "Todos {state}"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "all {title} tools"
@@ -7990,6 +7990,7 @@ msgstr "respondida"
 #: src/components/clio/comments/comment-thread-list.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/use-tool-duration.ts
@@ -12435,6 +12436,10 @@ msgstr "Hilos de comentarios"
 msgid "Comments"
 msgstr "Comentarios"
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Comments are not available for the science log"
+msgstr "Los comentarios no están disponibles para el registro científico"
+
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Comments on {title}"
 msgstr "Comentarios sobre {title}"
@@ -14183,10 +14188,6 @@ msgstr "Copiar diferencias"
 msgid "Copy effective prompt"
 msgstr "Copiar instrucción efectiva"
 
-#: src/components/clio/science-log-take.tsx
-msgid "Copy entry"
-msgstr "Copiar entrada"
-
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy error"
 msgstr "Copiar error"
@@ -14217,7 +14218,6 @@ msgid "Copy kept at <0/>"
 msgstr "Copia guardada en <0/>"
 
 #: src/components/clio/infrastructure-activity-row.tsx
-#: src/components/clio/science-log-take.tsx
 msgid "Copy log"
 msgstr "Copiar registro"
 
@@ -14291,9 +14291,17 @@ msgstr "Copiar informe"
 msgid "Copy result"
 msgstr "Copiar resultado"
 
+#: src/components/clio/science-log-take.tsx
+msgid "Copy science log"
+msgstr "Copiar registro científico"
+
 #: src/components/clio/permission-response.tsx
 msgid "Copy script"
 msgstr "Copiar script"
+
+#: src/components/clio/science-log-take.tsx
+msgid "Copy selected entry"
+msgstr "Copiar entrada seleccionada"
 
 #: src/components/clio/share-session-dialog.tsx
 msgid "Copy share link"
@@ -16597,6 +16605,7 @@ msgstr "hecho"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -25700,11 +25709,11 @@ msgid "Missing package"
 msgstr "Falta un paquete"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr "mixto"
 
 #: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/study-graph-model.ts
 msgid "Mixed"
 msgstr "Mixto"
 
@@ -26877,11 +26886,8 @@ msgstr "No hay proveedores de cuentas disponibles en este servicio."
 msgid "No account-limit reading available"
 msgstr "No hay lectura de límites de cuenta disponible"
 
-#: src/components/clio/science-log-model.ts
-msgid "no active run"
-msgstr "sin ejecución activa"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 msgid "No active run"
 msgstr "Sin ejecución activa"
 
@@ -28097,8 +28103,8 @@ msgid "No task detail was reported."
 msgstr "No se informó ningún detalle de la tarea."
 
 #: src/components/clio/science-log-model.ts
-msgid "no task status"
-msgstr "sin estado de tarea"
+msgid "No task status"
+msgstr "Sin estado de tarea"
 
 #: src/components/clio/workbench-list-column.tsx
 msgid "No terminal here"
@@ -28329,10 +28335,6 @@ msgstr "No disponible para una terminal"
 msgid "Not available for a vault"
 msgstr "No disponible para una bóveda"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Not available for the science log"
-msgstr "No disponible para el registro científico"
-
 #: src/components/clio/file-viewer-shell.tsx
 msgid "Not available for this format"
 msgstr "No disponible para este formato"
@@ -28488,8 +28490,8 @@ msgid "Not linked"
 msgstr "Sin vincular"
 
 #: src/components/clio/study-graph-model.ts
-msgid "not loaded"
-msgstr "no cargado"
+msgid "Not loaded"
+msgstr "No cargado"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "Not loaded yet"
@@ -29480,18 +29482,12 @@ msgstr "Solo esta carpeta está disponible para las herramientas de conocimiento
 msgid "Only version {version}"
 msgstr "Solo la versión {version}"
 
-#: src/components/clio/science-log-model.ts
-msgctxt "status"
-msgid "open"
-msgstr "abierta"
-
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
 msgid "Open"
@@ -29506,6 +29502,12 @@ msgstr "Abrir"
 msgctxt "state"
 msgid "Open"
 msgstr "Abierto"
+
+#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-log-views.tsx
+msgctxt "status"
+msgid "Open"
+msgstr "Abierta"
 
 #: src/components/clio/mcp-app-host-hooks.ts
 msgctxt "verb"
@@ -31624,6 +31626,10 @@ msgstr "Plano en {axis} = {position}, se conserva el lado superior. Las caras co
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "Plano en {axis} = {position}, se conserva el lado inferior. Las caras cortadas se rellenan."
 
+#: src/components/clio/science-log-model.ts
+msgid "Planned"
+msgstr "Planificado"
+
 #: src/components/clio/job-card.tsx
 msgctxt "job component not submitted yet"
 msgid "Planned"
@@ -32980,7 +32986,6 @@ msgid "Query service"
 msgstr "Consultar servicio"
 
 #: src/components/clio/attention-center.tsx
-#: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr "pregunta"
 
@@ -34057,7 +34062,6 @@ msgstr "Al reconectar, el proceso existente y su ciclo de vida no cambian."
 msgid "Record execution provenance."
 msgstr "Registra la procedencia de la ejecución."
 
-#: src/components/clio/science-log-model.ts
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
 msgstr "registrado"
@@ -34067,6 +34071,7 @@ msgctxt "science log state"
 msgid "recorded"
 msgstr "registrado"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/session-summary-row.tsx
 msgid "Recorded"
@@ -34333,11 +34338,8 @@ msgstr "Actualizando organizaciones…"
 msgid "Refreshing…"
 msgstr "Actualizando…"
 
-#: src/components/clio/science-log-model.ts
-msgid "refuted"
-msgstr "refutada"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Refuted"
 msgstr "Refutada"
@@ -35766,6 +35768,10 @@ msgstr "Cambiar tamaño del lienzo del espacio de trabajo"
 msgid "Resize workspace resource list"
 msgstr "Cambiar el tamaño de la lista de recursos del espacio de trabajo"
 
+#: src/components/clio/science-log-model.ts
+msgid "Resolved"
+msgstr "Resuelto"
+
 #: src/components/clio/a2ui-surface.tsx
 msgid "Resolving the interactive catalog for this session…"
 msgstr "Resolviendo el catálogo interactivo de esta sesión…"
@@ -36907,7 +36913,6 @@ msgstr "Ejecutar flujo de trabajo"
 msgid "Run: {label}"
 msgstr "Ejecución: {label}"
 
-#: src/components/clio/science-log-model.ts
 #: src/components/clio/workbench-activity-model.ts
 msgid "running"
 msgstr "en ejecución"
@@ -36935,6 +36940,7 @@ msgstr "en ejecución"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -42336,10 +42342,6 @@ msgstr "Flujo de trabajo invocado {target}"
 msgid "Sunday"
 msgstr "Domingo"
 
-#: src/components/clio/science-log-model.ts
-msgid "superseded"
-msgstr "reemplazada"
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "goal or loop state"
@@ -42347,6 +42349,7 @@ msgid "superseded"
 msgstr "reemplazado"
 
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-work.tsx
 msgid "Superseded"
 msgstr "Reemplazado"
@@ -42359,11 +42362,8 @@ msgstr "Reemplazado por tu siguiente mensaje"
 msgid "Supervised review"
 msgstr "Revisión supervisada"
 
-#: src/components/clio/science-log-model.ts
-msgid "supported"
-msgstr "respaldada"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Supported"
 msgstr "Respaldada"
@@ -49926,6 +49926,10 @@ msgstr "Con cada conversación"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "With the agent"
 msgstr "Con el agente"
+
+#: src/components/clio/science-log-model.ts
+msgid "Withdrawn"
+msgstr "Retirado"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Within context budget"

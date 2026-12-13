@@ -83,7 +83,7 @@ export function studyGraph(study: ScienceStudy): StudyGraphModel {
       title,
       hint: t`${ph({ title })} (${ph({ branch })})`,
       branch,
-      state: { label: t`not loaded`, tone: 'neutral' },
+      state: { label: t`Not loaded`, tone: 'neutral' },
       missing: true,
     });
   }
@@ -143,8 +143,8 @@ export function studyGraphOverview(
     const [first] = members;
     const state: ScienceState =
       labels.size === 1 && first
-        ? { ...first.state, label: t`all ${ph({ state: first.state.label })}` }
-        : { label: t`mixed`, tone: 'neutral' };
+        ? { ...first.state, label: t`All ${ph({ state: first.state.label.toLowerCase() })}` }
+        : { label: t`Mixed`, tone: 'neutral' };
     nodes.push({
       id: key,
       kind: 'observations',

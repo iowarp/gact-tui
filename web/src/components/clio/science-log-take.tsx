@@ -54,7 +54,9 @@ export function scienceLogTake({
       },
       { id: 'log', label: t`Log`, icon: <ListIcon aria-hidden="true" />, onSelect: copyLog },
     ],
-    face: entry ? { label: t`Copy entry`, run: copyEntry } : { label: t`Copy log`, run: copyLog },
+    face: entry
+      ? { label: t`Copy selected entry`, run: copyEntry }
+      : { label: t`Copy science log`, run: copyLog },
   };
   // The picked topic's branch first, else the selected entry's, else the study's own.
   const branch = study.branches.find(
