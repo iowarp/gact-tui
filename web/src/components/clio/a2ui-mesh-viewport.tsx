@@ -21,6 +21,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { IMMUTABLE_QUERY } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useThemeKey } from '@/theme/runtime';
+import { A2UI_VIEWERS_RECONNECTED_EVENT } from './a2ui-viewer-reporter';
 import {
   a2uiAccessibilityLabel,
   a2uiAccessibilityProps,
@@ -171,6 +172,26 @@ export function ClioMeshViewport({
   useEffect(() => {
     sceneRef.current?.setEdgeColor(edgeColorForTheme());
   }, [theme]);
+  const meshIsError = mesh.isError;
+  const refetchMesh = mesh.refetch;
+  useEffect(() => {
+    const onRecover = () => {
+      if (meshIsError) {
+        void refetchMesh();
+        return;
+      }
+      sceneRef.current?.redraw();
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') onRecover();
+    };
+    window.addEventListener(A2UI_VIEWERS_RECONNECTED_EVENT, onRecover);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener(A2UI_VIEWERS_RECONNECTED_EVENT, onRecover);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [meshIsError, refetchMesh]);
   const [legend, setLegend] = useState<MeshLegendState>();
   const [visibleCells, setVisibleCells] = useState<number>();
   const [probe, setProbe] = useState<{ value?: number; x: number; y: number }>();
