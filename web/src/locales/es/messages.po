@@ -1065,6 +1065,16 @@ msgstr "{0, plural, one {Conectado · # herramienta disponible} other {Conectado
 msgid "{0, plural, one {Description of # image: {files}} other {Descriptions of # images: {files}}}"
 msgstr "{0, plural, one {Descripción de # imagen: {files}} other {Descripciones de # imágenes: {files}}}"
 
+#. placeholder {0}: field.min_length
+#: src/components/clio/question-form-shapes.ts
+msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
+msgstr ""
+
+#. placeholder {0}: field.max_length
+#: src/components/clio/question-form-shapes.ts
+msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
+msgstr ""
+
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "{0, plural, one {Exclude # picked profile} other {Exclude # picked profiles}}"
@@ -20641,6 +20651,7 @@ msgstr "Oculto para el agente. Las llamadas se rechazan."
 msgid "Hide"
 msgstr "Ocultar"
 
+#: src/components/clio/conversation-plugin-change.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Hide {label}"
 msgstr "Ocultar {label}"
@@ -39776,6 +39787,7 @@ msgid "Show {earlier} earlier"
 msgstr "Mostrar {earlier} anteriores"
 
 #: src/components/clio/attachment-preview-carousel.tsx
+#: src/components/clio/conversation-plugin-change.tsx
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "Show {label}"

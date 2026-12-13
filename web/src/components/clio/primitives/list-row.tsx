@@ -234,7 +234,9 @@ export const ListRow = memo(
             // phone) its elapsed time; below 280px (`.xc.n2`, a fifth) its name becomes the
             // icon's hover name.
             'group/list-row @container/activity relative flex min-w-0 gap-2 rounded-[6px] pl-2 text-menu text-foreground/85 outline-none hover:bg-hover focus-visible:bg-hover focus-visible:ring-[1.5px] focus-visible:ring-ring focus-visible:ring-inset data-selected:bg-hover',
-            wrapTitle ? 'min-h-7 items-start py-1 whitespace-normal' : 'h-7 items-center whitespace-nowrap',
+            wrapTitle
+              ? 'min-h-7 items-start py-[5px] whitespace-normal'
+              : 'h-7 items-center whitespace-nowrap',
             (info === undefined || info === null) && 'pr-2',
             className,
           )}
@@ -243,7 +245,7 @@ export const ListRow = memo(
           <span
             className={cn(
               "-mr-0.5 grid w-3 shrink-0 place-items-center text-faint [&_svg:not([class*='size-'])]:size-3",
-              wrapTitle && 'mt-1',
+              wrapTitle && 'h-4.5',
             )}
           >
             {leading}
@@ -253,8 +255,8 @@ export const ListRow = memo(
               aria-hidden="true"
               data-hint={typeof title === 'string' ? title : undefined}
               className={cn(
-                "grid size-3.5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
-                wrapTitle && 'mt-0.5',
+                "grid shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5",
+                wrapTitle ? 'h-4.5 w-3.5' : 'size-3.5',
               )}
             >
               {icon}
@@ -302,7 +304,8 @@ export const ListRow = memo(
           {badge !== undefined ? (
             <span
               className={cn(
-                'flex w-[58px] shrink-0 justify-end',
+                'flex w-[58px] shrink-0 items-center justify-end',
+                wrapTitle && 'h-4.5',
                 badge === null && '@max-[600px]/activity:hidden',
               )}
             >
@@ -313,7 +316,10 @@ export const ListRow = memo(
             <span
               data-slot="list-row-actions"
               style={{ width: actionsWidth }}
-              className="invisible flex shrink-0 items-center justify-end group-hover/list-row:visible group-has-[:focus-visible]/list-row:visible max-sm:hidden @max-[600px]/activity:hidden"
+              className={cn(
+                'invisible flex shrink-0 items-center justify-end group-hover/list-row:visible group-has-[:focus-visible]/list-row:visible max-sm:hidden @max-[600px]/activity:hidden',
+                wrapTitle && 'h-4.5',
+              )}
             >
               {actions}
             </span>
@@ -322,7 +328,8 @@ export const ListRow = memo(
             <span
               data-hint={typeof meta === 'string' ? meta : undefined}
               className={cn(
-                'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                'min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
+                wrapTitle ? 'inline-flex h-4.5 items-center justify-end' : 'block',
                 metaYields && '@max-[480px]/activity:hidden',
                 meta === null && '@max-[600px]/activity:hidden',
               )}
@@ -330,17 +337,29 @@ export const ListRow = memo(
               {meta}
             </span>
           ) : null}
-          <span className="flex w-4 shrink-0 justify-center">{status}</span>
+          <span className={cn('flex w-4 shrink-0 items-center justify-center', wrapTitle && 'h-4.5')}>
+            {status}
+          </span>
           {primaryAction !== undefined ? (
             <span
               data-slot="list-row-primary-action"
-              className="flex w-[26px] shrink-0 justify-center"
+              className={cn(
+                'flex w-[26px] shrink-0 items-center justify-center',
+                wrapTitle && 'h-4.5',
+              )}
             >
               {primaryAction}
             </span>
           ) : null}
           {info !== undefined && info !== null ? (
-            <span className="-ml-1 flex w-[26px] shrink-0 justify-center">{info}</span>
+            <span
+              className={cn(
+                '-ml-1 flex w-[26px] shrink-0 items-center justify-center',
+                wrapTitle && 'h-4.5',
+              )}
+            >
+              {info}
+            </span>
           ) : null}
         </div>
       );

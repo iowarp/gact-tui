@@ -325,7 +325,7 @@ export function ActivityDisclosure({
       disabled={disabled}
       onClick={onClick}
       data-slot="activity-disclosure"
-      className="size-auto h-7 w-3 rounded-[3px] p-0 text-faint hover:bg-transparent hover:text-foreground focus-visible:border-transparent focus-visible:text-foreground focus-visible:ring-0 disabled:opacity-0 aria-expanded:bg-transparent aria-expanded:text-faint aria-expanded:hover:text-foreground dark:hover:bg-transparent"
+      className="relative size-auto h-4.5 w-3 rounded-[3px] p-0 text-faint before:absolute before:-inset-1.5 hover:bg-transparent hover:text-foreground focus-visible:border-transparent focus-visible:text-foreground focus-visible:ring-0 disabled:opacity-0 aria-expanded:bg-transparent aria-expanded:text-faint aria-expanded:hover:text-foreground dark:hover:bg-transparent"
     >
       <ChevronRightIcon
         aria-hidden="true"

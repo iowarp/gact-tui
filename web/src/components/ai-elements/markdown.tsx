@@ -4,6 +4,7 @@ import { defaultRemarkPlugins, Streamdown, type ExtraProps } from 'streamdown';
 import { ExternalLink } from '@/components/ui/external-link';
 import { deferredModule } from '@/lib/deferred-chunk';
 import { isCodeOnlyCell } from '@/lib/markdown-cells';
+import { normalizeLiteralStarsInStrong } from '@/lib/markdown-literal-stars';
 import { pendingMathPlugin } from '@/lib/pending-math';
 import {
   normalizeMathMarkdown,
@@ -120,7 +121,9 @@ export function MarkdownText({
   ...props
 }: ComponentProps<typeof Streamdown>) {
   const markdown =
-    typeof props.children === 'string' ? normalizeMathMarkdown(props.children) : props.children;
+    typeof props.children === 'string'
+      ? normalizeLiteralStarsInStrong(normalizeMathMarkdown(props.children))
+      : props.children;
   const plugins = useMathPlugins(typeof markdown !== 'string' || MATH_SYNTAX.test(markdown));
   const rootRef = useRef<HTMLDivElement>(null);
 
