@@ -635,7 +635,7 @@ export function queryInvalidationKeysForEvent({
     eventName === 'session.updated'
   ) {
     keys.push(queryKeys.allSessionReads(endpoint));
-    if (eventName === 'session.updated' && sessionId) {
+    if ((eventName === 'session.upserted' || eventName === 'session.updated') && sessionId) {
       keys.push(queryKeys.key('session', endpoint, sessionId));
       keys.push(queryKeys.key('session-agent', endpoint, sessionId));
     }
