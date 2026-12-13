@@ -6,7 +6,6 @@ import { useProviderGroups } from '@/hooks/use-provider-groups';
 import { useSavedServers } from '@/hooks/use-saved-servers';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Button } from '@/components/ui/button';
-import { vocab } from '@/lib/brand-vocabulary';
 import { RefreshIcon } from '@/lib/icon-vocabulary';
 import type { SshHost } from '@/lib/ssh-hosts';
 import { inTauri } from '@/lib/transport/tauri-runtime';
@@ -363,9 +362,7 @@ function inferenceRow(
 /** The agent row names the computer it runs on: its given name, or its host, never a URL. */
 function agentDetail(label: string | undefined, endpoint: string, location?: string): string {
   const identity = agentIdentity(endpoint, label, location);
-  return identity.kind === 'local' && identity.name === `${vocab.agent} local`
-    ? t`This computer`
-    : identity.name;
+  return identity.defaultLocalName ? t`This computer` : identity.name;
 }
 
 /** Row text that keeps its full wording on hover when it is cut short. */

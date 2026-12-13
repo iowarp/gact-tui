@@ -1558,7 +1558,7 @@ msgstr "{agent}のホスト"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{agent} in {conversation}"
-msgstr "{conversation} の {agent}"
+msgstr "{conversation}の{agent}"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
@@ -1675,7 +1675,7 @@ msgstr "{label}上の{agent}が応答しません（pid {pid}）。置き換え�
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "{agent} prepares its runtime on first use. Packages appear here once it has."
-msgstr "{agent} は初回使用時に実行環境を準備します。準備が済むとパッケージがここに表示されます。"
+msgstr "{agent}は初回使用時に実行環境を準備します。準備が済むとパッケージがここに表示されます。"
 
 #: src/components/clio/folder-attach-form.tsx
 msgid "{agent} reads and changes your original folder. Nothing is copied, so it is ready at once, and every change affects your originals."
@@ -1755,7 +1755,7 @@ msgstr "{agent}のバックグラウンドプロセスは{agent}の停止とと�
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{agent}'s built-in Node.js runtime and npm package manager will stop working."
-msgstr "{agent} に組み込まれた Node.js ランタイムと npm パッケージマネージャーが動作しなくなります。"
+msgstr "{agent}に組み込まれた Node.js ランタイムと npm パッケージマネージャーが動作しなくなります。"
 
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/managed-service-target-utils.ts
@@ -5197,7 +5197,7 @@ msgstr "{version}、{source}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by {agent}"
-msgstr "{version}、{agent} もリクエスト"
+msgstr "{version}、{agent}もリクエスト"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by you"
@@ -5205,15 +5205,15 @@ msgstr "{version}、あなたもリクエスト"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, also requested by you and {agent}"
-msgstr "{version}、あなたと {agent} もリクエスト"
+msgstr "{version}、あなたと{agent}もリクエスト"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by {agent} during a conversation"
-msgstr "{version}、会話中に {agent} が追加"
+msgstr "{version}、会話中に{agent}が追加"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by {agent} in {conversation}"
-msgstr "{version}、{conversation} で {agent} が追加"
+msgstr "{version}、{conversation}で{agent}が追加"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, by you"
@@ -5225,7 +5225,7 @@ msgstr "{version}、このアプリ {app} より古い"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{version}, shipped with {agent}"
-msgstr "{version}、{agent} に同梱"
+msgstr "{version}、{agent}に同梱"
 
 #: src/components/clio/machines/machines-menu.tsx
 msgid "{version}, up to date"
@@ -6828,7 +6828,7 @@ msgstr "{addedBy}が追加"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Added by {agent}"
-msgstr "{agent} が追加"
+msgstr "{agent}が追加"
 
 #: src/components/clio/connector-pane.tsx
 #: src/components/clio/runtime-package-labels.tsx
@@ -9807,11 +9807,11 @@ msgstr "実行者"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} during a conversation"
-msgstr "会話中に {agent} が実行"
+msgstr "会話中に{agent}が実行"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "By {agent} in {conversation}"
-msgstr "{conversation} で {agent} が実行"
+msgstr "{conversation}で{agent}が実行"
 
 #: src/components/clio/flow-run-view.tsx
 msgid "by {by}"
@@ -21894,7 +21894,7 @@ msgstr "インストール中…"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Installs and removals by you or {agent} appear here, with who made them and when."
-msgstr "あなたや {agent} によるインストールと削除が、実行者と日時とともにここに表示されます。"
+msgstr "あなたや{agent}によるインストールと削除が、実行者と日時とともにここに表示されます。"
 
 #: src/components/clio/infrastructure-overview-sections.tsx
 msgid "Installs, starts and model downloads on any computer appear here."
@@ -22177,7 +22177,7 @@ msgstr "以前の会話の読み込み時に終了したか、削除されまし
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "It goes into {agent}'s own runtime, where its tools can use it, and stays through updates. You can remove it here."
-msgstr "{agent} 自身の実行環境に入り、そのツールから使えます。更新後も残ります。ここから削除できます。"
+msgstr "{agent}自身の実行環境に入り、そのツールから使えます。更新後も残ります。ここから削除できます。"
 
 #: src/components/clio/agent-needs-response.tsx
 msgid "It goes on in the background."
@@ -22290,7 +22290,7 @@ msgstr "このワークスペースが対応していない A2UI バージョン
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "It was shipped with {agent}. You can put it back later with Restore."
-msgstr "{agent} に同梱されていたものです。後で「復元」で元に戻せます。"
+msgstr "{agent}に同梱されていたものです。後で「復元」で元に戻せます。"
 
 #: src/lib/notebook.ts
 msgid "It’s a version 3 notebook. Only version 4 notebooks are shown as cells."
@@ -30667,11 +30667,11 @@ msgstr "部品 {number}"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Part of {agent}'s default Node.js document stack; removing it may break document generation."
-msgstr "{agent} の既定の Node.js ドキュメント環境の一部です。削除すると文書を生成できなくなる場合があります。"
+msgstr "{agent}の既定の Node.js ドキュメント環境の一部です。削除すると文書を生成できなくなる場合があります。"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Part of {agent}'s default Python runtime; removing it may break built-in document tools."
-msgstr "{agent} の既定の Python ランタイムの一部です。削除すると組み込みのドキュメントツールが動作しなくなる場合があります。"
+msgstr "{agent}の既定の Python ランタイムの一部です。削除すると組み込みのドキュメントツールが動作しなくなる場合があります。"
 
 #: src/lib/health-messages.ts
 msgid "Part of the stored memory was set aside because it couldn't be read."
@@ -36866,7 +36866,7 @@ msgstr "土"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Safe coordination of {agent}'s managed Python environment will stop working."
-msgstr "{agent} が管理する Python 環境の安全な調整ができなくなります。"
+msgstr "{agent}が管理する Python 環境の安全な調整ができなくなります。"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "Safely parsing XML inside Office documents will stop working."
@@ -38169,7 +38169,7 @@ msgstr "サーバーのドキュメントを参照"
 
 #: src/lib/application-destinations.ts
 msgid "See, add and remove the Python, npm and browser packages {agent}’s own tools use."
-msgstr "{agent} 自身のツールが使う Python、npm、ブラウザーのパッケージを確認、追加、削除します。"
+msgstr "{agent}自身のツールが使う Python、npm、ブラウザーのパッケージを確認、追加、削除します。"
 
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/settings-models-form.ts
@@ -38336,7 +38336,7 @@ msgstr "リモートホストを選びます。"
 
 #: src/lib/health-messages.ts
 msgid "Select Repair to rebuild the document tools. Other {agent} features keep working without them."
-msgstr "「修復」を選択すると、ドキュメントツールを作り直します。{agent} のほかの機能は、これがなくても動作します。"
+msgstr "「修復」を選択すると、ドキュメントツールを作り直します。{agent}のほかの機能は、これがなくても動作します。"
 
 #: src/lib/health-messages.ts
 msgid "Select Retry to try again. If it keeps failing, restart {agent}. Other {agent} features keep working without it."
@@ -39249,7 +39249,7 @@ msgstr "{agent}に同梱"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Shipped with {agent} and removed. Restore puts it back."
-msgstr "{agent} に同梱されていましたが削除されました。「復元」で元に戻せます。"
+msgstr "{agent}に同梱されていましたが削除されました。「復元」で元に戻せます。"
 
 #: src/components/clio/settings-plugins.tsx
 msgid "Shipped with the service"
@@ -39257,7 +39257,7 @@ msgstr "サービスに同梱"
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "Ships with {agent}. It is installed when this environment is first prepared."
-msgstr "{agent} に付属します。この環境が初めて準備されるときにインストールされます。"
+msgstr "{agent}に付属します。この環境が初めて準備されるときにインストールされます。"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -43364,7 +43364,7 @@ msgstr "インタラクティブツールのサンドボックスがワークス
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The JavaScript packages {agent}'s document tools use."
-msgstr "{agent} のドキュメントツールが使う JavaScript パッケージです。"
+msgstr "{agent}のドキュメントツールが使う JavaScript パッケージです。"
 
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
@@ -43476,7 +43476,7 @@ msgstr "ライブビューは会話内でのみ開きます。これはその記
 
 #: src/hooks/use-system-version-status.ts
 msgid "The local {agent} is starting"
-msgstr "ローカルの {agent} を起動しています"
+msgstr "ローカルの{agent}を起動しています"
 
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
@@ -43827,7 +43827,7 @@ msgstr "プロバイダーのモデル一覧"
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "The Python environment {agent}'s document and data tools run in."
-msgstr "{agent} のドキュメントツールとデータツールが動作する Python 環境です。"
+msgstr "{agent}のドキュメントツールとデータツールが動作する Python 環境です。"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "the Python package index used by uv and pip"
@@ -44888,7 +44888,7 @@ msgstr "この{agent}は接続済みデータへのアクセスを許可しま�
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "This {agent} does not list its runtime packages"
-msgstr "この {agent} はランタイムパッケージを一覧表示しません"
+msgstr "この{agent}はランタイムパッケージを一覧表示しません"
 
 #: src/components/clio/agent-item-details.tsx
 msgid "This {agent} doesn’t report subagent prompts."
@@ -45530,7 +45530,7 @@ msgstr "この参照にはワークスペースのパスが指定されていま
 
 #: src/components/clio/runtime-package-row.tsx
 msgid "This removes it from {agent}'s {place}. You can install it again."
-msgstr "{agent} の {place} から削除します。再度インストールできます。"
+msgstr "{agent}の{place}から削除します。再度インストールできます。"
 
 #: src/components/clio/ssh-hosts-manager-dialog.tsx
 msgid "This removes the saved SSH profile and any pasted key used only by this profile. Existing deployments and remote files are kept."
@@ -47464,7 +47464,7 @@ msgstr "{agent}をアップデート"
 
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Update {agent} to see, add and remove the packages its tools use."
-msgstr "{agent} を更新すると、そのツールが使うパッケージを確認、追加、削除できます。"
+msgstr "{agent}を更新すると、そのツールが使うパッケージを確認、追加、削除できます。"
 
 #: src/components/clio/infrastructure-activity-model.ts
 msgid "Update {label}"

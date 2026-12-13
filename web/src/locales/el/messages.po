@@ -1558,7 +1558,7 @@ msgstr "{agentNameType, select, common {Κεντρικοί υπολογιστέ�
 
 #: src/components/clio/runtime-package-labels.tsx
 msgid "{agent} in {conversation}"
-msgstr "{agent} στη συνομιλία {conversation}"
+msgstr "{agentNameType, select, common {Ο πράκτορας στη συνομιλία {conversation}} other {{agent} στη συνομιλία {conversation}}}"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "{agent} install and runtime location"
@@ -1619,7 +1619,7 @@ msgstr "{agentNameType, select, common {Ο πράκτορας διατηρεί �
 #: src/components/clio/connection-names.ts
 #: src/components/clio/school/stages/settings-stage.tsx
 msgid "{agent} local"
-msgstr "{agent} (τοπικό)"
+msgstr "{agentNameType, select, common {Τοπικός πράκτορας} other {{agent} (τοπικό)}}"
 
 #: src/lib/health-messages.ts
 msgid "{agent} lost its connection to memory storage."
@@ -12998,7 +12998,7 @@ msgstr "Συνδεδεμένο · {account}"
 #: src/components/clio/managed-service-host-selector.tsx
 #: src/components/clio/ssh-host-picker.tsx
 msgid "Connected {agent}"
-msgstr "Συνδεδεμένος {agent}"
+msgstr "{agentNameType, select, common {Συνδεδεμένος πράκτορας} other {Συνδεδεμένος {agent}}}"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/mcp-sign-in.tsx
@@ -17524,7 +17524,7 @@ msgstr "Πατήστε Enter για προσθήκη."
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to choose which {agent} it connects to."
-msgstr "Enter για να επιλέξετε σε ποιο {agent} συνδέεται."
+msgstr "{agentNameType, select, common {Enter για να επιλέξετε σε ποιον πράκτορα συνδέεται.} other {Enter για να επιλέξετε σε ποιο {agent} συνδέεται.}}"
 
 #: src/components/clio/infrastructure-topology.tsx
 msgid "Enter to connect one."
@@ -43476,7 +43476,7 @@ msgstr "Η ζωντανή προβολή ανοίγει μόνο σε συνομ
 
 #: src/hooks/use-system-version-status.ts
 msgid "The local {agent} is starting"
-msgstr "Το τοπικό {agent} ξεκινά"
+msgstr "{agentNameType, select, common {Ο τοπικός πράκτορας ξεκινά} other {Το τοπικό {agent} ξεκινά}}"
 
 #: src/tauri/clio-update-verification.ts
 msgid "The local {agent} service did not report its running version."
