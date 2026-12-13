@@ -2,7 +2,7 @@ import type { SandboxStatus, ServiceIntegrationHealth } from '@clio/core/v3';
 import { vocab } from '@/lib/brand-vocabulary';
 import { healthNextAction, healthSummary, healthWarning } from '@/lib/health-messages';
 import { humanizeProtocolValue } from './presentation-labels';
-import { ph, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 
 const { agent } = vocab;
 
@@ -74,23 +74,36 @@ export function sandboxNextActionLabel(reason: string | undefined): string | und
 
 const INTERPRETER_PATH_IN_PARENS = /\(([A-Za-z]:\\[^)]+|\\\\[^)]+|\/[^)]+)\)/u;
 
-/** Build a localized setup-attention description from typed fields while keeping any raw path. */
-export function sandboxSetupAttentionDescription(row: SandboxStatus): string | undefined {
+/**
+ * A setup-attention notice: one plain localized line, plus the raw technical
+ * text (an interpreter path, the server's own wording) for a Details disclosure.
+ */
+export interface SandboxAttentionDescription {
+  description?: string;
+  detail?: string;
+}
+
+/** Build a localized setup-attention description from typed fields; raw paths stay technical. */
+export function sandboxSetupAttentionDescription(row: SandboxStatus): SandboxAttentionDescription {
   const progress = row.setup_progress;
+  const rawDetail = progress?.detail || row.detail || undefined;
   if (row.reason === 'codex_mxc_packaged_python') {
-    const rawDetail = progress?.detail ?? row.detail ?? '';
-    const path = INTERPRETER_PATH_IN_PARENS.exec(rawDetail)?.[1];
-    return path
-      ? t`${agent} is running on Microsoft Store Python (${ph({ path })}), which Windows protected execution cannot launch.`
-      : t`${agent} is running on Microsoft Store Python, which Windows protected execution cannot launch.`;
+    return {
+      description: t`${agent} is running on Microsoft Store Python, which Windows protected execution cannot launch.`,
+      detail: (rawDetail && INTERPRETER_PATH_IN_PARENS.exec(rawDetail)?.[1]) || rawDetail,
+    };
   }
-  if (progress?.status === 'failed') return progress.detail;
-  return (
+  if (progress?.status === 'failed') {
+    return {
+      description: sandboxReasonLabel(row.reason) ?? t`Protected execution setup did not finish.`,
+      detail: rawDetail,
+    };
+  }
+  const description =
     (row.next_action_key ? healthNextAction(row) : undefined) ??
     sandboxNextActionLabel(row.reason) ??
-    healthNextAction(row) ??
-    progress?.detail
-  );
+    healthNextAction(row);
+  return description ? { description } : { description: rawDetail };
 }
 
 /** What `/v1/system/sandbox` (or the `/v1/health` `sandbox` row) says about the fence. */

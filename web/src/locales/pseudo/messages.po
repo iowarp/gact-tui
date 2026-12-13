@@ -1580,10 +1580,6 @@ msgid "{agent} is running on Microsoft Store Python"
 msgstr ""
 
 #: src/components/clio/sandbox-acknowledgement.ts
-msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
-msgstr ""
-
-#: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr ""
 
@@ -32347,6 +32343,10 @@ msgstr ""
 msgid "Protected execution needs attention"
 msgstr ""
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup did not finish."
+msgstr ""
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr ""
@@ -38949,7 +38949,6 @@ msgid "Set child-agent limits without restarting {agent}. Each agent can also ha
 msgstr ""
 
 #: src/components/clio/managed-service-inventory.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
 msgstr ""
 

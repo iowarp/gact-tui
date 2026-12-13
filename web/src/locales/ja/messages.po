@@ -1581,10 +1581,6 @@ msgid "{agent} is running on Microsoft Store Python"
 msgstr "{agent} は Microsoft Store 版 Python 上で動作しています"
 
 #: src/components/clio/sandbox-acknowledgement.ts
-msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
-msgstr "{agent} は Microsoft Store 版 Python ({path}) 上で動作しているため、Windows の保護実行では起動できません。"
-
-#: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agent} は Microsoft Store 版 Python 上で動作しているため、Windows の保護実行では起動できません。"
 
@@ -32364,6 +32360,10 @@ msgstr "保護された実行の準備ができました"
 msgid "Protected execution needs attention"
 msgstr "保護された実行に対応が必要です"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup did not finish."
+msgstr "保護実行のセットアップが完了しませんでした。"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "保護された実行のセットアップが完了しました"
@@ -38966,7 +38966,6 @@ msgid "Set child-agent limits without restarting {agent}. Each agent can also ha
 msgstr "{agent}を再起動せずに子エージェントの上限を設定します。各エージェントには、エージェントの設定でより小さい並列バッチの上限を設定することもできます。"
 
 #: src/components/clio/managed-service-inventory.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
 msgstr "セットアップ"
 

@@ -18,12 +18,7 @@ import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { sandboxReasonLabel } from '@/components/clio/sandbox-acknowledgement';
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
-import {
-  InfraRowChevron,
-  InfraRowToggle,
-  InfraRowActions,
-} from '@/components/clio/infrastructure-row-toggle';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { Button } from '@/components/ui/button';
@@ -333,27 +328,32 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
               </TechnicalDetails>
             ) : null}
           </>
+        ) : setupOffered && !pendingRestart ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button
+              aria-busy={working || undefined}
+              disabled={working}
+              onClick={(event) => {
+                event.stopPropagation();
+                startSetup();
+              }}
+              size="compact"
+              variant="outline"
+            >
+              {working ? (
+                <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+              ) : (
+                <PlayIcon aria-hidden="true" />
+              )}
+              {working ? t`Setting up protected execution…` : t`Set up protected execution`}
+            </Button>
+          </div>
         ) : undefined
       }
       icon={<ShieldIcon />}
       onClick={() => setExpanded((open) => !open)}
-      primaryAction={
-        setupOffered && !pendingRestart ? (
-          <InfraRowActions>
-            <IconButton
-              disabled={working}
-              icon={
-                working ? <LoaderCircleIcon className="motion-safe:animate-spin" /> : <PlayIcon />
-              }
-              label={t`Set up`}
-              onClick={startSetup}
-              size="sm"
-            />
-          </InfraRowActions>
-        ) : (
-          <InfraRowChevron expanded={expanded} />
-        )
-      }
+      // The pinned chevron opens the row like every other row; Set up is a labeled action below it.
+      primaryAction={<InfraRowChevron expanded={expanded} />}
       status={rowStatus}
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>
