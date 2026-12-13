@@ -256,6 +256,11 @@ msgstr ""
 msgid "{0, plural, one {# attempt} other {# attempts}}"
 msgstr ""
 
+#. placeholder {0}: resolvedSubjects.length
+#: src/components/clio/tool-operation.ts
+msgid "{0, plural, one {# background task} other {# background tasks}}"
+msgstr ""
+
 #. placeholder {0}: branches.size
 #: src/components/clio/study-graph-model.ts
 msgid "{0, plural, one {# branch} other {# branches}}"
@@ -9332,6 +9337,7 @@ msgstr ""
 
 #: src/components/clio/observability-activity.tsx
 #: src/components/clio/tool-operation-data.ts
+#: src/components/clio/tool-operation.ts
 msgid "Background task"
 msgstr ""
 

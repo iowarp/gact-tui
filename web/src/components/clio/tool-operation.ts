@@ -259,9 +259,10 @@ function receiptMetadata(counts: {
   unavailable?: number;
 }): string {
   const { returned, running, queued, waiting, paused, failed, attention, unavailable } = counts;
+  const hasOther = Boolean(running || queued || waiting || paused || failed || attention || unavailable);
   return formatList(
     [
-      plural(returned, { one: '# returned', other: '# returned' }),
+      returned > 0 || !hasOther ? plural(returned, { one: '# returned', other: '# returned' }) : '',
       running ? plural(running, { one: '# running', other: '# running' }) : '',
       queued ? plural(queued, { one: '# queued', other: '# queued' }) : '',
       waiting ? plural(waiting, { one: '# waiting for input', other: '# waiting for input' }) : '',
@@ -320,6 +321,22 @@ function formatSubjectValue(key: string, value: string): string {
   return firstLine.length > 100 ? `${firstLine.slice(0, 99)}…` : firstLine;
 }
 
+function collapseGenericTaskSubjects(subjects: ToolPresentationBlock[]): ToolPresentationBlock[] {
+  if (subjects.length <= 1) return subjects;
+  const genericFallback = tx`Background task`;
+  if (!subjects.every((s) => (s.label || s.text) === genericFallback)) return subjects;
+  return [
+    {
+      id: 'operation-tasks',
+      type: 'text',
+      label: plural(subjects.length, {
+        one: '# background task',
+        other: '# background tasks',
+      }),
+    },
+  ];
+}
+
 function subjectFromInput(
   definition: OperationDefinition,
   input: Record<string, unknown>,
@@ -331,10 +348,12 @@ function subjectFromInput(
   for (const key of definition.subjects ?? []) {
     const values = operationStrings(input[key]);
     if (!values.length) continue;
-    return values.map((value) =>
+    const isTaskHandle =
       definition.family === 'task' ||
       definition.family === 'wait' ||
-      (['handle', 'tasks', 'target'].includes(key) && definition.family === 'ack')
+      (['handle', 'tasks', 'target'].includes(key) && definition.family === 'ack');
+    const mapped = values.map((value) =>
+      isTaskHandle
         ? operationSubject(value, context, declared)
         : {
             id: `operation-${key}`,
@@ -343,6 +362,7 @@ function subjectFromInput(
             label: formatSubjectValue(key, value),
           },
     );
+    return isTaskHandle ? collapseGenericTaskSubjects(mapped) : mapped;
   }
   return declared && !isGenericSubject(declared.label) && declared.id !== 'wait-targets'
     ? [declared]
@@ -536,7 +556,11 @@ function argumentText(value: unknown): string | undefined {
 
 /** How long or whether to wait on the call, or formatting/language metadata that doesn't name the call. */
 const CALL_CONTROL_ARGUMENT =
-  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format)$/iu;
+  /^(?:wait|wait_s|wait_seconds|wait_ms|timeout|timeout_s|timeout_seconds|timeout_ms|poll|poll_s|poll_interval|poll_interval_s|block|blocking|language|lang|encoding|format|pvserver|server_url|rpc_url|ws_url|host|port|bind|listen|address|addr)$/iu;
+
+/** Loopback host/port strings are internal transport plumbing, never a user-facing argument. */
+const LOOPBACK_ENDPOINT =
+  /^(?:(?:https?|wss?):\/\/)?(?:127\.0\.0\.1|localhost|\[?::1\]?|0\.0\.0\.0)(?::\d+)?(?:\/.*)?$/iu;
 
 /** Priority-ordered keys that directly identify what an undeclared tool call is acting on. */
 const IDENTIFYING_ARGUMENT_KEYS = [
@@ -544,6 +568,8 @@ const IDENTIFYING_ARGUMENT_KEYS = [
   'purpose',
   'title',
   'label',
+  'scene',
+  'view',
   'path',
   'file_path',
   'file',
@@ -612,6 +638,7 @@ export function argumentSubjects(
     const raw = input[key];
     if (typeof raw === 'string' && raw.trim()) {
       const trimmed = raw.trim();
+      if (LOOPBACK_ENDPOINT.test(trimmed)) continue;
       if (isRawHandleId(trimmed)) {
         const resolved = resolveRawHandle(key, trimmed);
         if (resolved) return [resolved];
@@ -645,12 +672,13 @@ export function argumentSubjects(
     .flatMap(([key, value]) => {
       if (typeof value === 'boolean') return [];
       const raw = typeof value === 'string' ? value.trim() : undefined;
+      if (raw && LOOPBACK_ENDPOINT.test(raw)) return [];
       if (raw && isRawHandleId(raw)) {
         const resolved = resolveRawHandle(key, raw);
         return resolved ? [resolved] : [];
       }
       const shown = raw ? formatSubjectValue(key, raw) : argumentText(value);
-      if (shown && isRawHandleId(shown)) return [];
+      if (shown && (isRawHandleId(shown) || LOOPBACK_ENDPOINT.test(shown))) return [];
       return shown
         ? [{ id: `argument-${key}`, type: 'text' as const, text: raw ?? shown, label: shown }]
         : [];
@@ -664,11 +692,20 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
   const input = operationInput(tool);
   const output = operationOutput(tool);
   const result = asRecord(output);
-  const declared =
+  const rawDeclared =
     tool.presentation?.blocks.find(
       (b) => b.id === tool.presentation?.subject && ['link', 'text'].includes(b.type),
     ) ?? tool.presentation?.blocks.find((b) => b.type === 'link' && b.target === 'session');
-  const blocks = tool.presentation?.blocks.filter((b) => b.id !== declared?.id) ?? [];
+  // For run_python / run_code, the backend auto-populates `target` with the first line of raw
+  // Python code when the call had no human label/description/purpose. Ignore that raw code line
+  // so the row shows what the script did (its inner calls recap) instead of code snippets.
+  const isUnlabeledPython =
+    (tool.name === 'run_python' || tool.name === 'run_code') &&
+    !text(input.description) &&
+    !text(input.purpose) &&
+    !text(input.label);
+  const declared = isUnlabeledPython ? undefined : rawDeclared;
+  const blocks = tool.presentation?.blocks.filter((b) => b.id !== rawDeclared?.id) ?? [];
   const meaningful = blocks.some(
     (b) =>
       b.content_ref ||
@@ -846,9 +883,10 @@ export function toolOperation(tool: ToolInvocation, context: OperationContext = 
     operation.tasks = tasks;
     operation.expandable = true;
     const requested = operationStrings(input.tasks);
-    operation.subjects = requested.map(
+    const resolvedSubjects = requested.map(
       (handle) => tasks.find((t) => t.key === handle)?.subject ?? operationSubject(handle, context),
     );
+    operation.subjects = collapseGenericTaskSubjects(resolvedSubjects);
     if (receipt)
       operation.metadata = receiptMetadata({
         returned: tasks.length - receipt.unavailable,
