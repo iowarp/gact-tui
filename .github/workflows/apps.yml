@@ -202,8 +202,11 @@ jobs:
             webkit2gtk-driver \
             xvfb
       - run: pnpm install --frozen-lockfile
+      # The launcher is its own module, outside the frozen TUI's go.work.
       - name: Sidecar launcher tests
         working-directory: desktop/sidecar-launcher
+        env:
+          GOWORK: 'off'
         run: go test ./... -count=1
       # Tauri's beforeBuildCommand (build:bundle) builds the webview bundle.
       - name: Build the native debug application
