@@ -36400,6 +36400,10 @@ msgstr "Ejecutar Símbolo del sistema"
 msgid "Run failed"
 msgstr "La ejecución falló"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished"
+msgstr "Ejecución finalizada"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
 msgstr "Ejecutar flujo"

@@ -96,4 +96,46 @@ describe('a reopened view in the live set (MA2, MA5)', () => {
       dataRef: 'reopened_1_ref',
     });
   });
+
+  it('orders latest by app lifecycle when an earlier streaming message appends a new mcp_app after a later message', () => {
+    const repo = liveSetRepository();
+    const message = (id: string, apps: string[], createdAt: string) => ({
+      id,
+      session_id: 'sess_1',
+      role: 'assistant' as const,
+      created_at: createdAt,
+      blocks: apps.map((app) => ({
+        id: `${app}_part`,
+        type: 'mcp_app' as const,
+        app_instance_id: app,
+        data_ref: `${app}_ref`,
+        resource_uri: 'ui://boards/view',
+        source_server: 'boards',
+        tool_name: 'boards_open_board',
+        mime_type: 'text/html;profile=mcp-app',
+      })),
+    });
+    const hook = renderHook(({ messages }) => useMcpAppLiveSet('sess_1', messages as never, repo), {
+      initialProps: { messages: [message('m1', ['auto_1'], '2026-11-13T00:00:00Z')] },
+    });
+    expect(useMcpAppLiveSetStore.getState().latest.sess_1).toBe('auto_1');
+
+    // A separate origin="mcp_app" / relay_run_view message is appended while m1 is still streaming.
+    hook.rerender({
+      messages: [
+        message('m1', ['auto_1'], '2026-11-13T00:00:00Z'),
+        message('m2', ['side_1'], '2026-11-13T00:00:05Z'),
+      ],
+    });
+    expect(useMcpAppLiveSetStore.getState().latest.sess_1).toBe('side_1');
+
+    // m1 (earlier in messages) then emits a newer mcp_app part; it must become latest.
+    hook.rerender({
+      messages: [
+        message('m1', ['auto_1', 'agent_2'], '2026-11-13T00:00:00Z'),
+        message('m2', ['side_1'], '2026-11-13T00:00:05Z'),
+      ],
+    });
+    expect(useMcpAppLiveSetStore.getState().latest.sess_1).toBe('agent_2');
+  });
 });

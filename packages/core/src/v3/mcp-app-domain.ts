@@ -187,6 +187,7 @@ export interface ClosedViewRecord {
   reason: ClosedViewReason;
   reason_code: string;
   message: string;
+  can_reopen?: boolean;
   closed_at: string;
   frames: ClosedViewFrame[];
   last_frame: ClosedViewFrame | null;

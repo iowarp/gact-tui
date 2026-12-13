@@ -36400,6 +36400,10 @@ msgstr "コマンドプロンプトを実行"
 msgid "Run failed"
 msgstr "実行に失敗しました"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished"
+msgstr "実行が完了しました"
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
 msgstr "フローを実行"

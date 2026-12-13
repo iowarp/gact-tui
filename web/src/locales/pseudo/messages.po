@@ -36383,6 +36383,10 @@ msgstr ""
 msgid "Run failed"
 msgstr ""
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished"
+msgstr ""
+
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
 msgstr ""
