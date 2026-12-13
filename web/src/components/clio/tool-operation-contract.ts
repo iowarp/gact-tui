@@ -97,11 +97,11 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     presentedAction: true,
   },
   run_python: {
-    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label', 'code', 'script'),
+    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label'),
     presentedAction: true,
   },
   run_code: {
-    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label', 'code', 'script'),
+    ...define(t`Run Python`, 'declared', 'description', 'purpose', 'label'),
     presentedAction: true,
   },
   view_image: define(t`View image`, 'declared', 'path'),

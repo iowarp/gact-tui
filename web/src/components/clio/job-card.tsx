@@ -49,7 +49,7 @@ const FileReader = lazy(async () => ({ default: (await import('./file-text-view'
 /** Nodes a stack draws one by one; a larger component draws three, a gap and its front node. */
 const DRAWN_NODES = 3;
 /** Depth of the plain gap between a large component's front node and the three behind it. */
-const GAP_SLOTS = 2;
+const GAP_SLOTS = 1;
 
 type RunState = RunRow['state'];
 
@@ -292,10 +292,10 @@ interface StackGeometry {
 }
 
 const NODE_GEOMETRY: StackGeometry = {
-  width: 88,
-  height: 48,
-  stepX: 10,
-  stepY: 8,
+  width: 96,
+  height: 46,
+  stepX: 6,
+  stepY: 5,
   box: 'rounded-sm',
 };
 
@@ -1138,7 +1138,8 @@ export function JobCard({
           ) : null}
         </div>
       ) : null}
-      <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-meta">
+        {site ? <Fact label={t`Site`} value={site} /> : null}
         {job.partition || job.scheduler ? (
           <Fact label={t`Partition`} value={job.partition || <SiteDefault />} />
         ) : null}
@@ -1148,11 +1149,27 @@ export function JobCard({
         {time ? (
           <Fact label={t({ message: 'Time', context: 'job wall time' })} value={time} />
         ) : null}
+        {job.job_id != null ? <Fact label={t`Job`} value={String(job.job_id)} /> : null}
+        {job.phase === 'queued' && job.queue?.starts_in_s != null ? (
+          <Fact label={t`Starts in`} value={wallTime(job.queue.starts_in_s * 1000)} />
+        ) : null}
+        {onOpen ? (
+          <Button
+            className="ml-auto h-auto p-0 text-meta font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
+            data-slot="job-open-run"
+            onClick={onOpen}
+            variant="link"
+          >
+            {t`Open run`}
+          </Button>
+        ) : null}
       </div>
       {job.components.length === 1 && !job.couplings.length && job.components[0] ? (
-        // Its nodes drawn straight in the card: no data flow to frame, and never a
-        // box inside the card's box (#66).
-        <div className="flex min-w-0 justify-center py-1" data-slot="job-pipeline" data-single="">
+        <div
+          className="flex min-w-0 justify-center rounded-lg border border-border/60 bg-muted/20 px-4 py-3"
+          data-slot="job-pipeline"
+          data-single=""
+        >
           <ComponentBlock component={job.components[0]} phase={job.phase} placed={false} />
         </div>
       ) : job.components.length ? (
@@ -1177,7 +1194,7 @@ export function JobCard({
         <>
           {standIn ? (
             <div
-              className="flex min-w-0 justify-center py-1"
+              className="flex min-w-0 justify-center rounded-lg border border-border/60 bg-muted/20 px-4 py-3"
               data-slot="job-pipeline"
               data-single=""
               data-stand-in=""
@@ -1205,25 +1222,6 @@ export function JobCard({
           ) : null}
         </>
       )}
-      {site || job.job_id != null || onOpen ? (
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-meta">
-          {site ? <Fact label={t`Site`} value={site} /> : null}
-          {job.job_id != null ? <Fact label={t`Job`} value={String(job.job_id)} /> : null}
-          {job.phase === 'queued' && job.queue?.starts_in_s != null ? (
-            <Fact label={t`Starts in`} value={wallTime(job.queue.starts_in_s * 1000)} />
-          ) : null}
-          {onOpen ? (
-            <Button
-              className="ml-auto h-auto p-0 text-meta font-medium text-accent-foreground underline decoration-primary/45 underline-offset-[3px]"
-              data-slot="job-open-run"
-              onClick={onOpen}
-              variant="link"
-            >
-              {t`Open run`}
-            </Button>
-          ) : null}
-        </div>
-      ) : null}
       {showStarted || showEnded || showBoundEnded ? (
         <div
           className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-meta"

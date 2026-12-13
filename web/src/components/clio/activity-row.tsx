@@ -216,7 +216,7 @@ export const ActivityRow = memo(
           leading={disclosure}
           icon={icon}
           title={name}
-          titleCollapses={hasTarget}
+          titleCollapses={false}
           titleHolds={hasTarget}
           description={
             hasTarget || hasRecap || hasOutcome ? (

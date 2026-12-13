@@ -28,7 +28,7 @@ export function AskRows({ className, ...props }: ComponentProps<'div'>) {
       className={cn(
         // Rows keep their height (their min-h would otherwise let them shrink): the region scrolls.
         // At its end the wheel passes to the card and the dock, which contains it.
-        'clio-scrollbar mt-2 ml-[19px] flex min-h-0 flex-col gap-0.5 overflow-y-auto [scrollbar-gutter:auto]! *:shrink-0 @max-[420px]/ask:ml-0 has-[[data-slot=ask-row]~[data-slot=ask-row]]:min-h-[62px] data-clipped:[mask-image:linear-gradient(#000_calc(100%-24px),transparent)]',
+        'clio-scrollbar mt-2 flex min-h-0 flex-col gap-0.5 overflow-y-auto [scrollbar-gutter:auto]! *:shrink-0 has-[[data-slot=ask-row]~[data-slot=ask-row]]:min-h-[62px] data-clipped:[mask-image:linear-gradient(#000_calc(100%-24px),transparent)]',
         className,
       )}
       data-slot="ask-rows"
@@ -61,7 +61,7 @@ export function AskRow({
     <button
       {...askKeyAttributes(keys)}
       className={cn(
-        'flex min-h-[30px] w-full min-w-0 items-start gap-2.5 rounded-[7px] px-1.5 text-left text-menu text-foreground/85 outline-none hover:bg-foreground/[0.05] hover:text-foreground focus-visible:[box-shadow:inset_0_0_0_1.5px_var(--ring)] disabled:pointer-events-none disabled:opacity-50 aria-checked:text-foreground',
+        'flex min-h-[30px] w-full min-w-0 items-start gap-2.5 rounded-[7px] px-2 text-left text-menu text-foreground/85 outline-none hover:bg-foreground/[0.05] hover:text-foreground focus-visible:[box-shadow:inset_0_0_0_1.5px_var(--ring)] disabled:pointer-events-none disabled:opacity-50 aria-checked:text-foreground',
         // --hover sits at --card's level in the dark themes; a foreground tint reads in every theme.
         highlighted && 'bg-foreground/[0.07] text-foreground',
         className,
@@ -77,20 +77,23 @@ export function AskRow({
           <AskKeyChip askKey={String(number)} />
         </span>
       ) : null}
-      {/* The choice and its detail read whole: the detail takes the next line when it can't fit.
-          A single line centres in the row; a wrapped one starts on the keys' line. */}
+      {/* Label on line 1 (with Enter hint beside it when highlighted), detail aligned directly
+          beneath on line 2 so every option's label and subtext share one clean left edge. */}
       <span
-        className="flex min-h-[30px] min-w-0 flex-1 flex-wrap content-center items-baseline gap-x-2.5 py-[max(0px,calc(15px-0.5lh))]"
+        className={cn(
+          'flex min-h-[30px] min-w-0 flex-1 flex-col justify-center',
+          detail ? 'gap-0.5 py-1.5' : 'py-[max(0px,calc(15px-0.5lh))]',
+        )}
         data-slot="ask-row-text"
       >
-        <span className="min-w-0">{label}</span>
-        {detail ? <span className="min-w-0 text-label text-foreground/70">{detail}</span> : null}
-      </span>
-      {highlighted ? (
-        <span className={ROW_FIRST_LINE}>
-          <AskKeyChip askKey="Enter" />
+        <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
+          <span className="min-w-0 font-medium">{label}</span>
+          {highlighted ? <AskKeyChip askKey="Enter" /> : null}
         </span>
-      ) : null}
+        {detail ? (
+          <span className="min-w-0 text-label leading-snug text-foreground/70">{detail}</span>
+        ) : null}
+      </span>
       {checkable ? (
         <span
           aria-hidden="true"

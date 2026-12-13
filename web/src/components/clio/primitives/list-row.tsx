@@ -151,7 +151,7 @@ export const ListRow = memo(
       hoverText,
       expanded = false,
       leading,
-      titleCollapses = true,
+      titleCollapses = false,
       metaYields = false,
       titleHolds: _titleHolds = false,
       selected = false,
