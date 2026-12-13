@@ -123,7 +123,9 @@ function ToastDetailsDescription({
         <summary className="w-fit cursor-pointer text-muted-foreground hover:text-foreground">
           {t`Details`}
         </summary>
-        <p className="mt-1 break-all font-mono text-caption text-muted-foreground">{detail}</p>
+        <p className="mt-1 font-mono text-caption text-muted-foreground [overflow-wrap:anywhere]">
+          {detail}
+        </p>
       </details>
     </div>
   );
