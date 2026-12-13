@@ -124,6 +124,7 @@ export function WorkspacePage() {
       if (
         live.title === item.title &&
         live.state === item.state &&
+        live.conversation_mode === item.conversation_mode &&
         live.updated_at === item.updated_at &&
         live.last_interaction_at === item.last_interaction_at
       ) {

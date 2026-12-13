@@ -220,6 +220,7 @@ export class ClioRepository extends RuntimePackagesRepository {
       /** Plugin changes the session's agent starts with. */
       agent_delta?: AgentDelta;
       mode?: 'plan' | 'edit' | 'architect';
+      conversation_mode?: 'science' | 'coding';
       routing_mode?: 'auto' | 'chat' | 'experts' | 'reasoning_only';
       approval_mode?: 'ask' | 'auto-edits' | 'bypass' | 'ai-review' | 'spotter-ai';
       /** The fleet model (`<account>/<model>`) SPOTTER review runs on; omitted uses the conversation's. */
@@ -250,6 +251,7 @@ export class ClioRepository extends RuntimePackagesRepository {
               },
             }),
         ...(input.mode ? { mode: input.mode } : {}),
+        ...(input.conversation_mode ? { conversation_mode: input.conversation_mode } : {}),
         ...(input.routing_mode ? { routing_mode: input.routing_mode } : {}),
         ...(input.approval_mode ? { approval_mode: input.approval_mode } : {}),
       },
@@ -271,6 +273,9 @@ export class ClioRepository extends RuntimePackagesRepository {
         ...sessionMetadataPatch(input),
         ...(input.archived === undefined ? {} : { archived: input.archived }),
         ...(input.mode === undefined ? {} : { mode: input.mode }),
+        ...(input.conversation_mode === undefined
+          ? {}
+          : { conversation_mode: input.conversation_mode }),
         ...(input.edit_mode === undefined ? {} : { edit_mode: input.edit_mode }),
         ...(input.routing_mode === undefined ? {} : { routing_mode: input.routing_mode }),
         ...(input.approval_mode === undefined ? {} : { approval_mode: input.approval_mode }),

@@ -109,6 +109,7 @@ export type ClioQueryNamespace =
   | 'scheduled-turns'
   | 'search-settings'
   | 'service-health'
+  | 'session'
   | 'session-agent'
   | 'session-artifacts'
   | 'session-context'

@@ -5240,6 +5240,10 @@ msgid "{version}, update ready"
 msgstr "{version}、アップデートの準備ができました"
 
 #: src/lib/plugin-presentation.ts
+msgid "{via} mode adds this plugin to the conversation."
+msgstr "{via}モードがこのプラグインを会話に追加します。"
+
+#: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr "{via}にはこのプラグインが必要です。削除すると、これを必要とするものも削除されます。"
 
@@ -12052,6 +12056,10 @@ msgstr "コードは利用できません"
 msgid "Coding mode"
 msgstr "コーディングモード"
 
+#: src/lib/plugin-presentation.ts
+msgid "Coding mode adds this plugin to the conversation."
+msgstr "コーディングモードがこのプラグインを会話に追加します。"
+
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode, work in progress"
 msgstr "コーディングモード（開発中）"
@@ -14266,6 +14274,14 @@ msgstr "{name}を再度許可できませんでした"
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "Could not change {key}: {message}"
 msgstr "{key}を変更できませんでした: {message}"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the conversation mode."
+msgstr "会話モードを変更できませんでした。"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the default conversation mode."
+msgstr "既定の会話モードを変更できませんでした。"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Could not check"
@@ -19552,6 +19568,10 @@ msgstr "{sources}から"
 msgid "From {via}"
 msgstr "{via}から"
 
+#: src/lib/plugin-presentation.ts
+msgid "From {via} mode"
+msgstr "{via}モードから"
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "From a connected source"
 msgstr "接続済みのソースから"
@@ -19589,6 +19609,10 @@ msgstr "呼び出し元: {0}"
 msgid "From clio-kit"
 msgstr "clio-kit から"
 
+#: src/lib/plugin-presentation.ts
+msgid "From Coding mode"
+msgstr "コーディングモードから"
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "From connected data…"
 msgstr "接続済みデータから…"
@@ -19596,6 +19620,10 @@ msgstr "接続済みデータから…"
 #: src/lib/plugin-presentation.ts
 msgid "From connector {via}"
 msgstr "コネクター{via}から"
+
+#: src/lib/plugin-presentation.ts
+msgid "From conversation mode"
+msgstr "会話モードから"
 
 #: src/components/clio/data-filter-popover.tsx
 msgid "From date for {label}"
@@ -19616,6 +19644,10 @@ msgstr "観測からレポートまで"
 #: src/lib/mcp-service-presentation.ts
 msgid "From plugin {plugin}"
 msgstr "プラグイン{plugin}から"
+
+#: src/lib/plugin-presentation.ts
+msgid "From Science mode"
+msgstr "サイエンスモードから"
 
 #: src/components/clio/operation-progress.tsx
 msgid "From scratch"
@@ -37468,6 +37500,10 @@ msgstr "サイエンスログのビュー"
 msgid "Science mode"
 msgstr "サイエンスモード"
 
+#: src/lib/plugin-presentation.ts
+msgid "Science mode adds this plugin to the conversation."
+msgstr "サイエンスモードがこのプラグインを会話に追加します。"
+
 #: src/lib/model-facets.ts
 msgid "Scientific"
 msgstr "科学"
@@ -42958,6 +42994,10 @@ msgstr "会話を読み込めませんでした: {0}"
 msgid "The conversation did not establish a confident answer."
 msgstr "会話から確実な回答を得られませんでした。"
 
+#: src/lib/plugin-presentation.ts
+msgid "The conversation mode adds this plugin."
+msgstr "会話モードがこのプラグインを追加します。"
+
 #: src/components/clio/run-record.tsx
 msgid "The conversation starts when the run does."
 msgstr "実行が始まると会話も始まります。"
@@ -45171,6 +45211,10 @@ msgstr "この会話は定義済みのサブエージェントを実行してい
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
 msgstr "この会話のアカウント"
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "This conversation’s agent cannot change modes."
+msgstr "この会話のエージェントはモードを変更できません。"
 
 #: src/components/clio/composer-failure.ts
 msgid "This conversation’s agent isn’t installed."

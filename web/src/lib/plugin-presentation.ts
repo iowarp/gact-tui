@@ -32,6 +32,12 @@ export function provenanceLabel(
         : '';
       return via ? t`From ${ph({ via })}` : t`From the agent`;
     }
+    case 'mode':
+      if (provenance.via === 'science') return t`From Science mode`;
+      if (provenance.via === 'coding') return t`From Coding mode`;
+      return provenance.via
+        ? t`From ${ph({ via: provenance.via })} mode`
+        : t`From conversation mode`;
     case 'pack':
       return provenance.via ? t`In pack ${ph({ via: provenance.via })}` : t`In a pack`;
     case 'required':
@@ -82,6 +88,16 @@ export function provenanceDetail(provenance: PluginProvenance): string {
       return provenance.via
         ? t`The ${ph({ via: provenance.via })} agent layer selects this plugin.`
         : t`The agent layer selects this plugin.`;
+    case 'mode':
+      if (provenance.via === 'science') {
+        return t`Science mode adds this plugin to the conversation.`;
+      }
+      if (provenance.via === 'coding') {
+        return t`Coding mode adds this plugin to the conversation.`;
+      }
+      return provenance.via
+        ? t`${ph({ via: provenance.via })} mode adds this plugin to the conversation.`
+        : t`The conversation mode adds this plugin.`;
     case 'pack':
       return provenance.via
         ? t`A member of the ${ph({ via: provenance.via })} pack. Removing it keeps the rest of the pack.`

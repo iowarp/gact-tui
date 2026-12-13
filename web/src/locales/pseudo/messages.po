@@ -5232,6 +5232,10 @@ msgid "{version}, update ready"
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
+msgid "{via} mode adds this plugin to the conversation."
+msgstr ""
+
+#: src/lib/plugin-presentation.ts
 msgid "{via} needs this plugin. Removing it also removes what needs it."
 msgstr ""
 
@@ -12044,6 +12048,10 @@ msgstr ""
 msgid "Coding mode"
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "Coding mode adds this plugin to the conversation."
+msgstr ""
+
 #: src/components/clio/machines/pocket-mode-toggle.tsx
 msgid "Coding mode, work in progress"
 msgstr ""
@@ -14257,6 +14265,14 @@ msgstr ""
 
 #: src/components/clio/a2ui-mcp-app.tsx
 msgid "Could not change {key}: {message}"
+msgstr ""
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the conversation mode."
+msgstr ""
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "Could not change the default conversation mode."
 msgstr ""
 
 #: src/components/clio/settings-app-updates.tsx
@@ -19544,6 +19560,10 @@ msgstr ""
 msgid "From {via}"
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "From {via} mode"
+msgstr ""
+
 #: src/components/clio/connected-source-picker.tsx
 msgid "From a connected source"
 msgstr ""
@@ -19581,12 +19601,20 @@ msgstr ""
 msgid "From clio-kit"
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "From Coding mode"
+msgstr ""
+
 #: src/components/clio/composer-add-context-button.tsx
 msgid "From connected data…"
 msgstr ""
 
 #: src/lib/plugin-presentation.ts
 msgid "From connector {via}"
+msgstr ""
+
+#: src/lib/plugin-presentation.ts
+msgid "From conversation mode"
 msgstr ""
 
 #: src/components/clio/data-filter-popover.tsx
@@ -19607,6 +19635,10 @@ msgstr ""
 
 #: src/lib/mcp-service-presentation.ts
 msgid "From plugin {plugin}"
+msgstr ""
+
+#: src/lib/plugin-presentation.ts
+msgid "From Science mode"
 msgstr ""
 
 #: src/components/clio/operation-progress.tsx
@@ -37451,6 +37483,10 @@ msgstr ""
 msgid "Science mode"
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "Science mode adds this plugin to the conversation."
+msgstr ""
+
 #: src/lib/model-facets.ts
 msgid "Scientific"
 msgstr ""
@@ -42940,6 +42976,10 @@ msgstr ""
 msgid "The conversation did not establish a confident answer."
 msgstr ""
 
+#: src/lib/plugin-presentation.ts
+msgid "The conversation mode adds this plugin."
+msgstr ""
+
 #: src/components/clio/run-record.tsx
 msgid "The conversation starts when the run does."
 msgstr ""
@@ -45152,6 +45192,10 @@ msgstr ""
 
 #: src/components/clio/session-usage-readout.tsx
 msgid "This conversation’s account"
+msgstr ""
+
+#: src/components/clio/machines/pocket-mode-toggle.tsx
+msgid "This conversation’s agent cannot change modes."
 msgstr ""
 
 #: src/components/clio/composer-failure.ts
