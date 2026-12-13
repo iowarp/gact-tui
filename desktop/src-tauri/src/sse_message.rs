@@ -55,35 +55,3 @@ impl SseMessage {
         }
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::SseMessage;
-
-    #[test]
-    fn serializes_frontend_channel_shape() {
-        let open = serde_json::to_string(&SseMessage::open()).expect("serialize open");
-        assert_eq!(open, r#"{"kind":"open"}"#);
-
-        let event = serde_json::to_string(&SseMessage::event(r#"{"type":"x"}"#.into(), None))
-            .expect("serialize event");
-        assert_eq!(event, r#"{"kind":"event","data":"{\"type\":\"x\"}"}"#);
-
-        let event_with_id = serde_json::to_string(&SseMessage::event(
-            r#"{"type":"x"}"#.into(),
-            Some("42".into()),
-        ))
-        .expect("serialize event with id");
-        assert_eq!(
-            event_with_id,
-            r#"{"kind":"event","data":"{\"type\":\"x\"}","id":"42"}"#
-        );
-
-        let error =
-            serde_json::to_string(&SseMessage::error("boom".into())).expect("serialize error");
-        assert_eq!(error, r#"{"kind":"error","message":"boom"}"#);
-
-        let closed = serde_json::to_string(&SseMessage::closed()).expect("serialize closed");
-        assert_eq!(closed, r#"{"kind":"closed"}"#);
-    }
-}

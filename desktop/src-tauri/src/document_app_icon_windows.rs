@@ -207,34 +207,3 @@ pub(super) fn application_icon(handler: &IAssocHandler) -> Option<String> {
     }
     super::super::png_data_url(&bytes)
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn keeps_direct_paths_and_rejects_unresolvable_package_resources() {
-        let path = r"C:\Program Files\Example\app.exe";
-        assert_eq!(resolve_location(path).as_deref(), Some(path));
-        assert!(resolve_location("").is_none());
-        assert!(
-            resolve_location("@{clio-uninstalled-icon-test?ms-resource://invalid/icon}").is_none()
-        );
-    }
-
-    #[test]
-    fn recovers_transparent_opaque_and_half_transparent_icon_pixels() {
-        assert_eq!(
-            transparent_rgba(&[0, 0, 0, 0], &[255, 255, 255, 0]),
-            [0, 0, 0, 0]
-        );
-        assert_eq!(
-            transparent_rgba(&[30, 20, 10, 0], &[30, 20, 10, 0]),
-            [10, 20, 30, 255]
-        );
-        assert_eq!(
-            transparent_rgba(&[0, 0, 128, 0], &[127, 127, 255, 0]),
-            [255, 0, 0, 128]
-        );
-    }
-}

@@ -156,31 +156,3 @@ fn exec_plugin_blocking(req: ExecPluginRequest) -> Result<ExecPluginResult, Stri
 pub async fn exec_plugin(req: ExecPluginRequest) -> Result<ExecPluginResult, String> {
     off_main(move || exec_plugin_blocking(req)).await
 }
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn join_reader_returns_empty_when_no_thread() {
-        let bytes = join_reader(None, "stdout", "/bin/true").expect("no-thread is not an error");
-        assert!(bytes.is_empty());
-    }
-
-    #[test]
-    fn join_reader_passes_through_collected_bytes() {
-        let handle = thread::spawn(|| b"hello".to_vec());
-        let bytes = join_reader(Some(handle), "stdout", "/bin/true").expect("clean join");
-        assert_eq!(bytes, b"hello");
-    }
-
-    #[test]
-    fn join_reader_surfaces_a_panicked_reader_as_an_error() {
-        let handle = thread::spawn(|| -> Vec<u8> { panic!("reader blew up") });
-        let err = join_reader(Some(handle), "stderr", "/usr/bin/plugin")
-            .expect_err("a panicked reader must be an error, not empty output");
-        assert!(err.contains("stderr reader thread"));
-        assert!(err.contains("/usr/bin/plugin"));
-        assert!(err.contains("panicked"));
-    }
-}

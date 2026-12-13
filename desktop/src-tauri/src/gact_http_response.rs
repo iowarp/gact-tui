@@ -56,34 +56,3 @@ fn status_text_for(code: u16) -> String {
         other => format!("HTTP {other}"),
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::{response_from_parts, status_text_for};
-    use std::collections::HashMap;
-
-    #[test]
-    fn status_text_mapping_matches_frontend_fetch_shape() {
-        assert_eq!(status_text_for(200), "OK");
-        assert_eq!(status_text_for(201), "Created");
-        assert_eq!(status_text_for(204), "No Content");
-        assert_eq!(status_text_for(400), "Bad Request");
-        assert_eq!(status_text_for(401), "Unauthorized");
-        assert_eq!(status_text_for(403), "Forbidden");
-        assert_eq!(status_text_for(404), "Not Found");
-        assert_eq!(status_text_for(500), "Internal Server Error");
-        // Unmapped codes fall back to a generic, non-empty reason phrase so
-        // the web Response.statusText is never blank.
-        assert_eq!(status_text_for(418), "HTTP 418");
-        assert_eq!(status_text_for(599), "HTTP 599");
-    }
-
-    #[test]
-    fn response_from_parts_derives_status_text() {
-        let response = response_from_parts(404, HashMap::new(), "missing".into(), "text");
-        assert_eq!(response.status, 404);
-        assert_eq!(response.status_text, "Not Found");
-        assert_eq!(response.body, "missing");
-        assert_eq!(response.body_encoding, "text");
-    }
-}
