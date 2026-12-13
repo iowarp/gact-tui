@@ -44,7 +44,17 @@ export function isTimeCappedServeJob(job: ComputeJob): boolean {
   return false;
 }
 
+export function isNeverSubmittedComputeJob(job: ComputeJob): boolean {
+  return (
+    !job.job_id &&
+    !isComputeJobActive(job) &&
+    !isComputeJobUnchecked(job) &&
+    job.state !== 'completed'
+  );
+}
+
 export function effectiveComputeJobState(job: ComputeJob): string {
+  if (isNeverSubmittedComputeJob(job)) return 'not_submitted';
   return isTimeCappedServeJob(job) ? 'cancelled' : job.state;
 }
 
@@ -83,6 +93,8 @@ export function computeJobStateLabel(state: string): string {
       return t`Stopped`;
     case 'timed_out':
       return t`Timed out`;
+    case 'not_submitted':
+      return t`Not submitted`;
     default:
       return t`Unknown`;
   }

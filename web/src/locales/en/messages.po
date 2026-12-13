@@ -10964,6 +10964,10 @@ msgstr "Checking"
 msgid "Checking {agent} components"
 msgstr "Checking {agentNameType, select, common {agent} other {{agent}}} components"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking {name}…"
+msgstr "Checking {name}…"
+
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
 msgstr "Checking activity"
@@ -11017,6 +11021,10 @@ msgstr "Checking for updates…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "Checking goal completion"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking interactive view…"
+msgstr "Checking interactive view…"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Checking its server in the background…"
@@ -24049,10 +24057,6 @@ msgstr "Loading infrastructure…"
 msgid "Loading inputs…"
 msgstr "Loading inputs…"
 
-#: src/components/clio/mcp-app-reopen.tsx
-msgid "Loading interactive view"
-msgstr "Loading interactive view"
-
 #: src/components/clio/delegate-calls.tsx
 msgid "Loading its calls…"
 msgstr "Loading its calls…"
@@ -36838,9 +36842,12 @@ msgid "Run failed"
 msgstr "Run failed"
 
 #: src/components/clio/closed-view-card.tsx
-#: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "Run finished"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished; this view is no longer active"
+msgstr "Run finished; this view is no longer active"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
@@ -45857,6 +45864,10 @@ msgstr "This installs again without reusing anything already on the host: images
 #: src/components/clio/mcp-app-bridge.ts
 msgid "This interactive tool uses an unsupported protocol version."
 msgstr "This interactive tool uses an unsupported protocol version."
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "This interactive view is no longer running"
+msgstr "This interactive view is no longer running"
 
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."

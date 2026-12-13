@@ -44,13 +44,13 @@ import { Trans } from '@lingui/react/macro';
 type ReopenClient = Pick<ClioRepository, 'reopenMcpApp'> &
   Partial<Pick<ClioRepository, 'closedMcpApp'>>;
 
-function McpAppPending() {
+function McpAppPending({ label }: { label?: string }) {
   return (
     <div
       aria-busy="true"
       className="flex min-h-10 items-center rounded-lg border bg-muted/20 px-3 text-sm text-muted-foreground"
     >
-      {t`Loading interactive view`}
+      {label ? t`Checking ${ph({ name: label })}…` : t`Checking interactive view…`}
     </div>
   );
 }
@@ -165,7 +165,7 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
   const displayName =
     props.label || props.toolName || props.sourceServer || 'interactive_tool';
   if (autoReopen && !closedViewSettled) {
-    return <McpAppPending />;
+    return <McpAppPending label={displayName} />;
   }
   if (closedView) {
     return <ClosedViewCard fallbackName={displayName} record={closedView} />;
@@ -180,7 +180,9 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
         <PanelsTopLeftIcon aria-hidden="true" className="size-4" />
         <span className="min-w-0 flex-1 truncate text-foreground/85">{displayName}</span>
         <span aria-live="polite" className="shrink-0 text-xs text-muted-foreground">
-          {effectiveReason === 'run_ended' ? t`Run finished` : t`View closed`}
+          {effectiveReason === 'run_ended'
+            ? t`Run finished; this view is no longer active`
+            : t`This interactive view is no longer running`}
         </span>
       </div>
     );
@@ -342,7 +344,9 @@ export function McpAppReopenableCard({
       />
     );
   }
-  if (wantsFrame && held === undefined) return <McpAppPending />;
+  if (wantsFrame && held === undefined) {
+    return <McpAppPending label={mcpAppLabel(block.tool_name, block.source_server, block.title)} />;
+  }
   return (
     <McpAppCard
       block={effective}

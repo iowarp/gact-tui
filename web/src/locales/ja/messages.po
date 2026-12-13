@@ -10965,6 +10965,10 @@ msgstr "確認中"
 msgid "Checking {agent} components"
 msgstr "{agent}のコンポーネントを確認中"
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking {name}…"
+msgstr "{name}を確認中…"
+
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
 msgstr "アクティビティを確認中"
@@ -11018,6 +11022,10 @@ msgstr "更新を確認中…"
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
 msgstr "目標の達成を確認中"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking interactive view…"
+msgstr "インタラクティブビューを確認中…"
 
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Checking its server in the background…"
@@ -24050,10 +24058,6 @@ msgstr "インフラストラクチャを読み込み中…"
 msgid "Loading inputs…"
 msgstr "入力を読み込み中…"
 
-#: src/components/clio/mcp-app-reopen.tsx
-msgid "Loading interactive view"
-msgstr "インタラクティブビューを読み込み中"
-
 #: src/components/clio/delegate-calls.tsx
 msgid "Loading its calls…"
 msgstr "呼び出しを読み込み中…"
@@ -36839,9 +36843,12 @@ msgid "Run failed"
 msgstr "実行に失敗しました"
 
 #: src/components/clio/closed-view-card.tsx
-#: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
 msgstr "実行が完了しました"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished; this view is no longer active"
+msgstr "実行が完了したため、このビューは終了しました"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Run flow"
@@ -45858,6 +45865,10 @@ msgstr "ホスト上の既存のものを再利用せずに再インストール
 #: src/components/clio/mcp-app-bridge.ts
 msgid "This interactive tool uses an unsupported protocol version."
 msgstr "このインタラクティブツールはサポートされていないプロトコルバージョンを使用しています。"
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "This interactive view is no longer running"
+msgstr "このインタラクティブビューは実行されていません"
 
 #: src/components/clio/task-flow-state.ts
 msgid "This invocation completed without starting another flow. The earlier attempt is separate."

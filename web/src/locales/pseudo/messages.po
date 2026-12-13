@@ -10957,6 +10957,10 @@ msgstr ""
 msgid "Checking {agent} components"
 msgstr ""
 
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking {name}…"
+msgstr ""
+
 #: src/components/clio/rail-button-look.ts
 msgid "Checking activity"
 msgstr ""
@@ -11009,6 +11013,10 @@ msgstr ""
 #: src/components/clio/goal-check-feedback.tsx
 #: src/components/clio/session-work.tsx
 msgid "Checking goal completion"
+msgstr ""
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Checking interactive view…"
 msgstr ""
 
 #: src/components/clio/mcp-connection-dialog.tsx
@@ -24033,10 +24041,6 @@ msgstr ""
 msgid "Loading inputs…"
 msgstr ""
 
-#: src/components/clio/mcp-app-reopen.tsx
-msgid "Loading interactive view"
-msgstr ""
-
 #: src/components/clio/delegate-calls.tsx
 msgid "Loading its calls…"
 msgstr ""
@@ -36822,8 +36826,11 @@ msgid "Run failed"
 msgstr ""
 
 #: src/components/clio/closed-view-card.tsx
-#: src/components/clio/mcp-app-reopen.tsx
 msgid "Run finished"
+msgstr ""
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "Run finished; this view is no longer active"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -45839,6 +45846,10 @@ msgstr ""
 
 #: src/components/clio/mcp-app-bridge.ts
 msgid "This interactive tool uses an unsupported protocol version."
+msgstr ""
+
+#: src/components/clio/mcp-app-reopen.tsx
+msgid "This interactive view is no longer running"
 msgstr ""
 
 #: src/components/clio/task-flow-state.ts
