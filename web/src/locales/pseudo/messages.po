@@ -23474,6 +23474,10 @@ msgstr ""
 msgid "Link folder"
 msgstr ""
 
+#: src/components/clio/attention-center.tsx
+msgid "Link lost"
+msgstr ""
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr ""

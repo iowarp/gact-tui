@@ -1,5 +1,13 @@
 /** Run rows for the Runs page: tasks and flow runs, built from snapshots (pure). */
-import type { RunState, Session, TaskSnapshot, TranscriptSnapshot, Workspace } from '@clio/core/v3';
+import type {
+  ClioRepository,
+  RunState,
+  Session,
+  TaskPage,
+  TaskSnapshot,
+  TranscriptSnapshot,
+  Workspace,
+} from '@clio/core/v3';
 import { operationalRunStateSchema } from '@clio/core/v3';
 import type { ComputeEndpoint } from '@/components/clio/machines/machine-compute-surface';
 import { flowToolDescriptor } from '@/components/clio/flow-tool-presentation';
@@ -69,7 +77,8 @@ export function buildSiteSignInRows(endpoints: readonly ComputeEndpoint[]): RunR
     placement: 'remote',
     workspaceLabel: computeLabel,
     workspaceLabelFields: { name: computeLabel, qualifiers: [] },
-    updatedAt: '',
+    createdAt: endpoint.statusChangedAt,
+    updatedAt: endpoint.statusChangedAt ?? '',
     cancellable: false,
     computeSignInSiteId: endpoint.id,
   }));
@@ -126,6 +135,76 @@ function isRemoteOrRelayJob(run: TaskSnapshot): boolean {
   return Boolean(run.metadata && typeof run.metadata === 'object' && 'job' in run.metadata);
 }
 
+const TASK_RAW_PAGE_LIMIT = 200;
+/** Minimum visible top-level runs to accumulate per page before stopping. */
+const TARGET_VISIBLE_RUNS = 50;
+/** Safety cap on raw backend pages scanned per step so a huge history stays bounded. */
+const MAX_RAW_PAGES_PER_STEP = 10;
+
+function isActiveQuestionTask(run: TaskSnapshot): boolean {
+  return (
+    run.kind === 'Question' &&
+    !run.terminal_at &&
+    !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status)
+  );
+}
+
+/** Whether a raw task appears as its own row in the Runs list (not folded under a parent). */
+export function isTopLevelRun(run: TaskSnapshot): boolean {
+  return (
+    isRemoteOrRelayJob(run) ||
+    isActiveQuestionTask(run) ||
+    !(
+      (run.kind === 'Code' ||
+        run.kind === 'Shell' ||
+        run.kind === 'Question' ||
+        run.kind === 'MCP') &&
+      run.owner.parent_handle
+    )
+  );
+}
+
+/**
+ * Fetch enough raw `/v1/tasks/query` pages to accumulate a batch of visible top-level
+ * runs, so routine child tool calls never push finished runs off the Runs list.
+ */
+export async function fetchVisibleTasksPage(
+  repository: Pick<ClioRepository, 'queryTasks'>,
+  options: { cursor?: string; activeOnly?: boolean },
+  signal?: AbortSignal,
+): Promise<TaskPage> {
+  const seen = new Set<string>();
+  const tasks: TaskSnapshot[] = [];
+  let visibleCount = 0;
+  let cursor = options.cursor;
+  let total: number | null = null;
+  let revision = 0;
+  for (let i = 0; i < MAX_RAW_PAGES_PER_STEP; i += 1) {
+    const page = await repository.queryTasks(
+      { cursor, activeOnly: options.activeOnly, order: 'newest', limit: TASK_RAW_PAGE_LIMIT },
+      signal,
+    );
+    if (i === 0) {
+      total = page.total;
+      revision = page.revision;
+    }
+    for (const task of page.tasks) {
+      if (seen.has(task.handle)) continue;
+      seen.add(task.handle);
+      tasks.push(task);
+      if (isTopLevelRun(task)) visibleCount += 1;
+    }
+    cursor = page.cursor ?? undefined;
+    if (!cursor || visibleCount >= TARGET_VISIBLE_RUNS) break;
+  }
+  return {
+    tasks,
+    total,
+    cursor: cursor ?? null,
+    revision,
+  };
+}
+
 export function buildRows(
   runs: readonly TaskSnapshot[],
   sessions: readonly Session[],
@@ -145,27 +224,12 @@ export function buildRows(
       sessionsAwaitingAnswer.add(run.owner.session_id);
     }
   }
-  const isActiveQuestion = (run: TaskSnapshot): boolean =>
-    run.kind === 'Question' &&
-    !run.terminal_at &&
-    !['completed', 'failed', 'cancelled', 'stopped'].includes(run.status);
   const topLevelRuns = options?.includeChildTasks
     ? [...runs]
-    : runs.filter(
-        (run) =>
-          isRemoteOrRelayJob(run) ||
-          isActiveQuestion(run) ||
-          !(
-            (run.kind === 'Code' ||
-              run.kind === 'Shell' ||
-              run.kind === 'Question' ||
-              run.kind === 'MCP') &&
-            run.owner.parent_handle
-          ),
-      );
+    : runs.filter(isTopLevelRun);
   const sessionsWithActiveQuestion = new Set<string>();
   for (const run of topLevelRuns) {
-    if (isActiveQuestion(run) && run.owner.session_id) {
+    if (isActiveQuestionTask(run) && run.owner.session_id) {
       sessionsWithActiveQuestion.add(run.owner.session_id);
     }
   }

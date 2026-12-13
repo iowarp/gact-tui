@@ -60,6 +60,7 @@ import {
   buildFlowRows,
   buildRows,
   buildSiteSignInRows,
+  fetchVisibleTasksPage,
   retainFlowTools,
   type RunRow,
 } from '@/routes/runs-rows';
@@ -212,7 +213,7 @@ export function RunsExplorer({
     queryKey: queryKeys.key('tasks', settings.endpoint, activeOnly),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
-      repository.queryTasks({ cursor: pageParam, activeOnly, order: 'newest', limit: 200 }, signal),
+      fetchVisibleTasksPage(repository, { cursor: pageParam, activeOnly }, signal),
     getNextPageParam: (page) => page.cursor ?? undefined,
     // A refetch re-reads every loaded page; spacing it by the page count keeps the
     // list's reads per minute the same however far it has been paged.

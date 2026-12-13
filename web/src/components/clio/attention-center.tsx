@@ -646,11 +646,21 @@ export function ClioAttentionCenter({
                         description={detail}
                         hoverText={{ title, description: detail }}
                         icon={<ServerIcon aria-hidden="true" className="text-warning" />}
-                        layout="stacked"
                         meta={
-                          <span className="text-label font-semibold text-warning">{t`Sign in`}</span>
+                          site.statusChangedAt ? (
+                            <ClioRelativeTime
+                              className="text-caption text-faint"
+                              compact
+                              label={t`Link lost`}
+                              timestamp={site.statusChangedAt}
+                            />
+                          ) : undefined
                         }
-                        title={title}
+                        primaryAction={t`Sign in`}
+                        title={
+                          <span className="font-semibold text-foreground">{title}</span>
+                        }
+                        variant="notice"
                       />
                     </Link>
                   </div>

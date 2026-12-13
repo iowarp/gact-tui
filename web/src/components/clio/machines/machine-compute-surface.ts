@@ -33,6 +33,8 @@ export interface ComputeEndpoint {
   status?: string;
   statusTone?: 'positive' | 'warning' | 'negative' | 'neutral';
   caption?: string;
+  /** ISO timestamp for when this status was reported or last changed, when known. */
+  statusChangedAt?: string;
   connect?: ComputeAction;
   connectLabel?: string;
   check?: ComputeAction;
@@ -77,6 +79,44 @@ function record(value: unknown): Json | undefined {
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
+}
+
+const TIMESTAMP_FIELDS = [
+  'status_changed_at',
+  'lost_at',
+  'changed_at',
+  'updated_at',
+  'since',
+  'last_seen_at',
+  'checked_at',
+] as const;
+
+const CAPTION_TIMESTAMP_RE =
+  /\b(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2})?)(?:\s*UTC|([Zz]|[+-]\d{2}:?\d{2}))\b/;
+
+function parseIsoTimestamp(raw: string | undefined): string | undefined {
+  if (!raw) return undefined;
+  const ms = Date.parse(raw);
+  return Number.isNaN(ms) ? undefined : new Date(ms).toISOString();
+}
+
+function extractEndpointTimestamp(
+  entry: Json,
+  values: Json,
+  caption: string | undefined,
+): string | undefined {
+  for (const field of TIMESTAMP_FIELDS) {
+    const parsed = parseIsoTimestamp(text(entry[field]) ?? text(values[field]));
+    if (parsed) return parsed;
+  }
+  if (caption) {
+    const match = caption.match(CAPTION_TIMESTAMP_RE);
+    if (match) {
+      const [, date, time, tz] = match;
+      return parseIsoTimestamp(`${date}T${time}${tz ? tz.toUpperCase() : 'Z'}`);
+    }
+  }
+  return undefined;
 }
 
 function eventAction(value: unknown, sourceComponentId: string): ComputeAction | undefined {
@@ -125,6 +165,7 @@ export function readComputeSurface(
       rawTone === 'neutral'
         ? rawTone
         : undefined;
+    const caption = text(entry.caption);
     return [
       {
         id,
@@ -134,7 +175,8 @@ export function readComputeSurface(
         status: text(values.status),
         statusLabel: optionLabel('status', values.status),
         statusTone,
-        caption: text(entry.caption),
+        caption,
+        statusChangedAt: extractEndpointTimestamp(entry, values, caption),
         connect: eventAction(connect?.action, 'endpoints'),
         connectLabel: text(connect?.label),
         check: eventAction(test?.action, 'endpoints'),
