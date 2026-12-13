@@ -70,19 +70,25 @@ function readableProgress(raw: string): { text?: string; steps?: string } {
 }
 /** One `.tsk` line: the row's own status mark, the words and a faint fact. */
 function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string }) {
+  const longMeta = Boolean(meta && meta.length > 36);
   return (
     <div className="flex min-h-[30px] min-w-0 items-start gap-2.5 py-1 text-menu text-foreground/90">
       <span className="mt-[3px] shrink-0">
         <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
       </span>
-      <span className="min-w-0 flex-1 break-words whitespace-normal">
-        {text}
-      </span>
-      {meta ? (
-        <span className="mt-[2px] shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
-          {meta}
-        </span>
-      ) : null}
+      <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 items-baseline justify-between gap-2">
+          <span className="min-w-0 break-words whitespace-normal">{text}</span>
+          {meta && !longMeta ? (
+            <span className="shrink-0 text-caption whitespace-nowrap text-faint tabular-nums">
+              {meta}
+            </span>
+          ) : null}
+        </div>
+        {meta && longMeta ? (
+          <p className="mt-0.5 break-words text-caption text-faint">{meta}</p>
+        ) : null}
+      </div>
     </div>
   );
 }

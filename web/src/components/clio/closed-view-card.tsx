@@ -12,7 +12,14 @@ import { useObjectUrl } from '@/hooks/use-object-url';
 import { useRepository } from '@/hooks/use-repository';
 import { requestComposerDraft } from '@/lib/composer-draft-actions';
 import { InfoIcon, RetryIcon } from '@/lib/icon-vocabulary';
+import { pictureCoverage } from './mcp-app-first-paint';
 import { ph, t } from '@lingui/core/macro';
+
+/**
+ * Frames with less non-background pixel variation than this are blank canvases
+ * or "Opening the view…" loading placeholders, not rendered visualizations.
+ */
+const MIN_RENDERED_COVERAGE = 0.025;
 
 /**
  * Plain-language reason why a live view closed, chosen from the typed
@@ -152,7 +159,15 @@ function resolveFrames(record: ClosedViewRecord): ClosedViewFrame[] {
   return record.last_frame ? [record.last_frame] : [];
 }
 
-function SavedFrameImage({ frame, alt }: { frame: ClosedViewFrame; alt: string }) {
+function SavedFrameImage({
+  frame,
+  alt,
+  onUnrendered,
+}: {
+  frame: ClosedViewFrame;
+  alt: string;
+  onUnrendered?: () => void;
+}) {
   const repository = useRepository();
   const hostRef = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(() => typeof IntersectionObserver === 'undefined');
@@ -201,6 +216,18 @@ function SavedFrameImage({ frame, alt }: { frame: ClosedViewFrame; alt: string }
   }, [frame.url, near, repository]);
 
   const objectUrl = useObjectUrl(bytes, frame.mime_type || 'image/png');
+  useEffect(() => {
+    if (!objectUrl || !onUnrendered) return;
+    let cancelled = false;
+    void pictureCoverage(objectUrl).then((coverage) => {
+      if (!cancelled && coverage !== undefined && coverage < MIN_RENDERED_COVERAGE) {
+        onUnrendered();
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [objectUrl, onUnrendered]);
   const aspectStyle =
     frame.width && frame.height
       ? { aspectRatio: `${frame.width} / ${frame.height}`, maxHeight: 'min(420px, 50vh)' }
@@ -253,7 +280,12 @@ export interface ClosedViewCardProps {
  *    typed reason line and the same "Restart live view" composer-draft action.
  */
 export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
-  const frames = useMemo(() => resolveFrames(record), [record]);
+  const allFrames = useMemo(() => resolveFrames(record), [record]);
+  const [unrenderedUrls, setUnrenderedUrls] = useState<ReadonlySet<string>>(() => new Set());
+  const frames = useMemo(
+    () => allFrames.filter((frame) => !unrenderedUrls.has(frame.url)),
+    [allFrames, unrenderedUrls],
+  );
   const [frameIndex, setFrameIndex] = useState(() => Math.max(0, frames.length - 1));
   const safeIndex = Math.min(Math.max(0, frameIndex), Math.max(0, frames.length - 1));
   const activeFrame = frames[safeIndex];
@@ -285,7 +317,18 @@ export function ClosedViewCard({ record, fallbackName }: ClosedViewCardProps) {
         data-closed-view-state="saved"
         data-closed-view-reason={record.reason}
       >
-        <SavedFrameImage alt={frameAlt} frame={activeFrame} />
+        <SavedFrameImage
+          alt={frameAlt}
+          frame={activeFrame}
+          onUnrendered={() =>
+            setUnrenderedUrls((prev) => {
+              if (prev.has(activeFrame.url)) return prev;
+              const next = new Set(prev);
+              next.add(activeFrame.url);
+              return next;
+            })
+          }
+        />
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="grid min-w-0 gap-0.5">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">

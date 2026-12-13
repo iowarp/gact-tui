@@ -72,7 +72,7 @@ function jobRunState(job: JobSnapshot): { state: RunState; detail?: string } | n
     case 'ending':
       return { state: 'running', detail: t`Finishing` };
     case 'ended': {
-      const headline = job.end?.headline?.trim();
+      const headline = cleanJobProse(job.end?.headline?.trim());
       switch (job.outcome) {
         case 'succeeded':
           return {
@@ -82,7 +82,7 @@ function jobRunState(job: JobSnapshot): { state: RunState; detail?: string } | n
         case 'failed':
           return {
             state: 'failed',
-            detail: headline && headline.toLowerCase() !== 'failed' ? headline : undefined,
+            detail: headline && headline.toLowerCase() !== 'failed' ? summarizeErrorDetail(headline) : undefined,
           };
         case 'cancelled':
           return {
@@ -93,8 +93,15 @@ function jobRunState(job: JobSnapshot): { state: RunState; detail?: string } | n
         case 'declined':
           return { state: 'cancelled', detail: headline || t`You declined` };
         case 'timed_out':
+          // Interactive servers (e.g. ParaView) reaching their wall-time cap stop normally.
+          if (job.kind === 'serve') {
+            return { state: 'stopped', detail: headline || t`Time limit reached` };
+          }
           return { state: 'failed', detail: headline || t`Ran out of time` };
         case PAST_LIMIT:
+          if (job.kind === 'serve') {
+            return { state: 'stopped', detail: t`Time limit reached` };
+          }
           return { state: 'failed', detail: t`Time limit passed` };
         default:
           return { state: 'stopped', detail: headline || undefined };
@@ -125,6 +132,8 @@ function componentRunState(state: string | null | undefined): RunState | null {
       return 'running';
     case 'done':
       return 'completed';
+    case 'stopped':
+      return 'stopped';
     case 'failed':
       return 'failed';
     case 'cancelled':
@@ -132,6 +141,20 @@ function componentRunState(state: string | null | undefined): RunState | null {
     default:
       return null;
   }
+}
+
+/**
+ * Reconcile a component's state with its owning ended job so a stopped or cancelled
+ * server/job never draws a contradicting red "Failed" node inside the card.
+ */
+function reconciledComponent(component: JobComponent, jobState: RunState | undefined): JobComponent {
+  if (
+    (jobState === 'stopped' || jobState === 'cancelled') &&
+    (component.state === 'failed' || component.state === 'running' || component.state === 'starting')
+  ) {
+    return { ...component, state: jobState, nodes_running: 0 };
+  }
+  return component;
 }
 
 /** A component's state line: the run row's mark beside the words. */
@@ -213,6 +236,8 @@ function componentStateLabel(component: JobComponent, phase: string): string | n
         : t`Running`;
     case 'done':
       return t`Done`;
+    case 'stopped':
+      return t`Stopped`;
     case 'failed':
       return t`Failed`;
     case 'cancelled':
@@ -589,7 +614,47 @@ function clockLabel(clock?: JobClock | null): string | undefined {
   }
 }
 
-/** A timestamp paired with the clock it was read from, so times from different clocks are never compared bare. */
+const ISO_TIMESTAMP_RE =
+  /\b\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})\b/gu;
+const CLOCK_JARGON_RE =
+  /\s*(?:\(?\b(?:on\s+)?(?:this computer's|the\s+scheduler's|scheduler's|compute node's)\s+clock(?:\s+on\s+[\w.-]+)?\)?)/giu;
+const PYTHON_TRACE_RE =
+  /(?:Traceback \(most recent call last\):|\b(?:AttributeError|TypeError|ValueError|RuntimeError|KeyError|ImportError|ModuleNotFoundError|FileNotFoundError|PermissionError|OSError|NameError|IndexError|ZeroDivisionError|AssertionError)\s*:|\bat\s+(?:[A-Za-z]:\\|\/)[^\s:]+\.py:\d+)/u;
+
+/** Format raw ISO timestamps locally and strip internal clock-source jargon from job prose. */
+function cleanJobProse(text: string | undefined): string | undefined {
+  if (!text) return undefined;
+  const cleaned = text
+    .replace(ISO_TIMESTAMP_RE, (match) => {
+      const parsed = Date.parse(match);
+      return Number.isNaN(parsed) ? match : formatDateTime(match);
+    })
+    .replace(CLOCK_JARGON_RE, '')
+    .replace(/\s+\./gu, '.')
+    .replace(/\s{2,}/gu, ' ')
+    .trim();
+  return cleaned || undefined;
+}
+
+/** Split raw Python tracebacks / internal file:line errors out of user-facing failure prose. */
+function splitJobErrorProse(text: string | undefined): { summary?: string; technical?: string } {
+  const cleaned = cleanJobProse(text);
+  if (!cleaned) return {};
+  if (!PYTHON_TRACE_RE.test(cleaned)) return { summary: cleaned };
+  // Keep any plain-language lead sentence before the traceback/exception, else use a clean fallback.
+  const match = PYTHON_TRACE_RE.exec(cleaned);
+  const before = match ? cleaned.slice(0, match.index).replace(/[:;\s-]+$/u, '').trim() : '';
+  return {
+    summary: before || t`Stopped with an error. Open technical details for the traceback.`,
+    technical: cleaned,
+  };
+}
+
+function summarizeErrorDetail(text: string): string {
+  return splitJobErrorProse(text).summary ?? text;
+}
+
+/** A timestamp formatted cleanly in local time; clock provenance stays in the hover tooltip. */
 export function ClockedTime({
   iso,
   clock,
@@ -606,10 +671,10 @@ export function ClockedTime({
     <span
       className={cn('inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5', className)}
       data-clock={clock?.clock ?? undefined}
+      data-hint={label}
       data-slot="job-clocked-time"
     >
       <span className="font-mono text-foreground tabular-nums">{formatted}</span>
-      {label ? <span className="font-sans text-meta text-muted-foreground">({label})</span> : null}
     </span>
   );
 }
@@ -1082,9 +1147,24 @@ export function JobCard({
   );
   const isFailedRun =
     job.phase === 'ended' &&
-    (job.outcome === 'failed' || job.outcome === 'timed_out' || job.end?.how === 'failed');
+    run?.state === 'failed';
   const endOutput = isFailedRun ? job.end?.output : null;
-  const endSentence = job.phase === 'ended' ? job.end?.sentence?.trim() || undefined : undefined;
+  const rawEndSentence = job.phase === 'ended' ? job.end?.sentence?.trim() || undefined : undefined;
+  const endProse = splitJobErrorProse(rawEndSentence);
+  const endSentence = endProse.summary;
+  const endTechnical = endProse.technical;
+  const startedMs = showStarted ? Date.parse(job.started_at!) : Number.NaN;
+  const endedMs = showEnded ? Date.parse(job.ended_at!) : Number.NaN;
+  // Cross-clock skew can stamp ended_at slightly before started_at; clamp display so a card
+  // never claims the job ended before it started.
+  const displayEndedIso =
+    showEnded && !Number.isNaN(startedMs) && !Number.isNaN(endedMs) && endedMs < startedMs
+      ? job.started_at!
+      : job.ended_at;
+  const displayComponents = job.components.map((component) =>
+    reconciledComponent(component, run?.state),
+  );
+  const displayStandIn = standIn ? reconciledComponent(standIn, run?.state) : undefined;
   return (
     <section
       aria-label={site ? t`Job on ${site}` : t`Job`}
@@ -1164,42 +1244,49 @@ export function JobCard({
           </Button>
         ) : null}
       </div>
-      {job.components.length === 1 && !job.couplings.length && job.components[0] ? (
+      {displayComponents.length === 1 && !job.couplings.length && displayComponents[0] ? (
         <div
           className="flex min-w-0 justify-center rounded-lg border border-border/60 bg-muted/20 px-4 py-3"
           data-slot="job-pipeline"
           data-single=""
         >
-          <ComponentBlock component={job.components[0]} phase={job.phase} placed={false} />
+          <ComponentBlock component={displayComponents[0]} phase={job.phase} placed={false} />
         </div>
-      ) : job.components.length ? (
+      ) : displayComponents.length ? (
         <div
           className="flex min-w-0 flex-wrap items-start justify-center gap-3 rounded-lg border border-dashed border-foreground/35 px-3 py-3 @max-[420px]/job:flex-col @max-[420px]/job:items-center"
           data-slot="job-pipeline"
         >
-          {orderedComponents(job).map(({ component, coupling }) => (
-            <Fragment key={component.id}>
-              {coupling !== undefined ? <CouplingArrow coupling={coupling} /> : null}
-              <ComponentBlock
-                component={component}
-                phase={job.phase}
-                placed={job.components.length > 1}
-              />
-            </Fragment>
-          ))}
+          {orderedComponents({ ...job, components: displayComponents }).map(
+            ({ component, coupling }) => (
+              <Fragment key={component.id}>
+                {coupling !== undefined ? <CouplingArrow coupling={coupling} /> : null}
+                <ComponentBlock
+                  component={component}
+                  phase={job.phase}
+                  placed={displayComponents.length > 1}
+                />
+              </Fragment>
+            ),
+          )}
         </div>
       ) : (
         // A job that names no components yet still draws the node it takes (an install, the
         // package on its node); the head names it, and its current step follows.
         <>
-          {standIn ? (
+          {displayStandIn ? (
             <div
               className="flex min-w-0 justify-center rounded-lg border border-border/60 bg-muted/20 px-4 py-3"
               data-slot="job-pipeline"
               data-single=""
               data-stand-in=""
             >
-              <ComponentBlock component={standIn} named={!run} phase={job.phase} placed={false} />
+              <ComponentBlock
+                component={displayStandIn}
+                named={!run}
+                phase={job.phase}
+                placed={false}
+              />
             </div>
           ) : null}
           {job.step ? (
@@ -1233,10 +1320,10 @@ export function JobCard({
               <ClockedTime clock={job.clocks?.started_at} iso={job.started_at!} />
             </span>
           ) : null}
-          {showEnded ? (
+          {showEnded && displayEndedIso ? (
             <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               <span className="text-muted-foreground">{t`Ended`}</span>
-              <ClockedTime clock={job.clocks?.ended_at} iso={job.ended_at!} />
+              <ClockedTime clock={job.clocks?.ended_at} iso={displayEndedIso} />
             </span>
           ) : null}
           {showBoundEnded ? (
@@ -1258,6 +1345,21 @@ export function JobCard({
         >
           {endSentence}
         </p>
+      ) : null}
+      {endTechnical ? (
+        <TechnicalDetails
+          className="flex flex-col items-start"
+          contentClassName="mt-1.5 self-stretch"
+          summaryClassName="text-meta"
+          title={t`Error details`}
+        >
+          <pre
+            className="clio-scrollbar max-h-56 overflow-auto rounded-md bg-muted/50 p-2 font-mono text-caption whitespace-pre-wrap wrap-anywhere text-foreground"
+            data-slot="job-end-technical"
+          >
+            {endTechnical}
+          </pre>
+        </TechnicalDetails>
       ) : null}
       {endOutput ? <JobEndOutput job={job} output={endOutput} /> : null}
       {job.advisories.length ? <JobAdvisories advisories={job.advisories} /> : null}

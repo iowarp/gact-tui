@@ -12,6 +12,34 @@ type McpAppBlock = Extract<DomainMessage['blocks'][number], { type: 'mcp_app' }>
 
 export type SpecialMessageExecutionMode = 'plan' | 'deep_research';
 
+const HARNESS_CONTINUE_PATTERN = /^please continue\.?$/iu;
+
+/**
+ * Hide server/harness-authored continuation prompts ("Please continue.") that
+ * were stored with `role: 'user'` before the harness stopped sending them as
+ * human input. Anything the person didn't write must never render as their
+ * message.
+ */
+export function isHarnessContinuationMessage(message: DomainMessage): boolean {
+  if (message.role !== 'user') return false;
+  const meta = message.metadata;
+  if (
+    meta?.harness_continue === true ||
+    meta?.auto_continue === true ||
+    meta?.synthetic === true ||
+    meta?.source === 'harness'
+  ) {
+    return true;
+  }
+  if (message.blocks.length === 0) return false;
+  if (!message.blocks.every((block) => block.type === 'text')) return false;
+  const text = message.blocks
+    .map((block) => block.text)
+    .join('\n')
+    .trim();
+  return HARNESS_CONTINUE_PATTERN.test(text);
+}
+
 /** Keep resumed assistant segments in one response until the next human prompt. */
 export function conversationResponseContinuity(
   messages: readonly DomainMessage[],
@@ -33,6 +61,7 @@ export function conversationResponseContinuity(
   let previousAssistant: DomainMessage | undefined;
   for (const message of messages) {
     if (previousAssistant?.session_id !== message.session_id) previousAssistant = undefined;
+    if (isHarnessContinuationMessage(message)) continue;
     const isScheduleBoundary =
       message.metadata?.scheduled === true ||
       Boolean(message.metadata?.schedule_id) ||

@@ -142,9 +142,22 @@ export function ClioComposer({
   const spotterAvailability = useSpotterAvailability(workspaceId);
   const {
     missing: missingModel,
-    selectedOption,
+    selectedOption: resolvedSelectedOption,
     selectModel,
   } = useComposerModelSelection(modelOptions, provider, model, connecting, picks);
+  // While the catalog is still loading for a conversation that already ran on a
+  // model, keep displaying that model rather than flashing "Choose a model".
+  const selectedOption =
+    resolvedSelectedOption ??
+    (modelCatalogStatus === 'loading' && missingModel
+      ? {
+          providerId: missingModel.providerId,
+          providerName: missingModel.providerId,
+          id: missingModel.modelId,
+          label: compactModelName(missingModel.modelId, missingModel.modelId),
+          available: true,
+        }
+      : undefined);
   // Never a bare "Choose a model" when we know why there is none.
   const modelProblem =
     modelCatalogStatus === 'error' && !selectedOption

@@ -200,7 +200,7 @@ export function RunsExplorer({
     queryKey: queryKeys.key('tasks', settings.endpoint, activeOnly),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
-      repository.queryTasks({ cursor: pageParam, activeOnly }, signal),
+      repository.queryTasks({ cursor: pageParam, activeOnly, order: 'newest', limit: 200 }, signal),
     getNextPageParam: (page) => page.cursor ?? undefined,
     // A refetch re-reads every loaded page; spacing it by the page count keeps the
     // list's reads per minute the same however far it has been paged.
@@ -428,7 +428,9 @@ export function RunsExplorer({
   const ownRow = useMemo(
     () =>
       ownRun.data
-        ? buildRows([ownRun.data], sessions.data ?? [], workspaces.data ?? [])[0]
+        ? buildRows([ownRun.data], sessions.data ?? [], workspaces.data ?? [], {
+            includeChildTasks: true,
+          })[0]
         : undefined,
     [ownRun.data, sessions.data, workspaces.data],
   );
@@ -499,7 +501,8 @@ export function RunsExplorer({
   const footerNote =
     category === 'executions'
       ? runs.hasNextPage
-        ? runs.data?.pages[0]?.total == null
+        ? runs.data?.pages[0]?.total == null ||
+          tasks.length > executionRows.length
           ? t`More available; search covers loaded runs.`
           : totalNote(runs.data.pages[0].total ?? 0)
         : undefined

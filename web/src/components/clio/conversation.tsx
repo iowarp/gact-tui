@@ -43,6 +43,7 @@ import type { ClioConversationProps } from './conversation-types';
 import {
   foldA2UIRevisionBlocks,
   conversationResponseContinuity,
+  isHarnessContinuationMessage,
   isProjectionOnlyA2UIMessage,
   isProjectedQuestionResumeEnvelope,
   mcpAppResponsesForMessages,
@@ -192,6 +193,7 @@ function ConversationBody({
             sourceMessages.filter(
               (message) =>
                 !isProjectionOnlyA2UIMessage(message) &&
+                !isHarnessContinuationMessage(message) &&
                 !isProjectedQuestionResumeEnvelope(message, entities.interactions),
             ),
           ),

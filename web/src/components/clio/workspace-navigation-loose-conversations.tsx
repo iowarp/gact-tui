@@ -43,6 +43,8 @@ interface LooseConversationsProps {
   renderSession: (session: Session, topLevel: boolean, depth?: number) => ReactNode;
   matchesFilter: (session: Session, filter: ConversationFilter) => boolean;
   draft: boolean;
+  /** True when at least one project workspace already contains conversations. */
+  hasWorkspaceConversations?: boolean;
 }
 
 /** The flat "Conversations" list: conversations that belong to no project workspace. */
@@ -64,6 +66,7 @@ export function LooseConversations({
   renderSession,
   matchesFilter,
   draft,
+  hasWorkspaceConversations = false,
 }: LooseConversationsProps) {
   const [filter, setFilter] = useState<ConversationFilter>('all');
   const [menuOpen, setMenuOpen] = useState(false);
@@ -77,6 +80,9 @@ export function LooseConversations({
     excludedSessionIds,
   );
   const empty = total === 0 && !draft && !rail.loading && !rail.error;
+  // Don't show an empty "Conversations / No conversations yet" block when the user
+  // already has conversations in their project workspaces.
+  if (empty && hasWorkspaceConversations) return null;
   const shown = filtering ? visible.filter((session) => matchesFilter(session, filter)) : visible;
   const groups = groupConversationsByDay(nestAgentForks(shown));
   // The unsent draft is always new, so it opens the Today group.

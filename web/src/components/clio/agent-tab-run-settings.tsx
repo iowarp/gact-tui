@@ -277,7 +277,7 @@ function RunSettingRows({
               }}
               variant="destructive"
             >
-              {t`Bypass checks`}
+              {t`Run without asking`}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

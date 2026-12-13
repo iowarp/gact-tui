@@ -32,6 +32,7 @@ import { markAllNotificationsRead, useNotificationReads } from '@/lib/notificati
 import type { SessionAttention } from '@/lib/session-attention';
 import { useShortcut } from '@/lib/shortcuts/hooks';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { useLiveStore } from '@/store/live-store';
 import { cn } from '@/lib/utils';
 import { useNotificationPreferences } from '@/providers/notification-preferences-provider';
 import { type AwayTone, awaySentence, awayRows } from './attention-away';
@@ -438,13 +439,14 @@ export function ClioAttentionCenter({
     return [...byId.values()];
   }, [recent.data, sessions]);
   const { finishedWork } = useNotificationPreferences();
+  const subagents = useLiveStore((state) => state.entities.subagents);
   // Finished work off: runs that finished or stopped stay out; paused and recovery still need a person.
   const away = useMemo(
     () =>
-      awayRows(known, attentions, activeSessionId, reads, workspaces).filter(
+      awayRows(known, attentions, activeSessionId, reads, workspaces, subagents).filter(
         (row) => finishedWork !== 'off' || !row.ended,
       ),
-    [activeSessionId, attentions, finishedWork, known, reads, workspaces],
+    [activeSessionId, attentions, finishedWork, known, reads, subagents, workspaces],
   );
   const queryClient = useQueryClient();
   // Retry in place, as the conversation does: the newest reply, when it is an
