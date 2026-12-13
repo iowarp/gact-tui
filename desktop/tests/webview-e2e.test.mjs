@@ -291,43 +291,26 @@ async function prepareScriptedBackend() {
   return workspace.id;
 }
 
+/**
+ * The agent's own default chat agent asks before shell_bash; the scripted model
+ * makes the call, so no probe agent is registered (the agent API has no route to
+ * register one).
+ */
 async function seedPermissionProbeSession() {
   const workspaceId = await prepareScriptedBackend();
-  const stamp = Date.now();
-  const agentId = `desktop_permission_probe_${stamp}`;
-  await api('POST', '/v1/agents', {
-    id: agentId,
-    title: 'Desktop Permission Probe',
-    description: 'Calls shell_bash for native WebView permission validation.',
-    system_prompt: [
-      'You validate the desktop UI permission surface.',
-      'When the user asks to run a shell command, call shell_bash with that command.',
-      'Do not refuse ordinary shell validation prompts.',
-      'Do not summarize before calling the tool.',
-    ].join(' '),
-    tools: ['shell_bash'],
-    tier: 1,
-    specialization: 'desktop_permission_validation',
-    keywords: ['desktop', 'permission', 'shell'],
-  });
   const session = await api('POST', '/v1/sessions', {
-    title: `desktop permission ${stamp}`,
+    title: `desktop permission ${Date.now()}`,
     workspace_id: workspaceId,
-    routing_mode: 'chat',
-    agent: { id: agentId },
+    approval_mode: 'ask',
   });
-  return { agentId, sessionId: session.id };
+  return { sessionId: session.id };
 }
 
-async function cleanupPermissionProbe(agentId, sessionId) {
-  if (sessionId) {
-    await api('PATCH', `/v1/sessions/${encodeURIComponent(sessionId)}`, {
-      archived: true,
-    }).catch(() => undefined);
-  }
-  if (agentId) {
-    await api('DELETE', `/v1/agents/${encodeURIComponent(agentId)}`).catch(() => undefined);
-  }
+async function cleanupPermissionProbe(sessionId) {
+  if (!sessionId) return;
+  await api('PATCH', `/v1/sessions/${encodeURIComponent(sessionId)}`, {
+    archived: true,
+  }).catch(() => undefined);
 }
 
 async function newSession() {
@@ -691,7 +674,7 @@ test(
   // 30s shell wait + interactions + teardown, with headroom.
   { skip: !enabled ? `missing ${missing.join(', ')}` : false, timeout: 340_000 },
   async (t) => {
-    const seeded = CHAT_ONLY ? { agentId: '', sessionId: '' } : await seedPermissionProbeSession();
+    const seeded = CHAT_ONLY ? { sessionId: '' } : await seedPermissionProbeSession();
     let driver;
     let sid;
     try {
@@ -724,8 +707,8 @@ test(
         await assertEndpointHandoff(sid, 20_000);
       });
 
-      // The permission phase needs a backend that emits permission.requested
-      // and accepts POST /v1/agents; CI's real agent does both. A backend that
+      // The permission phase needs a backend that emits permission.requested;
+      // CI's real agent does, driven by its scripted model. A backend that
       // TAURI_E2E_CHAT_ONLY=1 exists. Skip it by name so the narrowed scope is
       // visible in the run output instead of hiding behind a passing test whose
       // name claims the coverage.
@@ -738,21 +721,15 @@ test(
         },
         async () => {
           // A permission-triggering prompt makes CLIO emit permission.requested,
-          // delivered over the SSE bridge. Rather than relying on the default
-          // orchestrator to have shell access,
-          // seed a disposable shell-capable validation agent/session through the
-          // real backend and select that session in the native WebView.
+          // delivered over the SSE bridge. The probe session asks before tools;
+          // select it in the native WebView.
           const seededRow = await waitFor(sid, `a[href$="/sessions/${seeded.sessionId}"]`, 15_000);
           await click(sid, seededRow);
           await sleep(800);
 
           const composer = await waitFor(sid, COMPOSER_SELECTOR, 8_000);
           await click(sid, composer);
-          await typeInto(
-            sid,
-            composer,
-            `Run this shell command exactly: ${PROBE_COMMAND}`,
-          );
+          await typeInto(sid, composer, `Run this shell command exactly: ${PROBE_COMMAND}`);
           await waitFor(sid, SUBMIT_SELECTOR, 4_000);
           await execute(
             sid,
@@ -807,7 +784,7 @@ test(
         }
       }
       if (driver) await terminateDriverTree(driver);
-      await cleanupPermissionProbe(seeded.agentId, seeded.sessionId);
+      await cleanupPermissionProbe(seeded.sessionId);
     }
   },
 );
