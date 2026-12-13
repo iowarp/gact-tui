@@ -92,17 +92,91 @@ const NODE_HEIGHT = 48;
 /** A node's border and breathing room around its text, when a title wraps. */
 const NODE_CHROME = 12;
 const PAD = 14;
+/** Clear space on each side of an edge label inside its gap, in pixels. */
+const LABEL_MARGIN = 6;
+/** The nodes always keep at least this share of the map width when gaps widen for labels. */
+const MIN_NODE_SHARE = 50;
+/** A node's padding, icon, gap and border around its title, in pixels. */
+const NODE_TITLE_CHROME = 58;
+
+type MapColumn = { left: number; width: number };
 
 interface MapFit {
   /** Every node's height: the tallest node's text decides it, so rows stay even. */
   nodeHeight: number;
   width: number;
-  /** Each edge label's drawn length, so a label too long for its gap moves above the nodes. */
+  /** Each edge label's drawn length, so its gap can widen to hold it on its edge. */
   labels: Record<string, number>;
+  /** Per column, the width its longest title word needs, so widening a gap never splits a word. */
+  floors: number[];
+}
+
+const sum = (values: readonly number[]) => values.reduce((total, value) => total + value, 0);
+
+/**
+ * The columns with every gap wide enough for its longest edge label, so a label in
+ * any language stays on its edge. The extra width comes first from columns wider
+ * than their longest title word needs, then from every column by width, down to
+ * MIN_NODE_SHARE of the map; past that the gaps stop growing.
+ */
+function fittedColumns(
+  base: readonly MapColumn[],
+  needs: readonly number[],
+  floors: readonly number[],
+  width: number,
+): MapColumn[] {
+  if (!width) return [...base];
+  const percent = (pixels: number) => (pixels / width) * 100;
+  const drawn = base
+    .slice(1)
+    .map((column, index) => column.left - (base[index].left + base[index].width));
+  const growth = drawn.map((gap, index) =>
+    needs[index] ? Math.max(0, percent(needs[index] + LABEL_MARGIN * 2) - gap) : 0,
+  );
+  const extra = sum(growth);
+  let widths = base.map((column) => column.width);
+  let taken = 0;
+  if (extra > 0) {
+    const slack = widths.map((value, index) => Math.max(0, value - percent(floors[index] ?? 0)));
+    const spare = sum(slack);
+    const fromSlack = Math.min(extra, spare);
+    widths = widths.map((value, index) => value - (spare ? (slack[index] / spare) * fromSlack : 0));
+    const share = sum(widths);
+    const fromAll = Math.min(extra - fromSlack, Math.max(0, share - MIN_NODE_SHARE));
+    widths = widths.map((value) => (value * (share - fromAll)) / share);
+    taken = fromSlack + fromAll;
+  }
+  const kept = extra ? taken / extra : 0;
+  let left = 0;
+  return widths.map((value, index) => {
+    const placed = { left, width: value };
+    left += value + (drawn[index] ?? 0) + (growth[index] ?? 0) * kept;
+    return placed;
+  });
+}
+
+let measureContext: CanvasRenderingContext2D | null | undefined;
+
+/** The drawn width of the longest word in an element's text, in its own font. */
+function longestWord(element: HTMLElement): number {
+  measureContext ??= document.createElement('canvas').getContext('2d');
+  if (!measureContext) return 0;
+  measureContext.font = getComputedStyle(element).font;
+  let longest = 0;
+  for (const word of (element.textContent ?? '').split(/\s+/)) {
+    if (word) longest = Math.max(longest, measureContext.measureText(word).width);
+  }
+  return longest;
 }
 
 function sameFit(a: MapFit, b: MapFit): boolean {
   if (a.nodeHeight !== b.nodeHeight || a.width !== b.width) return false;
+  if (
+    a.floors.length !== b.floors.length ||
+    b.floors.some((floor, index) => Math.abs((a.floors[index] ?? -1) - floor) >= 0.5)
+  ) {
+    return false;
+  }
   const keys = Object.keys(b.labels);
   return (
     keys.length === Object.keys(a.labels).length &&
@@ -174,7 +248,12 @@ export function InfrastructureTopology({
     [data, agentLabel, agentRoute, client, canReconnect, facts, provider, sites],
   );
   const frame = useRef<HTMLDivElement>(null);
-  const [fit, setFit] = useState<MapFit>({ nodeHeight: NODE_HEIGHT, width: 0, labels: {} });
+  const [fit, setFit] = useState<MapFit>({
+    nodeHeight: NODE_HEIGHT,
+    width: 0,
+    labels: {},
+    floors: [],
+  });
   // Titles wrap to two lines in wide locales; every row grows to the tallest node's text.
   useLayoutEffect(() => {
     const element = frame.current;
@@ -190,10 +269,16 @@ export function InfrastructureTopology({
       for (const text of element.querySelectorAll<SVGTextElement>('text[data-edge]')) {
         labels[text.dataset.edge!] = text.getComputedTextLength();
       }
+      const floors: number[] = [];
+      for (const title of element.querySelectorAll<HTMLElement>('[data-slot="map-title"]')) {
+        const column = Number(title.dataset.column);
+        floors[column] = Math.max(floors[column] ?? 0, longestWord(title) + NODE_TITLE_CHROME);
+      }
       const next = {
         nodeHeight: Math.max(NODE_HEIGHT, Math.ceil(tallest) + NODE_CHROME),
         width: element.clientWidth,
         labels,
+        floors: Array.from(floors, (floor) => floor ?? 0),
       };
       setFit((current) => (sameFit(current, next) ? current : next));
     };
@@ -211,7 +296,14 @@ export function InfrastructureTopology({
   const centerY = (slot: number) => PAD + slot * row + nodeHeight / 2;
   const height = PAD * 2 + (map.rows - 1) * row + nodeHeight;
   const nodes = new Map(map.nodes.map((node) => [node.id, node]));
-  const columns = map.nodes.some((node) => node.column === 3) ? COLUMNS : THREE_COLUMNS;
+  const base = map.nodes.some((node) => node.column === 3) ? COLUMNS : THREE_COLUMNS;
+  const needs: number[] = [];
+  for (const edge of map.edges) {
+    const from = nodes.get(edge.from);
+    const length = fit.labels[`${edge.from}>${edge.to}`];
+    if (from && length) needs[from.column] = Math.max(needs[from.column] ?? 0, length);
+  }
+  const columns = fittedColumns(base, needs, fit.floors, fit.width);
   return (
     <section
       aria-label={t`Connection map`}
@@ -234,11 +326,8 @@ export function InfrastructureTopology({
             const y1 = centerY(from.row);
             const y2 = centerY(to.row);
             const key = `${edge.from}>${edge.to}`;
-            // The label sits over the line in the gap, as drawn, while it fits there;
-            // a longer one ("Απευθείας") moves above the nodes so it never runs under one.
-            const length = fit.labels[key];
-            const inGap = !length || !fit.width || length + 6 <= ((x2 - x1) / 100) * fit.width;
-            const labelY = inGap ? (y1 + y2) / 2 - 5 : Math.min(y1, y2) - nodeHeight / 2 - 4;
+            // On the curve's midpoint: the gap has been widened to hold the label.
+            const labelY = (y1 + y2) / 2 - 5;
             return (
               <g
                 key={key}
@@ -320,7 +409,8 @@ const MapNodeView = memo(function MapNodeView({
 }) {
   const className = cn(
     'flex size-full min-w-0 items-center gap-2.5 rounded-[8px] border px-3 text-left outline-none transition-colors focus-visible:ring-1 focus-visible:ring-ring',
-    node.action && 'cursor-pointer hover:bg-hover hover:border-foreground/30 disabled:cursor-default disabled:opacity-60',
+    node.action &&
+      'cursor-pointer hover:bg-hover hover:border-foreground/30 disabled:cursor-default disabled:opacity-60',
     NODE_TONE[node.tone],
   );
   const body = (
@@ -333,15 +423,17 @@ const MapNodeView = memo(function MapNodeView({
         {node.icon}
       </span>
       <span className="flex min-w-0 flex-col gap-px leading-tight" data-slot="map-text">
-        <span className="line-clamp-2 text-ui font-semibold break-words text-foreground">
+        <span
+          className="line-clamp-2 text-ui font-semibold break-words text-foreground"
+          data-column={node.column}
+          data-slot="map-title"
+        >
           {node.title}
         </span>
         <span className="line-clamp-2 text-meta break-words text-muted-foreground">
           {node.brief ?? node.detail}
         </span>
-        {node.facts ? (
-          <span className="truncate text-caption text-faint">{node.facts}</span>
-        ) : null}
+        {node.facts ? <span className="truncate text-caption text-faint">{node.facts}</span> : null}
       </span>
     </>
   );
@@ -382,7 +474,11 @@ const MapNodeView = memo(function MapNodeView({
     >
       <Tooltip>
         <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-        <TooltipContent className="flex-col items-start gap-0.5 px-[9px] py-1.5" side="bottom" sideOffset={4}>
+        <TooltipContent
+          className="flex-col items-start gap-0.5 px-[9px] py-1.5"
+          side="bottom"
+          sideOffset={4}
+        >
           <span className="font-semibold">{node.title}</span>
           <span>{action ? `${node.detail}. ${action.hint}` : node.detail}</span>
           {node.facts ? <span>{node.facts}</span> : null}
