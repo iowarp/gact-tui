@@ -176,6 +176,7 @@ export function InfrastructureOverview({
         </OverviewSection>
       ) : null}
       <div className="grid min-w-0 gap-5 @[1100px]/overview:grid-cols-[minmax(0,1.7fr)_minmax(340px,1fr)]">
+        {/* The map shows once whole titles and on-edge labels fit; below that, Your setup says the same. */}
         <InfrastructureTopology
           agentLabel={agent}
           agentRoute={
@@ -183,7 +184,7 @@ export function InfrastructureOverview({
               ? 'SSH'
               : 'Direct'
           }
-          className="hidden min-w-0 flex-col self-start rounded-lg border border-border @[520px]/overview:flex"
+          className="hidden min-w-0 flex-col self-start rounded-lg border border-border @[640px]/overview:flex"
           client={inTauri() ? t`Desktop app` : t`Browser`}
           data={data}
           facts={factBriefs}
