@@ -80,11 +80,13 @@ test('an attachment uploads under a CSP that forbids fetching blob: URLs', async
   await enforceCsp(page, csp);
   const conversation = await newConversation(request, 'Journey attachment CSP');
   await page.goto(conversation.url);
-  // Attach as a person does: the control is enabled once the composer is ready.
+  // Attach as a person does: the control is enabled once the composer is ready, and
+  // with connected data on offer it opens a menu whose first choice uploads files.
   const attach = page.getByRole('button', { name: 'Attach files' });
   await expect(attach).toBeEnabled({ timeout: 30_000 });
-  const chooser = page.waitForEvent('filechooser');
   await attach.click();
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('menuitem', { name: 'Upload files…' }).click();
   await (
     await chooser
   ).setFiles({
