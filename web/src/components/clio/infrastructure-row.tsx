@@ -261,9 +261,11 @@ export const InfraRow = memo(
             'mr-2 hidden before:content-[attr(data-label)] @max-[480px]/infra:inline',
             statusWordClass(status.tone),
           )}
-        />
-        {/* A line may break after the status word, not inside the next one. */}
-        <wbr />
+        >
+          {/* A narrow line may break after the status word, not inside the next one.
+              Inside the hidden word, a wide truncated line has no break to take. */}
+          <wbr />
+        </span>
         {text}
       </>
     ) : (
