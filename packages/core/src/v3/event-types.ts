@@ -44,6 +44,7 @@ export const GACT_V3_EVENT_TYPES = [
   'resource.ready',
   'resource.upload_progress',
   'run.upserted',
+  'session.updated',
   'session.upserted',
   'session.work.updated',
   'stream.gap',

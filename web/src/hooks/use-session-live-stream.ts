@@ -629,7 +629,11 @@ export function queryInvalidationKeysForEvent({
   // deliberately NOT restoring the old message.completed/fs-or-shell-tool
   // triggers: polling already covers what those approximated, without a
   // hand-maintained event list.
-  if (eventName === 'session.status_changed' || eventName === 'session.upserted') {
+  if (
+    eventName === 'session.status_changed' ||
+    eventName === 'session.upserted' ||
+    eventName === 'session.updated'
+  ) {
     keys.push(queryKeys.allSessionReads(endpoint));
   }
   // Execution provenance is a durable projection over the semantic ledger,

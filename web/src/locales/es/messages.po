@@ -8042,6 +8042,10 @@ msgid "Applies to forks made from now on."
 msgstr "Se aplica a las bifurcaciones creadas a partir de ahora."
 
 #: src/components/clio/settings-schema-copy.ts
+msgid "Applies to new conversations started after the change."
+msgstr "Se aplica a las conversaciones nuevas que empiecen después del cambio."
+
+#: src/components/clio/settings-schema-copy.ts
 msgid "Applies to new conversations."
 msgstr "Se aplica a las conversaciones nuevas."
 
@@ -19729,6 +19733,10 @@ msgstr "gateway o alice@gateway.example.edu:2222"
 #: src/lib/application-destinations.ts
 msgid "General"
 msgstr "General"
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Generate conversation titles"
+msgstr "Generar títulos de conversación"
 
 #: src/components/clio/tool-presentation.ts
 msgid "Generate widget"
@@ -36288,6 +36296,10 @@ msgstr "Ejecución {id}"
 #: src/components/clio/ndp-endpoint-operation.tsx
 msgid "Run {method} {path} on {name}? This can change remote state."
 msgstr "¿Ejecutar {method} {path} en {name}? Esto puede cambiar el estado remoto."
+
+#: src/components/clio/settings-schema-copy.ts
+msgid "Run a fast model in parallel to name new conversations from long first messages."
+msgstr "Ejecuta un modelo rápido en paralelo para nombrar conversaciones nuevas a partir de primeros mensajes largos."
 
 #: src/lib/school/tutorials/relay.ts
 msgid "Run a live page action"
