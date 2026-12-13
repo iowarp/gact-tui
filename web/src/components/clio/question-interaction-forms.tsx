@@ -437,15 +437,18 @@ export function UrlConsentResponse(props: QuestionSurfaceProps) {
   const accept = async () => {
     setNavigationError('');
     const external = consumeShiftExternalLink();
-    let failed = false;
-    openLink(url, {
-      external,
-      onOpenError: () => {
-        failed = true;
-        setNavigationError(t`The browser blocked this link. It has not been accepted.`);
-      },
+    // Opened during the click; consent is sent only once the browser took the link.
+    const opened = await new Promise<boolean>((resolve) => {
+      openLink(url, {
+        external,
+        onOpened: () => resolve(true),
+        onOpenError: () => resolve(false),
+      });
     });
-    if (failed) return;
+    if (!opened) {
+      setNavigationError(t`The browser blocked this link. It has not been accepted.`);
+      return;
+    }
     setSending(true);
     try {
       await props.onResponse(interaction, {

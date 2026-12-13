@@ -30,12 +30,14 @@ export function ToolbarAction({
   const button = useRef<HTMLButtonElement>(null);
   const pressed = props['aria-pressed'];
   // A menu or popover trigger (`asChild` gives it a ref) stays in the bar: a
-  // row clicking its hidden button could not anchor what it opens.
+  // row clicking its hidden button could not anchor what it opens. A primary
+  // control stays through the early `tools` fold and joins the … menu once the
+  // bar folds its zoom.
   const trigger = 'ref' in props && Boolean(props.ref);
   const stayInBar = trigger || primary;
   useFrameTool(
     button,
-    stayInBar
+    trigger
       ? null
       : {
           label,
@@ -43,6 +45,7 @@ export function ToolbarAction({
           disabled: Boolean(props.disabled) || Boolean(props.disabledReason),
           reason: props.disabledReason,
           checked: pressed === undefined ? undefined : pressed === true || pressed === 'true',
+          fold: primary ? 'zoom' : 'tools',
         },
   );
   return (

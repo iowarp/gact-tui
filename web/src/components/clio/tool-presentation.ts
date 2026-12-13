@@ -178,8 +178,7 @@ export function callerName(parent: ToolInvocation): string {
   const subject = getToolSubject(parent);
   const rawTarget = subject?.label || subject?.text;
   const target =
-    jobLabel ||
-    (rawTarget && !/^open run$/iu.test(rawTarget.trim()) ? rawTarget : undefined);
+    jobLabel || (rawTarget && !/^open run$/iu.test(rawTarget.trim()) ? rawTarget : undefined);
   return target ? `${getToolActionLabel(parent)}: ${target}` : getToolActionLabel(parent);
 }
 
@@ -209,7 +208,10 @@ export function getToolSubject(tool: ToolInvocation): ToolPresentationBlock | un
     const cleanSubjectLabel = (raw: string | undefined): string | undefined => {
       if (!raw) return raw;
       const stripped = stripInlineMarkdown(raw);
-      return humanizePlanFilename(stripped, tool.name.includes('plan') ? 'plans/' : undefined) ?? stripped;
+      return (
+        humanizePlanFilename(stripped, tool.name.includes('plan') ? 'plans/' : undefined) ??
+        stripped
+      );
     };
     if (subject.type === 'text') {
       return {
@@ -495,7 +497,8 @@ function failureDetail(tool: ToolInvocation): string | undefined {
     return undefined;
   // The person's no to what the call asked is an answer, even where a producer refused.
   if (toolDecline(tool)) return undefined;
-  const exitCode = outputExitCode(tool);
+  // A refusal never ran, so no exit code belongs to its reason.
+  const exitCode = getToolStatus(tool) === 'denied' ? undefined : outputExitCode(tool);
   const blocks = tool.presentation?.blocks ?? [];
   const errors = blocks
     .filter((block) => block.severity === 'error')
