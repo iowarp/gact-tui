@@ -15948,6 +15948,7 @@ msgstr "詳細"
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/components/ui/sonner.tsx
 #: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
@@ -34253,6 +34254,10 @@ msgstr "ページを再読み込み"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reload sources"
 msgstr "ソースを再読み込み"
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Reload the conversation if anything looks out of date."
+msgstr "表示が古いように見える場合は、会話を再読み込みしてください。"
 
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx

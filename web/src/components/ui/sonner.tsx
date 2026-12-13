@@ -105,6 +105,31 @@ const Toaster = ({
 };
 
 /**
+ * Plain localized toast description with raw technical text tucked behind an
+ * expandable Details disclosure so validation or transport strings never leak
+ * into primary user copy.
+ */
+function ToastDetailsDescription({
+  description,
+  detail,
+}: {
+  description: string;
+  detail: string;
+}) {
+  return (
+    <div className="flex flex-col gap-1">
+      <p>{description}</p>
+      <details className="text-caption">
+        <summary className="w-fit cursor-pointer text-muted-foreground hover:text-foreground">
+          {t`Details`}
+        </summary>
+        <p className="mt-1 break-all font-mono text-caption text-muted-foreground">{detail}</p>
+      </details>
+    </div>
+  );
+}
+
+/**
  * A dialog takes over from the notices shown before it opened: a toast left
  * over from the action that led here would otherwise sit on the dialog's
  * title or actions. Toasts raised while the dialog is open still show.
@@ -117,4 +142,4 @@ function DismissToastsOnOpen() {
   return null;
 }
 
-export { DismissToastsOnOpen, Toaster };
+export { DismissToastsOnOpen, ToastDetailsDescription, Toaster };

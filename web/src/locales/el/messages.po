@@ -15948,6 +15948,7 @@ msgstr "Λεπτομέρεια"
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/components/ui/sonner.tsx
 #: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
@@ -34253,6 +34254,10 @@ msgstr "Επαναφόρτωση σελίδας"
 #: src/components/clio/settings-prompts.tsx
 msgid "Reload sources"
 msgstr "Επαναφόρτωση πηγών"
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Reload the conversation if anything looks out of date."
+msgstr "Επαναφορτώστε τη συνομιλία αν κάτι δεν φαίνεται ενημερωμένο."
 
 #: src/components/clio/mcp-app-frame-menu.tsx
 #: src/components/clio/viewer-file-gate.tsx
