@@ -46,10 +46,13 @@ import { healthNextAction } from '@/lib/health-messages';
 import {
   preparationRepairEcosystem,
   preparationNotStartedCopy,
+  preparationRetryable,
   preparationStalled,
   preparationStatus,
 } from '@/lib/managed-packages-preparation';
-import { ManagedPackagesRepair } from './managed-packages-repair';
+import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { cn } from '@/lib/utils';
+import { ManagedPackagesRepair, ManagedPackagesRetry } from './managed-packages-repair';
 import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
@@ -94,20 +97,23 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const preparing = preparation?.tone === 'running';
   const notStarted = preparationNotStartedCopy(integration);
   const repair = preparationRepairEcosystem(integration);
+  const retry = preparationRetryable(integration);
+  useHealthWhilePreparing(preparing);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
   const nextStep = notStarted
     ? notStarted.nextAction
     : healthNextAction(integration) || action?.description || foundationMeaning(integration);
+  // An action route (repair, prepare again) is not a place to look; it stays technical.
+  const actionEndpoint = Boolean(repair || retry);
   const facts: KeyValueItem[] = [
     {
       label: t`Needed by the agent`,
       icon: <ShieldCheckIcon />,
       value: integration.required === false ? t`No` : t`Yes`,
-      mono: true,
     },
-    ...(integration.endpoint
+    ...(integration.endpoint && !actionEndpoint
       ? [{ label: t`Endpoint`, icon: <PlugIcon />, value: integration.endpoint, mono: true }]
       : []),
     ...(integration.config_source
@@ -116,7 +122,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
             label: t`Comes from`,
             icon: <FolderIcon />,
             value: (
-              <span className="block whitespace-normal py-1 leading-4">
+              <span className="block whitespace-normal py-1 text-right leading-4">
                 {configSourceLabel(integration.config_source)}
               </span>
             ),
@@ -129,7 +135,12 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   const technical =
     [
       ...new Set(
-        [integration.summary, integration.detail, integration.config_source].filter(Boolean),
+        [
+          integration.summary,
+          integration.detail,
+          integration.config_source,
+          actionEndpoint ? integration.endpoint : undefined,
+        ].filter(Boolean),
       ),
     ].join('\n') || JSON.stringify(integration, null, 2);
   const actionLink = action ? (
@@ -156,6 +167,7 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
         expanded ? (
           <>
             {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
+            {retry ? <ManagedPackagesRetry /> : null}
             {preparing ? (
               <PreparationProgress className="text-meta" integration={integration} />
             ) : null}
@@ -168,7 +180,8 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
                 beside={actionLink}
                 className="text-meta"
                 summaryClassName={buttonVariants({
-                  className: 'px-[9px] text-label text-foreground',
+                  // Alone on its line, the chevron starts at the facts' column.
+                  className: cn('px-[9px] text-label text-foreground', !actionLink && '-ml-[9px]'),
                   size: 'xs',
                   variant: 'ghost',
                 })}
@@ -184,6 +197,8 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
           </>
         ) : repair ? (
           <ManagedPackagesRepair ecosystem={repair} />
+        ) : retry ? (
+          <ManagedPackagesRetry />
         ) : undefined
       }
       icon={<Icon />}

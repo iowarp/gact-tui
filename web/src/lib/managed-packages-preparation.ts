@@ -1,5 +1,5 @@
 import type { RuntimeEcosystem, ServiceIntegrationHealth } from '@clio/core/v3';
-import { TransportError } from '@clio/core/v3';
+import { MANAGED_PACKAGES_PREPARE_PATH, TransportError } from '@clio/core/v3';
 import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
@@ -190,6 +190,19 @@ export function preparationRepairEcosystem(
   const match = row.endpoint?.match(/^\/v1\/runtime\/packages\/(python|npm|browser)\/repair$/u);
   if (match) return match[1] as RuntimeEcosystem;
   return preparationNeedsRepair(row) ? 'python' : undefined;
+}
+
+/**
+ * Whether this health row offers to start the preparation again: the service names its
+ * prepare route as the row's endpoint after the preparation failed or stopped.
+ */
+export function preparationRetryable(row: ServiceIntegrationHealth | undefined): boolean {
+  return Boolean(
+    row &&
+      row.name === MANAGED_PACKAGES &&
+      !row.progress &&
+      row.endpoint === MANAGED_PACKAGES_PREPARE_PATH,
+  );
 }
 
 /** The preparation, when this health row says it failed or stopped before finishing. */
