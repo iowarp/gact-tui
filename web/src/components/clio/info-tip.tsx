@@ -29,7 +29,7 @@ export function InfoTip({ label, children, className, focusable = true }: InfoTi
     className,
   );
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip open={open} onOpenChange={setOpen}>
         <TooltipTrigger asChild>
           {focusable ? (

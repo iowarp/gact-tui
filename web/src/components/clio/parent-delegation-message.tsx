@@ -60,7 +60,7 @@ function ParentAssignment({ block, createdAt }: { block: DelegationBlock; create
             data-slot="parent-delegation-actions"
           >
             <div className="flex items-center gap-3 sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100">
-              <time dateTime={createdAt} title={formatDateTime(createdAt)}>
+              <time dateTime={createdAt} data-hint={formatDateTime(createdAt)}>
                 {formatClockTime(createdAt)}
               </time>
               <TooltipProvider>

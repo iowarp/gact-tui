@@ -496,7 +496,7 @@ const ActivityRow = memo(function ActivityRow({
   const open = () => onOpen(item);
   const trailing = formatActivityTrailing(item.trailing);
   return (
-    <div role="listitem" title={`${item.name}, ${item.status}`}>
+    <div role="listitem" data-hint={`${item.name}, ${item.status}`}>
       <ListRow
         aria-current={selected || undefined}
         aria-label={`${item.name}, ${item.status}`}

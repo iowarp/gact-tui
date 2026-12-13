@@ -17,15 +17,8 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { vocab } from '@/lib/brand-vocabulary';
 import { createSavedSshHost, profileSshHosts, type SshHost } from '@/lib/ssh-hosts';
-import { storeSshIdentity } from '@/tauri/ssh-credentials';
-import { saveSshProfile } from '@/tauri/ssh-profiles';
-import {
-  closeSshConnectionTest,
-  openSshConnectionTest,
-  sshTransportStatus,
-  type SshConnectionTest,
-  type SshTransportStatus,
-} from '@/tauri/ssh-infrastructure-transport';
+import { useDesktopHost } from '@/providers/desktop-host-context';
+import type { SshConnectionTest, SshTransportStatus } from '@/tauri/ssh-infrastructure-transport';
 import { InfoTip } from './info-tip';
 import { DeployFailure } from './deploy-progress';
 import { DialogFrame } from './primitives/dialog-frame';
@@ -106,6 +99,7 @@ export function SshHostDialog({
   const [platform, setPlatform] = useState<'auto' | 'linux' | 'windows'>(
     initial?.platform ?? 'auto',
   );
+  const desktopHost = useDesktopHost();
   const [authError, setAuthError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [testing, setTesting] = useState(false);
@@ -134,7 +128,7 @@ export function SshHostDialog({
   const prepareDraft = async (): Promise<SshHost> => {
     let candidate = buildDraft();
     if (privateKey.trim()) {
-      const storedPath = await storeSshIdentity(candidate.id, privateKey);
+      const storedPath = await desktopHost.storeSshIdentity(candidate.id, privateKey);
       candidate = { ...candidate, identityFile: storedPath };
     }
     return candidate;
@@ -157,7 +151,7 @@ export function SshHostDialog({
         onSaved(candidate);
         return;
       }
-      const profile = await saveSshProfile({
+      const profile = await desktopHost.saveSshProfile({
         name:
           editingProfile ?? uniqueProfileName(candidate.label, candidate.host ?? '', takenNames),
         label: candidate.label,
@@ -186,7 +180,7 @@ export function SshHostDialog({
 
   const changeOpen = (nextOpen: boolean) => {
     if (!nextOpen && activeTest.current) {
-      void closeSshConnectionTest(activeTest.current);
+      void desktopHost.closeSshConnectionTest(activeTest.current);
       activeTest.current = undefined;
       setTesting(false);
     }
@@ -205,7 +199,7 @@ export function SshHostDialog({
         setTestSucceeded(true);
         return;
       }
-      const test = await openSshConnectionTest({
+      const test = await desktopHost.openSshConnectionTest({
         profile: candidate.profile ?? '',
         host: candidate.host ?? '',
         user: candidate.user ?? '',
@@ -226,7 +220,7 @@ export function SshHostDialog({
           throw new Error(status.failure || 'OpenSSH disconnected before login.');
         }
         await new Promise((resolve) => window.setTimeout(resolve, 250));
-        status = await sshTransportStatus(status.session_id);
+        status = await desktopHost.sshTransportStatus(status.session_id);
         activeTest.current = { ...test, status };
         setTestStatus(status);
       }
@@ -236,7 +230,7 @@ export function SshHostDialog({
       setAuthError(error instanceof Error ? error.message : String(error));
     } finally {
       if (activeTest.current) {
-        await closeSshConnectionTest(activeTest.current).catch(() => undefined);
+        await desktopHost.closeSshConnectionTest(activeTest.current).catch(() => undefined);
         activeTest.current = undefined;
       }
       setTesting(false);
@@ -245,9 +239,9 @@ export function SshHostDialog({
 
   useEffect(
     () => () => {
-      if (activeTest.current) void closeSshConnectionTest(activeTest.current);
+      if (activeTest.current) void desktopHost.closeSshConnectionTest(activeTest.current);
     },
-    [],
+    [desktopHost],
   );
 
   const canTest = !routeConnection && Boolean(host.trim()) && !saving && !testing;

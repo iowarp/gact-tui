@@ -343,9 +343,7 @@ export function PromptEditorDialog({
               <div className="grid gap-0.5 pt-2 text-label text-muted-foreground">
                 <p>{t`Effective source: ${ph({ source: scopeLabel(resolved.data.scope) })}`}</p>
                 {resolved.data.source_path ? (
-                  <p className="truncate font-mono" title={resolved.data.source_path}>
-                    {resolved.data.source_path}
-                  </p>
+                  <p className="truncate font-mono">{resolved.data.source_path}</p>
                 ) : null}
               </div>
             ) : null}

@@ -1,8 +1,14 @@
 import type { ScienceView } from '@clio/core/v3';
-import { LayoutGridIcon } from 'lucide-react';
+import { ChevronRightIcon, LayoutGridIcon } from 'lucide-react';
 import { useMemo, type KeyboardEvent } from 'react';
+import { cn } from '@/lib/utils';
 import { StudyNodeIcon } from './science-log-icons';
-import type { StudyNode, StudyTopic } from './science-log-model';
+import {
+  ENTRY_TYPE_LABELS,
+  observationGroupHint,
+  type StudyNode,
+  type StudyTopic,
+} from './science-log-model';
 import { ListGroupLabel, ListRow } from './primitives/list-row';
 import { MetaValue } from './primitives/tag';
 import { StateView } from './primitives/state-view';
@@ -13,6 +19,8 @@ function studyKindLabel(node: StudyNode): string {
   if (node.kind === 'question') return t`Question`;
   if (node.kind === 'hypothesis') return t`Hypothesis`;
   if (node.kind === 'reframe') return t`Reframe`;
+  if (node.kind === 'observation-group') return t`Observations`;
+  if (node.kind === 'entry') return ENTRY_TYPE_LABELS[node.entryType ?? 'unknown'];
   switch (node.branchRelation) {
     case 'fork':
       return t`Fork`;
@@ -29,9 +37,12 @@ function studyKindLabel(node: StudyNode): string {
   }
 }
 
-function tooltip(node: StudyNode): string {
+function tooltip(node: StudyNode, expanded = false): string {
+  if (node.kind === 'observation-group') {
+    return observationGroupHint(node.children, node.state.label, expanded);
+  }
   const parts = [
-    t`${ph({ kind: studyKindLabel(node) })}: ${ph({ title: node.title })}`,
+    node.hint || t`${ph({ kind: studyKindLabel(node) })}: ${ph({ title: node.title })}`,
     t`State: ${ph({ state: node.state.label })}`,
   ];
   if (node.relation) parts.push(node.relation);
@@ -40,7 +51,7 @@ function tooltip(node: StudyNode): string {
     parts.push(
       t`Derived from ${ph({ sources: node.derivedFrom.map((edge) => edge.title).join(', ') })}`,
     );
-  return parts.join('. ');
+  return parts.join('\n');
 }
 
 function activateOnKey(event: KeyboardEvent<HTMLElement>, run: () => void) {
@@ -52,11 +63,13 @@ function activateOnKey(event: KeyboardEvent<HTMLElement>, run: () => void) {
 export interface StudyTreeProps {
   /** The study's name, for its own row. */
   name: string;
-  /** The question, then its hypotheses, reframes and branches, flattened with their depth. */
+  /** The question, then its hypotheses, reframes, entries, observation groups and branches, flattened with their depth. */
   topics: readonly StudyTopic[];
-  /** The selected row: a topic's key, or `view:` and a view's entry. */
+  /** The selected row: a topic's key, an entry key (`entry:<id>`), or `view:` and a view's entry. */
   selected?: string;
-  /** Narrow the log to a topic (the study row shows every entry). */
+  /** Expanded observation group ids. */
+  expandedGroups?: ReadonlySet<string>;
+  /** Narrow the log to a topic or open an entry's details (the study row shows every entry). */
   onSelectTopic: (topic: StudyTopic) => void;
   /** The study's attached views. */
   views?: readonly ScienceView[];
@@ -72,15 +85,22 @@ const SELECTED_ROW =
 
 /**
  * The rows the tree shows: the study and its first level always; a deeper row
- * only under the picked topic, so the list opens two levels deep.
+ * only under the picked topic or an expanded observation group.
  */
-function visibleTopics(topics: readonly StudyTopic[], selected: string | undefined): StudyTopic[] {
+function visibleTopics(
+  topics: readonly StudyTopic[],
+  selected: string | undefined,
+  expandedGroups?: ReadonlySet<string>,
+): StudyTopic[] {
   const open = new Set<string>();
   const trail: StudyTopic[] = [];
   for (const topic of topics) {
     trail.length = topic.depth;
     trail.push(topic);
     if (topic.node.key === selected) for (const row of trail) open.add(row.node.key);
+    if (topic.node.kind === 'observation-group' && topic.node.groupId && expandedGroups?.has(topic.node.groupId)) {
+      for (const row of trail) open.add(row.node.key);
+    }
   }
   const shown: StudyTopic[] = [];
   const parents: StudyTopic[] = [];
@@ -106,14 +126,14 @@ function matchingTopics(topics: readonly StudyTopic[], needle: string): StudyTop
 }
 
 /**
- * The study beside the tabs: the study itself, then its hypotheses and branches
- * with how many entries each holds, then the dashboards it attached. Picking a
- * topic narrows the log to it and opens its own topics; picking a view opens it.
+ * The study beside the tabs: the study itself, then its hypotheses, entries,
+ * expandable observation groups and branches, then the dashboards it attached.
  */
 export function StudyTree({
   name,
   topics,
   selected,
+  expandedGroups,
   onSelectTopic,
   views: allViews = [],
   onOpenView,
@@ -121,8 +141,11 @@ export function StudyTree({
 }: StudyTreeProps) {
   const needle = query.trim().toLowerCase();
   const shown = useMemo(
-    () => (needle ? matchingTopics(topics, needle) : visibleTopics(topics, selected)),
-    [needle, topics, selected],
+    () =>
+      needle
+        ? matchingTopics(topics, needle)
+        : visibleTopics(topics, selected, expandedGroups),
+    [needle, topics, selected, expandedGroups],
   );
   const views = needle
     ? allViews.filter((view) => (view.title || t`Untitled view`).toLowerCase().includes(needle))
@@ -146,6 +169,7 @@ export function StudyTree({
         {shown.map((topic, index) => {
           const { node, depth } = topic;
           const root = node.kind === 'question' && depth === 0;
+          const isGroup = node.kind === 'observation-group';
           const title = root ? name : node.title;
           const count = topic.entries.length;
           const nested =
@@ -166,15 +190,26 @@ export function StudyTree({
               data-relation={node.branchRelation}
               key={node.key}
               role="listitem"
-              title={tooltip(node)}
+              data-hint={tooltip(node, Boolean(nested))}
             >
               <ListRow
                 aria-expanded={nested}
                 aria-label={label}
-                aria-pressed={selected === node.key}
-                className={`cursor-default ${SELECTED_ROW}`}
+                aria-pressed={isGroup ? undefined : selected === node.key}
+                className={`cursor-pointer ${SELECTED_ROW}`}
                 icon={<StudyNodeIcon node={node} />}
-                meta={!root && count ? <MetaValue>{count}</MetaValue> : undefined}
+                leading={
+                  isGroup ? (
+                    <ChevronRightIcon
+                      aria-hidden="true"
+                      className={cn(
+                        'size-3 shrink-0 text-muted-foreground motion-safe:transition-transform',
+                        nested && 'rotate-90',
+                      )}
+                    />
+                  ) : undefined
+                }
+                meta={!root && node.kind !== 'entry' && count ? <MetaValue>{count}</MetaValue> : undefined}
                 onClick={() => onSelectTopic(topic)}
                 onKeyDown={(event) => activateOnKey(event, () => onSelectTopic(topic))}
                 role="button"
@@ -201,12 +236,12 @@ export function StudyTree({
               const key = `view:${view.entry}`;
               const title = view.title || t`Untitled view`;
               return (
-                <div key={view.entry} role="listitem" title={view.purpose || title}>
+                <div key={view.entry} role="listitem" data-hint={view.purpose || title}>
                   <ListRow
                     aria-disabled={onOpenView ? undefined : true}
                     aria-label={t`View: ${title}`}
                     aria-pressed={selected === key}
-                    className={`cursor-default ${SELECTED_ROW}`}
+                    className={cn(onOpenView ? 'cursor-pointer' : 'cursor-default', SELECTED_ROW)}
                     icon={<LayoutGridIcon />}
                     onClick={() => onOpenView?.(view)}
                     onKeyDown={(event) => activateOnKey(event, () => onOpenView?.(view))}

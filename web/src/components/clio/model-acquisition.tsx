@@ -84,7 +84,7 @@ function FreeSpaceLine({
   const free = t`${ph({ free: formatBytes(freeBytes) })} free on ${hostLabel}`;
   const tone = !sizeBytes ? 'default' : sizeBytes <= freeBytes ? 'ok' : 'warning';
   return (
-    <div title={t`Free space in ${path}`}>
+    <div data-hint={t`Free space in ${path}`}>
       <SourceStatusLine
         icon={
           tone === 'ok' ? (
@@ -240,7 +240,7 @@ export function ModelAcquisitions({
           capacity.data ? (
             <span
               className="flex items-center gap-1 text-label text-muted-foreground"
-              title={t`Free space in ${ph({ path: capacity.data.path })}`}
+              data-hint={t`Free space in ${ph({ path: capacity.data.path })}`}
             >
               <HardDriveIcon aria-hidden="true" className="size-3.5" />
               {t`${ph({ size: formatBytes(capacity.data.free_bytes) })} free`}
@@ -315,7 +315,7 @@ export function ModelAcquisitions({
                 variant="ghost"
                 size="icon"
                 aria-label={t`Close`}
-                title={t`Close`}
+                data-hint={t`Close`}
                 className="shrink-0 text-muted-foreground"
               >
                 <CloseIcon aria-hidden="true" />
@@ -330,9 +330,7 @@ export function ModelAcquisitions({
           {acquire.data ? (
             <>
               <div className="flex min-h-0 flex-col gap-[13px] overflow-y-auto px-4 pb-3.5">
-                <p className="truncate text-menu font-semibold" title={acquire.data.repository}>
-                  {acquire.data.repository}
-                </p>
+                <p className="truncate text-menu font-semibold">{acquire.data.repository}</p>
                 <ModelDownloadProgress
                   model={
                     inventory.data?.models.find((row) => row.id === acquire.data.id) ?? acquire.data
@@ -672,7 +670,7 @@ function ModelChooser({
             !chosen?.size_bytes && 'max-[599px]:invisible',
           )}
           data-slot="download-size-note"
-          title={installExpectation(downloadEstimate)}
+          data-hint={installExpectation(downloadEstimate)}
         >
           {chosen?.size_bytes
             ? t`${ph({ size: formatBytes(chosen.size_bytes) })} to download`

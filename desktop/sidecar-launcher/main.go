@@ -41,6 +41,8 @@ import (
 	"net/http"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -173,11 +175,19 @@ func runChild(rt *resolvedRuntime, args cliArgs) int {
 			fmt.Fprintln(os.Stdout, "sidecar-progress: desktop exited; starting crash cleanup")
 			return stopAfterDesktopExit(cmd, waitDone, rt)
 		case err := <-waitDone:
+			// A clean exit of the interpreter itself means the backend ran its
+			// own shutdown, which already released its clio-core lease and
+			// stopped the shared daemon when it was the last client. Starting a
+			// second Python only to re-check that cost 7-12 s on every Quit.
+			if err == nil && exitCodeIsTrustworthy(rt) {
+				fmt.Fprintln(os.Stdout, "sidecar-progress: backend exited cleanly; no crash cleanup needed")
+				return exitOK
+			}
 			// The Windows console-script shim can translate a force-killed
 			// interpreter into a zero exit status. Cleanup is registry-gated and
-			// idempotent, so run it after every child exit: a graceful backend has
-			// already deregistered, while a crashed one leaves a stale PID lease
-			// that this helper must prune before the shared daemon can stop.
+			// idempotent, so run it after every other child exit: a crashed
+			// backend leaves a stale PID lease that this helper must prune before
+			// the shared daemon can stop.
 			fmt.Fprintln(os.Stdout, "sidecar-progress: backend exited; starting crash cleanup")
 			cleanupRuntimeAfterCrash(rt)
 			if err == nil {
@@ -191,6 +201,21 @@ func runChild(rt *resolvedRuntime, args cliArgs) int {
 			return exitExecFailed
 		}
 	}
+}
+
+// exitCodeIsTrustworthy reports whether the backend process is the Python
+// interpreter itself (the bundled runtime's `python.exe -m clio_agent.gact`).
+// Its zero exit status comes only from its own shutdown: every CLIO stop path
+// and Task Manager terminate with code 1, and a crash reports an NTSTATUS.
+// A console-script shim (clio-agent.exe serve, clio-agent-gact.exe) can report
+// zero for a killed interpreter, so those launches keep the cleanup.
+func exitCodeIsTrustworthy(rt *resolvedRuntime) bool {
+	if len(rt.Argv) == 0 {
+		return false
+	}
+	name := strings.ToLower(filepath.Base(rt.Argv[0]))
+	name = strings.TrimSuffix(name, ".exe")
+	return name == "python" || name == "pythonw" || name == "python3" || strings.HasPrefix(name, "python3.")
 }
 
 // cleanupOutput is where a cleanup helper writes: the desktop's pipes while the

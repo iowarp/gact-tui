@@ -26,7 +26,7 @@ import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
 import { ExternalLink } from '@/components/ui/external-link';
 import { McpAppReopenableCard } from './mcp-app-reopen';
 import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
-import { ReferencedArtifact } from './referenced-artifact';
+import { ReferencedArtifact, ReferencedArtifactGroup } from './referenced-artifact';
 import type { ClioConversationProps } from './conversation-types';
 import { ConversationProcessSequence } from './conversation-process-sequence';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
@@ -42,6 +42,7 @@ import { TechnicalDetails } from './technical-details';
 import { ClioStatus } from './status';
 import { TranscriptResourceAttachments } from './transcript-resource-attachment';
 import { TranscriptTextBlock } from './transcript-text-block';
+import type { GroundedMessageSource } from '@/lib/grounded-message-sources';
 import { toolOutputDiffKey, toolShowsDiff } from './declared-diff-key';
 import { TranscriptDiffCard } from './transcript-diff-card';
 import { surfaceAwaitsPendingResponse } from './conversation-message-projection';
@@ -52,7 +53,7 @@ import { HarnessInjection } from './conversation-harness-injection';
 import type { MessageAttentionIndex } from '@/lib/attention-tool-index';
 import { useQuestionAnswer } from './question-answer-context';
 import { StateView, type StateAction, type StateViewProps } from './primitives/state-view';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { requestReportProblem } from '@/hooks/use-open-report-problem';
 import { t, ph } from '@lingui/core/macro';
 
@@ -187,6 +188,9 @@ type MessageBlockViewProps = Omit<ClioConversationProps, 'messages'> & {
   inlineReferences?: readonly InlineReferenceBlock[];
   /** The message already shows answer text, so an error stopped it partway. */
   replyStarted?: boolean;
+  /** Extra turn-level sources (such as memories read or loaded) attached to one text block. */
+  additionalSources?: readonly GroundedMessageSource[];
+  additionalSourcesBlockId?: string;
 };
 
 /**
@@ -328,11 +332,18 @@ function MessageBlockView({
   onRetryMessage,
   replyStarted,
   retryingMessageId,
+  additionalSources,
+  additionalSourcesBlockId,
 }: MessageBlockViewProps) {
   switch (block.type) {
     case 'text': {
       return (
         <TranscriptTextBlock
+          additionalSources={
+            additionalSources?.length && block.id === additionalSourcesBlockId
+              ? additionalSources
+              : undefined
+          }
           block={block}
           messageId={messageId}
           compactReferences={compactReferences}
@@ -610,7 +621,29 @@ export function MessageBlockSequence({
       continue;
     }
 
-    if (block.type !== 'artifact' || !props.artifacts[block.artifact_id]) {
+    if (block.type === 'artifact' && !props.artifacts[block.artifact_id]) {
+      const unresolvedIds: string[] = [];
+      const firstBlockId = block.id;
+      while (index < orderedBlocks.length) {
+        const candidate = orderedBlocks[index];
+        if (!candidate || candidate.type !== 'artifact' || props.artifacts[candidate.artifact_id]) {
+          break;
+        }
+        unresolvedIds.push(candidate.artifact_id);
+        index += 1;
+      }
+      rendered.push(
+        <ReferencedArtifactGroup
+          artifactIds={unresolvedIds}
+          key={`referenced-artifacts-${firstBlockId}-${keyIndex}`}
+          onOpen={props.onOpenArtifact}
+          sessionId={props.messageSessionId ?? ''}
+        />,
+      );
+      continue;
+    }
+
+    if (block.type !== 'artifact') {
       rendered.push(
         <MessageBlockView
           block={block}

@@ -26,6 +26,8 @@ import { NavigationPluginPages } from './navigation-plugin-pages';
 import { t } from '@lingui/core/macro';
 
 interface NavigationHeaderProps {
+  activeSessionId?: string;
+  activeWorkspaceId?: string;
   onNewSession: () => void;
   onImportSession: () => void;
   attentionControl?: ReactNode;
@@ -40,6 +42,8 @@ interface NavigationHeaderProps {
  * workspace menu open files; Runs is a tab in the right strip. Collapsed to icons, the same rows stack.
  */
 export function NavigationHeader({
+  activeSessionId,
+  activeWorkspaceId,
   onNewSession,
   onImportSession,
   attentionControl,
@@ -53,7 +57,11 @@ export function NavigationHeader({
   const desktopWindow = inTauri();
   const trailing = (
     <div className="flex h-6 items-center gap-0.5">
-      <PocketModeToggle className="mr-1.5" />
+      <PocketModeToggle
+        activeSessionId={activeSessionId}
+        activeWorkspaceId={activeWorkspaceId}
+        className="mr-1.5"
+      />
       <ul className="contents">
         {attentionControl}
         {!isMobile ? (
@@ -88,10 +96,7 @@ export function NavigationHeader({
             data-slot="pocket-header"
           >
             <BrandIcon className="row-span-2 size-7 self-center text-primary" />
-            <span
-              className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground"
-              title={brand.wordmark}
-            >
+            <span className="col-start-2 row-start-1 line-clamp-2 font-heading text-[14px] leading-[15px] font-semibold text-foreground">
               {brand.wordmark}
             </span>
             <div className="col-start-3 row-start-1 self-center">{trailing}</div>
@@ -204,13 +209,10 @@ function PocketTagline() {
         'outline-none hover:text-foreground hover:underline focus-visible:underline',
       )}
       href={brand.homeUrl}
-      title={brand.tagline}
     >
       {brand.tagline}
     </ExternalLink>
   ) : (
-    <span className={className} title={brand.tagline}>
-      {brand.tagline}
-    </span>
+    <span className={className}>{brand.tagline}</span>
   );
 }

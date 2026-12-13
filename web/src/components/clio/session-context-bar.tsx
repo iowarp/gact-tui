@@ -1,6 +1,6 @@
 import type { Session } from '@clio/core/v3';
 import { ArrowLeftIcon, ChevronDownIcon, ChevronRightIcon } from 'lucide-react';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { MoreIcon } from '@/lib/icon-vocabulary';
 import { canForkSession } from '@/lib/session-state';
 import { ClioSessionActions } from './session-actions';
@@ -45,13 +45,13 @@ export function ClioSessionContextBar({
   return (
     <div className="flex min-w-0 items-center gap-1.5 overflow-hidden">
       {parentSession ? (
-        <IconButton
+        <HeaderIconButton
           icon={<ArrowLeftIcon />}
           label={t`Return to parent conversation ${ph({ title: parentSession.title })}`}
           onClick={() => onReturnToParent(parentSession)}
         />
       ) : null}
-      <nav aria-label={t`Breadcrumb`} className="flex min-w-0 items-center gap-0.5 text-ui">
+      <nav aria-label={t`Breadcrumb`} className="flex min-w-0 flex-1 items-center gap-0.5 text-ui">
         {workspaceLabel ? (
           <>
             {/* Spec narrow order: on phones the top bar drops the workspace crumb, so the title gets the width. */}
@@ -89,7 +89,7 @@ export function ClioSessionContextBar({
                 : t`Rename, pin, fork, archive`
             }
             more={({ disabled }) => (
-              <IconButton
+              <HeaderIconButton
                 disabled={disabled}
                 icon={<MoreIcon />}
                 label={t`Conversation menu`}

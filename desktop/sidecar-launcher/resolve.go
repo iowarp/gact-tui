@@ -2,6 +2,7 @@ package main
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 )
@@ -83,6 +84,12 @@ func resolveCandidate() (backendCandidate, error) {
 		}
 		if info.IsDir() {
 			continue
+		}
+		if c.checkStale {
+			if reason := stalePathAgent(c.path); reason != "" {
+				fmt.Fprintf(os.Stderr, "sidecar-launcher: skipping clio-agent-gact on PATH (%s): %s\n", c.path, reason)
+				continue
+			}
 		}
 		return c, nil
 	}

@@ -193,10 +193,7 @@ export function FlowCommunicationInspector({
               {selectedNode.label}
             </h3>
             {selectedNode.fullRole && selectedNode.fullRole !== selectedNode.label ? (
-              <p
-                className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground"
-                title={selectedNode.fullRole}
-              >
+              <p className="mt-0.5 line-clamp-2 text-[11px] text-muted-foreground">
                 {selectedNode.fullRole}
               </p>
             ) : null}
@@ -211,7 +208,7 @@ export function FlowCommunicationInspector({
                 className="cursor-pointer gap-1 text-xs"
                 onClick={() => onOpenHandle(selectedNode.handle!, 'canvas')}
                 size="xs"
-                title={t`Open full conversation in a separate tab`}
+                data-hint={t`Open full conversation in a separate tab`}
                 variant="ghost"
               >
                 <ExternalLinkIcon aria-hidden="true" className="size-3" />

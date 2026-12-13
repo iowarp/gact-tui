@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { turbo } from './mesh-viewport-colormap';
 import { fitBoxDistance } from './mesh-viewport-framing';
 import {
@@ -12,6 +11,7 @@ import {
   type ParsedFeaMesh,
 } from './mesh-viewport-mesh';
 import type { MeshBounds, MeshCameraState } from './mesh-viewport-sync';
+import { OrbitCameraControls, safeOrbitDirection } from './orbit-camera-controls';
 
 export type MeshUpAxis = 'x' | 'y' | 'z';
 
@@ -169,7 +169,7 @@ export class MeshViewportScene {
   private readonly renderer: THREE.WebGLRenderer;
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(35, 1, 0.01, 1e6);
-  private readonly controls: OrbitControls;
+  private readonly controls: OrbitCameraControls;
   private readonly material = new THREE.MeshStandardMaterial({
     vertexColors: true,
     roughness: 0.62,
@@ -229,9 +229,7 @@ export class MeshViewportScene {
     key.position.set(1, 1.4, 2);
     this.camera.add(key);
     this.scene.add(this.camera);
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = false;
-    this.controls.addEventListener('change', () => {
+    this.controls = new OrbitCameraControls(this.camera, this.renderer.domElement, () => {
       this.requestRender();
       if (!this.applyingRemote) this.onCameraChange?.(this.cameraState());
     });
@@ -433,19 +431,25 @@ export class MeshViewportScene {
    * Frame `bounds` looking along `-direction` (unit, from the centre towards the camera)
    * with `up` as the screen's up. The camera moves at once: there is no animation.
    */
-  public frameFrom(bounds: MeshBounds, direction: THREE.Vector3, upVector: THREE.Vector3): void {
+  public frameFrom(
+    bounds: MeshBounds,
+    direction: THREE.Vector3,
+    upVector: THREE.Vector3,
+    screenUpHint?: THREE.Vector3,
+  ): void {
+    const viewDirection = safeOrbitDirection(direction, upVector, screenUpHint);
     const { center, distance, radius } = fitBoxDistance(
       bounds,
-      direction,
+      viewDirection,
       upVector,
       this.camera.fov,
       this.camera.aspect,
     );
-    this.camera.up.copy(upVector);
+    this.controls.setUp(upVector);
     // Generous planes: orbit zoom moves the camera well inside and beyond the fit.
     this.camera.near = Math.min(distance / 100, radius / 100);
     this.camera.far = (distance + radius) * 100;
-    this.camera.position.copy(center).addScaledVector(direction, distance);
+    this.camera.position.copy(center).addScaledVector(viewDirection, distance);
     this.camera.updateProjectionMatrix();
     this.controls.target.copy(center);
     // Programmatic framing is not a user move, so it is not reported as one.
@@ -522,7 +526,7 @@ export class MeshViewportScene {
     try {
       this.camera.position.fromArray(state.position);
       this.controls.target.fromArray(state.target);
-      if (state.up) this.camera.up.fromArray(state.up);
+      if (state.up) this.controls.setUp(new THREE.Vector3(...state.up));
       if (state.fov) this.camera.fov = state.fov;
       this.camera.zoom = state.zoom ?? 1;
       this.camera.updateProjectionMatrix();
@@ -804,6 +808,7 @@ export class MeshViewportScene {
     this.renderer.domElement.style.width = '100%';
     this.renderer.domElement.style.height = '100%';
     this.camera.aspect = width / height;
+    this.controls.setCanvasSize(width, height);
     this.camera.updateProjectionMatrix();
     this.requestRender();
   }

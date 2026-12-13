@@ -52,14 +52,26 @@ use crate::supervisor_shutdown::{windows_process_snapshot, ProcessEntry, SYNCHRO
 /// list the deleted PowerShell one-liner matched on — see
 /// `installer-hooks.nsh`'s (now-removed) `CLIO_STOP_MANAGED_RUNTIME` encoded
 /// command for the prior art.
-const MANAGED_PROCESS_NAMES: &[&str] = &["clio-desktop.exe", "clio-agent.exe", "python.exe"];
+const MANAGED_PROCESS_NAMES: &[&str] = &[
+    "clio-desktop.exe",
+    "clio-agent.exe",
+    "gact-launcher.exe",
+    "python.exe",
+    "pythonw.exe",
+    "uv.exe",
+    "copilot-runtime.exe",
+    "codex.exe",
+    "node.exe",
+    "soffice.bin",
+    "soffice.exe",
+];
 
 /// How long a managed daemon gets to answer `stop` cleanly before this
 /// sweep gives up and falls through to `TerminateProcess`. The daemon's own
 /// clean-stop handshake (`clio_agent.arc.runtime_stop`) normally releases its
-/// port within a few hundred ms; this is generous headroom, not a guess about
-/// how long it "should" take — the actual wait below is event-driven.
-const CLEAN_STOP_TIMEOUT: Duration = Duration::from_secs(5);
+/// port within a few hundred ms; 1.5 s gives clean stop plenty of room without
+/// stalling quit or reinstall for 5+ s when a daemon is wedged.
+const CLEAN_STOP_TIMEOUT: Duration = Duration::from_millis(1_500);
 /// Per-process cap on waiting for a terminated process to actually exit.
 const TERMINATE_WAIT_TIMEOUT: Duration = Duration::from_secs(10);
 /// Overall last-resort cap across every matched process, so one wedged
@@ -170,6 +182,15 @@ pub(crate) fn stop_processes_under_root(
     root: &Path,
     keep_agent_services: bool,
 ) -> Vec<StoppedProcess> {
+    stop_processes_under_root_with_options(root, keep_agent_services, true)
+}
+
+#[cfg(windows)]
+fn stop_processes_under_root_with_options(
+    root: &Path,
+    keep_agent_services: bool,
+    include_daemons: bool,
+) -> Vec<StoppedProcess> {
     let root_str = root.to_string_lossy().into_owned();
     let spared = if keep_agent_services {
         agent_service_roots(root)
@@ -181,14 +202,15 @@ pub(crate) fn stop_processes_under_root(
     let matches: Vec<ProcessEntry> = snapshot
         .into_iter()
         .filter(|process| {
-            is_stop_target(
-                process.pid,
-                &process.name,
-                windows_full_image_path(process.pid).as_deref(),
-                &root_str,
-                &spared,
-                own_pid,
-            )
+            (include_daemons || !is_any_daemon_image(&process.name))
+                && is_stop_target(
+                    process.pid,
+                    &process.name,
+                    windows_full_image_path(process.pid).as_deref(),
+                    &root_str,
+                    &spared,
+                    own_pid,
+                )
         })
         .collect();
 
@@ -230,8 +252,33 @@ pub(crate) fn stop_processes_under_root(
 /// Returns how many matched processes did not confirm their exit.
 #[cfg(windows)]
 pub(crate) fn stop_and_log(root: &Path, label: &str, keep_agent_services: bool) -> usize {
+    stop_and_log_with_options(root, label, keep_agent_services, true)
+}
+
+/// Same as [`stop_and_log`], but skips clio-core daemon images so a desktop
+/// quit never kills a daemon belonging to another home sharing the same
+/// installed runtime binary (`release_idle_clio_core_daemon` already reaps
+/// this home's daemon).
+#[cfg(windows)]
+pub(crate) fn stop_and_log_excluding_daemons(
+    root: &Path,
+    label: &str,
+    keep_agent_services: bool,
+) -> usize {
+    stop_and_log_with_options(root, label, keep_agent_services, false)
+}
+
+#[cfg(windows)]
+fn stop_and_log_with_options(
+    root: &Path,
+    label: &str,
+    keep_agent_services: bool,
+    include_daemons: bool,
+) -> usize {
     let mut survivors = 0;
-    for stopped in stop_processes_under_root(root, keep_agent_services) {
+    for stopped in
+        stop_processes_under_root_with_options(root, keep_agent_services, include_daemons)
+    {
         if stopped.exited {
             eprintln!("[{label}] stopped {} (pid {})", stopped.name, stopped.pid);
         } else {
@@ -290,6 +337,11 @@ pub(crate) fn windows_full_image_path(pid: u32) -> Option<String> {
 /// exact same clean `stop` before ever falling back to a hard kill.
 #[cfg(windows)]
 pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
+    windows_try_clean_stop_with_config(exe_path, None);
+}
+
+#[cfg(windows)]
+pub(crate) fn windows_try_clean_stop_with_config(exe_path: &Path, config_path: Option<&Path>) {
     let Some(bin_dir) = exe_path.parent() else {
         return;
     };
@@ -300,6 +352,9 @@ pub(crate) fn windows_try_clean_stop(exe_path: &Path) {
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::null());
+    if let Some(config) = config_path {
+        command.env("CLIO_SERVER_CONF", config);
+    }
     let Ok(mut child) = command.spawn() else {
         return;
     };

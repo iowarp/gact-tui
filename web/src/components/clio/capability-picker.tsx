@@ -109,14 +109,17 @@ export function CapabilityPicker({
                         </span>
                         <span className="min-w-0 flex-1">
                           <span className="flex min-w-0 items-baseline gap-2">
-                            <span className="truncate font-medium">{row.title}</span>
+                            {/* The name gives way last: what it brings shrinks first, and the state wraps. */}
+                            <span className="max-w-[55%] shrink-0 truncate font-medium">
+                              {row.title}
+                            </span>
                             {row.source ? (
                               <span className="truncate text-xs text-muted-foreground">
                                 {row.source}
                               </span>
                             ) : null}
                             {row.state ? (
-                              <span className="ml-auto shrink-0 text-xs text-muted-foreground">
+                              <span className="ml-auto max-w-[45%] shrink-0 text-right text-xs text-muted-foreground">
                                 {row.state}
                               </span>
                             ) : null}

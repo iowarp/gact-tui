@@ -41,7 +41,7 @@ export function WorkspaceImageThumbnail({
         type="button"
         aria-label={t`Open ${name}`}
         disabled={!open || unavailable}
-        title={t`${ph({ path: image.path })}
+        data-hint={t`${ph({ path: image.path })}
 Open in the workbench`}
         onClick={(event) => {
           event.stopPropagation();
@@ -68,7 +68,7 @@ Open in the workbench`}
         )}
       </button>
       <figcaption className="flex min-w-0 items-center gap-1 text-meta text-muted-foreground">
-        <span className="min-w-0 truncate" title={image.path}>
+        <span className="min-w-0 truncate" data-hint={image.path}>
           {name}
         </span>
         {image.sizeBytes ? (

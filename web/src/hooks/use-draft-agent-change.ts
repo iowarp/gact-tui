@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { useRepository } from '@/hooks/use-repository';
 import { useAgentPluginsSupported } from '@/hooks/use-session-agent';
-import type { PluginChange } from '@/hooks/use-plugin-change';
+import { afterPrepare, type PluginChange } from '@/hooks/use-plugin-change';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
 
@@ -72,12 +72,17 @@ export function useDraftAgentChange(draft: DraftAgent, onChange: (next: DraftAge
     preview.reset();
   };
   const apply = (next: PluginChange) =>
-    update.mutate(
-      { delta: next.delta, ref: next.ref },
-      {
-        onSuccess: () => toast.success(next.success),
-        onSettled: close,
-      },
+    afterPrepare(
+      next,
+      () =>
+        update.mutate(
+          { delta: next.delta, ref: next.ref },
+          {
+            onSuccess: () => toast.success(next.success),
+            onSettled: close,
+          },
+        ),
+      close,
     );
   const propose = (next: PluginChange) => {
     if (!next.removing) {

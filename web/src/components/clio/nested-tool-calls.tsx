@@ -1,9 +1,10 @@
 import { childToolInvocations, type ToolInvocation } from '@clio/core/v3';
-import { useContext, useMemo, useState, type ReactNode } from 'react';
+import { useContext, useMemo, type ReactNode } from 'react';
 import { ActivityNest } from './activity-row';
 import { useLiveStore } from '@/store/live-store';
 import { PresentationNavigation } from './presentation-navigation';
 import { repeatOf } from './script-calls';
+import { useActivityReveal, useTranscriptDisclosure } from './transcript-disclosure-context';
 import { formatList, formatLocale } from '@/lib/locale-format';
 import { plural, t } from '@lingui/core/macro';
 
@@ -43,7 +44,11 @@ export function NestedToolCalls({
   renderCall: (tool: ToolInvocation) => ReactNode;
 }) {
   const children = useNestedCalls(parentId);
-  const [all, setAll] = useState(false);
+  const activityReveal = useActivityReveal();
+  const containsReveal = Boolean(
+    activityReveal && children.some((tool) => activityReveal.ids.has(tool.id)),
+  );
+  const [all, setAll] = useTranscriptDisclosure(`nested-calls:${parentId}`, false, containsReveal);
   if (!children.length) return null;
   const failed = children.filter((tool) => tool.state === 'failed').length;
   const running = children.filter((tool) => ['pending', 'running'].includes(tool.state)).length;

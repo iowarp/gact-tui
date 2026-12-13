@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { useModalFocusReturn } from './modal-focus';
 import { DismissToastsOnOpen } from '@/components/ui/sonner';
 import { Button } from '@/components/ui/button';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {
   return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
@@ -37,11 +38,15 @@ function AlertDialogOverlay({
   );
 }
 
+/** Set while the content carries its own dismiss ×, so the title keeps clear of it. */
+const AlertDialogDismissContext = React.createContext(false);
+
 function AlertDialogContent({
   className,
   overlayClassName,
   layer,
   onBackdropClick,
+  dismiss,
   size = 'default',
   children,
   ref,
@@ -52,6 +57,11 @@ function AlertDialogContent({
   overlayClassName?: string;
   layer?: 'task-confirmation';
   onBackdropClick?: React.MouseEventHandler<HTMLDivElement>;
+  /**
+   * A × in the corner that cancels the dialog. The title then reserves the ×'s
+   * width at every length and in every language instead of running under it.
+   */
+  dismiss?: { label: string; disabled?: boolean };
 }) {
   const focusReturn = useModalFocusReturn({ ref, onCloseAutoFocus });
   return (
@@ -73,7 +83,21 @@ function AlertDialogContent({
         {...focusReturn}
       >
         <DismissToastsOnOpen />
-        {children}
+        {dismiss ? (
+          <AlertDialogCancel
+            aria-label={dismiss.label}
+            className="absolute end-2 top-2 text-muted-foreground"
+            data-slot="alert-dialog-dismiss"
+            disabled={dismiss.disabled}
+            size="icon-sm"
+            variant="ghost"
+          >
+            <CloseIcon aria-hidden="true" className="size-4" />
+          </AlertDialogCancel>
+        ) : null}
+        <AlertDialogDismissContext.Provider value={Boolean(dismiss)}>
+          {children}
+        </AlertDialogDismissContext.Provider>
       </AlertDialogPrimitive.Content>
     </AlertDialogPortal>
   );
@@ -122,11 +146,14 @@ function AlertDialogTitle({
   className,
   ...props
 }: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+  const dismissible = React.useContext(AlertDialogDismissContext);
   return (
     <AlertDialogPrimitive.Title
       data-slot="alert-dialog-title"
       className={cn(
         'min-w-0 font-heading text-base font-medium [overflow-wrap:anywhere] sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2',
+        // A centred title keeps equal room on both sides; a start-aligned one only at the ×.
+        dismissible && 'px-8 sm:group-data-[size=default]/alert-dialog-content:ps-0',
         className,
       )}
       {...props}

@@ -1,6 +1,7 @@
 import {
   MCP_APP_RETRYABLE_REOPEN_REASONS,
   type ClioRepository,
+  type ClosedViewRecord,
   type McpAppReopenedView,
   type McpAppSavedCall,
 } from '@clio/core/v3';
@@ -12,14 +13,19 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { ClosedViewCard } from './closed-view-card';
 import { McpAppCard } from './mcp-app-card';
 import type { McpAppBlockFields } from './mcp-app-host-hooks';
 import {
+  findReplacementMcpApp,
   markMcpAppEnded,
+  mcpAppIdentity,
   mcpAppLabel,
   noteMcpApp,
   openMcpAppInTab,
   standInForCard,
+  useMcpAppClosedView,
+  useMcpAppCloseReason,
   useMcpAppLiveSetStore,
   useMcpAppPresence,
 } from './mcp-app-live-set';
@@ -35,7 +41,8 @@ import { mcpAppTab, type McpAppTabTarget, type WorkbenchTab } from './workbench-
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
-type ReopenClient = Pick<ClioRepository, 'reopenMcpApp'>;
+type ReopenClient = Pick<ClioRepository, 'reopenMcpApp'> &
+  Partial<Pick<ClioRepository, 'closedMcpApp'>>;
 
 function McpAppPending() {
   return (
@@ -57,8 +64,12 @@ export interface McpAppReopenLineProps {
   appInstanceId: string;
   /** Replay at once instead of waiting for the person (a restored tab on first focus). */
   autoReopen?: boolean;
+  /** Capability token for reading the closed-view record & kept frames when ended. */
+  dataRef?: string;
   /** The App's name (its tool's title); the tool's name when absent. */
   label?: string;
+  /** Called when a fetched closed-view record resolves (e.g. restored tab discovering `replaced`). */
+  onClosedView?: (record: ClosedViewRecord) => void;
   onReopened: (view: McpAppReopenedView, savedCall: McpAppSavedCall | null) => void;
   repository: ReopenClient;
   sessionId: string;
@@ -67,12 +78,43 @@ export interface McpAppReopenLineProps {
 }
 
 /**
- * A closed view's line, with Reopen (plan MA19). Reopening replays the saved
- * opening call; a failure keeps the reason and the saved call beside Retry.
+ * A closed view's line, with Reopen (plan MA19). When the backend kept a typed
+ * closed-view record (and optional frames), renders the shared ClosedViewCard
+ * instead of a bare closed row.
  */
 export function McpAppReopenLine(props: McpAppReopenLineProps) {
-  const { appInstanceId, autoReopen, onReopened, repository, sessionId } = props;
+  const { appInstanceId, autoReopen, dataRef, onClosedView, onReopened, repository, sessionId } =
+    props;
   const [state, setState] = useState<ReopenState>({ phase: 'idle' });
+  const streamedClosedView = useMcpAppClosedView(appInstanceId);
+  const closeReason = useMcpAppCloseReason(appInstanceId);
+  const fetchKey = `${sessionId}\n${appInstanceId}\n${dataRef ?? ''}`;
+  const [fetched, setFetched] = useState<{ key: string; record?: ClosedViewRecord } | undefined>(
+    undefined,
+  );
+  const needsClosedFetch = Boolean(!streamedClosedView && dataRef && repository.closedMcpApp);
+  const closedViewSettled = !needsClosedFetch || fetched?.key === fetchKey;
+  const closedView =
+    streamedClosedView ?? (fetched?.key === fetchKey ? fetched.record : undefined);
+  useEffect(() => {
+    if (!needsClosedFetch || !dataRef || !repository.closedMcpApp) return;
+    let active = true;
+    const controller = new AbortController();
+    void repository
+      .closedMcpApp({ sessionId, appInstanceId, dataRef }, controller.signal)
+      .then((record) => {
+        if (!active) return;
+        setFetched({ key: fetchKey, record });
+        onClosedView?.(record);
+      })
+      .catch(() => {
+        if (active && !controller.signal.aborted) setFetched({ key: fetchKey, record: undefined });
+      });
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [appInstanceId, dataRef, fetchKey, needsClosedFetch, onClosedView, repository, sessionId]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -108,15 +150,41 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
         });
       });
   }, [appInstanceId, onReopened, repository, sessionId]);
+  const effectiveReason = closedView?.reason ?? closeReason;
+  const cannotReopen =
+    closedView?.can_reopen === false ||
+    effectiveReason === 'run_ended' ||
+    effectiveReason === 'replaced';
   const started = useRef(false);
   useEffect(() => {
-    if (!autoReopen || started.current) return;
+    if (!autoReopen || !closedViewSettled || cannotReopen || closedView || started.current) return;
     started.current = true;
     reopen();
-  }, [autoReopen, reopen]);
+  }, [autoReopen, cannotReopen, closedView, closedViewSettled, reopen]);
 
   const displayName =
     props.label || props.toolName || props.sourceServer || 'interactive_tool';
+  if (autoReopen && !closedViewSettled) {
+    return <McpAppPending />;
+  }
+  if (closedView) {
+    return <ClosedViewCard fallbackName={displayName} record={closedView} />;
+  }
+  if (cannotReopen && state.phase === 'idle') {
+    return (
+      <div
+        className="flex min-h-10 flex-wrap items-center gap-2 rounded-lg border bg-muted/20 px-3 py-1.5 text-sm"
+        data-mcp-app-reopen={appInstanceId}
+        data-reopen-reason={effectiveReason}
+      >
+        <PanelsTopLeftIcon aria-hidden="true" className="size-4" />
+        <span className="min-w-0 flex-1 truncate text-foreground/85">{displayName}</span>
+        <span aria-live="polite" className="shrink-0 text-xs text-muted-foreground">
+          {effectiveReason === 'run_ended' ? t`Run finished` : t`View closed`}
+        </span>
+      </div>
+    );
+  }
   if (state.phase === 'failed') {
     const failure = splitTrailingErrorCode(state.detail);
     const retryable =
@@ -264,6 +332,7 @@ export function McpAppReopenableCard({
       <McpAppReopenLine
         // The newest view this card showed: its saved call holds the mode it was last in.
         appInstanceId={reopened?.appInstanceId ?? block.app_instance_id}
+        dataRef={effective.data_ref}
         label={mcpAppLabel(block.tool_name, block.source_server, block.title)}
         onReopened={onReopened}
         repository={repository}
@@ -300,6 +369,21 @@ export function McpAppRestoringTab({
 }) {
   const repository = useRepository();
   const gone = useMcpAppLiveSetStore((state) => state.apps[target.appInstanceId]?.gone === true);
+  const closeReason = useMcpAppCloseReason(target.appInstanceId);
+  const streamedClosedView = useMcpAppClosedView(target.appInstanceId);
+  const [fetchedClosedView, setFetchedClosedView] = useState<ClosedViewRecord | undefined>(
+    undefined,
+  );
+  const closedView = streamedClosedView ?? fetchedClosedView;
+  const effectiveReason = closedView?.reason ?? closeReason;
+  const isReplaced = effectiveReason === 'replaced';
+  const cannotReopen =
+    closedView?.can_reopen === false || effectiveReason === 'run_ended' || isReplaced;
+  const replacement = useMcpAppLiveSetStore((state) =>
+    isReplaced
+      ? findReplacementMcpApp(state, target.sessionId, target.appInstanceId, target.sourceServer)
+      : undefined,
+  );
   const held = useMcpAppHeld(
     repository,
     target.sessionId,
@@ -309,16 +393,41 @@ export function McpAppRestoringTab({
   );
   const [shown, setShown] = useState(false);
   const frame = useRef<HTMLDivElement>(null);
+  const movedToReplacement = useRef(false);
+  // On `reason="replaced"`, move this tab to the replacement view rather than staying on a dead id.
+  useEffect(() => {
+    if (!isReplaced || !replacement || movedToReplacement.current) return;
+    movedToReplacement.current = true;
+    const next: McpAppTabTarget = {
+      label: replacement.label,
+      appInstanceId: replacement.appInstanceId,
+      dataRef: replacement.dataRef,
+      sessionId: replacement.sessionId,
+      resourceUri: replacement.resourceUri,
+      sourceServer: replacement.sourceServer,
+      toolName: replacement.toolName,
+    };
+    const entry = noteMcpApp(next, repository, 'tab');
+    if (entry.placement === 'inline') {
+      useMcpAppLiveSetStore.setState((state) => ({
+        apps: { ...state.apps, [next.appInstanceId]: { ...entry, placement: 'tab' } },
+      }));
+      void repository
+        .setMcpAppDisplayMode(mcpAppIdentity(next), 'fullscreen')
+        .catch(() => undefined);
+    }
+    onReplaceTab(`mcp-app:${target.appInstanceId}`, mcpAppTab(next));
+  }, [isReplaced, onReplaceTab, replacement, repository, target.appInstanceId]);
   // The view's place is this tab even before it replays, so its card shows the in-tab row.
   useEffect(() => {
-    if (held !== false) return;
+    if (held !== false || isReplaced) return;
     const entry = noteMcpApp(target, repository, 'tab');
     if (entry.placement === 'inline') {
       useMcpAppLiveSetStore.setState((state) => ({
         apps: { ...state.apps, [target.appInstanceId]: { ...entry, placement: 'tab' } },
       }));
     }
-  }, [held, repository, target]);
+  }, [held, isReplaced, repository, target]);
   useEffect(() => {
     const element = frame.current;
     if (!element || shown) return;
@@ -346,13 +455,15 @@ export function McpAppRestoringTab({
   if (held === true && !gone) return <McpAppTabPanel target={target} />;
   return (
     <div className="grid h-full min-h-0 content-start p-4" ref={frame}>
-      {held === undefined ? (
+      {held === undefined || (isReplaced && replacement) ? (
         <McpAppPending />
       ) : (
         <McpAppReopenLine
           appInstanceId={target.appInstanceId}
-          autoReopen={shown && !gone}
+          autoReopen={shown && !gone && !cannotReopen}
+          dataRef={target.dataRef}
           label={target.label}
+          onClosedView={setFetchedClosedView}
           onReopened={onReopened}
           repository={repository}
           sessionId={target.sessionId}

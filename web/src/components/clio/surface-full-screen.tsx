@@ -136,7 +136,7 @@ export function SurfaceFullScreenHost({
             }
           >
             <DialogTitle className="min-w-0 truncate text-sm font-normal">{title}</DialogTitle>
-            <TooltipProvider delayDuration={150}>
+            <TooltipProvider>
               <div className="group flex shrink-0 items-center gap-2">
                 {headerExtra}
                 <Tooltip>

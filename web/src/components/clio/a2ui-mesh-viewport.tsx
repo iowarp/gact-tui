@@ -634,7 +634,7 @@ export function ClioMeshViewport({
             }
           }}
           size="icon-sm"
-          title={t`Zoom to selection`}
+          data-hint={t`Zoom to selection`}
           variant="ghost"
         >
           <ZoomInIcon aria-hidden="true" className="size-3.5" />
@@ -645,7 +645,7 @@ export function ClioMeshViewport({
           aria-label={t`Reset zoom`}
           onClick={() => resetRef.current?.()}
           size="icon-sm"
-          title={t`Reset zoom`}
+          data-hint={t`Reset zoom`}
           variant="ghost"
         >
           <RetryIcon aria-hidden="true" className="size-3.5" />
@@ -669,10 +669,7 @@ export function ClioMeshViewport({
         role="group"
       >
         <div className="mb-2 flex min-w-0 items-start gap-3">
-          <h3
-            className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-            title={heading}
-          >
+          <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">
             {heading}
           </h3>
           {syncGroup ? (

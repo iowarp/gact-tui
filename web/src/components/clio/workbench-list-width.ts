@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 
 export const WORKBENCH_LIST_SHARE_KEY = 'clio.workbench-list-share.v1';
 
@@ -49,7 +50,8 @@ function maxListWidth(panelWidth: number): number {
  * ends, never on load or open, like the workbench's own width.
  */
 export function useWorkbenchListWidth(kind: WorkbenchListKind) {
-  const [shares, setShares] = useState(storedShares);
+  const inPractice = usePracticeLayer();
+  const [shares, setShares] = useState<ListShares>(() => (inPractice ? {} : storedShares()));
   // Every change goes through here, so this always holds what is shown.
   const latest = useRef(shares);
   const customShare = shares[kind];
@@ -75,16 +77,18 @@ export function useWorkbenchListWidth(kind: WorkbenchListKind) {
   const commit = useCallback(() => {
     if (!changed.current) return;
     changed.current = false;
+    if (inPractice) return;
     window.localStorage.setItem(WORKBENCH_LIST_SHARE_KEY, JSON.stringify(latest.current));
-  }, []);
+  }, [inPractice]);
 
   const reset = useCallback(() => {
     const next = { ...latest.current };
     delete next[kind];
     latest.current = next;
     setShares(next);
+    if (inPractice) return;
     window.localStorage.setItem(WORKBENCH_LIST_SHARE_KEY, JSON.stringify(next));
-  }, [kind]);
+  }, [inPractice, kind]);
 
   return { share, customShare, defaultWidthPx, sectionRef, resizeTo, commit, reset };
 }

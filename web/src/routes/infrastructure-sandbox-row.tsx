@@ -13,16 +13,12 @@ import { toast } from 'sonner';
 import type { ServiceIntegrationHealth } from '@clio/core/v3';
 import { queryKeys } from '@/lib/query-keys';
 import { SANDBOX_SETUP_POLL_MS } from '@/lib/runtime-limits';
+import { configSourceLabel } from '@/lib/config-source-label';
 import { humanizeProtocolValue } from '@/components/clio/presentation-labels';
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { sandboxReasonLabel } from '@/components/clio/sandbox-acknowledgement';
 import { INFRA_FACTS_GRID, InfraRow, type InfraStatus } from '@/components/clio/infrastructure-row';
-import {
-  InfraRowChevron,
-  InfraRowToggle,
-  InfraRowActions,
-} from '@/components/clio/infrastructure-row-toggle';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructure-row-toggle';
 import { KeyValueGrid, type KeyValueItem } from '@/components/clio/primitives/key-value-grid';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { Button } from '@/components/ui/button';
@@ -32,6 +28,7 @@ import { inTauri } from '@/lib/transport/tauri-runtime';
 import { restartClio } from '@/tauri/managed-backend';
 import { vocab } from '@/lib/brand-vocabulary';
 import { formatDuration } from '@/lib/format';
+import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import {
   foundationMeaning,
   foundationSummary,
@@ -113,7 +110,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
     },
     onSuccess: (result) => {
       const outcome =
-        result.row?.summary ||
+        (result.row ? healthSummary(result.row) : undefined) ||
         result.row?.detail ||
         (result.reason
           ? humanizeProtocolValue(result.reason)
@@ -126,7 +123,7 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
           : t`Protected execution setup finished`,
         {
           id: `sandbox-setup:${settings.endpoint}`,
-          description: result.row?.next_action || outcome,
+          description: (result.row ? healthNextAction(result.row) : undefined) || outcome,
         },
       );
       // 501: nothing to provision on this platform — hide the button rather
@@ -173,19 +170,22 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   };
 
   const status = integrationStatus(row?.status ?? integration.status);
-  const reasonLabel = row?.reason ? sandboxReasonLabel(row.reason) : undefined;
+  const reasonLabel = sandboxReasonLabel(row?.reason);
   const pendingRestart = row?.reason === 'sandbox_fence_pending_restart';
   const summary = pendingRestart
     ? t`Setup finished. Restart ${agent} to protect tool processes that were already running.`
     : row?.reason === 'codex_enforcement_unverified'
       ? t`Protection has not been verified on this computer. Complete setup before retrying commands.`
-      : row?.summary ||
+      : (row ? healthSummary(row) : undefined) ||
         row?.detail ||
         foundationSummary(integration) ||
-        foundationMeaning(integration) ||
-        integration.summary;
+        foundationMeaning(integration);
+  const nextAction = row ? healthNextAction(row) : healthNextAction(integration);
 
   const working = setup.isPending || polling;
+  // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
+  const description =
+    status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary);
   const setupOffered = (status !== 'healthy' || working) && !setupUnsupported;
   const rowStatus: InfraStatus = working
     ? { tone: 'running', label: t`Setting up` }
@@ -217,10 +217,13 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
     ...(integration.config_source
       ? [
           {
-            label: t`Configured in`,
+            label: t`Comes from`,
             icon: <FolderIcon />,
-            value: integration.config_source,
-            mono: true,
+            value: (
+              <span className="block whitespace-normal py-1 leading-4">
+                {configSourceLabel(integration.config_source)}
+              </span>
+            ),
           },
         ]
       : []),
@@ -237,16 +240,15 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
   return (
     <InfraRow
       className="cursor-pointer"
-      description={
-        // A protected, idle row reads only "Ready" (spec); its explanation stays in the details.
-        status === 'healthy' && !working && !pendingRestart ? undefined : (reasonLabel ?? summary)
-      }
+      description={description}
       details={
         expanded ? (
           <>
-            <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
-            {row?.next_action ? (
-              <p className="text-meta whitespace-normal text-muted-foreground">{row.next_action}</p>
+            {summary && summary !== description ? (
+              <p className="text-meta whitespace-normal text-muted-foreground">{summary}</p>
+            ) : null}
+            {nextAction ? (
+              <p className="text-meta whitespace-normal text-muted-foreground">{nextAction}</p>
             ) : null}
             <KeyValueGrid actionColumn className={INFRA_FACTS_GRID} items={facts} />
             {setupOutcome ? (
@@ -316,35 +318,42 @@ export function SandboxFoundationRow({ integration }: { integration: ServiceInte
                 {t`Restart ${agent} to activate protected execution for background tool processes already running.`}
               </p>
             ) : null}
-            {integration.summary || integration.detail ? (
+            {integration.summary || integration.detail || integration.config_source ? (
               <TechnicalDetails className="text-meta" title={t`Technical details`}>
                 <pre className="clio-scrollbar mt-1 max-h-48 overflow-auto font-mono text-caption whitespace-pre-wrap break-words text-muted-foreground">
-                  {[integration.summary, integration.detail].filter(Boolean).join('\n')}
+                  {[integration.summary, integration.detail, integration.config_source]
+                    .filter(Boolean)
+                    .join('\n')}
                 </pre>
               </TechnicalDetails>
             ) : null}
           </>
+        ) : setupOffered && !pendingRestart ? (
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
+            <Button
+              aria-busy={working || undefined}
+              disabled={working}
+              onClick={(event) => {
+                event.stopPropagation();
+                startSetup();
+              }}
+              size="compact"
+              variant="outline"
+            >
+              {working ? (
+                <LoaderCircleIcon aria-hidden="true" className="motion-safe:animate-spin" />
+              ) : (
+                <PlayIcon aria-hidden="true" />
+              )}
+              {working ? t`Setting up protected execution…` : t`Set up protected execution`}
+            </Button>
+          </div>
         ) : undefined
       }
       icon={<ShieldIcon />}
       onClick={() => setExpanded((open) => !open)}
-      primaryAction={
-        setupOffered && !pendingRestart ? (
-          <InfraRowActions>
-            <IconButton
-              disabled={working}
-              icon={
-                working ? <LoaderCircleIcon className="motion-safe:animate-spin" /> : <PlayIcon />
-              }
-              label={t`Set up`}
-              onClick={startSetup}
-              size="sm"
-            />
-          </InfraRowActions>
-        ) : (
-          <InfraRowChevron expanded={expanded} />
-        )
-      }
+      // The pinned chevron opens the row like every other row; Set up is a labeled action below it.
+      primaryAction={<InfraRowChevron expanded={expanded} />}
       status={rowStatus}
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>

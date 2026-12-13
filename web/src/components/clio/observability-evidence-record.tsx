@@ -18,9 +18,7 @@ export function EvidenceRecord({
       <Icon aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-primary" />
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-medium" title={label}>
-            {label}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-sm font-medium">{label}</span>
           <ClioStatus className="shrink-0 py-0.5" value={state} />
         </div>
         {detail ? (

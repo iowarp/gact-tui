@@ -1,4 +1,7 @@
+import { useNavigate } from 'react-router-dom';
+import { StateView } from '@/components/clio/primitives/state-view';
 import { ToolsSettingsTabs } from '@/components/clio/settings-tools-tabs';
+import { t } from '@lingui/core/macro';
 import { ExtensionLibrary as PluginSettings } from '@/components/clio/extension-library';
 import { RelaySettings } from '@/components/clio/relay-settings';
 import { AgentSettings } from '@/components/clio/settings-agents';
@@ -15,6 +18,7 @@ import { ProvidersSettings } from '@/components/clio/settings-providers';
 import { DataSourceSettings } from '@/components/clio/settings-data-sources';
 import { WebSearchSettings } from '@/components/clio/settings-web-search';
 import { GeneralSettings } from '@/components/clio/settings-general';
+import { SchoolSettings } from '@/components/clio/settings-school';
 import { AboutSettings } from '@/components/clio/settings-about';
 import { ReportProblemSettingsRoute } from '@/components/clio/settings-report-problem';
 import { PromptsCommandsSettings } from '@/components/clio/settings-prompts';
@@ -77,11 +81,27 @@ export function SettingsSection({
   if (section === 'profile') return <ProfileSettings />;
   if (section === 'system') return <SystemSettings />;
   if (section === 'notifications') return <NotificationSettings />;
+  if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;
   if (section === 'appearance') return <AppearanceSettings />;
-  return <GeneralSettings />;
+  return <UnknownSettingsSection section={section} />;
+}
+
+function UnknownSettingsSection({ section }: { section: string }) {
+  const navigate = useNavigate();
+  return (
+    <StateView
+      action={{
+        label: t`Open General`,
+        onClick: () => void navigate('/settings/general', { replace: true }),
+      }}
+      detail={t`“${section}” isn’t a settings page.`}
+      kind="empty"
+      title={t`Settings page not found`}
+    />
+  );
 }
 
 // The Settings window ships in this chunk, so opening Settings is one fetch.

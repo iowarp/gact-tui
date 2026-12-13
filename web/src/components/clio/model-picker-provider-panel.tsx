@@ -336,7 +336,7 @@ export function useProviderPanel({
         logOut={logOut}
       />
     ) : (
-      <ProviderPanelFooter group={group} settings={settings} />
+      <ProviderPanelFooter group={group} settings={settings} stage={providerActions.stage} />
     ),
     manage: usable ? (
       <ProviderPanelFooter

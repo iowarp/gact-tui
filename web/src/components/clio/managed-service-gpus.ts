@@ -53,6 +53,24 @@ export function gpuLabel(gpu: GpuFact): string {
     .join(', ');
 }
 
+/** "4 × A100-SXM4-40GB, 40 GB": the host's GPUs grouped by model, for a one-line summary. */
+export function gpuGroupsLabel(gpus: GpuFact[]): string {
+  const groups = new Map<string, { name: string; memory?: number; count: number }>();
+  for (const gpu of gpus) {
+    const name = gpu.name || t`GPU`;
+    const key = `${name}:${gpu.memory_total_mib ?? ''}`;
+    const group = groups.get(key) ?? { name, memory: gpu.memory_total_mib, count: 0 };
+    group.count += 1;
+    groups.set(key, group);
+  }
+  return [...groups.values()]
+    .map(({ name, memory, count }) => {
+      const label = memory ? `${name}, ${Math.round(memory / 1024)} GB` : name;
+      return count > 1 ? t`${ph({ count })} × ${ph({ label })}` : label;
+    })
+    .join('; ');
+}
+
 const DEVICE_VENDORS: [prefix: string, vendor: NonNullable<GpuFact['vendor']>][] = [
   ['cuda', 'nvidia'],
   ['rocm', 'amd'],

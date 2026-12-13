@@ -19,6 +19,11 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   /** Muted words after the title (a path, a model), cut first when narrow. */
   description?: ReactNode;
   /**
+   * Classes for a stacked row's sub-line, e.g. to show it only at some widths so a row
+   * without one keeps its name centred on its icon and status.
+   */
+  descriptionClassName?: string;
+  /**
    * Extra fixed-width columns between the name and the badge (source,
    * workspace). Each child sets its own width, the same on every row, and may
    * hide at narrow container widths; columns drop, they never shift.
@@ -69,8 +74,8 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
    * drops its hover actions and an empty badge, and below 360px its elapsed, so
    * the text keeps room.
    *
-   * `notice` is a notification (the bell, spec `.nf`): a 14px icon, the title (one
-   * line, cut with … per `.d-nm`) and a faint 11px `meta` age in a 52px column
+   * `notice` is a notification (the bell, spec `.nf`): a 14px icon, the title (wraps to a
+   * second line rather than cut a translated heading; cut with … after that) and a faint 11px `meta` age in a 52px column
    * on the first line; the faint 11.5px `description` under the title
    * runs to the row's right edge, or stops before a `primaryAction` word pinned to
    * the bottom right. It carries no padding or fill; its container owns both,
@@ -131,6 +136,7 @@ export const ListRow = memo(
       iconWidth,
       title,
       description,
+      descriptionClassName,
       columns,
       titleFirst = false,
       badge,
@@ -147,7 +153,7 @@ export const ListRow = memo(
       leading,
       titleCollapses = true,
       metaYields = false,
-      titleHolds = false,
+      titleHolds: _titleHolds = false,
       selected = false,
       selectedTone = 'highlight',
       className,
@@ -177,8 +183,8 @@ export const ListRow = memo(
           </span>
           <span
             className={cn(
-              'min-w-0 leading-4.5 text-muted-foreground',
-              expanded ? 'break-words whitespace-normal' : 'truncate',
+              'min-w-0 leading-4.5 break-words whitespace-normal text-muted-foreground',
+              !expanded && 'line-clamp-2',
             )}
             data-full-text={hoverText?.title}
           >
@@ -233,7 +239,7 @@ export const ListRow = memo(
           {icon ? (
             <span
               aria-hidden="true"
-              title={typeof title === 'string' ? title : undefined}
+              data-hint={typeof title === 'string' ? title : undefined}
               className="grid size-3.5 shrink-0 place-items-center text-muted-foreground [&_svg:not([class*='size-'])]:size-3.5"
             >
               {icon}
@@ -244,12 +250,10 @@ export const ListRow = memo(
             className={cn(
               'min-w-0 truncate text-foreground',
               // The name is the row's lead: never quieter than the argument beside it.
+              // Keep its natural width while space permits; flex-1 on description lets
+              // the argument yield first and min-w-min protects the outcome.
               variant === 'activity' && 'font-medium',
-              description === undefined
-                ? 'flex-1'
-                : titleHolds
-                  ? 'max-w-[50%] shrink-0'
-                  : 'max-w-[45%] shrink-0',
+              description === undefined ? 'flex-1' : 'shrink',
               titleCollapses && '@max-[280px]/activity:sr-only',
             )}
           >
@@ -285,7 +289,7 @@ export const ListRow = memo(
           ) : null}
           {meta !== undefined ? (
             <span
-              title={typeof meta === 'string' ? meta : undefined}
+              data-hint={typeof meta === 'string' ? meta : undefined}
               className={cn(
                 'block min-w-11 shrink truncate text-right font-mono text-caption text-muted-foreground tabular-nums @max-[360px]/activity:hidden',
                 metaYields && '@max-[480px]/activity:hidden',
@@ -354,6 +358,7 @@ export const ListRow = memo(
                   'min-w-0 truncate text-caption text-muted-foreground',
                   selectedTone === 'accent' &&
                     'group-data-selected/list-row:text-accent-foreground',
+                  descriptionClassName,
                 )}
               >
                 {description}

@@ -128,9 +128,7 @@ function CompactModelDetails({
             className="size-4 rounded-none bg-transparent text-muted-foreground [&>span]:size-4"
             provider="huggingface"
           />
-          <h3 className="min-w-0 flex-1 truncate text-ui font-semibold" title={modelId}>
-            {modelId}
-          </h3>
+          <h3 className="min-w-0 flex-1 truncate text-ui font-semibold">{modelId}</h3>
           <IconButton
             icon={<BookOpenIcon />}
             label={t`Model card`}

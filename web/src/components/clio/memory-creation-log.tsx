@@ -1,4 +1,4 @@
-import type { MemoryCreationRun } from '@clio/core/v3';
+import type { MemoryCreationRun, MemoryStageUsage } from '@clio/core/v3';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { MessageSquareIcon, UploadIcon } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
@@ -64,6 +64,46 @@ const REASONS: Record<string, string> = {
   curator_tool_errors_no_proposals: t`The curator finished, but its memory tools failed and no changes were saved or proposed.`,
   curator_task_unavailable: t`The recorded curator task cannot be loaded. Its outcome is unknown.`,
 };
+/** Format a server `background.skipped` count so the number clearly refers to conversations. */
+function backgroundSkippedText(reason: string, count: number): string | undefined {
+  switch (reason) {
+    case 'too_few_new_messages':
+      return plural(count, {
+        one: '# conversation waiting for new messages',
+        other: '# conversations waiting for new messages',
+      });
+    case 'not_idle_yet':
+      return plural(count, {
+        one: '# conversation waiting for the configured delay',
+        other: '# conversations waiting for the configured delay',
+      });
+    case 'session_busy':
+      return plural(count, {
+        one: '# conversation still running',
+        other: '# conversations still running',
+      });
+    case 'pass_in_flight':
+      return plural(count, {
+        one: '# conversation already running memory creation',
+        other: '# conversations already running memory creation',
+      });
+    case 'last_pass_failed':
+      return plural(count, {
+        one: '# conversation waiting for new messages after a failed attempt',
+        other: '# conversations waiting for new messages after a failed attempt',
+      });
+    case 'session_memory_off':
+      return plural(count, {
+        one: '# conversation with memory off',
+        other: '# conversations with memory off',
+      });
+    case 'memory_disabled':
+      return t`Memory is off`;
+    default:
+      return REASONS[reason] ? `${REASONS[reason]} (${count})` : undefined;
+  }
+}
+
 /** The background-pass roles, as Settings > Fleet names what they do. */
 const ROLE_WORK: Record<string, string> = {
   memory_extract: t`noticing facts`,
@@ -129,6 +169,54 @@ function tokenCount(count: number | null | undefined, missing: string): string {
   return count === null || count === undefined ? missing : formatNumber(count);
 }
 
+function formatCostAmount(amount: number): string {
+  return `$${amount.toFixed(4)}`;
+}
+
+function formatRunCost(
+  costKnown: boolean,
+  costUsd: number | null,
+  estimatedCostUsd: number | null | undefined,
+): string {
+  if (costKnown && costUsd !== null) return formatCostAmount(costUsd);
+  if (estimatedCostUsd !== null && estimatedCostUsd !== undefined) {
+    return t`~${ph({ amount: formatCostAmount(estimatedCostUsd) })} (estimated)`;
+  }
+  return t`Cost unavailable`;
+}
+
+function compactRunCost(run: MemoryCreationRun): string | undefined {
+  if (run.origin === 'manual') return undefined;
+  if (run.usage.cost_known && run.usage.cost_usd !== null) {
+    return formatCostAmount(run.usage.cost_usd);
+  }
+  if (run.estimated_cost_usd !== null && run.estimated_cost_usd !== undefined) {
+    return `~${formatCostAmount(run.estimated_cost_usd)}`;
+  }
+  return undefined;
+}
+
+function stageUsageText(stage: MemoryStageUsage): string {
+  const hasTokens = stage.input_tokens !== null || stage.output_tokens !== null;
+  if (
+    hasTokens &&
+    (stage.input_tokens ?? 0) === 0 &&
+    (stage.output_tokens ?? 0) === 0 &&
+    (stage.cost_usd ?? stage.estimated_cost_usd ?? 0) === 0
+  ) {
+    return t`No model call`;
+  }
+  const unknownInput = t`Unknown`;
+  const unknownOutput = t({ message: 'unknown', context: 'token count' });
+  const tokens = hasTokens
+    ? t`${ph({ input: tokenCount(stage.input_tokens, unknownInput) })} in, ${ph({ output: tokenCount(stage.output_tokens, unknownOutput) })} out`
+    : t`Tokens unavailable`;
+  const cost = formatRunCost(stage.cost_known, stage.cost_usd, stage.estimated_cost_usd);
+  return stage.cost_known || stage.estimated_cost_usd != null
+    ? t`${ph({ tokens })} (${ph({ cost })})`
+    : tokens;
+}
+
 function runDetails(run: MemoryCreationRun): KeyValueItem[] {
   const unknownInput = t`Unknown`;
   const unknownOutput = t({ message: 'unknown', context: 'token count' });
@@ -144,12 +232,15 @@ function runDetails(run: MemoryCreationRun): KeyValueItem[] {
     },
     {
       label: t`Total cost`,
-      value:
-        run.usage.cost_known && run.usage.cost_usd !== null
-          ? `$${run.usage.cost_usd.toFixed(4)}`
-          : t`Cost unavailable`,
+      value: formatRunCost(run.usage.cost_known, run.usage.cost_usd, run.estimated_cost_usd),
     },
   ];
+  if (run.stage_usage) {
+    items.push(
+      { label: t`Extraction usage`, value: stageUsageText(run.stage_usage.extract) },
+      { label: t`Curator usage`, value: stageUsageText(run.stage_usage.curator) },
+    );
+  }
   if (run.extract) {
     const excluded = Object.values(run.extract.dropped).reduce((sum, n) => sum + n, 0);
     const kept = run.extract.kept;
@@ -163,6 +254,12 @@ function runDetails(run: MemoryCreationRun): KeyValueItem[] {
   }
   if (run.completed_at) items.push({ label: t`Finished`, value: memoryTime(run.completed_at) });
   return items;
+}
+
+function memoryHref(target?: string): string {
+  return target
+    ? `/settings/memory?${new URLSearchParams({ view: 'memories', doc: target })}`
+    : '/settings/memory?view=memories';
 }
 
 function Run({
@@ -202,29 +299,68 @@ function Run({
   ]
     .filter(Boolean)
     .join(', ');
-  const summary = manual
-    ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') || t`Saved without a model call`
-    : result ||
-      (run.extract
-        ? plural(run.extract.kept, { one: '# candidate fact', other: '# candidate facts' })
-        : t`View run details`);
   const failed = ['failed', 'error', 'missing'].includes(run.state);
+  const knownReason = run.reason ? REASONS[run.reason] : undefined;
+  const unknownReason = Boolean(failed && run.reason && !knownReason);
+  const detail = run.detail?.trim() || '';
+  const reasonText = knownReason ?? run.reason;
+  const subject = manual ? run.targets[0]?.split('/').at(-1)?.replaceAll('-', ' ') : undefined;
+  const failureText = knownReason
+    ? knownReason
+    : unknownReason
+      ? t`Something went wrong`
+      : t`No failure reason recorded`;
+  const summary = failed
+    ? subject
+      ? t`${ph({ subject })}: ${ph({ reason: failureText })}`
+      : failureText
+    : manual
+      ? subject || t`Saved without a model call`
+      : result ||
+        (run.extract
+          ? plural(run.extract.kept, { one: '# candidate fact', other: '# candidate facts' })
+          : t`View run details`);
+  const isConflict = failed && run.reason === 'memory_conflict';
+  const conflictTarget = isConflict ? run.targets[0] : undefined;
+  const expandedTargets =
+    isConflict && run.targets.length === 1 ? [] : manual && failed ? [] : run.targets;
+  const showExpandedReason = Boolean(reasonText && !failed);
+  const showExpandedFailure = Boolean(failed && !knownReason && (detail || unknownReason));
+  const hasExpandedLinks = Boolean(
+    source || curator || expandedTargets.length || counts.pending,
+  );
+  const hasExpandedContent =
+    !manual ||
+    showExpandedReason ||
+    showExpandedFailure ||
+    hasExpandedLinks ||
+    Boolean(run.source_session && !source);
   const state = run.reason === 'no_candidates' ? 'no_candidates' : run.state;
   const Icon = manual ? EditIcon : imported ? UploadIcon : MessageSquareIcon;
-  const link = 'text-primary underline-offset-4 hover:underline';
+  const cost = compactRunCost(run);
   return (
     <div>
       <ItemRow
         icon={<Icon />}
         meta={
-          <span className="flex min-w-0 gap-3">
-            <span className="min-w-0 truncate">{summary}</span>
+          <span className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <span className={failed ? 'min-w-0' : 'min-w-0 truncate'}>{summary}</span>
+            {cost ? <span className="shrink-0 font-mono tabular-nums">{cost}</span> : null}
             <time className="shrink-0" dateTime={run.started_at}>
               {memoryTime(run.started_at)}
             </time>
           </span>
         }
-        selected={expanded}
+        selected={hasExpandedContent && expanded}
+        slot={
+          isConflict ? (
+            <Button asChild size="xs" variant="outline">
+              <Link to={memoryHref(conflictTarget)}>
+                {conflictTarget ? t`Open memory` : t`Open Memories`}
+              </Link>
+            </Button>
+          ) : undefined
+        }
         status={
           <StatusIndicator
             label={STATES[state] ?? state.replaceAll('_', ' ')}
@@ -232,47 +368,54 @@ function Run({
           />
         }
         title={
-          <ItemRowTrigger aria-expanded={expanded} onClick={onToggle} title={title}>
-            {title}
-          </ItemRowTrigger>
+          hasExpandedContent ? (
+            <ItemRowTrigger aria-expanded={expanded} onClick={onToggle}>
+              {title}
+            </ItemRowTrigger>
+          ) : (
+            title
+          )
         }
+        wrapMeta={failed}
       />
-      {expanded ? (
+      {hasExpandedContent && expanded ? (
         <div className="grid min-w-0 gap-3 border-b border-border/70 py-3 pr-2 pl-10 text-menu">
-          {run.reason ? (
-            <p className={failed ? 'text-destructive' : 'text-muted-foreground'}>
-              {REASONS[run.reason] ?? run.reason}
-            </p>
+          {showExpandedFailure ? (
+            <div className="grid min-w-0 gap-1">
+              {detail ? <p className="break-words text-destructive">{detail}</p> : null}
+              {unknownReason ? (
+                <p className="font-mono text-xs text-muted-foreground">{run.reason}</p>
+              ) : null}
+            </div>
           ) : null}
+          {showExpandedReason ? <p className="text-muted-foreground">{reasonText}</p> : null}
           {!manual ? <KeyValueGrid className="max-w-md" items={runDetails(run)} /> : null}
-          <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
-            {source ? (
-              <Link className={link} to={source}>
-                {t`Source conversation`}
-              </Link>
-            ) : null}
-            {curator ? (
-              <Link className={link} to={curator}>
-                {t`Curator conversation`}
-              </Link>
-            ) : null}
-            {run.targets.map((target) => (
-              <Link
-                className={link}
-                key={target}
-                to={`/settings/memory?${new URLSearchParams({ view: 'log', doc: target })}`}
-              >
-                {targetLabel(target)}
-              </Link>
-            ))}
-            {counts.pending ? (
-              <Link className={link} to="/settings/memory?view=review">
-                {t`Review proposed changes`}
-              </Link>
-            ) : null}
-          </div>
+          {hasExpandedLinks ? (
+            <div className="flex min-w-0 flex-wrap gap-x-4 gap-y-1">
+              {source ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to={source}>{t`Source conversation`}</Link>
+                </Button>
+              ) : null}
+              {curator ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to={curator}>{t`Curator conversation`}</Link>
+                </Button>
+              ) : null}
+              {expandedTargets.map((target) => (
+                <Button asChild className="h-auto p-0 text-menu" key={target} variant="link">
+                  <Link to={memoryHref(target)}>{targetLabel(target)}</Link>
+                </Button>
+              ))}
+              {counts.pending ? (
+                <Button asChild className="h-auto p-0 text-menu" variant="link">
+                  <Link to="/settings/memory?view=review">{t`Review proposed changes`}</Link>
+                </Button>
+              ) : null}
+            </div>
+          ) : null}
           {run.source_session && !source ? (
-            <p className="min-w-0 truncate text-muted-foreground" title={run.source_session}>
+            <p className="min-w-0 truncate text-muted-foreground">
               <Trans>
                 Source conversation is not loaded:{' '}
                 <span className="font-mono">{run.source_session}</span>
@@ -313,7 +456,9 @@ export function MemoryCreationLog({
     onSessionIds?.(runs.flatMap((run) => [run.source_session, run.curator_session]));
   }, [onSessionIds, runs]);
   const background = log.data?.pages[0]?.background;
-  const waiting = Object.entries(background?.skipped ?? {}).filter(([reason]) => REASONS[reason]);
+  const waiting = Object.entries(background?.skipped ?? {})
+    .map(([reason, n]) => backgroundSkippedText(reason, n))
+    .filter((entry): entry is string => Boolean(entry));
   return (
     <div className="grid min-w-0">
       <SettingsGroupLabel
@@ -339,9 +484,7 @@ export function MemoryCreationLog({
                 : t`No background check recorded yet.`}
           </p>
           <BackgroundBlocked reason={background.skipped_reason} roles={background.roles} />
-          {waiting.length ? (
-            <p>{waiting.map(([reason, n]) => `${REASONS[reason]} (${n})`).join(', ')}</p>
-          ) : null}
+          {waiting.length ? <p>{waiting.join(', ')}</p> : null}
         </div>
       ) : null}
       <SettingsGroupLabel>{t`Runs`}</SettingsGroupLabel>

@@ -38,7 +38,7 @@ export function ModelPickerQuickStrip({
 }: ModelPickerQuickStripProps) {
   const removable = extraTokens.length > 0 || filters.some((filter) => filter.active);
   return (
-    <TooltipProvider delayDuration={450} disableHoverableContent>
+    <TooltipProvider disableHoverableContent>
       <div
         className="flex h-8 min-w-0 items-center gap-0.5 overflow-hidden ps-2 pe-2"
         data-slot="model-picker-row-2"

@@ -134,7 +134,7 @@ export function ManagedServiceHostSelector({
           onSelect(host.id);
           setOpen(false);
         }}
-        title={route ? `${name} — ${route}` : name}
+        data-hint={route ? `${name} — ${route}` : name}
         value={host.id}
       >
         <Icon aria-hidden="true" className="size-[15px] text-muted-foreground" />
@@ -207,7 +207,6 @@ export function ManagedServiceHostSelector({
           setOpen(false);
           void navigate('/infrastructure/agent');
         }}
-        title={t`Manage computers`}
         type="button"
       >
         <SettingsIcon aria-hidden="true" className="size-[15px]" />

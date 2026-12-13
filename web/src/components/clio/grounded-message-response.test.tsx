@@ -24,11 +24,13 @@ describe('GroundedMessageResponse', () => {
         sources: [
           {
             href: 'https://support.hdfgroup.org/intro',
+            kind: 'web',
             title: 'Introduction to SWMR — HDF Group support site',
           },
           {
             description: 'current reference',
             href: 'https://support.hdfgroup.org/note',
+            kind: 'web',
             title: 'SWMR technical note',
           },
         ],

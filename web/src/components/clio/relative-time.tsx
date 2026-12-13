@@ -43,7 +43,7 @@ export function ClioRelativeTime({
         aria-label={`${label} ${fullLabel}`}
         className={cn('shrink-0 text-[0.625rem] tabular-nums text-muted-foreground', className)}
         dateTime={timestamp}
-        title={`${label} ${fullLabel}`}
+        data-hint={`${label} ${fullLabel}`}
         {...props}
       >
         {compactText}
@@ -59,7 +59,7 @@ export function ClioRelativeTime({
       dateFormatOptions={{ month: 'short', day: 'numeric', year: 'numeric' }}
       time={time}
       timeFormatOptions={{ hour: 'numeric', minute: '2-digit' }}
-      title={`${label} ${fullLabel}`}
+      data-hint={`${label} ${fullLabel}`}
       {...props}
     >
       <RelativeTimeZone className="justify-start gap-1.5" zone={timeZone}>

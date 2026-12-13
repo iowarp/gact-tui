@@ -31,6 +31,9 @@ use std::path::{Path, PathBuf};
 pub(crate) const DAEMON_PIDFILE_NAME: &str = "clio-runtime.pid";
 /// Directory name holding one file per registered client PID.
 pub(crate) const CLIENT_REGISTRY_DIR_NAME: &str = "clio-runtime.clients";
+/// Filename of the JSON daemon-version record written beside the pidfile by
+/// `clio_agent.arc.clio_core_daemon_version`.
+pub(crate) const DAEMON_VERSION_NAME: &str = "clio-runtime.version";
 
 /// The shared daemon's recorded PID + (optional) creation time, as read from
 /// the pidfile — liveness is NOT judged here, see [`pid_is_alive`].
@@ -51,21 +54,95 @@ pub(crate) struct DaemonPid {
 /// Read-only: unlike the Python writer, this never creates the directory —
 /// there is nothing to prune in a directory that doesn't exist yet.
 pub(crate) fn runtime_state_dir() -> Option<PathBuf> {
+    runtime_state_dir_for_user(None)
+}
+
+/// Resolve this home's own clio-core daemon bookkeeping directory:
+/// `<user_dir>/data/core-runtime/<host>`. Mirrors
+/// `clio_agent.arc.home_runtime.home_runtime_dir` so Desktop's quit-time
+/// release finds per-home daemons that moved off the shared `core-hosts` dir.
+pub(crate) fn home_runtime_state_dir(user_dir: &Path) -> PathBuf {
+    user_dir
+        .join("data")
+        .join("core-runtime")
+        .join(host_key(&system_hostname()))
+}
+
+/// All candidate clio-core bookkeeping directories this Desktop instance's
+/// managed backend could have registered its daemon in: this home's own
+/// `data/core-runtime/<host>` first, then the host `core-hosts/<host>` dir.
+/// Deduplicated so each directory is checked at most once.
+pub(crate) fn daemon_state_dirs_for_user(user_dir: Option<&Path>) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    let mut push_unique = |candidate: PathBuf| {
+        if !dirs.iter().any(|existing| existing == &candidate) {
+            dirs.push(candidate);
+        }
+    };
+    if let Some(dir) = user_dir {
+        push_unique(home_runtime_state_dir(dir));
+    }
+    if let Some(env_home) = std::env::var_os("CLIO_AGENT_HOME").filter(|v| !v.is_empty()) {
+        push_unique(home_runtime_state_dir(Path::new(&env_home)));
+    }
+    if let Some(host_dir) = runtime_state_dir_for_user(user_dir) {
+        push_unique(host_dir);
+    }
+    dirs
+}
+
+/// Read the recorded `config_path` from `<state_dir>/clio-runtime.version`,
+/// if present and valid JSON. Passing this as `CLIO_SERVER_CONF` ensures a
+/// clean `clio_run stop` targets ONLY this state directory's daemon port and
+/// never touches an unrelated home's daemon on default port 9413.
+pub(crate) fn read_daemon_config_path(state_dir: &Path) -> Option<PathBuf> {
+    let raw = fs::read_to_string(state_dir.join(DAEMON_VERSION_NAME)).ok()?;
+    let value: serde_json::Value = serde_json::from_str(&raw).ok()?;
+    let config = value.get("config_path")?.as_str()?.trim();
+    if config.is_empty() {
+        return None;
+    }
+    Some(PathBuf::from(config))
+}
+
+/// Resolve the clio-core host state directory, accounting for a managed
+/// desktop's `user_dir` (`CLIO_AGENT_HOME`) when it lives on another drive.
+/// Mirrors `clio_agent.paths.host_state_dir` on Windows so a `D:` install
+/// reads `<user_dir>\state\core-hosts\<host>` instead of `%LOCALAPPDATA%`.
+pub(crate) fn runtime_state_dir_for_user(user_dir: Option<&Path>) -> Option<PathBuf> {
     if let Some(dir) = std::env::var_os("CLIO_RUNTIME_STATE_DIR") {
         if !dir.is_empty() {
             return Some(PathBuf::from(dir));
         }
     }
+    if let Some(dir) = std::env::var_os("CLIO_HOST_STATE_DIR") {
+        if !dir.is_empty() {
+            return Some(
+                PathBuf::from(dir)
+                    .join("core-hosts")
+                    .join(host_key(&system_hostname())),
+            );
+        }
+    }
     std::env::var_os("USERPROFILE")
         .or_else(|| std::env::var_os("HOME"))
-        .map(|home| machine_state_dir(Path::new(&home)))
+        .map(|home| machine_state_dir_for_user(Path::new(&home), user_dir))
 }
 
 /// `<home>/.clio/hosts/<this machine's host key>`.
+#[allow(dead_code)]
 fn machine_state_dir(home: &Path) -> PathBuf {
-    let current = agent_state_root(home, |name| std::env::var_os(name).map(PathBuf::from))
-        .join("core-hosts")
-        .join(host_key(&system_hostname()));
+    machine_state_dir_for_user(home, None)
+}
+
+fn machine_state_dir_for_user(home: &Path, user_dir: Option<&Path>) -> PathBuf {
+    let current = agent_state_root_for_user(
+        home,
+        |name| std::env::var_os(name).map(PathBuf::from),
+        user_dir,
+    )
+    .join("core-hosts")
+    .join(host_key(&system_hostname()));
     let legacy = home.join(".clio/hosts").join(host_key(&system_hostname()));
     if legacy.exists() && !current.exists() {
         legacy
@@ -74,28 +151,69 @@ fn machine_state_dir(home: &Path) -> PathBuf {
     }
 }
 
-/// Mirrors Python paths.resolve_root(state), including legacy CLIO_USER_DIR.
+/// Mirrors Python paths.host_state_dir, keeping cross-drive Windows homes self-contained.
+#[allow(dead_code)]
 fn agent_state_root(home: &Path, env: impl Fn(&str) -> Option<PathBuf>) -> PathBuf {
+    agent_state_root_for_user(home, env, None)
+}
+
+fn agent_state_root_for_user(
+    home: &Path,
+    env: impl Fn(&str) -> Option<PathBuf>,
+    user_dir: Option<&Path>,
+) -> PathBuf {
     let nonempty = |name| env(name).filter(|p| !p.as_os_str().is_empty() && p.is_absolute());
+    if let Some(root) = nonempty("CLIO_HOST_STATE_DIR") {
+        return root;
+    }
     if let Some(root) = nonempty("CLIO_AGENT_STATE_DIR") {
         return root;
     }
-    // Agent HOME isolates content; the fixed-port Core daemon remains host-wide.
     #[cfg(windows)]
     {
-        nonempty("LOCALAPPDATA")
+        let default = nonempty("LOCALAPPDATA")
             .unwrap_or_else(|| home.join("AppData/Local"))
-            .join("clio-agent/state")
+            .join("clio-agent/state");
+        let home_override = user_dir
+            .filter(|p| !p.as_os_str().is_empty() && p.is_absolute())
+            .map(Path::to_path_buf)
+            .or_else(|| nonempty("CLIO_AGENT_HOME"))
+            .or_else(|| nonempty("CLIO_USER_DIR"))
+            .or_else(|| nonempty("CLIO_AGENT_DATA_DIR"));
+        if let Some(home_path) = home_override {
+            let home_drive = windows_drive_prefix(&home_path);
+            let default_drive = windows_drive_prefix(&default);
+            if let (Some(hd), Some(dd)) = (home_drive, default_drive) {
+                if !hd.eq_ignore_ascii_case(&dd) {
+                    return home_path.join("state");
+                }
+            }
+        }
+        default
     }
     #[cfg(target_os = "macos")]
     {
+        let _ = user_dir;
         home.join("Library/Application Support/clio-agent/state")
     }
     #[cfg(all(unix, not(target_os = "macos")))]
     {
+        let _ = user_dir;
         nonempty("XDG_STATE_HOME")
             .unwrap_or_else(|| home.join(".local/state"))
             .join("clio-agent")
+    }
+}
+
+#[cfg(windows)]
+fn windows_drive_prefix(path: &Path) -> Option<String> {
+    let raw = path.to_string_lossy();
+    let trimmed = raw.strip_prefix(r"\\?\").unwrap_or(&raw);
+    let bytes = trimmed.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        Some(trimmed[..2].to_ascii_lowercase())
+    } else {
+        None
     }
 }
 
@@ -309,9 +427,9 @@ enum WindowsCreationTime {
 /// process — `ERROR_ACCESS_DENIED`).
 #[cfg(windows)]
 fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
-    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME};
+    use windows_sys::Win32::Foundation::{CloseHandle, FILETIME, STILL_ACTIVE};
     use windows_sys::Win32::System::Threading::{
-        GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+        GetExitCodeProcess, GetProcessTimes, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
     };
 
     // ERROR_ACCESS_DENIED: the process exists but this caller cannot query
@@ -329,6 +447,14 @@ fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
             None
         };
     }
+    let mut exit_code: u32 = 0;
+    let got_exit = unsafe { GetExitCodeProcess(handle, &mut exit_code) };
+    if got_exit != 0 && exit_code != STILL_ACTIVE as u32 {
+        unsafe {
+            CloseHandle(handle);
+        }
+        return None;
+    }
     let mut creation = FILETIME {
         dwLowDateTime: 0,
         dwHighDateTime: 0,
@@ -342,6 +468,9 @@ fn windows_process_created_at(pid: u32) -> Option<WindowsCreationTime> {
     }
     if ok == 0 {
         return Some(WindowsCreationTime::Unknown);
+    }
+    if exit.dwLowDateTime != 0 || exit.dwHighDateTime != 0 {
+        return None;
     }
     let ticks = ((creation.dwHighDateTime as u64) << 32) | creation.dwLowDateTime as u64;
     Some(WindowsCreationTime::At(filetime_ticks_to_unix_seconds(

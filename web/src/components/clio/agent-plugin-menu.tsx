@@ -2,13 +2,16 @@ import {
   pluginReferenceId,
   type AgentDelta,
   type AgentResolution,
+  type Connector,
   type PluginEntry,
 } from '@clio/core/v3';
 import { BoxesIcon, PackageIcon } from 'lucide-react';
 import { useMemo, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { bringsMoreThanItsServer, connectorPluginContents } from '@/lib/connector-plugin';
+import { useConnectors } from '@/hooks/use-connectors';
 import { useNow } from '@/hooks/use-now';
+import { cardNeedsWords } from '@/lib/discover-card';
 import { anyConnectorStarting, pluginConnectorStatus } from '@/lib/connector-presentation';
 import { CapabilityPicker } from './capability-picker';
 import { ConnectorLogo } from './connector-need-rows';
@@ -38,6 +41,7 @@ function availability(
   active: ReadonlyMap<string, string>,
   delta: AgentDelta,
   now: number,
+  connectors: readonly Connector[] | undefined,
 ): Availability {
   if (plugin.pending_trust) return { selectable: false, label: t`Waiting for trust in Settings` };
   if (!plugin.trusted) return { selectable: false, label: t`Marketplace not trusted` };
@@ -50,7 +54,14 @@ function availability(
   if (plugin.diagnostics.some((row) => row.severity === 'error'))
     return { selectable: false, label: t`Has errors` };
   // A connector, or a plugin that bundles one, says the connector's state in words (CN3)
-  // beside its name; a plugin's tool count is already in what it brings.
+  // beside its name; a plugin's tool count is already in what it brings. One that is off
+  // is offered too: adding it turns it on, through its setup when it needs a value.
+  if (plugin.connector && !plugin.connector.enabled) {
+    const id = plugin.connector.id;
+    const connector = connectors?.find((row) => row.id === id);
+    const needs = connector ? cardNeedsWords(connector) : '';
+    return { selectable: true, label: needs || t`Not enabled (Add turns it on)` };
+  }
   if (plugin.connector)
     return {
       selectable: true,
@@ -72,6 +83,7 @@ export function AgentPluginMenu({
 }: AgentPluginMenuProps) {
   // A connector still starting counts its time here, between connector.changed events.
   const now = useNow(anyConnectorStarting((plugins ?? []).map((plugin) => plugin.connector)));
+  const known = useConnectors().data;
   const items = useMemo(() => {
     const active = new Map(resolution.plugins.map((plugin) => [plugin.id, plugin.marketplace]));
     const rows = (plugins ?? []).filter((plugin) => plugin.id !== 'core');
@@ -84,7 +96,7 @@ export function AgentPluginMenu({
       ...rows.filter((plugin) => bundles(plugin)),
       ...rows.filter((plugin) => plugin.kind !== 'pack' && !plugin.connector),
     ].map((plugin) => {
-      const state = availability(plugin, active, delta, now);
+      const state = availability(plugin, active, delta, now, known);
       const Icon = plugin.kind === 'pack' ? BoxesIcon : PackageIcon;
       const connector = plugin.connector;
       const bundled = bundles(plugin);
@@ -117,7 +129,7 @@ export function AgentPluginMenu({
         ],
       };
     });
-  }, [plugins, resolution.plugins, delta, now]);
+  }, [plugins, resolution.plugins, delta, now, known]);
   return (
     <CapabilityPicker
       items={items}

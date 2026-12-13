@@ -29,6 +29,7 @@ import { RunRecord } from '@/components/clio/run-record';
 import { RunRetry } from '@/components/clio/run-retry';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { useRepository } from '@/hooks/use-repository';
+import { useRunDuration } from '@/hooks/use-run-duration';
 import { useRunQuestions } from '@/hooks/use-run-questions';
 import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
@@ -74,7 +75,7 @@ function RunLine({ row, text, meta }: { row: RunRow; text: string; meta?: string
       <span className="mt-[3px] shrink-0">
         <RunStatusMark cancelRequested={Boolean(row.cancelRequested)} row={row} />
       </span>
-      <span className="min-w-0 flex-1 break-words whitespace-normal" title={text}>
+      <span className="min-w-0 flex-1 break-words whitespace-normal">
         {text}
       </span>
       {meta ? (
@@ -95,10 +96,12 @@ export function RunSummary({
   row,
   stateLabel,
   stop,
+  duration,
 }: {
   row: RunRow;
   stateLabel: string;
   stop?: { onStop: () => void; stopping: boolean };
+  duration?: string;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
@@ -202,7 +205,7 @@ export function RunSummary({
   }
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
-    const time = Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end);
+    const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
     // The progress message is the last in-flight status ("Working"), not a result.
     return (
       <div className="grid gap-4 px-4 py-3.5">
@@ -247,10 +250,7 @@ export function RunSummary({
       <div className="grid gap-2">
         <RunLine meta={meta} row={row} text={headline} />
         {secondaryReason ? (
-          <p
-            className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text"
-            title={secondaryReason}
-          >
+          <p className="-mt-1 mb-1 ml-6 break-words text-label text-destructive-text">
             {secondaryReason}
           </p>
         ) : null}
@@ -331,6 +331,7 @@ export function RunTab({
   const href = runConversationHref(row, false);
   const flow = row.flowHandle && row.targetSessionId ? row.flowHandle : undefined;
   const stop = onStop ? { onStop, stopping } : undefined;
+  const duration = useRunDuration(row, RUNNING_STATES.includes(row.state));
   // The spec draws Stop first, before the rule; a queued run's Stop sits in its body.
   const stopButton =
     stop && row.state !== 'queued' ? (
@@ -406,7 +407,7 @@ export function RunTab({
           what={
             <>
               <span className="shrink-0" data-frame-position="">
-                <RunStateWord row={row} stateLabel={stateLabel} />
+                <RunStateWord duration={duration} row={row} stateLabel={stateLabel} />
               </span>
               <span>
                 {row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)}
@@ -435,7 +436,7 @@ export function RunTab({
             />
           </Suspense>
         ) : (
-          <RunSummary row={row} stateLabel={stateLabel} stop={stop} />
+          <RunSummary duration={duration} row={row} stateLabel={stateLabel} stop={stop} />
         )}
       </div>
     </aside>

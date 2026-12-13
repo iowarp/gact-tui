@@ -13,6 +13,11 @@ export interface TransportRequest<T> {
    * with HTTP 503 when a dependency needs attention.
    */
   acceptStatuses?: readonly number[];
+  /**
+   * Optional callback invoked with response status and ETag before `decode`,
+   * used by conditional reads (`If-None-Match` / `304 Not Modified`).
+   */
+  onResponse?: (meta: { status: number; etag?: string }) => void;
   decode: (value: unknown) => T;
   signal?: AbortSignal;
   /**
@@ -57,18 +62,53 @@ export interface ClioTransport {
   stream(scope: StreamScope, cursor?: string, signal?: AbortSignal): AsyncIterable<TransportFrame>;
 }
 
+/** Result of a conditional GET (`If-None-Match` / `304 Not Modified`). */
+export type ConditionalReadResult<T> =
+  | { status: 304; etag?: string }
+  | { status: 200; data: T; etag?: string };
+
+/** Execute a conditional GET that treats HTTP 304 as an unchanged response. */
+export async function conditionalRequest<T>(
+  transport: ClioTransport,
+  request: Omit<TransportRequest<T>, 'acceptStatuses' | 'onResponse'>,
+  ifNoneMatch?: string,
+): Promise<ConditionalReadResult<T>> {
+  let responseStatus = 200;
+  let responseEtag: string | undefined;
+  const headers = ifNoneMatch
+    ? { ...request.headers, 'If-None-Match': ifNoneMatch }
+    : request.headers;
+  const decoded = await transport.request<T | undefined>({
+    ...request,
+    headers,
+    acceptStatuses: [304],
+    onResponse: (meta) => {
+      responseStatus = meta.status;
+      responseEtag = meta.etag;
+    },
+    decode: (value) => (responseStatus === 304 ? undefined : request.decode(value)),
+  });
+  if (responseStatus === 304) {
+    return { status: 304, etag: responseEtag ?? ifNoneMatch };
+  }
+  return { status: 200, data: decoded as T, etag: responseEtag };
+}
+
 /** A bounded HTTP projection page, separate from execution ownership. */
 export interface CursorPage<T> {
   items: T[];
   cursor: string | null;
   total: number | null;
   revision: number;
+  latest_updated_at?: string | null;
 }
 
 export interface CursorPageOptions {
   cursor?: string;
   limit?: number;
   activeOnly?: boolean;
+  order?: 'oldest' | 'newest';
+  updatedSince?: string;
 }
 
 /** Encode only requested paging options, retaining first-page compatibility. */
@@ -77,6 +117,8 @@ export function cursorPageQuery(options: CursorPageOptions): URLSearchParams {
   if (options.cursor) query.set('cursor', options.cursor);
   if (options.limit !== undefined) query.set('limit', String(options.limit));
   if (options.activeOnly !== undefined) query.set('active_only', String(options.activeOnly));
+  if (options.order) query.set('order', options.order);
+  if (options.updatedSince) query.set('updated_since', options.updatedSince);
   return query;
 }
 

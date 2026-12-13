@@ -202,7 +202,7 @@ export function ClioComposerQueue({
           <span aria-live="polite" className="contents">
             {paused ? (
               <span
-                title={t`New messages wait here until the queue resumes. Send now still works.`}
+                data-hint={t`New messages wait here until the queue resumes. Send now still works.`}
               >
                 <StatusIndicator label={t`Paused`} tone="stopped" />
               </span>

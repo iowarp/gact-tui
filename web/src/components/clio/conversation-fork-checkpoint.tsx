@@ -37,7 +37,7 @@ export function ConversationForkCheckpoint({
       role="separator"
       data-slot="fork-checkpoint"
       className="my-px min-w-0"
-      title={t`${copied} Files remain shared.`}
+      data-hint={t`${copied} Files remain shared.`}
     >
       <StateView
         kind="marker"
@@ -52,10 +52,7 @@ export function ConversationForkCheckpoint({
         }
       >
         {agent && origin.note ? (
-          <span
-            className="min-w-0 truncate text-faint"
-            title={t`Fork note: ${ph({ note: origin.note })}`}
-          >
+          <span className="min-w-0 truncate text-faint">
             {t`Fork note: ${ph({ note: origin.note })}`}
           </span>
         ) : null}

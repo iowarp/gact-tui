@@ -4,17 +4,20 @@ import {
   emptyAgentDelta,
   type AgentDelta,
   type AgentResolution,
+  type Session,
   type SessionAgent,
 } from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { useConnectorActions, useConnectors } from '@/hooks/use-connectors';
 import { useDraftAgentChange, type DraftAgent } from '@/hooks/use-draft-agent-change';
 import { usePluginChange, type PluginChange } from '@/hooks/use-plugin-change';
 import { useInstalledAgents, usePluginCatalog } from '@/hooks/use-session-agent';
-import { offeredPlugins } from '@/lib/connector-presentation';
+import { cardNeedsWords } from '@/lib/discover-card';
 import { agentDisplayName, resolvedPluginName } from '@/lib/plugin-presentation';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -26,6 +29,7 @@ import { AgentSwitchMenu } from './agent-switch-menu';
 import { AgentTabHeader, AgentUseRows, SaveAsSetupLink } from './agent-tab-overview';
 import { AgentRunsWith } from './agent-tab-run-settings';
 import { agentUseValues, AGENT_USE_LABELS, type AgentUseKind } from './agent-tab-values';
+import { ConversationSessionChip } from './conversation-session-chip';
 import { PluginChangeDialog, type PluginChangeDialogProps } from './plugin-change-dialog';
 import { KeyValueRowButton, type KeyValueItem } from './primitives/key-value-grid';
 import { StateView } from './primitives/state-view';
@@ -40,6 +44,9 @@ const loadDrillIn = () => import('./agent-tab-drill-in');
 const AgentDrillIn = lazy(() => loadDrillIn().then((module) => ({ default: module.AgentDrillIn })));
 const PluginExplorer = lazy(() =>
   import('./plugin-explorer').then((module) => ({ default: module.PluginExplorer })),
+);
+const ConnectorViewDialog = lazy(() =>
+  import('./connector-view-dialog').then((module) => ({ default: module.ConnectorViewDialog })),
 );
 
 /** What the agent panel reads and changes: a conversation's agent, or a new conversation's draft. */
@@ -64,8 +71,26 @@ interface AgentChangeSource {
  * instructions), each opening the plugins that bring it. Every plugin change
  * goes through the plugin-change warning (`usePluginChange`).
  */
-export function AgentCompositionView({ sessionId }: { sessionId: string }) {
-  const change = usePluginChange(sessionId);
+export function AgentCompositionView({
+  sessionId,
+  workspaceId,
+}: {
+  sessionId: string;
+  workspaceId?: string;
+}) {
+  const [inspectedSessionId, setInspectedSessionId] = useState<string>();
+  const entitySessions = useLiveStore((state) => state.entities.sessions);
+  const resolvedWorkspaceId = workspaceId || entitySessions[sessionId]?.workspace_id || '';
+  const workspaceSessions = useMemo(
+    () =>
+      Object.values(entitySessions).filter(
+        (item) => !resolvedWorkspaceId || item.workspace_id === resolvedWorkspaceId,
+      ),
+    [entitySessions, resolvedWorkspaceId],
+  );
+  const effectiveSessionId =
+    inspectedSessionId && entitySessions[inspectedSessionId] ? inspectedSessionId : sessionId;
+  const change = usePluginChange(effectiveSessionId);
   const { compact } = change;
   const compactNow = () =>
     compact.mutate(undefined, {
@@ -82,7 +107,19 @@ export function AgentCompositionView({ sessionId }: { sessionId: string }) {
       onError: (error) =>
         toast.error(t`Unable to compact this conversation`, { description: error.message }),
     });
-  return <AgentComposition change={change} onCompact={compactNow} sessionId={sessionId} />;
+  return (
+    <AgentComposition
+      key={effectiveSessionId}
+      change={change}
+      onCompact={compactNow}
+      onFollowOpen={() => setInspectedSessionId(undefined)}
+      onSelectSession={setInspectedSessionId}
+      openSessionId={sessionId}
+      sessionId={effectiveSessionId}
+      sessions={workspaceSessions}
+      workspaceId={resolvedWorkspaceId}
+    />
+  );
 }
 
 /**
@@ -124,6 +161,11 @@ function AgentComposition({
   embedded = false,
   naming = false,
   sessionId,
+  openSessionId,
+  workspaceId,
+  sessions = [],
+  onSelectSession,
+  onFollowOpen,
   onCompact,
 }: {
   change: AgentChangeSource;
@@ -132,6 +174,11 @@ function AgentComposition({
   embedded?: boolean;
   naming?: boolean;
   sessionId?: string;
+  openSessionId?: string;
+  workspaceId?: string;
+  sessions?: readonly Session[];
+  onSelectSession?: (sessionId: string) => void;
+  onFollowOpen?: () => void;
   onCompact: () => void;
 }) {
   const repository = useRepository();
@@ -139,6 +186,9 @@ function AgentComposition({
   const { settings } = useConnectionSettings();
   const { supported, agent, update, compact, propose, dialog } = source;
   const catalog = usePluginCatalog();
+  const connectors = useConnectors();
+  const { enable } = useConnectorActions();
+  const [setupFor, setSetupFor] = useState<{ connector: string; plugin: string }>();
   const agents = useInstalledAgents();
   const conversationTitle = useLiveStore((state) =>
     sessionId ? state.entities.sessions[sessionId]?.title : undefined,
@@ -192,14 +242,54 @@ function AgentComposition({
     const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
     return entry?.title || entry?.connector?.name || id;
   };
-  const add = (plugin: string) => {
+  const addPlugin = (plugin: string, prepare?: PluginChange['prepare']) => {
     const name = pluginName(plugin);
     change(deltaWith(delta, { add: plugin }), {
-      summary: t`Adds ${name} to this conversation.`,
+      summary: prepare
+        ? t`Turns ${name} on and adds it to this conversation.`
+        : t`Adds ${name} to this conversation.`,
       success: t`Added ${name}`,
       failure: t`${name} was not added`,
+      prepare,
     });
   };
+  // A plugin whose connector is off is offered too. Adding it turns the connector on
+  // first, as Discover's "+" does: at once when it needs nothing, through its setup
+  // when a required value is missing, then it joins the conversation.
+  const add = (plugin: string) => {
+    const id = pluginReferenceId(plugin);
+    const entry = catalog.data?.plugins.find((row) => row.ref === plugin || row.id === id);
+    const off = entry?.connector && !entry.connector.enabled ? entry.connector : undefined;
+    if (!off) {
+      addPlugin(plugin);
+      return;
+    }
+    const connector = connectors.data?.find((row) => row.id === off.id);
+    if (connector && cardNeedsWords(connector)) {
+      setSetupFor({ connector: connector.id, plugin });
+      return;
+    }
+    addPlugin(plugin, async () => {
+      // Its tools may download first; the enable reports ready or failed itself.
+      const name = pluginName(plugin);
+      const progress = toast.loading(t`Turning on ${name}…`);
+      try {
+        const result = await enable.mutateAsync(off.id);
+        return result.state.status !== 'unreachable';
+      } finally {
+        toast.dismiss(progress);
+      }
+    });
+  };
+  const setupConnector = setupFor
+    ? connectors.data?.find((row) => row.id === setupFor.connector)
+    : undefined;
+  useEffect(() => {
+    if (!setupFor || !setupConnector?.enabled) return;
+    setSetupFor(undefined);
+    addPlugin(setupFor.plugin);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- adds once the setup turns it on
+  }, [setupFor, setupConnector?.enabled]);
   const remove = (plugin: string) => {
     const name = pluginName(plugin);
     change(deltaWith(delta, { remove: plugin }), {
@@ -296,6 +386,23 @@ function AgentComposition({
       : conversationTitle
         ? t`Agent for ${conversationTitle}`
         : t`Agent for this conversation`;
+  const showingOther = Boolean(
+    !draft && !library && sessionId && openSessionId && sessionId !== openSessionId,
+  );
+  const sessionTitleContent =
+    !draft && !library && sessionId && openSessionId && onSelectSession && onFollowOpen ? (
+      <div className="flex min-w-0 flex-1 items-center gap-1.5">
+        <span className="shrink-0 font-medium text-muted-foreground">{t`Agent for`}</span>
+        <ConversationSessionChip
+          onFollowOpen={onFollowOpen}
+          onSelectSession={onSelectSession}
+          openSessionId={openSessionId}
+          selectedSessionId={sessionId}
+          sessions={sessions}
+          workspaceId={workspaceId ?? ''}
+        />
+      </div>
+    ) : undefined;
   const back = () => {
     const from = view;
     setView(undefined);
@@ -323,7 +430,7 @@ function AgentComposition({
       onRemove={remove}
       onViewChange={setPackagesView}
       pending={update.isPending}
-      plugins={offeredPlugins(catalog.data?.plugins)}
+      plugins={catalog.data?.plugins}
       pluginsError={catalog.error?.message}
       readOnly={readOnly}
       resolution={resolution}
@@ -361,27 +468,46 @@ function AgentComposition({
               : undefined
           }
           title={title}
+          titleContent={sessionTitleContent}
           legend={!embedded || changed}
           titleShown={!embedded}
         />
       )}
+      {showingOther && onFollowOpen ? (
+        <div
+          className="flex shrink-0 flex-wrap items-center justify-between gap-x-2 gap-y-1 border-y border-primary/20 bg-primary/5 px-3.5 py-1.5 text-caption text-foreground"
+          data-slot="agent-session-follow-notice"
+          role="status"
+        >
+          <span className="min-w-0 whitespace-normal break-words text-muted-foreground">
+            {t`Not the open conversation`}
+          </span>
+          <Button
+            className="h-6 shrink-0 cursor-pointer px-2 text-caption font-medium text-primary hover:bg-primary/10 hover:text-primary"
+            data-hint={t`Switch this tab back to the conversation open in the transcript`}
+            onClick={onFollowOpen}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
+            {t`Follow the open conversation`}
+          </Button>
+        </div>
+      ) : null}
       {library && !view && !item ? packages : null}
       {library && !view && !item ? <AgentUseRows onOpen={setView} values={values} /> : null}
       {changed ? (
-        <p className="truncate px-3.5 pb-2 text-meta text-muted-foreground" title={summary}>
+        <p className="shrink-0 whitespace-normal break-words px-3.5 pb-2 text-meta leading-snug text-muted-foreground">
           {summary}
         </p>
       ) : null}
       {readOnly ? (
-        <p
-          className="truncate px-3.5 pb-2 text-meta text-muted-foreground"
-          title={t`This conversation runs a defined subagent. Its plugins follow the conversation that started it.`}
-        >
+        <p className="shrink-0 whitespace-normal break-words px-3.5 pb-2 text-meta leading-snug text-muted-foreground">
           {t`This conversation runs a defined subagent. Its plugins follow the conversation that started it.`}
         </p>
       ) : null}
       {update.error ? (
-        <Alert className="mx-3.5 mb-2 w-auto" variant="destructive">
+        <Alert className="mx-3.5 mb-2 w-auto shrink-0" variant="destructive">
           <AlertTitle>{t`The agent was not changed`}</AlertTitle>
           <AlertDescription>{update.error.message}</AlertDescription>
         </Alert>
@@ -429,7 +555,7 @@ function AgentComposition({
             onOpenItem={setItem}
             onRemove={remove}
             pending={update.isPending}
-            plugins={offeredPlugins(catalog.data?.plugins)}
+            plugins={catalog.data?.plugins}
             pluginsError={catalog.error?.message}
             readOnly={readOnly}
             resolution={resolution}
@@ -457,6 +583,11 @@ function AgentComposition({
         </>
       )}
       <PluginChangeDialog {...dialog} />
+      {setupConnector && !setupConnector.enabled ? (
+        <Suspense fallback={null}>
+          <ConnectorViewDialog connector={setupConnector} onClose={() => setSetupFor(undefined)} />
+        </Suspense>
+      ) : null}
       {exploring ? (
         <Suspense fallback={null}>
           <PluginExplorer

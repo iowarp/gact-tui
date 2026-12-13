@@ -150,7 +150,7 @@ export function PresentationLink({
         )}
         onClick={open}
         aria-label={iconOnly ? t`Open ${label}` : label}
-        title={iconOnly ? t`Open ${label}` : block.target === 'surface' ? label : uri}
+        data-hint={iconOnly ? t`Open ${label}` : block.target === 'surface' ? label : uri}
       >
         {text}
       </Button>,

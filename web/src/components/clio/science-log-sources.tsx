@@ -93,7 +93,7 @@ function FileLine({
         <span className="font-mono">{name}</span>
       )}
       {file.sha256 ? (
-        <span className="ml-1.5 font-mono text-muted-foreground" title="SHA-256">
+        <span className="ml-1.5 font-mono text-muted-foreground" data-hint="SHA-256">
           {/* i18n-ignore: hash algorithm name */}
           sha256 {file.sha256}
         </span>
@@ -229,7 +229,7 @@ function SourceRow({
       ) : null}
       {row.digest ? (
         <Fact label={t`Result`}>
-          <span className="font-mono" title={t`Result digest (SHA-256)`}>
+          <span className="font-mono" data-hint={t`Result digest (SHA-256)`}>
             {/* i18n-ignore: hash algorithm name */}
             sha256 {row.digest}
           </span>

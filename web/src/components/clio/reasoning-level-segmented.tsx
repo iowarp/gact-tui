@@ -53,7 +53,7 @@ export function ReasoningLevelSegmented({
     >
       <ToggleGroupItem
         className={ITEM}
-        title={
+        data-hint={
           defaultName ? t`The model's own default (${defaultName})` : t`The model's own default`
         }
         value={MODEL_DEFAULT}

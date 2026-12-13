@@ -61,7 +61,7 @@ export function FastModelRow({
           disabled
           icon={<CpuIcon />}
           placeholder={query.isPending ? t`Loading…` : t`Same as default model`}
-          title={query.error ? query.error.message : t`This ${agent} version has no fast model`}
+          data-hint={query.error ? query.error.message : t`This ${agent} version has no fast model`}
         />
       </SettingsRow>
     );

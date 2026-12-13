@@ -112,7 +112,7 @@ export function TranscriptDiffBody({
       <div className={cn(BAR, 'pl-3.5 text-xs')}>
         <span
           className="flex min-w-0 items-center gap-1 truncate text-muted-foreground"
-          title={path}
+          data-hint={path}
         >
           {segments.map((segment, index) => (
             <span key={`${segment}-${index}`} className="flex min-w-0 items-center gap-1">
@@ -160,7 +160,7 @@ export function TranscriptDiffBody({
               className="size-[22px] text-muted-foreground hover:text-foreground"
               onClick={onOpen}
               size="icon-xs"
-              title={t`Open ${path}`}
+              data-hint={t`Open ${path}`}
               variant="ghost"
             >
               <PanelRightIcon aria-hidden="true" className="size-3.5" />
@@ -270,7 +270,10 @@ export function TranscriptTerminalBody({
           <div className={BAR}>
             <span className="text-xs font-medium text-foreground">{t`Command`}</span>
             {where ? (
-              <span className="ml-auto truncate font-mono text-muted-foreground" title={t`Ran on`}>
+              <span
+                className="ml-auto truncate font-mono text-muted-foreground"
+                data-hint={t`Ran on`}
+              >
                 {where}
               </span>
             ) : null}

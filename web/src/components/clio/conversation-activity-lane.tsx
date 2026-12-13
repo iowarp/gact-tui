@@ -16,7 +16,11 @@ import { WaitingForYou } from './agent-answer-activity';
 import { transcriptRunSummary } from './transcript-activity-summary';
 import { ActivityDisclosure, ActivityNest, ActivityRow } from './activity-row';
 import { StatusIndicator } from './primitives/status-indicator';
-import { ActivityRunsFold, useTranscriptDisclosure } from './transcript-disclosure-context';
+import {
+  ActivityRunsFold,
+  useActivityReveal,
+  useTranscriptDisclosure,
+} from './transcript-disclosure-context';
 import { aggregateToolTiming, formatToolElapsed } from './use-tool-duration';
 import { t, ph, plural } from '@lingui/core/macro';
 import { formatList, listSeparator } from '@/lib/locale-format';
@@ -152,8 +156,36 @@ function ActivityLaneView({
   interactions,
   children,
 }: ActivityLaneProps) {
-  const [all, setAll] = useTranscriptDisclosure(`activity:${id}`, false);
-  const [runOpen, setRunOpen] = useTranscriptDisclosure(`run:${id}`, false);
+  const activityReveal = useActivityReveal();
+  const containsReveal = Boolean(
+    activityReveal &&
+      group.some(
+        (item) =>
+          item.tools.some(
+            (tool) =>
+              activityReveal.ids.has(tool.id) ||
+              subagentsForTool(tool, subagents).some(
+                (sub) =>
+                  activityReveal.ids.has(sub.id) ||
+                  Boolean(sub.child_session_id && activityReveal.sessionIds.has(sub.child_session_id)),
+              ),
+          ) ||
+          item.activity.some(
+            (entry) =>
+              activityReveal.ids.has(entry.id) ||
+              (entry.kind === 'subagent' &&
+                (activityReveal.ids.has(entry.block.subagent_id) ||
+                  Boolean(
+                    subagents[entry.block.subagent_id]?.child_session_id &&
+                      activityReveal.sessionIds.has(
+                        subagents[entry.block.subagent_id]!.child_session_id!,
+                      ),
+                  ))),
+          ),
+      ),
+  );
+  const [all, setAll] = useTranscriptDisclosure(`activity:${id}`, false, containsReveal);
+  const [runOpen, setRunOpen] = useTranscriptDisclosure(`run:${id}`, false, containsReveal);
   const runsFold = useContext(ActivityRunsFold);
   const total = group.reduce((sum, item) => sum + laneRows(item), 0);
   // While the turn works, every step stays its own row as it happens; the run folds
@@ -163,17 +195,18 @@ function ActivityLaneView({
     0,
   );
   // Group only when there are multiple calls; a single tool call renders directly as its own row.
-  const collapses = runsFold && !turnLive && headCalls > 1 && runSettled(group, interactions);
-  // A call that waits on the person says so on its own row; the run gains no row
-  // for it while the turn works. Only a run left waiting after its turn shows one.
+  const collapses =
+    runsFold && !turnLive && headCalls > 1 && runSettled(group, interactions, turnLive);
+  // A call that waits on the person says so on its own row; only while a turn is still
+  // active (or a call is paused on permission) does a group wait instead of collapsing.
   const waiting =
-    !turnLive &&
+    turnLive &&
     !collapses &&
     headCalls > 1 &&
     group.some((item) => item.tools.some((tool) => toolWaitsForYou(tool, interactions)));
-  // A run row already counts its rows, so under it every one of them shows; only a
-  // long lane with no run row keeps its latest rows behind "Show N earlier".
-  const folded = !all && !collapses && !waiting && !turnLive && total > LANE_LIMIT;
+  // A run row already counts its rows, so under it every one of them shows; a long
+  // uncollapsed lane (including while live) keeps its latest rows behind "Show N earlier".
+  const folded = !all && !collapses && !waiting && total > LANE_LIMIT;
   const shown = folded ? laneTail(group, LANE_TAIL) : group;
   const earlier = folded ? total - shown.reduce((sum, item) => sum + laneRows(item), 0) : 0;
   const showAll = folded ? (
@@ -319,7 +352,7 @@ function ActivityLaneView({
           outcomeTone="muted"
           elapsed={
             groupElapsed ? (
-              <span data-slot="group-duration" title={groupElapsed}>
+              <span data-slot="group-duration">
                 {groupElapsed}
               </span>
             ) : undefined
@@ -362,6 +395,7 @@ function runStatus(
 function runSettled(
   group: readonly ConversationIteration[],
   interactions: readonly PendingInteraction[] | undefined,
+  turnLive: boolean,
 ): boolean {
   return group.every(
     (item) =>
@@ -371,7 +405,7 @@ function runSettled(
         (tool) =>
           !['pending', 'running'].includes(tool.state) &&
           !permissionInteractionForTool(interactions, tool) &&
-          !splitWaitingQuestion(questionInteractionsForTool(interactions, tool.id)).waiting,
+          (!turnLive || !splitWaitingQuestion(questionInteractionsForTool(interactions, tool.id)).waiting),
       ) &&
       // A task waiting on the person is not settled: its row stays where they read.
       item.tasks.every(

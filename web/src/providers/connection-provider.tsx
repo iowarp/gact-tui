@@ -35,7 +35,11 @@ import {
   readConnectionCredential,
   storeConnectionCredential,
 } from '@/tauri/secure-credentials';
-import { waitForManagedBackend, type ManagedBackendStatus } from '@/tauri/managed-backend';
+import {
+  retryManagedBackend,
+  waitForManagedBackend,
+  type ManagedBackendStatus,
+} from '@/tauri/managed-backend';
 import type { RuntimeInstallProgress } from '@/lib/runtime-install-progress';
 import { finishInstallerInfrastructure } from '@/lib/installer-infrastructure';
 import {
@@ -132,6 +136,8 @@ interface ConnectionContextValue {
   /** The user's name for the managed local service, when they gave one. */
   managedLabel?: string;
   credentialError?: string;
+  /** Start the desktop's local service again after it could not start. */
+  retryManagedService?: () => Promise<void>;
   resolveConnection: (settings: ConnectionSettings) => Promise<ConnectionSettings>;
   connect: (settings: ConnectionSettings) => Promise<void>;
   forget: (endpoint: string) => Promise<void>;
@@ -143,6 +149,67 @@ interface ConnectionContextValue {
 }
 
 const ConnectionContext = createContext<ConnectionContextValue | undefined>(undefined);
+
+/** An isolated in-memory connection provider for CLIO School practice stages. */
+export function PracticeConnectionProvider({
+  endpoint = 'https://practice.clio.invalid',
+  label = t`Practice service`,
+  initialRecents = [],
+  onConnect,
+  children,
+}: {
+  endpoint?: string;
+  label?: string;
+  initialRecents?: readonly SavedConnection[];
+  onConnect?: (next: ConnectionSettings) => void;
+  children: ReactNode;
+}) {
+  const [settings, setSettings] = useState<ConnectionSettings>({ endpoint, label });
+  const [recents, setRecents] = useState<SavedConnection[]>([...initialRecents]);
+
+  const value = useMemo<ConnectionContextValue>(
+    () => ({
+      settings,
+      readOnly: false,
+      recents,
+      credentialsReady: true,
+      managedConnectionReady: true,
+      isManagedConnection: true,
+      managedConnection: { endpoint, label },
+      managedLabel: label,
+      resolveConnection: async (candidate) => candidate,
+      connect: async (next) => {
+        setSettings(next);
+        setRecents((current) => {
+          const filtered = current.filter((item) => item.endpoint !== next.endpoint);
+          return [
+            {
+              endpoint: next.endpoint,
+              label: next.label,
+              location: next.location,
+              infrastructure: next.infrastructure,
+            },
+            ...filtered,
+          ];
+        });
+        onConnect?.(next);
+      },
+      forget: async (targetEndpoint) => {
+        setRecents((current) => current.filter((item) => item.endpoint !== targetEndpoint));
+      },
+      rename: (connection, nextLabel) => {
+        setRecents((current) =>
+          current.map((item) =>
+            item.endpoint === connection.endpoint ? { ...item, label: nextLabel } : item,
+          ),
+        );
+      },
+    }),
+    [endpoint, label, onConnect, recents, settings],
+  );
+
+  return <ConnectionContext.Provider value={value}>{children}</ConnectionContext.Provider>;
+}
 
 /** An archive has no live connection or credential storage. */
 export function ArchiveConnectionProvider({ children }: { children: ReactNode }) {
@@ -208,7 +275,11 @@ function readRecents(): SavedConnection[] {
     // are stale process addresses, not distinct agents, and cannot reconnect
     // after the next launch. Remove those legacy rows while retaining named
     // tunnels such as a homelab connection that also terminates on loopback.
-    const migrated = parsed.filter((connection) => !isLegacyManagedConnection(connection));
+    // Only Desktop wrote those rows. In a browser, a loopback agent the person
+    // named "This computer" is their real connection and must survive reloads.
+    const migrated = inTauri()
+      ? parsed.filter((connection) => !isLegacyManagedConnection(connection))
+      : parsed;
     if (migrated.length !== parsed.length) {
       localStorage.setItem(RECENT_CONNECTIONS_KEY, JSON.stringify(migrated));
     }
@@ -243,6 +314,8 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
   const [managedBackendStatus, setManagedBackendStatus] = useState<ManagedBackendStatus>();
   const [managedInstallProgress, setManagedInstallProgress] = useState<RuntimeInstallProgress>();
   const [credentialError, setCredentialError] = useState<string>();
+  /** Bumped by Retry: each attempt waits for the restarted local service afresh. */
+  const [managedAttempt, setManagedAttempt] = useState(0);
   /** The supervisor's address is allocated per launch, so it is never remembered. */
   const [managedEndpoint, setManagedEndpoint] = useState<string>();
   const [managedConnection, setManagedConnection] = useState<ConnectionSettings>();
@@ -301,6 +374,14 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
+  }, [managedAttempt]);
+
+  const retryManagedService = useCallback(async () => {
+    await retryManagedBackend();
+    setCredentialError(undefined);
+    setManagedBackendStatus(undefined);
+    setCredentialsReady(false);
+    setManagedAttempt((attempt) => attempt + 1);
   }, []);
 
   useEffect(() => {
@@ -638,6 +719,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       managedConnection,
       managedLabel,
       credentialError,
+      retryManagedService,
       resolveConnection,
       connect,
       forget,
@@ -657,6 +739,7 @@ export function ConnectionProvider({ children }: PropsWithChildren) {
       recents,
       rename,
       resolveConnection,
+      retryManagedService,
       settings,
     ],
   );

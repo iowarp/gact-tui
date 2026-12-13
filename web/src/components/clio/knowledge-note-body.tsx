@@ -125,7 +125,7 @@ export function KnowledgeNoteRead({
                     className={resolved ? 'cursor-pointer' : undefined}
                     icon={!resolved ? <UnlinkIcon /> : out ? <ArrowRightIcon /> : <ArrowLeftIcon />}
                     title={
-                      <span title={`${other}${link.selector ? `#${link.selector}` : ''}`}>
+                      <span data-hint={`${other}${link.selector ? `#${link.selector}` : ''}`}>
                         {name}
                       </span>
                     }

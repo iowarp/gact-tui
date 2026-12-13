@@ -126,9 +126,7 @@ export function ContextUsage({
                   )}
                 />
                 {/* On a narrow sheet the name wraps rather than lose to the numbers. */}
-                <span className="min-w-0 break-words" title={section.label}>
-                  {section.label}
-                </span>
+                <span className="min-w-0 break-words">{section.label}</span>
                 {section.items.length ? (
                   <ChevronRightIcon
                     aria-hidden="true"

@@ -155,7 +155,7 @@ export function ConnectionsSettings() {
           inputMode="url"
           onChange={(event) => setAddress(event.target.value)}
           spellCheck={false}
-          title={draft}
+          data-hint={draft}
           value={draft}
         />
       </SettingsRow>
@@ -173,7 +173,7 @@ export function ConnectionsSettings() {
               <SelectItem
                 disabled={option.value !== transport}
                 key={option.value}
-                title={option.detail}
+                data-hint={option.detail}
                 value={option.value}
               >
                 {option.label}
@@ -191,7 +191,7 @@ export function ConnectionsSettings() {
         title={t`Runtime`}
         error={runtime.unreachable ? t`${agent} did not answer.` : undefined}
       >
-        <span className="min-w-0 truncate text-xs" title={runtime.status.detail}>
+        <span className="min-w-0 truncate text-xs" data-hint={runtime.status.detail}>
           <StatusIndicator label={runtime.status.label} tone={runtime.status.tone} />
         </span>
         {runtime.version ? (
@@ -235,11 +235,7 @@ export function ConnectionsSettings() {
               </p>
               <ul className="grid pb-1.5">
                 {runtime.degradations.map((feature) => (
-                  <li
-                    className="truncate px-3 py-1 text-muted-foreground"
-                    key={feature}
-                    title={feature}
-                  >
+                  <li className="truncate px-3 py-1 text-muted-foreground" key={feature}>
                     {feature}
                   </li>
                 ))}
@@ -335,7 +331,7 @@ export function ConnectionsSettings() {
                 }
                 key={connection.endpoint}
                 meta={
-                  <span className="font-mono" title={connection.endpoint}>
+                  <span className="font-mono" data-hint={connection.endpoint}>
                     {host}
                   </span>
                 }
@@ -357,7 +353,7 @@ export function ConnectionsSettings() {
                       })
                     }
                     size="sm"
-                    title={
+                    data-hint={
                       connection.availability.state === 'unavailable'
                         ? t`${name} is offline`
                         : undefined
@@ -370,12 +366,12 @@ export function ConnectionsSettings() {
                 status={
                   <span
                     className="min-w-0 truncate text-xs"
-                    title={`${agentAvailabilityLabel(connection.availability, false)}: ${connection.availability.detail}`}
+                    data-hint={`${agentAvailabilityLabel(connection.availability, false)}: ${connection.availability.detail}`}
                   >
                     <StatusIndicator label={availability.label} tone={availability.tone} />
                   </span>
                 }
-                title={<span title={name}>{name}</span>}
+                title={<span>{name}</span>}
               />
             );
           })}

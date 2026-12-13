@@ -166,7 +166,7 @@ export function WorkspaceTerminalPanel({ tabId, cwd, sessionId }: WorkspaceTermi
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-background">
-      <TooltipProvider delayDuration={200}>
+      <TooltipProvider>
         <FrameBar
           label={t`Terminal`}
           where={

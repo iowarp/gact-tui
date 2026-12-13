@@ -1,14 +1,16 @@
 import type { ScienceEntry } from '@clio/core/v3';
-import { ChevronRightIcon } from 'lucide-react';
+import { ChevronRightIcon, ListIcon, MessageSquareTextIcon, XIcon } from 'lucide-react';
 import { Fragment, type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { EntryKindIcon, ScienceStatus } from './science-log-icons';
 import {
   ENTRY_TYPE_LABELS,
   derivedFrom,
+  entryHoverHint,
   entryReference,
   entryState,
   entrySummary,
+  fromCalls,
   lineage,
   measurements,
   outgoing,
@@ -87,7 +89,7 @@ export function ScienceLogList({
               aria-expanded={selected}
               aria-label={`${name}, ${state.label}`}
               className={cn(
-                'col-span-3 mx-1.5 grid h-8 min-w-0 grid-cols-subgrid items-center rounded-md px-2 text-left text-menu outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
+                'col-span-3 mx-1.5 grid h-8 min-w-0 cursor-pointer grid-cols-subgrid items-center rounded-md px-2 text-left text-menu outline-none hover:bg-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset',
                 selected && 'bg-accent text-accent-foreground hover:bg-accent',
               )}
               data-entry-row=""
@@ -98,7 +100,7 @@ export function ScienceLogList({
                 className={selected ? 'text-accent-foreground' : 'text-muted-foreground'}
                 type={entry.type}
               />
-              <span className="min-w-0 truncate" title={entrySummary(entry) || undefined}>
+              <span className="min-w-0 truncate" data-hint={entryHoverHint(entry)}>
                 {entrySummary(entry) || ENTRY_TYPE_LABELS[entry.type]}
               </span>
               <ScienceStatus
@@ -111,9 +113,10 @@ export function ScienceLogList({
               />
             </button>
             {selected ? (
-              <EntryDetails
+              <ScienceEntryDetail
                 backlinks={backlinks.get(entry.id) ?? []}
                 byId={byId}
+                className="col-span-3 mt-0.5 mr-3 mb-1.5 ml-[34px] border-l pl-3"
                 entry={entry}
                 links={links}
                 onSelectEntry={onSelectEntry}
@@ -129,32 +132,42 @@ export function ScienceLogList({
 
 type Row = [label: string, value: ReactNode];
 
-function EntryDetails({
-  entry,
-  byId,
-  titles,
-  backlinks,
-  links,
-  onSelectEntry,
-}: {
+export interface ScienceEntryDetailProps {
   entry: ScienceEntry;
   byId: ReadonlyMap<string, ScienceEntry>;
   titles: ReadonlyMap<string, string>;
   backlinks: readonly EntryEdge[];
   links: ScienceCallLinks;
   onSelectEntry: (entryId: string) => void;
-}) {
+  className?: string;
+}
+
+/**
+ * The shared full-detail view for any science-log entry: its complete primary text,
+ * every typed field without truncation, clickable call/entry links, and secondary
+ * provenance under More.
+ */
+export function ScienceEntryDetail({
+  entry,
+  byId,
+  titles,
+  backlinks,
+  links,
+  onSelectEntry,
+  className,
+}: ScienceEntryDetailProps) {
   const reference = (id: string) => {
     const target = byId.get(id);
     const elsewhere = target && target.branch !== entry.branch;
     const text = entryReference(target, id);
+    const fullText = target ? entryHoverHint(target) : text;
     const branch = elsewhere ? ` (in ${titles.get(target.branch) || target.branch})` : '';
     return (
       <button
-        className="min-w-0 truncate text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+        className="min-w-0 cursor-pointer break-words text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
         key={id}
         onClick={() => onSelectEntry(id)}
-        title={`${text}${branch}`}
+        data-hint={`${fullText}${branch}`}
         type="button"
       >
         {text}
@@ -162,33 +175,17 @@ function EntryDetails({
       </button>
     );
   };
-  // A conclusion's citations sit on its claims; an observation's derivations under Cites.
+  // A conclusion's citations sit on its claims; an observation's derivations under Derived from.
   const linked = outgoing(entry).filter(
     (edge) =>
       !(entry.type === 'conclusion' && edge.relation === 'cites') &&
       edge.relation !== 'derived from',
   );
-  const cites =
-    entry.type === 'observation'
-      ? citeItems(entry, links, reference, (id) => entryReference(byId.get(id), id))
-      : [];
   const rows: Row[] = [...typeRows(entry, links, reference)];
-  if (cites.length) rows.push([t`Cites`, <CitesValue items={cites} key="cites" />]);
   if (entry.status_reason) rows.push([t`Status reason`, entry.status_reason]);
-  // The spec's facts stay in view; everything else waits behind one quiet disclosure.
+  if (linked.length) rows.push([t`Links`, edgeList(linked, (edge) => edge.to, reference)]);
+  // Secondary provenance waits behind one quiet disclosure.
   const more: Row[] = [];
-  if (cites.length > 1)
-    more.push([
-      t`All cites`,
-      <ul className="grid min-w-0" key="all-cites">
-        {cites.map((item) => (
-          <li className="flex min-w-0 whitespace-nowrap" key={item.key}>
-            {item.node}
-          </li>
-        ))}
-      </ul>,
-    ]);
-  if (linked.length) more.push([t`Links`, edgeList(linked, (edge) => edge.to, reference)]);
   if (backlinks.length)
     more.push([t`Cited by`, edgeList(backlinks, (edge) => edge.from, reference)]);
   if (entry.created_at)
@@ -200,10 +197,13 @@ function EntryDetails({
     ]);
   const sources = entry.type === 'observation' && lineage(entry).length > 0;
   return (
-    <div className="col-span-3 mt-0.5 mr-3 mb-1.5 ml-[34px] min-w-0 border-l pl-3">
+    <div
+      className={cn('@container/entry-detail min-w-0', className)}
+      data-slot="science-entry-detail"
+    >
       <FactGrid label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`} rows={rows} />
       {more.length || sources ? (
-        <details className="group/more min-w-0 text-xs" data-slot="science-entry-more">
+        <details className="group/more mt-1 min-w-0 text-xs" data-slot="science-entry-more">
           <summary className="flex w-fit cursor-pointer list-none items-center gap-1 leading-[1.375rem] text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
             <ChevronRightIcon
               aria-hidden
@@ -224,22 +224,104 @@ function EntryDetails({
   );
 }
 
+export interface ScienceEntryDetailPanelProps extends Omit<ScienceEntryDetailProps, 'className'> {
+  onClose: () => void;
+  onShowInLog?: () => void;
+  onViewInTranscript?: (entry: ScienceEntry) => void;
+}
+
+/**
+ * Standalone detail drawer used alongside the Lineage graph when an entry is selected,
+ * rendering the same shared `ScienceEntryDetail` with a compact header and close action.
+ */
+export function ScienceEntryDetailPanel({
+  entry,
+  byId,
+  titles,
+  backlinks,
+  links,
+  onSelectEntry,
+  onClose,
+  onShowInLog,
+  onViewInTranscript,
+}: ScienceEntryDetailPanelProps) {
+  const state = entryState(entry);
+  return (
+    <section
+      aria-label={t`Details of ${ph({ type: ENTRY_TYPE_LABELS[entry.type] })}`}
+      className="max-h-[48%] shrink-0 overflow-y-auto border-t bg-background px-3 py-2.5 sm:px-4"
+      data-slot="science-entry-detail-panel"
+    >
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="flex min-w-0 items-center gap-2">
+          <EntryKindIcon className="text-muted-foreground" type={entry.type} />
+          <span className="text-label font-semibold text-foreground">
+            {ENTRY_TYPE_LABELS[entry.type]}
+          </span>
+          <ScienceStatus state={state} />
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          {onShowInLog ? (
+            <button
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={onShowInLog}
+              type="button"
+            >
+              <ListIcon aria-hidden="true" className="size-3" />
+              {t`Show in log`}
+            </button>
+          ) : null}
+          {entry.invocation && onViewInTranscript ? (
+            <button
+              className="inline-flex cursor-pointer items-center gap-1 rounded px-1.5 py-0.5 text-caption text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              onClick={() => onViewInTranscript(entry)}
+              type="button"
+            >
+              <MessageSquareTextIcon aria-hidden="true" className="size-3" />
+              {t`View in transcript`}
+            </button>
+          ) : null}
+          <button
+            aria-label={t`Close details`}
+            className="inline-flex size-6 cursor-pointer items-center justify-center rounded text-muted-foreground hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            data-hint={t`Close details`}
+            onClick={onClose}
+            type="button"
+          >
+            <XIcon aria-hidden="true" className="size-3.5" />
+          </button>
+        </div>
+      </div>
+      {entry.type === 'observation' && typeof entry.fields.result === 'string' && entry.fields.result.trim() ? null : (
+        <p className="mb-2 text-body leading-snug font-medium break-words whitespace-pre-wrap text-foreground">
+          {entrySummary(entry)}
+        </p>
+      )}
+      <ScienceEntryDetail
+        backlinks={backlinks}
+        byId={byId}
+        entry={entry}
+        links={links}
+        onSelectEntry={onSelectEntry}
+        titles={titles}
+      />
+    </section>
+  );
+}
+
 function FactGrid({ label, rows }: { label: string; rows: readonly Row[] }) {
   if (!rows.length) return null;
   return (
     <dl
       aria-label={label}
-      className="grid min-w-0 grid-cols-[74px_minmax(0,1fr)] gap-x-2.5 py-0.5 text-xs leading-[1.375rem] font-normal"
+      className="grid min-w-0 grid-cols-1 gap-x-3 gap-y-1 py-0.5 text-xs leading-[1.375rem] font-normal @[340px]/entry-detail:grid-cols-[minmax(84px,120px)_minmax(0,1fr)]"
     >
       {rows.map(([name, value]) => (
         <Fragment key={name}>
-          <dt className="truncate text-muted-foreground">{name}</dt>
-          {/* One line each: a fact ellipsizes with its full text on hover; never a broken word. */}
+          <dt className="break-words text-muted-foreground">{name}</dt>
           <dd className="min-w-0 text-foreground/90">
             {typeof value === 'string' ? (
-              <span className="block truncate" title={value}>
-                {value}
-              </span>
+              <span className="block break-words whitespace-pre-wrap">{value}</span>
             ) : (
               value
             )}
@@ -250,35 +332,15 @@ function FactGrid({ label, rows }: { label: string; rows: readonly Row[] }) {
   );
 }
 
-type CiteItem = { key: string; label: string; node: ReactNode };
-
-/** The first cite and a count of the rest; More lists them all. */
-function CitesValue({ items }: { items: readonly CiteItem[] }) {
-  const [first, ...rest] = items;
-  return (
-    <span className="flex min-w-0 items-baseline gap-x-2 whitespace-nowrap">
-      {first!.node}
-      {rest.length ? (
-        <span
-          className="shrink-0 text-muted-foreground tabular-nums"
-          title={rest.map((item) => item.label).join('\n')}
-        >
-          +{rest.length}
-        </span>
-      ) : null}
-    </span>
-  );
-}
-
 function edgeList(
   edges: readonly EntryEdge[],
   target: (edge: EntryEdge) => string,
   reference: (id: string) => ReactNode,
 ) {
   return (
-    <ul className="grid min-w-0">
+    <ul className="grid min-w-0 gap-0.5">
       {edges.map((edge, index) => (
-        <li className="flex min-w-0 items-baseline gap-1 whitespace-nowrap" key={index}>
+        <li className="flex min-w-0 flex-wrap items-baseline gap-x-1.5" key={index}>
           <span className="shrink-0 text-muted-foreground">
             {edge.relation.replaceAll('_', ' ')}
           </span>
@@ -292,7 +354,14 @@ function edgeList(
 function field(entry: ScienceEntry, name: string): string {
   const value = entry.fields[name];
   if (value === undefined || value === null || value === '') return '';
-  return typeof value === 'string' ? value : JSON.stringify(value);
+  if (typeof value === 'string') return value;
+  if (typeof value === 'object' && !Array.isArray(value)) {
+    const pairs = Object.entries(value as Record<string, unknown>)
+      .filter(([, v]) => v !== undefined && v !== null && v !== '')
+      .map(([k, v]) => `${k}: ${typeof v === 'object' ? JSON.stringify(v) : String(v)}`);
+    if (pairs.length) return pairs.join(', ');
+  }
+  return JSON.stringify(value);
 }
 
 function facts(entry: ScienceEntry, pairs: [string, string][]): Row[] {
@@ -302,7 +371,7 @@ function facts(entry: ScienceEntry, pairs: [string, string][]): Row[] {
   });
 }
 
-/** The entry's facts by type; its key field is the row's title. */
+/** Every entry's full primary text and typed facts. */
 function typeRows(
   entry: ScienceEntry,
   links: ScienceCallLinks,
@@ -310,21 +379,61 @@ function typeRows(
 ): Row[] {
   switch (entry.type) {
     case 'question': {
-      const rows = facts(entry, [[t`Scope`, 'scope']]);
+      const rows = facts(entry, [
+        [t`Statement`, 'statement'],
+        [t`Scope`, 'scope'],
+      ]);
       const amount = budget(entry.fields['budget']);
       return amount ? [...rows, [t`Budget`, amount]] : rows;
     }
     case 'hypothesis':
       return facts(entry, [
+        [t`Statement`, 'claim'],
         [t`Refuted if`, 'refuting_prediction'],
         [t`Formula`, 'formula'],
       ]);
     case 'experiment':
-      return facts(entry, [[t`Sample size`, 'sample_size']]);
-    case 'observation':
-      return [...measurementRows(entry), ...facts(entry, [[t`Cost`, 'cost']])];
+      return facts(entry, [
+        [t`Method`, 'method'],
+        [t`Sample size`, 'sample_size'],
+      ]);
+    case 'observation': {
+      const rows: Row[] = [
+        ...facts(entry, [[t`Result`, 'result']]),
+        ...measurementRows(entry),
+      ];
+      const calls = observationCallItems(entry, links);
+      if (calls.length) {
+        rows.push([
+          t`From calls`,
+          <ul className="grid min-w-0 gap-0.5" key="from-calls">
+            {calls.map((item) => (
+              <li className="min-w-0" key={item.key}>
+                {item.node}
+              </li>
+            ))}
+          </ul>,
+        ]);
+      }
+      const derived = derivedFrom(entry);
+      if (derived.length) {
+        rows.push([
+          t`Derived from`,
+          <ul className="grid min-w-0 gap-0.5" key="derived-from">
+            {derived.map((id) => (
+              <li className="min-w-0" key={id}>
+                {reference(id)}
+              </li>
+            ))}
+          </ul>,
+        ]);
+      }
+      rows.push(...facts(entry, [[t`Cost`, 'cost']]));
+      return rows;
+    }
     case 'evidence': {
       const rows = facts(entry, [
+        [t`Interpretation`, 'interpretation'],
         [t`Strength`, 'strength'],
         [t`Seed`, 'seed'],
       ]);
@@ -344,6 +453,10 @@ function typeRows(
           ]
         : rows;
     }
+    case 'reframe':
+      return facts(entry, [[t`Rationale`, 'rationale']]);
+    case 'conflict':
+      return facts(entry, [[t`Description`, 'description']]);
     case 'conclusion':
       return [
         [
@@ -356,12 +469,19 @@ function typeRows(
           [t`Relation`, 'relation'],
         ]),
       ];
-    default:
-      return [];
+    case 'view':
+      return facts(entry, [
+        [t`Title`, 'title'],
+        [t`Purpose`, 'purpose'],
+      ]);
+    default: {
+      const summary = entrySummary(entry);
+      return summary ? [[t`Summary`, summary]] : [];
+    }
   }
 }
 
-/** One measurement as Metric, Value and Conditions rows; several as a small table. */
+/** One measurement as Metric, Value, Conditions and Source rows; several as a scrollable table. */
 function measurementRows(entry: ScienceEntry): Row[] {
   const rows = measurements(entry);
   if (!rows.length) return [];
@@ -377,85 +497,108 @@ function measurementRows(entry: ScienceEntry): Row[] {
         </span>,
       ],
       ...(row!.conditions ? [[t`Conditions`, row!.conditions] as Row] : []),
+      ...(row!.source ? [[t`Source`, row!.source] as Row] : []),
     ];
   }
   const showConditions = rows.some((row) => row.conditions);
+  const showSource = rows.some((row) => row.source);
   return [
     [
       t`Measurements`,
-      <table className="w-full min-w-0 border-collapse" key="measurements">
-        <thead>
-          <tr className="text-left text-muted-foreground">
-            <th className="pr-3 font-normal" scope="col">
-              {t`Metric`}
-            </th>
-            <th className="pr-3 text-right font-normal" scope="col">
-              {t`Value`}
-            </th>
-            {showConditions ? (
-              <th className="font-normal" scope="col">
-                {t`Conditions`}
+      <div className="min-w-0 overflow-x-auto" key="measurements">
+        <table className="w-full min-w-0 border-collapse">
+          <thead>
+            <tr className="text-left text-muted-foreground">
+              <th className="pr-3 font-normal" scope="col">
+                {t`Metric`}
               </th>
-            ) : null}
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row, index) => (
-            <tr key={index}>
-              <td className="pr-3">{row.metric}</td>
-              <td className="pr-3 text-right tabular-nums">
-                {[row.value, row.unit].filter(Boolean).join(' ')}
-              </td>
-              {showConditions ? <td className="text-muted-foreground">{row.conditions}</td> : null}
+              <th className="pr-3 text-right font-normal" scope="col">
+                {t`Value`}
+              </th>
+              {showConditions ? (
+                <th className="pr-3 font-normal" scope="col">
+                  {t`Conditions`}
+                </th>
+              ) : null}
+              {showSource ? (
+                <th className="font-normal" scope="col">
+                  {t`Source`}
+                </th>
+              ) : null}
             </tr>
-          ))}
-        </tbody>
-      </table>,
+          </thead>
+          <tbody>
+            {rows.map((row, index) => (
+              <tr key={index}>
+                <td className="pr-3 align-top break-words">{row.metric}</td>
+                <td className="pr-3 text-right align-top whitespace-nowrap tabular-nums">
+                  {[row.value, row.unit].filter(Boolean).join(' ')}
+                </td>
+                {showConditions ? (
+                  <td className="pr-3 align-top break-words text-muted-foreground">
+                    {row.conditions}
+                  </td>
+                ) : null}
+                {showSource ? (
+                  <td className="align-top break-words text-muted-foreground">{row.source}</td>
+                ) : null}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>,
     ],
   ];
 }
 
-/** What an observation cites: the recorded runs behind it and the entries it derives from. */
-function citeItems(
-  entry: ScienceEntry,
-  links: ScienceCallLinks,
-  reference: (id: string) => ReactNode,
-  referenceText: (id: string) => string,
-): CiteItem[] {
+type CallLinkItem = { key: string; label: string; node: ReactNode };
+
+/** Every recorded call behind an observation: `from_calls` merged with `lineage` runs. */
+function observationCallItems(entry: ScienceEntry, links: ScienceCallLinks): CallLinkItem[] {
   const scripts = new Map(
     sourceFiles(entry)
       .filter((file) => file.direction === 'script' && file.callId)
       .map((file) => [file.callId, file.path]),
   );
-  const runs = lineage(entry)
-    .filter((row) => row.callId)
-    .map((row, index): CiteItem => {
-      const script = scripts.get(row.callId);
-      const subject = script ? basename(script) : row.tool || row.callId;
-      const label = t`${subject} run`;
-      const key = `${row.callId}:${index}`;
-      const node =
-        links.onViewCall && row.session ? (
-          <button
-            aria-label={t`${label}: view call ${ph({ callId: row.callId })} in transcript`}
-            className="min-w-0 truncate text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
-            onClick={() => links.onViewCall!(row.session, row.callId)}
-            title={label}
-            type="button"
-          >
-            {label}
-          </button>
-        ) : (
-          <span className="min-w-0 truncate" title={label}>
-            {label}
-          </span>
-        );
-      return { key, label, node };
-    });
-  const derived = derivedFrom(entry).map(
-    (id): CiteItem => ({ key: id, label: referenceText(id), node: reference(id) }),
+  const lineageById = new Map(
+    lineage(entry)
+      .filter((row) => row.callId)
+      .map((row) => [row.callId, row]),
   );
-  return [...runs, ...derived];
+  const ordered: { callId: string; session: string; label: string }[] = [];
+  const seen = new Set<string>();
+  const add = (callId: string, session: string) => {
+    if (!callId || seen.has(callId)) return;
+    seen.add(callId);
+    const lin = lineageById.get(callId);
+    const script = scripts.get(callId);
+    const subject = script ? basename(script) : lin?.tool || callId;
+    const label = script || lin?.tool ? t`${subject} run` : callId;
+    ordered.push({ callId, session: lin?.session || session, label });
+  };
+  for (const call of fromCalls(entry)) add(call.callId, call.session);
+  for (const row of lineage(entry)) add(row.callId, row.session);
+  return ordered.map((item, index): CallLinkItem => {
+    const key = `${item.callId}:${index}`;
+    const hint = item.label === item.callId ? item.callId : `${item.label} (${item.callId})`;
+    const node =
+      links.onViewCall && item.session ? (
+        <button
+          aria-label={t`${ph({ label: item.label })}: view call ${ph({ callId: item.callId })} in transcript`}
+          className="min-w-0 cursor-pointer break-words text-left text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+          data-hint={hint}
+          onClick={() => links.onViewCall!(item.session, item.callId)}
+          type="button"
+        >
+          {item.label}
+        </button>
+      ) : (
+        <span className="min-w-0 break-words font-mono" data-hint={hint}>
+          {item.label}
+        </span>
+      );
+    return { key, label: item.label, node };
+  });
 }
 
 function ConclusionClaims({

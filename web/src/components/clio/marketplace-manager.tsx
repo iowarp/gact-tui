@@ -46,7 +46,9 @@ export interface MarketplaceManager {
 }
 
 /** The single owner of marketplace installation, trust, updates, checks and removal. */
-export function useMarketplaceManager(): MarketplaceManager {
+export function useMarketplaceManager(options?: {
+  onInstalled?: () => void;
+}): MarketplaceManager {
   const repository = useRepository();
   const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
@@ -73,6 +75,7 @@ export function useMarketplaceManager(): MarketplaceManager {
     mutationFn: (input: PluginMarketplaceInput) => repository.installPluginMarketplace(input),
     onSuccess: async (summary) => {
       setInstalling(false);
+      options?.onInstalled?.();
       await invalidate();
       toast.success(t`Installed ${ph({ marketplace: summary.marketplace })}`, {
         description: summary.trusted
@@ -225,7 +228,7 @@ export function useMarketplaceManager(): MarketplaceManager {
               : t`Its plugins and agents leave the + menu. Conversations already running keep their pinned plugins until they end.`}
           </p>
           {target?.source ? (
-            <p className="mt-2 truncate font-mono text-xs text-faint" title={target.source}>
+            <p className="mt-2 truncate font-mono text-xs text-faint">
               {target.source}
             </p>
           ) : null}

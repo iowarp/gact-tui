@@ -84,7 +84,7 @@ export function ClioPathPicker({
             id={inputId}
             onChange={(event) => onChange(event.target.value)}
             placeholder={placeholder}
-            title={value || undefined}
+            data-hint={value || undefined}
             value={value}
           />
         </InputGroup>
@@ -114,7 +114,7 @@ export function ClioPathPicker({
                     key={folder.path}
                     name={folder.name}
                     path={folder.path}
-                    title={folder.detail || folder.path}
+                    data-hint={folder.detail || folder.path}
                   >
                     <FileTreeIcon>
                       <FolderIcon className="size-4 text-primary" />

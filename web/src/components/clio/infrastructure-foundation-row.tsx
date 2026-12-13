@@ -32,6 +32,7 @@ import { InfraRowChevron, InfraRowToggle } from '@/components/clio/infrastructur
 import { TechnicalDetails } from '@/components/clio/technical-details';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AdjustIcon } from '@/lib/icon-vocabulary';
+import { configSourceLabel } from '@/lib/config-source-label';
 import {
   foundationMeaning,
   foundationSummary,
@@ -41,6 +42,18 @@ import {
   integrationTone,
 } from '@/routes/infrastructure-foundation';
 import { SandboxFoundationRow } from '@/routes/infrastructure-sandbox-row';
+import { healthNextAction } from '@/lib/health-messages';
+import {
+  preparationRepairEcosystem,
+  preparationNotStartedCopy,
+  preparationRetryable,
+  preparationStalled,
+  preparationStatus,
+} from '@/lib/managed-packages-preparation';
+import { useHealthWhilePreparing } from '@/hooks/use-office-preparation';
+import { cn } from '@/lib/utils';
+import { ManagedPackagesRepair, ManagedPackagesRetry } from './managed-packages-repair';
+import { PreparationProgress, PreparationProgressLine } from './managed-packages-progress';
 import { t } from '@lingui/core/macro';
 
 const FOUNDATION_ICONS: Record<string, LucideIcon> = {
@@ -80,30 +93,39 @@ export function FoundationRow({ integration }: { integration: ServiceIntegration
 function HealthFoundationRow({ integration }: { integration: ServiceIntegrationHealth }) {
   const [expanded, setExpanded] = useState(false);
   const status = integrationStatus(integration.status);
+  const preparation = preparationStatus(integration);
+  const preparing = preparation?.tone === 'running';
+  const notStarted = preparationNotStartedCopy(integration);
+  const repair = preparationRepairEcosystem(integration);
+  const retry = preparationRetryable(integration);
+  useHealthWhilePreparing(preparing);
   const action = foundationAction(integration);
   const Icon = FOUNDATION_ICONS[integration.name] ?? ServerIcon;
   // A ready row reads only its name and "Ready"; what it means moves into its opened details.
-  const nextStep =
-    integration.next_action ||
-    action?.description ||
-    (status === 'healthy' ? foundationMeaning(integration) || integration.summary : undefined);
+  const nextStep = notStarted
+    ? notStarted.nextAction
+    : healthNextAction(integration) || action?.description || foundationMeaning(integration);
+  // An action route (repair, prepare again) is not a place to look; it stays technical.
+  const actionEndpoint = Boolean(repair || retry);
   const facts: KeyValueItem[] = [
     {
       label: t`Needed by the agent`,
       icon: <ShieldCheckIcon />,
       value: integration.required === false ? t`No` : t`Yes`,
-      mono: true,
     },
-    ...(integration.endpoint
+    ...(integration.endpoint && !actionEndpoint
       ? [{ label: t`Endpoint`, icon: <PlugIcon />, value: integration.endpoint, mono: true }]
       : []),
     ...(integration.config_source
       ? [
           {
-            label: t`Configured in`,
+            label: t`Comes from`,
             icon: <FolderIcon />,
-            value: integration.config_source,
-            mono: true,
+            value: (
+              <span className="block whitespace-normal py-1 text-right leading-4">
+                {configSourceLabel(integration.config_source)}
+              </span>
+            ),
           },
         ]
       : []),
@@ -111,8 +133,16 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   // The raw health record stands in when the server gave no summary, so the
   // row always offers its technical details beside the fix.
   const technical =
-    [...new Set([integration.summary, integration.detail].filter(Boolean))].join('\n') ||
-    JSON.stringify(integration, null, 2);
+    [
+      ...new Set(
+        [
+          integration.summary,
+          integration.detail,
+          integration.config_source,
+          actionEndpoint ? integration.endpoint : undefined,
+        ].filter(Boolean),
+      ),
+    ].join('\n') || JSON.stringify(integration, null, 2);
   const actionLink = action ? (
     <Button asChild className="px-[9px] text-label" size="xs" variant="outline">
       <Link to={action.to}>
@@ -124,10 +154,23 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
   return (
     <InfraRow
       className="cursor-pointer"
-      description={foundationSummary(integration)}
+      description={
+        preparing ? (
+          <PreparationProgressLine integration={integration} />
+        ) : (
+          (notStarted?.summary ??
+          preparationStalled(integration)?.summary ??
+          foundationSummary(integration))
+        )
+      }
       details={
         expanded ? (
           <>
+            {repair ? <ManagedPackagesRepair ecosystem={repair} /> : null}
+            {retry ? <ManagedPackagesRetry /> : null}
+            {preparing ? (
+              <PreparationProgress className="text-meta" integration={integration} />
+            ) : null}
             {nextStep ? (
               <p className="text-meta whitespace-normal text-muted-foreground">{nextStep}</p>
             ) : null}
@@ -137,7 +180,8 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
                 beside={actionLink}
                 className="text-meta"
                 summaryClassName={buttonVariants({
-                  className: 'px-[9px] text-label text-foreground',
+                  // Alone on its line, the chevron starts at the facts' column.
+                  className: cn('px-[9px] text-label text-foreground', !actionLink && '-ml-[9px]'),
                   size: 'xs',
                   variant: 'ghost',
                 })}
@@ -151,12 +195,18 @@ function HealthFoundationRow({ integration }: { integration: ServiceIntegrationH
               <div className="flex min-w-0 items-center gap-1">{actionLink}</div>
             ) : null}
           </>
+        ) : repair ? (
+          <ManagedPackagesRepair ecosystem={repair} />
+        ) : retry ? (
+          <ManagedPackagesRetry />
         ) : undefined
       }
       icon={<Icon />}
       onClick={() => setExpanded((open) => !open)}
       primaryAction={<InfraRowChevron expanded={expanded} />}
-      status={{ tone: integrationTone(status), label: integrationStatusLabel(status) }}
+      status={
+        preparation ?? { tone: integrationTone(status), label: integrationStatusLabel(status) }
+      }
       title={
         <InfraRowToggle expanded={expanded}>{foundationTitle(integration.name)}</InfraRowToggle>
       }

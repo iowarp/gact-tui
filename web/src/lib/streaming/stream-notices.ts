@@ -46,16 +46,25 @@ export function streamNoticeForFrame(frame: TransportFrame): StreamNotice | unde
   };
 }
 
+export interface FrameGapNotice {
+  id: string;
+  title: string;
+  /** Plain localized line shown directly in the toast. */
+  description: string;
+  /** Raw technical decoder detail, kept behind a Details disclosure. */
+  detail: string;
+}
+
 /**
  * The notice for live updates the client received but could not apply. Without it a
  * refused frame (an unreadable surface, a malformed envelope) would vanish and leave
- * the view silently missing what the agent sent. The reason is the decoder's own
- * words, kept as technical detail.
+ * the view silently missing what the agent sent. The plain line tells the person what
+ * to do; the decoder's own words stay behind Details.
  */
 export function frameGapNotice(
   sessionId: string,
   gaps: readonly TransportGap[],
-): { id: string; title: string; description: string } | undefined {
+): FrameGapNotice | undefined {
   const first = gaps[0];
   if (!first) return undefined;
   const detail = `${first.event_name}: ${first.reason}`;
@@ -65,6 +74,7 @@ export function frameGapNotice(
       one: 'A live update could not be shown',
       other: '# live updates could not be shown',
     }),
-    description: detail,
+    description: t`Reload the conversation if anything looks out of date.`,
+    detail,
   };
 }

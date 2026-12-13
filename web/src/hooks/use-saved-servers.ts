@@ -23,11 +23,14 @@ export function useSavedServers({ enabled = true }: { enabled?: boolean } = {}) 
 
   const adopt = async (entry?: SavedServer) => {
     if (entry) {
-      queryClient.setQueryData<SavedServer[]>(key, (current = []) =>
-        current.some((item) => item.id === entry.id)
-          ? current.map((item) => (item.id === entry.id ? entry : item))
-          : [...current, entry],
-      );
+      queryClient.setQueryData<SavedServer[]>(key, (current = []) => {
+        const matches = (item: SavedServer) =>
+          item.id === entry.id ||
+          (item.custom && entry.custom && item.address === entry.address);
+        return current.some(matches)
+          ? current.map((item) => (matches(item) ? entry : item))
+          : [...current, entry];
+      });
     }
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: key }),

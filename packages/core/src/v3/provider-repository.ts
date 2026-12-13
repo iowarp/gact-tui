@@ -58,11 +58,17 @@ export interface ProviderAuthStart {
   instructions: string;
 }
 
-/** The generic provider sign-in API's `status` poll response. */
+/**
+ * The generic provider sign-in API's `status` response. Polling a flow
+ * answers `pending`/`complete`/`failed`; asking without a flow answers
+ * whether the provider is signed in at all (`signed_in`/`signed_out`), which
+ * is not a failed or expired attempt.
+ */
 export interface ProviderAuthStatus {
   provider_id: string;
-  state: 'pending' | 'complete' | 'failed';
+  state: 'pending' | 'complete' | 'failed' | 'signed_in' | 'signed_out';
   reason: string;
+  is_authenticated?: boolean;
 }
 
 const providerAuthStartSchema = z.object({
@@ -87,8 +93,9 @@ const providerAuthStartSchema = z.object({
 
 const providerAuthStatusSchema = z.object({
   provider_id: z.string(),
-  state: z.enum(['pending', 'complete', 'failed']),
-  reason: z.string(),
+  state: z.enum(['pending', 'complete', 'failed', 'signed_in', 'signed_out']),
+  reason: z.string().default(''),
+  is_authenticated: z.boolean().optional(),
 });
 
 /** Shared shape for every generic-auth action that just reports the
@@ -213,16 +220,19 @@ export class ProviderRepository extends ContextRepository {
     });
   }
 
-  /** Poll a started sign-in flow (SPEC generic auth API `status`). */
+  /**
+   * Poll a started sign-in flow (SPEC generic auth API `status`). Without a
+   * flow id it asks whether the provider is signed in (`signed_in`/`signed_out`).
+   */
   public providerAuthStatus(
     providerId: string,
-    flowId: string,
+    flowId: string | undefined,
     signal?: AbortSignal,
   ): Promise<ProviderAuthStatus> {
     return this.transport.request({
       method: 'POST',
       path: `/v1/providers/${encodeURIComponent(providerId)}/auth`,
-      body: { action: 'status', flow_id: flowId },
+      body: flowId ? { action: 'status', flow_id: flowId } : { action: 'status' },
       decode: (value) => providerAuthStatusSchema.parse(value),
       signal,
     });

@@ -131,3 +131,17 @@ export interface DocumentRendition {
   converter: string;
   artifact: DocumentManifest;
 }
+
+/** A PDF of one workspace file's exact bytes, made without a conversation. */
+export interface WorkspaceFilePreview {
+  workspace_id: string;
+  path: string;
+  name: string;
+  source_sha256: string;
+  pdf_sha256: string;
+  pdf_bytes: number;
+  /** Serves the PDF; it names the source bytes, so re-ask when the file may have changed. */
+  content_url: string;
+  /** An earlier preview or agent render of the same bytes was reused. */
+  reused: boolean;
+}

@@ -3,7 +3,7 @@ import { TriangleAlertIcon } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { profileSshHosts, sshHostDestination, type SshHost } from '@/lib/ssh-hosts';
-import { listSshProfiles, setSshProfileRoute } from '@/tauri/ssh-profiles';
+import { useDesktopHost } from '@/providers/desktop-host-context';
 import { vocab } from '@/lib/brand-vocabulary';
 import { SshConnectionRoute, type SshRouteStep } from './ssh-connection-route';
 import { SshHostDialog } from './ssh-host-dialog';
@@ -45,9 +45,10 @@ export function SshHostPicker({
     save: (host: SshHost) => Promise<SshHost>;
   };
 }) {
+  const desktopHost = useDesktopHost();
   const profiles = useQuery({
     queryKey: ['managed-service-ssh-profiles'],
-    queryFn: listSshProfiles,
+    queryFn: () => desktopHost.listSshProfiles(),
     staleTime: 60_000,
     enabled: !hostSource,
   });
@@ -120,7 +121,7 @@ export function SshHostPicker({
       return;
     }
     try {
-      await setSshProfileRoute(next.profile, next.jumpHosts ?? []);
+      await desktopHost.setSshProfileRoute(next.profile, next.jumpHosts ?? []);
       await profiles.refetch();
     } catch (error) {
       setRouteError(error instanceof Error ? error.message : String(error));

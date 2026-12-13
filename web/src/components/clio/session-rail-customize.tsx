@@ -115,7 +115,7 @@ function SectionOrder({
                 className="h-8 min-w-0 flex-1 cursor-grab touch-none justify-start gap-2 px-2 text-ui font-normal active:cursor-grabbing"
                 aria-label={t`Drag ${name} in layout`}
                 aria-keyshortcuts={moveKeys?.aria}
-                title={t`Drag to reorder, or ${ph({ keys: moveKeys?.text ?? '' })}`}
+                data-hint={t`Drag to reorder, or ${ph({ keys: moveKeys?.text ?? '' })}`}
                 onKeyDown={(event) => {
                   if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
                     event.preventDefault();

@@ -91,7 +91,7 @@ function RuleSelect({
           data-initial-focus={initialFocus ? '' : undefined}
           icon={current?.icon ?? icon}
           id={id}
-          title={current?.label}
+          data-hint={current?.label}
           value={current?.label}
           wrap={wrap}
         />
@@ -313,7 +313,7 @@ export function AccessRuleDialog({
               onBlur={() => setTouched(true)}
               onChange={(event) => set({ subject: event.target.value })}
               placeholder={subject.placeholder}
-              title={draft.subject || undefined}
+              data-hint={draft.subject || undefined}
               value={draft.subject}
             />
           </SettingsRow>
@@ -325,7 +325,7 @@ export function AccessRuleDialog({
               id="access-rule-path"
               onChange={(event) => set({ pathPattern: event.target.value })}
               placeholder={t`Optional`}
-              title={draft.pathPattern || undefined}
+              data-hint={draft.pathPattern || undefined}
               value={draft.pathPattern}
             />
           </SettingsRow>

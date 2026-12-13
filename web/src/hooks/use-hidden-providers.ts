@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { PROVIDER_VISIBILITY_CHANGED_EVENT } from '@/lib/installer-infrastructure';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 
 export const HIDDEN_PROVIDERS_STORAGE_KEY = 'clio.hidden-providers.v1';
 
@@ -39,10 +40,12 @@ function persistHiddenProviders(providerIds: Set<string>): boolean {
  * shown in an open picker too.
  */
 export function useHiddenProviders() {
-  const [hiddenProviders, setHiddenProviders] = useState<Set<string>>(
-    () => readStoredHiddenProviders() ?? new Set(),
+  const inPractice = usePracticeLayer();
+  const [hiddenProviders, setHiddenProviders] = useState<Set<string>>(() =>
+    inPractice ? new Set() : (readStoredHiddenProviders() ?? new Set()),
   );
   useEffect(() => {
+    if (inPractice) return;
     // Unreadable storage keeps this tab's in-memory set rather than wiping it.
     const refresh = () => {
       const stored = readStoredHiddenProviders();
@@ -50,7 +53,7 @@ export function useHiddenProviders() {
     };
     window.addEventListener(PROVIDER_VISIBILITY_CHANGED_EVENT, refresh);
     return () => window.removeEventListener(PROVIDER_VISIBILITY_CHANGED_EVENT, refresh);
-  }, []);
+  }, [inPractice]);
   const setProvidersHidden = useCallback(
     (providerIds: readonly string[], hidden: boolean): Set<string> => {
       const next = new Set(hiddenProviders);
@@ -61,12 +64,12 @@ export function useHiddenProviders() {
       setHiddenProviders(next);
       // Only a stored change is announced: the other surfaces re-read storage,
       // which would otherwise revert this tab's in-memory choice.
-      if (persistHiddenProviders(next)) {
+      if (!inPractice && persistHiddenProviders(next)) {
         window.dispatchEvent(new Event(PROVIDER_VISIBILITY_CHANGED_EVENT));
       }
       return next;
     },
-    [hiddenProviders],
+    [hiddenProviders, inPractice],
   );
   const setProviderHidden = useCallback(
     (providerId: string, hidden: boolean) => setProvidersHidden([providerId], hidden),

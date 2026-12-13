@@ -14,7 +14,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Spinner } from '@/components/ui/spinner';
 import { useDesktopZoom } from '@/hooks/use-desktop-zoom';
 import { vocab } from '@/lib/brand-vocabulary';
-import { CloseIcon } from '@/lib/icon-vocabulary';
 import { isMacOS, isWindows } from '@/lib/platform';
 import { countRunningSessions } from '@/lib/running-sessions';
 import { useShortcut } from '@/lib/shortcuts/hooks';
@@ -275,21 +274,13 @@ export function DesktopWindowLifecycle() {
         open={closePromptOpen}
       >
         <AlertDialogContent
+          dismiss={{ label: t`Dismiss close prompt`, disabled: quitRelays.closing }}
           onBackdropClick={() => !quitRelays.closing && setClosePromptOpen(false)}
           onEscapeKeyDown={(event) => {
             if (quitRelays.closing) event.preventDefault();
             else setClosePromptOpen(false);
           }}
         >
-          <AlertDialogCancel
-            aria-label={t`Dismiss close prompt`}
-            className="absolute right-2 top-2 text-muted-foreground"
-            disabled={quitRelays.closing}
-            size="icon-sm"
-            variant="ghost"
-          >
-            <CloseIcon aria-hidden="true" className="size-4" />
-          </AlertDialogCancel>
           <AlertDialogHeader>
             <AlertDialogTitle>{t`Keep ${product} running?`}</AlertDialogTitle>
             <AlertDialogDescription>

@@ -336,6 +336,51 @@ export function ClioDialog({
     return () => window.removeEventListener('keydown', onKey);
   }, [shown, testEnabled]);
 
+  const [bodyEl, setBodyEl] = useState<HTMLDivElement | null>(null);
+  const prevScrollRef = useRef<{ shown: boolean; tab?: string; scrollHeight: number }>({
+    shown: false,
+    tab: undefined,
+    scrollHeight: 0,
+  });
+
+  useEffect(() => {
+    if (!shown || !bodyEl) {
+      prevScrollRef.current = { shown: false, tab: activeTab, scrollHeight: 0 };
+      return;
+    }
+    const update = () => {
+      const prev = prevScrollRef.current;
+      const height = bodyEl.scrollHeight;
+      const grew =
+        prev.shown &&
+        prev.tab === activeTab &&
+        prev.scrollHeight > 0 &&
+        height > prev.scrollHeight + 24 &&
+        height > bodyEl.clientHeight + 24;
+      prevScrollRef.current = { shown: true, tab: activeTab, scrollHeight: height };
+      if (grew) {
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        const target = Math.max(0, Math.min(prev.scrollHeight - 140, height - bodyEl.clientHeight));
+        if (target > bodyEl.scrollTop + 16) {
+          bodyEl.scrollTo({ top: target, behavior: reduced ? 'instant' : 'smooth' });
+        }
+      }
+    };
+    update();
+    if (typeof MutationObserver === 'undefined') return;
+    let raf = 0;
+    const schedule = () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    };
+    const observer = new MutationObserver(schedule);
+    observer.observe(bodyEl, { childList: true, subtree: true });
+    return () => {
+      if (raf) cancelAnimationFrame(raf);
+      observer.disconnect();
+    };
+  }, [shown, activeTab, bodyEl]);
+
   const testing = busy === 'test';
   const testButton = props.test ? (
     <Button
@@ -345,7 +390,6 @@ export function ClioDialog({
       disabled={!testing && !testEnabled}
       // Stop is Test's busy state: it lets go of the wait, not the call.
       onClick={() => (testing ? setBusy(undefined) : press('test', raw.test?.action))}
-      title={testing ? t`Stop` : props.test.label}
       type="button"
       variant="outline"
     >
@@ -374,7 +418,7 @@ export function ClioDialog({
           <TabsTrigger
             className="group/tab h-8 flex-none gap-1.5 px-2.5 text-menu"
             key={tab.id}
-            title={tab.title}
+            data-hint={tab.title}
             value={tab.id}
           >
             <TabTitle icon={tab.icon} iconsOnly={props.width === 'narrow'} title={tab.title} />
@@ -457,6 +501,7 @@ export function ClioDialog({
               : 'max-h-[min(36rem,calc(100dvh-12rem))]',
           )}
           data-slot="dialog-body"
+          ref={setBodyEl}
         >
           {/* The dialog portals past the surface's own root, so mark its body as one for index.css's catalog styles. */}
           <div className="contents" data-slot="a2ui-surface-root">

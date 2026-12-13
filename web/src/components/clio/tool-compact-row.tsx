@@ -24,7 +24,7 @@ import { humanFailureText } from './composer-failure';
 import { ActivityDisclosure, ActivityRow } from './activity-row';
 import { NamedTooltip } from './primitives/icon-button';
 import { StatusIndicator, type StatusTone } from './primitives/status-indicator';
-import { ph, t } from '@lingui/core/macro';
+import { ph, plural, t } from '@lingui/core/macro';
 
 const ARGUMENT_CLASS = 'font-mono text-label text-muted-foreground no-underline hover:underline';
 const PROSE_SUBJECT =
@@ -49,6 +49,7 @@ export function ToolCompactRow({
   control,
   recapTitle,
   recapLeads,
+  nestedFailedCount = 0,
 }: {
   tool: ToolInvocation;
   operation: ToolOperation;
@@ -56,6 +57,8 @@ export function ToolCompactRow({
   recapTitle?: string;
   /** The recap is the row's result and keeps its room before the argument. */
   recapLeads?: boolean;
+  /** Failed nested calls made inside this call (for example a failing tool call inside Run Python). */
+  nestedFailedCount?: number;
   attention?: ReactNode;
   /** The call is paused on the user: the "waiting for you" outcome that jumps to the card. */
   waiting?: ReactNode;
@@ -74,7 +77,8 @@ export function ToolCompactRow({
 }) {
   const status = getToolStatus(tool);
   const active = status === 'pending' || status === 'running';
-  const success = status === 'succeeded';
+  const nestedFailed = !waiting && !active && status === 'succeeded' && nestedFailedCount > 0;
+  const success = status === 'succeeded' && !nestedFailed;
   const interrupted = status === 'interrupted';
   const cancelled = status === 'cancelled';
   // A call the person refused folds into the spec's decision row: "Denied · target · you denied it".
@@ -107,9 +111,14 @@ export function ToolCompactRow({
               ? hasCapturedToolOutput(tool)
                 ? t`Interrupted by restart; output was captured`
                 : t`Interrupted by restart; no result`
-              : failureText
-                ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
-                : clioStatusLabel(status);
+              : nestedFailed
+                ? plural(nestedFailedCount, {
+                    one: '# nested call failed',
+                    other: '# nested calls failed',
+                  })
+                : failureText
+                  ? t`${ph({ status: clioStatusLabel(status) })}: ${failureText}`
+                  : clioStatusLabel(status);
   const tone: StatusTone = waiting
     ? 'running'
     : interrupted || cancelled || denied || declined
@@ -194,9 +203,11 @@ export function ToolCompactRow({
     !success &&
     !interrupted &&
     !(status === 'degraded' && operation.metadata)
-      ? cancelled
-        ? t({ message: 'stopped', context: 'tool outcome' })
-        : (exitCodeOf(tool) ?? outcomeWord(status, tool))
+      ? nestedFailed
+        ? plural(nestedFailedCount, { one: '# call failed', other: '# calls failed' })
+        : cancelled
+          ? t({ message: 'stopped', context: 'tool outcome' })
+          : (exitCodeOf(tool) ?? outcomeWord(status, tool))
       : undefined;
   const outcome =
     waiting || failureWord || denied || declined || control ? (
@@ -318,7 +329,7 @@ export function ToolCompactRow({
         return (
           <span
             data-slot="tool-duration"
-            title={
+            data-hint={
               timing?.waitMs || timing?.startupMs
                 ? label
                 : active

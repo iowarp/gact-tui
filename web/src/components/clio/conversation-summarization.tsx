@@ -274,7 +274,7 @@ function CompactionFailure({
     <div
       className="my-px w-fit min-w-0 max-w-full"
       data-slot="compaction-failed"
-      title={facts.join(' ? ')}
+      data-hint={facts.join(' ? ')}
     >
       <StateView
         kind="error"
@@ -301,7 +301,7 @@ export function TranscriptNotice({ block }: { block: NoticeBlock }) {
   }
   const source = humanizeProtocolValue(block.source);
   return (
-    <div className="my-px min-w-0 max-w-full" data-slot="transcript-notice" title={block.text}>
+    <div className="my-px min-w-0 max-w-full" data-slot="transcript-notice" data-hint={block.text}>
       <StateView
         kind="marker"
         size="row"
@@ -333,7 +333,7 @@ export function ClioCompactionProgress({ compaction }: { compaction: PendingComp
     <div
       className="my-px w-fit min-w-0 max-w-full"
       data-slot="compaction-progress"
-      title={compactionTriggerHint(compaction.trigger)}
+      data-hint={compactionTriggerHint(compaction.trigger)}
     >
       <StateView kind="loading" size="row" title={t`Summarizing earlier messages…`} />
     </div>

@@ -255,7 +255,7 @@ export function AskCard({
           )}
           data-slot="pending-interaction-title"
           id={`${id}-title`}
-          title={titleText}
+          data-hint={titleText}
         >
           {wrapTitle && typeof title === 'string' ? identifierBreaks(title) : title}
         </h2>
@@ -582,9 +582,7 @@ export function AskError({ error, className }: { error?: Error; className?: stri
       role="alert"
     >
       <span className="shrink-0 font-medium">{t`Response unavailable`}</span>
-      <span className="min-w-0 truncate text-destructive/85" title={reason}>
-        {reason}
-      </span>
+      <span className="min-w-0 truncate text-destructive/85">{reason}</span>
     </AskSection>
   );
 }

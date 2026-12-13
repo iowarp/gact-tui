@@ -4,6 +4,7 @@ import { RefreshButton } from './refresh-button';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { cn } from '@/lib/utils';
 import type { ProviderActionFlow } from './provider-action-flows';
 import { ProviderActionSteps } from './provider-action-steps';
@@ -44,7 +45,8 @@ export function ProviderSetupAction({
   align = 'center',
   failed = false,
 }: ProviderSetupActionProps) {
-  const [apiKey, setApiKey] = useState('');
+  const inPractice = usePracticeLayer();
+  const [apiKey, setApiKey] = useState(() => (inPractice ? 'sk-practice-demo-key' : ''));
   const busy = Boolean(actions.stage);
   const waitingForPerson = Boolean(actions.authFlow);
 

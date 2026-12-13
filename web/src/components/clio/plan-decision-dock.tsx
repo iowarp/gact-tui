@@ -76,7 +76,7 @@ export function PlanDecisionDock({
         kind="plan"
         meta={
           named && placement === 'composer' ? (
-            <span title={plan?.plan_file}>{plainInlineCode(named)}</span>
+            <span data-hint={plan?.plan_file}>{plainInlineCode(named)}</span>
           ) : undefined
         }
         title={placement === 'composer' ? t`Plan waiting for your decision` : t`Your decision`}

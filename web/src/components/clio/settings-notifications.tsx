@@ -186,7 +186,7 @@ export function NotificationSettings() {
             <SettingsSelectField
               className={SELECT_FIELD}
               id="desktop-attention-notifications"
-              title={alertLabels[alertValue]}
+              data-hint={alertLabels[alertValue]}
               value={<NotificationValue choices={choices} value={alertLabels[alertValue]} />}
             />
           </SelectPrimitive.Trigger>
@@ -209,7 +209,7 @@ export function NotificationSettings() {
             <SettingsSelectField
               className={SELECT_FIELD}
               id="finished-work-notifications"
-              title={finishedLabels[finishedWork]}
+              data-hint={finishedLabels[finishedWork]}
               value={<NotificationValue choices={choices} value={finishedLabels[finishedWork]} />}
             />
           </SelectPrimitive.Trigger>

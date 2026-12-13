@@ -343,7 +343,7 @@ export function ToolDetailBody({
       </SettingsRow>
       {origin || tool.server ? (
         <SettingsRow fullWidth inlineControl title={t`Source`}>
-          <span className="truncate text-muted-foreground" title={origin || tool.server}>
+          <span className="truncate text-muted-foreground" data-hint={origin || tool.server}>
             {origin || t`${ph({ server: tool.server })} server`}
           </span>
         </SettingsRow>
@@ -355,7 +355,7 @@ export function ToolDetailBody({
         ) : inputs.pending ? (
           <StateView kind="loading" size="row" title={t`Loading inputs…`} />
         ) : inputs.error ? (
-          <div title={inputs.error.message}>
+          <div data-hint={inputs.error.message}>
             <StateView
               action={{ label: t`Retry`, onClick: inputs.retry }}
               kind="error"
@@ -449,7 +449,7 @@ export function NestedToolDetail({
           data-slot="tool-detail-back"
           onClick={onBack}
           size="compact"
-          title={t`Back to ${backLabel}`}
+          data-hint={t`Back to ${backLabel}`}
           variant="ghost"
         >
           <ChevronLeftIcon aria-hidden="true" className="size-3.5" />
@@ -458,10 +458,7 @@ export function NestedToolDetail({
         <span aria-hidden="true" className="flex shrink-0 text-muted-foreground">
           <kind.icon className="size-4" />
         </span>
-        <h3
-          className="min-w-0 truncate font-mono text-menu font-semibold text-foreground"
-          title={tool.name}
-        >
+        <h3 className="min-w-0 truncate font-mono text-menu font-semibold text-foreground">
           {tool.name}
         </h3>
       </div>

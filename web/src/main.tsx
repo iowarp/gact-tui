@@ -1,5 +1,5 @@
 // Must stay first: records whether this device had app data before this launch.
-import '@/lib/onboarding/install-snapshot';
+import '@/lib/school/install-snapshot';
 import { bootstrapLocale } from '@/i18n/runtime';
 
 if (import.meta.env.DEV) {

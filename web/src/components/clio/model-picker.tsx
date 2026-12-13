@@ -20,6 +20,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { cn } from '@/lib/utils';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { useShortcut } from '@/lib/shortcuts/hooks';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { modelPickerCatalog } from './model-picker-catalog-loader';
 import { LARGE_MODEL_CATALOG } from './use-progressive-model-catalog';
 import { RefreshButton } from './refresh-button';
@@ -232,15 +233,16 @@ export function ClioModelPicker({
     close();
   }, [close]);
 
+  const inPractice = usePracticeLayer();
   return (
-    <Popover modal onOpenChange={handleOpenChange} open={open}>
+    <Popover modal={!inPractice} onOpenChange={handleOpenChange} open={open}>
       <PopoverTrigger asChild ref={triggerRef}>
         {trigger}
       </PopoverTrigger>
       {/* The spec's dim behind the anchored picker; below the picker (110), above a window (100).
           It only dims: an outside press must reach the shield, because a React portal would
           bubble the click to the composer, which focuses its field. */}
-      {open
+      {open && !inPractice
         ? createPortal(
             <div
               aria-hidden="true"
@@ -264,6 +266,15 @@ export function ClioModelPicker({
         )}
         collisionPadding={8}
         data-slot="model-picker"
+        onInteractOutside={(event) => {
+          if (
+            inPractice &&
+            event.target instanceof Element &&
+            event.target.closest('[data-tour-card]')
+          ) {
+            event.preventDefault();
+          }
+        }}
         onCloseAutoFocus={(event) => {
           // Settings owns focus after navigation; ordinary dismissal returns to the trigger.
           if (closingForSettings.current) {

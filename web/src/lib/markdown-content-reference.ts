@@ -5,6 +5,7 @@ export type MarkdownContentReference =
   | ({ kind: 'file'; path: string } & FileSearchLocation)
   | { kind: 'artifact'; uri: string }
   | { kind: 'resource'; id: string; workspaceId?: string }
+  | { kind: 'memory'; name: string; fact?: string }
   | {
       kind: 'session';
       workspaceId: string;
@@ -28,7 +29,7 @@ function validIdentity(value: string): boolean {
 
 /** Recognize explicit CLIO references without guessing from filenames or URLs. */
 export function isMarkdownContentReference(uri: string): boolean {
-  return /^(?:workspace-file|artifact|resource|session):/iu.test(uri);
+  return /^(?:workspace-file|artifact|resource|session|memory):/iu.test(uri);
 }
 
 /** Decode an explicit reference; filesystem reads retain the connected service's policy. */
@@ -90,6 +91,23 @@ export function parseMarkdownContentReference(uri: string): MarkdownContentRefer
     const workspaceId = parts.length === 2 ? parts[0] : undefined;
     if (workspaceId === '') return undefined;
     return { kind: 'resource', id, ...(workspaceId ? { workspaceId } : {}) };
+  }
+  if (scheme === 'memory') {
+    const [target, fragment, extra] = body.replace(/^\/\//u, '').split('#');
+    if (extra !== undefined || !target) return undefined;
+    try {
+      const name = decodeURIComponent(target);
+      const segments = name.split('/');
+      const validRecord =
+        (segments[0] === 'user' && segments.length === 3) ||
+        (segments[0] === 'project' && segments.length === 4);
+      if (!validRecord || segments.some((segment) => !validIdentity(segment))) return undefined;
+      const fact = fragment ? decodeURIComponent(fragment) : undefined;
+      if (fact !== undefined && !validIdentity(fact)) return undefined;
+      return { kind: 'memory', name, ...(fact ? { fact } : {}) };
+    } catch {
+      return undefined;
+    }
   }
   if (scheme === 'session') {
     const [target, fragment, extra] = body.split('#');

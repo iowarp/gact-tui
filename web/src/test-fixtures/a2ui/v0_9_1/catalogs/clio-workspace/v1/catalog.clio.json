@@ -180,6 +180,12 @@
     "clio.code.v1": {
       "kernel": "clio.code.v1"
     },
+    "clio.compare.v1": {
+      "kernel": "clio.compare.v1"
+    },
+    "clio.connect-card.v1": {
+      "kernel": "clio.connect-card.v1"
+    },
     "clio.data-table.v1": {
       "kernel": "clio.data-table.v1"
     },

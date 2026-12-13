@@ -32,7 +32,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: iowarp/clio-schemas
-          ref: 2e59827ef8f37a9da5054385a17f518406b7bb94 # v0.9.1
+          ref: 1ed14145e4f8afd07b9e751c43aa7175cd022106 # v0.9.6
           path: .clio-schemas
       - uses: pnpm/action-setup@v4
         with:

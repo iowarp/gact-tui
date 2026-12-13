@@ -43,7 +43,7 @@ function SkillFileLink({
   const path = file.uri ?? '';
   if (!body || !name)
     return (
-      <p className="break-all" title={path || undefined}>
+      <p className="break-all" data-hint={path || undefined}>
         {name}
       </p>
     );
@@ -80,7 +80,7 @@ function SkillFileLink({
         <Button
           variant="link"
           className="block h-auto whitespace-normal p-0 text-left text-sm break-words"
-          title={path || undefined}
+          data-hint={path || undefined}
         >
           {name}
         </Button>
@@ -92,7 +92,7 @@ function SkillFileLink({
         descriptionTitle={path || undefined}
         descriptionAction={
           path ? (
-            <TooltipProvider delayDuration={200}>
+            <TooltipProvider>
               <CopyAction value={path} label={t`Copy path`} />
             </TooltipProvider>
           ) : undefined

@@ -184,7 +184,7 @@ export function QueuedMessageRow({
               aria-expanded={showProblem}
               className="flex h-6 shrink-0 items-center gap-1 rounded-[5px] px-1 text-meta font-medium text-destructive-text outline-none hover:bg-hover focus-visible:ring-1 focus-visible:ring-ring"
               onClick={() => setShowProblem((open) => !open)}
-              title={problem}
+              data-hint={problem}
               type="button"
             >
               <CircleAlertIcon aria-hidden="true" className="size-3.5 shrink-0" />
@@ -269,7 +269,7 @@ function QueuedReferenceSummary({ references }: { references: readonly ContextRe
     <span className="flex min-w-0 items-center gap-1">
       <span
         className="inline-flex min-w-0 items-center gap-1"
-        title={`${first.label} (${referenceKindLabel(first.ref_kind)})`}
+        data-hint={`${first.label} (${referenceKindLabel(first.ref_kind)})`}
       >
         {createElement(referenceKindIcon(first.ref_kind, first.label), {
           'aria-hidden': true,
@@ -280,7 +280,7 @@ function QueuedReferenceSummary({ references }: { references: readonly ContextRe
       {rest.length > 0 ? (
         <span
           className="shrink-0 tabular-nums"
-          title={rest
+          data-hint={rest
             .map((reference) => `${reference.label} (${referenceKindLabel(reference.ref_kind)})`)
             .join(', ')}
         >
@@ -317,7 +317,7 @@ function QueuedAttachmentSummary({
       {rest.length > 0 ? (
         <span
           className="shrink-0 tabular-nums"
-          title={rest
+          data-hint={rest
             .map(
               (resourceRef) => resourceById.get(resourceRef.resource_id)?.name ?? resourceRef.name,
             )

@@ -70,9 +70,7 @@ export function ProviderEndpointEditor({
         </form>
       ) : (
         <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground" title={address}>
-            {address}
-          </span>
+          <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{address}</span>
           <Button
             size="xs"
             type="button"

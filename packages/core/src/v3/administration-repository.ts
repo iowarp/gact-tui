@@ -122,6 +122,17 @@ const sandboxVerdictFields = {
   active: optionalFlag,
   acknowledgement_required: optionalFlag,
   warning: optionalText,
+  warning_key: optionalText,
+};
+/** Stable message keys a client translates instead of matching the English sentences. */
+const healthMessageKeyFields = {
+  summary_key: optionalText,
+  next_action_key: optionalText,
+  next_action_params: z
+    .record(z.string(), z.string())
+    .nullish()
+    .catch(undefined)
+    .transform((value) => value ?? undefined),
 };
 const serviceHealthSchema = z.object({
   healthy: z.boolean(),
@@ -147,12 +158,18 @@ const serviceHealthSchema = z.object({
         .string()
         .nullish()
         .transform((value) => value ?? undefined),
+      ...healthMessageKeyFields,
       endpoint: z
         .string()
         .nullish()
         .transform((value) => value ?? undefined),
       required: z.boolean().default(true),
       ...sandboxVerdictFields,
+      progress: z
+        .record(z.string(), z.unknown())
+        .nullish()
+        .catch(undefined)
+        .transform((value) => value ?? undefined),
     }),
   ),
   tool_hooks_installed: z
@@ -195,6 +212,7 @@ const sandboxStatusSchema = z.object({
     .string()
     .nullish()
     .transform((value) => value ?? undefined),
+  ...healthMessageKeyFields,
   endpoint: z
     .string()
     .nullish()

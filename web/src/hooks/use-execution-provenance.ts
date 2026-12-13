@@ -4,8 +4,9 @@ import type {
   ExecutionProvenanceResult,
   ProvenanceProviderSummary,
 } from '@clio/core/v3';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
+import { etagFor, mergeExecutionProvenance, rememberEtag } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { EXECUTION_PROVENANCE_LIMIT, EXECUTION_PROVENANCE_PAGE } from '@/lib/runtime-limits';
 import { useConnectionSettings } from '@/providers/connection-provider';
@@ -15,6 +16,7 @@ import { ph, plural, t } from '@lingui/core/macro';
 /** Owns provider discovery and the selected session execution-provenance snapshot. */
 export function useExecutionProvenance(sessionId: string, loading: SessionResourceLoading = {}) {
   const repository = useRepository();
+  const queryClient = useQueryClient();
   const { settings } = useConnectionSettings();
   const [requestedProvider, setRequestedProvider] = useState<string>();
   const providers = useQuery({
@@ -39,13 +41,34 @@ export function useExecutionProvenance(sessionId: string, loading: SessionResour
   const pageOwner = `${sessionId}\u0000${provider}`;
   const [page, setPage] = useState({ owner: pageOwner, limit: EXECUTION_PROVENANCE_PAGE });
   const limit = page.owner === pageOwner ? page.limit : EXECUTION_PROVENANCE_PAGE;
+  const executionQueryKey = queryKeys.executionProvenance(
+    settings.endpoint,
+    sessionId,
+    provider,
+    limit,
+  );
   const execution = useQuery({
     // A large optional graph must not evict the small log/work cache on departure.
     meta: { sessionCache: 'supplementary' },
-    queryKey: queryKeys.executionProvenance(settings.endpoint, sessionId, provider, limit),
+    queryKey: executionQueryKey,
     // Its own lane: one slow graph read (seconds on a long session) must not hold
     // a shared-queue slot that the quick work, diff and context reads wait on.
-    queryFn: ({ signal }) => repository.executionProvenance(sessionId, { provider, limit }, signal),
+    queryFn: async ({ signal }) => {
+      const previous = queryClient.getQueryData<ExecutionProvenanceResult>(executionQueryKey);
+      const cursor = previous?.cursor ?? undefined;
+      const etagKey = cursor ?? '';
+      const result = await repository.executionProvenanceConditional(
+        sessionId,
+        { provider, limit, cursor, ifNoneMatch: etagFor(executionQueryKey, Boolean(previous), etagKey) },
+        signal,
+      );
+      if (result.status === 304) {
+        if (previous) return rememberEtag(executionQueryKey, previous, result.etag, etagKey);
+        return await repository.executionProvenance(sessionId, { provider, limit }, signal);
+      }
+      const merged = mergeExecutionProvenance(previous, result.data);
+      return rememberEtag(executionQueryKey, merged, result.etag, etagKey);
+    },
     enabled: canQuery,
     // A wider page keeps the records already shown until it arrives.
     placeholderData: (previous, previousQuery) =>

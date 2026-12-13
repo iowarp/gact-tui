@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import type { TransportFrame } from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { ToastDetailsDescription } from '@/components/ui/sonner';
 import { recordById } from '@/lib/entities';
 import { CONNECTOR_DEPENDENT_READS } from '@/hooks/use-connectors';
 import { queryKeys } from '@/lib/query-keys';
@@ -126,7 +127,15 @@ export function useSessionLiveStream({
       if (gaps.length === 0) return;
       for (const gap of gaps) console.error('Live update refused', gap);
       const notice = frameGapNotice(sessionId, gaps);
-      if (notice) toast.error(notice.title, { id: notice.id, description: notice.description });
+      if (notice) {
+        toast.error(notice.title, {
+          id: notice.id,
+          description: createElement(ToastDetailsDescription, {
+            description: notice.description,
+            detail: notice.detail,
+          }),
+        });
+      }
     });
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
@@ -157,16 +166,21 @@ export function useSessionLiveStream({
     // A drop reads "Resuming updates" at first. Once it has lasted past the
     // reconnect window, a retry that could not reach the service, or a failed
     // /v1/health probe after any other drop, reads offline until it answers.
+    let isOffline = false;
     const reportDrop = async (error?: unknown) => {
       reconcileBeforeConnect = true;
       failingSince ??= performance.now();
+      if (isOffline) return;
       if (performance.now() - failingSince < STREAM_OFFLINE_AFTER_MS) {
         setStreamState('reconnecting');
         return;
       }
       const down =
         serviceUnreachable(error instanceof Error ? error : undefined) || (await serviceDown());
-      if (!controller.signal.aborted) setStreamState(down ? 'offline' : 'reconnecting');
+      if (!controller.signal.aborted) {
+        if (down) isOffline = true;
+        setStreamState(down ? 'offline' : 'reconnecting');
+      }
     };
     const reconcileAfterDisconnect = async () => {
       const [workspaces, sessions, transcript, surfaces] = await Promise.all([
@@ -243,13 +257,17 @@ export function useSessionLiveStream({
             reconcileBeforeConnect = false;
           }
           const cursor = latestCursor(useLiveStore.getState().entities.cursor, resumeCursor);
+          const connectedAt = Date.now();
+          let streamLive = false;
           for await (const frame of repository.stream(
             { connection_id: 'active', workspace_id: workspaceId, session_id: sessionId },
             cursor,
             controller.signal,
           )) {
+            if (frame.eventName === 'stream.live') streamLive = true;
             reconnectDelay = STREAM_RECONNECT_BASE_MS;
             failingSince = undefined;
+            isOffline = false;
             setStreamState('live');
             if (frame.eventName === 'lm.provider.changed') {
               clearCachedSessionModelReferences(queryClient, settings.endpoint);
@@ -258,7 +276,7 @@ export function useSessionLiveStream({
             batcher.push(frame);
             science.push(frame);
             liveSources.push(frame);
-            dispatchSessionUiFrames(frame, sessionId);
+            dispatchSessionUiFrames(frame, sessionId, { live: streamLive, connectedAt });
             rereadServerResourcesForFrame(queryClient, settings.endpoint, frame, sessionId);
             if (frame.eventName === 'stream.gap') {
               rereadPluginTabs(sessionId);
@@ -620,8 +638,16 @@ export function queryInvalidationKeysForEvent({
   // deliberately NOT restoring the old message.completed/fs-or-shell-tool
   // triggers: polling already covers what those approximated, without a
   // hand-maintained event list.
-  if (eventName === 'session.status_changed' || eventName === 'session.upserted') {
+  if (
+    eventName === 'session.status_changed' ||
+    eventName === 'session.upserted' ||
+    eventName === 'session.updated'
+  ) {
     keys.push(queryKeys.allSessionReads(endpoint));
+    if ((eventName === 'session.upserted' || eventName === 'session.updated') && sessionId) {
+      keys.push(queryKeys.key('session', endpoint, sessionId));
+      keys.push(queryKeys.key('session-agent', endpoint, sessionId));
+    }
   }
   // Execution provenance is a durable projection over the semantic ledger,
   // child lifecycle and artifact custody records. Refresh its provider-keyed
@@ -652,6 +678,7 @@ const THROTTLED_INVALIDATION_MS: Readonly<Record<string, number>> = {
   'execution-provenance': LIVE_PROVENANCE_REFRESH_MS,
   sessions: LIVE_SESSION_LIST_REFRESH_MS,
   'session-work': LIVE_SESSION_LIST_REFRESH_MS,
+  transcript: LIVE_PROVENANCE_REFRESH_MS,
 };
 
 /**

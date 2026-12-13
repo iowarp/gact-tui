@@ -213,7 +213,7 @@ function TranscriptResourceAttachmentDisplay({
               className="grid size-full place-items-center outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               disabled={!resource || !onOpen}
               onClick={open}
-              title={filename}
+              data-hint={filename}
               type="button"
             >
               {previewUrl ? (
@@ -276,7 +276,7 @@ function TranscriptResourceAttachmentDisplay({
                 className="grid size-[22px] shrink-0 place-items-center rounded-[5px] text-muted-foreground hover:bg-background hover:text-foreground disabled:opacity-50"
                 disabled={downloading}
                 onClick={() => void download()}
-                title={t`Download ${filename}`}
+                data-hint={t`Download ${filename}`}
                 type="button"
               >
                 <DownloadIcon aria-hidden="true" className="size-3.5" />

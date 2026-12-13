@@ -54,7 +54,7 @@ export function SessionAttentionIndicators({
       ) : null}
       {unknownCount ? (
         <Badge
-          title={t`This version of the app has no surface for this request. Update to respond to it.`}
+          data-hint={t`This version of the app has no surface for this request. Update to respond to it.`}
           variant="outline"
         >
           <HelpIcon aria-hidden="true" data-icon="inline-start" />

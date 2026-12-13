@@ -8,7 +8,7 @@ import manifest from './manifest.json';
 
 /**
  * Vendored copies of the official Basic catalog and CLIO's own workspace
- * catalog (clio-schemas 0.9.1, plus the 0.9.5 `overlay` of
+ * catalog (clio-schemas 0.9.7: 0.9.6 plus the `overlay` of
  * `clio.raster-viewport.v1` and its `RasterOverlay` definition; each file's
  * source commit is in `catalog_source_commits`), shaped exactly like
  * one row of `GET /v1/sessions/{sid}/a2ui/catalogs`

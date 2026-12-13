@@ -106,7 +106,7 @@ export function RemindersList({
             status={
               <span
                 className="flex min-w-0"
-                title={
+                data-hint={
                   meta.required
                     ? t`Cannot be turned off: ${ph({ required: meta.required })}`
                     : undefined

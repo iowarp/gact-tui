@@ -1,9 +1,12 @@
+import { useEffect } from 'react';
 import { useLocation, useParams } from 'react-router-dom';
 import { CpuIcon } from 'lucide-react';
+import { useSchool } from '@/lib/school/context';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputePageView } from '@/components/clio/compute-page-view';
 import { PluginPageView } from '@/components/clio/plugin-page-view';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunsNavigation } from '@/components/clio/runs-navigation';
 import { useRepository } from '@/hooks/use-repository';
@@ -20,13 +23,11 @@ function ReloadPage({ pageId, label }: { pageId: string; label: string }) {
   const state = usePluginPageState(pageId);
   const stillWaiting = state?.status === 'loading' && state.stillWaiting;
   return (
-    <IconButton
+    <HeaderIconButton
       disabled={state?.status === 'loading' && !stillWaiting}
       icon={<RefreshIcon />}
       label={t`Reload ${ph({ label })}`}
       onClick={() => void openPluginPage(repository, pageId, { retry: stillWaiting })}
-      size="sm"
-      tooltipSide="bottom"
     />
   );
 }
@@ -42,6 +43,14 @@ export function PluginPageRoute() {
   const isCompute =
     location.pathname === '/compute' ||
     (plugin === 'clio-relay' && pageName === 'compute');
+  const school = useSchool();
+  const inPractice = usePracticeLayer();
+  useEffect(() => {
+    if (inPractice) return;
+    if (isCompute) {
+      school.offer('relay');
+    }
+  }, [inPractice, isCompute, school]);
   const pages = usePluginPagesQuery();
   const page = pages.data?.find((entry) =>
     isCompute

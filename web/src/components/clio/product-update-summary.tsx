@@ -12,6 +12,7 @@ export type ProductUpdateState =
   | 'checking'
   | 'current'
   | 'available'
+  | 'mismatch'
   | 'unavailable'
   | 'error';
 /** Consistent status icon for update notices. */
@@ -37,7 +38,11 @@ export function ProductUpdateIcon({ state }: { state: ProductUpdateState }) {
       aria-hidden="true"
       className={cn(
         'size-4 shrink-0',
-        state === 'error' ? 'text-destructive' : 'text-muted-foreground',
+        state === 'error'
+          ? 'text-destructive'
+          : state === 'mismatch'
+            ? 'text-warning'
+            : 'text-muted-foreground',
       )}
     />
   );

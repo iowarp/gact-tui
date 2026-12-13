@@ -206,7 +206,7 @@ const ReferenceOption = memo(function ReferenceOption({
       onMouseDown={keepFocus}
       onMouseEnter={() => onHover(workspaceReferenceIdentity(reference))}
       role="option"
-      title={rowSummary(name, detail)}
+      data-hint={rowSummary(name, detail)}
     >
       {createElement(referenceKindIcon(reference.kind, reference.label, reference.media_type), {
         'aria-hidden': true,

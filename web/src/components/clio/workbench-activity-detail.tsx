@@ -243,7 +243,7 @@ const ActivityDetailView = memo(function ActivityDetailView({
               toolName={item.tool?.name}
             />
           )}
-          <h2 className="min-w-0 truncate text-h3 font-semibold" title={item.name}>
+          <h2 className="min-w-0 truncate text-h3 font-semibold">
             {item.name}
           </h2>
           <span className="shrink-0 text-meta text-muted-foreground">{fact}</span>

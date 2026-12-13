@@ -1,5 +1,5 @@
 import { isToolAnchoredQuestion } from '@/lib/inline-question';
-import { Fragment, useContext } from 'react';
+import { Fragment, memo, useContext, useMemo } from 'react';
 import type {
   Artifact,
   ClioRepository,
@@ -167,7 +167,7 @@ function withWaitingCalls(
 }
 
 /** Shared Full and Chain projection of the same authoritative iteration objects. */
-export function ConversationTurn({
+export const ConversationTurn = memo(function ConversationTurn({
   answerStarted = false,
   followLiveActivity = false,
   turnLive = false,
@@ -196,46 +196,59 @@ export function ConversationTurn({
   const shownMcpApps = useShownMcpAppIds();
   // A job the person waits on stands apart too, so a folded group never hides it.
   const jobRows = useSessionJobRows(mode === 'chain' && flowCards ? effectiveSessionId || undefined : undefined);
-  const iterations = withWaitingCalls(
-    withoutRestatedAnswers(recordedIterations, interactions),
-    holdsWaitingCalls ? interactions : undefined,
-    effectiveSessionId || undefined,
-    allTools,
+  const iterations = useMemo(
+    () =>
+      withWaitingCalls(
+        withoutRestatedAnswers(recordedIterations, interactions),
+        holdsWaitingCalls ? interactions : undefined,
+        effectiveSessionId || undefined,
+        allTools,
+      ),
+    [recordedIterations, interactions, holdsWaitingCalls, effectiveSessionId, allTools],
   );
-  if (iterations.length === 0) return null;
   // Plan decisions are conversation boundaries, not details of hidden activity.
   // Split at the owning tool (including mid-iteration) without changing wire order.
   // A pending question is said on its own tool's row ("waiting for you"), so it
   // stays in place; settled question records keep their tool position and answer.
-  const planReviews =
-    interactions?.filter(
-      (item) =>
-        item.source.tool_name === 'plan_exit' ||
-        (isToolAnchoredQuestion(item) &&
-          item.status === 'pending' &&
-          !splitWaitingQuestion([item]).waiting),
-    ) ?? [];
-  const boundaries = new Map(
-    iterations.flatMap((iteration) =>
-      iteration.tools.flatMap((tool) => {
-        const reviews = questionInteractionsForTool(planReviews, tool.id);
-        return reviews.length ? [[tool.id, reviews] as const] : [];
-      }),
-    ),
+  const planReviews = useMemo(
+    () =>
+      interactions?.length
+        ? interactions.filter(
+            (item) =>
+              item.source.tool_name === 'plan_exit' ||
+              (isToolAnchoredQuestion(item) &&
+                item.status === 'pending' &&
+                !splitWaitingQuestion([item]).waiting),
+          )
+        : EMPTY_PLAN_REVIEWS,
+    [interactions],
   );
+  const boundaries = useMemo(() => {
+    if (planReviews.length === 0 || iterations.length === 0) return EMPTY_BOUNDARIES;
+    const map = new Map<string, PendingInteraction[]>();
+    for (const iteration of iterations) {
+      for (const tool of iteration.tools) {
+        const reviews = questionInteractionsForTool(planReviews, tool.id);
+        if (reviews.length) map.set(tool.id, reviews);
+      }
+    }
+    return map;
+  }, [planReviews, iterations]);
   // A started flow is a conversation boundary too: its card stays in the
   // conversation instead of folding into the activity summary (whether started
   // directly or inside a run_code script).
-  const flowStarts = new Map<string, OwnedFlowStart[]>(
-    flowCards
-      ? iterations.flatMap((iteration) =>
-          iteration.tools.flatMap((tool) => {
-            const owned = startedFlowsForTool(tool, allTools, effectiveSessionId);
-            return owned.length ? [[tool.id, owned] as const] : [];
-          }),
-        )
-      : [],
-  );
+  const flowStarts = useMemo(() => {
+    if (!flowCards || iterations.length === 0) return EMPTY_FLOW_STARTS;
+    const map = new Map<string, OwnedFlowStart[]>();
+    for (const iteration of iterations) {
+      for (const tool of iteration.tools) {
+        const owned = startedFlowsForTool(tool, allTools, effectiveSessionId);
+        if (owned.length) map.set(tool.id, owned);
+      }
+    }
+    return map;
+  }, [flowCards, iterations, allTools, effectiveSessionId]);
+  if (iterations.length === 0) return null;
   const hasActiveApp = iterations.some((iteration) =>
     iteration.activity.some(
       (entry) => entry.kind === 'mcp_app' && shownMcpApps.has(entry.block.app_instance_id),
@@ -328,7 +341,7 @@ export function ConversationTurn({
               iterations={section.iterations}
               followLiveActivity={followLiveActivity && index === sections.length - 1}
               turnLive={turnLive && index === sections.length - 1}
-              turnRunning={turnRunning}
+              turnRunning={turnRunning && index === sections.length - 1}
               turnEnd={index === lastActivity ? turnEnd : undefined}
               holdsWaitingCalls={false}
               mode={mode}
@@ -434,7 +447,7 @@ export function ConversationTurn({
                 group={group}
                 label={summary.label}
                 live={followLiveActivity && index === groups.length - 1}
-                turnLive={turnRunning || laneLive}
+                turnLive={(turnRunning && index === blocks.length - 1) || laneLive}
                 turnEnd={index === blocks.length - 1 ? turnEnd : undefined}
                 subagents={subagents}
                 interactions={interactions}
@@ -494,6 +507,9 @@ export function ConversationTurn({
       })}
     </div>
   );
-}
+});
 
 const NO_ARTIFACTS: Record<string, Artifact> = {};
+const EMPTY_PLAN_REVIEWS: PendingInteraction[] = [];
+const EMPTY_BOUNDARIES = new Map<string, PendingInteraction[]>();
+const EMPTY_FLOW_STARTS = new Map<string, OwnedFlowStart[]>();

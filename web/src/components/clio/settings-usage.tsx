@@ -75,22 +75,18 @@ function AccountRow({
       data-account-id={account.id}
       data-slot="usage-account-row"
       icon={<ModelSelectorLogo provider={providerLogoId(account.id)} />}
-      meta={<span title={meta}>{meta}</span>}
+      meta={<span>{meta}</span>}
       selected={selected}
       slot={<DelegationSwitch account={account} />}
       slotWidth={44}
       status={
-        <span className="flex min-w-0" role="status" title={words.hint}>
+        <span className="flex min-w-0" role="status" data-hint={words.hint}>
           <StatusIndicator label={words.label} tone={words.tone} />
         </span>
       }
       statusWidth={120}
       title={
-        <ItemRowTrigger
-          aria-current={selected || undefined}
-          onClick={onDetails}
-          title={account.label}
-        >
+        <ItemRowTrigger aria-current={selected || undefined} onClick={onDetails}>
           {account.label}
         </ItemRowTrigger>
       }
@@ -363,7 +359,6 @@ function EstimatedNote({ count }: { count: number }) {
     <p
       className="flex h-[1.875rem] min-w-0 items-center gap-2 text-xs whitespace-nowrap text-muted-foreground max-[599px]:h-auto max-[599px]:min-h-[1.875rem] max-[599px]:items-start max-[599px]:py-1.5"
       data-slot="settings-footnote"
-      title={text}
     >
       <InfoIcon aria-hidden="true" className="size-[0.8125rem] shrink-0 max-[599px]:mt-px" />
       <span className="min-w-0 truncate max-[599px]:whitespace-normal">{text}</span>

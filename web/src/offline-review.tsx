@@ -1,3 +1,5 @@
+// Must stay first: activates the archive's language before any module translates.
+import './i18n/archive-locale-boot';
 import { createRoot } from 'react-dom/client';
 import { Component, useEffect, useState, type ReactNode } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';

@@ -9,6 +9,10 @@ pub struct BackendHandle {
     pub url: String,
     pub bearer_token: String,
     pub status: BackendStatus,
+    /// The runtime preparation's latest progress line while the status is
+    /// `starting: installing_runtime` (source, then files and MB read).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -47,6 +51,7 @@ mod tests {
             url: "http://127.0.0.1:12345".into(),
             bearer_token: "deadbeef".into(),
             status: BackendStatus::Ready,
+            progress: None,
         };
         let j = serde_json::to_string(&h).expect("serialize");
         let back: BackendHandle = serde_json::from_str(&j).expect("deserialize");
@@ -91,6 +96,7 @@ mod tests {
             url: String::new(),
             bearer_token: String::new(),
             status: BackendStatus::NeedsInstall,
+            progress: None,
         };
         let j = serde_json::to_string(&h).expect("serialize");
         assert!(j.contains(r#""kind":"needs_install""#), "got {j}");

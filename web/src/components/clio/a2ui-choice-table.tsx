@@ -224,7 +224,7 @@ function StatusCell({ value }: { value?: Option }) {
   if (!value) return <span className="text-meta text-muted-foreground">{t`Not set`}</span>;
   const icon = namedGlyph(value.icon, cn('size-3.5', TONE_TEXT[value.tone ?? 'neutral']));
   return (
-    <span className="flex min-w-0" title={value.description || value.label}>
+    <span className="flex min-w-0" data-hint={value.description || value.label}>
       <StatusIndicator
         icon={icon ?? undefined}
         label={value.label}
@@ -359,7 +359,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
         <button
           aria-label={t`More for ${ph({ name })}`}
           className="grid size-6 place-items-center rounded-md text-muted-foreground outline-none hover:bg-hover hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring data-[state=open]:bg-hover"
-          title={t`More for ${ph({ name })}`}
+          data-hint={t`More for ${ph({ name })}`}
           type="button"
         >
           <MoreIcon className="size-4" />
@@ -372,9 +372,7 @@ function RowMenu({ name, actions }: { name: string; actions: readonly MenuEntry[
             onSelect={action.onSelect}
             variant={action.destructive ? 'destructive' : 'default'}
           >
-            <span className="truncate" title={action.label}>
-              {action.label}
-            </span>
+            <span className="truncate">{action.label}</span>
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>
@@ -428,22 +426,16 @@ function TableRow({
         {namedGlyph(row.icon, 'size-4')}
       </span>
       <span className="grid min-w-0 gap-0.5">
-        <span className="truncate text-menu font-medium text-foreground" title={row.title}>
-          {row.title}
-        </span>
+        <span className="truncate text-menu font-medium text-foreground">{row.title}</span>
         {row.subtitle || row.caption || !wide ? (
           // Each part stays whole and takes a line of its own when the ones before it fill this one.
           <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
             {row.subtitle ? (
-              <span className="max-w-full min-w-0 truncate font-mono" title={row.subtitle}>
-                {row.subtitle}
-              </span>
+              <span className="max-w-full min-w-0 truncate font-mono">{row.subtitle}</span>
             ) : null}
             {wide ? null : <FoldedValues {...cells} />}
             {row.caption ? (
-              <span className="max-w-full min-w-0 truncate" title={row.caption}>
-                {row.caption}
-              </span>
+              <span className="max-w-full min-w-0 truncate">{row.caption}</span>
             ) : null}
           </span>
         ) : null}
@@ -510,10 +502,7 @@ function DefaultsRow({
         <AdjustIcon className="size-4" />
       </span>
       <span className="grid min-w-0 gap-0.5">
-        <span
-          className="line-clamp-2 text-ui leading-snug font-semibold break-words text-foreground"
-          title={title}
-        >
+        <span className="line-clamp-2 text-ui leading-snug font-semibold break-words text-foreground">
           {title}
         </span>
         {wide ? null : (

@@ -19,7 +19,7 @@
     "tauri:build": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build",
     "tauri:build:debug": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --debug --no-bundle",
     "tauri:build:bundled": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json",
-    "tauri:build:bundled:windows-pack": "pnpm gen-brand-backend && pnpm fetch-sidecar && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json src-tauri/tauri.bundled.windows-pack.conf.json"
+    "tauri:build:bundled:windows-pack": "pnpm gen-brand-backend && pnpm fetch-sidecar && powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/pair-dev-runtime.ps1 && node scripts/run-tauri-branded.mjs build --merge-config src-tauri/tauri.bundled.conf.json src-tauri/tauri.bundled.windows-pack.conf.json src-tauri/target/paired-runtime/tauri.paired.conf.json"
   },
   "dependencies": {
     "@clio/workspace": "workspace:*",

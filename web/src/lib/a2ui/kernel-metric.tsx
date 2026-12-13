@@ -45,7 +45,7 @@ export function MetricView(props: {
         role="group"
         style={dataViewFlexStyle(props.weight)}
         tabIndex={-1}
-        title={[`${props.label}: ${value}`, note].filter(Boolean).join('\n')}
+        data-hint={[`${props.label}: ${value}`, note].filter(Boolean).join('\n')}
       >
         <span className="contents [@media(hover:none)]:@max-[24rem]/dashboard:invisible [@media(hover:none)]:@max-[24rem]/dashboard:group-focus-within/stat:visible">
           <SurfaceToolbar capabilities={metricCapabilities} />

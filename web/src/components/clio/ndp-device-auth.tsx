@@ -108,7 +108,7 @@ export function NDPDeviceAuth({
         </>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
-          <TooltipProvider delayDuration={150}>
+          <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button

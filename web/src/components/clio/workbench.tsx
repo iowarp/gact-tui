@@ -246,6 +246,11 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     const [activityView, setActivityView] = useState<WorkbenchActivityView>('timeline');
     const [runsSelected, setRunsSelected] = useState<RunsSelection>();
     const [automationSelectedId, setAutomationSelectedId] = useState<string>();
+    const [runsSessionId, setRunsSessionId] = useState(sessionId);
+    if (runsSessionId !== sessionId) {
+      setRunsSessionId(sessionId);
+      setRunsSelected(undefined);
+    }
 
     // A shown canvas never has an empty pane: with nothing open it shows Files.
     const canvasEmpty = orderedTabs.length === 0;
@@ -261,7 +266,8 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
     // exactly "a file tree is mounted" -- the signal use-workspace-data.ts
     // gates its poll on (refetchInterval).
     const filesViewActive =
-      activeTab?.kind === 'files' || (activeTab?.kind === 'list' && activeTab.view === 'files');
+      canvasVisible &&
+      (activeTab?.kind === 'files' || (activeTab?.kind === 'list' && activeTab.view === 'files'));
     useEffect(() => {
       // The owner re-renders the page (and its transcript) on this change; a
       // pick that replaces the Files tab must not pay for that in the click.
@@ -575,26 +581,31 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
       workspaceId,
     };
     // A list in a tab marks the tab it was reached from, the one a row last opened.
-    const renderList = (view: WorkbenchTabListView, newPage?: boolean) => (
-      // Shift on the pick (click, Enter or Space) opens the item in a tab of its own.
-      <div
-        className="contents"
-        onClickCapture={(event) => {
-          pickShiftRef.current = event.shiftKey;
-        }}
-        onKeyDownCapture={(event) => {
-          if (event.key === 'Enter' || event.key === ' ') pickShiftRef.current = event.shiftKey;
-        }}
-        role="presentation"
-      >
-        <WorkbenchListColumn
-          {...listProps}
-          activeTabId={previousTab?.id ?? ''}
-          newPage={newPage}
-          view={view}
-        />
-      </div>
-    );
+    const renderList = (view: WorkbenchTabListView, newPage?: boolean) => {
+      const sessionScopedList =
+        view === 'artifacts' || view === 'activity' || view === 'runs' || view === 'browser';
+      return (
+        // Shift on the pick (click, Enter or Space) opens the item in a tab of its own.
+        <div
+          className="contents"
+          onClickCapture={(event) => {
+            pickShiftRef.current = event.shiftKey;
+          }}
+          onKeyDownCapture={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') pickShiftRef.current = event.shiftKey;
+          }}
+          role="presentation"
+        >
+          <WorkbenchListColumn
+            {...listProps}
+            activeTabId={previousTab?.id ?? ''}
+            key={sessionScopedList ? `${view}:${sessionId}` : view}
+            newPage={newPage}
+            view={view}
+          />
+        </div>
+      );
+    };
 
     const canvas = (
       <aside
@@ -613,7 +624,7 @@ export const ClioWorkbench = forwardRef<ClioWorkbenchHandle, ClioWorkbenchProps>
         style={sectionBounds}
       >
         <WorkbenchTabListProvider slot={tabList.slot}>
-          <TooltipProvider delayDuration={450}>
+          <TooltipProvider>
             <Tabs
               className="min-h-0 min-w-0 flex-1 gap-0"
               onValueChange={setActiveTabId}

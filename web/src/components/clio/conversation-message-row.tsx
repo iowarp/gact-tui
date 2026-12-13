@@ -10,7 +10,10 @@ import { queryKeys } from '@/lib/query-keys';
 import { useRepository } from '@/hooks/use-repository';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import { Message, MessageContent } from '@/components/ai-elements/message';
+import { answerRevisions } from './answer-revisions';
 import { MessageBlockSequence, ReplyErrorLine } from './conversation-message-blocks';
+import { GroundedSourcesList } from './grounded-message-response';
+import { useTurnMemorySources } from '@/lib/turn-memory-sources';
 import { replyEnding } from './reply-ending';
 import { replyFailureActionLabels, replyFailureNeedsProviderInstall } from './reply-failure';
 import { ReplyRecoveryActions } from './reply-failure-recovery';
@@ -41,7 +44,6 @@ import { ConversationForkCheckpoint } from './conversation-fork-checkpoint';
 import { canGroupUserMessages, feedbackMessage } from './conversation-user-group';
 import { ParentDelegationMessage } from './parent-delegation-message';
 import { isParentDelegation } from './parent-delegation';
-import { compactionRecord } from './conversation-turn-model';
 import { ConversationSummonedWork } from './conversation-summoned-work';
 import { SessionOwnFlowRun } from './session-own-flow-run';
 import { DiffusionCanvas } from './diffusion-canvas';
@@ -240,6 +242,21 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
             : undefined;
   const executionMode = specialMessageExecutionMode(message);
   const messageAttentionIndex = useMessageAttentionIndex(entities.attentionData, message);
+  const turnMemorySources = useTurnMemorySources(message, entities.tools, entities.workspaceId);
+  const revisedBlockIds =
+    message.role === 'assistant' ? answerRevisions(message.blocks) : undefined;
+  const lastAnswerTextBlockId =
+    message.role === 'assistant'
+      ? [...message.blocks]
+          .reverse()
+          .find(
+            (block) =>
+              block.type === 'text' &&
+              !block.streaming &&
+              block.text.trim().length > 0 &&
+              !revisedBlockIds?.has(block.id),
+          )?.id
+      : undefined;
 
   if (mcpAppResponse) {
     return (
@@ -352,7 +369,7 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                 data-slot="conversation-message-sender"
               >
                 <span>{message.role === 'system' ? t`System` : t`Unknown sender`}</span>
-                <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
+                <time dateTime={message.created_at} data-hint={formatDateTime(message.created_at)}>
                   {formatClockTime(message.created_at)}
                 </time>
                 <div className="ml-auto">{actions}</div>
@@ -430,8 +447,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     ) ||
                     Boolean(feedbackMessages?.length)) ? (
                   <>
-                    {turn.segments
-                      .filter(
+                    {(() => {
+                      const visibleSegments = turn.segments.filter(
                         (segment) =>
                           !(
                             segment.kind === 'block' && leadingDelegationIds.has(segment.block.id)
@@ -439,8 +456,29 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                           (segment.kind !== 'block' ||
                             segment.block.type !== 'subagent' ||
                             !linkedSubagentIds.has(segment.block.subagent_id)),
-                      )
-                      .map((segment, segmentIndex, segments) =>
+                      );
+                      type GroupedSegment =
+                        | (typeof visibleSegments)[number]
+                        | {
+                            kind: 'blocks';
+                            blocks: Array<
+                              Extract<(typeof visibleSegments)[number], { kind: 'block' }>['block']
+                            >;
+                          };
+                      const groupedSegments: GroupedSegment[] = [];
+                      for (const segment of visibleSegments) {
+                        if (segment.kind === 'block' && !isParentDelegation(segment.block)) {
+                          const prev = groupedSegments[groupedSegments.length - 1];
+                          if (prev && prev.kind === 'blocks') {
+                            prev.blocks.push(segment.block);
+                          } else {
+                            groupedSegments.push({ kind: 'blocks', blocks: [segment.block] });
+                          }
+                        } else {
+                          groupedSegments.push(segment);
+                        }
+                      }
+                      return groupedSegments.map((segment, segmentIndex, segments) =>
                         segment.kind === 'feedback' ? (
                           <ConversationMessageRow
                             {...entities}
@@ -459,23 +497,23 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             displayMode={displayMode}
                             onDisplayModeChange={onDisplayModeChange}
                           />
+                        ) : segment.kind === 'blocks' ? (
+                          <MessageBlockSequence
+                            additionalSources={turnMemorySources}
+                            additionalSourcesBlockId={lastAnswerTextBlockId}
+                            blocks={segment.blocks}
+                            messageBlocks={message.blocks}
+                            key={segment.blocks[0]?.id ?? `blocks-${segmentIndex}`}
+                            messageId={message.id}
+                            messageAttentionIndex={messageAttentionIndex}
+                            messageSessionId={message.session_id}
+                            {...entities}
+                          />
                         ) : segment.kind === 'block' ? (
-                          isParentDelegation(segment.block) ? (
-                            <ParentDelegationMessage
-                              key={segment.block.id}
-                              message={{ ...message, blocks: [segment.block] }}
-                            />
-                          ) : (
-                            <MessageBlockSequence
-                              blocks={[segment.block]}
-                              messageBlocks={message.blocks}
-                              key={segment.block.id}
-                              messageId={message.id}
-                              messageAttentionIndex={messageAttentionIndex}
-                              messageSessionId={message.session_id}
-                              {...entities}
-                            />
-                          )
+                          <ParentDelegationMessage
+                            key={segment.block.id}
+                            message={{ ...message, blocks: [segment.block] }}
+                          />
                         ) : (
                           <div key={segment.iterations[0]?.id}>
                             <ConversationTurn
@@ -495,15 +533,13 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                                   .some((later) => later.kind !== 'feedback')
                               }
                               turnRunning={
-                                // A compaction is a boundary: the calls before it are a
-                                // finished lane and fold, even while the turn works on.
+                                // Anything the agent did after these calls (media, ParaView,
+                                // text, compaction, or another block) closes the earlier lane
+                                // so it folds into its counted row while the turn works on.
                                 turnLive &&
                                 !segments
                                   .slice(segmentIndex + 1)
-                                  .some(
-                                    (later) =>
-                                      later.kind === 'block' && compactionRecord(later.block),
-                                  )
+                                  .some((later) => later.kind !== 'feedback')
                               }
                               turnEnd={
                                 segmentIndex ===
@@ -527,7 +563,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             />
                           </div>
                         ),
-                      )}
+                      );
+                    })()}
                     <VariantRunsForMessage message={message} />
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
@@ -535,6 +572,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                   <>
                     <VariantRunsForMessage message={message} />
                     <MessageBlockSequence
+                      additionalSources={turnMemorySources}
+                      additionalSourcesBlockId={lastAnswerTextBlockId}
                       blocks={message.blocks}
                       messageId={message.id}
                       messageAttentionIndex={messageAttentionIndex}
@@ -546,6 +585,12 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
                 )}
+                {message.role === 'assistant' &&
+                turnMemorySources.length > 0 &&
+                !lastAnswerTextBlockId &&
+                !turnLive ? (
+                  <GroundedSourcesList className="mt-1.5" sources={turnMemorySources} />
+                ) : null}
                 {message.role === 'assistant' && message.canvas ? (
                   <DiffusionCanvas canvas={message.canvas} />
                 ) : null}
@@ -613,7 +658,10 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                         : 'sm:pointer-events-none sm:opacity-0 sm:group-focus-within/prompt:pointer-events-auto sm:group-focus-within/prompt:opacity-100 sm:group-hover/prompt:pointer-events-auto sm:group-hover/prompt:opacity-100',
                     )}
                   >
-                    <time dateTime={message.created_at} title={formatDateTime(message.created_at)}>
+                    <time
+                      dateTime={message.created_at}
+                      data-hint={formatDateTime(message.created_at)}
+                    >
                       {formatClockTime(message.created_at)}
                     </time>
                     {actions}

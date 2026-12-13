@@ -101,6 +101,7 @@ pub(crate) fn spawn_and_probe(
                     url,
                     bearer_token: token,
                     status: BackendStatus::Ready,
+                    progress: None,
                 },
                 child,
             ))

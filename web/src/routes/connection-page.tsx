@@ -12,8 +12,10 @@ import { AddIcon, CloseIcon, RetryIcon } from '@/lib/icon-vocabulary';
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ConnectionAvailabilityIndicator } from '@/components/clio/connection-availability';
-import { DesktopBoot } from '@/components/clio/desktop-boot';
-import { managedBootStage } from '@/lib/desktop-boot-stage';
+import { DesktopStartingShell } from '@/components/clio/desktop-starting-shell';
+import { restartLocalService } from '@/lib/local-startup-context';
+import { managedBootStage, type DesktopBootStage } from '@/lib/desktop-boot-stage';
+import { hasStartupMessage, useStartupMessage } from '@/lib/startup-first-message';
 import { ConnectFrame } from '@/components/clio/connect-frame';
 import { ConnectAddressFields, ConnectErrorLine } from '@/components/clio/connect-address';
 import { IconButton } from '@/components/clio/primitives/icon-button';
@@ -40,6 +42,7 @@ import { queryKeys } from '@/lib/query-keys';
 import { Button } from '@/components/ui/button';
 import { useKnownConnections, type KnownConnection } from '@/hooks/use-known-connections';
 import {
+  configuredDevEndpoint,
   createRepository,
   defaultEndpoint,
   InfrastructureTargetGoneError,
@@ -113,6 +116,7 @@ export function ConnectionPage() {
     managedBackendStatus,
     managedInstallProgress,
     credentialError,
+    retryManagedService,
     resolveConnection,
     connect,
     forget,
@@ -158,14 +162,25 @@ export function ConnectionPage() {
   // auto-connect ever dispatches.
   const [autoConnectDispatched, setAutoConnectDispatched] = useState(false);
   const connectionIntent = searchParams.get('intent');
-  // An agent-served page with nothing remembered connects to its own origin (#739 B7).
+  // An agent-served page or dev server pointed at an explicit backend URL
+  // connects automatically when nothing is remembered (#739 B7).
   const servedAgent =
-    recents.length === 0 && connectionIntent !== 'connect' ? servedEndpoint() : undefined;
+    recents.length === 0 && connectionIntent !== 'connect'
+      ? (servedEndpoint() ?? configuredDevEndpoint())
+      : undefined;
   const servedProbe = useServedEndpointProbe(servedAgent);
   const shouldConnectAutomatically =
     (recents.length > 0 || managedConnectionReady || servedProbe.pending || servedProbe.answered) &&
     connectionIntent !== 'connect';
   const waitingForManagedService = inTauri() && !credentialsReady && connectionIntent !== 'connect';
+  // The step the local service last reached, to mark where it stopped if it fails.
+  const liveBootStage =
+    managedBackendStatus?.kind === 'starting' || managedBackendStatus?.kind === 'needs_install'
+      ? managedBootStage(managedBackendStatus)
+      : undefined;
+  const [lastBootStage, setLastBootStage] = useState<DesktopBootStage>('checking_existing');
+  if (liveBootStage && liveBootStage !== lastBootStage) setLastBootStage(liveBootStage);
+  const startupMessage = useStartupMessage();
   const autoConnectTarget = useMemo<ConnectionSettings>(
     () =>
       recents.length === 0 && !managedConnectionReady && servedAgent
@@ -202,11 +217,13 @@ export function ConnectionPage() {
       queryClient.setQueryData(queryKeys.key('workspaces', next.endpoint), workspaces);
       // Opening a service must never persist an unused conversation. Defer the
       // route transition while search is open, including an in-flight startup.
-      const route = target
-        ? connectionSessionRoute(target)
-        : workspace
-          ? newConversationRoute(workspace.id)
-          : undefined;
+      // A message typed while the local service started opens a new conversation.
+      const route =
+        target && !hasStartupMessage()
+          ? connectionSessionRoute(target)
+          : workspace
+            ? newConversationRoute(workspace.id)
+            : undefined;
       return { next, capabilities, sessions, target: target ?? workspace, workspaces, route };
     },
   });
@@ -287,9 +304,32 @@ export function ConnectionPage() {
 
   if (waitingForManagedService) {
     return (
-      <DesktopBoot
-        install={managedInstallProgress}
-        stage={managedBootStage(managedBackendStatus)}
+      <DesktopStartingShell
+        startup={{ install: managedInstallProgress, stage: managedBootStage(managedBackendStatus) }}
+      />
+    );
+  }
+
+  // A message typed while the local service started stays in its composer when the
+  // service fails: the failure and its retry show in the left bar's setup item, not
+  // the address form.
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    credentialError &&
+    !managedConnectionReady &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopStartingShell
+        startup={{
+          stage: lastBootStage,
+          failure: {
+            message: credentialError,
+            onConnectElsewhere: () => void navigate('/?intent=connect'),
+            onRetry: restartLocalService(retryManagedService),
+          },
+        }}
       />
     );
   }
@@ -321,9 +361,36 @@ export function ConnectionPage() {
     (managedConnection !== undefined && sameEndpoint(attemptEndpoint, managedConnection.endpoint));
   if (bootHold && attemptIsLocal) {
     return (
-      <DesktopBoot
-        detail={waiting.availability?.starting ? waiting.availability.detail : undefined}
-        stage="opening_workspace"
+      <DesktopStartingShell
+        startup={{
+          detail: waiting.availability?.starting ? waiting.availability.detail : undefined,
+          stage: 'opening_workspace',
+        }}
+      />
+    );
+  }
+
+  // The local service started but could not open its workspace: the typed message
+  // stays in view with the reason and a retry, as when the service could not start.
+  const failedAttempt = mutation.variables;
+  if (
+    inTauri() &&
+    connectionIntent !== 'connect' &&
+    attemptIsLocal &&
+    mutation.error &&
+    !waiting.waiting &&
+    startupMessage.text.trim().length > 0
+  ) {
+    return (
+      <DesktopStartingShell
+        startup={{
+          stage: 'opening_workspace',
+          failure: {
+            message: mutation.error.message,
+            onConnectElsewhere: () => void navigate('/?intent=connect'),
+            onRetry: failedAttempt ? () => mutation.mutate(failedAttempt) : undefined,
+          },
+        }}
       />
     );
   }
@@ -550,10 +617,7 @@ export function ConnectionPage() {
                     }
                     description={
                       connecting ? (
-                        <span
-                          className="inline-flex max-w-full min-w-0 items-center gap-1.5"
-                          title={connectingDetail}
-                        >
+                        <span className="inline-flex max-w-full min-w-0 items-center gap-1.5">
                           <span
                             aria-hidden="true"
                             className="block size-[9px] shrink-0 rounded-full border-[1.5px] border-primary border-t-transparent motion-safe:animate-spin"
@@ -563,7 +627,7 @@ export function ConnectionPage() {
                       ) : failed ? (
                         <span
                           className="inline-flex max-w-full min-w-0 items-center gap-1 text-destructive-foreground"
-                          title={
+                          data-hint={
                             availability.diagnostics
                               ? `${availability.detail}\n\n${availability.diagnostics}`
                               : availability.detail
@@ -696,6 +760,15 @@ export function ConnectionPage() {
           {!mutation.error && credentialError ? (
             <ConnectErrorLine
               error={new Error(credentialError)}
+              onRetry={
+                retryManagedService
+                  ? () => {
+                      void retryManagedService().catch((error: unknown) => {
+                        console.error('Could not restart the local service', error);
+                      });
+                    }
+                  : undefined
+              }
               title={
                 managedBackendStatus?.kind === 'auth_unavailable'
                   ? t`Can't sign in to the running ${agent}`

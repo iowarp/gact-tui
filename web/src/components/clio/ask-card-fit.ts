@@ -13,6 +13,17 @@ export function publishAskCardNeed(card: HTMLElement) {
     const style = getComputedStyle(child);
     if (style.position === 'absolute' || style.position === 'fixed' || style.flexShrink === '0')
       continue;
+    // Choice lists (<AskRows>) count whole so all options stay visible without inner
+    // scrolling up to the card's ceiling; only a card at its ceiling scrolls inside.
+    if (child.dataset.slot === 'ask-rows') {
+      slack += child.offsetHeight - child.scrollHeight;
+      continue;
+    }
+    const nestedRows = child.querySelector<HTMLElement>('[data-slot=ask-rows]');
+    if (nestedRows && nestedRows.scrollHeight > nestedRows.offsetHeight) {
+      slack += nestedRows.offsetHeight - nestedRows.scrollHeight;
+      continue;
+    }
     // Beside a script, which gives way first, the facts count whole: the card grows to show
     // them while it has room, and only a card at its ceiling holds them at their floor.
     if (codeYields && child.dataset.slot === 'ask-body') {

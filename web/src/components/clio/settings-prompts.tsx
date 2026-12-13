@@ -124,7 +124,7 @@ function CommandDetail({ command, onClose }: { command: CommandDefinition; onClo
     {
       label: t`Status`,
       value: (
-        <span className="inline-flex justify-end" title={state.detail}>
+        <span className="inline-flex justify-end" data-hint={state.detail}>
           <StatusIndicator label={state.label} tone={state.tone} />
         </span>
       ),
@@ -308,7 +308,7 @@ export function PromptsCommandsSettings({ initialWorkspaceId }: { initialWorkspa
         onOpen={() => setSelectedCommand(command)}
         selected={selectedCommand === command}
         status={
-          <span className="flex min-w-0" title={state.detail}>
+          <span className="flex min-w-0" data-hint={state.detail}>
             <StatusIndicator label={state.label} tone={state.tone} />
           </span>
         }
@@ -413,7 +413,7 @@ export function PromptsCommandsSettings({ initialWorkspaceId }: { initialWorkspa
                 : 'h-[30px]! w-auto max-w-[min(100%,18rem)] min-w-[min(11rem,100%)] shrink-0 *:data-[slot=select-value]:truncate',
             )}
             size="sm"
-            title={selectedWorkspaceName ?? t`No workspace`}
+            data-hint={selectedWorkspaceName ?? t`No workspace`}
           >
             <FolderIcon
               aria-hidden="true"

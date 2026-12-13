@@ -51,7 +51,7 @@ export function ComposerModelButton({
       ? `${baseName} — ${option.availabilityDetail || t`Sign in required`}`
       : baseName;
   return (
-    <TooltipProvider delayDuration={450}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button

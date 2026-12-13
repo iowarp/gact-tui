@@ -136,11 +136,24 @@ describe('finishInstallerInfrastructure', () => {
       expect(hidden).toContain(id);
   });
 
+  it('hides Copilot only when a wizard that offered it was left unticked', async () => {
+    mocks.read.mockResolvedValue({ schema: 5, provider_ids: 'codex', installed_at: 'v5' });
+    await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
+    expect(JSON.parse(window.localStorage.getItem('clio.hidden-providers.v1')!)).not.toContain(
+      'copilot',
+    );
+
+    mocks.read.mockResolvedValue({ schema: 6, provider_ids: 'codex', installed_at: 'v6' });
+    await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
+    expect(JSON.parse(window.localStorage.getItem('clio.hidden-providers.v1')!)).toContain(
+      'copilot',
+    );
+  });
+
   it('makes installer-selected providers visible without activating one', async () => {
     mocks.read.mockResolvedValue({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: 'codex,openai',
     });
     await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
@@ -157,7 +170,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValue({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: 'claude_code',
       installed_at: '20260923215032',
     });
@@ -232,7 +244,7 @@ describe('finishInstallerInfrastructure', () => {
   it('makes every known provider id visible, including claude_code and all four ALCF ids', () => {
     applyInstallerProviderVisibility(
       'codex,claude_code,openai,anthropic,gemini,vertex_ai,lm_studio,ollama,llama_cpp,vllm,' +
-        'argonne_sophia,argonne_metis,argonne_minerva,argonne_tara,azure_openai,bedrock,nvidia_nim,openrouter,amsc_mag',
+        'argonne_sophia,argonne_metis,argonne_minerva,argonne_tara,azure_openai,bedrock,nvidia_nim,openrouter,amsc_mag,copilot',
       'install-1',
     );
 
@@ -244,7 +256,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValue({
       schema: 3,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_families: 'argonne',
       installed_at: 'install-alcf',
     });
@@ -268,7 +279,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValue({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: 'claude_code',
     });
 
@@ -284,7 +294,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValue({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: 'claude_code',
       installed_at: '20260923215032',
     });
@@ -346,7 +355,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValueOnce({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: '',
     });
     await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
@@ -359,7 +367,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValueOnce({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
     });
     await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
     expect(infoSpy).toHaveBeenCalledWith(
@@ -378,7 +385,6 @@ describe('finishInstallerInfrastructure', () => {
     mocks.read.mockResolvedValue({
       schema: 4,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
       provider_ids: '',
     });
 
@@ -393,9 +399,7 @@ describe('finishInstallerInfrastructure', () => {
     // records its old web search choice, which is ignored.
     mocks.read.mockResolvedValue({
       schema: 4,
-      web_search: 'deployed',
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
     });
 
     await finishInstallerInfrastructure({ endpoint: 'http://127.0.0.1:17800' });
@@ -417,7 +421,6 @@ describe('installerRequestedLlamaCpp', () => {
     mocks.read.mockResolvedValue({
       schema: 2,
       llama_cpp: 'requested',
-      clio_kit: 'bundled',
     });
     await expect(installerRequestedLlamaCpp()).resolves.toBe(true);
   });
@@ -426,7 +429,6 @@ describe('installerRequestedLlamaCpp', () => {
     mocks.read.mockResolvedValue({
       schema: 2,
       llama_cpp: 'not_requested',
-      clio_kit: 'bundled',
     });
     await expect(installerRequestedLlamaCpp()).resolves.toBe(false);
   });

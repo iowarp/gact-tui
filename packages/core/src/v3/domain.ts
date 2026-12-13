@@ -10,7 +10,7 @@ import type { CapabilityNegotiation } from './capability-domain.js';
 import type { PendingCompaction } from './compaction-domain.js';
 import type { VariantRun } from './variant-domain.js';
 import type { UsageSnapshot } from './usage-domain.js';
-import type { McpServerPreparation } from './mcp-preparation-domain.js';
+import type { McpServerPreparation, McpServerStderrLog } from './mcp-preparation-domain.js';
 import type { RunState } from './run-domain.js';
 export type { RunState } from './run-domain.js';
 
@@ -108,6 +108,7 @@ export interface Session {
   agent_id?: string;
   metadata?: Record<string, unknown>;
   mode: WireValue<'plan' | 'edit' | 'architect'>;
+  conversation_mode?: WireValue<'science' | 'coding'>;
   edit_mode: WireValue<'diff' | 'whole' | 'patch'>;
   routing_mode: WireValue<'auto' | 'chat' | 'experts' | 'reasoning_only'>;
   approval_mode: WireValue<'ask' | 'auto-edits' | 'bypass' | 'ai-review' | 'spotter-ai'>;
@@ -121,6 +122,7 @@ export interface SessionDefaults {
   /** Starting thinking level; absent means the selected model's own default. */
   effort?: WireValue<'off' | 'minimal' | 'low' | 'medium' | 'high' | 'xhigh' | 'max' | 'ultra'>;
   mode: WireValue<'plan' | 'edit' | 'architect'>;
+  conversation_mode?: WireValue<'science' | 'coding'>;
   edit_mode: WireValue<'diff' | 'whole' | 'patch'>;
   routing_mode: WireValue<'auto' | 'chat' | 'experts' | 'reasoning_only'>;
   approval_mode: WireValue<'ask' | 'auto-edits' | 'bypass' | 'ai-review' | 'spotter-ai'>;
@@ -160,7 +162,9 @@ export interface ScheduledTurns {
   timezone: string;
 }
 
-export type ScheduleRunOutcome = WireValue<'completed' | 'failed' | 'stopped' | 'running' | 'queued'>;
+export type ScheduleRunOutcome = WireValue<
+  'completed' | 'failed' | 'stopped' | 'running' | 'queued'
+>;
 
 export interface ScheduleRun {
   id: string;
@@ -601,6 +605,7 @@ export interface McpServerDefinition {
   agent_ref?: string;
   session_id?: string;
   spec: Record<string, unknown>;
+  stderr_log?: McpServerStderrLog;
 }
 
 export interface McpUserConfiguration {
@@ -616,6 +621,7 @@ export interface McpUserConfiguration {
   error?: string;
   retryable: boolean;
   removed?: boolean;
+  stderr_log?: McpServerStderrLog;
 }
 
 export interface PermissionPolicy {

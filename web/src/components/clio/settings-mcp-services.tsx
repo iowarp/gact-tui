@@ -106,7 +106,7 @@ export function McpServiceMeta({
     .join(', ');
   return (
     // Parts wrap onto their own lines on a narrow row, so the name keeps the width.
-    <span className="flex min-w-0 flex-wrap gap-x-2.5" title={words}>
+    <span className="flex min-w-0 flex-wrap gap-x-2.5" data-hint={words}>
       <span className="min-w-0 break-words whitespace-normal">{origin}</span>
       {total === undefined ? null : <span className="shrink-0">{countWords(total)}</span>}
       {target ? (
@@ -115,7 +115,7 @@ export function McpServiceMeta({
       {parsedError?.text ? (
         <span
           className="min-w-0 break-words whitespace-normal text-destructive"
-          title={parsedError.technical ?? parsedError.text}
+          data-hint={parsedError.technical ?? parsedError.text}
         >
           {parsedError.text}
         </span>
@@ -210,7 +210,6 @@ export function McpServiceList({
       failed: status.tone === 'error' && Boolean(reconnect),
     };
   });
-  const anySlot = rows.some((row) => row.failed);
   return (
     <ItemList className="border-t border-border/70" label={label}>
       {rows.map(({ entry, status, reconnect, retrying, failed }) => (
@@ -226,7 +225,6 @@ export function McpServiceList({
           onRemoveSaved={entry.saved ? () => onRemoveSaved(entry.saved!) : undefined}
           reconnecting={retrying}
           selected={selectedKey === entry.key}
-          showSlot={anySlot}
           failed={failed}
           status={status}
         />
@@ -241,7 +239,6 @@ function McpServiceRow({
   reconnecting,
   checking,
   selected,
-  showSlot,
   failed,
   onDetails,
   onCheck,
@@ -255,7 +252,6 @@ function McpServiceRow({
   reconnecting: boolean;
   checking: boolean;
   selected: boolean;
-  showSlot: boolean;
   failed: boolean;
   onDetails?: () => void;
   onCheck?: () => void;
@@ -311,11 +307,13 @@ function McpServiceRow({
     onDetails || onCheck || onEdit || onReconnect || onDisconnect || onRemoveSaved,
   );
   const slot =
-    showSlot && failed && onReconnect ? (
+    failed && onReconnect ? (
       <SlotButton disabled={reconnecting} label={t`Retry ${title}`} onClick={onReconnect}>
         {t`Retry`}
       </SlotButton>
-    ) : null;
+    ) : undefined;
+  const hasReconnectAction = Boolean(onReconnect && !slot);
+  const actionCount = (onDetails ? 1 : 0) + (hasReconnectAction ? 1 : 0) + 1;
   return (
     <ItemRow
       actions={
@@ -395,7 +393,7 @@ function McpServiceRow({
         ) : null
       }
       actionsVisible
-      actionsWidth={60}
+      actionsWidth={actionCount >= 3 ? 88 : 60}
       aria-current={selected || undefined}
       className={ROW_MENU_OPEN_VISIBLE}
       data-mcp-service={entry.key}
@@ -405,13 +403,13 @@ function McpServiceRow({
       onClick={onDetails ? open : undefined}
       onKeyDown={onKeyDown}
       selected={selected}
-      // The slot column exists only while some row needs it, so names get the width.
-      slot={showSlot ? slot : undefined}
+      // Only a failed row carries a Retry slot; healthy rows stay aligned and never shift.
+      slot={slot}
       slotWidth={92}
       status={<StatusIndicator label={status.label} tone={status.tone} />}
       statusWidth={152}
       tabIndex={0}
-      title={<span title={title}>{title}</span>}
+      title={<span>{title}</span>}
       wrapMeta
       wrapTitle
     />

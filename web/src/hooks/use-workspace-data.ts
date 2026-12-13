@@ -1,6 +1,7 @@
 import { useSessionCacheRetention } from './use-session-cache-retention';
 import { useSessionResourceLoading } from './use-session-resource-loading';
 import { loadSessionResource } from '@/lib/session-resource-loading';
+import { readConditionalInteractions } from '@/lib/conditional-poll';
 import { queryKeys } from '@/lib/query-keys';
 import { QUERY_RESULT_FIELDS } from '@/lib/query-notify';
 import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -158,12 +159,16 @@ export function useWorkspaceData({
         (task.state === 'waiting_user' || task.state === 'waiting_permission'),
     );
   // With no conversation open there is no stream to invalidate these, and the
-  // attention feed only needs the waiting-sessions cadence.
-  const interactionPollMs = !sessionId
+  // attention feed only needs the waiting-sessions cadence. When the focused
+  // session's live stream is healthy and nothing is awaiting a person, stream
+  // events invalidate pending interactions directly so the poll stays quiet.
+  const interactionPollMs: number | false = !sessionId
     ? WAITING_SESSIONS_POLL_MS
     : familyAwaitsPerson
       ? ACTIVE_SESSION_POLL_MS
-      : livePollInterval(ACTIVE_SESSION_POLL_MS, streamHealthy, WAITING_SESSIONS_POLL_MS);
+      : streamHealthy
+        ? false
+        : livePollInterval(ACTIVE_SESSION_POLL_MS, false, WAITING_SESSIONS_POLL_MS);
   const { approvals, questions, requestOwners } = useLegacyRequestLedgers({
     enabled: useLegacyInteractions,
     pollMs: interactionPollMs,
@@ -200,13 +205,13 @@ export function useWorkspaceData({
     // The fetch flag is read by the components that show it (useQueryFetching), so
     // a background refetch does not re-render the whole page.
     notifyOnChangeProps: [...QUERY_RESULT_FIELDS, 'isPlaceholderData'],
-    // A provider can finish without emitting visible stream chunks. Keep the
-    // active transcript current even if the SSE completion frame is missed.
+    refetchOnWindowFocus: () => !streamHealthy,
+    // Poll the active transcript only when SSE is unhealthy; while connected,
+    // live events and turn-end reconciliation keep it current without looping.
     refetchInterval: () => {
+      if (streamHealthy) return false;
       const current = sessions.data?.find((item) => item.id === sessionId);
-      return current && isSessionActive(current.state)
-        ? livePollInterval(ACTIVE_TRANSCRIPT_POLL_MS, streamHealthy)
-        : false;
+      return current && isSessionActive(current.state) ? ACTIVE_TRANSCRIPT_POLL_MS : false;
     },
   });
   const surrounding = useSessionResourceLoading(
@@ -278,10 +283,13 @@ export function useWorkspaceData({
     workspaceId,
   });
   useVariantRunHydration({ enabled: Boolean(surrounding.enabled), sessionId });
+  const queryClient = useQueryClient();
+  const attendedInteractionsKey = queryKeys.pendingInteractions(settings.endpoint, attendedSessionId);
   const normalizedInteractions = useQuery({
-    queryKey: queryKeys.pendingInteractions(settings.endpoint, attendedSessionId),
+    queryKey: attendedInteractionsKey,
+    notifyOnChangeProps: ['data', 'error', 'isPlaceholderData'],
     queryFn: ({ signal }) =>
-      repository.pendingInteractionProjection(attendedSessionId, true, signal),
+      readConditionalInteractions(repository, queryClient, attendedInteractionsKey, attendedSessionId, signal),
     enabled:
       Boolean(attendedSessionId) && allSessions.data !== undefined && supportsUnifiedInteractions,
     placeholderData: (previous) => previous,
@@ -304,16 +312,17 @@ export function useWorkspaceData({
     ].slice(0, PENDING_INTERACTIONS_FANOUT_CAP);
   }, [attendedSessionId, hierarchySessions, supportsUnifiedInteractions]);
   const attentionInteractionQueries = useQueries({
-    queries: attentionRootSessionIds.map((rootSessionId) => ({
-      queryKey: queryKeys.pendingInteractions(settings.endpoint, rootSessionId),
-      queryFn: ({ signal }) => repository.pendingInteractionProjection(rootSessionId, true, signal),
-      staleTime: PENDING_INTERACTIONS_FANOUT_STALE_TIME_MS,
-      // Another conversation's requests: the open session's stream never changes them.
-      meta: OUTSIDE_LIVE_STREAM,
-      // No open conversation streams events that would refresh these; the
-      // waiting-sessions list below re-reads them when it changes.
-      refetchInterval: sessionId ? undefined : PENDING_INTERACTIONS_FANOUT_POLL_MS,
-    })),
+    queries: attentionRootSessionIds.map((rootSessionId) => {
+      const rootKey = queryKeys.pendingInteractions(settings.endpoint, rootSessionId);
+      return {
+        queryKey: rootKey,
+        queryFn: ({ signal }: { signal: AbortSignal }) =>
+          readConditionalInteractions(repository, queryClient, rootKey, rootSessionId, signal),
+        staleTime: PENDING_INTERACTIONS_FANOUT_STALE_TIME_MS,
+        meta: OUTSIDE_LIVE_STREAM,
+        refetchInterval: sessionId ? undefined : PENDING_INTERACTIONS_FANOUT_POLL_MS,
+      };
+    }),
     combine: (results) => ({
       error: results.find((query) => query.error)?.error,
       interactions: results.flatMap((query) => query.data?.interactions ?? []),
@@ -321,7 +330,6 @@ export function useWorkspaceData({
   });
   // A session that starts or stops waiting, or a waiting one that moves on, changes
   // this list: re-read the other roots' requests then, instead of on a fast timer.
-  const queryClient = useQueryClient();
   const waitingSignature = useMemo(
     () =>
       (waitingSessions.data ?? [])
@@ -372,15 +380,17 @@ export function useWorkspaceData({
     reloadInteractions,
     supportsUnifiedInteractions,
   ]);
+  // Every other root's requests count whether or not a conversation is open: with
+  // none open there is no attended read, and gating these on it dropped a pending
+  // question whose session stayed idle until that session was opened.
   const attentionInteractions = useMemo(
     () =>
-      hasNormalizedInteractions
+      supportsUnifiedInteractions
         ? [...interactions, ...attentionInteractionQueries.interactions]
-        : legacyInteractions.length > 0 || (!supportsUnifiedInteractions && legacyReady)
+        : legacyInteractions.length > 0 || legacyReady
           ? legacyInteractions
           : (reloadInteractions ?? legacyInteractions),
     [
-      hasNormalizedInteractions,
       interactions,
       attentionInteractionQueries.interactions,
       legacyInteractions,
@@ -467,6 +477,9 @@ export function useWorkspaceData({
   }, [settings.endpoint, waitingSessions.data, waitingSessions.isPlaceholderData]);
   useEffect(() => {
     if (!transcript.data) return;
+    // While the reader has scrolled far back into history (newer pages evicted),
+    // a background tail refetch must not clobber their reading window.
+    if (sessionId && useLiveStore.getState().detachedTranscriptSessions[sessionId]) return;
     mergeSnapshots({
       messages: recordById(transcript.data.messages),
       tools: recordById(transcript.data.tools),
@@ -474,7 +487,7 @@ export function useWorkspaceData({
       subagents: recordById(transcript.data.subagents),
       surfaces: recordById(transcript.data.surfaces),
     });
-  }, [mergeSnapshots, transcript.data]);
+  }, [mergeSnapshots, sessionId, transcript.data]);
   useEffect(() => {
     if (transcript.data && !transcript.isPlaceholderData) {
       writeReloadTranscript(settings.endpoint, sessionId, transcript.data);

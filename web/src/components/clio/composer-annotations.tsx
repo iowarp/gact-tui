@@ -75,10 +75,7 @@ export function ClioComposerAnnotations({
                   <span className="rounded bg-primary px-1 text-[0.625rem] font-bold text-primary-foreground">
                     {mark.label}
                   </span>
-                  <span
-                    className="line-clamp-1 min-w-0 shrink text-xs"
-                    title={anchorPreview(mark.anchor)}
-                  >
+                  <span className="line-clamp-1 min-w-0 shrink text-xs">
                     {anchorPreview(mark.anchor)}
                   </span>
                   <input

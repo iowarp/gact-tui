@@ -102,6 +102,10 @@ export const computeJobSchema = z.object({
   phase: z.string().catch('unknown'),
   outcome: optionalString,
   state: z.string().catch('unknown'),
+  state_source: optionalString,
+  last_seen_state: optionalString,
+  last_seen_at: optionalString,
+  state_label: optionalString,
   step: optionalString,
   progress: computeJobProgressSchema.nullish().catch(null),
   started_at: optionalString,
@@ -117,10 +121,19 @@ export const computeJobSchema = z.object({
 
 export type ComputeJob = z.infer<typeof computeJobSchema>;
 
+export const computeSiteErrorSchema = z.object({
+  site_id: z.string().catch(''),
+  site_label: z.string().catch(''),
+  error: z.string().catch(''),
+});
+
+export type ComputeSiteError = z.infer<typeof computeSiteErrorSchema>;
+
 export const computeJobsResponseSchema = z.object({
   site: optionalString,
   live: z.boolean().catch(false),
   live_error: optionalString,
+  site_errors: z.array(computeSiteErrorSchema).catch([]),
   jobs: z.array(computeJobSchema).catch([]),
 });
 

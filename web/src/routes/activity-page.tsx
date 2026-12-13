@@ -15,7 +15,6 @@ import {
   EyeIcon,
   Loader2Icon,
   MessageSquareTextIcon,
-  RefreshCwIcon,
   SquareIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -34,7 +33,8 @@ import { Button } from '@/components/ui/button';
 import { ClioAppShell } from '@/components/clio/app-shell';
 import { ComputeJobDetail, ComputeJobRow } from '@/components/clio/compute-job-components';
 import { isComputeJobActive } from '@/lib/compute-job-helpers';
-import { IconButton } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton } from '@/components/clio/primitives/icon-button';
+import { RefreshIcon } from '@/lib/icon-vocabulary';
 import { StateView } from '@/components/clio/primitives/state-view';
 import { RunStatusMark } from '@/components/clio/run-list-row';
 import {
@@ -612,12 +612,10 @@ export function ActivityPage() {
       navigation={<RunsNavigation workspaceId={workspaceId} />}
       statusStrip={null}
       toolbarActions={
-        <IconButton
-          icon={<RefreshCwIcon />}
+        <HeaderIconButton
+          icon={<RefreshIcon />}
           label={t`Refresh activity`}
           onClick={refreshAll}
-          size="sm"
-          tooltipSide="bottom"
         />
       }
       workbench={null}

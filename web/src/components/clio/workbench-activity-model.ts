@@ -15,6 +15,7 @@ import { artifactDisplayName } from '@/lib/dashboard-presentation';
 import { formatCompactBytes, formatDuration } from '@/lib/format';
 import type { EvidenceSource } from './observability-evidence-sources';
 import { permissionTitle } from './permission-operation-labels';
+import { questionToolTitle } from './question-tool-presentation';
 import { isSettledTaskActivity, taskActivity } from './task-activity';
 import { taskProgressLabel } from './task-progress-label';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
@@ -164,18 +165,18 @@ export function stateWord(state: string): string {
     case 'streaming':
       return t`running`;
     case 'recovering':
-      return t({ message: 'recovering', context: 'run state' });
+      return t({ message: 'Recovering', context: 'run state' });
     case 'stopping':
     case 'cancellation_requested':
-      return t({ message: 'stopping', context: 'run state' });
+      return t({ message: 'Stopping', context: 'run state' });
     case 'stopped':
-      return t({ message: 'stopped', context: 'run state' });
+      return t({ message: 'Stopped', context: 'run state' });
     case 'pause_requested':
-      return t({ message: 'pausing', context: 'run state' });
+      return t({ message: 'Pausing', context: 'run state' });
     case 'paused':
       return t`paused`;
     case 'yielded':
-      return t({ message: 'idle', context: 'run state' });
+      return t({ message: 'Idle', context: 'run state' });
     case 'queued':
       return t`queued`;
     case 'waiting':
@@ -320,6 +321,8 @@ function waitName(tool: ToolInvocation): string {
  * full path; those stay in the call's details.
  */
 export function toolActivityName(tool: ToolInvocation): string {
+  const questionTitle = questionToolTitle(tool);
+  if (questionTitle) return questionTitle;
   const path = inputPath(tool);
   const verb = toolVerb(tool.name);
   if (verb && path) return verb(fileName(path));

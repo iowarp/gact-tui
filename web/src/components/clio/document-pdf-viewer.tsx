@@ -378,7 +378,7 @@ export function ClioDocumentPdfViewer({
   const zoomFact = Math.abs(scale - 1) > 1e-6 ? `${Math.round(scale * 100)}%` : undefined;
   // The page sits between zoom − and + (frame-bar 07), so the bar's fact is the size.
   const pageCounter = pageFact ? (
-    <span title={t`Page ${currentPage} of ${pageCount}`}>
+    <span>
       <span aria-hidden="true">{pageFact}</span>
       <span className="sr-only">{t`Page ${currentPage} of ${pageCount}`}</span>
     </span>

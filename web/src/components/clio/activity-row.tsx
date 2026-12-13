@@ -206,7 +206,7 @@ export const ActivityRow = memo(
       [onClick, onOpenChange, open],
     );
     return (
-      <TooltipProvider delayDuration={450}>
+      <TooltipProvider>
         <ListRow
           ref={ref}
           variant="activity"
@@ -231,7 +231,7 @@ export const ActivityRow = memo(
                 {argument !== undefined && argument !== null && argument !== '' ? (
                   <span
                     data-slot="activity-argument"
-                    title={argumentTitle}
+                    data-hint={argumentTitle}
                     // Every row splits function and input the same way: the name in the
                     // foreground, the input in the spec's argument style, with no separator.
                     // The target takes the room before a count recap beside it does.
@@ -243,7 +243,7 @@ export const ActivityRow = memo(
                 {hasRecap ? (
                   <span
                     data-slot="activity-metadata"
-                    title={recapTitle}
+                    data-hint={recapTitle}
                     // Secondary detail folds first (conversation-states, "When space is
                     // narrow"): it takes what the target leaves, and a narrow row drops it.
                     // A leading recap keeps its natural width (up to most of the row).
@@ -259,7 +259,7 @@ export const ActivityRow = memo(
                 {hasOutcome ? (
                   <span
                     data-slot="activity-outcome"
-                    title={outcomeTitle}
+                    data-hint={outcomeTitle}
                     className={cn(
                       'flex shrink-0 items-center gap-2 text-label',
                       OUTCOME_TONE[outcomeTone],

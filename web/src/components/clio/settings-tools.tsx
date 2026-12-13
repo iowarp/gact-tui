@@ -1,6 +1,8 @@
 import { workspaceName } from '@/lib/workspace-labels';
+import { connectionIsLocal } from '@/lib/connection';
 import type {
   McpServerDefinition,
+  McpServerLogScope,
   McpUserConfiguration,
   SavedMcpService,
   Workspace,
@@ -42,6 +44,7 @@ import { ExtensionAddDialog, ExtensionAddMenu, type ExtensionAdd } from './exten
 import { McpConnectionDetails } from './mcp-connection-details';
 import { McpConnectionDialog } from './mcp-connection-dialog';
 import { McpServerPreparationNote } from './mcp-server-preparation';
+import { McpServerOutput } from './mcp-server-output';
 import { McpSignInDialog } from './mcp-sign-in';
 import { SettingsSelectField } from './model-select-field';
 import { DetailPane, ListDetailLayout } from './primitives/detail-pane';
@@ -84,6 +87,7 @@ export function ToolsSettings({
   embedded = false,
   heading = true,
   computerLabel,
+  onThisComputer,
   filter = '',
   showAdd = true,
 }: {
@@ -93,12 +97,14 @@ export function ToolsSettings({
   /** False when a surrounding page (Tools and MCP servers tabs) owns the h1. */
   heading?: boolean;
   computerLabel?: string;
+  /** Whether the agent runs on this computer; read from the connection when omitted. */
+  onThisComputer?: boolean;
   filter?: string;
   showAdd?: boolean;
 }) {
   const repository = useRepository();
   const queryClient = useQueryClient();
-  const { settings } = useConnectionSettings();
+  const { isManagedConnection, settings } = useConnectionSettings();
   const [workspacePreference, setWorkspacePreference] = useState('');
   const [adding, setAdding] = useState<ExtensionAdd>();
   const [editingSaved, setEditingSaved] = useState<SavedMcpService>();
@@ -212,13 +218,16 @@ export function ToolsSettings({
       : undefined;
   const startAdding = () => setAdding({ kind: 'remote' });
 
-  const computer = computerLabel || settings.location;
+  const local = onThisComputer ?? connectionIsLocal(settings, isManagedConnection);
+  const computer = local ? undefined : computerLabel || settings.location;
   const groupLabel = embedded
     ? sessionId
       ? t`MCP services in this conversation`
-      : computer
-        ? t`MCP services on ${ph({ computer })}`
-        : t`MCP services on the connected computer`
+      : local
+        ? t`MCP services on this computer`
+        : computer
+          ? t`MCP services on ${ph({ computer })}`
+          : t`MCP services on the connected computer`
     : t`MCP servers`;
 
   let list;
@@ -226,7 +235,7 @@ export function ToolsSettings({
     list = <StateView kind="loading" size="row" title={t`Loading MCP servers…`} />;
   else if (servers.error)
     list = (
-      <div title={servers.error.message}>
+      <div data-hint={servers.error.message}>
         <StateView
           action={{ label: t`Retry`, onClick: () => void servers.refetch() }}
           kind="error"
@@ -294,7 +303,7 @@ export function ToolsSettings({
                   icon={<FolderIcon aria-hidden="true" />}
                   id="tools-workspace"
                   placeholder={t`Choose a workspace`}
-                  title={workspace?.path || undefined}
+                  data-hint={workspace?.path || undefined}
                   value={workspace ? workspaceTitle(workspace) : undefined}
                 />
               </DropdownMenuTrigger>
@@ -306,7 +315,7 @@ export function ToolsSettings({
                   {workspaces.data.map((row) => (
                     <DropdownMenuRadioItem
                       key={row.id}
-                      title={row.path || undefined}
+                      data-hint={row.path || undefined}
                       value={row.id}
                     >
                       {workspaceTitle(row)}
@@ -340,7 +349,7 @@ export function ToolsSettings({
           {groupLabel}
         </SettingsGroupLabel>
         {tools.error ? (
-          <div title={tools.error.message}>
+          <div data-hint={tools.error.message}>
             <StateView
               action={{ label: t`Retry`, onClick: () => void tools.refetch() }}
               kind="error"
@@ -368,6 +377,7 @@ export function ToolsSettings({
                   sessionId ? (server) => reconnectSession.mutateAsync(server) : undefined
                 }
                 reconnecting={Boolean(detailEntry.server && reconnecting === detailEntry.server.id)}
+                scope={{ workspaceId: workspaceId || undefined, sessionId }}
               />
             ) : undefined
           }
@@ -453,6 +463,7 @@ function McpServerDetailPane({
   onClose,
   onReconnectSession,
   reconnecting,
+  scope,
 }: {
   entry: McpServiceEntry;
   checked?: McpUserConfiguration;
@@ -462,6 +473,8 @@ function McpServerDetailPane({
   onClose: () => void;
   onReconnectSession?: (server: McpServerDefinition) => Promise<unknown>;
   reconnecting: boolean;
+  /** The workspace and conversation whose servers are listed, for scoped reads. */
+  scope: McpServerLogScope;
 }) {
   const repository = useRepository();
   const { settings } = useConnectionSettings();
@@ -529,7 +542,8 @@ function McpServerDetailPane({
     checked?.error ??
     connectorError ??
     (status.tone === 'error'
-      ? status.reason || t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
+      ? status.reason ||
+        t`This server couldn’t start. Check its command, arguments, or URL in Edit.`
       : undefined);
   const formattedError = connectionError
     ? formatStructuredError(status.error, connectionError)
@@ -669,10 +683,16 @@ function McpServerDetailPane({
           {t`This service’s prompts are commands. In a conversation that uses it, type / and look under its prompts, or see them on the Prompts settings page.`}
         </p>
       ) : (
-        <div className="grid gap-2 py-1">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-2 py-1">
           {server || entry.saved ? (
             <McpConnectionDetails server={(server ?? entry.saved)!} />
           ) : null}
+          <McpServerOutput
+            log={server?.stderr_log ?? checked?.stderr_log ?? entry.saved?.stderr_log}
+            name={connectorName}
+            scope={scope}
+            title={title}
+          />
           {entry.saved?.always_load ? (
             <p className="text-xs text-muted-foreground">{t`Available in every conversation`}</p>
           ) : null}
@@ -703,11 +723,7 @@ function rowText(row: Record<string, unknown>, key: string) {
 function inventoryTitle(row: Record<string, unknown>) {
   const name = rowText(row, 'name');
   return (
-    rowText(row, 'title') ||
-    name ||
-    rowText(row, 'uri') ||
-    rowText(row, 'id') ||
-    t`Untitled item`
+    rowText(row, 'title') || name || rowText(row, 'uri') || rowText(row, 'id') || t`Untitled item`
   );
 }
 
@@ -759,7 +775,7 @@ function InventoryRows({
               size="sm"
               tabIndex={schema ? 0 : undefined}
               title={
-                <span title={[name, description].filter(Boolean).join('\n')}>
+                <span data-hint={[name, description].filter(Boolean).join('\n')}>
                   {inventoryTitle(row)}
                 </span>
               }

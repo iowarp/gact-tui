@@ -224,6 +224,18 @@ export function formatDuration(milliseconds: number, style: DurationStyle = 'uni
 }
 
 /**
+ * Strips inline markdown formatting (code backticks, bold, emphasis) so titles
+ * derived from prompts or questions read as plain text on every surface.
+ */
+export function stripInlineMarkdown(value: string): string {
+  return value
+    .replace(/`([^`]+)`/gu, '$1')
+    .replace(/\*\*([^*]+)\*\*/gu, '$1')
+    .replace(/__([^_]+)__/gu, '$1')
+    .replace(/`/gu, '');
+}
+
+/**
  * Cuts `value` to at most `limit` characters, spending the last character on an
  * ellipsis so the rendered string never exceeds the budget it was given.
  */

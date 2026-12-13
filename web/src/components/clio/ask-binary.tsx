@@ -82,7 +82,7 @@ export function BinaryAsk({
             key={index}
             onClick={(event) => choose(answer, index, event.shiftKey)}
             size="xs"
-            title={answer.title}
+            data-hint={answer.title}
             variant={index === 0 ? 'default' : 'secondary'}
           >
             {text(answer, index)}
@@ -95,7 +95,7 @@ export function BinaryAsk({
             disabled={busy || decline.disabled}
             onClick={() => choose(decline, declineIndex)}
             size="xs"
-            title={decline.title}
+            data-hint={decline.title}
             variant="secondary"
           >
             {text(decline, declineIndex)}
@@ -118,13 +118,13 @@ export function BinaryAsk({
           number={index + 1}
           onClick={(event) => choose(answer, index, event.shiftKey)}
           primary={index === 0}
-          title={answer.title}
+          data-hint={answer.title}
         >
           {text(answer, index)}
         </AskButton>
       ))}
       {unavailable.map((option) => (
-        <AskButton disabled key={option.label} title={option.title}>
+        <AskButton disabled key={option.label} data-hint={option.title}>
           {option.label}
         </AskButton>
       ))}
@@ -133,7 +133,7 @@ export function BinaryAsk({
           aria-label={decline.name}
           disabled={busy || decline.disabled}
           onClick={() => choose(decline, declineIndex)}
-          title={decline.title}
+          data-hint={decline.title}
         >
           {text(decline, declineIndex)}
         </AskButton>

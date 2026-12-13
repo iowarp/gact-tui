@@ -11,9 +11,11 @@ import {
   FolderIcon,
   GaugeIcon,
   GlobeIcon,
+  GraduationCapIcon,
   HardDriveIcon,
   HeartPulseIcon,
   HistoryIcon,
+  PackageIcon,
   LifeBuoyIcon,
   LayoutDashboardIcon,
   PaletteIcon,
@@ -28,6 +30,7 @@ import {
 } from 'lucide-react';
 import { AdjustIcon, InfoIcon, SettingsIcon } from '@/lib/icon-vocabulary';
 import { vocab } from '@/lib/brand-vocabulary';
+import { brand } from '@brand';
 import { t } from '@lingui/core/macro';
 
 /** Shared names and search terms for application navigation. */
@@ -42,6 +45,7 @@ export interface ApplicationDestination {
 }
 
 const { agent } = vocab;
+const { name: brandName } = brand;
 
 const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
   {
@@ -71,6 +75,13 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     icon: BellRingIcon,
     group: 'App',
     keywords: 'sound attention alerts',
+  },
+  {
+    id: 'school',
+    label: t`${brandName} School`,
+    icon: GraduationCapIcon,
+    group: 'App',
+    keywords: 'school tutorials walkthrough tour onboarding learn practice',
   },
   {
     id: 'about',
@@ -264,6 +275,7 @@ export type InfrastructureSection =
   | 'tools'
   | 'services'
   | 'models'
+  | 'packages'
   | 'activity';
 
 export const INFRASTRUCTURE_SECTIONS = [
@@ -296,6 +308,12 @@ export const INFRASTRUCTURE_SECTIONS = [
     label: t`Tools`,
     icon: WrenchIcon,
     description: t`Browse the agent’s tool catalog or inspect the tools recorded for this session.`,
+  },
+  {
+    id: 'packages',
+    label: t`Packages`,
+    icon: PackageIcon,
+    description: t`See, add and remove the Python, npm and browser packages ${agent}’s own tools use.`,
   },
   {
     id: 'activity',

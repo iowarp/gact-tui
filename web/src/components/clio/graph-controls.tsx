@@ -61,13 +61,17 @@ function GraphZoomButtons(target: FitTarget) {
   const fitView = useFit(target);
   return (
     <>
-      <ControlButton aria-label={t`Zoom in`} onClick={() => void zoomIn()} title={t`Zoom in`}>
+      <ControlButton aria-label={t`Zoom in`} onClick={() => void zoomIn()} data-hint={t`Zoom in`}>
         <ZoomIn aria-hidden />
       </ControlButton>
-      <ControlButton aria-label={t`Zoom out`} onClick={() => void zoomOut()} title={t`Zoom out`}>
+      <ControlButton
+        aria-label={t`Zoom out`}
+        onClick={() => void zoomOut()}
+        data-hint={t`Zoom out`}
+      >
         <ZoomOut aria-hidden />
       </ControlButton>
-      <ControlButton aria-label={t`Fit view`} onClick={fitView} title={t`Fit view`}>
+      <ControlButton aria-label={t`Fit view`} onClick={fitView} data-hint={t`Fit view`}>
         <Maximize aria-hidden />
       </ControlButton>
     </>

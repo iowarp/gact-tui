@@ -62,7 +62,7 @@ export function ResultDialogContent({
           <span aria-hidden="true" className="flex shrink-0 text-muted-foreground [&_svg]:size-4">
             {icon}
           </span>
-          <DialogTitle className="truncate font-sans text-sm leading-5 font-semibold" title={title}>
+          <DialogTitle className="truncate font-sans text-sm leading-5 font-semibold">
             {title}
           </DialogTitle>
         </div>
@@ -73,7 +73,7 @@ export function ResultDialogContent({
                 'text-menu leading-normal',
                 descriptionTitle ? 'truncate' : 'max-w-[92%]',
               )}
-              title={descriptionTitle}
+              data-hint={descriptionTitle}
             >
               {description}
             </DialogDescription>

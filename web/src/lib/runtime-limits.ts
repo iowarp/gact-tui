@@ -61,18 +61,28 @@ export const ACTIVE_TRANSCRIPT_POLL_MS = 5_000;
 export const TRANSCRIPT_PAGE_SIZE = 40;
 
 /**
+ * Maximum transcript pages held in memory for one conversation at a time.
+ * Farther pages are evicted from the live store and refetched on scroll-back,
+ * keeping JS heap flat across 1×, 10×, and 72-hour sessions.
+ */
+export const TRANSCRIPT_WINDOW_MAX_PAGES = 4;
+
+/** Maximum messages retained in the active transcript window. */
+export const MAX_TRANSCRIPT_WINDOW_MESSAGES = TRANSCRIPT_PAGE_SIZE * TRANSCRIPT_WINDOW_MAX_PAGES;
+
+/**
  * Refetch cadence for the sessions waiting on a person (the attention badges of
  * conversations that are not open). The live stream and every pending-interaction
  * event refresh it sooner. Unit: milliseconds.
  */
-export const WAITING_SESSIONS_POLL_MS = 10_000;
+export const WAITING_SESSIONS_POLL_MS = 30_000;
 
 /**
  * Refetch cadence for each open rail's newest conversations, the only way the
  * rail learns of activity in a conversation that is not open: the agent streams
  * events for the open one alone. Paused in a hidden tab. Unit: milliseconds.
  */
-export const RAIL_ACTIVITY_POLL_MS = 5_000;
+export const RAIL_ACTIVITY_POLL_MS = 30_000;
 
 /**
  * Refetch cadence for infrastructure inventories (relays, MCP servers, hosts).
@@ -286,6 +296,19 @@ export const MANAGED_BACKEND_PREPARE_TIMEOUT_MS = 15 * 60_000;
  * slow or unreachable update feed cannot hang the Settings panel.
  */
 export const UPDATE_CHECK_TIMEOUT_MS = 15_000;
+
+/**
+ * How often the version status asks whether the desktop's own runtime has
+ * finished starting. Unit: milliseconds. One local command per tick.
+ */
+export const RUNTIME_START_POLL_MS = 1_000;
+
+/**
+ * How long a source build's comparison with its branch on GitHub is reused.
+ * Unit: milliseconds. GitHub allows 60 anonymous requests an hour, shared
+ * with the release feed; a branch moves rarely within this window.
+ */
+export const SOURCE_COMPARISON_STALE_MS = 10 * 60 * 1_000;
 
 /**
  * Cadence of the automatic background update check. Unit: milliseconds.

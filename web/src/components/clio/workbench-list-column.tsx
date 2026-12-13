@@ -183,7 +183,11 @@ export const WorkbenchListColumn = memo(function WorkbenchListColumn(
         <ListBody {...props} />
       </div>
     );
-  return <WorkbenchListTabSection title={title}>{body}</WorkbenchListTabSection>;
+  return (
+    <WorkbenchListTabSection title={title} view={view}>
+      {body}
+    </WorkbenchListTabSection>
+  );
 });
 
 /**
@@ -261,11 +265,20 @@ function ActivityViews({ title, ...props }: WorkbenchListColumnProps & { title: 
   );
 }
 
-function WorkbenchListTabSection({ title, children }: { title: string; children: ReactNode }) {
+function WorkbenchListTabSection({
+  title,
+  view,
+  children,
+}: {
+  title: string;
+  view: WorkbenchListView;
+  children: ReactNode;
+}) {
   return (
     <section
       aria-label={t`${title} list`}
       data-slot="workbench-list-tab"
+      data-workbench-list-view={view}
       className="flex h-full min-h-0 flex-col bg-background"
     >
       {children}
@@ -596,7 +609,7 @@ function ArtifactsList({
         artifact.size !== undefined ? formatResourceSize(artifact.size) : undefined,
       ].filter(Boolean);
       return (
-        <div key={artifact.id} role="listitem" title={facts.join(', ')}>
+        <div key={artifact.id} role="listitem" data-hint={facts.join(', ')}>
           <ListRow
             aria-current={selected || undefined}
             aria-label={t`Open ${name}`}
@@ -686,7 +699,7 @@ function TerminalList({
   return (
     <Rows label={t`Terminals`}>
       {terminals.map((tab) => (
-        <div key={tab.id} role="listitem" title={tab.label}>
+        <div key={tab.id} role="listitem" data-hint={tab.label}>
           <ListRow
             aria-current={tab.id === activeTabId || undefined}
             className="cursor-pointer text-menu"
@@ -781,7 +794,7 @@ function BrowserList({
         const id = `browser:${page.id}`;
         const open = tabs.some((tab) => tab.id === id);
         return (
-          <div key={page.id} role="listitem" title={page.url || browserPageLabel(page)}>
+          <div key={page.id} role="listitem" data-hint={page.url || browserPageLabel(page)}>
             <ListRow
               aria-current={activeTabId === id || undefined}
               badge={

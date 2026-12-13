@@ -142,6 +142,17 @@ function SidebarProvider({
   // This makes it easier to style the sidebar with Tailwind classes.
   const state = open ? 'expanded' : 'collapsed';
 
+  React.useEffect(() => {
+    const onSchoolSidebar = (event: Event) => {
+      const want = (event as CustomEvent<{ open: boolean }>).detail?.open;
+      if (typeof want !== 'boolean') return;
+      if (isMobile) setOpenMobile(want);
+      else setOpen(want, { remember: false });
+    };
+    window.addEventListener('clio:school-sidebar', onSchoolSidebar);
+    return () => window.removeEventListener('clio:school-sidebar', onSchoolSidebar);
+  }, [isMobile, setOpen]);
+
   const contextValue = React.useMemo<SidebarContextProps>(
     () => ({
       state,
@@ -296,8 +307,10 @@ function Sidebar({
   }
 
   if (isMobile) {
+    const inSchoolTour =
+      typeof document !== 'undefined' && document.documentElement.hasAttribute('data-clio-tour');
     return (
-      <Sheet open={openMobile} onOpenChange={setOpenMobile} {...props}>
+      <Sheet modal={!inSchoolTour} open={openMobile} onOpenChange={setOpenMobile} {...props}>
         <SheetContent
           dir={dir}
           data-sidebar="sidebar"
@@ -310,6 +323,16 @@ function Sidebar({
             } as React.CSSProperties
           }
           side={side}
+          onInteractOutside={(event) => {
+            if (document.documentElement.hasAttribute('data-clio-tour')) {
+              event.preventDefault();
+            }
+          }}
+          onFocusOutside={(event) => {
+            if (document.documentElement.hasAttribute('data-clio-tour')) {
+              event.preventDefault();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             // A dialog opened from the sheet closes it first; keep that dialog's focus.
             const active = document.activeElement;
@@ -504,7 +527,7 @@ function SidebarRail({ className, ...props }: React.ComponentProps<'button'>) {
       aria-label={t`Toggle Sidebar`}
       tabIndex={-1}
       onClick={toggleSidebar}
-      title={t`Toggle Sidebar`}
+      data-hint={t`Toggle Sidebar`}
       className={cn(
         'absolute inset-y-0 z-20 hidden w-4 transition-all ease-linear group-data-[side=left]:-right-4 group-data-[side=right]:left-0 after:absolute after:inset-y-0 after:start-1/2 after:w-[2px] hover:after:bg-sidebar-border sm:flex ltr:-translate-x-1/2 rtl:-translate-x-1/2',
         'in-data-[side=left]:cursor-w-resize in-data-[side=right]:cursor-e-resize',

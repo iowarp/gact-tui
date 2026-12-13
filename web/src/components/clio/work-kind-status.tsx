@@ -78,7 +78,7 @@ export function WorkKindStatus({
     <span
       role="img"
       aria-label={title}
-      title={title}
+      data-hint={title}
       data-slot="work-kind-status"
       data-work-kind={kind}
       data-work-status={status}

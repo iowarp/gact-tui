@@ -65,7 +65,7 @@ createRoot(document.getElementById('root')!).render(
     <MemoryRouter>
       <ConnectionProvider>
         <AppearanceProvider>
-          <TooltipProvider delayDuration={450}>
+          <TooltipProvider>
             <Review />
           </TooltipProvider>
         </AppearanceProvider>

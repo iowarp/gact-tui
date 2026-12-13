@@ -286,19 +286,23 @@ test('bundled installer stops only its managed process tree before replacement o
   assert.match(hooks, /NSIS_HOOK_PREINSTALL/);
   assert.match(hooks, /NSIS_HOOK_PREUNINSTALL/);
   assert.match(hooks, /NSIS_HOOK_POSTUNINSTALL/);
-  assert.match(hooks, /NSIS_HOOK_POSTINSTALL[\s\S]*clio-desktop\.exe" --prepare-runtime/);
+  // Shell first: the setup never waits on the runtime; the app prepares it behind
+  // its window at first launch.
+  const postinstall = hooks.match(/!macro NSIS_HOOK_POSTINSTALL([\s\S]*?)!macroend/)?.[1] ?? '';
+  assert.doesNotMatch(postinstall, /^\s*[^;\s].*--prepare-runtime/m);
+  assert.doesNotMatch(postinstall, /^\s*nsExec::/m);
   assert.match(
     hooks,
-    /CLIO_REMOVE_MANAGED_STORAGE[\s\S]*clio-desktop\.exe" --remove-managed-storage/,
+    /CLIO_REMOVE_MANAGED_STORAGE[\s\S]*clio-desktop\.exe" --remove-managed-storage\$ClioRemoveFlags/,
   );
-  assert.match(
-    hooks,
-    /The installation will stop so the application is not left partially configured/,
-  );
-  assert.match(hooks, /Also remove CLIO settings, sessions, and local data/);
+  assert.match(hooks, /StrCpy \$ClioRemoveFlags " --include-user-data"/);
+  // One uninstall data choice: Tauri's confirm-page checkbox, reworded and
+  // explained; our hook removes the install-folder data only when it is checked.
+  assert.doesNotMatch(hooks, /UninstPage custom/);
+  assert.match(hooks, /Also delete my settings and conversations/);
   assert.match(hooks, /\$LOCALAPPDATA\\\$\{BUNDLEID\}/);
   assert.match(hooks, /\$APPDATA\\\$\{BUNDLEID\}/);
-  assert.match(hooks, /\$ClioRemoveUserData == \$\{BST_CHECKED\}/);
+  assert.match(hooks, /\$\{If\} \$DeleteAppDataCheckboxState = 1\s+\$\{AndIf\} \$UpdateMode <> 1/);
 
   // #I1: the deterministic Rust process sweep replaces the old encoded
   // PowerShell one-liner + fixed `Sleep 1500` — the daemon's clean stop and
@@ -327,7 +331,12 @@ test('bundled installer stops only its managed process tree before replacement o
     uninstallStop,
     /\/TIMEOUT=\d+ '"\$INSTDIR\\clio-desktop\.exe" --stop-managed-runtime "\$INSTDIR"'/,
   );
-  assert.match(hooks, /NSIS_HOOK_PREINSTALL\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME\r?\n/);
+  // The helper copy runs from a function so it stays out of "Space required".
+  assert.match(
+    hooks,
+    /Function ClioStopManagedRuntime\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME\r?\n\s+FunctionEnd/,
+  );
+  assert.match(hooks, /NSIS_HOOK_PREINSTALL\r?\n\s+Call ClioStopManagedRuntime\r?\n/);
   assert.match(
     hooks,
     /NSIS_HOOK_PREUNINSTALL\r?\n\s+!insertmacro CLIO_STOP_MANAGED_RUNTIME_FOR_UNINSTALL/,
@@ -378,19 +387,6 @@ test('installer hooks resolve the app-data folder from the bundle identifier mac
   );
 });
 
-test('a failed runtime install shows the real error and offers the issue page', () => {
-  const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
-  const block = hooks.match(/--prepare-runtime[\s\S]*?CLIO runtime installed\./)?.[0] ?? '';
-  assert.ok(block, 'the runtime install step must exist');
-  // $1 is the helper's captured stderr: the real error and the log path.
-  assert.match(block, /MessageBox MB_ICONSTOP\|MB_OK "[^"]*\$1/);
-  assert.match(block, /MessageBox MB_ICONSTOP\|MB_YESNO "[^"]*\$1/);
-  assert.match(block, /runtime-install-issue-url\.txt/);
-  assert.match(block, /ExecShell "open" "\$2"/);
-  assert.match(block, /ExecShell "open" "\$INSTDIR\\data"/);
-  assert.match(block, /Abort/);
-});
-
 test('the providers page remembers choices across re-shows and disables Next until one is chosen', () => {
   const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
 
@@ -403,7 +399,7 @@ test('the providers page remembers choices across re-shows and disables Next unt
     hooks.match(/!macro CLIO_REMEMBER_PROVIDER_CHECKBOX([\s\S]*?)!macroend/)?.[1] ?? '';
   assert.match(rememberMacro, /\$\{NSD_GetState\} \$\{_CHECKBOX\} \$0/);
 
-  // All 19 remembers are collected in one macro shared by Next (Leave) and
+  // All 20 remembers are collected in one macro shared by Next (Leave) and
   // Back (OnBack), so both directions capture on-screen state the same way.
   const rememberAllMacro =
     hooks.match(/!macro CLIO_REMEMBER_ALL_PROVIDERS([\s\S]*?)!macroend/)?.[1] ?? '';
@@ -411,7 +407,7 @@ test('the providers page remembers choices across re-shows and disables Next unt
     rememberAllMacro.match(/!insertmacro CLIO_REMEMBER_PROVIDER_CHECKBOX/g) ?? [];
   assert.equal(
     rememberAllCalls.length,
-    19,
+    20,
     'expected one CLIO_REMEMBER_PROVIDER_CHECKBOX call per provider in CLIO_REMEMBER_ALL_PROVIDERS',
   );
 
@@ -435,50 +431,55 @@ test('the providers page remembers choices across re-shows and disables Next unt
   // Every checkbox is captured into the comma list, and the shared macro
   // remembers all of them for the next show, before validation runs.
   const appendCalls = leave.match(/!insertmacro CLIO_APPEND_PROVIDER/g) ?? [];
-  assert.equal(appendCalls.length, 19, 'expected one CLIO_APPEND_PROVIDER call per provider');
+  assert.equal(appendCalls.length, 20, 'expected one CLIO_APPEND_PROVIDER call per provider');
   assert.match(leave, /!insertmacro CLIO_REMEMBER_ALL_PROVIDERS/);
 
-  // Next is disabled (not refused with a message box) until a provider is
-  // checked: every provider checkbox re-syncs it on click, and the page syncs
-  // it once on show so restored choices (Back, then Next) enable it at once.
-  const syncNext = hooks.match(/Function ClioProvidersSyncNext\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
-  assert.equal(
-    (syncNext.match(/!insertmacro CLIO_COUNT_PROVIDER_IF_CHECKED \$ClioProvider\w+Checkbox/g) ?? [])
-      .length,
-    19,
-    'Next must consider every provider checkbox',
+  // Next stays enabled. With nothing checked, Next shows a "Choose at least
+  // one provider" note beside the list (hidden when the page is built) and
+  // keeps the page; any checkbox click hides the note again.
+  assert.match(
+    providersPageBody,
+    /NSD_CreateLabel\}[^\n]*"Choose at least one provider\."\r?\n\s*Pop \$ClioProvidersChooseHint/,
   );
-  assert.match(syncNext, /GetDlgItem \$R1 \$HWNDPARENT 1/);
-  assert.match(syncNext, /EnableWindow \$R1 \$R0/);
+  assert.match(providersPageBody, /ShowWindow \$ClioProvidersChooseHint \$\{SW_HIDE\}/);
+  assert.doesNotMatch(hooks, /EnableWindow/);
   assert.equal(
     (
       providersPageBody.match(
         /\$\{NSD_OnClick\} \$ClioProvider\w+Checkbox ClioProvidersOnToggle/g,
       ) ?? []
     ).length,
-    19,
-    'every provider checkbox must re-sync Next when clicked',
-  );
-  const syncAt = providersPageBody.indexOf('Call ClioProvidersSyncNext');
-  const lastRestoreAt = providersPageBody.lastIndexOf(
-    '!insertmacro CLIO_RESTORE_PROVIDER_CHECKBOX',
-  );
-  const showAt = providersPageBody.indexOf('nsDialogs::Show');
-  assert.ok(
-    syncAt > lastRestoreAt && syncAt < showAt,
-    'Next must be synced after the remembered choices are restored and before the page shows',
+    20,
+    'every provider checkbox must clear the note when clicked',
   );
   const onToggle = hooks.match(/Function ClioProvidersOnToggle\b([\s\S]*?)FunctionEnd/)?.[1] ?? '';
   assert.match(onToggle, /Pop \$R0/);
-  assert.match(onToggle, /Call ClioProvidersSyncNext/);
+  assert.match(onToggle, /ShowWindow \$ClioProvidersChooseHint \$\{SW_HIDE\}/);
 
-  // Leave keeps only a silent assertion of that invariant: no message box.
+  // Leave shows the note and stays on the page: no message box.
   assert.doesNotMatch(leave, /MessageBox/);
   assert.match(
     leave.match(/\$\{If\} \$ClioProviderIds == ""[\s\S]*?\$\{EndIf\}/)?.[0] ?? '',
-    /Abort/,
+    /ShowWindow \$ClioProvidersChooseHint \$\{SW_SHOW\}\s+Abort/,
   );
 
+  // GitHub Copilot is offered, under the backend's provider id.
+  assert.match(leave, /CLIO_APPEND_PROVIDER "copilot" \$ClioProviderCopilotCheckbox/);
+
+  // Detection runs once, and only ticks a provider whose state the person
+  // has not set yet, so Back/Next keep their own choices.
+  const detection = readFileSync(
+    resolve(root, 'src-tauri', 'installer-provider-detection.nsh'),
+    'utf8',
+  );
+  assert.match(
+    providersPageBody,
+    /\$\{If\} \$ClioProvidersDetected != 1\s+StrCpy \$ClioProvidersDetected 1\s+Call ClioDetectProviders/,
+  );
+  assert.match(
+    detection.match(/!macro CLIO_TICK_IF_FOUND([\s\S]*?)!macroend/)?.[1] ?? '',
+    /\$\{If\} \$\{_REMEMBERED\} == ""\s+StrCpy \$\{_REMEMBERED\} "1"/,
+  );
   // The removed silent fallback must not reappear anywhere in the file.
   assert.doesNotMatch(hooks, /StrCpy \$ClioProviderIds "codex,openai"/);
   assert.doesNotMatch(hooks, /ClioProviderChoicesCaptured/);
@@ -494,28 +495,26 @@ test('the setup pages are skipped for passive and update installs', () => {
   assert.match(skipMacro, /\$\{IfNot\} \$\{Errors\}/);
   assert.match(skipMacro, /Abort/);
   const skipCalls = hooks.match(/!insertmacro CLIO_SKIP_SETUP_PAGE_IF_UNATTENDED/g) ?? [];
-  assert.equal(skipCalls.length, 2);
+  assert.equal(skipCalls.length, 1);
+  assert.doesNotMatch(hooks, /ClioInfrastructurePage|web_search|clio_kit/);
 });
 
-test('installer-options.json is always written through the one v5-schema macro', () => {
+test('installer-options.json is always written through the one v6-schema macro', () => {
   const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
   const writeCalls = hooks.match(/!insertmacro CLIO_WRITE_INSTALLER_OPTIONS/g) ?? [];
-  assert.equal(writeCalls.length, 2);
-  assert.match(hooks, /\$\\"schema\$\\":5/);
-  assert.match(hooks, /\$\\"web_search\$\\":\$\\"'/);
+  assert.equal(writeCalls.length, 1);
+  assert.match(hooks, /\$\\"schema\$\\":6/);
   assert.match(hooks, /\$\\"llama_cpp\$\\":\$\\"'/);
-  assert.match(hooks, /\$\\"clio_kit\$\\":\$\\"bundled\$\\"/);
   assert.match(hooks, /\$\\"provider_ids\$\\":\$\\"'/);
   assert.match(hooks, /\$\\"installed_at\$\\":\$\\"'/);
-  for (const status of ['native_requested', 'not_requested']) {
-    assert.match(hooks, new RegExp(`StrCpy \\$ClioWebSearchStatus "${status}"`));
-  }
-  for (const status of ['requested', 'not_requested']) {
-    assert.match(hooks, new RegExp(`StrCpy \\$ClioLlamaCppStatus "${status}"`));
-  }
+  // The Providers page's llama.cpp box is the one llama.cpp choice.
+  assert.match(
+    hooks,
+    /\$\{If\} \$ClioProviderLlamaCppChecked == "1"\s+StrCpy \$ClioLlamaCppStatus "requested"\s+\$\{Else\}\s+StrCpy \$ClioLlamaCppStatus "not_requested"/,
+  );
 });
 
-test('a real install stamps a fresh installed_at revision shared by PREINSTALL and POSTINSTALL', () => {
+test('a real install stamps a fresh installed_at revision before writing the choices', () => {
   const hooks = readFileSync(resolve(root, 'src-tauri', 'installer-hooks.nsh'), 'utf8');
   const preinstall = hooks.match(/!macro NSIS_HOOK_PREINSTALL([\s\S]*?)!macroend/)?.[1] ?? '';
   assert.match(preinstall, /\$\{GetTime\} "" "L" \$R0 \$R1 \$R2 \$R3 \$R4 \$R5 \$R6/);

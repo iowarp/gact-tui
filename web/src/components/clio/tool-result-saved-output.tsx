@@ -21,7 +21,7 @@ export function SavedTerminalOutput({ block }: { block: ToolPresentationBlock })
       disabled={!canOpen}
       onClick={canOpen ? () => onOpenFile?.(uri) : undefined}
       size="sm"
-      title={canOpen ? uri : undefined}
+      data-hint={canOpen ? uri : undefined}
       variant="ghost"
     >
       <FileTextIcon data-icon="inline-start" />

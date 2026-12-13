@@ -38,7 +38,7 @@ import {
 import { ArtifactPreviewRepository } from './artifact-preview-repository.js';
 import { QueuedMessageReorderConflictError } from './composer-conflicts.js';
 import { decodeComposerRows } from './composer-decoding.js';
-import { mergeA2uiClientMetadata } from './a2ui/index.js';
+import { resolveA2uiClientMetadata } from './a2ui/index.js';
 import { TransportError } from './transport.js';
 
 export interface CreateQueuedMessageInput {
@@ -74,12 +74,14 @@ export class ComposerRepository extends ArtifactPreviewRepository {
     return result;
   }
 
-  public submitMessage(
+  public async submitMessage(
     sessionId: string,
     input: MessageSubmissionInput,
     signal?: AbortSignal,
   ): Promise<MessageAcceptance> {
-    const metadata = mergeA2uiClientMetadata(sessionId, input.metadata, { includeDataModel: true });
+    const metadata = await resolveA2uiClientMetadata(sessionId, input.metadata, {
+      includeDataModel: true,
+    });
     return this.transport.request({
       method: 'POST',
       path: `/v1/sessions/${encodeURIComponent(sessionId)}/messages`,

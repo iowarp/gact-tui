@@ -58,7 +58,7 @@ function FolderPathField({
           onChange={(event) => onChange(event.target.value)}
           placeholder={t`Type or paste a folder path`}
           spellCheck={false}
-          title={value || undefined}
+          data-hint={value || undefined}
           value={value}
         />
         {inTauri() ? (

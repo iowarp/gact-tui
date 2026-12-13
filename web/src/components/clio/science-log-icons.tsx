@@ -44,6 +44,9 @@ export function EntryKindIcon({
 
 /** A study-list node's glyph: the question, a hypothesis or reframe, a delegated agent or a fork. */
 export function StudyNodeIcon({ node, className }: { node: StudyNode; className?: string }) {
+  if (node.kind === 'observation-group') return <EntryKindIcon className={className} type="observation" />;
+  if (node.kind === 'entry')
+    return <EntryKindIcon className={className} type={node.entryType ?? 'unknown'} />;
   const Icon =
     node.kind === 'question'
       ? MessageCircleQuestionMarkIcon

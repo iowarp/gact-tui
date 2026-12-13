@@ -62,7 +62,7 @@ export function PendingCancelButton({
   )
     return null;
   return (
-    <TooltipProvider delayDuration={450}>
+    <TooltipProvider>
       <IconButton
         disabled={cancelling || !entities.onCancelPendingSteer}
         icon={
@@ -142,7 +142,7 @@ export function MessageRowActions({
   const retrying = entities.retryingMessageId === message.id;
   const marked = entities.markedMessageIds?.has(message.id) ?? false;
   return (
-    <TooltipProvider delayDuration={450}>
+    <TooltipProvider>
       <div
         className={cn('flex shrink-0 items-center gap-0.5', className)}
         data-slot="message-row-actions"

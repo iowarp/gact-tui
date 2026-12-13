@@ -49,6 +49,7 @@ const runtimeMocks = vi.hoisted(() => ({
   restart: vi.fn(async () => undefined),
 }));
 vi.mock('./managed-backend', () => ({
+  getManagedBackend: async () => ({ url: '', bearer_token: '', status: { kind: 'ready' } }),
   hasManagedRuntime: runtimeMocks.has,
   managedRuntimeUpdateMode: runtimeMocks.mode,
   updateManagedClio: runtimeMocks.update,

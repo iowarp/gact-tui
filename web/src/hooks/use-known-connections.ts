@@ -3,6 +3,7 @@ import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createRepository, type SavedConnection } from '@/lib/connection';
 import { vocab } from '@/lib/brand-vocabulary';
+import { infrastructureTargetName } from '@/lib/infrastructure-target-name';
 import { inTauri } from '@/lib/transport/tauri-runtime';
 import { useConnectionSettings } from '@/providers/connection-provider';
 import {
@@ -188,10 +189,10 @@ export function useKnownConnections(): readonly KnownConnection[] {
       infrastructure.push({
         endpoint: service.connection_url,
         label: vocab.agent,
-        location: target.label,
+        location: infrastructureTargetName(target),
         infrastructure: { targetId: target.id, serviceId: 'clio_agent' },
         source: 'infrastructure',
-        availability: runningOn(target.label),
+        availability: runningOn(infrastructureTargetName(target)),
       });
     });
 

@@ -62,12 +62,59 @@ function recordRateLimit(api: string, response: Response): number | undefined {
 
 /** Derive the public, CORS-enabled API from the product's branded release location. */
 export function releasesApi(releaseUrl: string): string {
+  return `${repositoryApi(releaseUrl)}/releases?per_page=100`;
+}
+
+function repositoryApi(releaseUrl: string): string {
   const url = new URL(releaseUrl);
   const match = /^\/([^/]+)\/([^/]+)\/releases\/?$/u.exec(url.pathname);
   if (url.protocol !== 'https:' || url.host !== 'github.com' || !match) {
     throw new Error('This product has no supported GitHub release feed.');
   }
-  return `https://api.github.com/repos/${match[1]}/${match[2]}/releases?per_page=100`;
+  return `https://api.github.com/repos/${match[1]}/${match[2]}`;
+}
+
+/** Where a commit stands against a branch on GitHub, in the compare API's own terms. */
+export interface BranchComparison {
+  /** The branch the commit was compared with. */
+  base: string;
+  status: 'identical' | 'behind' | 'ahead' | 'diverged';
+  ahead: number;
+  behind: number;
+}
+
+/**
+ * Compare a build's commit with a branch of the product's repository; null
+ * when GitHub knows neither (a commit never pushed, a local branch).
+ */
+export async function compareWithBranch(
+  releaseUrl: string,
+  branch: string,
+  commit: string,
+  signal?: AbortSignal,
+): Promise<BranchComparison | null> {
+  const api = repositoryApi(releaseUrl);
+  const limitedUntil = rateLimitedUntil(api);
+  if (limitedUntil !== undefined) throw new ReleaseFeedRateLimited(limitedUntil);
+  const response = await fetch(
+    `${api}/compare/${branch.split('/').map(encodeURIComponent).join('/')}...${encodeURIComponent(commit)}`,
+    { headers: { Accept: 'application/vnd.github+json' }, signal },
+  );
+  if (response.status === 404) return null;
+  const resetAt = response.ok ? undefined : recordRateLimit(api, response);
+  if (resetAt !== undefined) throw new ReleaseFeedRateLimited(resetAt);
+  if (!response.ok) throw new Error(`Branch comparison failed (HTTP ${response.status}).`);
+  const body: unknown = await response.json();
+  const value = typeof body === 'object' && body !== null ? (body as Record<string, unknown>) : {};
+  const status = value.status;
+  if (status !== 'identical' && status !== 'behind' && status !== 'ahead' && status !== 'diverged')
+    throw new Error('Branch comparison returned an invalid response.');
+  return {
+    base: branch,
+    status,
+    ahead: typeof value.ahead_by === 'number' ? value.ahead_by : 0,
+    behind: typeof value.behind_by === 'number' ? value.behind_by : 0,
+  };
 }
 
 /** Choose by version, excluding drafts, unpublished releases, and incomplete update manifests. */

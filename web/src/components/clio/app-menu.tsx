@@ -36,7 +36,7 @@ import {
   ZoomOutIcon,
 } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { IconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
+import { HeaderIconButton, NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ShortcutKeys } from '@/components/clio/primitives/key-chip';
 import { ExternalLink } from '@/components/ui/external-link';
 import {
@@ -346,7 +346,7 @@ export function AppMenu() {
     <DropdownMenu modal={false} onOpenChange={setOpen} open={open}>
       <NamedTooltip label={t`Menu`}>
         <DropdownMenuTrigger asChild>
-          <IconButton
+          <HeaderIconButton
             data-app-menu-trigger=""
             icon={<MenuIcon />}
             label={t`Menu`}

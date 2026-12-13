@@ -93,7 +93,7 @@ export function CadAxisGizmo({
             key={name}
             onClick={() => onLook(end.axis, end.sign)}
             style={{ left: end.x, top: end.y }}
-            title={t`View from ${ph({ axis: name })}`}
+            data-hint={t`View from ${ph({ axis: name })}`}
             type="button"
           >
             {end.sign > 0 ? NAMES[end.axis] : name}

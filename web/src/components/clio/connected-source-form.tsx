@@ -1,6 +1,6 @@
 import type { ConnectedSourceState, SourceProvider } from '@clio/core/v3';
 import { useMutation } from '@tanstack/react-query';
-import { CheckIcon, CircleAlertIcon, TriangleAlertIcon } from 'lucide-react';
+import { CheckIcon, CircleAlertIcon, KeyRoundIcon, TriangleAlertIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
@@ -14,7 +14,6 @@ import { useSourceFields } from './use-source-fields';
 import {
   AccessRows,
   ProviderSwitch,
-  SourceProviderGlyph,
   SourceStatusLine,
   type SourceChoiceId,
 } from './source-form-parts';
@@ -204,7 +203,7 @@ export function ProviderAccount({
           aria-label={t`Sign in to ${ph({ name: provider.name })}`}
           onClick={() => onSignIn(provider)}
         >
-          <SourceProviderGlyph provider={provider.id} className="size-3.5" />
+          <KeyRoundIcon aria-hidden="true" className="size-3.5" />
           {t`Sign in`}
         </Button>
       }

@@ -121,7 +121,7 @@ export function WorkspaceFilePresentationBlock({ block }: { block: ToolPresentat
               navigation.onOpenFileReference(path, { page });
             } else navigation?.onOpenFile?.(path);
           }}
-          title={t`${path}
+          data-hint={t`${path}
 Open in the workbench`}
           type="button"
         >
@@ -131,7 +131,7 @@ Open in the workbench`}
         <span
           className="min-w-0 shrink truncate text-menu font-medium text-foreground group-data-[fold-where]/frame:hidden"
           data-frame-fit="name"
-          title={path}
+          data-hint={path}
         >
           {name}
         </span>

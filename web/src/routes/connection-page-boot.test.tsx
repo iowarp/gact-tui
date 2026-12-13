@@ -5,7 +5,7 @@
  */
 import { cleanup, screen, waitFor } from '@testing-library/react';
 import { renderWithTooltips as render } from '@/test/render-with-tooltips';
-import { brand } from '@brand';
+import { vocab } from '@/lib/brand-vocabulary';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -103,7 +103,7 @@ it('stays on the boot screen through a starting task runtime and opens the works
   const form = watchForConnectForm();
   renderFirstLaunch();
 
-  expect(screen.getByRole('heading', { name: `Starting local ${brand.agentName}` })).toBeVisible();
+  expect(screen.getByText(`Starting ${vocab.agent}`)).toBeVisible();
   expect(await screen.findByText('Workspace opened', {}, { timeout: 8_000 })).toBeVisible();
   form.stop();
 

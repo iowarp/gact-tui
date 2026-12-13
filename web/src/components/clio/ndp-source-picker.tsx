@@ -8,6 +8,13 @@ import { useConnectionSettings } from '@/providers/connection-provider';
 import { connectionScope } from '@/lib/connection-scope';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { SegmentedControl } from './primitives/segmented-control';
 import { cn } from '@/lib/utils';
@@ -57,6 +64,7 @@ export function NDPSourcePicker(props: {
       >
         <SegmentedControl
           label={t`NDP view`}
+          wrap
           className="self-start"
           value={view}
           onValueChange={(next) => {
@@ -189,7 +197,7 @@ function NDPCatalogPicker({
           <Input
             ref={searchInput}
             aria-label={t`Search NDP datasets`}
-            placeholder={t`Search names, descriptions or files…`}
+            placeholder={t`Search catalog…`}
             className={cn(sourceInputClass, 'pl-9 pr-9')}
             value={catalog.query}
             onChange={(event) => {
@@ -234,20 +242,27 @@ function NDPCatalogPicker({
             setShowSelected(false);
           }}
         />
-        <select
-          aria-label={t`Catalog access filter`}
-          className={cn(sourceInputClass, 'w-auto max-w-full border bg-background')}
+        <Select
           value={catalog.onlyGroups ? 'groups' : 'all'}
-          onChange={(event) => {
-            catalog.setOnlyGroups(event.target.value === 'groups');
+          onValueChange={(value) => {
+            catalog.setOnlyGroups(value === 'groups');
             setShowSelected(false);
           }}
         >
-          <option value="all">{t`All catalog data`}</option>
-          <option value="groups" disabled={!signedIn}>
-            {t`Only my groups`}
-          </option>
-        </select>
+          <SelectTrigger
+            aria-label={t`Catalog access filter`}
+            className={cn(sourceInputClass, 'w-auto max-w-full data-[size=sm]:h-[30px]')}
+            size="sm"
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent align="start" position="popper">
+            <SelectItem value="all">{t`All catalog data`}</SelectItem>
+            <SelectItem value="groups" disabled={!signedIn}>
+              {t`Only my groups`}
+            </SelectItem>
+          </SelectContent>
+        </Select>
         <div className="ml-auto flex items-center gap-2 text-xs text-muted-foreground">
           <span role="status" aria-live="polite">
             {catalog.searching && !catalog.data
@@ -383,7 +398,14 @@ function CatalogFooter({
   onBack?: () => void;
 }) {
   return useSourceFrameFooter({
-    confirm: { label: pending ? t`Connecting…` : t`Connect`, disabled: !count || pending },
+    confirm: {
+      label: pending
+        ? t`Attaching…`
+        : count
+          ? plural(count, { one: 'Attach # dataset', other: 'Attach # datasets' })
+          : t`Attach datasets`,
+      disabled: !count || pending,
+    },
     onConfirm: onConnect,
     start: onBack ? { label: t`Back`, back: true, onClick: onBack, disabled: pending } : undefined,
   });

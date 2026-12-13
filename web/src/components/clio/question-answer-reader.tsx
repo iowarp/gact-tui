@@ -55,10 +55,7 @@ export function QuestionAnswerReader({ reading }: { reading: QuestionReading }) 
                     </span>
                     <span className="shrink-0">{option.label}</span>
                     {option.description ? (
-                      <span
-                        className="min-w-0 truncate text-label text-muted-foreground"
-                        title={option.description}
-                      >
+                      <span className="min-w-0 truncate text-label text-muted-foreground">
                         {option.description}
                       </span>
                     ) : null}

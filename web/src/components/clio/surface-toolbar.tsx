@@ -406,7 +406,7 @@ export function SurfaceToolbar({ capabilities, floating = true }: SurfaceToolbar
       )}
       data-slot="surface-toolbar"
     >
-      <TooltipProvider delayDuration={150}>
+      <TooltipProvider>
         {filters?.content}
         {capture ? (
           <Tooltip>

@@ -461,7 +461,7 @@ export function ClioScientificMap({
     ),
   };
   const boxSelectAction = (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
@@ -492,7 +492,7 @@ export function ClioScientificMap({
           className="shrink-0"
           onClick={zoomToSelection}
           size="icon-sm"
-          title={t`Zoom to selection`}
+          data-hint={t`Zoom to selection`}
           variant="ghost"
         >
           <ZoomInIcon aria-hidden="true" className="size-3.5" />
@@ -504,7 +504,7 @@ export function ClioScientificMap({
           className="shrink-0"
           onClick={resetZoom}
           size="icon-sm"
-          title={t`Reset zoom`}
+          data-hint={t`Reset zoom`}
           variant="ghost"
         >
           <RetryIcon aria-hidden="true" className="size-3.5" />
@@ -533,12 +533,7 @@ export function ClioScientificMap({
         role="group"
       >
         <div className="mb-2 flex min-w-0 items-start gap-3">
-          <h3
-            className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug"
-            title={title}
-          >
-            {title}
-          </h3>
+          <h3 className="min-w-0 flex-1 line-clamp-2 text-sm font-medium leading-snug">{title}</h3>
           <div className="flex shrink-0 items-center gap-0.5">
             {boxSelectAction}
             {zoomActions}
@@ -699,7 +694,7 @@ export function ClioScientificMap({
                   className="flex h-10 shrink-0 items-center justify-between gap-1 border-t px-2 text-xs text-muted-foreground"
                   data-slot="a2ui-map-points-pagination"
                 >
-                  <span className="shrink-0 whitespace-nowrap" title={t`Total map locations`}>
+                  <span className="shrink-0 whitespace-nowrap" data-hint={t`Total map locations`}>
                     {plural(orderedPoints.length, { one: '# location', other: '# locations' })}
                   </span>
                   <span

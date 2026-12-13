@@ -233,7 +233,7 @@ export function ClioStatus({
           className,
         )}
         role="status"
-        title={
+        data-hint={
           suppressNativeTitle
             ? undefined
             : detail
@@ -255,7 +255,7 @@ export function ClioStatus({
     <Badge
       variant="outline"
       className={cn('gap-1.5 rounded-md px-2 py-1 font-medium', presentation.className, className)}
-      title={detail}
+      data-hint={detail}
     >
       <Icon
         aria-hidden="true"

@@ -86,3 +86,28 @@ The base Tauri config invokes `pnpm --filter @clio/web build:clio`, keeping the
 webview on the CLIO profile; the native config is already CLIO. No further
 injection is required for CLIO. Other distributors point `--config` at their own
 overlay + icons as above.
+
+## Development Windows setup and its runtime
+
+A release setup is paired by construction: clio-agent's `clio-bundles.yml` builds
+the runtime from the released tree and versions the app from the same tag. A
+development setup is paired by `scripts/pair-dev-runtime.ps1`, which
+`tauri:build:bundled:windows-pack` runs before every build:
+
+```powershell
+pnpm --filter @clio/desktop tauri:build:bundled:windows-pack
+```
+
+It resolves the clio-agent ref (`CLIO_AGENT_REF`, default `develop`) to a commit,
+or uses the clean HEAD of `CLIO_AGENT_SOURCE`. It then builds and packs that
+tree's runtime with the tree's own `install/build-gact-runtime.ps1` and
+`install/pack-gact-runtime.ps1`, once per commit. The build runs in a short
+folder under `TEMP`, as CI's runs under `RUNNER_TEMP`: inside a checkout the
+runtime's deepest files pass Windows' 260-character limit when long paths are
+off. Only the archive, manifest and version are kept, under
+`src-tauri/target/paired-runtime/<commit>`. The pack manifest records `version`
+and `source_commit`, and the setup's install log names them. The app is
+versioned from that runtime, X.Y.Z.N as X.Y.Z+N, exactly as a release is, so a
+paired build never reports its own runtime as older. The setup carries the
+archive. With `CLIO_RUNTIME_ASSET_URL` it carries only the manifest and
+downloads the archive from that URL, as a release setup downloads its asset.

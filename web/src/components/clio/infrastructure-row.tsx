@@ -23,8 +23,11 @@ import { cn } from '@/lib/utils';
  * Infrastructure facts across the row: a 40% label column, values right-aligned
  * to the row's edge and a 24px action column, in 25px rows (spec `.c3kv`).
  * Pass `actionColumn` so the column is kept when no fact has an action.
+ * A label too long for its column (a wide locale on a phone) wraps instead of
+ * ending in an ellipsis.
  */
-export const INFRA_FACTS_GRID = 'auto-rows-[25px] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0';
+export const INFRA_FACTS_GRID =
+  'auto-rows-[minmax(25px,auto)] grid-cols-[40%_minmax(0,1fr)_24px] gap-y-0 [&_dt>span:last-child]:whitespace-normal [&_dt>span:last-child]:py-1 [&_dt>span:last-child]:leading-4';
 
 interface InfraColumns {
   /** Status column: mark and words ("Running", "2 connected"). */
@@ -66,7 +69,8 @@ function useStatusColumnFit(list: RefObject<HTMLDivElement | null>, minimum: num
         );
       }
       const cap = Math.max(minimum, Math.min(STATUS_MAX, element.clientWidth * STATUS_MAX_SHARE));
-      const width = Math.min(cap, Math.max(minimum, Math.ceil(widest)));
+      // scrollWidth rounds a 100.4px word down to 100, which still ends it in an ellipsis.
+      const width = Math.min(cap, Math.max(minimum, Math.ceil(widest) + 1));
       if (element.style.getPropertyValue('--infra-status') !== `${width}px`) {
         element.style.setProperty('--infra-status', `${width}px`);
       }
@@ -191,6 +195,12 @@ const NARROW_ACTIONS =
 const NARROW_TEXT =
   '@max-[480px]/infra:[&_[data-slot=list-row-text]>span]:whitespace-normal @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:break-words @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:[word-break:auto-phrase] @max-[480px]/infra:[&_[data-slot=list-row-text]>span]:[line-break:strict]';
 /**
+ * The same whole-word wrapping at every width, for a container of summary rows
+ * (the Overview) whose sub-lines are sentences rather than scannable facts.
+ */
+export const INFRA_WRAPPED_TEXT =
+  '[&_[data-slot=list-row-text]>span]:whitespace-normal [&_[data-slot=list-row-text]>span]:break-words [&_[data-slot=list-row-text]>span]:[word-break:auto-phrase] [&_[data-slot=list-row-text]>span]:[line-break:strict]';
+/**
  * Under 300px of list (a 260px or 300px window at interface size 150, 260px at 125,
  * or a 390px window at 150% browser zoom) the text column would be narrower than a word
  * ("Εγκατάσταση"), so the row gives the text its other room: the decorative icon goes,
@@ -201,6 +211,7 @@ const NARROW_TEXT =
  */
 const NARROW_ROOM =
   '@max-[300px]/infra:gap-1.5 @max-[300px]/infra:[&>[data-slot=list-row-icon]]:hidden @max-[300px]/infra:[&>[data-slot=infra-status]]:sr-only!';
+const NARROW_ONLY_SUBLINE = 'hidden @max-[480px]/infra:block';
 
 /** Shift+F10 (or the menu key) anywhere in a row opens its ⋯, as the keyboard opens a menu. */
 function openInfraRowMenu(event: KeyboardEvent<HTMLDivElement>) {
@@ -238,6 +249,7 @@ export const InfraRow = memo(
     const columns = useContext(InfraColumnsContext);
     const metaTitle = typeof meta === 'string' ? meta : undefined;
     const text = typeof description === 'string' ? withAddressBreaks(description) : description;
+    const hasText = text !== undefined && text !== null && text !== false && text !== '';
     // The word is read once, from the status column. A narrow row shows it again here as
     // generated content, so it is neither announced nor found twice.
     const subLine = status ? (
@@ -249,9 +261,11 @@ export const InfraRow = memo(
             'mr-2 hidden before:content-[attr(data-label)] @max-[480px]/infra:inline',
             statusWordClass(status.tone),
           )}
-        />
-        {/* A line may break after the status word, not inside the next one. */}
-        <wbr />
+        >
+          {/* A narrow line may break after the status word, not inside the next one.
+              Inside the hidden word, a wide truncated line has no break to take. */}
+          <wbr />
+        </span>
         {text}
       </>
     ) : (
@@ -265,6 +279,9 @@ export const InfraRow = memo(
           icon={icon}
           title={typeof title === 'string' ? withAddressBreaks(title) : title}
           description={subLine}
+          // A row with no words of its own has a sub-line only when narrow, for its status
+          // word; wider, its name stays centred on its icon and status.
+          descriptionClassName={status && !hasText ? NARROW_ONLY_SUBLINE : undefined}
           columns={
             <>
               <span
@@ -284,7 +301,7 @@ export const InfraRow = memo(
                 <span
                   className="hidden shrink-0 items-center justify-end gap-1.5 overflow-hidden text-caption text-muted-foreground @lg/infra:flex"
                   style={{ width: columns.meta }}
-                  title={metaTitle}
+                  data-hint={metaTitle}
                 >
                   {typeof meta === 'string' ? <span className="truncate">{meta}</span> : meta}
                 </span>
@@ -307,7 +324,10 @@ export const InfraRow = memo(
   }),
 );
 
-/** Facts under an expanded row, indented to the name and ruled on the left. */
+/**
+ * Facts under an expanded row, ruled under the icon's centre and starting where the
+ * name starts (8px row padding, a 16px icon and a 10px gap: 34px).
+ */
 export function InfraRowDetails({
   children,
   className,
@@ -318,7 +338,7 @@ export function InfraRowDetails({
   return (
     <div
       className={cn(
-        'mb-1.5 ml-[18px] flex min-w-0 flex-col gap-1.5 border-l border-border py-1 pr-2 pl-[22px]',
+        'mb-1.5 ml-4 flex min-w-0 flex-col gap-1.5 border-l border-border py-1 pr-2 pl-[17px]',
         className,
       )}
     >

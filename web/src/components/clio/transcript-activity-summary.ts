@@ -1,6 +1,7 @@
 import type { PendingInteraction, ToolInvocation } from '@clio/core/v3';
 import { askedQuestionsForTool, toolWaitsForYou } from './agent-answer-domain';
 import type { ConversationIteration } from './conversation-turn-model';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { TOOL_OPERATIONS } from './tool-operation-contract';
 import { getToolStatus, isToolStopped } from './tool-presentation';
 import { plural, t } from '@lingui/core/macro';
@@ -22,14 +23,14 @@ export function transcriptActivitySummary(
   failed: number;
 } {
   const running = iterations.some((item) => item.streaming);
-  const activeWait = iterations
-    .flatMap((item) => item.tools)
-    .findLast(
-      (tool) =>
-        tool.name === 'wait_tasks' &&
-        tool.state === 'running' &&
-        tool.presentation?.summary?.startsWith('Waiting for '),
-    );
+  const allTools = iterations.flatMap((item) => item.tools);
+  const activeWait = allTools.findLast(
+    (tool) =>
+      tool.name === 'wait_tasks' &&
+      tool.state === 'running' &&
+      !isQuestionWaitTool(tool, allTools, interactions) &&
+      tool.presentation?.summary?.startsWith('Waiting for '),
+  );
   if (activeWait?.presentation?.summary)
     return { label: activeWait.presentation.summary, running: true, failed: 0 };
   const thinking = iterations.some((item) =>
@@ -66,7 +67,10 @@ export function transcriptActivitySummary(
     ...new Set(
       iterations.flatMap((item) =>
         item.activity.flatMap((entry) => {
-          if (entry.kind === 'tool') return [toolLabel(entry.tool)];
+          if (entry.kind === 'tool') {
+            if (isQuestionWaitTool(entry.tool, allTools, interactions)) return [];
+            return [toolLabel(entry.tool)];
+          }
           if (entry.kind === 'subagent') return [running ? t`using tools` : t`used tools`];
           if (entry.kind === 'injection') return [injectionLabel(entry.block.source)];
           return [];
@@ -108,9 +112,11 @@ export function transcriptRunSummary(
   let tasks = 0;
   let updates = 0;
   const activity = iterations.flatMap((item) => item.activity);
+  const allTools = iterations.flatMap((item) => item.tools);
   for (const entry of activity) {
     if (entry.kind === 'tool') {
       const tool = entry.tool;
+      if (isQuestionWaitTool(tool, allTools, interactions)) continue;
       // A question a call asked (an MCP form, say) is its own row in the run.
       questions += askedQuestionsForTool(interactions, tool).length;
       if (TOOL_OPERATIONS[tool.name]?.family === 'assignment') {

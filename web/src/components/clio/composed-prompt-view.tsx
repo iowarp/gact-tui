@@ -216,7 +216,6 @@ function FragmentRow({
         />
         <Badge
           className="min-w-0 max-w-[40%] shrink truncate transition-colors"
-          title={owner}
           variant="secondary"
         >
           {owner}

@@ -9,14 +9,17 @@ export type AwayTone = 'success' | 'error' | 'warning' | 'stopped';
 /** What happened to the run, as a stable id; `awaySentence` words it. */
 export type AwayVerb = 'finished' | 'stopped' | 'needsRecovery' | 'paused';
 
-/** The conversation's name with what happened to it: "Survey finished". */
+/**
+ * The conversation's name set apart from what happened to it: "Survey: finished".
+ * The name is never the sentence's subject, so no locale agrees a gender with it.
+ */
 export function awaySentence(verb: AwayVerb, title: string): string {
   return select(verb, {
-    finished: `${title} finished`,
-    stopped: `${title} stopped`,
-    needsRecovery: `${title} needs recovery`,
-    paused: `${title} paused`,
-    other: `${title} stopped`,
+    finished: `${title}: finished`,
+    stopped: `${title}: stopped`,
+    needsRecovery: `${title}: needs recovery`,
+    paused: `${title}: paused`,
+    other: `${title}: stopped`,
   });
 }
 

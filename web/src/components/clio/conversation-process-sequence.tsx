@@ -16,6 +16,7 @@ import {
   questionInteractionsForTool,
   splitWaitingQuestion,
 } from './agent-answer-domain';
+import { isQuestionWaitTool } from './question-tool-presentation';
 import { ConversationInteractionActivity } from './conversation-interaction-activity';
 import { GroundedMessageResponse } from './grounded-message-response';
 import { bucketIntensity } from '@/lib/attention-text';
@@ -111,6 +112,11 @@ function renderSingleProcessBlock(block: ProcessBlock, entities: ProcessEntities
   }
   if (block.type === 'tool') {
     const tool = entities.tools[block.tool_id];
+    const suppressWait =
+      Boolean(tool) && isQuestionWaitTool(tool!, Object.values(entities.tools), entities.interactions);
+    if (suppressWait && !block.thought) {
+      return null;
+    }
     const { waiting: question, rest: questions } = splitWaitingQuestion(
       questionInteractionsForTool(entities.interactions, block.tool_id),
       tool?.name,
@@ -144,13 +150,15 @@ function renderSingleProcessBlock(block: ProcessBlock, entities: ProcessEntities
             <GroundedMessageResponse>{block.thought}</GroundedMessageResponse>
           </TranscriptReasoning>
         ) : null}
-        <ClioToolInvocation
-          attention={attentionBadge}
-          attentionFields={attentionEntries}
-          sessionId={entities.messageSessionId}
-          tool={tool}
-          waitingFor={waiting}
-        />
+        {suppressWait ? null : (
+          <ClioToolInvocation
+            attention={attentionBadge}
+            attentionFields={attentionEntries}
+            sessionId={entities.messageSessionId}
+            tool={tool}
+            waitingFor={waiting}
+          />
+        )}
         {questions.map((interaction) => (
           <ConversationInteractionActivity
             artifacts={entities.artifacts ?? {}}

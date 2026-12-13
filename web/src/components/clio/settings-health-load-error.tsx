@@ -154,7 +154,7 @@ export function SettingsLoadError({
       )}
       role="alert"
     >
-      <span className="flex min-w-0 items-baseline gap-1.5 @max-sm:flex-wrap" title={technical}>
+      <span className="flex min-w-0 items-baseline gap-1.5 @max-sm:flex-wrap" data-hint={technical}>
         <span className="min-w-0 shrink-0 font-medium text-destructive @max-sm:shrink @max-sm:[overflow-wrap:break-word] @max-[12rem]:hyphens-auto @max-[12rem]:[hyphenate-limit-chars:10_4_4]">
           {title}
         </span>

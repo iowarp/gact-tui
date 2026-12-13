@@ -141,7 +141,7 @@ export function ModelSelectField({
           }
           id={id}
           placeholder={placeholder}
-          title={model ? `${provider ? `${provider} / ` : ''}${model}` : placeholder}
+          data-hint={model ? `${provider ? `${provider} / ` : ''}${model}` : placeholder}
           value={
             model ? (
               <>

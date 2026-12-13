@@ -47,7 +47,7 @@ export function TranscriptDivider({
         className,
       )}
       role={onOpenChange ? undefined : 'separator'}
-      title={onOpenChange ? undefined : title}
+      data-hint={onOpenChange ? undefined : title}
       {...data}
     >
       {onOpenChange ? (
@@ -56,7 +56,7 @@ export function TranscriptDivider({
           aria-label={label}
           className="-mx-1 inline-flex h-6 max-w-full min-w-0 items-center gap-2 rounded-[4px] px-1 outline-none hover:bg-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
           onClick={() => onOpenChange(!open)}
-          title={title}
+          data-hint={title}
           type="button"
         >
           {words}

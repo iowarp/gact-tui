@@ -52,7 +52,7 @@ function agentMeta(agent: AgentEntry, agents: readonly AgentEntry[]): string[] {
 
 function MetaParts({ parts }: { parts: readonly string[] }) {
   return (
-    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5" title={parts.join(', ')}>
+    <span className="flex min-w-0 flex-wrap gap-x-3 gap-y-0.5" data-hint={parts.join(', ')}>
       {parts.map((part, index) => (
         <span className={index ? 'shrink-0' : 'min-w-0'} key={part}>
           {part}
@@ -131,7 +131,7 @@ export function AgentRow({
         selected={selected}
         size="line"
         tabIndex={0}
-        title={<span title={name}>{name}</span>}
+        title={<span>{name}</span>}
       />
     );
   }
@@ -159,7 +159,7 @@ export function AgentRow({
       selected={selected}
       slot={slot}
       tabIndex={0}
-      title={<span title={name}>{name}</span>}
+      title={<span>{name}</span>}
       wrapMeta
       wrapTitle
       actions={

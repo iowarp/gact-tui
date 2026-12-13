@@ -426,7 +426,6 @@ jobs:
           set -euo pipefail
           printf '{ "profile": "clio", "brandingRoot": "%s" }\n' "$GITHUB_WORKSPACE/.clio-agent/branding" \
             > brand.config.local.json
-          cp -f .clio-agent/branding/clio/icons/* desktop/src-tauri/icons/
       - name: Stage the reference CLIO runtime
         env:
           GH_TOKEN: ${{ github.token }}

@@ -92,7 +92,7 @@ export function ScheduleSelect({
           icon={icon}
           id={id}
           placeholder={placeholder}
-          title={shown || undefined}
+          data-hint={shown || undefined}
           value={current?.label}
           wrap={wrap}
         />
@@ -107,7 +107,7 @@ export function ScheduleSelect({
               key={option.value}
               textValue={option.label}
               value={option.value}
-              title={option.hint ? `${option.label}, ${option.hint}` : option.label}
+              data-hint={option.hint ? `${option.label}, ${option.hint}` : option.label}
             >
               <span className={cn('min-w-0 truncate', option.hint && 'flex-1')}>
                 {option.label}

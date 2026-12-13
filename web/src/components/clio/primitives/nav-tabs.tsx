@@ -40,7 +40,8 @@ export interface NavTab {
 
 /**
  * Places within one page, as links: icon only, and the open tab adds its
- * name over a 2px primary underline; tabs fill the bar's height. Every closed tab keeps its name on hover and as its accessible name,
+ * name over a 2px primary underline; tabs fill the bar's height. When the bar has room
+ * for every name on one line, every tab shows its name. Every closed tab keeps its name on hover and as its accessible name,
  * so the strip never wraps and nothing is unexplained. When the strip is squeezed,
  * closed tabs furthest from the open one go into an "N ▾" list at its end, so the
  * open tab keeps its whole name (spec: "Icons past the edge go into a list. The
@@ -65,6 +66,8 @@ export const NavTabs = memo(function NavTabs({
   const activeIndex = tabs.findIndex((tab) => tab.id === active);
   const closedCount = tabs.length - (activeIndex >= 0 ? 1 : 0);
   const [fit, setFit] = useState(closedCount);
+  // Every tab shows its name when the whole strip fits with names.
+  const [labelled, setLabelled] = useState(false);
   // Re-measures when Interface size changes; the measure reads the live size itself.
   const scaleKey = useInterfaceScale();
   // Closed tabs nearest the open one stay longest; the earlier one wins a tie.
@@ -81,7 +84,10 @@ export const NavTabs = memo(function NavTabs({
     if (!nav) return;
     const measure = () => {
       const width = nav.clientWidth;
-      if (!width) return setFit(closedCount);
+      if (!width) {
+        setLabelled(false);
+        return setFit(closedCount);
+      }
       const name = nav.querySelector<HTMLElement>('[data-tab-name]');
       const scale = interfaceScale();
       const closed = CLOSED_TAB * scale;
@@ -101,6 +107,13 @@ export const NavTabs = memo(function NavTabs({
         name.style.minWidth = `${Math.min(floor, Math.max(0, room))}px`;
       }
       nav.toggleAttribute('data-name-tight', tight);
+      const names = [...nav.querySelectorAll<HTMLElement>('[data-tab-ruler] > span')];
+      const named =
+        open +
+        names
+          .filter((_, index) => index !== activeIndex)
+          .reduce((sum, item) => sum + OPEN_TAB_CHROME * scale + item.getBoundingClientRect().width + 3, 0);
+      setLabelled(Boolean(name) && closedCount > 0 && named <= width);
       if (open + closedCount * closed <= width) return setFit(closedCount);
       setFit(Math.max(0, Math.floor((width - open - LIST_TRIGGER * scale) / closed)));
     };
@@ -112,7 +125,7 @@ export const NavTabs = memo(function NavTabs({
     const name = nav.querySelector<HTMLElement>('[data-tab-name]');
     if (name) observer.observe(name);
     return () => observer.disconnect();
-  }, [tabs, active, closedCount, scaleKey]);
+  }, [tabs, active, activeIndex, closedCount, scaleKey]);
   const shown = new Set(priority.slice(0, fit));
   const listed = tabs.filter((_, index) => index !== activeIndex && !shown.has(index));
   return (
@@ -121,7 +134,7 @@ export const NavTabs = memo(function NavTabs({
       data-slot="nav-tabs"
       ref={navRef}
       className={cn(
-        'flex min-w-0 shrink-0 items-stretch gap-0.5 self-stretch whitespace-nowrap data-name-wraps:flex-wrap',
+        'relative flex min-w-0 shrink-0 items-stretch gap-0.5 self-stretch whitespace-nowrap data-name-wraps:flex-wrap',
         className,
       )}
     >
@@ -134,6 +147,7 @@ export const NavTabs = memo(function NavTabs({
             aria-label={tabLabel}
             className={cn(
               'relative flex shrink-0 items-center gap-1.5 rounded-sm px-[7px] text-menu text-muted-foreground outline-none hover:text-foreground focus-visible:ring-1 focus-visible:ring-ring focus-visible:ring-inset',
+              !current && labelled && 'pr-2.5 hover:bg-hover',
               current &&
                 'min-w-0 shrink pr-2.5 font-medium text-foreground after:absolute after:inset-x-1 after:bottom-0 after:h-0.5 after:rounded-full after:bg-primary',
             )}
@@ -152,10 +166,12 @@ export const NavTabs = memo(function NavTabs({
               >
                 {tabLabel}
               </span>
+            ) : labelled ? (
+              <span className="py-1 leading-tight">{tabLabel}</span>
             ) : null}
           </Link>
         );
-        return current ? (
+        return current || labelled ? (
           link
         ) : (
           <NamedTooltip key={id} label={tabLabel}>
@@ -163,6 +179,18 @@ export const NavTabs = memo(function NavTabs({
           </NamedTooltip>
         );
       })}
+      {/* Measures each name on one line, so the strip knows when every tab can be named. */}
+      <span
+        aria-hidden="true"
+        className="invisible absolute top-0 left-0 flex h-0 w-max overflow-hidden text-menu whitespace-nowrap"
+        data-tab-ruler=""
+      >
+        {tabs.map((tab) => (
+          <span className="font-medium" key={tab.id}>
+            {tab.label}
+          </span>
+        ))}
+      </span>
       {listed.length ? (
         <DropdownMenu modal={false}>
           <NamedTooltip label={t`${ph({ count: listed.length })} more`}>

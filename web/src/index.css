@@ -115,9 +115,10 @@
   [data-radix-popper-content-wrapper]:has(> [data-overlay-layer='nested'][data-state]) {
     z-index: 120 !important;
   }
-  /* The truncation hint reads cut text on any surface, toasts included. It
-     takes no pointer and closes on any input, so it may cover everything. */
-  [data-slot='truncation-hint'] {
+  /* The hover hint (a data-hint or cut text) reads on any surface, toasts
+     included. It takes no pointer and closes on any input, so it may cover
+     everything. */
+  [data-slot='hover-hint'] {
     z-index: 2147483647;
   }
   /* Task cancellation can originate inside a popover. Its confirmation must
@@ -948,6 +949,40 @@ html[data-clio-motion='reduced'] .clio-search-arrival {
   animation: none !important;
   background-color: color-mix(in oklab, var(--primary) 16%, transparent);
   box-shadow: inset 2px 0 var(--primary);
+}
+
+/* A transcript row landed on by a `#message-…` jump: shows the arrival ring
+   and fades it away cleanly instead of leaving a permanent focus outline. */
+@keyframes transcript-jump-arrival {
+  0%,
+  65% {
+    background-color: var(--hover);
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+
+  100% {
+    background-color: transparent;
+    box-shadow: inset 0 0 0 1.5px transparent;
+  }
+}
+
+[data-jump-target] {
+  outline: none !important;
+  animation: transcript-jump-arrival 2.2s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-jump-target] {
+    animation: none !important;
+    background-color: var(--hover);
+    box-shadow: inset 0 0 0 1.5px var(--ring);
+  }
+}
+
+html[data-clio-motion='reduced'] [data-jump-target] {
+  animation: none !important;
+  background-color: var(--hover);
+  box-shadow: inset 0 0 0 1.5px var(--ring);
 }
 
 /* The filtered Settings window renders each matching section whole and shows only

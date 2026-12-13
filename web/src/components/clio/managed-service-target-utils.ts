@@ -294,6 +294,13 @@ const GPU_NAMES: Record<string, string> = {
   amd: t`AMD GPU detected.`,
 };
 
+/** The inspected computer's system, e.g. "Windows, 64-bit". */
+export function systemName(facts: Pick<TargetFacts, 'os' | 'arch'>): string {
+  const system = OS_NAMES[facts.os] ?? t`Unknown system`;
+  const arch = ARCH_NAMES[facts.arch];
+  return arch ? `${system}, ${arch}` : system;
+}
+
 /** One plain sentence about the inspected computer, e.g. "Windows, 64-bit. No GPU detected." */
 export function hostSummary(facts: TargetFacts): string {
   const system = OS_NAMES[facts.os] ?? t`Unknown system`;

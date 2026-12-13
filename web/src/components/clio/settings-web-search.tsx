@@ -193,7 +193,7 @@ export function WebSearchSettings() {
             title={t`This service doesn’t offer web search settings.`}
           />
         ) : (
-          <div title={view.error?.message}>
+          <div data-hint={view.error?.message}>
             <StateView
               action={{ label: t`Retry`, onClick: () => void view.refetch() }}
               kind="error"

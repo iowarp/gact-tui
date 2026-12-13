@@ -22,7 +22,7 @@ export function useLegacyRequestLedgers({
   waiting,
 }: {
   enabled: boolean;
-  pollMs: number;
+  pollMs: number | false;
   family: readonly Session[] | undefined;
   waiting: readonly Session[] | undefined;
 }) {

@@ -153,6 +153,7 @@ export function AgentPluginTree({
       activeMembers={plugin.members.filter((member) => byId.has(member)).length}
       announced={announced.has(plugin.id)}
       contributions={pluginContributions(resolution, plugin.id)}
+      nameOf={nameOf}
       onOpenChange={(open) => toggle(plugin.id, open)}
       onInspect={() => setInspecting(`${plugin.marketplace}/${plugin.id}`)}
       onRemove={readOnly ? undefined : onRemove}
@@ -189,7 +190,7 @@ export function AgentPluginTree({
               className="ml-auto"
               onClick={() => setShowAll((current) => !current)}
               size="xs"
-              title={showAll ? showOnlyFilteredLabel(filterKind) : undefined}
+              data-hint={showAll ? showOnlyFilteredLabel(filterKind) : undefined}
               variant="ghost"
             >
               {plural(resolution.plugins.length, {
@@ -304,6 +305,7 @@ function PluginNode({
   contributions,
   activeMembers,
   announced,
+  nameOf,
   open,
   pending,
   onOpenChange,
@@ -317,6 +319,7 @@ function PluginNode({
   activeMembers: number;
   /** Added as an injection: the agent was told, its prompt does not list it yet. */
   announced: boolean;
+  nameOf: (id: string) => string;
   open: boolean;
   pending: boolean;
   onOpenChange: (open: boolean) => void;
@@ -351,10 +354,10 @@ function PluginNode({
           <Tooltip>
             <TooltipTrigger asChild>
               <Badge className="relative z-10" tabIndex={0} variant="outline">
-                {resolvedPluginOrigin(plugin)}
+                {resolvedPluginOrigin(plugin, undefined, nameOf)}
               </Badge>
             </TooltipTrigger>
-            <TooltipContent>{provenanceDetail(plugin.provenance)}</TooltipContent>
+            <TooltipContent>{provenanceDetail(plugin.provenance, nameOf)}</TooltipContent>
           </Tooltip>
           {announced ? (
             <Badge className="relative z-10 font-normal" variant="secondary">
@@ -365,7 +368,7 @@ function PluginNode({
             <button
               type="button"
               aria-label={t`Explore ${ph({ id: plugin.id })} files`}
-              title={t`Explore ${ph({ id: plugin.id })} files`}
+              data-hint={t`Explore ${ph({ id: plugin.id })} files`}
               onClick={onInspect}
               className="relative z-10 max-w-full text-left text-xs text-muted-foreground hover:underline"
             >
@@ -382,7 +385,7 @@ function PluginNode({
             disabled={pending}
             onClick={() => onRemove(plugin.id)}
             size="icon-xs"
-            title={t`Remove ${ph({ id: resolvedPluginName(plugin) })}`}
+            data-hint={t`Remove ${ph({ id: resolvedPluginName(plugin) })}`}
             variant="ghost"
           >
             <RemoveIcon aria-hidden="true" />

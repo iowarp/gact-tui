@@ -203,7 +203,7 @@ export function AgentNeedsResponse({
               hint={phase === 'done' ? 'Enter' : undefined}
               onClick={() => respondFromControl(onResponse(interaction, { action: 'dismiss' }))}
               primary={phase === 'done' && !failed.length}
-              title={phase === 'working' ? t`It goes on in the background.` : undefined}
+              data-hint={phase === 'working' ? t`It goes on in the background.` : undefined}
             >
               {phase === 'working' ? t`Hide` : t`Close`}
             </AskButton>
@@ -293,11 +293,11 @@ function NeedItem({ item, asking, left }: { item: AgentNeedItem; asking: boolean
       <span className="shrink-0 font-medium">{item.name}</span>
       <span className="shrink-0 text-xs text-muted-foreground">{agentNeedKind(item)}</span>
       {asking ? (
-        <span className="min-w-0 truncate text-xs text-muted-foreground" title={words}>
+        <span className="min-w-0 truncate text-xs text-muted-foreground" data-hint={words}>
           {left ? t`Not now` : words}
         </span>
       ) : (
-        <span className="flex min-w-0 items-center overflow-hidden text-xs" title={words}>
+        <span className="flex min-w-0 items-center overflow-hidden text-xs" data-hint={words}>
           <StatusIndicator label={words} tone={agentNeedTone(item)} />
         </span>
       )}

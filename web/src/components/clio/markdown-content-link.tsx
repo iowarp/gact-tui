@@ -1,5 +1,5 @@
 import { useContext, type ComponentProps, type ReactElement } from 'react';
-import { Link, useInRouterContext } from 'react-router-dom';
+import { Link, useInRouterContext, useLocation } from 'react-router-dom';
 import type { ExtraProps } from 'streamdown';
 import { ExternalLink } from '@/components/ui/external-link';
 import {
@@ -7,7 +7,9 @@ import {
   isMarkdownContentReference,
   parseMarkdownContentReference,
 } from '@/lib/markdown-content-reference';
+import { hintProps } from '@/lib/hover-hint';
 import { cn } from '@/lib/utils';
+import { useConnectionSettings, useHasConnection } from '@/providers/connection-provider';
 import { PresentationNavigation } from './presentation-navigation';
 import { ScopedDocumentNavigation, SCOPED_DOCUMENT_LINK } from './scoped-document-navigation';
 import { SourceCitation } from './source-citation';
@@ -15,6 +17,25 @@ import { messageSearchHash } from '@/lib/search-matches';
 import { t, ph } from '@lingui/core/macro';
 
 type ContentLinkProps = ComponentProps<'a'> & ExtraProps & { presentation?: 'citation' | 'source' };
+
+function ConnectedMemorySourceLink({
+  from,
+  to,
+  ...props
+}: ComponentProps<typeof Link> & { from: string }) {
+  const { settings } = useConnectionSettings();
+  return <Link {...props} state={{ from, endpoint: settings.endpoint }} to={to} />;
+}
+
+function MemorySourceLink({ to, ...props }: ComponentProps<typeof Link>) {
+  const location = useLocation();
+  const hasConnection = useHasConnection();
+  return hasConnection ? (
+    <ConnectedMemorySourceLink from={location.pathname} to={to} {...props} />
+  ) : (
+    <Link {...props} to={to} />
+  );
+}
 
 function decoded(uri: string): string {
   try {
@@ -31,8 +52,11 @@ export function MarkdownContentLink({
   children,
   node: _node,
   presentation = 'citation',
-  ...props
+  title: linkTitle,
+  ...rest
 }: ContentLinkProps) {
+  // A markdown link title (`[text](url "title")`) is the shared hover hint, not a native one.
+  const props = { ...rest, ...hintProps(linkTitle) };
   const navigation = useContext(PresentationNavigation);
   const bundle = useContext(ScopedDocumentNavigation);
   const inRouter = useInRouterContext();
@@ -101,7 +125,7 @@ export function MarkdownContentLink({
         <span
           aria-disabled="true"
           className={className}
-          title={t`Conversation navigation unavailable`}
+          data-hint={presentation === 'source' ? undefined : t`Conversation navigation unavailable`}
         >
           {children}
         </span>
@@ -110,7 +134,12 @@ export function MarkdownContentLink({
     // A web link opens like every link (`openLink`): in the conversation's Browser, so
     // the agent can see the page the person is reading; Shift, Ctrl or Cmd opens a new tab.
     const external = (
-      <ExternalLink {...props} className={style} href={href}>
+      <ExternalLink
+        {...props}
+        className={style}
+        href={href}
+        suppressTitle={presentation === 'source'}
+      >
         {linkText}
       </ExternalLink>
     );
@@ -169,6 +198,18 @@ export function MarkdownContentLink({
       title = resource.name;
       detail = t`Registered workspace resource`;
     }
+  } else if (reference?.kind === 'memory' && inRouter) {
+    const params = new URLSearchParams(
+      reference.fact ? { doc: reference.name, fact: reference.fact } : { doc: reference.name },
+    );
+    const route = `/settings/memory?${params}`;
+    return cite(
+      <MemorySourceLink {...props} className={style} to={route} target={undefined}>
+        {linkText}
+      </MemorySourceLink>,
+      label ?? t`Memory`,
+      t`Open in memory`,
+    );
   } else if (reference?.kind === 'session' && inRouter) {
     const route =
       `/workspaces/${encodeURIComponent(reference.workspaceId)}/sessions/${encodeURIComponent(reference.sessionId)}` +
@@ -188,7 +229,7 @@ export function MarkdownContentLink({
       <span
         aria-disabled="true"
         className={className}
-        title={t`Source unavailable in this conversation`}
+        data-hint={presentation === 'source' ? undefined : t`Source unavailable in this conversation`}
       >
         {children}
       </span>
@@ -204,7 +245,9 @@ export function MarkdownContentLink({
         event.preventDefault();
         open();
       }}
-      title={reference?.kind === 'file' ? reference.path : undefined}
+      data-hint={
+        presentation === 'source' ? undefined : reference?.kind === 'file' ? reference.path : undefined
+      }
     >
       {linkText}
     </a>,

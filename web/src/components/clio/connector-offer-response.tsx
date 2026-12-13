@@ -56,7 +56,7 @@ const ConnectorViewDialog = lazy(() =>
 const JOIN_CHOICES: readonly { apply: PluginChangeApply; label: string; hint: string }[] = [
   {
     apply: 'note',
-    label: t`Add as an injection`,
+    label: t`Add for this turn`,
     hint: t`The agent is told about its tools and can call them now; the prompt cache is kept until the next compaction.`,
   },
   {
@@ -285,13 +285,13 @@ export function ConnectorOfferResponse({
                 aria-label={t`How it joins this turn`}
                 className="h-8 w-auto max-w-56 text-xs"
                 data-slot="connector-offer-join"
-                title={JOIN_CHOICES.find((choice) => choice.apply === joinMode)?.hint}
+                data-hint={JOIN_CHOICES.find((choice) => choice.apply === joinMode)?.hint}
               >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent align="start">
                 {JOIN_CHOICES.map((choice) => (
-                  <SelectItem key={choice.apply} title={choice.hint} value={choice.apply}>
+                  <SelectItem key={choice.apply} data-hint={choice.hint} value={choice.apply}>
                     {choice.label}
                   </SelectItem>
                 ))}
@@ -305,7 +305,6 @@ export function ConnectorOfferResponse({
             <span
               className="min-w-0 shrink truncate text-xs text-muted-foreground"
               data-slot="connector-offer-contents"
-              title={contents}
             >
               {contents}
             </span>
@@ -363,23 +362,17 @@ export function ConnectorOfferResponse({
   );
 }
 
-/** One line of the card (what it is, or why the agent asks); the whole of it on expand. */
+/** One detail line of the card (what it is, or why the agent asks), wrapping in full. */
 function OneLine({ text, slot, className }: { text: string; slot: string; className?: string }) {
-  const [open, setOpen] = useState(false);
   return (
-    <button
-      aria-expanded={open}
+    <p
       className={cn(
-        'min-w-0 rounded-[4px] text-left leading-5 outline-none focus-visible:ring-2 focus-visible:ring-ring/50',
-        open ? 'whitespace-normal [overflow-wrap:anywhere]' : 'truncate',
+        'min-w-0 text-left leading-5 whitespace-normal [overflow-wrap:anywhere]',
         className,
       )}
       data-slot={slot}
-      onClick={() => setOpen((value) => !value)}
-      title={open ? undefined : text}
-      type="button"
     >
       {text}
-    </button>
+    </p>
   );
 }

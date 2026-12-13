@@ -49,6 +49,7 @@ impl SupervisorState {
                     url: String::new(),
                     bearer_token: String::new(),
                     status: BackendStatus::Starting(BackendStartupStage::CheckingExisting),
+                    progress: None,
                 },
                 child: None,
                 lease: None,
@@ -93,7 +94,25 @@ impl SupervisorState {
     }
 
     pub fn set_status(&self, status: BackendStatus) {
-        lock_recover(&self.inner).handle.status = status;
+        let mut guard = lock_recover(&self.inner);
+        if !matches!(
+            status,
+            BackendStatus::Starting(BackendStartupStage::InstallingRuntime)
+        ) {
+            guard.handle.progress = None;
+        }
+        guard.handle.status = status;
+    }
+
+    /// Record the runtime preparation's latest progress line for the startup page.
+    pub fn set_progress(&self, line: &str) {
+        let mut guard = lock_recover(&self.inner);
+        if matches!(
+            guard.handle.status,
+            BackendStatus::Starting(BackendStartupStage::InstallingRuntime)
+        ) {
+            guard.handle.progress = Some(line.to_owned());
+        }
     }
 
     pub fn set_handle(&self, handle: BackendHandle) {
@@ -198,6 +217,7 @@ mod tests {
             url: "http://127.0.0.1:17800".into(),
             bearer_token: "token".into(),
             status: BackendStatus::Ready,
+            progress: None,
         });
         let handle = state.snapshot();
         assert_eq!(handle.url, "http://127.0.0.1:17800");
@@ -212,6 +232,7 @@ mod tests {
             url: "http://127.0.0.1:17800".into(),
             bearer_token: String::new(),
             status: BackendStatus::Ready,
+            progress: None,
         });
 
         state.shutdown();
@@ -243,6 +264,7 @@ mod tests {
                 url: "http://127.0.0.1:17800".into(),
                 bearer_token: "token".into(),
                 status: BackendStatus::Ready,
+                progress: None,
             },
             child,
         );
@@ -365,6 +387,7 @@ mod tests {
             url: "http://127.0.0.1:17800".into(),
             bearer_token: "tok".into(),
             status: BackendStatus::Ready,
+            progress: None,
         };
 
         let state = SupervisorState::new_starting();
@@ -415,6 +438,7 @@ mod tests {
                 url: "http://127.0.0.1:52341".into(),
                 bearer_token: "owned-token".into(),
                 status: BackendStatus::Ready,
+                progress: None,
             },
             child,
         );
@@ -444,6 +468,7 @@ mod tests {
             url: "http://127.0.0.1:17800".into(),
             bearer_token: "tok".into(),
             status: BackendStatus::Ready,
+            progress: None,
         });
 
         // Poison the mutex: panic inside a thread while holding the lock.

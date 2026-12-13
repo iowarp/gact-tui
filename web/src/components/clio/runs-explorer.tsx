@@ -402,7 +402,13 @@ export function RunsExplorer({
     }
     return RUN_GROUP_ORDER.flatMap((group) => {
       const groupRows = byGroup.get(group);
-      return groupRows ? [{ group, rows: groupRows }] : [];
+      if (!groupRows) return [];
+      const sorted = [...groupRows].sort((a, b) => {
+        const at = Date.parse(a.updatedAt || a.terminalAt || a.createdAt || '') || 0;
+        const bt = Date.parse(b.updatedAt || b.terminalAt || b.createdAt || '') || 0;
+        return bt - at;
+      });
+      return [{ group, rows: sorted }];
     });
   }, [shownRows]);
   const listedRow = selectedHandle
@@ -506,7 +512,7 @@ export function RunsExplorer({
 
   const bar = (
     <div
-      className="@container/runbar flex h-10 min-w-0 shrink-0 items-center gap-2 border-b border-border pr-2.5 pl-3.5 whitespace-nowrap"
+      className="@container/runbar flex min-h-10 min-w-0 shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 border-b border-border py-1.5 pr-2.5 pl-3.5"
       data-slot="runs-list-bar"
     >
       <SegmentedControl
@@ -617,7 +623,7 @@ export function RunsExplorer({
               setSearchOpen(false);
             }}
             placeholder={category === 'flows' ? t`Search flows` : t`Search runs`}
-            title={
+            data-hint={
               category === 'flows'
                 ? t`Search flow, workspace, or state`
                 : t`Search run, workspace, state, host, or task`
@@ -662,7 +668,7 @@ export function RunsExplorer({
             <StateView kind="empty" title={t`No runs match the current search and filters.`} />
           )
         ) : (
-          groups.map(({ group, rows: groupRows }) => (
+          groups.map(({ group, rows: groupRows }, groupIndex) => (
             <section
               // i18n-ignore: element id
               aria-labelledby={`runs-group-${group}`}
@@ -675,6 +681,9 @@ export function RunsExplorer({
               >
                 <span>{runGroupLabel(group)}</span>
                 <span className="font-normal tabular-nums">{groupRows.length}</span>
+                {groupIndex === 0 ? (
+                  <span className="ml-auto font-normal text-faint">{t`Updated`}</span>
+                ) : null}
               </h2>
               {groupRows.map((row) => (
                 <RunsPageRow

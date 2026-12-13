@@ -21,6 +21,7 @@ import type { ListState } from '@/lib/list-state';
 import { useMenuAction } from '@/tauri/menu-actions';
 import { ClioArchivedSessionsDialog } from './archived-sessions-dialog';
 import { ClioAttentionCenter, ClioAttentionNotifier } from './attention-center';
+import { LocalSetupStatus } from './local-setup-status';
 import { NavigationFooter } from './navigation-footer';
 import { NavigationHeader } from './navigation-header';
 import { StableInput } from './primitives/stable-input';
@@ -31,7 +32,7 @@ import { downloadSessionExport } from './session-export-download';
 import { newConversationRoute, returnRouteFromState } from '@/lib/workspace-route-memory';
 import { connectionScope } from '@/lib/connection-scope';
 import type { SessionAttention } from '@/lib/session-attention';
-import { tourAnchor } from '@/lib/onboarding/tour-anchors';
+import { tourAnchor } from '@/lib/school/anchors';
 import { NEW_WORKSPACE_EVENT } from '@/lib/clio-menu-request';
 import { t, ph } from '@lingui/core/macro';
 
@@ -237,6 +238,8 @@ const ClioNavigationView = memo(function ClioNavigationView({
             className="flex h-full min-w-0 flex-1 flex-col"
           >
             <NavigationHeader
+              activeSessionId={activeSessionId}
+              activeWorkspaceId={activeWorkspaceId}
               attentionControl={
                 <li className="shrink-0">
                   <ClioAttentionCenter
@@ -273,6 +276,7 @@ const ClioNavigationView = memo(function ClioNavigationView({
                 workspacesState={workspacesState}
               />
             </SidebarContent>
+            <LocalSetupStatus />
             <NavigationFooter
               availability={connectionAvailabilities[endpoint]}
               endpoint={endpoint}

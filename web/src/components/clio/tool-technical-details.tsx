@@ -316,7 +316,7 @@ function OutcomeSection({
       copy={lead ? `${errorText}\n${terminal}` : terminal}
     >
       {lead ? (
-        <p className="mb-1.5 truncate text-foreground" title={errorText}>
+        <p className="mb-1.5 truncate text-foreground" data-hint={errorText}>
           {lead}
         </p>
       ) : null}
@@ -499,7 +499,7 @@ export function ToolTechnicalDetailsDialog({
         className="-mr-3 grid max-h-[65dvh] min-w-0 grid-cols-1 gap-2.5 overflow-auto overscroll-contain pr-3 pb-2 text-menu [overflow-wrap:anywhere]"
         data-slot="tool-technical-details"
       >
-        <TooltipProvider delayDuration={200}>
+        <TooltipProvider>
           <TechnicalDetailsFacts items={items} />
           {timing && timing.startups.length > 0 ? (
             <DetailsSection title={t`Startup`} label={t`Startup`}>

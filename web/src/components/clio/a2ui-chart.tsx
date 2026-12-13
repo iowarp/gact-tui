@@ -634,7 +634,7 @@ export function ClioChart(props: ClioChartProps) {
     ) : null;
   const renderBoxSelectAction = () =>
     boxSelectionParam ? (
-      <TooltipProvider delayDuration={150}>
+      <TooltipProvider>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button

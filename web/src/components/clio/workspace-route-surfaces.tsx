@@ -2,7 +2,7 @@ import { TransportError, type RunState, type StreamState } from '@clio/core/v3';
 import { AlertTriangleIcon } from 'lucide-react';
 import { m, useIsPresent } from 'motion/react';
 import { forwardRef, useState, type ReactNode } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { vocab } from '@/lib/brand-vocabulary';
 import { isOfflineError } from '@/lib/list-state';
@@ -239,7 +239,7 @@ export function WorkspaceUnavailable({
         link={
           back && !offline
             ? { label: back.label, onClick: () => navigate(back.to) }
-            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect') }
+            : { label: t`Manage connections`, onClick: () => navigate('/?intent=connect&page=1') }
         }
         size="page"
         title={title}
@@ -326,13 +326,13 @@ export function WorkspaceStatusStrip({
     : t`No recovery checkpoint was reported`;
   return (
     <div
-      className="flex shrink-0 items-center gap-1 text-meta whitespace-nowrap text-muted-foreground"
+      className="flex shrink-0 items-center gap-1 text-meta whitespace-nowrap text-muted-foreground empty:hidden"
       data-slot="top-bar-status"
     >
       {recoveryLabel ? (
         <span
           className={cn('flex items-center gap-1 px-1', offline && 'text-destructive')}
-          title={offline ? recoveryLabel : recoveryDetail}
+          data-hint={offline ? recoveryLabel : recoveryDetail}
         >
           <StatusIndicator
             display="column"
@@ -342,6 +342,16 @@ export function WorkspaceStatusStrip({
           <span className="hidden md:inline">{recoveryLabel}</span>
           {/* A phone keeps the outage in words, not only the glyph. */}
           {offline ? <span className="md:hidden">{t`Offline`}</span> : null}
+          {offline ? (
+            <Button
+              asChild
+              className="h-6 px-1.5 text-meta text-foreground underline underline-offset-2"
+              size="compact"
+              variant="ghost"
+            >
+              <Link to="/?intent=connect&page=1">{t`Connect`}</Link>
+            </Button>
+          ) : null}
         </span>
       ) : null}
       {unresolvedWorkCount > 0 && onInspectTasks ? (

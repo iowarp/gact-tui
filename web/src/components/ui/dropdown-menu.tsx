@@ -11,6 +11,7 @@ import { useOverlayContainer } from './overlay-container';
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui';
 
 import { useOpenedByRef } from '@/lib/input-modality';
+import { usePracticeLayer } from '@/lib/school/practice/practice-layer-context';
 import { cn } from '@/lib/utils';
 import { CheckIcon, ChevronRightIcon } from 'lucide-react';
 
@@ -86,9 +87,10 @@ function DropdownMenu({
   modal = true,
   ...props
 }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const inPractice = usePracticeLayer();
   const trigger = React.useRef<HTMLElement | null>(null);
   return (
-    <DropdownMenuModal.Provider value={modal}>
+    <DropdownMenuModal.Provider value={modal && !inPractice}>
       <DropdownMenuTriggerRef.Provider value={trigger}>
         <DropdownMenuPrimitive.Root data-slot="dropdown-menu" modal={false} {...props} />
       </DropdownMenuTriggerRef.Provider>

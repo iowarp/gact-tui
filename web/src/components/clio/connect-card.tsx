@@ -87,7 +87,7 @@ export function ConnectSignInButton({
   };
   const tip = signInBrowserTooltip();
   return (
-    <TooltipProvider delayDuration={150}>
+    <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <Button
