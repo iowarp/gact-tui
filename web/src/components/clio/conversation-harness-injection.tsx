@@ -162,7 +162,7 @@ function runViewNotice(text: string): RunViewNotice {
         return {
           state: 'waiting_for_frame',
           label: t`Run view`,
-          argument: output ? `${output} · ${waitingStatus}` : waitingStatus,
+          argument: output ? `${output} (${waitingStatus})` : waitingStatus,
           note: output
             ? t`Waiting for the first frame from ${ph({ output })}. The view will open once data is written.`
             : t`Waiting for the first frame. The view will open once data is written.`,
@@ -185,7 +185,7 @@ function runViewNotice(text: string): RunViewNotice {
       return {
         state: 'failed',
         label: t`Run view could not open`,
-        argument: output && preview ? `${output} · ${preview}` : output || preview,
+        argument: output && preview ? `${output}: ${preview}` : output || preview,
         appError,
         stderr,
         logPath,

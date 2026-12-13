@@ -20,6 +20,11 @@
     "reason": "Fixed wire prefix of recorded plan-approval decisions; matching the selected UI brand would stop decoding recorded evidence."
   },
   {
+    "file": "web/src/components/clio/injection-presentation.ts",
+    "match": "'[CLIO; schedule;'",
+    "reason": "Fixed wire prefix the agent writes on schedule injections, shared by every reader that detects them; matching the selected UI brand would stop recognizing automation runs. Never rendered as product copy."
+  },
+  {
     "file": "web/src/components/clio/tool-operation-data.ts",
     "match": "CLIO|Subagent|Session|Tasks",
     "reason": "Generic identity labels the server records for a task or session (the agent's wire name among them); they are skipped as names, never rendered as product copy."

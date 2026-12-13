@@ -24,6 +24,7 @@ import { connectorStatus, connectorText, type ConnectorChange } from '@/lib/conn
 import { serviceEntryTitle, serviceKind, serviceStatus } from '@/lib/mcp-service-presentation';
 import { catalogMatches, catalogRoots } from '@/lib/plugin-catalog-tree';
 import { ph, plural, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 export type ExtensionType = 'plugins' | 'marketplaces' | 'mcp' | 'skills';
 
@@ -293,7 +294,7 @@ export function marketplaceRow(
       : errors
         ? { tone: 'error', label: plural(errors, { one: '# problem', other: '# problems' }) }
         : updateStatus?.status === 'incompatible'
-          ? { tone: 'warning', label: t`Needs newer CLIO` }
+          ? { tone: 'warning', label: t`Needs newer ${ph({ agent: vocab.agent })}` }
           : updateStatus?.status === 'update_available'
             ? { tone: 'warning', label: t`Update available` }
             : { tone: 'success', label: t`Trusted` };

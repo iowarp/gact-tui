@@ -393,7 +393,7 @@ function PermissionEditPreview({ change }: { change: PermissionEditChange }) {
         {removed.truncated ? <div className="px-1.5 text-muted-foreground">…</div> : null}
         {added.lines.map((line, index) => (
           <div
-            className="rounded-xs bg-emerald-500/10 px-1.5 py-0.5 text-foreground [overflow-wrap:anywhere]"
+            className="rounded-xs bg-success/10 px-1.5 py-0.5 text-foreground [overflow-wrap:anywhere]"
             key={`new-${index}`}
           >
             <span aria-hidden="true" className="mr-1.5 select-none opacity-75">

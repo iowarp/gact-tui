@@ -1057,8 +1057,8 @@ msgstr "{0, plural, one {ここで圧縮、#件のメッセージを要約} othe
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
-msgstr "{0, plural, other {接続済み · # 個のツールが利用可能}}"
+msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
+msgstr "{0, plural, other {接続済み、#個のツールが利用可能}}"
 
 #. placeholder {0}: names.length
 #: src/components/clio/script-run-body.tsx
@@ -1068,12 +1068,12 @@ msgstr "{0, plural, one {#枚の画像の説明: {files}} other {#枚の画像�
 #. placeholder {0}: field.min_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr ""
+msgstr "{0, plural, other {#文字以上で入力してください。}}"
 
 #. placeholder {0}: field.max_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr ""
+msgstr "{0, plural, other {#文字以内で入力してください。}}"
 
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
@@ -1584,6 +1584,10 @@ msgstr "{agent}が{thing}をダウンロードして準備します。数分か�
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agent}のインストールは完了しましたが、インストールされたサービスが見つからず開始できませんでした。アプリを開き直してインストールを修復してください。"
 
+#: src/widget-gallery-demos.ts
+msgid "{agent} generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "{agent}がXY平面上に整列した60 × 40 × 6 mmのベースプレートを生成します。"
+
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
 msgstr "{agent}はサービスを確認しました。"
@@ -1748,6 +1752,14 @@ msgstr "{agent}検索"
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
 msgstr "{agent}検索を閉じられませんでした"
+
+#: src/lib/config-source-label.ts
+msgid "{agent} settings"
+msgstr "{agent}の設定"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "{agent} step"
+msgstr "{agent}の手順"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
@@ -8568,6 +8580,10 @@ msgstr "{agent}に質問"
 msgid "Ask {agent} Search"
 msgstr "{agent}検索に質問"
 
+#: src/widget-gallery-demos.ts
+msgid "Ask {agent} to use the connected source"
+msgstr "接続済みのソースを使うよう{agent}に依頼"
+
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
 msgstr "{name}に質問"
@@ -8607,10 +8623,6 @@ msgstr "既存の会話を1回または繰り返しのスケジュールで続�
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
 msgstr "編集やコマンドの前に確認します。"
-
-#: src/widget-gallery-demos.ts
-msgid "Ask CLIO to use the connected source"
-msgstr "接続済みのソースを使うよう CLIO に依頼"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
@@ -10992,8 +11004,8 @@ msgid "checked now"
 msgstr "たった今確認"
 
 #: src/lib/config-source-label.ts
-msgid "Checked while CLIO runs"
-msgstr "CLIO の実行中に確認"
+msgid "Checked while {agent} runs"
+msgstr "{agent}の実行中に確認"
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
@@ -11981,22 +11993,6 @@ msgstr "クライアントをアップデートし、カタログを更新しま
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "クライアントをアップデートしました。新しいモデルは見つかりませんでした。新しいモデルには公式の{company}クライアントのアップデートが必要な場合があります。"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO"
-msgstr "CLIO"
-
-#: src/widget-gallery-demos.ts
-msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
-msgstr "CLIO が XY 平面上に整列した 60 × 40 × 6 mm のベースプレートを生成します。"
-
-#: src/lib/config-source-label.ts
-msgid "CLIO settings"
-msgstr "CLIO の設定"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO step"
-msgstr "CLIO の手順"
 
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
@@ -13223,11 +13219,6 @@ msgstr "このデータソースにアクセスするにはアカウントを接
 msgid "Connected"
 msgstr "接続済み"
 
-#: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Connected · {account}"
-msgstr "接続済み · {account}"
-
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -13240,6 +13231,11 @@ msgstr "接続中の{agent}"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
 msgstr "{name}に接続しました"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected as {account}"
+msgstr "{account}として接続済み"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Connected data"
@@ -16700,8 +16696,8 @@ msgid "Done"
 msgstr "完了"
 
 #: src/components/clio/a2ui-steps.tsx
-msgid "Done by CLIO"
-msgstr "CLIO が完了"
+msgid "Done by {agent}"
+msgstr "{agent}が完了"
 
 #: src/components/clio/run-list-row.tsx
 msgid "Done in {time}"
@@ -25760,8 +25756,8 @@ msgid "Min"
 msgstr "最小"
 
 #: src/components/clio/settings-plugins.tsx
-msgid "Min CLIO"
-msgstr "最小 CLIO"
+msgid "Min {agent}"
+msgstr "{agent}の最小バージョン"
 
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
@@ -26572,8 +26568,8 @@ msgid "Needs install"
 msgstr "インストールが必要"
 
 #: src/lib/extension-library-entries.ts
-msgid "Needs newer CLIO"
-msgstr "新しい CLIO が必要"
+msgid "Needs newer {agent}"
+msgstr "新しい{agent}が必要"
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
@@ -35742,6 +35738,10 @@ msgstr "このサービスには必須です。"
 msgid "Requires"
 msgstr "依存先"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires {agent} {required} (installed: {current})."
+msgstr "{agent} {required}が必要です（現在: {current}）。"
+
 #: src/lib/plugin-presentation.ts
 msgid "requires {because}"
 msgstr "{because}が必要"
@@ -35751,16 +35751,12 @@ msgid "Requires {plugins}"
 msgstr "{plugins}が必要"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "Requires a newer CLIO version."
-msgstr "より新しいバージョンの CLIO が必要です。"
+msgid "Requires a newer {agent} version."
+msgstr "より新しいバージョンの{agent}が必要です。"
 
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
 msgstr "アクセスが必要"
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "Requires CLIO {required} (installed: {current})."
-msgstr "CLIO {required} が必要です（現在: {current}）。"
 
 #: src/lib/model-capability-tags.ts
 msgid "Reranker"
@@ -39450,8 +39446,8 @@ msgid "Set as default"
 msgstr "既定に設定"
 
 #: src/lib/config-source-label.ts
-msgid "Set by CLIO"
-msgstr "CLIO が設定"
+msgid "Set by {agent}"
+msgstr "{agent}が設定"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
@@ -39665,8 +39661,8 @@ msgid "Setup request disconnected"
 msgstr "セットアップリクエストが切断されました"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
-msgstr "セットアップが中断されました（CLIO が終了した場合など）。ほかの作業には影響しません。"
+msgid "Setup was interrupted, for example when {agent} closed. Other work is unaffected."
+msgstr "セットアップが中断されました（{agent}が終了した場合など）。ほかの作業には影響しません。"
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -43928,8 +43924,8 @@ msgid "The installed Codex version does not support Windows protected execution"
 msgstr "インストールされている Codex のバージョンは Windows の保護実行に対応していません"
 
 #: src/components/clio/settings-plugins.tsx
-msgid "The installed version stays active until CLIO is updated."
-msgstr "CLIO が更新されるまで、インストール済みのバージョンが維持されます。"
+msgid "The installed version stays active until {agent} is updated."
+msgstr "{agent}が更新されるまで、インストール済みのバージョンが維持されます。"
 
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool resource did not match its message."
@@ -48127,13 +48123,13 @@ msgstr "{name} の更新を保留しました"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires a newer CLIO version"
-msgstr "更新を保留中: より新しいバージョンの CLIO が必要です"
+msgid "Update held: requires {agent} {version}"
+msgstr "更新を保留中: {agent} {version}が必要です"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires CLIO {version}"
-msgstr "更新を保留中: CLIO {version} が必要です"
+msgid "Update held: requires a newer {agent} version"
+msgstr "更新を保留中: より新しいバージョンの{agent}が必要です"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
@@ -48177,12 +48173,12 @@ msgid "Update rejected: signature mismatch"
 msgstr "アップデートが拒否されました：署名が一致しません"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires a newer CLIO version"
-msgstr "更新にはより新しいバージョンの CLIO が必要です"
+msgid "Update requires {agent} {version}"
+msgstr "更新には{agent} {version}が必要です"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires CLIO {version}"
-msgstr "更新には CLIO {version} が必要です"
+msgid "Update requires a newer {agent} version"
+msgstr "更新にはより新しいバージョンの{agent}が必要です"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."

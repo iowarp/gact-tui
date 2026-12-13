@@ -224,7 +224,7 @@ export function SourceProviderConnectCard({
           description: sourceProviderTagline(provider.id),
           connected: isConnected,
           connectedLabel: provider.account_name
-            ? t`Connected · ${ph({ account: provider.account_name })}`
+            ? t`Connected as ${ph({ account: provider.account_name })}`
             : undefined,
           connecting: start.isPending,
           onConnect: handleConnect,

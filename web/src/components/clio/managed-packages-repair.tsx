@@ -1,9 +1,10 @@
 import type { RuntimeEcosystem, ServiceHealth } from '@clio/core/v3';
 import { hashKey, useMutation, useMutationState, useQueryClient } from '@tanstack/react-query';
-import { RotateCwIcon, WrenchIcon } from 'lucide-react';
+import { WrenchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
 import { useRuntimePackages } from '@/hooks/use-runtime-packages';
+import { RetryIcon } from '@/lib/icon-vocabulary';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
 import { healthWithPreparationStarting } from '@/lib/managed-packages-preparation';
 import { queryKeys } from '@/lib/query-keys';
@@ -69,7 +70,7 @@ export function ManagedPackagesRetry() {
           size="compact"
           variant="outline"
         >
-          <RotateCwIcon aria-hidden="true" />
+          <RetryIcon aria-hidden="true" />
           {pending ? t`Starting…` : t`Retry`}
         </Button>
       </div>

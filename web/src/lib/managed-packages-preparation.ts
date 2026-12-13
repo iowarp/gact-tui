@@ -5,6 +5,7 @@ import { healthNextAction, healthSummary } from '@/lib/health-messages';
 import { i18n } from '@/i18n/instance';
 import { SOURCE_LOCALE } from '@/i18n/locales';
 import { ph, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 /**
  * Office and the document tools prepare in the background after install or on first
@@ -93,7 +94,7 @@ export function preparationFromHealth(
       step: interrupted ? t`Office setup stopped before it finished` : t`Office couldn't get ready`,
       components: [],
       summary: interrupted
-        ? t`Setup was interrupted, for example when CLIO closed. Other work is unaffected.`
+        ? t`Setup was interrupted, for example when ${ph({ agent: vocab.agent })} closed. Other work is unaffected.`
         : t`Office and the document tools could not be downloaded or set up. Other work is unaffected.`,
       nextAction: healthNextAction(row),
       // The probe's own report carries the raw failure and the terminal repair.

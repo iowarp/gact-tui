@@ -234,8 +234,8 @@ export function McpSignInDialog({
               connected: isConnected,
               connectedLabel: isConnected
                 ? plural(flow.tools.length, {
-                    one: 'Connected · # tool available',
-                    other: 'Connected · # tools available',
+                    one: 'Connected, # tool available',
+                    other: 'Connected, # tools available',
                   })
                 : undefined,
               connecting: pending,

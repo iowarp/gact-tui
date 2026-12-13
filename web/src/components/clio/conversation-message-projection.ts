@@ -4,6 +4,7 @@ import type {
   PendingInteraction,
   ToolInvocation,
 } from '@clio/core/v3';
+import { isScheduleInjectionText } from './injection-presentation';
 import type { McpAppResponseActivityData } from './mcp-app-surface';
 import { embedsQuestionSurface } from '@/lib/a2ui/question-navigation';
 import { t } from '@lingui/core/macro';
@@ -68,7 +69,7 @@ export function conversationResponseContinuity(
       message.blocks.some(
         (block) =>
           (block.type === 'injection' && block.source === 'schedule') ||
-          (block.type === 'text' && block.text.startsWith('[CLIO; schedule;')),
+          (block.type === 'text' && isScheduleInjectionText(block.text)),
       );
     if (
       isScheduleBoundary ||

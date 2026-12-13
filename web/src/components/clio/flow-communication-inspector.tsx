@@ -6,12 +6,12 @@ import {
   FileTextIcon,
   MessagesSquareIcon,
   WrenchIcon,
-  XIcon,
 } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useFlowTaskAnswer, useFlowTaskInput } from '@/hooks/use-flow-run';
 import { useRepository } from '@/hooks/use-repository';
+import { CloseIcon } from '@/lib/icon-vocabulary';
 import { formatTokens } from '@/lib/fleet-usage';
 import { formatDuration } from '@/lib/format';
 import { queryKeys } from '@/lib/query-keys';
@@ -222,7 +222,7 @@ export function FlowCommunicationInspector({
               size="icon-xs"
               variant="ghost"
             >
-              <XIcon aria-hidden="true" className="size-3.5" />
+              <CloseIcon aria-hidden="true" className="size-3.5" />
             </Button>
           </div>
         </div>
@@ -409,7 +409,7 @@ export function FlowCommunicationInspector({
             size="icon-xs"
             variant="ghost"
           >
-            <XIcon aria-hidden="true" className="size-3.5" />
+            <CloseIcon aria-hidden="true" className="size-3.5" />
           </Button>
         </div>
 

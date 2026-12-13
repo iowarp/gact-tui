@@ -9,10 +9,10 @@ import {
   ChevronRightIcon,
   ChevronUpIcon,
   ListChecksIcon,
-  RotateCcwIcon,
   SparklesIcon,
   TimerIcon,
 } from 'lucide-react';
+import { vocab } from '@/lib/brand-vocabulary';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import {
   useCallback,
@@ -564,7 +564,7 @@ export function ClioSteps({
                   type="button"
                   variant="outline"
                 >
-                  <RotateCcwIcon aria-hidden="true" className="size-3.5" />
+                  <RetryIcon aria-hidden="true" className="size-3.5" />
                   {t`Replay assembly`}
                 </Button>
               </div>
@@ -624,7 +624,7 @@ export function ClioSteps({
                   className={cn(
                     'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium',
                     isCompleted
-                      ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                      ? 'border-success/30 bg-success/10 text-success-foreground dark:text-success'
                       : 'border-border bg-background text-muted-foreground',
                   )}
                 >
@@ -633,7 +633,7 @@ export function ClioSteps({
                   ) : (
                     <SparklesIcon aria-hidden="true" className="size-3.5" />
                   )}
-                  {isCompleted ? t`Done by CLIO` : t`CLIO step`}
+                  {isCompleted ? t`Done by ${ph({ agent: vocab.agent })}` : t`${ph({ agent: vocab.agent })} step`}
                 </span>
               ) : (
                 <Button
@@ -763,7 +763,7 @@ export function ClioSteps({
                 : isCurrent
                   ? t`Current`
                   : step.actor === 'agent'
-                    ? t`CLIO`
+                    ? vocab.agent
                     : t`Up next`;
               return (
                 <li key={step.id}>
@@ -782,7 +782,7 @@ export function ClioSteps({
                         className={cn(
                           'inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs tabular-nums',
                           done
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
+                            ? 'bg-success/15 text-success-foreground dark:text-success'
                             : isCurrent
                               ? 'bg-primary text-primary-foreground'
                               : 'bg-muted text-muted-foreground',

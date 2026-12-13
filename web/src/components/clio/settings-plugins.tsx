@@ -23,6 +23,7 @@ import { StatusIndicator } from './primitives/status-indicator';
 import { SettingsGroupLabel } from './settings-row';
 import { marketplaceSlot, type MarketplaceManager } from './marketplace-manager';
 import { ph, plural, t } from '@lingui/core/macro';
+import { vocab } from '@/lib/brand-vocabulary';
 
 /** Where a marketplace comes from and what it holds, beside the list. */
 export function MarketplaceDetailPane({
@@ -157,11 +158,11 @@ export function MarketplaceDetailPane({
           >
             <p className="font-medium">
               {updateStatus.required_clio_version || updateStatus.min_clio_version
-                ? t`Update held: requires CLIO ${ph({ version: updateStatus.required_clio_version || updateStatus.min_clio_version })}`
-                : t`Update held: requires a newer CLIO version`}
+                ? t`Update held: requires ${ph({ agent: vocab.agent })} ${ph({ version: updateStatus.required_clio_version || updateStatus.min_clio_version })}`
+                : t`Update held: requires a newer ${ph({ agent: vocab.agent })} version`}
             </p>
             <p className="mt-1 text-muted-foreground">
-              {t`The installed version stays active until CLIO is updated.`}
+              {t`The installed version stays active until ${ph({ agent: vocab.agent })} is updated.`}
             </p>
           </div>
         ) : null}
@@ -193,7 +194,13 @@ export function MarketplaceDetailPane({
               ? [{ label: t`Commit`, value: marketplace.commit.slice(0, 12), mono: true }]
               : []),
             ...(marketplace.min_clio_version
-              ? [{ label: t`Min CLIO`, value: marketplace.min_clio_version, mono: true }]
+              ? [
+                  {
+                    label: t`Min ${ph({ agent: vocab.agent })}`,
+                    value: marketplace.min_clio_version,
+                    mono: true,
+                  },
+                ]
               : []),
             {
               label: t`Trust`,

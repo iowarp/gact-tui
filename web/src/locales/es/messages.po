@@ -1057,8 +1057,8 @@ msgstr "{0, plural, one {Compactado aquí, # mensaje resumido} other {Compactado
 
 #. placeholder {0}: flow.tools.length
 #: src/components/clio/mcp-sign-in.tsx
-msgid "{0, plural, one {Connected · # tool available} other {Connected · # tools available}}"
-msgstr "{0, plural, one {Conectado · # herramienta disponible} other {Conectado · # herramientas disponibles}}"
+msgid "{0, plural, one {Connected, # tool available} other {Connected, # tools available}}"
+msgstr "{0, plural, one {Conectado, # herramienta disponible} other {Conectado, # herramientas disponibles}}"
 
 #. placeholder {0}: names.length
 #: src/components/clio/script-run-body.tsx
@@ -1068,12 +1068,12 @@ msgstr "{0, plural, one {Descripción de # imagen: {files}} other {Descripciones
 #. placeholder {0}: field.min_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter at least # character.} other {Enter at least # characters.}}"
-msgstr ""
+msgstr "{0, plural, one {Introduce al menos # carácter.} other {Introduce al menos # caracteres.}}"
 
 #. placeholder {0}: field.max_length
 #: src/components/clio/question-form-shapes.ts
 msgid "{0, plural, one {Enter no more than # character.} other {Enter no more than # characters.}}"
-msgstr ""
+msgstr "{0, plural, one {Introduce como máximo # carácter.} other {Introduce como máximo # caracteres.}}"
 
 #. placeholder {0}: focus.length
 #: src/components/clio/a2ui-profile-stack.tsx
@@ -1584,6 +1584,10 @@ msgstr "{agentNameType, select, common {El agente} other {{agent}}} descarga y p
 msgid "{agent} finished installing, but the app could not find the installed service to start it. Reopen the app to repair the installation."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} terminó de instalarse, pero la aplicación no encontró el servicio instalado para iniciarlo. Vuelve a abrir la aplicación para reparar la instalación."
 
+#: src/widget-gallery-demos.ts
+msgid "{agent} generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
+msgstr "{agentNameType, select, common {El agente} other {{agent}}} genera la placa base de 60 × 40 × 6 mm alineada en el plano XY."
+
 #: src/lib/health-messages.ts
 msgid "{agent} has checked its services."
 msgstr "{agentNameType, select, common {El agente} other {{agent}}} ha comprobado sus servicios."
@@ -1748,6 +1752,14 @@ msgstr "Búsqueda {agentNameType, select, common {del agente} other {de {agent}}
 #: src/components/clio/search-assistant.tsx
 msgid "{agent} Search could not be closed"
 msgstr "No se pudo cerrar la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
+
+#: src/lib/config-source-label.ts
+msgid "{agent} settings"
+msgstr "Configuración {agentNameType, select, common {del agente} other {de {agent}}}"
+
+#: src/components/clio/a2ui-steps.tsx
+msgid "{agent} step"
+msgstr "Paso {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/workspace-route-surfaces.tsx
 msgid "{agent} stopped before finishing this turn"
@@ -8568,6 +8580,10 @@ msgstr "Preguntar {agentNameType, select, common {al agente} other {a {agent}}}"
 msgid "Ask {agent} Search"
 msgstr "Preguntar a la Búsqueda {agentNameType, select, common {del agente} other {de {agent}}}"
 
+#: src/widget-gallery-demos.ts
+msgid "Ask {agent} to use the connected source"
+msgstr "Pide {agentNameType, select, common {al agente} other {a {agent}}} que use la fuente conectada"
+
 #: src/components/clio/composer.tsx
 msgid "Ask {name}"
 msgstr "Preguntar a {name}"
@@ -8607,10 +8623,6 @@ msgstr "Pide a una conversación existente que continúe una vez o de forma peri
 #: src/components/clio/session-behavior-options.ts
 msgid "Ask before edits or commands."
 msgstr "Preguntar antes de ediciones o comandos."
-
-#: src/widget-gallery-demos.ts
-msgid "Ask CLIO to use the connected source"
-msgstr "Pide a CLIO que use la fuente conectada"
 
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Ask every time"
@@ -10992,8 +11004,8 @@ msgid "checked now"
 msgstr "comprobado ahora"
 
 #: src/lib/config-source-label.ts
-msgid "Checked while CLIO runs"
-msgstr "Comprobado mientras CLIO se ejecuta"
+msgid "Checked while {agent} runs"
+msgstr "Comprobado mientras {agentNameType, select, common {el agente} other {{agent}}} se ejecuta"
 
 #: src/components/clio/compute-page-view.tsx
 #: src/components/clio/machines/machine-compute.tsx
@@ -11981,22 +11993,6 @@ msgstr "Cliente y catálogo actualizados."
 #: src/components/clio/provider-model-refresh.ts
 msgid "Client updated; no new models found. New models may need an official {company} client update."
 msgstr "Cliente actualizado; no se encontraron modelos nuevos. Puede que los modelos nuevos necesiten una actualización oficial del cliente de {company}."
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO"
-msgstr "CLIO"
-
-#: src/widget-gallery-demos.ts
-msgid "CLIO generates the 60 × 40 × 6 mm base plate aligned on the XY plane."
-msgstr "CLIO genera la placa base de 60 × 40 × 6 mm alineada en el plano XY."
-
-#: src/lib/config-source-label.ts
-msgid "CLIO settings"
-msgstr "Configuración de CLIO"
-
-#: src/components/clio/a2ui-steps.tsx
-msgid "CLIO step"
-msgstr "Paso de CLIO"
 
 #: src/lib/context-mode.ts
 msgid "clio-core is not installed on this server, so conversations are kept in memory only and are lost on restart. Context editing and compaction are off."
@@ -13223,11 +13219,6 @@ msgstr "Conecta tu cuenta para acceder a esta fuente de datos"
 msgid "Connected"
 msgstr "Conectado"
 
-#: src/components/clio/a2ui-connect-card.tsx
-#: src/components/clio/a2ui-source-sign-in.tsx
-msgid "Connected · {account}"
-msgstr "Conectado · {account}"
-
 #: src/components/clio/infrastructure-hosts.tsx
 #: src/components/clio/infrastructure-overview-sections.tsx
 #: src/components/clio/infrastructure-topology.tsx
@@ -13240,6 +13231,11 @@ msgstr "{agentNameType, select, common {Agente} other {{agent}}} conectado"
 #: src/components/clio/mcp-sign-in.tsx
 msgid "Connected {name}"
 msgstr "{name} conectado"
+
+#: src/components/clio/a2ui-connect-card.tsx
+#: src/components/clio/a2ui-source-sign-in.tsx
+msgid "Connected as {account}"
+msgstr "Conectado como {account}"
 
 #: src/components/clio/connected-source-picker.tsx
 msgid "Connected data"
@@ -16700,8 +16696,8 @@ msgid "Done"
 msgstr "Listo"
 
 #: src/components/clio/a2ui-steps.tsx
-msgid "Done by CLIO"
-msgstr "Hecho por CLIO"
+msgid "Done by {agent}"
+msgstr "Hecho por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/run-list-row.tsx
 msgid "Done in {time}"
@@ -25760,8 +25756,8 @@ msgid "Min"
 msgstr "Mín."
 
 #: src/components/clio/settings-plugins.tsx
-msgid "Min CLIO"
-msgstr "CLIO mín."
+msgid "Min {agent}"
+msgstr "{agentNameType, select, common {Versión mín. del agente} other {{agent} mín.}}"
 
 #: src/components/clio/settings-models-form.ts
 msgid "Min P"
@@ -26572,8 +26568,8 @@ msgid "Needs install"
 msgstr "Necesita instalación"
 
 #: src/lib/extension-library-entries.ts
-msgid "Needs newer CLIO"
-msgstr "Requiere una versión más reciente de CLIO"
+msgid "Needs newer {agent}"
+msgstr "Requiere una versión más reciente {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/resource-availability.ts
 msgid "Needs processing"
@@ -35742,6 +35738,10 @@ msgstr "Obligatorio para este servicio."
 msgid "Requires"
 msgstr "Requiere"
 
+#: src/components/clio/marketplace-manager.tsx
+msgid "Requires {agent} {required} (installed: {current})."
+msgstr "Requiere {agentNameType, select, common {la versión del agente} other {{agent}}} {required} (instalado: {current})."
+
 #: src/lib/plugin-presentation.ts
 msgid "requires {because}"
 msgstr "requiere {because}"
@@ -35751,16 +35751,12 @@ msgid "Requires {plugins}"
 msgstr "Requiere {plugins}"
 
 #: src/components/clio/marketplace-manager.tsx
-msgid "Requires a newer CLIO version."
-msgstr "Requiere una versión más reciente de CLIO."
+msgid "Requires a newer {agent} version."
+msgstr "Requiere una versión más reciente {agentNameType, select, common {del agente} other {de {agent}}}."
 
 #: src/components/clio/model-download-search.tsx
 msgid "Requires access"
 msgstr "Requiere acceso"
-
-#: src/components/clio/marketplace-manager.tsx
-msgid "Requires CLIO {required} (installed: {current})."
-msgstr "Requiere CLIO {required} (instalado: {current})."
 
 #: src/lib/model-capability-tags.ts
 msgid "Reranker"
@@ -39450,8 +39446,8 @@ msgid "Set as default"
 msgstr "Usar como predeterminado"
 
 #: src/lib/config-source-label.ts
-msgid "Set by CLIO"
-msgstr "Establecido por CLIO"
+msgid "Set by {agent}"
+msgstr "Establecido por {agentNameType, select, common {el agente} other {{agent}}}"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Set by the connected service's workspace configuration."
@@ -39665,8 +39661,8 @@ msgid "Setup request disconnected"
 msgstr "Solicitud de configuración desconectada"
 
 #: src/lib/managed-packages-preparation.ts
-msgid "Setup was interrupted, for example when CLIO closed. Other work is unaffected."
-msgstr "La preparación se interrumpió, por ejemplo al cerrarse CLIO. El resto del trabajo no se ve afectado."
+msgid "Setup was interrupted, for example when {agent} closed. Other work is unaffected."
+msgstr "La preparación se interrumpió, por ejemplo al cerrarse {agentNameType, select, common {el agente} other {{agent}}}. El resto del trabajo no se ve afectado."
 
 #: src/components/clio/agent-composition-view.tsx
 msgid "Setup: {setupName}"
@@ -43928,8 +43924,8 @@ msgid "The installed Codex version does not support Windows protected execution"
 msgstr "La versión instalada de Codex no admite la ejecución protegida de Windows"
 
 #: src/components/clio/settings-plugins.tsx
-msgid "The installed version stays active until CLIO is updated."
-msgstr "La versión instalada permanece activa hasta actualizar CLIO."
+msgid "The installed version stays active until {agent} is updated."
+msgstr "La versión instalada permanece activa hasta actualizar {agentNameType, select, common {el agente} other {{agent}}}."
 
 #: src/components/clio/mcp-app-bridge.ts
 msgid "The interactive tool resource did not match its message."
@@ -48127,13 +48123,13 @@ msgstr "Actualización retenida para {name}"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires a newer CLIO version"
-msgstr "Actualización retenida: requiere una versión más reciente de CLIO"
+msgid "Update held: requires {agent} {version}"
+msgstr "Actualización retenida: requiere {agentNameType, select, common {la versión del agente} other {{agent}}} {version}"
 
 #: src/components/clio/extension-library-list.tsx
 #: src/components/clio/settings-plugins.tsx
-msgid "Update held: requires CLIO {version}"
-msgstr "Actualización retenida: requiere CLIO {version}"
+msgid "Update held: requires a newer {agent} version"
+msgstr "Actualización retenida: requiere una versión más reciente {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update installs this app’s version in the same place, then starts it. Starting a new one leaves this installation alone and uses the next port with a separate installation."
@@ -48177,12 +48173,12 @@ msgid "Update rejected: signature mismatch"
 msgstr "Actualización rechazada: la firma no coincide"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires a newer CLIO version"
-msgstr "La actualización requiere una versión más reciente de CLIO"
+msgid "Update requires {agent} {version}"
+msgstr "La actualización requiere {agentNameType, select, common {la versión del agente} other {{agent}}} {version}"
 
 #: src/components/clio/extension-library-list.tsx
-msgid "Update requires CLIO {version}"
-msgstr "La actualización requiere CLIO {version}"
+msgid "Update requires a newer {agent} version"
+msgstr "La actualización requiere una versión más reciente {agentNameType, select, common {del agente} other {de {agent}}}"
 
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
