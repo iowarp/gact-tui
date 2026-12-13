@@ -157,17 +157,17 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
     effectiveReason === 'replaced';
   const started = useRef(false);
   useEffect(() => {
-    if (!autoReopen || !closedViewSettled || cannotReopen || started.current) return;
+    if (!autoReopen || !closedViewSettled || cannotReopen || closedView || started.current) return;
     started.current = true;
     reopen();
-  }, [autoReopen, cannotReopen, closedViewSettled, reopen]);
+  }, [autoReopen, cannotReopen, closedView, closedViewSettled, reopen]);
 
   const displayName =
     props.label || props.toolName || props.sourceServer || 'interactive_tool';
   if (autoReopen && !closedViewSettled) {
     return <McpAppPending />;
   }
-  if (closedView && state.phase === 'idle') {
+  if (closedView) {
     return <ClosedViewCard fallbackName={displayName} record={closedView} />;
   }
   if (cannotReopen && state.phase === 'idle') {

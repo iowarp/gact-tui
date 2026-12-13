@@ -12588,10 +12588,6 @@ msgid "Compute"
 msgstr "Υπολογιστές"
 
 #: src/components/clio/closed-view-card.tsx
-msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
-msgstr "Οι υπολογιστικοί πόροι δεσμεύονται μόνο για ορισμένο χρόνο, οπότε αυτή η ζωντανή προβολή έκλεισε όταν αποδεσμεύτηκαν."
-
-#: src/components/clio/closed-view-card.tsx
 msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
 msgstr "Οι υπολογιστικοί πόροι δεσμεύονται μόνο για ορισμένο χρόνο, οπότε αυτή η ζωντανή προβολή έκλεισε όταν σταμάτησε η υπηρεσία στον ιστότοπο {site}."
 
@@ -43984,6 +43980,18 @@ msgstr "Η εκτέλεση τελείωσε με σφάλμα"
 #: src/lib/variant-runs.ts
 msgid "The run failed"
 msgstr "Η εκτέλεση απέτυχε"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this {service} view has ended."
+msgstr "Η εκτέλεση ολοκληρώθηκε, οπότε αυτή η προβολή της υπηρεσίας {service} έληξε."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this view has ended."
+msgstr "Η εκτέλεση ολοκληρώθηκε, οπότε αυτή η προβολή έληξε."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished; this is its last frame."
+msgstr "Η εκτέλεση ολοκληρώθηκε· αυτό είναι το τελευταίο της καρέ."
 
 #: src/components/clio/attention-away.ts
 msgid "The run is waiting to continue"

@@ -12588,10 +12588,6 @@ msgid "Compute"
 msgstr "Cómputo"
 
 #: src/components/clio/closed-view-card.tsx
-msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
-msgstr "El cómputo se asigna solo por un tiempo limitado, así que esta vista en vivo se cerró al liberarse sus recursos."
-
-#: src/components/clio/closed-view-card.tsx
 msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
 msgstr "El cómputo se asigna solo por un tiempo limitado, así que esta vista en vivo se cerró cuando su servicio se detuvo en {site}."
 
@@ -43984,6 +43980,18 @@ msgstr "La ejecución terminó con un error"
 #: src/lib/variant-runs.ts
 msgid "The run failed"
 msgstr "La ejecución falló"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this {service} view has ended."
+msgstr "La ejecución finalizó, por lo que esta vista de {service} ha terminado."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished, so this view has ended."
+msgstr "La ejecución finalizó, por lo que esta vista ha terminado."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "The run finished; this is its last frame."
+msgstr "La ejecución finalizó; este es su último fotograma."
 
 #: src/components/clio/attention-away.ts
 msgid "The run is waiting to continue"
