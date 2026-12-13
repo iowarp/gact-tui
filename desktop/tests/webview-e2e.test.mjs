@@ -759,15 +759,25 @@ test(
           await sleep(250);
           await screenshot(sid, 'desktop-webview-permission');
 
-          // A decision must clear it.
-          await execute(
-            sid,
-            `const card = document.querySelector('${RESPONSE_SELECTOR}');` +
-              "const decline = Array.from(card?.querySelectorAll('button') || []).find((button) => (button.getAttribute('aria-label') || button.textContent || '').trim() === 'Decline');" +
-              "if (!decline) throw new Error('missing Decline action');" +
-              'decline.click();' +
-              'return true;',
-          );
+          // A decision must clear it. Decline is found and clicked through
+          // WebDriver, as a person would press it.
+          const declineXPath = `//*[@data-interaction-kind="permission"]//button[normalize-space(.)="Decline"]`;
+          const decline = await wd('POST', `/session/${sid}/element`, {
+            using: 'xpath',
+            value: declineXPath,
+          })
+            .then((j) => j.value[EL])
+            .catch(async () => {
+              const buttons = await execute(
+                sid,
+                `return Array.from(document.querySelectorAll('${RESPONSE_SELECTOR}')).map((card) =>` +
+                  "  Array.from(card.querySelectorAll('button')).map((b) => ({" +
+                  "    text: b.textContent, label: b.getAttribute('aria-label'), html: b.outerHTML.slice(0, 200)" +
+                  '  })));',
+              );
+              throw new Error(`missing Decline action; buttons=${JSON.stringify(buttons.value)}`);
+            });
+          await click(sid, decline);
           const deadline = Date.now() + 15_000;
           let cleared = false;
           while (Date.now() < deadline) {
