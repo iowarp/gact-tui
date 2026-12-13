@@ -187,6 +187,7 @@ export type ReasoningContentProps = ComponentProps<typeof CollapsibleContent> & 
 };
 
 export const ReasoningContent = memo(({ className, children, ...props }: ReasoningContentProps) => {
+  const { isStreaming } = useReasoning();
   const MarkdownText = useMarkdownText();
   return (
     <CollapsibleContent
@@ -198,7 +199,7 @@ export const ReasoningContent = memo(({ className, children, ...props }: Reasoni
       {...props}
     >
       <Suspense fallback={<p className="whitespace-pre-wrap">{children}</p>}>
-        <MarkdownText>{children}</MarkdownText>
+        <MarkdownText isAnimating={isStreaming}>{children}</MarkdownText>
       </Suspense>
     </CollapsibleContent>
   );

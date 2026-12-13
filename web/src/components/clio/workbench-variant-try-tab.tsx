@@ -51,7 +51,7 @@ function TryBody({ tab, sessionId }: { tab: VariantTabView; sessionId: string })
         <HarnessInjection block={block} key={block.id} />
       ))}
       {tab.thinking ? (
-        <Reasoning className="mb-0" defaultOpen={false}>
+        <Reasoning className="mb-0" defaultOpen={false} isStreaming={tab.state === 'running'}>
           <ReasoningTrigger className="min-h-6" />
           <ReasoningContent className="mt-1 leading-5">{tab.thinking}</ReasoningContent>
         </Reasoning>
@@ -64,7 +64,7 @@ function TryBody({ tab, sessionId }: { tab: VariantTabView; sessionId: string })
       ) : null}
       {tab.text ? (
         <div className="min-w-0 text-sm" data-slot="variant-try-text">
-          <MessageResponse>{tab.text}</MessageResponse>
+          <MessageResponse isAnimating={tab.state === 'running'}>{tab.text}</MessageResponse>
         </div>
       ) : tab.state === 'running' ? (
         <p className="text-sm text-muted-foreground">{t`Writing ${ph({ label: tab.label })}…`}</p>
