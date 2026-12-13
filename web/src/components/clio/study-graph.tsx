@@ -154,7 +154,7 @@ function EntryCard({ data }: NodeProps<EntryNode>) {
         <EntryKindIcon className="row-span-3 mt-0.5 text-muted-foreground" type={type} />
         <span className="flex min-w-0 items-center justify-between gap-1 text-[0.65625rem] leading-3 text-muted-foreground">
           <span className="truncate font-medium">{kind}</span>
-          <ScienceStatus className="justify-end text-[0.65625rem] leading-3" state={entry.state} />
+          <ScienceStatus className="px-1.5 py-0 text-[0.65625rem] leading-3.5" state={entry.state} />
         </span>
         <span className="line-clamp-2 text-xs leading-tight font-semibold break-words text-foreground">
           {entry.title}

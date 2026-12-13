@@ -90,10 +90,6 @@ msgstr "（非表示）"
 msgid "(no comment)"
 msgstr "（コメントなし）"
 
-#: src/components/clio/science-log-views.tsx
-msgid "(no job active)"
-msgstr "(アクティブなジョブなし)"
-
 #: src/components/clio/science-log-panel.tsx
 msgid "(no job currently active)"
 msgstr "(現在アクティブなジョブなし)"
@@ -257,7 +253,7 @@ msgstr "{0, plural, one {#件の割り当て} other {#件の割り当て}}"
 msgid "{0, plural, one {# attempt} other {# attempts}}"
 msgstr "{0, plural, one {# 回の試行} other {# 回の試行}}"
 
-#. placeholder {0}: resolvedSubjects.length
+#. placeholder {0}: subjects.length
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# background task} other {# background tasks}}"
 msgstr "{0, plural, one {# 件のバックグラウンドタスク} other {# 件のバックグラウンドタスク}}"
@@ -5947,6 +5943,7 @@ msgstr "A2UI Basic"
 msgid "A2UI catalog skills"
 msgstr "A2UIカタログのスキル"
 
+#: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
 msgstr "破棄"
@@ -7369,9 +7366,12 @@ msgid "All"
 msgstr "すべて"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "all {state}"
 msgstr "すべて{state}"
+
+#: src/components/clio/study-graph-model.ts
+msgid "All {state}"
+msgstr "すべて {state}"
 
 #: src/components/clio/settings-tool-permissions.tsx
 msgid "all {title} tools"
@@ -7998,6 +7998,7 @@ msgstr "回答済み"
 #: src/components/clio/comments/comment-thread-list.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/use-tool-duration.ts
@@ -12446,6 +12447,10 @@ msgstr "コメントスレッド"
 msgid "Comments"
 msgstr "コメント"
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Comments are not available for the science log"
+msgstr "研究ログではコメントを使用できません"
+
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Comments on {title}"
 msgstr "{title}へのコメント"
@@ -14194,10 +14199,6 @@ msgstr "差分をコピー"
 msgid "Copy effective prompt"
 msgstr "有効なプロンプトをコピー"
 
-#: src/components/clio/science-log-take.tsx
-msgid "Copy entry"
-msgstr "エントリーをコピー"
-
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy error"
 msgstr "エラーをコピー"
@@ -14228,7 +14229,6 @@ msgid "Copy kept at <0/>"
 msgstr "コピーの保存先: <0/>"
 
 #: src/components/clio/infrastructure-activity-row.tsx
-#: src/components/clio/science-log-take.tsx
 msgid "Copy log"
 msgstr "ログをコピー"
 
@@ -14302,9 +14302,17 @@ msgstr "レポートをコピー"
 msgid "Copy result"
 msgstr "結果をコピー"
 
+#: src/components/clio/science-log-take.tsx
+msgid "Copy science log"
+msgstr "研究ログをコピー"
+
 #: src/components/clio/permission-response.tsx
 msgid "Copy script"
 msgstr "スクリプトをコピー"
+
+#: src/components/clio/science-log-take.tsx
+msgid "Copy selected entry"
+msgstr "選択した項目をコピー"
 
 #: src/components/clio/share-session-dialog.tsx
 msgid "Copy share link"
@@ -16608,6 +16616,7 @@ msgstr "完了"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -25703,11 +25712,11 @@ msgid "Missing package"
 msgstr "パッケージがありません"
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr "混在"
 
 #: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/study-graph-model.ts
 msgid "Mixed"
 msgstr "混在"
 
@@ -26880,11 +26889,8 @@ msgstr "このサービスで利用できるアカウントプロバイダーは
 msgid "No account-limit reading available"
 msgstr "アカウント上限の読み取り値がありません"
 
-#: src/components/clio/science-log-model.ts
-msgid "no active run"
-msgstr "実行中のジョブなし"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 msgid "No active run"
 msgstr "実行中のジョブなし"
 
@@ -28100,7 +28106,7 @@ msgid "No task detail was reported."
 msgstr "タスクの詳細は報告されませんでした。"
 
 #: src/components/clio/science-log-model.ts
-msgid "no task status"
+msgid "No task status"
 msgstr "タスク状態なし"
 
 #: src/components/clio/workbench-list-column.tsx
@@ -28332,10 +28338,6 @@ msgstr "ターミナルでは利用できません"
 msgid "Not available for a vault"
 msgstr "保管庫では利用できません"
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Not available for the science log"
-msgstr "サイエンスログでは利用できません"
-
 #: src/components/clio/file-viewer-shell.tsx
 msgid "Not available for this format"
 msgstr "この形式では利用できません"
@@ -28491,7 +28493,7 @@ msgid "Not linked"
 msgstr "未リンク"
 
 #: src/components/clio/study-graph-model.ts
-msgid "not loaded"
+msgid "Not loaded"
 msgstr "未読み込み"
 
 #: src/components/clio/settings-tool-permissions.tsx
@@ -29478,18 +29480,12 @@ msgstr "ナレッジツールが利用できるのはこのフォルダーのみ
 msgid "Only version {version}"
 msgstr "バージョン{version}のみ"
 
-#: src/components/clio/science-log-model.ts
-msgctxt "status"
-msgid "open"
-msgstr "未解決"
-
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
 msgid "Open"
@@ -29504,6 +29500,12 @@ msgstr "開く"
 msgctxt "state"
 msgid "Open"
 msgstr "開いている"
+
+#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-log-views.tsx
+msgctxt "status"
+msgid "Open"
+msgstr "未決定"
 
 #: src/components/clio/mcp-app-host-hooks.ts
 msgctxt "verb"
@@ -31618,6 +31620,10 @@ msgstr "{axis} = {position} の平面。上側を残します。断面は塗り�
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr "{axis} = {position} の平面。下側を残します。断面は塗りつぶされます。"
 
+#: src/components/clio/science-log-model.ts
+msgid "Planned"
+msgstr "計画済み"
+
 #: src/components/clio/job-card.tsx
 msgctxt "job component not submitted yet"
 msgid "Planned"
@@ -32974,7 +32980,6 @@ msgid "Query service"
 msgstr "サービスをクエリ"
 
 #: src/components/clio/attention-center.tsx
-#: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr "質問"
 
@@ -34059,7 +34064,6 @@ msgstr "再接続しても、既存のプロセスとそのライフサイクル
 msgid "Record execution provenance."
 msgstr "実行の来歴を記録します。"
 
-#: src/components/clio/science-log-model.ts
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
 msgstr "記録済み"
@@ -34069,6 +34073,7 @@ msgctxt "science log state"
 msgid "recorded"
 msgstr "記録済み"
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/session-summary-row.tsx
 msgid "Recorded"
@@ -34335,11 +34340,8 @@ msgstr "組織を更新中…"
 msgid "Refreshing…"
 msgstr "更新中…"
 
-#: src/components/clio/science-log-model.ts
-msgid "refuted"
-msgstr "反証済み"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Refuted"
 msgstr "反証"
@@ -35768,6 +35770,10 @@ msgstr "ワークスペースキャンバスのサイズを変更"
 msgid "Resize workspace resource list"
 msgstr "ワークスペースのリソース一覧のサイズを変更"
 
+#: src/components/clio/science-log-model.ts
+msgid "Resolved"
+msgstr "解決済み"
+
 #: src/components/clio/a2ui-surface.tsx
 msgid "Resolving the interactive catalog for this session…"
 msgstr "このセッションのインタラクティブカタログを解決しています…"
@@ -36899,7 +36905,6 @@ msgstr "ワークフローを実行"
 msgid "Run: {label}"
 msgstr "実行：{label}"
 
-#: src/components/clio/science-log-model.ts
 #: src/components/clio/workbench-activity-model.ts
 msgid "running"
 msgstr "実行中"
@@ -36927,6 +36932,7 @@ msgstr "実行中"
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -42331,10 +42337,6 @@ msgstr "呼び出したワークフロー{target}"
 msgid "Sunday"
 msgstr "日曜日"
 
-#: src/components/clio/science-log-model.ts
-msgid "superseded"
-msgstr "置き換え済み"
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "goal or loop state"
@@ -42342,6 +42344,7 @@ msgid "superseded"
 msgstr "置き換え済み"
 
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-work.tsx
 msgid "Superseded"
 msgstr "置き換え済み"
@@ -42354,11 +42357,8 @@ msgstr "次のメッセージで置き換えられました"
 msgid "Supervised review"
 msgstr "監督レビュー"
 
-#: src/components/clio/science-log-model.ts
-msgid "supported"
-msgstr "支持"
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Supported"
 msgstr "支持"
@@ -49916,6 +49916,10 @@ msgstr "すべての会話で"
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "With the agent"
 msgstr "エージェントに送信済み"
+
+#: src/components/clio/science-log-model.ts
+msgid "Withdrawn"
+msgstr "取り下げ"
 
 #: src/components/clio/settings-context-history.tsx
 msgid "Within context budget"

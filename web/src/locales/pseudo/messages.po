@@ -89,10 +89,6 @@ msgstr ""
 msgid "(no comment)"
 msgstr ""
 
-#: src/components/clio/science-log-views.tsx
-msgid "(no job active)"
-msgstr ""
-
 #: src/components/clio/science-log-panel.tsx
 msgid "(no job currently active)"
 msgstr ""
@@ -256,7 +252,7 @@ msgstr ""
 msgid "{0, plural, one {# attempt} other {# attempts}}"
 msgstr ""
 
-#. placeholder {0}: resolvedSubjects.length
+#. placeholder {0}: subjects.length
 #: src/components/clio/tool-operation.ts
 msgid "{0, plural, one {# background task} other {# background tasks}}"
 msgstr ""
@@ -5939,6 +5935,7 @@ msgstr ""
 msgid "A2UI catalog skills"
 msgstr ""
 
+#: src/components/clio/science-log-model.ts
 #: src/lib/plan-status.ts
 msgid "Abandoned"
 msgstr ""
@@ -7361,8 +7358,11 @@ msgid "All"
 msgstr ""
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "all {state}"
+msgstr ""
+
+#: src/components/clio/study-graph-model.ts
+msgid "All {state}"
 msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
@@ -7990,6 +7990,7 @@ msgstr ""
 #: src/components/clio/comments/comment-thread-list.tsx
 #: src/components/clio/question-tool-presentation.ts
 #: src/components/clio/run-record.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/components/clio/use-tool-duration.ts
@@ -12438,6 +12439,10 @@ msgstr ""
 msgid "Comments"
 msgstr ""
 
+#: src/components/clio/science-log-tab.tsx
+msgid "Comments are not available for the science log"
+msgstr ""
+
 #: src/components/clio/comments/comment-controls.tsx
 msgid "Comments on {title}"
 msgstr ""
@@ -14186,10 +14191,6 @@ msgstr ""
 msgid "Copy effective prompt"
 msgstr ""
 
-#: src/components/clio/science-log-take.tsx
-msgid "Copy entry"
-msgstr ""
-
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy error"
 msgstr ""
@@ -14220,7 +14221,6 @@ msgid "Copy kept at <0/>"
 msgstr ""
 
 #: src/components/clio/infrastructure-activity-row.tsx
-#: src/components/clio/science-log-take.tsx
 msgid "Copy log"
 msgstr ""
 
@@ -14294,8 +14294,16 @@ msgstr ""
 msgid "Copy result"
 msgstr ""
 
+#: src/components/clio/science-log-take.tsx
+msgid "Copy science log"
+msgstr ""
+
 #: src/components/clio/permission-response.tsx
 msgid "Copy script"
+msgstr ""
+
+#: src/components/clio/science-log-take.tsx
+msgid "Copy selected entry"
 msgstr ""
 
 #: src/components/clio/share-session-dialog.tsx
@@ -16600,6 +16608,7 @@ msgstr ""
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-list-row.tsx
 #: src/components/clio/school/school-overlay.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/transcript-content-picker.tsx
@@ -25686,11 +25695,11 @@ msgid "Missing package"
 msgstr ""
 
 #: src/components/clio/science-log-model.ts
-#: src/components/clio/study-graph-model.ts
 msgid "mixed"
 msgstr ""
 
 #: src/components/clio/settings-tools-group-row.tsx
+#: src/components/clio/study-graph-model.ts
 msgid "Mixed"
 msgstr ""
 
@@ -26863,11 +26872,8 @@ msgstr ""
 msgid "No account-limit reading available"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
-msgid "no active run"
-msgstr ""
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 msgid "No active run"
 msgstr ""
 
@@ -28083,7 +28089,7 @@ msgid "No task detail was reported."
 msgstr ""
 
 #: src/components/clio/science-log-model.ts
-msgid "no task status"
+msgid "No task status"
 msgstr ""
 
 #: src/components/clio/workbench-list-column.tsx
@@ -28315,10 +28321,6 @@ msgstr ""
 msgid "Not available for a vault"
 msgstr ""
 
-#: src/components/clio/science-log-tab.tsx
-msgid "Not available for the science log"
-msgstr ""
-
 #: src/components/clio/file-viewer-shell.tsx
 msgid "Not available for this format"
 msgstr ""
@@ -28474,7 +28476,7 @@ msgid "Not linked"
 msgstr ""
 
 #: src/components/clio/study-graph-model.ts
-msgid "not loaded"
+msgid "Not loaded"
 msgstr ""
 
 #: src/components/clio/settings-tool-permissions.tsx
@@ -29461,18 +29463,12 @@ msgstr ""
 msgid "Only version {version}"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
-msgctxt "status"
-msgid "open"
-msgstr ""
-
 #: src/components/clio/attention-away.ts
 #: src/components/clio/attention-center.tsx
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/conversation-session-chip.tsx
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/science-log-filter-bar.tsx
-#: src/components/clio/science-log-views.tsx
 #: src/components/clio/workspace-navigation-session-row.tsx
 #: src/routes/activity-page.tsx
 msgid "Open"
@@ -29485,6 +29481,12 @@ msgstr ""
 
 #: src/components/clio/workbench-list-column.tsx
 msgctxt "state"
+msgid "Open"
+msgstr ""
+
+#: src/components/clio/science-log-model.ts
+#: src/components/clio/science-log-views.tsx
+msgctxt "status"
 msgid "Open"
 msgstr ""
 
@@ -31601,6 +31603,10 @@ msgstr ""
 msgid "Plane at {axis} = {position}, keeping the side below. Cut faces are filled."
 msgstr ""
 
+#: src/components/clio/science-log-model.ts
+msgid "Planned"
+msgstr ""
+
 #: src/components/clio/job-card.tsx
 msgctxt "job component not submitted yet"
 msgid "Planned"
@@ -32957,7 +32963,6 @@ msgid "Query service"
 msgstr ""
 
 #: src/components/clio/attention-center.tsx
-#: src/components/clio/science-log-model.ts
 msgid "question"
 msgstr ""
 
@@ -34042,7 +34047,6 @@ msgstr ""
 msgid "Record execution provenance."
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
 msgstr ""
@@ -34052,6 +34056,7 @@ msgctxt "science log state"
 msgid "recorded"
 msgstr ""
 
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-panel.tsx
 #: src/components/clio/session-summary-row.tsx
 msgid "Recorded"
@@ -34318,11 +34323,8 @@ msgstr ""
 msgid "Refreshing…"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
-msgid "refuted"
-msgstr ""
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Refuted"
 msgstr ""
@@ -35751,6 +35753,10 @@ msgstr ""
 msgid "Resize workspace resource list"
 msgstr ""
 
+#: src/components/clio/science-log-model.ts
+msgid "Resolved"
+msgstr ""
+
 #: src/components/clio/a2ui-surface.tsx
 msgid "Resolving the interactive catalog for this session…"
 msgstr ""
@@ -36882,7 +36888,6 @@ msgstr ""
 msgid "Run: {label}"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
 #: src/components/clio/workbench-activity-model.ts
 msgid "running"
 msgstr ""
@@ -36910,6 +36915,7 @@ msgstr ""
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/status.tsx
 #: src/components/clio/stop-children-dialog.tsx
@@ -42313,10 +42319,6 @@ msgstr ""
 msgid "Sunday"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
-msgid "superseded"
-msgstr ""
-
 #: src/components/clio/session-work.tsx
 #: src/components/clio/workbench-activity-model.ts
 msgctxt "goal or loop state"
@@ -42324,6 +42326,7 @@ msgid "superseded"
 msgstr ""
 
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/session-work.tsx
 msgid "Superseded"
 msgstr ""
@@ -42336,11 +42339,8 @@ msgstr ""
 msgid "Supervised review"
 msgstr ""
 
-#: src/components/clio/science-log-model.ts
-msgid "supported"
-msgstr ""
-
 #: src/components/clio/science-log-filter-bar.tsx
+#: src/components/clio/science-log-model.ts
 #: src/components/clio/science-log-views.tsx
 msgid "Supported"
 msgstr ""
@@ -49897,6 +49897,10 @@ msgstr ""
 
 #: src/components/clio/comments/comment-thread-list.tsx
 msgid "With the agent"
+msgstr ""
+
+#: src/components/clio/science-log-model.ts
+msgid "Withdrawn"
 msgstr ""
 
 #: src/components/clio/settings-context-history.tsx

@@ -149,11 +149,6 @@ function chooseStudyMode(study: string, mode: LogMode): void {
   }
 }
 
-const NO_MESSAGE_REFERENCE = {
-  reason: t`Science log entries cannot be added to a message yet`,
-  onSelect: () => undefined,
-};
-
 const DASHBOARD_ARTIFACT = /^artifact_[A-Za-z0-9_-]+$/u;
 
 /** Full-width science explorer: Findings first, multi-filter Explore, responsive Lineage. */
@@ -435,8 +430,13 @@ export function ScienceLogView({
       <FrameBar
         actions={
           <FrameTalkTake
-            addToMessage={NO_MESSAGE_REFERENCE}
-            comments={<FrameCommentsUnavailable reason={t`Not available for the science log`} />}
+            addToMessage={{
+              reason: t`Science log entries cannot be added to a message yet`,
+              onSelect: () => undefined,
+            }}
+            comments={
+              <FrameCommentsUnavailable reason={t`Comments are not available for the science log`} />
+            }
             copy={take.copy}
             open={take.open}
           />

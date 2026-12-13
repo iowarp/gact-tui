@@ -15,7 +15,7 @@ import {
   ENTRY_TYPE_LABELS,
   entryState,
   entrySummary,
-  isStaleRunningExperiment,
+  hasExperimentRun,
   measurements,
 } from './science-log-model';
 import {
@@ -263,7 +263,7 @@ export function ScienceFindingsView({
                 [
                   ['all', t`All`, bucketCounts.all],
                   ['supported', t`Supported`, bucketCounts.supported],
-                  ['open', t`Open`, bucketCounts.open],
+                  ['open', t({ context: 'status', message: 'Open' }), bucketCounts.open],
                   ['refuted', t`Refuted`, bucketCounts.refuted],
                   ['dropped', t`Dropped`, bucketCounts.dropped],
                 ] as const
@@ -321,9 +321,9 @@ export function ScienceFindingsView({
                   data-slot="science-hypothesis-card"
                   key={hyp.id}
                 >
-                  <div className="flex flex-col gap-2 p-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-col gap-2 p-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-wrap items-center gap-2">
                         <ScienceStatus state={state} />
                         <span className="text-caption text-muted-foreground">
                           {branchDisplayName(hyp.branch, study.branches, study.root_session_id)}
@@ -348,49 +348,49 @@ export function ScienceFindingsView({
                           ) : null}
                         </span>
                       </div>
-                      <p className="mt-1.5 text-body-sm leading-snug font-semibold text-foreground">
-                        {entrySummary(hyp)}
+                      <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                        <button
+                          className={cn(
+                            'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-caption font-medium',
+                            isTracing
+                              ? 'border-primary bg-primary/15 text-primary'
+                              : 'border-border bg-background text-foreground hover:bg-hover',
+                          )}
+                          onClick={() => onFollowThread(hyp.id, true)}
+                          type="button"
+                        >
+                          <GitBranchIcon aria-hidden="true" className="size-3" />
+                          {t`Follow thread`}
+                        </button>
+                        <button
+                          aria-expanded={isExpanded}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-caption text-muted-foreground hover:text-foreground"
+                          onClick={() => toggleHypothesis(hyp.id)}
+                          type="button"
+                        >
+                          {isExpanded ? (
+                            <>
+                              {t`Collapse`}
+                              <ChevronDownIcon aria-hidden="true" className="size-3.5" />
+                            </>
+                          ) : (
+                            <>
+                              {t`Expand`}
+                              <ChevronRightIcon aria-hidden="true" className="size-3.5" />
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-body-sm leading-snug font-semibold text-foreground">
+                      {entrySummary(hyp)}
+                    </p>
+                    {hyp.status_reason ? (
+                      <p className="text-caption text-muted-foreground">
+                        <span className="font-medium text-foreground/80">{t`Why:`} </span>
+                        {hyp.status_reason}
                       </p>
-                      {hyp.status_reason ? (
-                        <p className="mt-1 text-caption text-muted-foreground">
-                          <span className="font-medium text-foreground/80">{t`Why:`} </span>
-                          {hyp.status_reason}
-                        </p>
-                      ) : null}
-                    </div>
-                    <div className="flex shrink-0 flex-wrap items-center gap-1.5">
-                      <button
-                        className={cn(
-                          'inline-flex cursor-pointer items-center gap-1 rounded-md border px-2 py-1 text-caption font-medium',
-                          isTracing
-                            ? 'border-primary bg-primary/15 text-primary'
-                            : 'border-border bg-background text-foreground hover:bg-hover',
-                        )}
-                        onClick={() => onFollowThread(hyp.id, true)}
-                        type="button"
-                      >
-                        <GitBranchIcon aria-hidden="true" className="size-3" />
-                        {t`Follow thread`}
-                      </button>
-                      <button
-                        aria-expanded={isExpanded}
-                        className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-background px-2 py-1 text-caption text-muted-foreground hover:text-foreground"
-                        onClick={() => toggleHypothesis(hyp.id)}
-                        type="button"
-                      >
-                        {isExpanded ? (
-                          <>
-                            {t`Collapse`}
-                            <ChevronDownIcon aria-hidden="true" className="size-3.5" />
-                          </>
-                        ) : (
-                          <>
-                            {t`Expand`}
-                            <ChevronRightIcon aria-hidden="true" className="size-3.5" />
-                          </>
-                        )}
-                      </button>
-                    </div>
+                    ) : null}
                   </div>
 
                   {isExpanded ? (
@@ -412,7 +412,7 @@ export function ScienceFindingsView({
 
                       {experiments.map((exp) => {
                         const expState = entryState(exp, study.branches);
-                        const stale = isStaleRunningExperiment(exp, study.branches);
+                        const runExists = hasExperimentRun(exp, study.branches);
                         const expObs = (index.entriesByExperiment.get(exp.id) ?? []).filter(
                           (o) => o.type === 'observation' && filteredIds.has(o.id),
                         );
@@ -438,11 +438,6 @@ export function ScienceFindingsView({
                                   type="experiment"
                                 />
                                 <ScienceStatus state={expState} />
-                                {stale ? (
-                                  <span className="text-caption text-muted-foreground">
-                                    {t`(no job active)`}
-                                  </span>
-                                ) : null}
                                 <span className="flex flex-wrap items-center gap-2 text-caption text-muted-foreground tabular-nums">
                                   <span>
                                     {branchDisplayName(
@@ -459,13 +454,15 @@ export function ScienceFindingsView({
                                   </span>
                                 </span>
                               </div>
-                              <button
-                                className="cursor-pointer text-caption text-primary hover:underline"
-                                onClick={() => setExpandedEntryId(expOpen ? '' : exp.id)}
-                                type="button"
-                              >
-                                {expOpen ? t`Hide details` : t`Inspect run`}
-                              </button>
+                              {runExists ? (
+                                <button
+                                  className="cursor-pointer text-caption text-primary hover:underline"
+                                  onClick={() => setExpandedEntryId(expOpen ? '' : exp.id)}
+                                  type="button"
+                                >
+                                  {expOpen ? t`Hide details` : t`Inspect run`}
+                                </button>
+                              ) : null}
                             </div>
                             <p className="mt-1 text-body-sm font-medium text-foreground">
                               {entryHeadline(exp, 180)}
