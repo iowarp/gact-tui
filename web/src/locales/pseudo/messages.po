@@ -15940,6 +15940,7 @@ msgstr ""
 #: src/components/clio/tool-operation-value.tsx
 #: src/components/clio/update-restart-overlay.tsx
 #: src/components/clio/work-record-controls.tsx
+#: src/components/ui/sonner.tsx
 #: src/hooks/use-variant-run-hydration.ts
 #: src/widget-gallery.tsx
 msgid "Details"
@@ -34235,6 +34236,10 @@ msgstr ""
 
 #: src/components/clio/settings-prompts.tsx
 msgid "Reload sources"
+msgstr ""
+
+#: src/lib/streaming/stream-notices.ts
+msgid "Reload the conversation if anything looks out of date."
 msgstr ""
 
 #: src/components/clio/mcp-app-frame-menu.tsx

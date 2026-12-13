@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { createElement, useEffect, useRef, useState } from 'react';
 import type { TransportFrame } from '@clio/core/v3';
 import { useQueryClient, type Query, type QueryClient, type QueryKey } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { ToastDetailsDescription } from '@/components/ui/sonner';
 import { recordById } from '@/lib/entities';
 import { CONNECTOR_DEPENDENT_READS } from '@/hooks/use-connectors';
 import { queryKeys } from '@/lib/query-keys';
@@ -126,7 +127,15 @@ export function useSessionLiveStream({
       if (gaps.length === 0) return;
       for (const gap of gaps) console.error('Live update refused', gap);
       const notice = frameGapNotice(sessionId, gaps);
-      if (notice) toast.error(notice.title, { id: notice.id, description: notice.description });
+      if (notice) {
+        toast.error(notice.title, {
+          id: notice.id,
+          description: createElement(ToastDetailsDescription, {
+            description: notice.description,
+            detail: notice.detail,
+          }),
+        });
+      }
     });
     const invalidations = new QueryInvalidationBatcher(queryClient);
     // Science log entries merge into the study read once per display frame.
