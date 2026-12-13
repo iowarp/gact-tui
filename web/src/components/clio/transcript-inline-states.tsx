@@ -131,7 +131,7 @@ export function TranscriptSyncing({ className }: { className?: string }) {
   return (
     <StateView
       className={cn(
-        'w-fit rounded-md bg-background/85 px-2 py-0.5 text-muted-foreground backdrop-blur-xs motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150',
+        'pointer-events-auto w-fit rounded-full border border-border/80 bg-surface/95 px-2.5 py-0.5 text-muted-foreground shadow-sm backdrop-blur-xs motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-150',
         className,
       )}
       kind="loading"
@@ -181,15 +181,15 @@ export const TranscriptControlLane = memo(function TranscriptControlLane({
 }) {
   return (
     <div
-      className="sticky bottom-0 z-20 mt-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-background px-3 py-1"
+      className="pointer-events-none sticky bottom-0 z-20 mt-auto grid grid-cols-[1fr_auto_1fr] items-center gap-2 bg-gradient-to-t from-background/65 via-background/15 to-transparent px-3 py-1"
       data-slot="transcript-control-lane"
       style={{ minHeight: TRANSCRIPT_CONTROL_LANE_PX }}
     >
       <div className="min-w-0 justify-self-start">
-        {syncing ? <TranscriptSyncing className="px-0" /> : null}
+        {syncing ? <TranscriptSyncing /> : null}
       </div>
       <div className="col-start-2 flex items-center justify-center gap-3">
-        {returnTo ? <DialogReturnChip className="min-w-0" title={returnTo} /> : null}
+        {returnTo ? <DialogReturnChip className="pointer-events-auto min-w-0" title={returnTo} /> : null}
         {onJump ? <JumpToLatestButton onJump={onJump} /> : null}
       </div>
       <div aria-hidden="true" />
@@ -244,7 +244,7 @@ function JumpToLatestButton({ onJump }: { onJump: () => void }) {
   return (
     <TooltipProvider>
       <IconButton
-        className="rounded-full border border-border bg-background shadow-sm"
+        className="pointer-events-auto rounded-full border border-border/80 bg-surface/95 shadow-md backdrop-blur-xs hover:bg-hover"
         icon={<ArrowDownIcon aria-hidden="true" />}
         label={t`Jump to latest`}
         onClick={onClick}

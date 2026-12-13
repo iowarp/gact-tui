@@ -735,6 +735,11 @@ msgstr "{0, plural, one {# fila} other {# filas}}"
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr "{0, plural, one {# ejecución} other {# ejecuciones}}"
 
+#. placeholder {0}: unavailable.length
+#: src/components/clio/referenced-artifact.tsx
+msgid "{0, plural, one {# saved file unavailable} other {# saved files unavailable}}"
+msgstr "{0, plural, one {# archivo guardado no disponible} other {# archivos guardados no disponibles}}"
+
 #. placeholder {0}: source.answered_today
 #: src/lib/search-source-status.ts
 msgid "{0, plural, one {# search} other {# searches}}"
@@ -5681,6 +5686,10 @@ msgstr "Una mezcla de expertos: {sizes} en total."
 msgid "A new subagent"
 msgstr "Un subagente nuevo"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "A newer live view replaced this one."
+msgstr "Una vista en vivo más reciente reemplazó a esta."
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "Una nota para el agente. Al rechazar, se envía como motivo."
@@ -6163,6 +6172,10 @@ msgstr "Reglas de acceso guardadas"
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
 msgstr "Acceso a otras sesiones"
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "Access to this saved file was refused."
+msgstr "Se denegó el acceso a este archivo guardado."
 
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -8341,10 +8354,6 @@ msgstr "Proveedor de artefactos: {provider}"
 msgid "Artifact relationships"
 msgstr "Relaciones de artefactos"
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "Artifact unavailable"
-msgstr "Artefacto no disponible"
-
 #: src/components/clio/resource-viewers.tsx
 msgid "Artifact views"
 msgstr "Vistas del artefacto"
@@ -10311,6 +10320,10 @@ msgstr "Capturar registros del flujo de datos"
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Capture unavailable: {error}"
 msgstr "Captura no disponible: {error}"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Captured {time}"
+msgstr "Capturado {time}"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Captured at {when} while live; showing the entries it had then."
@@ -12565,6 +12578,14 @@ msgstr "Cómputo"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "Cómputo"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
+msgstr "El cómputo se asigna solo por un tiempo limitado, así que esta vista en vivo se cerró al liberarse sus recursos."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
+msgstr "El cómputo se asigna solo por un tiempo limitado, así que esta vista en vivo se cerró cuando su servicio se detuvo en {site}."
 
 #: src/components/clio/job-card.tsx
 msgid "compute node's clock"
@@ -19402,6 +19423,12 @@ msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr "Vi"
 
+#. placeholder {0}: safeIndex + 1
+#. placeholder {1}: frames.length
+#: src/components/clio/closed-view-card.tsx
+msgid "Frame {0} of {1}"
+msgstr "Fotograma {0} de {1}"
+
 #: src/components/clio/a2ui-mesh-view-state.ts
 msgid "Frame {frame}"
 msgstr "Fotograma {frame}"
@@ -23903,6 +23930,14 @@ msgstr "Cargando ejecuciones"
 msgid "Loading saved file…"
 msgstr "Cargando archivo guardado…"
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Loading saved files…"
+msgstr "Cargando archivos guardados…"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Loading saved view…"
+msgstr "Cargando vista guardada…"
+
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
 msgstr "Cargando programaciones…"
@@ -26412,6 +26447,10 @@ msgstr "Siguiente borrador"
 #: src/lib/shortcuts/catalog.ts
 msgid "Next filter group"
 msgstr "Grupo de filtros siguiente"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Next frame"
+msgstr "Fotograma siguiente"
 
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Next group"
@@ -31870,6 +31909,10 @@ msgstr "Conversación anterior"
 msgid "Previous draft"
 msgstr "Borrador anterior"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Previous frame"
+msgstr "Fotograma anterior"
+
 #: src/components/clio/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr "Página anterior de ubicaciones"
@@ -35509,6 +35552,10 @@ msgstr "Reiniciar asignación"
 msgid "Restart flow"
 msgstr "Reiniciar flujo"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Restart live view"
+msgstr "Reiniciar vista en vivo"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart needed"
 msgstr "Reinicio necesario"
@@ -35817,6 +35864,7 @@ msgstr "Recuperación"
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
+#: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
@@ -37153,6 +37201,10 @@ msgstr "Datos guardados de la dirección"
 msgid "Saved facts and preferences the agent can use in later conversations."
 msgstr "Datos y preferencias guardados que el agente puede usar en conversaciones posteriores."
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Saved file unavailable"
+msgstr "Archivo guardado no disponible"
+
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Saved for later, not sent"
 msgstr "Guardado para más tarde, sin enviar"
@@ -37160,6 +37212,10 @@ msgstr "Guardado para más tarde, sin enviar"
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
 msgstr "Punto de bifurcación guardado, historial rebobinado"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved frame could not be loaded."
+msgstr "No se pudo cargar el fotograma guardado."
 
 #: src/components/clio/extension-library.tsx
 msgid "Saved here"
@@ -37229,6 +37285,14 @@ msgstr "Guardado en {target}."
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "Guardado en el catálogo de complementos local privado"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view"
+msgstr "Vista guardada"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view of {service}"
+msgstr "Vista guardada de {service}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved without a model call"
@@ -38639,6 +38703,10 @@ msgstr "Detalles del servicio"
 #: src/components/clio/settings-about.tsx
 msgid "Service details could not be loaded."
 msgstr "No se pudieron cargar los detalles del servicio."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Service disconnected"
+msgstr "Servicio desconectado"
 
 #: src/hooks/use-connection-availability.ts
 msgid "Service error"
@@ -43928,10 +43996,6 @@ msgstr "El entorno aislado impidió que un comando escribiera ahí."
 msgid "The saved dashboard definition is invalid."
 msgstr "La definición guardada del panel no es válida."
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "The saved file has no readable version."
-msgstr "El archivo guardado no tiene ninguna versión legible."
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr "El archivo guardado ya no coincide con su contenido registrado."
@@ -45257,6 +45321,18 @@ msgstr "Esta es la carpeta principal."
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Esta lista está truncada: el espacio de trabajo tiene más archivos de los que se pueden mostrar a la vez."
 
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed after its session lease expired."
+msgstr "Esta vista en vivo se cerró al vencer su sesión."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed when its connected service stopped."
+msgstr "Esta vista en vivo se cerró cuando se detuvo el servicio conectado."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view was closed and is no longer connected."
+msgstr "Esta vista en vivo se cerró y ya no está conectada."
+
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "Esta máquina necesita Relay para usar recursos de cómputo"
@@ -45465,6 +45541,14 @@ msgstr "Esta ejecución se detuvo y después se reinició."
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
 msgstr "El registro de esta ejecución no está disponible para ti."
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file could not be loaded right now."
+msgstr "No se pudo cargar este archivo guardado en este momento."
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file is no longer in this workspace’s store."
+msgstr "Este archivo guardado ya no está en el almacén de este espacio de trabajo."
 
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
@@ -49230,6 +49314,10 @@ msgstr "Por qué se conserva la ubicación de la fuente"
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
 msgstr "Por qué falló la actualización"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Why this live view closed"
+msgstr "Por qué se cerró esta vista en vivo"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Why this memory is in {placement}"

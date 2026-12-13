@@ -1,6 +1,7 @@
 import {
   MCP_APP_RETRYABLE_REOPEN_REASONS,
   type ClioRepository,
+  type ClosedViewRecord,
   type McpAppReopenedView,
   type McpAppSavedCall,
 } from '@clio/core/v3';
@@ -12,6 +13,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { useRepository } from '@/hooks/use-repository';
+import { ClosedViewCard } from './closed-view-card';
 import { McpAppCard } from './mcp-app-card';
 import type { McpAppBlockFields } from './mcp-app-host-hooks';
 import {
@@ -20,6 +22,7 @@ import {
   noteMcpApp,
   openMcpAppInTab,
   standInForCard,
+  useMcpAppClosedView,
   useMcpAppLiveSetStore,
   useMcpAppPresence,
 } from './mcp-app-live-set';
@@ -35,7 +38,8 @@ import { mcpAppTab, type McpAppTabTarget, type WorkbenchTab } from './workbench-
 import { ph, t } from '@lingui/core/macro';
 import { Trans } from '@lingui/react/macro';
 
-type ReopenClient = Pick<ClioRepository, 'reopenMcpApp'>;
+type ReopenClient = Pick<ClioRepository, 'reopenMcpApp'> &
+  Partial<Pick<ClioRepository, 'closedMcpApp'>>;
 
 function McpAppPending() {
   return (
@@ -57,6 +61,8 @@ export interface McpAppReopenLineProps {
   appInstanceId: string;
   /** Replay at once instead of waiting for the person (a restored tab on first focus). */
   autoReopen?: boolean;
+  /** Capability token for reading the closed-view record & kept frames when ended. */
+  dataRef?: string;
   /** The App's name (its tool's title); the tool's name when absent. */
   label?: string;
   onReopened: (view: McpAppReopenedView, savedCall: McpAppSavedCall | null) => void;
@@ -67,12 +73,33 @@ export interface McpAppReopenLineProps {
 }
 
 /**
- * A closed view's line, with Reopen (plan MA19). Reopening replays the saved
- * opening call; a failure keeps the reason and the saved call beside Retry.
+ * A closed view's line, with Reopen (plan MA19). When the backend kept a typed
+ * closed-view record (and optional frames), renders the shared ClosedViewCard
+ * instead of a bare closed row.
  */
 export function McpAppReopenLine(props: McpAppReopenLineProps) {
-  const { appInstanceId, autoReopen, onReopened, repository, sessionId } = props;
+  const { appInstanceId, autoReopen, dataRef, onReopened, repository, sessionId } = props;
   const [state, setState] = useState<ReopenState>({ phase: 'idle' });
+  const streamedClosedView = useMcpAppClosedView(appInstanceId);
+  const [fetchedClosedView, setFetchedClosedView] = useState<ClosedViewRecord | undefined>(
+    undefined,
+  );
+  const closedView = streamedClosedView ?? fetchedClosedView;
+  useEffect(() => {
+    if (streamedClosedView || !dataRef || !repository.closedMcpApp || autoReopen) return;
+    let active = true;
+    const controller = new AbortController();
+    void repository
+      .closedMcpApp({ sessionId, appInstanceId, dataRef }, controller.signal)
+      .then((record) => {
+        if (active) setFetchedClosedView(record);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+      controller.abort();
+    };
+  }, [appInstanceId, autoReopen, dataRef, repository, sessionId, streamedClosedView]);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
@@ -117,6 +144,9 @@ export function McpAppReopenLine(props: McpAppReopenLineProps) {
 
   const displayName =
     props.label || props.toolName || props.sourceServer || 'interactive_tool';
+  if (closedView && state.phase === 'idle') {
+    return <ClosedViewCard fallbackName={displayName} record={closedView} />;
+  }
   if (state.phase === 'failed') {
     const failure = splitTrailingErrorCode(state.detail);
     const retryable =
@@ -264,6 +294,7 @@ export function McpAppReopenableCard({
       <McpAppReopenLine
         // The newest view this card showed: its saved call holds the mode it was last in.
         appInstanceId={reopened?.appInstanceId ?? block.app_instance_id}
+        dataRef={effective.data_ref}
         label={mcpAppLabel(block.tool_name, block.source_server, block.title)}
         onReopened={onReopened}
         repository={repository}

@@ -159,12 +159,16 @@ export function useWorkspaceData({
         (task.state === 'waiting_user' || task.state === 'waiting_permission'),
     );
   // With no conversation open there is no stream to invalidate these, and the
-  // attention feed only needs the waiting-sessions cadence.
-  const interactionPollMs = !sessionId
+  // attention feed only needs the waiting-sessions cadence. When the focused
+  // session's live stream is healthy and nothing is awaiting a person, stream
+  // events invalidate pending interactions directly so the poll stays quiet.
+  const interactionPollMs: number | false = !sessionId
     ? WAITING_SESSIONS_POLL_MS
     : familyAwaitsPerson
       ? ACTIVE_SESSION_POLL_MS
-      : livePollInterval(ACTIVE_SESSION_POLL_MS, streamHealthy, WAITING_SESSIONS_POLL_MS);
+      : streamHealthy
+        ? false
+        : livePollInterval(ACTIVE_SESSION_POLL_MS, false, WAITING_SESSIONS_POLL_MS);
   const { approvals, questions, requestOwners } = useLegacyRequestLedgers({
     enabled: useLegacyInteractions,
     pollMs: interactionPollMs,

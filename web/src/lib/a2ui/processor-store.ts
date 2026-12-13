@@ -424,6 +424,15 @@ function applyPendingMessages(
   let failure: A2uiProcessorFailure | undefined;
   for (const message of pending) {
     for (const part of splitForPerComponentApply(message)) {
+      // Idempotent createSurface: on reconnect, compaction, or replay, a
+      // surface that is already registered in this processor must not fail
+      // with "Surface already exists" / "A2UI surface already exists".
+      if (
+        'createSurface' in part &&
+        entry.processor.model.getSurface(part.createSurface.surfaceId) !== undefined
+      ) {
+        continue;
+      }
       try {
         entry.processor.processMessages([part]);
       } catch (error) {

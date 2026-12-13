@@ -735,6 +735,11 @@ msgstr "{0, plural, one {#行} other {#行}}"
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr "{0, plural, one {#件の実行} other {#件の実行}}"
 
+#. placeholder {0}: unavailable.length
+#: src/components/clio/referenced-artifact.tsx
+msgid "{0, plural, one {# saved file unavailable} other {# saved files unavailable}}"
+msgstr "{0, plural, one {# 件の保存済みファイルを利用できません} other {# 件の保存済みファイルを利用できません}}"
+
 #. placeholder {0}: source.answered_today
 #: src/lib/search-source-status.ts
 msgid "{0, plural, one {# search} other {# searches}}"
@@ -5681,6 +5686,10 @@ msgstr "Mixture of Experts: 全体で{sizes}。"
 msgid "A new subagent"
 msgstr "新しいサブエージェント"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "A newer live view replaced this one."
+msgstr "新しいライブビューに置き換わりました。"
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "エージェントへのメモ。拒否すると理由として送信されます。"
@@ -6163,6 +6172,10 @@ msgstr "アクセスルールを保存しました"
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
 msgstr "他のセッションへのアクセス"
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "Access to this saved file was refused."
+msgstr "この保存済みファイルへのアクセスが拒否されました。"
 
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -8341,10 +8354,6 @@ msgstr "成果物のプロバイダー: {provider}"
 msgid "Artifact relationships"
 msgstr "成果物の関係"
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "Artifact unavailable"
-msgstr "成果物は利用できません"
-
 #: src/components/clio/resource-viewers.tsx
 msgid "Artifact views"
 msgstr "成果物のビュー"
@@ -10311,6 +10320,10 @@ msgstr "ストリームレコードを取得"
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Capture unavailable: {error}"
 msgstr "キャプチャを利用できません：{error}"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Captured {time}"
+msgstr "{time} に取得"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Captured at {when} while live; showing the entries it had then."
@@ -12565,6 +12578,14 @@ msgstr "計算資源"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "計算資源"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
+msgstr "計算リソースは一定時間のみ割り当てられるため、リソース解放時にこのライブビューは閉じられました。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
+msgstr "計算リソースは一定時間のみ割り当てられるため、{site} でサービスが停止した際にこのライブビューは閉じられました。"
 
 #: src/components/clio/job-card.tsx
 msgid "compute node's clock"
@@ -19402,6 +19423,12 @@ msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr "金"
 
+#. placeholder {0}: safeIndex + 1
+#. placeholder {1}: frames.length
+#: src/components/clio/closed-view-card.tsx
+msgid "Frame {0} of {1}"
+msgstr "フレーム {0} / {1}"
+
 #: src/components/clio/a2ui-mesh-view-state.ts
 msgid "Frame {frame}"
 msgstr "フレーム{frame}"
@@ -23903,6 +23930,14 @@ msgstr "実行を読み込み中"
 msgid "Loading saved file…"
 msgstr "保存済みファイルを読み込み中…"
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Loading saved files…"
+msgstr "保存済みファイルを読み込み中…"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Loading saved view…"
+msgstr "保存済みビューを読み込み中…"
+
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
 msgstr "スケジュールを読み込み中…"
@@ -26412,6 +26447,10 @@ msgstr "次の下書き"
 #: src/lib/shortcuts/catalog.ts
 msgid "Next filter group"
 msgstr "次のフィルターグループ"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Next frame"
+msgstr "次のフレーム"
 
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Next group"
@@ -31870,6 +31909,10 @@ msgstr "前の会話"
 msgid "Previous draft"
 msgstr "前の下書き"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Previous frame"
+msgstr "前のフレーム"
+
 #: src/components/clio/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr "場所の前のページ"
@@ -35509,6 +35552,10 @@ msgstr "割り当てを再開始"
 msgid "Restart flow"
 msgstr "フローを再開始"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Restart live view"
+msgstr "ライブビューを再起動"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart needed"
 msgstr "再起動が必要"
@@ -35817,6 +35864,7 @@ msgstr "検索取得"
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
+#: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
@@ -37153,6 +37201,10 @@ msgstr "保存したアドレスのデータ"
 msgid "Saved facts and preferences the agent can use in later conversations."
 msgstr "エージェントが今後の会話で使用できる、保存された事実と設定。"
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Saved file unavailable"
+msgstr "保存済みファイルを利用できません"
+
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Saved for later, not sent"
 msgstr "後で使うために保存 (未送信)"
@@ -37160,6 +37212,10 @@ msgstr "後で使うために保存 (未送信)"
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
 msgstr "保存されたフォーク地点、履歴を巻き戻し済み"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved frame could not be loaded."
+msgstr "保存済みフレームを読み込めませんでした。"
 
 #: src/components/clio/extension-library.tsx
 msgid "Saved here"
@@ -37229,6 +37285,14 @@ msgstr "{target}に保存しました。"
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "プライベートローカルマーケットプレイスに保存しました"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view"
+msgstr "保存済みビュー"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view of {service}"
+msgstr "{service} の保存済みビュー"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved without a model call"
@@ -38639,6 +38703,10 @@ msgstr "サービスの詳細"
 #: src/components/clio/settings-about.tsx
 msgid "Service details could not be loaded."
 msgstr "サービスの詳細を読み込めませんでした。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Service disconnected"
+msgstr "サービスが切断されました"
 
 #: src/hooks/use-connection-availability.ts
 msgid "Service error"
@@ -43928,10 +43996,6 @@ msgstr "サンドボックスにより、コマンドはそこに書き込めま
 msgid "The saved dashboard definition is invalid."
 msgstr "保存されたダッシュボードの定義が無効です。"
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "The saved file has no readable version."
-msgstr "保存済みファイルに読み取り可能なバージョンがありません。"
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr "保存されたファイルが、記録された内容と一致しなくなりました。"
@@ -45257,6 +45321,18 @@ msgstr "これはプライマリフォルダーです。"
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "このリストは省略されています — ワークスペースには一度に表示できる数を超えるファイルがあります。"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed after its session lease expired."
+msgstr "セッションの有効期限が切れたため、このライブビューは閉じられました。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed when its connected service stopped."
+msgstr "接続先サービスが停止したため、このライブビューは閉じられました。"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view was closed and is no longer connected."
+msgstr "このライブビューは閉じられ、接続されていません。"
+
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "このマシンで計算資源を使うには Relay が必要です"
@@ -45465,6 +45541,14 @@ msgstr "この実行は停止され、その後再開されました。"
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
 msgstr "この実行のログは閲覧できません。"
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file could not be loaded right now."
+msgstr "現在この保存済みファイルを読み込めませんでした。"
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file is no longer in this workspace’s store."
+msgstr "この保存済みファイルはこのワークスペースのストアにありません。"
 
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
@@ -49230,6 +49314,10 @@ msgstr "ソースの場所が保持される理由"
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
 msgstr "アップデートが失敗した理由"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Why this live view closed"
+msgstr "このライブビューが閉じられた理由"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Why this memory is in {placement}"

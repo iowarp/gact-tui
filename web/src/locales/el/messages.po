@@ -735,6 +735,11 @@ msgstr "{0, plural, one {# γραμμή} other {# γραμμές}}"
 msgid "{0, plural, one {# run} other {# runs}}"
 msgstr "{0, plural, one {# εκτέλεση} other {# εκτελέσεις}}"
 
+#. placeholder {0}: unavailable.length
+#: src/components/clio/referenced-artifact.tsx
+msgid "{0, plural, one {# saved file unavailable} other {# saved files unavailable}}"
+msgstr "{0, plural, one {# αποθηκευμένο αρχείο μη διαθέσιμο} other {# αποθηκευμένα αρχεία μη διαθέσιμα}}"
+
 #. placeholder {0}: source.answered_today
 #: src/lib/search-source-status.ts
 msgid "{0, plural, one {# search} other {# searches}}"
@@ -5681,6 +5686,10 @@ msgstr "Μείγμα ειδικών: {sizes} συνολικά."
 msgid "A new subagent"
 msgstr "Νέος υποπράκτορας"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "A newer live view replaced this one."
+msgstr "Μια νεότερη ζωντανή προβολή αντικατέστησε αυτήν."
+
 #: src/components/clio/ask-comment.tsx
 msgid "A note for the agent. Declining sends it as the reason."
 msgstr "Σημείωση για τον πράκτορα. Αν απορρίψετε, στέλνεται ως αιτιολογία."
@@ -6163,6 +6172,10 @@ msgstr "Οι κανόνες πρόσβασης αποθηκεύτηκαν"
 #: src/components/clio/session-access.tsx
 msgid "Access to other sessions"
 msgstr "Πρόσβαση σε άλλες συνεδρίες"
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "Access to this saved file was refused."
+msgstr "Η πρόσβαση σε αυτό το αποθηκευμένο αρχείο απορρίφθηκε."
 
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/machines/machine-connect-view.tsx
@@ -8341,10 +8354,6 @@ msgstr "Πάροχος τεχνουργημάτων: {provider}"
 msgid "Artifact relationships"
 msgstr "Σχέσεις τεχνουργημάτων"
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "Artifact unavailable"
-msgstr "Το τεχνούργημα δεν είναι διαθέσιμο"
-
 #: src/components/clio/resource-viewers.tsx
 msgid "Artifact views"
 msgstr "Προβολές τεχνουργήματος"
@@ -10311,6 +10320,10 @@ msgstr "Καταγραφή εγγραφών ροής δεδομένων"
 #: src/components/clio/a2ui-region-capture.tsx
 msgid "Capture unavailable: {error}"
 msgstr "Η καταγραφή δεν είναι διαθέσιμη: {error}"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Captured {time}"
+msgstr "Λήψη {time}"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Captured at {when} while live; showing the entries it had then."
@@ -12565,6 +12578,14 @@ msgstr "Υπολογιστές"
 msgctxt "menu bar"
 msgid "Compute"
 msgstr "Υπολογιστές"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its resources were released."
+msgstr "Οι υπολογιστικοί πόροι δεσμεύονται μόνο για ορισμένο χρόνο, οπότε αυτή η ζωντανή προβολή έκλεισε όταν αποδεσμεύτηκαν."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Compute is allocated only for a set time, so this live view closed when its service stopped on {site}."
+msgstr "Οι υπολογιστικοί πόροι δεσμεύονται μόνο για ορισμένο χρόνο, οπότε αυτή η ζωντανή προβολή έκλεισε όταν σταμάτησε η υπηρεσία στον ιστότοπο {site}."
 
 #: src/components/clio/job-card.tsx
 msgid "compute node's clock"
@@ -19402,6 +19423,12 @@ msgctxt "Friday, two letters"
 msgid "Fr"
 msgstr "Πα"
 
+#. placeholder {0}: safeIndex + 1
+#. placeholder {1}: frames.length
+#: src/components/clio/closed-view-card.tsx
+msgid "Frame {0} of {1}"
+msgstr "Καρέ {0} από {1}"
+
 #: src/components/clio/a2ui-mesh-view-state.ts
 msgid "Frame {frame}"
 msgstr "Καρέ {frame}"
@@ -23903,6 +23930,14 @@ msgstr "Φόρτωση εκτελέσεων"
 msgid "Loading saved file…"
 msgstr "Φόρτωση αποθηκευμένου αρχείου…"
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Loading saved files…"
+msgstr "Φόρτωση αποθηκευμένων αρχείων…"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Loading saved view…"
+msgstr "Φόρτωση αποθηκευμένης προβολής…"
+
 #: src/components/clio/session-work.tsx
 msgid "Loading schedules…"
 msgstr "Φόρτωση χρονοπρογραμματισμών…"
@@ -26412,6 +26447,10 @@ msgstr "Επόμενο πρόχειρο"
 #: src/lib/shortcuts/catalog.ts
 msgid "Next filter group"
 msgstr "Επόμενη ομάδα φίλτρων"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Next frame"
+msgstr "Επόμενο καρέ"
 
 #: src/components/clio/model-picker-facet-panel.tsx
 msgid "Next group"
@@ -31870,6 +31909,10 @@ msgstr "Προηγούμενη συνομιλία"
 msgid "Previous draft"
 msgstr "Προηγούμενο πρόχειρο"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Previous frame"
+msgstr "Προηγούμενο καρέ"
+
 #: src/components/clio/a2ui-map.tsx
 msgid "Previous locations page"
 msgstr "Προηγούμενη σελίδα τοποθεσιών"
@@ -35509,6 +35552,10 @@ msgstr "Επανεκκίνηση ανάθεσης"
 msgid "Restart flow"
 msgstr "Επανεκκίνηση ροής"
 
+#: src/components/clio/closed-view-card.tsx
+msgid "Restart live view"
+msgstr "Επανεκκίνηση ζωντανής προβολής"
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Restart needed"
 msgstr "Απαιτείται επανεκκίνηση"
@@ -35817,6 +35864,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/private-local-details.tsx
 #: src/components/clio/provenance-connections.tsx
 #: src/components/clio/question-surface.tsx
+#: src/components/clio/referenced-artifact.tsx
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
@@ -37153,6 +37201,10 @@ msgstr "Αποθηκευμένα δεδομένα διεύθυνσης"
 msgid "Saved facts and preferences the agent can use in later conversations."
 msgstr "Αποθηκευμένα γεγονότα και προτιμήσεις που μπορεί να χρησιμοποιήσει ο πράκτορας σε μεταγενέστερες συνομιλίες."
 
+#: src/components/clio/referenced-artifact.tsx
+msgid "Saved file unavailable"
+msgstr "Μη διαθέσιμο αποθηκευμένο αρχείο"
+
 #: src/components/clio/composer-saved-draft-row.tsx
 msgid "Saved for later, not sent"
 msgstr "Αποθηκεύτηκε για αργότερα, δεν στάλθηκε"
@@ -37160,6 +37212,10 @@ msgstr "Αποθηκεύτηκε για αργότερα, δεν στάλθηκ�
 #: src/components/clio/conversation-inspector.tsx
 msgid "Saved fork point, history rewound"
 msgstr "Αποθηκευμένο σημείο διακλάδωσης, το ιστορικό επαναφέρθηκε"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved frame could not be loaded."
+msgstr "Δεν ήταν δυνατή η φόρτωση του αποθηκευμένου καρέ."
 
 #: src/components/clio/extension-library.tsx
 msgid "Saved here"
@@ -37229,6 +37285,14 @@ msgstr "Αποθηκεύτηκε σε {target}."
 #: src/components/clio/plugin-explorer.tsx
 msgid "Saved to Private local marketplace"
 msgstr "Αποθηκεύτηκε στην Ιδιωτική τοπική αγορά πρόσθετων"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view"
+msgstr "Αποθηκευμένη προβολή"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Saved view of {service}"
+msgstr "Αποθηκευμένη προβολή της υπηρεσίας {service}"
 
 #: src/components/clio/memory-creation-log.tsx
 msgid "Saved without a model call"
@@ -38639,6 +38703,10 @@ msgstr "Λεπτομέρειες υπηρεσίας"
 #: src/components/clio/settings-about.tsx
 msgid "Service details could not be loaded."
 msgstr "Δεν ήταν δυνατή η φόρτωση των στοιχείων της υπηρεσίας."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Service disconnected"
+msgstr "Η υπηρεσία αποσυνδέθηκε"
 
 #: src/hooks/use-connection-availability.ts
 msgid "Service error"
@@ -43928,10 +43996,6 @@ msgstr "Το απομονωμένο περιβάλλον εμπόδισε μια
 msgid "The saved dashboard definition is invalid."
 msgstr "Ο αποθηκευμένος ορισμός του πίνακα ελέγχου δεν είναι έγκυρος."
 
-#: src/components/clio/referenced-artifact.tsx
-msgid "The saved file has no readable version."
-msgstr "Το αποθηκευμένο αρχείο δεν έχει αναγνώσιμη έκδοση."
-
 #: src/lib/a2ui/reference-failure.ts
 msgid "The saved file no longer matches its recorded contents."
 msgstr "Το αποθηκευμένο αρχείο δεν ταιριάζει πλέον με τα καταγεγραμμένα περιεχόμενά του."
@@ -45257,6 +45321,18 @@ msgstr "Αυτός είναι ο κύριος φάκελος."
 msgid "This list is truncated — the workspace has more files than can be shown at once."
 msgstr "Αυτή η λίστα είναι περικομμένη — ο χώρος εργασίας έχει περισσότερα αρχεία από όσα μπορούν να εμφανιστούν ταυτόχρονα."
 
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed after its session lease expired."
+msgstr "Αυτή η ζωντανή προβολή έκλεισε αφού έληξε η μίσθωση της συνεδρίας."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view closed when its connected service stopped."
+msgstr "Αυτή η ζωντανή προβολή έκλεισε όταν σταμάτησε η συνδεδεμένη υπηρεσία."
+
+#: src/components/clio/closed-view-card.tsx
+msgid "This live view was closed and is no longer connected."
+msgstr "Αυτή η ζωντανή προβολή έκλεισε και δεν είναι πλέον συνδεδεμένη."
+
 #: src/components/clio/navigation-plugin-pages.tsx
 msgid "This machine needs Relay to reach compute"
 msgstr "Αυτό το μηχάνημα χρειάζεται το Relay για πρόσβαση σε υπολογιστές"
@@ -45465,6 +45541,14 @@ msgstr "Αυτή η εκτέλεση σταμάτησε και αργότερα 
 #: src/components/clio/run-record.tsx
 msgid "This run's log is not available to you."
 msgstr "Το αρχείο καταγραφής αυτής της εκτέλεσης δεν είναι διαθέσιμο για εσάς."
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file could not be loaded right now."
+msgstr "Αυτό το αποθηκευμένο αρχείο δεν μπόρεσε να φορτωθεί αυτή τη στιγμή."
+
+#: src/components/clio/referenced-artifact.tsx
+msgid "This saved file is no longer in this workspace’s store."
+msgstr "Αυτό το αποθηκευμένο αρχείο δεν υπάρχει πλέον στον αποθηκευτικό χώρο αυτού του χώρου εργασίας."
 
 #: src/offline-review.tsx
 msgid "This saved view could not be decoded. Its exact record remains in Evidence."
@@ -49230,6 +49314,10 @@ msgstr "Γιατί διατηρείται η τοποθεσία της πηγή�
 #: src/components/clio/provider-component-status.tsx
 msgid "Why the update failed"
 msgstr "Γιατί απέτυχε η ενημέρωση"
+
+#: src/components/clio/closed-view-card.tsx
+msgid "Why this live view closed"
+msgstr "Γιατί έκλεισε αυτή η ζωντανή προβολή"
 
 #: src/components/clio/memory-document-dialog.tsx
 msgid "Why this memory is in {placement}"

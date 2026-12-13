@@ -26,7 +26,7 @@ import { A2uiViewerLease, A2uiViewerLeaseContext } from './a2ui-viewer-lease';
 import { ExternalLink } from '@/components/ui/external-link';
 import { McpAppReopenableCard } from './mcp-app-reopen';
 import { ClioArtifactAttachments, ClioArtifactCard } from './artifact-card';
-import { ReferencedArtifact } from './referenced-artifact';
+import { ReferencedArtifact, ReferencedArtifactGroup } from './referenced-artifact';
 import type { ClioConversationProps } from './conversation-types';
 import { ConversationProcessSequence } from './conversation-process-sequence';
 import { PROTOCOL } from '@/lib/brand-vocabulary';
@@ -621,7 +621,29 @@ export function MessageBlockSequence({
       continue;
     }
 
-    if (block.type !== 'artifact' || !props.artifacts[block.artifact_id]) {
+    if (block.type === 'artifact' && !props.artifacts[block.artifact_id]) {
+      const unresolvedIds: string[] = [];
+      const firstBlockId = block.id;
+      while (index < orderedBlocks.length) {
+        const candidate = orderedBlocks[index];
+        if (!candidate || candidate.type !== 'artifact' || props.artifacts[candidate.artifact_id]) {
+          break;
+        }
+        unresolvedIds.push(candidate.artifact_id);
+        index += 1;
+      }
+      rendered.push(
+        <ReferencedArtifactGroup
+          artifactIds={unresolvedIds}
+          key={`referenced-artifacts-${firstBlockId}-${keyIndex}`}
+          onOpen={props.onOpenArtifact}
+          sessionId={props.messageSessionId ?? ''}
+        />,
+      );
+      continue;
+    }
+
+    if (block.type !== 'artifact') {
       rendered.push(
         <MessageBlockView
           block={block}

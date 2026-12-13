@@ -448,8 +448,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                     ) ||
                     Boolean(feedbackMessages?.length)) ? (
                   <>
-                    {turn.segments
-                      .filter(
+                    {(() => {
+                      const visibleSegments = turn.segments.filter(
                         (segment) =>
                           !(
                             segment.kind === 'block' && leadingDelegationIds.has(segment.block.id)
@@ -457,8 +457,29 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                           (segment.kind !== 'block' ||
                             segment.block.type !== 'subagent' ||
                             !linkedSubagentIds.has(segment.block.subagent_id)),
-                      )
-                      .map((segment, segmentIndex, segments) =>
+                      );
+                      type GroupedSegment =
+                        | (typeof visibleSegments)[number]
+                        | {
+                            kind: 'blocks';
+                            blocks: Array<
+                              Extract<(typeof visibleSegments)[number], { kind: 'block' }>['block']
+                            >;
+                          };
+                      const groupedSegments: GroupedSegment[] = [];
+                      for (const segment of visibleSegments) {
+                        if (segment.kind === 'block' && !isParentDelegation(segment.block)) {
+                          const prev = groupedSegments[groupedSegments.length - 1];
+                          if (prev && prev.kind === 'blocks') {
+                            prev.blocks.push(segment.block);
+                          } else {
+                            groupedSegments.push({ kind: 'blocks', blocks: [segment.block] });
+                          }
+                        } else {
+                          groupedSegments.push(segment);
+                        }
+                      }
+                      return groupedSegments.map((segment, segmentIndex, segments) =>
                         segment.kind === 'feedback' ? (
                           <ConversationMessageRow
                             {...entities}
@@ -477,25 +498,23 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             displayMode={displayMode}
                             onDisplayModeChange={onDisplayModeChange}
                           />
+                        ) : segment.kind === 'blocks' ? (
+                          <MessageBlockSequence
+                            additionalSources={turnMemorySources}
+                            additionalSourcesBlockId={lastAnswerTextBlockId}
+                            blocks={segment.blocks}
+                            messageBlocks={message.blocks}
+                            key={segment.blocks[0]?.id ?? `blocks-${segmentIndex}`}
+                            messageId={message.id}
+                            messageAttentionIndex={messageAttentionIndex}
+                            messageSessionId={message.session_id}
+                            {...entities}
+                          />
                         ) : segment.kind === 'block' ? (
-                          isParentDelegation(segment.block) ? (
-                            <ParentDelegationMessage
-                              key={segment.block.id}
-                              message={{ ...message, blocks: [segment.block] }}
-                            />
-                          ) : (
-                            <MessageBlockSequence
-                              additionalSources={turnMemorySources}
-                              additionalSourcesBlockId={lastAnswerTextBlockId}
-                              blocks={[segment.block]}
-                              messageBlocks={message.blocks}
-                              key={segment.block.id}
-                              messageId={message.id}
-                              messageAttentionIndex={messageAttentionIndex}
-                              messageSessionId={message.session_id}
-                              {...entities}
-                            />
-                          )
+                          <ParentDelegationMessage
+                            key={segment.block.id}
+                            message={{ ...message, blocks: [segment.block] }}
+                          />
                         ) : (
                           <div key={segment.iterations[0]?.id}>
                             <ConversationTurn
@@ -518,12 +537,13 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                                 // A compaction is a boundary: the calls before it are a
                                 // finished lane and fold, even while the turn works on.
                                 turnLive &&
-                                !segments
-                                  .slice(segmentIndex + 1)
-                                  .some(
-                                    (later) =>
-                                      later.kind === 'block' && compactionRecord(later.block),
-                                  )
+                                !segments.slice(segmentIndex + 1).some((later) =>
+                                  later.kind === 'block'
+                                    ? compactionRecord(later.block)
+                                    : later.kind === 'blocks'
+                                      ? later.blocks.some((block) => compactionRecord(block))
+                                      : false,
+                                )
                               }
                               turnEnd={
                                 segmentIndex ===
@@ -547,7 +567,8 @@ export const ConversationMessageRow = memo(function ConversationMessageRow({
                             />
                           </div>
                         ),
-                      )}
+                      );
+                    })()}
                     <VariantRunsForMessage message={message} />
                     <ConversationSummonedWork metadata={message.metadata} />
                   </>
