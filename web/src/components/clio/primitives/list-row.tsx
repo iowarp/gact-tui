@@ -19,6 +19,11 @@ export interface ListRowProps extends Omit<HTMLAttributes<HTMLDivElement>, 'titl
   /** Muted words after the title (a path, a model), cut first when narrow. */
   description?: ReactNode;
   /**
+   * Classes for a stacked row's sub-line, e.g. to show it only at some widths so a row
+   * without one keeps its name centred on its icon and status.
+   */
+  descriptionClassName?: string;
+  /**
    * Extra fixed-width columns between the name and the badge (source,
    * workspace). Each child sets its own width, the same on every row, and may
    * hide at narrow container widths; columns drop, they never shift.
@@ -131,6 +136,7 @@ export const ListRow = memo(
       iconWidth,
       title,
       description,
+      descriptionClassName,
       columns,
       titleFirst = false,
       badge,
@@ -354,6 +360,7 @@ export const ListRow = memo(
                   'min-w-0 truncate text-caption text-muted-foreground',
                   selectedTone === 'accent' &&
                     'group-data-selected/list-row:text-accent-foreground',
+                  descriptionClassName,
                 )}
               >
                 {description}

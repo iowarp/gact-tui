@@ -39,6 +39,21 @@ export function usePreparationRefetchInterval() {
 }
 
 /**
+ * Read health every few seconds while a row shows Office preparing, so its progress moves
+ * on pages that otherwise read health rarely.
+ */
+export function useHealthWhilePreparing(preparing: boolean) {
+  const repository = useRepository();
+  const { settings } = useConnectionSettings();
+  useQuery({
+    queryKey: queryKeys.key('service-health', settings.endpoint),
+    queryFn: ({ signal }) => repository.serviceHealth(signal),
+    enabled: preparing,
+    refetchInterval: preparing ? PREPARATION_RETRY_MS : false,
+  });
+}
+
+/**
  * The preparation a PDF query is waiting on, kept current from `/v1/health` while it waits.
  * When health says Office is ready, the query asks again at once.
  */
@@ -73,5 +88,8 @@ export function useOfficePreparation(pdf: {
   useEffect(() => {
     if (done) void refetch();
   }, [done, refetch]);
-  return viewerPreparation(preparing, newerHealth ?? stillPreparing) ?? preparationFailureFromError(pdf.error);
+  return (
+    viewerPreparation(preparing, newerHealth ?? stillPreparing) ??
+    preparationFailureFromError(pdf.error)
+  );
 }
