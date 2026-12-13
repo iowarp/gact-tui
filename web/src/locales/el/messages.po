@@ -1581,10 +1581,6 @@ msgid "{agent} is running on Microsoft Store Python"
 msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται με Python από το Microsoft Store} other {Ο πράκτορας {agent} εκτελείται με Python από το Microsoft Store}}"
 
 #: src/components/clio/sandbox-acknowledgement.ts
-msgid "{agent} is running on Microsoft Store Python ({path}), which Windows protected execution cannot launch."
-msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται με Python από το Microsoft Store ({path}), την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει.} other {Ο πράκτορας {agent} εκτελείται με Python από το Microsoft Store ({path}), την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει.}}"
-
-#: src/components/clio/sandbox-acknowledgement.ts
 msgid "{agent} is running on Microsoft Store Python, which Windows protected execution cannot launch."
 msgstr "{agentNameType, select, common {Ο πράκτορας εκτελείται με Python από το Microsoft Store, την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει.} other {Ο πράκτορας {agent} εκτελείται με Python από το Microsoft Store, την οποία η προστατευμένη εκτέλεση των Windows δεν μπορεί να εκκινήσει.}}"
 
@@ -32364,6 +32360,10 @@ msgstr "Η προστατευμένη εκτέλεση είναι έτοιμη"
 msgid "Protected execution needs attention"
 msgstr "Η προστατευμένη εκτέλεση χρειάζεται προσοχή"
 
+#: src/components/clio/sandbox-acknowledgement.ts
+msgid "Protected execution setup did not finish."
+msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης δεν ολοκληρώθηκε."
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Protected execution setup finished"
 msgstr "Η ρύθμιση της προστατευμένης εκτέλεσης ολοκληρώθηκε"
@@ -38966,7 +38966,6 @@ msgid "Set child-agent limits without restarting {agent}. Each agent can also ha
 msgstr "{agentNameType, select, common {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του πράκτορα. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.} other {Ορίστε όρια θυγατρικών πρακτόρων χωρίς επανεκκίνηση του πράκτορα {agent}. Κάθε πράκτορας μπορεί επίσης να έχει μικρότερο όριο παράλληλων δεσμών στους Πράκτορες.}}"
 
 #: src/components/clio/managed-service-inventory.tsx
-#: src/routes/infrastructure-sandbox-row.tsx
 msgid "Set up"
 msgstr "Ρύθμιση"
 
