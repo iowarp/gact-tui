@@ -23491,6 +23491,10 @@ msgstr "Λήξη συνδέσμου"
 msgid "Link folder"
 msgstr "Διασύνδεση φακέλου"
 
+#: src/components/clio/attention-center.tsx
+msgid "Link lost"
+msgstr "Η σύνδεση χάθηκε"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "Διασύνδεση επιλεγμένων"

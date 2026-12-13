@@ -23490,6 +23490,10 @@ msgstr "Link expires"
 msgid "Link folder"
 msgstr "Link folder"
 
+#: src/components/clio/attention-center.tsx
+msgid "Link lost"
+msgstr "Link lost"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "Link selected files"

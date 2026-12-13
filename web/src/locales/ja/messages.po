@@ -23491,6 +23491,10 @@ msgstr "リンクの有効期限"
 msgid "Link folder"
 msgstr "フォルダーをリンク"
 
+#: src/components/clio/attention-center.tsx
+msgid "Link lost"
+msgstr "接続が切れました"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "選択したファイルをリンク"

@@ -23491,6 +23491,10 @@ msgstr "El enlace caduca"
 msgid "Link folder"
 msgstr "Vincular carpeta"
 
+#: src/components/clio/attention-center.tsx
+msgid "Link lost"
+msgstr "Conexión perdida"
+
 #: src/components/clio/connected-source-detail.tsx
 msgid "Link selected files"
 msgstr "Vincular los archivos seleccionados"
