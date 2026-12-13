@@ -223,8 +223,13 @@ export const TOOL_OPERATIONS: Readonly<Record<string, OperationDefinition>> = {
     ...define(t`Weather for`, 'declared', 'location'),
     standalone: t`Weather`,
   },
+  plan_create: define(t`Create plan`, 'declared', 'path', 'title'),
+  plan_read: define(t`Read plan`, 'declared', 'path'),
+  plan_update: define(t`Update plan`, 'declared', 'path', 'title'),
   plan_exit: define(t`Review plan`),
   write_todos: define(t`Update todos`),
+  log_entry: define(t`Record note`, 'declared', 'title', 'kind'),
+  set_connector_value: define(t`Update setting`, 'declared', 'name', 'key'),
   load_skill: { ...define(t`Load skill`, 'declared', 'skill_id'), presentedAction: true },
   web_search: search(t`Search web`),
   web_fetch: define(

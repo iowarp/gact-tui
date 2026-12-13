@@ -15118,6 +15118,10 @@ msgid "Create organization"
 msgstr "組織を作成"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Create plan"
+msgstr "プランを作成"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Create plugin"
 msgstr "プラグインを作成"
 
@@ -33510,6 +33514,10 @@ msgid "Read or cite the Markdown the agent keeps."
 msgstr "エージェントが管理する Markdown を読む、または引用します。"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Read plan"
+msgstr "プランを読む"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Read remote files"
 msgstr "リモートファイルを読む"
 
@@ -34099,6 +34107,10 @@ msgstr "再接続しても、既存のプロセスとそのライフサイクル
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Record execution provenance."
 msgstr "実行の来歴を記録します。"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Record note"
+msgstr "メモを記録"
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
@@ -48072,6 +48084,10 @@ msgstr "選択したファイルのみを更新します。{agent}はまず元�
 msgid "Update originals on save"
 msgstr "保存時に元のファイルを更新"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update plan"
+msgstr "プランを更新"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "update ready"
 msgstr "アップデートの準備完了"
@@ -48095,6 +48111,10 @@ msgstr "更新には CLIO {version} が必要です"
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
 msgstr "アップデートでは、既存のインストールを対象バージョンで再起動します。置き換えでは、既存のプロセスを停止して選択した場所にインストールします。別のものを起動する場合は、既存のものを実行したまま、次のポートで別のインストールを使用します。"
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update setting"
+msgstr "設定を更新"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Update status"

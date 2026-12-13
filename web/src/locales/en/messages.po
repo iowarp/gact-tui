@@ -15117,6 +15117,10 @@ msgid "Create organization"
 msgstr "Create organization"
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Create plan"
+msgstr "Create plan"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Create plugin"
 msgstr "Create plugin"
 
@@ -33509,6 +33513,10 @@ msgid "Read or cite the Markdown the agent keeps."
 msgstr "Read or cite the Markdown the agent keeps."
 
 #: src/components/clio/tool-operation-contract.ts
+msgid "Read plan"
+msgstr "Read plan"
+
+#: src/components/clio/tool-operation-contract.ts
 msgid "Read remote files"
 msgstr "Read remote files"
 
@@ -34098,6 +34106,10 @@ msgstr "Reconnecting keeps the existing process and its lifecycle unchanged."
 #: src/components/clio/infrastructure-services-section.tsx
 msgid "Record execution provenance."
 msgstr "Record execution provenance."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Record note"
+msgstr "Record note"
 
 #: src/lib/session-export/archive-evidence.tsx
 msgid "recorded"
@@ -48071,6 +48083,10 @@ msgstr "Update only the files you select. {agentNameType, select, common {The ag
 msgid "Update originals on save"
 msgstr "Update originals on save"
 
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update plan"
+msgstr "Update plan"
+
 #: src/components/clio/machines/machines-menu.tsx
 msgid "update ready"
 msgstr "update ready"
@@ -48094,6 +48110,10 @@ msgstr "Update requires CLIO {version}"
 #: src/components/clio/remote-agent-conflict.tsx
 msgid "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
 msgstr "Update restarts the existing installation at the target version. Replace stops the existing process and installs at the selected location. Starting another leaves it running and uses the next port with a separate installation."
+
+#: src/components/clio/tool-operation-contract.ts
+msgid "Update setting"
+msgstr "Update setting"
 
 #: src/components/clio/settings-app-updates.tsx
 msgid "Update status"

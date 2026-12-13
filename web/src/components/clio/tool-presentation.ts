@@ -138,6 +138,12 @@ export function getToolActionLabel(tool: ToolInvocation): string {
   if (isA2uiCatalogLookup(tool)) return t`Inspect widget catalog`;
   const builtinTitle = localizedBuiltinToolTitle(tool.name, tool.title);
   if (builtinTitle) return builtinTitle;
+  const operation =
+    TOOL_OPERATIONS[tool.name] ??
+    TOOL_OPERATIONS[tool.name.match(/__(relay_[a-z_]+)$/u)?.[1] ?? ''];
+  if (operation && (!operation.presentedAction || !tool.presentation?.action?.trim())) {
+    return operation.standalone ?? operation.action;
+  }
 
   const title = tool.title?.replace(/\s+/gu, ' ').trim();
   const validTitle = title && title !== tool.name ? title : undefined;
