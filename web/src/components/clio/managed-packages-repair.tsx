@@ -1,10 +1,51 @@
 import type { RuntimeEcosystem } from '@clio/core/v3';
-import { WrenchIcon } from 'lucide-react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { RotateCwIcon, WrenchIcon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useRepository } from '@/hooks/use-repository';
 import { useRuntimePackages } from '@/hooks/use-runtime-packages';
 import { operationProgressText } from '@/lib/infrastructure-operation-text';
+import { queryKeys } from '@/lib/query-keys';
+import { useConnectionSettings } from '@/providers/connection-provider';
 import { StateView } from './primitives/state-view';
 import { t } from '@lingui/core/macro';
+
+/**
+ * Start Office and the document tools' preparation again after it failed or stopped,
+ * without a terminal. Health then reports its progress on the same row.
+ */
+export function ManagedPackagesRetry() {
+  const repository = useRepository();
+  const queryClient = useQueryClient();
+  const { settings } = useConnectionSettings();
+  const retry = useMutation({
+    mutationFn: () => repository.prepareManagedPackages(),
+    onSettled: () =>
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.key('service-health', settings.endpoint),
+      }),
+  });
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <Button
+          aria-busy={retry.isPending || undefined}
+          disabled={retry.isPending}
+          onClick={(event) => {
+            event.stopPropagation();
+            retry.mutate();
+          }}
+          size="compact"
+          variant="outline"
+        >
+          <RotateCwIcon aria-hidden="true" />
+          {retry.isPending ? t`Starting…` : t`Retry`}
+        </Button>
+      </div>
+      {retry.error ? <StateView kind="error" size="row" title={retry.error.message} /> : null}
+    </div>
+  );
+}
 
 /**
  * Rebuild one of CLIO's runtime environments: its defaults and the packages added to it.
