@@ -63,6 +63,12 @@ interface LiveStore {
    * unreferenced tools/tasks/subagents/surfaces so memory stays bounded.
    */
   pruneSessionTranscript: (sessionId: string, keepMessageIds: ReadonlySet<string>) => void;
+  /**
+   * Remove messages the service deleted (undo, rewind). The stream owns rows it
+   * wrote, so a transcript refetch alone would keep them; the service's GACT 0.3
+   * stream carries no message deletion.
+   */
+  removeSessionMessages: (sessionId: string, messageIds: readonly string[]) => void;
   dropSessionData: (sessionId: string) => void;
   reset: () => void;
 }
@@ -132,8 +138,23 @@ function mergeEntityMap(
       'updated_at' in previous &&
       String(entity.updated_at) >= String(previous.updated_at);
     const executionSnapshot = mapKey === 'tools' && isToolExecutionSnapshot(previous, entity);
+    // A branch copies its parent's rows with the same ids. Stream ownership
+    // covers the session the stream wrote, so the snapshot of another session
+    // takes the row; otherwise the branch shows an empty conversation.
+    const otherSessionSnapshot =
+      typeof entity === 'object' &&
+      entity !== null &&
+      typeof previous === 'object' &&
+      previous !== null &&
+      'session_id' in entity &&
+      'session_id' in previous &&
+      entity.session_id !== previous.session_id;
     merged[id] =
-      streamOwned.has(id) && id in current && !terminalSessionSnapshot && !executionSnapshot
+      streamOwned.has(id) &&
+      id in current &&
+      !terminalSessionSnapshot &&
+      !executionSnapshot &&
+      !otherSessionSnapshot
         ? previous
         : entity;
   }
@@ -312,6 +333,18 @@ export const useLiveStore = create<LiveStore>((set) => ({
   pruneSessionTranscript: (sessionId, keepMessageIds) =>
     set((state) => {
       const next = pruneSessionTranscriptWindow(state.entities, sessionId, keepMessageIds);
+      return next === state.entities ? state : { entities: next };
+    }),
+  removeSessionMessages: (sessionId, messageIds) =>
+    set((state) => {
+      if (messageIds.length === 0) return state;
+      const deleted = new Set(messageIds);
+      const keep = new Set(
+        Object.values(state.entities.messages)
+          .filter((message) => message.session_id === sessionId && !deleted.has(message.id))
+          .map((message) => message.id),
+      );
+      const next = pruneSessionTranscriptWindow(state.entities, sessionId, keep);
       return next === state.entities ? state : { entities: next };
     }),
   dropSessionData: (sessionId) =>
