@@ -4646,6 +4646,11 @@ msgstr "{site}, job {0}"
 msgid "{site}'s scheduler clock"
 msgstr "{site}'s scheduler clock"
 
+#. placeholder {0}: entry.error
+#: src/components/clio/compute-page-view.tsx
+msgid "{siteName} reported a missing operation ({0}). Showing what was last recorded."
+msgstr "{siteName} reported a missing operation ({0}). Showing what was last recorded."
+
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
 msgstr "{size} configured"
@@ -5985,6 +5990,15 @@ msgstr "A tool settings file can't be read, so the tools it lists aren't availab
 #: src/components/clio/plugin-tool-settings.tsx
 msgid "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
 msgstr "A tool's read-only flag and default callers are known once a conversation has used it. Until then it is listed as a write tool."
+
+#. placeholder {0}: entry.error
+#: src/components/clio/compute-page-view.tsx
+msgid "A tracked operation was not found on the site ({0}). Showing what was last recorded."
+msgstr "A tracked operation was not found on the site ({0}). Showing what was last recorded."
+
+#: src/components/clio/compute-page-view.tsx
+msgid "A tracked operation was not found on the site ({liveError}). Showing what was last recorded."
+msgstr "A tracked operation was not found on the site ({liveError}). Showing what was last recorded."
 
 #: src/components/clio/settings-models-rows.tsx
 #: src/components/clio/settings-working-context.tsx
@@ -9885,6 +9899,7 @@ msgid "Budget"
 msgstr "Budget"
 
 #: src/components/clio/latex-workspace.tsx
+#: src/components/clio/run-record.tsx
 msgid "Build"
 msgstr "Build"
 
@@ -10838,6 +10853,7 @@ msgstr "Chat model"
 msgid "Chat models can't hold a conversation."
 msgstr "Chat models can't hold a conversation."
 
+#: src/components/clio/run-record.tsx
 #: src/components/clio/settings-model-server-row.tsx
 #: src/components/clio/settings-tools.tsx
 #: src/components/clio/tool-operation.ts
@@ -22010,6 +22026,7 @@ msgstr "Inspection details"
 #: src/components/clio/model-picker-provider-panel.tsx
 #: src/components/clio/plugin-marketplace-dialog.tsx
 #: src/components/clio/provider-setup-action.tsx
+#: src/components/clio/run-record.tsx
 msgid "Install"
 msgstr "Install"
 
@@ -22017,6 +22034,11 @@ msgstr "Install"
 msgctxt "verb"
 msgid "Install"
 msgstr "Install"
+
+#. placeholder {0}: snap['package'].trim()
+#: src/lib/compute-job-helpers.ts
+msgid "Install {0}"
+msgstr "Install {0}"
 
 #: src/components/clio/machines/machine-connect-view.tsx
 msgid "Install {agent}"
@@ -22850,6 +22872,11 @@ msgstr "Its view was not shown. {reason}"
 #: src/components/clio/job-card.tsx
 msgid "JARVIS notes"
 msgstr "JARVIS notes"
+
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/run-record.tsx
+msgid "JARVIS state"
+msgstr "JARVIS state"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/interaction-frame-header.tsx
@@ -28605,6 +28632,10 @@ msgstr "not executed, context cleared"
 msgid "Not found"
 msgstr "Not found"
 
+#: src/components/clio/compute-page-view.tsx
+msgid "Not found on site"
+msgstr "Not found on site"
+
 #: src/components/clio/knowledge-note-markdown.tsx
 msgid "Not in this vault"
 msgstr "Not in this vault"
@@ -30618,6 +30649,10 @@ msgstr "Operating-system protection is off; the agent still follows workspace ac
 msgid "Operating-system protection isn't set up; the agent still follows workspace access rules."
 msgstr "Operating-system protection isn't set up; the agent still follows workspace access rules."
 
+#: src/lib/compute-job-helpers.ts
+msgid "Operation"
+msgstr "Operation"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
 msgstr "Optimize"
@@ -31577,6 +31612,10 @@ msgstr "Picked profile"
 #: src/components/clio/plugin-asset-markdown-image.tsx
 msgid "Picture unavailable: {alt}"
 msgstr "Picture unavailable: {alt}"
+
+#: src/components/clio/run-record.tsx
+msgid "Pilot"
+msgstr "Pilot"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -36891,6 +36930,7 @@ msgid "rules save together"
 msgstr "rules save together"
 
 #: src/components/clio/composer-command-menu.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/subagent-card.tsx
 #: src/components/clio/workbench-open-request.ts
 msgid "Run"
@@ -38006,6 +38046,11 @@ msgstr "Scheduler"
 #: src/components/clio/job-card.tsx
 msgid "Scheduler job"
 msgstr "Scheduler job"
+
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/run-record.tsx
+msgid "Scheduler state"
+msgstr "Scheduler state"
 
 #. placeholder {0}: site.scheduler
 #: src/components/clio/compute-page-view.tsx
@@ -39265,6 +39310,7 @@ msgid "Server stderr"
 msgstr "Server stderr"
 
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/run-record.tsx
 #: src/lib/ndp-resource.ts
 msgid "Service"
 msgstr "Service"

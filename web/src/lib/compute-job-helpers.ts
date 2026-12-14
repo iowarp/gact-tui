@@ -212,3 +212,82 @@ export function formatChargedUnits(
   const rounded = Number.isInteger(units) ? String(units) : units.toFixed(2);
   return label ? `${rounded} ${label}` : rounded;
 }
+
+const OPERATION_NOT_FOUND_PATTERN =
+  /\boperation_not_found\b|\bno such operation\b|\bthere is no operation\b/iu;
+
+/** True when relay reported that a tracked operation no longer exists on a reachable site. */
+export function isOperationNotFoundError(text: string | null | undefined): boolean {
+  return Boolean(text && OPERATION_NOT_FOUND_PATTERN.test(text));
+}
+
+export interface ComputeOperationGroup {
+  operationId: string;
+  label: string;
+  siteLabel?: string;
+  sessionTitle?: string;
+  jobs: ComputeJob[];
+}
+
+function operationGroupLabel(jobs: readonly ComputeJob[]): string {
+  for (const job of jobs) {
+    const snap = job.snapshot as Record<string, unknown> | null | undefined;
+    const opLabel =
+      (typeof snap?.['operation_label'] === 'string' && snap['operation_label'].trim()) ||
+      (typeof snap?.['package'] === 'string' && snap['package'].trim()
+        ? t`Install ${snap['package'].trim()}`
+        : '');
+    if (opLabel) return opLabel;
+  }
+  // If jobs share a target suffix (e.g. "Check Xcompact3d" + "Build Xcompact3d"), use it.
+  const stripped = jobs
+    .map((job) => job.label.replace(/^(?:Check|Build|Install|Run|Pilot|Serve)\s+/iu, '').trim())
+    .filter(Boolean);
+  if (stripped.length > 0 && new Set(stripped).size === 1) {
+    return stripped[0]!;
+  }
+  const sessionTitle = jobs.find((job) => job.session_title?.trim())?.session_title?.trim();
+  if (sessionTitle) return sessionTitle;
+  return jobs[0]?.label || t`Operation`;
+}
+
+/**
+ * Group compute jobs that share an `operation_id` so multi-job relay operations
+ * (such as Check + Build under one Install) render nested under their operation,
+ * matching the Runs hierarchy.
+ */
+export function groupComputeJobsByOperation(
+  jobs: readonly ComputeJob[],
+): ComputeOperationGroup[] {
+  const byOp = new Map<string, ComputeJob[]>();
+  const order: string[] = [];
+  for (const job of jobs) {
+    const key = job.operation_id || computeJobKey(job);
+    const list = byOp.get(key);
+    if (list) {
+      list.push(job);
+    } else {
+      byOp.set(key, [job]);
+      order.push(key);
+    }
+  }
+  return order.map((operationId) => {
+    const groupJobs = [...(byOp.get(operationId) ?? [])].sort((a, b) => {
+      const aSnap = a.snapshot as Record<string, unknown> | null | undefined;
+      const bSnap = b.snapshot as Record<string, unknown> | null | undefined;
+      const aIdx = typeof aSnap?.['job_index'] === 'number' ? aSnap['job_index'] : undefined;
+      const bIdx = typeof bSnap?.['job_index'] === 'number' ? bSnap['job_index'] : undefined;
+      if (aIdx !== undefined && bIdx !== undefined && aIdx !== bIdx) return aIdx - bIdx;
+      const at = Date.parse(a.submitted_at || a.started_at || a.updated_at || '') || 0;
+      const bt = Date.parse(b.submitted_at || b.started_at || b.updated_at || '') || 0;
+      return at - bt;
+    });
+    return {
+      operationId,
+      label: operationGroupLabel(groupJobs),
+      siteLabel: groupJobs.find((job) => job.site_label?.trim())?.site_label?.trim(),
+      sessionTitle: groupJobs.find((job) => job.session_title?.trim())?.session_title?.trim(),
+      jobs: groupJobs,
+    };
+  });
+}

@@ -685,6 +685,26 @@ function when(iso: string | undefined): string | undefined {
   return iso && !Number.isNaN(Date.parse(iso)) ? formatDateTime(iso) : undefined;
 }
 
+function relayJobKindLabel(kind: string | null | undefined): string | undefined {
+  switch (kind?.trim().toLowerCase()) {
+    case 'check':
+      return t`Check`;
+    case 'build':
+      return t`Build`;
+    case 'install':
+      return t`Install`;
+    case 'run':
+      return t`Run`;
+    case 'pilot':
+      return t`Pilot`;
+    case 'serve':
+    case 'service':
+      return t`Service`;
+    default:
+      return undefined;
+  }
+}
+
 /** What ran where and when, in words; backend ids stay under Technical details. */
 function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const { allowed, blocked } = useRunInteractions(row, live);
@@ -702,9 +722,15 @@ function RunDetails({ row, live }: { row: RunRow; live: boolean }) {
   const facts: KeyValueItem[] = [
     {
       label: t`Kind`,
-      value: row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source),
+      value:
+        relayJobKindLabel(job?.kind) ??
+        (row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)),
     },
     ...(job?.job_id != null ? [{ label: t`Job`, value: `#${String(job.job_id)}`, mono: true }] : []),
+    ...(job?.native_state
+      ? [{ label: t`Scheduler state`, value: job.native_state, mono: true }]
+      : []),
+    ...(job?.jarvis_state ? [{ label: t`JARVIS state`, value: job.jarvis_state }] : []),
     ...(place === undefined
       ? []
       : [

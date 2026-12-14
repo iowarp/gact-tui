@@ -125,6 +125,7 @@ export const computeJobSchema = z.object({
   outcome: optionalString,
   exit_code: z.number().int().nullish().catch(null),
   native_state: optionalString,
+  jarvis_state: optionalString,
   state: z.string().catch('unknown'),
   state_source: optionalString,
   last_seen_state: optionalString,

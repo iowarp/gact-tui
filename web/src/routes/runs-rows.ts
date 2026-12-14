@@ -245,10 +245,14 @@ export function buildRows(
     : runs.filter(isTopLevelRun);
   const sessionsWithActiveQuestion = new Set<string>();
   const parentsWithActiveQuestion = new Set<string>();
+  const parentsWithRelayJobChildren = new Set<string>();
   for (const run of topLevelRuns) {
     if (isActiveQuestionTask(run)) {
       if (run.owner.session_id) sessionsWithActiveQuestion.add(run.owner.session_id);
       if (run.owner.parent_handle) parentsWithActiveQuestion.add(run.owner.parent_handle);
+    }
+    if (run.owner.parent_handle && run.handle.includes(':job:') && jobFromTask(run)) {
+      parentsWithRelayJobChildren.add(run.owner.parent_handle);
     }
   }
   const rows: RunRow[] = topLevelRuns.map((run) => {
@@ -310,7 +314,9 @@ export function buildRows(
       cancelRequested: Boolean(run.cancellation_requested_at),
       cancellable: run.supported_actions.includes('cancel'),
       taskId: run.handle,
-      label: runName(run, targetSession),
+      label: runName(run, targetSession, {
+        omitJobId: parentsWithRelayJobChildren.has(run.handle),
+      }),
       state,
       reportedStatus: run.raw_status || run.status,
       statusReason: conciseReason(statusDetail),
@@ -334,7 +340,22 @@ export function buildRows(
       task: run,
     };
   });
-  return disambiguateSessionRunLabels(rows);
+  return disambiguateSessionRunLabels(deduplicateActiveQuestions(rows));
+}
+
+/**
+ * Keep one row per pending question in a conversation so a question recorded
+ * under both its ask handle and a session-scoped question task never appears twice.
+ */
+function deduplicateActiveQuestions(rows: RunRow[]): RunRow[] {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    if (row.taskKind !== 'Question' || row.state !== 'waiting_user') return true;
+    const key = `${row.ownerSessionId ?? ''}\0${row.label.trim().toLowerCase()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 /**
@@ -441,7 +462,11 @@ export function isScheduledTask(
  * shell or built-in tool reported by its id ("bash", "write_file") takes its
  * operation's name; anything else keeps the label its producer gave it.
  */
-function runName(run: TaskSnapshot, targetSession?: Session): string {
+function runName(
+  run: TaskSnapshot,
+  targetSession?: Session,
+  options?: { omitJobId?: boolean },
+): string {
   if (isScheduledTask(run)) {
     const instruction = run.description_missing ? undefined : run.description?.trim();
     if (instruction && !isGenericOrRawSessionLabel(instruction)) {
@@ -479,7 +504,7 @@ function runName(run: TaskSnapshot, targetSession?: Session): string {
         .filter((name): name is string => Boolean(name))
         .join(', ');
     if (jobLabel) {
-      return job.job_id ? `${jobLabel} (#${job.job_id})` : jobLabel;
+      return job.job_id && !options?.omitJobId ? `${jobLabel} (#${job.job_id})` : jobLabel;
     }
   }
   return humanRunLabel(run.label, {
@@ -493,6 +518,7 @@ function taskState(task: TaskSnapshot): RunState {
   if (task.terminal_at || task.status === 'task_state_uncertain')
     return operationalRunStateSchema.parse(task.status);
   if (task.cancellation_requested_at) return 'cancellation_requested';
+  if (task.kind === 'Question') return 'waiting_user';
   const job = jobFromTask(task);
   if (job?.phase === 'queued') return 'queued';
   const activity: Record<string, string> = {

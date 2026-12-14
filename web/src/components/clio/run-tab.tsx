@@ -22,7 +22,6 @@ import {
   RUNNING_STATES,
   elapsedSince,
   runConversationHref,
-  runKindName,
 } from '@/components/clio/run-presentation';
 import { taskProgressLabel } from '@/components/clio/task-progress-label';
 import { RunRecord } from '@/components/clio/run-record';
@@ -35,7 +34,7 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { formatLocale } from '@/lib/locale-format';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
-import { isScheduledTask, runSourceLabel, type RunRow } from '@/routes/runs-rows';
+import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { plural, t, ph } from '@lingui/core/macro';
 
 const FlowRunView = lazy(() =>
@@ -419,14 +418,9 @@ export function RunTab({
           format={stopButton}
           rule={Boolean(stopButton)}
           what={
-            <>
-              <span className="shrink-0" data-frame-position="">
-                <RunStateWord duration={duration} row={row} stateLabel={stateLabel} />
-              </span>
-              <span>
-                {row.taskKind ? runKindName(row.taskKind, row) : runSourceLabel(row.source)}
-              </span>
-            </>
+            <span className="shrink-0" data-frame-position="">
+              <RunStateWord duration={duration} row={row} stateLabel={stateLabel} />
+            </span>
           }
           where={
             <FrameCrumbs
