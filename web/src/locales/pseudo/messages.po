@@ -2948,10 +2948,6 @@ msgstr ""
 msgid "{hours}h {remMinutes}m"
 msgstr ""
 
-#: src/components/clio/run-presentation.ts
-msgid "{hours}h ago"
-msgstr ""
-
 #: src/components/clio/science-log-views.tsx
 msgid "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
 msgstr ""
@@ -3496,10 +3492,6 @@ msgstr ""
 #. Minutes and seconds in a narrow column; keep it as short as "12m 4s"
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
-msgstr ""
-
-#: src/components/clio/run-presentation.ts
-msgid "{minutes}m ago"
 msgstr ""
 
 #: src/hooks/use-system-version-status.ts
@@ -29213,16 +29205,15 @@ msgid "Notify parent about"
 msgstr ""
 
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "now"
 msgstr ""
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/relative-time.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/reui/time-picker.tsx
+#: src/lib/relative-time.ts
 msgid "Now"
 msgstr ""
 

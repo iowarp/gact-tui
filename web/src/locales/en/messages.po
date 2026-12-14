@@ -2948,10 +2948,6 @@ msgstr "{hours}h {minutes}m"
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours}h {remMinutes}m"
 
-#: src/components/clio/run-presentation.ts
-msgid "{hours}h ago"
-msgstr "{hours}h ago"
-
 #: src/components/clio/science-log-views.tsx
 msgid "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
 msgstr "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
@@ -3497,10 +3493,6 @@ msgstr "{minutes}m {remSeconds}s"
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes}m {seconds}s"
-
-#: src/components/clio/run-presentation.ts
-msgid "{minutes}m ago"
-msgstr "{minutes}m ago"
 
 #: src/hooks/use-system-version-status.ts
 msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
@@ -29229,16 +29221,15 @@ msgid "Notify parent about"
 msgstr "Notify parent about"
 
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "now"
 msgstr "now"
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/relative-time.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/reui/time-picker.tsx
+#: src/lib/relative-time.ts
 msgid "Now"
 msgstr "Now"
 
