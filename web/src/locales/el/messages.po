@@ -4643,6 +4643,10 @@ msgstr "{shown} από {total} εμφανίστηκαν στο μοντέλο"
 msgid "{site}, job {0}"
 msgstr "{site}, εργασία {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "{site}'s scheduler clock"
+msgstr "Ρολόι χρονοπρογραμματιστή του {site}"
+
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
 msgstr "{size} ρυθμισμένα"
@@ -16717,6 +16721,22 @@ msgstr "{agentNameType, select, common {Ολοκληρώθηκε από τον �
 msgid "Done in {time}"
 msgstr "Ολοκληρώθηκε σε {time}"
 
+#: src/components/clio/run-list-row.tsx
+msgid "Done in {time}, decision needed"
+msgstr "Ολοκληρώθηκε σε {time}, απαιτείται απόφαση"
+
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-list-row.tsx
+#: src/components/clio/run-presentation.ts
+#: src/lib/compute-job-helpers.ts
+msgid "Done, decision needed"
+msgstr "Ολοκληρώθηκε, απαιτείται απόφαση"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Done, question"
+msgstr "Έτοιμο, ερώτηση"
+
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
 msgstr "Έτοιμο. Συνεχίστε την εξερεύνηση ή πατήστε Επόμενο."
@@ -17604,6 +17624,7 @@ msgid "End time"
 msgstr "Ώρα λήξης"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
@@ -19195,6 +19216,10 @@ msgstr "Ολοκληρώθηκε σε {elapsed}."
 msgid "Finished in {time}."
 msgstr "Ολοκληρώθηκε σε {time}."
 
+#: src/components/clio/run-tab.tsx
+msgid "Finished in {time}. Awaiting your decision."
+msgstr "Ολοκληρώθηκε σε {time}. Αναμένει την απόφασή σας."
+
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Finished work"
@@ -19203,6 +19228,10 @@ msgstr "Ολοκληρωμένη εργασία"
 #: src/components/clio/run-tab.tsx
 msgid "Finished."
 msgstr "Ολοκληρώθηκε."
+
+#: src/components/clio/run-tab.tsx
+msgid "Finished. Awaiting your decision."
+msgstr "Ολοκληρώθηκε. Αναμένει την απόφασή σας."
 
 #: src/components/clio/job-card.tsx
 #: src/lib/compute-job-helpers.ts
@@ -22823,6 +22852,7 @@ msgstr "Η προβολή του δεν εμφανίστηκε. {reason}"
 msgid "JARVIS notes"
 msgstr "Σημειώσεις του JARVIS"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
@@ -24639,6 +24669,7 @@ msgstr "Λίστα τοποθεσιών"
 msgid "Locations saved for new deployments."
 msgstr "Οι τοποθεσίες αποθηκεύτηκαν για νέες αναπτύξεις."
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
@@ -27816,6 +27847,7 @@ msgstr "Καμία έξοδος"
 msgid "No output files"
 msgstr "Δεν υπάρχουν αρχεία εξόδου"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "Δεν καταγράφηκε έξοδος"
@@ -33781,6 +33813,7 @@ msgstr "Ανάγνωση της εγγραφής της κλήσης…"
 msgid "Reading the conversation"
 msgstr "Ανάγνωση της συνομιλίας"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
 msgstr "Ανάγνωση του αρχείου καταγραφής"
@@ -36354,6 +36387,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -36397,6 +36431,7 @@ msgstr "Ανάκτηση"
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -41483,6 +41518,7 @@ msgctxt "flow step state"
 msgid "started"
 msgstr "ξεκίνησε"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/job-card.tsx
@@ -42434,6 +42470,12 @@ msgstr "Υποβάλλεται στην υπολογιστική ουρά· μπ
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the compute queue; may use up to {limit}."
 msgstr "Υποβάλλεται στην υπολογιστική ουρά· μπορεί να χρησιμοποιήσει έως {limit}."
+
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Submitted"
+msgstr "Υποβλήθηκε"
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"
@@ -43990,6 +44032,11 @@ msgstr "Το απομονωμένο περιβάλλον του διαδραστ
 msgid "The JavaScript packages {agent}'s document tools use."
 msgstr "{agentNameType, select, common {Τα πακέτα JavaScript που χρησιμοποιούν τα εργαλεία εγγράφων του πράκτορα.} other {Τα πακέτα JavaScript που χρησιμοποιούν τα εργαλεία εγγράφων του πράκτορα {agent}.}}"
 
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/run-record.tsx
+msgid "The job log could not be read."
+msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής εργασίας."
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr "Ο κριτής επέλεξε την καταχώριση {winner}"
@@ -44118,7 +44165,10 @@ msgstr "Το τοπικό περιβάλλον εκτέλεσης είναι ν�
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "Το τοπικό περιβάλλον εκτέλεσης δεν είναι διαθέσιμο. Επαναφέρετε την εφαρμογή και το περιβάλλον εκτέλεσης στην ίδια έκδοση."
 
+#. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
+#. placeholder {0}: remoteJobLog.error.message
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "The log could not be read: {0}"
 msgstr "Δεν ήταν δυνατή η ανάγνωση του αρχείου καταγραφής: {0}"

@@ -80,6 +80,11 @@ function jobRunState(job: JobSnapshot): { state: RunState; detail?: string } | n
             state: 'completed',
             detail: headline && headline.toLowerCase() !== 'succeeded' ? headline : undefined,
           };
+        case 'needs_decision':
+          return {
+            state: 'completed',
+            detail: headline || t`Done, decision needed`,
+          };
         case 'failed':
           return {
             state: 'failed',
@@ -622,13 +627,15 @@ function timeFact(job: JobSnapshot, now: number): string | null {
   return limit ? t`${elapsed} of ${limit}` : elapsed;
 }
 
-function clockLabel(clock?: JobClock | null): string | undefined {
+function clockLabel(clock?: JobClock | null, siteLabel?: string | null): string | undefined {
   if (!clock) return undefined;
   switch (clock.clock) {
     case 'here':
       return t`this computer's clock`;
-    case 'scheduler':
-      return t`scheduler's clock`;
+    case 'scheduler': {
+      const site = siteLabel?.trim() || clock.host?.trim();
+      return site ? t`${site}'s scheduler clock` : t`scheduler's clock`;
+    }
     case 'compute_node': {
       const host = clock.host?.trim();
       return host ? t`compute node's clock on ${host}` : t`compute node's clock`;
@@ -682,15 +689,17 @@ function summarizeErrorDetail(text: string): string {
 export function ClockedTime({
   iso,
   clock,
+  siteLabel,
   className,
 }: {
   iso: string;
   clock?: JobClock | null;
+  siteLabel?: string | null;
   className?: string;
 }) {
   if (Number.isNaN(Date.parse(iso))) return null;
   const formatted = formatDateTime(iso);
-  const label = clockLabel(clock);
+  const label = clockLabel(clock, siteLabel);
   return (
     <span
       className={cn('inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5', className)}
@@ -1232,14 +1241,31 @@ export function JobCard({
             data-slot="job-status"
           >
             <RunStateWord
+              duration={(() => {
+                if (job.duration_s != null && Number.isFinite(job.duration_s)) {
+                  return formatDuration(job.duration_s * 1000, 'short');
+                }
+                if (job.started_at && job.ended_at) {
+                  const startMs = Date.parse(job.started_at);
+                  const endMs = Date.parse(job.ended_at);
+                  if (!Number.isNaN(startMs) && !Number.isNaN(endMs) && endMs >= startMs) {
+                    return formatDuration(endMs - startMs, 'short');
+                  }
+                }
+                return undefined;
+              })()}
               row={{
                 state: run.state,
                 createdAt: job.started_at ?? undefined,
                 terminalAt: job.ended_at ?? undefined,
                 host: site ?? '',
                 source: 'mcp_task',
+                jobOutcome: job.outcome ?? undefined,
               }}
-              stateLabel={runStateLabel({ state: run.state }, false)}
+              stateLabel={runStateLabel(
+                { state: run.state, jobOutcome: job.outcome ?? undefined },
+                false,
+              )}
             />
           </span>
           {actions ? (
@@ -1346,27 +1372,49 @@ export function JobCard({
           ) : null}
         </>
       )}
-      {showStarted || showEnded || showBoundEnded ? (
+      {job.submitted_at || showStarted || showEnded || showBoundEnded ? (
         <div
           className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1 text-meta"
           data-slot="job-clocks"
         >
+          {job.submitted_at ? (
+            <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
+              <span className="text-muted-foreground">{t`Submitted`}</span>
+              <ClockedTime
+                clock={job.clocks?.submitted_at}
+                iso={job.submitted_at}
+                siteLabel={site}
+              />
+            </span>
+          ) : null}
           {showStarted ? (
             <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               <span className="text-muted-foreground">{t`Started`}</span>
-              <ClockedTime clock={job.clocks?.started_at} iso={job.started_at!} />
+              <ClockedTime
+                clock={job.clocks?.started_at}
+                iso={job.started_at!}
+                siteLabel={site}
+              />
             </span>
           ) : null}
           {showEnded && displayEndedIso ? (
             <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               <span className="text-muted-foreground">{t`Ended`}</span>
-              <ClockedTime clock={job.clocks?.ended_at} iso={displayEndedIso} />
+              <ClockedTime
+                clock={job.clocks?.ended_at}
+                iso={displayEndedIso}
+                siteLabel={site}
+              />
             </span>
           ) : null}
           {showBoundEnded ? (
             <span className="inline-flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               <span className="text-muted-foreground">{t`Bound job ended`}</span>
-              <ClockedTime clock={job.clocks?.bound_ended_at} iso={job.bound_ended_at!} />
+              <ClockedTime
+                clock={job.clocks?.bound_ended_at}
+                iso={job.bound_ended_at!}
+                siteLabel={site}
+              />
             </span>
           ) : null}
         </div>

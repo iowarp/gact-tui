@@ -4643,6 +4643,10 @@ msgstr "{total}件中{shown}件をモデルに表示"
 msgid "{site}, job {0}"
 msgstr "{site}、ジョブ {0}"
 
+#: src/components/clio/job-card.tsx
+msgid "{site}'s scheduler clock"
+msgstr "{site} のスケジューラの時計"
+
 #: src/lib/model-capability-tags.ts
 msgid "{size} configured"
 msgstr "{size}設定済み"
@@ -16717,6 +16721,22 @@ msgstr "{agent}が完了"
 msgid "Done in {time}"
 msgstr "{time} で完了"
 
+#: src/components/clio/run-list-row.tsx
+msgid "Done in {time}, decision needed"
+msgstr "{time} で完了、判断待ち"
+
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-list-row.tsx
+#: src/components/clio/run-presentation.ts
+#: src/lib/compute-job-helpers.ts
+msgid "Done, decision needed"
+msgstr "完了、判断待ち"
+
+#: src/components/clio/run-presentation.ts
+msgctxt "run state"
+msgid "Done, question"
+msgstr "完了・質問"
+
 #: src/components/clio/school/school-overlay.tsx
 msgid "Done. Keep exploring, or press Next."
 msgstr "完了です。引き続き操作するか、「次へ」を押してください。"
@@ -17604,6 +17624,7 @@ msgid "End time"
 msgstr "終了時刻"
 
 #: src/components/clio/attention-center.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
 msgid "Ended"
@@ -19195,6 +19216,10 @@ msgstr "{elapsed}で完了しました。"
 msgid "Finished in {time}."
 msgstr "{time}で完了しました。"
 
+#: src/components/clio/run-tab.tsx
+msgid "Finished in {time}. Awaiting your decision."
+msgstr "{time} で完了しました。判断をお待ちしています。"
+
 #: src/components/clio/settings-notifications.tsx
 #: src/lib/settings-search-rows.ts
 msgid "Finished work"
@@ -19203,6 +19228,10 @@ msgstr "完了した作業"
 #: src/components/clio/run-tab.tsx
 msgid "Finished."
 msgstr "完了しました。"
+
+#: src/components/clio/run-tab.tsx
+msgid "Finished. Awaiting your decision."
+msgstr "完了しました。判断をお待ちしています。"
 
 #: src/components/clio/job-card.tsx
 #: src/lib/compute-job-helpers.ts
@@ -22823,6 +22852,7 @@ msgstr "ビューは表示されませんでした。{reason}"
 msgid "JARVIS notes"
 msgstr "JARVIS のメモ"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/interaction-frame-header.tsx
 #: src/components/clio/job-card.tsx
 #: src/components/clio/run-record.tsx
@@ -24639,6 +24669,7 @@ msgstr "場所の一覧"
 msgid "Locations saved for new deployments."
 msgstr "新しいデプロイ用に場所を保存しました。"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/latex-list.tsx
 #: src/components/clio/run-record.tsx
@@ -27816,6 +27847,7 @@ msgstr "出力なし"
 msgid "No output files"
 msgstr "出力ファイルはありません"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "No output recorded"
 msgstr "出力は記録されていません"
@@ -33781,6 +33813,7 @@ msgstr "呼び出しの記録を読み取り中…"
 msgid "Reading the conversation"
 msgstr "会話を読み込み中"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "Reading the log"
 msgstr "ログを読み込み中"
@@ -36354,6 +36387,7 @@ msgstr "検索取得"
 #: src/components/clio/command-menu.tsx
 #: src/components/clio/composer-references.tsx
 #: src/components/clio/composer.tsx
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/connect-address.tsx
 #: src/components/clio/conversation-message-blocks.tsx
 #: src/components/clio/default-agents-banner.tsx
@@ -36397,6 +36431,7 @@ msgstr "検索取得"
 #: src/components/clio/relay-settings.tsx
 #: src/components/clio/reply-failure.ts
 #: src/components/clio/resource-states.tsx
+#: src/components/clio/run-record.tsx
 #: src/components/clio/runs-load-state.tsx
 #: src/components/clio/script-run-body.tsx
 #: src/components/clio/session-work.tsx
@@ -41483,6 +41518,7 @@ msgctxt "flow step state"
 msgid "started"
 msgstr "開始済み"
 
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/flow-communication-inspector.tsx
 #: src/components/clio/flow-run-presentation.ts
 #: src/components/clio/job-card.tsx
@@ -42434,6 +42470,12 @@ msgstr "計算キューに投入します。{allocation}で最大{limit}使用�
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the compute queue; may use up to {limit}."
 msgstr "計算キューに投入します。最大{limit}使用する場合があります。"
+
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/job-card.tsx
+#: src/components/clio/run-record.tsx
+msgid "Submitted"
+msgstr "投入"
 
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"
@@ -43990,6 +44032,11 @@ msgstr "インタラクティブツールのサンドボックスがワークス
 msgid "The JavaScript packages {agent}'s document tools use."
 msgstr "{agent}のドキュメントツールが使う JavaScript パッケージです。"
 
+#: src/components/clio/compute-job-components.tsx
+#: src/components/clio/run-record.tsx
+msgid "The job log could not be read."
+msgstr "ジョブログを読み取れませんでした。"
+
 #: src/components/clio/flow-run-parts.tsx
 msgid "The judge chose entry {winner}"
 msgstr "ジャッジがエントリー{winner}を選択しました"
@@ -44118,7 +44165,10 @@ msgstr "ローカルランタイムは選択したアプリリリースより新
 msgid "The local runtime is unavailable. Restore the app and runtime to the same release."
 msgstr "ローカルランタイムは利用できません。アプリとランタイムを同じリリースに復元してください。"
 
+#. placeholder {0}: jobLogQuery.error.message
 #. placeholder {0}: log.error.message
+#. placeholder {0}: remoteJobLog.error.message
+#: src/components/clio/compute-job-components.tsx
 #: src/components/clio/run-record.tsx
 msgid "The log could not be read: {0}"
 msgstr "ログを読み込めませんでした: {0}"

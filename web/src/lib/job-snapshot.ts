@@ -182,20 +182,24 @@ export const jobSnapshotSchema = z.object({
    * comes before any operation exists, so it has none; `argv_sha256` binds it instead.
    */
   operation_id: z.string().min(1).nullish().catch(null),
+  parent_operation_id: optionalText,
   argv_sha256: optionalText,
   job_id: z.union([z.string(), z.number()]).nullish().catch(null),
   revision: z.number().catch(0),
   updated_at: optionalText,
   /** The job's name, when its producer gives one ("LAMMPS install"). */
   label: optionalText,
-  /** What the job does: `run`, `serve` or `install`. */
+  /** What the job does: `run`, `serve`, `check`, or `install`. */
   kind: optionalText,
   /** `jarvis` when JARVIS planned the job; `relay` when relay filled it from the spec. */
   source: optionalText,
   site: z.object({ id: z.string(), label: optionalText }).nullish().catch(null),
   scheduler: optionalText,
   phase: z.string(),
+  state: optionalText,
   outcome: optionalText,
+  exit_code: z.number().int().nullish().catch(null),
+  native_state: optionalText,
   partition: optionalText,
   account: optionalText,
   qos: optionalText,
@@ -204,11 +208,19 @@ export const jobSnapshotSchema = z.object({
   cores: optionalPositiveInt,
   exclusive: z.boolean().nullish().catch(null),
   charge: jobChargeSchema.nullish().catch(null),
+  submitted_at: optionalText,
   started_at: optionalText,
   ended_at: optionalText,
   bound_ended_at: optionalText,
-  /** Clock provenance for `started_at`, `ended_at`, and `bound_ended_at`. */
+  duration_s: optionalNonNegativeNumber,
+  /** Clock provenance for `submitted_at`, `started_at`, `ended_at`, and `bound_ended_at`. */
   clocks: jobClocksSchema,
+  /** Remote log path recorded for this job. */
+  log: optionalText,
+  /** Whether this job is the operation's current job. */
+  current: z.boolean().nullish().catch(null),
+  /** Chronological index of this job within its parent operation. */
+  job_index: optionalCount,
   /** How the job ended, including captured stdout/stderr head and tail windows on failed runs. */
   end: jobEndSchema.nullish().catch(null),
   /** Service/job health state, message, timestamps, and the clock they were read from. */
@@ -324,7 +336,7 @@ function standInState(job: JobSnapshot): Partial<JobComponent> {
     case 'ending':
       return { state: 'running', nodes_allocated: 1, nodes_running: 1 };
     case 'ended':
-      if (job.outcome === 'succeeded') return { state: 'done' };
+      if (job.outcome === 'succeeded' || job.outcome === 'needs_decision') return { state: 'done' };
       if (job.outcome === 'failed' || job.outcome === 'timed_out') return { state: 'failed' };
       return job.outcome === 'cancelled' ? { state: 'cancelled' } : {};
     default:

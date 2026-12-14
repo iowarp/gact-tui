@@ -27,7 +27,7 @@ export const taskSnapshotSchema = z.object({
   wake_trigger: z.string().nullable().optional(),
   description: z.string().nullable(),
   description_missing: z.boolean(),
-  description_reference: coreReferenceSchema.nullable(),
+  description_reference: coreReferenceSchema.nullable().optional().default(null),
   tool: z.string(),
   invocation_id: z.string(),
   status: z.string(),
@@ -38,7 +38,7 @@ export const taskSnapshotSchema = z.object({
     completed: z.number().nullable(),
     total: z.number().nullable(),
     unit: z.string(),
-    output: coreReferenceSchema.nullable(),
+    output: coreReferenceSchema.nullable().optional().default(null),
   }),
   supported_actions: z.array(z.string()),
   /** Namespaced facts the task's server sent with its status (`_meta`), passed through. */
@@ -47,11 +47,11 @@ export const taskSnapshotSchema = z.object({
   terminal_at: z.string().nullable(),
   connection_freshness: z.string(),
   settlement: z.string(),
-  recording: z.string(),
+  recording: z.string().optional().default(''),
   created_at: z.string(),
   updated_at: z.string(),
-  result: coreReferenceSchema.nullable(),
-  details: coreReferenceSchema.nullable(),
+  result: coreReferenceSchema.nullable().optional().default(null),
+  details: coreReferenceSchema.nullable().optional().default(null),
   backend: z
     .object({
       owner: z.string(),

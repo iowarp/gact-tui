@@ -212,12 +212,20 @@ export function RunSummary({
   if (row.state === 'completed') {
     const end = row.terminalAt ? Date.parse(row.terminalAt) : Number.NaN;
     const time = duration ?? (Number.isNaN(end) ? undefined : elapsedSince(row.createdAt, end));
+    const finishedText =
+      row.jobOutcome === 'needs_decision'
+        ? time
+          ? t`Finished in ${time}. Awaiting your decision.`
+          : t`Finished. Awaiting your decision.`
+        : time
+          ? t`Finished in ${time}.`
+          : t`Finished.`;
     // The progress message is the last in-flight status ("Working"), not a result.
     return (
       <div className="grid gap-4 px-4 py-3.5">
         <section className="grid text-menu">
           <h3 className="mb-1.5 font-heading text-h3 font-semibold text-foreground">{t`Result`}</h3>
-          <RunLine meta={progress} row={row} text={time ? t`Finished in ${time}.` : t`Finished.`} />
+          <RunLine meta={row.isRelayJobChild ? undefined : progress} row={row} text={finishedText} />
         </section>
         <RunRecord row={row} />
       </div>
