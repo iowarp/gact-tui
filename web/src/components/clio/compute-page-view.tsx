@@ -277,7 +277,9 @@ export function ComputePageView({ page }: { page?: PluginPage }) {
     next.delete('connect');
     setParams(next, { replace: true });
     if (endpoint.status === 'needs_sign_in' && endpoint.connect) {
-      void connectSite({ id: endpoint.id, name: endpoint.title }, endpoint);
+      queueMicrotask(() => {
+        void connectSite({ id: endpoint.id, name: endpoint.title }, endpoint);
+      });
     }
   }, [computeSurface, connectParam, connectSite, endpointsById, params, setParams]);
 
