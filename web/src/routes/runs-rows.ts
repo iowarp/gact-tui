@@ -270,12 +270,14 @@ export function buildRows(
       : undefined;
     const baseState = taskState(run);
     // An active Question task already appears in "Needs you"; do not duplicate it
-    // by also placing its parent Session or parent MCP/operation task in "Needs you".
+    // by also placing its parent Session in "Needs you". Non-Session operations
+    // (such as a relay install waiting on a decision) keep their waiting state so
+    // they appear under "Needs you" rather than as Idle under Recent.
     const hasOwnQuestionRow = Boolean(
       targetSessionId && sessionsWithActiveQuestion.has(targetSessionId),
     );
     const hasChildQuestionRow =
-      run.kind !== 'Question' && parentsWithActiveQuestion.has(run.handle);
+      run.kind === 'Session' && parentsWithActiveQuestion.has(run.handle);
     const state: RunState =
       hasChildQuestionRow &&
       (baseState === 'waiting_user' || baseState === 'waiting_permission' || baseState === 'queued')
@@ -518,7 +520,7 @@ function taskState(task: TaskSnapshot): RunState {
   if (task.terminal_at || task.status === 'task_state_uncertain')
     return operationalRunStateSchema.parse(task.status);
   if (task.cancellation_requested_at) return 'cancellation_requested';
-  if (task.kind === 'Question') return 'waiting_user';
+  if (task.kind === 'Question' || task.status === 'input_required') return 'waiting_user';
   const job = jobFromTask(task);
   if (job?.phase === 'queued') return 'queued';
   const activity: Record<string, string> = {

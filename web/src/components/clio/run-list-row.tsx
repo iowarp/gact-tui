@@ -11,6 +11,7 @@ import { useCountedTaskProgress } from '@/hooks/use-count-up';
 import { useNow } from '@/hooks/use-now';
 import { cn } from '@/lib/utils';
 import { formatDuration } from '@/lib/format';
+import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { CloseIcon, HelpIcon } from '@/lib/icon-vocabulary';
 import { NamedTooltip } from '@/components/clio/primitives/icon-button';
 import { ListRow } from '@/components/clio/primitives/list-row';
@@ -203,6 +204,9 @@ const LIVE_STATES: ReadonlySet<RunRow['state']> = new Set([
   'stopping',
   'cancellation_requested',
   'pause_requested',
+]);
+
+const WAITING_STATES: ReadonlySet<RunRow['state']> = new Set([
   'waiting_user',
   'waiting_permission',
 ]);
@@ -306,10 +310,12 @@ export const RunListRow = memo(function RunListRow({
     row.elapsedMs !== undefined && Number.isFinite(row.elapsedMs) && row.elapsedMs >= 0
       ? row.elapsedMs
       : undefined;
-  // A live run shows how long it has been going, as its record's state line does.
+  // A live run shows how long it has been going; a waiting row shows its relative age
+  // using the same shared formatter as file cards and sidebar timestamps.
   const startedAt = row.createdAt ? Date.parse(row.createdAt) : Number.NaN;
   const live = LIVE_STATES.has(row.state) && !Number.isNaN(startedAt);
-  const now = useNow(live);
+  const waiting = WAITING_STATES.has(row.state) && !Number.isNaN(startedAt);
+  const now = useNow(live || waiting);
   const runningFor = live ? Math.max(0, now - startedAt) : undefined;
   const reason =
     row.statusReason && row.state !== 'task_state_uncertain' ? row.statusReason : undefined;
@@ -434,6 +440,17 @@ export const RunListRow = memo(function RunListRow({
             >
               {formatDuration(runningFor, 'compact')}
             </span>
+          ) : waiting ? (
+            <time
+              className={cn(
+                'min-w-[52px] shrink-0 text-right text-caption whitespace-nowrap text-muted-foreground tabular-nums',
+                !rail && NARROW_TIME_UNDER_ACTIONS,
+              )}
+              dateTime={when}
+              data-hint={fullWhen(when)}
+            >
+              {formatCompactRelativeTime(when, now)}
+            </time>
           ) : rail && !row.updatedAt ? (
             elapsed === undefined ? null : (
               <span

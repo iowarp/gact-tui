@@ -4,9 +4,9 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
 import type { UIMessage } from 'ai';
-import { type MarkdownTextComponent, useMarkdownText } from './markdown-text-loader';
+import { MarkdownText } from './markdown';
 import type { ComponentProps, HTMLAttributes, ReactElement, ReactNode } from 'react';
-import { createContext, memo, Suspense, useCallback, useMemo, useState } from 'react';
+import { createContext, memo, useCallback, useMemo, useState } from 'react';
 
 export type MessageProps = HTMLAttributes<HTMLDivElement> & {
   from: UIMessage['role'];
@@ -145,24 +145,17 @@ export const MessageBranch = ({
   );
 };
 
-export type MessageResponseProps = ComponentProps<MarkdownTextComponent> & {
+export type MessageResponseProps = ComponentProps<typeof MarkdownText> & {
   loadingFallback?: ReactNode;
 };
 
 export const MessageResponse = memo(
-  ({ className, loadingFallback, ...props }: MessageResponseProps) => {
-    const MarkdownText = useMarkdownText();
-    return (
-      <Suspense
-        fallback={loadingFallback ?? <p className={className}>{String(props.children ?? '')}</p>}
-      >
-        <MarkdownText
-          className={cn('size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}
-          {...props}
-        />
-      </Suspense>
-    );
-  },
+  ({ className, loadingFallback: _loadingFallback, ...props }: MessageResponseProps) => (
+    <MarkdownText
+      className={cn('size-full [&>*:first-child]:mt-0 [&>*:last-child]:mb-0', className)}
+      {...props}
+    />
+  ),
   (prevProps, nextProps) =>
     prevProps.children === nextProps.children && nextProps.isAnimating === prevProps.isAnimating,
 );

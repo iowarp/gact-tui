@@ -64,7 +64,13 @@ import {
   type TranscriptReadingAnchor,
 } from './use-transcript-reading-position';
 
-const VIRTUALIZATION_THRESHOLD = 80;
+const VIRTUALIZATION_THRESHOLD = 30;
+/**
+ * Virtualize even shorter transcripts once their total markdown text is large
+ * (for example a 30-message 1.3 MB session), so the initial commit only mounts
+ * visible rows instead of parsing every message synchronously.
+ */
+const VIRTUALIZATION_TEXT_CHARS = 24_000;
 const ESTIMATED_ROW_PX = 180;
 /** The spec's `.tr` top padding: the first message never sits against the top bar. */
 const TRANSCRIPT_TOP_INSET_PX = 28;
@@ -82,12 +88,20 @@ import {
   placeContinuedActivity,
   liveActivityIterationId,
 } from './conversation-activity-placement';
-import { loadMarkdownText } from '@/components/ai-elements/markdown-text-loader';
 import { t } from '@lingui/core/macro';
 
-// Message text reflows once the markdown renderer arrives; request it with the
-// transcript instead of after the first rows mount, so the tail paints formatted.
-void loadMarkdownText();
+function hasLargeTranscriptText(messages: ClioConversationProps['messages']): boolean {
+  let chars = 0;
+  for (const message of messages) {
+    for (const block of message.blocks) {
+      if (block.type === 'text' || block.type === 'reasoning') {
+        chars += block.text.length;
+        if (chars >= VIRTUALIZATION_TEXT_CHARS) return true;
+      }
+    }
+  }
+  return false;
+}
 
 /** Within this distance of the top, a paged transcript reads its next older page. */
 const EARLIER_LOAD_THRESHOLD_PX = 600;
@@ -347,12 +361,18 @@ function ConversationBody({
           ),
       )
     : -1;
-  // A paged transcript is a window onto a longer history: mount only its
-  // visible tail instead of laying out the whole first page. Latched so the
-  // last older page does not switch every row back into the document flow.
+  // A paged or text-heavy transcript mounts only its visible tail instead of
+  // laying out the whole first page. Latched so loading the last older page
+  // does not switch every row back into the document flow.
   const [paged, setPaged] = useState(Boolean(earlier?.hasEarlier));
   if (earlier?.hasEarlier && !paged) setPaged(true);
-  const virtualized = messages.length >= VIRTUALIZATION_THRESHOLD || paged;
+  const [largeTranscript, setLargeTranscript] = useState(
+    () => messages.length >= VIRTUALIZATION_THRESHOLD || hasLargeTranscriptText(messages),
+  );
+  if (!largeTranscript && (messages.length >= VIRTUALIZATION_THRESHOLD || hasLargeTranscriptText(messages))) {
+    setLargeTranscript(true);
+  }
+  const virtualized = largeTranscript || paged;
   // oxlint-disable-next-line react/incompatible-library -- TanStack owns these functions.
   const virtualizer = useVirtualizer({
     count: messages.length,
@@ -368,7 +388,7 @@ function ConversationBody({
     getItemKey: useCallback((index: number) => messages[index]?.id ?? index, [messages]),
     paddingStart: TRANSCRIPT_TOP_INSET_PX,
     getScrollElement: () => scrollRef.current,
-    overscan: 7,
+    overscan: 5,
     rangeExtractor: useCallback(
       (range) => {
         const indexes = defaultRangeExtractor(range);
