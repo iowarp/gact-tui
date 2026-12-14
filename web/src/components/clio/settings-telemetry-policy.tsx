@@ -222,7 +222,7 @@ export function TelemetryPolicySettings() {
             {t`Locked settings`}
           </SettingsGroupLabel>
           <p className={cn('mb-2 text-xs text-muted-foreground', SETTINGS_COLUMN)}>
-            {t`Managed by ${ph({ org: orgName })}. Hover a lock badge for details.`}
+            {t`Hover a lock badge for details.`}
           </p>
           {lockedEntries.map(([key, entry]) => (
             <SettingsRow

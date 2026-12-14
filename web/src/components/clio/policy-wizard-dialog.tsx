@@ -488,7 +488,7 @@ export function PolicyWizardDialog({
         <DialogHeader>
           <DialogTitle>{t`Configure organization policy`}</DialogTitle>
           <DialogDescription>
-            {t`Build a managed governance policy, preview what gets sent, and export platform deployment files.`}
+            {t`Set your organization's rules, preview what gets sent, and export setup files for each platform.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -526,9 +526,7 @@ export function PolicyWizardDialog({
             {/* STEP 1: Organization & Preset */}
             <StepperContent className="grid gap-5" value={1}>
               <div className="grid gap-2">
-                <h4 className="text-sm font-medium text-foreground">
-                  {t`Which governance preset should you start from?`}
-                </h4>
+                <h4 className="text-sm font-medium text-foreground">{t`Start from`}</h4>
                 <div className="grid gap-2.5 sm:grid-cols-2">
                   {presets.map((preset) => {
                     const selected = profile.profile_id === preset.profile_id;
@@ -594,7 +592,12 @@ export function PolicyWizardDialog({
                   />
                 </div>
                 <div className="grid gap-1.5">
-                  <Label>{t`Rollout ring`}</Label>
+                  <div className="flex items-center gap-1.5">
+                    <Label>{t`Release group`}</Label>
+                    <InfoTip label={t`About release group`}>
+                      {t`Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required).`}
+                    </InfoTip>
+                  </div>
                   <Select
                     onValueChange={(value) =>
                       setProfile((prev) => ({
@@ -793,7 +796,7 @@ export function PolicyWizardDialog({
                     <RadioGroupItem className="mt-0.5 cursor-pointer" value="native" />
                     <div className="grid gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium">{t`Native ${agent}`}</span>
+                        <span className="text-sm font-medium">{t`On this computer`}</span>
                         <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -853,7 +856,7 @@ export function PolicyWizardDialog({
                     <RadioGroupItem className="mt-0.5 cursor-pointer" value="native" />
                     <div className="grid gap-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-medium">{t`Native ${agent}`}</span>
+                        <span className="text-sm font-medium">{t`On this computer`}</span>
                         <Tag tone="chip" width="auto">{t`Recommended`}</Tag>
                       </div>
                       <p className="text-xs text-muted-foreground">
@@ -1266,7 +1269,7 @@ export function PolicyWizardDialog({
 
               <div className="grid gap-2.5 border-t border-border/70 pt-4">
                 <h4 className="text-sm font-medium text-foreground">
-                  {t`Receiver and governance guardrails`}
+                  {t`Collector and safety rules`}
                 </h4>
                 <label className="flex cursor-pointer items-center justify-between gap-3 text-sm">
                   <span className="flex items-center gap-1.5">

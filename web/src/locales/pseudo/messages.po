@@ -6284,6 +6284,10 @@ msgid "About provenance verification"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
+msgid "About release group"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "About remote workflow history limit"
 msgstr ""
 
@@ -10114,10 +10118,6 @@ msgstr ""
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr ""
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Build a managed governance policy, preview what gets sent, and export platform deployment files."
-msgstr ""
-
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
 msgstr ""
@@ -10430,10 +10430,6 @@ msgstr ""
 
 #: src/hooks/use-connection-availability.ts
 msgid "Can't start"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Canary ring"
 msgstr ""
 
 #: src/components/clio/comments/comment-editor.tsx
@@ -12636,6 +12632,10 @@ msgstr ""
 msgid "Collections and transfers through Globus"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector and safety rules"
+msgstr ""
+
 #: src/components/clio/a2ui-mesh-viewport.tsx
 #: src/components/clio/layered-map-category-legend.tsx
 msgid "colored by {field}"
@@ -14077,6 +14077,10 @@ msgstr ""
 #: src/components/clio/workbench-activity-detail.tsx
 #: src/widget-gallery-demos.ts
 msgid "Controls"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required)."
 msgstr ""
 
 #: src/lib/composer-reference-domain.ts
@@ -17696,6 +17700,10 @@ msgstr ""
 msgid "Earlier threads"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Early test group"
+msgstr ""
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Earth"
 msgstr ""
@@ -18521,6 +18529,10 @@ msgstr ""
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Everyone"
 msgstr ""
 
 #: src/components/clio/mcp-server-log-viewer.tsx
@@ -20637,10 +20649,6 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: src/components/clio/policy-display-labels.ts
-msgid "General availability"
-msgstr ""
-
 #: src/components/clio/science-log-explorer.ts
 msgid "General study entries"
 msgstr ""
@@ -20966,10 +20974,6 @@ msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Governance profile: {policy} ({org})"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
@@ -21495,6 +21499,11 @@ msgstr ""
 
 #: src/components/clio/settings-runtime-number.tsx
 msgid "hours"
+msgstr ""
+
+#: src/components/clio/settings-hub-admin.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Hover a lock badge for details."
 msgstr ""
 
 #: src/components/clio/settings-notifications.tsx
@@ -25614,11 +25623,6 @@ msgstr ""
 msgid "Managed by {org}"
 msgstr ""
 
-#: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Managed by {org}. Hover a lock badge for details."
-msgstr ""
-
 #: src/components/clio/managed-service-form.tsx
 msgid "Managed by {product}"
 msgstr ""
@@ -27168,11 +27172,6 @@ msgstr ""
 
 #: src/components/clio/service-installation-method.tsx
 msgid "Native"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Native {agent}"
 msgstr ""
 
 #: src/components/clio/map-initial-view.ts
@@ -30272,6 +30271,11 @@ msgstr ""
 msgid "on this computer"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "On this computer"
+msgstr ""
+
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "On this computer, another machine or a cluster node. It is checked as soon as it is added."
 msgstr ""
@@ -31608,6 +31612,10 @@ msgstr ""
 msgid "Organization policy default"
 msgstr ""
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Organization policy: {policy} ({org})"
+msgstr ""
+
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Organizations"
@@ -32491,7 +32499,7 @@ msgid "Pilot"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Pilot ring"
+msgid "Pilot group"
 msgstr ""
 
 #: src/components/clio/session-management-menu.tsx
@@ -33041,7 +33049,7 @@ msgid "Practice side panel"
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Preconfigured organization governance profile."
+msgid "Preconfigured organization policy."
 msgstr ""
 
 #: src/components/clio/memory-presentation.ts
@@ -35104,10 +35112,6 @@ msgid "Receiver & Privacy"
 msgstr ""
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Receiver and governance guardrails"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Receiver reachable (Hub mode disabled)"
 msgstr ""
 
@@ -35729,6 +35733,11 @@ msgstr ""
 
 #: src/lib/model-facets.ts
 msgid "Release"
+msgstr ""
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Release group"
 msgstr ""
 
 #: src/components/clio/whats-new-dialog.tsx
@@ -36871,7 +36880,7 @@ msgid "Required for this service."
 msgstr ""
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Required rollout ring"
+msgid "Required release group"
 msgstr ""
 
 #: src/components/clio/agent-plugin-tree.tsx
@@ -37950,11 +37959,6 @@ msgstr ""
 
 #: src/lib/model-facets.ts
 msgid "Role"
-msgstr ""
-
-#: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Rollout ring"
 msgstr ""
 
 #: src/components/clio/science-log-model.ts
@@ -40752,6 +40756,10 @@ msgstr ""
 msgid "Set up, restart {agent} to activate"
 msgstr ""
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Set your organization's rules, preview what gets sent, and export setup files for each platform."
+msgstr ""
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setting up"
 msgstr ""
@@ -42650,6 +42658,10 @@ msgstr ""
 
 #: src/components/clio/tool-presentation.ts
 msgid "Start flow"
+msgstr ""
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Start from"
 msgstr ""
 
 #: src/components/clio/tool-operation-contract.ts
@@ -51444,10 +51456,6 @@ msgstr ""
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"
-msgstr ""
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Which governance preset should you start from?"
 msgstr ""
 
 #: src/components/clio/offer-list-row.tsx

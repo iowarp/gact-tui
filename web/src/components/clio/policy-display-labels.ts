@@ -1,8 +1,5 @@
 import type { PolicyProfile, TelemetryRuntimeStatus } from '@clio/core/v3';
-import { vocab } from '@/lib/brand-vocabulary';
 import { ph, t } from '@lingui/core/macro';
-
-const { agent } = vocab;
 
 /** Human-readable provider options for Step 2 of the Policy Wizard and policy summaries. */
 export interface ProviderOption {
@@ -88,7 +85,7 @@ export function presetDescription(preset: PolicyProfile): string {
   ) {
     return t`Central organization Hub with locked privacy redaction, sandbox execution, and approved model providers.`;
   }
-  return preset.description || t`Preconfigured organization governance profile.`;
+  return preset.description || t`Preconfigured organization policy.`;
 }
 
 export function organizationDisplayName(profile: PolicyProfile | null | undefined): string {
@@ -102,12 +99,12 @@ export function providerLabel(id: string): string {
 
 export function agenticStoreLabel(store: string | undefined): string {
   if (store === 'flowcept') return t`Flowcept`;
-  return t`Native ${agent}`;
+  return t`On this computer`;
 }
 
 export function artifactsProviderLabel(provider: string | undefined): string {
   if (provider === 'cmf') return t`Common Metadata Framework (CMF)`;
-  return t`Native ${agent}`;
+  return t`On this computer`;
 }
 
 export function provenanceTierLabel(tier: string | undefined): string {
@@ -137,9 +134,9 @@ export function classificationLabel(level: string | undefined): string {
 }
 
 export function rolloutRingLabel(ring: string | null | undefined): string {
-  if (ring === 'canary') return t`Canary ring`;
-  if (ring === 'pilot') return t`Pilot ring`;
-  return t`General availability`;
+  if (ring === 'canary') return t`Early test group`;
+  if (ring === 'pilot') return t`Pilot group`;
+  return t`Everyone`;
 }
 
 export function deploymentModeLabel(mode: string | undefined): string {
@@ -224,8 +221,8 @@ export function policyKeyLabel(key: string): string {
     'privacy.org_id_patterns': t`Institutional ID patterns`,
     'privacy.allow_case_bundle_upload': t`Allow opt-in support bundle uploads`,
     'academic.disclosure_footer': t`Academic disclosure footer`,
-    'rollout.ring': t`Rollout ring`,
-    'rollout.ring_required': t`Required rollout ring`,
+    'rollout.ring': t`Release group`,
+    'rollout.ring_required': t`Required release group`,
     'agent_tasks.max_concurrent': t`Concurrent subagents`,
     'agent_tasks.max_depth': t`Maximum nesting depth`,
     'execution.max_iterations': t`Maximum iterations per turn`,
@@ -296,7 +293,7 @@ export function buildAiProvenanceDisclosure(
     : t`Production telemetry: disabled (all operational records remain local).`;
   return [
     t`AI & Provenance Disclosure`,
-    t`Governance profile: ${ph({ policy: policyName })} (${ph({ org })})`,
+    t`Organization policy: ${ph({ policy: policyName })} (${ph({ org })})`,
     t`Approved model providers: ${ph({ providers })}`,
     t`Provenance tracking: ${ph({ agentic })} for agentic steps; ${ph({ artifacts })} for scientific artifacts.`,
     telemetryLine,
