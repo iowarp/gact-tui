@@ -207,26 +207,34 @@ export function RunsExplorer({
     getNextPageParam: (page) => page.next_cursor ?? undefined,
     enabled: category === 'flows',
   });
-  // Waiting for you is a subset of active, so it reads the same active-only query.
-  const activeOnly =
-    category === 'executions' && (stateFilter === 'active' || stateFilter === 'waiting_user');
+  // Keep one filter-invariant task list by merging active tasks with the paged
+  // history, so active runs stay visible and every filter chip always reports
+  // its own count regardless of which filter is selected.
   const runs = useInfiniteQuery({
-    queryKey: queryKeys.key('tasks', settings.endpoint, activeOnly),
+    queryKey: queryKeys.key('tasks', settings.endpoint, false),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ signal, pageParam }) =>
-      fetchVisibleTasksPage(repository, { cursor: pageParam, activeOnly }, signal),
+      fetchVisibleTasksPage(repository, { cursor: pageParam, activeOnly: false }, signal),
     getNextPageParam: (page) => page.cursor ?? undefined,
     // A refetch re-reads every loaded page; spacing it by the page count keeps the
     // list's reads per minute the same however far it has been paged.
     refetchInterval: (query) => RUNS_POLL_MS * Math.max(1, query.state.data?.pages.length ?? 1),
   });
+  const activeRuns = useQuery({
+    queryKey: queryKeys.key('tasks', settings.endpoint, true),
+    queryFn: ({ signal }) => fetchVisibleTasksPage(repository, { activeOnly: true }, signal),
+    refetchInterval: RUNS_POLL_MS,
+  });
   const tasks = useMemo(
     () => [
       ...new Map(
-        (runs.data?.pages.flatMap((page) => page.tasks) ?? []).map((task) => [task.handle, task]),
+        [
+          ...(runs.data?.pages.flatMap((page) => page.tasks) ?? []),
+          ...(activeRuns.data?.tasks ?? []),
+        ].map((task) => [task.handle, task]),
       ).values(),
     ],
-    [runs.data],
+    [activeRuns.data, runs.data],
   );
   // The sessions the shown rows name (task owners, the open conversation), by id.
   const namedSessionIds = useMemo(
@@ -494,17 +502,13 @@ export function RunsExplorer({
       />
     );
   };
-  // Counts are exact only for what is loaded: the active views load active runs.
+  // Every chip counts its own filter over the same loaded run list, so selecting
+  // one filter never changes another chip's count.
   const stateCount = (value: string) =>
     rows.filter((row) => matchesRunState(row.state, value)).length;
   const stateOptions = runStateOptions().map((option) => ({
     ...option,
-    count:
-      option.value === 'active' || option.value === 'waiting_user'
-        ? stateCount(option.value)
-        : option.value === 'attention' && !activeOnly
-          ? stateCount(option.value)
-          : undefined,
+    count: option.value === 'all' ? undefined : stateCount(option.value),
   }));
   const currentState =
     stateOptions.find((option) => option.value === stateFilter) ?? stateOptions[0];

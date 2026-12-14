@@ -228,9 +228,11 @@ export function buildRows(
     ? [...runs]
     : runs.filter(isTopLevelRun);
   const sessionsWithActiveQuestion = new Set<string>();
+  const parentsWithActiveQuestion = new Set<string>();
   for (const run of topLevelRuns) {
-    if (isActiveQuestionTask(run) && run.owner.session_id) {
-      sessionsWithActiveQuestion.add(run.owner.session_id);
+    if (isActiveQuestionTask(run)) {
+      if (run.owner.session_id) sessionsWithActiveQuestion.add(run.owner.session_id);
+      if (run.owner.parent_handle) parentsWithActiveQuestion.add(run.owner.parent_handle);
     }
   }
   const rows: RunRow[] = topLevelRuns.map((run) => {
@@ -247,22 +249,27 @@ export function buildRows(
       ? run.progress.message || undefined
       : undefined;
     const baseState = taskState(run);
-    // An active Question task for this session already appears in "Needs you";
-    // do not duplicate it by also promoting its parent Session row.
+    // An active Question task already appears in "Needs you"; do not duplicate it
+    // by also placing its parent Session or parent MCP/operation task in "Needs you".
     const hasOwnQuestionRow = Boolean(
       targetSessionId && sessionsWithActiveQuestion.has(targetSessionId),
     );
+    const hasChildQuestionRow =
+      run.kind !== 'Question' && parentsWithActiveQuestion.has(run.handle);
     const state: RunState =
-      run.kind === 'Session' &&
-      !run.terminal_at &&
-      !hasOwnQuestionRow &&
-      (baseState === 'yielded' || baseState === 'completed')
-        ? targetSession?.state === 'waiting_user' || targetSession?.state === 'waiting_permission'
-          ? targetSession.state
-          : targetSessionId && sessionsAwaitingAnswer.has(targetSessionId)
-            ? 'waiting_user'
-            : baseState
-        : baseState;
+      hasChildQuestionRow &&
+      (baseState === 'waiting_user' || baseState === 'waiting_permission' || baseState === 'queued')
+        ? 'yielded'
+        : run.kind === 'Session' &&
+            !run.terminal_at &&
+            !hasOwnQuestionRow &&
+            (baseState === 'yielded' || baseState === 'completed')
+          ? targetSession?.state === 'waiting_user' || targetSession?.state === 'waiting_permission'
+            ? targetSession.state
+            : targetSessionId && sessionsAwaitingAnswer.has(targetSessionId)
+              ? 'waiting_user'
+              : baseState
+          : baseState;
     return {
       handleId: run.handle,
       taskKind: run.kind,
@@ -452,7 +459,7 @@ function taskState(task: TaskSnapshot): RunState {
     return operationalRunStateSchema.parse(task.status);
   if (task.cancellation_requested_at) return 'cancellation_requested';
   const job = jobFromTask(task);
-  if (job?.phase === 'queued' || job?.phase === 'planned') return 'queued';
+  if (job?.phase === 'queued') return 'queued';
   const activity: Record<string, string> = {
     busy: 'running',
     executing: 'running',

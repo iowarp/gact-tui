@@ -2021,6 +2021,10 @@ msgid "{copied} Files remain shared."
 msgstr "{copied} Los archivos siguen compartidos."
 
 #: src/lib/job-charge.ts
+msgid "{cores} ({threads})"
+msgstr "{cores} ({threads})"
+
+#: src/lib/job-charge.ts
 msgid "{cores} on {nodes}"
 msgstr "{cores} en {nodes}"
 
@@ -5225,6 +5229,10 @@ msgstr "{totalRows, plural, one {la vista actual filtrada (# fila)} other {la vi
 #: src/components/clio/a2ui-steps.tsx
 msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
 msgstr "{totalSteps, plural, one {{completedCount}/# paso completado} other {{completedCount}/# pasos completados}}"
+
+#: src/lib/job-charge.ts
+msgid "{totalThreads, plural, one {# thread} other {# threads}}"
+msgstr "{totalThreads, plural, one {# hilo} other {# hilos}}"
 
 #: src/components/clio/resource-states.tsx
 msgid "{trimmed} Nothing in the file changed."

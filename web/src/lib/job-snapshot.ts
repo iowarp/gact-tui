@@ -61,6 +61,7 @@ const jobChargeSchema = z.object({
   exclusive: z.boolean().nullish().catch(null),
   cores_claimed: optionalPositiveInt,
   cores_per_node: optionalPositiveInt,
+  threads_per_node: optionalPositiveInt,
   walltime_s: optionalNonNegativeNumber,
   amount: optionalNonNegativeNumber,
   unit: optionalText,

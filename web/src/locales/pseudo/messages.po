@@ -2020,6 +2020,10 @@ msgid "{copied} Files remain shared."
 msgstr ""
 
 #: src/lib/job-charge.ts
+msgid "{cores} ({threads})"
+msgstr ""
+
+#: src/lib/job-charge.ts
 msgid "{cores} on {nodes}"
 msgstr ""
 
@@ -5216,6 +5220,10 @@ msgstr ""
 
 #: src/components/clio/a2ui-steps.tsx
 msgid "{totalSteps, plural, one {{completedCount}/# step complete} other {{completedCount}/# steps complete}}"
+msgstr ""
+
+#: src/lib/job-charge.ts
+msgid "{totalThreads, plural, one {# thread} other {# threads}}"
 msgstr ""
 
 #: src/components/clio/resource-states.tsx
