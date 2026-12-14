@@ -84,6 +84,14 @@ const SETTINGS_DESTINATIONS: ApplicationDestination[] = [
     keywords: 'school tutorials walkthrough tour onboarding learn practice',
   },
   {
+    id: 'telemetry-policy',
+    label: t`Telemetry and policy`,
+    icon: ShieldCheckIcon,
+    group: 'App',
+    keywords:
+      'telemetry policy governance organization locked settings wizard provenance flowcept cmf otel spool redaction case bundle',
+  },
+  {
     id: 'about',
     label: t`About`,
     icon: InfoIcon,

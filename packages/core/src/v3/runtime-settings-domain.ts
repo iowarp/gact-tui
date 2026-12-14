@@ -19,7 +19,7 @@ export const runtimeSettingsSchema = z.object({
       maximum: z.number().nullable(),
       unit: z.string().nullable(),
       effect: z.string(),
-      source: z.enum(['workspace', 'user', 'environment', 'default']),
+      source: z.enum(['managed', 'workspace', 'user', 'environment', 'managed_default', 'default']),
       has_user_value: z.boolean(),
       editable: z.boolean(),
       reason: z.string().nullable(),

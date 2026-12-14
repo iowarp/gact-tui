@@ -49,6 +49,7 @@ export type Components1 = [
 export type Surfaceid5 = string;
 export type Path1 = string | null;
 export type Surfaceid6 = string;
+export type Value = unknown;
 export type Version2 = 'v0.9' | 'v0.9.1';
 /**
  * The value that applies when nothing is set, when a source states one; null means the provider's own default.
@@ -113,6 +114,66 @@ export type Options = string[];
  * A sensible increment for the control; null for an enum.
  */
 export type Step = number | null;
+/**
+ * Whether the SDK/test-only Python trace callback hook is allowed; always false when a managed policy is active.
+ */
+export type AllowDevFactory = boolean;
+/**
+ * Configured privacy tier for Flowcept execution provenance exports.
+ */
+export type PrivacyTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Path to Flowcept settings YAML; empty uses the default Flowcept config.
+ */
+export type SettingsPath = string;
+/**
+ * Maximum size in MiB for the bounded non-queryable Flowcept write-ahead spool.
+ */
+export type SpoolMaxMb = number;
+/**
+ * Upper privacy-tier cap enforced on remote execution provenance sinks.
+ */
+export type MaxRemoteTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Rotate the active trace file into a compressed segment at this size in MiB.
+ */
+export type MaxSegmentMb = number;
+/**
+ * Maximum total size in MiB retained across rotated trace segments.
+ */
+export type MaxTotalMb = number;
+/**
+ * Directory for native semantic trace files; empty uses the default state traces folder.
+ */
+export type Path2 = string;
+/**
+ * Maximum age in days before rotated trace segments are pruned.
+ */
+export type RetentionDays = number;
+/**
+ * Exclusive execution provenance store: native or flowcept, never both.
+ */
+export type Store = 'native' | 'flowcept';
+/**
+ * Pipeline name registered with CMF.
+ */
+export type PipelineName = string;
+/**
+ * Privacy tier applied to string metadata exported to CMF; sha256 hashes stay intact.
+ */
+export type PrivacyTier1 = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * CMF server URL when using remote CMF artifact lineage.
+ */
+export type ServerUrl = string;
+/**
+ * Upper privacy-tier cap enforced on remote artifact lineage exports.
+ */
+export type MaxRemoteTier1 = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Exclusive artifact lineage provider: native or cmf, never both.
+ */
+export type Provider = 'native' | 'cmf';
 export type Name3 = string;
 export type Annotation = string;
 export type ArtifactId = string;
@@ -152,7 +213,7 @@ export type KindWarning = string;
  */
 export type Mechanism = 'harness' | 'tool-schema' | 'change-feed' | 'model' | 'none';
 export type NotIngestedSize = number | null;
-export type Path2 = string;
+export type Path3 = string;
 export type PriorSha256 = string | null;
 export type PriorVersion = number | null;
 export type Version3 = number;
@@ -209,6 +270,50 @@ export type ComponentId1 = string;
 export type Revision = number;
 export type Sha2561 = string;
 export type SurfaceId1 = string;
+/**
+ * Distinct seats that invoked this capability in the window.
+ */
+export type ActiveSeats = number;
+/**
+ * Capability category: tool, skill, viewer, or compute_adapter.
+ */
+export type CapabilityKind = 'tool' | 'skill' | 'viewer' | 'compute_adapter';
+/**
+ * Catalog-verified capability identifier or custom_mcp:<8-hex> bucket.
+ */
+export type CapabilityName = string;
+/**
+ * Median invocation duration in milliseconds.
+ */
+export type DurationP50Ms = number;
+/**
+ * 95th-percentile invocation duration in milliseconds.
+ */
+export type DurationP95Ms = number;
+/**
+ * Failed invocations in the window.
+ */
+export type FailureCount = number;
+/**
+ * Total capability invocations in the window.
+ */
+export type Invocations = number;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit = string;
+/**
+ * Successful invocations in the window.
+ */
+export type SuccessCount = number;
+/**
+ * Share of invocations that succeeded (0.0 to 1.0).
+ */
+export type SuccessRate = number;
+/**
+ * Optional coarse capability family (for example filesystem, compute, hdf5).
+ */
+export type ToolFamily = string;
 export type $Id = string;
 export type $Schema = string;
 export type Catalogid2 = string;
@@ -251,7 +356,7 @@ export type Mode = 'read_only' | 'working_copy' | 'write_enabled';
 export type OperationId = string | null;
 export type ClioId = string;
 export type HostId = string;
-export type Provider =
+export type Provider1 =
   | 'local'
   | 'sftp'
   | 'google_drive'
@@ -282,6 +387,114 @@ export type SandboxReason = string;
  * How precisely an execution environment is pinned.
  */
 export type EnvironmentTier = 'declared' | 'lockfile-hash' | 'image-digest';
+/**
+ * Distinct seats affected by this failure signature.
+ */
+export type AffectedSeats = number;
+/**
+ * Optional capability identifier associated with the failure.
+ */
+export type CapabilityName1 = string;
+/**
+ * Typed operational error code (never a raw exception string).
+ */
+export type ErrorCode = string;
+/**
+ * ISO-8601 UTC timestamp of the first occurrence in the window.
+ */
+export type FirstSeenAt = string;
+/**
+ * ISO-8601 UTC timestamp of the latest occurrence in the window.
+ */
+export type LastSeenAt = string;
+/**
+ * 99th-percentile duration in milliseconds for affected operations.
+ */
+export type LatencyP99Ms = number;
+/**
+ * Optional model identifier associated with the failure.
+ */
+export type ModelId1 = string;
+/**
+ * Total occurrences of this failure signature in the window.
+ */
+export type Occurrences = number;
+/**
+ * Operation or lifecycle event name where the failure occurred.
+ */
+export type OperationName = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit1 = string;
+/**
+ * Optional model provider identifier associated with the failure.
+ */
+export type ProviderId1 = string;
+/**
+ * Local session ID for one-click jump in This CLIO scope; always null in Organization scope.
+ */
+export type SampleSessionId = string | null;
+/**
+ * Reported CLIO client version string.
+ */
+export type ClientVersion = string;
+/**
+ * Current embedded clio-core storage posture on the client.
+ */
+export type ClioCorePosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Client CPU architecture (for example x86_64 or arm64).
+ */
+export type HostArch = string;
+/**
+ * ISO-8601 UTC timestamp when the Hub last received telemetry from this seat.
+ */
+export type LastSeenAt1 = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit2 = string;
+/**
+ * Client operating system family.
+ */
+export type OsType = 'windows' | 'darwin' | 'linux';
+/**
+ * True when the client's applied policy differs from the Hub target.
+ */
+export type PolicyDrift = boolean;
+/**
+ * Policy profile ID currently applied on the client.
+ */
+export type PolicyProfileId = string;
+/**
+ * Policy profile version currently applied on the client.
+ */
+export type PolicyVersion = string;
+/**
+ * Current provenance dispatcher queue posture on the client.
+ */
+export type ProvenanceQueuePosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Active gradual rollout ring for this seat.
+ */
+export type RolloutRing = 'canary' | 'pilot' | 'general';
+/**
+ * Current OS sandbox enforcement posture on the client.
+ */
+export type SandboxPosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Seat identifier per identity_mode (daily HMAC, salted cohort HMAC, or OIDC sub); never a hostname or OS username.
+ */
+export type SeatId = string;
+/**
+ * Unsent OTLP spool bytes currently queued on the client.
+ */
+export type SpoolQueuedBytes = number;
+/**
+ * Turns reported by this seat in the active time window.
+ */
+export type TurnsInWindow = number;
 export type Captures = string;
 export type Models = string;
 export type Root1 = string;
@@ -307,7 +520,7 @@ export type Blocks = string[];
 export type Excerpt = string;
 export type Headings = string[];
 export type Kind6 = 'note' | 'attachment';
-export type Path3 = string;
+export type Path4 = string;
 export type Revision2 = string;
 export type Tags = string[];
 export type Title1 = string;
@@ -465,7 +678,7 @@ export type Uri = string;
 export type AgentId10 = string | null;
 export type Channel10 = string | null;
 export type Id12 = string;
-export type Path4 = string;
+export type Path5 = string;
 export type Sequence10 = number | null;
 export type StreamSource10 = string | null;
 export type Type10 = 'diff';
@@ -812,6 +1025,210 @@ export type Evidence13 = [TagEvidence, ...TagEvidence[]];
  */
 export type Date = string;
 export type Precision1 = 'day' | 'month' | 'year';
+/**
+ * Total prompt-cache creation tokens for this row.
+ */
+export type CacheCreationTokens = number;
+/**
+ * Prompt-cache hit ratio (0.0 to 1.0).
+ */
+export type CacheHitRatio = number;
+/**
+ * Total prompt-cache read tokens for this row.
+ */
+export type CacheReadTokens = number;
+/**
+ * Number of failed model chat requests.
+ */
+export type ErrorCount = number;
+/**
+ * Estimated USD spend for this provider/model/cohort.
+ */
+export type EstimatedCostUsd = number;
+/**
+ * Total non-cached input tokens for this row.
+ */
+export type InputTokens = number;
+/**
+ * Median request latency in milliseconds.
+ */
+export type LatencyP50Ms = number;
+/**
+ * 95th-percentile request latency in milliseconds.
+ */
+export type LatencyP95Ms = number;
+/**
+ * Allow-listed model identifier.
+ */
+export type ModelId2 = string;
+/**
+ * Optional organizational unit or cohort label.
+ */
+export type OrgUnit3 = string;
+/**
+ * Total output tokens for this row.
+ */
+export type OutputTokens = number;
+/**
+ * Allow-listed model provider identifier.
+ */
+export type ProviderId2 = string;
+/**
+ * Total reasoning tokens for this row.
+ */
+export type ReasoningTokens = number;
+/**
+ * Number of model chat requests.
+ */
+export type RequestCount = number;
+/**
+ * Optional Hub enrollment URL from which policy updates are polled.
+ */
+export type EnrollmentUrl = string;
+/**
+ * ISO-8601 UTC timestamp when this policy envelope was compiled or issued.
+ */
+export type IssuedAt = string;
+/**
+ * When true, session and artifact exports offer an AI and provenance disclosure block.
+ */
+export type DisclosureFooter = boolean;
+/**
+ * Institutional support or security contact displayed on locked settings.
+ */
+export type ContactEmail = string;
+/**
+ * Plain-language summary of what this policy governs.
+ */
+export type Description3 = string;
+/**
+ * Explicit list of approved CLIO model provider IDs; required at compile time when require_approved_providers is true.
+ */
+export type AllowedProviders = string[];
+/**
+ * When true, only institution-vetted model providers in allowed_providers may be used.
+ */
+export type RequireApprovedProviders = boolean;
+/**
+ * Human-readable policy profile name.
+ */
+export type Name6 = string;
+/**
+ * Owning organization or institution name.
+ */
+export type Organization = string;
+/**
+ * Additional institutional identifier regex patterns scrubbed by Redactor v2 (for example campus IDs).
+ */
+export type OrgIdPatterns = string[];
+/**
+ * Stable profile identifier (for example iit-university-pilot).
+ */
+export type ProfileId = string;
+/**
+ * Human-readable reason shown in the UI when a setting is locked by this policy.
+ */
+export type Reason2 = string;
+/**
+ * Deterministic percentage of seats assigned to the canary ring.
+ */
+export type CanaryPercent = number;
+/**
+ * Deterministic percentage of seats assigned to the pilot ring.
+ */
+export type PilotPercent = number;
+/**
+ * Optional rollout ring required for seats enrolled under this profile.
+ */
+export type RingRequired = ('canary' | 'pilot' | 'general') | null;
+/**
+ * Canonical schema identifier for CLIO policy profiles.
+ */
+export type SchemaId = 'clio.policy_profile.v1';
+/**
+ * When true, only admin-managed hooks may run.
+ */
+export type HooksManagedOnly = boolean;
+/**
+ * When true, OS sandbox enforcement cannot be disabled by users or workspaces.
+ */
+export type SandboxRequired = boolean;
+/**
+ * Whether telemetry may be sent outside the institution-configured collector endpoint.
+ */
+export type AllowExternalCollectors = boolean;
+/**
+ * Institution-owned OTLP/HTTP collector base URL.
+ */
+export type CollectorUrl = string;
+/**
+ * Whether to emit domain capability telemetry (tools, viewers, skills, compute adapters).
+ */
+export type DomainMetrics = boolean;
+/**
+ * Whether network OTLP telemetry export is enabled; public default is false.
+ */
+export type Enabled1 = boolean;
+/**
+ * How seat identity is represented in continuous telemetry.
+ */
+export type IdentityMode = 'anonymous' | 'pseudonymous_cohort' | 'attributed';
+/**
+ * Hard privacy ceiling for operational telemetry; content is never allowed.
+ */
+export type MaxTier = 'off' | 'metadata';
+/**
+ * Optional organizational unit or pilot cohort label attached to telemetry.
+ */
+export type OrgUnit4 = string;
+/**
+ * Whether to emit product telemetry (cost, tokens, latency, reliability, host health).
+ */
+export type ProductMetrics = boolean;
+/**
+ * OTLP signal types to export; sites running Flowcept may omit traces to avoid duplicate step spans.
+ */
+export type Signals = ('metrics' | 'traces' | 'logs')[];
+/**
+ * Maximum age in days for unsent OTLP batches in the local spool.
+ */
+export type MaxAgeDays = number;
+/**
+ * Maximum local disk space in MiB for unsent OTLP batches.
+ */
+export type MaxMb = number;
+/**
+ * Policy profile revision string.
+ */
+export type Version5 = string;
+/**
+ * Workspace data classifications permitted under this policy.
+ */
+export type AllowedClassifications = ('public' | 'restricted_research' | 'confidential')[];
+/**
+ * Default workspace data classification when none is set.
+ */
+export type DefaultClassification = 'public' | 'restricted_research' | 'confidential';
+/**
+ * When true, workspaces must declare a data classification before model use.
+ */
+export type RequireDataClassification = boolean;
+/**
+ * Canonical schema identifier for the wrapped policy envelope.
+ */
+export type SchemaId1 = 'clio.policy_profile.v1';
+/**
+ * SHA-256 hex digest of the canonical policy payload for integrity checks.
+ */
+export type Sha2562 = string;
+/**
+ * Optional Ed25519 signature over the canonical policy payload.
+ */
+export type Signature = string;
+/**
+ * Delivery path that supplied this policy envelope.
+ */
+export type Source7 = 'os_mdm' | 'system_file' | 'hub_enrollment' | 'bundle';
 export type Arg = string;
 export type ArtifactId2 = string;
 export type Authority1 = string;
@@ -822,19 +1239,243 @@ export type CrossWorkspaceBind = boolean;
 export type EdgeEvidence = 'schema-arg' | 'hash-pair' | 'lease-window' | 'authority' | 'assertion';
 export type ExternalRef = string;
 export type FenceProven = boolean;
-export type Name6 = string;
+export type Name7 = string;
 export type NetAt = string;
 export type NetDomain = string;
 export type NetMechanism = string;
 export type NetResolvedIp = string;
 export type Note = string;
-export type Path5 = string;
+export type Path6 = string;
 /**
  * Which side of a transform a provenance edge sits on.
  */
 export type EdgeRole = 'used' | 'generated';
-export type Sha2562 = string | null;
-export type Version5 = number | null;
+export type Sha2563 = string | null;
+export type Version6 = number | null;
+/**
+ * Active exclusive execution provenance store.
+ */
+export type AgenticStore = 'native' | 'flowcept';
+/**
+ * Active exclusive artifact lineage provider.
+ */
+export type ArtifactsProvider = 'native' | 'cmf';
+/**
+ * Storage confirmation state for Flowcept database read-back.
+ */
+export type FlowceptConfirmationStatus =
+  | 'confirmed'
+  | 'pending'
+  | 'flowcept_confirmation_unavailable'
+  | 'disabled';
+/**
+ * Bytes queued in the non-queryable Flowcept write-ahead spool.
+ */
+export type FlowceptSpoolBytes = number;
+/**
+ * Configured Flowcept write-ahead spool cap in MiB.
+ */
+export type FlowceptSpoolMaxMb = number;
+/**
+ * Number of pending Flowcept write-ahead spool segment files.
+ */
+export type FlowceptSpoolSegments = number;
+/**
+ * Observed free disk space in MiB on the state filesystem.
+ */
+export type FreeDiskMb = number;
+/**
+ * Bytes currently occupied by active native .semantic.jsonl files.
+ */
+export type NativeActiveBytes = number;
+/**
+ * Configured native trace retention cap in MiB.
+ */
+export type NativeMaxTotalMb = number;
+/**
+ * Configured native trace retention window in days.
+ */
+export type NativeRetentionDays = number;
+/**
+ * Bytes currently occupied by compressed .semantic.jsonl.zst segments.
+ */
+export type NativeRotatedBytes = number;
+/**
+ * Number of rotated compressed native trace segments on disk.
+ */
+export type NativeRotatedSegments = number;
+/**
+ * Whether remote OTLP telemetry export is currently enabled.
+ */
+export type OtelEnabled = boolean;
+/**
+ * Count of OTLP spool batches currently awaiting retry after failure.
+ */
+export type OtelSpoolFailedBatches = number;
+/**
+ * Configured OTLP local spool maximum age in days.
+ */
+export type OtelSpoolMaxAgeDays = number;
+/**
+ * Configured OTLP local spool cap in MiB.
+ */
+export type OtelSpoolMaxMb = number;
+/**
+ * Bytes of unsent OTLP batches queued on local disk.
+ */
+export type OtelSpoolQueuedBytes = number;
+/**
+ * Distinct active seat identifiers in the window.
+ */
+export type ActiveSeats1 = number;
+/**
+ * Distinct sessions observed in the window.
+ */
+export type ActiveSessions = number;
+/**
+ * Total prompt-cache write tokens.
+ */
+export type CacheCreationTokens1 = number;
+/**
+ * Prompt-cache read tokens divided by total prompt input tokens.
+ */
+export type CacheHitRatio1 = number;
+/**
+ * Total prompt-cache read tokens.
+ */
+export type CacheReadTokens1 = number;
+/**
+ * Turns cancelled before completion.
+ */
+export type CancelledTurns = number;
+/**
+ * Count of hosts currently reporting a degraded or error posture.
+ */
+export type DegradedHosts = number;
+/**
+ * Estimated total USD spend across model calls in the window.
+ */
+export type EstimatedCostUsd1 = number;
+/**
+ * Turns that ended in an error state.
+ */
+export type FailedTurns = number;
+/**
+ * Worst observed runtime health posture across hosts in scope.
+ */
+export type HostPosture = 'healthy' | 'degraded' | 'error';
+/**
+ * Total non-cached prompt input tokens.
+ */
+export type InputTokens1 = number;
+/**
+ * Median model chat request duration in milliseconds.
+ */
+export type LlmLatencyP50Ms = number;
+/**
+ * 95th-percentile model chat request duration in milliseconds.
+ */
+export type LlmLatencyP95Ms = number;
+/**
+ * Total generated output tokens.
+ */
+export type OutputTokens1 = number;
+/**
+ * Total model reasoning tokens.
+ */
+export type ReasoningTokens1 = number;
+/**
+ * Rollup scope: local (This CLIO) or organization (Hub aggregator).
+ */
+export type Scope = 'local' | 'organization';
+/**
+ * Share of turns completing successfully (0.0 to 1.0).
+ */
+export type SuccessRate1 = number;
+/**
+ * Turns that completed without error or cancellation.
+ */
+export type SuccessfulTurns = number;
+/**
+ * Total tokens across input, output, cache, and reasoning categories.
+ */
+export type TotalTokens = number;
+/**
+ * Total agent turns observed in the window.
+ */
+export type TotalTurns = number;
+/**
+ * Median end-to-end turn duration in milliseconds.
+ */
+export type TurnLatencyP50Ms = number;
+/**
+ * 95th-percentile end-to-end turn duration in milliseconds.
+ */
+export type TurnLatencyP95Ms = number;
+/**
+ * ISO-8601 UTC end timestamp of the queried aggregation window.
+ */
+export type WindowEnd = string;
+/**
+ * ISO-8601 UTC start timestamp of the queried aggregation window.
+ */
+export type WindowStart = string;
+/**
+ * Distinct active seats in this bucket.
+ */
+export type ActiveSeats2 = number;
+/**
+ * ISO-8601 UTC end timestamp of this time bucket.
+ */
+export type BucketEnd = string;
+/**
+ * ISO-8601 UTC start timestamp of this time bucket.
+ */
+export type BucketStart = string;
+/**
+ * Prompt-cache read tokens in this bucket.
+ */
+export type CacheReadTokens2 = number;
+/**
+ * Total typed operational errors in this bucket.
+ */
+export type ErrorCount1 = number;
+/**
+ * Estimated USD spend in this bucket.
+ */
+export type EstimatedCostUsd2 = number;
+/**
+ * Failed turns in this bucket.
+ */
+export type FailedTurns1 = number;
+/**
+ * Prompt input tokens in this bucket.
+ */
+export type InputTokens2 = number;
+/**
+ * Output tokens in this bucket.
+ */
+export type OutputTokens2 = number;
+/**
+ * Count of 429 / rate-limit errors in this bucket.
+ */
+export type RateLimitErrors = number;
+/**
+ * Reasoning tokens in this bucket.
+ */
+export type ReasoningTokens2 = number;
+/**
+ * Median turn duration in milliseconds for this bucket.
+ */
+export type TurnLatencyP50Ms1 = number;
+/**
+ * 95th-percentile turn duration in milliseconds for this bucket.
+ */
+export type TurnLatencyP95Ms1 = number;
+/**
+ * Turns started or completed in this bucket.
+ */
+export type Turns = number;
 export type AgentId17 = string;
 /**
  * Whether the agent executed or annotated the transform.
@@ -867,6 +1508,22 @@ export type TransformStatus = 'success' | 'failed';
 export type TurnId = string;
 export type Used = ProvEdge[];
 export type WorkspaceId3 = string;
+/**
+ * Field names omitted by construction from metadata_payload.
+ */
+export type DroppedFields = string[];
+/**
+ * Effective privacy tier enforced for the active Plane A provenance store.
+ */
+export type EffectiveProvenanceTier = 'off' | 'metadata' | 'redacted' | 'full';
+/**
+ * Effective privacy tier enforced for Plane B OTLP export.
+ */
+export type EffectiveTelemetryTier = 'off' | 'metadata';
+/**
+ * SemanticEvent type inspected (for example llm.response.completed).
+ */
+export type EventType = string;
 
 /**
  * Aggregate of all canonical clio-schemas records with shared definitions emitted once. Used to generate TypeScript without duplicate declarations.
@@ -878,15 +1535,20 @@ export interface ClioSchemaRegistry {
   A2UIClientMessage?: A2UIClientMessage;
   A2UIServerMessage?: A2UIServerMessage;
   AcceptedParameter?: AcceptedParameter;
+  AgenticProvenancePolicy?: AgenticProvenancePolicy;
+  ArtifactProvenancePolicy?: ArtifactProvenancePolicy;
   ArtifactRecord?: ArtifactRecord;
   ArtifactVersion?: ArtifactVersion;
   AttentionEvidenceInspection?: AttentionEvidenceInspection;
   AttentionProfile?: AttentionProfile;
+  CapabilityUsageRow?: CapabilityUsageRow;
   CatalogFile?: CatalogFile;
   CatalogSidecar?: CatalogSidecar;
   ConnectedSource?: ConnectedSource;
   ContentSelection?: ContentSelection;
   EnvironmentRecord?: EnvironmentRecord;
+  FailureHotspotRow?: FailureHotspotRow;
+  FleetClientRow?: FleetClientRow;
   HostStorageLocations?: HostStorageLocations;
   IdentityEvidence?: IdentityEvidence;
   Instrument?: Instrument;
@@ -897,8 +1559,16 @@ export interface ClioSchemaRegistry {
   MessageBlock?: MessageBlock;
   ModelCapabilityTags?: ModelCapabilityTags;
   ModelFacts?: ModelFacts;
+  ModelUsageRow?: ModelUsageRow;
+  PolicyEnvelope?: PolicyEnvelope;
+  PolicyProfile?: PolicyProfile;
   ProvEdge?: ProvEdge;
+  TelemetryPolicy?: TelemetryPolicy;
+  TelemetryStorageStatus?: TelemetryStorageStatus;
+  TelemetrySummary?: TelemetrySummary;
+  TelemetryTimeseriesPoint?: TelemetryTimeseriesPoint;
   TransformRecord?: TransformRecord;
+  WirePreviewComparison?: WirePreviewComparison;
 }
 /**
  * The server/agent capabilities object, advertised e.g. in an Agent Card.
@@ -1075,9 +1745,6 @@ export interface UpdateDataModelPayload {
   surfaceId: Surfaceid6;
   value?: Value;
 }
-export interface Value {
-  [k: string]: unknown | undefined;
-}
 /**
  * One request setting the model accepts, how to enter it, and who says so.
  */
@@ -1101,6 +1768,49 @@ export interface TagEvidence {
   detail: Detail;
   observed_at: ObservedAt;
   source: Source;
+}
+/**
+ * Exclusive execution provenance store selection and remote privacy cap.
+ */
+export interface AgenticProvenancePolicy {
+  allow_dev_factory?: AllowDevFactory;
+  flowcept?: FlowceptStoreSettings;
+  max_remote_tier?: MaxRemoteTier;
+  native?: NativeStoreSettings;
+  store?: Store;
+}
+/**
+ * Privacy tier and write-ahead spool settings for the Flowcept execution provenance store.
+ */
+export interface FlowceptStoreSettings {
+  privacy_tier?: PrivacyTier;
+  settings_path?: SettingsPath;
+  spool_max_mb?: SpoolMaxMb;
+}
+/**
+ * Rotation and retention limits for the local native execution provenance store.
+ */
+export interface NativeStoreSettings {
+  max_segment_mb?: MaxSegmentMb;
+  max_total_mb?: MaxTotalMb;
+  path?: Path2;
+  retention_days?: RetentionDays;
+}
+/**
+ * Exclusive artifact custody and derivation-lineage provider selection.
+ */
+export interface ArtifactProvenancePolicy {
+  cmf?: CmfProviderSettings;
+  max_remote_tier?: MaxRemoteTier1;
+  provider?: Provider;
+}
+/**
+ * Connection and privacy tier settings for the CMF artifact lineage provider.
+ */
+export interface CmfProviderSettings {
+  pipeline_name?: PipelineName;
+  privacy_tier?: PrivacyTier1;
+  server_url?: ServerUrl;
 }
 /**
  * A mutable logical artifact chain keyed by workspace and name.
@@ -1128,7 +1838,7 @@ export interface ArtifactVersion {
   kind_warning?: KindWarning;
   mechanism?: Mechanism;
   not_ingested_size?: NotIngestedSize;
-  path?: Path2;
+  path?: Path3;
   prior_sha256?: PriorSha256;
   prior_version?: PriorVersion;
   producer?: Producer;
@@ -1234,6 +1944,22 @@ export interface SurfaceSelectionIdentity {
   surface_id: SurfaceId1;
 }
 /**
+ * Domain capability adoption and reliability row (tools, skills, viewers, compute).
+ */
+export interface CapabilityUsageRow {
+  active_seats?: ActiveSeats;
+  capability_kind: CapabilityKind;
+  capability_name: CapabilityName;
+  duration_p50_ms?: DurationP50Ms;
+  duration_p95_ms?: DurationP95Ms;
+  failure_count?: FailureCount;
+  invocations?: Invocations;
+  org_unit?: OrgUnit;
+  success_count?: SuccessCount;
+  success_rate?: SuccessRate;
+  tool_family?: ToolFamily;
+}
+/**
  * One official-shape A2UI catalog document (a ``catalog.json`` file).
  */
 export interface CatalogFile {
@@ -1319,7 +2045,7 @@ export interface ConnectedSource {
   mode?: Mode;
   operation_id?: OperationId;
   owner: ResourceOwner;
-  provider: Provider;
+  provider: Provider1;
   revision?: Revision1;
   root: Root;
   schema_version?: SchemaVersion3;
@@ -1374,6 +2100,43 @@ export interface EnvironmentRecord {
   sandbox_mechanism?: SandboxMechanism;
   sandbox_reason?: SandboxReason;
   tier?: EnvironmentTier;
+}
+/**
+ * Grouped operational failure signature and tail-latency outlier row.
+ */
+export interface FailureHotspotRow {
+  affected_seats?: AffectedSeats;
+  capability_name?: CapabilityName1;
+  error_code: ErrorCode;
+  first_seen_at?: FirstSeenAt;
+  last_seen_at?: LastSeenAt;
+  latency_p99_ms?: LatencyP99Ms;
+  model_id?: ModelId1;
+  occurrences?: Occurrences;
+  operation_name?: OperationName;
+  org_unit?: OrgUnit1;
+  provider_id?: ProviderId1;
+  sample_session_id?: SampleSessionId;
+}
+/**
+ * Per-seat fleet version, rollout ring, policy alignment, and host health row.
+ */
+export interface FleetClientRow {
+  client_version: ClientVersion;
+  clio_core_posture?: ClioCorePosture;
+  host_arch?: HostArch;
+  last_seen_at?: LastSeenAt1;
+  org_unit?: OrgUnit2;
+  os_type: OsType;
+  policy_drift?: PolicyDrift;
+  policy_profile_id?: PolicyProfileId;
+  policy_version?: PolicyVersion;
+  provenance_queue_posture?: ProvenanceQueuePosture;
+  rollout_ring?: RolloutRing;
+  sandbox_posture?: SandboxPosture;
+  seat_id: SeatId;
+  spool_queued_bytes?: SpoolQueuedBytes;
+  turns_in_window?: TurnsInWindow;
 }
 /**
  * Persistent paths on one host; empty overrides inherit the root's subfolders.
@@ -1434,7 +2197,7 @@ export interface KnowledgeNote {
   excerpt?: Excerpt;
   headings?: Headings;
   kind?: Kind6;
-  path: Path3;
+  path: Path4;
   revision: Revision2;
   tags?: Tags;
   title: Title1;
@@ -1616,7 +2379,7 @@ export interface DiffMessageBlock {
   agent_id?: AgentId10;
   channel?: Channel10;
   id: Id12;
-  path: Path4;
+  path: Path5;
   sequence?: Sequence10;
   stream_source?: StreamSource10;
   type: Type10;
@@ -1961,6 +2724,167 @@ export interface ReleaseDateValue {
   precision: Precision1;
 }
 /**
+ * Per-provider, per-model, and optional per-cohort token, spend, and latency row.
+ */
+export interface ModelUsageRow {
+  cache_creation_tokens?: CacheCreationTokens;
+  cache_hit_ratio?: CacheHitRatio;
+  cache_read_tokens?: CacheReadTokens;
+  error_count?: ErrorCount;
+  estimated_cost_usd?: EstimatedCostUsd;
+  input_tokens?: InputTokens;
+  latency_p50_ms?: LatencyP50Ms;
+  latency_p95_ms?: LatencyP95Ms;
+  model_id: ModelId2;
+  org_unit?: OrgUnit3;
+  output_tokens?: OutputTokens;
+  provider_id: ProviderId2;
+  reasoning_tokens?: ReasoningTokens;
+  request_count?: RequestCount;
+}
+/**
+ * Verified policy envelope normalized from OS MDM, system file, Hub enrollment, or export.
+ */
+export interface PolicyEnvelope {
+  defaults?: Defaults;
+  enrollment_url?: EnrollmentUrl;
+  issued_at?: IssuedAt;
+  lock_reasons?: LockReasons;
+  locked?: Locked;
+  profile: PolicyProfile;
+  schema_id?: SchemaId1;
+  sha256?: Sha2562;
+  signature?: Signature;
+  source?: Source7;
+}
+/**
+ * Compiled dot-path config keys set as org-recommended defaults.
+ */
+export interface Defaults {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Optional per-key human-readable reasons shown when a setting is locked.
+ */
+export interface LockReasons {
+  [k: string]: string | undefined;
+}
+/**
+ * Compiled dot-path config keys unconditionally locked by this policy.
+ */
+export interface Locked {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Declarative organizational policy profile (clio.policy_profile.v1).
+ */
+export interface PolicyProfile {
+  academic?: AcademicDisclosurePolicy;
+  contact_email?: ContactEmail;
+  description?: Description3;
+  models?: ModelGovernancePolicy;
+  name: Name6;
+  organization?: Organization;
+  privacy?: PrivacyRedactionPolicy;
+  profile_id: ProfileId;
+  provenance?: ProvenancePolicy;
+  reason?: Reason2;
+  rollout?: RolloutPolicy;
+  schema_id?: SchemaId;
+  security?: SecurityGovernancePolicy;
+  telemetry?: TelemetryPolicy;
+  version: Version5;
+  workspace?: WorkspaceGovernancePolicy;
+}
+/**
+ * Academic attribution and provenance disclosure settings.
+ */
+export interface AcademicDisclosurePolicy {
+  disclosure_footer?: DisclosureFooter;
+}
+/**
+ * Approved model provider and per-classification model rules.
+ */
+export interface ModelGovernancePolicy {
+  allowed_providers?: AllowedProviders;
+  by_classification?: ByClassification;
+  require_approved_providers?: RequireApprovedProviders;
+}
+/**
+ * Optional per-data-classification subset of approved model provider IDs.
+ */
+export interface ByClassification {
+  [k: string]: string[] | undefined;
+}
+/**
+ * Additional deterministic redaction rules for Redactor v2.
+ */
+export interface PrivacyRedactionPolicy {
+  org_id_patterns?: OrgIdPatterns;
+}
+/**
+ * Plane A scientific and execution provenance policy.
+ */
+export interface ProvenancePolicy {
+  agentic?: AgenticProvenancePolicy;
+  artifacts?: ArtifactProvenancePolicy;
+}
+/**
+ * Gradual rollout ring configuration for institutional deployments.
+ */
+export interface RolloutPolicy {
+  canary_percent?: CanaryPercent;
+  cohort_overrides?: CohortOverrides;
+  pilot_percent?: PilotPercent;
+  ring_required?: RingRequired;
+}
+/**
+ * Explicit cohort-to-ring assignments overriding hash bucketing.
+ */
+export interface CohortOverrides {
+  [k: string]: 'canary' | 'pilot' | 'general' | undefined;
+}
+/**
+ * OS sandbox and hook enforcement rules.
+ */
+export interface SecurityGovernancePolicy {
+  hooks_managed_only?: HooksManagedOnly;
+  sandbox_required?: SandboxRequired;
+}
+/**
+ * Plane B operational and capability telemetry policy (top-level telemetry.*).
+ *
+ * Content (prompts, results, paths, arguments, files) can never enter telemetry:
+ * ``max_tier`` is restricted by schema construction to ``off`` or ``metadata``.
+ */
+export interface TelemetryPolicy {
+  allow_external_collectors?: AllowExternalCollectors;
+  collector_url?: CollectorUrl;
+  domain_metrics?: DomainMetrics;
+  enabled?: Enabled1;
+  identity_mode?: IdentityMode;
+  max_tier?: MaxTier;
+  org_unit?: OrgUnit4;
+  product_metrics?: ProductMetrics;
+  signals?: Signals;
+  spool?: TelemetrySpoolPolicy;
+}
+/**
+ * Bounded local write-ahead disk spool limits for unsent OTLP batches.
+ */
+export interface TelemetrySpoolPolicy {
+  max_age_days?: MaxAgeDays;
+  max_mb?: MaxMb;
+}
+/**
+ * Workspace data classification requirements.
+ */
+export interface WorkspaceGovernancePolicy {
+  allowed_classifications?: AllowedClassifications;
+  default_classification?: DefaultClassification;
+  require_data_classification?: RequireDataClassification;
+}
+/**
  * One used or generated provenance edge with its own evidence.
  */
 export interface ProvEdge {
@@ -1971,16 +2895,86 @@ export interface ProvEdge {
   evidence: EdgeEvidence;
   external_ref?: ExternalRef;
   fence_proven?: FenceProven;
-  name?: Name6;
+  name?: Name7;
   net_at?: NetAt;
   net_domain?: NetDomain;
   net_mechanism?: NetMechanism;
   net_resolved_ip?: NetResolvedIp;
   note?: Note;
-  path?: Path5;
+  path?: Path6;
   role: EdgeRole;
-  sha256?: Sha2562;
-  version?: Version5;
+  sha256?: Sha2563;
+  version?: Version6;
+}
+/**
+ * Local provenance store rotation, Flowcept WAL spool, and OTLP spool status.
+ */
+export interface TelemetryStorageStatus {
+  agentic_store?: AgenticStore;
+  artifacts_provider?: ArtifactsProvider;
+  flowcept_confirmation_status?: FlowceptConfirmationStatus;
+  flowcept_spool_bytes?: FlowceptSpoolBytes;
+  flowcept_spool_max_mb?: FlowceptSpoolMaxMb;
+  flowcept_spool_segments?: FlowceptSpoolSegments;
+  free_disk_mb?: FreeDiskMb;
+  native_active_bytes?: NativeActiveBytes;
+  native_max_total_mb?: NativeMaxTotalMb;
+  native_retention_days?: NativeRetentionDays;
+  native_rotated_bytes?: NativeRotatedBytes;
+  native_rotated_segments?: NativeRotatedSegments;
+  otel_enabled?: OtelEnabled;
+  otel_spool_failed_batches?: OtelSpoolFailedBatches;
+  otel_spool_max_age_days?: OtelSpoolMaxAgeDays;
+  otel_spool_max_mb?: OtelSpoolMaxMb;
+  otel_spool_queued_bytes?: OtelSpoolQueuedBytes;
+}
+/**
+ * Headline operational KPI rollup shared by This CLIO and Organization scopes.
+ */
+export interface TelemetrySummary {
+  active_seats?: ActiveSeats1;
+  active_sessions?: ActiveSessions;
+  cache_creation_tokens?: CacheCreationTokens1;
+  cache_hit_ratio?: CacheHitRatio1;
+  cache_read_tokens?: CacheReadTokens1;
+  cancelled_turns?: CancelledTurns;
+  degraded_hosts?: DegradedHosts;
+  estimated_cost_usd?: EstimatedCostUsd1;
+  failed_turns?: FailedTurns;
+  host_posture?: HostPosture;
+  input_tokens?: InputTokens1;
+  llm_latency_p50_ms?: LlmLatencyP50Ms;
+  llm_latency_p95_ms?: LlmLatencyP95Ms;
+  output_tokens?: OutputTokens1;
+  reasoning_tokens?: ReasoningTokens1;
+  scope: Scope;
+  success_rate?: SuccessRate1;
+  successful_turns?: SuccessfulTurns;
+  total_tokens?: TotalTokens;
+  total_turns?: TotalTurns;
+  turn_latency_p50_ms?: TurnLatencyP50Ms;
+  turn_latency_p95_ms?: TurnLatencyP95Ms;
+  window_end: WindowEnd;
+  window_start: WindowStart;
+}
+/**
+ * One time-bucketed operational metrics point for trend charts.
+ */
+export interface TelemetryTimeseriesPoint {
+  active_seats?: ActiveSeats2;
+  bucket_end: BucketEnd;
+  bucket_start: BucketStart;
+  cache_read_tokens?: CacheReadTokens2;
+  error_count?: ErrorCount1;
+  estimated_cost_usd?: EstimatedCostUsd2;
+  failed_turns?: FailedTurns1;
+  input_tokens?: InputTokens2;
+  output_tokens?: OutputTokens2;
+  rate_limit_errors?: RateLimitErrors;
+  reasoning_tokens?: ReasoningTokens2;
+  turn_latency_p50_ms?: TurnLatencyP50Ms1;
+  turn_latency_p95_ms?: TurnLatencyP95Ms1;
+  turns?: Turns;
 }
 /**
  * One coarse transform keyed by the observer call id.
@@ -2006,4 +3000,41 @@ export interface TransformRecord {
   turn_id?: TurnId;
   used?: Used;
   workspace_id?: WorkspaceId3;
+}
+/**
+ * Side-by-side comparison of Plane A provenance vs Plane B telemetry wire payloads.
+ */
+export interface WirePreviewComparison {
+  dropped_fields?: DroppedFields;
+  effective_provenance_tier?: EffectiveProvenanceTier;
+  effective_telemetry_tier?: EffectiveTelemetryTier;
+  event_type: EventType;
+  metadata_payload?: MetadataPayload;
+  provenance_record?: ProvenanceRecord;
+  redacted_payload?: RedactedPayload;
+  redaction_rule_counts?: RedactionRuleCounts;
+}
+/**
+ * Constructive metadata-tier OTLP payload containing only allow-listed operational scalars and zero free-text content.
+ */
+export interface MetadataPayload {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Plane A provenance representation of the event.
+ */
+export interface ProvenanceRecord {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Redactor v2 sanitized payload for redacted provenance or opt-in case bundles.
+ */
+export interface RedactedPayload {
+  [k: string]: unknown | undefined;
+}
+/**
+ * Per-rule replacement counts emitted by Redactor v2.
+ */
+export interface RedactionRuleCounts {
+  [k: string]: number | undefined;
 }

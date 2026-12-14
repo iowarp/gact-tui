@@ -1,17 +1,24 @@
 import { SETTINGS_COLUMN } from '@/lib/settings-fold';
 import { cn } from '@/lib/utils';
-import type { RuntimeSetting, RuntimeSettings, UpdateRuntimeSettings } from '@clio/core/v3';
+import {
+  TransportError,
+  type RuntimeSetting,
+  type RuntimeSettings,
+  type UpdateRuntimeSettings,
+} from '@clio/core/v3';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CopyIcon } from 'lucide-react';
 import { Fragment, useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useEffectivePolicy } from '@/hooks/use-policy-telemetry';
 import { useRepository } from '@/hooks/use-repository';
 import { vocab } from '@/lib/brand-vocabulary';
 import { connectionScope } from '@/lib/connection-scope';
 import { RetryIcon } from '@/lib/icon-vocabulary';
 import { queryKeys } from '@/lib/query-keys';
 import { useConnectionSettings } from '@/providers/connection-provider';
+import { PolicyLockBadge } from './policy-lock-badge';
 import { IconButton } from './primitives/icon-button';
 import { SaveBar } from './primitives/save-bar';
 import { StateView } from './primitives/state-view';
@@ -28,11 +35,20 @@ const { agent } = vocab;
 
 type Draft = { source: RuntimeSettings; changes: Record<string, string | boolean | null> };
 const sourceLabels = {
+  managed: t`Locked by organization policy`,
+  managed_default: t`Organization policy default`,
   user: t`Saved in your configuration`,
   workspace: t`Workspace configuration`,
   environment: t`Environment default`,
   default: t`${agent} default`,
 };
+
+function runtimeErrorReason(error: unknown): string {
+  if (error instanceof TransportError && error.status === 403) {
+    return t`This setting is locked by your organization's policy and cannot be changed locally.`;
+  }
+  return plainReason(error);
+}
 
 const groupInfo: Record<string, string> = {
   Execution: t`Choose request budgets and recovery behavior.`,
@@ -133,6 +149,7 @@ export function RuntimeSettingsPanel({
     queryKey: key,
     queryFn: ({ signal }) => repository.runtimeSettings(signal),
   });
+  const effectivePolicy = useEffectivePolicy();
   const [draft, setDraft] = useState<Draft>();
   const source = draft?.source ?? current.data;
   const save = useMutation({
@@ -245,6 +262,24 @@ export function RuntimeSettingsPanel({
           .map((setting) => {
             const value = draft?.changes[setting.key] ?? displayValue(setting);
             const resetting = draft?.changes[setting.key] === null;
+            const policyEntry = effectivePolicy.data?.effective[setting.key];
+            const isPolicyLocked = setting.source === 'managed' || Boolean(policyEntry?.locked);
+            const lockReason = policyEntry?.reason ?? setting.reason ?? null;
+            const policyProfile = effectivePolicy.data?.envelope?.profile;
+            const rowNote = resetting ? (
+              t`Will inherit after saving`
+            ) : isPolicyLocked ? (
+              <span className="inline-flex flex-wrap items-center gap-2">
+                <PolicyLockBadge
+                  contactEmail={policyProfile?.contact_email}
+                  policyName={policyProfile?.name}
+                  reason={lockReason}
+                />
+                {lockReason ? <span>{lockReason}</span> : null}
+              </span>
+            ) : (
+              (setting.reason ?? undefined)
+            );
             return (
               <SettingsRow
                 dirty={draft?.changes[setting.key] !== undefined}
@@ -252,12 +287,20 @@ export function RuntimeSettingsPanel({
                 info={<SettingInfo setting={setting} />}
                 inlineControl={setting.kind === 'boolean'}
                 key={setting.key}
-                note={resetting ? t`Will inherit after saving` : (setting.reason ?? undefined)}
+                note={rowNote}
                 title={setting.title}
               >
                 <RuntimeSettingControl
-                  canReset={!resetting && setting.editable && setting.has_user_value}
-                  disabled={!setting.editable || resetting || save.isPending || apply.isPending}
+                  canReset={
+                    !resetting && !isPolicyLocked && setting.editable && setting.has_user_value
+                  }
+                  disabled={
+                    isPolicyLocked ||
+                    !setting.editable ||
+                    resetting ||
+                    save.isPending ||
+                    apply.isPending
+                  }
                   id={`runtime-${setting.key}`}
                   onChange={(next) => update(setting, next)}
                   resetDisabled={save.isPending}
@@ -320,7 +363,7 @@ export function RuntimeSettingsPanel({
         count={changeCount}
         error={
           save.error
-            ? t`${ph({ reason: plainReason(save.error) })} Your edits are still here.`
+            ? t`${ph({ reason: runtimeErrorReason(save.error) })} Your edits are still here.`
             : draft && !patch
               ? t`Enter a number within the allowed range.`
               : undefined

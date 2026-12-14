@@ -20,6 +20,7 @@ import { WebSearchSettings } from '@/components/clio/settings-web-search';
 import { GeneralSettings } from '@/components/clio/settings-general';
 import { SchoolSettings } from '@/components/clio/settings-school';
 import { AboutSettings } from '@/components/clio/settings-about';
+import { TelemetryPolicySettings } from '@/components/clio/settings-telemetry-policy';
 import { ReportProblemSettingsRoute } from '@/components/clio/settings-report-problem';
 import { PromptsCommandsSettings } from '@/components/clio/settings-prompts';
 import { MemorySettings } from '@/components/clio/settings-memory';
@@ -83,6 +84,7 @@ export function SettingsSection({
   if (section === 'notifications') return <NotificationSettings />;
   if (section === 'school') return <SchoolSettings />;
   if (section === 'general') return <GeneralSettings />;
+  if (section === 'telemetry-policy') return <TelemetryPolicySettings />;
   if (section === 'about') return <AboutSettings />;
   if (section === 'report-problem') return <ReportProblemSettingsRoute />;
   if (section === 'appearance') return <AppearanceSettings />;

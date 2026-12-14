@@ -2450,6 +2450,10 @@ msgstr "{count} × {label}"
 msgid "{count} awaiting review"
 msgstr "{count} σε αναμονή ελέγχου"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} B"
+msgstr "{count} B"
+
 #: src/components/clio/infrastructure-overview.tsx
 msgid "{count} connected"
 msgstr "{count} συνδεδεμένα"
@@ -2462,9 +2466,21 @@ msgstr "{count} λήψεις"
 msgid "{count} failed"
 msgstr "{count} απέτυχαν"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} GB"
+msgstr "{count} GB"
+
 #: src/components/clio/flow-railroad.ts
 msgid "{count} in parallel"
 msgstr "{count} παράλληλα"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} KB"
+msgstr "{count} KB"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "{count} MB"
+msgstr "{count} MB"
 
 #: src/components/clio/primitives/nav-tabs.tsx
 #: src/components/clio/structured-result-reading.ts
@@ -4410,6 +4426,11 @@ msgstr "{rounded}% {beforeLabel}, {afterRounded}% {afterLabel}"
 msgid "{rule} for {path}"
 msgstr "{rule} για {path}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "{rule}: {count}"
+msgstr "{rule}: {count}"
+
 #: src/components/clio/tool-operation.ts
 msgid "{running, plural, one {# running} other {# running}}"
 msgstr "{running, plural, one {# σε εκτέλεση} other {# σε εκτέλεση}}"
@@ -4629,6 +4650,10 @@ msgstr "Εμφανίζονται {shown} από {total} μοντέλα"
 #: src/components/clio/image-reach.ts
 msgid "{shown} of {total} shown to the model"
 msgstr "{shown} από {total} εμφανίστηκαν στο μοντέλο"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "{signals} ({mode})"
+msgstr "{signals} ({mode})"
 
 #. placeholder {0}: String(job.job_id)
 #: src/components/clio/job-card.tsx
@@ -5279,6 +5304,10 @@ msgstr "{updates, plural, one {έλαβε # ενημέρωση} other {έλαβ�
 msgid "{used} / {max} tokens"
 msgstr "{used} / {max} tokens"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "{used} of {cap} MB ({segments} segments)"
+msgstr "{used} από {cap} MB ({segments} τμήματα)"
+
 #: src/lib/compute-job-helpers.ts
 msgid "{used} of {limit}"
 msgstr "{used} από {limit}"
@@ -5590,6 +5619,10 @@ msgstr "~{count} tokens"
 #: src/components/clio/install-expectation-model.ts
 msgid "~{minutes} min"
 msgstr "~{minutes} λεπτά"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "0 B"
+msgstr "0 B"
 
 #: src/components/clio/flow-timeline.tsx
 msgid "0s"
@@ -6006,6 +6039,10 @@ msgstr "Μια προβολή από το πρόσθετο {name} δεν εμφ�
 msgid "A working copy is open; stable saves become revisions."
 msgstr "Ένα αντίγραφο εργασίας είναι ανοιχτό· οι σταθερές αποθηκεύσεις γίνονται αναθεωρήσεις."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "A[0-9]{8}, IIT-[0-9]+"
+msgstr "A[0-9]{8}, IIT-[0-9]+"
+
 #: src/gallery-skill-dialog.tsx
 msgid "A2UI Basic"
 msgstr "A2UI Basic"
@@ -6085,6 +6122,10 @@ msgstr "Σχετικά με τους κανόνες πρόσβασης"
 msgid "About agent follow-ups"
 msgstr "Σχετικά με τις συμπληρωματικές οδηγίες προς πράκτορες"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About agentic provenance"
+msgstr "Σχετικά με την προέλευση ενεργειών"
+
 #: src/components/clio/service-management-panel.tsx
 msgid "About applying service configuration"
 msgstr "Σχετικά με την εφαρμογή διαμόρφωσης υπηρεσίας"
@@ -6092,6 +6133,10 @@ msgstr "Σχετικά με την εφαρμογή διαμόρφωσης υπ�
 #: src/components/clio/source-files-browser.tsx
 msgid "About approved inputs"
 msgstr "Σχετικά με τις εγκεκριμένες εισόδους"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About artifact provenance"
+msgstr "Σχετικά με την προέλευση τεχνουργημάτων"
 
 #: src/components/clio/obsidian-source-form.tsx
 msgid "About attached vaults"
@@ -6181,6 +6226,10 @@ msgstr "Σχετικά με την προσοχή σε εικόνες"
 msgid "About Instructions"
 msgstr "Σχετικά με τις οδηγίες"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About live wire preview"
+msgstr "Σχετικά με την προεπισκόπηση δεδομένων δικτύου"
+
 #: src/components/clio/model-acquisition.tsx
 msgid "About model destination"
 msgstr "Σχετικά με τον προορισμό του μοντέλου"
@@ -6208,6 +6257,10 @@ msgstr "Σχετικά με τις ιδιωτικές ρυθμίσεις Flowcep
 #: src/components/clio/connected-source-auth.tsx
 msgid "About private sign in"
 msgstr "Σχετικά με την ιδιωτική σύνδεση"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "About production telemetry"
+msgstr "Σχετικά με την τηλεμετρία παραγωγής"
 
 #: src/components/clio/service-management-facts.tsx
 msgid "About provenance verification"
@@ -6270,6 +6323,10 @@ msgstr "Πάνω από κάθε κανόνα"
 #: src/components/clio/workspace-terminal-panel.tsx
 msgid "Absolute path"
 msgstr "Απόλυτη διαδρομή"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Academic disclosure footer"
+msgstr "Υποσέλιδο ακαδημαϊκής δήλωσης"
 
 #: src/components/clio/memory-inbox.tsx
 msgid "Accept"
@@ -6463,17 +6520,33 @@ msgstr "ενεργός"
 msgid "Active"
 msgstr "Ενεργό"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active {active}, rotated {rotated} ({segments} files), cap {cap} MB, retention {days} days"
+msgstr "Ενεργό {active}, αρχειοθετημένο {rotated} ({segments} αρχεία), όριο {cap} MB, διατήρηση {days} ημέρες"
+
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Active from {activeFrom}"
 msgstr "Ενεργό από {activeFrom}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active governance profile, approved model providers, and settings locked by your organization."
+msgstr "Ενεργό προφίλ διακυβέρνησης, εγκεκριμένοι πάροχοι μοντέλων και ρυθμίσεις κλειδωμένες από τον οργανισμό σας."
 
 #: src/components/clio/settings-about.tsx
 msgid "Active model"
 msgstr "Ενεργό μοντέλο"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active OpenTelemetry signals and seat identity mode."
+msgstr "Ενεργά σήματα OpenTelemetry και λειτουργία ταυτότητας θέσης."
+
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Active plugins"
 msgstr "Ενεργά πρόσθετα"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Active policy"
+msgstr "Ενεργή πολιτική"
 
 #: src/components/clio/session-rail.tsx
 msgid "Active work, questions, files, and context usage appear here as this conversation runs."
@@ -7091,6 +7164,14 @@ msgstr "Προσαρμογή περιοχής"
 msgid "Admin"
 msgstr "Διαχειριστής"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Administrator contact email"
+msgstr "Email επικοινωνίας διαχειριστή"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Administrator contact: {email}"
+msgstr "Επικοινωνία διαχειριστή: {email}"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 #: src/components/clio/settings-response-settings.tsx
 #: src/components/clio/settings-web-search.tsx
@@ -7362,6 +7443,19 @@ msgstr "Ο πράκτορας δεν είναι διαθέσιμος"
 msgid "Agent, tools and application changes shipped in this release."
 msgstr "Αλλαγές σε πράκτορες, εργαλεία και την εφαρμογή που περιλαμβάνονται σε αυτήν την έκδοση."
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Agentic provenance remote cap"
+msgstr "Απομακρυσμένο όριο προέλευσης ενεργειών"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Agentic provenance store"
+msgstr "Αποθήκη προέλευσης ενεργειών"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Agentic provenance tier"
+msgstr "Επίπεδο προέλευσης ενεργειών"
+
 #: src/components/clio/agent-switch-menu.tsx
 #: src/components/clio/catalog-tool-bundles.ts
 #: src/components/clio/composer-references.tsx
@@ -7407,6 +7501,18 @@ msgstr "Πράκτορες για εναλλαγή"
 msgid "Agents unavailable"
 msgstr "Οι πράκτορες δεν είναι διαθέσιμοι"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "AI & Provenance Disclosure"
+msgstr "Δήλωση ΤΝ και Προέλευσης"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "AI & Provenance Disclosure copied to clipboard."
+msgstr "Η δήλωση ΤΝ και προέλευσης αντιγράφηκε στο πρόχειρο."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "AI and provenance disclosure"
+msgstr "Δήλωση ΤΝ και προέλευσης"
+
 #: src/components/clio/session-behavior-options.ts
 msgid "AI review"
 msgstr "Έλεγχος από ΤΝ"
@@ -7418,6 +7524,10 @@ msgstr "Έλεγχοι από AI"
 #: src/components/clio/model-picker-provider-families.tsx
 msgid "ALCF inference"
 msgstr "Συμπερασμός ALCF"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "ALCF Inference Endpoints"
+msgstr "Τερματικά εξαγωγής ALCF"
 
 #: src/lib/tool-domain-labels.ts
 msgid "Alerts"
@@ -7573,6 +7683,10 @@ msgstr "Όλες οι υπηρεσίες"
 msgid "All set"
 msgstr "Όλα έτοιμα"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "All settings are controlled locally on this workstation. Use the policy wizard to build and export an organization deployment pack."
+msgstr "Όλες οι ρυθμίσεις ελέγχονται τοπικά σε αυτόν τον σταθμό εργασίας. Χρησιμοποιήστε τον οδηγό πολιτικής για να δημιουργήσετε και να εξαγάγετε πακέτο ανάπτυξης οργανισμού."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "All shortcuts"
 msgstr "Όλες οι συντομεύσεις"
@@ -7649,6 +7763,22 @@ msgstr "Να επιτρέπεται η πρόσβαση σε αυτή τη συ�
 msgid "Allow changes to original files"
 msgstr "Να επιτρέπονται αλλαγές στα πρωτότυπα αρχεία"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow developer provenance factory"
+msgstr "Να επιτρέπεται εργοστάσιο προέλευσης προγραμματιστή"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow external collectors"
+msgstr "Να επιτρέπονται εξωτερικοί συλλέκτες"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Allow external OTLP collectors"
+msgstr "Αποδοχή εξωτερικών συλλεκτών OTLP"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow external URLs"
+msgstr "Αποδοχή εξωτερικών URL"
+
 #: src/components/clio/sandbox-boundary-notice.tsx
 #: src/components/clio/settings-folders-dialogs.tsx
 msgid "Allow folder"
@@ -7673,6 +7803,14 @@ msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτή τη�
 #: src/components/clio/settings-notifications.tsx
 msgid "Allow notifications for this site in your browser settings."
 msgstr "Επιτρέψτε τις ειδοποιήσεις για αυτόν τον ιστότοπο στις ρυθμίσεις του προγράμματος περιήγησής σας."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow opt-in case bundle uploads"
+msgstr "Αποδοχή προαιρετικής αποστολής πακέτων συμβάντος"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Allow shell execution"
+msgstr "Αποδοχή εκτέλεσης κελύφους"
 
 #: src/lib/health-messages.ts
 msgid "Allow unprivileged user namespaces on this computer (run {command}), then restart {agent}."
@@ -7929,6 +8067,10 @@ msgstr "Γωνία"
 msgid "Announced to the agent"
 msgstr "Ανακοινώθηκε στον πράκτορα"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Anonymous"
+msgstr "Ανώνυμη"
+
 #: src/lib/health-messages.ts
 msgid "Another {agent} is using your conversation data."
 msgstr "{agentNameType, select, common {Ένας άλλος πράκτορας χρησιμοποιεί τα δεδομένα των συνομιλιών σας.} other {Ένα άλλο {agent} χρησιμοποιεί τα δεδομένα των συνομιλιών σας.}}"
@@ -8120,6 +8262,10 @@ msgstr "Απαντά σε ερωτήσεις και βρίσκει συνομι�
 msgid "Answers with {model}"
 msgstr "Απαντά με {model}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Anthropic"
+msgstr "Anthropic"
+
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Any {scope}"
 msgstr "Κάθε {scope}"
@@ -8127,6 +8273,10 @@ msgstr "Κάθε {scope}"
 #: src/components/clio/settings-access-rule-dialog.tsx
 msgid "Any {workspace}"
 msgstr "Κάθε {workspace}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Any configured provider"
+msgstr "Οποιοσδήποτε ρυθμισμένος πάροχος"
 
 #: src/components/clio/settings-access-rule-dialog.tsx
 #: src/components/clio/settings-access-rule-model.ts
@@ -8153,6 +8303,10 @@ msgstr "Κλειδί API"
 #: src/lib/provider-availability.ts
 msgid "API key needed"
 msgstr "Απαιτείται κλειδί API"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "API keys and tokens"
+msgstr "Κλειδιά API και διακριτικά"
 
 #: src/components/clio/ndp-endpoint-editor.tsx
 msgid "API sign-in"
@@ -8449,6 +8603,15 @@ msgstr "Εγκρίθηκε με {mode}"
 msgid "Approved in {mode}, context cleared"
 msgstr "Εγκρίθηκε με {mode}, το πλαίσιο εκκαθαρίστηκε"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Approved model providers"
+msgstr "Εγκεκριμένοι πάροχοι μοντέλων"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Approved model providers: {providers}"
+msgstr "Εγκεκριμένοι πάροχοι μοντέλων: {providers}"
+
 #: src/components/clio/use-tool-duration.ts
 msgid "Approved once"
 msgstr "Εγκρίθηκε μία φορά"
@@ -8500,6 +8663,10 @@ msgstr "Εκτέλεση αρένας"
 msgid "Arena run, restarted"
 msgstr "Εκτέλεση αρένας, επανεκκίνηση"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Argonne Leadership Computing Facility hosted scientific models."
+msgstr "Επιστημονικά μοντέλα φιλοξενούμενα στο Argonne Leadership Computing Facility."
+
 #: src/components/clio/permission-response.tsx
 msgid "Argument {key}"
 msgstr "Όρισμα {key}"
@@ -8533,6 +8700,15 @@ msgstr "Γράφημα γενεαλογίας τεχνουργήματος"
 #: src/components/clio/artifact-card.tsx
 msgid "Artifact provenance"
 msgstr "Προέλευση τεχνουργήματος"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Artifact provenance provider"
+msgstr "Πάροχος προέλευσης τεχνουργημάτων"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Artifact provenance remote cap"
+msgstr "Απομακρυσμένο όριο προέλευσης τεχνουργημάτων"
 
 #: src/components/clio/observability-provenance.tsx
 msgid "Artifact provider: {provider}"
@@ -9003,6 +9179,10 @@ msgstr "Η προσοχή επαληθεύτηκε"
 msgid "Attention view is unavailable"
 msgstr "Η προβολή προσοχής δεν είναι διαθέσιμη"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Attributed seat"
+msgstr "Επώνυμη θέση"
+
 #: src/components/clio/hdf5-viewer-frame.tsx
 msgid "Attributes"
 msgstr "Χαρακτηριστικά"
@@ -9265,6 +9445,7 @@ msgstr "Έκδοση του API του Azure OpenAI."
 #: src/components/clio/model-picker-facet-panel.tsx
 #: src/components/clio/ndp-source-picker.tsx
 #: src/components/clio/obsidian-source-form.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/question-bundle-response.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-edit-form.tsx
@@ -9891,6 +10072,10 @@ msgstr "Bucket και πρόθεμα"
 msgid "Budget"
 msgstr "Προϋπολογισμός"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Buffered OTLP batches waiting for delivery to the collector or Hub."
+msgstr "Δέσμες OTLP σε ουρά αναμονής για αποστολή στον συλλέκτη ή το Hub."
+
 #: src/components/clio/latex-workspace.tsx
 #: src/components/clio/run-record.tsx
 msgid "Build"
@@ -9899,6 +10084,10 @@ msgstr "Μεταγλώττιση"
 #: src/components/clio/source-provider-info.tsx
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "{agentNameType, select, common {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον πράκτορα ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο πράκτορας μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.} other {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον πράκτορα {agent} ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο πράκτορας {agent} μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.}}"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Build a managed governance policy, verify what crosses the wire, and export platform deployment files."
+msgstr "Δημιουργήστε διαχειριζόμενη πολιτική διακυβέρνησης, επαληθεύστε τι αποστέλλεται στο δίκτυο και εξαγάγετε αρχεία ανάπτυξης πλατφόρμας."
 
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
@@ -9972,6 +10161,10 @@ msgstr "Ενσωματωμένο"
 msgid "Built-in {agent} records"
 msgstr "{agentNameType, select, common {Ενσωματωμένες εγγραφές του πράκτορα} other {Ενσωματωμένες εγγραφές του πράκτορα {agent}}}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Built-in artifact registry stored alongside each workspace session."
+msgstr "Ενσωματωμένο μητρώο τεχνουργημάτων αποθηκευμένο μαζί με κάθε συνεδρία χώρου εργασίας."
+
 #: src/components/clio/memory-document-helpers.ts
 msgid "Built-in Core"
 msgstr "Ενσωματωμένη Core"
@@ -9987,6 +10180,10 @@ msgstr "Ενσωματωμένη μνήμη Core, αλλά το όριο tokens 
 #: src/lib/config-source-label.ts
 msgid "Built-in default"
 msgstr "Ενσωματωμένη προεπιλογή"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Bundle delivered to organization Hub"
+msgstr "Το πακέτο παραδόθηκε στο Hub του οργανισμού"
 
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Bundled"
@@ -10198,6 +10395,10 @@ msgstr "{agentNameType, select, common {Δεν είναι δυνατή η σύν
 msgid "Can't start"
 msgstr "Δεν είναι δυνατή η εκκίνηση"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Canary ring"
+msgstr "Δακτύλιος canary"
+
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
 #: src/components/clio/connected-account-actions.tsx
@@ -10229,6 +10430,7 @@ msgstr "Δεν είναι δυνατή η εκκίνηση"
 #: src/components/clio/provider-endpoint-editor.tsx
 #: src/components/clio/reply-failure-recovery.tsx
 #: src/components/clio/response-feedback-comment.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/save-user-agent-dialog.tsx
 #: src/components/clio/service-management-confirm-dialog.tsx
 #: src/components/clio/session-history-confirm-dialog.tsx
@@ -11558,6 +11760,10 @@ msgstr "Επιλογή άλλης υπηρεσίας"
 msgid "Choose at least {count}."
 msgstr "Επιλέξτε τουλάχιστον {count}."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Choose at least one approved provider to continue."
+msgstr "Επιλέξτε τουλάχιστον έναν εγκεκριμένο πάροχο για να συνεχίσετε."
+
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Choose at least one skill, plugin or MCP connection"
 msgstr "Επιλέξτε τουλάχιστον μία δεξιότητα, ένα πρόσθετο ή μια σύνδεση MCP"
@@ -11829,6 +12035,10 @@ msgstr "Μορφή Claude Code"
 msgid "Claude Code still needs setup"
 msgstr "Το Claude Code χρειάζεται ακόμη ρύθμιση"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Claude models through an institutional or API key agreement."
+msgstr "Μοντέλα Claude μέσω ιδρυματικής συμφωνίας ή κλειδιού API."
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Clay"
 msgstr "Κεραμιδί"
@@ -12038,6 +12248,7 @@ msgstr "κλείσιμο"
 #: src/components/clio/memory-scope-picker.tsx
 #: src/components/clio/model-acquisition.tsx
 #: src/components/clio/model-picker-catalog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/primitives/dialog-frame.tsx
 #: src/components/clio/primitives/shortcut-sheet.tsx
 #: src/components/clio/window-controls.tsx
@@ -12343,6 +12554,10 @@ msgstr "Συμπτυγμένο"
 msgid "Collect"
 msgstr "Συλλογή"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collect product performance metrics"
+msgstr "Συλλογή μετρικών απόδοσης προϊόντος"
+
 #: src/components/clio/tool-result-presentation.tsx
 msgid "Collected child output"
 msgstr "Συλλεγμένη έξοδος θυγατρικών"
@@ -12370,6 +12585,22 @@ msgstr "UUID συλλογής"
 #: src/components/clio/settings-data-sources.tsx
 msgid "Collections and transfers through Globus"
 msgstr "Συλλογές και μεταφορές μέσω Globus"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector & Privacy"
+msgstr "Συλλέκτης και απόρρητο"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector and governance guardrails"
+msgstr "Κανόνες συλλέκτη και διακυβέρνησης"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Collector endpoint"
+msgstr "Διεύθυνση συλλέκτη"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector reachable (Hub mode disabled)"
+msgstr "Συλλέκτης προσβάσιμος (λειτουργία Hub ανενεργή)"
 
 #: src/components/clio/a2ui-mesh-viewport.tsx
 #: src/components/clio/layered-map-category-legend.tsx
@@ -12564,6 +12795,11 @@ msgstr "Καταχώριση αλλαγών στο git"
 msgid "Commit ID"
 msgstr "Αναγνωριστικό commit"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Common Metadata Framework (CMF)"
+msgstr "Common Metadata Framework (CMF)"
+
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Communication details"
 msgstr "Λεπτομέρειες επικοινωνίας"
@@ -12679,9 +12915,25 @@ msgstr "Σύγκριση σταθμών"
 msgid "Compares multiple draft answers and picks or refines the best one."
 msgstr "Συγκρίνει πολλές προσωρινές απαντήσεις και επιλέγει ή βελτιώνει την καλύτερη."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compares the allow-listed metadata telemetry payload against a Redactor v2 sanitized case bundle using a real backend pass."
+msgstr "Συγκρίνει το φορτίο τηλεμετρίας μόνο μεταδεδομένων με ένα εξυγιασμένο πακέτο Redactor v2 μέσω πραγματικής επεξεργασίας της υπηρεσίας."
+
 #: src/components/clio/service-management-facts.tsx
 msgid "Compatibility profile"
 msgstr "Προφίλ συμβατότητας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compile and download deployment pack"
+msgstr "Μεταγλώττιση και λήψη πακέτου ανάπτυξης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compile deployment pack"
+msgstr "Μεταγλώττιση πακέτου ανάπτυξης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Compiling…"
+msgstr "Μεταγλώττιση…"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/resource-availability.ts
@@ -12848,6 +13100,10 @@ msgstr "Δυνατότητες υπολογιστή"
 msgid "Computer details"
 msgstr "Λεπτομέρειες υπολογιστή"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Computer Science"
+msgstr "Επιστήμη Υπολογιστών"
+
 #: src/lib/model-capability-tags.ts
 msgid "Computer use"
 msgstr "Χρήση υπολογιστή"
@@ -12899,6 +13155,10 @@ msgstr "Βεβαιότητα"
 #: src/components/clio/science-log-views.tsx
 msgid "Confidence: {confidence}"
 msgstr "Βεβαιότητα: {confidence}"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Confidential"
+msgstr "Εμπιστευτικό"
 
 #: src/components/clio/settings-health-load-error.tsx
 msgid "configuration"
@@ -12955,6 +13215,14 @@ msgstr "Ρύθμιση ενδιάμεσου κόμβου {hop}"
 msgid "Configure jump host {number}"
 msgstr "Ρύθμιση ενδιάμεσου κεντρικού υπολογιστή {number}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Configure organization policy"
+msgstr "Ρύθμιση πολιτικής οργανισμού"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Configure policy"
+msgstr "Ρύθμιση πολιτικής"
+
 #: src/components/clio/tool-result-primitives.tsx
 msgid "Configure provider"
 msgstr "Διαμόρφωση παρόχου"
@@ -12994,6 +13262,10 @@ msgstr "Επιβεβαιώσεις"
 #: src/components/clio/agent-tab-run-settings.tsx
 msgid "Confirmations updated"
 msgstr "Οι επιβεβαιώσεις ενημερώθηκαν"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Confirmed"
+msgstr "Επιβεβαιωμένο"
 
 #: src/components/clio/science-log-model.ts
 msgid "Conflict"
@@ -13307,6 +13579,10 @@ msgstr "{agentNameType, select, common {Συνδεδεμένο με τον πρ�
 msgid "Connected to {agent} again"
 msgstr "{agentNameType, select, common {Συνδεθήκατε ξανά με τον πράκτορα} other {Συνδεθήκατε ξανά με {agent}}}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Connected to organization Hub"
+msgstr "Συνδεδεμένο με το Hub του οργανισμού"
+
 #: src/lib/school/tutorials/remote-deploy.ts
 msgid "Connected to your remote agent"
 msgstr "Συνδέθηκε στον απομακρυσμένο πράκτορα"
@@ -13522,6 +13798,10 @@ msgstr "Σύνδεσμοι, πρόσθετα, αγορές και δεξιότη
 #: src/components/clio/sftp-authentication-fields.tsx
 msgid "Connects from {hostLabel}. A selected key or password is sent privately to this {agent} and kept in memory until disconnect or restart. It is never included in the conversation. Without a selected key, this host's configured keys or SSH agent are used. Interactive Duo/2FA, security-key prompts and Kerberos require {product}."
 msgstr "{agentNameType, select, common {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον πράκτορα και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.} other {Σύνδεση από: {hostLabel}. Ένα επιλεγμένο κλειδί ή κωδικός πρόσβασης αποστέλλεται ιδιωτικά σε αυτόν τον πράκτορα {agent} και διατηρείται στη μνήμη μέχρι την αποσύνδεση ή την επανεκκίνηση. Δεν περιλαμβάνεται ποτέ στη συνομιλία. Χωρίς επιλεγμένο κλειδί, χρησιμοποιούνται τα διαμορφωμένα κλειδιά αυτού του κεντρικού υπολογιστή ή ο SSH agent. Το διαδραστικό Duo/2FA, οι προτροπές κλειδιού ασφαλείας και το Kerberos απαιτούν {product}.}}"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Contact {email}"
+msgstr "Επικοινωνία: {email}"
 
 #: src/components/clio/settings-web-search.tsx
 msgid "Contact email"
@@ -14084,6 +14364,7 @@ msgstr "Ψυχρό"
 #: src/components/clio/machines/machines-menu.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 #: src/components/clio/share-session-dialog.tsx
 #: src/components/clio/surface-toolbar.tsx
 #: src/components/clio/text-file-copy-action.tsx
@@ -14095,6 +14376,7 @@ msgid "Copied"
 msgstr "Αντιγράφηκε"
 
 #: src/components/clio/file-copy-dialog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Copied {name}"
 msgstr "Αντιγράφηκε: {name}"
 
@@ -14176,6 +14458,7 @@ msgstr "Αντιγράφηκε: {folder}"
 #: src/components/clio/a2ui-message-draft.tsx
 #: src/components/clio/app-menu.tsx
 #: src/components/clio/file-viewer-take.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/provider-auth-panel.tsx
 #: src/components/clio/tool-compact-row.tsx
 #: src/components/clio/tool-operation-result.tsx
@@ -14208,6 +14491,10 @@ msgstr "Αντιγραφή {name}"
 #: src/components/clio/tool-technical-details.tsx
 msgid "Copy {section}"
 msgstr "Αντιγραφή {section}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Copy a concise attribution statement summarizing the active governance profile and provenance stores."
+msgstr "Αντιγράψτε μια συνοπτική δήλωση αναφοράς για το ενεργό προφίλ διακυβέρνησης και τις αποθήκες προέλευσης."
 
 #: src/components/clio/browser-frame.tsx
 msgid "Copy a link with its title"
@@ -14273,6 +14560,10 @@ msgstr "Αντιγραφή λεπτομέρειας"
 #: src/components/clio/transcript-tool-bodies.tsx
 msgid "Copy diff"
 msgstr "Αντιγραφή διαφορών"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Copy disclosure"
+msgstr "Αντιγραφή δήλωσης"
 
 #: src/components/clio/settings-prompt-editor.tsx
 msgid "Copy effective prompt"
@@ -14583,6 +14874,10 @@ msgstr "Δεν ήταν δυνατός ο έλεγχος αυτής της σύ�
 msgid "Could not collect"
 msgstr "Δεν ήταν δυνατή η συλλογή"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not compile policy deployment pack."
+msgstr "Αδυναμία μεταγλώττισης του πακέτου ανάπτυξης πολιτικής."
+
 #: src/components/clio/use-source-draft-lifecycle.ts
 msgid "Could not confirm attachment storage"
 msgstr "Δεν ήταν δυνατή η επιβεβαίωση της αποθήκευσης συνημμένων"
@@ -14666,6 +14961,14 @@ msgstr "Δεν ήταν δυνατή η εξαγωγή της αγοράς πρ�
 msgid "Could not finish signing in"
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση της σύνδεσης"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not flush telemetry spool."
+msgstr "Αδυναμία εκκαθάρισης της ουράς τηλεμετρίας."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Could not generate sanitized preview."
+msgstr "Αδυναμία δημιουργίας εξυγιασμένης προεπισκόπησης."
+
 #: src/components/clio/managed-services.tsx
 msgid "Could not inspect {executionHostLabel}"
 msgstr "Δεν ήταν δυνατός ο έλεγχος του υπολογιστή {executionHostLabel}"
@@ -14701,6 +15004,10 @@ msgstr "Δεν ήταν δυνατή η φόρτωση"
 #: src/components/reui/cascader/cascader-i18n.tsx
 msgid "Could not load items."
 msgstr "Δεν ήταν δυνατή η φόρτωση των στοιχείων."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not load live wire preview."
+msgstr "Αδυναμία φόρτωσης ζωντανής προεπισκόπησης."
 
 #: src/components/clio/script-run-body.tsx
 msgid "Could not load the rest: {error}"
@@ -14765,9 +15072,17 @@ msgstr "Δεν ήταν δυνατό το άνοιγμα του τερματικ
 msgid "Could not open this finding."
 msgstr "Δεν ήταν δυνατό το άνοιγμα αυτού του ευρήματος."
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not prune rotated provenance journals."
+msgstr "Αδυναμία εκκαθάρισης αρχειοθετημένων ημερολογίων προέλευσης."
+
 #: src/components/clio/compute-job-components.tsx
 msgid "Could not pull result."
 msgstr "Δεν ήταν δυνατή η λήψη του αποτελέσματος."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Could not reach collector endpoint"
+msgstr "Αδυναμία πρόσβασης στη διεύθυνση συλλέκτη"
 
 #: src/components/clio/associated-application-items.tsx
 msgid "Could not read associated apps"
@@ -14789,6 +15104,10 @@ msgstr "Δεν ήταν δυνατή η ανάγνωση αυτής της ρύ�
 #: src/components/clio/settings-runtime.tsx
 msgid "Could not refresh configuration."
 msgstr "Δεν ήταν δυνατή η ανανέωση της διαμόρφωσης."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Could not refresh policy status."
+msgstr "Αδυναμία ανανέωσης κατάστασης πολιτικής."
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "Could not refresh. Showing saved organizations."
@@ -14881,6 +15200,10 @@ msgstr "Δεν ήταν δυνατή η έναρξη της σύνδεσης"
 #: src/components/clio/rail-runs.tsx
 msgid "Could not stop {label}: {message}"
 msgstr "Δεν ήταν δυνατή η διακοπή της εκτέλεσης «{label}»: {message}"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Could not submit sanitized case bundle."
+msgstr "Αδυναμία υποβολής εξυγιασμένου πακέτου συμβάντος."
 
 #: src/hooks/use-clio-menu-connections.ts
 msgid "Could not switch agent service"
@@ -15713,6 +16036,10 @@ msgstr "Οι προεπιλεγμένοι πράκτορες δεν έχουν �
 msgid "Default branch"
 msgstr "Προεπιλεγμένος κλάδος"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Default data classification applied to new workspaces."
+msgstr "Προεπιλεγμένη ταξινόμηση δεδομένων για νέους χώρους εργασίας."
+
 #: src/components/clio/settings-tools-tool-row.tsx
 msgid "Default in {mode}: {permission}. Choose a value to override it."
 msgstr "Προεπιλογή στη λειτουργία {mode}: {permission}. Επιλέξτε μια τιμή για παράκαμψη."
@@ -15738,6 +16065,14 @@ msgstr "Προεπιλεγμένη πολιτική αδειών"
 #: src/components/clio/settings-schema-copy.ts
 msgid "Default tool timeout"
 msgstr "Προεπιλεγμένο χρονικό όριο εργαλείων"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Default workspace classification"
+msgstr "Προεπιλεγμένη ταξινόμηση χώρου εργασίας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Default workspace data classification"
+msgstr "Προεπιλεγμένη ταξινόμηση δεδομένων χώρου εργασίας"
 
 #: src/components/clio/github-revision-picker.tsx
 msgid "Default: {defaultBranch}"
@@ -16028,6 +16363,10 @@ msgctxt "answer to an ask"
 msgid "Deny"
 msgstr "Απόρριψη"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Department or organization unit"
+msgstr "Τμήμα ή οργανωτική μονάδα"
+
 #: src/components/clio/deploy-clio-dialog.tsx
 #: src/components/clio/school/stages/deploy-stage.tsx
 #: src/routes/connection-page.tsx
@@ -16046,9 +16385,17 @@ msgstr "Αναπτύξτε και συνδέστε έναν πράκτορα μ�
 msgid "Deploy installs an agent on a lab workstation or cluster login node over SSH and connects through a private tunnel."
 msgstr "Η ανάπτυξη εγκαθιστά έναν πράκτορα σε σταθμό εργασίας ή κόμβο σύνδεσης συστάδας μέσω SSH και συνδέεται με ιδιωτική σήραγγα."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Deploy through Jamf, Kandji, or Apple Business Manager."
+msgstr "Ανάπτυξη μέσω Jamf, Kandji ή Apple Business Manager."
+
 #: src/lib/school/catalog.ts
 msgid "Deploy to a remote machine"
 msgstr "Ανάπτυξη σε απομακρυσμένο υπολογιστή"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Deploy under HKLM\\SOFTWARE\\Policies via Group Policy or Intune."
+msgstr "Ανάπτυξη κάτω από HKLM\\SOFTWARE\\Policies μέσω Group Policy ή Intune."
 
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deploying to {host}…"
@@ -16065,6 +16412,14 @@ msgstr "Η ανάπτυξη ακυρώθηκε"
 #: src/components/clio/deploy-clio-dialog.tsx
 msgid "Deployment failed"
 msgstr "Η ανάπτυξη απέτυχε"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Deployment mode"
+msgstr "Λειτουργία ανάπτυξης"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Deployment mode and rollout ring reported by the connected service."
+msgstr "Λειτουργία ανάπτυξης και δακτύλιος διάθεσης από τη συνδεδεμένη υπηρεσία."
 
 #: src/components/clio/deploy-progress.tsx
 msgid "Deployment progress"
@@ -16188,6 +16543,10 @@ msgstr "Προορισμός"
 msgid "Destination on {hostLabel}"
 msgstr "Προορισμός ({hostLabel})"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Destination OTLP endpoint receiving metadata-only batches."
+msgstr "Διεύθυνση OTLP προορισμού που λαμβάνει δέσμες μόνο μεταδεδομένων."
+
 #: src/components/clio/file-copy-dialog.tsx
 msgid "Destination workspace"
 msgstr "Χώρος εργασίας προορισμού"
@@ -16282,6 +16641,10 @@ msgstr "Μόνο για ανάπτυξη: κάθε χρώμα είναι κόκ�
 #: src/components/clio/connection-availability.tsx
 msgid "Diagnostic details"
 msgstr "Λεπτομέρειες διάγνωσης"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Diagnostic notes or error excerpt"
+msgstr "Σημειώσεις διάγνωσης ή απόσπασμα σφάλματος"
 
 #: src/components/clio/a2ui-presentation.ts
 #: src/components/clio/file-text-view.tsx
@@ -16419,9 +16782,14 @@ msgstr "Κατάλογος"
 msgid "Directory (removed if empty)"
 msgstr "Κατάλογος (αφαιρείται αν είναι κενός)"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-health-views.tsx
 msgid "Disabled"
 msgstr "Απενεργοποιημένο"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Disabled (local only)"
+msgstr "Ανενεργή (μόνο τοπικά)"
 
 #: src/components/clio/primitives/save-bar.tsx
 #: src/components/clio/source-review-panel.tsx
@@ -16706,6 +17074,7 @@ msgstr "ολοκληρώθηκε"
 #: src/components/clio/model-picker-catalog.tsx
 #: src/components/clio/operation-progress.tsx
 #: src/components/clio/run-list-row.tsx
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/science-log-model.ts
 #: src/components/clio/settings-add-server-dialog.tsx
@@ -16757,6 +17126,7 @@ msgstr "Αρχεία και φάκελοι με τελεία"
 #: src/components/clio/file-viewer-take.tsx
 #: src/components/clio/mcp-server-log-viewer.tsx
 #: src/components/clio/memory-document-dialog.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/resource-states.tsx
 #: src/components/clio/run-presentation.ts
 #: src/components/clio/settings-app-updates.tsx
@@ -16803,6 +17173,10 @@ msgstr "Λήψη μοντέλου"
 #: src/components/clio/connected-source-detail.tsx
 msgid "Download all"
 msgstr "Λήψη όλων"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Download all 4 files"
+msgstr "Λήψη και των 4 αρχείων"
 
 #: src/components/clio/source-download-attachment.tsx
 msgid "Download cancelled"
@@ -16924,6 +17298,10 @@ msgstr "Λήψη ZIP"
 #: src/components/clio/source-files-browser.tsx
 msgid "Downloaded"
 msgstr "Ελήφθη"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Downloaded all four deployment pack files."
+msgstr "Έγινε λήψη και των τεσσάρων αρχείων του πακέτου ανάπτυξης."
 
 #: src/components/clio/infrastructure-activity-row.tsx
 #: src/components/clio/model-download-progress.tsx
@@ -17533,6 +17911,10 @@ msgstr "Στοιχείο"
 msgid "Email"
 msgstr "Email"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Email addresses"
+msgstr "Διευθύνσεις email"
+
 #: src/components/clio/knowledge-note-body.tsx
 msgid "Embedded"
 msgstr "Ενσωματωμένο"
@@ -17606,10 +17988,15 @@ msgstr "Ενεργοποίηση όλων"
 
 #: src/components/clio/connector-offer-response.tsx
 #: src/components/clio/discover-catalog.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-health-views.tsx
 #: src/lib/extension-library-entries.ts
 msgid "Enabled"
 msgstr "Ενεργοποιημένο"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Enabled (metadata only)"
+msgstr "Ενεργή (μόνο μεταδεδομένα)"
 
 #: src/components/clio/connector-pane.tsx
 msgid "Enabled. Add {name} to a conversation from its plugins; other conversations don’t carry its tools."
@@ -17859,6 +18246,14 @@ msgstr "Πατήστε Enter για επανασύνδεση."
 #: src/components/clio/settings-response-setting-error.ts
 msgid "Enter up to {maximum}."
 msgstr "Εισαγάγετε έως {maximum}."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Enterprise and academic seat-backed models via GitHub authentication."
+msgstr "Επιχειρησιακά και ακαδημαϊκά μοντέλα μέσω ταυτοποίησης GitHub."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Enterprise managed"
+msgstr "Επιχειρησιακή διαχείριση"
 
 #: src/components/clio/settings-prompt-editor.tsx
 #: src/components/clio/settings-prompt-scope.ts
@@ -18451,6 +18846,10 @@ msgstr "Εξαγωγή όλης της μνήμης"
 #: src/widget-gallery-demos.ts
 msgid "Export and open a saved conversation"
 msgstr "Εξαγωγή και άνοιγμα αποθηκευμένης συνομιλίας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Export artifact lineage to an institutional CMF metadata repository."
+msgstr "Εξαγωγή ιστορικού τεχνουργημάτων σε ιδρυματικό αποθετήριο μεταδεδομένων CMF."
 
 #: src/widget-gallery-demos.ts
 msgid "Export the conversation when you need a saved review to share."
@@ -19416,6 +19815,23 @@ msgstr "Ροή: {state}"
 msgid "Flow: {state} — {progress}"
 msgstr "Ροή: {state} — {progress}"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Flowcept"
+msgstr "Flowcept"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept database persistence confirmation before local spool retirement."
+msgstr "Επιβεβαίωση αποθήκευσης στη βάση Flowcept πριν την απομάκρυνση τοπικής ουράς."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept database status"
+msgstr "Κατάσταση βάσης Flowcept"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flowcept write-ahead spool"
+msgstr "Τοπική ουρά προεγγραφής Flowcept"
+
 #: src/components/clio/agent-package-items.ts
 #: src/components/clio/agent-plugin-tree.tsx
 #: src/components/clio/catalog-tool-bundles.ts
@@ -19428,6 +19844,18 @@ msgstr "Ροές"
 #: src/components/clio/runs-load-state.tsx
 msgid "Flows couldn't be loaded"
 msgstr "Δεν ήταν δυνατή η φόρτωση των ροών"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flush spool"
+msgstr "Αποστολή ουράς"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flushed telemetry spool: {exported} exported, {drained} drained from disk."
+msgstr "Εκκαθάριση ουράς τηλεμετρίας: {exported} εξήχθησαν, {drained} αποδεσμεύτηκαν από τον δίσκο."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Flushing…"
+msgstr "Αποστολή…"
 
 #: src/components/clio/a2ui-workflow-catalog.tsx
 msgid "Focus {focusLabel}"
@@ -20095,6 +20523,11 @@ msgstr "Πλήρες αρχείο καταγραφής (παραπάνω η αρ
 msgid "Full log:"
 msgstr "Πλήρες αρχείο καταγραφής:"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Full provenance"
+msgstr "Πλήρης προέλευση"
+
 #: src/components/clio/plugin-check-report.tsx
 msgid "Full report"
 msgstr "Πλήρης αναφορά"
@@ -20139,12 +20572,20 @@ msgstr "Η ανάκτηση του κενού απέτυχε: το έγκυρο 
 msgid "gateway or alice@gateway.example.edu:2222"
 msgstr "gateway ή alice@gateway.example.edu:2222"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Gemini models via Google AI or Vertex institutional credentials."
+msgstr "Μοντέλα Gemini μέσω ιδρυματικών διαπιστευτηρίων Google AI ή Vertex."
+
 #: src/components/clio/settings-general.tsx
 #: src/components/clio/tool-operation-result.tsx
 #: src/components/clio/tool-presentation.ts
 #: src/lib/application-destinations.ts
 msgid "General"
 msgstr "Γενικά"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "General availability"
+msgstr "Γενική διαθεσιμότητα"
 
 #: src/components/clio/science-log-explorer.ts
 msgid "General study entries"
@@ -20251,6 +20692,10 @@ msgstr "Λήψεις αρχείων GitHub για την εγκατάσταση 
 #: src/lib/managed-packages-preparation.ts
 msgid "GitHub command-line tool"
 msgstr "Εργαλείο γραμμής εντολών GitHub"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "GitHub Copilot"
+msgstr "GitHub Copilot"
 
 #: src/components/clio/github-source-auth.tsx
 msgid "GitHub did not return a sign-in code. Try again."
@@ -20461,9 +20906,29 @@ msgstr "Google Drive"
 msgid "Google Drive folder link"
 msgstr "Σύνδεσμος φακέλου Google Drive"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Google Gemini"
+msgstr "Google Gemini"
+
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "Εντάξει"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Governance"
+msgstr "Διακυβέρνηση"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Governance profile: {policy} ({org})"
+msgstr "Προφίλ διακυβέρνησης: {policy} ({org})"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Government IDs"
+msgstr "Κρατικοί αριθμοί ταυτότητας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "GPT and reasoning models through an institutional API agreement."
+msgstr "Μοντέλα GPT και συλλογιστικής μέσω ιδρυματικής συμφωνίας API."
 
 #: src/components/clio/managed-service-gpus.ts
 msgid "GPU"
@@ -21099,6 +21564,14 @@ msgstr "HTTP {status}"
 msgid "http://host:port or a pairing link"
 msgstr "http://host:θύρα ή σύνδεσμος σύζευξης"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "https://clio-hub.example.edu/v1/otel"
+msgstr "https://clio-hub.example.edu/v1/otel"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Hub defense-in-depth redactions: {summary}"
+msgstr "Επιπλέον αποκρύψεις στο Hub: {summary}"
+
 #: src/components/clio/activity-projection-labels.ts
 msgid "Human interaction"
 msgstr "Ανθρώπινη αλληλεπίδραση"
@@ -21167,6 +21640,14 @@ msgstr "Αν απαιτείται"
 #: src/components/clio/job-card.tsx
 msgid "If this is wrong"
 msgstr "Αν αυτό είναι λάθος"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Illinois Institute of Technology"
+msgstr "Illinois Institute of Technology"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Illinois Tech Research Pilot"
+msgstr "Ερευνητικό πιλοτικό Illinois Tech"
 
 #: src/widget-gallery-demos.ts
 msgid "Illustrative load field"
@@ -21549,6 +22030,10 @@ msgstr "Συμπεριλάβετε ένα γράμμα ή έναν αριθμό 
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Include a letter or number in the extension name"
 msgstr "Συμπεριλάβετε ένα γράμμα ή έναν αριθμό στο όνομα της επέκτασης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Include academic AI disclosure footer"
+msgstr "Συμπερίληψη ακαδημαϊκού υποσελίδου δήλωσης ΤΝ"
 
 #: src/components/clio/a2ui-profile-stack.tsx
 msgid "Include all"
@@ -22313,6 +22798,22 @@ msgstr "Αρχεία καταγραφής στιγμιότυπου"
 msgid "Instance name"
 msgstr "Όνομα στιγμιότυπου"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Institutional Flowcept provenance database with local write-ahead spooling until confirmed."
+msgstr "Ιδρυματική βάση προέλευσης Flowcept με τοπική ουρά προεγγραφής έως την επιβεβαίωση."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Institutional ID patterns to redact (comma-separated regex)"
+msgstr "Μοτίβα ιδρυματικών αναγνωριστικών προς απόκρυψη (regex με κόμμα)"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Institutional ID redaction patterns"
+msgstr "Μοτίβα απόκρυψης ιδρυματικών αναγνωριστικών"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Institutional identifiers"
+msgstr "Ιδρυματικά αναγνωριστικά"
+
 #: src/components/clio/settings-schedule-dialog.tsx
 msgid "Instruction"
 msgstr "Οδηγία"
@@ -22530,6 +23031,10 @@ msgstr "Μη έγκυρο όριο τμήματος αποτελέσματος."
 #: src/components/clio/flow-step-details.tsx
 msgid "Investigates"
 msgstr "Διερευνά"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "IP addresses"
+msgstr "Διευθύνσεις IP"
 
 #: src/components/reui/date-selector.tsx
 msgctxt "date filter"
@@ -22907,6 +23412,18 @@ msgstr "Εργασίες στην τοποθεσία {name}"
 msgid "Jobs, cluster runs and working conversations appear here while they run."
 msgstr "Οι εργασίες, οι εκτελέσεις σε συστοιχίες και οι ενεργές συνομιλίες εμφανίζονται εδώ όσο εκτελούνται."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Journal cap (MB)"
+msgstr "Όριο ημερολογίου (MB)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Journal prune skipped: {reason}"
+msgstr "Παράλειψη εκκαθάρισης: {reason}"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Journal retention (days)"
+msgstr "Διατήρηση ημερολογίου (ημέρες)"
+
 #: src/components/clio/a2ui-chart.tsx
 msgid "JPG image"
 msgstr "Εικόνα JPG"
@@ -22960,6 +23477,10 @@ msgstr "Μετάβαση στα πιο πρόσφατα"
 #: src/components/clio/infrastructure-runtime-packages.tsx
 msgid "Just finished"
 msgstr "Μόλις ολοκληρώθηκαν"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "JWT tokens"
+msgstr "Διακριτικά JWT"
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Kafka topic"
@@ -23347,6 +23868,10 @@ msgstr "Διάταξη και πολυμέσα"
 msgid "Leave a field empty to keep the engine’s default. After it starts, the values actually in force are shown here."
 msgstr "Αφήστε ένα πεδίο κενό για να διατηρηθεί η προεπιλογή της μηχανής. Μετά την εκκίνηση, εδώ εμφανίζονται οι τιμές που ισχύουν πραγματικά."
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Leave blank to use the connected service"
+msgstr "Αφήστε κενό για χρήση της συνδεδεμένης υπηρεσίας"
+
 #: src/components/clio/source-s3-fields.tsx
 msgid "Leave it empty for Amazon S3. For an S3-compatible store such as MinIO, Ceph or the Open Storage Network, enter its address."
 msgstr "Αφήστε το κενό για το Amazon S3. Για χώρο αποθήκευσης συμβατό με S3, όπως το MinIO, το Ceph ή το Open Storage Network, εισαγάγετε τη διεύθυνσή του."
@@ -23622,6 +24147,10 @@ msgstr "Συνδέεται με {name}, {selector}"
 msgid "Linux / macOS shell"
 msgstr "Κέλυφος Linux / macOS"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Linux system policy"
+msgstr "Πολιτική συστήματος Linux"
+
 #: src/components/clio/tool-operation-contract.ts
 #: src/components/clio/tool-presentation.ts
 msgctxt "verb: tool action"
@@ -23710,6 +24239,10 @@ msgstr "Ζωντανή έξοδος τερματικού"
 #: src/routes/activity-page.tsx
 msgid "Live view"
 msgstr "Ζωντανή προβολή"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Live wire preview"
+msgstr "Ζωντανή προεπισκόπηση δικτύου"
 
 #: src/components/clio/table-query-rows.ts
 msgid "Live, last update {last}."
@@ -24466,6 +24999,10 @@ msgstr "Φόρτωση πίνακα…"
 msgid "Loading task choices…"
 msgstr "Φόρτωση επιλογών εργασιών…"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Loading telemetry and policy status…"
+msgstr "Φόρτωση κατάστασης τηλεμετρίας και πολιτικής…"
+
 #: src/components/clio/flow-step-details.tsx
 msgid "Loading the answer…"
 msgstr "Φόρτωση της απάντησης…"
@@ -24614,6 +25151,10 @@ msgstr "Τοπικός"
 msgid "Local {agent} could not start"
 msgstr "{agentNameType, select, common {Ο τοπικός πράκτορας δεν μπόρεσε να ξεκινήσει} other {Ο τοπικός {agent} δεν μπόρεσε να ξεκινήσει}}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Local / On-Premises"
+msgstr "Τοπικά / Εντός δικτύου"
+
 #: src/components/clio/private-local-details.tsx
 msgid "Local agent definition"
 msgstr "Τοπικός ορισμός πράκτορα"
@@ -24639,6 +25180,10 @@ msgstr "τοπικό αρχείο"
 msgid "Local file"
 msgstr "Τοπικό αρχείο"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Local home paths"
+msgstr "Τοπικές διαδρομές χρήστη"
+
 #: src/components/clio/infrastructure-hosts.tsx
 msgid "Local is the connected {agent} computer. Other computers run services for this agent through Desktop SSH. Adding one does not switch your agent connection."
 msgstr "{agentNameType, select, common {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του πράκτορα. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας.} other {Ο Τοπικός είναι ο συνδεδεμένος υπολογιστής του πράκτορα {agent}. Άλλοι υπολογιστές εκτελούν υπηρεσίες για αυτόν τον πράκτορα μέσω SSH της εφαρμογής υπολογιστή. Η προσθήκη ενός υπολογιστή δεν αλλάζει τη σύνδεση του πράκτορά σας.}}"
@@ -24659,9 +25204,29 @@ msgstr "Τοπικό ή δωρεάν"
 msgid "Local profile"
 msgstr "Τοπικό προφίλ"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Local provenance with production telemetry disabled for an individual workstation."
+msgstr "Τοπική προέλευση με ανενεργή τηλεμετρία παραγωγής για ατομικό σταθμό εργασίας."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Local rotating journals on disk, capped by size and retention window."
+msgstr "Τοπικά κυκλικά ημερολόγια στον δίσκο με όριο μεγέθους και διάρκειας διατήρησης."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Local rotating journals on the workstation with built-in retention and pruning."
+msgstr "Τοπικά κυκλικά ημερολόγια στον σταθμό εργασίας με ενσωματωμένη διατήρηση και εκκαθάριση."
+
 #: src/tauri/desktop-updater.ts
 msgid "Local runtime unavailable: {runtimeIssue}"
 msgstr "Το τοπικό περιβάλλον εκτέλεσης δεν είναι διαθέσιμο: {runtimeIssue}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Local write-ahead spool held until Flowcept confirms persistence."
+msgstr "Τοπική ουρά προεγγραφής που διατηρείται έως ότου το Flowcept επιβεβαιώσει αποθήκευση."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Local-only classifications"
+msgstr "Ταξινομήσεις μόνο τοπικά"
 
 #: src/components/clio/a2ui-artifact.tsx
 msgid "Locating this file on the connected service…"
@@ -24687,6 +25252,18 @@ msgstr "Λίστα τοποθεσιών"
 #: src/components/clio/host-storage-settings.tsx
 msgid "Locations saved for new deployments."
 msgstr "Οι τοποθεσίες αποθηκεύτηκαν για νέες αναπτύξεις."
+
+#: src/components/clio/settings-runtime.tsx
+msgid "Locked by organization policy"
+msgstr "Κλειδωμένο από πολιτική οργανισμού"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Locked by policy"
+msgstr "Κλειδωμένο από πολιτική"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Locked settings"
+msgstr "Κλειδωμένες ρυθμίσεις"
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/infrastructure-activity-row.tsx
@@ -24733,6 +25310,7 @@ msgstr "Σύνδεση σε εξέλιξη…"
 msgid "Logging out…"
 msgstr "Αποσύνδεση…"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/service-management-panel.tsx
 msgid "Logs"
 msgstr "Αρχεία καταγραφής"
@@ -24830,6 +25408,10 @@ msgstr "Μηχάνημα: {where}, πράκτορας {agent}, {status}. Ενα�
 #: src/components/clio/machines/machines-menu.tsx
 msgid "Machines"
 msgstr "Μηχανήματα"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "macOS MDM configuration profile"
+msgstr "Προφίλ ρύθμισης MDM για macOS"
 
 #: src/components/clio/artifact-lineage-layout.ts
 msgid "Made by {by}, {age} ago. Opens this version in a tab."
@@ -24960,9 +25542,21 @@ msgstr "Διαχείριση κεντρικών υπολογιστών SSH"
 msgid "Managed"
 msgstr "Διαχειριζόμενο"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Managed by {org}"
+msgstr "Διαχείριση από: {org}"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Managed by {policy}"
+msgstr "Διαχείριση μέσω: {policy}"
+
 #: src/components/clio/managed-service-form.tsx
 msgid "Managed by {product}"
 msgstr "Διαχειρίζεται από {product}"
+
+#: src/components/clio/policy-lock-badge.tsx
+msgid "Managed by organization policy"
+msgstr "Διαχείριση από πολιτική οργανισμού"
 
 #: src/components/clio/automations-explorer.tsx
 msgid "Manual"
@@ -25162,9 +25756,17 @@ msgstr "Μεγιστοποίηση"
 msgid "Maximize canvas"
 msgstr "Μεγιστοποίηση καμβά"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Maximum iterations per turn"
+msgstr "Μέγιστες επαναλήψεις ανά γύρο"
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum nesting depth"
 msgstr "Μέγιστο βάθος ένθεσης"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Maximum parallel subagents"
+msgstr "Μέγιστοι παράλληλοι υποπράκτορες"
 
 #: src/components/clio/settings-schema-copy.ts
 msgid "Maximum reserved or in-flight child model calls at each nesting level. Tools and waits release permits. Agent-specific inference limits may be lower."
@@ -25788,6 +26390,8 @@ msgstr "Ανταλλαγή μηνυμάτων"
 msgid "Metadata"
 msgstr "Μεταδεδομένα"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/resource-processing-presentation.ts
 msgid "Metadata only"
 msgstr "Μόνο μεταδεδομένα"
@@ -25802,6 +26406,7 @@ msgid "Metric"
 msgstr "Μετρική"
 
 #: src/components/clio/a2ui-presentation.ts
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-operations.tsx
 msgid "Metrics"
 msgstr "Μετρήσεις"
@@ -25981,6 +26586,10 @@ msgstr "Πάροχοι μοντέλων"
 msgid "Model providers and servers"
 msgstr "Πάροχοι και διακομιστές μοντέλων"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Model providers approved under the current governance profile."
+msgstr "Πάροχοι μοντέλων εγκεκριμένοι στο τρέχον προφίλ διακυβέρνησης."
+
 #: src/components/clio/settings-schema-copy.ts
 msgid "Model request timeout"
 msgstr "Χρονικό όριο αιτήματος μοντέλου"
@@ -26036,6 +26645,7 @@ msgstr "Μοντέλο: {modelText}, άλλαξε για αυτή τη συνο�
 #: src/components/clio/infrastructure-overview.tsx
 #: src/components/clio/infrastructure-topology.tsx
 #: src/components/clio/model-storage-locations.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/settings-models.tsx
 #: src/lib/application-destinations.ts
 msgid "Models"
@@ -26471,6 +27081,15 @@ msgstr "National Data Platform"
 msgid "Native"
 msgstr "Εγγενής"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Native {agent}"
+msgstr "Εγγενές {agent}"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Native provenance journals"
+msgstr "Εγγενή ημερολόγια προέλευσης"
+
 #: src/components/clio/map-initial-view.ts
 msgid "Natural Earth coarse land outline"
 msgstr "Αδρό περίγραμμα ξηράς Natural Earth"
@@ -26876,6 +27495,7 @@ msgid "Newest entry"
 msgstr "Πιο πρόσφατη καταχώριση"
 
 #: src/components/clio/a2ui-steps.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/school/school-overlay.tsx
 #: src/components/clio/source-files-browser.tsx
 #: src/components/clio/tool-operation-search.tsx
@@ -28405,6 +29025,7 @@ msgid "Nodes {first} to {last}"
 msgstr "Κόμβοι {first} έως {last}"
 
 #: src/components/clio/agent-tab-values.ts
+#: src/components/clio/policy-display-labels.ts
 msgid "None"
 msgstr "Κανένα"
 
@@ -28563,6 +29184,7 @@ msgstr "Δεν έχει ελεγχθεί ακόμη"
 msgid "Not checked: site unreachable"
 msgstr "Δεν ελέγχθηκε: ο ιστότοπος δεν είναι προσβάσιμος"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-about.tsx
 msgid "Not configured"
 msgstr "Δεν έχει διαμορφωθεί"
@@ -28832,6 +29454,7 @@ msgid "Not sent"
 msgstr "Δεν στάλθηκε"
 
 #: src/components/clio/a2ui-choice-table.tsx
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/settings-report-problem-preview.tsx
 #: src/components/clio/settings-runtime-control.tsx
 msgid "Not set"
@@ -29172,6 +29795,10 @@ msgstr "Δεν υπάρχει ακόμη κάτι για πρόταση."
 msgid "Nothing to remember"
 msgstr "Τίποτα προς απομνημόνευση"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "nothing to remove"
+msgstr "τίποτα προς αφαίρεση"
+
 #: src/components/clio/memory-inbox.tsx
 msgid "Nothing to review"
 msgstr "Τίποτα προς έλεγχο"
@@ -29357,6 +29984,11 @@ msgstr "Ανενεργό"
 msgctxt "search source state"
 msgid "Off"
 msgstr "Ανενεργή"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Off (local only)"
+msgstr "Ανενεργό (μόνο τοπικά)"
 
 #: src/components/clio/managed-service-access.tsx
 msgid "Off: {agent} protects it with a key it makes and sends for you."
@@ -30242,6 +30874,10 @@ msgstr "Άνοιγμα εκτέλεσης στη συνομιλία"
 msgid "Open runs"
 msgstr "Άνοιγμα εκτελέσεων"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Open runtime settings"
+msgstr "Άνοιγμα ρυθμίσεων εκτέλεσης"
+
 #: src/components/ai-elements/sources.tsx
 msgid "Open saved artifact"
 msgstr "Άνοιγμα αποθηκευμένου τεχνουργήματος"
@@ -30468,6 +31104,10 @@ msgstr "Άνοιγμα πόρου χώρου εργασίας"
 msgid "Open your folder in Google Drive, copy the address from your browser, and paste it here. A folder ID works too, and the My Drive address connects your whole Drive. The link does not change sharing."
 msgstr "Ανοίξτε τον φάκελό σας στο Google Drive, αντιγράψτε τη διεύθυνση από το πρόγραμμα περιήγησης και επικολλήστε την εδώ. Λειτουργεί και ένα αναγνωριστικό φακέλου, ενώ η διεύθυνση του Ο Δίσκος μου συνδέει ολόκληρο τον Δίσκο σας. Ο σύνδεσμος δεν αλλάζει την κοινή χρήση."
 
+#: src/components/clio/policy-display-labels.ts
+msgid "OpenAI"
+msgstr "OpenAI"
+
 #: src/components/clio/settings-model-server-details.tsx
 msgid "OpenAI-compatible server"
 msgstr "Διακομιστής συμβατός με OpenAI"
@@ -30645,6 +31285,26 @@ msgstr "Η προστασία του λειτουργικού συστήματο
 msgid "Operation"
 msgstr "Λειτουργία"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Operational signals"
+msgstr "Λειτουργικά σήματα"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Operational telemetry is always capped at metadata-only allow-listed scalars."
+msgstr "Η λειτουργική τηλεμετρία περιορίζεται πάντα σε εγκεκριμένες τιμές μεταδεδομένων."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Opt-in diagnostic bundles and ready-to-paste attribution statements for publications."
+msgstr "Προαιρετικά διαγνωστικά πακέτα και έτοιμες δηλώσεις αναφοράς για δημοσιεύσεις."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Opt-in diagnostic upload to your organization Hub. Secrets, personal identifiers, and local home paths are stripped before you review and again on arrival."
+msgstr "Προαιρετική αποστολή διάγνωσης στο Hub του οργανισμού σας. Μυστικά, προσωπικά αναγνωριστικά και τοπικές διαδρομές αφαιρούνται πριν την επισκόπηση και κατά την άφιξη."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Opt-in sanitized case bundle (Redactor v2)"
+msgstr "Προαιρετικό εξυγιασμένο πακέτο συμβάντος (Redactor v2)"
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Optimize"
 msgstr "Βελτιστοποίηση"
@@ -30691,6 +31351,10 @@ msgstr "Προαιρετικό. Αφήστε το αμετάβλητο για ν
 #: src/components/clio/extension-add-dialog.tsx
 msgid "Optional. The source keeps its own name without one."
 msgstr "Προαιρετικό. Χωρίς αυτό, η πηγή διατηρεί το δικό της όνομα."
+
+#: src/components/clio/settings-report-problem.tsx
+msgid "Optionally redact and submit a sanitized diagnostic bundle to your organization Hub."
+msgstr "Αποκρύψτε προαιρετικά ευαίσθητα στοιχεία και υποβάλετε εξυγιασμένο διαγνωστικό πακέτο στο Hub του οργανισμού σας."
 
 #: src/components/clio/a2ui-choice-picker.tsx
 #: src/components/clio/flow-run-parts.tsx
@@ -30744,12 +31408,46 @@ msgstr "Η περιστροφή εδώ μετακινεί όλες τις συν
 
 #: src/components/clio/model-picker-anchors.tsx
 #: src/components/clio/ndp-workflow-form.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Organization"
 msgstr "Οργανισμός"
 
 #: src/components/clio/ndp-organization-filter.tsx
 msgid "Organization filter"
 msgstr "Φίλτρο οργανισμού"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-report-problem.tsx
+msgid "Organization Hub"
+msgstr "Hub οργανισμού"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Organization Hub address"
+msgstr "Διεύθυνση Hub οργανισμού"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization Hub management with locked redaction, sandbox, and approved provider rules."
+msgstr "Διαχείριση μέσω Hub με κλειδωμένους κανόνες απόκρυψης, sandbox και εγκεκριμένων παρόχων."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization Hub policy"
+msgstr "Πολιτική Hub οργανισμού"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Organization name"
+msgstr "Όνομα οργανισμού"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "organization policy"
+msgstr "πολιτική οργανισμού"
+
+#: src/components/clio/settings-runtime.tsx
+msgid "Organization policy default"
+msgstr "Προεπιλογή πολιτικής οργανισμού"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Organization unit"
+msgstr "Οργανωτική μονάδα"
 
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/ndp-endpoint-data.ts
@@ -30855,6 +31553,14 @@ msgstr "άλλες απόπειρες"
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "Otherwise, include this connection in a plugin and add it to selected agents."
 msgstr "Διαφορετικά, συμπεριλάβετε αυτή τη σύνδεση σε ένα πρόσθετο και προσθέστε το στους επιλεγμένους πράκτορες."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "OTLP collector or Hub endpoint"
+msgstr "Συλλέκτης OTLP ή διεύθυνση Hub"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "OTLP spool cap (MB)"
+msgstr "Όριο ουράς OTLP (MB)"
 
 #: src/components/clio/connected-source-labels.ts
 msgid "Out of date"
@@ -31251,6 +31957,10 @@ msgstr "Επικόλληση διακριτικού πρόσβασης"
 msgid "Paste as source after"
 msgstr "Επικόλληση ως πηγή μετά από"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Paste error messages or notes here. Emails, keys, tokens, and home paths are redacted in the preview below."
+msgstr "Επικολλήστε μηνύματα σφάλματος ή σημειώσεις εδώ. Email, κλειδιά, διακριτικά και τοπικές διαδρομές αποκρύπτονται στην προεπισκόπηση."
+
 #: src/components/clio/a2ui-source-sign-in.tsx
 msgid "Paste the code or redirect URL"
 msgstr "Επικολλήστε τον κωδικό ή το URL ανακατεύθυνσης"
@@ -31439,6 +32149,10 @@ msgstr "Σε εκκρεμότητα"
 msgid "Pending attachments"
 msgstr "Συνημμένα σε εκκρεμότητα"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Pending database check"
+msgstr "Αναμονή ελέγχου βάσης δεδομένων"
+
 #: src/components/clio/ask-card.tsx
 msgid "Pending requests"
 msgstr "Εκκρεμή αιτήματα"
@@ -31545,9 +32259,25 @@ msgstr "Δικαιώματα: {permissions}, άλλαξαν για αυτή τη
 msgid "Personal"
 msgstr "Προσωπικό"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Personal default"
+msgstr "Προσωπική προεπιλογή"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Personal mode (no managed policy)"
+msgstr "Προσωπική λειτουργία (χωρίς διαχειριζόμενη πολιτική)"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Personal workstation"
+msgstr "Προσωπικός σταθμός εργασίας"
+
 #: src/components/clio/model-inventory-row.tsx
 msgid "Phase"
 msgstr "Φάση"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Phone numbers"
+msgstr "Αριθμοί τηλεφώνου"
 
 #: src/lib/shortcuts/catalog.ts
 msgid "Pick"
@@ -31608,6 +32338,10 @@ msgstr "Η εικόνα δεν είναι διαθέσιμη: {alt}"
 #: src/components/clio/run-record.tsx
 msgid "Pilot"
 msgstr "Δοκιμαστική"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Pilot ring"
+msgstr "Πιλοτικός δακτύλιος"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -31689,6 +32423,10 @@ msgstr "Καρφιτσωμένο, στο τελευταίο αίτημα"
 #: src/components/clio/a2ui-layered-map.tsx
 msgid "Place a point"
 msgstr "Τοποθέτηση σημείου"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Place at /etc/clio/policy.yaml on managed Linux workstations."
+msgstr "Τοποθετήστε το στο /etc/clio/policy.yaml σε διαχειριζόμενους σταθμούς Linux."
 
 #: src/widget-gallery-demos.ts
 msgid "Place the base plate"
@@ -32066,6 +32804,22 @@ msgstr "Δείξτε ένα μήνυμα στη λωρίδα για να δεί�
 msgid "Policy"
 msgstr "Πολιτική"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Policy {name} ({ring})"
+msgstr "Πολιτική: {name} ({ring})"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Policy and telemetry status refreshed."
+msgstr "Η κατάσταση πολιτικής και τηλεμετρίας ανανεώθηκε."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Policy deployment pack compiled."
+msgstr "Το πακέτο ανάπτυξης πολιτικής μεταγλωττίστηκε."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Policy name"
+msgstr "Όνομα πολιτικής"
+
 #: src/components/clio/model-acquisition.tsx
 msgid "Popular text models on Hugging Face"
 msgstr "Δημοφιλή μοντέλα κειμένου στο Hugging Face"
@@ -32138,6 +32892,10 @@ msgstr "Ενότητες ρυθμίσεων εξάσκησης"
 #: src/components/clio/school/stages/side-panel-stage.tsx
 msgid "Practice side panel"
 msgstr "Πλαϊνό πλαίσιο εξάσκησης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Preconfigured institutional governance profile."
+msgstr "Προρυθμισμένο προφίλ ιδρυματικής διακυβέρνησης."
 
 #: src/components/clio/memory-presentation.ts
 msgid "Preferences"
@@ -32356,6 +33114,10 @@ msgstr "Προεπισκόπηση"
 msgid "Preview {name}"
 msgstr "Προεπισκόπηση {name}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Preview & Export"
+msgstr "Προεπισκόπηση και εξαγωγή"
+
 #: src/components/clio/comments/file-comments.tsx
 msgid "Preview and comment"
 msgstr "Προεπισκόπηση και σχολιασμός"
@@ -32371,6 +33133,18 @@ msgstr "Η προεπισκόπηση χρειάζεται το περιβάλλ
 #: src/components/clio/document-workspace.tsx
 msgid "Preview only"
 msgstr "Μόνο προεπισκόπηση"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Preview Redactor v2 counts and send a sanitized diagnostic bundle to your organization Hub."
+msgstr "Δείτε τις μετρήσεις του Redactor v2 και στείλτε εξυγιασμένο διαγνωστικό πακέτο στο Hub του οργανισμού σας."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Preview runs Redactor v2 locally so you can verify every removed item before sending."
+msgstr "Η προεπισκόπηση εκτελεί τοπικά το Redactor v2 ώστε να ελέγχετε κάθε στοιχείο που αφαιρέθηκε πριν την αποστολή."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Preview sanitized bundle"
+msgstr "Προεπισκόπηση εξυγιασμένου πακέτου"
 
 #: src/components/clio/composer-attachments.tsx
 #: src/components/clio/document-workspace.tsx
@@ -32514,6 +33288,10 @@ msgstr "Προτεραιότητα {rank}"
 msgid "Private broker profile path"
 msgstr "Διαδρομή ιδιωτικού προφίλ broker"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Private keys"
+msgstr "Ιδιωτικά κλειδιά"
+
 #: src/lib/extension-library-entries.ts
 msgid "Private local marketplace"
 msgstr "Ιδιωτική τοπική αγορά πρόσθετων"
@@ -32596,6 +33374,31 @@ msgstr "Προϊόν"
 #: src/components/clio/settings-about.tsx
 msgid "Product website"
 msgstr "Ιστότοπος προϊόντος"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry"
+msgstr "Τηλεμετρία παραγωγής"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Production telemetry (metadata only)"
+msgstr "Τηλεμετρία παραγωγής (μόνο μεταδεδομένα)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry is currently disabled; no spool to flush."
+msgstr "Η τηλεμετρία παραγωγής είναι ανενεργή· δεν υπάρχει ουρά προς αποστολή."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Production telemetry is strictly separate from provenance and capped at metadata (cost, tokens, cache hits, latency, and error counts). Prompts and code never leave the workstation."
+msgstr "Η τηλεμετρία παραγωγής είναι αυστηρά διαχωρισμένη από την προέλευση και περιορίζεται σε μεταδεδομένα (κόστος, tokens, επιτυχίες cache, καθυστέρηση και σφάλματα). Προτροπές και κώδικας δεν φεύγουν ποτέ από τον σταθμό."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Production telemetry: disabled (all operational records remain local)."
+msgstr "Τηλεμετρία παραγωγής: ανενεργή (όλα τα λειτουργικά αρχεία παραμένουν τοπικά)."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Production telemetry: metadata-only operational metrics (no prompts, outputs, or source code transmitted)."
+msgstr "Τηλεμετρία παραγωγής: λειτουργικές μετρικές μόνο μεταδεδομένων (δεν μεταδίδονται προτροπές, αποτελέσματα ή πηγαίος κώδικας)."
 
 #: src/components/clio/memory-presentation.ts
 #: src/components/clio/settings-profile.tsx
@@ -32899,6 +33702,7 @@ msgid "Protection has not been verified on this computer. Complete setup before 
 msgstr "Η προστασία δεν έχει επαληθευτεί σε αυτόν τον υπολογιστή. Ολοκληρώστε τη ρύθμιση πριν επαναλάβετε τις εντολές."
 
 #: src/components/clio/service-management-facts.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 #: src/components/clio/workspace-resource-view.tsx
 msgid "Provenance"
 msgstr "Προέλευση"
@@ -32906,6 +33710,10 @@ msgstr "Προέλευση"
 #: src/components/clio/science-log-panel.tsx
 msgid "Provenance & connections"
 msgstr "Προέλευση και συνδέσεις"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Provenance & Telemetry"
+msgstr "Προέλευση και τηλεμετρία"
 
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance connections"
@@ -32922,6 +33730,18 @@ msgstr "Προέλευση του τεχνουργήματος «{displayName}»
 #: src/components/clio/provenance-connections.tsx
 msgid "Provenance records"
 msgstr "Εγγραφές προέλευσης"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Provenance records semantic workflow steps and scientific artifact lineage locally or in an institutional provenance store."
+msgstr "Η προέλευση καταγράφει σημασιολογικά βήματα ροής εργασίας και ιστορικό επιστημονικών τεχνουργημάτων τοπικά ή σε ιδρυματική αποθήκη."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Provenance tracking: {agentic} for agentic steps; {artifacts} for scientific artifacts."
+msgstr "Καταγραφή προέλευσης: {agentic} για βήματα πράκτορα· {artifacts} για επιστημονικά τεχνουργήματα."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Provenance tracks semantic workflow steps, tool calls, and reasoning lineage. Choose one store exclusively."
+msgstr "Η προέλευση καταγράφει βήματα ροής, κλήσεις εργαλείων και ιστορικό συλλογιστικής. Επιλέξτε αποκλειστικά μία αποθήκη."
 
 #: src/components/clio/managed-service-identity.tsx
 msgid "Provenance verified"
@@ -33015,6 +33835,19 @@ msgstr "Στήλη παρόχων και μοντέλων"
 msgid "Providers lists the local or cluster model servers you run and opens the model picker for cloud accounts. Everything here is scripted."
 msgstr "Οι Πάροχοι εμφανίζουν τους τοπικούς ή συστάδας διακομιστές μοντέλων και ανοίγουν τον επιλογέα μοντέλων για λογαριασμούς νέφους. Όλα εδώ είναι προσομοιωμένα."
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Prune rotated journals"
+msgstr "Εκκαθάριση παλαιών ημερολογίων"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Pruning…"
+msgstr "Εκκαθάριση…"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Pseudonymous cohort"
+msgstr "Ψευδώνυμη ομάδα"
+
+#: src/components/clio/policy-display-labels.ts
 #: src/components/clio/source-s3-fields.tsx
 msgid "Public"
 msgstr "Δημόσια"
@@ -33274,6 +34107,10 @@ msgstr "Σε αναμονή"
 msgctxt "run state"
 msgid "Queued"
 msgstr "Σε ουρά"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Queued {queued} of {cap} MB, exported {exported}, failed {failed}"
+msgstr "Σε ουρά {queued} από {cap} MB, εξήχθησαν {exported}, απέτυχαν {failed}"
 
 #: src/components/clio/mcp-app-surface.tsx
 msgid "Queued for the agent"
@@ -34066,6 +34903,10 @@ msgstr "Ανάκληση"
 msgid "Recall earlier messages, separate from saved memories. Retrieved text can add model usage; no background jobs."
 msgstr "Ανάκληση παλαιότερων μηνυμάτων, ξεχωριστά από τις αποθηκευμένες αναμνήσεις. Το κείμενο που ανακτάται μπορεί να αυξήσει τη χρήση μοντέλου· χωρίς εργασίες παρασκηνίου."
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Receipt reference: {id}"
+msgstr "Κωδικός απόδειξης: {id}"
+
 #: src/components/clio/transcript-activity-summary.ts
 msgid "received a task notice"
 msgstr "έλαβε ειδοποίηση εργασίας"
@@ -34182,9 +35023,14 @@ msgid "Recent turns kept verbatim"
 msgstr "Πρόσφατοι γύροι που κρατήθηκαν αυτούσιοι"
 
 #: src/components/clio/plan-decision-controls.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/question-choice-card.tsx
 msgid "Recommended"
 msgstr "Προτείνεται"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Recompile pack"
+msgstr "Επαναμεταγλώττιση πακέτου"
 
 #: src/components/clio/attention-profile-editor.tsx
 msgid "Recompute this selection from its existing capture."
@@ -34371,6 +35217,31 @@ msgstr "Ανάκτηση καταγεγραμμένης εργασίας"
 msgid "Recovery checkpoint {checkpoint}"
 msgstr "Σημείο ανάκτησης {checkpoint}"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Redact institutional IDs"
+msgstr "Απόκρυψη ιδρυματικών αναγνωριστικών"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Redact local home paths"
+msgstr "Απόκρυψη τοπικών διαδρομών χρήστη"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Redacted provenance"
+msgstr "Εξυγιασμένη προέλευση"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Redactor v2 sanitized sensitive fields"
+msgstr "Το Redactor v2 εξυγίανε ευαίσθητα πεδία"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Redactor v2 stripped sensitive patterns"
+msgstr "Το Redactor v2 αφαίρεσε ευαίσθητα μοτίβα"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Redactor v2 verified no sensitive patterns found"
+msgstr "Το Redactor v2 επιβεβαίωσε ότι δεν βρέθηκαν ευαίσθητα μοτίβα"
+
 #: src/components/clio/provider-auth-panel.tsx
 msgid "Redirect URL or code"
 msgstr "URL ανακατεύθυνσης ή κωδικός"
@@ -34464,6 +35335,7 @@ msgstr "Αναπλαισίωση"
 #: src/components/clio/memory-creation-log.tsx
 #: src/components/clio/ndp-endpoint-browser.tsx
 #: src/components/clio/provider-panel-footer.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refresh"
 msgstr "Ανανέωση"
 
@@ -34508,6 +35380,10 @@ msgstr "Ανανέωση καταλόγων μοντέλων"
 msgid "Refresh the reference and try again."
 msgstr "Ανανεώστε την αναφορά και δοκιμάστε ξανά."
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Refresh wire preview"
+msgstr "Ανανέωση προεπισκόπησης"
+
 #: src/components/clio/provider-panel-footer.tsx
 msgid "Refresh: check connection, sign-in and models"
 msgstr "Ανανέωση: έλεγχος σύνδεσης, εισόδου και μοντέλων"
@@ -34525,8 +35401,10 @@ msgid "Refreshing organizations…"
 msgstr "Ανανέωση οργανισμών…"
 
 #: src/components/clio/ndp-source-picker.tsx
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/refresh-button.tsx
 #: src/components/clio/service-management-panel.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
 msgid "Refreshing…"
 msgstr "Ανανέωση…"
 
@@ -34915,6 +35793,10 @@ msgstr "Οι απομακρυσμένοι διακομιστές MCP εκθέτ�
 msgid "Remote platform"
 msgstr "Απομακρυσμένη πλατφόρμα"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Remote provenance ceiling"
+msgstr "Ανώτατο επίπεδο απομακρυσμένης προέλευσης"
+
 #: src/lib/school/tutorials/relay.ts
 msgid "Remote server connected"
 msgstr "Ο απομακρυσμένος διακομιστής συνδέθηκε"
@@ -35265,6 +36147,10 @@ msgstr "Αφαιρέθηκε"
 #: src/components/clio/agent-plugin-menu.tsx
 msgid "Removed (select to add back)"
 msgstr "Αφαιρέθηκε (επιλέξτε για επαναπροσθήκη)"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Removed {count} rotated journal files and reclaimed {size}."
+msgstr "Αφαιρέθηκαν {count} αρχειοθετημένα ημερολόγια και αποδεσμεύτηκαν {size}."
 
 #: src/components/clio/agent-composition-view.tsx
 #: src/components/clio/settings-connection.tsx
@@ -35790,6 +36676,20 @@ msgstr "Αίτηση…"
 msgid "Requests"
 msgstr "Αιτήματα"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require approved providers"
+msgstr "Απαίτηση εγκεκριμένων παρόχων"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require sandbox execution"
+msgstr "Απαίτηση εκτέλεσης σε sandbox"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Require workspace data classification"
+msgstr "Απαίτηση ταξινόμησης δεδομένων χώρου"
+
 #: src/components/clio/tool-schema-section.tsx
 msgid "required"
 msgstr "υποχρεωτικό"
@@ -35814,6 +36714,10 @@ msgstr "Απαιτείται από άλλο πρόσθετο"
 #: src/components/clio/managed-service-form.tsx
 msgid "Required for this service."
 msgstr "Απαιτείται για αυτήν την υπηρεσία."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Required rollout ring"
+msgstr "Απαιτούμενος δακτύλιος διάθεσης"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Requires"
@@ -35858,6 +36762,10 @@ msgstr "Ερευνητικό ερώτημα και πλαίσιο"
 #: src/components/clio/flow-run-parts.tsx
 msgid "Research was blocked"
 msgstr "Η έρευνα μπλοκαρίστηκε"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "research-it@example.edu"
+msgstr "research-it@example.edu"
 
 #: src/components/clio/tool-operation-result.tsx
 msgid "Researcher"
@@ -36266,6 +37174,14 @@ msgstr "Επαναφέρεται το {target}"
 #: src/components/clio/local-setup-status.tsx
 msgid "Restoring your local workspace"
 msgstr "Επαναφορά του τοπικού χώρου εργασίας σας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Restrict hooks to organization-managed hooks only"
+msgstr "Περιορισμός hooks μόνο σε διαχειριζόμενα από τον οργανισμό"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Restricted research"
+msgstr "Περιορισμένη έρευνα"
 
 #: src/components/clio/memory-source.tsx
 msgid "Rests on a tool result: review before it applies"
@@ -36712,6 +37628,10 @@ msgstr "Έλεγχος του αρχείου «{file}» και του πρόσθ
 msgid "Review action"
 msgstr "Έλεγχος ενέργειας"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Review active organization governance, locked settings, local provenance storage, and metadata-only production telemetry."
+msgstr "Ελέγξτε την ενεργή διακυβέρνηση, κλειδωμένες ρυθμίσεις, τοπική αποθήκευση προέλευσης και τηλεμετρία παραγωγής μόνο μεταδεδομένων."
+
 #: src/components/clio/source-review-panel.tsx
 #: src/components/clio/workbench-sources-list.tsx
 msgid "Review and publish"
@@ -36872,6 +37792,11 @@ msgstr "Κίνδυνοι"
 #: src/lib/model-facets.ts
 msgid "Role"
 msgstr "Ρόλος"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Rollout ring"
+msgstr "Δακτύλιος διάθεσης"
 
 #: src/components/clio/science-log-model.ts
 msgid "root"
@@ -37377,6 +38302,10 @@ msgstr "Εκτελείται στο: {label}, {status}"
 msgid "Runs open beside a conversation. Add a workspace first."
 msgstr "Οι Εκτελέσεις ανοίγουν δίπλα σε μια συνομιλία. Προσθέστε πρώτα έναν χώρο εργασίας."
 
+#: src/components/clio/settings-report-problem.tsx
+msgid "Runs Redactor v2 locally so you can inspect every removed item before submitting."
+msgstr "Εκτελεί το Redactor v2 τοπικά ώστε να ελέγχετε κάθε στοιχείο που αφαιρέθηκε πριν την υποβολή."
+
 #: src/components/clio/settings-fleet.tsx
 msgid "Runs the read-only explore helper that searches files and data. A fast model keeps wide surveys quick."
 msgstr "Εκτελεί τον βοηθό εξερεύνησης μόνο για ανάγνωση, που αναζητά σε αρχεία και δεδομένα. Ένα γρήγορο μοντέλο κρατά γρήγορες τις ευρείες έρευνες."
@@ -37551,6 +38480,19 @@ msgstr "Απομονωμένο περιβάλλον ανενεργό"
 #: src/components/clio/sandbox-boundary-notice.tsx
 msgid "Sandbox: {folders}"
 msgstr "Απομονωμένο περιβάλλον: {folders}"
+
+#: src/components/clio/settings-report-problem.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Sanitized case bundle"
+msgstr "Εξυγιασμένο πακέτο συμβάντος"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Sanitized case bundle received by organization Hub."
+msgstr "Το εξυγιασμένο πακέτο συμβάντος παρελήφθη από το Hub του οργανισμού."
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Sanitizing…"
+msgstr "Εξυγίανση…"
 
 #: src/components/clio/settings-schedule-time.ts
 msgid "Saturday"
@@ -38671,6 +39613,11 @@ msgstr "Αναζήτηση σε εξέλιξη..."
 msgid "Searching…"
 msgstr "Αναζήτηση…"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Seat identity mode"
+msgstr "Λειτουργία ταυτότητας θέσης"
+
 #: src/widget-gallery-demos.ts
 msgid "Seat the M6 hex heads on the base and upright faces and torque evenly."
 msgstr "Τοποθετήστε τις εξαγωνικές κεφαλές M6 στη βάση και την κάθετη πλευρά και σφίξτε ομοιόμορφα."
@@ -38862,6 +39809,10 @@ msgstr "Επιλέξτε μια καταχώριση για να τη δείτε
 #: src/components/clio/flow-communication-inspector.tsx
 msgid "Select any agent node or link in the graph to inspect its prompt, result, and timing."
 msgstr "Επιλέξτε οποιονδήποτε κόμβο πράκτορα ή σύνδεσμο στο γράφημα για να επιθεωρήσετε την εντολή, το αποτέλεσμα και τους χρόνους του."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Select at least one approved model provider in Step 2 before compiling this policy."
+msgstr "Επιλέξτε τουλάχιστον έναν εγκεκριμένο πάροχο μοντέλων στο Βήμα 2 πριν τη μεταγλώττιση."
 
 #: src/lib/health-messages.ts
 msgid "Select Check provider in Settings to confirm the sign-in."
@@ -39057,6 +40008,10 @@ msgstr "Λίστα επιλογών"
 #: src/widget-preview-app.tsx
 msgid "Selections travel between views of the same observations. Play the walkthrough, then try the map, curves, and table yourself."
 msgstr "Οι επιλογές μεταφέρονται μεταξύ των προβολών των ίδιων παρατηρήσεων. Αναπαράγετε την περιήγηση και, στη συνέχεια, δοκιμάστε μόνοι σας τον χάρτη, τις καμπύλες και τον πίνακα."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Self-hosted OpenAI-compatible or vLLM endpoints inside your network."
+msgstr "Αυτοφιλοξενούμενα τερματικά συμβατά με OpenAI ή vLLM εντός του δικτύου σας."
 
 #: src/components/clio/child-conversation-followup.tsx
 #: src/components/clio/composer-submit-controls.tsx
@@ -39254,6 +40209,10 @@ msgstr "Στάλθηκε στον πράκτορα ως οδηγία. Η προ�
 #: src/components/clio/settings-schema-copy.ts
 msgid "Separate browser"
 msgstr "Ξεχωριστό πρόγραμμα περιήγησης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Separate from provenance: tracks operational cost, tokens, cache hits, latency, and error counts. Always capped at metadata; prompts and code are never sent."
+msgstr "Ξεχωριστή από την προέλευση: καταγράφει κόστος, tokens, επιτυχίες cache, καθυστέρηση και σφάλματα. Πάντα περιορισμένη σε μεταδεδομένα· δεν αποστέλλονται προτροπές ή κώδικας."
 
 #: src/components/clio/ndp-workflow-form.tsx
 msgid "Separate values with commas"
@@ -39712,6 +40671,10 @@ msgstr "Αρχείο ρυθμίσεων {name}"
 msgid "Settings file on {host}"
 msgstr "Αρχείο ρυθμίσεων σε {host}"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Settings locked by your organization cannot be changed locally; attempts to modify them are refused."
+msgstr "Οι ρυθμίσεις που έχουν κλειδωθεί από τον οργανισμό σας δεν μπορούν να αλλάξουν τοπικά· κάθε προσπάθεια απορρίπτεται."
+
 #: src/routes/settings-page.tsx
 msgid "Settings page not found"
 msgstr "Η σελίδα ρυθμίσεων δεν βρέθηκε"
@@ -39856,6 +40819,10 @@ msgstr "Παρέχεται με την υπηρεσία"
 #: src/components/clio/runtime-package-row.tsx
 msgid "Ships with {agent}. It is installed when this environment is first prepared."
 msgstr "{agentNameType, select, common {Περιλαμβάνεται στον πράκτορα. Εγκαθίσταται όταν προετοιμαστεί για πρώτη φορά αυτό το περιβάλλον.} other {Περιλαμβάνεται στον πράκτορα {agent}. Εγκαθίσταται όταν προετοιμαστεί για πρώτη φορά αυτό το περιβάλλον.}}"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Short description of the issue or workflow"
+msgstr "Σύντομη περιγραφή του προβλήματος ή της ροής εργασίας"
 
 #: src/components/clio/activity-timeline-list.tsx
 #: src/components/clio/composer-queue.tsx
@@ -40719,6 +41686,10 @@ msgstr "Η σύνδεση παραμένει ιδιωτική. Ο πράκτορ
 msgid "sign-in tokens and API keys"
 msgstr "διακριτικά σύνδεσης και κλειδιά API"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Signals and identity"
+msgstr "Σήματα και ταυτότητα"
+
 #: src/components/clio/connected-source-form.tsx
 #: src/components/clio/connected-source-picker.tsx
 #: src/components/clio/connector-need-rows.tsx
@@ -40751,6 +41722,10 @@ msgstr "Συνδεδεμένοι στο GitHub."
 msgid "Signed in to Obsidian, client {version}"
 msgstr "Συνδεδεμένοι στο Obsidian, πρόγραμμα-πελάτης {version}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Signed JSON envelope served by {agent} Hub to enrolled seats."
+msgstr "Υπογεγραμμένος φάκελος JSON που παρέχεται από το Hub ({agent}) σε εγγεγραμμένες θέσεις."
+
 #: src/components/clio/settings-data-sources.tsx
 msgid "Signed out"
 msgstr "Αποσυνδεθήκατε"
@@ -40768,6 +41743,14 @@ msgstr "Αποσύνδεση…"
 #: src/components/clio/job-card.tsx
 msgid "Since"
 msgstr "Από"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Single active provider for scientific artifact lineage."
+msgstr "Ένας ενεργός πάροχος για το ιστορικό επιστημονικών τεχνουργημάτων."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Single active store for agentic step lineage."
+msgstr "Μία ενεργή αποθήκη για το ιστορικό βημάτων πράκτορα."
 
 #: src/components/clio/compute-job-components.tsx
 #: src/components/clio/job-card.tsx
@@ -41161,6 +42144,10 @@ msgstr "Αρχείο πηγαίου κώδικα"
 msgid "Source file: {file}"
 msgstr "Αρχείο πηγής: {file}"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Source file: {path}"
+msgstr "Αρχείο προέλευσης: {path}"
+
 #: src/components/clio/source-files-browser.tsx
 msgid "Source files"
 msgstr "Αρχεία πηγής"
@@ -41264,6 +42251,10 @@ msgstr "Δαπάνες: {policy}"
 #: src/components/clio/session-usage-readout.tsx
 msgid "Spent here, including delegated work"
 msgstr "Δαπανήθηκαν εδώ, συμπεριλαμβανομένης της ανατεθειμένης εργασίας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Spool retention (days)"
+msgstr "Διατήρηση ουράς (ημέρες)"
 
 #: src/hooks/use-spotter-quarantine.tsx
 msgid "SPOTTER detected a danger"
@@ -42328,6 +43319,10 @@ msgstr "Ισχύς"
 msgid "Strict"
 msgstr "Αυστηρό"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Strict sandbox and local-only classification guardrails for national laboratory environments."
+msgstr "Αυστηροί κανόνες sandbox και τοπικής ταξινόμησης για περιβάλλοντα εθνικών εργαστηρίων."
+
 #: src/lib/shortcuts/catalog.ts
 msgid "Strip icon by position"
 msgstr "Εικονίδιο λωρίδας κατά θέση"
@@ -42476,9 +43471,22 @@ msgstr "Απόκριση υποβολής"
 msgid "Submit"
 msgstr "Υποβολή"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Submit a sanitized case bundle"
+msgstr "Υποβολή εξυγιασμένου πακέτου συμβάντος"
+
 #: src/components/clio/question-bundle-response.tsx
 msgid "Submit all answers"
 msgstr "Υποβολή όλων των απαντήσεων"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Submit case bundle"
+msgstr "Υποβολή πακέτου συμβάντος"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+#: src/components/clio/settings-report-problem.tsx
+msgid "Submit sanitized bundle"
+msgstr "Υποβολή εξυγιασμένου πακέτου"
 
 #: src/components/clio/question-form-shapes.ts
 msgid "Submits to the {queue} queue on {allocation}."
@@ -42517,6 +43525,10 @@ msgstr "Υποβλήθηκε"
 #: src/components/clio/job-card.tsx
 msgid "Submitted, waiting for the scheduler"
 msgstr "Υποβλήθηκε, αναμονή για τον χρονοπρογραμματιστή"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Submitting…"
+msgstr "Υποβολή…"
 
 #: src/lib/fleet-usage.ts
 msgid "Subscription"
@@ -42636,6 +43648,14 @@ msgstr "Αντικαταστάθηκε από το επόμενο μήνυμά �
 #: src/components/clio/session-behavior-options.ts
 msgid "Supervised review"
 msgstr "Εποπτευόμενος έλεγχος"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Support and attribution"
+msgstr "Υποστήριξη και αναφορά"
+
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "Support case bundle"
+msgstr "Πακέτο υποστήριξης"
 
 #: src/components/clio/science-log-filter-bar.tsx
 #: src/components/clio/science-log-model.ts
@@ -43039,6 +44059,51 @@ msgstr "Τεχνικές λεπτομέρειες για την εργασία {
 msgid "Technical details: <0>{0}</0>"
 msgstr "Τεχνικές λεπτομέρειες: <0>{0}</0>"
 
+#: src/components/clio/settings-telemetry-policy.tsx
+#: src/lib/application-destinations.ts
+msgid "Telemetry and policy"
+msgstr "Τηλεμετρία και πολιτική"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry and policy status unavailable."
+msgstr "Η κατάσταση τηλεμετρίας και πολιτικής δεν είναι διαθέσιμη."
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry collector endpoint"
+msgstr "Διεύθυνση συλλέκτη τηλεμετρίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry privacy cap"
+msgstr "Όριο απορρήτου τηλεμετρίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry privacy tier"
+msgstr "Επίπεδο απορρήτου τηλεμετρίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry signals"
+msgstr "Σήματα τηλεμετρίας"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Telemetry signals defaulted to Metrics and Logs to avoid step-span overlap with Flowcept. Local spool segments are kept until Flowcept confirms database persistence."
+msgstr "Τα σήματα τηλεμετρίας ορίστηκαν σε Μετρικές και Αρχεία καταγραφής για αποφυγή επικάλυψης με το Flowcept. Τα τοπικά τμήματα διατηρούνται έως την επιβεβαίωση της βάσης Flowcept."
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry spool"
+msgstr "Ουρά τηλεμετρίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry spool cap"
+msgstr "Όριο ουράς τηλεμετρίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Telemetry spool retention"
+msgstr "Διατήρηση ουράς τηλεμετρίας"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Telemetry status"
+msgstr "Κατάσταση τηλεμετρίας"
+
 #: src/components/clio/plugin-change-dialog.tsx
 msgid "Tells the agent now; the prompt changes at the next compaction. Added tools are announced, not listed; removed plugins stay visible to the agent until then."
 msgstr "Ενημερώνει τον πράκτορα τώρα· η προτροπή αλλάζει στην επόμενη συμπύκνωση. Τα εργαλεία που προστέθηκαν ανακοινώνονται, δεν παρατίθενται· τα πρόσθετα που αφαιρέθηκαν παραμένουν ορατά στον πράκτορα μέχρι τότε."
@@ -43090,6 +44155,7 @@ msgctxt "verb: test the connection"
 msgid "Test"
 msgstr "Δοκιμή"
 
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Test connection"
 msgstr "Δοκιμή σύνδεσης"
@@ -43098,6 +44164,7 @@ msgstr "Δοκιμή σύνδεσης"
 msgid "Testing connection…"
 msgstr "Δοκιμή σύνδεσης…"
 
+#: src/components/clio/policy-wizard-dialog.tsx
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Testing…"
 msgstr "Δοκιμή…"
@@ -46440,6 +47507,10 @@ msgstr "{agentNameType, select, common {Αυτή η συνεδρία δεν έχ
 msgid "This session is not part of a study"
 msgstr "Αυτή η συνεδρία δεν ανήκει σε μελέτη"
 
+#: src/components/clio/settings-runtime.tsx
+msgid "This setting is locked by your organization's policy and cannot be changed locally."
+msgstr "Αυτή η ρύθμιση είναι κλειδωμένη από την πολιτική του οργανισμού σας και δεν μπορεί να αλλάξει τοπικά."
+
 #: src/components/clio/connected-data-setup-link.tsx
 msgid "This setup belongs to a different {agent}. Reconnect to the original host."
 msgstr "{agentNameType, select, common {Αυτή η ρύθμιση ανήκει σε διαφορετικό πράκτορα. Επανασυνδεθείτε στον αρχικό κεντρικό υπολογιστή.} other {Αυτή η ρύθμιση ανήκει σε διαφορετικό {agent}. Επανασυνδεθείτε στον αρχικό κεντρικό υπολογιστή.}}"
@@ -47240,6 +48311,10 @@ msgstr "Ιχνηλάτηση μεταφόρτωσης, επεξεργασίας 
 msgid "Trace what produced this"
 msgstr "Ιχνηλάτηση προέλευσης"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Traces"
+msgstr "Ίχνη"
+
 #: src/components/clio/science-log-tab.tsx
 msgid "Tracing thread:"
 msgstr "Παρακολούθηση νήματος:"
@@ -47251,6 +48326,10 @@ msgstr "Παρακολούθηση της γενεαλογίας των τεχν
 #: src/components/clio/use-source-tracking-session.tsx
 msgid "Track work in"
 msgstr "Παρακολούθηση εργασίας σε"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Tracks dataset lineage, generated files, and model outputs. Choose one provider exclusively."
+msgstr "Καταγράφει το ιστορικό συνόλων δεδομένων, παραγόμενων αρχείων και εξόδων μοντέλων. Επιλέξτε αποκλειστικά έναν πάροχο."
 
 #: src/lib/model-capability-tags.ts
 msgid "Transcriber"
@@ -47912,6 +48991,10 @@ msgstr "Η αγορά πρόσθετων {name} απεγκαταστάθηκε"
 msgid "units {unit}"
 msgstr "μονάδες {unit}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "University pilot governance with metadata-only telemetry and institution-selected model providers."
+msgstr "Πιλοτική πανεπιστημιακή διακυβέρνηση με τηλεμετρία μόνο μεταδεδομένων και παρόχους επιλεγμένους από το ίδρυμα."
+
 #: src/components/clio/observability-provenance.tsx
 #: src/components/clio/tool-result-primitives.tsx
 #: src/components/clio/workbench-activity-model.ts
@@ -48054,6 +49137,7 @@ msgstr "Ξεκαρφίτσωμα από το Core"
 msgid "Unpriced (no price stated)"
 msgstr "Χωρίς τιμή (δεν αναφέρεται τιμή)"
 
+#: src/components/clio/policy-display-labels.ts
 #: src/lib/provider-availability.ts
 msgid "Unreachable"
 msgstr "Μη προσβάσιμο"
@@ -48595,6 +49679,10 @@ msgstr "URL"
 msgid "URL consent request"
 msgstr "Αίτημα συναίνεσης URL"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "URL credentials"
+msgstr "Διαπιστευτήρια σε URL"
+
 #: src/components/clio/mcp-connection-dialog.tsx
 msgid "URLs cannot contain spaces."
 msgstr "Τα URL δεν μπορούν να περιέχουν κενά."
@@ -48898,6 +49986,10 @@ msgstr "Μήνυμα χρήστη"
 #: src/components/clio/context-canvas-panel.tsx
 msgid "User request"
 msgstr "Αίτημα χρήστη"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "User-selected providers"
+msgstr "Πάροχοι επιλεγμένοι από τον χρήστη"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Username"
@@ -49896,6 +50988,10 @@ msgstr "Τι συνέβη"
 msgid "What happened, in order ({count})"
 msgstr "Τι συνέβη, με τη σειρά ({count})"
 
+#: src/components/clio/sanitized-case-bundle-dialog.tsx
+msgid "What happened?"
+msgstr "Τι συνέβη;"
+
 #: src/components/clio/connector-plugin-contents.tsx
 msgid "What it brings"
 msgstr "Τι φέρνει"
@@ -50078,6 +51174,10 @@ msgstr "πού ρωτήθηκε"
 msgid "where it was proposed"
 msgstr "πού προτάθηκε"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Where should production telemetry and spool limits point?"
+msgstr "Πού πρέπει να κατευθύνονται η τηλεμετρία παραγωγής και τα όρια ουράς;"
+
 #: src/components/clio/settings-connection.tsx
 msgid "Where this app reaches {agent}. It reconnects to the last address when it opens."
 msgstr "{agentNameType, select, common {Πού συνδέεται αυτή η εφαρμογή με τον πράκτορα. Επανασυνδέεται στην τελευταία διεύθυνση όταν ανοίγει.} other {Πού συνδέεται αυτή η εφαρμογή με τον πράκτορα {agent}. Επανασυνδέεται στην τελευταία διεύθυνση όταν ανοίγει.}}"
@@ -50098,9 +51198,25 @@ msgstr "Αν ο πράκτορας εκτελεί αυτό το εργαλείο
 msgid "Which browser"
 msgstr "Ποιο πρόγραμμα περιήγησης"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which governance preset should you start from?"
+msgstr "Από ποιο προκαθορισμένο προφίλ θέλετε να ξεκινήσετε;"
+
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
 msgstr "Ποια εγκατεστημένα πρόσθετα και συνδέσεις μπορούν να προταθούν όταν τα χρειάζεται μια συνομιλία."
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which model providers are approved for your institution?"
+msgstr "Ποιοι πάροχοι μοντέλων είναι εγκεκριμένοι για το ίδρυμά σας;"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which provider should track scientific artifacts?"
+msgstr "Ποιος πάροχος να καταγράφει τα επιστημονικά τεχνουργήματα;"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Which store should record agentic provenance?"
+msgstr "Ποια αποθήκη να καταγράφει την προέλευση ενεργειών;"
 
 #: src/components/clio/attention-center.tsx
 msgid "While you were away"
@@ -50200,6 +51316,10 @@ msgstr "Παράθυρο"
 msgctxt "menu bar"
 msgid "Window"
 msgstr "Παράθυρο"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Windows Group Policy registry"
+msgstr "Μητρώο πολιτικής ομάδας Windows"
 
 #: src/components/clio/ssh-host-dialog.tsx
 msgid "Windows PowerShell"
@@ -50423,6 +51543,10 @@ msgstr "Καμβάς χώρου εργασίας"
 #: src/routes/workspace-page.tsx
 msgid "Workspace canvas loading"
 msgstr "Φόρτωση του καμβά του χώρου εργασίας"
+
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Workspace classification"
+msgstr "Ταξινόμηση χώρου εργασίας"
 
 #: src/components/clio/settings-runtime.tsx
 msgid "Workspace configuration"
