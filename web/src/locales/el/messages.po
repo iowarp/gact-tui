@@ -6292,6 +6292,10 @@ msgid "About provenance verification"
 msgstr "Σχετικά με την επαλήθευση προέλευσης"
 
 #: src/components/clio/policy-wizard-dialog.tsx
+msgid "About release group"
+msgstr "Σχετικά με την ομάδα διάθεσης"
+
+#: src/components/clio/policy-wizard-dialog.tsx
 msgid "About remote workflow history limit"
 msgstr "Σχετικά με το απομακρυσμένο όριο ιστορικού ροής εργασίας"
 
@@ -10122,10 +10126,6 @@ msgstr "Μεταγλώττιση"
 msgid "Build a knowledge graph from Markdown notes, links, tags and aliases. Create a new vault in {agent} or connect an existing notes folder; no Obsidian installation or account is required. Obsidian is a popular knowledge app you can use to open and review the same vault and graph. Its optional paid cross-device Sync service can also be managed by {agent}."
 msgstr "{agentNameType, select, common {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον πράκτορα ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο πράκτορας μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.} other {Δημιουργήστε ένα γράφημα γνώσης από σημειώσεις Markdown, συνδέσμους, ετικέτες και ψευδώνυμα. Δημιουργήστε ένα νέο θησαυροφυλάκιο στον πράκτορα {agent} ή συνδέστε έναν υπάρχοντα φάκελο σημειώσεων· δεν απαιτείται εγκατάσταση ή λογαριασμός Obsidian. Το Obsidian είναι μια δημοφιλής εφαρμογή γνώσης που μπορείτε να χρησιμοποιήσετε για να ανοίξετε και να ελέγξετε το ίδιο θησαυροφυλάκιο και γράφημα. Ο πράκτορας {agent} μπορεί επίσης να διαχειριστεί την προαιρετική επί πληρωμή υπηρεσία Sync μεταξύ συσκευών.}}"
 
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Build a managed governance policy, preview what gets sent, and export platform deployment files."
-msgstr "Δημιουργήστε μια διαχειριζόμενη πολιτική διακυβέρνησης, δείτε τι αποστέλλεται και εξαγάγετε αρχεία ανάπτυξης ανά πλατφόρμα."
-
 #: src/components/clio/tool-presentation.ts
 msgid "Build LaTeX paper"
 msgstr "Μεταγλώττιση άρθρου LaTeX"
@@ -10439,10 +10439,6 @@ msgstr "{agentNameType, select, common {Δεν είναι δυνατή η σύν
 #: src/hooks/use-connection-availability.ts
 msgid "Can't start"
 msgstr "Δεν είναι δυνατή η εκκίνηση"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Canary ring"
-msgstr "Δακτύλιος canary"
 
 #: src/components/clio/comments/comment-editor.tsx
 #: src/components/clio/composer-queue-row.tsx
@@ -12644,6 +12640,10 @@ msgstr "UUID συλλογής"
 msgid "Collections and transfers through Globus"
 msgstr "Συλλογές και μεταφορές μέσω Globus"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Collector and safety rules"
+msgstr "Συλλέκτης και κανόνες ασφαλείας"
+
 #: src/components/clio/a2ui-mesh-viewport.tsx
 #: src/components/clio/layered-map-category-legend.tsx
 msgid "colored by {field}"
@@ -14086,6 +14086,10 @@ msgstr "Ελέγχεται από τον γονικό πράκτορα"
 #: src/widget-gallery-demos.ts
 msgid "Controls"
 msgstr "Χειριστήρια"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Controls which computers receive this policy first, such as an early test or pilot group before everyone (technical key: rollout.ring_required)."
+msgstr "Ελέγχει ποιοι υπολογιστές λαμβάνουν πρώτοι αυτή την πολιτική, όπως μια ομάδα πρώιμων δοκιμών ή πιλοτική ομάδα πριν από όλους (τεχνικό κλειδί: rollout.ring_required)."
 
 #: src/lib/composer-reference-domain.ts
 msgid "conversation"
@@ -17704,6 +17708,10 @@ msgstr "Προηγούμενες εκτελέσεις"
 msgid "Earlier threads"
 msgstr "Παλαιότερα νήματα"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Early test group"
+msgstr "Ομάδα πρώιμων δοκιμών"
+
 #: src/components/clio/settings-folders-model.ts
 msgid "Earth"
 msgstr "Γη"
@@ -18530,6 +18538,10 @@ msgstr "Κάθε εργάσιμη"
 #: src/components/clio/settings-access-rule-model.ts
 msgid "Every workspace"
 msgstr "Κάθε χώρος εργασίας"
+
+#: src/components/clio/policy-display-labels.ts
+msgid "Everyone"
+msgstr "Όλοι"
 
 #: src/components/clio/mcp-server-log-viewer.tsx
 msgid "Everything the server wrote to its error output, as it wrote it."
@@ -20645,10 +20657,6 @@ msgstr "Μοντέλα Gemini μέσω ιδρυματικών διαπιστευ
 msgid "General"
 msgstr "Γενικά"
 
-#: src/components/clio/policy-display-labels.ts
-msgid "General availability"
-msgstr "Γενική διαθεσιμότητα"
-
 #: src/components/clio/science-log-explorer.ts
 msgid "General study entries"
 msgstr "Γενικές καταχωρίσεις μελέτης"
@@ -20975,10 +20983,6 @@ msgstr "Google Gemini"
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Got it"
 msgstr "Εντάξει"
-
-#: src/components/clio/policy-display-labels.ts
-msgid "Governance profile: {policy} ({org})"
-msgstr "Προφίλ διακυβέρνησης: {policy} ({org})"
 
 #: src/components/clio/policy-display-labels.ts
 msgid "government IDs"
@@ -21513,6 +21517,11 @@ msgstr "Ωριαία πρόγνωση"
 #: src/components/clio/settings-runtime-number.tsx
 msgid "hours"
 msgstr "ώρες"
+
+#: src/components/clio/settings-hub-admin.tsx
+#: src/components/clio/settings-telemetry-policy.tsx
+msgid "Hover a lock badge for details."
+msgstr "Περάστε τον δείκτη πάνω από ένα σήμα κλειδώματος για λεπτομέρειες."
 
 #: src/components/clio/settings-notifications.tsx
 msgid "How {agent} alerts you when a conversation needs your approval or answer. The sidebar attention marker stays visible with sound and alerts off."
@@ -25631,11 +25640,6 @@ msgstr "Διαχειριζόμενο"
 msgid "Managed by {org}"
 msgstr "Διαχείριση από: {org}"
 
-#: src/components/clio/settings-hub-admin.tsx
-#: src/components/clio/settings-telemetry-policy.tsx
-msgid "Managed by {org}. Hover a lock badge for details."
-msgstr "Διαχειρίζεται από {org}. Περάστε το δείκτη πάνω από ένα εικονίδιο κλειδώματος για λεπτομέρειες."
-
 #: src/components/clio/managed-service-form.tsx
 msgid "Managed by {product}"
 msgstr "Διαχειρίζεται από {product}"
@@ -27186,11 +27190,6 @@ msgstr "Εθνικό εργαστήριο"
 #: src/components/clio/service-installation-method.tsx
 msgid "Native"
 msgstr "Εγγενής"
-
-#: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Native {agent}"
-msgstr "Εγγενές {agent}"
 
 #: src/components/clio/map-initial-view.ts
 msgid "Natural Earth coarse land outline"
@@ -30289,6 +30288,11 @@ msgstr "Στη λίστα εκτελέσεων"
 msgid "on this computer"
 msgstr "σε αυτόν τον υπολογιστή"
 
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "On this computer"
+msgstr "Σε αυτόν τον υπολογιστή"
+
 #: src/components/clio/settings-add-server-dialog.tsx
 msgid "On this computer, another machine or a cluster node. It is checked as soon as it is added."
 msgstr "Σε αυτόν τον υπολογιστή, σε άλλο μηχάνημα ή σε κόμβο συστοιχίας. Ελέγχεται μόλις προστεθεί."
@@ -31625,6 +31629,10 @@ msgstr "Η διαμόρφωση πολιτικής οργανισμού είνα
 msgid "Organization policy default"
 msgstr "Προεπιλογή πολιτικής οργανισμού"
 
+#: src/components/clio/policy-display-labels.ts
+msgid "Organization policy: {policy} ({org})"
+msgstr "Πολιτική οργανισμού: {policy} ({org})"
+
 #: src/components/clio/model-download-search.tsx
 #: src/components/clio/ndp-endpoint-data.ts
 msgid "Organizations"
@@ -32508,8 +32516,8 @@ msgid "Pilot"
 msgstr "Δοκιμαστική"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Pilot ring"
-msgstr "Πιλοτικός δακτύλιος"
+msgid "Pilot group"
+msgstr "Πιλοτική ομάδα"
 
 #: src/components/clio/session-management-menu.tsx
 #: src/components/clio/workbench-tab-row.tsx
@@ -33058,8 +33066,8 @@ msgid "Practice side panel"
 msgstr "Πλαϊνό πλαίσιο εξάσκησης"
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Preconfigured organization governance profile."
-msgstr "Προδιαμορφωμένο προφίλ διακυβέρνησης οργανισμού."
+msgid "Preconfigured organization policy."
+msgstr "Προρυθμισμένη πολιτική οργανισμού."
 
 #: src/components/clio/memory-presentation.ts
 msgid "Preferences"
@@ -35121,10 +35129,6 @@ msgid "Receiver & Privacy"
 msgstr "Δέκτης και απόρρητο"
 
 #: src/components/clio/policy-wizard-dialog.tsx
-msgid "Receiver and governance guardrails"
-msgstr "Δέκτης και όρια διακυβέρνησης"
-
-#: src/components/clio/policy-wizard-dialog.tsx
 msgid "Receiver reachable (Hub mode disabled)"
 msgstr "Ο δέκτης είναι προσβάσιμος (η λειτουργία Hub είναι ανενεργή)"
 
@@ -35747,6 +35751,11 @@ msgstr "Οι συνδέσεις ssh του Relay προς τις τοποθεσ�
 #: src/lib/model-facets.ts
 msgid "Release"
 msgstr "Κυκλοφορία"
+
+#: src/components/clio/policy-display-labels.ts
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Release group"
+msgstr "Ομάδα διάθεσης"
 
 #: src/components/clio/whats-new-dialog.tsx
 msgid "Release history"
@@ -36888,8 +36897,8 @@ msgid "Required for this service."
 msgstr "Απαιτείται για αυτήν την υπηρεσία."
 
 #: src/components/clio/policy-display-labels.ts
-msgid "Required rollout ring"
-msgstr "Απαιτούμενος δακτύλιος διάθεσης"
+msgid "Required release group"
+msgstr "Απαιτούμενη ομάδα διάθεσης"
 
 #: src/components/clio/agent-plugin-tree.tsx
 msgid "Requires"
@@ -37968,11 +37977,6 @@ msgstr "Κίνδυνοι"
 #: src/lib/model-facets.ts
 msgid "Role"
 msgstr "Ρόλος"
-
-#: src/components/clio/policy-display-labels.ts
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Rollout ring"
-msgstr "Δακτύλιος διάθεσης"
 
 #: src/components/clio/science-log-model.ts
 msgid "root"
@@ -40769,6 +40773,10 @@ msgstr "Ρύθμιση περιβάλλοντος εκτέλεσης"
 msgid "Set up, restart {agent} to activate"
 msgstr "{agentNameType, select, common {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα για ενεργοποίηση} other {Ρυθμίστηκε· επανεκκινήστε τον πράκτορα {agent} για ενεργοποίηση}}"
 
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Set your organization's rules, preview what gets sent, and export setup files for each platform."
+msgstr "Ορίστε τους κανόνες του οργανισμού σας, δείτε τι αποστέλλεται και εξάγετε αρχεία εγκατάστασης για κάθε πλατφόρμα."
+
 #: src/routes/infrastructure-sandbox-row.tsx
 msgid "Setting up"
 msgstr "Ρύθμιση σε εξέλιξη"
@@ -42669,6 +42677,10 @@ msgstr "Εκκινήστε το Docker Desktop και ελέγξτε ξανά."
 #: src/components/clio/tool-presentation.ts
 msgid "Start flow"
 msgstr "Έναρξη ροής"
+
+#: src/components/clio/policy-wizard-dialog.tsx
+msgid "Start from"
+msgstr "Ξεκινήστε από"
 
 #: src/components/clio/tool-operation-contract.ts
 msgid "Start goal"
@@ -51463,10 +51475,6 @@ msgstr "Αν ο πράκτορας εκτελεί αυτό το εργαλείο
 #: src/components/clio/settings-schema-copy.ts
 msgid "Which browser"
 msgstr "Ποιο πρόγραμμα περιήγησης"
-
-#: src/components/clio/policy-wizard-dialog.tsx
-msgid "Which governance preset should you start from?"
-msgstr "Από ποιο προκαθορισμένο προφίλ θέλετε να ξεκινήσετε;"
 
 #: src/components/clio/offer-list-row.tsx
 msgid "Which installed plugins and connectors can be suggested when a conversation needs them."
