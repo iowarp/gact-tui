@@ -3,7 +3,7 @@ import type { StatusTone } from '@/components/clio/primitives/status-indicator';
 import { clioStatusLabel } from '@/components/clio/status';
 import { isScheduledTask, type RunRow } from '@/routes/runs-rows';
 import { formatDuration } from '@/lib/format';
-import { formatRelativeTimeAgo } from '@/lib/relative-time';
+import { formatCompactRelativeTime } from '@/lib/relative-time';
 import { t } from '@lingui/core/macro';
 
 /** The width of the hover action column every run row reserves. */
@@ -91,9 +91,9 @@ export function runGroup(
   return 'running';
 }
 
-/** "now", "4m ago", "3h ago", "Tue", "Mar 3": unmistakable age vs elapsed duration. */
+/** "Now", "4m", "3h", "Tue", "Mar 3": shared compact relative age across all lists. */
 export function compactWhen(iso: string, now: number = Date.now()): string {
-  return formatRelativeTimeAgo(iso, now);
+  return formatCompactRelativeTime(iso, now);
 }
 
 /** A stop was asked for and the run has not settled yet. */

@@ -2949,10 +2949,6 @@ msgstr "{hours} ώ. {minutes} λ."
 msgid "{hours}h {remMinutes}m"
 msgstr "{hours} ώ. {remMinutes} λ."
 
-#: src/components/clio/run-presentation.ts
-msgid "{hours}h ago"
-msgstr "πριν {hours} ώ"
-
 #: src/components/clio/science-log-views.tsx
 msgid "{hypCount, plural, one {# hypothesis} other {# hypotheses}}"
 msgstr "{hypCount, plural, one {# υπόθεση} other {# υποθέσεις}}"
@@ -3498,10 +3494,6 @@ msgstr "{minutes} λ. {remSeconds} δ."
 #: src/lib/format.ts
 msgid "{minutes}m {seconds}s"
 msgstr "{minutes} λ. {seconds} δ."
-
-#: src/components/clio/run-presentation.ts
-msgid "{minutes}m ago"
-msgstr "πριν {minutes} λ"
 
 #: src/hooks/use-system-version-status.ts
 msgid "{mismatchLabel}. No release of this app is published to restore it from, so there is nothing to install."
@@ -29230,16 +29222,15 @@ msgid "Notify parent about"
 msgstr "Ειδοποίηση γονικού για"
 
 #: src/components/clio/provider-panel-footer.tsx
-#: src/components/clio/run-presentation.ts
 #: src/components/clio/workspace-navigation-rail-rows.tsx
 msgid "now"
 msgstr "τώρα"
 
 #: src/components/clio/activity-timeline-list.tsx
-#: src/components/clio/relative-time.tsx
 #: src/components/clio/session-rail-layout.ts
 #: src/components/clio/workbench-activity-model.ts
 #: src/components/reui/time-picker.tsx
+#: src/lib/relative-time.ts
 msgid "Now"
 msgstr "Τώρα"
 
